@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completed notes · Unit 3 Functions & Graphing · Lesson 14: Error Detective · printable</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Patrick+Hand&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+.ans{font-family:'Patrick Hand',cursive;color:#0E6B70;font-size:1.18em;line-height:1.2;font-weight:400}
+.bl.ans{text-align:center;padding:0 4px}
+.work:has(.ans){height:auto!important;border-color:#9CC9C4}
+.work .ans{display:block;padding:4px 8px}
+.donebadge{display:inline-block;font:700 11px 'Atkinson Hyperlegible';letter-spacing:.12em;text-transform:uppercase;background:#0E6B70;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+</style></head><body>
+<div class="bar"><span>Unit 3 Functions &amp; Graphing · Lesson 14: Error Detective · Completed notes</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u3-14.html">Blank pages</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 3 Functions &amp; Graphing · Lesson 14<span class="donebadge">Completed notes</span></div>
+      <div class="h1">Error Detective</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row">
+    <span class="chip t"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Mini-lesson · 5 min</span>
+    <span class="target"><b>I can</b> find, explain and fix a mistake in math work.</span>
+  </div>
+
+  <div class="two" style="grid-template-columns:1.45fr 1fr">
+    <div class="box vocab">
+      <div class="lab">Fill in the notes</div>
+      <p>1. A mistake is <span class="bl ans" style="min-width:100px">information</span> about what to learn.</p>
+      <p>2. Find the <span class="bl ans" style="min-width:70px">first</span> step that is wrong.</p>
+      <p>3. Name the mistake. Write the <span class="bl ans" style="min-width:60px">fix</span> (correct work).</p>
+      <p>4. Explain <span class="bl ans" style="min-width:60px">why</span> someone might make it.</p>
+      <p>5. Always <span class="bl ans" style="min-width:70px">check</span> your fix: test a point.</p>
+    </div>
+    <div class="box">
+      <div class="lab">Detective words</div>
+      <p><b>Case file:</b> work to check.</p>
+      <p>A <span class="bl ans" style="min-width:70px">claim</span> is what the student says is true.</p>
+      <p><span class="bl ans" style="min-width:80px">Evidence</span> is the math that proves it right or wrong.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="lab">Worked example: case file 0</div>
+    <p><b>Question:</b> Find the slope of the line through (1, 5) and (3, 1).</p>
+    <p style="border-left:3px solid #a64b08;padding-left:9px;font-style:italic;color:#3b434b">Student work: &#160;<span class="m">m</span> = (3 − 1) ÷ (1 − 5) = 2 ÷ (−4) = −½</p>
+    <table class="tbl" style="font-size:14px">
+      <tr><th style="width:30%">Detective step</th><th>What I find</th></tr>
+      <tr><td style="text-align:left">Read the question</td><td style="text-align:left">Slope = change in <span class="m">y</span> ÷ change in <span class="m">x</span>.</td></tr>
+      <tr><td style="text-align:left">Find the first wrong step</td><td style="text-align:left">The first line: the <span class="m">x</span>-values (3 − 1) are on top.</td></tr>
+      <tr><td style="text-align:left">Name the mistake</td><td style="text-align:left">Rise and run are swapped (the fraction is upside down).</td></tr>
+      <tr><td style="text-align:left">Write the fix</td><td style="text-align:left"><span class="m">m</span> = (1 − 5) ÷ (3 − 1) = −4 ÷ 2 = −2</td></tr>
+      <tr><td style="text-align:left">Why someone might do it</td><td style="text-align:left">Both parts use subtraction, so it is easy to mix up which goes on top.</td></tr>
+      <tr><td style="text-align:left">Check the fix</td><td style="text-align:left">From (1, 5): right 2, down 4 lands on (3, 1). ✓</td></tr>
+    </table>
+  </div>
+
+  <div class="h2"><span class="num">✓</span>Your turn: name the mistake and fix it</div>
+  <div class="three">
+    <div class="box" style="gap:6px">
+      <p><b>a.</b> “<span class="m">y = 4x − 7</span> has a <span class="m">y</span>-intercept of 7.”</p>
+      <p style="font-size:14.5px">Mistake:</p><div class="work" style="height:84px"><span class="ans" style="font-size:1em">Dropped the sign. 4x − 7 = 4x + (−7). Check: x = 0 gives y = −7.</span></div>
+      <p style="font-size:14.5px">Fix: <span class="bl ans" style="min-width:110px">b = −7</span></p>
+    </div>
+    <div class="box" style="gap:6px">
+      <p><b>b.</b> <span class="m">x</span>: 1, 2, 3, 4 &#160;<span class="m">y</span>: 5, 8, 11, 14<br>“The rate of change is 5.”</p>
+      <p style="font-size:14.5px">Mistake:</p><div class="work" style="height:84px"><span class="ans" style="font-size:1em">Used the first y-value. y goes up 3 each time x goes up 1: 8 − 5 = 3.</span></div>
+      <p style="font-size:14.5px">Fix: <span class="bl ans" style="min-width:110px">rate = 3</span></p>
+    </div>
+    <div class="box" style="gap:6px">
+      <p><b>c.</b> “<span class="m">f(x) = 3x</span>, so <span class="m">f(5) = 3 + 5 = 8</span>.”</p>
+      <p style="font-size:14.5px">Mistake:</p><div class="work" style="height:84px"><span class="ans" style="font-size:1em">Added instead of multiplied. 3x means 3 × x, so 3 × 5 = 15.</span></div>
+      <p style="font-size:14.5px">Fix: <span class="bl ans" style="min-width:110px">f(5) = 15</span></p>
+    </div>
+  </div>
+
+  <div class="ft"><span>Unit 3 · Lesson 14 · Notes</span><span>Completed notes</span></div>
+</div></div>
+</body></html>

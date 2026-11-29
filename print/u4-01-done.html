@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Completed notes · Unit 4 Linear Systems · Lesson 1: One Equation Isn't Enough · printable</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Patrick+Hand&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+.ans{font-family:'Patrick Hand',cursive;color:#0E6B70;font-size:1.18em;line-height:1.2;font-weight:400}
+.bl.ans{text-align:center;padding:0 4px}
+.work:has(.ans){height:auto!important;border-color:#9CC9C4}
+.work .ans{display:block;padding:4px 8px}
+.donebadge{display:inline-block;font:700 11px 'Atkinson Hyperlegible';letter-spacing:.12em;text-transform:uppercase;background:#0E6B70;color:#fff;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+</style></head><body>
+<div class="bar"><span>Unit 4 Linear Systems · Lesson 1: One Equation Isn't Enough · Completed notes</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u4-01.html">Blank pages</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 4 Linear Systems · Lesson 1<span class="donebadge">Completed notes</span></div>
+      <div class="h1">One Equation Isn't Enough</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row">
+    <span class="chip t"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Mini-lesson · 5 min</span>
+    <span class="target"><b>I can</b> test if a pair (x, y) is a solution, and explain why one equation is not enough.</span>
+  </div>
+
+  <div class="box vocab">
+    <div class="lab">Vocabulary</div>
+    <div class="two" style="font-size:14.5px">
+      <p><b>variable</b>: a letter (<span class="m">x</span>, <span class="m">y</span>) for an unknown number.</p>
+      <p><b>ordered pair</b>: <span class="m">(x, y)</span>, with the x value first.</p>
+    </div>
+  </div>
+
+  <div class="box vocab">
+    <div class="lab">Fill in the notes</div>
+    <p>1. The equation <span class="m">2x + 3y = 12</span> has <span class="bl ans" style="min-width:60px">two</span> variables. It is an equation in two variables.</p>
+    <p>2. A <span class="bl ans" style="min-width:90px">solution</span> of this equation is a pair <span class="m">(x, y)</span> that makes it <span class="bl ans" style="min-width:70px">true</span>.</p>
+    <p>3. One equation in two variables has <span class="bl ans" style="min-width:110px">infinitely many</span> solutions. On a graph, they make a <span class="bl ans" style="min-width:70px">line</span>.</p>
+    <p>4. A <span class="bl ans" style="min-width:90px">system</span> is two or more equations that must be true at the <span class="bl ans" style="min-width:70px">same</span> time.</p>
+    <p>5. To find two unknowns, we usually need <span class="bl ans" style="min-width:60px">two</span> equations (two clues).</p>
+  </div>
+
+  <div class="box">
+    <div class="lab">Worked example: is the pair a solution of 2x + 3y = 12?</div>
+    <table class="tbl" style="font-size:14.5px">
+      <tr><th style="width:22%">Pair</th><th>Step 1: put in x and y</th><th>Step 2: work it out</th><th style="width:22%">Step 3: decide</th></tr>
+      <tr><td><span class="m">(3, 2)</span></td><td>2(<b>3</b>) + 3(<b>2</b>)</td><td>6 + 6 = 12</td><td>12 = 12, true. <b>Yes</b></td></tr>
+      <tr><td><span class="m">(0, 4)</span></td><td>2(<b>0</b>) + 3(<b>4</b>)</td><td>0 + 12 = 12</td><td>12 = 12, true. <b>Yes</b></td></tr>
+      <tr><td><span class="m">(1, 4)</span></td><td>2(<b>1</b>) + 3(<b>4</b>)</td><td>2 + 12 = 14</td><td>14 ≠ 12, false. <b>No</b></td></tr>
+    </table>
+    <p style="font-size:14.5px"><b>Why:</b> replace each letter with its number, then check both sides. Two pairs worked: one equation has many answers.</p>
+  </div>
+
+  <div class="h2"><span class="num">?</span>Your turn</div>
+  <div class="three">
+    <div class="box" style="gap:5px">
+      <p><b>a.</b> Find three pairs that make <span class="m">x + y = 7</span> true.</p>
+      <table class="tbl"><tr><th>x</th><td><span class="ans">0</span></td><td><span class="ans">3</span></td><td><span class="ans">5</span></td></tr><tr><th>y</th><td><span class="ans">7</span></td><td><span class="ans">4</span></td><td><span class="ans">2</span></td></tr></table>
+      <p style="font-size:14px">How many more pairs could you find? <span class="ans">Infinitely many</span></p>
+    </div>
+    <div class="box" style="gap:5px">
+      <p><b>b.</b> Is <span class="m">(4, 1)</span> a solution of <span class="m">3x − 2y = 10</span>? Show it.</p>
+      <div class="work" style="height:66px"><span class="ans">3(4) − 2(1)<br>= 12 − 2 = 10 ✓</span></div>
+      <p>Yes / No &#160;<span class="ans">Yes</span></p>
+    </div>
+    <div class="box" style="gap:5px">
+      <p><b>c.</b> Is <span class="m">(2, 5)</span> a solution of <span class="m">4x + y = 12</span>? Show it.</p>
+      <div class="work" style="height:66px"><span class="ans">4(2) + 5 = 8 + 5 = 13<br>13 ≠ 12 ✗</span></div>
+      <p>Yes / No &#160;<span class="ans">No</span></p>
+    </div>
+  </div>
+
+  <div class="ft"><span>Unit 4 · Lesson 1 · Notes</span><span>Completed notes</span></div>
+</div></div>
+</body></html>
