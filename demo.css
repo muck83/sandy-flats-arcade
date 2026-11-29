@@ -1,0 +1,55 @@
+/* Sandy Flats demo player (demo.html + demo.js): a narrated, animated walkthrough of a lesson's key learning. */
+.dm{max-width:1000px}
+.dmhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px;margin-top:12px}
+.dmkick{font:800 12px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.dmtitle{font:400 clamp(26px,5vw,40px)/1.05 var(--display);letter-spacing:.03em;color:var(--marquee);margin:4px 0 0}
+.dmprog{display:flex;gap:5px;align-items:center}
+.dmprog i{width:22px;height:6px;border-radius:3px;background:var(--panel2)}
+.dmprog i.done{background:var(--teal)}.dmprog i.now{background:var(--marquee)}
+.dmstage{position:relative;margin-top:14px;background:#F7F3E3;color:#1B1A22;border-radius:18px;border:3px solid #000;box-shadow:0 6px 0 #000;min-height:420px;padding:26px clamp(14px,4vw,40px) 30px;overflow:hidden}
+.dmstage h2{font:800 clamp(22px,3.6vw,32px)/1.15 var(--ui);margin:0 0 12px;color:#1B1A22}
+.dmstage .sub{font-size:clamp(16px,2.4vw,20px);color:#4b4658;margin:0}
+.dmbig{font:800 clamp(24px,4.4vw,40px)/1.2 var(--ui);text-align:center;margin:40px auto 0;max-width:22ch}
+.dmbig b,.dmstage b{color:#0E6B70}
+.dmblk{margin-top:14px}
+.dmeq{display:flex;flex-direction:column;gap:8px;font:600 clamp(20px,3.4vw,30px)/1.25 var(--mono)}
+.dmeq .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.dmeq .nt{font:600 clamp(13px,2vw,16px)/1.3 var(--ui);color:#0E6B70;background:#E2F2EF;border-radius:8px;padding:3px 10px}
+.dmmv{border-collapse:collapse;width:100%;font-size:clamp(15px,2.3vw,19px)}
+.dmmv th,.dmmv td{border:2px solid #1B1A22;padding:8px 12px;text-align:left;vertical-align:top}
+.dmmv th{background:#E2F2EF}
+.dmmv td.r{font:600 1.05em var(--mono)}
+.dmtab{border-collapse:collapse;font:600 clamp(16px,2.6vw,22px) var(--mono);margin:6px 0}
+.dmtab th,.dmtab td{border:2px solid #1B1A22;padding:6px 14px;text-align:center;min-width:2.4em}
+.dmtab th{background:#E2F2EF;font-family:var(--ui)}
+.dmtab td.hl,.dmtab th.hl{background:#FFE58A}
+.dmcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.dmcol{border:2px solid #1B1A22;border-radius:12px;padding:12px 14px;background:#fff}
+.dmcol h3{margin:0 0 6px;font:800 18px var(--ui);color:#0E6B70}
+.dmcol p{margin:4px 0;font-size:17px}
+.dmgraph{display:block;width:min(100%,360px);height:auto;margin:4px auto}
+.dmgw{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+.dmgw .side{flex:1 1 220px;font-size:clamp(16px,2.4vw,19px)}
+.dmcheck{border:3px dashed #0E6B70;border-radius:14px;padding:14px 16px;background:#fff;font-size:clamp(17px,2.6vw,21px)}
+.dmcheck .lab{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#C2410C}
+.dmcheck .ans{margin-top:10px;font-weight:700;color:#0E6B70}
+.dmcheck button{margin-top:10px}
+.dmhide{opacity:0;transform:translateY(10px)}
+.dmshow{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease}
+.dmcap{margin-top:14px;min-height:3.2em;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:clamp(16px,2.4vw,19px);line-height:1.45}
+.dmcap b{color:var(--marquee)}
+.dmctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.dmctl .grow{flex:1}
+.dmctl select{font:600 14px var(--ui);background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
+.dmend{text-align:center;padding-top:20px}
+.dmend .dmbig{margin-top:10px}
+.dmnext{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+@keyframes dmdraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes dmpop{0%{transform:scale(0)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dmgraph .ln{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dmdraw 1.1s ease forwards}
+.dmgraph .ln.dash{animation:dmdraw 1.1s ease forwards}
+.dmgraph .pt{transform-box:fill-box;transform-origin:center;animation:dmpop .45s ease both}
+.dmgraph .sh{opacity:0;transition:opacity .8s ease}
+.dmgraph .sh.on{opacity:.22}
+@media (prefers-reduced-motion:reduce){.dmshow{transition:none}.dmgraph .ln,.dmgraph .pt{animation:none;stroke-dashoffset:0}}
+@media (max-width:560px){.dmstage{min-height:360px;padding:18px 14px 22px}}
