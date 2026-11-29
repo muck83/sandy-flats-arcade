@@ -4,7 +4,8 @@
    A right answer is a paint drop. A drop paints ONE tile for your team, and you choose where:
    - any empty tile;
    - a rival's tile, but only when at least 3 of your team's tiles touch it (so: connect to defend, surround to flip,
-     and drop a tile in a rival's way to block);
+     and drop a tile in a rival's way to block). Once the map is FULL (no empty tile left outside the landmarks) one
+     touching tile is enough, and a team with no tiles left may repaint any rival tile, so nobody is stuck holding paint;
    - a landmark ★ (the Fair, the School, the Pond…) is worth 3 and can never be flipped, but it takes TWO DIFFERENT
      teammates: one starts it, another one finishes it. Teams have to talk.
    Score: 1 per tile, 3 per landmark, +3 once every teammate has painted (FULL CREW). In the last minute every right
@@ -73,6 +74,14 @@
   }
   function lmOf(bi, nt) { return geo(bi).lmAll.slice(0, Math.min(5, nt + 1)); }
   function touching(G, own, tile, v) { var n = 0; G.nb[tile].forEach(function (j) { if (own[j] === v) n++; }); return n; }
+  // how many of team v's tiles must touch a rival tile to flip it: FLIP while empty tiles are left; once the map is full,
+  // 1 (or 0 for a team that has no ordinary tile left), so every team can still use its paint
+  function mapFull(G, own, lm) { for (var i = 0; i < G.n; i++) if (!own[i] && lm.indexOf(i) < 0) return false; return true; }
+  function flipNeed(G, own, lm, v) {
+    if (!mapFull(G, own, lm)) return FLIP;
+    for (var i = 0; i < G.n; i++) if (own[i] === v && lm.indexOf(i) < 0) return 1;
+    return 0;
+  }
   function chain(G, own, v) {
     var seen = {}, best = 0;
     for (var i = 0; i < G.n; i++) {
@@ -250,7 +259,7 @@
     if (li >= 0) { if (v) return ''; var half = (b.halves[li] || 0) >> V.t & 1; if (ST.lm.indexOf(i) >= 0) return ''; return half ? 'finish' : members(b, V.t).length < 2 ? 'finish' : openStart() >= 0 ? '' : 'start'; }
     if (!v) return 'empty';
     if (v === me) return '';
-    return touching(V.G, own, i, me) >= FLIP ? 'flip' : '';
+    return touching(V.G, own, i, me) >= flipNeed(V.G, own, b.lm, me) ? 'flip' : '';
   }
   // a landmark I started that still waits for a teammate (one at a time)
   function openStart() { var b = V.b, out = -1; ST.lm.forEach(function (tile) { if (!b.own[tile]) out = tile; }); return out; }
@@ -327,7 +336,7 @@
     if (!V || V.b.state !== 1) return;
     var k = canPaint(i);
     if (!k) {
-      var b = V.b, own = ownView(), v = own[i], why = V.me < 0 ? 'Finding you a team… one moment.' : myDrops() < 1 ? 'Answer a question to earn a paint drop first.' : b.lm.indexOf(i) >= 0 ? (v ? 'That landmark is taken for good.' : ST.lm.indexOf(i) >= 0 ? 'You started this one: it takes a DIFFERENT teammate to finish it. Go and tell them!' : 'You already have a landmark waiting for a teammate (' + LMS[b.lm.indexOf(openStart())].n + '). Get that one finished first.') : v === V.t + 1 ? 'That one is already yours.' : 'To flip a rival tile, ' + FLIP + ' of your team\'s tiles must touch it.';
+      var b = V.b, own = ownView(), v = own[i], why = V.me < 0 ? 'Finding you a team… one moment.' : myDrops() < 1 ? 'Answer a question to earn a paint drop first.' : b.lm.indexOf(i) >= 0 ? (v ? 'That landmark is taken for good.' : ST.lm.indexOf(i) >= 0 ? 'You started this one: it takes a DIFFERENT teammate to finish it. Go and tell them!' : 'You already have a landmark waiting for a teammate (' + LMS[b.lm.indexOf(openStart())].n + '). Get that one finished first.') : v === V.t + 1 ? 'That one is already yours.' : mapFull(V.G, own, b.lm) ? 'The map is full: flip a rival tile that touches one of your team\'s tiles.' : 'To flip a rival tile, ' + FLIP + ' of your team\'s tiles must touch it.';
       SFA.toast(why, 2600); return;
     }
     if (V.sel === i) return paint(i);   // a second tap on the same tile paints it
@@ -462,7 +471,7 @@
       hf[t] = sid; ev(K, { k: 'h', a: K.idx[sid], b: li }); return true;
     }
     if (own === t + 1) return false;
-    if (own) { if (touching(G, K.own, tile, t + 1) < FLIP) return false; K.flips[t]++; }
+    if (own) { if (touching(G, K.own, tile, t + 1) < flipNeed(G, K.own, lm, t + 1)) return false; K.flips[t]++; }
     K.own[tile] = t + 1; return true;
   }
   // fresh paint: a first tile also paints the empty neighbour that touches the most of the team's tiles (or the nearest empty tile)
