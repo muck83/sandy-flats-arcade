@@ -51,6 +51,13 @@ h3{font:700 18px/1.25 'Atkinson Hyperlegible';margin:0}
 .pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .pill{display:inline-flex;align-items:center;gap:6px;font:700 14px 'Atkinson Hyperlegible';padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap}
 .pill:hover{border-color:var(--teal)}
+.dinner{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:8px}
+.dinner summary{cursor:pointer;font-weight:700;color:var(--teal);font-size:15px;list-style-position:inside}
+.dinner ol{list-style:none;margin:10px 0 2px;padding:0;display:grid;gap:10px}
+.dinner li{display:grid;gap:3px;padding:10px 12px;border-radius:10px;background:#F7F8F6}
+.dinner .lvl{justify-self:start;font:700 11px 'Atkinson Hyperlegible';letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.lvl.em{background:#E7EEF7;color:#2B5B8F}.lvl.dv{background:var(--teal2);color:var(--teal)}.lvl.dp{background:var(--amber2);color:var(--amber)}
+.dinner .lf{font-size:15px;color:var(--muted)}
 .pill.key{background:var(--teal2);border-color:#B5D9D4;color:var(--teal)}
 .pill .mk{width:18px;height:18px;border-radius:50%;border:2px solid #B8C0BA;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
 .pill.ok{background:var(--ok2);border-color:#9FD4B0;color:#0F5A2B}
@@ -62,7 +69,7 @@ h3{font:700 18px/1.25 'Atkinson Hyperlegible';margin:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--muted);margin-bottom:10px}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 @media (max-width:640px){.les{grid-template-columns:1fr}.pills{justify-content:flex-start}}
-@media print{.top{background:#fff;color:var(--ink);border-bottom:3px solid var(--teal)}.who form,.tabs,.btn{display:none}.card,.les,.tile{box-shadow:none;break-inside:avoid}body{background:#fff}#u3,#u4{display:flex!important}}
+@media print{.dinner{display:block}.dinner ol{display:grid}.top{background:#fff;color:var(--ink);border-bottom:3px solid var(--teal)}.who form,.tabs,.btn{display:none}.card,.les,.tile{box-shadow:none;break-inside:avoid}body{background:#fff}#u3,#u4{display:flex!important}}
 </style>
 </head><body>
 <header class="top"><div class="wrap">
@@ -91,6 +98,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   <h2>For families: how to help</h2>
   <div class="help">
     <div class="card"><h3>Check the ticks each week</h3><p>Open this page with your child. Each lesson should end with three green ticks: video, notes and homework.</p></div>
+    <div class="card"><h3>🍽️ Talk about it at dinner</h3><p>Each lesson has three questions to ask: Emerging (the basics), Developed (use it) and Deep (explain why). Each one says what a good answer sounds like.</p></div>
     <div class="card"><h3>Ask for the big idea</h3><p>After the video, ask "What was the one idea today?" Each video ends with it on screen. Explaining it out loud helps it stick.</p></div>
     <div class="card"><h3>Check the notes together</h3><p>The notes are done on paper. Ask to see them, then open 📗 Completed notes for that lesson and compare. Every blank should be filled and the steps shown.</p></div>
     <div class="card"><h3>Stuck is normal</h3><p>Rewatch the video, use the hints in the investigation, or replay a homework level. Then ask the teacher in class or on Toddle.</p></div>
@@ -106,6 +114,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
 <script src="sfa-pathway.js?v=20261129a"></script>
+<script src="family-questions.js?v=20261129a"></script>
 <script>
 (function () {
   'use strict';
@@ -183,6 +192,12 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
     el.innerHTML = head + '<div class="tiles">' + tile(t.done, t.n, 'lessons fully complete') + tile(t.watch, t.n, 'videos watched') + tile(t.work, t.n, 'notes and investigations done') + tile(t.hw, t.n * PW.HW_LEVELS, 'homework levels finished') + '</div>' + nextHtml;
   }
   function pill(ok, part, href, icon, text) { return '<a class="pill' + (ok ? ' ok' : part ? ' part' : '') + '" href="' + href + '"><span class="mk">' + (ok ? '✓' : part ? '◐' : '') + '</span>' + icon + ' ' + text + '</a>'; }
+  var LEVELS = [['Emerging', 'em'], ['Developed', 'dv'], ['Deep', 'dp']];
+  function dinner(k) {
+    var Q = (window.SFA_DINNER || {})[k]; if (!Q) return '';
+    return '<details class="dinner"><summary>🍽️ Dinner-table questions</summary><ol>' + Q.map(function (q, i) {
+      return '<li><span class="lvl ' + LEVELS[i][1] + '">' + LEVELS[i][0] + '</span><b>' + esc(q[0]) + '</b><span class="lf">Listen for: ' + esc(q[1]) + '</span></li>'; }).join('') + '</ol></details>';
+  }
   function drawUnits() {
     var tabs = document.getElementById('tabs'), box = document.getElementById('units'); tabs.innerHTML = ''; box.innerHTML = '';
     PW.UNITS.forEach(function (U) {
@@ -194,7 +209,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
         var row = document.createElement('div'); row.className = 'les' + (all ? ' done' : '');
         row.innerHTML = '<div><div class="no">Lesson ' + n + (all ? ' · complete' : '') + '</div><h3>' + esc(L[0]) + '</h3><div class="ic">I can ' + esc(L[1]) + '.</div></div>' +
           '<div class="pills">' + pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video') + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
-          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a></div>';
+          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a></div>' + dinner(PW.id(U.u, n));
         list.appendChild(row);
       });
       box.appendChild(list);
