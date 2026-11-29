@@ -1,0 +1,48 @@
+/* Demo: Unit 3 Lesson 1, Transformation Mystery. The key learning: compare a line with the parent function y = x;
+   "+ a number" shifts it up or down, "× a number" makes it steeper or flatter, a minus before x reflects (flips) it.
+   Context: the graphing app on the school laptops crashed and six lines lost their labels. */
+SFA_DEMO({
+  id: 'u3-01', unit: 3, lesson: 1, title: 'Transformation Mystery',
+  big: 'Compare every line with y = x. Adding a number shifts it up or down. Multiplying x changes the steepness. A minus before x flips it.',
+  scenes: [
+    { say: ['Today: a transformation mystery. We will see how a line changes when its equation changes.', 'The graphing app on the school laptops crashed. Six lines lost their labels. To put the labels back, we need to know how each equation moves its line.'],
+      show: [{ t: 'h', text: 'Transformation Mystery', sub: 'How does a line change when its equation changes?' }, { t: 'p', text: 'The app crashed. *Six lines* lost their labels. Can we match them?' }] },
+    { say: [['We start with the simplest line: *y = x*. The output is the same as the input.', 'We start with the simplest line: y equals x. The output is the same as the input.'],
+        ['It goes through the origin, 0 comma 0. So its y-intercept is 0.', 'It goes through the origin, 0 comma 0. So its y-intercept is 0.'],
+        ['It goes up 1 for every 1 to the right, to 2 comma 2. Its slope is 1.', 'It goes up 1 for every 1 to the right, to 2 comma 2. Its slope is 1.'],
+        ['We call y = x the *parent function*. Every other line today is a change of this one.', 'We call y equals x the parent function. Every other line today is a change of this one.']],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [1, 0], lab: 'y = x' }, { pt: [0, 0, '(0, 0)'] }, { pt: [2, 2, '(2, 2)'] }], side: '*Parent function:* y = x\nslope 1, y-intercept 0' }] },
+    { say: ['A *transformation* is a change that moves or reshapes a graph. There are three kinds today.',
+        'A *shift* slides the line up or down. The steepness stays the same.',
+        'A *stretch* makes the line steeper. A *compress* makes it flatter.',
+        'A *reflection* flips the line over, like a mirror.'],
+      show: [{ t: 'p', text: '*Transformation:* a change that moves or reshapes a graph.' }, { t: 'cols', items: [{ h: 'Shift', p: 'slide up or down\nsame steepness' }, { h: 'Stretch / compress', p: 'steeper / flatter' }, { h: 'Reflection', p: 'flip, like a mirror' }] }] },
+    { say: [['Worked example: how is *y = x + 2* different from y = x? First move: make a table for both.', 'Worked example: how is y equals x plus 2 different from y equals x? First move: make a table for both.'],
+        ['Put in x = 0. y = x gives 0, but y = x + 2 gives 2.', 'Put in x equals 0. y equals x gives 0, but y equals x plus 2 gives 2.'],
+        ['Put in 1: we get 3 instead of 1.', 'Put in 1: we get 3 instead of 1.'],
+        ['Put in 2: we get 4 instead of 2. Every output is 2 more.', 'Put in 2: we get 4 instead of 2. Every output is 2 more.'],
+        ['So the line starts 2 higher, with the same slope. That is a *shift up 2*.', 'So the line starts 2 higher, with the same slope. That is a shift up 2.']],
+      show: [{ t: 'table', head: ['x', '0', '1', '2'], rows: [['y = x', 0, 1, 2], ['y = x + 2', 2, 3, 4]], hl: [[1, 1], [1, 2], [1, 3]] },
+        { t: 'p', text: 'Every output is *2 more* → *shift up 2*. Same slope.' }] },
+    { say: [['Here is the picture. The grey line is the parent, y = x.', 'Here is the picture. The grey line is the parent, y equals x.'],
+        ['y = x + 2 is the same line, slid up 2. It crosses the y-axis at 2.', 'y equals x plus 2 is the same line, slid up 2. It crosses the y-axis at 2.'],
+        ['y = x − 3 is slid down 3. It crosses the y-axis at −3.', 'y equals x minus 3 is slid down 3. It crosses the y-axis at negative 3.'],
+        ['All three lines are parallel. Adding or subtracting a number only moves the line up or down.', 'All three lines are parallel. Adding or subtracting a number only moves the line up or down.']],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [1, 0], dash: true, col: '#55505F', lab: 'y = x', labAt: 3 }, { line: [1, 2], col: '#0E6B70', lab: 'y = x + 2', labAt: -5 }, { line: [1, -3], col: '#C2410C', lab: 'y = x − 3', labAt: 0.6 }],
+        side: '*+ a number:* shift up\n*− a number:* shift down\nSame slope: parallel lines.' }] },
+    { say: [['Now multiply x. The grey line is y = x again.', 'Now multiply x. The grey line is y equals x again.'],
+        ['y = 3x goes up 3 for every 1 to the right. It is steeper: a *stretch*.', 'y equals 3 x goes up 3 for every 1 to the right. It is steeper: a stretch.'],
+        ['y = ½x goes up only one half for every 1 to the right. It is flatter: a *compress*.', 'y equals one half x goes up only one half for every 1 to the right. It is flatter: a compress.'],
+        ['y = −x goes down as x goes up. It is y = x flipped, like a mirror: a *reflection*.', 'y equals negative x goes down as x goes up. It is y equals x flipped, like a mirror: a reflection.']],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [1, 0], dash: true, col: '#55505F', lab: 'y = x', labAt: 4.2 }, { line: [3, 0], col: '#0E6B70', lab: 'y = 3x', labAt: 1.6 }, { line: [0.5, 0], col: '#6D3FB3', lab: 'y = ½x', labAt: 4 }, { line: [-1, 0], col: '#C2410C', lab: 'y = −x', labAt: 3 }],
+        side: '*× more than 1:* steeper\n*× 0 to 1:* flatter\n*minus before x:* flipped\nAll go through (0, 0).' }] },
+    { say: [['Watch out: *y = x + 3* and *y = 3x* look similar, but they do different things.', 'Watch out: y equals x plus 3 and y equals 3 x look similar, but they do different things.'],
+        ['Plus 3 moves the line up 3. The steepness does not change.', 'Plus 3 moves the line up 3. The steepness does not change.'],
+        ['Times 3 makes the line steeper. It still goes through 0 comma 0.', 'Times 3 makes the line steeper. It still goes through 0 comma 0.']],
+      show: [{ t: 'p', text: 'Watch out: *y = x + 3* is not the same as *y = 3x*.' }, { t: 'cols', items: [{ h: 'y = x + 3', p: 'shift up 3\nsame slope, starts at 3' }, { h: 'y = 3x', p: 'stretch: steeper\nstill through (0, 0)' }] }] },
+    { say: [['Your turn. Pause and try it. Compare each line with y = x. What changed?', 'Your turn. Pause and try it. Compare each line with y equals x. What changed?']], pause: true,
+      show: [{ t: 'check', q: 'Compare with *y = x*: a) *y = x − 5*  b) *y = 4x*  c) *y = −x*', a: 'a) Shift down 5 (crosses the y-axis at −5, same slope). b) Stretch: 4 times as steep, still through (0, 0). c) Reflection: flipped, it goes down from left to right.' }] },
+    { say: [['Remember: always compare with y = x. Plus a number shifts the line. Times a number changes the steepness. A minus before x flips it.', 'Remember: always compare with y equals x. Plus a number shifts the line. Times a number changes the steepness. A minus before x flips it.']],
+      show: [{ t: 'big', text: '*+ number:* shift. *× number:* steeper or flatter. *−x:* flip.' }] }
+  ]
+});

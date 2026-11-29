@@ -1,0 +1,55 @@
+/* Demo: Unit 4 Lesson 10, Elimination, Part 2. The key learning: when nothing cancels, multiply one or both equations
+   (every term, both sides) to make opposite or equal coefficients, then add or subtract; aim for the least common
+   multiple; check in the original equations. Context: the school Spy Club's secret code systems. */
+SFA_DEMO({
+  id: 'u4-10', unit: 4, lesson: 10, title: 'Elimination, Part 2',
+  big: 'If nothing cancels, multiply one or both equations first. Make opposites (add) or the same (subtract). Then eliminate.',
+  scenes: [
+    { say: ['Today: elimination, part 2. What do we do when nothing cancels?',
+        'The school Spy Club hides a letter in each system. To find the letter, you must solve the system.'],
+      show: [{ t: 'h', text: 'Elimination, Part 2', sub: 'Multiply first, then eliminate' }, { t: 'p', text: 'Spy Club: each system hides a letter. But *nothing cancels yet*.' }] },
+    { say: ['The big idea: if nothing cancels, multiply first.',
+        ['Look for a coefficient that goes into the other one. y and 2y: multiply by 2.', 'Look for a coefficient that goes into the other one. y and 2 y: multiply by 2.'],
+        ['3y and negative y: multiply by 3. That makes negative 3y.', '3 y and negative y: multiply by 3. That makes negative 3 y.'],
+        ['No number fits? Multiply both equations. 2x and 3x can both become 6x. 6 is the least common multiple.', 'No number fits? Multiply both equations. 2 x and 3 x can both become 6 x. 6 is the least common multiple.']],
+      show: [{ t: 'big', text: 'Nothing cancels? *Multiply first.*' },
+        { t: 'cols', items: [{ h: 'y and 2y', p: 'multiply by 2' }, { h: '3y and −y', p: 'multiply by 3 → −3y' }, { h: '2x and 3x', p: 'multiply both → 6x (LCM)' }] }] },
+    { say: [['Solve *2x + 3y = 12* and *5x − y = 13*. Nothing cancels yet.', 'Solve 2 x plus 3 y equals 12, and 5 x minus y equals 13. Nothing cancels yet.'],
+        ['We have 3y and negative y. Multiply all of equation 2 by 3: 15x − 3y = 39.', 'We have 3 y and negative y. Multiply all of equation 2 by 3: 15 x minus 3 y equals 39.'],
+        ['Now 3y and negative 3y are opposites. Add the equations: 17x = 51. Divide by 17: x = 3.', 'Now 3 y and negative 3 y are opposites. Add the equations: 17 x equals 51. Divide by 17: x equals 3.'],
+        ['Put 3 into 5x − y = 13: 15 − y = 13, so y = 2.', 'Put 3 into 5 x minus y equals 13: 15 minus y equals 13, so y equals 2.'],
+        ['Check in the original equation 1: 6 + 6 = 12. The answer is (3, 2).', 'Check in the original equation 1: 6 plus 6 equals 12. The answer is 3 comma 2.']],
+      show: [{ t: 'moves', start: '2x + 3y = 12 and 5x − y = 13', rows: [
+          ['Multiply equation 2 by 3', '15x − 3y = 39'],
+          ['Add it to equation 1, divide by 17', '17x = 51, so x = 3'],
+          ['Put 3 in 5x − y = 13', '15 − y = 13, so y = 2'],
+          ['Check in 2x + 3y = 12', '6 + 6 = 12 ✓ → (3, 2)']] }] },
+    { say: ['Watch out! Multiply every term, on both sides.',
+        ['A common mistake is to forget the number: 15x − 3y = 13. That equation is not true any more.', 'A common mistake is to forget the number: 15 x minus 3 y equals 13. That equation is not true any more.'],
+        ['Multiply the 13 too: 15x − 3y = 39. Now it stays true, like a balance.', 'Multiply the 13 too: 15 x minus 3 y equals 39. Now it stays true, like a balance.']],
+      show: [{ t: 'p', text: '*Watch out:* multiply *every* term, on *both* sides.' },
+        { t: 'cols', items: [{ h: '✗ Forgot the number', p: '3 × (5x − y = 13)\n15x − 3y = 13' }, { h: '✓ Every term', p: '3 × (5x − y = 13)\n15x − 3y = 39' }] }] },
+    { say: [['Now a harder one: *3x + 4y = 10* and *2x + 3y = 7*. No number fits.', 'Now a harder one: 3 x plus 4 y equals 10, and 2 x plus 3 y equals 7. No number fits.'],
+        ['Let\'s cancel x. The least common multiple of 3 and 2 is 6. Multiply equation 1 by 2: 6x + 8y = 20.', 'Let\'s cancel x. The least common multiple of 3 and 2 is 6. Multiply equation 1 by 2: 6 x plus 8 y equals 20.'],
+        ['Multiply equation 2 by 3: 6x + 9y = 21.', 'Multiply equation 2 by 3: 6 x plus 9 y equals 21.'],
+        ['Both have 6x: the same. So subtract. 9y take away 8y is y. 21 take away 20 is 1. So y = 1.', 'Both have 6 x: the same. So subtract. 9 y take away 8 y is y. 21 take away 20 is 1. So y equals 1.'],
+        ['Put 1 into 3x + 4y = 10: 3x + 4 = 10, so 3x = 6 and x = 2. The answer is (2, 1).', 'Put 1 into 3 x plus 4 y equals 10: 3 x plus 4 equals 10, so 3 x equals 6, and x equals 2. The answer is 2 comma 1.'],
+        ['Check in the original equation 2: 4 + 3 = 7. It works.', 'Check in the original equation 2: 4 plus 3 equals 7. It works.']],
+      show: [{ t: 'moves', start: '3x + 4y = 10 and 2x + 3y = 7', rows: [
+          ['Multiply equation 1 by 2', '6x + 8y = 20'],
+          ['Multiply equation 2 by 3', '6x + 9y = 21'],
+          ['Same 6x: subtract (eq 2 − eq 1)', 'y = 1'],
+          ['Put 1 in 3x + 4y = 10', '3x = 6, so x = 2 → (2, 1)']] },
+        { t: 'p', text: 'Check in 2x + 3y = 7: 4 + 3 = 7 ✓' }] },
+    { say: ['You can cancel x or y. Both roads give the same answer.',
+        ['To cancel y here, you would make 12y and 12y: multiply by 3 and by 4. Bigger numbers.', 'To cancel y here, you would make 12 y and 12 y: multiply by 3 and by 4. Bigger numbers.'],
+        'So look first, and pick the letter with the smaller numbers.'],
+      show: [{ t: 'p', text: 'Cancel *x* or cancel *y*?' },
+        { t: 'cols', items: [{ h: 'Cancel y', p: '4y and 3y → 12y\n× 3 and × 4: bigger numbers' }, { h: 'Cancel x ✓', p: '3x and 2x → 6x\n× 2 and × 3: smaller numbers' }] }] },
+    { say: [['Your turn. Pause and try it. Write your multiply move first, then solve and check.', 'Your turn. Pause and try it. Write your multiply move first, then solve and check.']], pause: true,
+      show: [{ t: 'check', q: '*x + 4y = 6* and *3x + 2y = 8*\nWhat do you multiply by? Then solve.',
+        a: 'Multiply equation 2 by 2: 6x + 4y = 16. Same 4y: subtract equation 1. 5x = 10, so x = 2. Then 2 + 4y = 6, so y = 1. Answer (2, 1). Check: 6 + 2 = 8 ✓.\n(Or multiply equation 1 by 3: 3x + 12y = 18. Subtract equation 2: 10y = 10. Same answer.)' }] },
+    { say: ['Remember: if nothing cancels, multiply one or both equations first. Multiply every term. Then add or subtract, and check in the original equations.'],
+      show: [{ t: 'big', text: 'Nothing cancels? *Multiply* every term first.\nThen add or subtract.' }] }
+  ]
+});

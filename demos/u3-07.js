@@ -1,0 +1,47 @@
+/* Demo: Unit 3 Lesson 7, Build a Linear Model. The key learning: find the rate of change m ("each", "per") and the initial
+   value b (the output when x = 0: "fee", "start") from words, a table, two points or a graph; write y = mx + b and say what
+   m and b mean, with units. Context: a bike rental, a gym (350 SAR after 2 months, 650 SAR after 5), a graph. */
+SFA_DEMO({
+  id: 'u3-07', unit: 3, lesson: 7, title: 'Build a Linear Model',
+  big: 'A linear model is y = mx + b. m is the rate: the "per" number. b is the start: the output when x = 0.',
+  scenes: [
+    { say: ['Today: build a linear model. A model is a rule that describes a real situation.', ['We will find two numbers, the rate and the start, and write y = mx + b. We can find them from words, a table, two points or a graph.', 'We will find two numbers, the rate and the start, and write y equals m x plus b. We can find them from words, a table, two points or a graph.']],
+      show: [{ t: 'h', text: 'Build a Linear Model', sub: 'Find m and b, then write y = mx + b' }, { t: 'p', text: 'From *words*, a *table*, *two points* or a *graph*.' }] },
+    { say: [['*m* is the *rate of change*: change in y divided by change in x. Words like "each" or "per" tell you the rate.', 'm is the rate of change: change in y divided by change in x. Words like each or per tell you the rate.'],
+        ['*b* is the *initial value*: the output when x is 0. On a graph, it is the y-intercept. Words like "fee" or "start" tell you b.', 'b is the initial value: the output when x is 0. On a graph, it is the y-intercept. Words like fee or start tell you b.'],
+        ['Always give units. The rate is "SAR per month". The start is just "SAR".', 'Always give units. The rate is riyals per month. The start is just riyals.']],
+      show: [{ t: 'cols', items: [{ h: 'm = rate of change', p: 'change in y ÷ change in x\n"each", "per"' }, { h: 'b = initial value', p: 'output when x = 0\n"fee", "start"' }] }, { t: 'p', text: 'Give units: m in *SAR per month*, b in *SAR*.' }] },
+    { say: [['From words. A bike rental costs 20 SAR to start, plus 8 SAR per hour.', 'From words. A bike rental costs 20 riyals to start, plus 8 riyals per hour.'],
+        ['First move: find the "per" number. That is the rate: m = 8 SAR per hour.', 'First move: find the per number. That is the rate: m equals 8 riyals per hour.'],
+        ['Next: find the start. You pay 20 SAR at 0 hours: b = 20 SAR.', 'Next: find the start. You pay 20 riyals at 0 hours: b equals 20 riyals.'],
+        ['Write the model: C = 8h + 20. The rate goes with the h.', 'Write the model: C equals 8 h plus 20. The rate goes with the h.']],
+      show: [{ t: 'moves', start: '20 SAR to start, 8 SAR per hour', rows: [['Find the "per" number (the rate)', 'm = 8 SAR per hour'], ['Find the start (at 0 hours)', 'b = 20 SAR'], ['Write y = mx + b', '*C = 8h + 20*']] }] },
+    { say: ['From a table. x goes 0, 2, 4, 6. y goes 12, 18, 24, 30.',
+        ['The start is easy: when x is 0, y is 12. So b = 12.', 'The start is easy: when x is 0, y is 12. So b equals 12.'],
+        ['For the rate, be careful. y goes up 6, but x goes up 2. So m = 6 ÷ 2 = 3.', 'For the rate, be careful. y goes up 6, but x goes up 2. So m equals 6 divided by 2, which is 3.'],
+        ['The model is y = 3x + 12.', 'The model is y equals 3 x plus 12.']],
+      show: [{ t: 'table', head: ['x', '0', '2', '4', '6'], rows: [['y', 12, 18, 24, 30]], hl: [[0, 1]] },
+        { t: 'eq', lines: [['m = 6 ÷ 2 = 3', 'y up 6, x up 2'], ['y = 3x + 12', 'm = 3, b = 12']] }] },
+    { say: [['From two points. After 2 months at a gym, Omar has paid 350 SAR. After 5 months, he has paid 650 SAR.', 'From two points. After 2 months at a gym, Omar has paid 350 riyals. After 5 months, he has paid 650 riyals.'],
+        ['First move: find the change in y and the change in x. 650 minus 350 is 300 SAR. 5 minus 2 is 3 months.', 'First move: find the change in y and the change in x. 650 minus 350 is 300 riyals. 5 minus 2 is 3 months.'],
+        ['Divide to get the rate: 300 ÷ 3 = 100 SAR per month.', 'Divide to get the rate: 300 divided by 3 is 100 riyals per month.'],
+        ['Work back to 0 months to get b. Go back 2 months from 350: 350 minus 2 times 100 is 150 SAR.', 'Work back to 0 months to get b. Go back 2 months from 350: 350 minus 2 times 100 is 150 riyals.'],
+        ['Write the model: C = 100n + 150, where n is the number of months. 100 SAR each month, and 150 SAR to join.', 'Write the model: C equals 100 n plus 150, where n is the number of months. 100 riyals each month, and 150 riyals to join.']],
+      show: [{ t: 'moves', start: '2 months → 350 SAR, 5 months → 650 SAR', rows: [['Find the change in y and in x', '650 − 350 = 300 SAR, 5 − 2 = 3 months'], ['Divide to get the rate m', '300 ÷ 3 = 100 SAR per month'], ['Work back to x = 0 to get b', '350 − 2 × 100 = 150 SAR'], ['Write the model, say what it means', '*C = 100n + 150*: 100 SAR each month, 150 SAR to join']] }] },
+    { say: ['From a graph. Here is a line.',
+        ['Where does it cross the y-axis? At 0 comma 3. So b = 3.', 'Where does it cross the y-axis? At 0 comma 3. So b equals 3.'],
+        ['Now go 1 step right, to 1 comma 5. The line went up 2. So m = 2.', 'Now go 1 step right, to 1 comma 5. The line went up 2. So m equals 2.'],
+        ['The model is y = 2x + 3.', 'The model is y equals 2 x plus 3.']],
+      show: [{ t: 'graph', range: [0, 10], x: 'x', y: 'y', items: [{ line: [2, 3] }, { pt: [0, 3, 'b = 3'] }, { pt: [1, 5, '(1, 5)'] }], side: 'Crosses the y-axis at *3*: b = 3\n1 right, 2 up: m = 2\n*y = 2x + 3*' }] },
+    { say: [['Watch out: do not swap m and b. The gym model is C = 100n + 150, not C = 150n + 100.', 'Watch out: do not swap m and b. The gym model is C equals 100 n plus 150, not C equals 150 n plus 100.'],
+        ['The rate, 100, goes with n. It means 100 SAR for each month.', 'The rate, 100, goes with n. It means 100 riyals for each month.'],
+        ['The start, 150, is on its own. You pay it once, even at 0 months.', 'The start, 150, is on its own. You pay it once, even at 0 months.'],
+        ['Test it: put in n = 5. 100 times 5 plus 150 is 650. It matches the bill.', 'Test it: put in n equals 5. 100 times 5 plus 150 is 650. It matches the bill.']],
+      show: [{ t: 'p', text: 'Watch out: *C = 100n + 150*, not C = 150n + 100.' }, { t: 'cols', items: [{ h: '100 (m)', p: 'goes with n\n100 SAR per month' }, { h: '150 (b)', p: 'on its own\n150 SAR once, to join' }] },
+        { t: 'eq', lines: [['Test n = 5: 100 × 5 + 150 = 650 ✓', 'matches the bill']] }] },
+    { say: ['Your turn. Pause and try it. Build the model from two points, and say what m and b mean.'], pause: true,
+      show: [{ t: 'check', q: 'A plant is *8 cm* tall after *2 weeks*, and *14 cm* after *5 weeks*. Find m and b, then write the model.', a: 'm = (14 − 8) ÷ (5 − 2) = 6 ÷ 3 = 2 cm per week. b = 8 − 2 × 2 = 4 cm. Model: h = 2w + 4. It grows 2 cm each week, and it was 4 cm tall at the start.' }] },
+    { say: ['Remember: m is the rate, the per number. b is the start, the value when x is 0. Put them together as y equals m x plus b, and give units.'],
+      show: [{ t: 'big', text: '*y = mx + b*: m = rate ("per"), b = start (x = 0).' }] }
+  ]
+});

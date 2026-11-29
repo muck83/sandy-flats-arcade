@@ -11,7 +11,7 @@
 .dmstage .sub{font-size:clamp(16px,2.4vw,20px);color:#4b4658;margin:0}
 .dmbig{font:800 clamp(24px,4.4vw,40px)/1.2 var(--ui);text-align:center;margin:40px auto 0;max-width:22ch}
 .dmbig b,.dmstage b{color:#0E6B70}
-.dmblk{margin-top:14px}
+.dmblk{margin-top:14px;max-width:100%;overflow-x:auto}
 .dmeq{display:flex;flex-direction:column;gap:8px;font:600 clamp(20px,3.4vw,30px)/1.25 var(--mono)}
 .dmeq .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
 .dmeq .nt{font:600 clamp(13px,2vw,16px)/1.3 var(--ui);color:#0E6B70;background:#E2F2EF;border-radius:8px;padding:3px 10px}
@@ -52,4 +52,4 @@
 .dmgraph .sh{opacity:0;transition:opacity .8s ease}
 .dmgraph .sh.on{opacity:.22}
 @media (prefers-reduced-motion:reduce){.dmshow{transition:none}.dmgraph .ln,.dmgraph .pt{animation:none;stroke-dashoffset:0}}
-@media (max-width:560px){.dmstage{min-height:360px;padding:18px 14px 22px}}
+@media (max-width:560px){.dmstage{min-height:360px;padding:18px 12px 22px}.dmtab{font-size:15px}.dmtab th,.dmtab td{padding:5px 6px;min-width:1.6em}.dmmv th,.dmmv td{padding:6px 8px}}

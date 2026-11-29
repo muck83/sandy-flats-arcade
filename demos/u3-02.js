@@ -1,0 +1,48 @@
+/* Demo: Unit 3 Lesson 2, Function Machines. The key learning: a function gives each input exactly one output; inputs may
+   share an output, but one input with two outputs is not a function; machine, table, mapping and ordered pairs all show it.
+   Context: the cafeteria snack machine (button → snack), turned around (price → snack). */
+SFA_DEMO({
+  id: 'u3-02', unit: 3, lesson: 2, title: 'Function Machines',
+  big: 'A function gives each input exactly one output. Inputs can share an output. One input with two outputs is not a function.',
+  scenes: [
+    { say: ['Today: function machines. What makes a rule a function?', 'Think of the snack machine in the cafeteria. You press a button: that is the *input*. A snack comes out: that is the *output*.'],
+      show: [{ t: 'h', text: 'Function Machines', sub: 'Input → rule → output' }, { t: 'p', text: 'Snack machine: *button* (input) → *snack* (output).' }] },
+    { say: ['Here is the big idea. A *function* is a rule that gives each input *exactly one* output.',
+        'Different inputs can give the same output. That is still a function.',
+        'But if one input gives two different outputs, it is *not* a function.'],
+      show: [{ t: 'big', text: 'Function: each input → *exactly one* output.' }, { t: 'cols', items: [{ h: 'Fine ✓', p: 'Two inputs share one output.\nA1 → water, A2 → water' }, { h: 'Not a function ✗', p: 'One input has two outputs.\nB2 → laban AND juice' }] }] },
+    { say: [['We can show one function in four ways. The rule is: times 2, then add 1.', 'We can show one function in four ways. The rule is: times 2, then add 1.'],
+        ['As a machine: put in 2. 2 times 2 is 4, plus 1 is 5. Out comes 5.', 'As a machine: put in 2. 2 times 2 is 4, plus 1 is 5. Out comes 5.'],
+        ['As a table: inputs 1, 2, 3 give outputs 3, 5, 7.', 'As a table: inputs 1, 2, 3 give outputs 3, 5, 7.'],
+        ['As a mapping: an arrow from each input to its output.', 'As a mapping: an arrow from each input to its output.'],
+        ['As ordered pairs: input first, then output. 1 comma 3, 2 comma 5, 3 comma 7.', 'As ordered pairs: input first, then output. 1 comma 3, 2 comma 5, 3 comma 7.']],
+      show: [{ t: 'p', text: 'Rule: *× 2, then + 1*' }, { t: 'cols', items: [{ h: 'Machine', p: '2 → [× 2, + 1] → 5' }, { h: 'Table', p: 'x: 1, 2, 3\ny: 3, 5, 7' }, { h: 'Mapping', p: '1 → 3\n2 → 5\n3 → 7' }, { h: 'Ordered pairs', p: '(1, 3), (2, 5), (3, 7)' }] }] },
+    { say: [['Back to the snack machine. Is *button → snack* a function? Here is the machine.', 'Back to the snack machine. Is button to snack a function? Here is the machine.'],
+        'Button A2 gives juice.',
+        'Button B2 gives laban.',
+        ['Each button appears once, with one snack. So button → snack *is* a function.', 'Each button appears once, with one snack. So button to snack is a function.']],
+      show: [{ t: 'table', head: ['Button', 'Snack', 'Price'], rows: [['A1', 'water', '2 SAR'], ['A2', 'juice', '3 SAR'], ['B1', 'chips', '4 SAR'], ['B2', 'laban', '3 SAR'], ['C1', 'choc.', '5 SAR']], hl: [[1, 1], [3, 1]] },
+        { t: 'p', text: 'Each button → one snack: *function ✓*' }] },
+    { say: [['Now turn it around. The input is the *price*, and the output is the snack.', 'Now turn it around. The input is the price, and the output is the snack.'],
+        ['Look at 3 SAR. It is the price of juice.', 'Look at 3 riyals. It is the price of juice.'],
+        ['3 SAR is also the price of laban.', '3 riyals is also the price of laban.'],
+        ['So the input 3 SAR has two outputs: juice and laban.', 'So the input 3 riyals has two outputs: juice and laban.'],
+        ['Price → snack is *not* a function. Turning a function around can break it.', 'Price to snack is not a function. Turning a function around can break it.']],
+      show: [{ t: 'table', head: ['Price (input)', 'Snack (output)'], rows: [['2 SAR', 'water'], ['3 SAR', 'juice, laban'], ['4 SAR', 'chips'], ['5 SAR', 'choc.']], hl: [[1, 0], [1, 1]] },
+        { t: 'eq', lines: [['3 SAR → juice and laban', 'two outputs'], ['Not a function ✗', 'one input breaks it']] }] },
+    { say: [['Worked example. Is this set of pairs a function? 1 comma 4, 2 comma 6, 3 comma 8, 1 comma 9.', 'Worked example. Is this set of pairs a function? 1 comma 4, 2 comma 6, 3 comma 8, 1 comma 9.'],
+        'First move: list the inputs. They are the first numbers: 1, 2, 3, 1.',
+        'Next: look for a repeated input. Input 1 appears twice.',
+        'Then check its outputs. 1 goes to 4, and 1 also goes to 9. Two outputs.',
+        'Decide, and give the reason: not a function, because input 1 has two outputs.'],
+      show: [{ t: 'moves', start: '(1, 4), (2, 6), (3, 8), (1, 9)', rows: [['List the inputs (first numbers)', '1, 2, 3, 1'], ['Look for a repeated input', 'Input 1 appears twice.'], ['Check its outputs', '1 → 4 and 1 → 9: two outputs'], ['Decide and give the reason', '*Not a function*: input 1 has two outputs.']] }] },
+    { say: [['Watch out. Look at 2 comma 5, 3 comma 5, 4 comma 5. All the outputs are 5.', 'Watch out. Look at 2 comma 5, 3 comma 5, 4 comma 5. All the outputs are 5.'],
+        'Many students say "not a function". But check the inputs: 2, 3 and 4 are all different.',
+        'Each input has exactly one output. Sharing an output is fine. It *is* a function.'],
+      show: [{ t: 'p', text: 'Watch out: *(2, 5), (3, 5), (4, 5)*' }, { t: 'eq', lines: [['inputs: 2, 3, 4', 'all different'], ['Function ✓', 'sharing output 5 is fine']] }] },
+    { say: [['Your turn. Pause and try it. Function or not? Give the reason.', 'Your turn. Pause and try it. Function or not? Give the reason.']], pause: true,
+      show: [{ t: 'check', q: 'Function or not? a) *(1, 7), (2, 7), (3, 9)*  b) *(4, 1), (5, 2), (4, 3)*', a: 'a) Function: the inputs 1, 2, 3 are all different, so each has one output (1 and 2 sharing 7 is fine). b) Not a function: input 4 has two outputs, 1 and 3.' }] },
+    { say: [['Remember: a function gives each input exactly one output. To show a rule is not a function, find one input with two outputs.', 'Remember: a function gives each input exactly one output. To show a rule is not a function, find one input with two outputs.']],
+      show: [{ t: 'big', text: 'One input → *exactly one* output. Find one input with two outputs → *not* a function.' }] }
+  ]
+});

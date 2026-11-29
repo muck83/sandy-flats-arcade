@@ -17,6 +17,8 @@
        (row −1 is the header row)
      { t: 'graph', range: [lo, hi], x, y, items: [{ pt: [x, y, 'label'] } | { line: [m, b], dash, col, lab }
        | { vline: x } | { seg: [[x1, y1], [x2, y2]], col } | { shade: [m, b, 'above'|'below'] }], side: 'text beside it' }
+       Optional: yrange: [lo, hi] for a different y-axis (e.g. range [0, 10] km, yrange [0, 200] riyals); step / ystep for
+       the grid spacing (chosen automatically otherwise). dash: true draws a dashed line (strict inequality boundary).
      { t: 'cols', items: [{ h, p }] }           side-by-side boxes
      { t: 'check', q, a }                       "Your turn": a question with a Show answer button (use pause: true) */
 (function () {
@@ -48,38 +50,44 @@
   /* ---------- the board ---------- */
   function graph(b) {
     var r = b.range || [-6, 6], lo = r[0], hi = r[1], n = hi - lo, u = 360 / n, pad = 26, W = 360 + 2 * pad;
-    var X = function (x) { return pad + (x - lo) * u; }, Y = function (y) { return pad + (hi - y) * u; };
+    var yr = b.yrange || r, ylo = yr[0], yhi = yr[1], yn = yhi - ylo, uy = 360 / yn;
+    var X = function (x) { return pad + (x - lo) * u; }, Y = function (y) { return pad + (yhi - y) * uy; };
     var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W); svg.setAttribute('class', 'dmgraph'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', b.alt || 'A graph');
     function E(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
-    var defs = E('defs', {}), cp = E('clipPath', { id: 'dmclip' + (++uid) }, defs); E('rect', { x: X(lo), y: Y(hi), width: n * u, height: n * u }, cp);
-    var step = n > 14 ? 2 : 1;
-    for (var v = lo; v <= hi; v++) { E('line', { x1: X(v), y1: Y(lo), x2: X(v), y2: Y(hi), stroke: '#D8D0B6', 'stroke-width': 1 }); E('line', { x1: X(lo), y1: Y(v), x2: X(hi), y2: Y(v), stroke: '#D8D0B6', 'stroke-width': 1 }); }
-    var ax = Math.min(Math.max(0, lo), hi);
-    E('line', { x1: X(lo), y1: Y(ax), x2: X(hi), y2: Y(ax), stroke: '#1B1A22', 'stroke-width': 2.2 }); E('line', { x1: X(ax), y1: Y(lo), x2: X(ax), y2: Y(hi), stroke: '#1B1A22', 'stroke-width': 2.2 });
-    for (v = lo; v <= hi; v += step) if (v && v !== lo && v !== hi) { var t1 = E('text', { x: X(v), y: Y(ax) + 15, 'font-size': 11, 'text-anchor': 'middle', fill: '#55505F', 'font-family': 'IBM Plex Mono,monospace' }); t1.textContent = String(v).replace('-', '−'); var t2 = E('text', { x: X(ax) - 6, y: Y(v) + 4, 'font-size': 11, 'text-anchor': 'end', fill: '#55505F', 'font-family': 'IBM Plex Mono,monospace' }); t2.textContent = String(v).replace('-', '−'); }
+    var defs = E('defs', {}), cp = E('clipPath', { id: 'dmclip' + (++uid) }, defs); E('rect', { x: X(lo), y: Y(yhi), width: 360, height: 360 }, cp);
+    function nice(span, want) { var c = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]; for (var i = 0; i < c.length; i++) if (span / c[i] <= want) return c[i]; return c[c.length - 1]; }
+    var gx = b.step || nice(n, 20), gy = b.ystep || (b.yrange ? nice(yn, 20) : gx), lx = n / gx > 14 ? 2 * gx : gx, ly = yn / gy > 14 ? 2 * gy : gy;
+    function grid(a, s) { var o = []; for (var v = Math.ceil(a[0] / s) * s; v <= a[1] + 1e-9; v += s) o.push(+v.toFixed(6)); return o; }
+    grid(r, gx).forEach(function (v) { E('line', { x1: X(v), y1: Y(ylo), x2: X(v), y2: Y(yhi), stroke: '#D8D0B6', 'stroke-width': 1 }); });
+    grid(yr, gy).forEach(function (v) { E('line', { x1: X(lo), y1: Y(v), x2: X(hi), y2: Y(v), stroke: '#D8D0B6', 'stroke-width': 1 }); });
+    var ax = Math.min(Math.max(0, ylo), yhi), ay = Math.min(Math.max(0, lo), hi);
+    E('line', { x1: X(lo), y1: Y(ax), x2: X(hi), y2: Y(ax), stroke: '#1B1A22', 'stroke-width': 2.2 }); E('line', { x1: X(ay), y1: Y(ylo), x2: X(ay), y2: Y(yhi), stroke: '#1B1A22', 'stroke-width': 2.2 });
+    var TS = { 'font-size': 11, fill: '#55505F', 'font-family': 'IBM Plex Mono,monospace' };
+    function T(at, txt) { var o = {}; for (var k in TS) o[k] = TS[k]; for (k in at) o[k] = at[k]; E('text', o).textContent = String(txt).replace('-', '−'); }
+    grid(r, lx).forEach(function (v) { if (v && v !== lo && v !== hi) T({ x: X(v), y: Y(ax) + 15, 'text-anchor': 'middle' }, v); });
+    grid(yr, ly).forEach(function (v) { if (v && v !== ylo && v !== yhi) T({ x: X(ay) - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v); });
     if (b.x) { var tx = E('text', { x: X(hi) - 4, y: Y(ax) - 7, 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', fill: '#1B1A22' }); tx.textContent = b.x; }
-    if (b.y) { var ty = E('text', { x: X(ax) + 7, y: Y(hi) + 13, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }); ty.textContent = b.y; }
+    if (b.y) { var ty = E('text', { x: X(ay) + 7, y: Y(yhi) + 13, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }); ty.textContent = b.y; }
     var cols = ['#0E6B70', '#C2410C', '#6D3FB3', '#1B1A22'], li = 0, out = [];
     (b.items || []).forEach(function (it) {
-      var g = E('g', { 'clip-path': 'url(#' + cp.id + ')' }); g.style.display = 'none';
+      var g = E('g', {}), gc = E('g', { 'clip-path': 'url(#' + cp.id + ')' }, g); g.style.display = 'none';
       if (it.pt) {
-        g.removeAttribute('clip-path');
         E('circle', { cx: X(it.pt[0]), cy: Y(it.pt[1]), r: 6, fill: it.open ? '#F7F3E3' : '#1B1A22', stroke: '#1B1A22', 'stroke-width': 2.5, 'class': 'pt' }, g);
         if (it.pt[2]) { var lt = E('text', { x: X(it.pt[0]) + 9, y: Y(it.pt[1]) - 9, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }, g); lt.textContent = it.pt[2]; }
       } else if (it.line || it.seg || it.vline != null) {
         var c = it.col || cols[li++ % cols.length], p1, p2;
-        if (it.vline != null) { p1 = [it.vline, lo]; p2 = [it.vline, hi]; }
+        if (it.vline != null) { p1 = [it.vline, ylo]; p2 = [it.vline, yhi]; }
         else if (it.seg) { p1 = it.seg[0]; p2 = it.seg[1]; }
         else { var m = it.line[0], bb = it.line[1]; p1 = [lo, m * lo + bb]; p2 = [hi, m * hi + bb]; }
         var len = Math.hypot(X(p2[0]) - X(p1[0]), Y(p2[1]) - Y(p1[1]));
-        var ln = E('line', { x1: X(p1[0]), y1: Y(p1[1]), x2: X(p2[0]), y2: Y(p2[1]), stroke: c, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'class': 'ln' }, g);
+        var ln = E('line', { x1: X(p1[0]), y1: Y(p1[1]), x2: X(p2[0]), y2: Y(p2[1]), stroke: c, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'class': 'ln' }, gc);
         ln.style.setProperty('--len', len);
-        if (it.dash) { ln.setAttribute('stroke-dasharray', '9 7'); ln.style.animation = 'none'; ln.style.strokeDashoffset = '0'; }
-        if (it.lab) { var lx = it.labAt != null ? it.labAt : (it.line ? hi - 1.4 : p2[0]), ly = it.line ? it.line[0] * lx + it.line[1] : p2[1]; var tl = E('text', { x: X(lx) + 4, y: Y(ly) - 8, 'font-size': 14, 'font-weight': 700, fill: c }, g); tl.textContent = it.lab; tl.removeAttribute('clip-path'); }
+        if (it.dash) { ln.style.animation = 'none'; ln.style.strokeDasharray = '9 7'; ln.style.strokeDashoffset = '0'; }
+        if (it.lab) { var lx = it.labAt != null ? it.labAt : (it.line ? hi - 1.4 : p2[0]), ly = it.line ? it.line[0] * lx + it.line[1] : p2[1]; var tl = E('text', { x: X(lx) + 4, y: Y(ly) - 8, 'font-size': 14, 'font-weight': 700, fill: c }, g); tl.textContent = it.lab; }
       } else if (it.shade) {
-        var sm = it.shade[0], sb = it.shade[1], edge = it.shade[2] === 'above' ? hi + 50 : lo - 50;
-        E('polygon', { points: X(lo - 50) + ',' + Y(sm * (lo - 50) + sb) + ' ' + X(hi + 50) + ',' + Y(sm * (hi + 50) + sb) + ' ' + X(hi + 50) + ',' + Y(edge) + ' ' + X(lo - 50) + ',' + Y(edge), fill: it.col || '#0E6B70', 'class': 'sh' }, g);
+        var sm = it.shade[0], sb = it.shade[1], edge = it.shade[2] === 'above' ? yhi + 50 * yn : ylo - 50 * yn;
+        E('polygon', { points: X(lo - 5) + ',' + Y(sm * (lo - 5) + sb) + ' ' + X(hi + 5) + ',' + Y(sm * (hi + 5) + sb) + ' ' + X(hi + 5) + ',' + Y(edge) + ' ' + X(lo - 5) + ',' + Y(edge), fill: it.col || '#0E6B70', 'class': 'sh' }, gc);
       }
       out.push({ show: function () { g.style.display = ''; var s = g.querySelector('.sh'); if (s) requestAnimationFrame(function () { s.classList.add('on'); }); } });
     });
