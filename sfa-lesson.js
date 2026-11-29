@@ -1571,7 +1571,7 @@
     if ((isLive() || MODE === 'screen') && freshDuel(live) && !(MODE === 'student' && saving && !S.me)) duelAssets(function () { SFA_DUEL.sync(); });
   }
   // 🤼 Sumo Graphing (sfa-sumo.js): teams of two graph lines; every 30 s their work becomes a sumo bout on every screen
-  var SUMO_V = '20261121c', sumoLoading = null;
+  var SUMO_V = '20261129a', sumoLoading = null;
   function sumoAssets(cb) {
     if (window.SFA_SUMO) return cb();
     if (sumoLoading) { sumoLoading.push(cb); return; }
