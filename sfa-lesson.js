@@ -1618,7 +1618,7 @@
      The two "everyone is needed" games. Each loads sfa-crewkit.js first. Everything they need from this file is in this
      block, plus the one-line crew…() calls marked "crew games" (clashSync, the console's restore, fetchAnswers, liveObj,
      runningGame, lobbyBusy) and their two tiles in gamesTray. */
-  var CREW_V = '20261121c', crewLoading = {};
+  var CREW_V = '20261129a', crewLoading = {};
   var CREW = { aloft: { g: 'SFA_ALOFT', f: 'sfa-aloft.js', s: 'zups', id: 'zupid', st: 'zupst', q: 'zup', n: 'All Aboard' }, splash: { g: 'SFA_SPLASH', f: 'sfa-splash.js', s: 'zwets', id: 'zwetid', st: 'zwetst', q: 'zwet', n: 'Splash Squad' } };
   function crewAssets(k, cb) {
     var G = CREW[k];
