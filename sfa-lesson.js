@@ -1668,7 +1668,7 @@
     var r = H('div', 'row'); r.appendChild(len); r.appendChild(sb); box.appendChild(r);
   }
   // crew games: 🎨 Paint the Flats (sfa-paint.js) and 🔐 Goat Lock-In (sfa-lockin.js). Bump PAINT_V / LOCKIN_V when their files change.
-  var PAINT_V = '20261121b', LOCKIN_V = '20261121b';
+  var PAINT_V = '20261129a', LOCKIN_V = '20261121b';
   CREW.paint = { g: 'SFA_PAINT', f: 'sfa-paint.js', v: PAINT_V, s: 'zpts', id: 'zptid', st: 'zptst', q: 'zpt', n: 'Paint the Flats' };
   CREW.lockin = { g: 'SFA_LOCKIN', f: 'sfa-lockin.js', v: LOCKIN_V, s: 'zvlts', id: 'zvltid', st: 'zvltst', q: 'zvlt', n: 'Goat Lock-In' };
   function buildPaint(box) {
