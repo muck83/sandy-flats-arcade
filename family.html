@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grade 8 Math Pathway</title>
+<meta name="description" content="Grade 8 Math learning pathway: every lesson's video, notes and homework, with progress for students and families.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#F6F7F4;--card:#FFFFFF;--ink:#1D2125;--muted:#5C6670;--line:#DCE1DC;--teal:#0E6B70;--teal2:#E3F1EF;--amber:#A64B08;--amber2:#FBEBDD;--ok:#17803D;--ok2:#E2F4E7;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(20,40,40,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
+a{color:var(--teal)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px 60px}
+.top{background:var(--teal);color:#fff}
+.top .wrap{padding-top:28px;padding-bottom:30px}
+.kick{font:700 13px 'Atkinson Hyperlegible';letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0}
+h1{font:800 clamp(32px,6vw,52px)/1.02 'Bricolage Grotesque',sans-serif;margin:6px 0 10px;letter-spacing:-.01em}
+.top p.lede{max-width:62ch;margin:0;font-size:18px;opacity:.95}
+h2{font:800 clamp(22px,3.4vw,28px)/1.15 'Bricolage Grotesque',sans-serif;margin:34px 0 12px}
+h3{font:700 18px/1.25 'Atkinson Hyperlegible';margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}
+.who{margin-top:-22px;position:relative}
+.who form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.who input[type=text]{font:700 20px 'Atkinson Hyperlegible';letter-spacing:.18em;text-transform:uppercase;padding:9px 12px;width:11ch;border:2px solid var(--line);border-radius:10px}
+.who input[type=text]:focus{outline:none;border-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:700 16px 'Atkinson Hyperlegible';padding:10px 16px;border-radius:10px;border:2px solid var(--teal);background:var(--teal);color:#fff;text-decoration:none;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--teal)}
+.small{font-size:14px;color:var(--muted)}
+.msg{margin-top:8px;font-size:15px}
+.msg.err{color:#B42318}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .n{font:800 30px/1 'Bricolage Grotesque';color:var(--teal)}
+.tile .n small{font-size:16px;color:var(--muted);font-weight:600}
+.tile .l{font-size:14px;color:var(--muted);margin-top:4px}
+.bar{height:8px;border-radius:4px;background:#E8ECE8;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.next{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;border-left:6px solid var(--amber)}
+.next .t{font:800 20px/1.2 'Bricolage Grotesque'}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.step .num{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;background:var(--teal2);color:var(--teal);font:800 18px 'Bricolage Grotesque';margin-bottom:8px}
+.step p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.tabs button{font:700 16px 'Atkinson Hyperlegible';padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.lessons{display:flex;flex-direction:column;gap:10px}
+.les{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.les.done{border-color:#9FD4B0;background:linear-gradient(90deg,var(--ok2),#fff 40%)}
+.les .no{font:700 12px 'Atkinson Hyperlegible';letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.les.done .no{color:var(--ok)}
+.les .ic{font-size:15px;color:var(--muted);margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 14px 'Atkinson Hyperlegible';padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap}
+.pill:hover{border-color:var(--teal)}
+.pill .mk{width:18px;height:18px;border-radius:50%;border:2px solid #B8C0BA;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
+.pill.ok{background:var(--ok2);border-color:#9FD4B0;color:#0F5A2B}
+.pill.ok .mk{background:var(--ok);border-color:var(--ok);color:#fff}
+.pill.part{background:var(--amber2);border-color:#EBC39E;color:#7A3706}
+.pill.part .mk{border-color:var(--amber);color:var(--amber)}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
+.help .card p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--muted);margin-bottom:10px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+@media (max-width:640px){.les{grid-template-columns:1fr}.pills{justify-content:flex-start}}
+@media print{.top{background:#fff;color:var(--ink);border-bottom:3px solid var(--teal)}.who form,.tabs,.btn{display:none}.card,.les,.tile{box-shadow:none;break-inside:avoid}body{background:#fff}#u3,#u4{display:flex!important}}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <p class="kick">Grade 8 Math · Units 3 and 4</p>
+  <h1>Learning Pathway</h1>
+  <p class="lede">All the teaching from every lesson, in the same order as class. Students can learn or catch up at home, one lesson at a time. Families can see what has been done.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card who" id="who" aria-live="polite"></section>
+
+  <section id="summary"></section>
+
+  <h2>How each lesson works</h2>
+  <div class="steps3">
+    <div class="card step"><span class="num">1</span><h3>🎬 Watch the video</h3><p>A short narrated demo (about 4 minutes) teaches the key idea, step by step. It reads aloud, with captions. Pause to try the question at the end.</p></div>
+    <div class="card step"><span class="num">2</span><h3>📝 Notes and investigation</h3><p>Fill in the notes (about 5 minutes), then work through the investigation (about 25 minutes). Print the pages or work on paper from the screen.</p></div>
+    <div class="card step"><span class="num">3</span><h3>🎮 Homework game</h3><p>Five short levels (about 20 minutes). Each one walks through the math one move at a time. Right first time earns stars.</p></div>
+  </div>
+
+  <h2>Lessons</h2>
+  <div class="legend"><span>✓ done</span><span>◐ started</span><span>○ not yet</span><span>Tap any step to open it.</span></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="units"></div>
+
+  <h2>For families: how to help</h2>
+  <div class="help">
+    <div class="card"><h3>Check the ticks each week</h3><p>Open this page with your child. Each lesson should end with three green ticks: video, notes and homework.</p></div>
+    <div class="card"><h3>Ask for the big idea</h3><p>After the video, ask "What was the one idea today?" Each video ends with it on screen. Explaining it out loud helps it stick.</p></div>
+    <div class="card"><h3>Look at the paper work</h3><p>The notes and investigation are done on paper. Ask to see them. A finished page has every blank filled and the steps shown.</p></div>
+    <div class="card"><h3>Stuck is normal</h3><p>Rewatch the video, use the hints in the investigation, or replay a homework level. Then ask the teacher in class or on Toddle.</p></div>
+  </div>
+
+  <footer>
+    <p>Progress shows when your child signs in to Sandy Flats on their own device. With their student code, you can see it on any device. Keep the code private: it is also their sign-in.</p>
+    <p><a href="pathway.html">Student pathway view</a> · <a href="homework.html">All homework games</a> · <a href="index.html">Sandy Flats Arcade</a></p>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="sfa-kit.js?v=20261102a"></script>
+<script src="sfa-sync.js"></script>
+<script src="sfa-pathway.js?v=20261129a"></script>
+<script>
+(function () {
+  'use strict';
+  var PW = window.SFA_PW, CFG = window.SFA_CONFIG || window.CFG || {}, data = null, who = null, source = 'device', unit = 3;
+  var endpoint = (window.SFA_CONFIG && SFA_CONFIG.endpoint) || (window.SFA && SFA.config && SFA.config.endpoint) || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function get(k, d) { try { var v = SFA.store.get(k, d); return v == null ? d : v; } catch (e) { return d; } }
+  function set(k, v) { try { SFA.store.set(k, v); } catch (e) { } }
+  function del(k) { try { SFA.store.del(k); } catch (e) { } }
+
+  /* ---------- whose progress ---------- */
+  function post(body) {
+    return fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.text(); }).then(function (t) { var j = JSON.parse(t); if (!j.ok) throw new Error(j.error || 'failed'); return j; });
+  }
+  function fromServer(auth) {
+    return Promise.all([post(Object.assign({ op: 'load' }, auth)), post(Object.assign({ op: 'mine' }, auth)).catch(function () { return { games: [] }; })]).then(function (r) {
+      var games = r[0].games || {}, last = null;
+      (r[1].games || []).forEach(function (g) { if (/^g(3[1-9]|4[0-5]|6[1-9]|7[0-5]|80)$/.test(g.game) && g.updated && (!last || g.updated > last)) last = g.updated; });
+      return { student: r[0].student, steps: games[PW.KEY] || { done: {} }, games: games, last: last };
+    });
+  }
+  // the student's own device: add anything here that has not reached the Sheet yet
+  function withLocal(d) {
+    var mine = (get(PW.KEY, null) || {}).done || {}, steps = { done: Object.assign({}, (d.steps || {}).done || {}, mine) }, games = Object.assign({}, d.games);
+    PW.UNITS.forEach(function (U) { U.L.forEach(function (_, i) {
+      var g = PW.gid(U.u, i + 1), loc = get('hw.' + g, null);
+      if (loc && loc.done && (!games[g] || !games[g].done || Object.keys(loc.done).length > Object.keys(games[g].done).length)) games[g] = loc;
+      var k = PW.id(U.u, i + 1); if ((get('demo.' + k, null) || {}).done && !steps.done['d:' + k]) steps.done['d:' + k] = (get('demo.' + k, {}) || {}).at || 1;
+    }); });
+    return { student: d.student, steps: steps, games: games, last: d.last };
+  }
+  function drawWho(msg, err) {
+    var el = document.getElementById('who');
+    if (who) {
+      el.innerHTML = '<p class="small" style="margin:0">Showing progress for</p><h3 style="font-size:24px;margin-top:2px">' + esc(who.name) + (who.cls ? ' <span class="small">· ' + esc(who.cls) + '</span>' : '') + '</h3>' +
+        '<p class="small" style="margin:6px 0 0">' + (data && data.last ? 'Last homework activity: ' + esc(new Date(data.last).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })) + '. ' : '') +
+        (source === 'code' ? '<a href="#" id="forget">Use a different code</a>' : 'Signed in on this device.') + '</p>';
+      var f = document.getElementById('forget'); if (f) f.onclick = function (e) { e.preventDefault(); del('family.code'); who = null; data = null; source = 'device'; drawAll(); };
+      return;
+    }
+    el.innerHTML = '<h3>See your child\'s progress</h3><p class="small" style="margin:4px 0 0">Enter the 6-character student code your child uses to sign in to Sandy Flats (from their math teacher). Without a code, this page shows the progress saved on this device.</p>' +
+      '<form id="codeForm"><label class="small" for="code">Student code</label><input type="text" id="code" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC123">' +
+      '<button class="btn" type="submit">Show progress</button><label class="small"><input type="checkbox" id="remember" checked> Remember on this device</label></form>' +
+      (msg ? '<p class="msg' + (err ? ' err' : '') + '">' + esc(msg) + '</p>' : '');
+    document.getElementById('codeForm').onsubmit = function (e) {
+      e.preventDefault();
+      var code = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), rem = document.getElementById('remember').checked;
+      if (code.length < 4) { drawWho('Please type the whole code.', true); return; }
+      drawWho('Looking up progress…');
+      fromServer({ code: code }).then(function (d) { data = d; who = d.student; source = 'code'; if (rem) set('family.code', code); drawAll(); },
+        function () { drawWho('That code was not found. Check it with your child or their teacher.', true); });
+    };
+  }
+
+  /* ---------- progress ---------- */
+  function stat(u, n) { return PW.status(u, n, data || undefined); }
+  function totals() {
+    var t = { watch: 0, work: 0, hw: 0, done: 0, n: 0, next: null };
+    PW.UNITS.forEach(function (U) { U.L.forEach(function (L, i) {
+      var s = stat(U.u, i + 1); t.n++; t.watch += s.watch ? 1 : 0; t.work += s.work ? 1 : 0; t.hw += s.hw;
+      var all = s.watch && s.work && s.play; if (all) t.done++;
+      if (!all && !t.next) t.next = { u: U.u, n: i + 1, L: L, s: s };
+    }); });
+    return t;
+  }
+  function tile(n, of, label) { return '<div class="tile"><div class="n">' + n + ' <small>/ ' + of + '</small></div><div class="l">' + label + '</div><div class="bar"><i style="width:' + Math.round(100 * n / of) + '%"></i></div></div>'; }
+  function links(u, n) { var k = PW.id(u, n); return { demo: 'demo.html?d=' + k, pages: 'print/' + k + '.html', hw: 'hw.html?g=' + k }; }
+  function drawSummary() {
+    var t = totals(), el = document.getElementById('summary'), nx = t.next;
+    var head = who ? '' : '<p class="small" style="margin:18px 0 0">Progress saved on this device:</p>';
+    var nextHtml = nx ? (function () { var l = links(nx.u, nx.n), first = !nx.s.watch ? ['🎬 Watch the video', l.demo] : !nx.s.work ? ['📝 Open the notes', l.pages] : ['🎮 Play the homework', l.hw];
+      return '<div class="card next"><div><p class="small" style="margin:0">Up next · Unit ' + nx.u + ', Lesson ' + nx.n + '</p><div class="t">' + esc(nx.L[0]) + '</div><p class="small" style="margin:2px 0 0">I can ' + esc(nx.L[1]) + '.</p></div><a class="btn" href="' + first[1] + '">' + first[0] + '</a></div>'; })()
+      : '<div class="card next"><div class="t">Every lesson is complete. 🎉</div></div>';
+    el.innerHTML = head + '<div class="tiles">' + tile(t.done, t.n, 'lessons fully complete') + tile(t.watch, t.n, 'videos watched') + tile(t.work, t.n, 'notes and investigations done') + tile(t.hw, t.n * PW.HW_LEVELS, 'homework levels finished') + '</div>' + nextHtml;
+  }
+  function pill(ok, part, href, icon, text) { return '<a class="pill' + (ok ? ' ok' : part ? ' part' : '') + '" href="' + href + '"><span class="mk">' + (ok ? '✓' : part ? '◐' : '') + '</span>' + icon + ' ' + text + '</a>'; }
+  function drawUnits() {
+    var tabs = document.getElementById('tabs'), box = document.getElementById('units'); tabs.innerHTML = ''; box.innerHTML = '';
+    PW.UNITS.forEach(function (U) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = U.full; b.setAttribute('aria-pressed', String(U.u === unit));
+      b.onclick = function () { unit = U.u; set('family.unit', unit); drawUnits(); }; tabs.appendChild(b);
+      var list = document.createElement('div'); list.className = 'lessons'; list.id = 'u' + U.u; if (U.u !== unit) list.style.display = 'none';
+      U.L.forEach(function (L, i) {
+        var n = i + 1, s = stat(U.u, n), l = links(U.u, n), all = s.watch && s.work && s.play;
+        var row = document.createElement('div'); row.className = 'les' + (all ? ' done' : '');
+        row.innerHTML = '<div><div class="no">Lesson ' + n + (all ? ' · complete' : '') + '</div><h3>' + esc(L[0]) + '</h3><div class="ic">I can ' + esc(L[1]) + '.</div></div>' +
+          '<div class="pills">' + pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video') + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
+          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '</div>';
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    });
+  }
+  function drawAll() { drawWho(); drawSummary(); drawUnits(); }
+
+  /* ---------- start: a signed-in student, then a remembered family code, then this device ---------- */
+  unit = +get('family.unit', 3) || 3;
+  var me = get('sync.me', null), cred = get('sync.cred', null), code = get('family.code', null);
+  drawAll();
+  if (endpoint && cred && me && SFA.sync && SFA.sync.call) {
+    who = me; source = 'me'; drawAll();
+    Promise.all([SFA.sync.call('load'), SFA.sync.call('mine').catch(function () { return { games: [] }; })]).then(function (r) {
+      var games = r[0].games || {}, last = null;
+      (r[1].games || []).forEach(function (g) { if (g.updated && (!last || g.updated > last)) last = g.updated; });
+      data = withLocal({ student: r[0].student, steps: games[PW.KEY] || { done: {} }, games: games, last: last }); who = data.student; drawAll();
+    }, function () { data = null; drawAll(); });
+  } else if (endpoint && code) {
+    fromServer({ code: code }).then(function (d) { data = d; who = d.student; source = 'code'; drawAll(); }, function () { del('family.code'); drawWho('The saved code no longer works. Please type it again.', true); });
+  }
+})();
+</script>
+</body></html>

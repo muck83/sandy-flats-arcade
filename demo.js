@@ -220,6 +220,7 @@
   function finish() {
     playing = false; setPlay(); stopVoice();
     try { SFA.store.set('demo.' + D.id, { done: true, at: new Date().toISOString() }); } catch (e) { }
+    try { if (window.SFA_PW) SFA_PW.mark('d', D.id); } catch (e) { }
     stageEl.innerHTML = ''; var e = H('div', 'dmend');
     e.appendChild(H('p', 'dmkick', 'Demo done · the big idea')); e.appendChild(H('p', 'dmbig', fmt(D.big)));
     var nx = H('div', 'dmnext');
