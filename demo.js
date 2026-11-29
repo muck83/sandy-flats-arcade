@@ -69,12 +69,12 @@
     grid(yr, ly).forEach(function (v) { if (v && v !== ylo && v !== yhi) T({ x: X(ay) - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v); });
     if (b.x) { var tx = E('text', { x: X(hi) - 4, y: Y(ax) - 7, 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', fill: '#1B1A22' }); tx.textContent = b.x; }
     if (b.y) { var ty = E('text', { x: X(ay) + 7, y: Y(yhi) + 13, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }); ty.textContent = b.y; }
-    var cols = ['#0E6B70', '#C2410C', '#6D3FB3', '#1B1A22'], li = 0, out = [];
+    var cols = ['#0E6B70', '#C2410C', '#6D3FB3', '#1B1A22'], li = 0, out = [], labs = [], segs = [];
     (b.items || []).forEach(function (it) {
       var g = E('g', {}), gc = E('g', { 'clip-path': 'url(#' + cp.id + ')' }, g); g.style.display = 'none';
       if (it.pt) {
         E('circle', { cx: X(it.pt[0]), cy: Y(it.pt[1]), r: 6, fill: it.open ? '#F7F3E3' : '#1B1A22', stroke: '#1B1A22', 'stroke-width': 2.5, 'class': 'pt' }, g);
-        if (it.pt[2]) { var lt = E('text', { x: X(it.pt[0]) + 9, y: Y(it.pt[1]) - 9, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }, g); lt.textContent = it.pt[2]; }
+        if (it.pt[2]) labs.push({ g: g, text: it.pt[2], col: '#1B1A22', px: X(it.pt[0]), py: Y(it.pt[1]), pt: true, at: it.labPos });
       } else if (it.line || it.seg || it.vline != null) {
         var c = it.col || cols[li++ % cols.length], p1, p2;
         if (it.vline != null) { p1 = [it.vline, ylo]; p2 = [it.vline, yhi]; }
@@ -83,17 +83,60 @@
         var len = Math.hypot(X(p2[0]) - X(p1[0]), Y(p2[1]) - Y(p1[1]));
         var ln = E('line', { x1: X(p1[0]), y1: Y(p1[1]), x2: X(p2[0]), y2: Y(p2[1]), stroke: c, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'class': 'ln' }, gc);
         ln.style.setProperty('--len', len);
+        segs.push([X(p1[0]), Y(p1[1]), X(p2[0]), Y(p2[1])]);
         if (it.dash) { ln.style.animation = 'none'; ln.style.strokeDasharray = '9 7'; ln.style.strokeDashoffset = '0'; }
-        if (it.lab) { var lx = it.labAt != null ? it.labAt : (it.line ? hi - 1.4 : p2[0]), ly = it.line ? it.line[0] * lx + it.line[1] : p2[1]; var tl = E('text', { x: X(lx) + 4, y: Y(ly) - 8, 'font-size': 14, 'font-weight': 700, fill: c }, g); tl.textContent = it.lab; }
+        if (it.lab) {
+          var lx, ly;
+          if (it.line) {
+            var m0 = it.line[0], b0 = it.line[1];
+            lx = it.labAt != null ? it.labAt : lo + 0.8 * n; ly = m0 * lx + b0;
+            if (it.labAt == null && (ly > yhi - 0.06 * yn || ly < ylo + 0.06 * yn) && m0) { var yt = ly > yhi - 0.06 * yn ? yhi - 0.1 * yn : ylo + 0.1 * yn; lx = (yt - b0) / m0; ly = yt; }
+          } else if (it.vline != null) { lx = it.vline; ly = it.labAt != null ? it.labAt : yhi - 0.12 * yn; }
+          else { var f = it.labAt != null ? it.labAt : 0.75; lx = p1[0] + (p2[0] - p1[0]) * f; ly = p1[1] + (p2[1] - p1[1]) * f; }
+          labs.push({ g: g, text: it.lab, col: c, px: X(lx), py: Y(ly), dx: X(p2[0]) - X(p1[0]), dy: Y(p2[1]) - Y(p1[1]), at: it.labPos });
+        }
       } else if (it.shade) {
         var sm = it.shade[0], sb = it.shade[1], edge = it.shade[2] === 'above' ? yhi + 50 * yn : ylo - 50 * yn;
         E('polygon', { points: X(lo - 5) + ',' + Y(sm * (lo - 5) + sb) + ' ' + X(hi + 5) + ',' + Y(sm * (hi + 5) + sb) + ' ' + X(hi + 5) + ',' + Y(edge) + ' ' + X(lo - 5) + ',' + Y(edge), fill: it.col || '#0E6B70', 'class': 'sh' }, gc);
       }
-      out.push({ show: function () { g.style.display = ''; var s = g.querySelector('.sh'); if (s) requestAnimationFrame(function () { s.classList.add('on'); }); } });
+      out.push({ show: function () { g.style.display = ''; labs.forEach(function (L) { if (L.g === g && L.el) L.el.style.display = ''; }); var s = g.querySelector('.sh'); if (s) requestAnimationFrame(function () { s.classList.add('on'); }); } });
     });
+    placeLabels(svg, E, labs, { l: X(lo), r: X(hi), t: Y(yhi), b: Y(ylo) }, segs);
     return { el: svg, parts: out };
   }
   var uid = 0;
+  /* Labels sit on a top layer with a cream outline, so lines never cover them. A line label goes beside the line (off to
+     one side of it, not on it); a point label goes up-right of the dot. Each tries a few spots and takes the first that
+     stays inside the grid and does not overlap a label already placed. labPos: 'above'|'below'|'left'|'right' forces it. */
+  function placeLabels(svg, E, labs, box, segs) {
+    var layer = E('g', { 'class': 'labs' }), placed = [];
+    function hit(r) { if (r.x < box.l - 4 || r.x + r.w > box.r + 30 || r.y < box.t - 18 || r.y + r.h > box.b + 4) return 1;
+      for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (r.x < q.x + q.w && q.x < r.x + r.w && r.y < q.y + q.h && q.y < r.y + r.h) return 1; } return 0; }
+    function onLine(r) { for (var i = 0; i < segs.length; i++) { var g = segs[i], L = Math.hypot(g[2] - g[0], g[3] - g[1]), k = Math.ceil(L / 3);
+      for (var j = 0; j <= k; j++) { var x = g[0] + (g[2] - g[0]) * j / k, y = g[1] + (g[3] - g[1]) * j / k; if (x > r.x - 2 && x < r.x + r.w + 2 && y > r.y - 2 && y < r.y + r.h + 2) return 1; } } return 0; }
+    labs.forEach(function (L) {
+      var w = String(L.text).length * 8 + 6, h = 18, cand = [];
+      if (L.pt) {
+        var P = { right: [10, -10, 'start'], left: [-10, -10, 'end'], above: [0, -14, 'middle'], below: [0, 22, 'middle'] };
+        var order = L.at ? [L.at] : ['right', 'left', 'above', 'below'];
+        order.concat(['right', 'left', 'above', 'below']).forEach(function (k) { var o = P[k]; cand.push([L.px + o[0], L.py + o[1], o[2]]); });
+      } else {
+        var len = Math.hypot(L.dx, L.dy) || 1, nx = -L.dy / len, ny = L.dx / len; if (ny > 0) { nx = -nx; ny = -ny; }   // normal pointing up the screen
+        var tx = L.dx / len, ty = L.dy / len, along = [0, -40, 40, -80, 80];
+        var sides = L.at === 'below' ? [-1, 1] : [1, -1];
+        along.forEach(function (a) { sides.forEach(function (sd) {
+          var x = L.px + tx * a + nx * 16 * sd, y = L.py + ty * a + ny * 16 * sd;
+          cand.push([x, y + 5, (nx * sd) > 0.3 ? 'start' : (nx * sd) < -0.3 ? 'end' : 'middle']);
+        }); });
+      }
+      var pick = null;
+      for (var pass = 0; pass < 2 && !pick; pass++) for (var i = 0; i < cand.length && !pick; i++) { var c = cand[i], x0 = c[2] === 'start' ? c[0] : c[2] === 'end' ? c[0] - w : c[0] - w / 2, r = { x: x0, y: c[1] - 14, w: w, h: h }; if (!hit(r) && (pass || !onLine(r))) pick = { c: c, r: r }; }
+      if (!pick) { var c0 = cand[0], xx = c0[2] === 'start' ? c0[0] : c0[2] === 'end' ? c0[0] - w : c0[0] - w / 2; pick = { c: c0, r: { x: xx, y: c0[1] - 14, w: w, h: h } }; }
+      placed.push(pick.r);
+      var t = E('text', { x: pick.c[0], y: pick.c[1], 'text-anchor': pick.c[2], 'font-size': 14, 'font-weight': 800, fill: L.col, stroke: '#F7F3E3', 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke' }, layer);
+      t.textContent = L.text; t.style.display = 'none'; L.el = t;
+    });
+  }
   function hideable(e) { e.classList.add('dmhide'); return { show: function () { e.classList.add('dmshow'); e.classList.remove('dmhide'); } }; }
   function block(b) {
     var box = H('div', 'dmblk'), ps = [];
@@ -177,6 +220,7 @@
   function finish() {
     playing = false; setPlay(); stopVoice();
     try { SFA.store.set('demo.' + D.id, { done: true, at: new Date().toISOString() }); } catch (e) { }
+    try { if (window.SFA_PW) SFA_PW.mark('d', D.id); } catch (e) { }
     stageEl.innerHTML = ''; var e = H('div', 'dmend');
     e.appendChild(H('p', 'dmkick', 'Demo done · the big idea')); e.appendChild(H('p', 'dmbig', fmt(D.big)));
     var nx = H('div', 'dmnext');
