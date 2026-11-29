@@ -1,0 +1,48 @@
+/* Demo: Unit 3 Lesson 6, Linear or Not? The key learning: a linear function has a constant rate of change (equal x steps
+   give equal y changes, the first differences), a straight-line graph and an equation y = mx + b; A = s² and doubling are not
+   linear. Context: square planting beds in the school courtyard (fence P = 4s, soil A = s²), then a shared photo. */
+SFA_DEMO({
+  id: 'u3-06', unit: 3, lesson: 6, title: 'Linear or Not?',
+  big: 'Linear means a constant rate of change: equal steps in x always give equal changes in y. The graph is a straight line.',
+  scenes: [
+    { say: ['Today: linear or not? How can we test a pattern?', ['The school is building square planting beds. A fence goes around the edge, and soil covers the inside. Do they grow in the same way?', 'The school is building square planting beds. A fence goes around the edge, and soil covers the inside. Do they grow in the same way?']],
+      show: [{ t: 'h', text: 'Linear or Not?', sub: 'Test a table, a graph or an equation' }, { t: 'p', text: 'Square beds: *fence* around the edge, *soil* inside.' }] },
+    { say: ['A *linear* function has a *constant rate of change*. It always changes by the same amount.',
+        ['In a table: equal steps in x give equal changes in y. We call these changes the *first differences*.', 'In a table: equal steps in x give equal changes in y. We call these changes the first differences.'],
+        'On a graph: the points make a straight line.',
+        ['As an equation: it can be written as y = mx + b.', 'As an equation: it can be written as y equals m x plus b.']],
+      show: [{ t: 'big', text: 'Linear = *constant rate of change*' }, { t: 'cols', items: [{ h: 'Table', p: 'equal x steps →\nequal y changes' }, { h: 'Graph', p: 'a straight line' }, { h: 'Equation', p: 'y = mx + b' }] }] },
+    { say: [['Worked example. Is this table linear? x goes 0, 1, 2, 3. y goes 3, 5, 7, 9.', 'Worked example. Is this table linear? x goes 0, 1, 2, 3. y goes 3, 5, 7, 9.'],
+        'First move: check the x steps are equal. x goes up by 1 each time.',
+        ['Next: find each change in y. 5 minus 3 is 2. 7 minus 5 is 2. 9 minus 7 is 2.', 'Next: find each change in y. 5 minus 3 is 2. 7 minus 5 is 2. 9 minus 7 is 2.'],
+        'Compare the changes. They are all equal, so it is linear. The rate of change is 2.',
+        ['Find the start, where x is 0: y is 3. So the equation is y = 2x + 3.', 'Find the start, where x is 0: y is 3. So the equation is y equals 2 x plus 3.']],
+      show: [{ t: 'table', head: ['x', '0', '1', '2', '3'], rows: [['y', 3, 5, 7, 9]] },
+        { t: 'moves', rows: [['Check the x steps are equal', 'x goes up by 1 each time.'], ['Find each change in y', '+2, +2, +2'], ['Compare the changes', 'All equal: *linear*. m = 2'], ['Find the start (x = 0)', 'b = 3, so *y = 2x + 3*']] }] },
+    { say: [['Now the planting beds. The fence is the perimeter, P = 4s. The soil is the area, A = s squared.', 'Now the planting beds. The fence is the perimeter, P equals 4 s. The soil is the area, A equals s squared.'],
+        ['The perimeter goes 4, 8, 12, 16. It goes up by 4 every time. Linear.', 'The perimeter goes 4, 8, 12, 16. It goes up by 4 every time. Linear.'],
+        ['The area goes 1, 4, 9, 16. The changes are 3, then 5, then 7. They are not the same, so it is not linear.', 'The area goes 1, 4, 9, 16. The changes are 3, then 5, then 7. They are not the same, so it is not linear.']],
+      show: [{ t: 'table', head: ['side s (m)', '1', '2', '3', '4'], rows: [['P = 4s', 4, 8, 12, 16], ['A = s²', 1, 4, 9, 16]] },
+        { t: 'eq', lines: [['P: +4, +4, +4', 'equal → linear'], ['A: +3, +5, +7', 'not equal → not linear']] }] },
+    { say: [['Look at the graphs. The teal line is P = 4s. Equal steps every time: a straight line.', 'Look at the graphs. The teal line is P equals 4 s. Equal steps every time: a straight line.'],
+        ['The orange graph is A = s squared. From 0 to 1, it goes up 1.', 'The orange graph is A equals s squared. From 0 to 1, it goes up 1.'],
+        'From 1 to 2, it goes up 3.',
+        'From 2 to 3, it goes up 5. The steps get bigger, so the graph bends. It is a curve, not a line.'],
+      show: [{ t: 'graph', range: [0, 10], x: 's', y: 'y', items: [{ line: [4, 0], col: '#0E6B70' }, { seg: [[0, 0], [1, 1]], col: '#C2410C' }, { seg: [[1, 1], [2, 4]], col: '#C2410C' }, { seg: [[2, 4], [3, 9]], col: '#C2410C' }],
+        side: '*Teal:* P = 4s, a straight line.\n*Orange:* A = s², it bends.\nThe steps grow: +1, +3, +5.' }] },
+    { say: ['Another kind of growth. A photo is shared at school. The number of views doubles every hour.',
+        'The views go 5, 10, 20, 40. The changes are 5, then 10, then 20.',
+        ['The changes are not equal, so doubling is not linear. Stories that double, and equations with x squared, are not linear.', 'The changes are not equal, so doubling is not linear. Stories that double, and equations with x squared, are not linear.']],
+      show: [{ t: 'table', head: ['hours', '0', '1', '2', '3'], rows: [['views', 5, 10, 20, 40]] }, { t: 'eq', lines: [['changes: +5, +10, +20', 'not equal'], ['Not linear', 'doubling grows faster and faster']] }] },
+    { say: ['Watch out: check the x steps first!',
+        'Here x goes 0, 2, 4, 6. The steps are 2, not 1.',
+        'y goes up by 6 each time. The changes are equal, so it is linear.',
+        ['But the rate is not 6. Rate equals change in y divided by change in x: 6 divided by 2 is 3. So y = 3x + 5.', 'But the rate is not 6. Rate equals change in y divided by change in x: 6 divided by 2 is 3. So y equals 3 x plus 5.']],
+      show: [{ t: 'p', text: 'Watch out: *check the x steps first!*' }, { t: 'table', head: ['x', '0', '2', '4', '6'], rows: [['y', 5, 11, 17, 23]] },
+        { t: 'eq', lines: [['y changes: +6, +6, +6', 'equal: linear'], ['m = 6 ÷ 2 = 3, so y = 3x + 5', 'x steps are 2']] }] },
+    { say: [['Your turn. Pause and try it. Linear or not? If it is linear, write the equation.', 'Your turn. Pause and try it. Linear or not? If it is linear, write the equation.']], pause: true,
+      show: [{ t: 'check', q: 'a) x: 0, 1, 2, 3 and y: 20, 16, 12, 8.  b) *y = x² + 1* (try x = 0, 1, 2, 3).', a: 'a) Changes −4, −4, −4: equal, so linear. m = −4, b = 20: y = −4x + 20. b) y = 1, 2, 5, 10. Changes +1, +3, +5: not equal, so not linear (it has x²).' }] },
+    { say: ['Remember: linear means a constant rate of change. Equal steps in x always give equal changes in y, and the graph is a straight line.'],
+      show: [{ t: 'big', text: 'Equal x steps → *equal* y changes → *linear*: a straight line, y = mx + b.' }] }
+  ]
+});

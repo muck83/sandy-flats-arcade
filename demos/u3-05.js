@@ -1,0 +1,46 @@
+/* Demo: Unit 3 Lesson 5, Domain and Range. The key learning: the domain is the allowed inputs and the range is the outputs;
+   the real situation limits the domain; countable inputs are discrete (dots), measured inputs are continuous (a line).
+   Context: bowling at 15 SAR a game with 60 SAR; water bottles (2 SAR each) vs a cooler filling at 2 L a minute. */
+SFA_DEMO({
+  id: 'u3-05', unit: 3, lesson: 5, title: 'Domain and Range',
+  big: 'The domain is the inputs that make sense. The range is the outputs you get. Count it: dots. Measure it: a line.',
+  scenes: [
+    { say: ['Today: domain and range. Which inputs and outputs really make sense?', ['A rule like C(n) = 4n works for any number. But real life does not. You cannot buy negative 2 tickets, or rent 3.5 buses.', 'A rule like C of n equals 4 n works for any number. But real life does not. You cannot buy negative 2 tickets, or rent 3 and a half buses.']],
+      show: [{ t: 'h', text: 'Domain and Range', sub: 'Which inputs and outputs make sense?' }, { t: 'p', text: 'You can\'t buy *−2 tickets* or rent *3.5 buses*.' }] },
+    { say: ['The *domain* is the set of all allowed inputs: the x-values.',
+        'The *range* is the set of all outputs you can get: the y-values.',
+        'A *discrete* function has separate inputs that you count. Its graph is dots.',
+        'A *continuous* function allows every value in between. Its graph is a connected line.'],
+      show: [{ t: 'cols', items: [{ h: 'Domain', p: 'allowed inputs (x)' }, { h: 'Range', p: 'outputs you get (y)' }] }, { t: 'cols', items: [{ h: 'Discrete', p: 'counted, separate\ngraph: *dots*' }, { h: 'Continuous', p: 'measured, any value\ngraph: *a line*' }] }] },
+    { say: [['Worked example. Bowling costs 15 SAR per game. You have 60 SAR. The cost is C(g) = 15g.', 'Worked example. Bowling costs 15 riyals per game. You have 60 riyals. The cost is C of g equals 15 g.'],
+        ['First question: what inputs make sense? Whole games, from 0 up to 4, because 4 times 15 is 60.', 'First question: what inputs make sense? Whole games, from 0 up to 4, because 4 times 15 is 60.'],
+        ['Next: what outputs come out? Put each input in: 0, 15, 30, 45 and 60.', 'Next: what outputs come out? Put each input in: 0, 15, 30, 45 and 60.'],
+        ['Last: can the input be 2.5? No, there are no half games. So it is *discrete*. We draw dots, not a line.', 'Last: can the input be 2 and a half? No, there are no half games. So it is discrete. We draw dots, not a line.']],
+      show: [{ t: 'moves', start: 'C(g) = 15g, wallet 60 SAR', rows: [['What inputs make sense?', 'Whole games, 0 to 4.\nDomain: {0, 1, 2, 3, 4}'], ['Put each input in', 'Range: {0, 15, 30, 45, 60}'], ['Can the input be 2.5?', 'No half games: *discrete* (dots)']] }] },
+    { say: ['Here is a trick to decide. Ask: can the input be 2.5?',
+        ['If no, the inputs are things you *count*, like tickets, buses or people. That is discrete: draw dots, and list the domain in curly brackets.', 'If no, the inputs are things you count, like tickets, buses or people. That is discrete: draw dots, and list the domain in curly brackets.'],
+        ['If yes, the inputs are things you *measure*, like time, litres or kilograms. That is continuous: draw a line, and write the domain from the smallest to the biggest.', 'If yes, the inputs are things you measure, like time, litres or kilograms. That is continuous: draw a line, and write the domain from the smallest to the biggest.']],
+      show: [{ t: 'big', text: 'Ask: *can the input be 2.5?*' }, { t: 'cols', items: [{ h: 'No → discrete', p: 'count it\ndots, {0, 1, 2, 3}' }, { h: 'Yes → continuous', p: 'measure it\nline, 0 ≤ t ≤ 5' }] }] },
+    { say: [['Same rule, two stories. First: water bottles cost 2 SAR each. You have 10 SAR. Zero bottles cost zero.', 'Same rule, two stories. First: water bottles cost 2 riyals each. You have 10 riyals. Zero bottles cost zero.'],
+        ['1 bottle costs 2 SAR.', '1 bottle costs 2 riyals.'],
+        ['2 bottles, 4 SAR.', '2 bottles, 4 riyals.'],
+        ['3 bottles, 6 SAR.', '3 bottles, 6 riyals.'],
+        ['4 bottles, 8 SAR.', '4 bottles, 8 riyals.'],
+        ['5 bottles, 10 SAR. You cannot buy 2.5 bottles, so we draw only dots. Domain: 0, 1, 2, 3, 4, 5. Range: 0, 2, 4, 6, 8, 10.', '5 bottles, 10 riyals. You cannot buy 2 and a half bottles, so we draw only dots. The domain is 0, 1, 2, 3, 4, 5. The range is 0, 2, 4, 6, 8, 10.']],
+      show: [{ t: 'graph', range: [0, 12], x: 'bottles', y: 'SAR', items: [{ pt: [0, 0] }, { pt: [1, 2] }, { pt: [2, 4] }, { pt: [3, 6] }, { pt: [4, 8] }, { pt: [5, 10, '(5, 10)'] }],
+        side: '*B(n) = 2n*\nDomain: {0, 1, 2, 3, 4, 5}\nRange: {0, 2, 4, 6, 8, 10}\n*Discrete*: dots' }] },
+    { say: [['Second story: a 10 litre water cooler fills at 2 litres per minute. V(t) = 2t. At 0 minutes it is empty: the point 0 comma 0.', 'Second story: a 10 litre water cooler fills at 2 litres per minute. V of t equals 2 t. At 0 minutes it is empty: the point 0 comma 0.'],
+        ['It is full after 5 minutes, at 5 comma 10. It cannot go past 10 litres.', 'It is full after 5 minutes, at 5 comma 10. It cannot go past 10 litres.'],
+        ['Time can be 2.5 minutes, or any value in between. So it is *continuous*: we join the points with a line. Domain: t from 0 to 5. Range: V from 0 to 10.', 'Time can be 2 and a half minutes, or any value in between. So it is continuous: we join the points with a line. The domain is t from 0 to 5. The range is V from 0 to 10.']],
+      show: [{ t: 'graph', range: [0, 12], x: 'min', y: 'L', items: [{ pt: [0, 0] }, { pt: [5, 10, '(5, 10)'] }, { seg: [[0, 0], [5, 10]], col: '#0E6B70' }],
+        side: '*V(t) = 2t*\nDomain: 0 ≤ t ≤ 5\nRange: 0 ≤ V ≤ 10\n*Continuous*: a line' }] },
+    { say: ['Watch out for two mistakes.',
+        ['First: the domain is the *inputs*. For bowling, the domain is 0 to 4 games, not 0 to 60 riyals. 0 to 60 is the range.', 'First: the domain is the inputs. For bowling, the domain is 0 to 4 games, not 0 to 60 riyals. 0 to 60 is the range.'],
+        ['Second: do not join the dots for things you count. A line would mean you could bowl 2.5 games.', 'Second: do not join the dots for things you count. A line would mean you could bowl 2 and a half games.']],
+      show: [{ t: 'p', text: 'Watch out:' }, { t: 'eq', lines: [['Bowling domain: {0, 1, 2, 3, 4}', 'inputs, not 0 to 60'], ['Count it → dots only', 'no line through 2.5 games']] }] },
+    { say: ['Your turn. Pause and try it. Find the domain and range, and say discrete or continuous.'], pause: true,
+      show: [{ t: 'check', q: 'a) Pens cost 3 SAR each. You have 12 SAR. *P(n) = 3n*.  b) A phone charges 20% each hour, from 0% to 100%. *C(h) = 20h*.', a: 'a) Domain {0, 1, 2, 3, 4}, range {0, 3, 6, 9, 12}. Discrete: you count pens, so dots. b) Domain 0 ≤ h ≤ 5, range 0 ≤ C ≤ 100. Continuous: time can be any value, so a line.' }] },
+    { say: ['Remember: the domain is the inputs that make sense in the story. The range is the outputs you get. Count it: dots. Measure it: a line.'],
+      show: [{ t: 'big', text: 'Domain: inputs that make sense. Range: outputs. *Count → dots. Measure → line.*' }] }
+  ]
+});

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pathway · Sandy Flats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261102a">
+<link rel="stylesheet" href="hw.css?v=20261127a">
+<style>
+.pw{max-width:980px}
+.pwtabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pwtabs button{font:700 15px var(--ui);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.pwtabs button[aria-pressed="true"]{background:var(--marquee);border-color:var(--marquee);color:#231800}
+.pwlist{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.pwl{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;scroll-margin-top:80px}
+.pwl.done{border-color:var(--teal)}
+.pwl.next{border-color:var(--marquee);box-shadow:0 0 0 3px rgba(255,201,74,.18)}
+.pwh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pwh .n{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.pwh b{font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
+.pwh small{color:var(--muted)}
+.pwic{color:var(--muted);margin:4px 0 0;font-size:15px}
+.pwsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-top:10px}
+.pws{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.pws:hover,.pws:focus-visible{border-color:var(--marquee)}
+.pws .k{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 14px var(--ui);background:#0E0C14;border:2px solid var(--line)}
+.pws.ok .k{background:var(--teal);border-color:var(--teal);color:#06231C}
+.pws span{display:flex;flex-direction:column;line-height:1.25}
+.pws small{color:var(--muted);font-size:12.5px}
+.pwbar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.pwbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--marquee))}
+.pwmine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--muted)}
+.pwmine label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+</style>
+</head><body>
+<div class="wrap pw">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Pathway</h1><div class="chips"></div></header>
+  <p class="hwsub" style="margin-top:14px">Learn at your own pace, one lesson at a time, in the same order as class. Each lesson has three steps: <b>watch</b> the demo, <b>do</b> the notes and investigation, then <b>practise</b> with the homework game. Steps tick themselves as you finish them.</p>
+  <div class="pwtabs" id="tabs"></div>
+  <div class="pwbar" id="bar"><i style="width:0%"></i></div>
+  <p class="hwtiny" id="sum"></p>
+  <div class="pwlist" id="list"></div>
+</div>
+<script src="config.js"></script>
+<script src="sfa-kit.js?v=20261102a"></script>
+<script src="sfa-sync.js"></script>
+<script>
+(function () {
+  'use strict';
+  var el = SFA.el;
+  var UNITS = [
+    { u: 3, name: 'Unit 3 · Functions & Graphing', L: [['Transformation Mystery', 'describe how a line changes when its equation changes'], ['Function Machines', 'decide if a rule is a function: each input gives exactly one output'], ['Graphs That Are Functions', 'use the vertical line test to explain if a graph is a function'], ['Function Notation', 'read f(x), evaluate it, and solve f(x) = a number'], ['Domain and Range', 'choose a sensible domain and range, and tell discrete from continuous'], ['Linear or Not?', 'test a table, graph or equation to decide if a function is linear'], ['Build a Linear Model', 'find the rate of change and initial value, then write y = mx + b'], ['Compare Two Functions', 'compare two functions given in different forms'], ['Tell the Story of a Graph', 'describe each piece of a graph: up, down or flat, fast or slow'], ['Shift It Up or Down', 'shift a graph up or down and write g(x) = f(x) + k'], ['Stretch It or Flip It', 'stretch, compress or flip a graph and write g(x) = a · f(x)'], ['Move the Starting Point', 'shift a graph left or right and write g(x) = f(x − h)'], ['Undo It: Inverse Functions', 'undo a function with a table and tell if two functions are inverses'], ['Error Detective', 'find, explain and fix a mistake in math work'], ['Is the Model Good Enough?', 'test a model with errors and say where it stops working']] },
+    { u: 4, name: 'Unit 4 · Linear Systems', L: [['One Equation Isn\'t Enough', 'test if a pair (x, y) is a solution, and explain why one equation is not enough'], ['One, None or Infinitely Many', 'solve an equation and tell if it has one, no, or infinitely many solutions'], ['Brackets and Fractions', 'solve equations with brackets, fractions and decimals, one move at a time'], ['What Is a Solution to a System?', 'check if a point is a solution to a system by testing it in both equations'], ['Solve by Graphing', 'graph two lines, read where they cross, and check that point in both equations'], ['How Many Solutions?', 'tell if a system has one, no or infinitely many solutions by comparing slopes and intercepts'], ['Substitution, Part 1', 'solve a system by substitution when one equation is already solved for a variable'], ['Substitution, Part 2', 'solve for a variable first, substitute with brackets, and spot no solution or infinitely many'], ['Elimination, Part 1', 'add or subtract two equations to cancel a variable and solve a system'], ['Elimination, Part 2', 'multiply one or both equations to make a variable cancel, then solve'], ['Choose Your Method', 'look at a system and choose the fastest method to solve it'], ['Write the System', 'turn a word problem into a system, solve it and answer in a sentence'], ['Will the Lines Cross?', 'use two points on each line to decide if two lines cross, and find where'], ['Systems of Inequalities, Revisited', 'graph a system of inequalities and find a corner of the region exactly with algebra'], ['Make the Decision', 'find a break-even point and use it to choose the better option']] }
+  ];
+  function id(u, n) { return 'u' + u + '-' + (n < 10 ? '0' : '') + n; }
+  function gid(u, n) { return 'g' + (u === 3 ? 30 + n : 60 + n); }
+  function get(k, d) { try { var v = SFA.store.get(k, d); return v == null ? d : v; } catch (e) { return d; } }
+  function status(u, n) {
+    var k = id(u, n), hw = get('hw.' + gid(u, n), null), did = get('pw.' + k, {}) || {};
+    var hwDone = !!(hw && hw.done && Object.keys(hw.done).length >= 5);
+    return { watch: !!(get('demo.' + k, null) || {}).done, work: !!did.work, play: hwDone, hwStarted: !!(hw && hw.done && Object.keys(hw.done).length) };
+  }
+  var cur = +((location.hash.match(/u([34])-/) || [])[1] || get('pw.unit', 3));
+  function draw() {
+    var U = UNITS.filter(function (x) { return x.u === cur; })[0], tabs = document.getElementById('tabs'), list = document.getElementById('list');
+    tabs.innerHTML = '';
+    UNITS.forEach(function (x) { var b = el('button', { type: 'button', text: x.name, 'aria-pressed': String(x.u === cur) }); b.onclick = function () { cur = x.u; try { SFA.store.set('pw.unit', cur); } catch (e) { } history.replaceState(null, '', '#'); draw(); }; tabs.appendChild(b); });
+    list.innerHTML = '';
+    var steps = 0, done = 0, nextMarked = false;
+    U.L.forEach(function (L, i) {
+      var n = i + 1, k = id(U.u, n), s = status(U.u, n), all = s.watch && s.work && s.play;
+      steps += 3; done += (s.watch ? 1 : 0) + (s.work ? 1 : 0) + (s.play ? 1 : 0);
+      var card = el('div', { 'class': 'pwl' + (all ? ' done' : !nextMarked ? ' next' : ''), id: k });
+      if (!all && !nextMarked) nextMarked = true;
+      card.innerHTML = '<div class="pwh"><span><span class="n">Lesson ' + n + (all ? ' · ✓ done' : '') + '</span><br><b>' + SFA.esc(L[0]) + '</b></span><small>about 45 minutes</small></div><p class="pwic">I can ' + SFA.esc(L[1]) + '.</p>';
+      var g = el('div', { 'class': 'pwsteps' });
+      function step(no, ok, href, title, sub) { var a = el('a', { 'class': 'pws' + (ok ? ' ok' : ''), href: href }); a.innerHTML = '<span class="k">' + (ok ? '✓' : no) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>'; return a; }
+      g.appendChild(step(1, s.watch, 'demo.html?d=' + k, '🎬 Watch the demo', 'about 4 minutes, with captions'));
+      var w = step(2, s.work, 'print/' + k + '.html', '📝 Notes + investigation', 'fill in the notes, then the 25-minute investigation');
+      w.addEventListener('click', function () { try { var d = get('pw.' + k, {}) || {}; d.opened = new Date().toISOString(); SFA.store.set('pw.' + k, d); } catch (e) { } });
+      g.appendChild(w);
+      g.appendChild(step(3, s.play, 'hw.html?g=' + k, '🎮 Homework game', s.play ? 'all 5 levels done' : s.hwStarted ? 'keep going: finish all 5 levels' : '5 levels, about 20 questions'));
+      card.appendChild(g);
+      var mine = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
+      cb.onchange = function () { try { var d = get('pw.' + k, {}) || {}; d.work = cb.checked; SFA.store.set('pw.' + k, d); } catch (e) { } draw(); };
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(' I finished the notes and the investigation')); mine.appendChild(lb); card.appendChild(mine);
+      list.appendChild(card);
+    });
+    document.querySelector('#bar i').style.width = Math.round(100 * done / steps) + '%';
+    document.getElementById('sum').textContent = done + ' of ' + steps + ' steps done in ' + U.name.split(' · ')[0] + '. Your ticks are saved in this browser; homework games also save to your results when you sign in.';
+    if (location.hash.length > 2) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView({ block: 'center' }); }, 60); }
+  }
+  draw();
+  window.addEventListener('pageshow', draw);
+})();
+</script>
+<script src="sfa-account.js"></script>
+<script src="sfa-nav.js?v=20261129b"></script>
+</body></html>

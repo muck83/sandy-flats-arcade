@@ -1,0 +1,50 @@
+/* Demo: Unit 4 Lesson 6, How Many Solutions? The key learning: write both equations as y = mx + b and compare:
+   different slopes → one solution; same slope, different b → parallel, no solution; same slope and same b → the same
+   line, infinitely many. Shortcut: the same left side can't equal two different numbers. Context: the notes' worked
+   example 2x + y = 3 and 4x + 2y = 10, and the shortcut 3x + 2y = 5 / 3x + 2y = 6. */
+SFA_DEMO({
+  id: 'u4-06', unit: 4, lesson: 6, title: 'How Many Solutions?',
+  big: 'Different slopes: one solution. Same slope, different b: parallel, no solution. Same slope, same b: the same line, infinitely many.',
+  scenes: [
+    { say: ['Today: how many solutions can a system have?',
+        'Two lines can cross once. They can never meet. Or they can be the same line. We can tell which, before we solve.'],
+      show: [{ t: 'h', text: 'How many solutions?', sub: 'One, none or infinitely many' },
+        { t: 'p', text: 'Compare the *slopes* and the *y-intercepts*.' }] },
+    { say: [['Here is *y = 2x + 1*. Its slope is 2.', 'Here is y equals 2 x plus 1. Its slope is 2.'],
+        ['Here is *y = −x + 4*. Its slope is negative 1.', 'Here is y equals negative x plus 4. Its slope is negative 1.'],
+        ['Different slopes, so the lines cross once, at (1, 3). There is one solution.', 'Different slopes, so the lines cross once, at 1 comma 3. There is one solution.']],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [2, 1], lab: 'y = 2x + 1', labAt: 1.6 }, { line: [-1, 4], lab: 'y = −x + 4', labAt: 2.6 }, { pt: [1, 3, '(1, 3)'] }],
+        side: 'Slopes *2* and *−1*: different.\nThey cross once: *one solution*.' }] },
+    { say: [['Now *y = x + 2*.', 'Now y equals x plus 2.'],
+        ['And *y = x − 3*. Both slopes are 1, but the y-intercepts are 2 and negative 3.', 'And y equals x minus 3. Both slopes are 1, but the y-intercepts are 2 and negative 3.'],
+        'Same slope, different starts. The lines are parallel. They never meet, so there is no solution.'],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [1, 2], lab: 'y = x + 2', labAt: -5.6 }, { line: [1, -3], lab: 'y = x − 3', labAt: 0.4 }],
+        side: 'Slopes *1* and *1*: the same.\nIntercepts *2* and *−3*: different.\nParallel: *no solution*.' }] },
+    { say: [['Now *y = x + 2* and *2x − 2y = −4*.', 'Now y equals x plus 2, and 2 x minus 2 y equals negative 4.'],
+        ['Get y alone in the second one, and you get y = x + 2 again. The second line lies right on top of the first.', 'Get y alone in the second one, and you get y equals x plus 2 again. The second line lies right on top of the first.'],
+        'Same slope and same intercept: it is the same line. Every point on it works, so there are infinitely many solutions.'],
+      show: [{ t: 'graph', range: [-6, 6], x: 'x', y: 'y', items: [{ line: [1, 2], lab: 'y = x + 2', labAt: -5.6 }, { line: [1, 2], dash: true, col: '#C2410C' }],
+        side: '*2x − 2y = −4* → *y = x + 2*\nThe same line: *infinitely many*.' }] },
+    { say: ['Here are the three cases together.',
+        'Different slopes: the lines cross once. One solution.',
+        'Same slope, different y-intercepts: parallel lines. No solution.',
+        'Same slope and same y-intercept: the same line. Infinitely many solutions.'],
+      show: [{ t: 'table', head: ['Slopes', 'y-intercepts', 'The lines', 'Solutions'], rows: [['different', 'any', 'cross once', 'one'], ['same', 'different', 'parallel', 'none'], ['same', 'same', 'same line', 'infinitely many']], hl: [[0, 3], [1, 3], [2, 3]] }] },
+    { say: [['How many solutions: *2x + y = 3* and *4x + 2y = 10*? First, write both as y = mx + b.', 'How many solutions: 2 x plus y equals 3, and 4 x plus 2 y equals 10? First, write both as y equals m x plus b.'],
+        ['Equation 1: subtract 2x from both sides. y = −2x + 3.', 'Equation 1: subtract 2 x from both sides. y equals negative 2 x plus 3.'],
+        ['Equation 2: subtract 4x, then divide every term by 2. y = −2x + 5.', 'Equation 2: subtract 4 x, then divide every term by 2. y equals negative 2 x plus 5.'],
+        'Compare. Both slopes are negative 2: the same. The intercepts are 3 and 5: different.',
+        'So the lines are parallel. No solution.'],
+      show: [{ t: 'moves', start: '2x + y = 3 and 4x + 2y = 10', rows: [['Eq. 1: subtract 2x', 'y = −2x + 3'], ['Eq. 2: subtract 4x, divide by 2', 'y = −2x + 5'], ['Compare slopes, then b', 'slopes −2, −2 · b: 3, 5'], ['Decide', 'Parallel: *no solution*']] }] },
+    { say: ['Watch out: same slope is not enough. Always check b too.',
+        ['A shortcut: in *3x + 2y = 5* and *3x + 2y = 6*, the left sides are the same. The same thing cannot equal 5 and 6. So: no solution.', 'A shortcut: in 3 x plus 2 y equals 5, and 3 x plus 2 y equals 6, the left sides are the same. The same thing cannot equal 5 and 6. So: no solution.'],
+        ['But *y = 3x − 1* and *6x − 2y = 2*: get y alone, and the second one is y = 3x − 1 too. Same slope, same b: infinitely many.', 'But y equals 3 x minus 1, and 6 x minus 2 y equals 2: get y alone, and the second one is y equals 3 x minus 1 too. Same slope, same b: infinitely many.']],
+      show: [{ t: 'h', text: 'Watch out: check the slope AND b' },
+        { t: 'cols', items: [{ h: '3x + 2y = 5\n3x + 2y = 6', p: 'Same left side can’t be 5 and 6: *none*.' }, { h: 'y = 3x − 1\n6x − 2y = 2', p: '→ y = 3x − 1. Same line: *infinitely many*.' }] }] },
+    { say: [['Your turn. Pause and try it. Write each equation in y = mx + b form. Then decide: one, none or infinitely many.', 'Your turn. Pause and try it. Write each equation in y equals m x plus b form. Then decide: one, none or infinitely many.']], pause: true,
+      show: [{ t: 'check', q: 'a. *x + y = 6* and *y = x + 2*\nb. *2x + y = 4* and *6x + 3y = 12*',
+        a: 'a. y = −x + 6 and y = x + 2. Slopes −1 and 1: different. One solution (it is (2, 4)).\nb. y = −2x + 4 and 3y = −6x + 12 → y = −2x + 4. Same slope, same b: the same line. Infinitely many.' }] },
+    { say: ['Remember: compare slopes, then y-intercepts. Different slopes: one solution. Same slope, different b: none. Same slope, same b: infinitely many.'],
+      show: [{ t: 'big', text: 'Different slopes: *one*. Same slope, different b: *none*. Same slope, same b: *infinitely many*.' }] }
+  ]
+});

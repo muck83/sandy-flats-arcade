@@ -1,0 +1,57 @@
+/* Demo: Unit 4 Lesson 9, Elimination, Part 1. The key learning: add the equations when a variable has opposite
+   coefficients, subtract them when it has the same coefficient, so it cancels; it works because adding or taking away
+   equal amounts keeps a balance. Context: bags of dates and boxes of nuts on two scales at a Riyadh date market. */
+SFA_DEMO({
+  id: 'u4-09', unit: 4, lesson: 9, title: 'Elimination, Part 1',
+  big: 'Opposite coefficients: add the equations. The same coefficients: subtract them. One variable cancels.',
+  scenes: [
+    { say: ['Today: elimination. We add or subtract two equations, so one letter disappears.',
+        'We start at a date market in Riyadh. Every bag of dates weighs the same. Every box of nuts weighs the same.'],
+      show: [{ t: 'h', text: 'Elimination, Part 1', sub: 'Add or subtract the equations' }, { t: 'p', text: 'Date market: bags of dates (*d*) and boxes of nuts (*n*) on two scales.' }] },
+    { say: [['Scale A has one bag and one box. It balances 9 kilograms: d + n = 9.', 'Scale A has one bag and one box. It balances 9 kilograms: d plus n equals 9.'],
+        ['Scale B has two bags and one box. It balances 14 kilograms: 2d + n = 14.', 'Scale B has two bags and one box. It balances 14 kilograms: 2 d plus n equals 14.'],
+        'Take everything on Scale A off Scale B. Take the same weight off both sides, so Scale B still balances.',
+        'Bags: 2 take away 1 leaves 1 bag.',
+        'Boxes: 1 take away 1 leaves 0. The box is gone! It was eliminated.',
+        'Kilograms: 14 take away 9 is 5. So one bag weighs 5 kilograms, and the box weighs 9 minus 5, which is 4 kilograms.'],
+      show: [{ t: 'cols', items: [{ h: 'Scale A', p: 'd + n = 9 kg' }, { h: 'Scale B', p: '2d + n = 14 kg' }] },
+        { t: 'table', head: ['', 'Bags', 'Boxes', 'kg'], rows: [['Scale B', 2, 1, 14], ['Scale A', 1, 1, 9], ['B − A', 1, 0, 5]], hl: [[2, 1], [2, 2], [2, 3]] }] },
+    { say: ['That is the big idea. Add or subtract the equations to make one letter cancel.',
+        ['If the coefficients are opposites, like plus y and minus y, add the equations. They add to 0.', 'If the coefficients are opposites, like plus y and minus y, add the equations. They add to 0.'],
+        ['If the coefficients are the same, like 2y and 2y, subtract one equation from the other.', 'If the coefficients are the same, like 2 y and 2 y, subtract one equation from the other.']],
+      show: [{ t: 'big', text: 'Make one letter *cancel*.' },
+        { t: 'cols', items: [{ h: 'Opposites → ADD', p: '+y and −y\nadd to 0' }, { h: 'The same → SUBTRACT', p: '2y and 2y\ntake away to 0' }] }] },
+    { say: [['Solve *x + y = 10* and *x − y = 4*. Plus y and minus y are opposites.', 'Solve x plus y equals 10, and x minus y equals 4. Plus y and minus y are opposites.'],
+        ['So add the equations. x plus x is 2x. y plus negative y is 0. 10 plus 4 is 14.', 'So add the equations. x plus x is 2 x. y plus negative y is 0. 10 plus 4 is 14. So 2 x equals 14.'],
+        ['Divide both sides by 2: x = 7.', 'Divide both sides by 2: x equals 7.'],
+        ['Put 7 into x + y = 10: y = 3.', 'Put 7 into x plus y equals 10. 7 plus y equals 10, so y equals 3.'],
+        ['Check in the other equation: 7 − 3 = 4. The answer is (7, 3).', 'Check in the other equation: 7 minus 3 equals 4. The answer is 7 comma 3.']],
+      show: [{ t: 'moves', start: 'x + y = 10 and x − y = 4', rows: [
+          ['Add the equations (+y and −y cancel)', '2x + 0y = 14'],
+          ['Divide both sides by 2', 'x = 7'],
+          ['Put 7 in x + y = 10', '7 + y = 10, so y = 3'],
+          ['Check in x − y = 4', '7 − 3 = 4 ✓ → (7, 3)']] }] },
+    { say: [['Now *5x + 2y = 19* and *2x + 2y = 10*. Both have 2y: the same.', 'Now 5 x plus 2 y equals 19, and 2 x plus 2 y equals 10. Both have 2 y: the same.'],
+        ['So subtract equation 2 from equation 1. 5x take away 2x is 3x. 2y take away 2y is 0. 19 take away 10 is 9.', 'So subtract equation 2 from equation 1. 5 x take away 2 x is 3 x. 2 y take away 2 y is 0. 19 take away 10 is 9.'],
+        ['Divide by 3: x = 3.', 'Divide by 3: x equals 3.'],
+        ['Put 3 into equation 2: 6 + 2y = 10. So 2y = 4, and y = 2.', 'Put 3 into equation 2: 6 plus 2 y equals 10. So 2 y equals 4, and y equals 2.'],
+        ['Check in equation 1: 15 + 4 = 19. The answer is (3, 2).', 'Check in equation 1: 15 plus 4 equals 19. The answer is 3 comma 2.']],
+      show: [{ t: 'moves', start: '5x + 2y = 19 and 2x + 2y = 10', rows: [
+          ['Subtract equation 2 from equation 1', '3x + 0y = 9'],
+          ['Divide both sides by 3', 'x = 3'],
+          ['Put 3 in 2x + 2y = 10', '6 + 2y = 10, so y = 2'],
+          ['Check in 5x + 2y = 19', '15 + 4 = 19 ✓ → (3, 2)']] }] },
+    { say: ['Watch out! When you subtract, subtract every term: the x terms, the y terms and the numbers.',
+        ['Look at *3x + y = 11* and *3x − y = 7*. Both have 3x, so subtract.', 'Look at 3 x plus y equals 11, and 3 x minus y equals 7. Both have 3 x, so subtract.'],
+        ['3x take away 3x is 0. Now be careful: y take away negative y is 2y, not 0. And 11 take away 7 is 4.', '3 x take away 3 x is 0. Now be careful: y take away negative y is 2 y, not 0. And 11 take away 7 is 4.'],
+        ['So 2y = 4, and y = 2.', 'So 2 y equals 4, and y equals 2.'],
+        ['Then 3x + 2 = 11, so x = 3. Check: 9 − 2 = 7. The answer is (3, 2).', 'Then 3 x plus 2 equals 11, so x equals 3. Check: 9 minus 2 equals 7. The answer is 3 comma 2.']],
+      show: [{ t: 'p', text: '*Watch out:* subtract *every* term.' },
+        { t: 'eq', lines: [['3x + y = 11   and   3x − y = 7', 'same 3x: subtract'], ['0x + 2y = 4', 'y − (−y) = 2y'], ['y = 2', 'divide by 2'], ['3x + 2 = 11 → x = 3', 'check: 9 − 2 = 7 ✓']] }] },
+    { say: [['Your turn. Pause and try it. For each system, first decide: add or subtract? Then solve and check.', 'Your turn. Pause and try it. For each system, first decide: add or subtract? Then solve and check.']], pause: true,
+      show: [{ t: 'check', q: 'A. *x + y = 11* and *x − y = 3*\nB. *2x + 3y = 12* and *2x + y = 8*',
+        a: 'A. +y and −y are opposites: add. 2x = 14, x = 7. Then 7 + y = 11, y = 4. Answer (7, 4). Check: 7 − 4 = 3 ✓.\nB. Both have 2x: subtract. (2x + 3y) − (2x + y) = 12 − 8 → 2y = 4, y = 2. Then 2x + 2 = 8, x = 3. Answer (3, 2). Check: 6 + 6 = 12 ✓.' }] },
+    { say: ['Remember: opposite coefficients, add the equations. The same coefficients, subtract them. One letter cancels, and you solve for the other.'],
+      show: [{ t: 'big', text: 'Opposites → *add*. The same → *subtract*.\nOne letter cancels.' }] }
+  ]
+});

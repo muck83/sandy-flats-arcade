@@ -1,0 +1,225 @@
+/* Sandy Flats demo player: demo.html?d=u3-04 plays demos/u3-04.js, a narrated, animated walkthrough of one lesson's key
+   learning (the weekly "key instructional video", as a page). The browser reads each sentence aloud with captions on
+   screen; the picture builds one piece per sentence. Without a voice it runs on captions and a timer.
+
+   SFA_DEMO({ id: 'u3-04', unit: 3, lesson: 4, title, big: 'the one idea', scenes: [
+     { say: ['sentence one', 'sentence two', …], show: [ blocks ], pause: true (wait for the student at the end) }, … ] })
+   A sentence is a string, or [caption, what to say] when the words to speak differ from the caption (*bold* is fine in
+   captions). Sentence n reveals the scene's piece n (the first sentence shows the first piece, and so on; pieces left over
+   arrive with the last sentence).
+   Blocks (each line, row, column or graph item is one piece):
+     { t: 'h', text, sub }                      a heading
+     { t: 'big', text }                         one big statement
+     { t: 'p', text }                           a sentence on the board
+     { t: 'eq', lines: [[line, note], …] }      working, one line at a time (the note is the move, in a chip)
+     { t: 'moves', start, rows: [[move, result], …] }   the "move I choose / what it gives me" table
+     { t: 'table', head: [...], rows: [[...]], hl: [[row, col], …] }   a table; each highlighted cell is a piece
+       (row −1 is the header row)
+     { t: 'graph', range: [lo, hi], x, y, items: [{ pt: [x, y, 'label'] } | { line: [m, b], dash, col, lab }
+       | { vline: x } | { seg: [[x1, y1], [x2, y2]], col } | { shade: [m, b, 'above'|'below'] }], side: 'text beside it' }
+       Optional: yrange: [lo, hi] for a different y-axis (e.g. range [0, 10] km, yrange [0, 200] riyals); step / ystep for
+       the grid spacing (chosen automatically otherwise). dash: true draws a dashed line (strict inequality boundary).
+     { t: 'cols', items: [{ h, p }] }           side-by-side boxes
+     { t: 'check', q, a }                       "Your turn": a question with a Show answer button (use pause: true) */
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el;
+  var app = document.getElementById('dmApp');
+  var key = (location.search.match(/[?&]d=([a-z0-9-]+)/) || [])[1] || '';
+  var D = null, sc = 0, part = 0, sent = 0, playing = false, timer = null, utter = null, voiceOn = true, rate = 1, stageEl, capEl, parts = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(s) { return esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/_([^_]+)_/g, '<i>$1</i>').replace(/\n/g, '<br>'); }
+  function H(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function btn(t, cls, fn) { var b = el('button', { type: 'button', 'class': 'btn ' + (cls || '') }); b.innerHTML = t; b.onclick = fn; return b; }
+  try { voiceOn = SFA.store.get('demo.voice', true) !== false; rate = +SFA.store.get('demo.rate', 1) || 1; } catch (e) { }
+  var canSpeak = 'speechSynthesis' in window;
+
+  /* ---------- words to speak: math read the way a teacher says it ---------- */
+  function spoken(t) {
+    return String(t).replace(/[*_]/g, '')
+      .replace(/f\(x\)/g, 'f of x').replace(/g\(x\)/g, 'g of x').replace(/([A-Za-z])\((-?[\d.−]+)\)/g, '$1 of $2')
+      .replace(/½/g, ' one half').replace(/⅓/g, ' one third').replace(/⅔/g, ' two thirds').replace(/¾/g, ' three quarters').replace(/¼/g, ' one quarter')
+      .replace(/≤/g, ' is less than or equal to ').replace(/≥/g, ' is greater than or equal to ').replace(/≠/g, ' is not equal to ')
+      .replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ')
+      .replace(/(\d)\((−?[\d.]+)\)/g, '$1 times $2').replace(/ \+ /g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/ = /g, ' equals ')
+      .replace(/(^|[\s(])−(?=\d|[a-z])/g, '$1negative ').replace(/ − /g, ' minus ').replace(/−/g, ' minus ')
+      .replace(/(\d)\/(\d)/g, '$1 over $2').replace(/\s+/g, ' ').trim();
+  }
+  function sentences(s) { return (s.say || []).map(function (x) { return Array.isArray(x) ? { cap: x[0], say: x[1] } : { cap: x, say: x }; }); }
+
+  /* ---------- the board ---------- */
+  function graph(b) {
+    var r = b.range || [-6, 6], lo = r[0], hi = r[1], n = hi - lo, u = 360 / n, pad = 26, W = 360 + 2 * pad;
+    var yr = b.yrange || r, ylo = yr[0], yhi = yr[1], yn = yhi - ylo, uy = 360 / yn;
+    var X = function (x) { return pad + (x - lo) * u; }, Y = function (y) { return pad + (yhi - y) * uy; };
+    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W); svg.setAttribute('class', 'dmgraph'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', b.alt || 'A graph');
+    function E(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; }
+    var defs = E('defs', {}), cp = E('clipPath', { id: 'dmclip' + (++uid) }, defs); E('rect', { x: X(lo), y: Y(yhi), width: 360, height: 360 }, cp);
+    function nice(span, want) { var c = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]; for (var i = 0; i < c.length; i++) if (span / c[i] <= want) return c[i]; return c[c.length - 1]; }
+    var gx = b.step || nice(n, 20), gy = b.ystep || (b.yrange ? nice(yn, 20) : gx), lx = n / gx > 14 ? 2 * gx : gx, ly = yn / gy > 14 ? 2 * gy : gy;
+    function grid(a, s) { var o = []; for (var v = Math.ceil(a[0] / s) * s; v <= a[1] + 1e-9; v += s) o.push(+v.toFixed(6)); return o; }
+    grid(r, gx).forEach(function (v) { E('line', { x1: X(v), y1: Y(ylo), x2: X(v), y2: Y(yhi), stroke: '#D8D0B6', 'stroke-width': 1 }); });
+    grid(yr, gy).forEach(function (v) { E('line', { x1: X(lo), y1: Y(v), x2: X(hi), y2: Y(v), stroke: '#D8D0B6', 'stroke-width': 1 }); });
+    var ax = Math.min(Math.max(0, ylo), yhi), ay = Math.min(Math.max(0, lo), hi);
+    E('line', { x1: X(lo), y1: Y(ax), x2: X(hi), y2: Y(ax), stroke: '#1B1A22', 'stroke-width': 2.2 }); E('line', { x1: X(ay), y1: Y(ylo), x2: X(ay), y2: Y(yhi), stroke: '#1B1A22', 'stroke-width': 2.2 });
+    var TS = { 'font-size': 11, fill: '#55505F', 'font-family': 'IBM Plex Mono,monospace' };
+    function T(at, txt) { var o = {}; for (var k in TS) o[k] = TS[k]; for (k in at) o[k] = at[k]; E('text', o).textContent = String(txt).replace('-', '−'); }
+    grid(r, lx).forEach(function (v) { if (v && v !== lo && v !== hi) T({ x: X(v), y: Y(ax) + 15, 'text-anchor': 'middle' }, v); });
+    grid(yr, ly).forEach(function (v) { if (v && v !== ylo && v !== yhi) T({ x: X(ay) - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v); });
+    if (b.x) { var tx = E('text', { x: X(hi) - 4, y: Y(ax) - 7, 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end', fill: '#1B1A22' }); tx.textContent = b.x; }
+    if (b.y) { var ty = E('text', { x: X(ay) + 7, y: Y(yhi) + 13, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }); ty.textContent = b.y; }
+    var cols = ['#0E6B70', '#C2410C', '#6D3FB3', '#1B1A22'], li = 0, out = [];
+    (b.items || []).forEach(function (it) {
+      var g = E('g', {}), gc = E('g', { 'clip-path': 'url(#' + cp.id + ')' }, g); g.style.display = 'none';
+      if (it.pt) {
+        E('circle', { cx: X(it.pt[0]), cy: Y(it.pt[1]), r: 6, fill: it.open ? '#F7F3E3' : '#1B1A22', stroke: '#1B1A22', 'stroke-width': 2.5, 'class': 'pt' }, g);
+        if (it.pt[2]) { var lt = E('text', { x: X(it.pt[0]) + 9, y: Y(it.pt[1]) - 9, 'font-size': 14, 'font-weight': 700, fill: '#1B1A22' }, g); lt.textContent = it.pt[2]; }
+      } else if (it.line || it.seg || it.vline != null) {
+        var c = it.col || cols[li++ % cols.length], p1, p2;
+        if (it.vline != null) { p1 = [it.vline, ylo]; p2 = [it.vline, yhi]; }
+        else if (it.seg) { p1 = it.seg[0]; p2 = it.seg[1]; }
+        else { var m = it.line[0], bb = it.line[1]; p1 = [lo, m * lo + bb]; p2 = [hi, m * hi + bb]; }
+        var len = Math.hypot(X(p2[0]) - X(p1[0]), Y(p2[1]) - Y(p1[1]));
+        var ln = E('line', { x1: X(p1[0]), y1: Y(p1[1]), x2: X(p2[0]), y2: Y(p2[1]), stroke: c, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'class': 'ln' }, gc);
+        ln.style.setProperty('--len', len);
+        if (it.dash) { ln.style.animation = 'none'; ln.style.strokeDasharray = '9 7'; ln.style.strokeDashoffset = '0'; }
+        if (it.lab) { var lx = it.labAt != null ? it.labAt : (it.line ? hi - 1.4 : p2[0]), ly = it.line ? it.line[0] * lx + it.line[1] : p2[1]; var tl = E('text', { x: X(lx) + 4, y: Y(ly) - 8, 'font-size': 14, 'font-weight': 700, fill: c }, g); tl.textContent = it.lab; }
+      } else if (it.shade) {
+        var sm = it.shade[0], sb = it.shade[1], edge = it.shade[2] === 'above' ? yhi + 50 * yn : ylo - 50 * yn;
+        E('polygon', { points: X(lo - 5) + ',' + Y(sm * (lo - 5) + sb) + ' ' + X(hi + 5) + ',' + Y(sm * (hi + 5) + sb) + ' ' + X(hi + 5) + ',' + Y(edge) + ' ' + X(lo - 5) + ',' + Y(edge), fill: it.col || '#0E6B70', 'class': 'sh' }, gc);
+      }
+      out.push({ show: function () { g.style.display = ''; var s = g.querySelector('.sh'); if (s) requestAnimationFrame(function () { s.classList.add('on'); }); } });
+    });
+    return { el: svg, parts: out };
+  }
+  var uid = 0;
+  function hideable(e) { e.classList.add('dmhide'); return { show: function () { e.classList.add('dmshow'); e.classList.remove('dmhide'); } }; }
+  function block(b) {
+    var box = H('div', 'dmblk'), ps = [];
+    if (b.t === 'h') { box.appendChild(H('h2', '', fmt(b.text))); if (b.sub) box.appendChild(H('p', 'sub', fmt(b.sub))); ps.push(hideable(box)); return { el: box, parts: ps }; }
+    if (b.t === 'big') { var bg = H('p', 'dmbig', fmt(b.text)); box.appendChild(bg); ps.push(hideable(bg)); }
+    else if (b.t === 'p') { var pp = H('p', '', fmt(b.text)); pp.style.cssText = 'font-size:clamp(17px,2.6vw,21px);margin:6px 0'; box.appendChild(pp); ps.push(hideable(pp)); }
+    else if (b.t === 'eq') { var eq = H('div', 'dmeq'); (b.lines || []).forEach(function (l) { l = Array.isArray(l) ? l : [l]; var row = H('div', 'ln', '<span>' + fmt(l[0]) + '</span>' + (l[1] ? '<span class="nt">' + fmt(l[1]) + '</span>' : '')); eq.appendChild(row); ps.push(hideable(row)); }); box.appendChild(eq); }
+    else if (b.t === 'moves') {
+      var tb = H('table', 'dmmv'); tb.appendChild(H('tr', '', '<th style="width:48%">Move I choose</th><th>What it gives me</th>'));
+      if (b.start) { var st = H('tr', '', '<td colspan="2"><b>Start:</b> <span style="font-family:var(--mono)">' + fmt(b.start) + '</span></td>'); tb.appendChild(st); ps.push(hideable(st)); }
+      (b.rows || []).forEach(function (r) { var tr = H('tr', '', '<td>' + fmt(r[0]) + '</td><td class="r">' + fmt(r[1]) + '</td>'); tb.appendChild(tr); ps.push(hideable(tr)); });
+      box.appendChild(tb);
+    }
+    else if (b.t === 'table') {
+      var t = H('table', 'dmtab'), cells = {};
+      var hr = H('tr'); (b.head || []).forEach(function (h, c) { var th = H('th', '', fmt(String(h))); cells['-1,' + c] = th; hr.appendChild(th); }); t.appendChild(hr);
+      (b.rows || []).forEach(function (r, ri) { var tr = H('tr'); r.forEach(function (v, c) { var td = H('td', '', fmt(String(v).replace(/^-/, '−'))); cells[ri + ',' + c] = td; tr.appendChild(td); }); t.appendChild(tr); });
+      box.appendChild(t); ps.push(hideable(t));
+      (b.hl || []).forEach(function (h) { var cell = cells[h[0] + ',' + h[1]]; if (cell) ps.push({ show: function () { cell.classList.add('hl'); } }); });
+    }
+    else if (b.t === 'graph') {
+      var G = graph(b), w = H('div', 'dmgw'); w.appendChild(G.el);
+      if (b.side) { var sd = H('div', 'side', fmt(b.side)); w.appendChild(sd); }
+      box.appendChild(w); ps = ps.concat(G.parts);
+    }
+    else if (b.t === 'cols') { var cs = H('div', 'dmcols'); (b.items || []).forEach(function (it) { var c = H('div', 'dmcol', (it.h ? '<h3>' + fmt(it.h) + '</h3>' : '') + '<p>' + fmt(it.p || '') + '</p>'); cs.appendChild(c); ps.push(hideable(c)); }); box.appendChild(cs); }
+    else if (b.t === 'check') {
+      var ck = H('div', 'dmcheck', '<div class="lab">Your turn: pause and try it</div><div>' + fmt(b.q) + '</div>'), ans = H('div', 'ans', fmt(b.a)); ans.hidden = true;
+      ck.appendChild(btn('Show the answer', 'small', function (e) { ans.hidden = false; e.target.remove(); }));
+      ck.appendChild(ans); box.appendChild(ck); ps.push(hideable(ck));
+    }
+    return { el: box, parts: ps };
+  }
+  function drawScene() {
+    var S = D.scenes[sc]; stageEl.innerHTML = ''; parts = []; part = 0; sent = 0;
+    (S.show || []).forEach(function (b) { var B = block(b); stageEl.appendChild(B.el); parts = parts.concat(B.parts); });
+    var pr = document.getElementById('dmProg'); pr.innerHTML = ''; D.scenes.forEach(function (x, i) { pr.appendChild(H('i', i < sc ? 'done' : i === sc ? 'now' : '')); });
+  }
+  function reveal(upTo) { while (part <= upTo && part < parts.length) { parts[part].show(); part++; } }
+
+  /* ---------- playing: one sentence at a time ---------- */
+  function stopVoice() { clearTimeout(timer); if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) { } } utter = null; }
+  function say(s, done) {
+    capEl.innerHTML = fmt(s.cap);
+    var words = spoken(s.say).split(' ').length, ms = Math.max(1800, words * 390 / rate);
+    if (voiceOn && canSpeak) {
+      var u = new SpeechSynthesisUtterance(spoken(s.say)); u.rate = 0.95 * rate; u.lang = 'en-US';
+      var v = pickVoice(); if (v) u.voice = v;
+      var fired = false, fin = function () { if (fired || utter !== u) return; fired = true; clearTimeout(timer); done(); };
+      u.onend = fin; u.onerror = fin; utter = u;
+      timer = setTimeout(fin, ms * 2.2 + 2500);   // some browsers never fire onend: never get stuck
+      try { speechSynthesis.speak(u); } catch (e) { fin(); }
+    } else { timer = setTimeout(done, ms); }
+  }
+  var vcache = null;
+  function pickVoice() {
+    if (vcache !== null) return vcache;
+    var vs = canSpeak ? speechSynthesis.getVoices() : [];
+    var pref = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Karen', 'Daniel'];
+    vcache = null; for (var i = 0; i < pref.length && !vcache; i++) vcache = vs.filter(function (v) { return v.name.indexOf(pref[i]) >= 0; })[0] || null;
+    if (!vcache) vcache = vs.filter(function (v) { return /^en/.test(v.lang); })[0] || null;
+    return vcache;
+  }
+  function step() {
+    var S = D.scenes[sc], L = sentences(S);
+    if (!playing) return;
+    if (sent >= L.length) {
+      reveal(parts.length - 1);
+      if (S.pause) { playing = false; setPlay(); capEl.innerHTML = '⏸ <b>Paused for you.</b> Try it, then press <b>Next ▶</b> (or Play) to carry on.'; return; }
+      if (sc < D.scenes.length - 1) { sc++; drawScene(); timer = setTimeout(step, 450); } else finish();
+      return;
+    }
+    reveal(sent === L.length - 1 ? parts.length - 1 : sent);
+    var s = L[sent++]; say(s, function () { timer = setTimeout(step, 250); });
+  }
+  function play() { if (playing) return; playing = true; setPlay(); if (sent === 0 && part === 0) drawScene(); step(); }
+  function pause() { playing = false; stopVoice(); setPlay(); }
+  function go(i) { stopVoice(); sc = Math.max(0, Math.min(D.scenes.length - 1, i)); drawScene(); if (playing) step(); else { reveal(parts.length - 1); var L = sentences(D.scenes[sc]); capEl.innerHTML = L.length ? fmt(L.map(function (x) { return x.cap; }).join(' ')) : ''; } }
+  var playBtn;
+  function setPlay() { if (playBtn) playBtn.innerHTML = playing ? '⏸ Pause' : '▶ Play'; }
+  function finish() {
+    playing = false; setPlay(); stopVoice();
+    try { SFA.store.set('demo.' + D.id, { done: true, at: new Date().toISOString() }); } catch (e) { }
+    stageEl.innerHTML = ''; var e = H('div', 'dmend');
+    e.appendChild(H('p', 'dmkick', 'Demo done · the big idea')); e.appendChild(H('p', 'dmbig', fmt(D.big)));
+    var nx = H('div', 'dmnext');
+    nx.appendChild(el('a', { 'class': 'btn primary', href: 'print/' + D.id + '.html', text: '📝 Next: notes and investigation' }));
+    nx.appendChild(el('a', { 'class': 'btn', href: 'hw.html?g=' + D.id, text: '🎮 Homework game' }));
+    nx.appendChild(el('a', { 'class': 'btn', href: 'pathway.html#' + D.id, text: '🧭 Back to the pathway' }));
+    e.appendChild(nx); stageEl.appendChild(e);
+    capEl.innerHTML = '✅ Watched. It\'s ticked on your pathway.';
+    document.getElementById('dmProg').querySelectorAll('i').forEach(function (i) { i.className = 'done'; });
+  }
+
+  function boot() {
+    app.innerHTML = '';
+    document.title = 'Demo: ' + D.title + ' · Sandy Flats';
+    var hd = H('div', 'dmhead'), l = H('div', '');
+    l.appendChild(H('div', 'dmkick', 'Unit ' + D.unit + ' · Lesson ' + D.lesson + ' · Key learning demo'));
+    l.appendChild(H('h1', 'dmtitle', esc(D.title)));
+    hd.appendChild(l); hd.appendChild(H('div', 'dmprog', '')); hd.lastChild.id = 'dmProg';
+    app.appendChild(hd);
+    stageEl = H('div', 'dmstage'); app.appendChild(stageEl);
+    capEl = H('div', 'dmcap', 'Press <b>▶ Play</b>. The demo talks you through it, with the words here. Turn your sound on.'); capEl.setAttribute('aria-live', 'polite'); app.appendChild(capEl);
+    var ctl = H('div', 'dmctl');
+    ctl.appendChild(btn('◀ Back', '', function () { go(sc - 1); }));
+    playBtn = btn('▶ Play', 'primary', function () { playing ? pause() : (sent >= sentences(D.scenes[sc]).length && D.scenes[sc].pause ? (playing = true, setPlay(), sc < D.scenes.length - 1 ? (sc++, drawScene(), step()) : finish()) : play()); });
+    ctl.appendChild(playBtn);
+    ctl.appendChild(btn('Next ▶', '', function () { if (sc < D.scenes.length - 1) go(sc + 1); else finish(); }));
+    ctl.appendChild(H('span', 'grow'));
+    var vb = btn(voiceOn ? '🔊 Voice on' : '🔇 Captions only', 'small', function () { voiceOn = !voiceOn; try { SFA.store.set('demo.voice', voiceOn); } catch (e) { } vb.innerHTML = voiceOn ? '🔊 Voice on' : '🔇 Captions only'; if (!voiceOn) stopVoice(); });
+    if (canSpeak) ctl.appendChild(vb);
+    var sp = el('select', { 'aria-label': 'Speed' }); [[0.85, 'Slower'], [1, 'Normal speed'], [1.2, 'Faster']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (+o[0] === rate) op.selected = true; sp.appendChild(op); });
+    sp.onchange = function () { rate = +sp.value; try { SFA.store.set('demo.rate', rate); } catch (e) { } };
+    ctl.appendChild(sp);
+    app.appendChild(ctl);
+    drawScene();
+    // the first scene's opening piece is on screen before Play, so the page isn't blank
+    reveal(0);
+    if (canSpeak) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { vcache = null; }; } catch (e) { } }
+  }
+  window.SFA_DEMO = function (d) { D = d; boot(); };
+  window.SFA_DEMO_TEST = { spoken: spoken, go: function (i) { go(i); }, finish: function () { finish(); } };
+  if (!/^u[34]-\d\d$/.test(key)) { app.innerHTML = '<div class="hwcard"><h2>Pick a demo from the pathway</h2><p><a href="pathway.html">Open the pathway</a></p></div>'; return; }
+  var s = document.createElement('script'); s.src = 'demos/' + key + '.js?v=20261129a';
+  s.onerror = function () { app.innerHTML = '<div class="hwcard"><h2>This demo isn\'t here yet</h2><p><a href="pathway.html">Back to the pathway</a></p></div>'; };
+  document.head.appendChild(s);
+  window.addEventListener('beforeunload', stopVoice);
+})();

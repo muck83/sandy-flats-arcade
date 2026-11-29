@@ -1,0 +1,58 @@
+/* Demo: Unit 4 Lesson 13, Will the Lines Cross? The key learning: from two points on each line, find the slope
+   (change in y ÷ change in x) and b, then compare: different slopes cross once (set equal to find where), same slope
+   and different b are parallel (no solution), same slope and same b are the same line. Context: Riyadh Metro trains
+   on side-by-side tracks, points are (minutes, km from Station 1). */
+SFA_DEMO({
+  id: 'u4-13', unit: 4, lesson: 13, title: 'Will the Lines Cross?',
+  big: 'Different slopes: the lines cross once. Same slope, different b: parallel, they never cross. Same slope and same b: the same line.',
+  scenes: [
+    { say: ['Today: will the lines cross? We only know two points on each line.',
+        ['Two Riyadh Metro trains run on side-by-side tracks. A point like (4, 10) means: at 4 minutes, the train is 10 km from Station 1.', 'Two Riyadh Metro trains run on side-by-side tracks. A point like 4 comma 10 means: at 4 minutes, the train is 10 kilometres from Station 1.'],
+        ['Train A passes (0, 2) and (4, 10).', 'Train A passes 0 comma 2, and 4 comma 10.'],
+        ['Train B passes (1, 7) and (3, 5). Will the two trains meet?', 'Train B passes 1 comma 7, and 3 comma 5. Will the two trains meet?']],
+      show: [{ t: 'h', text: 'Will the Lines Cross?', sub: 'Two points on each line' }, { t: 'p', text: 'Riyadh Metro: points are *(minutes, km from Station 1)*.' },
+        { t: 'cols', items: [{ h: 'Train A', p: '(0, 2) and (4, 10)' }, { h: 'Train B', p: '(1, 7) and (3, 5)' }] }] },
+    { say: ['The slope decides everything.',
+        'Different slopes: the lines cross at exactly one point. One solution.',
+        'Same slope, but a different b: the lines are parallel. They never cross. No solution.',
+        'Same slope and the same b: it is the same line. Infinitely many solutions.'],
+      show: [{ t: 'big', text: 'Compare the *slopes*.' },
+        { t: 'cols', items: [{ h: 'Different slopes', p: 'cross at *one* point' }, { h: 'Same slope, different b', p: '*parallel*: no solution' }, { h: 'Same slope, same b', p: '*same line*: infinitely many' }] }] },
+    { say: ['Slope is the change in y divided by the change in x. Subtract in the same order, top and bottom.',
+        ['For Train A: 10 − 2 = 8, and 4 − 0 = 4. 8 ÷ 4 = 2. The slope is 2: 2 km every minute.', 'For Train A: 10 minus 2 is 8, and 4 minus 0 is 4. 8 divided by 4 is 2. The slope is 2: 2 kilometres every minute.'],
+        ['The point (0, 2) is on the y-axis, so b = 2. Train A: y = 2x + 2.', 'The point 0 comma 2 is on the y axis, so b equals 2. Train A: y equals 2 x plus 2.']],
+      show: [{ t: 'eq', lines: [['m = change in y ÷ change in x', 'slope'], ['A: (10 − 2) ÷ (4 − 0) = 8 ÷ 4 = 2', 'm = 2'], ['A: b = 2, so y = 2x + 2', '(0, 2) is on the y-axis']] }] },
+    { say: [['For Train B: 5 − 7 = −2, and 3 − 1 = 2. −2 ÷ 2 = −1. The slope is −1. Train B is going back toward Station 1.', 'For Train B: 5 minus 7 is negative 2, and 3 minus 1 is 2. Negative 2 divided by 2 is negative 1. The slope is negative 1. Train B is going back toward Station 1.'],
+        ['Train B has no point on the y-axis. So put the slope and one point into y = mx + b. Use (1, 7): 7 = −1(1) + b.', 'Train B has no point on the y axis. So put the slope and one point into y equals m x plus b. Use 1 comma 7: 7 equals negative 1 times 1, plus b.'],
+        ['Add 1 to both sides: b = 8. Train B: y = −x + 8.', 'Add 1 to both sides: b equals 8. Train B: y equals negative x plus 8.']],
+      show: [{ t: 'eq', lines: [['B: (5 − 7) ÷ (3 − 1) = −2 ÷ 2 = −1', 'm = −1'], ['7 = −1(1) + b', 'put in (1, 7)'], ['b = 8, so y = −x + 8', 'add 1']] }] },
+    { say: [['Compare the slopes: 2 and −1. They are different, so the lines cross once.', 'Compare the slopes: 2 and negative 1. They are different, so the lines cross once.'],
+        ['At the crossing, both trains have the same y. So set the equations equal: 2x + 2 = −x + 8.', 'At the crossing, both trains have the same y. So set the equations equal: 2 x plus 2 equals negative x plus 8.'],
+        ['Add x and subtract 2: 3x = 6. Divide by 3: x = 2.', 'Add x and subtract 2: 3 x equals 6. Divide by 3: x equals 2.'],
+        ['Find y in both: 2(2) + 2 = 6, and −2 + 8 = 6. Both give 6.', 'Find y in both: 2 times 2 plus 2 is 6, and negative 2 plus 8 is 6. Both give 6.'],
+        ['The lines cross at (2, 6).', 'The lines cross at 2 comma 6.']],
+      show: [{ t: 'moves', start: 'y = 2x + 2 and y = −x + 8   (2 ≠ −1: they cross)', rows: [
+          ['Set them equal', '2x + 2 = −x + 8'],
+          ['Add x, subtract 2, divide by 3', '3x = 6, so x = 2'],
+          ['Find y in both, check', '2(2) + 2 = 6 ✓   −2 + 8 = 6 ✓'],
+          ['Say it', 'cross at (2, 6)']] }] },
+    { say: ['Here is the graph. Train A climbs with slope 2.',
+        'Train B goes down with slope negative 1.',
+        ['They cross at (2, 6). At 2 minutes, both trains are 6 km from Station 1.', 'They cross at 2 comma 6. At 2 minutes, both trains are 6 kilometres from Station 1.']],
+      show: [{ t: 'graph', range: [0, 12], x: 'min', y: 'km', items: [{ line: [2, 2], lab: 'A', labAt: 4.4 }, { line: [-1, 8], lab: 'B', labAt: 6 }, { pt: [2, 6, '(2, 6)'] }],
+        side: 'At *2 minutes*, both trains are *6 km* from Station 1.' }] },
+    { say: [['Now Trains C and D. C passes (0, 3) and (2, 7). The slope is 4 ÷ 2 = 2, and b = 3.', 'Now Trains C and D. C passes 0 comma 3, and 2 comma 7. The slope is 4 divided by 2, which is 2, and b equals 3.'],
+        ['D passes (1, 1) and (3, 5). The slope is 4 ÷ 2 = 2. Then 1 = 2(1) + b, so b = −1. Careful: b is not 1. b is the y-value when x is 0.', 'D passes 1 comma 1, and 3 comma 5. The slope is 4 divided by 2, which is 2. Then 1 equals 2 times 1 plus b, so b equals negative 1. Careful: b is not 1. b is the y value when x is 0.'],
+        'Here is Train C.',
+        'And Train D. Same slope, different b. The lines are parallel.',
+        'They never cross. C is always 4 km ahead of D. The system has no solution.'],
+      show: [{ t: 'eq', lines: [['C: (7 − 3) ÷ (2 − 0) = 2', 'y = 2x + 3'], ['D: (5 − 1) ÷ (3 − 1) = 2', 'y = 2x − 1']] },
+        { t: 'graph', range: [0, 12], x: 'min', y: 'km', items: [{ line: [2, 3], lab: 'C', labAt: 3 }, { line: [2, -1], lab: 'D', labAt: 5 }] },
+        { t: 'p', text: 'Same slope, different b: *parallel*. No solution.' }] },
+    { say: [['Your turn. Pause and try it. Find both slopes and decide: cross, parallel or the same line. If they cross, find where.', 'Your turn. Pause and try it. Find both slopes and decide: cross, parallel or the same line. If they cross, find where.']], pause: true,
+      show: [{ t: 'check', q: '1. P: (0, 1) and (2, 5).   Q: (1, 6) and (3, 4).\n2. R: (0, 2) and (1, 5).   S: (2, 8) and (3, 11).',
+        a: '1. P: slope 4 ÷ 2 = 2, y = 2x + 1. Q: slope −2 ÷ 2 = −1, 6 = −1 + b, b = 7, y = −x + 7. Different slopes: they cross. 2x + 1 = −x + 7 → 3x = 6 → x = 2, y = 5. Cross at (2, 5).\n2. R: slope 3, y = 3x + 2. S: slope 3, 8 = 6 + b, b = 2, y = 3x + 2. Same slope and same b: the same line. Infinitely many solutions.' }] },
+    { say: ['Remember: compare the slopes. Different slopes cross once. Same slope and different b never cross. Same slope and same b are the same line.'],
+      show: [{ t: 'big', text: 'Different slopes → *cross once*.\nSame slope, different b → *parallel*.\nSame slope, same b → *same line*.' }] }
+  ]
+});
