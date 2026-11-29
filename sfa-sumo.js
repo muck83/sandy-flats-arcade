@@ -23,7 +23,11 @@
   var A = window.SFA_LESSON_API, SFA = window.SFA, AV = window.SFA_AVATAR;
   if (!A || !SFA || window.SFA_SUMO) return;
   var H = A.H, el = A.el, esc = SFA.esc;
-  var QID = 'zsumox1', CLIP = 30, ROUNDS = 3, INTRO = 16, BELL = 8, BREAK = 14, GR = 8, MOVIE = 6900, PUSH_MS = 4000, BOT = 99, REEL_N = 5, FIN_INTRO = 10, DEMO_S = 30, FIN_AUTO = 40;
+  var QID = 'zsumox1', CLIP = 30, ROUNDS = 3, INTRO = 16, BELL = 8, BREAK = 10, GR = 8, MOVIE = 6900, PUSH_MS = 4000, BOT = 99, REEL_N = 5, FIN_INTRO = 10, DEMO_S = 30, FIN_AUTO = 40;
+  // QUICK: bouts after the first of a fight skip the ritual (salt, stomps, the referee) and start at the crouch
+  var QUICK = 1600;
+  // belt colours: deeper than the team colours, with a white edge, so they read on any avatar outfit
+  var BELT = ['#E02F25', '#1D4ED8'];
   var SIDE = [{ n: 'EAST', c: '#FF5B5B', e: '🔴' }, { n: 'WEST', c: '#53B7FF', e: '🔵' }];
   var MOVES = [
     { n: 'STAREDOWN', en: 'nobody scored, nobody blinks', e: '👀' },
@@ -198,7 +202,7 @@
       var k = o.round + ':' + m.a + 'v' + m.b, p = V.mp[k];
       if (p && m.seq > p.seq && (o.state === 1 || o.state === 5 || o.state === 7 || o.state === 8)) {
         var ro = m.sa > p.sa ? 1 : m.sb > p.sb ? 1 : 0, p1 = m.sa > p.sa ? 110 : m.sb > p.sb ? -110 : m.pos;
-        films.push({ m: m, p0: p.pos, p1: p1, ro: ro, title: (o.state >= 6 ? '🥇 GRAND FINAL' : 'FIGHT ' + o.round) + ' · BOUT ' + m.seq });
+        films.push({ m: m, p0: p.pos, p1: p1, ro: ro, quick: m.seq > 1, title: (o.state >= 6 ? '🥇 GRAND FINAL' : 'FIGHT ' + o.round) + ' · BOUT ' + m.seq });
       }
       V.mp[k] = { seq: m.seq, pos: m.pos, sa: m.sa, sb: m.sb };
     });
@@ -207,7 +211,9 @@
     if (sig !== V.sig || (rch && o.state !== 1 && o.state !== 2 && o.state !== 7)) { V.sig = sig; draw(); }
     else upd();
     // the films after the redraw, so a new screen (the bell) doesn't cut them off
-    films.forEach(function (f) { if (screenish()) cardMovie(f.m, f); else if (f.m === mm || o.state >= 6) bigMovie(f); });
+    // a student who is graphing watches their bout in their own match card, next to their work, instead of a full-screen
+    // film over it; the full-screen film is for the moments when there is no work on screen (the bell)
+    films.forEach(function (f) { if (screenish()) cardMovie(f.m, f); else if (f.m === mm || o.state >= 6) { if (V.cards[f.m.a + 'v' + f.m.b] && (o.state === 1 || o.state === 7)) cardMovie(f.m, f); else bigMovie(f); } });
     if (prev && prev.state !== o.state) {
       if (o.state === 1) { snd('bell'); J('banner', 'FIGHT ' + o.round + '!', { sub: 'Every 30 seconds: a sumo move', ms: 1400 }); }
       if (o.state === 5) { snd('bell'); J('banner', 'THE BELL!', { tone: 'info', sub: 'Fight ' + o.round + ' is over', ms: 1400 }); }
@@ -269,8 +275,8 @@
     cam.innerHTML = '<div class="smroof"><i></i><i></i><i></i><i></i></div><div class="smcrowd" aria-hidden="true">' + new Array(7).join('🙌👏😮🎉🤩📣👀🙌🎌👏') + '</div><div class="smring"><i class="smln l"></i><i class="smln r"></i></div>';
     st.appendChild(cam);
     var s = [L, R].map(function (M, k) {
-      var sd = H('div', 'smsd s' + k);
-      M.slice(0, 3).forEach(function (x, j) { var w = H('div', 'smw w' + j); w.innerHTML = '<div class="smbod">' + avSvg(x.look, 120) + '<i class="smbelt" style="--bc:' + SIDE[k].c + '"></i><i class="smeyes"><b></b><b></b></i><i class="smshades">🕶️</i></div><i class="smstars">⭐ 💫 ⭐</i>'; sd.appendChild(w); });
+      var sd = H('div', 'smsd s' + k); sd.style.setProperty('--tc', SIDE[k].c);
+      M.slice(0, 3).forEach(function (x, j) { var w = H('div', 'smw w' + j); w.innerHTML = '<div class="smbod">' + avSvg(x.look, 120) + '<i class="smbelt" style="--bc:' + BELT[k] + '"></i><i class="smeyes"><b></b><b></b></i><i class="smshades">🕶️</i></div><i class="smstars">⭐ 💫 ⭐</i>'; sd.appendChild(w); });
       cam.appendChild(sd); return sd;
     });
     box.appendChild(st);
@@ -302,8 +308,9 @@
     var S = scene(box, o.L, o.R, o.small), st = S.st, cam = S.cam, an = [], timers = [];
     var ws = o.ws, W = ws === 2 ? null : S.s[ws], Lo = ws === 2 ? null : S.s[1 - ws], dir = ws === 1 ? -1 : 1;
     var c0 = xAt(o.p0), c1 = xAt(o.p1), Lx = 22, Rx = 78, MV = MOVES[o.mv] || MOVES[0];
-    function an_(e, kf, op) { if (e && e.animate) an.push(e.animate(kf, Object.assign({ fill: 'forwards', easing: 'ease-out' }, op))); }
-    function later(ms, f) { timers.push(setTimeout(function () { if (st.isConnected) f(); }, ms)); }
+    var Z = o.quick ? QUICK : 0;   // a quick film: every moment comes Z ms earlier and the ritual is left out
+    function an_(e, kf, op) { if (e && e.animate) { op = Object.assign({ fill: 'forwards', easing: 'ease-out' }, op); if (Z && op.delay) op.delay = Math.max(0, op.delay - Z); an.push(e.animate(kf, op)); } }
+    function later(ms, f) { timers.push(setTimeout(function () { if (st.isConnected) f(); }, Math.max(0, ms - Z))); }
     function slide(e, a, b, delay, dur, ease) { an_(e, [{ left: a + '%' }, { left: b + '%' }], { delay: delay, duration: dur, easing: ease || 'ease-out' }); }
     function bods(sd) { return sd ? [].slice.call(sd.querySelectorAll('.smbod')) : []; }
     function squash(sd, kf, op) { bods(sd).forEach(function (b, i) { an_(b, kf, Object.assign({ fill: 'none', easing: 'ease-in-out' }, op, { delay: (op.delay || 0) + i * 70 })); }); }
@@ -314,8 +321,11 @@
       '<div class="smref">🪭 HAKKIYOI!</div><div class="smcomic">' + pickOne(IMPACT) + '</div>' + (o.ro ? '<div class="smstamp">RING OUT!</div>' : '') +
       '<div class="smban"><i class="smann">' + esc(ann) + '</i><b>' + MV.e + ' ' + MV.n + '</b><span>' + (o.sub || '') + '</span></div>');
     var q = function (x) { return st.querySelector(x); };
+    // the RING OUT stamp goes on the side away from where the winners finish (they end up by the edge the loser flew over)
+    if (o.ro && ws === 0) { var stp = q('.smstamp'); if (stp) { stp.style.right = 'auto'; stp.style.left = '5%'; } }
     S.s[0].style.left = Lx + '%'; S.s[1].style.left = Rx + '%';
     an_(q('.smbar.smbt'), [{ top: '-10%' }, { top: '0%' }], { duration: 400 }); an_(q('.smbar.smbb'), [{ bottom: '-10%' }, { bottom: '0%' }], { duration: 400 });
+    if (!o.quick) {
     an_(q('.smtitle'), [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)', offset: 0.2 }, { opacity: 1, transform: 'scale(1)', offset: 0.8 }, { opacity: 0, transform: 'scale(1)' }], { duration: 1200, delay: 100 });
     // the salt throw: a handful each, up into the air
     later(400, function () { snd('salt'); [0, 1].forEach(function (k) { var x = k ? Rx - 3 : Lx + 3; fx(cam, '🧂', x, 44, 600); for (var i = 0; i < 5; i++) (function (i) { later(i * 70, function () { fx(cam, '✨', x + (k ? -1 : 1) * (2 + i * 2.5), 40 - i * 4, 800); }); })(i); }); });
@@ -327,6 +337,7 @@
     // the referee's call, then a nervous crouch (and sweat)
     an_(q('.smref'), [{ opacity: 0, transform: 'translateX(-50%) scale(.4)' }, { opacity: 1, transform: 'translateX(-50%) scale(1.15)', offset: 0.2 }, { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: 0.85 }, { opacity: 0, transform: 'translateX(-50%) scale(1)' }], { delay: 1700, duration: 900, fill: 'none' });
     later(1700, function () { snd('whistle'); });
+    } else an_(q('.smtitle'), [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 900, delay: QUICK });
     later(1850, function () { fx(cam, '💦', Lx + 4, 30, 700); fx(cam, '💦', Rx - 4, 30, 700); });
     var T = 2450, A0 = T + 800, BAN = 4950;   // the tachiai (they meet), the move after the slow-motion, the move's name
     if (o.mv === 0) {
@@ -487,11 +498,12 @@
     box._stop = function () { an.forEach(function (a) { try { a.cancel(); } catch (e) { } }); timers.forEach(clearTimeout); box._stop = null; };
     return S;
   }
+  function filmLen(f) { return MOVIE - (f.quick ? QUICK : 0); }
   function filmOf(f, small) {
     var m = f.m, ws = m.ws;
     var who = ws === 2 ? '' : '<b>' + esc(actor(m, ws, m.ac)) + '</b>';
     var sub = ws === 2 ? MOVES[m.mv].en : MOVES[m.mv].en + ' by ' + who + (f.ro ? ' · a point for ' + esc(teamName(ws ? m.b : m.a, V.id)) + '!' : '');
-    return { L: mem(m.a), R: mem(m.b), p0: f.p0, p1: f.p1, mv: m.mv, ws: ws, ro: f.ro, title: f.title, sub: sub, small: small };
+    return { L: mem(m.a), R: mem(m.b), p0: f.p0, p1: f.p1, mv: m.mv, ws: ws, ro: f.ro, title: f.title, sub: sub, small: small, quick: !!f.quick };
   }
   // on a student's device: the bout full screen (tap to skip)
   function bigMovie(f) {
@@ -503,18 +515,18 @@
     movie(box, F);
     var gone = false, end = function () { if (gone) return; gone = true; if (box._stop) box._stop(); ov.remove(); upd(); };
     setTimeout(function () { ov.onclick = end; }, 1200);
-    setTimeout(end, MOVIE + 400);
+    setTimeout(end, filmLen(f) + 400);
   }
   // on the class screen: every match plays its bout in its own card, all at once
   function cardMovie(m, f) {
     var c = V.cards[m.a + 'v' + m.b]; if (!c) return;
-    c.busy = Date.now() + MOVIE; movie(c.box, filmOf(f, true));
-    setTimeout(function () { if (V && V.cards[m.a + 'v' + m.b] === c && Date.now() >= c.busy - 50) { c.busy = 0; if (c.box._stop) c.box._stop(); c.box.innerHTML = ''; c.S = scene(c.box, mem(m.a), mem(m.b), true); place(c.S, m.pos); updCard(c, m); } }, MOVIE + 200);
+    var len = filmLen(f); c.busy = Date.now() + len; movie(c.box, filmOf(f, !c.big));
+    setTimeout(function () { if (V && V.cards[m.a + 'v' + m.b] === c && Date.now() >= c.busy - 50) { c.busy = 0; if (c.box._stop) c.box._stop(); c.box.innerHTML = ''; c.S = scene(c.box, mem(m.a), mem(m.b), !c.big); place(c.S, m.pos); updCard(c, m); } }, len + 200);
   }
 
   // a match card: the ring and the live tug of war
   function card(m, big) {
-    var c = { root: H('div', 'smmatch' + (big ? ' smbigc' : '')), busy: 0 };
+    var c = { root: H('div', 'smmatch' + (big ? ' smbigc' : '')), busy: 0, big: !!big };
     var t0 = A.MODE === 'student' ? myTeam() : -9, you = ' <i class="smyou">you</i>';
     c.root.innerHTML = '<div class="smmh"><span class="smtn s0" style="--c:' + SIDE[0].c + '">' + SIDE[0].e + ' ' + esc(teamName(m.a, V.id)) + (m.a === t0 ? you : '') + ' <b class="smsho"></b></span><span class="smtn s1" style="--c:' + SIDE[1].c + '"><b class="smsho"></b> ' + (m.b === t0 ? you : '') + esc(teamName(m.b, V.id)) + ' ' + SIDE[1].e + '</span></div>' +
       '<div class="smnames"><span>' + esc(names(m.a)) + '</span><span>' + esc(names(m.b)) + '</span></div>';
@@ -554,21 +566,19 @@
     if (o.demo) c.insertBefore(demoBox(), c.children[1]);
     root.appendChild(c);
   }
-  function stBell() {
-    var o = V.o, mm = myMatch(o), t = myTeam(), c = H('div', 'smcard');
-    var won = mm && mm.fl && ((mm.fl === 1) === (mm.a === t));
-    c.innerHTML = '<h2>🔔 The bell! Fight ' + o.round + ' is over</h2>' + (mm && mm.fl ? '<p class="smbig">' + (won ? '🏆 You won fight ' + o.round + '!' : '😤 ' + esc(teamName(mm.fl === 1 ? mm.a : mm.b, V.id)) + ' took this one.') + '</p>' : '') + '<p class="muted">' + (o.round < o.rounds ? 'Rematches next: winners meet winners.' : 'Final results and the highlight reel next…') + '</p>';
-    root.appendChild(c);
-    if (won && V.bellFx !== o.round) { V.bellFx = o.round; J('confetti', { ms: 1800 }); J('burst', c, { count: 20, emoji: ['🏆', '⭐'], spread: 240 }); }
-  }
-  function stBreak() {
-    var o = V.o, t = myTeam(), mm = myMatch(o), w = o.w[t] || 0, played = o.round, res = o.l[t];
-    var ring = w === played ? '🏆 Unbeaten ring' : w === 0 ? '🔥 Comeback ring' : '⚖️ Middle ring';
+  // the bell and the rematch are one card on a student's device: the result and record at the bell, and the next
+  // matchup added when the rematch is drawn, so there is one screen between fights, not two
+  function stBell() { resultCard(false); }
+  function stBreak() { resultCard(true); }
+  function resultCard(next) {
+    var o = V.o, t = myTeam(), played = o.round, w = o.w[t] || 0, res = o.l[t], mm = myMatch(o), won = res === 1;
+    var last = played >= o.rounds, ring = w === played ? '🏆 Unbeaten ring' : w === 0 ? '🔥 Comeback ring' : '⚖️ Middle ring';
     var c = H('div', 'smcard');
-    c.innerHTML = '<h2>' + (res === 1 ? '🏆 You won fight ' + played + '!' : res === 2 ? '😤 Fight ' + played + ' went to them. Bounce back!' : 'Fight ' + played + ' done') + '</h2>' +
-      '<p class="smbig">Record <b>' + w + '–' + (played - w) + '</b> · Fight ' + (played + 1) + ': <b>' + ring + '</b></p>' + (mm ? matchup(mm, mm.a === t ? 0 : 1) : '') +
-      '<p class="muted">Problems get harder this fight' + (played + 1 >= 3 ? ': fraction slopes and rearranged rules.' : ': negative slopes and finding x.') + '</p>';
+    c.innerHTML = '<h2>' + (won ? '🏆 You won fight ' + played + '!' : res === 2 ? '😤 Fight ' + played + ' went to them. Bounce back!' : '🔔 Fight ' + played + ' is over') + '</h2>' +
+      '<p class="smbig">Record <b>' + w + '–' + (played - w) + '</b>' + (last ? '' : ' · Fight ' + (played + 1) + ': <b>' + ring + '</b>') + '</p>' +
+      (last ? '<p class="muted">That was the last fight. The results and the highlight reel are next.</p>' : next && mm ? matchup(mm, mm.a === t ? 0 : 1) + '<p class="muted">Problems get harder this fight' + (played + 1 >= 3 ? ': fraction slopes and rearranged rules.' : ': negative slopes and finding x.') + '</p>' : '<p class="muted">Drawing your next opponent: winners meet winners…</p>');
     root.appendChild(c);
+    if (won && V.bellFx !== played) { V.bellFx = played; J('confetti', { ms: 1800 }); J('burst', c, { count: 20, emoji: ['🏆', '⭐'], spread: 240 }); }
   }
   function stFight() {
     var o = V.o, mm = myMatch(o); if (!mm) { root.appendChild(H('div', 'smcard', '<h2>Waiting for your match…</h2>')); return; }
@@ -1297,7 +1307,7 @@
     '.smw{position:absolute;left:0;bottom:0;width:100%}.smw svg{width:100%;height:auto;display:block}.smw .smnoav{font-size:8cqi}',
     '.smsd .w1{left:-36%;bottom:12%;width:82%;z-index:-1;filter:brightness(.85)}.smsd.s1 .w1{left:54%}.smsd .w2{left:-62%;bottom:22%;width:66%;z-index:-2;filter:brightness(.72)}.smsd.s1 .w2{left:96%}',
     '.smsd .w0{position:relative}',
-    '.smbelt{position:absolute;left:24%;right:24%;top:71%;height:7%;background:var(--bc);border:.3cqi solid #141428;border-radius:.6cqi}.smbelt::after{content:"";position:absolute;left:41%;top:85%;width:18%;height:130%;background:var(--bc);border:.3cqi solid #141428;border-top:0;border-radius:0 0 .4cqi .4cqi}',
+    '.smbelt{position:absolute;left:22%;right:22%;top:70%;height:8.5%;background:var(--bc);border:.35cqi solid #fff;box-shadow:0 0 0 .3cqi #141428;border-radius:.6cqi}.smbelt::after{content:"";position:absolute;left:41%;top:85%;width:18%;height:130%;background:var(--bc);border:.35cqi solid #fff;border-top:0;border-radius:0 0 .4cqi .4cqi}.smsd::before{content:"";position:absolute;left:-55%;right:-55%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,var(--tc),transparent);opacity:.6;z-index:-3}',
     '.smsd.s1 .smw svg{transform:scaleX(-1)}',
     '.smcam{position:absolute;inset:0}',
     '.smbod{position:relative;transform-origin:50% 92%}',
@@ -1313,9 +1323,9 @@
     '.smbar{position:absolute;left:0;right:0;height:10%;background:#000;z-index:5}.smbar.smbt{top:-10%}.smbar.smbb{bottom:-10%}',
     '.smtitle{position:absolute;top:12%;left:0;right:0;text-align:center;font:900 4.2cqi/1 Impact,system-ui;color:#FFE14D;letter-spacing:.3cqi;text-shadow:0 .4cqi 0 #000;opacity:0;z-index:6}',
     '.smflash{position:absolute;inset:0;background:radial-gradient(circle at var(--fx,50%) 62%,#fff,rgba(255,255,255,0) 55%);opacity:0;pointer-events:none;z-index:4}',
-    '.smban{position:absolute;left:0;right:0;top:26%;text-align:center;opacity:0;z-index:6;padding:0 3%}.smban>b{display:block;font:900 8cqi/1 Impact,system-ui;color:#fff;-webkit-text-stroke:.35cqi #141428;text-shadow:0 .6cqi 0 #C0392B;letter-spacing:.2cqi}',
+    '.smban{position:absolute;left:0;right:0;top:7%;text-align:center;opacity:0;z-index:6;padding:0 3%}.smban>b{display:block;font:900 8cqi/1 Impact,system-ui;color:#fff;-webkit-text-stroke:.35cqi #141428;text-shadow:0 .6cqi 0 #C0392B;letter-spacing:.2cqi}',
     '.smban span b{color:#B0281F}.smban span{display:inline-block;margin-top:1.2cqi;font:800 2.7cqi/1.25 system-ui;color:#2a1a0a;background:#FFE14D;padding:.7cqi 1.8cqi;border-radius:2cqi;max-width:94%}.smban em{font-style:normal;margin-left:.6cqi;padding:0 1cqi;border-radius:1cqi}.smyay{background:#7CF2A2}.smboo{background:#fff}',
-    '.smstamp{position:absolute;top:13%;right:6%;font:900 6cqi/1 Impact,system-ui;color:#E8323A;border:.6cqi solid #E8323A;padding:.4cqi 1.4cqi;opacity:0;z-index:7;background:rgba(255,255,255,.9);border-radius:1cqi}',
+    '.smstamp{position:absolute;top:44%;right:5%;font:900 6cqi/1 Impact,system-ui;color:#E8323A;border:.6cqi solid #E8323A;padding:.4cqi 1.4cqi;opacity:0;z-index:7;background:rgba(255,255,255,.9);border-radius:1cqi}',
     '.smfx{position:absolute;font-size:6cqi;z-index:6;pointer-events:none;line-height:1}',
     '.smfx.smword{font:900 7cqi/1 Impact,system-ui;color:#FFE14D;-webkit-text-stroke:.3cqi #141428;text-shadow:.5cqi .5cqi 0 #E8323A;white-space:nowrap;z-index:7}',
     '.smv{position:fixed;inset:0;z-index:96;background:rgba(5,3,10,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}.smvbox{width:min(96vw,calc(84vh * 1.7778))}.smskip{opacity:.6;color:#fff}',
