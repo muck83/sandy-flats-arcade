@@ -41,7 +41,14 @@
     if (POOL) return POOL;
     var L = A.LES() || {}, got = [];
     function add(k, s, tier) {
-      got.push({ k: k, q: s.q, opts: s.opts, ans: s.ans, tol: s.tol, fig: s.fig, why: s.why || '', hint: s.hint || s.help || '', tier: tier,
+      // a question with a table (tab, as on the hands-on slides) shows it as a table figure: without it "Find the slope
+      // from this table" can't be answered
+      var fig = s.fig || (s.tab && s.tab.rows ? { kind: 'table', head: (s.tab.head || []).map(String), rows: s.tab.rows } : null);
+      // multiple choice in a mixed-up order (the same order for everyone, from the question's words), so the right answer
+      // isn't always A; the lesson slides keep their own order
+      var opts = s.opts, ans = s.ans;
+      if (k === 'poll' && opts && opts.length > 1) { var ord = shuffle(opts.map(function (x, i) { return i; }), rng(hash(s.q))); opts = ord.map(function (i) { return s.opts[i]; }); ans = ord.indexOf(s.ans); }
+      got.push({ k: k, q: s.q, opts: opts, ans: ans, tol: s.tol, fig: fig, why: s.why || '', hint: s.hint || s.help || '', tier: tier,
         steps: Array.isArray(s.steps) && typeof s.steps[0] === 'string' ? s.steps : null });
     }
     (L.slides || []).forEach(function (s) {
