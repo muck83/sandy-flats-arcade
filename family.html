@@ -51,6 +51,7 @@ h3{font:700 18px/1.25 'Atkinson Hyperlegible';margin:0}
 .pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .pill{display:inline-flex;align-items:center;gap:6px;font:700 14px 'Atkinson Hyperlegible';padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap}
 .pill:hover{border-color:var(--teal)}
+.pill.key{background:var(--teal2);border-color:#B5D9D4;color:var(--teal)}
 .pill .mk{width:18px;height:18px;border-radius:50%;border:2px solid #B8C0BA;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
 .pill.ok{background:var(--ok2);border-color:#9FD4B0;color:#0F5A2B}
 .pill.ok .mk{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -83,7 +84,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   </div>
 
   <h2>Lessons</h2>
-  <div class="legend"><span>✓ done</span><span>◐ started</span><span>○ not yet</span><span>Tap any step to open it.</span></div>
+  <div class="legend"><span>✓ done</span><span>◐ started</span><span>○ not yet</span><span>Tap any step to open it.</span><span>📗 Completed notes: the filled-in notes page, to check against.</span></div>
   <div class="tabs" id="tabs"></div>
   <div id="units"></div>
 
@@ -91,7 +92,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="help">
     <div class="card"><h3>Check the ticks each week</h3><p>Open this page with your child. Each lesson should end with three green ticks: video, notes and homework.</p></div>
     <div class="card"><h3>Ask for the big idea</h3><p>After the video, ask "What was the one idea today?" Each video ends with it on screen. Explaining it out loud helps it stick.</p></div>
-    <div class="card"><h3>Look at the paper work</h3><p>The notes and investigation are done on paper. Ask to see them. A finished page has every blank filled and the steps shown.</p></div>
+    <div class="card"><h3>Check the notes together</h3><p>The notes are done on paper. Ask to see them, then open 📗 Completed notes for that lesson and compare. Every blank should be filled and the steps shown.</p></div>
     <div class="card"><h3>Stuck is normal</h3><p>Rewatch the video, use the hints in the investigation, or replay a homework level. Then ask the teacher in class or on Toddle.</p></div>
   </div>
 
@@ -172,7 +173,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
     return t;
   }
   function tile(n, of, label) { return '<div class="tile"><div class="n">' + n + ' <small>/ ' + of + '</small></div><div class="l">' + label + '</div><div class="bar"><i style="width:' + Math.round(100 * n / of) + '%"></i></div></div>'; }
-  function links(u, n) { var k = PW.id(u, n); return { demo: 'demo.html?d=' + k, pages: 'print/' + k + '.html', hw: 'hw.html?g=' + k }; }
+  function links(u, n) { var k = PW.id(u, n); return { demo: 'demo.html?d=' + k, pages: 'print/' + k + '.html', done: 'print/' + k + '-done.html', hw: 'hw.html?g=' + k }; }
   function drawSummary() {
     var t = totals(), el = document.getElementById('summary'), nx = t.next;
     var head = who ? '' : '<p class="small" style="margin:18px 0 0">Progress saved on this device:</p>';
@@ -193,7 +194,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
         var row = document.createElement('div'); row.className = 'les' + (all ? ' done' : '');
         row.innerHTML = '<div><div class="no">Lesson ' + n + (all ? ' · complete' : '') + '</div><h3>' + esc(L[0]) + '</h3><div class="ic">I can ' + esc(L[1]) + '.</div></div>' +
           '<div class="pills">' + pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video') + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
-          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '</div>';
+          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a></div>';
         list.appendChild(row);
       });
       box.appendChild(list);
