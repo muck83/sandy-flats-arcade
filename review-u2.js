@@ -459,6 +459,16 @@
   /* ---------------- progress and mastery ---------------- */
   var P = SFA.store.get(KEY, null);
   if (!P || !P.t) P = { v: 1, t: {} };
+  /* whose progress P is. On a shared computer the page can stay open while one student signs out and another signs
+     in: their saved progress is cleared or swapped underneath, so P is read again instead of carrying the last
+     student's skills over (and saving them to the new student's name). */
+  function who() { return SFA.store.get('sync.sid', null); }
+  var OWNER = who(), REOWNED = false;
+  function ownerChanged() {
+    if (who() === OWNER) return false;
+    OWNER = who(); P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} };
+    REOWNED = true; return true;
+  }
   function st(id) { return P.t[id] || (P.t[id] = { g: 0, h: [], s: 0, n: 0, dev: 0, rv: 0 }); }
   function lvl(id) {
     var t = P.t[id]; if (!t || (!t.n && !t.g && !t.tried)) return 0;
@@ -472,6 +482,7 @@
   function work(t) { return t ? (t.n || 0) + (t.g || 0) + (t.s || 0) + (t.tried ? 1 : 0) : -1; }
   // another tab of the review (opened twice from a lesson) may have saved since this one loaded: keep its newer skills
   function mergeStored() {
+    if (ownerChanged()) return true;
     var S = SFA.store.get(KEY, null); if (!S || !S.t || S === P) return false;
     var changed = false;
     Object.keys(S.t).forEach(function (id) { if (work(S.t[id]) > work(P.t[id])) { P.t[id] = S.t[id]; changed = true; } });
@@ -479,7 +490,8 @@
   }
   // every level on screen (the skill's badge, the progress line, the home tiles) follows the saved progress
   function refreshLevels() {
-    if (view.at === 'home') { var y = window.scrollY; draw(); window.scrollTo(0, y); return; }
+    if (REOWNED) { REOWNED = false; draw(); return; }   // a different student: draw everything again from their own progress
+    if (view.at === 'home' || view.at === 'quest') { var y = window.scrollY; draw(); window.scrollTo(0, y); return; }
     if (view.at !== 'topic') return;
     var L = lvl(view.id), old = app.querySelector('.tophead .badge'); if (old) old.parentNode.replaceChild(badge(L), old);
     var note = app.querySelector('.deepnote'); if (L >= 4 && !note) { var h = app.querySelector('.tophead'); if (h) h.parentNode.insertBefore(deepNote(view.id), h.nextSibling.nextSibling); }
