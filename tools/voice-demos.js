@@ -13,7 +13,9 @@
    The words sent are spoken() from demo.js, so ElevenLabs reads exactly what the browser voice would ("F(5)" → "F of 5").
    Output: audio/demos/<id>/<hash>.mp3 plus audio/demos/<id>.json, which maps each sentence's spoken text to its file and
    length. The hash covers the text, voice, model and settings, so an edit re-voices only the sentences it touched, and
-   clips no longer used are deleted. Settings live in tools/voice-config.json.
+   clips no longer used are deleted. Settings live in tools/voice-config.json; its "respell" list changes how a word is
+   spelled for ElevenLabs only ("riyals" → "ree-yaals"), so captions and the browser voice are untouched. Changing an
+   entry re-voices just the sentences with that word.
 
    The API key: in the cloud environment it is a network secret for api.elevenlabs.io (header xi-api-key), added by the
    proxy, so nothing is needed here except running it as NODE_USE_ENV_PROXY=1 node tools/voice-demos.js … (Node's
@@ -59,8 +61,13 @@ function lines(D) {
   });
   return out;
 }
+/* the words ElevenLabs is sent: the spoken text with the respell list applied (whole words, any capitals) */
+const RESPELL = Object.entries(CFG.respell || {}).sort((a, b) => b[0].length - a[0].length);
+function respell(t) {
+  return RESPELL.reduce((s, [w, r]) => s.replace(new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), r), t);
+}
 const hashOf = (text, voiceId) => crypto.createHash('sha1')
-  .update(JSON.stringify([text, voiceId, CFG.model, CFG.format, CFG.settings])).digest('hex').slice(0, 12);
+  .update(JSON.stringify([respell(text), voiceId, CFG.model, CFG.format, CFG.settings])).digest('hex').slice(0, 12);
 const manPath = (id) => path.join(OUT, id + '.json');
 function readMan(id) { try { return JSON.parse(fs.readFileSync(manPath(id), 'utf8')); } catch (e) { return null; } }
 
@@ -90,8 +97,8 @@ function mp3Seconds(buf) {
 async function tts(vid, ln) {
   const r = await api('/text-to-speech/' + vid + '?output_format=' + CFG.format, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: ln.text, model_id: CFG.model, voice_settings: CFG.settings,
-      previous_text: ln.prev || undefined, next_text: ln.next || undefined }),
+    body: JSON.stringify({ text: respell(ln.text), model_id: CFG.model, voice_settings: CFG.settings,
+      previous_text: respell(ln.prev) || undefined, next_text: respell(ln.next) || undefined }),
   });
   return Buffer.from(await r.arrayBuffer());
 }
