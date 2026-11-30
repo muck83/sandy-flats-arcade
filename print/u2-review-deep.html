@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unit 2 Check review · Deep</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Patrick+Hand&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap"><style>
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+.pg{gap:8px;padding-top:32px}
+.tbl th,.tbl td{padding:3px 7px;height:21px;line-height:1.25}
+.box{padding:8px 12px;gap:4px}
+.learn{border:1.5px solid #0e6b70;background:#eef6f6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.learn .lab{color:#0e6b70}
+.sk{display:flex;align-items:center;gap:8px;font:800 19px/1.1 'Bricolage Grotesque','Arial Black',sans-serif;margin-top:2px}
+.sk .tag{font:700 11px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a64b08;border:1.5px solid #a64b08;border-radius:999px;padding:2px 9px}
+.prac{display:grid;gap:6px 12px}
+.q{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.q .lv{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.q .lv.deep{color:#a64b08}
+.mv{border-collapse:collapse;width:100%;font-size:13.5px}
+.mv td,.mv th{border:1.2px solid #59626b;padding:2px 6px;text-align:left}
+.mv th{background:#fff;font-size:12px}
+.sol{font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.sol b.k{color:#0e6b70}
+.tier{display:inline-flex;align-items:center;gap:6px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1.5px solid}
+.tier.em{color:#2b5b8f;border-color:#2b5b8f;background:#eef3fa}.tier.dv{color:#0e6b70;border-color:#0e6b70;background:#eef6f6}.tier.dp{color:#a64b08;border-color:#a64b08;background:#fbf1e8}
+.qq{border:1.2px solid #8a939b;border-radius:8px;padding:7px 11px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.qq .qh{font:800 15px/1.2 'Bricolage Grotesque','Arial Black',sans-serif;display:flex;gap:8px;align-items:baseline}
+.qq .qh .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px Arial;align-items:center;justify-content:center;flex:none}
+.qq .qh .sk{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#59626b;margin-left:auto}
+.rem{border:1.5px solid #2b5b8f;background:#f3f7fc;border-radius:10px;padding:7px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.rem .lab{color:#2b5b8f}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px}
+.side{display:flex;gap:12px;align-items:flex-start}
+.side>.tbl{width:auto;flex:none}
+.side>div,.side>p{flex:1;min-width:0}
+.qq .bl{max-width:100%}
+.mv td{height:22px}
+.ans{font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:1.12em}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+</style></head><body>
+<div class="bar"><span>Unit 2 Check review · Deep</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u2-review-key.html">Answer key</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 2 Check review</div>
+      <div class="h1">Unit 2 Review: Deep</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row"><span class="tier dp">Deep</span><span class="target">Explain your thinking. Several steps, no hints.</span></div>
+  <div class="qq"><div class="qh"><span class="n">1</span><span>One line, three questions</span><span class="sk">Slope + equation</span></div><p>A line passes through <span class="m">(−3, 7)</span> and <span class="m">(5, −9)</span>.</p><div class="g3"><div><p>a) Find the slope.</p><div class="work" style="height:84px"></div></div><div><p>b) Write its equation.</p><div class="work" style="height:84px"></div></div><div><p>c) Where does it cross the x-axis?</p><div class="work" style="height:84px"></div></div></div></div>
+  <div class="qq"><div class="qh"><span class="n">2</span><span>Linear or not?</span><span class="sk">Table</span></div><div class="side"><table class="tbl" style="font-size:14px;flex:none"><tr><th>x</th><td>1</td><td>3</td><td>4</td><td>7</td></tr><tr><th>y</th><td>2</td><td>8</td><td>11</td><td>20</td></tr></table><p style="flex:1">The x-values do not go up by the same amount. Is this table linear? If it is, write its equation. Explain why you cannot just look at how y changes.</p></div><div class="work" style="height:96px"></div></div>
+  <div class="g2">
+  <div class="qq"><div class="qh"><span class="n">3</span><span>Find the missing value</span><span class="sk">Slope</span></div><p>The line through <span class="m">(2, k)</span> and <span class="m">(6, 9)</span> has slope <span class="m">1.5</span>. Find k.</p><div class="work" style="height:120px"></div></div>
+  <div class="qq"><div class="qh"><span class="n">4</span><span>Parallel?</span><span class="sk">Convert forms</span></div><p>Write <span class="m">5x − 2y = 8</span> in slope-intercept form. Will it ever meet <span class="m">y = 2.5x + 1</span>? Explain.</p><div class="work" style="height:120px"></div></div>
+  </div>
+  <div class="qq"><div class="qh"><span class="n">5</span><span>Standard form from a description</span><span class="sk">Convert forms</span></div><p>A line crosses the y-axis at <span class="m">(0, −4)</span> and has slope <span class="m">−¾</span>. Write its equation in standard form, Ax + By = C, with whole numbers and A positive.</p><div class="work" style="height:110px"></div></div>
+  <div class="ft"><span>Unit 2 Check review · Deep</span><span>Page 1 of 2</span></div>
+</div></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 2 Check review</div>
+      <div class="h1">Unit 2 Review: Deep</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row"><span class="tier dp">Deep</span><span class="target">Explain your thinking. Answer story questions in sentences.</span></div>
+  <div class="qq"><div class="qh"><span class="n">6</span><span>Two gyms</span><span class="sk">Model + compare</span></div><div class="side"><div style="flex:1"><p><b>Gym A:</b> 120 riyals to join, then 40 riyals a month.</p><p><b>Gym B:</b> no joining fee. Its costs are in the table.</p></div><table class="tbl" style="font-size:13.5px;flex:none"><tr><th>Months</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>Cost</th><td>0</td><td>70</td><td>140</td><td>210</td></tr></table></div><div class="g3"><div><p>a) Write an equation for each gym.</p><div class="work" style="height:110px"></div></div><div><p>b) After how many months do they cost the same?</p><div class="work" style="height:110px"></div></div><div><p>c) Which is cheaper for 6 months? By how much?</p><div class="work" style="height:110px"></div></div></div></div>
+  <div class="qq"><div class="qh"><span class="n">7</span><span>Saving money</span><span class="sk">Inequalities</span></div><p>Sara has <b>150 riyals</b> and spends <b>12 riyals a week</b>. She wants <b>at least 30 riyals</b> left. Write and solve an inequality for w weeks. Explain why the sign flips, then graph the answer.</p><div class="g2"><div><div class="work" style="height:150px"></div></div><div><svg width="278" height="40" viewBox="0 0 278 40" role="img" aria-label="Number line from 0 to 14"><path d="M6 16H272" stroke="#1b1f23" stroke-width="1.5"></path><path d="M12 11L5 16L12 21M266 11L273 16L266 21" fill="none" stroke="#1b1f23" stroke-width="1.5"></path><path d="M20 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="20" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">0</text><path d="M37 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="37" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">1</text><path d="M54 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="54" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><path d="M71 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="71" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">3</text><path d="M88 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="88" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><path d="M105 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="105" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">5</text><path d="M122 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="122" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">6</text><path d="M139 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="139" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">7</text><path d="M156 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="156" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">8</text><path d="M173 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="173" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">9</text><path d="M190 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="190" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">10</text><path d="M207 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="207" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">11</text><path d="M224 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="224" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">12</text><path d="M241 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="241" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">13</text><path d="M258 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="258" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">14</text></svg></div></div></div>
+  <div class="g2">
+  <div class="qq"><div class="qh"><span class="n">8</span><span>Graph y > −⅔x + 2</span><span class="sk">Graph an inequality</span></div><div class="side"><svg width="218" height="218" viewBox="0 0 218 218" role="img" aria-label="Empty grid from −5 to 5" style="flex:none"><defs><pattern id="p5" x="14" y="14" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M19 0H0V19" fill="none" stroke="#c3c9ce" stroke-width="1"></path></pattern><clipPath id="cp5"><rect x="14" y="14" width="190" height="190"></rect></clipPath></defs><rect x="14" y="14" width="190" height="190" fill="url(#p5)" stroke="#59626b" stroke-width="1"></rect><path d="M14 109H204M109 204V14" stroke="#1b1f23" stroke-width="1.6"></path><text x="33" y="120" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−4</text><text x="106" y="188" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−4</text><text x="71" y="120" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−2</text><text x="106" y="150" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−2</text><text x="147" y="120" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><text x="106" y="74" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">2</text><text x="185" y="120" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><text x="106" y="36" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">4</text><text x="202" y="105" font-size="10" font-family="Arial" font-weight="700" text-anchor="end" fill="#1b1f23">x</text><text x="113" y="23" font-size="10" font-family="Arial" font-weight="700" fill="#1b1f23">y</text></svg><p style="font-size:13.5px">Dashed or solid? Which side? Is (3, 1) a solution? Show why.</p></div></div>
+  <div class="qq"><div class="qh"><span class="n">9</span><span>Error detective</span><span class="sk">Find the mistake</span></div><p>Omar wrote <span class="m">6x + 3y = 12</span> in slope-intercept form:</p><p class="m" style="background:#f6f7f8;border-radius:6px;padding:4px 8px">3y = 6x + 12<br>y = 2x + 4</p><p>Find the mistake, explain it, and fix it.</p><div class="work" style="height:140px"></div></div>
+  </div>
+  <div class="ft"><span>Unit 2 Check review · Deep</span><span>Page 2 of 2</span></div>
+</div></div>
+</body></html>
