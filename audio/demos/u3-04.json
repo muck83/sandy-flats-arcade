@@ -14,6 +14,78 @@
   "And F of d is the output: the fare. Read it F of d. It does not mean F times d.": [
    "f031c77b15d8.mp3",
    5.49
+  ],
+  "Today: function notation. It looks strange at first, but it is just a short way to say input and output.": [
+   "25dbf8ec2a1e.mp3",
+   5.35
+  ],
+  "Here is a ride app in Riyadh. The fare is 2 riyals for every kilometre, plus 6 riyals to start.": [
+   "4b9e48fe7f1c.mp3",
+   5.46
+  ],
+  "Let's evaluate F of 5: the fare for a 5 kilometre ride.": [
+   "9186b3e04d6c.mp3",
+   3.68
+  ],
+  "First move: put 5 in place of d, in brackets.": [
+   "382ee360073e.mp3",
+   2.98
+  ],
+  "Next: multiply. 2 times 5 is 10.": [
+   "b26c55ddba5c.mp3",
+   2.66
+  ],
+  "Then add 6. F of 5 equals 16.": [
+   "2ac4abb988b0.mp3",
+   2.14
+  ],
+  "So a 5 kilometre ride costs 16 riyals. As a point on the graph, that is 5 comma 16.": [
+   "fa03a32beea9.mp3",
+   5.07
+  ],
+  "A table shows the same thing. Each input has exactly one output.": [
+   "4888ac1ecaaf.mp3",
+   2.95
+  ],
+  "To find F of 3, find 3 in the top row and read the output under it: 12.": [
+   "49f409ea17b8.mp3",
+   4.75
+  ],
+  "On the graph, F of 3 equals 12 is the point 3 comma 12. Go across to 3, then up to the line.": [
+   "1d546e53e48d.mp3",
+   5.64
+  ],
+  "Now turn it around. A ride cost 22 riyals. How far was it?": [
+   "f939e56b6218.mp3",
+   3.55
+  ],
+  "This time we know the output. So we write F of d equals 22 and solve for d.": [
+   "0854d1c95c71.mp3",
+   4.23
+  ],
+  "Subtract 6 from both sides: 2 d equals 16.": [
+   "a0a50a789a38.mp3",
+   3.55
+  ],
+  "Divide both sides by 2: d equals 8. The ride was 8 kilometres.": [
+   "cb3928126039.mp3",
+   3.68
+  ],
+  "Here is the difference. Evaluate: you know the input, so put it in and work out the output.": [
+   "0cfe5acb1108.mp3",
+   4.75
+  ],
+  "Solve: you know the output, so set the rule equal to it and find the input.": [
+   "37ed7acd4110.mp3",
+   4.1
+  ],
+  "Your turn. Pause and try it. Use the same rule: find F of 10, and then solve F of d equals 30.": [
+   "017941df5496.mp3",
+   5.59
+  ],
+  "Remember: F of 3 equals 12 means put in 3, get out 12. It is the point 3 comma 12.": [
+   "f7b8159a78fe.mp3",
+   4.34
   ]
  }
 }
