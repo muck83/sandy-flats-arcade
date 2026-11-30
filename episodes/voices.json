@@ -1,0 +1,6 @@
+{
+  "HADDAD": { "id": "", "name": "", "want": "older man, warm but tired, low and measured, a little secretive" },
+  "SAMI": { "id": "", "name": "", "want": "teenage boy, energetic, quick, playful" },
+  "NOURA": { "id": "", "name": "", "want": "teenage girl, clear, sharp, sceptical, calm under pressure" },
+  "MACHINE": { "id": "", "name": "", "want": "calm, slow, slightly synthetic, eerie but not scary for 13-year-olds", "settings": { "stability": 0.8, "style": 0.1 } }
+}
