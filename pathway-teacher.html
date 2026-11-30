@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pathway Progress · Sandy Flats</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<style>
+/* Pathway progress for a teacher: who has watched each lesson's video, done the notes and played the homework game.
+   ?co opens it with the co-teacher key (her classes only); without it, the main teacher key (every class). ?demo: a pretend class. */
+.ptw{max-width:1380px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+.panel h2{margin:0 0 6px;font:800 20px var(--ui)}
+.panel .sub{color:var(--muted);margin:0 0 8px;font-size:15px;line-height:1.45}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:700 14px var(--ui);padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--marquee);color:#1B1A22;border-color:var(--marquee)}
+.link{font:600 15px var(--mono);background:#0E0C14;border:2px solid var(--line);border-radius:10px;padding:8px 12px;word-break:break-all}
+.inp{font:600 15px var(--ui);padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:800 26px var(--ui)}
+.kpi span{font-size:13px;color:var(--muted)}
+.tw{overflow-x:auto;margin-top:10px;border:2px solid var(--line);border-radius:12px}
+table.pt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+table.pt th,table.pt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.pt th{font:800 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);vertical-align:bottom;background:var(--panel)}
+table.pt th.ln{writing-mode:vertical-rl;transform:rotate(180deg);text-transform:none;letter-spacing:0;font:700 12px var(--ui);max-height:150px;overflow:hidden;text-overflow:ellipsis;padding:6px 2px}
+table.pt td.nm,table.pt th.nm{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;font-weight:700}
+table.pt td.cnt{font:700 14px var(--mono)}
+table.pt td.ago{font-size:13px;color:var(--muted)}
+.st{display:inline-flex;gap:2px}
+.st i{width:10px;height:16px;border-radius:3px;background:#2E2A3D;display:inline-block}
+.st i.v.on{background:#59C3FF}.st i.n.on{background:#FFC94A}.st i.h.on{background:#3BFF8A}.st i.h.part{background:linear-gradient(to top,#3BFF8A var(--p),#2E2A3D var(--p))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px;align-items:center}
+.legend .st i{vertical-align:middle}
+.err{color:#FF8E84}
+@media print{body{background:#fff;color:#000}.noprint,.topbar{display:none!important}.panel,.tw{border-color:#999;background:#fff}table.pt th,table.pt td.nm{background:#fff;color:#000}}
+</style>
+</head><body>
+<div class="wrap ptw">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Pathway Progress</h1><div class="chips" id="chips"></div></header>
+  <main id="body"><p class="muted">Loading…</p></main>
+</div>
+<script src="config.js"></script>
+<script src="sfa-kit.js"></script>
+<script src="sfa-pathway.js?v=20261129a"></script>
+<script>
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el, CFG = window.SFA_CONFIG || {}, PW = window.SFA_PW, body = document.getElementById('body'), chips = document.getElementById('chips');
+  var CO = /[?&]co\b/.test(location.search), DEMO = /[?&]demo\b/.test(location.search);
+  var SITE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+  var STU = SITE + 'pathway.html', FAM = SITE + 'family.html';
+
+  /* ---------- key: the same keys as the Unit 2 Check dashboard (co-teacher: sfa.cokey, main teacher: sfa.classkey) ---------- */
+  var KEY = CO ? 'sfa.cokey' : 'sfa.classkey';
+  var Key = {
+    get: function () { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
+    set: function (k, remember) { try { sessionStorage.setItem(KEY, k); if (remember) { var d = new Date(); d.setDate(d.getDate() + 30); localStorage.setItem(KEY, JSON.stringify({ k: k, until: d.getTime() })); } } catch (e) { } },
+    del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } }
+  };
+  function api(op, extra) {
+    var b = { op: op, teacherKey: Key.get() }; Object.keys(extra || {}).forEach(function (k) { b[k] = extra[k]; });
+    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'error'); return j; });
+  }
+  function pref(k, d) { try { var v = localStorage.getItem('sfa.ptw.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function setPref(k, v) { try { localStorage.setItem('sfa.ptw.' + k, JSON.stringify(v)); } catch (e) { } }
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  function copyTxt(t, what) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast(what + ' copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
+  function ago(iso) {
+    if (!iso) return 'never'; var t = Date.parse(iso); if (!t) return '·'; var m = Math.round((Date.now() - t) / 60000);
+    return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago';
+  }
+
+  var S = { j: null, cls: pref('cls', ''), u: pref('u', 3), err: null };
+
+  /* ---------- one row per student: the pathway status of every lesson, by the same rule as the student's own page ---------- */
+  function rowsOf(j) {
+    var by = {};
+    (j.rows || []).forEach(function (x) { var o = by[x.sid] = by[x.sid] || { steps: { done: {} }, games: {}, last: '' };
+      if (x.game === PW.KEY) (x.done || []).forEach(function (k) { o.steps.done[k] = 1; });
+      else { var d = {}; for (var i = 0; i < x.n; i++) d['l' + i] = 1; o.games[x.game] = { done: d }; }
+      if (x.updated && x.updated > o.last) o.last = x.updated; });
+    return (j.roster || []).map(function (r) {
+      var data = by[r.sid] || { steps: { done: {} }, games: {}, last: '' }, les = {}, tot = { v: 0, w: 0, p: 0 };
+      PW.UNITS.forEach(function (U) { U.L.forEach(function (_, i) { var s = PW.status(U.u, i + 1, data); les[s.id] = s; if (s.watch) tot.v++; if (s.work) tot.w++; if (s.play) tot.p++; }); });
+      return { sid: r.sid, name: r.name, cls: r.cls, les: les, tot: tot, last: data.last };
+    }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
+  }
+  function unitTot(r, u) { var t = { v: 0, w: 0, p: 0 }, U = PW.UNITS.filter(function (x) { return x.u === u; })[0]; U.L.forEach(function (_, i) { var s = r.les[PW.id(u, i + 1)]; if (s.watch) t.v++; if (s.work) t.w++; if (s.play) t.p++; }); return t; }
+  function cell(s, title) {
+    var h = el('i', { 'class': 'h' + (s.play ? ' on' : s.hw ? ' part' : '') }); if (!s.play && s.hw) h.style.setProperty('--p', Math.round(100 * s.hw / PW.HW_LEVELS) + '%');
+    return el('td', { title: title + ': video ' + (s.watch ? '✓' : '✗') + ', notes ' + (s.work ? '✓' : '✗') + ', homework ' + s.hw + ' of ' + PW.HW_LEVELS + ' levels' }, [el('span', { 'class': 'st' }, [el('i', { 'class': 'v' + (s.watch ? ' on' : '') }), el('i', { 'class': 'n' + (s.work ? ' on' : '') }), h])]);
+  }
+
+  /* ---------- screens ---------- */
+  function askKey(msg) {
+    var inp = el('input', { type: 'password', 'class': 'inp', style: 'width:22em;max-width:100%;font-family:var(--mono)', autocomplete: 'off', 'aria-label': 'Teacher key' });
+    var rem = el('input', { type: 'checkbox', id: 'remKey' });
+    var go = el('button', { type: 'button', 'class': 'btn primary', text: 'Open', onclick: function () { if (inp.value.trim()) { Key.set(inp.value.trim(), rem.checked); load(); } } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    body.innerHTML = '';
+    body.appendChild(el('div', { 'class': 'panel', style: 'max-width:640px' }, [
+      el('h2', { text: CO ? 'Your co-teacher key' : 'Teacher key' }),
+      el('p', { 'class': 'muted', text: msg || (CO ? 'The key from Mr. Crowell (the same one as your My Students page). You see only your classes.' : 'The same key as Class Results.') }),
+      el('div', { 'class': 'bar' }, [inp, go]),
+      el('label', { 'for': 'remKey', style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, [rem, 'Remember on this computer for 30 days']),
+      el('p', { 'class': 'muted', style: 'font-size:13px' }, ['Just looking? ', el('a', { href: '?demo' + (CO ? '&co' : ''), text: 'Open it with a pretend class' }), '.'])
+    ]));
+    inp.focus();
+  }
+  function render() {
+    var j = S.j; body.innerHTML = ''; chips.innerHTML = '';
+    chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: '↻ Refresh', onclick: function () { load(); } }));
+    if (!DEMO) chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: 'Sign out', onclick: function () { Key.del(); S.j = null; askKey(); } }));
+    if (CO) chips.appendChild(el('a', { 'class': 'btn small', href: 'co-teacher.html' + (DEMO ? '?demo' : ''), text: 'My Students' }));
+
+    // share with students
+    body.appendChild(el('section', { 'class': 'panel noprint' }, [
+      el('h2', { text: 'Share the pathway with your students' }),
+      el('p', { 'class': 'sub', text: 'Post this link for your students (for example on Toddle). They sign in at the top of the page with their own student code, the one on their code card, so each step they finish is saved and shows here. Without signing in, their ticks stay on that one device and do not reach you.' }),
+      el('div', { 'class': 'bar' }, [el('span', { 'class': 'link', text: STU }), el('button', { type: 'button', 'class': 'btn primary', text: 'Copy student link', onclick: function () { copyTxt(STU, 'Student link'); } }),
+        el('button', { type: 'button', 'class': 'btn', text: 'Copy a message for students', onclick: function () { copyTxt('Learning Pathway for Units 3 and 4: ' + STU + '\nSign in at the top with your student code. For each lesson: watch the video, do the notes and investigation, then play the homework game. Your ticks save to your name.', 'Message'); } })]),
+      el('p', { 'class': 'sub', style: 'margin-top:10px' }, ['Families can follow along at ', el('a', { href: FAM, target: '_blank', rel: 'noopener', text: FAM.replace(/^https?:\/\//, '') }), ' with their child\'s code. ', el('button', { type: 'button', 'class': 'btn small', text: 'Copy family link', onclick: function () { copyTxt(FAM, 'Family link'); } })])
+    ]));
+
+    if (S.err) { body.appendChild(el('p', { 'class': 'err', text: S.err })); return; }
+    if (!j) return;
+    var all = rowsOf(j), classes = all.map(function (r) { return r.cls; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).sort();
+    if (S.cls && classes.indexOf(S.cls) < 0) S.cls = '';
+    var rows = all.filter(function (r) { return !S.cls || r.cls === S.cls; }), U = PW.UNITS.filter(function (x) { return x.u === S.u; })[0];
+
+    var seg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : (CO ? 'All my classes' : 'All classes'), onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }));
+    var useg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Unit' }, PW.UNITS.map(function (x) { return el('button', { type: 'button', 'aria-pressed': S.u === x.u ? 'true' : 'false', text: x.full, onclick: function () { S.u = x.u; setPref('u', x.u); render(); } }); }));
+    var n = rows.length, act = rows.filter(function (r) { var t = unitTot(r, S.u); return t.v + t.w + t.p > 0; }).length, wk = rows.filter(function (r) { return r.last && Date.now() - Date.parse(r.last) < 7 * 864e5; }).length;
+    var sumT = rows.reduce(function (a, r) { var t = unitTot(r, S.u); a.v += t.v; a.w += t.w; a.p += t.p; return a; }, { v: 0, w: 0, p: 0 }), L = U.L.length;
+    var pct = function (x) { return n ? Math.round(100 * x / (n * L)) + '%' : '·'; };
+
+    var sec = el('section', { 'class': 'panel' }, [el('h2', { text: 'Progress' + (CO ? ': your classes' : '') }),
+      el('p', { 'class': 'sub', text: 'One row per student, one column per lesson, in class order. Each lesson shows three bars: video watched, notes and investigation done, homework game (fills as levels are done; full = all ' + PW.HW_LEVELS + '). Hover or tap a lesson for the details. Progress appears when a signed-in student finishes a step.' }),
+      el('div', { 'class': 'bar noprint' }, [seg]), el('div', { 'class': 'bar noprint' }, [useg]),
+      el('div', { 'class': 'kpis' }, [kpi(String(n), 'students' + (S.cls ? ' in class ' + S.cls : '')), kpi(act + ' of ' + n, 'have started ' + U.name), kpi(String(wk), 'active in the last 7 days'), kpi(pct(sumT.v), U.name + ' videos watched'), kpi(pct(sumT.w), U.name + ' notes done'), kpi(pct(sumT.p), U.name + ' homework finished')]),
+      el('div', { 'class': 'legend' }, [el('span', {}, [el('span', { 'class': 'st' }, [el('i', { 'class': 'v on' })]), ' video']), el('span', {}, [el('span', { 'class': 'st' }, [el('i', { 'class': 'n on' })]), ' notes and investigation']), el('span', {}, [el('span', { 'class': 'st' }, [el('i', { 'class': 'h on' })]), ' homework game']), el('span', { text: 'Dark bar: not yet.' })])]);
+    if (!n) { sec.appendChild(el('p', { 'class': 'muted', text: CO ? 'No students in your classes yet. Add them on your My Students page.' : 'No students yet.' })); body.appendChild(sec); return; }
+    var head = el('tr', {}, [el('th', { 'class': 'nm', text: 'Student' }), el('th', { text: 'Videos' }), el('th', { text: 'Notes' }), el('th', { text: 'Homework' }), el('th', { text: 'Last active' })].concat(U.L.map(function (l, i) { return el('th', { 'class': 'ln', title: (i + 1) + '. ' + l[0], text: (i + 1) + '. ' + l[0] }); })));
+    var t = el('table', { 'class': 'pt' }, [head]);
+    rows.forEach(function (r) {
+      var ut = unitTot(r, S.u);
+      t.appendChild(el('tr', {}, [el('td', { 'class': 'nm', text: nice(r.name) + (S.cls ? '' : ' · ' + r.cls) }), el('td', { 'class': 'cnt', text: ut.v + '/' + L }), el('td', { 'class': 'cnt', text: ut.w + '/' + L }), el('td', { 'class': 'cnt', text: ut.p + '/' + L }), el('td', { 'class': 'ago', text: ago(r.last) })]
+        .concat(U.L.map(function (l, i) { return cell(r.les[PW.id(S.u, i + 1)], (i + 1) + '. ' + l[0]); }))));
+    });
+    sec.appendChild(el('div', { 'class': 'tw' }, [t]));
+    sec.appendChild(el('div', { 'class': 'bar noprint' }, [el('button', { type: 'button', 'class': 'btn small', text: '⬇ CSV (both units)', onclick: function () { csv(all.filter(function (r) { return !S.cls || r.cls === S.cls; })); } }), el('button', { type: 'button', 'class': 'btn small', text: '🖨 Print', onclick: function () { window.print(); } }),
+      el('span', { 'class': 'muted', style: 'font-size:13px', text: S.at ? 'Updated ' + S.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })]));
+    body.appendChild(sec);
+  }
+  function kpi(v, l) { return el('div', { 'class': 'kpi' }, [el('b', { text: v }), el('span', { text: l })]); }
+  function csv(rows) {
+    var head = ['Student', 'Class', 'Last active', 'Videos', 'Notes', 'Homework finished'];
+    PW.UNITS.forEach(function (U) { U.L.forEach(function (l, i) { var k = 'U' + U.u + ' L' + (i + 1); head.push(k + ' video', k + ' notes', k + ' homework levels'); }); });
+    var lines = [head].concat(rows.map(function (r) {
+      var a = [nice(r.name), r.cls, r.last ? new Date(r.last).toLocaleString() : '', r.tot.v, r.tot.w, r.tot.p];
+      PW.UNITS.forEach(function (U) { U.L.forEach(function (_, i) { var s = r.les[PW.id(U.u, i + 1)]; a.push(s.watch ? 'yes' : '', s.work ? 'yes' : '', s.hw); }); });
+      return a;
+    }));
+    var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'pathway-progress' + (S.cls ? '-' + S.cls : '') + '.csv' }); document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- a pretend class (nothing is read or saved) ---------- */
+  function demo() {
+    var R = (function () { var a = 7; return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
+    var names = ['Haddad, Eli', 'Ito, Hana', 'Khan, Ava', 'Lopez, Ben', 'Mensah, Jun', 'Nguyen, Rosa', 'Novak, Leo', 'Okafor, Pia', 'Petrov, Ivan', 'Silva, Maya', 'Tan, Omar', 'Weber, Lena'];
+    var roster = names.map(function (n, i) { return { sid: 'd' + i, name: n, cls: i % 2 ? 'B' : 'A' }; }), rows = [];
+    roster.forEach(function (r, i) {
+      var reach = Math.floor(R() * 16), done = [];
+      for (var l = 1; l <= reach; l++) { var k = PW.id(3, l); if (R() < .9) done.push('d:' + k); if (R() < .7) done.push('w:' + k); var hw = R() < .8 ? (R() < .7 ? 5 : Math.ceil(R() * 4)) : 0; if (hw) rows.push({ sid: r.sid, game: PW.gid(3, l), n: hw, done: [], updated: new Date(Date.now() - R() * 9 * 864e5).toISOString() }); }
+      if (i === 3) done = [];
+      rows.push({ sid: r.sid, game: PW.KEY, n: done.length, done: done, updated: done.length ? new Date(Date.now() - R() * 9 * 864e5).toISOString() : '' });
+    });
+    return { ok: true, roster: roster, rows: rows };
+  }
+
+  function load() {
+    if (DEMO) { S.j = demo(); S.at = new Date(); S.err = null; render(); return; }
+    if (!CFG.endpoint) { body.textContent = 'Results saving isn\'t switched on for this copy of the arcade.'; return; }
+    if (!Key.get()) return askKey();
+    if (!S.j) body.innerHTML = '<p class="muted">Loading…</p>';
+    api('coPathway').then(function (j) { S.j = j; S.at = new Date(); S.err = null; render(); }, function (e) {
+      if (/teacher key/.test(e.message)) { Key.del(); askKey('That key didn\'t work. Check it and try again.'); return; }
+      S.err = /unknown op/i.test(e.message) ? 'The results script hasn\'t been updated for this page yet (it needs the newest Code.gs). Ask Mr. Crowell.' : 'Couldn\'t reach the results sheet. ' + e.message;
+      render();
+    });
+  }
+  load();
+})();
+</script>
+</body></html>

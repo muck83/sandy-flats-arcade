@@ -218,6 +218,21 @@ if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.wri
       el('div', { 'class': 'bar' }, [el('a', { 'class': 'btn primary big', href: 'check-u2-teacher.html?co' + (TRY ? '&try' : ''), text: '🎯 Open the Unit 2 Check dashboard' })]),
       el('p', { 'class': 'muted', style: 'font-size:13px', text: 'The dashboard opens with the same key. It shows only your classes.' })
     ]));
+
+    // 4. the Learning Pathway (Units 3 and 4): share it, then see who has done what
+    var PWL = SITE + 'pathway.html';
+    body.appendChild(el('section', { 'class': 'panel' }, [
+      el('h2', { text: '4. Share the Learning Pathway and see progress' }),
+      el('ol', { 'class': 'steps' }, [
+        el('li', {}, ['Post the pathway link for your students: ', el('b', { text: PWL.replace(/^https?:\/\//, '') }), '. Every Unit 3 and 4 lesson is there in class order: watch the video, do the notes and investigation, play the homework game.']),
+        el('li', { text: 'Students sign in at the top of the pathway with the same code as their card, so each step they finish is saved to their name.' }),
+        el('li', { text: 'Open Pathway Progress below to see, for each of your students, which videos, notes and homework games are done. It uses your same key and shows only your classes.' })
+      ]),
+      el('div', { 'class': 'bar' }, [
+        el('button', { type: 'button', 'class': 'btn', text: 'Copy pathway link', onclick: function () { copy(PWL, this); } }),
+        el('a', { 'class': 'btn primary big', href: 'pathway-teacher.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '🧭 Open Pathway Progress' })
+      ])
+    ]));
   }
 
   // extra time for one student: none, +25%, +50%, double
