@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unit 2 Check review · Emerging</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Patrick+Hand&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap"><style>
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+.pg{gap:8px;padding-top:32px}
+.tbl th,.tbl td{padding:3px 7px;height:21px;line-height:1.25}
+.box{padding:8px 12px;gap:4px}
+.learn{border:1.5px solid #0e6b70;background:#eef6f6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.learn .lab{color:#0e6b70}
+.sk{display:flex;align-items:center;gap:8px;font:800 19px/1.1 'Bricolage Grotesque','Arial Black',sans-serif;margin-top:2px}
+.sk .tag{font:700 11px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a64b08;border:1.5px solid #a64b08;border-radius:999px;padding:2px 9px}
+.prac{display:grid;gap:6px 12px}
+.q{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.q .lv{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.q .lv.deep{color:#a64b08}
+.mv{border-collapse:collapse;width:100%;font-size:13.5px}
+.mv td,.mv th{border:1.2px solid #59626b;padding:2px 6px;text-align:left}
+.mv th{background:#fff;font-size:12px}
+.sol{font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.sol b.k{color:#0e6b70}
+.tier{display:inline-flex;align-items:center;gap:6px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1.5px solid}
+.tier.em{color:#2b5b8f;border-color:#2b5b8f;background:#eef3fa}.tier.dv{color:#0e6b70;border-color:#0e6b70;background:#eef6f6}.tier.dp{color:#a64b08;border-color:#a64b08;background:#fbf1e8}
+.qq{border:1.2px solid #8a939b;border-radius:8px;padding:7px 11px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.qq .qh{font:800 15px/1.2 'Bricolage Grotesque','Arial Black',sans-serif;display:flex;gap:8px;align-items:baseline}
+.qq .qh .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px Arial;align-items:center;justify-content:center;flex:none}
+.qq .qh .sk{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#59626b;margin-left:auto}
+.rem{border:1.5px solid #2b5b8f;background:#f3f7fc;border-radius:10px;padding:7px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.rem .lab{color:#2b5b8f}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px}
+.side{display:flex;gap:12px;align-items:flex-start}
+.side>.tbl{width:auto;flex:none}
+.side>div,.side>p{flex:1;min-width:0}
+.qq .bl{max-width:100%}
+.mv td{height:22px}
+.ans{font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:1.12em}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+</style></head><body>
+<div class="bar"><span>Unit 2 Check review · Emerging</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u2-review-key.html">Answer key</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 2 Check review</div>
+      <div class="h1">Unit 2 Review: Emerging</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row"><span class="tier em">Emerging</span><span class="target">Each question shows the moves. Fill in the blanks, one move at a time.</span></div>
+  <div class="rem"><div class="lab">Remember</div>
+    <p><b>Slope</b> m = change in y ÷ change in x (rise ÷ run). Up = positive, down = negative.</p>
+    <p><b>y = mx + b</b>: m is the slope, b is where the line crosses the y-axis (the start).</p></div>
+  <div class="g2">
+  <div class="qq"><div class="qh"><span class="n">1</span><span>Slope from two points: (1, 2) and (3, 8)</span><span class="sk">Slope</span></div><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td>Change in y: 8 − 2</td><td><span class="m">= <span class="bl" style="min-width:40px"></span></span></td></tr><tr><td>Change in x: 3 − 1</td><td><span class="m">= <span class="bl" style="min-width:40px"></span></span></td></tr><tr><td>Divide: m = change in y ÷ change in x</td><td><span class="m">m = <span class="bl" style="min-width:36px"></span> ÷ <span class="bl" style="min-width:36px"></span> = <span class="bl" style="min-width:36px"></span></span></td></tr></table></div>
+  <div class="qq"><div class="qh"><span class="n">2</span><span>Slope from two points: (2, 7) and (4, 3)</span><span class="sk">Slope</span></div><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td>Change in y: 3 − 7</td><td><span class="m">= <span class="bl" style="min-width:40px"></span></span></td></tr><tr><td>Change in x: 4 − 2</td><td><span class="m">= <span class="bl" style="min-width:40px"></span></span></td></tr><tr><td>Divide. Is the line going up or down?</td><td><span class="m">m = <span class="bl" style="min-width:50px"></span>  <span class="bl" style="min-width:50px"></span></span></td></tr></table></div>
+  </div>
+  <div class="qq"><div class="qh"><span class="n">3</span><span>Slope and start from a table</span><span class="sk">Slope · table</span></div><div class="side"><table class="tbl" style="font-size:14px;flex:none"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>1</td><td>4</td><td>7</td><td>10</td></tr></table>
+    <div style="display:flex;flex-direction:column;gap:5px"><p>Each time x goes up 1, y goes up <span class="bl" style="min-width:40px"></span>. So m = <span class="bl" style="min-width:40px"></span>.</p><p>When x = 0, y = <span class="bl" style="min-width:40px"></span>. So b = <span class="bl" style="min-width:40px"></span>.</p><p>Equation: y = <span class="bl" style="min-width:40px"></span>x + <span class="bl" style="min-width:40px"></span></p></div></div></div>
+  <div class="qq"><div class="qh"><span class="n">4</span><span>Read the line on the graph</span><span class="sk">Slope · graph</span></div><div class="side"><svg width="198" height="198" viewBox="0 0 198 198" role="img" aria-label="Line through (0, −2) and (2, 2)" style="flex:none"><defs><pattern id="p1" x="14" y="14" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#c3c9ce" stroke-width="1"></path></pattern><clipPath id="cp1"><rect x="14" y="14" width="170" height="170"></rect></clipPath></defs><rect x="14" y="14" width="170" height="170" fill="url(#p1)" stroke="#59626b" stroke-width="1"></rect><path d="M14 99H184M99 184V14" stroke="#1b1f23" stroke-width="1.6"></path><text x="31" y="110" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−4</text><text x="96" y="170" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−4</text><text x="65" y="110" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−2</text><text x="96" y="136" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−2</text><text x="133" y="110" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><text x="96" y="68" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">2</text><text x="167" y="110" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><text x="96" y="34" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">4</text><text x="182" y="95" font-size="10" font-family="Arial" font-weight="700" text-anchor="end" fill="#1b1f23">x</text><text x="103" y="23" font-size="10" font-family="Arial" font-weight="700" fill="#1b1f23">y</text><path d="M73.5 184.0L158.5 14.0" stroke="#0e6b70" stroke-width="2.2"></path><circle cx="99.0" cy="133.0" r="3.2" fill="#1b1f23"></circle><text x="104.0" y="128.0" font-size="9.5" font-family="Arial" font-weight="700" fill="#1b1f23">(0, −2)</text><circle cx="133.0" cy="65.0" r="3.2" fill="#1b1f23"></circle><text x="138.0" y="60.0" font-size="9.5" font-family="Arial" font-weight="700" fill="#1b1f23">(2, 2)</text></svg><div style="display:flex;flex-direction:column;gap:7px;padding-top:6px"><p>The line crosses the y-axis at b = <span class="bl" style="min-width:40px"></span>.</p><p>From (0, −2) to (2, 2): rise = <span class="bl" style="min-width:36px"></span>, run = <span class="bl" style="min-width:36px"></span>.</p><p>m = rise ÷ run = <span class="bl" style="min-width:40px"></span></p><p>Equation: y = <span class="bl" style="min-width:90px"></span></p><p style="font-size:13.5px;color:#59626b">Check: does (2, 2) work in your equation?</p></div></div></div>
+  <div class="qq"><div class="qh"><span class="n">5</span><span>Read m and b from the equation</span><span class="sk">Equations</span></div><table class="tbl" style="font-size:14px"><tr><th style="text-align:left">Equation</th><th>Slope m</th><th>y-intercept b</th><th>Up or down?</th></tr><tr><td style="text-align:left"><span class="m">y = 4x − 3</span></td><td></td><td></td><td></td></tr><tr><td style="text-align:left"><span class="m">y = −x + 5</span></td><td></td><td></td><td></td></tr><tr><td style="text-align:left"><span class="m">y = ½x</span></td><td></td><td></td><td></td></tr></table></div>
+  <div class="ft"><span>Unit 2 Check review · Emerging</span><span>Page 1 of 2</span></div>
+</div></div>
+<div class="sheet"><div class="pg">
+  <div class="hd">
+    <div>
+      <div class="kick">Grade 8 Math · Unit 2 Check review</div>
+      <div class="h1">Unit 2 Review: Emerging</div>
+    </div>
+    <div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div>
+  </div>
+  <div class="row"><span class="tier em">Emerging</span><span class="target">Use the moves. Check each answer by putting it back in.</span></div>
+  <div class="g2">
+  <div class="qq"><div class="qh"><span class="n">6</span><span>Standard form → y = mx + b</span><span class="sk">Convert forms</span></div><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td colspan="2"><b>Start:</b> <span class="m">2x + y = 6</span></td></tr><tr><td>Subtract 2x from both sides</td><td><span class="m">y = <span class="bl" style="min-width:90px"></span></span></td></tr></table><p style="margin-top:4px">Now you: <span class="m">3x + y = 4</span></p><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td colspan="2"><b>Start:</b> <span class="m">3x + y = 4</span></td></tr><tr><td><span class="bl" style="min-width:150px"></span></td><td><span class="m">y = <span class="bl" style="min-width:90px"></span></span></td></tr></table></div>
+  <div class="qq"><div class="qh"><span class="n">7</span><span>Graph y = x + 1</span><span class="sk">Graph</span></div><div class="side"><svg width="178" height="178" viewBox="0 0 178 178" role="img" aria-label="Empty grid from −5 to 5" style="flex:none"><defs><pattern id="p2" x="14" y="14" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" fill="none" stroke="#c3c9ce" stroke-width="1"></path></pattern><clipPath id="cp2"><rect x="14" y="14" width="150" height="150"></rect></clipPath></defs><rect x="14" y="14" width="150" height="150" fill="url(#p2)" stroke="#59626b" stroke-width="1"></rect><path d="M14 89H164M89 164V14" stroke="#1b1f23" stroke-width="1.6"></path><text x="29" y="100" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−4</text><text x="86" y="152" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−4</text><text x="59" y="100" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">−2</text><text x="86" y="122" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">−2</text><text x="119" y="100" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><text x="86" y="62" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">2</text><text x="149" y="100" font-size="8.5" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><text x="86" y="32" font-size="8.5" font-family="Arial" text-anchor="end" fill="#1b1f23">4</text><text x="162" y="85" font-size="10" font-family="Arial" font-weight="700" text-anchor="end" fill="#1b1f23">x</text><text x="93" y="23" font-size="10" font-family="Arial" font-weight="700" fill="#1b1f23">y</text></svg><div style="display:flex;flex-direction:column;gap:6px;font-size:14px"><p>1. Plot b: (0, <span class="bl" style="min-width:30px"></span>)</p><p>2. m = 1 = 1/1: go up <span class="bl" style="min-width:28px"></span>, right <span class="bl" style="min-width:28px"></span>. Plot.</p><p>3. Do it again. Join the dots with a ruler.</p></div></div></div>
+  </div>
+  <div class="qq"><div class="qh"><span class="n">8</span><span>The taxi</span><span class="sk">Model a story</span></div><p>A taxi costs <b>10 riyals</b> to start, plus <b>3 riyals for every km</b>.</p><div class="g2" style="gap:5px 16px"><p>Start amount: b = <span class="bl" style="min-width:50px"></span></p><p>Rate per km: m = <span class="bl" style="min-width:50px"></span></p><p>Equation: C = <span class="bl" style="min-width:50px"></span>d + <span class="bl" style="min-width:50px"></span></p><p>Cost of a 5 km ride: C = 3(<span class="bl" style="min-width:28px"></span>) + 10 = <span class="bl" style="min-width:50px"></span> riyals</p></div></div>
+  <div class="qq"><div class="qh"><span class="n">9</span><span>Words to symbols</span><span class="sk">Inequalities</span></div><table class="tbl" style="font-size:14px"><tr><th style="text-align:left">Words</th><th>Sign</th><th>Inequality</th></tr><tr><td style="text-align:left">x is <b>at least</b> 5</td><td style="width:70px"></td><td style="width:150px"></td></tr><tr><td style="text-align:left">x is <b>fewer than</b> 3</td><td style="width:70px"></td><td style="width:150px"></td></tr><tr><td style="text-align:left">x is <b>at most</b> 8</td><td style="width:70px"></td><td style="width:150px"></td></tr></table><p style="font-size:13.5px;color:#59626b">Signs: ≥ at least · ≤ at most · &gt; more than · &lt; fewer than</p></div>
+  <div class="g2">
+  <div class="qq"><div class="qh"><span class="n">10</span><span>Solve and graph: x + 4 > 9</span><span class="sk">Inequalities</span></div><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td colspan="2"><b>Start:</b> <span class="m">x + 4 > 9</span></td></tr><tr><td>Subtract 4 from both sides</td><td><span class="m">x <span class="bl" style="min-width:70px"></span></span></td></tr></table><p style="font-size:13.5px">Open circle (not included) or closed? Which way?</p><svg width="280" height="40" viewBox="0 0 280 40" role="img" aria-label="Number line from 0 to 10"><path d="M6 16H274" stroke="#1b1f23" stroke-width="1.5"></path><path d="M12 11L5 16L12 21M268 11L275 16L268 21" fill="none" stroke="#1b1f23" stroke-width="1.5"></path><path d="M20 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="20" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">0</text><path d="M44 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="44" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">1</text><path d="M68 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="68" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><path d="M92 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="92" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">3</text><path d="M116 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="116" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><path d="M140 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="140" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">5</text><path d="M164 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="164" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">6</text><path d="M188 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="188" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">7</text><path d="M212 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="212" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">8</text><path d="M236 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="236" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">9</text><path d="M260 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="260" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">10</text></svg></div>
+  <div class="qq"><div class="qh"><span class="n">11</span><span>Solve and graph: 2x ≤ 10</span><span class="sk">Inequalities</span></div><table class="mv"><tr><th style="width:46%">Move I choose</th><th>What it gives me</th></tr><tr><td colspan="2"><b>Start:</b> <span class="m">2x ≤ 10</span></td></tr><tr><td>Divide both sides by 2</td><td><span class="m">x <span class="bl" style="min-width:70px"></span></span></td></tr></table><p style="font-size:13.5px">≤ means closed circle (included).</p><svg width="280" height="40" viewBox="0 0 280 40" role="img" aria-label="Number line from 0 to 10"><path d="M6 16H274" stroke="#1b1f23" stroke-width="1.5"></path><path d="M12 11L5 16L12 21M268 11L275 16L268 21" fill="none" stroke="#1b1f23" stroke-width="1.5"></path><path d="M20 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="20" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">0</text><path d="M44 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="44" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">1</text><path d="M68 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="68" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><path d="M92 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="92" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">3</text><path d="M116 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="116" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><path d="M140 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="140" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">5</text><path d="M164 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="164" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">6</text><path d="M188 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="188" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">7</text><path d="M212 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="212" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">8</text><path d="M236 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="236" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">9</text><path d="M260 11V21" stroke="#1b1f23" stroke-width="1.1"></path><text x="260" y="34" font-size="10" font-family="Arial" text-anchor="middle" fill="#1b1f23">10</text></svg></div>
+  </div>
+  <div class="ft"><span>Unit 2 Check review · Emerging</span><span>Page 2 of 2</span></div>
+</div></div>
+</body></html>
