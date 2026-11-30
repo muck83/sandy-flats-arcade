@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: why one equation is not enough when there are two unknowns.": [
+   "40bb25f66652.mp3",
+   4.05
+  ],
+  "Ms. Noor bought lunch for a class trip in Riyadh. Sandwiches cost 6 riyals. Juices cost 3 riyals. She paid 60 riyals. Then she lost the receipt.": [
+   "2178d7cd5dab.mp3",
+   9.3
+  ],
+  "How many sandwiches, and how many juices? Let's find out.": [
+   "a0fd883825ca.mp3",
+   2.72
+  ],
+  "Let s be the sandwiches and j be the juices. The clue becomes 6 s plus 3 j equals 60.": [
+   "9648b2ced7ba.mp3",
+   5.69
+  ],
+  "s and j are variables: letters for unknown numbers.": [
+   "2b0fbcab3f56.mp3",
+   3.21
+  ],
+  "This is an equation in two variables. It has two unknowns.": [
+   "07c7ec8605bb.mp3",
+   3.45
+  ],
+  "A solution is a pair, like 4 comma 12, that makes the equation true. The first number is s, the second is j.": [
+   "7f9af5a77d09.mp3",
+   6.84
+  ],
+  "Let's test the pair 4 comma 12. That means 4 sandwiches and 12 juices.": [
+   "4004cfd63abe.mp3",
+   3.87
+  ],
+  "First move: put 4 in place of s, and 12 in place of j.": [
+   "85a5639c483d.mp3",
+   3.37
+  ],
+  "Next: multiply. 6 times 4 is 24. 3 times 12 is 36.": [
+   "c3e99bff363f.mp3",
+   4.28
+  ],
+  "Then add: 24 plus 36 is 60. Both sides are 60.": [
+   "01921a443003.mp3",
+   3.79
+  ],
+  "It is true, so 4 comma 12 is a solution.": [
+   "ec2059354491.mp3",
+   2.38
+  ],
+  "But is it the only one? Let's make a table of every pair that costs 60 riyals.": [
+   "c5c2c3400bab.mp3",
+   4.23
+  ],
+  "Each extra sandwich costs 6 riyals. That is 2 juices less. For 4 sandwiches, there are 12 juices.": [
+   "96a9b20d595c.mp3",
+   5.83
+  ],
+  "And 6 sandwiches with 8 juices also works. So do all the others. One equation has many solutions.": [
+   "12666856e894.mp3",
+   5.88
+  ],
+  "Now plot each pair as a point. Across is sandwiches. Up is juices.": [
+   "f4f6f3d31c01.mp3",
+   3.81
+  ],
+  "0 sandwiches and 20 juices is the point 0 comma 20.": [
+   "64ddfed17323.mp3",
+   3.27
+  ],
+  "4 sandwiches and 12 juices is 4 comma 12.": [
+   "3cd0114999af.mp3",
+   2.79
+  ],
+  "10 sandwiches and 0 juices is 10 comma 0.": [
+   "ea1c6bba7efe.mp3",
+   2.77
+  ],
+  "All the solutions lie on one straight line: the line of possibilities. From one clue, we cannot tell which point is the answer.": [
+   "a13cd8edf2f2.mp3",
+   6.32
+  ],
+  "Then the bus driver remembers: there were 14 items in the bag.": [
+   "3ae71c5d1084.mp3",
+   3.19
+  ],
+  "That is a second clue: s plus j equals 14.": [
+   "a1d8c5bfb3e7.mp3",
+   3.27
+  ],
+  "Here is clue 1 again, the line of possibilities.": [
+   "ec915659ecc9.mp3",
+   2.61
+  ],
+  "And here is clue 2. It is a different line: every pair with 14 items.": [
+   "1291738fba45.mp3",
+   4.28
+  ],
+  "The lines cross at one point: 6 comma 8. This pair is on both lines.": [
+   "6deaad03d367.mp3",
+   3.81
+  ],
+  "Two equations that must be true at the same time make a system. Its solution must pass both.": [
+   "76cd737ba4c8.mp3",
+   4.86
+  ],
+  "Check 6 comma 8 in clue 1: 6 times 6 is 36, 3 times 8 is 24, and 36 plus 24 is 60. True.": [
+   "f27668d55cdb.mp3",
+   7.16
+  ],
+  "Check clue 2: 6 plus 8 is 14. True. So Ms. Noor bought 6 sandwiches and 8 juices.": [
+   "d868d2f1d7c3.mp3",
+   6.19
+  ],
+  "Watch out: one tick is not enough. 4 comma 12 passed clue 1, but 4 plus 12 is 16, not 14. So it is not the answer.": [
+   "810124f5ebf6.mp3",
+   6.74
+  ],
+  "Your turn. Pause and try it. Test the pair 5 comma 10 in both clues. Is it Ms. Noor's order?": [
+   "8c4147f2831e.mp3",
+   4.34
+  ],
+  "Remember: one equation with two unknowns has many solutions, a whole line. A second equation makes a system, and only one pair makes both true.": [
+   "3a591ea90830.mp3",
+   7.31
+  ]
+ }
+}

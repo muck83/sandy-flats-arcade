@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: equations with brackets, fractions and decimals.": [
+   "6298db25044e.mp3",
+   3.37
+  ],
+  "They look harder. But we use the same moves as before, one at a time.": [
+   "9690554a984f.mp3",
+   3.92
+  ],
+  "Here is the one rule for today: multiply every term.": [
+   "9324620b4175.mp3",
+   3.03
+  ],
+  "To open brackets, multiply every term inside. 3 times, x plus 2, is 3 x plus 6.": [
+   "205777f2328f.mp3",
+   5.54
+  ],
+  "Like terms have the same letter part. 3 x plus 2 x is 5 x.": [
+   "ab1dbfc1e713.mp3",
+   3.74
+  ],
+  "To clear a fraction or a decimal, multiply every term on both sides by the same number.": [
+   "b7938845d62c.mp3",
+   4.21
+  ],
+  "Solve 3 times, x minus 4, plus 2 x, equals 18.": [
+   "3d7f08dd5baa.mp3",
+   3.37
+  ],
+  "First move: distribute the 3. 3 times x is 3 x. 3 times negative 4 is negative 12.": [
+   "00b076bffada.mp3",
+   5.83
+  ],
+  "Next: collect like terms. 3 x plus 2 x is 5 x. So 5 x minus 12 equals 18.": [
+   "9305bf92994a.mp3",
+   6.37
+  ],
+  "Add 12 to both sides. 5 x equals 30.": [
+   "558ef2324919.mp3",
+   2.95
+  ],
+  "Divide both sides by 5. x equals 6.": [
+   "e3addf821748.mp3",
+   2.79
+  ],
+  "Check in the original: 3 times, 6 minus 4, is 6. Plus 12 is 18. Correct.": [
+   "19bcf8170ca0.mp3",
+   4.94
+  ],
+  "Watch out. This is the most common mistake.": [
+   "cd64900fa4bb.mp3",
+   2.12
+  ],
+  "Some students write 3 x minus 4. They forgot to multiply the 4.": [
+   "47527c7a6dc6.mp3",
+   3.21
+  ],
+  "The 3 multiplies every term. 3 times 4 is 12. So it is 3 x minus 12.": [
+   "ff758bc08f00.mp3",
+   4.23
+  ],
+  "Now a fraction. Four friends rent a desert camp. The tent costs x riyals, and firewood costs 40 riyals. They split the total. Each pays 35.": [
+   "01f1bc1928fb.mp3",
+   8.33
+  ],
+  "So one quarter of, x plus 40, equals 35.": [
+   "cb482477bcfb.mp3",
+   3.08
+  ],
+  "Way A: distribute the quarter first. A quarter of x, plus a quarter of 40, which is 10.": [
+   "5cae2fe117e0.mp3",
+   5.04
+  ],
+  "Subtract 10 from both sides. A quarter of x is 25.": [
+   "d9162e6be64b.mp3",
+   3.5
+  ],
+  "Multiply both sides by 4. x equals 100.": [
+   "647c90c84892.mp3",
+   2.9
+  ],
+  "Way B: clear the fraction first.": [
+   "6a70a7bcffd5.mp3",
+   1.72
+  ],
+  "Multiply both sides by 4. The quarter is gone: x plus 40 equals 140.": [
+   "fa23beabec92.mp3",
+   4.7
+  ],
+  "Subtract 40 from both sides. x equals 100.": [
+   "cc83795374c7.mp3",
+   3.19
+  ],
+  "Same answer: the tent costs 100 riyals. Way B had only whole numbers. Clearing the fraction first is often easier.": [
+   "a746c6db77e4.mp3",
+   6.84
+  ],
+  "Decimals work the same way. Solve 0.3 x plus 1.5 equals 3.": [
+   "c16856d8f3a0.mp3",
+   5.49
+  ],
+  "Multiply every term by 10. That gives 3 x plus 15 equals 30. No more decimals.": [
+   "f82d35a69f7d.mp3",
+   5.17
+  ],
+  "Subtract 15 from both sides. 3 x equals 15.": [
+   "d8ff87cd7e9f.mp3",
+   3.27
+  ],
+  "Divide both sides by 3. x equals 5.": [
+   "f902fed8985c.mp3",
+   2.56
+  ],
+  "Check: 0.3 times 5 is 1.5. Plus 1.5 is 3. Correct.": [
+   "43049106e3d3.mp3",
+   4.1
+  ],
+  "Your turn. Pause and try them. Choose your first move, then solve and check.": [
+   "731f22f1f137.mp3",
+   4.15
+  ],
+  "Remember: multiply every term. Inside the brackets, or on both sides to clear a fraction or a decimal. Then solve, and check.": [
+   "e0a7d94abd8b.mp3",
+   6.66
+  ]
+ }
+}

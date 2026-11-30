@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: solve a system by graphing.": [
+   "863ffaead5d1.mp3",
+   2.3
+  ],
+  "Each line shows all the solutions of one equation. So the solution of the system is where the two lines cross.": [
+   "31cfea707fc3.mp3",
+   5.64
+  ],
+  "There are two quick ways to draw a line.": [
+   "e839e44d202f.mp3",
+   1.96
+  ],
+  "If it says y equals m x plus b: start at b on the y-axis. Then use the slope m: up and across.": [
+   "8c886d56ed29.mp3",
+   7.16
+  ],
+  "If it says A x plus B y equals C: find the two intercepts. Put x equals 0, then put y equals 0.": [
+   "ffcbaff6470e.mp3",
+   6.14
+  ],
+  "Solve y equals x plus 1, and x plus y equals 7.": [
+   "b46e8d341193.mp3",
+   3.4
+  ],
+  "Line 1 is y equals x plus 1. Start at 1 on the y-axis. Then go up 1, right 1.": [
+   "48e818c79190.mp3",
+   5.59
+  ],
+  "Line 2 is x plus y equals 7. Put x equals 0: y is 7. That is the point 0 comma 7.": [
+   "8d8d4f3a24fd.mp3",
+   7.81
+  ],
+  "Put y equals 0: x is 7. That is the point 7 comma 0.": [
+   "394d2564b62c.mp3",
+   3.79
+  ],
+  "Here is line 1.": [
+   "7b04a10431d9.mp3",
+   0.94
+  ],
+  "For line 2, plot 0 comma 7": [
+   "f057472fe516.mp3",
+   1.88
+  ],
+  "and 7 comma 0.": [
+   "4a58b02217df.mp3",
+   1.31
+  ],
+  "Join them with a ruler.": [
+   "350626bda88f.mp3",
+   1.31
+  ],
+  "The lines cross at 3 comma 4. That is our answer, if it checks.": [
+   "6c12e7c09093.mp3",
+   3.4
+  ],
+  "Always check the point in both equations.": [
+   "9e60810d6d3b.mp3",
+   1.83
+  ],
+  "Line 1: is 4 equal to 3 plus 1? Yes.": [
+   "8a54fa18ec43.mp3",
+   2.9
+  ],
+  "Line 2: is 3 plus 4 equal to 7? Yes.": [
+   "9174aa7bac67.mp3",
+   2.95
+  ],
+  "Both are true. The solution is 3 comma 4.": [
+   "b20ad646ccc2.mp3",
+   2.53
+  ],
+  "Another one: 2 x plus y equals 8, and y equals x plus 2.": [
+   "b13df060e404.mp3",
+   3.79
+  ],
+  "For 2 x plus y equals 8, put x equals 0: y is 8. The point 0 comma 8.": [
+   "62907502aa77.mp3",
+   5.54
+  ],
+  "Put y equals 0: 2 x is 8, so x is 4. The point 4 comma 0.": [
+   "12a5b8ae126b.mp3",
+   4.75
+  ],
+  "Join them.": [
+   "d365ddd9bf63.mp3",
+   0.57
+  ],
+  "Now y equals x plus 2: start at 2, up 1, right 1.": [
+   "608e8a126211.mp3",
+   4.57
+  ],
+  "They cross at 2 comma 4. Check: 2 times 2 plus 4 is 8, and 2 plus 2 is 4. Both true.": [
+   "1fb891cb33a6.mp3",
+   5.69
+  ],
+  "Watch out: a graph can only estimate. Look at this system.": [
+   "4deceb357b59.mp3",
+   2.9
+  ],
+  "Here is y equals x.": [
+   "15a2baae0a93.mp3",
+   1.46
+  ],
+  "And here is y equals negative x plus 5.": [
+   "702bd1601e5d.mp3",
+   2.77
+  ],
+  "They cross between the grid lines. Is it 2 comma 3? Test it. In y equals x, 3 is not 2. So no.": [
+   "9c78f2dd2288.mp3",
+   7.58
+  ],
+  "The exact answer is 2.5 comma 2.5. To find it exactly, we need algebra. That is coming next.": [
+   "e0dec3a1818e.mp3",
+   6.97
+  ],
+  "Your turn. Pause and try it. Graph y equals 2 x plus 1, and x plus y equals 4. Where do they cross? Check it.": [
+   "d9caebb8c125.mp3",
+   6.24
+  ],
+  "Remember: graph both lines. The point where they cross is the solution. Always check it in both equations.": [
+   "dda2681d5328.mp3",
+   5.49
+  ]
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: substitution, part 2. This time, no letter is alone yet.": [
+   "886915664be7.mp3",
+   3.4
+  ],
+  "Your class is on a desert camp trail near Riyadh. Each station has a system. You solve it to unlock the next station.": [
+   "e82b5b91d912.mp3",
+   5.96
+  ],
+  "Step 1. Get one letter alone. Pick a letter with a 1 or a negative 1 in front of it. Then you avoid fractions.": [
+   "e725e8837b37.mp3",
+   5.88
+  ],
+  "Step 2. Put that expression into the other equation, in brackets. Then distribute.": [
+   "188487e0e07f.mp3",
+   5.22
+  ],
+  "Step 3. Solve. Then back-substitute to find the other letter, and check in both equations.": [
+   "f52d6df6e59f.mp3",
+   5.3
+  ],
+  "Here is a station: x plus 2 y equals 7, and 3 x minus 4 y equals 1.": [
+   "836792d143cb.mp3",
+   4.34
+  ],
+  "In equation 1, x has coefficient 1. So solve equation 1 for x: subtract 2 y. x equals 7 minus 2 y.": [
+   "7deaffc562ca.mp3",
+   7.5
+  ],
+  "Now put 7 minus 2 y in place of x in equation 2. Use brackets: 3 times bracket 7 minus 2 y, minus 4 y, equals 1.": [
+   "56e0d4267ba1.mp3",
+   8.46
+  ],
+  "Distribute the 3: 21 minus 6 y. Then combine the y terms: 21 minus 10 y equals 1.": [
+   "241f6249b715.mp3",
+   5.88
+  ],
+  "Subtract 21: negative 10 y equals negative 20. Divide both sides by negative 10: y equals 2.": [
+   "bb60516d9f06.mp3",
+   6.37
+  ],
+  "Back-substitute: x equals 7 minus 2 times 2, which is 3.": [
+   "282d7f62ae92.mp3",
+   3.79
+  ],
+  "Check in both equations. 3 plus 4 equals 7, and 9 minus 8 equals 1. The answer is 3 comma 2.": [
+   "fe70ef47af60.mp3",
+   6.3
+  ],
+  "Next station: x plus y equals 7, and 4 x minus y equals 13.": [
+   "89ea6ddfbb40.mp3",
+   5.12
+  ],
+  "y has coefficient 1 in equation 1. So y equals 7 minus x.": [
+   "6ccca18b3701.mp3",
+   4.39
+  ],
+  "Substitute in brackets. The minus sign is in front of the whole y: 4 x minus bracket 7 minus x, equals 13.": [
+   "9a02f4a54aa2.mp3",
+   7.08
+  ],
+  "Open the brackets. The minus changes every sign inside: minus 7, plus x.": [
+   "f96a1f6a5b4b.mp3",
+   5.04
+  ],
+  "Combine: 5 x minus 7 equals 13. Add 7: 5 x equals 20. So x equals 4.": [
+   "ac848a723976.mp3",
+   6.56
+  ],
+  "Back-substitute: y equals 7 minus 4, which is 3. The answer is 4 comma 3. Check: 16 minus 3 equals 13.": [
+   "50b857a0da4e.mp3",
+   7.03
+  ],
+  "Watch out! This is the most common mistake.": [
+   "a7d591ef77bc.mp3",
+   1.93
+  ],
+  "Without brackets, you write 4 x minus 7 minus x. The minus only hits the 7. That is wrong.": [
+   "3a78146bdde6.mp3",
+   5.41
+  ],
+  "With brackets, the minus hits every term: 4 x minus 7 plus x. Always use brackets.": [
+   "3da969c76f5a.mp3",
+   5.9
+  ],
+  "Now a trap station: y equals 2 x plus 1, and 6 x minus 3 y equals 5.": [
+   "6659f56e98cb.mp3",
+   5.04
+  ],
+  "y is already alone, so substitute it in brackets: 6 x minus 3 times bracket 2 x plus 1, equals 5.": [
+   "393548771409.mp3",
+   6.3
+  ],
+  "Distribute: 6 x minus 6 x minus 3 equals 5. The x terms cancel!": [
+   "b16a8791384c.mp3",
+   4.34
+  ],
+  "We get negative 3 equals 5. That is false. It is never true.": [
+   "927783a3f672.mp3",
+   3.87
+  ],
+  "So there is no solution. On the graph, the first line has slope 2.": [
+   "0d5acf23167b.mp3",
+   3.37
+  ],
+  "The second line also has slope 2, but a different intercept. The lines are parallel. They never cross.": [
+   "6b671130ac62.mp3",
+   5.3
+  ],
+  "One more: y equals 3 x minus 2, and 6 x minus 2 y equals 4.": [
+   "8d4689063604.mp3",
+   4.52
+  ],
+  "Substitute in brackets: 6 x minus 2 times bracket 3 x minus 2, equals 4.": [
+   "cdcdad947651.mp3",
+   5.04
+  ],
+  "Distribute: 6 x minus 6 x plus 4 equals 4. Minus 2 times minus 2 is plus 4. The x terms cancel again.": [
+   "3303a360089f.mp3",
+   7.13
+  ],
+  "This time we get 4 equals 4. That is true. It is always true.": [
+   "d408a079a47c.mp3",
+   4.02
+  ],
+  "So there are infinitely many solutions. Both equations are the same line. Every point on it works.": [
+   "cbdffaf0d009.mp3",
+   5.12
+  ],
+  "Your turn. Pause and try it. Solve the first system. Then decide what happens in the second one.": [
+   "74b87dd760be.mp3",
+   5.22
+  ],
+  "Remember: no letter alone? Get one alone first, then substitute in brackets. If the letters vanish, false means no solution, and true means infinitely many.": [
+   "a3899a397d9b.mp3",
+   7.99
+  ]
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: solve a system with algebra, by substitution.": [
+   "270817bbc971.mp3",
+   3.45
+  ],
+  "It works best when one equation already says what a letter equals, like y equals 2 x plus 1.": [
+   "006c3df045ae.mp3",
+   5.07
+  ],
+  "To substitute means to replace a letter with what it is equal to.": [
+   "3c22125c6755.mp3",
+   3.55
+  ],
+  "Step 1: replace. Put the expression, in brackets, into the other equation.": [
+   "41da15281936.mp3",
+   4.75
+  ],
+  "Step 2: solve. Now there is only one letter.": [
+   "10a5a9ca418f.mp3",
+   2.72
+  ],
+  "Step 3: back-substitute. Put that value back in to find the other letter.": [
+   "d1e8d7532afa.mp3",
+   4.05
+  ],
+  "Step 4: check the pair in both equations.": [
+   "dcc909f2ee8c.mp3",
+   2.38
+  ],
+  "Solve y equals 2 x plus 1, and 3 x plus y equals 21.": [
+   "4134020e117e.mp3",
+   3.97
+  ],
+  "The first equation says y is 2 x plus 1. So replace y with, 2 x plus 1, in brackets, in the second equation.": [
+   "0e1b46802183.mp3",
+   7.58
+  ],
+  "Now there is only x. Combine like terms: 3 x plus 2 x is 5 x. So 5 x plus 1 equals 21.": [
+   "16deabbff52b.mp3",
+   6.79
+  ],
+  "Subtract 1 from both sides. 5 x equals 20.": [
+   "7c0301b211eb.mp3",
+   2.79
+  ],
+  "Divide both sides by 5. x equals 4.": [
+   "5b267a4717cf.mp3",
+   2.43
+  ],
+  "We know x equals 4. Now find y.": [
+   "1a0ea575e1c3.mp3",
+   2.3
+  ],
+  "Back-substitute: put 4 into y equals 2 x plus 1. y equals 2 times 4, plus 1, which is 9.": [
+   "632b5c6377d6.mp3",
+   6.24
+  ],
+  "Check in equation 2: 3 times 4 is 12, plus 9 is 21. True.": [
+   "179c60e89f07.mp3",
+   4.39
+  ],
+  "Check in equation 1: 2 times 4, plus 1, is 9. True.": [
+   "4c748a742563.mp3",
+   4.47
+  ],
+  "The answer is the pair 4 comma 9.": [
+   "802ecfdf7bc7.mp3",
+   1.93
+  ],
+  "On a graph, this is line 1.": [
+   "63f81848dc80.mp3",
+   1.65
+  ],
+  "And line 2. 3 x plus y equals 21 is the same as y equals negative 3 x plus 21.": [
+   "6223009354f8.mp3",
+   5.72
+  ],
+  "They cross at 4 comma 9. Substitution found the crossing exactly, without drawing.": [
+   "dd5749ed6a0a.mp3",
+   4.65
+  ],
+  "A story. At the school bake sale, cakes cost 8 riyals and cookies cost 2 riyals. The sale made 160 riyals. They sold four times as many cookies as cakes.": [
+   "dd5df836ef3d.mp3",
+   9.82
+  ],
+  "Let c be cakes and k be cookies. Money: 8 c plus 2 k equals 160. Clue: k equals 4 c.": [
+   "8f598f0dcbb9.mp3",
+   7.99
+  ],
+  "Replace k with 4 c, in brackets: 8 c plus 2 times 4 c equals 160.": [
+   "22620c385ad9.mp3",
+   4.75
+  ],
+  "Multiply and combine: 8 c plus 8 c is 16 c. So 16 c equals 160.": [
+   "c9742c69b0bf.mp3",
+   5.22
+  ],
+  "Divide by 16: c equals 10.": [
+   "335ccee7b248.mp3",
+   2.01
+  ],
+  "Back-substitute: k equals 4 times 10, which is 40. They sold 10 cakes and 40 cookies. Check: 80 plus 80 is 160.": [
+   "56cb95e46c15.mp3",
+   6.95
+  ],
+  "Watch out: always use brackets when you replace.": [
+   "495857b476ca.mp3",
+   2.48
+  ],
+  "System: y equals x minus 2, and 4 x minus y equals 14. Without brackets, you get 4 x minus x minus 2. That is wrong.": [
+   "41d797faf918.mp3",
+   7.91
+  ],
+  "With brackets: 4 x minus, bracket, x minus 2.": [
+   "0758941840ee.mp3",
+   3.03
+  ],
+  "The minus changes both signs inside: 4 x minus x plus 2 equals 14.": [
+   "19fe5cd7f276.mp3",
+   4.28
+  ],
+  "So 3 x equals 12, and x equals 4. Then y equals 4 minus 2, which is 2. Check: 16 minus 2 is 14. Correct.": [
+   "4b588b2dad0e.mp3",
+   8.1
+  ],
+  "Your turn. Pause and try it. Solve each system by substitution, and check.": [
+   "844bce7ba3c2.mp3",
+   4.21
+  ],
+  "Remember: replace the letter with what it equals, in brackets. Solve, back-substitute, and check in both equations.": [
+   "96f13e9a4703.mp3",
+   6.06
+  ]
+ }
+}

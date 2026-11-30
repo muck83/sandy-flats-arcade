@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: systems of inequalities, revisited. We review Unit 2, and add one new idea.": [
+   "33a6d4e3b842.mp3",
+   4.75
+  ],
+  "The art club has 300 riyals. A paint set costs 30 riyals. A brush pack costs 15 riyals. The club needs at least 14 items.": [
+   "487639bbe3ac.mp3",
+   8.33
+  ],
+  "Let x be paint sets and y be brush packs. Money: 30 x plus 15 y is at most 300. Divide every term by 15: 2 x plus y is less than or equal to 20.": [
+   "7bcb4d06a090.mp3",
+   10.47
+  ],
+  "Items: at least 14 means greater than or equal to. x plus y is greater than or equal to 14.": [
+   "d1281de28737.mp3",
+   5.69
+  ],
+  "First, a quick review. Less than or equal, or greater than or equal: draw a solid line. The line counts.": [
+   "810bb1e8ba14.mp3",
+   6.19
+  ],
+  "Less than, or greater than: draw a dashed line. The line does not count.": [
+   "62d0542ae90d.mp3",
+   4.52
+  ],
+  "Test a point like 0 comma 0. If it makes the inequality true, shade its side. If false, shade the other side.": [
+   "ad19bd37aace.mp3",
+   7.58
+  ],
+  "The solution of the system is where the shadings overlap.": [
+   "8cb7d7b3ecda.mp3",
+   2.9
+  ],
+  "A practice system: y is less than or equal to x plus 3. So the line is solid.": [
+   "4998c6d2155e.mp3",
+   4.34
+  ],
+  "Test 0 comma 0: 0 is less than or equal to 3. True. So shade the side with 0 comma 0: below the line.": [
+   "0bb9557c0a5f.mp3",
+   8.41
+  ],
+  "Second: y is greater than negative 2 x plus 6. So the line is dashed.": [
+   "19d2e0b59568.mp3",
+   4.39
+  ],
+  "Test 0 comma 0: 0 is greater than 6. False. So shade the other side: above the line.": [
+   "ff565967efba.mp3",
+   5.83
+  ],
+  "The darker overlap is the solution. Its corner is where the two lines cross. It looks like 1 comma 4. But can we be sure?": [
+   "3ae6d1ca54e0.mp3",
+   7.03
+  ],
+  "Here is the new idea. Find the corner exactly with algebra. The corner is on both boundary lines: y equals x plus 3, and y equals negative 2 x plus 6.": [
+   "16c423e6ac1c.mp3",
+   10.32
+  ],
+  "Both are y equals something. So set them equal: x plus 3 equals negative 2 x plus 6.": [
+   "7bfdc60465ee.mp3",
+   5.12
+  ],
+  "Add 2 x, subtract 3, and divide by 3: x equals 1.": [
+   "6b23d5353161.mp3",
+   3.92
+  ],
+  "Put 1 into y equals x plus 3: y equals 4. The corner is exactly 1 comma 4.": [
+   "4d1bf598d364.mp3",
+   5.72
+  ],
+  "Is the corner a solution? Test it in the dashed inequality: 4 is greater than 4. False. It is on the dashed line, so it is not a solution. We draw an open circle.": [
+   "d010eef0aac6.mp3",
+   10.74
+  ],
+  "Back to the art club. Both signs are less than or equal and greater than or equal, so both lines are solid. Here is the money line.": [
+   "776874307145.mp3",
+   6.11
+  ],
+  "Test 0 comma 0: 0 is less than or equal to 20. True. Shade below the money line.": [
+   "89374c0b3f81.mp3",
+   5.88
+  ],
+  "Here is the items line.": [
+   "f0a6dfee1c7a.mp3",
+   1.1
+  ],
+  "Test 0 comma 0: 0 is greater than or equal to 14. False. Zero items is not enough. Shade above the items line.": [
+   "b427a8e09dea.mp3",
+   8.88
+  ],
+  "The overlap is a small triangle. One corner is where the money line and the items line cross. Let's find it exactly.": [
+   "5138cc154f06.mp3",
+   6.19
+  ],
+  "Solve 2 x plus y equals 20, and x plus y equals 14. Both have y, so subtract.": [
+   "d640428ed7e6.mp3",
+   5.54
+  ],
+  "2 x take away x is x. y take away y is 0. 20 take away 14 is 6. So x equals 6.": [
+   "0a27d6f4ce3a.mp3",
+   6.71
+  ],
+  "Put 6 into x plus y equals 14: y equals 8. The corner is 6 comma 8.": [
+   "c29a582ec631.mp3",
+   5.88
+  ],
+  "Check the money: 30 times 6 is 180. 15 times 8 is 120. 180 plus 120 equals 300 riyals.": [
+   "54847fe8e3ae.mp3",
+   7.58
+  ],
+  "So at this corner, the club buys 6 paint sets and 8 brush packs. It spends all 300 riyals and gets exactly 14 items.": [
+   "4723c9696f42.mp3",
+   6.53
+  ],
+  "Watch out! A point in the region is a solution. But in a real story, it must also make sense.": [
+   "fbb819f7e1a0.mp3",
+   5.17
+  ],
+  "3 comma 12: it costs 90 plus 180, which is 270 riyals, and it is 15 items. Both are true. Viable.": [
+   "5b47fddbaf08.mp3",
+   9.06
+  ],
+  "4 comma 10.5 is inside the region. But you cannot buy half a brush pack. Not viable.": [
+   "7373b11885cc.mp3",
+   5.28
+  ],
+  "2 comma 10 is only 12 items. Not enough. It is outside the region.": [
+   "1e92344062c4.mp3",
+   3.45
+  ],
+  "Your turn. Pause and try it. Find the corner with algebra. Then decide: is the corner a solution?": [
+   "9ac300e5ac03.mp3",
+   5.46
+  ],
+  "Remember: the solution is where the shadings overlap. A corner is where two boundary lines cross. Solve the system of equations to find it exactly.": [
+   "9895af4451ec.mp3",
+   7.99
+  ]
+ }
+}

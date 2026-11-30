@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: elimination. We add or subtract two equations, so one letter disappears.": [
+   "5258a8e5a456.mp3",
+   4.23
+  ],
+  "We start at a date market in Riyadh. Every bag of dates weighs the same. Every box of nuts weighs the same.": [
+   "6aacc00ad69f.mp3",
+   5.59
+  ],
+  "Scale A has one bag and one box. It balances 9 kilograms: d plus n equals 9.": [
+   "ea5439d47058.mp3",
+   5.12
+  ],
+  "Scale B has two bags and one box. It balances 14 kilograms: 2 d plus n equals 14.": [
+   "5c02a647c03f.mp3",
+   5.22
+  ],
+  "Take everything on Scale A off Scale B. Take the same weight off both sides, so Scale B still balances.": [
+   "931468feae41.mp3",
+   5.54
+  ],
+  "Bags: 2 take away 1 leaves 1 bag.": [
+   "4e6a43486a69.mp3",
+   2.38
+  ],
+  "Boxes: 1 take away 1 leaves 0. The box is gone! It was eliminated.": [
+   "74a2cf49220e.mp3",
+   4.15
+  ],
+  "Kilograms: 14 take away 9 is 5. So one bag weighs 5 kilograms, and the box weighs 9 minus 5, which is 4 kilograms.": [
+   "f3b4a0f6da79.mp3",
+   7.08
+  ],
+  "That is the big idea. Add or subtract the equations to make one letter cancel.": [
+   "5d1182b67aec.mp3",
+   4.39
+  ],
+  "If the coefficients are opposites, like plus y and minus y, add the equations. They add to 0.": [
+   "fe43b8aa55e8.mp3",
+   6.01
+  ],
+  "If the coefficients are the same, like 2 y and 2 y, subtract one equation from the other.": [
+   "31937d5e6118.mp3",
+   4.62
+  ],
+  "Solve x plus y equals 10, and x minus y equals 4. Plus y and minus y are opposites.": [
+   "7cc808bf8afe.mp3",
+   5.96
+  ],
+  "So add the equations. x plus x is 2 x. y plus negative y is 0. 10 plus 4 is 14. So 2 x equals 14.": [
+   "14591c547d42.mp3",
+   8.62
+  ],
+  "Divide both sides by 2: x equals 7.": [
+   "e3cc66f7d103.mp3",
+   2.77
+  ],
+  "Put 7 into x plus y equals 10. 7 plus y equals 10, so y equals 3.": [
+   "faf7be08e399.mp3",
+   5.59
+  ],
+  "Check in the other equation: 7 minus 3 equals 4. The answer is 7 comma 3.": [
+   "a056d9508d18.mp3",
+   4.34
+  ],
+  "Now 5 x plus 2 y equals 19, and 2 x plus 2 y equals 10. Both have 2 y: the same.": [
+   "752422e212f3.mp3",
+   6.01
+  ],
+  "So subtract equation 2 from equation 1. 5 x take away 2 x is 3 x. 2 y take away 2 y is 0. 19 take away 10 is 9.": [
+   "3adc6b2ee01c.mp3",
+   9.35
+  ],
+  "Divide by 3: x equals 3.": [
+   "d28789296db3.mp3",
+   2.3
+  ],
+  "Put 3 into equation 2: 6 plus 2 y equals 10. So 2 y equals 4, and y equals 2.": [
+   "6dc45fa562b6.mp3",
+   6.24
+  ],
+  "Check in equation 1: 15 plus 4 equals 19. The answer is 3 comma 2.": [
+   "e0734b93d4bb.mp3",
+   4.57
+  ],
+  "Watch out! When you subtract, subtract every term: the x terms, the y terms and the numbers.": [
+   "f061a990fbe2.mp3",
+   5.41
+  ],
+  "Look at 3 x plus y equals 11, and 3 x minus y equals 7. Both have 3 x, so subtract.": [
+   "9960833edc0c.mp3",
+   6.37
+  ],
+  "3 x take away 3 x is 0. Now be careful: y take away negative y is 2 y, not 0. And 11 take away 7 is 4.": [
+   "59a50fdcdaf3.mp3",
+   8.05
+  ],
+  "So 2 y equals 4, and y equals 2.": [
+   "96fbcd311693.mp3",
+   2.38
+  ],
+  "Then 3 x plus 2 equals 11, so x equals 3. Check: 9 minus 2 equals 7. The answer is 3 comma 2.": [
+   "2c32d8d31ba5.mp3",
+   6.71
+  ],
+  "Your turn. Pause and try it. For each system, first decide: add or subtract? Then solve and check.": [
+   "642568a65551.mp3",
+   6.01
+  ],
+  "Remember: opposite coefficients, add the equations. The same coefficients, subtract them. One letter cancels, and you solve for the other.": [
+   "5123129f550b.mp3",
+   7.21
+  ]
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: some equations have one solution, some have none, and some have infinitely many.": [
+   "310780d04e2f.mp3",
+   5.17
+  ],
+  "At lunch, Yousef says: think of a number. Double it. Add 6. Now take away two times your first number.": [
+   "d14775014bab.mp3",
+   5.96
+  ],
+  "I can read your mind, he says. You got 6!": [
+   "2036cbbb7190.mp3",
+   2.12
+  ],
+  "Let's try it with three numbers.": [
+   "d0809c2d061e.mp3",
+   1.51
+  ],
+  "Start with 5. Double it: 10. Add 6: 16. Take away 10. We get 6.": [
+   "f7fbb2c00c93.mp3",
+   4.47
+  ],
+  "Start with 2. Double it: 4. Add 6: 10. Take away 4. Again 6.": [
+   "44f36b3d9599.mp3",
+   3.6
+  ],
+  "Start with 11. Double it: 22. Add 6: 28. Take away 22. Still 6! It works every time.": [
+   "274eb7411632.mp3",
+   6.19
+  ],
+  "With algebra, the trick is 2 x plus 6 minus 2 x equals 6. The 2 x and the minus 2 x cancel. We are left with 6 equals 6.": [
+   "6b33194098f3.mp3",
+   9.06
+  ],
+  "When you solve, there are three ways it can end. One: x equals a number. That is one solution.": [
+   "df7f09610ae0.mp3",
+   4.81
+  ],
+  "Two: the x's vanish and you get something true, like 6 equals 6. Every number works: infinitely many solutions.": [
+   "1e4cf1f815ad.mp3",
+   7.37
+  ],
+  "Three: the x's vanish and you get something false, like 1 equals negative 3. No number works: no solution.": [
+   "771b2cd36c57.mp3",
+   6.48
+  ],
+  "Solve 3 x plus 5 equals x plus 13. There is an x on both sides.": [
+   "addb52036563.mp3",
+   4.28
+  ],
+  "First move: subtract x from both sides. That gives 2 x plus 5 equals 13.": [
+   "703ff1c9515a.mp3",
+   4.88
+  ],
+  "Next: subtract 5 from both sides. 2 x equals 8.": [
+   "806b4d58390c.mp3",
+   3.03
+  ],
+  "Then divide both sides by 2. x equals 4.": [
+   "6522aed51c6e.mp3",
+   2.85
+  ],
+  "Check: 3 times 4 plus 5 is 17, and 4 plus 13 is 17. We got x equals a number, so there is one solution.": [
+   "f87fe9765504.mp3",
+   7.58
+  ],
+  "Now solve 2 x plus 6 equals 2 times, x plus 3.": [
+   "43da09d90981.mp3",
+   2.95
+  ],
+  "First move: distribute the 2. 2 times x is 2 x, and 2 times 3 is 6. So 2 x plus 6 equals 2 x plus 6.": [
+   "6e62dc145894.mp3",
+   7.97
+  ],
+  "Next: subtract 2 x from both sides. The x's vanish, and we get 6 equals 6.": [
+   "cd00049ac367.mp3",
+   4.21
+  ],
+  "6 equals 6 is always true. So every number works: infinitely many solutions.": [
+   "00b5d3c68ca8.mp3",
+   4.47
+  ],
+  "Last one: 4 x plus 1 equals 4 x minus 3.": [
+   "311d03ee52cd.mp3",
+   3.21
+  ],
+  "Subtract 4 x from both sides. The x's vanish, and we get 1 equals negative 3.": [
+   "0ad4ca8a01d9.mp3",
+   4.39
+  ],
+  "1 is never equal to negative 3. That is false. So no number works: no solution.": [
+   "a3fd96545614.mp3",
+   4.57
+  ],
+  "Watch out for two mistakes.": [
+   "e02fe962fc79.mp3",
+   1.41
+  ],
+  "6 equals 6 does not mean x equals 6. It means every x works. Try x equals 100: both sides are 206.": [
+   "eeadf9c16b6a.mp3",
+   7.21
+  ],
+  "And when the x's vanish, do not stop. Look at what is left. True means infinitely many. False means none.": [
+   "9d27710456a3.mp3",
+   6.66
+  ],
+  "Your turn. Pause and try it. Solve each equation and say: one, none or infinitely many.": [
+   "4f75e9f6c707.mp3",
+   4.39
+  ],
+  "Remember: simplify until you see x equals a number, a true statement, or a false one. One solution, infinitely many, or none.": [
+   "277e443fed12.mp3",
+   7.63
+  ]
+ }
+}

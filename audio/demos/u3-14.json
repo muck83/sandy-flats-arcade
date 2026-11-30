@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Welcome to the Riyadh Math Detective Agency.": [
+   "c0cbc52387b3.mp3",
+   2.35
+  ],
+  "Each case file shows a student's work. There is one mistake in it. Your job is to find it and fix it.": [
+   "af3fe9906b2a.mp3",
+   5.41
+  ],
+  "A detective works in steps. First: find the first step that is wrong.": [
+   "e54388b497ed.mp3",
+   4.1
+  ],
+  "Second: name the mistake, in words.": [
+   "5bba2439bd15.mp3",
+   2.48
+  ],
+  "Third: write the fix, the correct work.": [
+   "23a17e600beb.mp3",
+   2.53
+  ],
+  "Fourth: check the fix. Test a point, or put a number back in.": [
+   "81e3dcb32f35.mp3",
+   3.6
+  ],
+  "And ask: why might someone make this mistake? That helps you not make it yourself.": [
+   "28dc73ce7d5f.mp3",
+   4.44
+  ],
+  "Case file 0. Find the slope of the line through 1 comma 5 and 3 comma 1. The student wrote m equals 3 minus 1, divided by 1 minus 5.": [
+   "27acbf8e3407.mp3",
+   8.65
+  ],
+  "Find: the first line is already wrong. The x values, 3 minus 1, are on top.": [
+   "f50ef83aee14.mp3",
+   4.34
+  ],
+  "Name: rise and run are swapped. The fraction is upside down.": [
+   "666e6d1319a6.mp3",
+   3.37
+  ],
+  "Fix: slope is change in y over change in x. m equals 1 minus 5, divided by 3 minus 1. That is negative 4 divided by 2, which is negative 2.": [
+   "4196c6f4d3d1.mp3",
+   10.19
+  ],
+  "Check: from 1 comma 5, go right 2 and down 4. You land on 3 comma 1. The fix works.": [
+   "991e4eea8823.mp3",
+   5.07
+  ],
+  "Case file 1. Write the equation of this line.": [
+   "15f10d96b40b.mp3",
+   2.38
+  ],
+  "The student says: the line crosses at 2, so b equals 2. The equation is y equals 3 x plus 2.": [
+   "eade8d91ac91.mp3",
+   6.71
+  ],
+  "Find and name: 2 is where the line crosses the x-axis. But b is where it crosses the y-axis.": [
+   "6b7da963ff5e.mp3",
+   6.11
+  ],
+  "Fix: the line crosses the y-axis at negative 6. So y equals 3 x minus 6. Check: x equals 2 gives 0. Yes.": [
+   "a7cf2ffe4128.mp3",
+   8.2
+  ],
+  "Case file 2. f of x equals 2 x plus 1. Find x when f of x equals 7.": [
+   "607d2cd3e388.mp3",
+   5.17
+  ],
+  "The student wrote: f of 7 equals 2 times 7, plus 1, which is 15. So x equals 15.": [
+   "d0d927797f64.mp3",
+   5.72
+  ],
+  "Name: the student found f of 7. But 7 is the output, not the input.": [
+   "c2e688a2fffa.mp3",
+   3.92
+  ],
+  "Fix: solve 2 x plus 1 equals 7. Subtract 1: 2 x equals 6. Divide by 2: x equals 3.": [
+   "50940d3d7f4d.mp3",
+   7.63
+  ],
+  "Check: f of 3 equals 2 times 3, plus 1, which is 7. Yes.": [
+   "e52c001f6fe8.mp3",
+   3.81
+  ],
+  "Case file 3. The student says: g of x equals f of x plus 4 moves the graph 4 to the right.": [
+   "8f659b54b331.mp3",
+   5.49
+  ],
+  "Here is f of x equals x.": [
+   "af68451b380a.mp3",
+   1.7
+  ],
+  "And here is g of x equals x plus 4. Every output is 4 more. The graph moved up 4, not right.": [
+   "97e54557c70d.mp3",
+   6.84
+  ],
+  "Why might someone do this? A plus sign feels like moving right, like on a number line. But plus outside the brackets adds to the output: up.": [
+   "e780f6421576.mp3",
+   8.23
+  ],
+  "Your turn. Pause and try it. Two case files: find the mistake, name it, and fix it.": [
+   "a232dfddc8f6.mp3",
+   4.44
+  ],
+  "Remember: a mistake is a clue. Find the first wrong step, name it, fix it, and check the fix.": [
+   "952ee34eb935.mp3",
+   5.04
+  ]
+ }
+}

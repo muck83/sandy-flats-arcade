@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: make the decision. We use a system to choose the better deal.": [
+   "96ba7a249624.mp3",
+   3.92
+  ],
+  "You want to hire an e-scooter in Riyadh. Scoot A costs 8 riyals to unlock, plus 1 riyal a minute.": [
+   "4e3c86a74316.mp3",
+   5.59
+  ],
+  "Scoot B costs 2 riyals to unlock, plus 2 riyals a minute. Which one should you choose? Does it depend on the ride?": [
+   "28e963f32837.mp3",
+   5.69
+  ],
+  "A fee is paid only once. It is the start value, b.": [
+   "c5aae9b0e5eb.mp3",
+   3.4
+  ],
+  "A rate is paid for each minute. It is the slope, m.": [
+   "6e0de018fb3c.mp3",
+   3.27
+  ],
+  "So Scoot A is y equals x plus 8: rate 1, fee 8.": [
+   "aed3b2961414.mp3",
+   4.47
+  ],
+  "And Scoot B is y equals 2 x plus 2: rate 2, fee 2.": [
+   "90a354713a9b.mp3",
+   3.97
+  ],
+  "A table shows the costs. At the start, B is cheaper. But B grows faster.": [
+   "0656fc199f30.mp3",
+   4.75
+  ],
+  "At 6 minutes, look at Scoot A: 14 riyals.": [
+   "8e1f560e18b2.mp3",
+   2.85
+  ],
+  "And Scoot B: also 14 riyals. They cost the same. This is the break-even point.": [
+   "0a991c624423.mp3",
+   4.75
+  ],
+  "Prove it with algebra. Both equations are y equals something: y equals x plus 8, and y equals 2 x plus 2.": [
+   "7d0c60116022.mp3",
+   6.84
+  ],
+  "So set them equal: x plus 8 equals 2 x plus 2.": [
+   "bcdbb29b0a63.mp3",
+   3.55
+  ],
+  "Subtract x and subtract 2: 6 equals x.": [
+   "b26e7491733c.mp3",
+   3.03
+  ],
+  "Find y in both: 6 plus 8 is 14, and 2 times 6 plus 2 is 14.": [
+   "f7ee030ba87a.mp3",
+   5.04
+  ],
+  "The break-even point is 6 comma 14: at 6 minutes, both cost 14 riyals.": [
+   "ae021a53c858.mp3",
+   4.47
+  ],
+  "On the graph, Scoot A starts higher, at 8, but it is flatter.": [
+   "185e73cab49d.mp3",
+   3.08
+  ],
+  "Scoot B starts lower, at 2, but it is steeper. It grows faster.": [
+   "a6a23e4ec147.mp3",
+   4.02
+  ],
+  "The lines cross at the break-even, 6 comma 14. The lower line is the cheaper option.": [
+   "c73d18780c66.mp3",
+   4.81
+  ],
+  "Now decide. Test one ride on each side of the break-even.": [
+   "fcbb4f1c65ac.mp3",
+   2.56
+  ],
+  "A short ride, 3 minutes: A costs 11 riyals, B costs 8. Choose B. Before the break-even, the smaller fee wins.": [
+   "9836a7dd9abf.mp3",
+   6.61
+  ],
+  "A long ride, 10 minutes: A costs 18 riyals, B costs 22. Choose A. After the break-even, the smaller rate wins.": [
+   "facbb4bcf509.mp3",
+   7.91
+  ],
+  "At exactly 6 minutes, they both cost 14 riyals.": [
+   "acc52dd046ee.mp3",
+   2.98
+  ],
+  "What if Scoot A raises its unlock fee to 10 riyals? The old line was here.": [
+   "3f37ec08d016.mp3",
+   4.21
+  ],
+  "The new line moves up by 2. It has the same slope, because the rate did not change.": [
+   "db1f58d17e52.mp3",
+   4.47
+  ],
+  "Scoot B stays the same.": [
+   "4bafe89bc0cf.mp3",
+   1.59
+  ],
+  "The break-even moves. x plus 10 equals 2 x plus 2, so x equals 8. The new break-even is 8 comma 18. Now B is cheaper for rides up to 8 minutes.": [
+   "4ec937581fc0.mp3",
+   8.99
+  ],
+  "Your turn. Pause and try it. Write both equations, find the break-even, and decide.": [
+   "b9e00ec39fe9.mp3",
+   3.97
+  ],
+  "Remember: the break-even is where the two options cost the same. Before it, the smaller fee wins. After it, the smaller rate wins.": [
+   "08b4f1d324b4.mp3",
+   7.16
+  ]
+ }
+}

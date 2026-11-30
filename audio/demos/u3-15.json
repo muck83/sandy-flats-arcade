@@ -1,0 +1,143 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: is the model good enough?": [
+   "e07c1221e6ed.mp3",
+   1.93
+  ],
+  "A model is a simple math rule that describes a real situation. We use it to make predictions. Our data: a phone battery, checked every 10 minutes.": [
+   "297a3f20dbfe.mp3",
+   8.28
+  ],
+  "To test a model, we find the error. Error equals actual value minus predicted value.": [
+   "e19446825cc8.mp3",
+   5.35
+  ],
+  "A positive error means the model guessed too low. A negative error means it guessed too high.": [
+   "7f714f6758b9.mp3",
+   4.94
+  ],
+  "Here is the battery data. Let's build a rough line model.": [
+   "690afbeb8c5a.mp3",
+   2.79
+  ],
+  "First move: pick two points far apart: 0 comma 100, and 40 comma 68.": [
+   "863fee032a1e.mp3",
+   4.94
+  ],
+  "Next: find the rate of change. 68 minus 100 is negative 32. Divide by 40 minutes: negative 0.8 percent per minute.": [
+   "894b339d9900.mp3",
+   8.62
+  ],
+  "Then the start: at t equals 0, the battery is 100 percent.": [
+   "5c874bc7749f.mp3",
+   4.1
+  ],
+  "So the model is B equals negative 0.8 t plus 100.": [
+   "45eb605d3f26.mp3",
+   3.4
+  ],
+  "Now test the model on points we did not use.": [
+   "9bc9c57dfaef.mp3",
+   2.19
+  ],
+  "At 30 minutes, the actual battery was 77 percent.": [
+   "c1104cf63e34.mp3",
+   3.19
+  ],
+  "The model predicts negative 0.8 times 30, plus 100. That is 76.": [
+   "8c887fca7b6b.mp3",
+   4.65
+  ],
+  "Error equals 77 minus 76, which is 1. The model was a little too low. That is close!": [
+   "0508434b7a38.mp3",
+   5.41
+  ],
+  "But every model has limits. When does this model say the battery is empty?": [
+   "61cc35acf7bf.mp3",
+   4.1
+  ],
+  "Set B equal to 0. 0 equals negative 0.8 t plus 100.": [
+   "aac400f53561.mp3",
+   4.44
+  ],
+  "Add 0.8 t to both sides: 0.8 t equals 100.": [
+   "08084eff760a.mp3",
+   4.34
+  ],
+  "Divide by 0.8: t equals 125 minutes.": [
+   "40190119f40e.mp3",
+   3.08
+  ],
+  "After 125 minutes, the model gives a negative percent. That is impossible. The model breaks. It only works from 0 to 125 minutes.": [
+   "f0b9cdbcbac8.mp3",
+   7.63
+  ],
+  "On a graph, here are some of the battery data. 100 percent at the start.": [
+   "d799f17bc5c0.mp3",
+   3.81
+  ],
+  "84 percent at 20 minutes.": [
+   "4864ab7a8c68.mp3",
+   1.83
+  ],
+  "68 percent at 40 minutes.": [
+   "317bd5e42718.mp3",
+   2.14
+  ],
+  "The model line goes through the data. It goes down 0.8 percent every minute.": [
+   "62b02bbb5ef5.mp3",
+   3.97
+  ],
+  "It reaches 0 at 125 comma 0. After that, the line would go below 0 percent. That is where the model breaks.": [
+   "0694b6955b2d.mp3",
+   6.3
+  ],
+  "A new example. A plant is 2 centimetres tall at week 0.": [
+   "a36bc3809f8e.mp3",
+   3.19
+  ],
+  "At week 2, it is 6 centimetres.": [
+   "e16b62152d6c.mp3",
+   2.01
+  ],
+  "At week 4, it is 10 centimetres. It grows 2 centimetres a week.": [
+   "d132b308b381.mp3",
+   3.97
+  ],
+  "New data arrives. At week 6, it is only 12 centimetres. It is slowing down.": [
+   "7b5886b445b7.mp3",
+   4.15
+  ],
+  "At week 8, it is still 12. It has stopped growing.": [
+   "36982d391162.mp3",
+   3.6
+  ],
+  "The model h equals 2 w plus 2 fits weeks 0 to 4. But at week 8 it predicts 18. The error is 12 minus 18, which is negative 6: much too high. So we revise the model.": [
+   "1b71c8d6888e.mp3",
+   10.89
+  ],
+  "So when is a model good enough? Look at the size of the errors.": [
+   "31f558a18222.mp3",
+   2.98
+  ],
+  "Model A has errors 0, 1, negative 1, 0. They are small. We can plan with it.": [
+   "e5ec079f815f.mp3",
+   4.44
+  ],
+  "Model B has errors 4, negative 5, 6, negative 3. They are big. It is not good enough. Good enough means the errors are small enough for our purpose.": [
+   "d29e91acc547.mp3",
+   8.7
+  ],
+  "Your turn. Pause and try it. Use the battery model, B equals negative 0.8 t plus 100.": [
+   "b95a7e100258.mp3",
+   4.81
+  ],
+  "Remember: a model is good enough when its errors are small enough for our purpose. Know where it breaks, and revise it when new data arrives.": [
+   "1d95101ef0fb.mp3",
+   6.95
+  ]
+ }
+}
