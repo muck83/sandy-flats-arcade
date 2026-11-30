@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: write the system. We turn a word problem into two equations.": [
+   "90ece416ac53.mp3",
+   4.1
+  ],
+  "The school play sold 40 tickets for 670 riyals. Adult tickets cost 25 riyals. Student tickets cost 10 riyals. How many of each were sold?": [
+   "1ee3395f9264.mp3",
+   9.12
+  ],
+  "There are five steps. Step 1: define the letters. Say what each letter means.": [
+   "02d84a5180a6.mp3",
+   4.81
+  ],
+  "Step 2: write two equations, one from each fact in the story.": [
+   "4699b6a891d2.mp3",
+   4.05
+  ],
+  "Step 3: solve the system with any method.": [
+   "f7c56a4192a5.mp3",
+   2.43
+  ],
+  "Step 4: answer the question in a full sentence, with units.": [
+   "52612ed164b8.mp3",
+   3.19
+  ],
+  "Step 5: check in the story. Does the answer make sense?": [
+   "59349d0538c8.mp3",
+   3.6
+  ],
+  "Step 1. Let a be the number of adult tickets, and s the number of student tickets.": [
+   "e63ab55cd54b.mp3",
+   4.81
+  ],
+  "Fact 1: there were 40 tickets. So a plus s equals 40. This equation counts the tickets.": [
+   "fcaf203277d4.mp3",
+   6.19
+  ],
+  "Fact 2: they made 670 riyals. Each adult ticket is 25, so that is 25 a. Each student ticket is 10, so 10 s. 25 a plus 10 s equals 670. This equation counts the money.": [
+   "c156a905fd99.mp3",
+   13.01
+  ],
+  "Solve by substitution. s equals 40 minus a. Put it in brackets and distribute: 15 a plus 400 equals 670. So 15 a equals 270, and a equals 18.": [
+   "43b882561d0c.mp3",
+   10.5
+  ],
+  "Then s equals 40 minus 18, which is 22. Answer: they sold 18 adult tickets and 22 student tickets.": [
+   "709a4ba096c9.mp3",
+   6.71
+  ],
+  "Step 5: check in the story.": [
+   "2f40206864f4.mp3",
+   2.14
+  ],
+  "18 plus 22 equals 40 tickets. That matches fact 1.": [
+   "8d06c2ef0637.mp3",
+   3.5
+  ],
+  "25 times 18 is 450. 10 times 22 is 220. 450 plus 220 equals 670 riyals. That matches fact 2.": [
+   "2434cf3b35f8.mp3",
+   9.72
+  ],
+  "Notice the pattern. One equation counts things. The other counts money, or points, or distance.": [
+   "94b4a1f5cde3.mp3",
+   4.81
+  ],
+  "A table helps find the two facts. The school café mixes mango juice at 8 riyals per litre, and orange juice at 5 riyals per litre.": [
+   "e8d237aa2bac.mp3",
+   7.44
+  ],
+  "It makes 20 litres of blend. Look at the litres column: m plus o makes 20.": [
+   "0fa5ef10cb60.mp3",
+   4.62
+  ],
+  "The juice costs 121 riyals in total. Look at the cost column: 8 m plus 5 o makes 121.": [
+   "cb004efb4ace.mp3",
+   6.37
+  ],
+  "Equation 1 comes from the litres column: m plus o equals 20.": [
+   "e9a2c2193381.mp3",
+   4.28
+  ],
+  "Equation 2 comes from the cost column: 8 m plus 5 o equals 121.": [
+   "0b108709b8d2.mp3",
+   4.28
+  ],
+  "Solve. Start with m plus o equals 20, and 8 m plus 5 o equals 121.": [
+   "e54eb33f7133.mp3",
+   5.3
+  ],
+  "Solve equation 1 for o: o equals 20 minus m.": [
+   "6730e08c14ec.mp3",
+   3.32
+  ],
+  "Substitute in brackets: 8 m plus 5 times bracket 20 minus m, equals 121.": [
+   "c1ea88d3167e.mp3",
+   5.46
+  ],
+  "Distribute and combine: 3 m plus 100 equals 121.": [
+   "3025503b673e.mp3",
+   3.87
+  ],
+  "Subtract 100, then divide by 3: m equals 7. So o equals 13.": [
+   "6ccea9a8362e.mp3",
+   5.07
+  ],
+  "Answer: the blend has 7 litres of mango juice and 13 litres of orange juice. Check: 56 plus 65 equals 121 riyals.": [
+   "cf63bef2a159.mp3",
+   8.23
+  ],
+  "Watch out for two mistakes.": [
+   "e02fe962fc79.mp3",
+   1.54
+  ],
+  "Mistake 1: mixing up the facts. a plus s equals 670 is wrong. 670 is money, not tickets.": [
+   "db5d3607338a.mp3",
+   7.21
+  ],
+  "Fix it: the count equation uses the count, 40. The money equation uses the money, 670.": [
+   "5bc285af6056.mp3",
+   5.17
+  ],
+  "Mistake 2: an answer that makes no sense. 12.5 tickets, or negative 3 litres? Go back and check your work.": [
+   "3f28cf846ac6.mp3",
+   6.19
+  ],
+  "Your turn. Pause and try it. Define the letters, write the system, solve, and answer in a sentence.": [
+   "8d186cce6768.mp3",
+   6.01
+  ],
+  "Remember: define the letters. Write one equation for each fact. Solve. Then answer in a sentence with units, and check it in the story.": [
+   "015943c9f3cc.mp3",
+   8.05
+  ]
+ }
+}

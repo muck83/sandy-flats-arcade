@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: undo it. We meet inverse functions.": [
+   "6ba70e88a67a.mp3",
+   2.48
+  ],
+  "Lina lives in Riyadh. Her cousin Sam is visiting from New York. They change money back and forth.": [
+   "7eb0d7f66a32.mp3",
+   4.7
+  ],
+  "The rule is: 1 US dollar is 3.75 riyals. Dollars to riyals: multiply by 3.75.": [
+   "ab229f637eff.mp3",
+   5.9
+  ],
+  "Here is Sam's machine: dollars in, riyals out.": [
+   "caa146d2ca2a.mp3",
+   2.98
+  ],
+  "Find 4 dollars in the top row.": [
+   "743028a84f65.mp3",
+   1.72
+  ],
+  "Under it: 15 riyals. Sam gets 15 riyals for 4 dollars.": [
+   "5b058c0e009e.mp3",
+   4.62
+  ],
+  "Now Lina sees a price in riyals and wants dollars. That is the undo machine: riyals in, dollars out. It takes 15 riyals back to 4 dollars. The two rows just swapped places.": [
+   "bba1b49e10ee.mp3",
+   10.06
+  ],
+  "An inverse function undoes what the function does.": [
+   "aeb7e2919b44.mp3",
+   2.79
+  ],
+  "It swaps the inputs and the outputs. If f of 2 equals 7, the inverse takes 7 back to 2.": [
+   "3d93a7f32ccd.mp3",
+   5.12
+  ],
+  "So the point 2 comma 7 becomes the point 7 comma 2.": [
+   "06fef2c627af.mp3",
+   3.32
+  ],
+  "And the domain and range swap too. The inputs of f are the outputs of the inverse.": [
+   "2ce253c899e0.mp3",
+   4.44
+  ],
+  "Now an undo machine with two steps. f says: double, then add 3. So f of 5 equals 2 times 5, plus 3, which is 13.": [
+   "4d8559d4bef3.mp3",
+   7.58
+  ],
+  "How do we get from 13 back to 5? Start with the output, 13.": [
+   "7a3de3ab51b8.mp3",
+   3.87
+  ],
+  "Add 3 was done last, so undo it first: subtract 3. 13 minus 3 is 10.": [
+   "3fefff68b30b.mp3",
+   4.75
+  ],
+  "Then undo double: divide by 2. 10 divided by 2 is 5.": [
+   "d0f26bd11b53.mp3",
+   3.74
+  ],
+  "Check: put 5 into f. 2 times 5, plus 3, is 13. It works.": [
+   "739eb2d23d44.mp3",
+   4.75
+  ],
+  "Are two tables inverses? Swap the rows of the first table, and compare.": [
+   "c6c1aa4c27c9.mp3",
+   3.5
+  ],
+  "Table f goes 1 to 4, 2 to 7, 3 to 10.": [
+   "4b468ce369fe.mp3",
+   2.85
+  ],
+  "Here are two more tables, g and h. Is one of them the inverse of f?": [
+   "327185ed71dc.mp3",
+   3.87
+  ],
+  "Table g goes 4 to 1, 7 to 2, 10 to 3. That is f swapped. So yes, g is the inverse of f.": [
+   "3f83e39334a5.mp3",
+   6.74
+  ],
+  "Table h goes 4 to 3, 7 to 2, 10 to 1. The pairs do not match f swapped. 4 must go back to 1, not 3. So h is not the inverse.": [
+   "1dfa3e9618e4.mp3",
+   8.33
+  ],
+  "On a graph, f has the point 1 comma 4. It is a dot.": [
+   "8e1ed22f0c6d.mp3",
+   4.02
+  ],
+  "Swap x and y: the inverse has the point 4 comma 1. It is a circle.": [
+   "e5fbb04e55dd.mp3",
+   4.52
+  ],
+  "f also has the point 2 comma 7.": [
+   "07faabe74b50.mp3",
+   2.01
+  ],
+  "So the inverse has the point 7 comma 2.": [
+   "f9cb2df67428.mp3",
+   2.61
+  ],
+  "Each dot and its circle are mirror images over the dashed line y equals x.": [
+   "89bb84b40485.mp3",
+   4.1
+  ],
+  "Watch out: undo the steps in reverse order.": [
+   "566397d881b3.mp3",
+   2.14
+  ],
+  "For double, then add 3, halving first is wrong: 13 divided by 2 is 6.5, then 6.5 minus 3 is 3.5. That is not 5.": [
+   "7f937cb3fccb.mp3",
+   9.59
+  ],
+  "Think of shoes and socks. You put socks on first, but you take them off last.": [
+   "3c0447b9c56e.mp3",
+   3.63
+  ],
+  "Your turn. Pause and try it. Machine g says: times 5, then add 2.": [
+   "4baf44f4c3f1.mp3",
+   3.5
+  ],
+  "Remember: an inverse undoes a function. It swaps inputs and outputs. The point a comma b becomes b comma a.": [
+   "ae5eded83537.mp3",
+   6.01
+  ]
+ }
+}

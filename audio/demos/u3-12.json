@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: move the starting point. We shift a graph left or right.": [
+   "3d86699f329c.mp3",
+   3.13
+  ],
+  "In the school garden, sunflower A was planted on day 0, as a 4 centimetre seedling. It grows 2 centimetres a day: H of d equals 2 d plus 4.": [
+   "f65ee23eb83e.mp3",
+   8.99
+  ],
+  "Sunflower B grows the same way. But it was planted 3 days later, on day 3.": [
+   "1861f1b7d98b.mp3",
+   4.05
+  ],
+  "Let's compare them in a table. B does not exist before day 3.": [
+   "691f688166d3.mp3",
+   3.6
+  ],
+  "A was 4 centimetres on day 0.": [
+   "a5bde754bf43.mp3",
+   2.06
+  ],
+  "B is 4 centimetres on day 3. The same height, 3 days later.": [
+   "be9a2f5578d2.mp3",
+   3.87
+  ],
+  "A was 8 centimetres on day 2.": [
+   "b51ef857fddc.mp3",
+   1.96
+  ],
+  "B is 8 centimetres on day 5. Again, 3 days later. B does everything A did, 3 days later.": [
+   "13fb0191bfc7.mp3",
+   5.3
+  ],
+  "On the graph, here is sunflower A.": [
+   "3b86dc38c591.mp3",
+   2.06
+  ],
+  "And here is sunflower B. It starts at 3 comma 4.": [
+   "4cc18fa57cf7.mp3",
+   3.03
+  ],
+  "B is the same line, slid 3 to the right. Same slope, 3 days later.": [
+   "ae6a9e9c520f.mp3",
+   3.74
+  ],
+  "We write this as g of x equals f of x minus h. It moves the graph right h.": [
+   "1cdcd9f3640f.mp3",
+   4.23
+  ],
+  "And g of x equals f of x plus h moves the graph left h.": [
+   "f9b1d8c6a009.mp3",
+   4.15
+  ],
+  "It feels backwards. But think: with f of x minus 3, the input must be 3 bigger to give the same output. So everything happens 3 later: to the right.": [
+   "e7c16f2d69a9.mp3",
+   9.46
+  ],
+  "A worked example. f of x equals 2 x plus 1. Find g of x equals f of x minus 3.": [
+   "7c619657b920.mp3",
+   5.96
+  ],
+  "First move: replace x with the whole bracket, x minus 3. g of x equals 2 times, in brackets, x minus 3, plus 1.": [
+   "c6a4e38bc3e5.mp3",
+   8.62
+  ],
+  "Next: distribute the 2. g of x equals 2 x minus 6 plus 1.": [
+   "ae51377a5a1c.mp3",
+   4.86
+  ],
+  "Combine the numbers: g of x equals 2 x minus 5.": [
+   "56fc4b560168.mp3",
+   3.5
+  ],
+  "Check with a table: f of 0 equals 1, and g of 3 equals 1. The same output, 3 later. So it moved right 3.": [
+   "af07fa67fed6.mp3",
+   7.78
+  ],
+  "Look at the answer: the slope is still 2. The intercept moved from 1 to negative 5. So right 3 is the same line as down 6.": [
+   "d348e0a0e282.mp3",
+   7.21
+  ],
+  "Now restart a clock. Nora has S of w equals 10 w plus 20 riyals after w weeks. At week 2, she calls it new week 0.": [
+   "f6847b4581bc.mp3",
+   8.1
+  ],
+  "First move: old week equals new week plus 2. So the new rule is N of n equals S of n plus 2.": [
+   "9e1fae74d136.mp3",
+   6.32
+  ],
+  "Next: replace w with the bracket, n plus 2. N of n equals 10 times, in brackets, n plus 2, plus 20.": [
+   "1316165a4eaf.mp3",
+   7.55
+  ],
+  "Distribute and combine: 10 n plus 20 plus 20. So N of n equals 10 n plus 40.": [
+   "5d47c49fc820.mp3",
+   5.12
+  ],
+  "Check: N of 0 equals 40, and S of 2 equals 40 too. The graph moved left 2, which is the same as up 20.": [
+   "fbec266bbc76.mp3",
+   6.19
+  ],
+  "Watch out for the sign. It is easy to say plus means right. It does not.": [
+   "478d449e320f.mp3",
+   3.68
+  ],
+  "Take g of x equals f of x plus 2. Then g of 0 equals f of 2.": [
+   "87f74dea154e.mp3",
+   4.99
+  ],
+  "So g gets there 2 steps earlier. It moves left 2, not right.": [
+   "18740a028aaf.mp3",
+   3.55
+  ],
+  "Your turn. Pause and try it. Write each g as m x plus b, and describe the shift.": [
+   "75a5315aa3eb.mp3",
+   4.47
+  ],
+  "Remember: f of x minus h moves right h. f of x plus h moves left h.": [
+   "01a229190a1e.mp3",
+   4.44
+  ]
+ }
+}

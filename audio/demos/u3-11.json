@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: stretch a graph, or flip it.": [
+   "3322b913fbb5.mp3",
+   2.01
+  ],
+  "In real life, prices get multiplied. A price can double. A sale can take 25% off. A tank can drain instead of fill.": [
+   "9974a7c111cf.mp3",
+   7.44
+  ],
+  "In math, we write g of x equals a times f of x. The number a is the multiplier.": [
+   "108c3485b2fb.mp3",
+   5.07
+  ],
+  "Start with the parent function, f of x equals x. Multiply each output by 2, by one half, and by negative 1.": [
+   "3037be1c424c.mp3",
+   7.16
+  ],
+  "At x equals 2, f gives 2. Times 2 gives 4. Every output doubles.": [
+   "99b58377b490.mp3",
+   5.17
+  ],
+  "Times one half gives 1. Every output halves.": [
+   "544800350317.mp3",
+   2.95
+  ],
+  "Times negative 1 gives negative 2. Every output changes sign.": [
+   "530f87c8cb40.mp3",
+   4.1
+  ],
+  "Look at x equals 0. All four outputs are 0, because 0 times any number is 0.": [
+   "f978174caa65.mp3",
+   4.39
+  ],
+  "Here is the parent, y equals x.": [
+   "8eabb33c38d5.mp3",
+   2.19
+  ],
+  "2 x is steeper. Every point moved twice as far from the x-axis. That is a stretch.": [
+   "c886a1b4b8e3.mp3",
+   4.99
+  ],
+  "One half x is flatter. Every point moved closer to the x-axis. That is a compression.": [
+   "f1c272b46289.mp3",
+   5.59
+  ],
+  "Negative x goes down. It is y equals x flipped over the x-axis: a reflection.": [
+   "7c28d09da0f0.mp3",
+   5.17
+  ],
+  "So the rule is about the size and the sign of a.": [
+   "783a3c4199fb.mp3",
+   2.53
+  ],
+  "If a is bigger than 1, the graph gets steeper.": [
+   "65cb9f604ae3.mp3",
+   2.48
+  ],
+  "If a is between 0 and 1, it gets flatter.": [
+   "6f8ddd62b3c6.mp3",
+   2.48
+  ],
+  "If a is negative, it flips over the x-axis.": [
+   "c332f0b79183.mp3",
+   2.53
+  ],
+  "A worked example. Pens cost 4 riyals each, so f of x equals 4x. The shop has a 25% off sale.": [
+   "7cea10245b7d.mp3",
+   7.08
+  ],
+  "First move: turn 25 percent off into a multiplier. You pay 100 percent minus 25 percent, which is 75 percent. So a equals 0.75.": [
+   "5b7360fb39b3.mp3",
+   8.99
+  ],
+  "Next: write g using f. g of x equals 0.75 times 4 x.": [
+   "2899ee7c03f2.mp3",
+   4.47
+  ],
+  "Multiply: 0.75 times 4 is 3. So g of x equals 3 x.": [
+   "d9954f26d467.mp3",
+   4.99
+  ],
+  "The slope went from 4 to 3. a is between 0 and 1, so the graph is flatter: a compression.": [
+   "5e3537e8c85b.mp3",
+   4.62
+  ],
+  "One more. f of x equals 3 x and g of x equals negative 2 times f of x.": [
+   "9535379e9920.mp3",
+   5.28
+  ],
+  "Multiply: negative 2 times 3 x is negative 6 x. So g of x equals negative 6 x.": [
+   "f8ded145f09b.mp3",
+   5.59
+  ],
+  "a is negative, so the graph flips. It goes down now.": [
+   "8d97129bc570.mp3",
+   3.37
+  ],
+  "And 2 is bigger than 1, so it is also steeper. Two changes: a flip and a stretch.": [
+   "73d7a3ab5528.mp3",
+   4.88
+  ],
+  "Watch out. Times 2 is not the same as plus 2.": [
+   "407196648d25.mp3",
+   2.95
+  ],
+  "2 times f of x multiplies every output. The graph gets steeper.": [
+   "4c667c02b6ec.mp3",
+   4.21
+  ],
+  "f of x plus 2 adds to every output. The graph moves up, and the slope stays the same.": [
+   "871ed19b3ea2.mp3",
+   4.88
+  ],
+  "Your turn. Pause and try it. f of x equals 8 x. Simplify each g and say what happens to the graph.": [
+   "667a27cee8fd.mp3",
+   5.9
+  ],
+  "Remember: a times f of x multiplies every output. Bigger than 1: steeper. Between 0 and 1: flatter. Negative: flipped.": [
+   "efd28aac172b.mp3",
+   7.03
+  ]
+ }
+}

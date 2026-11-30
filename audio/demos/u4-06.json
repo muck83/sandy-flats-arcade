@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: how many solutions can a system have?": [
+   "824447d82dc5.mp3",
+   2.19
+  ],
+  "Two lines can cross once. They can never meet. Or they can be the same line. We can tell which, before we solve.": [
+   "6a33ac01a1e9.mp3",
+   6.48
+  ],
+  "Here is y equals 2 x plus 1. Its slope is 2.": [
+   "e22cb6abc3b5.mp3",
+   3.32
+  ],
+  "Here is y equals negative x plus 4. Its slope is negative 1.": [
+   "b8070063d65d.mp3",
+   4.21
+  ],
+  "Different slopes, so the lines cross once, at 1 comma 3. There is one solution.": [
+   "6f79252b9749.mp3",
+   4.7
+  ],
+  "Now y equals x plus 2.": [
+   "9617289dd104.mp3",
+   1.83
+  ],
+  "And y equals x minus 3. Both slopes are 1, but the y-intercepts are 2 and negative 3.": [
+   "45654e19a823.mp3",
+   5.35
+  ],
+  "Same slope, different starts. The lines are parallel. They never meet, so there is no solution.": [
+   "98799c8360d3.mp3",
+   4.7
+  ],
+  "Now y equals x plus 2, and 2 x minus 2 y equals negative 4.": [
+   "4bb3413f3a1f.mp3",
+   4.52
+  ],
+  "Get y alone in the second one, and you get y equals x plus 2 again. The second line lies right on top of the first.": [
+   "b62436215567.mp3",
+   6.66
+  ],
+  "Same slope and same intercept: it is the same line. Every point on it works, so there are infinitely many solutions.": [
+   "3007888a8295.mp3",
+   6.11
+  ],
+  "Here are the three cases together.": [
+   "aed5b49e2c7e.mp3",
+   1.65
+  ],
+  "Different slopes: the lines cross once. One solution.": [
+   "e07999edead9.mp3",
+   2.98
+  ],
+  "Same slope, different y-intercepts: parallel lines. No solution.": [
+   "a7d7e22e8e26.mp3",
+   4.28
+  ],
+  "Same slope and same y-intercept: the same line. Infinitely many solutions.": [
+   "461514a2aad5.mp3",
+   3.87
+  ],
+  "How many solutions: 2 x plus y equals 3, and 4 x plus 2 y equals 10? First, write both as y equals m x plus b.": [
+   "f9124d995a0d.mp3",
+   8.15
+  ],
+  "Equation 1: subtract 2 x from both sides. y equals negative 2 x plus 3.": [
+   "c3adee882d65.mp3",
+   5.49
+  ],
+  "Equation 2: subtract 4 x, then divide every term by 2. y equals negative 2 x plus 5.": [
+   "b56633eb3eed.mp3",
+   5.72
+  ],
+  "Compare. Both slopes are negative 2: the same. The intercepts are 3 and 5: different.": [
+   "4e84950d75fe.mp3",
+   5.28
+  ],
+  "So the lines are parallel. No solution.": [
+   "b143f5a6b365.mp3",
+   2.06
+  ],
+  "Watch out: same slope is not enough. Always check b too.": [
+   "54dde24b0ada.mp3",
+   3.21
+  ],
+  "A shortcut: in 3 x plus 2 y equals 5, and 3 x plus 2 y equals 6, the left sides are the same. The same thing cannot equal 5 and 6. So: no solution.": [
+   "6a67ccb71936.mp3",
+   10.42
+  ],
+  "But y equals 3 x minus 1, and 6 x minus 2 y equals 2: get y alone, and the second one is y equals 3 x minus 1 too. Same slope, same b: infinitely many.": [
+   "781b708dfd99.mp3",
+   10.84
+  ],
+  "Your turn. Pause and try it. Write each equation in y equals m x plus b form. Then decide: one, none or infinitely many.": [
+   "f23768fdb58f.mp3",
+   7.26
+  ],
+  "Remember: compare slopes, then y-intercepts. Different slopes: one solution. Same slope, different b: none. Same slope, same b: infinitely many.": [
+   "2e862e9f4eaf.mp3",
+   10.37
+  ]
+ }
+}

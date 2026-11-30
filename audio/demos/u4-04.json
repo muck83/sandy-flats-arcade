@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: what is a solution to a system of equations?": [
+   "b694e4254283.mp3",
+   3.32
+  ],
+  "Two taxi companies in Riyadh. Company A charges 10 riyals to start, plus 2 riyals per kilometre.": [
+   "7066924c0a27.mp3",
+   6.32
+  ],
+  "Company B charges 4 riyals to start, plus 3 riyals per kilometre. Is there a distance where both cost the same?": [
+   "e1c3c2be1372.mp3",
+   6.19
+  ],
+  "Two equations together make a system. A solution makes both equations true at the same time.": [
+   "f9b53da9dc11.mp3",
+   5.28
+  ],
+  "Let x be the distance in kilometres, and y the cost in riyals. Company A: y equals 2 x plus 10.": [
+   "9532be6cfec5.mp3",
+   6.01
+  ],
+  "Company B: y equals 3 x plus 4.": [
+   "227fa855ac40.mp3",
+   2.77
+  ],
+  "Let's test the point 2 comma 14. x is 2 and y is 14.": [
+   "3ce3a2a6ebfe.mp3",
+   4.02
+  ],
+  "Check A: 2 times 2, plus 10, is 14. That matches y. A tick.": [
+   "1074b1cf3373.mp3",
+   4.65
+  ],
+  "Check B: 3 times 2, plus 4, is 10. But y is 14. A cross.": [
+   "4d7dc2a3c83e.mp3",
+   5.49
+  ],
+  "One equation is false, so 2 comma 14 is not a solution of the system.": [
+   "dc2698f73333.mp3",
+   3.6
+  ],
+  "Now test 6 comma 22. x is 6 and y is 22.": [
+   "0fae683e508e.mp3",
+   3.74
+  ],
+  "Check A: 2 times 6, plus 10, is 22. A tick.": [
+   "ce3b4a5d2a20.mp3",
+   3.63
+  ],
+  "Check B: 3 times 6, plus 4, is 22. A tick.": [
+   "ed7a4b2ae64d.mp3",
+   3.87
+  ],
+  "Tick and tick. So 6 comma 22 is a solution of the system.": [
+   "d2bfa3db1026.mp3",
+   3.6
+  ],
+  "In the story: at 6 kilometres, both taxis cost 22 riyals.": [
+   "54c67eb5e732.mp3",
+   4.02
+  ],
+  "Let's see it on a graph. This line shows every solution of Company A.": [
+   "65e4d6b3cc53.mp3",
+   3.92
+  ],
+  "This line shows every solution of Company B.": [
+   "55ecc069b51a.mp3",
+   2.48
+  ],
+  "The point 2 comma 14 is on line A, but not on line B. That is why it failed.": [
+   "dde44ff89020.mp3",
+   4.7
+  ],
+  "The point 6 comma 22 is on both lines. It is where the lines cross. That is the solution of the system.": [
+   "e905186859a1.mp3",
+   5.88
+  ],
+  "Watch out: one tick is not enough. Here is a new system.": [
+   "b7ca1c01e118.mp3",
+   2.9
+  ],
+  "Test 3 comma 4 in y equals 2 x plus 1, and x plus y equals 7.": [
+   "7a79da44c861.mp3",
+   4.52
+  ],
+  "First equation: 2 times 3, plus 1, is 7. But y is 4. A cross.": [
+   "a9ddac689c44.mp3",
+   4.86
+  ],
+  "Second equation: 3 plus 4 is 7. A tick.": [
+   "145eec4b1b50.mp3",
+   2.72
+  ],
+  "Only one is true. So 3 comma 4 is not a solution. It is on the second line only.": [
+   "86659651a37f.mp3",
+   4.23
+  ],
+  "Your turn. Pause and try it. The system is x plus y equals 9, and y equals 2 x. Test 3 comma 6, and 4 comma 5.": [
+   "33b4a027a347.mp3",
+   6.79
+  ],
+  "Remember: a solution of a system makes both equations true at the same time. Test both. On a graph, it is where the lines cross.": [
+   "48e7f10ddc74.mp3",
+   7.97
+  ]
+ }
+}

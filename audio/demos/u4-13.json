@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: will the lines cross? We only know two points on each line.": [
+   "84aa81f61bb4.mp3",
+   3.79
+  ],
+  "Two Riyadh Metro trains run on side-by-side tracks. A point like 4 comma 10 means: at 4 minutes, the train is 10 kilometres from Station 1.": [
+   "09a9f37cceb7.mp3",
+   8.05
+  ],
+  "Train A passes 0 comma 2, and 4 comma 10.": [
+   "68b7dc3aa6a1.mp3",
+   2.95
+  ],
+  "Train B passes 1 comma 7, and 3 comma 5. Will the two trains meet?": [
+   "b5afafb15443.mp3",
+   4.15
+  ],
+  "The slope decides everything.": [
+   "d89b1e8c7313.mp3",
+   1.51
+  ],
+  "Different slopes: the lines cross at exactly one point. One solution.": [
+   "3afeee45e546.mp3",
+   4.05
+  ],
+  "Same slope, but a different b: the lines are parallel. They never cross. No solution.": [
+   "734470ccecd2.mp3",
+   5.3
+  ],
+  "Same slope and the same b: it is the same line. Infinitely many solutions.": [
+   "72e82e359a23.mp3",
+   3.81
+  ],
+  "Slope is the change in y divided by the change in x. Subtract in the same order, top and bottom.": [
+   "0578a1a8b216.mp3",
+   5.59
+  ],
+  "For Train A: 10 minus 2 is 8, and 4 minus 0 is 4. 8 divided by 4 is 2. The slope is 2: 2 kilometres every minute.": [
+   "8b2f330e8b4e.mp3",
+   9.04
+  ],
+  "The point 0 comma 2 is on the y axis, so b equals 2. Train A: y equals 2 x plus 2.": [
+   "323b5a637a59.mp3",
+   6.32
+  ],
+  "For Train B: 5 minus 7 is negative 2, and 3 minus 1 is 2. Negative 2 divided by 2 is negative 1. The slope is negative 1. Train B is going back toward Station 1.": [
+   "38c7f698138b.mp3",
+   9.04
+  ],
+  "Train B has no point on the y axis. So put the slope and one point into y equals m x plus b. Use 1 comma 7: 7 equals negative 1 times 1, plus b.": [
+   "e3dbeb29bc26.mp3",
+   9.9
+  ],
+  "Add 1 to both sides: b equals 8. Train B: y equals negative x plus 8.": [
+   "520a65688700.mp3",
+   4.75
+  ],
+  "Compare the slopes: 2 and negative 1. They are different, so the lines cross once.": [
+   "f0848b73e1d1.mp3",
+   5.22
+  ],
+  "At the crossing, both trains have the same y. So set the equations equal: 2 x plus 2 equals negative x plus 8.": [
+   "63b45ebcc585.mp3",
+   7.13
+  ],
+  "Add x and subtract 2: 3 x equals 6. Divide by 3: x equals 2.": [
+   "355c8155ca26.mp3",
+   5.12
+  ],
+  "Find y in both: 2 times 2 plus 2 is 6, and negative 2 plus 8 is 6. Both give 6.": [
+   "c90ef52a5b68.mp3",
+   6.24
+  ],
+  "The lines cross at 2 comma 6.": [
+   "b345285f3a6a.mp3",
+   1.72
+  ],
+  "Here is the graph. Train A climbs with slope 2.": [
+   "cce40ca0d7a8.mp3",
+   2.72
+  ],
+  "Train B goes down with slope negative 1.": [
+   "be2ab4397255.mp3",
+   2.3
+  ],
+  "They cross at 2 comma 6. At 2 minutes, both trains are 6 kilometres from Station 1.": [
+   "1be6d4853d3e.mp3",
+   4.86
+  ],
+  "Now Trains C and D. C passes 0 comma 3, and 2 comma 7. The slope is 4 divided by 2, which is 2, and b equals 3.": [
+   "2ec5e712f128.mp3",
+   7.26
+  ],
+  "D passes 1 comma 1, and 3 comma 5. The slope is 4 divided by 2, which is 2. Then 1 equals 2 times 1 plus b, so b equals negative 1. Careful: b is not 1. b is the y value when x is 0.": [
+   "0c8c89281b40.mp3",
+   13.9
+  ],
+  "Here is Train C.": [
+   "c9b35ecb3b86.mp3",
+   1.36
+  ],
+  "And Train D. Same slope, different b. The lines are parallel.": [
+   "4d2252448cab.mp3",
+   3.68
+  ],
+  "They never cross. C is always 4 km ahead of D. The system has no solution.": [
+   "4bc456e1a648.mp3",
+   4.21
+  ],
+  "Your turn. Pause and try it. Find both slopes and decide: cross, parallel or the same line. If they cross, find where.": [
+   "db50bd658c5d.mp3",
+   6.14
+  ],
+  "Remember: compare the slopes. Different slopes cross once. Same slope and different b never cross. Same slope and same b are the same line.": [
+   "30b5758cbaee.mp3",
+   7.21
+  ]
+ }
+}
