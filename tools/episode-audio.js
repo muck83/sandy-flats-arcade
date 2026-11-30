@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Makes the ElevenLabs audio for a story episode: node tools/episode-audio.js u3-01
+/* Makes the ElevenLabs audio for a story episode (node tools/episode-audio.js u3-01) or a case file
+   (node tools/episode-audio.js case:phantom)
    - Spoken cues: text-to-speech with each character's voice (episodes/voices.json maps cast keys to ElevenLabs voice ids).
    - Sound cues: ElevenLabs sound effects from the cue's description.
    Writes episodes/audio/<id>/NN.mp3 and episodes/audio/<id>/manifest.js, which episode.js plays.
@@ -34,15 +35,22 @@ async function sfx(text, seconds) {
 (async () => {
   if (process.argv.includes('--voices')) { (await voices()).forEach(v => console.log(v.id, v.name, JSON.stringify(v.labels))); return; }
   const id = process.argv[2] || 'u3-01';
-  if (!/^u\d-\d\d$/.test(id)) throw new Error('episode id like u3-01');
-  let E; global.SFA_EPISODE = d => { E = d; };
-  require(path.join(root, 'episodes', id + '.js'));
+  // an episode (u3-01: one list of cues, files 01.mp3 …) or a case (case:phantom: intro, each lead and the reveal,
+  // files intro-01.mp3, log-01.mp3 … reveal-01.mp3, listed by name in the manifest)
+  const isCase = /^case:[a-z0-9-]+$/.test(id);
+  if (!isCase && !/^u\d-\d\d$/.test(id)) throw new Error('an episode id like u3-01, or case:phantom');
+  let E; global.SFA_EPISODE = d => { E = d; }; global.SFA_CASE = d => { E = d; };
+  const name = isCase ? id.slice(5) : id;
+  require(path.join(root, isCase ? 'cases' : 'episodes', name + '.js'));
   const V = JSON.parse(fs.readFileSync(path.join(root, 'episodes', 'voices.json'), 'utf8'));
-  const out = path.join(root, 'episodes', 'audio', id); fs.mkdirSync(out, { recursive: true });
-  const files = [];
-  for (let i = 0; i < E.cues.length; i++) {
-    const c = E.cues[i], f = String(i + 1).padStart(2, '0') + '.mp3', p = path.join(out, f);
-    files.push(f);
+  const out = path.join(root, isCase ? 'cases' : 'episodes', 'audio', name); fs.mkdirSync(out, { recursive: true });
+  const jobs = isCase
+    ? [['intro', E.intro]].concat(E.leads.map(L => [L.id, L.cues]), [['reveal', E.reveal]])
+    : [['', E.cues]];
+  const files = isCase ? {} : [];
+  for (const [part, list] of jobs) for (let i = 0; i < list.length; i++) {
+    const c = list[i], nm = (part ? part + '-' : '') + String(i + 1).padStart(2, '0'), f = nm + '.mp3', p = path.join(out, f);
+    if (isCase) files[nm] = f; else files.push(f);
     if (fs.existsSync(p)) { console.log('have', f); continue; }
     let buf;
     if (c.who) {
@@ -51,6 +59,7 @@ async function sfx(text, seconds) {
     } else buf = await sfx(c.sfx, c.len);
     fs.writeFileSync(p, buf); console.log('made', f, c.who || 'sfx', buf.length, 'bytes');
   }
-  fs.writeFileSync(path.join(out, 'manifest.js'), '/* made by tools/episode-audio.js with ElevenLabs */\nSFA_EPISODE_AUDIO(' + JSON.stringify({ id, files, voices: Object.fromEntries(Object.entries(V).map(([k, v]) => [k, v.name])) }) + ');\n');
-  console.log('manifest written:', files.length, 'cues');
+  const used = {}; jobs.forEach(([, list]) => list.forEach(c => { if (c.who) used[c.who] = (V[c.who] || {}).name; }));
+  fs.writeFileSync(path.join(out, 'manifest.js'), '/* made by tools/episode-audio.js with ElevenLabs */\nSFA_EPISODE_AUDIO(' + JSON.stringify({ id: name, files, voices: used }) + ');\n');
+  console.log('manifest written:', Object.keys(files).length, 'cues');
 })().catch(e => { console.error(e.message); process.exit(1); });

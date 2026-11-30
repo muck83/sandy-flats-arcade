@@ -1,6 +1,9 @@
 {
-  "HADDAD": { "id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "want": "older man, warm but tired, low and measured, a little secretive" },
-  "SAMI": { "id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "want": "teenage boy, energetic, quick, playful" },
-  "NOURA": { "id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "want": "teenage girl, clear, sharp, sceptical, calm under pressure" },
-  "MACHINE": { "id": "SAz9YHcvj6GT2YYXdXww", "name": "River", "want": "calm, slow, slightly synthetic, eerie but not scary for 13-year-olds", "settings": { "stability": 0.8, "style": 0.1 } }
+  "HADDAD": {"id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "want": "older man, warm but tired, low and measured, a little secretive"},
+  "SAMI": {"id": "TX3LPaxmHKxFdv7VOQHJ", "name": "Liam", "want": "teenage boy, energetic, quick, playful"},
+  "NOURA": {"id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "want": "teenage girl, clear, sharp, sceptical, calm under pressure"},
+  "MACHINE": {"id": "SAz9YHcvj6GT2YYXdXww", "name": "River", "want": "calm, slow, slightly synthetic, eerie but not scary for 13-year-olds", "settings": {"stability": 0.8, "style": 0.1}},
+  "KARIM": {"id": "", "name": "", "want": "middle-aged night guard, deep, steady, proud, slightly gruff"},
+  "DALAL": {"id": "", "name": "", "want": "woman in her fifties, warm, a little shy, quietly proud"},
+  "FARIS": {"id": "", "name": "", "want": "man in his thirties, smooth, boastful, a bit dismissive (a red herring, not a villain)"}
 }
