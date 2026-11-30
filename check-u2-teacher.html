@@ -175,7 +175,7 @@ body.hide .nmv{filter:blur(6px)}
   function pref(k, d) { try { var v = localStorage.getItem('sfa.ckdash.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function setPref(k, v) { try { localStorage.setItem('sfa.ckdash.' + k, JSON.stringify(v)); } catch (e) { } }
 
-  var S = { rows: [], cls: pref('cls', ''), q: '', sort: pref('sort', 'name'), auto: pref('auto', true), at: null, code: null, len: [4, 0, 1].indexOf(pref('len', 0)) >= 0 ? pref('len', 0) : 0, top: pref('top', 0), chk: pref('chk', 0), names: pref('names', {}), merge: pref('merge', {}), raw: null, day: pref('day', 'all') };
+  var S = { rows: [], cls: pref('cls', ''), q: '', sort: pref('sort', 'name'), auto: pref('auto', true), at: null, code: null, len: [4, 0, 1].indexOf(pref('len', 0)) >= 0 ? pref('len', 0) : 0, top: pref('top', 0), chk: pref('chk', 0), names: pref('names', {}), summ: pref('summ', {}), merge: pref('merge', {}), raw: null, day: pref('day', 'all') };
   var timer = null;
   function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
   function hhmm(t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
@@ -186,8 +186,8 @@ body.hide .nmv{filter:blur(6px)}
   function copyTxt(t, what) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast(what + ' copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
   // L, E, D, D+, or a range like L–E when the ± crosses a cut score
   function spanAbbr(o) { var s = CU.span(o); return !s ? ABBR[0] : summ() ? ABBR[o.level] : s.lo === s.hi ? ABBR[s.lo] : ABBR[s.lo] + '–' + ABBR[s.hi]; }
-  // a Check named with the word "summative" (Rename) is graded: one level per criterion (the best estimate), not a range
-  function summ() { return S.chk !== CU.PRACTICE && /summative/i.test(label(S.chk)); }
+  // the Formative / Summative toggle (per Check): a summative is graded, one level per criterion (the best estimate), not a range
+  function summ() { return S.chk !== CU.PRACTICE && !!(S.summ && S.summ[S.chk]); }
   function lvText(o) { return o && o.level && summ() ? CU.LV[o.level] : CU.spanText(o); }
   function label(n) { return n === CU.PRACTICE ? 'Practice' : (S.names && S.names[n]) || 'Check ' + (n + 1); }
 
@@ -306,11 +306,15 @@ body.hide .nmv{filter:blur(6px)}
         if (S.raw) S.rows = build(S.raw); closeDrawer(); render(); } });
     }));
     var ren = S.chk === CU.PRACTICE ? null : el('button', { type: 'button', 'class': 'btn small', text: '✏️ Rename', onclick: function () {
-      var v = window.prompt('A name for ' + label(S.chk) + ' (for example: Formative, 20 min, 24 Nov; include the word Summative for a graded Check). Leave empty for "Check ' + (S.chk + 1) + '".', S.names[S.chk] || '');
+      var v = window.prompt('A name for ' + label(S.chk) + ' (for example: Formative, 20 min, 24 Nov). Leave empty for "Check ' + (S.chk + 1) + '".', S.names[S.chk] || '');
       if (v == null) return; v = v.replace(/\s+/g, ' ').trim().slice(0, 40); S.names = Object.assign({}, S.names); if (v) S.names[S.chk] = v; else delete S.names[S.chk]; setPref('names', S.names); render(); } });
+    var fmt = S.chk === CU.PRACTICE ? null : el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Report this Check as' }, ['Formative', 'Summative'].map(function (t, i) {
+      return el('button', { type: 'button', 'aria-pressed': summ() === !!i ? 'true' : 'false', text: t, title: i ? 'Graded: one level per criterion and summative wording on the table and task sheets' : 'Levels shown as a range when the result is uncertain, with practice next steps', onclick: function () {
+        S.summ = Object.assign({}, S.summ); if (i) S.summ[S.chk] = 1; else delete S.summ[S.chk]; setPref('summ', S.summ); render(); } });
+    }));
     return el('section', { 'class': 'panel noprint' }, [el('h2', { text: 'Which Check' }),
-      el('p', { 'class': 'sub', text: 'Each Check keeps its own results, so a new Check never replaces an earlier one. Pick the Check before you open it: opening starts this Check, and the table, groups, CSV and task sheets below show this Check\'s results. The number is how many students have a result in it. Results from before this switch are in Check 1. A student who takes the same Check twice keeps only the newer attempt. Practice shows each student\'s latest practice check: students start those themselves (10, 20 or 30 minutes) from the Check page, any time, without the switch. A Check whose name includes the word Summative is graded: the table and task sheets give one level per criterion instead of a range.' }),
-      el('div', { 'class': 'bar', style: 'margin:0' }, [seg, ren]), combineBox()]);
+      el('p', { 'class': 'sub', text: 'Each Check keeps its own results, so a new Check never replaces an earlier one. Pick the Check before you open it: opening starts this Check, and the table, groups, CSV and task sheets below show this Check\'s results. The number is how many students have a result in it. Results from before this switch are in Check 1. A student who takes the same Check twice keeps only the newer attempt. Practice shows each student\'s latest practice check: students start those themselves (10, 20 or 30 minutes) from the Check page, any time, without the switch. Formative / Summative sets how this Check is reported: Summative gives one level per criterion (no ranges) and summative wording on the table and task sheets.' }),
+      el('div', { 'class': 'bar', style: 'margin:0' }, [seg, ren, fmt]), combineBox()]);
   }
   // show other Checks' results inside the chosen one (opened several by mistake, or one Check run over several sessions).
   // Nothing on the results sheet changes: untick to separate them again.
