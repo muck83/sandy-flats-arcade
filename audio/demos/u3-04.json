@@ -1,0 +1,19 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "We write the fare rule as F of d equals 2 d plus 6.": [
+   "104424e19465.mp3",
+   3.68
+  ],
+  "F is the name of the function. d, inside the brackets, is the input: the kilometres.": [
+   "a9c1d26bebed.mp3",
+   4.44
+  ],
+  "And F of d is the output: the fare. Read it F of d. It does not mean F times d.": [
+   "fc6966cce52f.mp3",
+   6.11
+  ]
+ }
+}
