@@ -119,6 +119,7 @@ function route(req) {
     case 'checkGate': return checkGate(req);
     case 'checkMore': return checkMore(req);
     case 'checkAnswers': return checkAnswers(req);
+    case 'coPathway': return coPathway(req);
     case 'squeezeSave': return squeezeSave(auth(req), req);
     case 'squeezeBoard': return squeezeBoard(req);
     case 'showoffSave': return showoffSave(auth(req), req);
@@ -212,6 +213,23 @@ function coClass(req) {
   var prog = (n0 < 2 ? [] : sh.getRange(2, 1, n0 - 1, 12).getValues()).filter(function (r) { return r[0] && ids[String(r[0])] && CO_GAMES.test(String(r[1])); })
     .map(function (r) { var o = summaryRow(r); o.sid = String(r[0]); return o; });
   return { ok: true, roster: roster.map(publicStudent), progress: prog, events: [], climb: [] };
+}
+
+// The Learning Pathway (Units 3 and 4) for a teacher: each student's pathway steps (g80: watched the demo, did the
+// notes) and how many levels of each homework game (g31-g45, g61-g75) they have done. The co-teacher key gets her
+// classes only; the main key gets every class.
+var PATH_GAMES = /^g(3[1-9]|4[0-5]|6[1-9]|7[0-5]|80)$/;
+function coPathway(req) {
+  var who = coTeacher(req), roster = rosterRows().filter(function (r) { return coSees(who, r.cls); }), ids = {}, rows = [];
+  roster.forEach(function (r) { ids[r.sid] = 1; });
+  var sh = progressSheet(), n0 = sh.getLastRow();
+  if (n0 >= 2) sh.getRange(2, 1, n0 - 1, 13).getValues().forEach(function (r) {
+    var sid = String(r[0]), g = String(r[1]); if (!ids[sid] || !PATH_GAMES.test(g)) return;
+    var raw = null; try { raw = JSON.parse(String(r[12] || '{}')); } catch (e) { raw = null; }
+    var done = raw && raw.done && typeof raw.done === 'object' ? Object.keys(raw.done) : [];
+    rows.push({ sid: sid, game: g, updated: r[2] instanceof Date ? r[2].toISOString() : String(r[2]), n: done.length, done: g === 'g80' ? done.slice(0, 80) : [] });
+  });
+  return { ok: true, main: who.all, classes: who.all ? [] : who.classes, roster: roster.map(publicStudent), rows: rows };
 }
 
 // What each student answered on a Unit 2 Check, for the task sheets' addendum: games is a list of Check save keys
