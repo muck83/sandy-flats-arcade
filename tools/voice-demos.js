@@ -25,8 +25,8 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'audio', 'demos');
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'voice-config.json'), 'utf8'));
 const API = 'https://api.elevenlabs.io/v1';
-// With a network secret the proxy replaces this header, so a stand-in value is fine there.
-const KEY = process.env.ELEVENLABS_API_KEY || 'set-by-proxy';
+// In the cloud the proxy adds the key header itself; sending one too makes ElevenLabs refuse the request.
+const KEY = process.env.ELEVENLABS_API_KEY || '';
 
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
@@ -66,7 +66,7 @@ function readMan(id) { try { return JSON.parse(fs.readFileSync(manPath(id), 'utf
 
 async function api(p, opt) {
   for (let attempt = 1; ; attempt++) {
-    const r = await fetch(API + p, Object.assign({}, opt, { headers: Object.assign({ 'xi-api-key': KEY }, (opt || {}).headers) }));
+    const r = await fetch(API + p, Object.assign({}, opt, { headers: Object.assign(KEY ? { 'xi-api-key': KEY } : {}, (opt || {}).headers) }));
     if (r.ok) return r;
     const body = await r.text();
     if ((r.status === 429 || r.status >= 500) && attempt < 5) { await new Promise((res) => setTimeout(res, 2000 * attempt)); continue; }
