@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: linear or not? How can we test a pattern?": [
+   "1f192a8deb27.mp3",
+   2.38
+  ],
+  "The school is building square planting beds. A fence goes around the edge, and soil covers the inside. Do they grow in the same way?": [
+   "6929c05c8a6d.mp3",
+   6.74
+  ],
+  "A linear function has a constant rate of change. It always changes by the same amount.": [
+   "a0ab8028e2ff.mp3",
+   4.34
+  ],
+  "In a table: equal steps in x give equal changes in y. We call these changes the first differences.": [
+   "8856d7c0ebf9.mp3",
+   5.59
+  ],
+  "On a graph: the points make a straight line.": [
+   "e188773f424f.mp3",
+   2.85
+  ],
+  "As an equation: it can be written as y equals m x plus b.": [
+   "f0e40203d220.mp3",
+   4.15
+  ],
+  "Worked example. Is this table linear? x goes 0, 1, 2, 3. y goes 3, 5, 7, 9.": [
+   "91e8cc49f3fd.mp3",
+   5.77
+  ],
+  "First move: check the x steps are equal. x goes up by 1 each time.": [
+   "6439b4a3c2d6.mp3",
+   4.15
+  ],
+  "Next: find each change in y. 5 minus 3 is 2. 7 minus 5 is 2. 9 minus 7 is 2.": [
+   "91ab49906f2e.mp3",
+   5.96
+  ],
+  "Compare the changes. They are all equal, so it is linear. The rate of change is 2.": [
+   "0d61f821feb7.mp3",
+   3.92
+  ],
+  "Find the start, where x is 0: y is 3. So the equation is y equals 2 x plus 3.": [
+   "b56fe3518145.mp3",
+   5.96
+  ],
+  "Now the planting beds. The fence is the perimeter, P equals 4 s. The soil is the area, A equals s squared.": [
+   "90057ae82c35.mp3",
+   6.56
+  ],
+  "The perimeter goes 4, 8, 12, 16. It goes up by 4 every time. Linear.": [
+   "5973fbe9b05a.mp3",
+   4.28
+  ],
+  "The area goes 1, 4, 9, 16. The changes are 3, then 5, then 7. They are not the same, so it is not linear.": [
+   "de95295d6564.mp3",
+   6.37
+  ],
+  "Look at the graphs. The teal line is P equals 4 s. Equal steps every time: a straight line.": [
+   "a3b39c2208e6.mp3",
+   5.9
+  ],
+  "The orange graph is A equals s squared. From 0 to 1, it goes up 1.": [
+   "e81ad0c8bec0.mp3",
+   4.57
+  ],
+  "From 1 to 2, it goes up 3.": [
+   "d173fbec8530.mp3",
+   1.46
+  ],
+  "From 2 to 3, it goes up 5. The steps get bigger, so the graph bends. It is a curve, not a line.": [
+   "ebacb9370b94.mp3",
+   5.54
+  ],
+  "Another kind of growth. A photo is shared at school. The number of views doubles every hour.": [
+   "9423e5e1eea0.mp3",
+   3.97
+  ],
+  "The views go 5, 10, 20, 40. The changes are 5, then 10, then 20.": [
+   "29b4e5090d57.mp3",
+   4.65
+  ],
+  "The changes are not equal, so doubling is not linear. Stories that double, and equations with x squared, are not linear.": [
+   "fbb0fb9280fe.mp3",
+   5.96
+  ],
+  "Watch out: check the x steps first!": [
+   "9b42a0925864.mp3",
+   1.7
+  ],
+  "Here x goes 0, 2, 4, 6. The steps are 2, not 1.": [
+   "f5f6dd5c6f53.mp3",
+   3.32
+  ],
+  "y goes up by 6 each time. The changes are equal, so it is linear.": [
+   "18813d0069dc.mp3",
+   3.87
+  ],
+  "But the rate is not 6. Rate equals change in y divided by change in x: 6 divided by 2 is 3. So y equals 3 x plus 5.": [
+   "3508f5af7d5c.mp3",
+   8.62
+  ],
+  "Your turn. Pause and try it. Linear or not? If it is linear, write the equation.": [
+   "ca38d93346e9.mp3",
+   4.34
+  ],
+  "Remember: linear means a constant rate of change. Equal steps in x always give equal changes in y, and the graph is a straight line.": [
+   "87dd10adec87.mp3",
+   7.73
+  ]
+ }
+}

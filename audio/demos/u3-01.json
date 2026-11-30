@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: a transformation mystery. We will see how a line changes when its equation changes.": [
+   "81878aa19018.mp3",
+   5.35
+  ],
+  "The graphing app on the school laptops crashed. Six lines lost their labels. To put the labels back, we need to know how each equation moves its line.": [
+   "52fd016882b7.mp3",
+   7.68
+  ],
+  "We start with the simplest line: y equals x. The output is the same as the input.": [
+   "8bf28218e169.mp3",
+   4.47
+  ],
+  "It goes through the origin, 0 comma 0. So its y-intercept is 0.": [
+   "136dd9e73b48.mp3",
+   4.57
+  ],
+  "It goes up 1 for every 1 to the right, to 2 comma 2. Its slope is 1.": [
+   "c1a6b9a2022f.mp3",
+   4.1
+  ],
+  "We call y equals x the parent function. Every other line today is a change of this one.": [
+   "948f520d88cb.mp3",
+   4.65
+  ],
+  "A transformation is a change that moves or reshapes a graph. There are three kinds today.": [
+   "d0c1d093c7ec.mp3",
+   4.94
+  ],
+  "A shift slides the line up or down. The steepness stays the same.": [
+   "0dab7b279b65.mp3",
+   3.81
+  ],
+  "A stretch makes the line steeper. A compress makes it flatter.": [
+   "e945e3fc6118.mp3",
+   3.92
+  ],
+  "A reflection flips the line over, like a mirror.": [
+   "3729051d1d89.mp3",
+   2.48
+  ],
+  "Worked example: how is y equals x plus 2 different from y equals x? First move: make a table for both.": [
+   "d602ea57a5c7.mp3",
+   6.32
+  ],
+  "Put in x equals 0. y equals x gives 0, but y equals x plus 2 gives 2.": [
+   "c0f1c4d0eac8.mp3",
+   5.83
+  ],
+  "Put in 1: we get 3 instead of 1.": [
+   "990744b7f4c0.mp3",
+   1.83
+  ],
+  "Put in 2: we get 4 instead of 2. Every output is 2 more.": [
+   "5f9d18af3f09.mp3",
+   3.87
+  ],
+  "So the line starts 2 higher, with the same slope. That is a shift up 2.": [
+   "2e6801875686.mp3",
+   4.05
+  ],
+  "Here is the picture. The grey line is the parent, y equals x.": [
+   "259e05dc4cb8.mp3",
+   3.79
+  ],
+  "y equals x plus 2 is the same line, slid up 2. It crosses the y-axis at 2.": [
+   "8a6aabdaf20b.mp3",
+   5.28
+  ],
+  "y equals x minus 3 is slid down 3. It crosses the y-axis at negative 3.": [
+   "734796465470.mp3",
+   4.52
+  ],
+  "All three lines are parallel. Adding or subtracting a number only moves the line up or down.": [
+   "061e12eedb81.mp3",
+   4.94
+  ],
+  "Now multiply x. The grey line is y equals x again.": [
+   "7e3c87b057de.mp3",
+   3.32
+  ],
+  "y equals 3 x goes up 3 for every 1 to the right. It is steeper: a stretch.": [
+   "aeb4b1333958.mp3",
+   4.88
+  ],
+  "y equals one half x goes up only one half for every 1 to the right. It is flatter: a compress.": [
+   "b0148244ff7b.mp3",
+   5.59
+  ],
+  "y equals negative x goes down as x goes up. It is y equals x flipped, like a mirror: a reflection.": [
+   "94c3e740a6eb.mp3",
+   6.37
+  ],
+  "Watch out: y equals x plus 3 and y equals 3 x look similar, but they do different things.": [
+   "114b325424e6.mp3",
+   4.75
+  ],
+  "Plus 3 moves the line up 3. The steepness does not change.": [
+   "ecd2ccafd635.mp3",
+   3.37
+  ],
+  "Times 3 makes the line steeper. It still goes through 0 comma 0.": [
+   "8522df28bb51.mp3",
+   3.87
+  ],
+  "Your turn. Pause and try it. Compare each line with y equals x. What changed?": [
+   "8461caea7d30.mp3",
+   4.47
+  ],
+  "Remember: always compare with y equals x. Plus a number shifts the line. Times a number changes the steepness. A minus before x flips it.": [
+   "fb0061ec8582.mp3",
+   8.15
+  ]
+ }
+}

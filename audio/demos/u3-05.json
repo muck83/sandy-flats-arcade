@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: domain and range. Which inputs and outputs really make sense?": [
+   "616368eb93a7.mp3",
+   3.92
+  ],
+  "A rule like C of n equals 4 n works for any number. But real life does not. You cannot buy negative 2 tickets, or rent 3 and a half buses.": [
+   "0d0f70ee61ea.mp3",
+   7.99
+  ],
+  "The domain is the set of all allowed inputs: the x-values.": [
+   "cdbf30812d87.mp3",
+   3.79
+  ],
+  "The range is the set of all outputs you can get: the y-values.": [
+   "3015a23b139f.mp3",
+   3.81
+  ],
+  "A discrete function has separate inputs that you count. Its graph is dots.": [
+   "6256b7e8353a.mp3",
+   3.79
+  ],
+  "A continuous function allows every value in between. Its graph is a connected line.": [
+   "361d8976ba9f.mp3",
+   4.52
+  ],
+  "Worked example. Bowling costs 15 riyals per game. You have 60 riyals. The cost is C of g equals 15 g.": [
+   "6149b65f8b52.mp3",
+   7.16
+  ],
+  "First question: what inputs make sense? Whole games, from 0 up to 4, because 4 times 15 is 60.": [
+   "70963bbd3527.mp3",
+   5.69
+  ],
+  "Next: what outputs come out? Put each input in: 0, 15, 30, 45 and 60.": [
+   "ba96c6724975.mp3",
+   4.57
+  ],
+  "Last: can the input be 2 and a half? No, there are no half games. So it is discrete. We draw dots, not a line.": [
+   "33383b82b324.mp3",
+   6.3
+  ],
+  "Here is a trick to decide. Ask: can the input be 2.5?": [
+   "2d85b7785231.mp3",
+   3.55
+  ],
+  "If no, the inputs are things you count, like tickets, buses or people. That is discrete: draw dots, and list the domain in curly brackets.": [
+   "08b77370ffdf.mp3",
+   7.44
+  ],
+  "If yes, the inputs are things you measure, like time, litres or kilograms. That is continuous: draw a line, and write the domain from the smallest to the biggest.": [
+   "bdbad6648e37.mp3",
+   8.39
+  ],
+  "Same rule, two stories. First: water bottles cost 2 riyals each. You have 10 riyals. Zero bottles cost zero.": [
+   "20a029432a7d.mp3",
+   5.83
+  ],
+  "1 bottle costs 2 riyals.": [
+   "24a63d0dad0d.mp3",
+   1.83
+  ],
+  "2 bottles, 4 riyals.": [
+   "2312e6ca49b1.mp3",
+   1.59
+  ],
+  "3 bottles, 6 riyals.": [
+   "fe33ae3fa3fa.mp3",
+   1.46
+  ],
+  "4 bottles, 8 riyals.": [
+   "5c5563b13189.mp3",
+   1.88
+  ],
+  "5 bottles, 10 riyals. You cannot buy 2 and a half bottles, so we draw only dots. The domain is 0, 1, 2, 3, 4, 5. The range is 0, 2, 4, 6, 8, 10.": [
+   "05cf3d0c8f02.mp3",
+   9.82
+  ],
+  "Second story: a 10 litre water cooler fills at 2 litres per minute. V of t equals 2 t. At 0 minutes it is empty: the point 0 comma 0.": [
+   "8520b3f5d023.mp3",
+   8.33
+  ],
+  "It is full after 5 minutes, at 5 comma 10. It cannot go past 10 litres.": [
+   "5445247ce934.mp3",
+   4.28
+  ],
+  "Time can be 2 and a half minutes, or any value in between. So it is continuous: we join the points with a line. The domain is t from 0 to 5. The range is V from 0 to 10.": [
+   "9209e157b24c.mp3",
+   10.24
+  ],
+  "Watch out for two mistakes.": [
+   "e02fe962fc79.mp3",
+   1.18
+  ],
+  "First: the domain is the inputs. For bowling, the domain is 0 to 4 games, not 0 to 60 riyals. 0 to 60 is the range.": [
+   "1446d291096e.mp3",
+   7.39
+  ],
+  "Second: do not join the dots for things you count. A line would mean you could bowl 2 and a half games.": [
+   "015bf7eaa8b8.mp3",
+   5.07
+  ],
+  "Your turn. Pause and try it. Find the domain and range, and say discrete or continuous.": [
+   "af51cfaa1ef3.mp3",
+   4.1
+  ],
+  "Remember: the domain is the inputs that make sense in the story. The range is the outputs you get. Count it: dots. Measure it: a line.": [
+   "c7defdd3de09.mp3",
+   7.37
+  ]
+ }
+}

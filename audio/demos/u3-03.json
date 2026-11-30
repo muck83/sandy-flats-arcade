@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: graphs that are functions. How can we tell just by looking at a graph?": [
+   "e26ba0769f48.mp3",
+   3.63
+  ],
+  "A data app drew some graphs. Our job is to check which ones are functions, and to say why.": [
+   "11802c508fed.mp3",
+   5.04
+  ],
+  "Every point on a graph is an ordered pair: input comma output. The x-value is the input. The y-value is the output.": [
+   "1fe7b6938c7c.mp3",
+   6.74
+  ],
+  "To test a graph, imagine a vertical line, straight up and down, sliding across from left to right.": [
+   "e8237dce8df2.mp3",
+   5.07
+  ],
+  "If the line ever touches the graph at two or more points at once, it is not a function.": [
+   "5176c8c46d8f.mp3",
+   4.62
+  ],
+  "If every vertical line touches the graph at most once, it is a function.": [
+   "4fd0b3434f58.mp3",
+   3.45
+  ],
+  "Worked example. Here are five points. The first is 1 comma 2.": [
+   "c804f4b02a58.mp3",
+   3.27
+  ],
+  "Next, 2 comma 3.": [
+   "dc9103236ed6.mp3",
+   1.1
+  ],
+  "Then 2 comma 5.": [
+   "a92a7872a3b1.mp3",
+   1.31
+  ],
+  "Then 4 comma 1.": [
+   "88243c378e33.mp3",
+   1.1
+  ],
+  "And 5 comma 4.": [
+   "459eed326b1d.mp3",
+   1.28
+  ],
+  "Now slide a vertical line across. At x equals 2 it hits two points at once!": [
+   "da4c4412ff35.mp3",
+   4.34
+  ],
+  "Let's write it with moves.": [
+   "c5bd256711d9.mp3",
+   1.41
+  ],
+  "First move: slide a vertical line across. At x equals 2 it hits two points.": [
+   "226a152f4581.mp3",
+   4.62
+  ],
+  "Read those points: 2 comma 3 and 2 comma 5.": [
+   "e933f77885a9.mp3",
+   3.45
+  ],
+  "Say it as input and outputs: input 2 gives outputs 3 and 5.": [
+   "6ec9d1b12b74.mp3",
+   4.1
+  ],
+  "Decide, and give the reason: not a function, because one input has two outputs.": [
+   "354d27107a54.mp3",
+   4.28
+  ],
+  "The test works for lines and curves too. Here is a sideways V shape. This is the top half.": [
+   "7b2505ea950b.mp3",
+   5.04
+  ],
+  "And this is the bottom half.": [
+   "8d3b2db7db09.mp3",
+   1.59
+  ],
+  "Slide a vertical line to x equals 2.": [
+   "c8b87ced7f56.mp3",
+   2.38
+  ],
+  "It hits the top half at 2 comma 4.": [
+   "7f2edda23b19.mp3",
+   2.19
+  ],
+  "It also hits the bottom half at 2 comma 2. Input 2 has two outputs, so this graph is not a function.": [
+   "c61c4703abfd.mp3",
+   5.88
+  ],
+  "Now a real situation. Sara throws a ball straight up. It lands after 6 seconds. The input is time; the output is height.": [
+   "4001ac5e45af.mp3",
+   6.06
+  ],
+  "At 2 seconds, the ball is 40 metres high, going up.": [
+   "fb728f91c058.mp3",
+   3.03
+  ],
+  "At 4 seconds, it is 40 metres high again, coming down.": [
+   "db427b80ca9b.mp3",
+   2.98
+  ],
+  "Time to height: at each moment the ball has only one height. So height is a function of time.": [
+   "730b17daf1b5.mp3",
+   4.81
+  ],
+  "But swap them. Height to time: 40 metres gives 2 seconds and 4 seconds. Two outputs, so time is not a function of height.": [
+   "48d899ade949.mp3",
+   6.74
+  ],
+  "Watch out: points at the same height are fine. Here is 1 comma 3.": [
+   "9ebe07229c81.mp3",
+   3.37
+  ],
+  "And here is 4 comma 3. Same output, different inputs.": [
+   "2cde97d5a606.mp3",
+   3.37
+  ],
+  "A vertical line never hits both. Only points stacked on the same vertical line break the rule.": [
+   "fa62b9c13238.mp3",
+   4.81
+  ],
+  "Your turn. Pause and try it. Function or not? Give the reason.": [
+   "e42b4102121a.mp3",
+   2.79
+  ],
+  "Remember: slide a vertical line across the graph. If it ever hits two points, one input has two outputs, and the graph is not a function.": [
+   "1646930992f8.mp3",
+   7.08
+  ]
+ }
+}
