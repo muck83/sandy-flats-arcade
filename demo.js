@@ -7,6 +7,9 @@
    A sentence is a string, or [caption, what to say] when the words to speak differ from the caption (*bold* is fine in
    captions). Sentence n reveals the scene's piece n (the first sentence shows the first piece, and so on; pieces left over
    arrive with the last sentence).
+   Recorded voice: when audio/demos/<id>.json exists (made by tools/voice-demos.js), each sentence whose spoken text is in
+   it plays its ElevenLabs MP3. A sentence with no clip (edited since the last voicing), or a clip that fails, uses the
+   browser voice; with no voice at all it runs on captions and a timer. The speed setting applies to all of them.
    Blocks (each line, row, column or graph item is one piece):
      { t: 'h', text, sub }                      a heading
      { t: 'big', text }                         one big statement
@@ -33,6 +36,12 @@
   function btn(t, cls, fn) { var b = el('button', { type: 'button', 'class': 'btn ' + (cls || '') }); b.innerHTML = t; b.onclick = fn; return b; }
   try { voiceOn = SFA.store.get('demo.voice', true) !== false; rate = +SFA.store.get('demo.rate', 1) || 1; } catch (e) { }
   var canSpeak = 'speechSynthesis' in window;
+  /* recorded voice: one audio element reused for every clip (iPhones only let an element play after a tap unlocks it) */
+  var VO = null, aud = null, pre = null;
+  try { aud = new Audio(); aud.preload = 'auto'; } catch (e) { aud = null; }
+  function clipFor(s) { var c = VO && VO.lines && VO.lines[spoken(s.say)]; return c ? { src: 'audio/demos/' + key + '/' + c[0], dur: +c[1] || 0 } : null; }
+  function setRate(a) { if (!a) return; a.defaultPlaybackRate = rate; a.playbackRate = rate; a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true; }
+  function preload(s) { var c = s && voiceOn && clipFor(s); if (!c) return; try { pre = new Audio(); pre.preload = 'auto'; pre.src = c.src; } catch (e) { } }
 
   /* ---------- words to speak: math read the way a teacher says it ---------- */
   function spoken(t) {
@@ -178,9 +187,26 @@
   function reveal(upTo) { while (part <= upTo && part < parts.length) { parts[part].show(); part++; } }
 
   /* ---------- playing: one sentence at a time ---------- */
-  function stopVoice() { clearTimeout(timer); if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) { } } utter = null; }
+  function stopVoice() {
+    clearTimeout(timer); if (canSpeak) { try { speechSynthesis.cancel(); } catch (e) { } } utter = null;
+    if (aud) { aud.onended = aud.onerror = null; try { aud.pause(); } catch (e) { } }
+  }
   function say(s, done) {
     capEl.innerHTML = fmt(s.cap);
+    var c = voiceOn && aud && clipFor(s);
+    if (c) {
+      var token = {}, fired = false; utter = token;
+      var fin = function () { if (fired || utter !== token) return; fired = true; clearTimeout(timer); aud.onended = aud.onerror = null; done(); };
+      var fallback = function () { if (fired || utter !== token) return; fired = true; clearTimeout(timer); aud.onended = aud.onerror = null; speak(s, done); };
+      aud.onended = fin; aud.onerror = fallback;
+      aud.src = c.src; setRate(aud);
+      timer = setTimeout(fin, (c.dur ? c.dur * 1000 / rate : 15000) + 4000);   // a stalled clip never leaves the demo stuck
+      try { var pr = aud.play(); if (pr && pr.catch) pr.catch(fallback); } catch (e) { fallback(); }
+      return;
+    }
+    speak(s, done);
+  }
+  function speak(s, done) {
     var words = spoken(s.say).split(' ').length, ms = Math.max(1800, words * 390 / rate);
     if (voiceOn && canSpeak) {
       var u = new SpeechSynthesisUtterance(spoken(s.say)); u.rate = 0.95 * rate; u.lang = 'en-US';
@@ -211,6 +237,7 @@
     }
     reveal(sent === L.length - 1 ? parts.length - 1 : sent);
     var s = L[sent++]; say(s, function () { timer = setTimeout(step, 250); });
+    preload(sent < L.length ? L[sent] : D.scenes[sc + 1] && sentences(D.scenes[sc + 1])[0]);
   }
   function play() { if (playing) return; playing = true; setPlay(); if (sent === 0 && part === 0) drawScene(); step(); }
   function pause() { playing = false; stopVoice(); setPlay(); }
@@ -248,10 +275,11 @@
     ctl.appendChild(playBtn);
     ctl.appendChild(btn('Next ▶', '', function () { if (sc < D.scenes.length - 1) go(sc + 1); else finish(); }));
     ctl.appendChild(H('span', 'grow'));
-    var vb = btn(voiceOn ? '🔊 Voice on' : '🔇 Captions only', 'small', function () { voiceOn = !voiceOn; try { SFA.store.set('demo.voice', voiceOn); } catch (e) { } vb.innerHTML = voiceOn ? '🔊 Voice on' : '🔇 Captions only'; if (!voiceOn) stopVoice(); });
-    if (canSpeak) ctl.appendChild(vb);
+    var vb = btn(voiceOn ? '🔊 Voice on' : '🔇 Captions only', 'small', function () { voiceOn = !voiceOn; try { SFA.store.set('demo.voice', voiceOn); } catch (e) { } vb.innerHTML = voiceOn ? '🔊 Voice on' : '🔇 Captions only';
+      if (!voiceOn) { var endClip = aud && aud.onended; if (endClip) { try { aud.pause(); } catch (e) { } endClip(); } else stopVoice(); } });
+    if (canSpeak || VO) ctl.appendChild(vb);
     var sp = el('select', { 'aria-label': 'Speed' }); [[0.85, 'Slower'], [1, 'Normal speed'], [1.2, 'Faster']].forEach(function (o) { var op = el('option', { value: o[0], text: o[1] }); if (+o[0] === rate) op.selected = true; sp.appendChild(op); });
-    sp.onchange = function () { rate = +sp.value; try { SFA.store.set('demo.rate', rate); } catch (e) { } };
+    sp.onchange = function () { rate = +sp.value; try { SFA.store.set('demo.rate', rate); } catch (e) { } setRate(aud); };
     ctl.appendChild(sp);
     app.appendChild(ctl);
     drawScene();
@@ -259,9 +287,18 @@
     reveal(0);
     if (canSpeak) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { vcache = null; }; } catch (e) { } }
   }
-  window.SFA_DEMO = function (d) { D = d; boot(); };
-  window.SFA_DEMO_TEST = { spoken: spoken, go: function (i) { go(i); }, finish: function () { finish(); } };
+  /* the demo waits for its voice list (or for it to be missing) so the Voice button and first clip are right */
+  var gotDemo = false, gotVO = false;
+  function ready() { if (gotDemo && gotVO) boot(); }
+  window.SFA_DEMO = function (d) { D = d; gotDemo = true; ready(); };
+  window.SFA_DEMO_TEST = { spoken: spoken, vo: function () { return VO; }, go: function (i) { go(i); }, finish: function () { finish(); } };
   if (!/^u[34]-\d\d$/.test(key)) { app.innerHTML = '<div class="hwcard"><h2>Pick a demo from the pathway</h2><p><a href="pathway.html">Open the pathway</a></p></div>'; return; }
+  var voDone = function () { if (!gotVO) { gotVO = true; ready(); } };
+  if (aud && window.fetch) {
+    fetch('audio/demos/' + key + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.lines) VO = j; }).catch(function () { }).then(voDone);
+    setTimeout(voDone, 4000);   // a slow network never holds the demo back
+  } else voDone();
   var s = document.createElement('script'); s.src = 'demos/' + key + '.js?v=20261129a';
   s.onerror = function () { app.innerHTML = '<div class="hwcard"><h2>This demo isn\'t here yet</h2><p><a href="pathway.html">Back to the pathway</a></p></div>'; };
   document.head.appendChild(s);
