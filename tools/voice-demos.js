@@ -8,6 +8,8 @@
    node tools/voice-demos.js --all --dry-run  say what would be voiced and how many characters it costs; call nothing
    node tools/voice-demos.js --check          list sentences in any demo that have no audio (exit code 1 if any)
    node tools/voice-demos.js --voices         list the voices on the account (name and id)
+   node tools/voice-demos.js family           voice a page guide (guides/family.js, read by sfa-guide.js) into
+                                              audio/guides/; --all and --check cover the guides too
    --force                                    re-voice even sentences that already have audio
 
    The words sent are spoken() from demo.js, so ElevenLabs reads exactly what the browser voice would ("F(5)" → "F of 5").
@@ -25,6 +27,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = r
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'audio', 'demos');
+/* page guides (guides/<name>.js, SFA_GUIDE({ id, lines: [[selector, text], …] })) voice into audio/guides/ */
+const isDemo = (id) => /^u\d-\d\d$/.test(id);
+const outOf = (id) => isDemo(id) ? OUT : path.join(ROOT, 'audio', 'guides');
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'voice-config.json'), 'utf8'));
 const API = 'https://api.elevenlabs.io/v1';
 // In the cloud the proxy adds the key header itself; sending one too makes ElevenLabs refuse the request.
@@ -33,7 +38,7 @@ const KEY = process.env.ELEVENLABS_API_KEY || '';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const sceneArg = args.includes('--scene') ? +args[args.indexOf('--scene') + 1] : null;
-const ids = args.filter((a, i) => /^u\d-\d\d$/.test(a) && args[i - 1] !== '--scene');
+const ids = args.filter((a, i) => /^(u\d-\d\d|[a-z][a-z0-9-]*)$/.test(a) && args[i - 1] !== '--scene');
 
 /* spoken() is taken from demo.js itself, so the two can never drift apart. */
 function loadSpoken() {
@@ -46,17 +51,26 @@ const spoken = loadSpoken();
 
 function loadDemo(id) {
   let D = null;
+  if (!isDemo(id)) {   // a guide: each line is its own scene (its sentences flow together), spoken as written
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'guides', id + '.js'), 'utf8'), { SFA_GUIDE: (g) => { D = g; } });
+    if (!D) throw new Error('guides/' + id + '.js did not call SFA_GUIDE');
+    return { guide: true, scenes: D.lines.map((l) => ({ say: [l[1]] })) };
+  }
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'demos', id + '.js'), 'utf8'), { SFA_DEMO: (d) => { D = d; } });
   if (!D) throw new Error('demos/' + id + '.js did not call SFA_DEMO');
   return D;
 }
-function allIds() { return fs.readdirSync(path.join(ROOT, 'demos')).filter((f) => /^u\d-\d\d\.js$/.test(f)).map((f) => f.slice(0, -3)).sort(); }
+function allIds() {
+  const demos = fs.readdirSync(path.join(ROOT, 'demos')).filter((f) => /^u\d-\d\d\.js$/.test(f)).map((f) => f.slice(0, -3)).sort();
+  let guides = []; try { guides = fs.readdirSync(path.join(ROOT, 'guides')).filter((f) => /\.js$/.test(f)).map((f) => f.slice(0, -3)).sort(); } catch (e) { }
+  return demos.concat(guides);
+}
 
 /* Every sentence of a demo: its spoken text, plus the sentences either side in the same scene (for natural flow). */
 function lines(D) {
   const out = [];
   D.scenes.forEach((S, si) => {
-    const L = (S.say || []).map((x) => spoken(Array.isArray(x) ? x[1] : x));
+    const L = (S.say || []).map((x) => D.guide ? x : spoken(Array.isArray(x) ? x[1] : x));
     L.forEach((t, i) => out.push({ scene: si + 1, text: t, prev: L.slice(0, i).join(' '), next: L.slice(i + 1).join(' ') }));
   });
   return out;
@@ -68,7 +82,7 @@ function respell(t) {
 }
 const hashOf = (text, voiceId) => crypto.createHash('sha1')
   .update(JSON.stringify([respell(text), voiceId, CFG.model, CFG.format, CFG.settings])).digest('hex').slice(0, 12);
-const manPath = (id) => path.join(OUT, id + '.json');
+const manPath = (id) => path.join(outOf(id), id + '.json');
 function readMan(id) { try { return JSON.parse(fs.readFileSync(manPath(id), 'utf8')); } catch (e) { return null; } }
 
 async function api(p, opt) {
@@ -106,7 +120,7 @@ async function tts(vid, ln) {
 async function voiceDemo(id, vid) {
   const D = loadDemo(id), all = lines(D), old = readMan(id) || {}, oldLines = old.lines || {};
   const todo = all.filter((ln) => sceneArg == null || ln.scene === sceneArg);
-  const dir = path.join(OUT, id), man = { v: 1, voice: CFG.voiceName, model: CFG.model, lines: {} };
+  const dir = path.join(outOf(id), id), man = { v: 1, voice: CFG.voiceName, model: CFG.model, lines: {} };
   // keep what is already voiced (a --scene run must not drop the other scenes)
   for (const ln of all) {
     const h = hashOf(ln.text, vid), o = oldLines[ln.text];
@@ -137,7 +151,7 @@ function check() {
   let missing = 0;
   for (const id of allIds()) {
     const man = readMan(id), have = (man && man.lines) || {};
-    const gaps = lines(loadDemo(id)).filter((ln) => !have[ln.text] || !fs.existsSync(path.join(OUT, id, have[ln.text][0])));
+    const gaps = lines(loadDemo(id)).filter((ln) => !have[ln.text] || !fs.existsSync(path.join(outOf(id), id, have[ln.text][0])));
     if (gaps.length) { missing += gaps.length; console.log(id + ': ' + gaps.length + ' sentence(s) without audio' + (man ? '' : ' (not voiced yet)')); gaps.slice(0, 3).forEach((g) => console.log('   scene ' + g.scene + ': ' + g.text)); }
   }
   console.log(missing ? missing + ' sentence(s) without audio. They fall back to the browser voice.' : 'Every sentence has audio.');
