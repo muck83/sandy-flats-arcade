@@ -107,3 +107,28 @@ table.tb th{background:#EFE7CF}
 .rv .pdfs{margin-top:18px}
 .pdfrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pdfrow .btn{text-decoration:none}
+
+/* Mastery Quest: the review's skills as a trail of four stages */
+.qgoals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:10px}
+.qgoal{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.qgoal.done{border-color:#3BFF8A}
+.qgl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.qbar{height:9px;border-radius:5px;background:#2E2A3D;margin-top:8px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--lc)}
+.qwin{font-weight:700;color:#3BFF8A}
+.qtrail{display:grid;gap:4px}
+.qstage{border-left:6px solid var(--lc)}
+.qsh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.qsh>div{flex:1 1 220px}
+.qsh .strand{font:600 12px var(--ui);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.qnum{font-size:28px}
+.qpath{list-style:none;margin:12px 0 0;padding:0 0 0 18px;border-left:3px dashed var(--line);display:grid;gap:8px}
+.qnode{position:relative}
+.qbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:flex-start;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.qbtn:hover,.qbtn:focus-visible{border-color:var(--marquee)}
+.qdot{flex:none;margin-left:-37px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px var(--ui);background:var(--lc);color:#1A1500;border:3px solid var(--bg,#121019)}
+.l0 .qdot{background:#2E2A3D;color:var(--ink)}
+.qtx{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.qtx .tn{font-weight:700;font-size:15px}
+.qns{font-size:13px}
+.qpp{font-size:12px;color:var(--muted)}
