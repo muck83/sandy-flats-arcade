@@ -148,7 +148,7 @@ body.hide .nmv{filter:blur(6px)}
 <script>if (/[?&]try\b/.test(location.search)) { window.CU2_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261123h"><\/script>'); }</script>
 <script src="sfa-kit.js"></script>
 <script src="review-u2.js?v=20261118e"></script>
-<script src="check-u2.js?v=20261123g"></script>
+<script src="check-u2.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -175,7 +175,7 @@ body.hide .nmv{filter:blur(6px)}
   function pref(k, d) { try { var v = localStorage.getItem('sfa.ckdash.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function setPref(k, v) { try { localStorage.setItem('sfa.ckdash.' + k, JSON.stringify(v)); } catch (e) { } }
 
-  var S = { rows: [], cls: pref('cls', ''), q: '', sort: pref('sort', 'name'), auto: pref('auto', true), at: null, code: null, len: [4, 0, 1].indexOf(pref('len', 0)) >= 0 ? pref('len', 0) : 0, top: pref('top', 0), chk: pref('chk', 0), names: pref('names', {}), merge: pref('merge', {}), raw: null, day: pref('day', 'all') };
+  var S = { rows: [], cls: pref('cls', ''), q: '', sort: pref('sort', 'name'), auto: pref('auto', true), at: null, code: null, len: [4, 0, 1].indexOf(pref('len', 0)) >= 0 ? pref('len', 0) : 0, top: pref('top', 0), chk: pref('chk', 0), names: pref('names', {}), summ: pref('summ', {}), merge: pref('merge', {}), raw: null, day: pref('day', 'all') };
   var timer = null;
   function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
   function hhmm(t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
@@ -185,7 +185,10 @@ body.hide .nmv{filter:blur(6px)}
   var PRAC = STU + (TRY ? '&' : '?') + 'practice';   // straight to a practice check (10, 20 or 30 minutes)
   function copyTxt(t, what) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast(what + ' copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
   // L, E, D, D+, or a range like L–E when the ± crosses a cut score
-  function spanAbbr(o) { var s = CU.span(o); return !s ? ABBR[0] : s.lo === s.hi ? ABBR[s.lo] : ABBR[s.lo] + '–' + ABBR[s.hi]; }
+  function spanAbbr(o) { var s = CU.span(o); return !s ? ABBR[0] : summ() ? ABBR[o.level] : s.lo === s.hi ? ABBR[s.lo] : ABBR[s.lo] + '–' + ABBR[s.hi]; }
+  // the Formative / Summative toggle (per Check): a summative is graded, one level per criterion (the best estimate), not a range
+  function summ() { return S.chk !== CU.PRACTICE && !!(S.summ && S.summ[S.chk]); }
+  function lvText(o) { return o && o.level && summ() ? CU.LV[o.level] : CU.spanText(o); }
   function label(n) { return n === CU.PRACTICE ? 'Practice' : (S.names && S.names[n]) || 'Check ' + (n + 1); }
 
   /* ---------- one row per student, rebuilt from the saved summary by the same engine the student page used ---------- */
@@ -259,7 +262,7 @@ body.hide .nmv{filter:blur(6px)}
     ]));
 
     // class table
-    var heat = el('section', { 'class': 'panel' }, [el('h2', { text: 'Class table' }), el('p', { 'class': 'sub', text: 'Wide squares are the four success criteria (estimated from every question in that criterion); small squares are the 13 skills. L Limited · E Emerging · D Developed · D+ Deep · ? not enough evidence (fewer than 3 questions in a criterion or 2 on a skill); a grey ✓ or ✗ is a skill with one question only, right or not right. In 35 minutes most students answer 15 to 25 questions, so many skills get one or two. A skill square rests on only 2 or 3 questions: trust the criteria and the scale score more. Click a name for the full record.' })]);
+    var heat = el('section', { 'class': 'panel' }, [el('h2', { text: 'Class table' }), el('p', { 'class': 'sub', text: 'Wide squares are the four success criteria (estimated from every question in that criterion); small squares are the skills (14 with the step-by-step reasoning questions, which every new attempt includes). L Limited · E Emerging · D Developed · D+ Deep · ? not enough evidence (fewer than 3 questions in a criterion or 2 on a skill); a grey ✓ or ✗ is a skill with one question only, right or not right. In 35 to 45 minutes most students answer 15 to 30 questions, so many skills get one or two. A skill square rests on only 2 or 3 questions: trust the criteria and the scale score more. Click a name for the full record.' })]);
     var t = el('table', { 'class': 'hm' }), g = el('tr', {}, [el('th'), el('th'), el('th')]);
     CRIT.forEach(function (c) { g.appendChild(el('th', { 'class': 'cg', colspan: String(c.skills.length + 1), text: c.short })); });
     g.appendChild(el('th', { colspan: '3' }));
@@ -272,9 +275,9 @@ body.hide .nmv{filter:blur(6px)}
       if (!r.att) { tr.appendChild(el('td', { 'class': 'meta', colspan: String(5 + SK.length + CRIT.length), style: 'text-align:left', text: 'not started' })); t.appendChild(tr); return; }
       var sc = r.sc;
       tr.appendChild(el('td', { 'class': 'sc', text: sc.level ? sc.scale + ' ±' + sc.pm : '·', title: 'Scale score, give or take' }));
-      tr.appendChild(el('td', { 'class': 'c cr l' + sc.level, text: spanAbbr(sc), title: nice(r.name) + ' overall: ' + CU.spanText(sc) + (CU.isShort(r.att) ? ' (short check: a starting point)' : '') }));
+      tr.appendChild(el('td', { 'class': 'c cr l' + sc.level, text: spanAbbr(sc), title: nice(r.name) + ' overall: ' + lvText(sc) + (CU.isShort(r.att) ? ' (short check: a starting point)' : '') }));
       CRIT.forEach(function (c) {
-        var e = sc.crit[c.id]; tr.appendChild(el('td', { 'class': 'c cr l' + e.level, text: spanAbbr(e), title: c.short + ': ' + CU.spanText(e) + ' · ' + e.right + ' of ' + e.n + ' right' + (e.level ? ' · ' + e.scale + ' ±' + e.pm : '') }));
+        var e = sc.crit[c.id]; tr.appendChild(el('td', { 'class': 'c cr l' + e.level, text: spanAbbr(e), title: c.short + ': ' + lvText(e) + ' · ' + e.right + ' of ' + e.n + ' right' + (e.level ? ' · ' + e.scale + ' ±' + e.pm : '') }));
         c.skills.forEach(function (id) { var k = sc.skill[id]; tr.appendChild(el('td', { 'class': 'c l' + k.level, text: k.n === 1 ? (k.right ? '✓' : '✗') : k.n ? ABBR[k.level] : '', title: SKN[id].name + ': ' + (k.n === 1 ? 'one question only (level ' + (k.top || r.att.log.filter(function (e) { return e.s === id; })[0].d) + '), ' + (k.right ? 'right' : 'not right') + ': not enough for a level' : k.n ? LV[k.level] + ' · ' + k.right + ' of ' + k.n + ' right' : 'not reached') })); });
       });
       tr.appendChild(el('td', { 'class': 'meta', text: String(sc.n) })); tr.appendChild(el('td', { 'class': 'meta', text: String(r.mins), title: r.state }));
@@ -305,9 +308,13 @@ body.hide .nmv{filter:blur(6px)}
     var ren = S.chk === CU.PRACTICE ? null : el('button', { type: 'button', 'class': 'btn small', text: '✏️ Rename', onclick: function () {
       var v = window.prompt('A name for ' + label(S.chk) + ' (for example: Formative, 20 min, 24 Nov). Leave empty for "Check ' + (S.chk + 1) + '".', S.names[S.chk] || '');
       if (v == null) return; v = v.replace(/\s+/g, ' ').trim().slice(0, 40); S.names = Object.assign({}, S.names); if (v) S.names[S.chk] = v; else delete S.names[S.chk]; setPref('names', S.names); render(); } });
+    var fmt = S.chk === CU.PRACTICE ? null : el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Report this Check as' }, ['Formative', 'Summative'].map(function (t, i) {
+      return el('button', { type: 'button', 'aria-pressed': summ() === !!i ? 'true' : 'false', text: t, title: i ? 'Graded: one level per criterion and summative wording on the table and task sheets' : 'Levels shown as a range when the result is uncertain, with practice next steps', onclick: function () {
+        S.summ = Object.assign({}, S.summ); if (i) S.summ[S.chk] = 1; else delete S.summ[S.chk]; setPref('summ', S.summ); render(); } });
+    }));
     return el('section', { 'class': 'panel noprint' }, [el('h2', { text: 'Which Check' }),
-      el('p', { 'class': 'sub', text: 'Each Check keeps its own results, so a new Check never replaces an earlier one. Pick the Check before you open it: opening starts this Check, and the table, groups, CSV and task sheets below show this Check\'s results. The number is how many students have a result in it. Results from before this switch are in Check 1. A student who takes the same Check twice keeps only the newer attempt. Practice shows each student\'s latest practice check: students start those themselves (10, 20 or 30 minutes) from the Check page, any time, without the switch.' }),
-      el('div', { 'class': 'bar', style: 'margin:0' }, [seg, ren]), combineBox()]);
+      el('p', { 'class': 'sub', text: 'Each Check keeps its own results, so a new Check never replaces an earlier one. Pick the Check before you open it: opening starts this Check, and the table, groups, CSV and task sheets below show this Check\'s results. The number is how many students have a result in it. Results from before this switch are in Check 1. A student who takes the same Check twice keeps only the newer attempt. Practice shows each student\'s latest practice check: students start those themselves (10, 20 or 30 minutes) from the Check page, any time, without the switch. Formative / Summative sets how this Check is reported: Summative gives one level per criterion (no ranges) and summative wording on the table and task sheets.' }),
+      el('div', { 'class': 'bar', style: 'margin:0' }, [seg, ren, fmt]), combineBox()]);
   }
   // show other Checks' results inside the chosen one (opened several by mistake, or one Check run over several sessions).
   // Nothing on the results sheet changes: untick to separate them again.
@@ -482,7 +489,7 @@ body.hide .nmv{filter:blur(6px)}
       var sc = r.sc, a = r.att;
       drawer.appendChild(el('p', { 'class': 'muted', text: label(S.chk) + ' · ' + (r.cls ? 'Class ' + r.cls + ' · ' : '') + r.state + ' · started ' + new Date(a.t0).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + sc.n + ' questions (' + sc.right + ' right) in ' + r.mins + ' min' + (a.n > 1 ? ' · attempt ' + a.n : '') }));
       drawer.appendChild(el('p', { 'class': 'noprint' }, [el('button', { 'class': 'btn small primary', type: 'button', text: '🖨 Task sheet for ' + nice(r.name), onclick: function () { printSheets([r]); } })]));
-      drawer.appendChild(el('p', {}, [el('span', { 'class': 'badge l' + sc.level, text: CU.spanText(sc) }), sc.level ? ' Scale ' + sc.scale + ' ± ' + sc.pm + (CU.isShort(a) ? ' · short check: a starting point' : '') : ' Fewer than ' + CU.NEED.all + ' answers.']));
+      drawer.appendChild(el('p', {}, [el('span', { 'class': 'badge l' + sc.level, text: lvText(sc) }), sc.level ? ' Scale ' + sc.scale + ' ± ' + sc.pm + (CU.isShort(a) ? ' · short check: a starting point' : '') : ' Fewer than ' + CU.NEED.all + ' answers.']));
       drawer.appendChild(el('p', { 'class': 'muted', style: 'font-size:13px', text: 'What the student was told: ' + CU.explain(sc, a.log) }));
       if (r.tags.length) drawer.appendChild(el('p', {}, r.tags.map(function (x) { return el('span', { 'class': 'tag' + (x[1] ? '' : ' soft'), text: x[0] }); })));
       CRIT.forEach(function (c) {
@@ -553,10 +560,10 @@ body.hide .nmv{filter:blur(6px)}
       'Finds b from a point, solves rising stories, graphs whole-number slopes, shades y < mx + b.',
       'Finds the line through two points, solves falling stories, graphs fraction slopes, solves word inequalities.',
       'Models from two data points, finds fraction intercepts, graphs standard form, flips signs dividing by a negative.'],
-    explain: ['Says what the start value means; spots a swapped rise and run.',
-      'Explains slope and y-intercept in a story; spots and explains sign and order slips.',
-      'Explains a going-down rate with units, predicts, and explains rearranging mistakes.',
-      'Compares two models and justifies when one overtakes; fixes any mistake with the correct answer.']
+    explain: ['Says what the start value means and judges a simple claim about it with a reason; spots a slip in a slope.',
+      'Explains slope and y-intercept in a story, points to the evidence in the equation and says what follows; explains sign and order slips.',
+      'Explains a going-down rate with units; finds, corrects and checks the error in someone\'s prediction; explains and fixes rearranging mistakes.',
+      'Judges a claim about two models: who catches up, when (worked out) and what happens after; fixes any mistake with the correct answer.']
   };
   // Represent, for a Check with inequalities left out
   var DESC_NOINEQ = ['Matches a story or table to its equation; finds b in y = mx + b.',
@@ -588,7 +595,7 @@ body.hide .nmv{filter:blur(6px)}
     var t = el('table', {}, [el('colgroup', {}, [el('col', { 'class': 'c1' }), el('col', { 'class': 'c2' }), el('col'), el('col'), el('col'), el('col')])]), hr = el('tr', {}, [el('th', { text: 'Success criterion / strand' }), el('th', { text: 'Level reached' })]);
     LVN.forEach(function (l) { hr.appendChild(el('th', { text: l })); }); t.appendChild(hr);
     CRIT.forEach(function (c) {
-      var e = sc.crit[c.id], tr = el('tr', {}, [el('td', { 'class': 'cn', text: c.strand + ': ' + c.short }), el('td', { 'class': 'lv', text: e.level ? CU.spanText(e) : 'Too few answers' })]);
+      var e = sc.crit[c.id], tr = el('tr', {}, [el('td', { 'class': 'cn', text: c.strand + ': ' + c.short }), el('td', { 'class': 'lv', text: e.level ? lvText(e) : (summ() ? 'Too few answers: assess in person' : 'Too few answers') })]);
       (c.id === 'represent' && !CU.uses('r3', a.top) ? DESC_NOINEQ : DESC[c.id]).forEach(function (txt, i) { tr.appendChild(el('td', { 'class': e.level === i + 1 ? 'hit' : '', text: txt })); });
       t.appendChild(tr);
       c.skills.forEach(function (id) {
@@ -600,18 +607,19 @@ body.hide .nmv{filter:blur(6px)}
       });
     });
     pg.appendChild(t);
-    pg.appendChild(el('div', { 'class': 'tsov' }, [el('span', {}, [CU.isShort(a) ? 'Starting point: ' : 'Overall: ', el('b', { text: sc.level ? CU.spanText(sc) : 'Not enough evidence' })]), el('span', { text: sc.right + ' of ' + sc.n + ' right' + (sc.level && !CU.isShort(a) ? ' · scale score ' + sc.scale + ' (± ' + sc.pm + ')' : '') })]));
-    pg.appendChild(el('div', { 'class': 'how2', text: CU.explain(sc, a.log) + (CU.isShort(a) ? ' This was a short check, so it is a starting point: with more questions it can move a level either way.' : '') }));
+    var SM = summ();
+    pg.appendChild(el('div', { 'class': 'tsov' }, [el('span', {}, [SM ? 'Overall level: ' : CU.isShort(a) ? 'Starting point: ' : 'Overall: ', el('b', { text: sc.level ? lvText(sc) : 'Not enough evidence' })]), el('span', { text: sc.right + ' of ' + sc.n + ' right' + (sc.level && (SM || !CU.isShort(a)) ? ' · scale score ' + sc.scale + (SM ? '' : ' (± ' + sc.pm + ')') : '') })]));
+    pg.appendChild(el('div', { 'class': 'how2', text: CU.explain(sc, a.log) + (CU.isShort(a) && !SM ? ' This was a short check, so it is a starting point: with more questions it can move a level either way.' : '') }));
     // the same feedback the student saw on their finish screen
     var fb = CU.feedback(sc, a.log, a.top), steps = CU.nextSteps(fb, sc, 3);
     var good = fb.filter(function (x) { return x.can && x.level >= 2; }).sort(function (p, q) { return q.level - p.level; }).slice(0, 3);
     if (!good.length) good = fb.filter(function (x) { return x.can; }).slice(0, 3);
-    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: 'What you can do' }), good.length ? el('ul', {}, good.map(function (x) { return el('li', {}, [el('b', { text: x.name + ' (' + (x.level ? LVN[x.level - 1] : 'first read') + '): ' }), x.can]); })) : el('div', { text: 'Not enough right answers yet to say. Start with the next steps below.' })]));
-    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: 'How to improve: your next steps, in this order (practise each in the Unit 2 Review until you get 3 of 4 right)' }), steps.length ? el('ol', {}, steps.map(function (x) { return el('li', {}, [el('b', { text: x.name + ': ' }), x.next]); })) : el('div', { text: 'Every skill you were asked about is at Developed or Deep. Keep it sharp with the stretch problems and the mixed review in the Unit 2 Review, explaining each step as you go.' }),
+    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'What you showed you can do' : 'What you can do' }), good.length ? el('ul', {}, good.map(function (x) { return el('li', {}, [el('b', { text: x.name + ' (' + (x.level ? LVN[x.level - 1] : 'first read') + '): ' }), x.can]); })) : el('div', { text: 'Not enough right answers yet to say. Start with the next steps below.' })]));
+    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'Where to go next: what to strengthen, in this order (these skills come back in the next units)' : 'How to improve: your next steps, in this order (practise each in the Unit 2 Review until you get 3 of 4 right)' }), steps.length ? el('ol', {}, steps.map(function (x) { return el('li', {}, [el('b', { text: x.name + ': ' }), x.next]); })) : el('div', { text: SM ? 'Every skill you were asked about is at Developed or Deep. Keep explaining each step as you go: these skills come back in the next units.' : 'Every skill you were asked about is at Developed or Deep. Keep it sharp with the stretch problems and the mixed review in the Unit 2 Review, explaining each step as you go.' }),
     ]));
     pg.appendChild(el('div', { 'class': 'two' }, [el('div', { 'class': 'box' }, [el('h3', { text: 'Teacher comment' }), el('div', { 'class': 'lines' }), el('div', { 'class': 'lines' })]),
-      el('div', { 'class': 'box' }, [el('h3', { text: 'Student reflection: one thing I will do next' }), el('div', { 'class': 'lines' }), el('div', { 'class': 'lines' })])]));
-    pg.appendChild(el('div', { 'class': 'fine', text: 'Adaptive check: a skill needs 2 answers and a criterion 3 for a level; "first read" means one answer so far.' + (CU.LENS[a.lenIdx] === 20 ? ' A 20-minute check gives about one question per skill, so most skills are a first read: use it to choose what to practise, not as a final level.' : '') }));
+      el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'Student reflection: what went well, and one thing I will work on' : 'Student reflection: one thing I will do next' }), el('div', { 'class': 'lines' }), el('div', { 'class': 'lines' })])]));
+    pg.appendChild(el('div', { 'class': 'fine', text: SM ? 'Summative, adaptive: each criterion level is the best single estimate from every answer in that criterion: it depends on which levels of question you got right, not only how many. A skill needs 2 answers for its own level; "first read" means one answer.' : 'Adaptive check: a skill needs 2 answers and a criterion 3 for a level; "first read" means one answer so far.' + (CU.LENS[a.lenIdx] === 20 ? ' A 20-minute check gives about one question per skill, so most skills are a first read: use it to choose what to practise, not as a final level.' : '') }));
     return pg;
   }
 

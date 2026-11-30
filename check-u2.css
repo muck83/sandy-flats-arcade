@@ -181,3 +181,8 @@ canvas.ink{display:inline-block;vertical-align:-6px;max-width:100%;height:auto}
 /* a result that could be either of two levels, and the plain-words reason under it */
 .ck-span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700}
 .ck-why{font-size:16px;line-height:1.5;margin:10px 0 4px}
+/* a step-by-step explanation: the steps chosen so far, read as one explanation */
+.ck-chain{border:2px dashed #3A3550;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
+.ck-chain b{display:block;font:800 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#8F89A6;margin-bottom:4px}
+.ck-chain .ck-cl{margin:2px 0}.ck-chain .ck-cl .n{font-weight:700;color:#8F89A6}
+.ck-chain .ck-cl:only-child{display:none}
