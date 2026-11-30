@@ -604,6 +604,7 @@
     app.innerHTML = '';
     if (view.at === 'home') home();
     else if (view.at === 'mixed') mixed();
+    else if (view.at === 'quest') quest();
     else topic();
   }
   function meter(L) { return el('div', { 'class': 'meter l' + L, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(function (k) { return el('i', { 'class': k <= L ? 'on' : '' }); })); }
@@ -617,7 +618,7 @@
     intro.appendChild(el('div', { 'class': 'mast' }, [el('b', { text: dev + ' of ' + ORDER.length + ' skills at Developed or better' }), el('span', { 'class': 'muted', text: 'Developed is the goal for the assessment.' })]));
     var key = el('div', { 'class': 'lvlkey' }, [1, 2, 3, 4].map(function (L) { var s = el('span', { 'class': 'l' + L, style: 'border-color:var(--lc)', text: LV[L] }); return s; }));
     intro.appendChild(key);
-    intro.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🔀 Mixed review: practise my weakest skills', onclick: function () { go({ at: 'mixed' }); } })]));
+    intro.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🗺️ Mastery Quest', onclick: function () { go({ at: 'quest' }); } }), el('button', { 'class': 'btn', type: 'button', text: '🔀 Mixed review: practise my weakest skills', onclick: function () { go({ at: 'mixed' }); } })]));
     app.appendChild(intro);
 
     var sec = el('section', { 'class': 'card' }, [html('h2', '', 'Your progress toward mastery'), html('p', 'muted', 'Each success criterion shows the level that all of its skills have reached. Open a skill to learn or practise it.')]);
@@ -781,6 +782,49 @@
     });
   }
 
+  /* Mastery Quest: the same 13 skills, levels and rules as the rest of the review, laid out as a trail of four stages
+     (one per success criterion). Each skill shows its next step and opens straight at it. Nothing is tracked separately:
+     every level comes from lvl(), so practice anywhere in the review moves the quest. */
+  var PAPER = { s1: 'Em Q1–2 · Dv Q1 · Dp Q1a', s2: 'Em Q3 · Dv Q2 · Dp Q2', s3: 'Em Q4 · Dv Q3', s4: 'Em Q5 · Dv Q4 · Dp Q4', f1: 'Em Q6 · Dv Q4 · Dp Q4, Q9', f2: 'Dv Q5 · Dp Q5',
+    b1: 'Em Q3–4 · Dv Q6 · Dp Q1b, Q5', r1: 'Em Q8 · Dv Q8 · Dp Q6', r2: 'Em Q7 · Dv Q7 · Dp Q8', r3: 'Em Q9–11 · Dv Q9–10 · Dp Q7–8', r4: 'Em Q3–5 · Dv Q2–3 · Dp Q2, Q6', e1: 'Dv Q8c · Dp Q6', e2: 'Dp Q9' };
+  var STAGE = { compute: ['⛰️', 'Slope Summit'], convert: ['🔁', 'Form Crossing'], represent: ['🗺️', 'Story Valley'], explain: ['💬', 'Reasoning Ridge'] };
+  function nextStep(id) {
+    var L = lvl(id), t = P.t[id] || { h: [], s: 0, g: 0 }, last = (t.h || []).slice(-4), right = last.reduce(function (a, b) { return a + b; }, 0);
+    if (L === 0) return { tab: 'learn', text: '📖 Start: learn it' };
+    if (L === 1) return { tab: (t.g ? 'ind' : 'guided'), text: t.g ? '🎯 Get 1 more right on your own' : '🪜 Finish a guided problem' };
+    if (L === 2) { return { tab: 'ind', text: '🎯 On your own: ' + right + ' of your last ' + Math.max(last.length, 1) + ' right · aim for 3 of 4' }; }
+    if (L === 3) return { tab: 'ind', text: '⭐ Stretch: ' + (t.s || 0) + ' of 2 right for Deep' };
+    return { tab: 'ind', text: '🏆 Deep: mastered' };
+  }
+  function quest() {
+    var all = ORDER.map(lvl), dev = all.filter(function (L) { return L >= 3; }).length, deep = all.filter(function (L) { return L >= 4; }).length;
+    var critDev = CRIT.filter(function (c) { return critLvl(c) >= 3; }).length;
+    app.appendChild(el('div', { 'class': 'tophead' }, [el('button', { 'class': 'btn small', type: 'button', text: '← All skills', onclick: function () { go({ at: 'home' }); } }), html('h2', '', '🗺️ Unit 2 Mastery Quest')]));
+    var top = el('section', { 'class': 'card' });
+    top.appendChild(html('p', '', 'Cross all four stages before the Check. Every skill levels up with the same rules as the rest of this review: <b>Developed</b> (the goal) is 3 of your last 4 problems on your own right, and <b>Deep</b> is 2 stretch problems right after that. A stage is only as strong as its weakest skill.'));
+    function goal(label, n, of, cls) { return el('div', { 'class': 'qgoal' + (n >= of ? ' done' : '') }, [el('div', { 'class': 'qgl' }, [el('b', { text: (n >= of ? '✅ ' : '') + label }), el('span', { text: Math.min(n, of) + ' / ' + of })]), el('div', { 'class': 'qbar ' + (cls || '') }, [el('i', { style: 'width:' + Math.round(100 * Math.min(n, of) / of) + '%' })])]); }
+    top.appendChild(el('div', { 'class': 'qgoals' }, [goal('Main quest: every skill at Developed', dev, ORDER.length, 'l3'), goal('Every stage at Developed', critDev, CRIT.length, 'l3'), goal('Side quest: Deep on 3 skills', deep, 3, 'l4'), goal('Legend: Deep on every skill', deep, ORDER.length, 'l4')]));
+    var weakest = ORDER.filter(function (id) { return lvl(id) < 4; }).sort(function (a, b) { return lvl(a) - lvl(b) || ORDER.indexOf(a) - ORDER.indexOf(b); })[0];
+    if (weakest) { var ns = nextStep(weakest); top.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: '▶ Next quest step: ' + T[weakest].name, onclick: function () { go({ at: 'topic', id: weakest, tab: ns.tab }); } })])); }
+    else top.appendChild(html('p', 'qwin', '🏆 Legend! Every skill is Deep. You have finished the Mastery Quest.'));
+    app.appendChild(top);
+    var trail = el('div', { 'class': 'qtrail' });
+    CRIT.forEach(function (c, ci) {
+      var L = critLvl(c), sg = STAGE[c.id] || ['⭐', c.name], stage = el('section', { 'class': 'card qstage l' + L });
+      stage.appendChild(el('div', { 'class': 'qsh' }, [el('span', { 'class': 'qnum', text: sg[0] }), el('div', {}, [el('div', { 'class': 'strand', text: 'Stage ' + (ci + 1) + ' · ' + c.strand }), el('b', { text: sg[1] + ': ' + c.name })]), badge(L)]));
+      var path = el('ol', { 'class': 'qpath' });
+      c.topics.forEach(function (id) {
+        var l = lvl(id), ns = nextStep(id);
+        path.appendChild(el('li', { 'class': 'qnode l' + l }, [el('button', { type: 'button', 'class': 'qbtn', onclick: function () { go({ at: 'topic', id: id, tab: ns.tab }); } }, [
+          el('span', { 'class': 'qdot', 'aria-hidden': 'true', text: l >= 4 ? '🏆' : l >= 3 ? '✓' : String(ORDER.indexOf(id) + 1) }),
+          el('span', { 'class': 'qtx' }, [el('span', { 'class': 'tn', text: T[id].name }), meter(l), el('span', { 'class': 'qns', text: LV[l] + ' · ' + ns.text }), PAPER[id] ? el('span', { 'class': 'qpp', text: '📝 On paper: ' + PAPER[id] }) : null].filter(Boolean))])]));
+      });
+      stage.appendChild(path); trail.appendChild(stage);
+    });
+    app.appendChild(trail);
+    app.appendChild(html('p', 'muted', 'On paper: question numbers on the Emerging (Em), Developed (Dv) and Deep (Dp) handouts, at the top of this page.'));
+  }
+
   // mixed review: picks among the weakest skills (not yet Deep), weighted toward the lowest level
   function mixed() {
     app.appendChild(el('div', { 'class': 'tophead' }, [el('button', { 'class': 'btn small', type: 'button', text: '← All skills', onclick: function () { go({ at: 'home' }); } }), html('h2', '', '🔀 Mixed review')]));
@@ -806,7 +850,7 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && mergeStored()) refreshLevels(); });
   // review-u2.html#s1 opens that skill (the review lessons link straight to their skills); #mixed opens the mixed review
   var hk = (location.hash || '').slice(1);
-  if (T[hk]) view = { at: 'topic', id: hk, tab: lvl(hk) ? 'ind' : 'learn' }; else if (hk === 'mixed') view = { at: 'mixed' };
+  if (T[hk]) view = { at: 'topic', id: hk, tab: lvl(hk) ? 'ind' : 'learn' }; else if (hk === 'mixed') view = { at: 'mixed' }; else if (hk === 'quest') view = { at: 'quest' };
   draw();
   window.SFA_REVIEW = { T: T, P: function () { return P; }, lvl: lvl };   // for testing
 })();
