@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: compare two functions. They can come in different forms: an equation, a table, a graph or words.": [
+   "906b9e8b9dcc.mp3",
+   6.56
+  ],
+  "Here are two friends saving money. Sara has a rule. Omar has a table. Who will have more?": [
+   "efca8b9a345d.mp3",
+   5.3
+  ],
+  "To compare, ask three questions. First: what is the start? That is the output when the input is 0.": [
+   "a3b3bb989471.mp3",
+   6.79
+  ],
+  "Second: what is the rate? That is how much the output changes for each 1 of input.": [
+   "b0ed7c979a73.mp3",
+   4.81
+  ],
+  "Third: when are they equal? On a graph, that is where the two lines cross.": [
+   "c2756ca6331b.mp3",
+   3.97
+  ],
+  "Sara's rule is S equals 30 w plus 40. Omar's table starts at 100 and goes up 20 each week.": [
+   "d4cab6cc4b3e.mp3",
+   6.24
+  ],
+  "First move: find each start. Put w equals 0. Sara has 40 riyals. Omar has 100. Omar starts ahead.": [
+   "e3132ca583fe.mp3",
+   7.99
+  ],
+  "Next move: find each rate. Sara adds 30 a week. Omar adds 20 a week. Sara grows faster.": [
+   "d76dcd4028c7.mp3",
+   6.06
+  ],
+  "So Sara starts behind, but she grows faster. She will catch up. The question is: when?": [
+   "67fc4ec43397.mp3",
+   4.34
+  ],
+  "To find when, extend the table for both of them, week by week.": [
+   "f9da20828753.mp3",
+   3.5
+  ],
+  "At week 4, Sara has 160 and Omar has 180. Omar is still ahead.": [
+   "7d384186b403.mp3",
+   4.62
+  ],
+  "At week 5, Sara has 190 and Omar has 200. The gap is only 10 now.": [
+   "718504d4aa28.mp3",
+   4.47
+  ],
+  "At week 6, Sara has 220 riyals.": [
+   "0aef3ab95e76.mp3",
+   2.66
+  ],
+  "And Omar has 220 too. Sara catches Omar in week 6. After that, Sara has more.": [
+   "d2af1989876a.mp3",
+   5.12
+  ],
+  "On a graph, Omar's line starts higher, at 100.": [
+   "9d3b6c069ef6.mp3",
+   2.53
+  ],
+  "Sara's line starts lower, at 40. But it is steeper. A bigger rate means a steeper line.": [
+   "7294ae0f1f07.mp3",
+   5.04
+  ],
+  "The lines cross at 6 comma 220. That is the catch-up point: week 6, 220 riyals each.": [
+   "25410b8083d3.mp3",
+   5.83
+  ],
+  "Now a graph against words. Hessa's savings are on the graph. Her line starts at 2 coins.": [
+   "bf302019891d.mp3",
+   5.17
+  ],
+  "Ali says: I start with 6 coins and save 1 coin a day. So Ali starts ahead.": [
+   "e52018d1e314.mp3",
+   4.94
+  ],
+  "Read Hessa's rate from the graph: from day 0 to day 3 her line goes up 6. That is 2 coins a day. She is faster.": [
+   "66a86e7b19f7.mp3",
+   6.61
+  ],
+  "The lines cross at 4 comma 10. On day 4, they both have 10 coins.": [
+   "730800a59674.mp3",
+   3.97
+  ],
+  "Watch out when things go down. Two water tanks are draining.": [
+   "1dc42d532d08.mp3",
+   2.56
+  ],
+  "Tank P: W equals 50 minus 3 t. It loses 3 litres each minute.": [
+   "691904929c09.mp3",
+   4.02
+  ],
+  "Tank Q: the table goes 40, 35, 30. It loses 5 litres each minute.": [
+   "470fc7c2c959.mp3",
+   4.23
+  ],
+  "Faster means the bigger change. Losing 5 is a bigger drop than losing 3, so Tank Q drains faster.": [
+   "8b7c399ba15e.mp3",
+   5.59
+  ],
+  "Your turn. Pause and try it. Plan A costs C equals 4 g plus 20. Plan B is a table. Compare them.": [
+   "06e504e7818c.mp3",
+   5.46
+  ],
+  "Remember: compare the start and the rate. The bigger rate catches up where the graphs cross.": [
+   "7a352475d7bf.mp3",
+   4.39
+  ]
+ }
+}

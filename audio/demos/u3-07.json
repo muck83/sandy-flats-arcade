@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: build a linear model. A model is a rule that describes a real situation.": [
+   "e559eb89554e.mp3",
+   4.39
+  ],
+  "We will find two numbers, the rate and the start, and write y equals m x plus b. We can find them from words, a table, two points or a graph.": [
+   "5da00b682f1c.mp3",
+   8.52
+  ],
+  "m is the rate of change: change in y divided by change in x. Words like each or per tell you the rate.": [
+   "18e006c3a020.mp3",
+   6.84
+  ],
+  "b is the initial value: the output when x is 0. On a graph, it is the y-intercept. Words like fee or start tell you b.": [
+   "83247096f43d.mp3",
+   8.05
+  ],
+  "Always give units. The rate is riyals per month. The start is just riyals.": [
+   "4e56a4e52a2d.mp3",
+   4.05
+  ],
+  "From words. A bike rental costs 20 riyals to start, plus 8 riyals per hour.": [
+   "cd9bdc963884.mp3",
+   5.12
+  ],
+  "First move: find the per number. That is the rate: m equals 8 riyals per hour.": [
+   "0a4e15252d36.mp3",
+   5.12
+  ],
+  "Next: find the start. You pay 20 riyals at 0 hours: b equals 20 riyals.": [
+   "b3037cfdc5a5.mp3",
+   5.69
+  ],
+  "Write the model: C equals 8 h plus 20. The rate goes with the h.": [
+   "bdf3a7b79b07.mp3",
+   4.15
+  ],
+  "From a table. x goes 0, 2, 4, 6. y goes 12, 18, 24, 30.": [
+   "f0e4309b346d.mp3",
+   4.65
+  ],
+  "The start is easy: when x is 0, y is 12. So b equals 12.": [
+   "18e3f73d1671.mp3",
+   4.1
+  ],
+  "For the rate, be careful. y goes up 6, but x goes up 2. So m equals 6 divided by 2, which is 3.": [
+   "812125e4d1b4.mp3",
+   6.11
+  ],
+  "The model is y equals 3 x plus 12.": [
+   "0584f1eee53c.mp3",
+   2.48
+  ],
+  "From two points. After 2 months at a gym, Omar has paid 350 riyals. After 5 months, he has paid 650 riyals.": [
+   "4cc1a0a0a7ff.mp3",
+   8.15
+  ],
+  "First move: find the change in y and the change in x. 650 minus 350 is 300 riyals. 5 minus 2 is 3 months.": [
+   "ac71856da282.mp3",
+   8.57
+  ],
+  "Divide to get the rate: 300 divided by 3 is 100 riyals per month.": [
+   "a960bc1cb1d0.mp3",
+   4.86
+  ],
+  "Work back to 0 months to get b. Go back 2 months from 350: 350 minus 2 times 100 is 150 riyals.": [
+   "522dda4c33ec.mp3",
+   7.31
+  ],
+  "Write the model: C equals 100 n plus 150, where n is the number of months. 100 riyals each month, and 150 riyals to join.": [
+   "1d66a669811b.mp3",
+   7.91
+  ],
+  "From a graph. Here is a line.": [
+   "0aee369214f4.mp3",
+   1.93
+  ],
+  "Where does it cross the y-axis? At 0 comma 3. So b equals 3.": [
+   "d5532673e975.mp3",
+   4.81
+  ],
+  "Now go 1 step right, to 1 comma 5. The line went up 2. So m equals 2.": [
+   "3b98b6852ddb.mp3",
+   5.17
+  ],
+  "The model is y equals 2 x plus 3.": [
+   "3bd43eb96f1c.mp3",
+   2.38
+  ],
+  "Watch out: do not swap m and b. The gym model is C equals 100 n plus 150, not C equals 150 n plus 100.": [
+   "bd4802de2e51.mp3",
+   7.08
+  ],
+  "The rate, 100, goes with n. It means 100 riyals for each month.": [
+   "7817eb99e4fc.mp3",
+   3.79
+  ],
+  "The start, 150, is on its own. You pay it once, even at 0 months.": [
+   "d95be87dfde9.mp3",
+   3.74
+  ],
+  "Test it: put in n equals 5. 100 times 5 plus 150 is 650. It matches the bill.": [
+   "b572feb29709.mp3",
+   5.72
+  ],
+  "Your turn. Pause and try it. Build the model from two points, and say what m and b mean.": [
+   "1e9e06e696f4.mp3",
+   4.44
+  ],
+  "Remember: m is the rate, the per number. b is the start, the value when x is 0. Put them together as y equals m x plus b, and give units.": [
+   "3e66dd204e41.mp3",
+   9.04
+  ]
+ }
+}

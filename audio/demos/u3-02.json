@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: function machines. What makes a rule a function?": [
+   "a9761a1759e8.mp3",
+   2.85
+  ],
+  "Think of the snack machine in the cafeteria. You press a button: that is the input. A snack comes out: that is the output.": [
+   "0bebca046df7.mp3",
+   6.19
+  ],
+  "Here is the big idea. A function is a rule that gives each input exactly one output.": [
+   "9eab40374555.mp3",
+   5.3
+  ],
+  "Different inputs can give the same output. That is still a function.": [
+   "03abe6db761e.mp3",
+   3.21
+  ],
+  "But if one input gives two different outputs, it is not a function.": [
+   "fe495176d580.mp3",
+   3.32
+  ],
+  "We can show one function in four ways. The rule is: times 2, then add 1.": [
+   "9e08190a0195.mp3",
+   3.4
+  ],
+  "As a machine: put in 2. 2 times 2 is 4, plus 1 is 5. Out comes 5.": [
+   "52433f3bb019.mp3",
+   4.28
+  ],
+  "As a table: inputs 1, 2, 3 give outputs 3, 5, 7.": [
+   "f4103babce8f.mp3",
+   3.97
+  ],
+  "As a mapping: an arrow from each input to its output.": [
+   "184df1095143.mp3",
+   2.95
+  ],
+  "As ordered pairs: input first, then output. 1 comma 3, 2 comma 5, 3 comma 7.": [
+   "2868164b0dff.mp3",
+   5.54
+  ],
+  "Back to the snack machine. Is button to snack a function? Here is the machine.": [
+   "a7d07259e897.mp3",
+   3.5
+  ],
+  "Button A2 gives juice.": [
+   "2bdc23986aaf.mp3",
+   1.28
+  ],
+  "Button B2 gives laban.": [
+   "31e8df6325e1.mp3",
+   1.78
+  ],
+  "Each button appears once, with one snack. So button to snack is a function.": [
+   "98d6a785c6df.mp3",
+   3.55
+  ],
+  "Now turn it around. The input is the price, and the output is the snack.": [
+   "b09e80c38066.mp3",
+   3.79
+  ],
+  "Look at 3 riyals. It is the price of juice.": [
+   "f501cd624906.mp3",
+   2.9
+  ],
+  "3 riyals is also the price of laban.": [
+   "9fd6f3748b7d.mp3",
+   2.19
+  ],
+  "So the input 3 riyals has two outputs: juice and laban.": [
+   "4de14553f31a.mp3",
+   3.32
+  ],
+  "Price to snack is not a function. Turning a function around can break it.": [
+   "4aeafa080bc3.mp3",
+   3.27
+  ],
+  "Worked example. Is this set of pairs a function? 1 comma 4, 2 comma 6, 3 comma 8, 1 comma 9.": [
+   "f91ef18e9d42.mp3",
+   5.64
+  ],
+  "First move: list the inputs. They are the first numbers: 1, 2, 3, 1.": [
+   "5db26b3702ca.mp3",
+   4.7
+  ],
+  "Next: look for a repeated input. Input 1 appears twice.": [
+   "70b28def66be.mp3",
+   2.85
+  ],
+  "Then check its outputs. 1 goes to 4, and 1 also goes to 9. Two outputs.": [
+   "5e1101760052.mp3",
+   4.7
+  ],
+  "Decide, and give the reason: not a function, because input 1 has two outputs.": [
+   "acb4c9277120.mp3",
+   4.02
+  ],
+  "Watch out. Look at 2 comma 5, 3 comma 5, 4 comma 5. All the outputs are 5.": [
+   "46d5746730d1.mp3",
+   4.99
+  ],
+  "Many students say \"not a function\". But check the inputs: 2, 3 and 4 are all different.": [
+   "fdc632e6b84b.mp3",
+   4.99
+  ],
+  "Each input has exactly one output. Sharing an output is fine. It is a function.": [
+   "fe9a82898c4a.mp3",
+   4.15
+  ],
+  "Your turn. Pause and try it. Function or not? Give the reason.": [
+   "e42b4102121a.mp3",
+   2.95
+  ],
+  "Remember: a function gives each input exactly one output. To show a rule is not a function, find one input with two outputs.": [
+   "69483860a513.mp3",
+   6.56
+  ]
+ }
+}

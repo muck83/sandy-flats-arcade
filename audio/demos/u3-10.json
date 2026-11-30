@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: shift a graph up or down.": [
+   "2db7655b08e1.mp3",
+   2.14
+  ],
+  "A juice shop in Riyadh sells orange juice for 3 riyals a cup. The cost is f of x equals 3x for x cups.": [
+   "95703f07db0e.mp3",
+   6.53
+  ],
+  "A delivery app sells the same juice, at the same price. But it adds a 5 riyal service fee to every order.": [
+   "741c8b4bd154.mp3",
+   5.64
+  ],
+  "Let's compare the costs in a table.": [
+   "775e1a92dcbc.mp3",
+   1.51
+  ],
+  "With no cups, the shop costs 0. The app still costs 5: the fee.": [
+   "2ab2730d9501.mp3",
+   4.1
+  ],
+  "For 1 cup: the shop costs 3. The app costs 3 plus 5, which is 8.": [
+   "ec01d4430773.mp3",
+   4.15
+  ],
+  "For 4 cups: the shop costs 12. The app costs 12 plus 5, which is 17.": [
+   "c696ad0b35dd.mp3",
+   5.3
+  ],
+  "Every app cost is 5 more than the shop cost. So we write g of x equals f of x plus 5.": [
+   "e720cc717e93.mp3",
+   5.49
+  ],
+  "Now the graph. The shop line, f, starts at 0 comma 0 and goes up 3 for each cup.": [
+   "f25a1130c9ea.mp3",
+   4.57
+  ],
+  "The app line, g, starts at 0 comma 5. It also goes up 3 for each cup.": [
+   "5c9f69f94edc.mp3",
+   4.44
+  ],
+  "Every point of f moved up 5. The lines have the same slope, so they are parallel. They never cross.": [
+   "466803c9d782.mp3",
+   5.54
+  ],
+  "This is a vertical translation: g of x equals f of x plus k adds k to every output.": [
+   "963b91f0d645.mp3",
+   5.59
+  ],
+  "If k is positive, the graph moves up k.": [
+   "158570afbf86.mp3",
+   2.38
+  ],
+  "If k is negative, the graph moves down.": [
+   "e2c041e794db.mp3",
+   2.01
+  ],
+  "The slope stays the same. Only the y-intercept moves, from b to b plus k.": [
+   "a54d8a0ff023.mp3",
+   4.34
+  ],
+  "A worked example. f of x equals 2 x plus 1, and g of x equals f of x minus 4. Write g and describe the shift.": [
+   "93396342ff3d.mp3",
+   8.28
+  ],
+  "First move: replace f of x with its rule, in brackets. g of x equals, in brackets, 2 x plus 1, then minus 4.": [
+   "bb2d405cbc0e.mp3",
+   7.73
+  ],
+  "Next: combine the numbers. 1 minus 4 is negative 3. So g of x equals 2 x minus 3.": [
+   "307aef62e870.mp3",
+   6.19
+  ],
+  "Compare: the slope is 2 in both. The intercept moved from 1 to negative 3.": [
+   "caff39b50904.mp3",
+   4.57
+  ],
+  "k is negative 4, so the graph moves down 4.": [
+   "cdb9b1cffd16.mp3",
+   2.56
+  ],
+  "Watch out. Not every change is a shift.": [
+   "c3dbba45b913.mp3",
+   2.14
+  ],
+  "A change once per order, like a fee or a coupon, adds a number. That is a shift up or down.": [
+   "0e6c5ef01706.mp3",
+   5.35
+  ],
+  "A change per cup, like a new price for each cup, changes the slope. That is not a shift.": [
+   "7170771cd9c8.mp3",
+   4.57
+  ],
+  "Your turn. Pause and try it. Write g as m x plus b, and describe the shift.": [
+   "17f729a3b7ca.mp3",
+   4.44
+  ],
+  "Remember: g of x equals f of x plus k moves every point up k. The slope stays the same.": [
+   "9673fbe85036.mp3",
+   5.35
+  ]
+ }
+}

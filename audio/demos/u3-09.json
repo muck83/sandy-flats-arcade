@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "voice": "Muck83",
+ "model": "eleven_multilingual_v2",
+ "lines": {
+  "Today: tell the story of a graph. Some graphs have no numbers that matter. They show the shape of a story.": [
+   "e993a3126726.mp3",
+   6.19
+  ],
+  "We call this a qualitative graph. We read its shape, piece by piece, from left to right.": [
+   "98fd5977877a.mp3",
+   5.04
+  ],
+  "Going up, from left to right, means the value is increasing.": [
+   "72cc76baa06f.mp3",
+   2.61
+  ],
+  "Going down means the value is decreasing.": [
+   "c31b61f382d7.mp3",
+   2.19
+  ],
+  "A flat piece means the value is constant. It does not change.": [
+   "838542f032c6.mp3",
+   3.13
+  ],
+  "And the steepness matters. Steep means a fast change. Gentle means a slow change.": [
+   "15a9dfb52415.mp3",
+   4.62
+  ],
+  "Here is Omar going to school. The graph shows his distance from home.": [
+   "2861496d5f84.mp3",
+   3.55
+  ],
+  "Piece 1 goes up, straight and gentle. Omar walks away from home at a steady speed.": [
+   "f69597a6897b.mp3",
+   4.34
+  ],
+  "Piece 2 is flat. His distance does not change. He is waiting, at the bus stop.": [
+   "f06128921faf.mp3",
+   4.23
+  ],
+  "Piece 3 goes up again, and it is steeper. He moves away faster. He is on the bus.": [
+   "1107164f2b0c.mp3",
+   4.75
+  ],
+  "A new story. This graph shows Sara's phone battery.": [
+   "dbd6e5267024.mp3",
+   2.9
+  ],
+  "Piece 1 goes up steeply. The battery is charging, fast.": [
+   "a1a72722376c.mp3",
+   3.19
+  ],
+  "Piece 2 is flat. The battery stays full. She is not using the phone.": [
+   "1c74c1fe4902.mp3",
+   3.68
+  ],
+  "Piece 3 goes down gently. She uses the phone a little, so the battery falls slowly.": [
+   "44be3066bc3b.mp3",
+   4.23
+  ],
+  "Piece 4 goes down steeply. She plays a game, and the battery falls fast.": [
+   "07b2b01b97fb.mp3",
+   3.87
+  ],
+  "A straight piece changes at a steady rate. But some pieces are curved.": [
+   "c685b64bce1e.mp3",
+   3.87
+  ],
+  "Khalid slides down a sand dune on a sled. This graph shows how far he has gone.": [
+   "57ee66f71d64.mp3",
+   4.39
+  ],
+  "At first the curve is gentle. He moves slowly.": [
+   "cadbf5fc8faa.mp3",
+   3.13
+  ],
+  "Then the curve gets steeper. He moves faster.": [
+   "aef13d9fcc2d.mp3",
+   2.48
+  ],
+  "And steeper again. He is speeding up. A curve that gets flatter would mean slowing down.": [
+   "e75a6f5c6895.mp3",
+   4.75
+  ],
+  "Watch out. On a distance graph, flat does NOT mean walking slowly.": [
+   "684ca3d47143.mp3",
+   3.6
+  ],
+  "Flat means the distance does not change. So the person is stopped.": [
+   "6a93fc04f662.mp3",
+   3.6
+  ],
+  "Walking slowly is a gentle slope, going up or down a little.": [
+   "73b2d02b5e1b.mp3",
+   3.08
+  ],
+  "Your turn. Pause and try it. This graph shows Lina's distance from home. Tell the story of each piece.": [
+   "35593c2f180c.mp3",
+   5.35
+  ],
+  "Remember: read left to right. Up, down or flat? Steep or gentle? Straight or curved?": [
+   "4e7b2e158f38.mp3",
+   4.02
+  ]
+ }
+}
