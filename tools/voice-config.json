@@ -3,5 +3,5 @@
   "voiceId": "gAXEepj4MyU0J4yxSf8z",
   "model": "eleven_multilingual_v2",
   "format": "mp3_44100_64",
-  "settings": { "stability": 0.7, "similarity_boost": 0.8, "style": 0, "use_speaker_boost": true, "speed": 0.92 }
+  "settings": { "stability": 0.85, "similarity_boost": 0.8, "style": 0, "use_speaker_boost": true, "speed": 1.0 }
 }
