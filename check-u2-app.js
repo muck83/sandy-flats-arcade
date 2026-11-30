@@ -238,6 +238,12 @@
     w.node = el('div', { 'class': 'ck-part' }, [qNode(p), w.node]);
     return w;
   }
+  // the first typed answer the marking can't read (a mixed number, a decimal comma, a letter...), or null
+  function unreadable(p, r) {
+    if (p.kind === 'num') { for (var i = 0; i < r.length; i++) if (!N.parse(r[i])) return r[i]; return null; }
+    if (p.kind === 'multi') { for (var k = 0; k < p.subs.length; k++) { var b = unreadable(p.subs[k], r[k]); if (b != null) return b; } }
+    return null;
+  }
   function usesFig(p) { return p.kind === 'row' || p.kind === 'point' || p.kind === 'line' || p.kind === 'ineq'; }
 
   /* ---------------- flags: leaving the tab, paste, copy ---------------- */
@@ -316,7 +322,7 @@
 
   /* a practice check: same questions and feedback, started by the student, 10, 20 or 30 minutes, saved apart (Mr. Crowell
      sees it under Practice). Inequalities are in once a real Check has included them. */
-  function practiceTop() { var t = GATE.session ? GATE.session.top : 0; CU.KEYS.forEach(function (k) { var p = SFA.store.get(k, null); if (p && p.att && p.att.top === 1) t = 1; }); return t; }
+  function practiceTop() { var t = GATE.session ? GATE.session.top : 0; CU.KEYS.forEach(function (k) { var p = SFA.store.get(k, null); if (p && p.att && (p.att.top & 1)) t = 1; }); return t; }
   function practice(i) {
     var a = P.att; if (a && !a.end) return;
     var b = function () { begin({ ok: true, code: 'PRACT', len: CU.LENS[i], lenIdx: i, top: practiceTop(), check: CU.PRACTICE }); };
@@ -384,7 +390,7 @@
     var now = Date.now(), n = (P.att ? P.att.n : P.past.length) + 1;
     if (P.att && P.att.end) { var sc = CU.score(P.att.log); P.past.push({ t0: P.att.t0, code: P.att.code, scale: sc.scale, n: sc.n, why: P.att.end.why }); P.past = P.past.slice(-5); }
     var mm = TRY && Q.match(/[?&]mins=([\d.]+)/), mins = mm ? parseFloat(mm[1]) : r.demo ? r.len : minutesFor(r.len, r.lenIdx);
-    P.att = { n: n, sid: me().sid, code: r.code, more: GATE.more || 0, lenIdx: r.lenIdx, top: r.top, lenMs: Math.round(mins * 60000), seed: CU.hash(me().sid + '|' + r.code + '|' + now) & 0x7fffffff, t0: now, log: [], cur: null, end: null, ext: 0, extMs: 0, reloads: 0, papers: [] };
+    P.att = { n: n, sid: me().sid, code: r.code, more: GATE.more || 0, lenIdx: r.lenIdx, top: (r.top == null ? CU.ALL_TOP : r.top) | CU.REASON_BIT, lenMs: Math.round(mins * 60000), seed: CU.hash(me().sid + '|' + r.code + '|' + now) & 0x7fffffff, t0: now, log: [], cur: null, end: null, ext: 0, extMs: 0, reloads: 0, papers: [] };
     save(); render();
   }
 
@@ -399,7 +405,7 @@
     var a = P.att;
     if (!a.cur) {
       if (a.log.length >= CU.MAX_ITEMS) { finish('max'); return null; }
-      if (CU.stable(a.log, a.top)) { finish('stable'); return null; }
+      if (!CU.noEarlyStop(a) && CU.stable(a.log, a.top)) { finish('stable'); return null; }
       var nx = CU.next(a.seed, a.log, a.lenMs < 30 * 60000 ? 1 : true, a.top);   // a short Check: one worked-out question at most
       a.cur = { i: nx.i, s: nx.s, d: nx.d, p: nx.paper, t0: Date.now(), part: 0, resp: [], f: 0, a: 0, b: 0, r: 0 };
       SFA.store.set(KEY, P);
@@ -457,14 +463,23 @@
     root.appendChild(el('section', { 'class': 'ck-item prob' }, kids));
 
     var figShown = false, widgets = [], active = null, allOk = true;
+    // a step-by-step explanation: the answers so far, read together as one explanation (no right/wrong shown)
+    var chainBox = it.chain ? el('div', { 'class': 'ck-chain', 'aria-live': 'polite' }, [el('b', { text: 'Your explanation so far' })]) : null;
+    if (chainBox) partsBox.appendChild(chainBox);
+    function chainAdd(k, r) {
+      if (!chainBox) return; var p = it.parts[k], line = el('div', { 'class': 'ck-cl' }, [el('span', { 'class': 'n', text: (k + 1) + '. ' })]);
+      if (p.kind === 'mc') line.appendChild(rich(p.opts[r], 'span'));
+      else if (p.kind === 'num') line.appendChild(rich(p.labs.map(function (L, j) { return L + ' ' + (r[j] || ''); }).join(', '), 'span'));
+      chainBox.appendChild(line);
+    }
     function showPart(k, restore) {
       // the figure is drawn once: inside the part that taps it, or above the parts when no part does
       var p = it.parts[k], embeds = !!it.fig && usesFig(p) && (p.kind === 'row' || it.fig.t === 'graph');
       if (it.fig && !figShown) { figShown = true; if (!embeds) figBox.appendChild(it.fig.t === 'graph' ? graph(it.fig) : rowsFig(it.fig, null).node); }
       var w = partWidget(p, embeds ? it.fig : null, function () { doSubmit(); });
-      if (it.parts.length > 1) w.node.insertBefore(el('div', { 'class': 'ck-pn', text: 'Part ' + (k + 1) + ' of ' + it.parts.length }), w.node.firstChild);
+      if (it.parts.length > 1) w.node.insertBefore(el('div', { 'class': 'ck-pn', text: (it.chain ? 'Step ' : 'Part ') + (k + 1) + ' of ' + it.parts.length }), w.node.firstChild);
       partsBox.appendChild(w.node); widgets[k] = w;
-      if (restore !== undefined) { w.set(restore); w.lock(); w.node.classList.add('done'); if (!CU.checkPart(p, restore)) allOk = false; }
+      if (restore !== undefined) { w.set(restore); w.lock(); w.node.classList.add('done'); if (!CU.checkPart(p, restore)) allOk = false; chainAdd(k, restore); }
       else { active = w; submit.textContent = k < it.parts.length - 1 ? 'Submit part ' + (k + 1) : 'Submit answer'; }
       return w;
     }
@@ -478,9 +493,11 @@
       if (!active) return;
       var r = active.get();
       if (r == null) { msg.textContent = 'Answer this part first' + (it.parts[c.part].kind === 'num' ? ' (fill in every box)' : '') + ', or choose "I don\'t know yet".'; return; }
+      var bad = unreadable(it.parts[c.part], r);
+      if (bad != null) { msg.textContent = 'I can\'t read "' + bad + '". Type a whole number, a fraction like −3/4, or a decimal like 1.5 (no spaces, no mixed numbers like 1 1/2). Then press Submit again.'; return; }
       msg.textContent = '';
       var p = it.parts[c.part]; if (!CU.checkPart(p, r)) allOk = false;
-      active.lock(); active.node.classList.add('done'); c.resp[c.part] = r; c.part++;
+      active.lock(); active.node.classList.add('done'); c.resp[c.part] = r; chainAdd(c.part, r); c.part++;
       if (c.part < it.parts.length) { SFA.store.set(KEY, P); active = null; var w = showPart(c.part); try { w.node.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } w.focus(); return; }
       done(allOk, false);
     }

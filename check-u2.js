@@ -38,6 +38,7 @@
   function fadd(a, b) { return F(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
   function fmul(a, b) { return F(a[0] * b[0], a[1] * b[1]); }
   function parse(s) {
+    if (/\d\s+[\d.\/]/.test(String(s == null ? '' : s))) return null;   // "1 1/2" or "3 4": unreadable, not 11/2 or 34
     s = String(s == null ? '' : s).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/^\+/, '').replace(/^\$/, '');
     if (!s) return null;
     var m = s.match(/^(-?)\(?(-?\d+)\)?\/\(?(-?\d+)\)?$/);
@@ -82,19 +83,22 @@
     { id: 'compute', short: 'Compute slope', name: 'Compute slope from tables, equations, graphs and ordered pairs', strand: 'C1 Concepts', skills: ['s1', 's2', 's3', 's4'] },
     { id: 'convert', short: 'Convert forms', name: 'Convert between standard form and slope-intercept form', strand: 'C1 Concepts', skills: ['f1', 'f2'] },
     { id: 'represent', short: 'Represent', name: 'Represent scenarios graphically, with equations and with words', strand: 'C3 Problem Solving', skills: ['b1', 'r1', 'r2', 'r3', 'r4'] },
-    { id: 'explain', short: 'Explain', name: 'Explain reasoning', strand: 'C2 Communicating', skills: ['e1', 'e2'] }
+    { id: 'explain', short: 'Explain', name: 'Explain reasoning', strand: 'C2 Communicating', skills: ['e1', 'e2', 'e3'] }
   ];
-  var NAMES = { s1: 'Slope from two points', s2: 'Slope from a table', s3: 'Slope from a graph', s4: 'Slope from an equation', f1: 'Standard form to slope-intercept form', f2: 'Slope-intercept form to standard form', b1: 'Find b and write the equation', r1: 'Model a story with an equation and solve', r2: 'Graph a line from its equation', r3: 'Inequalities: write, solve and graph', r4: 'Match words, tables, graphs and equations', e1: 'Explain what slope and y-intercept mean', e2: 'Find and fix the mistake' };
+  var NAMES = { s1: 'Slope from two points', s2: 'Slope from a table', s3: 'Slope from a graph', s4: 'Slope from an equation', f1: 'Standard form to slope-intercept form', f2: 'Slope-intercept form to standard form', b1: 'Find b and write the equation', r1: 'Model a story with an equation and solve', r2: 'Graph a line from its equation', r3: 'Inequalities: write, solve and graph', r4: 'Match words, tables, graphs and equations', e1: 'Explain what slope and y-intercept mean', e2: 'Find and fix the mistake', e3: 'Build an explanation step by step' };
   var SK = CU.SK = [], CRIT_OF = {};
   CRIT.forEach(function (c) { c.skills.forEach(function (id) { CRIT_OF[id] = c.id; SK.push({ id: id, name: (window.SFA_REVIEW && window.SFA_REVIEW.T && window.SFA_REVIEW.T[id] && window.SFA_REVIEW.T[id].name) || NAMES[id], crit: c.id }); }); });
   var IDS = CU.IDS = SK.map(function (s) { return s.id; });
   CU.LV = ['Not enough evidence', 'Limited', 'Emerging', 'Developed', 'Deep'];
   CU.DNAME = ['', 'Foundation', 'Emerging-level', 'Developed-level', 'Deep-level'];
   // the chance of a lucky right answer, by skill and question level (tap-to-choose questions can be guessed; typed and plotted ones can't)
-  var GUESS = CU.GUESS = { s1: [0, 0, 0, 0], s2: [0, 0, 0, 0], s3: [0, 0, 0, 0], s4: [0, 0, 0, 0], f1: [.25, 0, 0, .25], f2: [.25, .05, 0, 0], b1: [0, 0, 0, 0], r1: [.25, 0, 0, 0], r2: [0, 0, 0, 0], r3: [.25, .25, 0, .25], r4: [.25, .25, .25, .25], e1: [.25, .25, 0, .25], e2: [.33, .08, .08, 0] };
+  var GUESS = CU.GUESS = { s1: [0, 0, 0, 0], s2: [0, 0, 0, 0], s3: [0, 0, 0, 0], s4: [0, 0, 0, 0], f1: [.25, 0, 0, 0], f2: [.25, .05, 0, 0], b1: [0, 0, 0, 0], r1: [.25, 0, 0, 0], r2: [0, 0, 0, 0], r3: [.25, .25, 0, .25], r4: [.25, .25, .25, .25], e1: [.25, .25, 0, 0], e2: [.33, .08, 0, 0], e3: [.11, .03, 0, 0] };
   /* topics the teacher can leave out of a Check (the start code carries the choice, so no server change): a bit each.
      top = which optional topics are IN. Attempts from before this switch have no top: everything was in. */
-  var TOPICS = CU.TOPICS = [{ bit: 1, id: 'ineq', name: 'Inequalities', skills: ['r3'] }];
+  // bit 2: the step-by-step reasoning questions (e3). The student page always switches it on for a new attempt, so
+  // attempts from before it existed (no bit 2) are read exactly as they were.
+  var TOPICS = CU.TOPICS = [{ bit: 1, id: 'ineq', name: 'Inequalities', skills: ['r3'] }, { bit: 2, id: 'reason', name: 'Step-by-step reasoning', skills: ['e3'] }];
+  CU.REASON_BIT = 2;
   CU.ALL_TOP = 1;
   function offFor(top) { var o = {}; if (top == null) return o; TOPICS.forEach(function (t) { if (!(top & t.bit)) t.skills.forEach(function (id) { o[id] = 1; }); }); return o; }
   CU.uses = function (id, top) { return !offFor(top)[id]; };
@@ -190,7 +194,7 @@
   G.s1 = function (R, d) {
     var dx, dy, x1, y1, x2, y2, m;
     if (d === 4 && R.f() < .5) {   // plot one more point on the line through two given points (empty grid)
-      m = frac(R, [1, 2, 3], 3); var k = R.pick([1, 2]), s = seg(R, m[1] * k, m[0] * k, 6); if (!s) return null;
+      m = frac(R, [2, 3], 3); var k = R.pick([1, 2]), s = seg(R, m[1] * k, m[0] * k, 6); if (!s) return null;
       x1 = s.x; y1 = s.y; x2 = x1 + m[1] * k; y2 = y1 + m[0] * k;
       var L = through(x1, y1, x2, y2), key = null, xx;
       for (xx = -8; xx <= 8 && !key; xx++) { var yy = yOn(L, xx); if (yy[1] === 1 && Math.abs(yy[0]) <= 8 && xx !== x1 && xx !== x2) key = { x: xx, y: yy[0] }; }
@@ -265,7 +269,7 @@
         work: ['Slope ' + fs(m) + ' means ' + (m[0] > 0 ? 'up ' : 'down ') + Math.abs(m[0]) + ' for every ' + m[1] + ' to the right. From A ' + pt(A.x, A.y) + ' that lands on ' + pt(A.x + m[1], A.y + m[0]) + ' (any point on that line works).'] };
     }
     if (d === 1) { m = F(R.i(1, 3)); k = R.pick([1, 2]); }
-    else if (d === 2) { m = R.f() < .5 ? F(-R.i(1, 3)) : F(1, R.pick([2, 3])); k = R.pick([1, 2]); }
+    else if (d === 2) { m = F(R.pick([-3, -2, -1, 2, 3, 4])); k = R.pick([1, 2]); }   // Emerging: whole-number slopes, incl. negative
     else if (d === 3) { m = frac(R, [2, 3, 4, 5], 5); k = R.pick([1, 2]); }
     else { m = frac(R, [2, 3, 4], 5); k = 1; }
     s = seg(R, m[1] * k, m[0] * k); if (!s) { k = 1; s = seg(R, m[1], m[0]); } if (!s) return null;
@@ -331,9 +335,7 @@
     var work = ['Subtract ' + A + 'x: ' + co(B, 'y', true) + ' = ' + co(-A, 'x', true) + co(C, '', false) + '. Divide every term by ' + ng(B) + ': ' + lineEq(m, b)];
     if (d === 4) {
       var shown = R.f() < .5 ? co(A, 'x', true) + co(B, 'y', false) + co(-C, '', false) + ' = 0' : co(A, 'x', true) + ' = ' + (co(-B, 'y', true) + co(C, '', false));
-      var p4 = mcPart(R, 'Which equation is the same line in slope-intercept form?', [eqOpt(m, b, m, b), eqOpt(F(A, B), b, m, b), eqOpt(m, F(C), m, b), eqOpt(m, F(-C, B), m, b), eqOpt(F(-B, A), b, m, b), eqOpt(F(A, B), F(-C, B), m, b)]);
-      if (!p4) return null;
-      return { stem: 'A line is written as ' + I(shown) + '.', fig: null, exp: 120, parts: [p4], verify: function () { return stdIs(A, B, C, m, b); }, work: ['Rearrange to ' + stdEq(A, B, C) + '. ' + work[0]] };
+      return { stem: 'A line is written as ' + I(shown) + '. Write it in slope-intercept form, ' + I('y = mx + b') + '.', fig: null, exp: 130, parts: [numPart('Type the slope and the y-intercept.', ['m =', 'b ='], [m, b])], verify: function () { return stdIs(A, B, C, m, b); }, work: ['Rearrange to ' + stdEq(A, B, C) + '. ' + work[0]] };
     }
     return { stem: 'Write ' + I(stdEq(A, B, C)) + ' in slope-intercept form, ' + I('y = mx + b') + '.', fig: null, exp: d === 2 ? 75 : 100,
       parts: [numPart('Type the slope and the y-intercept.', ['m =', 'b ='], [m, b])], verify: function () { return stdIs(A, B, C, m, b); }, work: work };
@@ -349,15 +351,24 @@
       return { stem: 'A line is written in slope-intercept form: ' + I(lineEq(m, b)) + '.', fig: null, exp: 50, parts: [p1],
         verify: function () { return stdIs(A, B, C, m, b); }, work: ['Move the x-term to the left (and make A positive): ' + stdEq(A, B, C)] };
     }
-    if (d === 2) {   // put a correct derivation back in order
+    if (d === 2) {   // choose each step of the conversion, then finish it (typed)
       q = R.pick([2, 3, 4]); do p = R.i(1, 5); while (gcd(p, q) !== 1); var bi = R.nz(-5, 5); m = F(p, q); b = F(bi);
-      var steps = [lineEq(m, b), q + 'y = ' + co(p, 'x', true) + co(q * bi, '', false), co(-p, 'x', true) + ' + ' + q + 'y = ' + ng(q * bi), stdEq(p, -q, -q * bi)];
-      var order = R.shuffle([0, 1, 2, 3]); if (order.join() === '0,1,2,3') order = [2, 0, 3, 1];
-      var ans = [0, 1, 2, 3].map(function (s) { return order.indexOf(s); });
-      return { stem: 'Marta rewrote a line from slope-intercept form into standard form, ' + I('Ax + By = C') + '. Her four lines of working got mixed up.', fig: null, exp: 100,
-        parts: [{ kind: 'order', q: 'Put the lines in order, from her FIRST line (top) to her LAST line (bottom). Use the arrows.', lines: order.map(function (s) { return steps[s]; }), ans: ans }],
-        verify: function () { return stdIs(-p, q, q * bi, m, b) && stdIs(p, -q, -q * bi, m, b) && ans.map(function (i) { return order[i]; }).join() === '0,1,2,3'; },
-        work: ['Start: ' + steps[0] + '. Multiply every term by ' + q + ': ' + steps[1] + '. Move the x-term left: ' + steps[2] + '. Multiply by −1 so A is positive: ' + steps[3] + '.'] };
+      var s1 = mcPart(R, 'Step 1 · What should Marta do first to clear the fraction?', [
+        { t: 'Multiply every term by ' + I(String(q)) + '.', ok: true },
+        { t: 'Multiply only the x-term by ' + I(String(q)) + '.', ok: false },
+        { t: 'Multiply only the y-term by ' + I(String(q)) + '.', ok: false },
+        { t: 'Divide every term by ' + I(String(q)) + '.', ok: false }]);
+      var s2 = mcPart(R, 'Step 2 · Which line does she get?', [
+        { t: I(q + 'y = ' + co(p, 'x', true) + co(q * bi, '', false)), ok: true },
+        { t: I(q + 'y = ' + co(p, 'x', true) + co(bi, '', false)), ok: false },
+        { t: I('y = ' + co(p, 'x', true) + co(q * bi, '', false)), ok: false },
+        { t: I(q + 'y = ' + co(p * q, 'x', true) + co(q * bi, '', false)), ok: false }]);
+      if (!s1 || !s2) return null;
+      A = -p; B = q; C = q * bi; norm(); var A2 = A, B2 = B, C2 = C;
+      return { stem: 'Marta is rewriting ' + I(lineEq(m, b)) + ' in standard form, ' + I('Ax + By = C') + ', with whole numbers and A positive.', fig: null, exp: 110,
+        parts: [s1, s2, numPart('Step 3 · Finish it: type A, B and C (whole numbers, A positive).', ['A =', 'B =', 'C ='], [F(A2), F(B2), F(C2)], function (v) { if (v.some(function (f) { return f[1] !== 1; }) || v[0][0] <= 0) return false; var kk = v[0][0] / A2; return v[1][0] === kk * B2 && v[2][0] === kk * C2; })],
+        verify: function () { return stdIs(A2, B2, C2, m, b) && A2 > 0; },
+        work: ['Multiply every term by ' + q + ': ' + q + 'y = ' + co(p, 'x', true) + co(q * bi, '', false) + '. Move the x-term left and make A positive: ' + stdEq(A2, B2, C2) + '.'] };
     }
     if (d === 3) { m = frac(R, [2, 3, 4, 5], 5); b = F(R.i(-6, 6)); A = -m[0]; B = m[1]; C = b[0] * m[1]; }
     else { m = frac(R, [2, 3, 4], 5); var s; do { s = R.pick([2, 3, 5]); } while (s === m[1]); var r; do r = R.nz(-7, 7); while (gcd(r, s) !== 1); b = F(r, s); var Lc = m[1] * s / gcd(m[1], s); A = -m[0] * Lc / m[1]; B = Lc; C = r * Lc / s; }
@@ -511,7 +522,9 @@
     m = R.f() < .5 ? F(R.nz(-3, 3)) : frac(R, [2, 3], 3); b = F(R.nz(-4, 4));
     if (Math.abs(b[0] + m[0]) > 7) return null;
     var B = m[1] * (m[0] > 0 ? -1 : 1), A = -m[0] * B / m[1], C = b[0] * B;
-    p = mcPart(R, 'Which equation matches the graph?', [stdOpt(A, B, C, m, b), stdOpt(A, -B, C, m, b), stdOpt(A, B, -C, m, b), stdOpt(Math.abs(B), A * (B < 0 ? -1 : 1), C, m, b), eqOpt(F(-m[0], m[1]), b, m, b)]);
+    var stdThrough = function (mm) { var BB = mm[1], AA = -mm[0], CC = b[0] * mm[1]; if (AA < 0 || (AA === 0 && BB < 0)) { AA = -AA; BB = -BB; CC = -CC; } return stdOpt(AA, BB, CC, m, b); };
+    // wrong options share the y-intercept: the slope negated, flipped (run over rise), both, doubled, halved
+    p = mcPart(R, 'Which equation matches the graph?', [stdOpt(A, B, C, m, b), stdThrough(F(-m[0], m[1])), stdThrough(F(m[1], m[0])), stdThrough(F(-m[1], m[0])), stdThrough(F(2 * m[0], m[1])), stdThrough(F(m[0], 2 * m[1]))]);
     if (!p) return null;
     return { stem: 'A line is drawn on the grid.', fig: { t: 'graph', lines: [{ m: m, b: b }], pts: [{ x: 0, y: b[0] }, { x: m[1], y: b[0] + m[0] }] }, exp: 130, parts: [p],
       verify: function () { return stdIs(A, B, C, m, b) && A > 0; }, work: ['From the graph m = ' + fs(m) + ' and b = ' + fs(b) + ', so ' + lineEq(m, b) + ', which rearranges to ' + stdEq(A, B, C)] };
@@ -522,15 +535,15 @@
     if (d === 4) {   // compare two models
       var m1 = R.pick([10, 15, 20]), dm = R.pick([5, 10]), xs = R.i(2, 8), db = dm * xs, b2 = R.pick([10, 20, 30]), b1 = b2 + db, m2 = m1 + dm, wrongX = xs + R.pick([1, 2, -1]);
       if (wrongX < 1) wrongX = xs + 2;
-      p = mcPart(R, 'Which statement is true?', [
-        { t: 'Gym B starts ' + I('$' + db) + ' cheaper but costs ' + I('$' + dm) + ' more each month, so the two gyms cost the same after ' + I(xs + ' months') + '.', ok: b1 + m1 * xs === b2 + m2 * xs },
-        { t: 'Gym B starts ' + I('$' + db) + ' cheaper but costs ' + I('$' + dm) + ' more each month, so the two gyms cost the same after ' + I(wrongX + ' months') + '.', ok: b1 + m1 * wrongX === b2 + m2 * wrongX },
-        { t: 'Gym B is always cheaper, because its sign-up fee is lower.', ok: false },
-        { t: 'Gym A is always cheaper, because its monthly price is lower.', ok: false }
+      p = mcPart(R, 'After that, which gym is cheaper, and why?', [
+        { t: 'Gym A, because its lower monthly price has made up the ' + I('$' + db) + ' difference in sign-up fees.', ok: true },
+        { t: 'Gym B, because its sign-up fee is lower.', ok: false },
+        { t: 'Gym B, because it costs ' + I('$' + dm) + ' more each month.', ok: false },
+        { t: 'Neither: they cost the same from then on.', ok: false }
       ]);
       if (!p) return null;
-      return { stem: 'Two climbing gyms each charge a sign-up fee plus a monthly price. x is the number of months and y is the total cost in dollars. Gym A: ' + I(lineEq(m1, b1)) + '. Gym B: ' + I(lineEq(m2, b2)) + '.', fig: null, exp: 150, parts: [p],
-        verify: function () { return b1 + m1 * xs === b2 + m2 * xs && b2 < b1 && m2 > m1; },
+      return { stem: 'Two climbing gyms each charge a sign-up fee plus a monthly price. x is the number of months and y is the total cost in dollars. Gym A: ' + I(lineEq(m1, b1)) + '. Gym B: ' + I(lineEq(m2, b2)) + '.', fig: null, exp: 150, parts: [numPart('After how many months do the two gyms cost the same?', ['months ='], [F(xs)]), p],
+        verify: function () { return b1 + m1 * xs === b2 + m2 * xs && b2 < b1 && m2 > m1 && wrongX !== xs; },
         work: ['Fees differ by ' + db + ', monthly prices by ' + dm + ': ' + db + ' ÷ ' + dm + ' = ' + xs + ' months to catch up. Before that B is cheaper, after that A is.'] };
     }
     s = story(R, d === 3 ? -1 : 0); c = s.c; up = c.dir > 0; eq = lineEq(F(s.m), F(s.S));
@@ -567,11 +580,17 @@
     flip: 'He divided the change in x by the change in y. Slope is change in y ÷ change in x.',
     neg: 'He subtracted a negative number wrongly. Subtracting a negative means adding.',
     order: 'He subtracted the x-values in the opposite order from the y-values.',
+    sum: 'He added the two x-values instead of subtracting them.',
+    mult: 'He multiplied the change in y by the change in x instead of dividing.',
     part: 'He divided only the x-term. Every term, including the constant, must be divided.',
-    sign: 'When he moved the x-term to the other side he did not change its sign.'
+    sign: 'When he moved the x-term to the other side he did not change its sign.',
+    mul: 'He multiplied by the number in front of y instead of dividing by it.',
+    swap: 'He mixed up the slope and the y-intercept in the last line.'
   };
+  // wrong reasons are drawn only from the same kind of problem, so each one is worth considering
+  var FAMILY = { flip: 'slope', neg: 'slope', order: 'slope', sum: 'slope', mult: 'slope', part: 'rearr', sign: 'rearr', mul: 'rearr', swap: 'rearr' };
   G.e2 = function (R, d) {
-    var kind = d === 1 ? 'flip' : d === 2 ? R.pick(['neg', 'order']) : d === 3 ? R.pick(['part', 'sign']) : R.pick(['neg', 'order', 'part', 'sign']);
+    var kind = d === 1 ? R.pick(['flip', 'order']) : d === 2 ? R.pick(['neg', 'order', 'flip']) : d === 3 ? R.pick(['part', 'sign']) : R.pick(['neg', 'order', 'part', 'sign']);
     var lines, wrong, fix, lab, stem, x1, y1, x2, y2, dx, dy, tries = 0;
     if (kind === 'flip' || kind === 'neg' || kind === 'order') {
       do { x1 = R.i(-5, 3); x2 = x1 + R.i(1, 5); y1 = kind === 'neg' ? R.i(-7, -1) : R.i(-6, 6); y2 = R.i(-6, 7); dy = y2 - y1; dx = x2 - x1; } while ((!dy || Math.abs(dy) === Math.abs(dx) || (kind === 'neg' && !(y2 + y1))) && ++tries < 60);
@@ -589,15 +608,87 @@
       else { lines = [{ t: B + 'y = ' + co(A, 'x', true) + co(C, '', false), claim: F(A), truth: F(-A) }, { t: 'y = ' + co(F(A, B), 'x', true) + co(F(C, B), '', false), claim: F(A, B), truth: F(A, B) }, { t: 'So m = ' + fs(F(A, B)) + ' and b = ' + fs(F(C, B)), claim: F(A, B), truth: F(A, B) }]; wrong = 0; fix = F(-A, B); lab = 'm ='; }
     }
     var parts = [{ kind: 'row', q: 'Tap the line of working where the mistake FIRST happens.', ans: wrong, n: 3 }];
-    if (d === 2 || d === 3) {
-      var others = R.shuffle(Object.keys(REASONS).filter(function (k) { return k !== kind; })).slice(0, 3);
+    if (d >= 2) {
+      var others = R.shuffle(Object.keys(REASONS).filter(function (k) { return k !== kind && FAMILY[k] === FAMILY[kind]; })).slice(0, 3);
       var why = mcPart(R, 'What went wrong?', [{ t: REASONS[kind], ok: true }].concat(others.map(function (k) { return { t: REASONS[k], ok: false }; })));
       parts.push(why);
     }
-    if (d === 4) parts.push(numPart(lab === 'b =' ? 'What is the correct y-intercept?' : 'What is the correct slope?', [lab], [fix]));
-    return { stem: stem, fig: { t: 'work', lines: lines.map(function (l) { return l.t; }) }, exp: [0, 60, 90, 100, 130][d], parts: parts,
+    if (d >= 3) parts.push(numPart(lab === 'b =' ? 'What is the correct y-intercept?' : 'What is the correct slope?', [lab], [fix]));
+    return { stem: stem, fig: { t: 'work', lines: lines.map(function (l) { return l.t; }) }, exp: [0, 60, 90, 120, 140][d], parts: parts,
       verify: function () { var first = -1, n = 0; lines.forEach(function (l, i) { if (!feq(l.claim, l.truth)) { n++; if (first < 0) first = i; } }); return n === 1 && first === wrong && !feq(fix, lines[2].claim); },
       work: ['Line ' + (wrong + 1) + ' is wrong. ' + REASONS[kind] + ' Correct ' + lab + ' ' + fs(fix)] };
+  };
+
+
+  /* e3: build an explanation, one step at a time. Each step is shown after the one before is submitted (the test shows
+     parts in turn), so the student builds the argument: a claim, the evidence for it, the reasoning or a calculation,
+     and a check that the answer makes sense. The question counts as right only when every step is right. */
+  G.e3 = function (R, d) {
+    var s, c, eq, parts, stem, N, v, p1, p2, p3, p4;
+    if (d === 4) {   // judge a claim about two models: who catches up, when, and what happens after
+      var R1 = R.pick([15, 20, 25]), dd = R.pick([5, 10]), R2 = R1 - dd, w = R.i(3, 8), g = dd * w, S1 = R.pick([20, 30, 40, 50, 60]), S2 = S1 + g;
+      stem = 'Lena has ' + I('$' + S1) + ' and saves ' + I('$' + R1) + ' every week. Omar has ' + I('$' + S2) + ' and saves ' + I('$' + R2) + ' every week. Omar says: "I will always have more money than Lena, because I started with more." Build your answer step by step.';
+      p1 = mcPart(R, 'Step 1 · Claim: is Omar right?', [{ t: 'No: Lena catches up and then passes him.', ok: true }, { t: 'Yes: he started with more, so he stays ahead.', ok: false }, { t: 'Yes: they both save every week, so the gap stays the same.', ok: false }]);
+      p2 = mcPart(R, 'Step 2 · Evidence: which fact decides it?', [
+        { t: 'Lena saves ' + I('$' + dd) + ' more each week, so the ' + I('$' + g) + ' gap shrinks by ' + I('$' + dd) + ' every week.', ok: true },
+        { t: 'Omar started with ' + I('$' + g) + ' more, so Lena can never close the gap.', ok: false },
+        { t: 'Both save money every week, so the gap stays ' + I('$' + g) + '.', ok: false },
+        { t: 'Lena saves ' + I('$' + R1) + ' each week, so after one week she has ' + I('$' + R1) + ' more than Omar.', ok: false }]);
+      p3 = numPart('Step 3 · Reasoning: after how many weeks will they have the same amount?', ['weeks ='], [F(w)]);
+      p4 = mcPart(R, 'Step 4 · Conclusion: what happens after that?', [{ t: 'Lena has more, and the gap grows by ' + I('$' + dd) + ' every week.', ok: true }, { t: 'Omar is ahead again.', ok: false }, { t: 'They stay equal from then on.', ok: false }, { t: 'Lena has more, but the gap stays the same.', ok: false }]);
+      parts = [p1, p2, p3, p4]; if (parts.some(function (x) { return !x; })) return null;
+      return { stem: stem, fig: null, exp: 170, parts: parts, chain: 1,
+        verify: function () { return S1 + R1 * w === S2 + R2 * w && R2 > 0 && S2 > S1; },
+        work: ['No. The gap is $' + g + ' and Lena closes it by $' + dd + ' a week: ' + g + ' ÷ ' + dd + ' = ' + w + ' weeks. After that Lena is ahead and pulls away by $' + dd + ' a week.'] };
+    }
+    s = story(R, d === 3 ? -1 : 0); c = s.c; eq = lineEq(F(s.m), F(s.S));
+    if (s.S === s.R) return null;
+    var setup = s.text + ' The equation ' + I(eq) + ' models it, where x is the number of ' + c.xs + ' and y is the ' + c.y + '.';
+    if (d === 1) {   // judge a claim about the starting value, then give the reason
+      stem = setup + ' Sam says: "The ' + I(String(s.S)) + ' means the ' + c.y + ' changes by ' + I(s.val(s.S)) + ' every ' + c.x + '." Build your answer step by step.';
+      p1 = mcPart(R, 'Step 1 · Claim: is Sam right?', [{ t: 'No, Sam is not right.', ok: true }, { t: 'Yes, Sam is right.', ok: false }, { t: 'It depends on how many ' + c.xs + ' have gone by.', ok: false }]);
+      p2 = mcPart(R, 'Step 2 · Evidence: which reason shows it?', [
+        { t: 'The ' + I(String(s.S)) + ' is the value of y when x = 0: the starting ' + c.y + '.', ok: true },
+        { t: 'The ' + I(String(s.S)) + ' is the number multiplied by x, so it is the change every ' + c.x + '.', ok: false },
+        { t: 'The ' + I(String(s.S)) + ' is the biggest number in the equation, so it must be the change.', ok: false }]);
+      parts = [p1, p2];
+    } else if (d === 2) {   // what the slope means, the evidence in the equation, and what follows
+      var k = R.i(2, 4), up = c.dir > 0, dir = up ? 'goes up' : 'goes down', odir = up ? 'goes down' : 'goes up';
+      stem = setup + ' Build an explanation of what the slope means, one step at a time.';
+      p1 = mcPart(R, 'Step 1 · Claim: what does the slope tell you?', [
+        { t: 'The ' + c.y + ' ' + dir + ' by ' + I(s.val(s.R)) + ' every ' + c.x + '.', ok: true },
+        { t: 'The ' + c.y + ' starts at ' + I(s.val(s.R)) + '.', ok: false },
+        { t: 'The ' + c.y + ' ' + odir + ' by ' + I(s.val(s.R)) + ' every ' + c.x + '.', ok: false },
+        { t: 'After ' + I(String(s.R)) + ' ' + c.xs + ', the ' + c.y + ' is ' + I(s.val(s.S)) + '.', ok: false }]);
+      p2 = mcPart(R, 'Step 2 · Evidence: which part of the equation shows this?', [
+        { t: 'The ' + I(ng(s.m)) + ', the number multiplied by x.', ok: true },
+        { t: 'The ' + I(String(s.S)) + ', the number on its own.', ok: false },
+        { t: 'The y on the left side of the equation.', ok: false }]);
+      p3 = mcPart(R, 'Step 3 · So: over ' + I(k + ' more ' + c.xs) + ', how does the ' + c.y + ' change?', [
+        { t: 'It ' + dir + ' by ' + I(s.val(s.R * k)) + '.', ok: true },
+        { t: 'It ' + dir + ' by ' + I(s.val(s.R)) + '.', ok: false },
+        { t: 'It ' + odir + ' by ' + I(s.val(s.R * k)) + '.', ok: false },
+        { t: 'It ' + dir + ' by ' + I(s.val(s.S + s.R * k)) + '.', ok: false }]);
+      parts = [p1, p2, p3];
+    } else {   // d 3: find the error in someone's prediction, correct it, and check it makes sense
+      N = R.i(3, Math.min(9, Math.floor((s.S - 1) / s.R))); if (!(N >= 3) || s.R < 2) return null;
+      v = s.S - s.R * N;
+      var kind = R.pick(['one', 'add', 'few']), claim = kind === 'one' ? s.S - N : kind === 'add' ? s.S + s.R * N : s.S - s.R * (N - 1);
+      var RS = { one: 'Kai took away 1 ' + (c.unit === 'litres' ? 'litre' : c.unit) + ' each ' + c.x + ' instead of ' + I(s.val(s.R)) + '.', add: 'Kai added ' + I(s.val(s.R)) + ' each ' + c.x + ' instead of taking it away.', few: 'Kai took away ' + I(s.val(s.R)) + ' one time too few.', start: 'Kai used the wrong starting ' + c.y + '.' };
+      stem = setup + ' Kai says that after ' + I(N + ' ' + c.xs) + ', the ' + c.y + ' will be ' + I(s.val(claim)) + '. Check Kai\'s thinking step by step.';
+      p1 = mcPart(R, 'Step 1 · Claim: is Kai right?', [{ t: 'No, Kai is not right.', ok: true }, { t: 'Yes, Kai is right.', ok: false }, { t: 'You can\'t tell without a graph.', ok: false }]);
+      p2 = mcPart(R, 'Step 2 · Evidence: what did Kai do?', ['one', 'add', 'few', 'start'].map(function (x) { return { t: RS[x], ok: x === kind }; }));
+      p3 = numPart('Step 3 · Reasoning: what is the correct ' + c.y + ' after ' + I(N + ' ' + c.xs) + '? Number only.', ['y ='], [F(v)]);
+      p4 = mcPart(R, 'Step 4 · Check: why does your answer make sense?', [
+        { t: 'It is ' + I(s.val(s.R * N)) + ' less than the start, because it drops ' + I(s.val(s.R)) + ' every ' + c.x + ' for ' + I(N + ' ' + c.xs) + '.', ok: true },
+        { t: 'It is more than the start, because time has gone by.', ok: false },
+        { t: 'It is ' + I(s.val(N)) + ' less than the start, because ' + I(N + ' ' + c.xs) + ' have gone by.', ok: false }]);
+      parts = [p1, p2, p3, p4];
+    }
+    if (parts.some(function (x) { return !x; })) return null;
+    return { stem: stem, fig: null, exp: [0, 60, 100, 150][d], parts: parts, chain: 1,
+      verify: function () { return s.S !== s.R && s.m === c.dir * s.R && (d !== 3 || (v === s.S + s.m * N && v > 0 && claim !== v)); },
+      work: [d === 1 ? 'Sam is not right: ' + s.S + ' is the y-intercept, the ' + c.y + ' when x = 0. The change every ' + c.x + ' is the slope, ' + ng(s.m) + '.' : d === 2 ? 'The slope ' + ng(s.m) + ' (the number multiplied by x) means the ' + c.y + ' changes by ' + s.val(s.R) + ' every ' + c.x + ', so over ' + k + ' ' + c.xs + ' it changes by ' + s.val(s.R * k) + '.' : 'Kai is not right. ' + s.S + ' − ' + s.R + ' × ' + N + ' = ' + v + '.'] };
   };
 
   /* ---------------- making one verified question ----------------
@@ -687,9 +778,14 @@
   // one round visits all thirteen skills, mixed so the four criteria take turns
   function order(seed, round, top) {
     var R = rng(hash(seed + '|round|' + round)), slots = [], off = offFor(top);
-    CRIT.forEach(function (c) { var ids = R.shuffle(c.skills), n = ids.length; ids.forEach(function (id, k) { slots.push({ id: id, at: (k + .5) / n + (R.f() - .5) * .04 }); }); });
+    CRIT.forEach(function (c) {
+      var ids = R.shuffle(c.skills.filter(function (id) { return !off[id]; }));
+      if (c.id === 'convert') ids = ids.concat(R.shuffle(ids));   // Convert has only two skills: each comes twice a round
+      if (c.id === 'explain' && ids.indexOf('e3') >= 0) { ids = ids.filter(function (x) { return x !== 'e3'; }); ids.splice(R.i(0, 1), 0, 'e3'); ids.push('e3'); }   // step-by-step reasoning twice a round, once early and once last
+      var n = ids.length; ids.forEach(function (id, k) { slots.push({ id: id, at: (k + .5) / n + (R.f() - .5) * .04 }); });
+    });
     slots.sort(function (a, b) { return a.at - b.at; });
-    return slots.map(function (s) { return s.id; }).filter(function (id) { return !off[id]; });   // the same draws either way, so attempts already under way don't change
+    return slots.map(function (s) { return s.id; });
   }
   CU.order = order;
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -703,7 +799,7 @@
   CU.MAX_ITEMS = 40;
   // the next question: { i, s (skill), d (level), paper }
   CU.next = function (seed, log, canPaper, top) {
-    var i = log.length, sk, act = CU.active(top), N = act.length;
+    var i = log.length, sk, act = CU.active(top), N = order(seed, 0, top).length;   // a round: every skill once, Convert's twice
     if (i < 2 * N) sk = order(seed, Math.floor(i / N), top)[i % N];
     else {
       var sc = score(log), best = -1, R = rng(hash(seed + '|pick|' + i)), lastS = log[i - 1].s;
@@ -765,6 +861,8 @@
     return { lo: lo, hi: hi, text: lo === hi ? CU.LV[lo] : CU.LV[lo] + ' to ' + CU.LV[hi] };
   };
   CU.spanText = function (o) { var s = CU.span(o); return s ? s.text : CU.LV[0]; };
+  // a 45-minute Check (the summative) always runs to time: no early stop when the results look settled
+  CU.noEarlyStop = function (att) { return (LENS[att.lenIdx] || 35) >= 45 && att.code !== 'PRACT'; };
   CU.isShort = function (att) { return (LENS[att.lenIdx] || 35) <= 20 || (att.log || []).length < 12; };
   CU.explain = function (sc, log) {
     if (!log || !log.length) return '';
@@ -781,7 +879,7 @@
   // "stable": two full rounds answered, and the overall estimate and every criterion estimate have settled
   CU.STABLE = { min: 26, se: 0.36, critSe: 0.72 };
   CU.stable = function (log, top) {
-    if (log.length < CU.STABLE.min - 2 * (IDS.length - CU.active(top).length)) return false;
+    if (log.length < 2 * order(0, 0, top).length) return false;   // two full rounds (Convert, and the reasoning questions, come twice a round)
     var s = score(log); if (s.se > CU.STABLE.se) return false;
     return CRIT.every(function (c) { return s.crit[c.id].se <= CU.STABLE.critSe; });
   };
@@ -895,6 +993,14 @@
       next: ['Check each line of working on its own. Watch for subtracting a negative (3 − (−2) = 5, not 1) and for subtracting the x-values in a different order from the y-values.',
       'When an equation is rearranged, check that EVERY term was divided, and that a term changed sign when it moved to the other side.',
       'Once you find the mistake, redo that step correctly and carry on to the right answer.',
+      STRETCH] },
+    e3: { can: ['You are starting to judge a claim about what a number in a model means and give a reason.',
+      'You can explain what a slope means, point to the evidence in the equation, and say what follows from it.',
+      'You can find the error in someone else\'s prediction, correct it, and check that your answer makes sense.',
+      'You can judge a claim about two models: say who catches up, when, and what happens after, with the evidence.'],
+      next: ['Build an explanation in steps: say if the claim is right, then give the reason. The number on its own is the start (x = 0); the number multiplied by x is the change each time.',
+      'Back up every claim with evidence: name the number in the equation that shows it, then say what it means over several steps (3 more weeks at $5 a week is $15).',
+      'When you check someone\'s working, redo it yourself first (start − rate × time), then compare: did they use the right rate, the right sign, the right number of steps? Finish by checking your answer makes sense.',
       STRETCH] }
   };
   // One entry per skill: { id, name, crit, level (0-4), n, right, can, next, sure }.
@@ -1019,7 +1125,7 @@
     o = o || {}; var R = rng(hash(seed + '|sim')), log = [], t = 0, lim = (o.mins || 35) * 60, why = 'time', papers = [];
     while (true) {
       if (log.length >= CU.MAX_ITEMS) { why = 'max'; break; }
-      if (CU.stable(log, o.top)) { why = 'stable'; break; }
+      if ((o.mins || 35) < 45 && CU.stable(log, o.top)) { why = 'stable'; break; }
       var nx = CU.next(seed, log, o.paper, o.top), it = nx.paper ? CU.paper(nx.s, nx.d, seed) : CU.make(nx.s, nx.d, seed + '|' + nx.i);
       if (!it) { if (nx.paper) { it = CU.make(nx.s, nx.d, seed + '|' + nx.i); nx.paper = 0; } if (!it) throw new Error('no item for ' + nx.s + ' level ' + nx.d); }
       var p = pRight(ability(nx.s), nx.d, nx.paper ? 0 : it.c), ok = R.f() < p ? 1 : 0;
