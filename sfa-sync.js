@@ -107,7 +107,8 @@
   });
 
   /* ---------- sign in / out ---------- */
-  function hasLocal() { for (var i = 1; i <= 30; i++) { var P = SFA.store.get('g' + i, null); if (P && P.done && Object.keys(P.done).length) return true; } return false; }
+  // any game, review or pathway progress on this computer that isn't saved to anyone yet (games: finished levels; the Unit 2 Review: skills practised)
+  function hasLocal() { for (var i = 1; i <= 99; i++) { var P = SFA.store.get('g' + i, null); if (P && ((P.done && Object.keys(P.done).length) || (P.t && Object.keys(P.t).length))) return true; } return false; }
   function adopt(student, games, sums) {
     var prevSid = SFA.store.get('sync.sid', null);
     var c = cred();
