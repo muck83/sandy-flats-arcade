@@ -216,7 +216,8 @@ body.hide .nmv{filter:blur(6px)}
      The engine's criterion level rests on the steps a student gets right reliably, so missing easy steps pulls it down even
      after harder questions were right. A Summative Check reports a best fit of everything shown, strand by strand:
        1. start from the engine's level for the strand;
-       2. at least 1/3 of the strand right: raise to the hardest question right in the strand ("top L"), at most one level up;
+       2. at least 1/3 of the strand right: raise to the hardest question right in the strand ("top L"), at most one level up,
+          and only with 2 or more right answers at the new level or harder (one lucky answer never moves a grade);
        3. 0 right in the strand (3+ questions): Limited;
        4. fewer than 3 questions in the strand: the overall level, down one if none were right, up one if 2 or more were all
           right ("estimated");
@@ -245,7 +246,12 @@ body.hide .nmv{filter:blur(6px)}
         if (e.n && !e.right) { lv = Math.max(1, lv - 1); rule += ', down one (none right)'; }
         else if (e.n >= 2 && e.right === e.n) { lv = Math.min(4, lv + 1); rule += ', up one (all ' + e.n + ' right)'; }
       } else if (!e.right) { lv = 1; rule = '0 of ' + e.n + ' right: Limited'; }
-      else if (e.right * 3 >= e.n && top > e.level) { lv = Math.min(top, e.level + 1); rule = 'Best fit: ' + e.right + ' of ' + e.n + ' right (1/3 or more) with the hardest right at L' + top + (top > e.level + 1 ? ' (raised one level, the most allowed)' : '') + ': engine ' + LV[e.level] + ' → ' + LV[lv]; }
+      else if (e.right * 3 >= e.n && top > e.level) {
+        // a raise needs 2 right answers at the new level or harder, so one lucky answer never moves a grade
+        var to = Math.min(top, e.level + 1), hi = its.filter(function (x) { return x.ok && x.d >= to; }).length;
+        if (hi >= 2) { lv = to; rule = 'Best fit: ' + e.right + ' of ' + e.n + ' right (1/3 or more), ' + hi + ' of them at L' + to + ' or harder (hardest L' + top + ')' + (top > to ? ', raised one level, the most allowed' : '') + ': engine ' + LV[e.level] + ' → ' + LV[lv]; }
+        else { lv = e.level; rule = 'Engine level kept: only 1 right answer at L' + to + ' or harder (a raise to ' + LV[to] + ' needs 2)'; }
+      }
       else { lv = e.level; rule = 'Engine level kept' + (e.right * 3 < e.n ? ' (' + e.right + ' of ' + e.n + ' right, under 1/3)' : ' (hardest right L' + top + ', no higher than the engine level)'); }
       o.level = lv; o.rule = rule; out.strand[c.id] = o;
     });
@@ -370,7 +376,7 @@ body.hide .nmv{filter:blur(6px)}
     });
     heat.appendChild(el('div', { 'class': 'heat' }, [t]));
     heat.appendChild(el('div', { 'class': 'legend' }, LV.map(function (l, i) { return el('span', { 'class': 'l' + i }, [el('i'), l]); })));
-    if (SMT) heat.appendChild(el('p', { 'class': 'sub', style: 'margin-top:8px', text: 'MYP summative (best fit): C1 Concepts = Compute slope and Convert forms averaged, rounded up · C2 Communicating = Explain · C3 Problem solving = Represent. Each strand starts from the engine level; with at least 1/3 of its questions right it rises to the hardest question right, at most one level. 0 right: Limited. * estimated: fewer than 3 questions in a strand, so it comes from the overall level. INC: fewer than 3 questions in the whole Check. "engine" is the level before best fit, with ↑ where best fit raised it. Hover a level for the evidence and the rule. The criterion squares further right are still the engine\'s levels.' }));
+    if (SMT) heat.appendChild(el('p', { 'class': 'sub', style: 'margin-top:8px', text: 'MYP summative (best fit): C1 Concepts = Compute slope and Convert forms averaged, rounded up · C2 Communicating = Explain · C3 Problem solving = Represent. Each strand starts from the engine level; with at least 1/3 of its questions right it rises to the hardest question right, at most one level, if 2 or more right answers are at that level or harder. 0 right: Limited. * estimated: fewer than 3 questions in a strand, so it comes from the overall level. INC: fewer than 3 questions in the whole Check. "engine" is the level before best fit, with ↑ where best fit raised it. Hover a level for the evidence and the rule. The criterion squares further right are still the engine\'s levels.' }));
     body.appendChild(heat);
 
     body.appendChild(groupsPanel(done));
@@ -746,7 +752,7 @@ body.hide .nmv{filter:blur(6px)}
     if (SM) { var nx2 = pg.lastChild, can2 = nx2.previousSibling; pg.appendChild(el('div', { 'class': 'two' }, [can2, nx2])); }
     pg.appendChild(el('div', { 'class': 'two' }, [el('div', { 'class': 'box' }, [el('h3', { text: 'Teacher comment' }), el('div', { 'class': 'lines' }), SM ? null : el('div', { 'class': 'lines' })]),
       el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'Student reflection: what went well, and one thing I will work on' : 'Student reflection: one thing I will do next' }), el('div', { 'class': 'lines' }), SM ? null : el('div', { 'class': 'lines' })])]));
-    pg.appendChild(el('div', { 'class': 'fine', text: SM ? 'Summative: each level is a best fit of everything you showed (with a third or more right, a strand rises toward the hardest question you got right, at most one level). C1 = Compute slope and Convert forms, averaged and rounded up.' : 'Adaptive check: a skill needs 2 answers and a criterion 3 for a level; "first read" means one answer so far.' + (CU.LENS[a.lenIdx] === 20 ? ' A 20-minute check gives about one question per skill, so most skills are a first read: use it to choose what to practise, not as a final level.' : '') }));
+    pg.appendChild(el('div', { 'class': 'fine', text: SM ? 'Summative: each level is a best fit of everything you showed (with a third or more right, a strand rises one level when 2 or more right answers are at that level or harder). C1 = Compute slope and Convert forms, averaged and rounded up.' : 'Adaptive check: a skill needs 2 answers and a criterion 3 for a level; "first read" means one answer so far.' + (CU.LENS[a.lenIdx] === 20 ? ' A 20-minute check gives about one question per skill, so most skills are a first read: use it to choose what to practise, not as a final level.' : '') }));
     return pg;
   }
 
