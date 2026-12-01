@@ -1,13 +1,15 @@
 /* Sandy Flats: one navigation strip shared by the arcade, the lessons and the teacher pages.
-   Students: Arcade · Lessons · My Results (and, on a game, a link to that game's lesson), plus a red
-   "Live now" link whenever the teacher is running a lesson. Teacher pages: Lessons · Planner · Class Results ·
-   Participation · Trophies · Climb · Muddle (the advisory party game) · Unit 2 Review · Unit 2 Check · Student day · Report · Teacher guide ·
+   Students: five tabs, Home · Warm-up · Homework · Films · Arcade (and, on a game, a link to that game's lesson), plus a
+   red "Live now" link whenever the teacher is running a lesson. Films and Arcade are views of the front page
+   (index.html#films, index.html#arcade); the pages under them (lessons, pathway, the games, Squeeze Street, Show-Off,
+   Climb) light up their tab. The Wardrobe opens from the avatar and My Results from the coin and streak chips. Teacher pages: Lessons · Planner · Class Results ·
+   Participation · Trophies · Climb · Unit 2 Review · Unit 2 Check · Student day · Report · Teacher guide ·
    Scaffolds guide · Student view. */
 (function () {
   'use strict';
   var CFG = window.SFA_CONFIG || {}, Q = location.search, page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (/[?&]screen/.test(Q)) return;   // the class screen stays clean for screen sharing
-  var teach = /^(class|participation|teacher|climb-teacher|day|report|review-u2-teacher|check-u2-teacher|summative-u2-teacher|summative-u2-tasksheet|planner|scaffold-guide|trophies|muddle-host)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
+  var teach = /^(class|participation|teacher|climb-teacher|day|report|review-u2-teacher|check-u2-teacher|summative-u2-teacher|summative-u2-tasksheet|planner|scaffold-guide|trophies)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
   var PLAN = [   // film order: lesson file number, the number students see (= film), its game
     { l: 10, n: 1, game: 'g9-try-zero-first.html' },
     { l: 1, n: 2, game: 'g1-crack-the-fair.html' },
@@ -58,7 +60,7 @@
     if (lastG) try { localStorage.setItem('sfa.lastgame', JSON.stringify({ file: lastG, at: Date.now() })); } catch (e) { }
   }
 
-  var css = '.sfanav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
+  var css = '.sfanav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;max-width:100%}' +
     '.sfanav a{font:700 13px/1 var(--ui,system-ui,sans-serif);padding:7px 11px;border-radius:999px;color:var(--ink,#f4efe6);text-decoration:none;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--panel2,rgba(255,255,255,.04));white-space:nowrap}' +
     '.sfanav a:hover,.sfanav a:focus-visible{border-color:var(--marquee,#FFC94A);outline:none}' +
     '.sfanav a.ic{padding:7px 9px}' +
@@ -68,6 +70,7 @@
     '.sfanav-strip{padding:10px 0 4px}' +
     '.sfalive{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#3a1418;border:2px solid #E5484D}' +
     '.sfalive b{font-size:18px}.sfalive a{font:800 15px var(--ui,system-ui);padding:10px 16px;border-radius:999px;background:#E5484D;color:#fff;text-decoration:none}' +
+    '@media (max-width:620px){.sfanav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.sfanav::-webkit-scrollbar{display:none}.sfanav a{flex:0 0 auto}}' +
     '@media (prefers-reduced-motion:reduce){.sfanav a.live{animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -111,7 +114,6 @@
     nav.appendChild(link('summative-u2-teacher.html', '📄 Unit 2 Summative', page === 'summative-u2-teacher.html'));
     nav.appendChild(link('squeeze.html?screen#board', '🍋 Squeeze board', false));
     nav.appendChild(link('showoff-u2.html?screen#board', '🌟 Show-Off podium', false));
-    nav.appendChild(link('muddle-host.html', '🫧 Muddle', page === 'muddle-host.html'));
     nav.appendChild(link('day.html', '📅 Student day', page === 'day.html'));
     nav.appendChild(link('report.html', '🧾 Report', page === 'report.html'));
     nav.appendChild(link('teacher.html', '🧭 Teacher guide', page === 'teacher.html'));
@@ -120,23 +122,27 @@
     nav.appendChild(studentLink());
   } else {
     nav.appendChild(liveSlot);
-    nav.appendChild(link('index.html', '🕹️ Arcade', page === 'index.html' || page === ''));
-    nav.appendChild(link('lessons.html', '📚 Lessons', page === 'lessons.html' || page === 'lesson.html'));
+    var view = page === 'index.html' || page === '' ? ((location.hash.match(/^#(films|arcade)\b/) || [])[1] || 'home') : '';
+    var FILMS = /^(lessons?|pathway|demo)\.html$/, ARCADE = /^(squeeze|showoff-u2|climb|review-u2|check-u2|summative-u2(-planner|-support)?)\.html$/;
+    var tab = view || (FILMS.test(page) ? 'films' : (ARCADE.test(page) || LESSON_OF[page]) ? 'arcade' : page === 'warmup.html' ? 'warmup' : /^(homework|hw)\.html$/.test(page) ? 'homework' : '');
+    function tabLink(t, href, text) { var a = link(href, text, tab === t); a.setAttribute('data-tab', t); return a; }
+    nav.appendChild(tabLink('home', view ? 'index.html#home' : 'index.html', '🏠 Home'));
+    nav.appendChild(tabLink('warmup', 'warmup.html', '🔥 Warm-up'));
+    nav.appendChild(tabLink('homework', 'homework.html', '🎒 Homework'));
+    nav.appendChild(tabLink('films', 'index.html#films', '🎬 Films'));
+    nav.appendChild(tabLink('arcade', 'index.html#arcade', '🕹️ Arcade'));
     if (LESSON_OF[page]) nav.appendChild(link('lesson.html?l=' + LESSON_OF[page], '📺 Lesson ' + (NUM[LESSON_OF[page]] || LESSON_OF[page]), false));
     if (page === 'lesson.html') {   // and from a lesson, straight to its game
       var ln = +((Q.match(/[?&]l=(\d+)/) || [])[1] || 0), gf = (PLAN.filter(function (p) { return p.l === ln; })[0] || {}).game;
       if (gf) nav.appendChild(link(gf, /summative/.test(gf) ? '📄 Open the summative' : '🕹️ Play the game', false));
     }
-    nav.appendChild(link('warmup.html', '🔥 Warm-up', page === 'warmup.html'));
-    nav.appendChild(link('pathway.html', '🧭 Pathway', page === 'pathway.html' || page === 'demo.html'));
-    nav.appendChild(link('homework.html', '🎒 Homework', page === 'homework.html' || page === 'hw.html'));
-    nav.appendChild(link('climb.html', '🧗 Climb', page === 'climb.html'));
-    nav.appendChild(link('squeeze.html', '🍋 Squeeze Street', page === 'squeeze.html'));
-    nav.appendChild(link('showoff-u2.html', '🌟 Show-Off', page === 'showoff-u2.html'));
-    nav.appendChild(link('muddle.html', '🫧 Muddle', page === 'muddle.html'));
-    nav.appendChild(link('results.html', '⭐ My Results', page === 'results.html'));
-    nav.appendChild(link('avatar.html', '👕 Wardrobe', page === 'avatar.html'));
-    // on a game page the top bar also holds the game's chips: show Arcade, Lessons and My Results as icons so it stays on one row
+    // the front page switches between Home, Films and Arcade without reloading: keep the lit tab in step
+    if (view) window.addEventListener('hashchange', function () {
+      var v = (location.hash.match(/^#(films|arcade)\b/) || [])[1] || 'home';
+      [].forEach.call(nav.querySelectorAll('a[data-tab]'), function (a) { var on = a.getAttribute('data-tab') === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    });
+    window.SFA_NAV = nav;
+    // on a game page the top bar also holds the game's chips: show the five tabs as icons so it stays on one row
     if (LESSON_OF[page]) [].forEach.call(nav.children, function (a) {
       if (a.tagName !== 'A' || /^lesson\.html/.test(a.getAttribute('href'))) return;
       var t = a.textContent, ic = t.split(' ')[0]; a.title = t.slice(ic.length + 1); a.setAttribute('aria-label', a.title); a.textContent = ic; a.classList.add('ic');

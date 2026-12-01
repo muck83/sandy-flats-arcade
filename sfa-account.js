@@ -52,24 +52,28 @@
     }, function () { return new Error('offline'); });
   };
   // backup sign-in: the student code from the Roster tab (works when Google sign-in is blocked for students)
-  function codeBox() {
-    var inp = el('input', { type: 'text', placeholder: 'Student code', maxlength: '10', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Student code', style: 'width:8.5em;text-transform:uppercase;font-family:var(--mono,monospace)' });
-    var b = el('button', { type: 'button', 'class': 'btn small', text: 'Sign in' });
+  // opt.big: the front page's signed-out screen (a large box and a "Wake up" button); the sign-in itself is the same
+  function codeBox(opt) {
+    opt = opt || {};
+    var label = opt.big ? 'Wake up' : 'Sign in';
+    var inp = el('input', { type: 'text', placeholder: opt.big ? 'ABC123' : 'Student code', maxlength: '10', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Student code', style: opt.big ? '' : 'width:8.5em;text-transform:uppercase;font-family:var(--mono,monospace)' });
+    var b = el('button', { type: 'button', 'class': opt.big ? 'btn primary' : 'btn small', text: label });
     // the message stays under the box (a toast is easy to miss), and a busy or unreachable results script is retried once by itself
     var msg = el('small', { role: 'status', 'aria-live': 'polite', style: 'flex-basis:100%;min-height:1.2em' });
     function say(t, bad) { msg.textContent = t; msg.style.color = bad ? 'var(--red,#E8584C)' : ''; }
     function go(retry) {
       var c = inp.value.trim(); if (c.length < 4) { say('Type the 6-character code from your school email.', true); inp.focus(); return; }
-      b.disabled = true; b.textContent = 'Signing in…'; say(retry ? 'Still trying…' : '');
+      b.disabled = true; b.textContent = opt.big ? 'Waking up…' : 'Signing in…'; say(retry ? 'Still trying…' : '');
       S.signInCode(c).then(function (st) { say(''); SFA.toast('Signed in as ' + nice(st.name) + '. Your work saves to your class.', 4000); }, function (e) {
         var bad = /bad code/.test(e.message), off = /sign in/.test(e.message);
         if (!bad && !off && !retry) { say('Couldn\'t reach Mr. Crowell\'s results sheet. Trying again…'); setTimeout(function () { go(true); }, 2500); return; }
-        b.disabled = false; b.textContent = 'Sign in';
+        b.disabled = false; b.textContent = label;
         say(bad ? 'That code didn\'t work. Check the email from Mr. Crowell and type it again.' : off ? 'Code sign-in isn\'t switched on yet. Tell Mr. Crowell.' : 'Sign-in didn\'t work (the results sheet is busy or your internet dropped). Wait a few seconds and press Sign in again.', true);
       });
     }
     b.addEventListener('click', function () { go(false); }); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(false); } });
     inp.addEventListener('input', function () { if (!b.disabled) say(''); });
+    if (opt.big) return el('div', { 'class': 'codebox big' }, [el('label', { text: 'Your 6-character code (it\'s in your school email from Mr. Crowell)' }), el('div', { 'class': 'cbrow' }, [inp, b]), msg]);
     return el('div', { 'class': 'codebox', style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px' }, [el('small', { text: CFG.auth === 'code' ? 'Your student code (check your school email):' : 'Google not working? Use your student code:' }), inp, b, msg]);
   }
   // a Google sign-in button anywhere on the page (the lesson slides put one under an answer that couldn't send)
@@ -107,6 +111,10 @@
           ])
         ]));
       } else {
+        if (CFG.auth === 'code' && box.hasAttribute('data-wake')) {   // the front page: just the big code box (the page draws the sleeping avatar)
+          box.appendChild(codeBox({ big: true }));
+          return;
+        }
         if (CFG.auth === 'code') {
           box.appendChild(el('div', { 'class': 'acct out' }, [
             el('div', {}, [el('b', { text: 'Sign in with your student code' }), el('small', { text: 'Check your school email: Mr. Crowell sent you a 6-character code. Type it below. Your levels and certificates follow you to any computer, and Mr. Crowell can see how you\'re doing.' })]),
