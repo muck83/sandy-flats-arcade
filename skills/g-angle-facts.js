@@ -17,8 +17,8 @@
     '.gaf-o{fill:#1B1A22}',
     '.gaf-pt{fill:#1B1A22}',
     '.gaf-nm{font:600 18px "STIX Two Text","Times New Roman",serif;fill:#1B1A22;text-anchor:middle;dominant-baseline:central}',
-    '.gaf-arc{fill:none;stroke-width:3}',
-    '.gaf-wedge{stroke:none;opacity:.16}',
+    '.gaf-svg .gaf-arc{fill:none;stroke-width:3}',
+    '.gaf-svg .gaf-wedge{stroke:none;opacity:.16}',
     '.gaf-c0{stroke:#1F5FA8;fill:#1F5FA8}.gaf-c1{stroke:#B85C00;fill:#B85C00}.gaf-c2{stroke:#1E7A4F;fill:#1E7A4F}.gaf-c3{stroke:#8A2BB0;fill:#8A2BB0}',
     '.gaf-lab{font:700 16px var(--ui,system-ui,sans-serif);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#FBF7EC;stroke-width:5px;stroke-linejoin:round}',
     '.gaf-lab.gaf-c0{fill:#174C88}.gaf-lab.gaf-c1{fill:#8F4700}.gaf-lab.gaf-c2{fill:#16603D}.gaf-lab.gaf-c3{fill:#6E2290}',
@@ -41,7 +41,7 @@
     cfg = cfg || {}; css();
     var NS = 'http://www.w3.org/2000/svg', mode = cfg.mode || 'x', still = !!cfg.still, noRead = !!cfg.noRead || still, locked = false;
     var half = mode === 'right' || mode === 'line3';
-    var W = 540, H = half ? 290 : 340, cx = mode === 'right' ? 200 : W / 2, cy = half ? 240 : H / 2, RL = mode === 'right' ? 200 : half ? 210 : 150;
+    var W = 540, H = half ? 290 : 340, cx = mode === 'right' ? 200 : W / 2, cy = half ? 240 : H / 2, RL = mode === 'right' ? 195 : half ? 200 : 138;
     var st = { t: cfg.t || 50, t2: cfg.t2 || 120 }, canDrag = !!cfg.drag && !still;
     function sv(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
     var svg = sv('svg', { 'class': 'gaf-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
@@ -72,12 +72,12 @@
         var e = pt(a, RL);
         svg.appendChild(sv('line', { 'class': 'gaf-ray', x1: cx, y1: cy, x2: e[0], y2: e[1] }));
         var d = pt(a, RL * 0.86); svg.appendChild(sv('circle', { 'class': 'gaf-pt', cx: d[0], cy: d[1], r: 4 }));
-        var n = pt(a, RL * 0.86 + 22); n[1] += (Math.abs(Math.sin(a * DEG)) < 0.2 ? -16 : 0);
+        var n = pt(a, RL + 15); if (Math.abs(Math.sin(a * DEG)) < 0.2) { n = pt(a, RL - 6); n[1] -= 16; }
         svg.appendChild(sv('text', { 'class': 'gaf-nm', x: n[0], y: n[1] }, names[i]));
       });
       if (mode === 'right') { var q = 13; svg.appendChild(sv('path', { 'class': 'gaf-sq', d: 'M' + (cx + q) + ' ' + cy + ' V' + (cy - q) + ' H' + cx })); }
       svg.appendChild(sv('circle', { 'class': 'gaf-o', cx: cx, cy: cy, r: 4.5 }));
-      svg.appendChild(sv('text', { 'class': 'gaf-nm', x: cx + (half ? 0 : -16), y: cy + (half ? 20 : 22) }, 'O'));
+      var Lo = layout(), ob = half ? [cx, cy + 20] : pt((Lo.rays[3] + 360) / 2, 17); svg.appendChild(sv('text', { 'class': 'gaf-nm', x: ob[0], y: ob[1], style: half ? '' : 'font-size:15px' }, 'O'));
       only.forEach(function (k) {   // the labels, along the middle of each angle
         var lab = cfg.labs ? cfg.labs[k] : null; if (lab == null) lab = noRead ? '' : meas(L, k) + '°'; if (lab === '') return;
         var a0 = L.rays[L.arcs[k][0]], a1 = L.rays[L.arcs[k][1]]; if (a1 < a0) a1 += 360;
