@@ -954,7 +954,7 @@
      one left unclaimed is paid out by itself when the day or week turns over, so nothing is ever lost. */
   var QPOOL = [
     { id: 'r1', e: '↩️', n: 'Try one again after a mistake', d: 'Get one wrong in a lesson or the review. Then try it again.', k: 'r', need: 1, c: 15, go: 'review-u2.html' },
-    { id: 'g1', e: '🕹️', n: 'Finish 1 arcade level', d: 'Any game, any level. The first levels are gentle.', k: 'g', need: 1, c: 15, go: '#games' },
+    { id: 'g1', e: '🕹️', n: 'Finish 1 arcade level', d: 'Any game, any level. The first levels are gentle.', k: 'g', need: 1, c: 15, go: '#arcade' },
     { id: 'p3', e: '📝', n: 'Do 3 review problems', d: 'Guided or on your own, right or wrong.', k: 'p', need: 3, c: 15, go: 'review-u2.html' },
     { id: 'l3', e: '📚', n: 'Answer 3 lesson questions', d: 'Open any lesson and answer. Right or wrong counts.', k: 'l', need: 3, c: 15, go: 'lessons.html' },
     { id: 'u1', e: '📈', n: 'Move up a level on a review skill', d: 'For example from Limited to Emerging.', k: 'u', need: 1, c: 25, go: 'review-u2.html' }

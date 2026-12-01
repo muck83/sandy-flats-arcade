@@ -1,6 +1,8 @@
 /* 🧭 Quests, the streak and badges: the student's own corner of the arcade front page.
    SFA_QUESTS.mount(box)   the quest card: avatar and coins, today's three quests, this week's two, the streak, the next unlock.
    SFA_QUESTS.shelf(box)   the profile card and every badge (My Results and the Trophy Shelf use it).
+   SFA_QUESTS.home(meBox, todayBox)   the front page: a large avatar card, and Today's quests (the warm-up, the homework
+                           due next, then the three daily quests). Uses sfa-pathway.js for the homework when the page has it.
    All the counting lives in sfa-avatar.js (effort: showing up, having a go, retrying, moving up a level). This file only draws.
    Needs sfa-avatar.js first; sfa-wardrobe.js (for the coin total) and sfa-sync.js if the page has them.
 
@@ -75,27 +77,28 @@
     document.body.appendChild(p); setTimeout(function () { p.remove(); }, 1200);
   }
 
+  function qrow(q, draw) {
+    var li = mk('li', { 'class': 'qcq' + (q.got ? ' got' : q.done ? ' done' : '') });
+    li.appendChild(mk('span', { 'class': 'qe', 'aria-hidden': 'true', text: q.got ? '✅' : q.e }));
+    var mid = mk('div', {}, [mk('b', { text: q.n }), mk('small', { text: q.got ? 'Done. Nice.' : q.d })]);
+    if (!q.got && !q.done && q.need > 1) mid.appendChild(mk('span', { 'class': 'qcbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(q.need), 'aria-valuenow': String(q.have), 'aria-label': q.have + ' of ' + q.need, html: '<i style="width:' + Math.round(100 * q.have / q.need) + '%"></i>' }));
+    li.appendChild(mid);
+    var r = mk('div', { 'class': 'qcr' });
+    if (q.got) r.textContent = '+' + q.c + ' 🪙';
+    else if (q.done) {
+      var b = mk('button', { type: 'button', 'class': 'qcbtn qcclaim', text: 'Claim +' + q.c + ' 🪙' });
+      b.onclick = function () { var got = AV.claim(q.id); if (got) { pop(b, '+' + got + ' 🪙'); if (got > q.c) toast('🎉 Daily triple! All three quests done: +' + (got - q.c) + ' bonus coins.'); } draw(); };
+      r.appendChild(b);
+    } else {
+      r.innerHTML = (q.need > 1 ? q.have + ' / ' + q.need + ' · ' : '') + '+' + q.c + ' 🪙';
+      var h = href(q.go); if (h) { r.appendChild(mk('br')); r.appendChild(mk('a', { href: h, text: 'Go →' })); }
+    }
+    li.appendChild(r);
+    return li;
+  }
   function mount(box, opt) {
     opt = opt || {};
-    function row(q) {
-      var li = mk('li', { 'class': 'qcq' + (q.got ? ' got' : q.done ? ' done' : '') });
-      li.appendChild(mk('span', { 'class': 'qe', 'aria-hidden': 'true', text: q.got ? '✅' : q.e }));
-      var mid = mk('div', {}, [mk('b', { text: q.n }), mk('small', { text: q.got ? 'Done. Nice.' : q.d })]);
-      if (!q.got && !q.done && q.need > 1) mid.appendChild(mk('span', { 'class': 'qcbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(q.need), 'aria-valuenow': String(q.have), 'aria-label': q.have + ' of ' + q.need, html: '<i style="width:' + Math.round(100 * q.have / q.need) + '%"></i>' }));
-      li.appendChild(mid);
-      var r = mk('div', { 'class': 'qcr' });
-      if (q.got) r.textContent = '+' + q.c + ' 🪙';
-      else if (q.done) {
-        var b = mk('button', { type: 'button', 'class': 'qcbtn qcclaim', text: 'Claim +' + q.c + ' 🪙' });
-        b.onclick = function () { var got = AV.claim(q.id); if (got) { pop(b, '+' + got + ' 🪙'); if (got > q.c) toast('🎉 Daily triple! All three quests done: +' + (got - q.c) + ' bonus coins.'); } draw(); };
-        r.appendChild(b);
-      } else {
-        r.innerHTML = (q.need > 1 ? q.have + ' / ' + q.need + ' · ' : '') + '+' + q.c + ' 🪙';
-        var h = href(q.go); if (h) { r.appendChild(mk('br')); r.appendChild(mk('a', { href: h, text: 'Go →' })); }
-      }
-      li.appendChild(r);
-      return li;
-    }
+    function row(q) { return qrow(q, draw); }
     function draw() {
       box.innerHTML = '';
       if (S && S.on && !S.me) {
@@ -181,5 +184,93 @@
     if (S && S.onChange) { var was = S.me ? S.me.sid : null; S.onChange(function () { var now = S.me ? S.me.sid : null; if (now !== was) { was = now; draw(); } }); }
     return { draw: draw };
   }
-  window.SFA_QUESTS = { mount: mount, shelf: shelf };
+
+  /* ---------- the front page: the avatar card and Today's quests ----------
+     Warm-up first, then the homework due next, then the three daily quests. Warm-up and homework pay coins the usual
+     way (the wallet counts every level of every game, including the warm-up's skills and the homework games), so their
+     rows show that rate; nothing new is paid here. The homework due next: the soonest unfinished one in
+     SFA_CONFIG.homeworkDue ({ 'u3-05': '2026-12-04', ... }) when the teacher has set dates, otherwise the first
+     unfinished homework from the one the student last started, in course order. */
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function warmupToday() {
+    var W = null; try { W = SFA.store.get('g81', null); } catch (e) { }
+    var t = ymd(new Date()), secs = W && W.days ? Number(W.days[t]) || 0 : 0, lv = W && W.log ? W.log.filter(function (x) { return x && x.d === t; }).length : 0;
+    return { done: secs >= 60 || lv > 0, started: !!(W && W.t && Object.keys(W.t).length) };
+  }
+  function homeworkNext() {
+    var PW = window.SFA_PW; if (!PW) return null;
+    var list = [];
+    PW.UNITS.forEach(function (U) { U.L.forEach(function (L, i) { list.push({ u: U.u, n: i + 1, unit: U.name, title: L[0] }); }); });
+    list.forEach(function (x) { x.id = PW.id(x.u, x.n); x.st = PW.status(x.u, x.n); });
+    var due = (window.SFA_CONFIG || {}).homeworkDue || {}, open = list.filter(function (x) { return !x.st.play; });
+    var dated = open.filter(function (x) { return due[x.id]; }).sort(function (a, b) { return due[a.id] < due[b.id] ? -1 : due[a.id] > due[b.id] ? 1 : 0; });
+    if (dated.length) { dated[0].due = due[dated[0].id]; return dated[0]; }
+    var last = -1; list.forEach(function (x, i) { if (x.st.hw > 0) last = i; });
+    for (var i = Math.max(0, last); i < list.length; i++) if (!list[i].st.play) return list[i];
+    return null;
+  }
+  function dueText(d) {
+    var t = ymd(new Date()), tm = ymd(new Date(Date.now() + 864e5));
+    if (d < t) return 'Was due ' + d.slice(5).replace('-', '/');
+    if (d === t) return 'Due today'; if (d === tm) return 'Due tomorrow';
+    var dt = new Date(d + 'T12:00:00'); return 'Due ' + dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function workRow(o) {
+    var li = mk('li', { 'class': 'qcq work' + (o.done ? ' got' : '') });
+    li.appendChild(mk('span', { 'class': 'qe', 'aria-hidden': 'true', text: o.done ? '✅' : o.e }));
+    var mid = mk('div', {}, [mk('b', { text: o.n }), mk('small', { text: o.d })]);
+    if (o.need) mid.appendChild(mk('span', { 'class': 'qcbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(o.need), 'aria-valuenow': String(o.have), 'aria-label': o.have + ' of ' + o.need, html: '<i style="width:' + Math.round(100 * o.have / o.need) + '%"></i>' }));
+    li.appendChild(mid);
+    var r = mk('div', { 'class': 'qcr' }, [mk('span', { text: o.r })]);
+    if (o.go) { r.appendChild(mk('br')); r.appendChild(mk('a', { 'class': o.done ? '' : 'qcbtn', href: o.go, text: o.done ? 'Open →' : o.btn || 'Go ▶' })); }
+    li.appendChild(r);
+    return li;
+  }
+  function home(meBox, todayBox) {
+    function draw() {
+      meBox.innerHTML = ''; todayBox.innerHTML = '';
+      if (S && S.on && !S.me) return;
+      var P = AV.profile(), look = AV.myLook(P, seed()), xp = P.xp || 0, lv = AV.level(xp), Q = AV.quests(P), ph = AV.phraseOf(look), c = coins(P), st = Q.streak;
+      var lo = AV.need(lv), hi = AV.need(lv + 1), pct = lv >= 30 ? 100 : Math.max(0, Math.min(100, Math.round(100 * (xp - lo) / Math.max(1, hi - lo))));
+
+      // the avatar card: the avatar opens the Wardrobe, the coin and streak chips open My Results
+      var me = mk('section', { 'class': 'hm-me', 'aria-label': 'You' }); meBox.appendChild(me);
+      me.appendChild(mk('a', { 'class': 'hm-av', href: 'avatar.html', 'aria-label': 'Open the Wardrobe', html: AV.svg(look, { size: 190, bg: true, walk: true, label: 'Your avatar' }) + '<span class="hm-wd">👕 Wardrobe</span>' }));
+      var info = mk('div', { 'class': 'hm-info' }); me.appendChild(info);
+      info.innerHTML = '<div class="hm-name ' + AV.nameCls(look) + '">' + esc(AV.firstName()) + '</div>' +
+        '<div class="hm-lv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(look, lv)) + '</div>' + (ph ? '<div class="hm-ph">“' + esc(ph) + '”</div>' : '') +
+        '<div class="hm-xp" role="progressbar" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '<small class="hm-xpt">' + (lv >= 30 ? xp + ' XP · top level' : xp + ' XP · ' + (hi - xp) + ' to Level ' + (lv + 1)) + '</small>';
+      var chips = mk('div', { 'class': 'hm-chips' }); info.appendChild(chips);
+      if (c != null) chips.appendChild(mk('a', { 'class': 'hm-chip coin', href: 'results.html', title: 'My Results', html: '🪙 <b>' + c + '</b> coins' }));
+      chips.appendChild(mk('a', { 'class': 'hm-chip streak', href: 'results.html#badges', title: 'My Results: badges and streak', html: st.n >= 1 ? '🔥 <b>' + st.n + '</b>-day streak' : '✨ Start a streak' }));
+      chips.appendChild(mk('a', { 'class': 'hm-chip res', href: 'results.html', text: '⭐ My Results' }));
+
+      // Today's quests
+      var main = mk('section', { 'class': 'qc hm-today', 'aria-label': 'Today\'s quests' }); todayBox.appendChild(main);
+      var head = mk('div', { 'class': 'qchead' }, [mk('h3', { text: 'Today\'s quests' })]); main.appendChild(head);
+      head.appendChild(mk('span', { 'class': 'qcdots', 'aria-hidden': 'true', html: st.dots.map(function (d) { return '<i class="' + (d.on ? 'on' : '') + (d.today ? ' now' : '') + '">' + 'SMTWTFS'.charAt(d.wd) + '</i>'; }).join('') }));
+      var ul = mk('ul', { 'class': 'qclist' }); main.appendChild(ul);
+      var W = warmupToday();
+      ul.appendChild(workRow({ e: '🔥', n: 'Warm-up', d: W.done ? 'Done today. See you tomorrow.' : W.started ? 'About 10 minutes. Pick up your skill where you left it.' : 'About 10 minutes. Your first skill is waiting.', r: '+5 🪙 a skill', go: 'warmup.html', btn: 'Start ▶', done: W.done }));
+      var H = homeworkNext();
+      if (H) ul.appendChild(workRow({ e: '🎒', n: 'Homework: ' + H.title, d: (H.due ? dueText(H.due) + ' · ' : '') + H.unit + ', Lesson ' + H.n + ' · ' + (H.st.hw ? H.st.hw + ' of ' + window.SFA_PW.HW_LEVELS + ' levels' : 'not started'), have: H.st.hw, need: window.SFA_PW.HW_LEVELS, r: '+5 🪙 a level', go: 'hw.html?g=' + H.id, btn: H.st.hw ? 'Keep going ▶' : 'Start ▶' }));
+      else if (window.SFA_PW) ul.appendChild(workRow({ e: '🎒', n: 'Homework', d: 'Every homework game is finished. Nice work.', r: '', go: 'homework.html', done: true }));
+      main.appendChild(mk('h4', { 'class': 'hm-sub', text: 'Bonus quests' }));
+      var ul2 = mk('ul', { 'class': 'qclist' }); main.appendChild(ul2);
+      Q.day.forEach(function (q) { ul2.appendChild(qrow(q, draw)); });
+      var allGot = Q.day.every(function (q) { return q.got; });
+      main.appendChild(mk('p', { 'class': 'qcsub', style: 'margin:6px 0 0', text: allGot ? '🎉 Daily triple done: +' + Q.triple.c + ' bonus coins.' : 'All three bonus quests: +' + Q.triple.c + ' more. Tries count, right or wrong.' }));
+      var wk = mk('details', { 'class': 'qcwk' }, [mk('summary', { text: 'This week\'s quests' })]); main.appendChild(wk);
+      var ul3 = mk('ul', { 'class': 'qclist' }); wk.appendChild(ul3);
+      Q.week.forEach(function (q) { ul3.appendChild(qrow(q, draw)); });
+    }
+    draw();
+    AV.onChange(function () { if (meBox.isConnected) draw(); });
+    if (S && S.onChange) { var was = S.me ? S.me.sid : null; S.onChange(function () { var now = S.me ? S.me.sid : null; if (now !== was) { was = now; if (window.SFA_WARDROBE) SFA_WARDROBE.refresh(); load(); draw(); } }); }
+    function load() { if (window.SFA_WARDROBE && SFA_WARDROBE.load) SFA_WARDROBE.load(function () { if (meBox.isConnected) draw(); }); }
+    load();
+    return { draw: draw };
+  }
+  window.SFA_QUESTS = { mount: mount, shelf: shelf, home: home };
 })();
