@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 0 · The Missing Camel · case sheet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Patrick+Hand&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<style>
+
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+
+.half{height:528px;box-sizing:border-box;padding:22px 40px 16px;display:flex;flex-direction:column;gap:7px;font-family:'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23;position:relative}
+.half+.half{border-top:2px dashed #8a939b}
+.half+.half:before{content:'✂ cut here';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;padding:0 8px;font-size:10px;color:#59626b}
+.hh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2.5px solid #1b1f23;padding-bottom:5px}
+.hk{font:700 10.5px 'Atkinson Hyperlegible';letter-spacing:.16em;text-transform:uppercase;color:#0e6b70}
+.ht{font:800 24px/1.05 'Bricolage Grotesque','Arial Black',sans-serif}
+.nm{font-size:12.5px;display:flex;flex-direction:column;gap:6px;min-width:250px}
+.nm i{display:inline-block;border-bottom:1.3px solid #1b1f23;width:200px;margin-left:4px;vertical-align:bottom}
+.leads{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:11.5px;align-items:center}
+.leads b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#59626b;margin-right:2px}
+.leads span{border:1.2px solid #8a939b;border-radius:999px;padding:1px 7px 1px 5px;white-space:nowrap}
+.leads span:before{content:'';display:inline-block;width:9px;height:9px;border:1.3px solid #1b1f23;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.qq{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:13.5px;align-items:start}
+.qn{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px}
+.qn .n{width:20px;height:20px;border-radius:50%;background:#1b1f23;color:#fff;font:700 11px Arial;display:flex;align-items:center;justify-content:center}
+.lvl{font:700 9px 'Atkinson Hyperlegible';letter-spacing:.08em;text-transform:uppercase;border:1.3px solid;border-radius:999px;padding:0 5px;white-space:nowrap}
+.l1{color:#b42318}.l2{color:#a64b08}.l3{color:#7a5b00}.l4{color:#0e6b70}
+.qb p{margin:0 0 3px}
+.ln{border-bottom:1.2px solid #b8bec4;height:21px}
+.ans{font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:15px;line-height:1.25}
+.score{margin-top:auto;display:flex;gap:10px;align-items:center;font-size:12.5px;border:1.5px solid #1b1f23;border-radius:8px;padding:5px 10px}
+.score .bx{display:inline-block;width:34px;height:20px;border:1.3px solid #1b1f23;border-radius:4px;vertical-align:middle;text-align:center;font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:15px}
+.score .rt{margin-left:auto;font-size:11px;color:#59626b}
+.tn{font-size:13px;line-height:1.4}
+.tn h3{font:800 16px 'Bricolage Grotesque',sans-serif;margin:6px 0 2px}
+.tn ol,.tn ul{margin:2px 0;padding-left:18px}
+</style></head><body>
+<div class="bar"><span>Case 0: The Missing Camel · half-page case sheet (2 per page)</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="../case.html?c=camel">Open the case</a><a href="case-camel-key.html">Answer key</a></div>
+<div class="sheet"><div class="pg" style="padding:0;gap:0"><div class="half">
+  <div class="hh"><div><div class="hk">Sandy Flats Case Files · Case 0 (training)</div><div class="ht">The Missing Camel</div></div>
+  <div class="nm"><span>Detectives <i></i></span><span>Class <i style="width:80px"></i> Date <i style="width:80px"></i></span></div></div>
+  <div class="leads"><b>Tick the 5 leads you visit:</b><span>🧸 Empty shelf</span><span>📹 Door camera</span><span>👣 The floor</span><span>🔦 Mr. Karim</span><span>🧹 Mrs. Dalal</span><span>😠 Faris</span><span>🕹️ Claw machine</span><span>📦 Storeroom door</span></div>
+  <div class="qq"><div class="qn"><span class="n">1</span><span class="lvl l1">Limited · 1</span></div><div class="qb"><p>Did Captain Humps leave the arcade last night? Give one piece of evidence.</p><div class="ln"></div></div><div class="qn"><span class="n">2</span><span class="lvl l2">Emerging · 2</span></div><div class="qb"><p>Where do you think Captain Humps is now? Give one clue that points there.</p><div class="ln"></div><div class="ln"></div></div><div class="qn"><span class="n">3</span><span class="lvl l3">Developed · 3</span></div><div class="qb"><p>Who, or what, took him? Give <b>two</b> pieces of evidence.</p><div class="ln"></div><div class="ln"></div><div class="ln"></div></div><div class="qn"><span class="n">4</span><span class="lvl l4">Deep · 4</span></div><div class="qb"><p>Why did the thief take a giant soft camel? Explain the squeaking. Then name one person who could <b>not</b> have done it, and say how you know.</p><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>
+  <div class="score"><span>Points <span class="bx"></span> + unused visits <span class="bx"></span> = <b>Total</b> <span class="bx"></span></span><span class="rt">11+ Master detective · 8+ Sharp-eyed · 5+ Junior · 0+ Rookie</span></div>
+</div><div class="half">
+  <div class="hh"><div><div class="hk">Sandy Flats Case Files · Case 0 (training)</div><div class="ht">The Missing Camel</div></div>
+  <div class="nm"><span>Detectives <i></i></span><span>Class <i style="width:80px"></i> Date <i style="width:80px"></i></span></div></div>
+  <div class="leads"><b>Tick the 5 leads you visit:</b><span>🧸 Empty shelf</span><span>📹 Door camera</span><span>👣 The floor</span><span>🔦 Mr. Karim</span><span>🧹 Mrs. Dalal</span><span>😠 Faris</span><span>🕹️ Claw machine</span><span>📦 Storeroom door</span></div>
+  <div class="qq"><div class="qn"><span class="n">1</span><span class="lvl l1">Limited · 1</span></div><div class="qb"><p>Did Captain Humps leave the arcade last night? Give one piece of evidence.</p><div class="ln"></div></div><div class="qn"><span class="n">2</span><span class="lvl l2">Emerging · 2</span></div><div class="qb"><p>Where do you think Captain Humps is now? Give one clue that points there.</p><div class="ln"></div><div class="ln"></div></div><div class="qn"><span class="n">3</span><span class="lvl l3">Developed · 3</span></div><div class="qb"><p>Who, or what, took him? Give <b>two</b> pieces of evidence.</p><div class="ln"></div><div class="ln"></div><div class="ln"></div></div><div class="qn"><span class="n">4</span><span class="lvl l4">Deep · 4</span></div><div class="qb"><p>Why did the thief take a giant soft camel? Explain the squeaking. Then name one person who could <b>not</b> have done it, and say how you know.</p><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>
+  <div class="score"><span>Points <span class="bx"></span> + unused visits <span class="bx"></span> = <b>Total</b> <span class="bx"></span></span><span class="rt">11+ Master detective · 8+ Sharp-eyed · 5+ Junior · 0+ Rookie</span></div>
+</div></div></div>
+</body></html>

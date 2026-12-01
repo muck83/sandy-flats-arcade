@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print materials · Sandy Flats Experiences</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600;700&family=Special+Elite&family=Patrick+Hand&display=swap">
+<style>
+:root{--ink:#1b1f23;--muted:#59626b;--teal:#0e6b70;--line:#b8bec4}
+html,body{margin:0;background:#e9ecef;color:var(--ink);font-family:'Atkinson Hyperlegible',Arial,sans-serif}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif}
+.bar a,.bar button{font:inherit;padding:7px 13px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+.bar .go{background:var(--teal);border-color:var(--teal);color:#fff}
+.bar a.on{background:var(--ink);color:#fff}
+.sheet{width:816px;height:1056px;box-sizing:border-box;margin:0 auto 18px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden;position:relative}
+.pad{padding:40px 48px}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar,.idx{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+.cut{border:1.5px dashed #8a939b}
+.kick{font:700 11px 'Atkinson Hyperlegible';letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+.h1{font:800 30px/1.05 'Bricolage Grotesque',sans-serif;margin:4px 0 10px}
+.mono{font-family:'IBM Plex Mono',monospace}
+.ln{border-bottom:1.2px solid var(--line);height:26px}
+.xpplot .g line{stroke:#d5dade;stroke-width:.8}.xpplot .ax line{stroke:#1b1f23;stroke-width:1.6}.xpplot .ln{stroke:#1b1f23;stroke-width:3;stroke-linecap:round}.xpplot .ln.faint{stroke:#9aa3ab;stroke-width:2;stroke-dasharray:5 4}
+.xpplot .lb text{font:600 9px 'IBM Plex Mono';fill:#59626b;text-anchor:middle}.xpplot .lb text.r{text-anchor:end}
+.xpplot .lt text{font:700 17px 'IBM Plex Mono',monospace;fill:#1b1f23;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.xpplot .lb.edge text{font:700 13px 'IBM Plex Mono';fill:#0e6b70}
+.row.exitg svg{width:150px;height:150px}
+/* role cards */
+.roles{display:grid;grid-template-rows:repeat(3,1fr);height:100%}
+.role{border-bottom:2px dashed #8a939b;padding:26px 44px;display:grid;grid-template-columns:120px 1fr;gap:22px;align-items:center}
+.role:last-child{border:none}
+.badge{width:120px;height:150px;border:3px solid var(--ink);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(135deg,#fff 0 10px,#f2f4f5 10px 20px)}
+.badge .ic{font-size:46px}.badge .t{font:800 11px 'Atkinson Hyperlegible';letter-spacing:.14em;text-transform:uppercase}
+.role h2{font:800 34px 'Bricolage Grotesque',sans-serif;margin:0}
+.role p{margin:6px 0;font-size:16px;line-height:1.4}
+.role .deal{font-size:13px;color:var(--muted)}
+/* logbook cards */
+.cards{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);height:100%}
+.card{border:1.5px dashed #8a939b;padding:20px 24px;display:flex;flex-direction:column;gap:6px;position:relative;font-family:'IBM Plex Mono',monospace}
+.card .top{display:flex;justify-content:space-between;font:700 12px 'IBM Plex Mono';letter-spacing:.12em}
+.card .n{font:800 46px 'Bricolage Grotesque',sans-serif}
+.card .dl{display:flex;gap:18px;font:700 18px 'IBM Plex Mono'}
+.card .dl span{border:2px solid var(--ink);border-radius:999px;padding:3px 12px}
+.card .eq{font:700 30px 'IBM Plex Mono';margin-top:auto}
+.card .mp{margin-top:auto;font:700 13px 'IBM Plex Mono';letter-spacing:.12em;display:flex;align-items:center;gap:10px;color:#59626b}.card .mp span{width:54px;height:44px;border:2px solid #1b1f23;border-radius:6px}
+.card .mp+.eq{margin-top:10px}
+.card .who{position:absolute;right:16px;bottom:12px;font:700 10px 'Atkinson Hyperlegible';letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.card.photo{align-items:center;justify-content:center}
+.card.photo svg{width:240px;height:240px;border:2px solid var(--ink);border-radius:6px}
+.card.photo .pl{position:absolute;left:16px;top:12px;font:800 24px 'Bricolage Grotesque'}
+/* forms */
+.box{border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;margin:10px 0}
+.lab{font:700 11px 'Atkinson Hyperlegible';letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+table.match{border-collapse:collapse;width:100%;font:700 18px 'IBM Plex Mono'}
+table.match td,table.match th{border:1.5px solid var(--ink);text-align:center;height:40px}
+.memo{background:#fbf6e8;font-family:'Special Elite','Courier New',monospace;font-size:20px;line-height:1.55;padding:60px 70px;height:100%;box-sizing:border-box;position:relative}
+.memo .stamp{position:absolute;right:60px;top:50px;border:4px solid #a3261d;color:#a3261d;font:700 16px 'Atkinson Hyperlegible';letter-spacing:.2em;padding:4px 12px;transform:rotate(8deg)}
+.memo .ring{position:absolute;left:420px;top:620px;width:170px;height:170px;border-radius:50%;border:14px solid rgba(120,80,30,.12)}
+.memo h2{font:400 26px 'Special Elite';border-bottom:2px solid var(--ink);padding-bottom:8px;margin:40px 0 24px}
+.memo .sig{font:400 50px 'Patrick Hand',cursive;margin-left:55%;transform:rotate(-6deg)}
+.dot{font:700 22px/1.8 'IBM Plex Mono',monospace;padding:50px 70px;height:100%;box-sizing:border-box;background-image:repeating-linear-gradient(to bottom,#fff 0 40px,#eef4ee 40px 80px);border-left:30px dotted #c9c9c0;border-right:30px dotted #c9c9c0}
+.dot div:first-child{font-size:16px;color:#666}
+.gridpg{display:flex;flex-direction:column;align-items:center;padding:34px 40px}
+.gridpg svg{width:700px;height:700px}
+.half{height:528px;box-sizing:border-box;padding:24px 44px;border-bottom:2px dashed #8a939b;display:flex;flex-direction:column;gap:7px}
+.half:last-child{border:none}
+.hh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid var(--ink);padding-bottom:5px}
+.ht{font:800 24px 'Bricolage Grotesque'}
+.nm{font-size:13px}.nm i{display:inline-block;border-bottom:1.3px solid var(--ink);width:180px;margin-left:4px}
+.row{display:grid;grid-template-columns:1fr 230px;gap:16px}
+.row svg{width:230px;height:230px}
+.fr{font-size:14px;color:var(--muted);font-style:italic}
+.q{font-size:15px;margin:6px 0 2px}.q b.lv{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1.3px solid var(--teal);color:var(--teal);border-radius:999px;padding:0 6px;margin-right:6px}
+.ans{font-family:'Patrick Hand',cursive;color:var(--teal);font-size:18px}
+.strip{height:25%;box-sizing:border-box;border-bottom:2px dashed #8a939b;padding:18px 40px;display:grid;grid-template-columns:1fr 180px;gap:18px;align-items:center}
+.strip h3{font:800 20px 'Bricolage Grotesque';margin:0 0 6px}.strip p{margin:3px 0;font-size:15px}
+.strip svg{width:180px;height:180px}
+.label{height:33.33%;box-sizing:border-box;border-bottom:2px dashed #8a939b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.label .L{font:800 110px/1 'Bricolage Grotesque'}.label .t{font:700 16px 'Atkinson Hyperlegible';letter-spacing:.22em;text-transform:uppercase}.label .w{font:700 13px 'IBM Plex Mono';border:2px solid var(--ink);padding:4px 12px}
+.idx{max-width:816px;margin:0 auto 20px;background:#fff;padding:20px 26px;border-radius:12px}
+.idx li{margin:6px 0}
+</style></head><body>
+<div class="bar" id="pBar"></div>
+<div id="pApp"><p style="text-align:center">Loading…</p></div>
+<script src="../experiences/engine.js?v=20261201a"></script>
+<script>
+/* Sandy Flats Experiences · printable in-world materials: print/experience.html?x=ns-01&d=envelope-a (or d=all).
+   Drawn from the experience file, so every card matches what the director and the screen show. */
+(function () {
+  var X = SFX, esc = X.esc, app = document.getElementById('pApp'), bar = document.getElementById('pBar');
+  var DOCS = [['roles', 'Role cards'], ['envelope-a', 'Envelope A'], ['envelope-b', 'Envelope B'], ['envelope-c', 'Envelope C'], ['decision', 'Decision Cards'], ['exit', 'Shift Report'], ['exit-key', 'Shift Report key'], ['scaffold', 'Scaffolds'], ['labels', 'Envelope labels']];
+  X.load(X.param('x', 'ns-01'), function (E) {
+    if (!E) { app.innerHTML = '<p>That experience is not here.</p>'; return; }
+    var d = X.param('d', ''), q = '?x=' + E.id + '&d=';
+    document.title = (d ? (DOCS.filter(function (x) { return x[0] === d; })[0] || [0, d])[1] + ' · ' : '') + E.series + ' ' + E.episode + ': ' + E.title;
+    bar.innerHTML = '<b>' + esc(E.series + ' ' + E.episode + ': ' + E.title) + '</b><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="../director.html?x=' + E.id + '">Director</a><a href="../experience-guide.html?x=' + E.id + '">Guide</a>' +
+      DOCS.concat([['all', 'Everything for one crew']]).map(function (x) { return '<a href="' + q + x[0] + '"' + (x[0] === d ? ' class="on"' : '') + '>' + esc(x[1]) + '</a>'; }).join('');
+    var R = {
+      roles: roles, 'envelope-a': envA, 'envelope-b': envB, 'envelope-c': envC, decision: decision, exit: function () { return exit(false); }, 'exit-key': function () { return exit(true); }, scaffold: scaffold, labels: labels
+    };
+    if (!d) { app.innerHTML = '<div class="idx"><h2>Print materials</h2><p>Choose a document above, or print <b>Everything for one crew</b> and copy it per crew. Decision Cards and Shift Reports are one per student.</p><ul>' + DOCS.map(function (x) { return '<li><a href="' + q + x[0] + '">' + esc(x[1]) + '</a></li>'; }).join('') + '</ul></div>'; return; }
+    var list = d === 'all' ? ['labels', 'roles', 'envelope-a', 'envelope-b', 'envelope-c', 'decision', 'exit', 'scaffold'] : [d];
+    app.innerHTML = list.map(function (k) { return R[k] ? R[k]() : ''; }).join('');
+
+    function sheet(inner, cls) { return '<div class="sheet ' + (cls || '') + '">' + inner + '</div>'; }
+    function graph(lines, o) { o = o || {}; return X.plot({ size: 6, unit: o.unit || 18, pad: 12, lines: (lines || []).map(function (L) { return { L: L.L || L, cls: L.cls || '' }; }), labels: o.labels, letters: o.letters }); }
+    function roles() {
+      return sheet('<div class="roles">' + E.roles.crew.map(function (r) {
+        var dl = E.deal[r.id];
+        return '<div class="role"><div class="badge"><div class="ic">' + r.icon + '</div><div class="t">Night shift</div><div class="t">' + esc(r.name) + '</div></div><div><div class="kick">Sandy Flats Arcade · crew role</div><h2>' + esc(r.name) + '</h2><p>' + esc(r.job) + '</p><p><b>Your rule:</b> everyone writes their own answer. You speak for your dial.</p><p class="deal">Envelope A: you get dial cards ' + dl.cards.join(' and ') + ' and photos ' + dl.photos.join(' and ') + '.</p></div></div>';
+      }).join('') + '</div>');
+    }
+    function owner(n, photo) { for (var k in E.deal) { var dl = E.deal[k]; if (n && dl.cards.indexOf(n) >= 0) return k; if (photo && dl.photos.indexOf(photo) >= 0) return k; } return ''; }
+    function roleName(id) { return (E.roles.crew.filter(function (r) { return r.id === id; })[0] || {}).name || ''; }
+    function envA() {
+      var cards = sheet('<div class="cards">' + E.logbook.map(function (c) { return '<div class="card"><div class="top"><span>MACHINE LOG · 14-03-1998</span><span>' + c.time + '</span></div><div class="n">CARD ' + c.n + '</div><div class="dl"><span>TILT m = ' + X.num(c.line[0]) + '</span><span>SLIDE b = ' + X.num(c.line[1]) + '</span></div><div class="mp">MATCHES PHOTO <span></span></div><div class="eq">' + esc(X.eq(c.line)) + '</div><div class="who">' + esc(roleName(owner(c.n))) + '</div></div>'; }).join('') + '</div>');
+      var photos = E.logbook.slice().sort(function (a, b) { return a.photo < b.photo ? -1 : 1; });
+      var ph = sheet('<div class="cards">' + photos.map(function (c) { return '<div class="card photo"><div class="pl">PHOTO ' + c.photo + '</div>' + graph([c.line], { unit: 18 }) + '<div class="who">' + esc(roleName(owner(0, c.photo))) + '</div></div>'; }).join('') + '</div>');
+      var sh = sheet('<div class="pad"><div class="kick">Envelope A · crew sheet</div><div class="h1">The 1998 logbook: calibration</div><p>Match each dial card to its screen photo. Write the photo letter under each card.</p>' +
+        '<table class="match"><tr><th>Card</th>' + E.logbook.map(function (c) { return '<th>' + c.n + '</th>'; }).join('') + '</tr><tr><th>Photo</th>' + E.logbook.map(function () { return '<td></td>'; }).join('') + '</tr></table>' +
+        E.calibration.map(function (c, i) { return '<div class="box"><div class="lab">Calibration ' + (i + 1) + '</div><p style="margin:4px 0 8px">' + esc(c.q) + '</p><div class="ln"></div><div class="ln"></div></div>'; }).join('') +
+        '<div class="box" style="border-style:dashed"><div class="lab">⭐ Bonus transmission (only if the teacher shows it)</div><p style="margin:4px 0">Card 7: ________________________________</p></div><p style="font-size:13px;color:#59626b">Matches correct: ____ / 6 · Crew: ______________________________</p></div>');
+      return cards + ph + sh;
+    }
+    function envB() {
+      var R = E.report;
+      var memo = sheet('<div class="memo"><div class="stamp">' + esc(R.stamp) + '</div><div class="kick" style="color:#6b5a3a">Sandy Flats Arcade · technician\'s copy</div><h2>' + esc(R.title) + '</h2>' + R.body.map(function (b) { return '<p>' + b + '</p>'; }).join('') + '<p class="sig">' + esc(R.sign) + '</p><div class="ring"></div><div style="position:absolute;left:70px;right:70px;bottom:60px;border:2px solid #6b5a3a;padding:12px 16px;font-size:16px">OFFICE USE ONLY · Report filed: ☑ · Cabinet log attached: ☐ · Checked by: ____________</div></div>');
+      var slip = sheet('<div class="pad"><div class="kick">Envelope B · crew verdict</div><div class="h1">Is the night report possible?</div><p>Circle one, then prove it with the dials. Every crew member signs.</p><p style="font:800 30px Bricolage Grotesque;display:flex;gap:40px;justify-content:center;margin:20px 0">POSSIBLE <span style="font-weight:400">/</span> IMPOSSIBLE</p>' +
+        '<div class="row"><div><div class="box"><div class="lab">Which dial changes m? Which changes b?</div><div class="ln"></div></div><div class="box"><div class="lab">Our proof</div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div><div><p class="fr">The report\'s first line, y = ½x − 2, is dashed. Sketch what TILT alone could do.</p>' + graph([{ L: [0.5, -2], cls: 'faint' }], { unit: 17, labels: true }) + '</div></div>' +
+        '<div class="box"><div class="lab">Signed</div><p>Slide Tech __________________ Tilt Tech __________________ Screen Reader __________________</p></div></div>');
+      return memo + slip;
+    }
+    function envC() {
+      var dot = sheet('<div class="dot">' + E.finalInstruction.map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('') + '<div style="margin-top:40px;font-size:16px;color:#666">— END OF MEMORY 0001 —</div></div>');
+      var G = E.grid, letters = X.grid(G);
+      var gr = sheet('<div class="gridpg"><div class="kick">Envelope C · the Machine\'s screen</div><div class="h1">Screen Grid</div>' + X.plot({ size: G.size, unit: 50, pad: 34, letters: letters, edge: true }) + '<p style="font-size:14px">Each letter sits on a point where x and y are whole numbers. Draw your line with a ruler, then read the letters it passes through, left to right.</p><p style="font:700 18px IBM Plex Mono">MESSAGE: _ _ _ _ _ _ _ _ _ _ _</p></div>');
+      return dot + gr;
+    }
+    function decision() {
+      var one = '<div class="half"><div class="hh"><div><div class="kick">' + esc(E.series) + ' · Decision Card</div><div class="ht">The last line</div></div><div class="nm">Name <i></i></div></div>' +
+        '<div class="row"><div><p class="q"><b>Start:</b> y = ½x − 2</p><p class="q"><b>STEP 1</b> (slide up 5): y = <span style="display:inline-block;width:160px;border-bottom:1.3px solid #1b1f23"></span></p><p class="fr">STEP 1 changes ___ from ___ to ___ because ________________</p><div class="ln"></div>' +
+        '<p class="q"><b>STEP 2</b> (twice as steep): y = <span style="display:inline-block;width:160px;border-bottom:1.3px solid #1b1f23"></span></p><p class="fr">STEP 2 changes ___ from ___ to ___ because ________________</p><div class="ln"></div>' +
+        '<p class="q"><b>Our message:</b> _ _ _ _ _ _ _ _ _ _ _</p>' +
+        '<div class="box" style="margin:6px 0 2px"><div class="lab">Check before the crew reads the grid</div><p style="margin:4px 0;font-size:14px">☐ My line crosses the up-and-down axis at (0, b).<br>☐ For 1 step right, it goes up m.&nbsp;&nbsp;&nbsp; ☐ My crew agrees.</p></div>' +
+        '<p class="q"><b>How I know my line is right:</b></p><div class="ln"></div><div class="ln"></div></div><div><p class="fr" style="margin:0 0 4px">Sketch the last line.</p>' + graph([], { unit: 17, labels: true }) + '</div></div></div>';
+      return sheet(one + one);
+    }
+    function exit(key) {
+      var one = '<div class="half"><div class="hh"><div><div class="kick">' + esc(E.series) + ' · Shift Report' + (key ? ' · KEY' : '') + '</div><div class="ht">On your own</div></div><div class="nm">Name <i></i></div></div>' +
+        E.exit.map(function (q, i) { return '<p class="q"><b class="lv">' + esc(q.lv) + '</b>' + (i + 1) + '. ' + esc(q.q) + '</p>' + (key ? '<div class="ans">' + esc(q.a) + '</div>' : (i === 2 ? '<div class="row exitg" style="grid-template-columns:1fr 150px"><div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div><div>' + X.plot({ size: 6, unit: 11, pad: 4 }) + '</div></div>' : '<div class="ln"></div><div class="ln"></div>')); }).join('') +
+        '<p style="margin-top:auto;font-size:12px;color:#59626b">Signed by the night shift: ______________ · Read by: Mr. Haddad, night manager</p></div>';
+      return sheet(one + (key ? '<div class="half"><div class="kick">Levels</div>' + E.assessment.rubric.map(function (r) { return '<p class="q"><b>' + esc(r[0]) + ':</b> ' + esc(r[1]) + '</p>'; }).join('') + '</div>' : one));
+    }
+    function scaffold() {
+      var one = '<div class="strip"><div><h3>Dial Cheat Strip</h3><p><b>y = m x + b</b></p><p>↕️ <b>b</b> (SLIDE): where the line crosses the up-and-down axis, at (0, b).</p><p>↗️ <b>m</b> (TILT): for 1 step right, go up m steps. Minus m: go down.</p><p>Change <b>b</b>: the line slides, same steepness. Change <b>m</b>: it turns around (0, b).</p></div>' + graph([[2, 1], { L: [2, -2], cls: 'faint' }], { unit: 13 }) + '</div>';
+      return sheet(one + one + one + one);
+    }
+    function labels() {
+      return sheet(['A', 'B', 'C'].map(function (L) { return '<div class="label"><div class="t">' + esc(E.series) + ' · Envelope</div><div class="L">' + L + '</div><div class="w">DO NOT OPEN UNTIL THE MACHINE SAYS</div><div class="t" style="font-size:12px">Crew: ____________________</div></div>'; }).join(''));
+    }
+  });
+})();
+</script>
+</body></html>
