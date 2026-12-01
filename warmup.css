@@ -77,3 +77,11 @@
 .wu-skrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .wu-skrow .wu-link{font-size:16px;color:var(--ink);text-decoration:none}
 .wu-solw{flex:1;min-width:0}
+/* choosing the next skill */
+.wu-choose{margin:12px 0 4px}
+.wu-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.wu-offer{display:flex;flex-direction:column;gap:6px;text-align:left;font:600 15px var(--ui);color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.wu-offer:hover,.wu-offer:focus-visible{border-color:var(--marquee)}
+.wu-offer b{font-size:17px}
+.wu-offer.rec{border-color:var(--marquee);box-shadow:0 0 0 2px rgba(255,201,74,.25)}
+.wu-forcenote{background:#2B2412;border-left:4px solid var(--marquee);border-radius:10px;padding:8px 12px}

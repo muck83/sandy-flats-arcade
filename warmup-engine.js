@@ -108,6 +108,28 @@
     });
   }
   function nextSkill() { var r = ready(); if (P.cur && r.indexOf(P.cur) >= 0) return P.cur; return order(r)[0] || null; }
+  // the skill the student is part-way through (started, not yet Developed): they finish it before choosing again
+  function inProgress() { return P.cur && lvl(P.cur) > 0 && lvl(P.cur) < 3 && ready().indexOf(P.cur) >= 0 ? P.cur : null; }
+
+  /* ---------------- choosing the next skill ----------------
+     When there is no skill in progress, the student picks from up to three ready skills, each from a different goal
+     area when possible. One is marked Recommended (the one the warm-up would pick). The weakest area's skill is
+     always among them; if the student passes over it three times in a row, the next pick is that skill (with a note
+     saying why). Each choice is recorded for the teacher. */
+  function weakSkill(r) { return r.slice().sort(function (a, b) { return (rit(SK[a].area) - rit(SK[b].area)) || (((CAT[a] || {}).band || 0) - ((CAT[b] || {}).band || 0)); })[0] || null; }
+  function offers() {
+    var r = order(ready()), rec = r[0] || null, weak = weakSkill(r), out = [], areas = {};
+    if (!rec) return { list: [], rec: null, weak: null, forced: false };
+    if ((P.skipWeak || 0) >= 3 && weak) return { list: [weak], rec: weak, weak: weak, forced: true };
+    [rec, weak].concat(r).forEach(function (id) { if (!id || out.length >= 3 || out.indexOf(id) >= 0) return; if (areas[SK[id].area] && r.some(function (x) { return out.indexOf(x) < 0 && !areas[SK[x].area]; })) return; out.push(id); areas[SK[id].area] = 1; });
+    r.forEach(function (id) { if (out.length < 3 && out.indexOf(id) < 0) out.push(id); });
+    return { list: out, rec: rec, weak: weak, forced: false };
+  }
+  function choose(id, o) {
+    P.choices = P.choices || []; P.choices.push({ d: today(), id: id, rec: o.rec, weak: o.weak, offered: o.list }); if (P.choices.length > 100) P.choices = P.choices.slice(-100);
+    if (o.weak) P.skipWeak = id === o.weak ? 0 : (P.skipWeak || 0) + 1;
+    open(id);
+  }
   function loadPlacement() {
     if (!SFA.sync || !SFA.sync.on || !SFA.sync.me) return;
     SFA.sync.call('myPlacement').then(function (j) { PLACE = { placement: j.placement, overallRIT: j.overallRIT, period: j.period, at: Date.now() }; SFA.store.set('wu.place', PLACE); if (home) draw(); }, function () { });
@@ -395,7 +417,7 @@
       if (after > before) SFA.toast && SFA.toast(after >= 4 ? '🏆 Deep! You have mastered ' + D.name + '.' : 'Level up: ' + LV[after] + '!', 3800);
       var nx = after >= 3 ? nextSkill() : null;
       card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
-        nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Next skill: ' + SK[nx].name, onclick: function () { open(nx); } }) : null]));
+        nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } }) : null]));
     });
   }
   function progressLine(t, level) {
@@ -411,15 +433,25 @@
   function homeView() {
     var me = SFA.sync && SFA.sync.me, per = PLACE && PLACE.period;
     if (!me) { app.appendChild(el('section', { 'class': 'card' }, [html('h2', '', '🔥 Your daily warm-up'), html('p', '', 'Sign in with your student code at the top of this page. Your warm-up then starts from your own next skill and saves as you go.')])); return; }
-    var nx = nextSkill(), dev = ids.filter(function (id) { return lvl(id) >= 3; }), started = ids.filter(function (id) { return lvl(id) > 0 && lvl(id) < 3; });
+    var nx = inProgress(), o = nx ? null : offers(), dev = ids.filter(function (id) { return lvl(id) >= 3; }), started = ids.filter(function (id) { return lvl(id) > 0 && lvl(id) < 3; });
     var top = el('section', { 'class': 'card wu-home' }, [html('h2', '', '🔥 Your daily warm-up'),
       html('p', 'muted', 'About 10 to 15 minutes. Work on your skill, then press 💾 Save and exit: next time you carry on from the same place.' + (per ? ' This period: ' + per.start + ' to ' + per.end + ', ' + mins(periodSecs(per)) + ' minutes so far.' : ''))]);
+    var AREAN = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics and measurement' }, WHAT = { notes: '📝 Notes', guided: '🪜 Guided practice', own: '🎯 On your own' };
     if (nx) {
-      var m = modeOf(nx), what = { notes: '📝 Notes', guided: '🪜 Guided practice', own: '🎯 On your own' }[m];
-      top.appendChild(el('div', { 'class': 'wu-next' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: (P.cur === nx && lvl(nx) ? 'Carry on · ' : 'Next skill · ') + (CAT[nx] ? CAT[nx].area : SK[nx].area) }), el('b', { text: SK[nx].full || SK[nx].name }), el('div', { 'class': 'muted', text: what + ' · ' + LV[lvl(nx)] })]),
-        el('button', { 'class': 'btn primary big', type: 'button', text: lvl(nx) ? '▶ Carry on' : '▶ Start', onclick: function () { open(nx); } })]));
-      var later = order(ready().filter(function (id) { return id !== nx; })).slice(0, 3);
-      if (later.length) top.appendChild(el('p', { 'class': 'muted', text: 'Coming up: ' + later.map(function (id) { return SK[id].name; }).join(' · ') }));
+      top.appendChild(el('div', { 'class': 'wu-next' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: 'Carry on · ' + (AREAN[SK[nx].area] || SK[nx].area) }), el('b', { text: SK[nx].full || SK[nx].name }), el('div', { 'class': 'muted', text: WHAT[modeOf(nx)] + ' · ' + LV[lvl(nx)] })]),
+        el('button', { 'class': 'btn primary big', type: 'button', text: '▶ Carry on', onclick: function () { open(nx); } })]));
+      top.appendChild(html('p', 'muted', 'Finish this skill (reach Developed) and you get to choose your next one.'));
+    } else if (o && o.list.length) {
+      top.appendChild(html('h3', 'wu-choose', o.forced ? 'Your next skill' : '🎯 Choose your next skill'));
+      if (o.forced) top.appendChild(html('p', 'wu-forcenote', 'You have picked other topics three times, so this one is next: it is the area where practice will help you most. After it, you choose again.'));
+      var grid = el('div', { 'class': 'wu-offers' });
+      o.list.forEach(function (id) {
+        var c = CAT[id] || {}, rec = id === o.rec && !o.forced;
+        grid.appendChild(el('button', { type: 'button', 'class': 'wu-offer' + (rec ? ' rec' : ''), onclick: function () { choose(id, o); } }, [
+          el('span', { 'class': 'wu-area', text: (AREAN[SK[id].area] || SK[id].area) + (rec ? ' · ⭐ Recommended' : '') }),
+          el('b', { text: SK[id].full || SK[id].name }), el('span', { 'class': 'muted', text: lvl(id) ? LV[lvl(id)] + ': carry on' : 'New skill: starts with notes' })]));
+      });
+      top.appendChild(grid);
     } else top.appendChild(html('p', 'qwin', dev.length ? '🏆 You have reached Developed on every skill that is ready for you. Great work! New skills are on the way.' : 'No skills are ready yet. Ask Mr. Crowell.'));
     app.appendChild(top);
     if (dev.length || started.length) {

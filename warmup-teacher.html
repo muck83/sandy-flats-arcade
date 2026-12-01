@@ -103,8 +103,11 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       var stuck = Object.keys(T).filter(function (id) { var t = T[id]; return !t.dev && (t.n || 0) >= 8; });
       var curId = P && P.cur, curL = curId ? lvlOf(T[curId]) : 0;
       var pl = (j.placement || {})[r.sid];
+      // choices: how often they took the recommended skill, and whether they keep passing over their weakest area
+      var ch = (P && P.choices) || [], own = ch.filter(function (c) { return c.id !== c.rec; }).length, lastWeak = ch.length ? ch[ch.length - 1].weak : null;
       return { sid: r.sid, name: r.name, cls: r.cls, email: r.email, P: P, T: T, secs: secs, active: active, reachedP: reachedP, practisedP: practisedP, dev: dev, stuck: stuck,
-        cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null };
+        cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null,
+        choices: ch.length, ownPicks: own, skipWeak: (P && P.skipWeak) || 0, weakArea: lastWeak && CAT[lastWeak] ? AREAS[CAT[lastWeak].area] : '' };
     }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
   }
   function skName(id) { return (CAT[id] || {}).name || id; }
@@ -141,10 +144,10 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
     var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Developed (all)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
     rows.forEach(function (r) {
       t.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: nice(r.name) }), S.cls ? null : el('span', { 'class': 'muted', text: ' · ' + r.cls }), r.placed ? null : el('div', { 'class': 'muted', style: 'font-size:12px', text: 'No MAP placement' })]),
-        el('td', { text: r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : 'Not started' }),
+        el('td', {}, [document.createTextNode(r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : 'Not started'), r.choices ? el('div', { 'class': 'muted', style: 'font-size:12px', text: 'Chose ' + r.choices + ' skill' + (r.choices === 1 ? '' : 's') + ': ' + (r.choices - r.ownPicks) + ' recommended, ' + r.ownPicks + ' their own pick' }) : null]),
         el('td', { 'class': 'n', text: String(r.dev.length) }), el('td', { 'class': 'n', text: String(Object.keys(r.reachedP).length) }), el('td', { 'class': 'n', text: String(mins(r.secs)) }), el('td', { 'class': 'n', text: String(r.active) }),
         el('td', { 'class': 'muted', text: r.last ? new Date(r.last).toLocaleDateString([], { day: 'numeric', month: 'short' }) : 'never' }),
-        el('td', {}, [r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
+        el('td', {}, [r.skipWeak >= 2 ? el('span', { 'class': 'flag', title: 'Passed over their weakest area ' + r.skipWeak + ' times in a row; after 3 the warm-up gives them that skill next', text: 'Avoiding ' + (r.weakArea || 'weakest area') }) : null, ' ', r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
     });
     sec.appendChild(el('div', { 'class': 'tw' }, [t]));
     sec.appendChild(el('div', { 'class': 'bar' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🖨 Progress reports for ' + (S.cls ? 'class ' + S.cls : 'everyone shown'), onclick: function () { printReports(rows); } }),
