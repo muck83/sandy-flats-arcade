@@ -294,10 +294,12 @@
           chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
           mine[i] = b.type === 'type' ? (ok ? vals.map(parse) : b.ans) : null;
           t.na = mine; t.nc = i + 1; save();
-          setTimeout(function () { fold(card, c, i); chunk(i + 1); }, ok ? 700 : 1400);
+          setTimeout(function () { fold(card, c, i); if (i === 0) shrinkHook(); chunk(i + 1); }, ok ? 700 : 1400);
         } else { fb.className = 'fb no'; fb.textContent = b.no + ' Try again.'; }
       };
     }
+    // once the notes are under way, the opening question keeps only its question and answer (diagrams and options go)
+    function shrinkHook() { if (!hc.parentNode) return; [].forEach.call(hc.querySelectorAll('.wu-figs, .wu-opts'), function (n) { n.style.display = 'none'; }); hc.classList.add('wu-hook-small'); }
     // a finished chunk folds to one line (what it taught, with the student's answer); tap it to open it again
     function fold(card, c, i) {
       var full = [].slice.call(card.childNodes), ans = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null);

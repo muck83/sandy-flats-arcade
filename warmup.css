@@ -141,3 +141,5 @@ body.wu-light .gc-read .i,body.wu-light .gs-read .s2,body.wu-light .gp-read b{co
 body.wu-light .sl-rise{color:#B0441A}
 body.wu-light .sl-run{color:#2A5BB0}
 body.wu-light .wu [aria-pressed=true]:not(.wu-opt):not([role=tab]){background:#FFF4D6!important;color:#1F1B2D!important}
+.wu-hook.wu-hook-small{padding:10px 16px}
+.wu-hook.wu-hook-small p{margin:4px 0}
