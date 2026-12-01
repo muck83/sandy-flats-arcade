@@ -74,7 +74,7 @@
       var q = s1 / h, hp = 54, Hp = Math.min(205, (W - 150 - hp * q) / q), gy = H - 40;
       svg.appendChild(sv('line', { 'class': 'gs-gnd', x1: 10, y1: gy, x2: W - 10, y2: gy }));
       svg.appendChild(sv('circle', { 'class': 'gs-sun', cx: 26, cy: 26, r: 14 }));
-      svg.appendChild(sv('text', { 'class': 'gs-lab', x: W - 14, y: 20, 'text-anchor': 'end', style: 'fill:#5A5468;font-size:12px' }, 'Not to scale'));
+      svg.appendChild(sv('text', { 'class': 'gs-lab', x: W - 14, y: 20, 'text-anchor': 'end', style: 'fill:#5A5468;font-size:12px;text-anchor:end' }, 'Not to scale'));
       [[72, hp, hp * q, L.h, L.s1, 'person'], [72 + hp * q + 60, Hp, Hp * q, L.H, L.s2, cfg.obj || 'tree']].forEach(function (o, i) {
         var bx = o[0], top = gy - o[1], tip = bx + o[2];
         svg.appendChild(sv('line', { 'class': 'gs-sh', x1: bx, y1: gy, x2: tip, y2: gy }));
@@ -84,7 +84,7 @@
         if (o[5] === 'person') svg.appendChild(sv('circle', { 'class': 'gs-head', cx: bx, cy: top, r: 6 }));
         svg.appendChild(sv('path', { 'class': 'gs-sq', d: 'M' + (bx + 11) + ' ' + gy + ' V' + (gy - 11) + ' H' + bx }));
         arcAt([tip, gy], [bx, top], [bx, gy], 1, 22);
-        if (o[3]) text(bx - 10, (gy + top) / 2, o[3], 'gs-lab', '#174C88'), svg.lastChild.setAttribute('text-anchor', 'end');
+        if (o[3]) { text(bx - 10, (gy + top) / 2, o[3], 'gs-lab', '#174C88'); svg.lastChild.style.textAnchor = 'end'; }
         if (o[4]) text((bx + tip) / 2, gy + 20, o[4], 'gs-lab', '#5A4A2A');
       });
       svg.setAttribute('aria-label', 'A person and a ' + (cfg.obj || 'tree') + ' standing on flat ground, each with its shadow; the sun\'s rays make the same angle with the ground.');

@@ -36,6 +36,12 @@
     return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
   }
   function same(a, b) { return Math.abs(a - b) < 1e-9; }
+  // the student typed x for answer a: exact, or (when a doesn't end within 3 decimals) a correctly rounded decimal with 2+ places
+  function matches(x, a) {
+    var n = parse(x); if (n == null) return false; if (same(n, a)) return true;
+    var m = String(x).trim().match(/\.(\d+)$/); if (!m || m[1].length < 2 || Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return false;
+    return Math.abs(n - a) <= 0.5 * Math.pow(10, -m[1].length) + 1e-12;
+  }
   // math in text: single-letter variables in italics (l, w, A, P, x, y, m, b), real minus signs
   // a letter counts as a variable only when it stands alone next to an operator (A = l × w, 2l + 2w), never inside a tag,
   // so "A rectangle" and the unit in "34 − 22 = ? m" stay plain
@@ -46,6 +52,7 @@
       if (before.lastIndexOf('<') > before.lastIndexOf('>')) return ch;   // inside a tag
       var pc = before.slice(-1), nc = after.charAt(0);
       if (/[A-Za-z]/.test(pc) || /[A-Za-z]/.test(nc)) return ch;          // part of a word
+      if (/\d\s+$/.test(before) && ch === 'm') return ch;                // a unit after a number: 12 m = 1200 cm
       var pn = before.replace(/\s+$/, '').slice(-1), nn = after.replace(/^\s+/, '').charAt(0);
       var sq = nc === '²' && (/[\d=+×÷−(]/.test(pc) || i === 0);
       return ('=+×÷−)'.indexOf(nn) >= 0 && nn) || sq || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
@@ -205,7 +212,7 @@
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
-      ok: function (v) { return v.every(function (x, k) { var n = parse(x); return n != null && same(n, s.ans[k]); }); },
+      ok: function (v) { return v.every(function (x, k) { return matches(x, s.ans[k]); }); },
       // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
       wrong: function (v) { if (!s.trap) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap], ns = v.map(parse); for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return ns.some(function (n, k) { return n != null && same(t, n) && !same(n, s.ans[k]); }); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
@@ -218,7 +225,11 @@
     for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
     return sgn + String(+a.toFixed(4));
   }
-  function ansText(s) { return s.show || (s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.map(numText).join(', ') + (s.unit ? ' ' + s.unit : '')); }
+  function ansText(s) {
+    if (s.show) return s.show; if (s.type === 'mc') return mathify(s.choices[s.ans]);
+    var t = s.ans.map(numText).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
+    return t + (s.unit ? ' ' + s.unit : '');
+  }
 
   /* ---------------- 1. Notes ---------------- */
   function notes(host, D) {
