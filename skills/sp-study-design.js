@@ -44,7 +44,7 @@
     '.ssd-leg{font:600 13px var(--ui,system-ui,sans-serif);fill:#2A2638}',
     '.ssd-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
     '.ssd-btns .btn[aria-pressed=true]{background:#FFF4D6;outline:2px solid #B86A00}',
-    '.ssd-read{font-size:15px;margin-top:6px;min-height:2.8em;line-height:1.6;color:var(--ink,#1B1A22)}',
+    '.ssd-read{font-size:15px;margin-top:6px;min-height:3.3em;line-height:1.6;color:var(--ink,#1B1A22)}',
     '.ssd-news{max-width:560px;margin:10px 0;background:#FFFFFF;border:1.5px solid #9C9480;border-top:6px solid #1B1A22;border-radius:6px;padding:10px 16px;color:#1B1A22}',
     '.ssd-news .ssd-mast{font:800 11px var(--ui,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#5A5470;border-bottom:1px solid #D6CFBA;padding-bottom:4px;margin-bottom:6px}',
     '.ssd-news .ssd-head{font:800 22px/1.25 Georgia,"Times New Roman",serif;margin:2px 0 6px}',

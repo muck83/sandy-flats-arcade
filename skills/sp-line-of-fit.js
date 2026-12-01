@@ -58,7 +58,7 @@
     '.lof-mkt{font:700 14px var(--ui,system-ui,sans-serif);fill:#1B1A22;paint-order:stroke;stroke:#FBF8EE;stroke-width:4px}',
     '.lof-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
     '.lof-btns .btn[aria-pressed=true]{background:#FFF4D6;outline:2px solid #B86A00}',
-    '.lof-read{font-size:15px;margin-top:6px;min-height:2.6em;line-height:1.7;color:var(--ink,#1B1A22)}',
+    '.lof-read{font-size:15px;margin-top:6px;min-height:3.5em;line-height:1.7;color:var(--ink,#1B1A22)}',
     '.lof-tip{font-size:13px;color:var(--muted,#5A5468);margin-top:2px}',
     '.lof-key{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin:0 4px 0 8px}'
   ].join('\n');

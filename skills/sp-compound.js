@@ -51,7 +51,7 @@
     '.spc-cell[aria-pressed=true]{background:#FFE08A;border:2.5px solid #B86A00}',
     '.spc-cell:disabled{cursor:default}',
     '.spc-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
-    '.spc-read{font-size:15px;margin-top:6px;min-height:2.8em;line-height:1.6;color:var(--ink,#1B1A22)}',
+    '.spc-read{font-size:15px;margin-top:6px;min-height:3.3em;line-height:1.6;color:var(--ink,#1B1A22)}',
     '.spc-tip{font-size:13px;color:var(--muted,#5A5468);margin-top:2px}'
   ].join('\n');
   function css() { if (typeof document === 'undefined' || document.getElementById('sk-' + ID)) return; var s = document.createElement('style'); s.id = 'sk-' + ID; s.textContent = CSS; document.head.appendChild(s); }
@@ -102,6 +102,9 @@
       leaves.forEach(function (l, i) { l.y = T0 + (i + 0.5) * GAP; });
       (function place(n) { n.x = X0 + n.depth * colW; if (n.kids.length) { n.kids.forEach(place); n.y = n.kids.reduce(function (a, k) { return a + k.y; }, 0) / n.kids.length; } })(root);
       st.grown = cfg.grown != null ? Math.min(cfg.grown, order.length) : order.length;
+      if (still && st.grown <= 1) {   // On your own shows only the first stage: draw it compactly
+        TH = T0 + root.kids.length * 56 + 16; root.kids.forEach(function (k, i) { k.y = T0 + (i + 0.5) * 56; }); root.y = (root.kids[0].y + root.kids[root.kids.length - 1].y) / 2;
+      }
       svg = sv('svg', { 'class': 'spc-svg', viewBox: '0 0 ' + TW + ' ' + TH, role: pick ? 'group' : 'img' }); node.appendChild(svg);
     }
     function lbl(path) { return '(' + path.join(', ') + ')'; }
