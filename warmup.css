@@ -86,3 +86,60 @@
 .wu-offer.rec{border-color:var(--marquee);box-shadow:0 0 0 2px rgba(255,201,74,.25)}
 .wu-forcenote{background:#2B2412;border-left:4px solid var(--marquee);border-radius:10px;padding:8px 12px}
 .wu-mcq .wu-q{margin:10px 0 2px;font-weight:600}
+
+/* ---------------- light theme for the warm-up (body.wu-light) ----------------
+   The site's colours are variables, so the page turns light by redefining them; the few places that hard-code a
+   dark colour get a light version. Manipulatives keep their cream paper, which now sits on a white card. */
+body.wu-light{--bg:#F4F1EA;--panel:#FFFFFF;--panel2:#F6F3EC;--ink:#1F1B2D;--muted:#5B5670;--line:#DCD5C6;--marquee:#FFC94A;
+  --red:#C2392B;--green:#1C7F45;--teal:#14806A;--violet:#6B47C7;--paper:#FBF8EE;--paper2:#F2ECDB;--paperink:#1B1A22;color-scheme:light}
+body.wu-light .card{box-shadow:0 1px 2px rgba(31,27,45,.06),0 6px 18px rgba(31,27,45,.05)}
+body.wu-light .card h2,body.wu-light .wu-head h2{color:#1F1B2D}
+body.wu-light .gtitle{color:#7A5300}
+body.wu-light .step .why{background:#EAF6EF;border-left-color:#1C7F45;color:#173D29}
+body.wu-light .step .why.no{background:#FBECEA;border-left-color:#C2392B;color:#5A1B14}
+body.wu-light .hint{background:#FFF5DC;border-left-color:#E0A91F;color:#4A3600}
+body.wu-light .done{background:#EAF6EF;border-color:#1C7F45}
+body.wu-light .done.no{background:#FBECEA;border-color:#C2392B}
+body.wu-light .fb.no{color:#B3261E}
+body.wu-light .meter i,body.wu-light .dots i{background:#E7E2D6}
+body.wu-light .step .sq .n,body.wu-light .wu-cn{background:#6B47C7;color:#fff}
+body.wu-light .wu-in{background:#fff;color:#1F1B2D;border-color:#BDB4A3}
+body.wu-light .wu-opt{background:#fff;color:#1F1B2D}
+body.wu-light .wu-opt[aria-pressed=true]{background:#FFF4D6;border-color:#E0A91F}
+body.wu-light .wu-k{background:#FFF0C7;color:#7A5300}
+body.wu-light .wu-forcenote{background:#FFF5DC;border-left-color:#E0A91F}
+body.wu-light .wu-got{color:#7A5300}
+body.wu-light .wu-offer{background:#fff}
+body.wu-light .wu-offer.rec{border-color:#E0A91F;box-shadow:0 0 0 3px rgba(224,169,31,.18)}
+body.wu-light .wu-next{background:#FFFBF0}
+body.wu-light .wu-tabs button{background:#fff}
+body.wu-light .btn{background:#fff}
+body.wu-light .btn.primary{background:var(--marquee)}
+body.wu-light .eqbox{background:#FFFBF0;border:1px solid #E6DDC8}
+body.wu-light .badge{color:#1A1500}
+/* the warm-up's own header: no arcade menu */
+.wu-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:2px solid var(--line)}
+.wu-top .gtitle{margin:0;font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.03em}
+.wu-topbtns{display:flex;gap:8px}
+body.wu-light #sfaAccount .acct a[href="results.html"]{display:none}
+body.wu-fs .wu{max-width:1100px}
+/* a finished note, folded to one line */
+.wu-chunk.wu-folded{padding:8px 12px}
+.wu-fold{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:4px 2px;color:var(--ink);font:500 15px var(--ui);text-align:left;cursor:pointer}
+.wu-fold-n{flex:none;font-weight:800;color:var(--green)}
+.wu-fold-t{flex:1;min-width:0}
+.wu-fold-x{flex:none;font-size:12px;color:var(--muted);text-decoration:underline}
+.wu-fold .eqbox{font-size:17px;padding:2px 10px;margin:0}
+.wu-chunk:not(.wu-folded) .wu-fold{margin-bottom:6px}
+.nc-svg{user-select:none;-webkit-user-select:none}
+html{background:#F4F1EA}
+/* light theme: skill readouts and pressed buttons first styled for the dark page */
+body.wu-light .badge.l0{background:#E7E2D6;color:#3A3550}
+body.wu-light .gc-read .a,body.wu-light .gs-read .s1{color:#A94F0C}
+body.wu-light .gc-read .c,body.wu-light .gs-read .s0{color:#2A5BB0}
+body.wu-light .gc-read .i,body.wu-light .gs-read .s2,body.wu-light .gp-read b{color:#1A7A43}
+body.wu-light .sl-rise{color:#B0441A}
+body.wu-light .sl-run{color:#2A5BB0}
+body.wu-light .wu [aria-pressed=true]:not(.wu-opt):not([role=tab]){background:#FFF4D6!important;color:#1F1B2D!important}
+.wu-hook.wu-hook-small{padding:10px 16px}
+.wu-hook.wu-hook-small p{margin:4px 0}

@@ -124,14 +124,16 @@
 
     /* ---- number line ---- */
     if (kind === 'line') {
-      var items = cfg.items || [], lo = cfg.min != null ? cfg.min : 0, hi = cfg.max != null ? cfg.max : 1, X0 = 50, X1 = 550, LY = 140;
-      H = 250; st.pos = (cfg.pos || items.map(function () { return null; })).slice();
+      // layers: room for every card to sit in its own row above the line (at most 4), fixed so the figure never resizes while dragging
+      var items = cfg.items || [], lo = cfg.min != null ? cfg.min : 0, hi = cfg.max != null ? cfg.max : 1, X0 = 50, X1 = 550;
+      var ROWS = Math.max(2, Math.min(4, items.length)), RH = 50, LY = 92 + (ROWS - 1) * RH;
+      H = LY + 110; st.pos = (cfg.pos || items.map(function () { return null; })).slice();
       if (cfg.truth) st.pos = items.map(val);
       var drag = -1, canDrag = !!cfg.place && !cfg.still && !cfg.truth;
       var X = function (v) { return X0 + (v - lo) / (hi - lo) * (X1 - X0); }, V = function (x) { return lo + (x - X0) / (X1 - X0) * (hi - lo); };
       var snap = function (v) { return Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)); };
       // nothing to drag: crop the empty space above the line where placed cards would go
-      svg = sv('svg', { 'class': 'nc-svg', viewBox: canDrag || cfg.truth ? '0 0 ' + W + ' ' + H : '0 100 ' + W + ' 150', role: 'group', 'aria-label': 'Number line from ' + lo + ' to ' + hi });
+      svg = sv('svg', { 'class': 'nc-svg', viewBox: canDrag || cfg.truth ? '0 0 ' + W + ' ' + H : '0 ' + (LY - 40) + ' ' + W + ' 150', role: 'group', 'aria-label': 'Number line from ' + lo + ' to ' + hi });
       var draw = function () {
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         svg.appendChild(sv('line', { 'class': 'nc-ax', x1: X0 - 14, x2: X1 + 14, y1: LY, y2: LY }));
@@ -143,17 +145,19 @@
         }
         // cards on the line sit in two rows so near values don't cover each other; unplaced cards wait in the tray
         var placed = items.map(function (it, k) { return k; }).filter(function (k) { return st.pos[k] != null; }).sort(function (a, b) { return st.pos[a] - st.pos[b]; });
-        var rowOf = {}, lastX = [-1e9, -1e9];
-        placed.forEach(function (k) { var x = X(st.pos[k]), w = tokW(items[k]); var r = x - lastX[0] >= w + 6 ? 0 : (x - lastX[1] >= w + 6 ? 1 : 0); rowOf[k] = r; lastX[r] = x + 0; lastX[r] = x; });
+        // each card goes in the lowest layer where it doesn't touch a card already there (left to right)
+        var rowOf = {}, edge = [];
+        for (var q = 0; q < ROWS; q++) edge.push(-1e9);
+        placed.forEach(function (k) { var x = X(st.pos[k]), w = tokW(items[k]), r = 0; while (r < ROWS - 1 && x - w / 2 < edge[r] + 6) r++; rowOf[k] = r; edge[r] = Math.max(edge[r], x + w / 2); });
         var tray = items.map(function (it, k) { return k; }).filter(function (k) { return st.pos[k] == null; });
-        if (tray.length && canDrag) svg.appendChild(sv('text', { 'class': 'nc-tray', x: 12, y: 238 }, 'Drag up ↑'));
+        if (tray.length && canDrag) svg.appendChild(sv('text', { 'class': 'nc-tray', x: 12, y: LY + 98 }, 'Drag up ↑'));
+        placed.forEach(function (k) { var x = X(st.pos[k]), y = LY - 52 - rowOf[k] * RH; svg.appendChild(sv('line', { 'class': 'nc-stem', x1: x, x2: x, y1: y + 22, y2: LY - 4 })); svg.appendChild(sv('circle', { 'class': 'nc-dot', cx: x, cy: LY, r: 5 })); });
         items.forEach(function (it, k) {
           var on = st.pos[k] != null, w = tokW(it), x, y;
-          if (on) { x = X(st.pos[k]); y = rowOf[k] ? 40 : 88; }
-          else { var t = tray.indexOf(k); x = X0 + 40 + (t + 0.5) * (X1 - X0 - 40) / Math.max(tray.length, 1); y = 214; }
+          if (on) { x = X(st.pos[k]); y = LY - 52 - rowOf[k] * RH; }
+          else { var t = tray.indexOf(k); x = X0 + 40 + (t + 0.5) * (X1 - X0 - 40) / Math.max(tray.length, 1); y = LY + 74; }
           var g = sv('g', { 'class': 'nc-tok' + (on ? ' placed' : '') + (canDrag && !locked ? '' : ' fixed'), 'data-k': k });
           if (canDrag && !locked) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', plain(it) + (on ? ', on the line at about ' + dstr(st.pos[k]) : ', in the tray') + '. Enter places it; arrow keys move it; Escape sends it back.'); }
-          if (on) { svg.appendChild(sv('line', { 'class': 'nc-stem', x1: x, x2: x, y1: y + 22, y2: LY - 4 })); svg.appendChild(sv('circle', { 'class': 'nc-dot', cx: x, cy: LY, r: 5 })); }
           g.appendChild(sv('rect', { x: x - w / 2, y: y - 22, width: w, height: 44, rx: 9 }));
           label(g, it, x, y);
           svg.appendChild(g);
@@ -168,8 +172,9 @@
         if (!canDrag || locked) return; var g = e.target.closest ? e.target.closest('.nc-tok') : null; if (!g) return;
         drag = +g.getAttribute('data-k'); svg.setPointerCapture(e.pointerId); e.preventDefault();
       });
-      svg.addEventListener('pointermove', function (e) { if (drag < 0) return; var p = pt(e); if (p.y < 190) setPos(drag, V(p.x)); });
-      svg.addEventListener('pointerup', function (e) { if (drag < 0) return; var p = pt(e); setPos(drag, p.y < 190 ? V(p.x) : null); drag = -1; });
+      svg.addEventListener('pointermove', function (e) { if (drag < 0) return; e.preventDefault(); var p = pt(e); if (p.y < LY + 50) setPos(drag, V(p.x)); });
+      svg.addEventListener('pointerup', function (e) { if (drag < 0) return; var p = pt(e); setPos(drag, p.y < LY + 50 ? V(p.x) : null); drag = -1; });
+      svg.addEventListener('pointercancel', function () { drag = -1; });
       svg.addEventListener('keydown', function (e) {
         var g = e.target.closest ? e.target.closest('.nc-tok') : null; if (!g || !canDrag || locked) return; var k = +g.getAttribute('data-k'), cur = st.pos[k];
         var step = e.shiftKey ? 0.1 : 0.01, mv = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step }[e.key];
