@@ -11,6 +11,9 @@
     { u: 4, name: 'Unit 4', full: 'Unit 4 · Linear Systems', L: [['One Equation Isn\'t Enough', 'test if a pair (x, y) is a solution, and explain why one equation is not enough'], ['One, None or Infinitely Many', 'solve an equation and tell if it has one, no, or infinitely many solutions'], ['Brackets and Fractions', 'solve equations with brackets, fractions and decimals, one move at a time'], ['What Is a Solution to a System?', 'check if a point is a solution to a system by testing it in both equations'], ['Solve by Graphing', 'graph two lines, read where they cross, and check that point in both equations'], ['How Many Solutions?', 'tell if a system has one, no or infinitely many solutions by comparing slopes and intercepts'], ['Substitution, Part 1', 'solve a system by substitution when one equation is already solved for a variable'], ['Substitution, Part 2', 'solve for a variable first, substitute with brackets, and spot no solution or infinitely many'], ['Elimination, Part 1', 'add or subtract two equations to cancel a variable and solve a system'], ['Elimination, Part 2', 'multiply one or both equations to make a variable cancel, then solve'], ['Choose Your Method', 'look at a system and choose the fastest method to solve it'], ['Write the System', 'turn a word problem into a system, solve it and answer in a sentence'], ['Will the Lines Cross?', 'use two points on each line to decide if two lines cross, and find where'], ['Systems of Inequalities, Revisited', 'graph a system of inequalities and find a corner of the region exactly with algebra'], ['Make the Decision', 'find a break-even point and use it to choose the better option']] }
   ];
   var KEY = 'g80', HW_LEVELS = 5;
+  // lessons that have a projector deck in slides/ (slides.html?l=<id>): the class slides, practice and game, to review at home
+  var SLIDES = { 'u3-01': 1, 'u3-02': 1, 'u3-03': 1, 'u3-04': 1, 'u3-05': 1 };
+  function slides(u, n) { var k = id(u, n); return SLIDES[k] ? 'slides.html?l=' + k : null; }
   function id(u, n) { return 'u' + u + '-' + (n < 10 ? '0' : '') + n; }
   function gid(u, n) { return 'g' + (u === 3 ? 30 + n : 60 + n); }
   function store() { return (window.SFA && SFA.store) || { get: function (k, d) { return d; }, set: function () { } }; }
@@ -40,5 +43,5 @@
       }
     } catch (e) { }
   }
-  window.SFA_PW = { UNITS: UNITS, KEY: KEY, HW_LEVELS: HW_LEVELS, id: id, gid: gid, status: status, mark: mark };
+  window.SFA_PW = { UNITS: UNITS, KEY: KEY, HW_LEVELS: HW_LEVELS, id: id, gid: gid, status: status, mark: mark, slides: slides };
 })();
