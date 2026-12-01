@@ -12,6 +12,7 @@
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
   function low(n, d) { var g = gcd(n, d); return [n / g, d / g]; }
   function frl(n, d) { var r = low(n, d); return r[1] === 1 ? String(r[0]) : fr(r[0], r[1]); }
+  function askFmt(n, d) { var q = low(n, d)[1]; while (q % 2 === 0) q /= 2; while (q % 5 === 0) q /= 5; return q === 1 ? '(lowest terms or a decimal)' : '(type a fraction in lowest terms, like 3/8)'; }
   function dec(x) { return String(+x.toFixed(4)); }
 
   var CSS = [
@@ -243,9 +244,9 @@
       { kind: 'decide', key: 'exp-top', type: 'mc', q: 'Which fraction is the experimental probability of ' + cx.ev + '?', choices: [fr(hits, N), fr(oth, N), fr(N, hits), fr(hits, oth)], ans: 0,
         trap: [{ choice: 1, say: 'That counts ' + cx.oth + '. The top is the number of times the event you want (' + cx.ev + ') happened.' }, { choice: 2, say: 'That is upside down, and more than 1. A probability is never more than 1.' }, { choice: 3, say: 'The bottom is the total number of trials, not the other outcome.' }],
         hint: 'Experimental probability = (times the event happened) over (total number of trials).', why: Pr('event') + ' = ' + fr('times it happened', 'total trials') },
-      { kind: 'do', type: 'num', final: final ? 1 : 0, lab: 'Experimental ' + Pr(cx.ev) + ' =', q: 'Write ' + fr(hits, N) + ' in lowest terms (a decimal is fine too).', ans: [pAns], show: frl(hits, N),
+      { kind: 'do', type: 'num', final: final ? 1 : 0, lab: 'Experimental ' + Pr(cx.ev) + ' =', q: 'Write ' + fr(hits, N) + ' in lowest terms. ' + askFmt(hits, N), ans: [pAns], show: frl(hits, N),
         trap: [{ v: [oth / N], say: 'That is the probability of ' + cx.oth + '. Count ' + cx.ev + '.' }, { v: [N / hits], say: 'A probability is never more than 1: put the trials on the bottom.' }, { v: [hits / oth], say: 'Divide by the total number of trials, ' + N + ', not by the other outcome.' }],
-        hint: r[1] === N ? hits + ' and ' + N + ' share no factor, so it is already in lowest terms. As a decimal, divide.' : 'Divide the top and the bottom by a number that goes into both.',
+        hint: r[1] === N ? hits + ' and ' + N + ' share no factor, so it is already in lowest terms.' : 'Divide the top and the bottom by a number that goes into both.',
         why: en.eq(Pr(cx.ev) + ' = ' + fr(hits, N) + (r[1] !== N ? ' = ' + fr(r[0], r[1]) : '') + ' = ' + dec(pAns)) }
     ];
   }
@@ -298,7 +299,7 @@
         { kind: 'decide', key: 'pred-first', type: 'mc', q: 'What do you work out first?', choices: ['The experimental probability of ' + cx.ev + ': ' + fr(hits, N), 'Add ' + hits + ' + ' + M, 'Multiply ' + hits + ' × ' + M], ans: 0,
           trap: [{ choice: 1, say: 'Adding does not scale up the results. Find the share of trials first.' }, { choice: 2, say: hits + ' × ' + M + ' is far more than ' + M + ' ' + cx.tr + '. Find the share of trials first.' }],
           hint: 'A prediction uses the share of trials, not the raw count.', why: 'The experimental probability tells you the share of trials that gave ' + cx.ev + '.' },
-        { kind: 'do', type: 'num', lab: Pr(cx.ev) + ' =', q: 'Experimental ' + Pr(cx.ev) + ' = ' + fr(hits, N) + ' = ? (lowest terms or a decimal)', ans: [hits / N], show: frl(hits, N),
+        { kind: 'do', type: 'num', lab: Pr(cx.ev) + ' =', q: 'Experimental ' + Pr(cx.ev) + ' = ' + fr(hits, N) + ' = ? ' + askFmt(hits, N), ans: [hits / N], show: frl(hits, N),
           trap: [{ v: [othN / N], say: 'That is ' + cx.oth + '. Count ' + cx.ev + '.' }, { v: [N / hits], say: 'Upside down: trials go on the bottom.' }],
           hint: 'Simplify the fraction, or divide.', why: en.eq(Pr(cx.ev) + ' = ' + fr(hits, N) + (r[1] !== N ? ' = ' + fr(r[0], r[1]) : '') + ' = ' + dec(hits / N)) },
         { kind: 'decide', key: 'pred-how', type: 'mc', q: 'How do you predict the number in ' + M + ' ' + cx.tr + '?', choices: ['Multiply: ' + Pr(cx.ev) + ' × ' + M, 'Divide: ' + M + ' ÷ ' + Pr(cx.ev), 'Subtract: ' + M + ' − ' + hits], ans: 0,
