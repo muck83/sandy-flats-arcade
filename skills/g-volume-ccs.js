@@ -169,7 +169,7 @@
             why: eq(v('B') + ' = ' + PI + '(' + r + ')' + SQ) + eq(v('B') + ' = ' + B + PI + ' ' + u + SQ), trap: { v: [2 * r], say: 'Squaring means ' + r + ' × ' + r + ', not ' + r + ' × 2.' } },
           mc(R, [['Multiply the base area by the height', null], ['Multiply the base area by the radius again', 'The layers stack up the height, so multiply by ' + v('h') + '.'], ['Divide by 3', 'Dividing by 3 is for a cone. A cylinder is the full base × height.']],
             { kind: 'decide', key: 'vc-byh', q: 'You have the base area. What next?', hint: 'Picture stacking circles of area ' + B + 'π up the height.', why: 'Stack the base up the height: ' + v('V') + ' = ' + v('B') + v('h') + '.' }),
-          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Volume = ' + B + 'π × ' + h + ' = ?π', ownq: 'Volume in terms of π:', ans: [V], show: V + PI + ' ' + u + CU, hint: 'Multiply ' + B + ' by ' + h + ' and keep the π.',
+          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Volume = ' + B + 'π × ' + h + ' = ?π', ans: [V], show: V + PI + ' ' + u + CU, hint: 'Multiply ' + B + ' by ' + h + ' and keep the π.',
             why: eq(v('V') + ' = ' + PI + '(' + r + ')' + SQ + '(' + h + ')') + eq(v('V') + ' = ' + V + PI + ' ' + u + CU),
             trap: [{ v: [2 * r * h], say: 'That is 2π' + v('r') + v('h') + ', the curved side’s area. Use π' + R2 + v('h') + '.' }, { v: [r * h], say: 'Square the radius: π' + R2 + v('h') + '.' }, { v: [V / 3], say: 'Only a cone has the ' + THIRD + '. A cylinder is the whole base × height.' }, { v: [4 * r * r * h], say: 'That used the diameter. The radius is ' + r + '.' }] }
         ],
@@ -190,7 +190,7 @@
             why: eq(PI + '(' + rc + ')' + SQ + '(' + hc + ') = ' + Cyl + PI), trap: [{ v: [2 * rc * hc], say: 'Square the radius (' + rc + ' × ' + rc + '), don’t double it.' }, { v: [4 * rc * rc * hc], say: 'That used the diameter. Use the radius, ' + rc + '.' }] },
           mc(R, [['Divide by 3: the cone is a third of the cylinder', null], ['Multiply by 3', 'The cone is smaller than the cylinder, so the answer must be less.'], ['Nothing: the cone holds the same', 'Pour it and see: it takes 3 cones to fill the cylinder.']],
             { kind: 'decide', key: 'vc-third', q: 'That is the cylinder. What do you do for the cone?', hint: 'How many cones fill the cylinder?', why: 'Three cones fill the cylinder, so one cone is ' + THIRD + ' of it.' }),
-          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Cone: ' + THIRD + ' × ' + Cyl + 'π = ?π', ownq: 'Volume in terms of π:', ans: [Vc], show: Vc + PI + ' ' + u + CU, hint: 'A third of ' + Cyl + '.',
+          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Cone: ' + THIRD + ' × ' + Cyl + 'π = ?π', ans: [Vc], show: Vc + PI + ' ' + u + CU, hint: 'A third of ' + Cyl + '.',
             why: eq(v('V') + ' = ' + THIRD + PI + '(' + rc + ')' + SQ + '(' + hc + ')') + eq(v('V') + ' = ' + THIRD + ' × ' + Cyl + PI) + eq(v('V') + ' = ' + Vc + PI + ' ' + u + CU),
             trap: [{ v: [Cyl], say: 'You forgot the ' + THIRD + ': that is the cylinder. A cone is a third of it.' }, { v: [4 * Cyl / 3, 4 * Cyl], say: 'That used the diameter as the radius. Halve the diameter first.' }, { v: [2 * rc * hc / 3], say: 'Square the radius: ' + rc + SQ + ' = ' + Bc + '.' }] },
           approxStep(Vc, 1, u)
@@ -213,7 +213,7 @@
             { kind: 'decide', key: 'vc-sph', q: 'Which formula gives the volume of a sphere?', hint: 'Volume is in cubic units, so the radius is used three times.', why: eq(F_SPH) + 'It is ' + fr(2, 3) + ' of the cylinder that just holds it: ' + fr(2, 3) + ' × π' + R2 + '(2' + v('r') + ').' }),
           { kind: 'do', type: 'num', lab: R3 + ' =', q: 'Cube the radius: ' + rs + CU + ' = ?', ans: [cube], hint: rs + ' × ' + rs + ' × ' + rs + '.', why: eq(rs + CU + ' = ' + rs + ' × ' + rs + ' × ' + rs) + eq(rs + CU + ' = ' + cube),
             trap: [{ v: [rs * rs], say: 'That is ' + rs + SQ + '. Cubing multiplies three ' + rs + 's.' }, { v: [3 * rs], say: 'Cubing is ' + rs + ' × ' + rs + ' × ' + rs + ', not ' + rs + ' × 3.' }] },
-          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Volume = ' + FOUR3 + ' × ' + cube + 'π = ?π (a fraction is fine)', ownq: 'Volume in terms of π:', ans: [Vs], show: piH(Vn, 3) + ' ' + u + CU,
+          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: PI + ' ' + u + CU, q: 'Volume = ' + FOUR3 + ' × ' + cube + 'π = ?π (a fraction is fine)', ans: [Vs], show: piH(Vn, 3) + ' ' + u + CU,
             hint: 'Multiply ' + cube + ' by 4, then divide by 3.',
             why: eq(v('V') + ' = ' + FOUR3 + PI + '(' + rs + ')' + CU) + eq(v('V') + ' = ' + fr(4 + ' × ' + cube, 3) + PI) + eq(v('V') + ' = ' + piH(Vn, 3) + ' ' + u + CU),
             trap: [{ v: [4 * ds * ds * ds / 3], say: 'That used the diameter. Use the radius, ' + rs + '.' }, { v: [4 * rs * rs / 3], say: 'Use ' + R3 + ' (three lengths), not ' + R2 + '.' }, { v: [4 * rs * rs], say: 'That is the surface area, 4π' + R2 + '.' }, { v: [cube], say: 'Don’t forget the ' + FOUR3 + '.' }] },
@@ -233,7 +233,7 @@
         steps: [
           mc(R, [['The cone holds ' + THIRD + ' of the cylinder', null], ['The cone holds the same as the cylinder', 'Pour it and see: 3 cones fill the cylinder.'], ['The cone holds ' + fr(1, 2) + ' of the cylinder', 'It takes 3 cones, not 2, to fill the cylinder.']],
             { kind: 'decide', key: 'vc-cmp', q: 'How do the two volumes compare?', hint: 'How many cones of water fill the cylinder?', why: eq(THIRD + PI + R2 + v('h') + ' is ' + THIRD + ' of ' + PI + R2 + v('h')) }),
-          { kind: 'do', type: 'num', final: 1, lab: 'cone =', unit: u + CU, q: 'Cone = ' + dec(CylD) + ' ÷ 3 = ?', ownq: 'The cone holds:', ans: [ConeD], show: dec(ConeD) + ' ' + u + CU, hint: 'Divide the cylinder’s volume by 3.',
+          { kind: 'do', type: 'num', final: 1, lab: 'cone =', unit: u + CU, q: 'Cone = ' + dec(CylD) + ' ÷ 3 = ?', ans: [ConeD], show: dec(ConeD) + ' ' + u + CU, hint: 'Divide the cylinder’s volume by 3.',
             why: eq(dec(CylD) + ' ÷ 3 = ' + dec(ConeD) + ' ' + u + CU), trap: [{ v: [CylD * 3], say: 'The cone is smaller: divide by 3, don’t multiply.' }, { v: [CylD / 2], say: 'It takes 3 cones to fill the cylinder, so divide by 3.' }] },
           mc(R, [['Subtract: cylinder − cone', null], ['Divide: cylinder ÷ cone', 'Dividing tells how many times as much (3). “How much more” is a difference.'], ['Add: cylinder + cone', '“How much more” is a difference, so subtract.']],
             { kind: 'decide', key: 'vc-more', q: '“How much more” does the cylinder hold. What do you do?', hint: 'More than means the difference.', why: 'The difference is the cylinder minus the cone, which is ' + fr(2, 3) + ' of the cylinder.' }),
@@ -256,7 +256,7 @@
       mc(R, [['Multiply both sides by 3', null], ['Divide both sides by 3', 'To undo “× ' + THIRD + '”, multiply by 3.'], ['Ignore the ' + THIRD, 'The ' + THIRD + ' changes the answer: undo it by multiplying by 3.']],
         { kind: 'decide', key: 'vc-undo3', q: Vk + 'π = ' + THIRD + ' × ' + Bk + 'π × ' + v('h') + '. How do you undo the ' + THIRD + '?', hint: 'What undoes taking a third?', why: eq('3 × ' + Vk + PI + ' = ' + Bk + PI + v('h')) + 'Multiplying by 3 undoes taking a third.' }),
       { kind: 'do', type: 'num', lab: '3' + v('V') + ' =', unit: PI + ' ' + u + CU, q: '3 × ' + Vk + 'π = ?π (the matching cylinder)', ans: [3 * Vk], show: 3 * Vk + PI + ' ' + u + CU, hint: 'Three cones make the cylinder.', why: eq('3 × ' + Vk + PI + ' = ' + 3 * Vk + PI) + 'That is the cylinder with the same base and height.' });
-    st3.push({ kind: 'do', type: 'num', final: 1, lab: v('h') + ' =', unit: u, q: 'Height = ' + (cone ? 3 * Vk : Vk) + 'π ÷ ' + Bk + 'π = ?', ownq: 'The height:', ans: [h3], hint: 'The π cancels. Divide ' + (cone ? 3 * Vk : Vk) + ' by ' + Bk + '.',
+    st3.push({ kind: 'do', type: 'num', final: 1, lab: v('h') + ' =', unit: u, q: 'Height = ' + (cone ? 3 * Vk : Vk) + 'π ÷ ' + Bk + 'π = ?', ans: [h3], hint: 'The π cancels. Divide ' + (cone ? 3 * Vk : Vk) + ' by ' + Bk + '.',
       why: eq((cone ? 3 * Vk : Vk) + PI + ' = ' + Bk + PI + v('h')) + eq(v('h') + ' = ' + (cone ? 3 * Vk : Vk) + ' ÷ ' + Bk) + eq(v('h') + ' = ' + h3 + ' ' + u) + 'Check: ' + (cone ? THIRD : '') + 'π(' + r3 + ')' + SQ + '(' + h3 + ') = ' + Vk + 'π ✓',
       trap: cone ? [{ v: [Vk / Bk], say: 'You left out the ' + THIRD + '. Multiply the volume by 3 first.' }, { v: [3 * Vk / r3, Vk / r3], say: 'Divide by ' + R2 + ' = ' + Bk + ', not by ' + r3 + '.' }] : [{ v: [Vk / r3], say: 'Divide by ' + R2 + ' = ' + Bk + ', not by ' + r3 + '.' }, { v: [Vk / (4 * Bk)], say: 'That used the diameter. The radius is ' + r3 + '.' }] });
     return {

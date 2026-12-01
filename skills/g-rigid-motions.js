@@ -31,8 +31,14 @@
   function sameSet(A, B) { return A.length === B.length && A.every(function (p) { return B.some(function (q) { return Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[1] - q[1]) < 1e-6; }); }); }
   function rotFits(pts, a) { return sameSet(pts.map(function (p) { return rot(p, a); }), pts); }
   function lineFits(pts, a) { return sameSet(pts.map(function (p) { return refl(p, a); }), pts); }
-  // the independent count: test every whole-degree turn and every half-degree line through the centre
-  function countSym(pts) { var r = 0, l = 0, a; for (a = 1; a < 360; a++) if (rotFits(pts, a)) r++; for (a = 0; a < 180; a += 0.5) if (lineFits(pts, a)) l++; return { rots: r, lines: l }; }
+  // the independent count: a symmetry must send corner 0 to some corner, and a fold line must pass through a corner or
+  // a side midpoint, so test exactly those turns and lines (found from the coordinates, not from the shape's list)
+  function countSym(pts) {
+    var dir = function (p) { return Math.atan2(p[1], p[0]) / DEG; }, r = {}, l = {};
+    pts.forEach(function (p) { var a = ((dir(p) - dir(pts[0])) % 360 + 360) % 360; if (a > 1e-6 && a < 360 - 1e-6 && rotFits(pts, a)) r[a.toFixed(4)] = 1; });
+    pts.forEach(function (p, i) { var q = pts[(i + 1) % pts.length]; [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]].forEach(function (m) { var a = ((dir(m) % 180) + 180) % 180; if (lineFits(pts, a)) l[(a % 180).toFixed(4)] = 1; }); });
+    return { rots: Object.keys(r).length, lines: Object.keys(l).length };
+  }
 
   /* grid moves */
   var MOVES = {
@@ -102,7 +108,7 @@
       var sh = shapeOf(cfg.shape || 'reg', cfg.n || 6), pts = sh.pts, lines = sh.lines;
       var turn = !!cfg.turn && !still, fold = !!cfg.fold && !still;
       var st = { rot: cfg.rot || 0, line: cfg.line || 0, folded: !!cfg.folded, fr: {}, fl: {} };
-      var cx = W / 2, cy = H / 2, S = 112;
+      var cx = W / 2, cy = H / 2, S = Math.min(112, 140 / Math.max.apply(null, pts.map(function (p) { return Math.hypot(p[0], p[1]); })));
       var P = function (p) { return [cx + p[0] * S, cy - p[1] * S]; };
       var symRots = []; for (var a = 1; a < 360; a++) if (rotFits(pts, a)) symRots.push(a);
       function cur() { return st.folded ? pts.map(function (p) { return refl(p, lines[st.line]); }) : pts.map(function (p) { return rot(p, st.rot); }); }
@@ -113,9 +119,9 @@
         if (cfg.showLines) lines.forEach(function (ang) { if (lineFits(pts, ang)) { var d = [Math.cos(ang * DEG) * 1.45, Math.sin(ang * DEG) * 1.45]; var p = P(d), q = P([-d[0], -d[1]]); svg.appendChild(sv('line', { 'class': 'grm-sline', x1: p[0], y1: p[1], x2: q[0], y2: q[1] })); } });
         poly(pts.map(P), 'grm-orig');
         var m0 = P(pts[0]); svg.appendChild(sv('circle', { 'class': 'grm-mk0', cx: m0[0], cy: m0[1], r: 4 }));
-        var tr = cur(), ok = fits();
+        var tr = cur(), ok = fits(), moved = st.folded || st.rot % 360 !== 0;
         if (turn || fold || st.rot || st.folded) {
-          poly(tr.map(P), 'grm-trace' + (ok ? ' fit' : ''));
+          poly(tr.map(P), 'grm-trace' + (ok && moved ? ' fit' : ''));
           var mk = P(tr[0]); svg.appendChild(sv('circle', { 'class': 'grm-mk', cx: mk[0], cy: mk[1], r: 7 }));
         }
         if (fold) { var ang = lines[st.line], d = [Math.cos(ang * DEG) * 1.45, Math.sin(ang * DEG) * 1.45], p1 = P(d), p2 = P([-d[0], -d[1]]); svg.appendChild(sv('line', { 'class': 'grm-line', x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] })); }
@@ -185,9 +191,9 @@
           var a = X([i, -N]), b = X([i, N]), c = X([-N, i]), d = X([N, i]);
           svg.appendChild(sv('line', { 'class': i ? 'grm-gl' : 'grm-ax', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }));
           svg.appendChild(sv('line', { 'class': i ? 'grm-gl' : 'grm-ax', x1: c[0], y1: c[1], x2: d[0], y2: d[1] }));
-          if (i && i % 2 === 0) { T(X([i, 0])[0], X([i, 0])[1] + 11, fm(i), 'n'); T(X([0, i])[0] - 11, X([0, i])[1], fm(i), 'n'); }
+          if (i % 2 === 0) { T(X([i, -N])[0], X([i, -N])[1] + 11, fm(i), 'n'); T(X([-N, i])[0] - 12, X([-N, i])[1], fm(i), 'n'); }
         }
-        T(X([N, 0])[0] + 12, X([N, 0])[1], '*x*'); T(X([0, N])[0], X([0, N])[1] - 10, '*y*');
+        T(X([N, 0])[0] + 12, X([N, 0])[1], '*x*'); T(X([0, N])[0], X([0, N])[1] - 11, '*y*');
         poly(fig.map(X), 'grm-f');
         if (target) poly(target.map(X), 'grm-tg');
         if (moves) poly(st.tr.map(X), 'grm-tr');
@@ -237,11 +243,11 @@
       var nm = kind === 'reg' ? NAMES[n] : kind === 'rect' ? 'rectangle (not a square)' : 'rhombus (not a square)';
       return {
         q: 'Here is a <b>' + nm + '</b>. How many lines of symmetry does it have? What is the smallest turn (more than 0°) about its centre that maps it onto itself?',
-        fig: { manip: { shape: kind, n: n, noRead: true } },
+        fig: { manip: { shape: kind, n: n, turn: true, fold: true } },
         steps: [
           { kind: 'decide', key: 'sym-lines', type: 'mc', q: 'How do you find the lines of symmetry?', choices: ['Look for every fold line that lands the shape exactly on itself: corner lines and side-midpoint lines', 'Count only the lines from corner to corner', 'Every line through the centre works'], ans: 0,
             trap: [{ choice: 1, say: 'Lines through the midpoints of sides can be lines of symmetry too.' }, { choice: 2, say: 'Not every line works: try folding a rectangle on a diagonal.' }],
-            hint: 'Imagine folding along the line. Do the two halves match exactly?', why: kind === 'reg' ? 'A regular polygon has a line through each corner and each side midpoint pair.' : 'Test the lines through side midpoints and the diagonals.' },
+            hint: 'Use the tracing: pick each line and fold. Do the two halves match exactly?', why: kind === 'reg' ? 'A regular polygon has a line through each corner and each side midpoint pair.' : 'Test the lines through side midpoints and the diagonals.' },
           { kind: 'do', type: 'num', final: 1, lab: 'Lines of symmetry =', q: 'How many lines of symmetry?', ans: [L], hint: kind === 'reg' ? 'A regular polygon with ' + n + ' sides: count corner lines and side lines.' : 'Try the across line, the up-down line, and the diagonals.',
             why: kind === 'reg' ? n + ' lines: a regular polygon with ' + n + ' sides has ' + n + ' lines of symmetry.' : kind === 'rect' ? '2 lines: across the middle and up the middle. The diagonals do not fold it onto itself.' : '2 lines: the two diagonals. The lines through the side midpoints do not work.',
             trap: kind === 'reg' ? [{ v: [Math.floor(n / 2)], say: 'You may have counted only one kind of line. Count the corner lines AND the side lines.' }, { v: [2 * n], say: 'Each line passes through two points: don\'t count it twice.' }] : [{ v: [4], say: 'Fold on the other two lines: the corners miss. Only 2 work.' }] },
@@ -264,7 +270,7 @@
       var odd = n2 % 2 === 1;
       return {
         q: 'Which rotations and reflections map a <b>' + NAMES[n2] + '</b> onto itself? Count its lines of symmetry and the turns between 0° and 360° that work.',
-        fig: { manip: { shape: 'reg', n: n2, noRead: true } },
+        fig: { manip: { shape: 'reg', n: n2, turn: true, fold: true } },
         steps: [
           { kind: 'decide', key: 'sym-lines-n', type: 'mc', q: 'Where are the lines of symmetry of a ' + NAMES[n2] + '?',
             choices: odd ? ['From each corner to the midpoint of the opposite side', 'Only from corner to corner', 'Only between side midpoints'] : ['Through opposite corners AND through midpoints of opposite sides', 'Only through opposite corners', 'Only through the midpoints of opposite sides'], ans: 0,

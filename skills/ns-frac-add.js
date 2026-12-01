@@ -148,7 +148,7 @@
   function renameStep(fs, L, lab) {
     return { kind: 'do', type: 'num', lab: lab || 'numerators:', q: 'Rename: ' + fs.map(function (f) { return fr(f[0], f[1]) + ' = ' + fr('?', L); }).join(', ') + '. The new numerators are ?',
       ans: fs.map(function (f) { return f[0] * L / f[1]; }), hint: 'Multiply each top by the same number as its bottom: ' + fs.map(function (f) { return f[1] + ' × ' + L / f[1] + ' = ' + L; }).join(', ') + '.',
-      why: fs.map(function (f) { return eq(fr(f[0], f[1]) + ' = ' + fr(f[0] + ' × ' + L / f[1], f[1] + ' × ' + L / f[1]) + ' = ' + fr(f[0] * L / f[1], L)); }).join(''),
+      why: fs.map(function (f) { return eq(fr(f[0], f[1]) + ' = ' + fr(f[0] + ' × ' + L / f[1], f[1] + ' × ' + L / f[1])) + eq('= ' + fr(f[0] * L / f[1], L)); }).join(''),
       trap: { v: fs.map(function (f) { return f[0]; }).filter(function (n, i) { return n !== fs[i][0] * L / fs[i][1]; }), say: 'Change the numerator too: multiply the top by the same number as the bottom.' } };
   }
   function gen(level, R) {
@@ -212,7 +212,7 @@
           renameStep(f, L3),
           mc(R, [['Add the wholes, add the numerators, then regroup ' + L3 + ' parts as 1 whole', null], ['Add the wholes and add the numerators, and leave ' + fr(sumN, L3) + ' as it is', 'Correct maths, but a mixed number’s fraction part should be less than 1: regroup ' + fr(L3, L3) + ' as a whole.'], ['Add the wholes and ignore the fractions', 'The fraction parts add up to more than a whole, so they change the answer.']],
             { kind: 'decide', key: 'fa-regroup-add', q: 'The fraction parts add to ' + fr(sumN, L3) + ', which is more than 1. What do you do?', hint: fr(L3, L3) + ' is one whole.', why: eq(fr(sumN, L3) + ' = ' + mx(Math.floor(sumN / L3), sumN % L3, L3)) + 'Carry the whole to the whole numbers.' }),
-          { kind: 'do', type: 'num', final: 1, lab: 'Total =', unit: ctx[4], q: 'Total = ' + W3 + ' + ' + fr(sumN, L3) + ' = ?', ownq: 'Total:', ans: [total], show: simp(W3 * L3 + sumN, L3) + ' ' + ctx[4], hint: 'Turn ' + fr(sumN, L3) + ' into a mixed number, then add ' + W3 + '.',
+          { kind: 'do', type: 'num', final: 1, lab: 'Total =', unit: ctx[4], q: 'Total = ' + W3 + ' + ' + fr(sumN, L3) + ' = ?', ans: [total], show: simp(W3 * L3 + sumN, L3) + ' ' + ctx[4], hint: 'Turn ' + fr(sumN, L3) + ' into a mixed number, then add ' + W3 + '.',
             why: eq(ws.join(' + ') + ' = ' + W3) + eq(fr(Nn[0], L3) + ' + ' + fr(Nn[1], L3) + ' + ' + fr(Nn[2], L3) + ' = ' + fr(sumN, L3)) + eq(W3 + ' + ' + fr(sumN, L3) + ' = ' + simp(W3 * L3 + sumN, L3)),
             trap: [{ v: [W3 + (f[0][0] + f[1][0] + f[2][0]) / (tr[0] + tr[1] + tr[2])], say: 'That adds tops and bottoms. Rename everything to ' + L3 + 'ths first.' }, { v: [W3], say: 'The fractions count too: they add to more than a whole.' }] }
         ],
@@ -239,7 +239,7 @@
         mc(R, regroupNeeded ? [['Break one whole of ' + mx(s0, Nn[0], L3) + ' into ' + fr(L3, L3) + ' first', null], ['Subtract the parts the other way round: ' + usedNN + ' − ' + Nn[0], 'Subtraction doesn’t switch round. Regroup a whole instead.'], ['Add instead', 'Using some up means less is left: subtract.']]
           : [['Subtract the wholes and subtract the ' + L3 + 'ths', null], ['Break a whole first anyway', 'Only regroup when there are too few parts. Here ' + Nn[0] + ' ≥ ' + usedNN + '.'], ['Add instead', 'Using some up means less is left: subtract.']],
           { kind: 'decide', key: regroupNeeded ? 'fa-regroup' : 'fa-sub', q: 'Now ' + mx(s0, Nn[0], L3) + ' − ' + usedS + '. What do you do?', hint: 'Compare the parts: ' + Nn[0] + ' and ' + usedNN + '.', why: regroupNeeded ? eq(mx(s0, Nn[0], L3) + ' = ' + mx(s0 - 1, Nn[0] + L3, L3)) : 'There are enough parts to take away.' }),
-        { kind: 'do', type: 'num', final: 1, lab: 'Left =', unit: unit, q: 'Left = ' + (regroupNeeded ? mx(s0 - 1, Nn[0] + L3, L3) : mx(s0, Nn[0], L3)) + ' − ' + usedS + ' = ?', ownq: 'Amount left:', ans: [left], show: simp(leftT, L3) + ' ' + unit, hint: 'Subtract the wholes, then the parts, then simplify.',
+        { kind: 'do', type: 'num', final: 1, lab: 'Left =', unit: unit, q: 'Left = ' + (regroupNeeded ? mx(s0 - 1, Nn[0] + L3, L3) : mx(s0, Nn[0], L3)) + ' − ' + usedS + ' = ?', ans: [left], show: simp(leftT, L3) + ' ' + unit, hint: 'Subtract the wholes, then the parts, then simplify.',
           why: eq(S0 + ' − ' + usedS + ' = ' + mx(s0, Nn[0], L3) + ' − ' + usedS) + (regroupNeeded ? eq('= ' + mx(s0 - 1, Nn[0] + L3, L3) + ' − ' + usedS) : '') + eq('= ' + simp(leftT, L3) + ' ' + unit),
           trap: [{ v: [(s0 - usedWW) + (usedNN - Nn[0]) / L3].filter(function (q) { return !near(q, left); }), say: 'The parts were subtracted the wrong way round. Regroup a whole into ' + fr(L3, L3) + ' first.' }, { v: [(startT + usedT) / L3], say: 'Using some up means less is left: subtract both amounts.' }, { v: [(startT - usedW * L3 - Nn[1]) / L3], say: 'Only one amount was taken away. Subtract both.' }] }
       ],

@@ -166,7 +166,7 @@
           { kind: 'do', type: 'num', lab: 'right box =', unit: u + CU, q: 'The right box is ' + a + ' by ' + D + ' by ' + (H - b) + '. Its volume = ?', ans: [V2], hint: 'It is only ' + (H - b) + ' tall.', why: eq(a + ' × ' + D + ' × ' + (H - b) + ' = ' + V2 + ' ' + u + CU),
             trap: { v: [a * D * H], say: 'The right box is only ' + (H - b) + ' tall, not ' + H + '.' } },
           addStep(R, V1, V2),
-          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: u + CU, q: 'Total volume = ' + V1 + ' + ' + V2 + ' = ?', ownq: 'Volume of the solid:', ans: [V], hint: 'Add the two boxes.',
+          { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: u + CU, q: 'Total volume = ' + V1 + ' + ' + V2 + ' = ?', ans: [V], hint: 'Add the two boxes.',
             why: eq(v('V') + ' = ' + V1 + ' + ' + V2) + eq(v('V') + ' = ' + V + ' ' + u + CU), trap: finalTraps }
         ],
         verify: function () { return V === Vh && V === Vbig - a * D * b; }
@@ -189,7 +189,7 @@
         { kind: 'do', type: 'num', lab: 'top box =', unit: u + CU, q: 'Top box: ' + (W - a) + ' × ' + D + ' × ' + b + ' = ?', ans: [(W - a) * D * b], hint: 'Only the step above the bottom box.', why: eq((W - a) + ' × ' + D + ' × ' + b + ' = ' + (W - a) * D * b + ' ' + u + CU), trap: { v: [(W - a) * D * H], say: 'That counts the part under the step twice. The top box is only ' + b + ' tall.' } });
       var p1 = upright ? V1 : W * D * (H - b), p2 = upright ? V2 : (W - a) * D * b;
       steps.push(addStep(R, p1, p2),
-        { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: u + CU, q: 'Total volume = ' + p1 + ' + ' + p2 + ' = ?', ownq: 'Volume of the solid:', ans: [V], hint: 'Add the two boxes.',
+        { kind: 'do', type: 'num', final: 1, lab: v('V') + ' =', unit: u + CU, q: 'Total volume = ' + p1 + ' + ' + p2 + ' = ?', ans: [V], hint: 'Add the two boxes.',
           why: eq(v('V') + ' = ' + p1 + ' + ' + p2) + eq(v('V') + ' = ' + V + ' ' + u + CU) + 'Check with the other cut: ' + (upright ? W * D * (H - b) + ' + ' + (W - a) * D * b : V1 + ' + ' + V2) + ' = ' + V + ' ✓', trap: finalTraps });
       return {
         q: 'Find the volume of this solid made of two boxes. Two edges have no label: work them out first. All corners are right angles.',
@@ -212,7 +212,7 @@
           trap: { v: [(W - a) * H + a * H], say: 'The low part is only ' + (H - b) + ' tall.' } },
         mc(R, [['Divide: ' + V + ' ÷ ' + front, null], ['Multiply: ' + V + ' × ' + front, 'Multiplying makes it bigger. Undo × with ÷.'], ['Subtract: ' + V + ' − ' + front, 'Volume is area TIMES depth, so divide.']],
           { kind: 'decide', key: 'va-div', q: 'Volume = ' + front + ' × depth. What do you do?', hint: 'What times ' + front + ' gives ' + V + '?', why: 'Undo × with ÷: depth = volume ÷ front area.' }),
-        { kind: 'do', type: 'num', final: 1, lab: 'depth =', unit: u, q: 'Depth = ' + V + ' ÷ ' + front + ' = ?', ownq: 'The depth:', ans: [D], hint: front + ' × ? = ' + V,
+        { kind: 'do', type: 'num', final: 1, lab: 'depth =', unit: u, q: 'Depth = ' + V + ' ÷ ' + front + ' = ?', ans: [D], hint: front + ' × ? = ' + V,
           why: eq('depth = ' + V + ' ÷ ' + front) + eq('depth = ' + D + ' ' + u) + 'Check: ' + (W - a) + ' × ' + D + ' × ' + H + ' + ' + a + ' × ' + D + ' × ' + (H - b) + ' = ' + V + ' ✓',
           trap: [{ v: [V / (W * H)].filter(function (q) { return Math.abs(q - D) > 1e-9; }), say: 'That divides by the whole ' + W + ' × ' + H + ' rectangle. The front is an L: leave out the missing corner.' }, { v: [V - front], say: 'Divide, don’t subtract: volume = front area × depth.' }] }
       ],
