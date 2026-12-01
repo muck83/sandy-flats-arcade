@@ -177,7 +177,7 @@
      LCM (kits, packs, schedules). */
   var COP = [[1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [1, 3], [3, 7], [2, 7], [5, 6], [4, 7], [5, 7]];
   function pair(R, gs, cops, maxB) {
-    for (var t = 0; t < 80; t++) { var g = R.pick(gs), c = R.pick(cops), a = g * c[0], b = g * c[1]; if (b <= maxB && a > 1 && a !== b && g > 1) return { a: a, b: b, g: g, l: g * c[0] * c[1] }; }
+    for (var t = 0; t < 80; t++) { var g = R.pick(gs), c = R.pick(cops), a = g * c[0], b = g * c[1]; if (b <= maxB && a > 3 && a !== b && g > 1) return { a: a, b: b, g: g, l: g * c[0] * c[1] }; }
     return { a: 12, b: 18, g: 6, l: 36 };
   }
   function lesserCommon(g) {   // common factors that are not the greatest (for the trap)
@@ -200,7 +200,7 @@
           { kind: 'do', type: 'num', q: P.a + ' = ' + times(pf(P.a)) + ' and ' + P.b + ' = ' + times(pf(P.b)) + '. How many primes do they share (count repeats)?', ans: [V.M.length],
             hint: 'Match the primes in pairs: one from ' + P.a + ' and one from ' + P.b + '.', why: 'Shared: ' + times(V.M) + ' (' + V.M.length + ' prime' + (V.M.length > 1 ? 's' : '') + ').' },
           { kind: 'do', type: 'num', final: 1, lab: 'GCF =', q: 'Multiply the shared primes: GCF = ?', ans: [P.g],
-            hint: 'Multiply everything in the middle of the Venn.', why: en.eq('GCF = ' + times(V.M) + ' = ' + P.g) + 'Check: ' + P.a + ' ÷ ' + P.g + ' = ' + P.a / P.g + ' and ' + P.b + ' ÷ ' + P.g + ' = ' + P.b / P.g + ' share no factor but 1 ✓',
+            hint: 'Multiply everything in the middle of the Venn.', why: en.eq('GCF = ' + (V.M.length > 1 ? times(V.M) + ' = ' : '') + P.g) + 'Check: ' + P.a + ' ÷ ' + P.g + ' = ' + P.a / P.g + ' and ' + P.b + ' ÷ ' + P.g + ' = ' + P.b / P.g + ' share no factor but 1 ✓',
             trap: { v: lesserCommon(P.g).concat([P.a * P.b, P.l]).filter(function (z) { return z !== P.g; }), say: 'That is a common factor or a multiple, but not the <b>greatest</b> common factor. Multiply <i>all</i> the shared primes.' } }
         ];
         return { q: 'Find the <b>greatest common factor</b> (GCF) of <b>' + P.a + '</b> and <b>' + P.b + '</b>.', fig: vennFig(P.a, P.b), steps: steps,
@@ -232,7 +232,7 @@
           { kind: 'decide', key: 'pf-first', type: 'mc', q: 'What do you do first?', choices: p1.choices, ans: p1.ans,
             hint: 'Both GCF and LCM can be read off a Venn of prime factors.', why: en.eq(P.a + ' = ' + times(pf(P.a))) + en.eq(P.b + ' = ' + times(pf(P.b))) },
           { kind: 'do', type: 'num', final: 1, lab: 'GCF =', q: 'They share ' + times(V.M) + '. Multiply the shared primes: GCF = ?', ans: [P.g],
-            hint: 'Multiply all the primes in the middle of the Venn.', why: en.eq('GCF = ' + times(V.M) + ' = ' + P.g),
+            hint: 'Multiply all the primes in the middle of the Venn.', why: en.eq('GCF = ' + (V.M.length > 1 ? times(V.M) + ' = ' : '') + P.g),
             trap: { v: lesserCommon(P.g).concat([P.a * P.b]).filter(function (z) { return z !== P.g; }), say: 'That divides both, but it is not the <b>greatest</b> common factor: use every shared prime.' } },
           { kind: 'decide', key: 'lcm-how2', type: 'mc', q: 'For the LCM, which primes do you multiply?', choices: p2.choices, ans: p2.ans,
             hint: 'The LCM needs every prime of ' + P.a + ' and every prime of ' + P.b + ', but shared ones only once.', why: 'LCM = the whole Venn: middle × left side × right side. Using every prime from both lists counts the shared ones twice (that gives ' + P.a + ' × ' + P.b + ').' },
@@ -252,7 +252,7 @@
         { kind: 'decide', key: 'dist-what', type: 'mc', q: 'To write ' + P.a + ' + ' + P.b + ' as a product, what do you take out?', choices: d1.choices, ans: d1.ans,
           hint: 'Take out the biggest number you can, so nothing is left to factor.', why: 'Take out the GCF, so the numbers left inside share no factor.' },
         { kind: 'do', type: 'num', final: 1, lab: 'GCF =', q: 'The GCF of ' + P.a + ' and ' + P.b + ' = ?', ans: [P.g],
-          hint: P.a + ' = ' + times(pf(P.a)) + ', ' + P.b + ' = ' + times(pf(P.b)) + '. Multiply the primes they share.', why: en.eq('GCF = ' + times(V.M) + ' = ' + P.g),
+          hint: P.a + ' = ' + times(pf(P.a)) + ', ' + P.b + ' = ' + times(pf(P.b)) + '. Multiply the primes they share.', why: en.eq('GCF = ' + (V.M.length > 1 ? times(V.M) + ' = ' : '') + P.g),
           trap: { v: lesserCommon(P.g).concat([P.l]).filter(function (z) { return z !== P.g; }), say: 'That divides both, but it is not the <b>greatest</b> common factor.' } },
         { kind: 'decide', key: 'dist-div', type: 'mc', q: 'How do you find the numbers inside the parentheses?', choices: d2.choices, ans: d2.ans,
           hint: P.g + ' times what makes ' + P.a + '?', why: 'Each number = GCF × something, so divide by the GCF.' },
@@ -272,7 +272,7 @@
         { kind: 'decide', key: 'gl-which', type: 'mc', q: 'Identical kits, nothing left over, as many kits as possible. Which do you need?', choices: G.choices, ans: G.ans,
           hint: 'The number of kits must divide both ' + P.a + ' and ' + P.b + ' exactly.', why: 'Splitting both amounts into equal groups means a common <b>factor</b>; the most kits is the <b>greatest</b> one.' },
         { kind: 'do', type: 'num', final: 1, lab: 'Kits =', q: 'GCF of ' + P.a + ' and ' + P.b + ': ' + P.a + ' = ' + times(pf(P.a)) + ', ' + P.b + ' = ' + times(pf(P.b)) + '. Number of kits = ?', ans: [P.g],
-          hint: 'Multiply the primes they share.', why: en.eq('GCF = ' + times(V.M) + ' = ' + P.g) + P.g + ' kits.',
+          hint: 'Multiply the primes they share.', why: en.eq('GCF = ' + (V.M.length > 1 ? times(V.M) + ' = ' : '') + P.g) + P.g + ' kits.',
           trap: { v: [P.l].concat(lesserCommon(P.g)).filter(function (z) { return z !== P.g; }), say: 'Kits split the items, so you need a factor of both, and the greatest one. (A multiple would need more items than you have.)' } },
         { kind: 'do', type: 'num', final: 1, lab: things[0] + ' per kit =', q: 'How many ' + things[0] + ' go in each kit? ' + P.a + ' ÷ ' + P.g + ' = ?', ans: [P.a / P.g],
           hint: 'Share ' + P.a + ' ' + things[0] + ' among ' + P.g + ' kits.', why: en.eq(P.a + ' ÷ ' + P.g + ' = ' + P.a / P.g) + 'Each kit: ' + P.a / P.g + ' ' + things[0] + ' and ' + P.b / P.g + ' ' + things[1] + '.' }

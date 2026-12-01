@@ -66,13 +66,15 @@
       node.appendChild(svgT);
       return { node: node, get: function () { return {}; }, set: function () { }, lock: function () { } };
     }
-    var XL = 110, U = 18, OX = 46, OY = 34, MAXN = 9, WW = OX + XL + MAXN * U + 34, HH = OY + XL + MAXN * U + 22;
-    var svg = sv('svg', { 'class': 'fa-svg', viewBox: '0 0 ' + WW + ' ' + HH, role: live ? 'application' : 'img' });
+    var XL = 110, U = 18, OX = 46, OY = 34, MAXN = 9, WW, HH;
+    var svg = sv('svg', { 'class': 'fa-svg', role: live ? 'application' : 'img' });
     if (live) svg.setAttribute('tabindex', '0');
     function sideText(k) { return k === 0 ? '' : (k < 0 ? '− ' : '+ ') + Math.abs(k); }
     function draw() {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var p = st.p, q = st.q, ap = Math.abs(p), aq = Math.abs(q), i, j;
+      // the picture is as big as it needs to be (room for one more tile each way), so there is no big empty space
+      var room = Math.min(MAXN, Math.max(cfg.room || 5, ap + 1, aq + 1)); WW = OX + XL + room * U + 34; HH = OY + XL + room * U + 22; svg.setAttribute('viewBox', '0 0 ' + WW + ' ' + HH); svg.style.width = Math.round(WW * 1.2) + 'px'; svg.style.maxWidth = '100%';
       svg.appendChild(sv('rect', { 'class': 'fa-sq', x: OX, y: OY, width: XL, height: XL }));
       svg.appendChild(sv('text', { 'class': 'fa-tl', x: OX + XL / 2, y: OY + XL / 2 + 6 }, 'x²'));
       for (i = 0; i < ap; i++) svg.appendChild(sv('rect', { 'class': p > 0 ? 'fa-xp' : 'fa-xn', x: OX + XL + i * U, y: OY, width: U, height: XL }));
@@ -139,7 +141,7 @@
   }
   function checkWhy(f, g) {
     var e = expand(f, g);
-    return 'Check: ' + pairText(f, g) + ' = ' + poly(f[0] * g[0], 0, 0) + term(f[0] * g[1], X, false) + term(f[1] * g[0], X, false) + term(f[1] * g[1], '', false) + ' = ' + poly(e[0], e[1], e[2]) + ' ✓';
+    return 'Check by multiplying out:' + eq(pairText(f, g) + ' = ' + poly(f[0] * g[0], 0, 0) + term(f[0] * g[1], X, false) + term(f[1] * g[0], X, false) + term(f[1] * g[1], '', false)) + eq('= ' + poly(e[0], e[1], e[2]) + ' ✓');
   }
   function trinomialSteps(R, p, q, level) {
     var b = p + q, c = p * q, lo = Math.min(p, q), hi = Math.max(p, q), f = [1, p], g = [1, q];
@@ -190,7 +192,7 @@
               hint: 'Is ' + kk + ' a perfect square? Is there a minus sign between two squares?', why: eq(v('a') + '<sup>2</sup> − ' + v('b') + '<sup>2</sup> = (' + v('a') + ' + ' + v('b') + ')(' + v('a') + ' − ' + v('b') + ')') },
             { kind: 'do', type: 'num', lab: v('b') + ' =', q: kk + ' is a square. What number squared gives ' + kk + '?', ans: [k], hint: 'Try numbers: ? × ? = ' + kk + '.', why: eq(k + '<sup>2</sup> = ' + kk), trap: { v: [kk / 2], say: 'Half of ' + kk + ' is not its square root. Which number times itself makes ' + kk + '?' } },
             formStep(R, f, g, [[[1, -k], [1, -k]], [[1, k], [1, k]], [[1, kk], [1, -1]], [[1, -kk], [1, 1]]],
-              'Not (' + X + ' − ' + k + ')<sup>2</sup>: that is ' + poly(1, -2 * k, kk) + '. ' + checkWhy(f, g)),
+              'Not (' + X + ' − ' + k + ')<sup>2</sup>: that multiplies out to ' + poly(1, -2 * k, kk) + '. ' + checkWhy(f, g)),
             { kind: 'do', type: 'num', lab: X + '-terms:', q: 'Check: when you multiply out ' + pairText(f, g) + ', the ' + X + '-terms are ' + k + X + ' and −' + k + X + '. Together they make ? ' + X, unit: X, ans: [0], hint: 'Add a number and its opposite.', why: eq(k + X + ' − ' + k + X + ' = 0') + 'They cancel, which is why there is no ' + X + '-term.' }
           ],
           verify: function () { return [-4, 0, 3, 7].every(function (x) { return x * x - kk === (x + k) * (x - k); }) && Math.sqrt(kk) === k; }

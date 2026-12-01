@@ -198,7 +198,7 @@
           { kind: 'do', type: 'num', q: 'Denominator: ' + bb + ' × ' + dd + ' = ?', ans: [D2], hint: 'Bottom × bottom.', why: en.eq(bb + ' × ' + dd + ' = ' + D2),
             trap: { v: [bb + dd, bb * cc].filter(function (z) { return z !== D2; }), say: 'Multiply the denominators, bottom × bottom.' } },
           { kind: 'do', type: 'num', final: 1, lab: 'Product =', q: 'So ' + M + ' × ' + fr(cc, dd) + ' = ? (type a fraction like 7/4)', ans: [P2],
-            hint: 'Your numerator over your denominator.', why: en.eq(M + ' × ' + fr(cc, dd) + ' = ' + fr(N2, D2)) + en.eq('= ' + asMixed(N2, D2)),
+            hint: 'Your numerator over your denominator.', why: en.eq(M + ' × ' + fr(cc, dd) + ' = ' + fr(N2, D2)) + (gcd(N2, D2) > 1 || N2 > D2 ? en.eq('= ' + asMixed(N2, D2)) : ''),
             trap: { v: [sep, cross2].filter(function (z) { return !near(z, P2); }), say: 'Change the mixed number to an improper fraction first, then multiply top × top and bottom × bottom (no cross-multiplying, no splitting the whole part off).' } },
           { kind: 'do', type: 'mc', q: 'Is the product more or less than ' + M + '?', choices: more.choices, ans: more.ans,
             hint: 'Is ' + fr(cc, dd) + ' more or less than 1?', why: 'Multiplying by ' + fr(cc, dd) + ', which is less than 1, gives less: ' + asMixed(N2, D2) + ' < ' + M + '.' }
