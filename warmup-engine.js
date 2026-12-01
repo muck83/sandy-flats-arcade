@@ -172,7 +172,9 @@
   }
   // one step: mc (choices) or num (one or more boxes, with a label and a unit)
   function stepWidget(s) {
-    if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); }, wrong: function () { return null; } }; }
+    // a wrong choice can name its mistake: trap { choice: i, say } (or a list of them)
+    if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); },
+      wrong: function (v) { var ts = s.trap ? (Array.isArray(s.trap) ? s.trap : [s.trap]) : []; for (var i = 0; i < ts.length; i++) if (ts[i].choice === v) return ts[i].say; return null; } }; }
     var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': (s.lab || 'Answer') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
     var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
