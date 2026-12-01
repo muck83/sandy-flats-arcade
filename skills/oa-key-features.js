@@ -15,7 +15,7 @@
   function num(n) {
     var r = Math.round(n * 1e9) / 1e9, s = r < 0 ? '−' : '', a = Math.abs(r);
     if (close(a, Math.round(a))) return s + Math.round(a);
-    for (var d = 2; d <= 24; d++) { var k = a * d; if (close(k, Math.round(k))) { var g = gcd(Math.round(k), d); return s + frac(Math.round(k) / g, d / g); } }
+    for (var d = 2; d <= 24; d++) { var k = a * d; if (Math.abs(k - Math.round(k)) < 1e-6) { var g = gcd(Math.round(k), d); return s + frac(Math.round(k) / g, d / g); } }
     return s + String(Math.round(a * 100) / 100);
   }
   function txt(n) { var r = Math.round(n * 100) / 100; return (r < 0 ? '−' : '') + Math.abs(r); }
@@ -89,7 +89,14 @@
       var i;
       for (i = lo; i <= hi; i++) { svg.appendChild(sv('line', { 'class': 'kf-gl', x1: gx(i), y1: gy(lo), x2: gx(i), y2: gy(hi) })); svg.appendChild(sv('line', { 'class': 'kf-gl', x1: gx(lo), y1: gy(i), x2: gx(hi), y2: gy(i) })); }
       svg.appendChild(sv('line', { 'class': 'kf-ax', x1: gx(lo), y1: gy(0), x2: gx(hi), y2: gy(0) })); svg.appendChild(sv('line', { 'class': 'kf-ax', x1: gx(0), y1: gy(lo), x2: gx(0), y2: gy(hi) }));
-      for (i = lo + 2; i < hi; i += 2) if (i) { svg.appendChild(sv('text', { 'class': 'kf-tl', x: gx(i), y: gy(0) + 15, style: 'text-anchor:middle' }, txt(i))); svg.appendChild(sv('text', { 'class': 'kf-tl', x: gx(0) - 5, y: gy(i) + 4, style: 'text-anchor:end' }, txt(i))); }
+      // tick numbers move to the other side of an axis when the graph runs through their usual spot
+      function near(x, y0, y1) { if (x < dm[0] - 0.3 || x > dm[1] + 0.3) return false; var yv = evalF(fn, Math.max(dm[0], Math.min(dm[1], x))); return yv >= y0 && yv <= y1; }
+      for (i = lo + 2; i < hi; i += 2) if (i) {
+        var below = !(near(i - 0.3, -1.3, 0.1) || near(i, -1.3, 0.1) || near(i + 0.3, -1.3, 0.1));
+        svg.appendChild(sv('text', { 'class': 'kf-tl', x: gx(i), y: below ? gy(0) + 15 : gy(0) - 6, style: 'text-anchor:middle' }, txt(i)));
+        var left = !(near(-0.25, i - 0.8, i + 0.8) || near(-0.7, i - 0.8, i + 0.8));
+        svg.appendChild(sv('text', { 'class': 'kf-tl', x: left ? gx(0) - 5 : gx(0) + 5, y: gy(i) + 4, style: 'text-anchor:' + (left ? 'end' : 'start') }, txt(i)));
+      }
       svg.appendChild(sv('text', { 'class': 'kf-axl', x: gx(hi) - 2, y: gy(0) - 7, style: 'text-anchor:end' }, xn));
       svg.appendChild(sv('text', { 'class': 'kf-axl', x: gx(0) + 8, y: gy(hi) + 14, style: 'text-anchor:start' }, yn));
       var d = '', x;
