@@ -1,0 +1,343 @@
+/* Sandy Flats skill engine: the daily warm-up. Every skill is taught the same way:
+     1. Notes: fill-in-the-blank guided notes with a virtual manipulative, a worked example the student predicts step by
+        step, a quick check, and a page of their own notes to keep.
+     2. Guided practice: a fresh problem, one decision at a time ("What do you do next?" then "What does it look like
+        now?"), with a hint after a first miss, "Show me" after a second, and the reason after every step. Decide steps
+        the student has got right twice fade away.
+     3. On your own: only the final answers, one check, then the full solution. A miss sends the student back to one
+        guided problem before trying on their own again.
+   Mastery: Limited (started), Emerging (a guided problem with no Show me, or 2 right on their own), Developed (3 of the
+   last 4 on their own right), Deep (Developed, then 2 stretch problems right).
+   Skills register themselves in window.SFA_SKILLS (skills/*.js). Progress saves under g81 and follows a signed-in
+   student to any computer. ?skill=<id> opens a skill. */
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el, KEY = 'g81', SK = window.SFA_SKILLS || {};
+  var app = document.getElementById('app');
+  var LV = ['Not started', 'Limited', 'Emerging', 'Developed', 'Deep'];
+
+  /* ---------------- helpers ---------------- */
+  function html(tag, cls, h) { var e = el(tag, cls ? { 'class': cls } : {}); e.innerHTML = h; return e; }
+  function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) {
+    var a = seed >>> 0;
+    function f() { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    return { f: f, i: function (lo, hi) { return lo + Math.floor(f() * (hi - lo + 1)); }, pick: function (a) { return a[Math.floor(f() * a.length)]; } };
+  }
+  // numbers a student types: whole numbers, decimals, fractions; a space between digits or a decimal comma can't be read
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function parse(s) {
+    s = String(s == null ? '' : s); if (/\d\s+[\d.\/]/.test(s) || /\d,\d/.test(s)) return null;
+    s = s.trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/^\+/, ''); if (!s) return null;
+    var m = s.match(/^(-?\d+)\/(-?\d+)$/); if (m) return +m[2] ? (+m[1]) / (+m[2]) : null;
+    return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
+  }
+  function same(a, b) { return Math.abs(a - b) < 1e-9; }
+  // math in text: single-letter variables in italics (l, w, A, P, x, y, m, b), real minus signs
+  // a letter counts as a variable only when it stands alone next to an operator (A = l × w, 2l + 2w), never inside a tag,
+  // so "A rectangle" and the unit in "34 − 22 = ? m" stay plain
+  function mathify(s) {
+    s = String(s);
+    var out = s.replace(/[lwAPxymb]/g, function (ch, i) {
+      var before = s.slice(0, i), after = s.slice(i + 1);
+      if (before.lastIndexOf('<') > before.lastIndexOf('>')) return ch;   // inside a tag
+      var pc = before.slice(-1), nc = after.charAt(0);
+      if (/[A-Za-z]/.test(pc) || /[A-Za-z]/.test(nc)) return ch;          // part of a word
+      var pn = before.replace(/\s+$/, '').slice(-1), nn = after.replace(/^\s+/, '').charAt(0);
+      return ('=+×÷−)²'.indexOf(nn) >= 0 && nn) || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
+    });
+    return out.replace(/(\d) - (\d)/g, '$1 − $2');
+  }
+  // one line of working, lined up and typeset
+  function eq(h) { return '<div class="eqln">' + h + '</div>'; }
+  window.SFA_ENGINE = { eq: eq, mathify: mathify, html: html };
+
+  /* ---------------- progress ---------------- */
+  var P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} };
+  var LASTP = null;   // the problem on screen (for scripted tests)
+  var OWNER = SFA.store.get('sync.sid', null);
+  function st(id) { return P.t[id] || (P.t[id] = { started: 0, notes: 0, g: 0, gd: 0, h: [], s: 0, dev: 0, need: 0, n: 0, rv: 0, dk: {} }); }
+  function lvl(id) {
+    var t = P.t[id]; if (!t || !t.started) return 0;
+    if (t.dev) return t.s >= 2 ? 4 : 3;
+    return (t.g >= 1 || t.h.filter(Boolean).length >= 2) ? 2 : 1;
+  }
+  function code(id) { return id.split('-')[0] + hash(id).toString(36).slice(0, 5); }
+  function save() {
+    // a different student signed in on this computer: start from their own progress, never carry this one over
+    var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); return; }
+    SFA.store.set(KEY, P);
+    if (!SFA.sync || !SFA.sync.on) return;
+    var ids = Object.keys(P.t), levels = ids.slice(0, 40).map(function (id) { var L = lvl(id); return { id: code(id), tier: ['none', 'limited', 'emerging', 'devel', 'deep'][L], done: L >= 3 }; });
+    var dn = ids.filter(function (id) { return lvl(id) >= 3; }).length;
+    SFA.sync.report(KEY, P, { levels: levels, levelsDone: dn, levelsTotal: ids.length, coreDone: dn, coreTotal: ids.length, standard: false, specials: [], assisted: ids.reduce(function (a, id) { return a + (P.t[id].rv || 0); }, 0), tickets: 0 });
+  }
+  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); } });
+
+  // which mode a skill is in now: notes first, then guided (twice, at least once with no Show me), then on your own;
+  // a miss on your own sets need, so the next problem is guided
+  function modeOf(id) { var t = st(id); if (!t.notes) return 'notes'; if (t.need || t.gd < 2 || t.g < 1) return 'guided'; return 'own'; }
+  function guidedLevel(id) { var t = st(id); return t.dev ? 3 : t.gd === 0 ? 1 : 2; }
+  function ownLevel(id) { return st(id).dev ? 3 : 2; }
+
+  /* ---------------- the page ---------------- */
+  var Q = location.search, want = (Q.match(/[?&]skill=([a-z0-9-]+)/) || [])[1], ids = Object.keys(SK);
+  var cur = SK[want] ? want : ids[0], view = null;
+  function go(v) { view = v; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function badge(L) { return el('span', { 'class': 'badge l' + L, text: LV[L] }); }
+  function meter(L) { return el('div', { 'class': 'meter l' + L, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(function (k) { return el('i', { 'class': k <= L ? 'on' : '' }); })); }
+
+  function draw() {
+    app.innerHTML = '';
+    if (!cur) { app.appendChild(html('p', 'muted', 'No skills are loaded.')); return; }
+    var D = SK[cur], L = lvl(cur), m = view || modeOf(cur);
+    var tabs = el('div', { 'class': 'wu-tabs', role: 'tablist' }, [['notes', '📝 Notes'], ['guided', '🪜 Guided'], ['own', '🎯 On your own']].map(function (x) {
+      var locked = x[0] !== 'notes' && !st(cur).notes;
+      return el('button', { type: 'button', role: 'tab', 'aria-selected': m === x[0] ? 'true' : 'false', disabled: locked ? '' : null, title: locked ? 'Finish the notes first' : '', text: x[1] + (modeOf(cur) === x[0] ? ' ●' : ''), onclick: function () { go(x[0]); } });
+    }));
+    app.appendChild(el('div', { 'class': 'wu-head' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: D.area + ' · Skill' }), el('h2', { text: D.full || D.name })]), el('div', { 'class': 'wu-lv' }, [badge(L), meter(L)])]));
+    app.appendChild(tabs);
+    var host = el('div', {}); app.appendChild(host);
+    if (m === 'notes') notes(host, D); else if (m === 'guided') guided(host, D); else own(host, D);
+  }
+  function nextButton(label) { var nm = modeOf(cur); return el('button', { 'class': 'btn primary', type: 'button', text: label || (nm === 'guided' ? '🪜 Next: guided practice →' : '🎯 Next: one on your own →'), onclick: function () { go(null); } }); }
+  // static: On your own shows the figure only, with no helper buttons or readout that could give an answer away
+  function fig(D, f, still) {
+    if (!f) return null;
+    if (f.manip) { var c = JSON.parse(JSON.stringify(f.manip)); if (still) { c.tilesButton = false; c.walk = false; c.drag = false; c.noRead = true; c.still = true; } return D.manip(c).node; }
+    if (f.html) return html('div', 'wu-fig', f.html);
+    return null;
+  }
+
+  /* ---------------- answer widgets ---------------- */
+  // typed numbers inline in a sentence: "Area = {{0}} square units"
+  function inlineBlanks(text, n) {
+    var ins = [], box = el('div', { 'class': 'wu-fill' });
+    String(text).split(/(\{\{\d\}\})/).forEach(function (part) {
+      var m = part.match(/^\{\{(\d)\}\}$/);
+      if (m) { var i = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': 'Blank ' + (+m[1] + 1) }); ins[+m[1]] = i; box.appendChild(i); }
+      else if (part) box.appendChild(html('span', '', mathify(part)));
+    });
+    return { node: box, ins: ins };
+  }
+  function choiceRow(choices, fmt) {
+    var sel = -1, bs = choices.map(function (c, i) { return el('button', { type: 'button', 'class': 'wu-opt', 'aria-pressed': 'false', onclick: function () { if (box.dataset.lock) return; sel = i; bs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); } }, [html('span', '', fmt ? mathify(c) : c)]); });
+    var box = el('div', { 'class': 'wu-opts' }, bs);
+    return { node: box, get: function () { return sel; }, set: function (i) { sel = i; bs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); }, lock: function () { box.dataset.lock = 1; bs.forEach(function (b) { b.disabled = true; }); } };
+  }
+  // one step: mc (choices) or num (one or more boxes, with a label and a unit)
+  function stepWidget(s) {
+    if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); }, wrong: function () { return null; } }; }
+    var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': (s.lab || 'Answer') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
+    var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
+    return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
+      empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
+      unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
+      ok: function (v) { return v.every(function (x, k) { var n = parse(x); return n != null && same(n, s.ans[k]); }); },
+      wrong: function (v) { var n = parse(v[0]); return s.trap && n != null && s.trap.v.some(function (t) { return same(t, n); }) ? s.trap.say : null; },
+      lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
+  }
+  function ansText(s) { return s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.join(', ') + (s.unit ? ' ' + s.unit : ''); }
+
+  /* ---------------- 1. Notes ---------------- */
+  function notes(host, D) {
+    var t = st(cur), mine = [];
+    if (!t.started) { t.started = 1; save(); }
+    if (t.notes && !(view === 'notes' && host.dataset.again)) {
+      host.appendChild(summary(D, null));
+      host.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn', type: 'button', text: '🔁 Do the notes again', onclick: function () { host.innerHTML = ''; host.dataset.again = 1; notes(host, D); } }), nextButton()]));
+      return;
+    }
+    // hook: a question to think about before any teaching
+    var hk = D.hook, hc = el('section', { 'class': 'card wu-hook' }, [html('h3', '', '🤔 Think first'), html('p', '', hk.q)]);
+    var figs = el('div', { 'class': 'wu-figs' }, [fig(D, hk.fig), fig(D, hk.fig2)]); hc.appendChild(figs);
+    var hcr = choiceRow(hk.choices), hb = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' }), hfb = el('div', { 'class': 'fb', 'aria-live': 'polite' });
+    hc.appendChild(hcr.node); hc.appendChild(el('div', { 'class': 'btns' }, [hb])); hc.appendChild(hfb);
+    host.appendChild(hc);
+    var body = el('div', {}); host.appendChild(body);
+    hb.onclick = function () {
+      var v = hcr.get(); if (v < 0) { hfb.className = 'fb no'; hfb.textContent = 'Pick one first: any guess is fine.'; return; }
+      hcr.lock(); hb.remove(); hfb.className = 'fb ' + (v === hk.ans ? 'yes' : 'no'); hfb.textContent = v === hk.ans ? '✓ Yes!' : 'Good guess, but no.';
+      hc.appendChild(html('div', 'why', hk.after));
+      chunk(0);
+    };
+    // the notes: one chunk at a time, each with a blank to fill in
+    function chunk(i) {
+      if (i >= D.notes.length) return example();
+      var c = D.notes[i], card = el('section', { 'class': 'card wu-chunk' }, [html('div', 'wu-cn', String(i + 1)), html('p', '', c.text)]), mp = null;
+      if (c.manip) { mp = D.manip(JSON.parse(JSON.stringify(c.manip))); card.appendChild(mp.node); }
+      var b = c.blank, w, tries = 0, fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' });
+      if (b.type === 'type') { w = inlineBlanks(b.text); card.appendChild(w.node); w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); }
+      else if (b.type === 'choose') { w = choiceRow(b.choices, b.fmt); card.appendChild(w.node); }
+      card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
+      body.appendChild(card); try { card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
+      chk.onclick = function () {
+        var ok, vals;
+        if (b.type === 'manip') ok = b.check(mp.get());
+        else if (b.type === 'choose') { if (w.get() < 0) { fb.className = 'fb no'; fb.textContent = 'Pick one.'; return; } ok = w.get() === b.ans; }
+        else {
+          vals = w.ins.map(function (x) { return x.value; });
+          if (vals.some(function (x) { return !x.trim(); })) { fb.className = 'fb no'; fb.textContent = 'Fill in every blank.'; return; }
+          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+          var nums = vals.map(parse);
+          ok = b.anyOrder ? nums.slice().sort(function (p, q) { return p - q; }).every(function (n, k) { return same(n, b.ans.slice().sort(function (p, q) { return p - q; })[k]); }) : nums.every(function (n, k) { return same(n, b.ans[k]); });
+        }
+        if (ok || ++tries >= 2) {
+          if (!ok) { // second miss: fill it in, with the reason, and carry on
+            if (b.type === 'type') w.ins.forEach(function (x, k) { x.value = b.ans[k]; });
+            if (b.type === 'choose') w.set(b.ans);
+            if (b.type === 'manip' && mp.set) { var a = String(b.ans).match(/(\d+) by (\d+)/); if (a) mp.set({ l: +a[1], w: +a[2] }); }
+          }
+          if (w && w.lock) w.lock(); if (w && w.ins) w.ins.forEach(function (x) { x.disabled = true; }); if (mp) mp.lock();
+          chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
+          mine[i] = b.type === 'type' ? b.ans : null;
+          setTimeout(function () { chunk(i + 1); }, ok ? 350 : 900);
+        } else { fb.className = 'fb no'; fb.textContent = b.no + ' Try again.'; }
+      };
+    }
+    // a worked example, by prediction: the student works out each step, then it is shown with the reason
+    function example() {
+      var X = D.example, card = el('section', { 'class': 'card' }, [html('h3', '', '✏️ Worked example: you predict each step'), html('p', 'wu-prob', X.q)]);
+      var f = fig(D, X.fig); if (f) card.appendChild(f);
+      var list = el('div', { 'class': 'steps' }); card.appendChild(list); body.appendChild(card);
+      (function stepAt(i) {
+        if (i >= X.steps.length) return quick();
+        var s = X.steps[i], box = el('div', { 'class': 'step' }), w = stepWidget(s), tries = 0;
+        box.appendChild(html('div', 'sq', '<span class="n">' + (i + 1) + '</span>' + mathify(s.q))); box.appendChild(w.node);
+        var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' }), sm = el('button', { type: 'button', 'class': 'wu-link', text: 'Just show me' });
+        var row = el('div', { 'class': 'btns' }, [chk, sm]); box.appendChild(row); box.appendChild(fb); list.appendChild(box);
+        function done(ok) { w.lock(); if (!ok) w.show(); row.remove(); box.classList.add(ok ? 'ok' : 'bad'); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ Correct' : 'The answer is ' + ansText(s).replace(/<[^>]+>/g, '') + '.'; box.appendChild(html('div', 'why', X.whys[i])); stepAt(i + 1); }
+        chk.onclick = function () { var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Have a go first.'; return; } if (w.ok(v)) return done(true); if (++tries >= 2) return done(false); fb.className = 'fb no'; fb.textContent = 'Not quite. Try again.'; };
+        sm.onclick = function () { done(false); };
+        if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
+      })(0);
+    }
+    // a quick check (doesn't count), then the student's own notes
+    function quick() {
+      var p = makeProblem(D, 1, 'quick'), card = el('section', { 'class': 'card' }, [html('h3', '', '✅ Quick check (doesn\'t count)'), html('p', 'wu-prob', p.q)]);
+      var f = fig(D, p.fig, true); if (f) card.appendChild(f);
+      body.appendChild(card);
+      finalOnly(card, D, p, function () {
+        body.appendChild(summary(D, mine));
+        t.notes = 1; save();
+        body.appendChild(el('div', { 'class': 'btns' }, [nextButton('🪜 Start guided practice →')]));
+      });
+    }
+  }
+  // the student's notes: each chunk's "keep" line, with their own fill-ins; a completed version to check against
+  function summary(D, mine) {
+    var card = el('section', { 'class': 'card wu-notes' }, [html('h3', '', '📒 My notes: ' + (D.summaryTitle || D.name))]);
+    var list = el('ol', { 'class': 'wu-keep' });
+    D.notes.forEach(function (c, i) {
+      var ans = (mine && mine[i]) || (c.blank.type === 'type' ? c.blank.ans : null);
+      list.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? ans[+k] : '') + '</b>'; })));
+    });
+    card.appendChild(list);
+    card.appendChild(el('div', { 'class': 'btns noprint' }, [el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print my notes', onclick: function () { document.body.classList.add('print-notes'); card.classList.add('printing'); window.print(); setTimeout(function () { document.body.classList.remove('print-notes'); card.classList.remove('printing'); }, 800); } })]));
+    return card;
+  }
+
+  /* ---------------- problems ---------------- */
+  // a fresh problem at a level, checked before it is used (its own verify, and every answer a real number)
+  function makeProblem(D, level, salt) {
+    for (var k = 0; k < 40; k++) {
+      var R = rng(hash(cur + '|' + level + '|' + salt + '|' + Date.now() + '|' + k + '|' + Math.random()));
+      var p = null; try { p = D.gen(level, R); } catch (e) { p = null; }
+      if (p && (!p.verify || p.verify()) && p.steps.every(function (s) { return s.type === 'mc' ? s.ans >= 0 && s.ans < s.choices.length : s.ans.every(function (a) { return isFinite(a); }); })) { LASTP = p; return p; }
+    }
+    return null;
+  }
+  // On-your-own style: only the final answer boxes, one check, then the full solution
+  function finalOnly(card, D, p, after) {
+    var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
+    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w) { return w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
+    card.appendChild(box); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
+    ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
+    setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
+    chk.onclick = function () {
+      var vals = ws.map(function (w) { return w.read(); });
+      if (ws.some(function (w, k) { return w.empty(vals[k]); })) { fb.className = 'fb no'; fb.textContent = 'Answer every box first.'; return; }
+      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5 (no spaces).'; return; } }
+      var oks = ws.map(function (w, k) { return w.ok(vals[k]); }), ok = oks.every(Boolean);
+      ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
+      chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
+      var sol = el('div', { 'class': 'done' + (ok ? '' : ' no') }, [html('div', '', '<b>Full solution</b>')]);
+      p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span>' + (s.why || ansText(s)))); });
+      card.appendChild(sol);
+      after(ok);
+    };
+  }
+
+  /* ---------------- 2. Guided practice ---------------- */
+  function guided(host, D) {
+    var t = st(cur), level = t.need ? (t.needLv || 2) : guidedLevel(cur), p = makeProblem(D, level, 'g' + t.gd), reveals = 0;
+    if (!p) { host.appendChild(html('p', 'muted', 'Couldn\'t make a problem. Reload the page.')); return; }
+    var card = el('section', { 'class': 'card' }, [html('h3', '', '🪜 Guided practice' + (level === 3 ? ' · stretch' : '')), html('p', 'muted', t.need ? 'One guided problem to practise the steps, then back to On your own.' : 'One decision at a time. A hint comes after a first miss; "Show me" after a second. After every step you see why.'), html('p', 'wu-prob', p.q)]);
+    var f = fig(D, p.fig); if (f) card.appendChild(f);
+    var list = el('div', { 'class': 'steps' }); card.appendChild(list); host.appendChild(card);
+    // decide steps fade: a "what do you do next?" the student has got right twice is skipped (its reason still shows)
+    var steps = p.steps.filter(function (s) { return !(s.kind === 'decide' && s.key && (t.dk[s.key] || 0) >= 2 && t.gd > 0); });
+    var faded = p.steps.length - steps.length;
+    if (faded) card.insertBefore(html('p', 'wu-fade', '⏩ You know what to do first now, so ' + (faded === 1 ? 'one "what next?" step is' : faded + ' "what next?" steps are') + ' skipped.'), list);
+    (function stepAt(i) {
+      if (i >= steps.length) return finish();
+      var s = steps[i], box = el('div', { 'class': 'step wu-' + (s.kind || 'do') }), w = stepWidget(s), tries = 0;
+      box.appendChild(html('div', 'sq', '<span class="n">' + (i + 1) + '</span>' + (s.kind === 'decide' ? '<span class="wu-k">What next?</span> ' : '') + mathify(s.q)));
+      box.appendChild(w.node);
+      var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), hint = el('div', {}), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' });
+      var hb = el('button', { 'class': 'btn', type: 'button', text: '💡 Hint', onclick: function () { hint.innerHTML = ''; hint.appendChild(html('div', 'hint', mathify(s.hint || ''))); } });
+      var sm = el('button', { 'class': 'btn', type: 'button', text: '👀 Show me', hidden: '' });
+      var row = el('div', { 'class': 'btns' }, [chk, hb, sm]); box.appendChild(row); box.appendChild(fb); box.appendChild(hint); list.appendChild(box);
+      setTimeout(function () { try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } if (w.ins) w.ins[0].focus(); }, 30);
+      function done(ok) {
+        w.lock(); if (!ok) w.show(); row.remove(); hint.remove(); box.classList.add(ok ? 'ok' : 'bad');
+        fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Correct' : 'The answer is ' + ansText(s) + '.';
+        box.appendChild(html('div', 'why' + (ok ? '' : ' no'), s.why || ''));
+        if (s.kind === 'decide' && s.key) { t.dk[s.key] = ok && tries === 0 ? (t.dk[s.key] || 0) + 1 : 0; }
+        stepAt(i + 1);
+      }
+      chk.onclick = function () {
+        var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Answer first, or use the hint.'; return; }
+        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+        if (w.ok(v)) return done(true);
+        tries++; fb.className = 'fb no'; fb.innerHTML = (w.wrong(v) || 'Not quite.') + (tries >= 2 ? ' You can use "Show me".' : ' Try again.');
+        if (tries === 1) hb.click(); if (tries >= 2) sm.hidden = false;
+      };
+      sm.onclick = function () { reveals++; t.rv = (t.rv || 0) + 1; done(false); };
+      if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
+    })(0);
+    function finish() {
+      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; save(); view = null;
+      var after = lvl(cur);
+      card.appendChild(el('div', { 'class': 'done' }, [html('div', '', reveals ? '<b>Done.</b> You used "Show me" ' + reveals + ' time' + (reveals > 1 ? 's' : '') + '. One more guided problem will help.' : '<b>✓ Every step on your own.</b>' + (after > before ? ' You\'re now ' + LV[after] + '.' : ''))]));
+      card.appendChild(el('div', { 'class': 'btns' }, [nextButton()]));
+    }
+  }
+
+  /* ---------------- 3. On your own ---------------- */
+  function own(host, D) {
+    var t = st(cur), level = ownLevel(cur), p = makeProblem(D, level, 'o' + t.n);
+    if (!p) { host.appendChild(html('p', 'muted', 'Couldn\'t make a problem. Reload the page.')); return; }
+    var card = el('section', { 'class': 'card' }, [html('h3', '', level === 3 ? '⭐ Stretch: on your own' : '🎯 On your own'), progressLine(t, level), html('p', 'muted', 'No hints this time. Work it out on paper, type your final answers, then check.'), html('p', 'wu-prob', p.q)]);
+    var f = fig(D, p.fig, true); if (f) card.appendChild(f);
+    host.appendChild(card);
+    finalOnly(card, D, p, function (ok) {
+      var before = lvl(cur); t.n++;
+      if (level === 3) { if (ok) t.s++; } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
+      if (!ok) { t.need = 1; t.needLv = level; }   // a miss: one guided problem next, at the same level
+      save(); view = null;
+      var after = lvl(cur);
+      if (after > before) SFA.toast && SFA.toast(after >= 4 ? '🏆 Deep! You have mastered ' + D.name + '.' : 'Level up: ' + LV[after] + '!', 3800);
+      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } })]));
+    });
+  }
+  function progressLine(t, level) {
+    if (level === 3) return html('div', 'mast', '<b>Stretch problems right:</b> ' + t.s + ' of 2 for Deep');
+    var last = t.h.slice(-4), dots = '';
+    for (var k = 0; k < 4; k++) dots += '<i class="' + (k < last.length ? (last[k] ? 'y' : 'n') : '') + '"></i>';
+    return html('div', 'mast', '<b>Last 4 on your own:</b> <span class="dots">' + dots + '</span> <span class="muted">Goal: 3 of your last 4 right for Developed.</span>');
+  }
+
+  draw();
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; } };   // for testing
+})();
