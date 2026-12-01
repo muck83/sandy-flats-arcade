@@ -45,9 +45,12 @@
   // math in text: single-letter variables in italics (l, w, A, P, x, y, m, b), real minus signs
   // a letter counts as a variable only when it stands alone next to an operator (A = l × w, 2l + 2w), never inside a tag,
   // so "A rectangle" and the unit in "34 − 22 = ? m" stay plain
+  // the letters treated as variables: these, plus any a skill adds with vars: 'trdhV'
+  var VARRE = /[lwAPxymb]/g;
+  function setVars(extra) { var ok = String(extra || '').replace(/[^A-Za-z]/g, ''); VARRE = new RegExp('[lwAPxymb' + ok + ']', 'g'); }
   function mathify(s) {
     s = String(s);
-    var out = s.replace(/[lwAPxymb]/g, function (ch, i) {
+    var out = s.replace(VARRE, function (ch, i) {
       var before = s.slice(0, i), after = s.slice(i + 1);
       if (before.lastIndexOf('<') > before.lastIndexOf('>')) return ch;   // inside a tag
       var pc = before.slice(-1), nc = after.charAt(0);
@@ -173,6 +176,7 @@
     app.appendChild(el('div', { 'class': 'wu-bar' }, [el('button', { 'class': 'btn small', type: 'button', text: '← My warm-up', onclick: function () { save(); home = true; view = null; draw(); } }),
       el('button', { 'class': 'btn small', type: 'button', text: '💾 Save and exit', title: 'Your place is saved: next time you open the warm-up you carry on from here', onclick: saveExit })]));
     var D = SK[cur], L = lvl(cur), m = view || modeOf(cur), t = st(cur);
+    setVars(D.vars);
     if (m === 'own' && !ownOpen(t)) m = modeOf(cur);
     if (m === 'guided' && !t.notes) m = 'notes';
     // the journey: Notes → Guided → On your own, each with how far along it is; later stages stay locked until earlier ones are done
@@ -229,7 +233,11 @@
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
-      ok: function (v) { return v.every(function (x, k) { return matches(x, s.ans[k]); }); },
+      // anyOrder: the boxes can be filled in either order (two solutions of a quadratic)
+      ok: function (v) {
+        if (!s.anyOrder) return v.every(function (x, k) { return matches(x, s.ans[k]); });
+        var left = s.ans.slice(); return v.every(function (x) { for (var k = 0; k < left.length; k++) if (matches(x, left[k])) { left.splice(k, 1); return true; } return false; });
+      },
       // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
       wrong: function (v) { if (!s.trap) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap], ns = v.map(parse); for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return ns.some(function (n, k) { return n != null && same(t, n) && !same(n, s.ans[k]); }); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
