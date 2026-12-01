@@ -103,7 +103,7 @@
         if (cfg.central) { seg(O(), A, 'gc-rad'); seg(O(), B, 'gc-rad'); wedge(O(), ai.start, ai.sweep, 30, 'gc-c0', lab('central', arc + '°')); }
         if (cfg.radP && !cfg.noP) seg(O(), Pp, 'gc-rad');
         if (cfg.chordAB) seg(A, B, 'gc-ext');
-        if (!cfg.noP && cfg.insc !== false) { seg(Pp, A, 'gc-chd'); seg(Pp, B, 'gc-chd'); between(Pp, A, B, 34, 'gc-c1', lab('insc', (insc % 1 ? insc.toFixed(1) : insc) + '°'), arc === 180); }
+        if (!cfg.noP && cfg.insc !== false) { seg(Pp, A, 'gc-chd'); seg(Pp, B, 'gc-chd'); between(Pp, A, B, 34, 'gc-c1', lab('insc', (insc % 1 ? insc.toFixed(1) : insc) + '°'), arc === 180 && !noRead); }   // no right-angle square when the angle is asked for
         (cfg.marks || []).forEach(function (m) { var pp = { a: A, b: B, p: Pp, o: O() }; between(pp[m.at], pp[m.from], pp[m.to], 30, m.cls || 'gc-c2', m.lab, m.sq); });
         svg.appendChild(sv('circle', { 'class': 'gc-pt', cx: cx, cy: cy, r: 4 }));
         var oDir = P(am + 180, 18); svg.appendChild(sv('text', { 'class': 'gc-nm', x: oDir[0], y: oDir[1], style: 'font-size:15px' }, nm.o));

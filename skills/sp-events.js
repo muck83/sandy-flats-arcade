@@ -287,7 +287,7 @@
         blank: { type: 'choose', choices: ['No mistake: "or" means add', 'She counted 6 and 12 twice. Subtract the overlap: ' + fr(10, 12) + ' − ' + fr(2, 12) + ' = ' + fr(8, 12) + '.', 'She should multiply'], ans: 1, no: 'Look at the shaded diagram: only 8 numbers are in ' + AuB + '.' },
         keep: 'Trap: ' + Pr(A + ' or ' + B) + ' = ' + Pr(A) + ' + ' + Pr(B) + ' only when the events do not overlap.' },
       { text: 'The <b>complement</b> ' + Ac + ' ("not ' + A + '") is every outcome that is not in ' + A + '. Press <b>Shade A′</b> and count.',
-        manip: { N: 12, a: 'even', b: 'm3', shade: true, show: 'ac' },
+        manip: { N: 12, a: 'even', b: 'm3', shade: true },
         blank: { type: 'type', text: Pr(Ac) + ' = {{0}} out of 12', ans: [6], no: 'The odd numbers: 1, 3, 5, 7, 9, 11.' },
         keep: Pr(Ac) + ' = 1 − ' + Pr(A) + ' = ' + fr(6, 12) + '. Not ' + A + ' includes ' + B + ' only and neither.' },
       { text: Pr(A) + ' = 0.4 and ' + Pr(B) + ' = 0.5. Ben says ' + Pr('not ' + A) + ' = 1 − 0.5 = 0.5. True or false?',
