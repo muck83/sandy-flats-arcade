@@ -86,13 +86,15 @@
       var a = st.a, b = st.b;
       if (b && cfg.line && (b[0] !== a[0])) {
         var m = (b[1] - a[1]) / (b[0] - a[0]), yA = a[1] + m * (lo - a[0]), yB = a[1] + m * (hi - a[0]);
-        svg.appendChild(sv('line', { 'class': 'sl-line', x1: X(lo), y1: Y(yA), x2: X(hi), y2: Y(yB) }));
+        var cid = 'slc' + Math.floor(Math.random() * 1e9), cp = sv('clipPath', { id: cid }); cp.appendChild(sv('rect', { x: X(lo), y: Y(hi), width: X(hi) - X(lo), height: Y(lo) - Y(hi) })); svg.appendChild(cp);
+        svg.appendChild(sv('line', { 'class': 'sl-line', x1: X(lo), y1: Y(yA), x2: X(hi), y2: Y(yB), 'clip-path': 'url(#' + cid + ')' }));
       }
       if (b && stairs) {
         var run = b[0] - a[0], rise = b[1] - a[1];
         if (run) svg.appendChild(arrow('sl-runa', X(a[0]), Y(a[1]), X(b[0]) - Math.sign(run) * 3, Y(a[1]), 'sl-ar-run'));
         if (rise) svg.appendChild(arrow('sl-risea', X(b[0]), Y(a[1]), X(b[0]), Y(b[1]) + Math.sign(rise) * 3, 'sl-ar-rise'));
-        if (run) svg.appendChild(sv('text', { 'class': 'sl-runt', x: (X(a[0]) + X(b[0])) / 2, y: Y(a[1]) + (rise > 0 ? 18 : -9), 'text-anchor': 'middle' }, nums ? 'run ' + N(run) : 'run'));
+        var rx = [0.5, 0.3, 0.7, 0.2, 0.8].map(function (f) { return X(a[0]) + f * (X(b[0]) - X(a[0])); }).filter(function (x) { return Math.abs(x - X(ax)) > 27; })[0]; if (rx == null) rx = (X(a[0]) + X(b[0])) / 2;
+        if (run) svg.appendChild(sv('text', { 'class': 'sl-runt', x: rx, y: Y(a[1]) + (rise > 0 ? 18 : -9), 'text-anchor': 'middle' }, nums ? 'run ' + N(run) : 'run'));
         if (rise) { var right = (b[0] >= a[0] && X(b[0]) < S - 70) || X(b[0]) < 70, ry = (Y(a[1]) + Y(b[1])) / 2 + 5; if (Math.abs(ry - Y(ax) - 10) < 14) ry += (ry > Y(b[1]) ? -22 : 22); svg.appendChild(sv('text', { 'class': 'sl-riset', x: X(b[0]) + (right ? 8 : -8), y: ry, 'text-anchor': right ? 'start' : 'end' }, nums ? 'rise ' + N(rise) : 'rise')); }
       }
       [['A', a], ['B', b]].forEach(function (q, k) {
@@ -193,7 +195,7 @@
       var A, B, tries = 0;
       do {
         A = [R.i(-7, 7), R.i(-7, 7)]; B = [R.i(-7, 7), R.i(-7, 7)]; tries++;
-      } while (tries < 200 && (A[0] === B[0] || A[1] === B[1] || Math.abs(B[1] - A[1]) === Math.abs(B[0] - A[0]) || Math.min(A[0], A[1], B[0], B[1]) >= 0 || Math.abs(B[0] - A[0]) < 2));
+      } while (tries < 200 && (A[0] === B[0] || A[1] === B[1] || Math.abs(B[1] - A[1]) === Math.abs(B[0] - A[0]) || Math.min(A[0], A[1], B[0], B[1]) >= 0 || Math.abs(B[0] - A[0]) < 2 || [1, 2, 4, 5].indexOf(Math.abs(B[0] - A[0]) / gcd(B[1] - A[1], B[0] - A[0])) < 0));   // the slope is a fraction whose decimal ends, so it is shown cleanly
       return {
         q: 'Find the slope of the line through A' + pt(A[0], A[1]) + ' and B' + pt(B[0], B[1]) + '.',
         fig: { manip: { a: A, b: B, stairs: true, nums: false, noRead: true, line: true } },
@@ -246,12 +248,15 @@
   }
 
   var EX = { a: [-3, 4], b: [3, -5] };
+  // each "why" in one block, so the solution list (a flex row) keeps the working lines stacked, one equals sign per line
+  function wrapWhys(g) { return function (level, R) { var p = g(level, R); if (p && p.steps) p.steps.forEach(function (s) { if (s.why) s.why = '<div>' + s.why + '</div>'; }); return p; }; }
+
   SK['oa-slope'] = {
     id: 'oa-slope', area: 'OA', name: 'Slope', full: 'Slope from two points or a graph',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapWhys(gen),
     hook: {
       q: 'Two ramps. Ramp 1 goes up 3 for every 4 across. Ramp 2 goes up 4 for every 6 across. Which is steeper?',
-      fig: { manip: { lo: 0, hi: 7, a: [0, 0], b: [4, 3], line: true, noRead: true } }, fig2: { manip: { lo: 0, hi: 7, a: [0, 0], b: [6, 4], line: true, noRead: true } },
+      fig: { manip: { lo: -2, hi: 8, a: [1, 1], b: [5, 4], line: true, noRead: true } }, fig2: { manip: { lo: -2, hi: 8, a: [1, 1], b: [7, 5], line: true, noRead: true } },
       choices: ['Ramp 1', 'Ramp 2', 'The same'], ans: 0,
       after: 'Ramp 1: 3 up for 4 across is 0.75 up for each 1 across; Ramp 2 is about 0.67. Steepness compares the <b>rise</b> with the <b>run</b>. That comparison is the <b>slope</b>.'
     },

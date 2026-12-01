@@ -208,9 +208,12 @@
     };
   }
 
+  // each "why" in one block, so the solution list (a flex row) keeps the working lines stacked, one equals sign per line
+  function wrapWhys(g) { return function (level, R) { var p = g(level, R); if (p && p.steps) p.steps.forEach(function (s) { if (s.why) s.why = '<div>' + s.why + '</div>'; }); return p; }; }
+
   SK['oa-ineq-write'] = {
     id: 'oa-ineq-write', area: 'OA', name: 'Write and graph inequalities', full: 'Write and graph simple inequalities',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapWhys(gen),
     hook: {
       q: 'A sign says: <b>Riders must be at least 48 inches tall.</b> Mia is exactly 48 inches tall. Can she ride?',
       choices: ['Yes', 'No', 'You can’t tell'], ans: 0,

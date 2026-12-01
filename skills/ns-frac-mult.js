@@ -146,7 +146,9 @@
      is the product more or less than the mixed number? level 3 (Deep, stretch): area of a rectangle with mixed-number
      sides. */
   var HOW_WRONG = ['Cross-multiply: top of one × bottom of the other', 'Find a common denominator, then multiply only the numerators'];
-  function gen(level, R) {
+  // each reason is wrapped in one block, so its working lines stack in the full solution too
+  function gen(level, R) { var p = gen0(level, R); p.steps.forEach(function (st) { st.why = '<div>' + st.why + '</div>'; }); return p; }
+  function gen0(level, R) {
     var en = E();
     if (level === 1) {
       var a, b, c, d;
@@ -181,7 +183,7 @@
       var how2 = mc('Multiply the numerators and multiply the denominators', HOW_WRONG, R);
       var more = mc('Less, because ' + fr(cc, dd) + ' < 1, so you take only part of ' + M, ['More, because multiplying always makes a number bigger', 'The same as ' + M], R);
       return {
-        q: 'Work out ' + M + ' × ' + fr(cc, dd) + ', and say whether the product is more or less than ' + M + '. Type the product as a fraction, like 7/4.',
+        q: 'Work out ' + M + ' × ' + fr(cc, dd) + '. Type the product as a fraction, like 7/4. (Think first: will it be more or less than ' + M + '?)',
         fig: { manip: { a: { n: 0, d: bb }, b: { n: 0, d: dd }, maxW: w + 1, edit: true } },
         steps: [
           { kind: 'decide', key: 'fm-mixed', type: 'mc', q: 'There is a mixed number. What do you do first?', choices: m1.choices, ans: m1.ans,

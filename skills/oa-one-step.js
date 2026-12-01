@@ -35,23 +35,23 @@
     var s = document.createElement('style'); s.id = 'sk-oa-one-step';
     s.textContent = [
       '.os-manip{margin:10px 0;max-width:640px}',
-      '.os-scale{position:relative;background:var(--paper);color:var(--paperink);border-radius:12px;overflow:hidden}',
+      '.os-scale{container-type:inline-size;position:relative;background:var(--paper);color:var(--paperink);border-radius:12px;overflow:hidden}',
       '.os-scale svg{display:block;width:100%;height:auto}',
       '.os-beam{transition:transform .45s ease;transform-origin:240px 92px}',
-      '.os-pan{position:absolute;bottom:calc(50% + 2px);width:36%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px;transition:transform .45s ease;min-height:46px}',
+      '.os-pan{position:absolute;bottom:calc(50% + 2px);width:36%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1cqw;transition:bottom .45s ease}',
       '.os-pan.L{left:2.5%}.os-pan.R{right:2.5%}',
-      '.os-bag{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:2px 10px;border-radius:10px 10px 16px 16px;background:#8E5BD6;color:#fff;font:600 24px "STIX Two Text",serif;border:2px solid #4A2C7A}',
+      '.os-bag{display:inline-flex;align-items:center;justify-content:center;min-width:10cqw;min-height:8.5cqw;padding:1px 2cqw;border-radius:10px 10px 16px 16px;background:#8E5BD6;color:#fff;font:600 clamp(13px,5cqw,24px) "STIX Two Text",serif;border:2px solid #4A2C7A}',
       '.os-bag .frac>span:first-child{border-color:#fff}',
-      '.os-wt{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:36px;padding:2px 9px;border-radius:7px;background:#FFD86B;color:#1B1A22;border:2px solid #A07A12;font:600 20px "STIX Two Text",serif}',
+      '.os-wt{display:inline-flex;align-items:center;justify-content:center;min-width:8cqw;min-height:7cqw;padding:1px 1.6cqw;border-radius:7px;background:#FFD86B;color:#1B1A22;border:2px solid #A07A12;font:600 clamp(12px,4.2cqw,20px) "STIX Two Text",serif}',
       '.os-wt.neg{background:#F2A49B;border-color:#A8382C}',
-      '.os-state{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:600 13px var(--ui);color:#4A4458}',
+      '.os-state{position:absolute;left:0;right:0;top:5px;text-align:center;font:600 clamp(10px,2.8cqw,13px) var(--ui);color:#4A4458}',
       '.os-tabs{display:flex;gap:6px;margin-bottom:6px}',
       '.os-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}',
       '.os-ctl .os-op[aria-pressed=true]{border-color:var(--marquee);background:#2E2712}',
       '.os-amt{font:600 17px var(--mono);width:5em;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink);text-align:center}',
       '.os-amt:focus{outline:3px solid var(--marquee)}',
       '.os-read{font-size:15px;margin-top:6px;min-height:1.4em}',
-      '.os-eqs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}'
+      '.os-eqs{display:grid;gap:8px;max-width:480px}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -63,17 +63,17 @@
   function scale(eq, rText) {   // one balance picture for c·x + k = r
     var L = eq.c * eq.X + eq.k, tilt = close(L, eq.r) ? 0 : (L > eq.r ? -7 : 7);
     var wrap = document.createElement('div'); wrap.className = 'os-scale';
+    var dy = Math.round(Math.sin(tilt * Math.PI / 180) * 140 * 10) / 10;   // how far each pan moves (svg units); the left pan rises when the beam turns the other way
+    var pan = function (cx, d) { return '<g transform="translate(0,' + d + ')"><line x1="' + cx + '" y1="97" x2="' + cx + '" y2="140" stroke="#3B3226" stroke-width="2"/><rect x="' + (cx - 80) + '" y="140" width="160" height="8" rx="4" fill="#3B3226"/></g>'; };
     wrap.innerHTML = '<svg viewBox="0 60 480 160" aria-hidden="true">' +
       '<polygon points="240,96 214,200 266,200" fill="#6B5A3A"/><rect x="170" y="200" width="140" height="10" rx="4" fill="#6B5A3A"/>' +
-      '<g class="os-beam" style="transform:rotate(' + tilt + 'deg)"><rect x="30" y="88" width="420" height="9" rx="4" fill="#3B3226"/>' +
-      '<line x1="100" y1="97" x2="100" y2="140" stroke="#3B3226" stroke-width="2"/><line x1="380" y1="97" x2="380" y2="140" stroke="#3B3226" stroke-width="2"/>' +
-      '<rect x="20" y="140" width="160" height="8" rx="4" fill="#3B3226"/><rect x="300" y="140" width="160" height="8" rx="4" fill="#3B3226"/></g>' +
+      pan(100, -dy) + pan(380, dy) +
+      '<g class="os-beam" style="transform:rotate(' + tilt + 'deg)"><rect x="30" y="88" width="420" height="9" rx="4" fill="#3B3226"/></g>' +
       '<circle cx="240" cy="92" r="7" fill="#C9A23B"/></svg>';
     var pl = document.createElement('div'), pr = document.createElement('div'); pl.className = 'os-pan L'; pr.className = 'os-pan R';
     pl.innerHTML = '<span class="os-bag">' + xTerm(eq.c) + '</span>' + (close(eq.k, 0) ? '' : '<span class="os-wt' + (eq.k < 0 ? ' neg' : '') + '">' + (eq.k < 0 ? '−' : '+') + ' ' + num(Math.abs(eq.k)) + '</span>');
     pr.innerHTML = '<span class="os-wt">' + (rText || num(eq.r)) + '</span>';
-    var dy = Math.round(Math.sin(tilt * Math.PI / 180) * 140);   // the left pan rises when the beam turns the other way
-    pl.style.transform = 'translateY(' + (-dy) + 'px)'; pr.style.transform = 'translateY(' + dy + 'px)';
+    pl.style.bottom = 'calc(' + (50 + dy / 1.6) + '% + 2px)'; pr.style.bottom = 'calc(' + (50 - dy / 1.6) + '% + 2px)';
     wrap.appendChild(pl); wrap.appendChild(pr);
     var lab = document.createElement('div'); lab.className = 'os-state'; lab.textContent = tilt ? 'The scale is tipped: the sides are not equal.' : 'Level: both sides are equal.'; wrap.appendChild(lab);
     wrap.setAttribute('role', 'img'); wrap.setAttribute('aria-label', 'Balance: ' + (left(eq.c, eq.k) + ' on the left, ' + (rText || num(eq.r)) + ' on the right. ').replace(/<[^>]+>/g, ' ') + lab.textContent);
@@ -160,7 +160,7 @@
     }
     if (level === 2) {
       var dA = R.pick(DEC), bA = R.i(Math.ceil(dA) + 2, 20), xA = bA - dA;
-      var f = R.pick(FR), p = f[0], q = f[1], xB = q * R.i(2, 10), nB = p * xB / q, fr = frac(p, q), rc = frac(q, p);
+      var f = R.pick(FR.slice(2)), p = f[0], q = f[1], xB = q * R.i(2, 10), nB = p * xB / q, fr = frac(p, q), rc = frac(q, p);
       return {
         q: 'Solve each equation.<br>Equation 1: ' + X + ' + ' + dA + ' = ' + bA + '&nbsp;&nbsp;&nbsp; Equation 2: ' + fr + X + ' = ' + nB,
         fig: { manip: { eqs: [{ c: 1, k: dA, r: bA, X: xA }, { c: p / q, k: 0, r: nB, X: xB }], hide: true } },

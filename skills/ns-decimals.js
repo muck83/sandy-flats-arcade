@@ -140,7 +140,9 @@
   /* ---------------- the problems ----------------
      level 1 (Emerging): add or subtract decimals with different numbers of places. level 2 (Developed): 4.86 ÷ 0.3 or
      2.75 × 1.4 style. level 3 (Deep, stretch): a two-step money or measurement problem. */
-  function gen(level, R) {
+  // each reason is wrapped in one block, so its working lines stack in the full solution too
+  function gen(level, R) { var p = gen0(level, R); p.steps.forEach(function (st) { st.why = '<div>' + st.why + '</div>'; }); return p; }
+  function gen0(level, R) {
     var en = E();
     if (level === 1) {
       var add = R.f() < 0.5, aT, bH;   // a has one decimal place, b has two

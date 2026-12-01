@@ -44,7 +44,8 @@
       var pc = before.slice(-1), nc = after.charAt(0);
       if (/[A-Za-z]/.test(pc) || /[A-Za-z]/.test(nc)) return ch;          // part of a word
       var pn = before.replace(/\s+$/, '').slice(-1), nn = after.replace(/^\s+/, '').charAt(0);
-      return ('=+×÷−)²'.indexOf(nn) >= 0 && nn) || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
+      var sq = nc === '²' && (/[\d=+×÷−(]/.test(pc) || i === 0);
+      return ('=+×÷−)'.indexOf(nn) >= 0 && nn) || sq || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
     });
     return out.replace(/(\d) - (\d)/g, '$1 − $2');
   }
@@ -179,7 +180,7 @@
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
       ok: function (v) { return v.every(function (x, k) { var n = parse(x); return n != null && same(n, s.ans[k]); }); },
       // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
-      wrong: function (v) { var n = parse(v[0]); if (!s.trap || n == null) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap]; for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return same(t, n); })) return ts[i].say; return null; },
+      wrong: function (v) { if (!s.trap) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap], ns = v.map(parse); for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return ns.some(function (n, k) { return n != null && same(t, n) && !same(n, s.ans[k]); }); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
   }
   function ansText(s) { return s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.join(', ') + (s.unit ? ' ' + s.unit : ''); }

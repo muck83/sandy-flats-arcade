@@ -9,6 +9,7 @@
   var eq = function (h) { return '<div class="eqln">' + h + '</div>'; };   // a line of working (the engine's eq, usable before it loads)
   var fm = function (n) { return n < 0 ? '−' + (-n) : String(n); };       // a real minus sign
   var pt = function (x, y) { return '(' + fm(x) + ', ' + fm(y) + ')'; };
+  var pr = function (n) { return n < 0 ? '(' + fm(n) + ')' : fm(n); };   // wrap a negative in parentheses when it is subtracted
   var ab = function (n) { return '|' + fm(n) + '|'; };
   var QN = ['Quadrant I', 'Quadrant II', 'Quadrant III', 'Quadrant IV'];
   function quad(x, y) { return x > 0 && y > 0 ? 0 : x < 0 && y > 0 ? 1 : x < 0 && y < 0 ? 2 : x > 0 && y < 0 ? 3 : -1; }
@@ -56,7 +57,7 @@
       svg.appendChild(sv('line', { 'class': 'nc-ax' + (cfg.mirror === 'y' ? ' mir' : ''), x1: X(0), y1: Y(-R), x2: X(0), y2: Y(R) }));
       svg.appendChild(sv('text', { 'class': 'nc-axl', x: X(R) - 4, y: Y(0) - 8, 'text-anchor': 'end' }, 'x'));
       svg.appendChild(sv('text', { 'class': 'nc-axl', x: X(0) + 8, y: Y(R) + 14 }, 'y'));
-      if (cfg.ticks !== false) for (i = -R; i <= R; i += (R > 6 ? 2 : 1)) if (i) {
+      if (cfg.ticks !== false) for (i = -R; i <= R; i++) if (i) {
         svg.appendChild(sv('text', { 'class': 'nc-tn', x: X(i), y: Y(0) + 15 }, fm(i)));
         svg.appendChild(sv('text', { 'class': 'nc-tn', x: X(0) - 12, y: Y(i) + 4 }, fm(i)));
       }
@@ -146,7 +147,7 @@
             hint: 'Look at the signs of ' + fm(c1) + ' and ' + fm(c2) + '. Same sign means same side.', why: opp ? 'Opposite signs: the path crosses the axis, so add the two distances.' : 'Same sign: the closer point is part of the way to the farther one, so subtract.' },
           { kind: 'do', type: 'num', lab: 'Distances from the axis:', q: 'How far is each one from the ' + axis + '? ' + ab(c1) + ' and ' + ab(c2), ans: [Math.abs(c1), Math.abs(c2)], hint: 'Distance is never negative: drop the sign.', why: eq(ab(c1) + ' = ' + Math.abs(c1) + ' and ' + ab(c2) + ' = ' + Math.abs(c2)) },
           { kind: 'do', type: 'num', final: 1, lab: 'AB =', unit: 'units', q: 'The distance AB = ?', ans: [d], hint: opp ? 'Add the two distances.' : 'Subtract the smaller distance from the larger.',
-            why: en.eq('AB = ' + (opp ? Math.abs(c1) + ' + ' + Math.abs(c2) : Math.max(Math.abs(c1), Math.abs(c2)) + ' − ' + Math.min(Math.abs(c1), Math.abs(c2))) + ' = ' + d) + 'Check: ' + fm(Math.max(c1, c2)) + ' − (' + fm(Math.min(c1, c2)) + ') = ' + d + ' ✓',
+            why: en.eq('AB = ' + (opp ? Math.abs(c1) + ' + ' + Math.abs(c2) : Math.max(Math.abs(c1), Math.abs(c2)) + ' − ' + Math.min(Math.abs(c1), Math.abs(c2))) + ' = ' + d) + 'Check: ' + fm(Math.max(c1, c2)) + ' − ' + pr(Math.min(c1, c2)) + ' = ' + d + ' ✓',
             trap: { v: [wrongD], say: opp ? 'That ignores the sign: ' + fm(c1) + ' and ' + fm(c2) + ' are on opposite sides of the axis, so the distances add.' : 'Both points are on the same side of the axis, so subtract the distances.' } }
         ].concat(quadSteps(cx, cy, false)),
         verify: function () { var n = 0; for (var t = Math.min(c1, c2); t < Math.max(c1, c2); t++) n++; return n === d && quad(cx, cy) === quadByAngle(cx, cy); }
@@ -169,7 +170,7 @@
           hint: 'The mirror is halfway between A and A′.', why: 'A and A′ are the same distance from the mirror, on opposite sides: double it.' },
         { kind: 'do', type: 'num', lab: 'A to the axis =', unit: 'units', q: 'How far is A from the ' + axn + '? ' + ab(ax === 'x' ? b : a) + ' = ?', ans: [far], hint: 'Use the coordinate that changes sign, without its sign.', why: eq(ab(ax === 'x' ? b : a) + ' = ' + far) },
         { kind: 'do', type: 'num', final: 1, lab: 'AA′ =', unit: 'units', q: 'The distance AA′ = ?', ans: [D], hint: 'A to the mirror, then the same again to A′.',
-          why: en.eq('AA′ = ' + far + ' + ' + far + ' = ' + D) + 'Check: ' + (ax === 'x' ? fm(Math.max(b, ib)) + ' − (' + fm(Math.min(b, ib)) + ')' : fm(Math.max(a, ia)) + ' − (' + fm(Math.min(a, ia)) + ')') + ' = ' + D + ' ✓',
+          why: en.eq('AA′ = ' + far + ' + ' + far + ' = ' + D) + 'Check: ' + (ax === 'x' ? fm(Math.max(b, ib)) + ' − ' + pr(Math.min(b, ib)) : fm(Math.max(a, ia)) + ' − ' + pr(Math.min(a, ia))) + ' = ' + D + ' ✓',
           trap: { v: [far, 0], say: 'That is only the distance to the axis (or none). A′ is just as far on the other side, so double it.' } }
       ],
       verify: function () { return Math.abs(ia - a) + Math.abs(ib - b) === D && (ax === 'x' ? ia === a && ib === -b : ib === b && ia === -a); }

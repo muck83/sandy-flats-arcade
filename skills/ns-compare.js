@@ -268,7 +268,9 @@
     function (it) { var r = rat(it); return r[0] / gcd(r[0], r[1]); }                                       // numerators only
   ];
 
-  function gen(level, R) {
+  // each reason is wrapped in one block, so its working lines stack in the full solution too
+  function gen(level, R) { var p = gen0(level, R); p.steps.forEach(function (st) { st.why = '<div>' + st.why + '</div>'; }); return p; }
+  function gen0(level, R) {
     var en = E(), items, fs, q, steps = [], i;
     if (level === 1 || level === 2) {
       for (var tries = 0; tries < 60; tries++) {

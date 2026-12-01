@@ -196,7 +196,7 @@
     if (!still && cfg.cutBtn && (kind === 'para' || kind === 'tri' || kind === 'trap')) cutB = btn('', function () { set({ cut: !st.cut }); });
     if (!still && cfg.boxBtn && kind === 'quad') boxB = btn('', function () { set({ box: !st.box }); });
     syncBtns();
-    var node = document.createElement('div'); node.className = 'gap-manip'; node.appendChild(svg); node.appendChild(read); if (btns.childNodes.length) node.appendChild(btns);
+    var node = document.createElement('div'); node.className = 'gap-manip'; node.style.maxWidth = Math.min(560, Math.round(Wpx * 1.3)) + 'px'; node.appendChild(svg); node.appendChild(read); if (btns.childNodes.length) node.appendChild(btns);
     if (canDrag) { var tip = document.createElement('div'); tip.className = 'gap-tip'; tip.textContent = 'Drag the round handle at the top (or tab to it and use the arrow keys).'; node.appendChild(tip); }
     draw();
     return { node: node, get: function () { return { s: st.s, cut: st.cut, box: st.box }; }, set: set, lock: function () { locked = true; if (cutB) cutB.disabled = true; if (boxB) boxB.disabled = true; draw(); } };
@@ -340,7 +340,7 @@
         keep: '<div class="eqbox">' + F_TRI() + '</div> Don\'t forget the ' + HALF + '!' },
       { text: 'A trapezoid has two parallel sides, its bases ' + sb('b', 1) + ' and ' + sb('b', 2) + '. Press <b>⧉ Copy and turn</b>: two copies make one long parallelogram.',
         manip: { kind: 'trap', b: 5, t: 3, h: 4, s: 1, grid: true, cutBtn: true },
-        blank: { type: 'type', text: 'Its base is 3 + 5 = {{0}}, so one trapezoid = ' + HALF + ' × {{0}} × 4 = {{1}} square units', ans: [8, 16], no: 'The long base is both bases together: 3 + 5. Two trapezoids make 8 × 4, so one is half of that.' },
+        blank: { type: 'type', text: 'The long base = 3 + 5 = {{0}}. One trapezoid = half of that base × 4 = {{1}} square units', ans: [8, 16], no: 'The long base is both bases together: 3 + 5. Two trapezoids make 8 × 4, so one is half of that.' },
         keep: 'Two trapezoids make a parallelogram with base 3 + 5 = {{0}}. One trapezoid: {{1}} square units.' },
       { text: 'Sam finds a trapezoid with bases 8 and 14 and height 5 as (8 + 14) × 5 = 110. Which formula fixes his mistake?', blank: { type: 'choose', choices: [v('A') + ' = (' + sb('b', 1) + ' + ' + sb('b', 2) + ')' + v('h'), v('A') + ' = ' + HALF + '(' + sb('b', 1) + ' + ' + sb('b', 2) + ')' + v('h'), v('A') + ' = ' + sb('b', 1) + ' × ' + sb('b', 2) + ' × ' + v('h')], ans: 1, no: 'He added the bases but never halved: (8 + 14) × 5 is two trapezoids.' },
         keep: '<div class="eqbox">' + v('A') + ' = ' + HALF + '(' + sb('b', 1) + ' + ' + sb('b', 2) + ')' + v('h') + '</div> Add the bases, multiply by the height, then halve.' },
