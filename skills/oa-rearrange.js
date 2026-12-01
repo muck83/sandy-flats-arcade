@@ -96,6 +96,7 @@
       '.ra-tile.div{background:#EAF2FF;border-color:#1D4ED8}',
       '.ra-tile.goal{background:#FFE58A;border:3px solid #1B1A22}',
       '.ra-tile .frac{font-size:.75em}',
+      '.ra-plus{font:22px "STIX Two Text",serif;color:#1B1A22}',
       '.ra-eqs{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);font:700 26px "STIX Two Text",serif;color:#1B1A22}',
       '.ra-ops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}',
       '.ra-ops span{font:700 13px var(--ui,sans-serif)}',
@@ -137,7 +138,7 @@
     var read = document.createElement('div'); read.className = 'ra-read'; read.setAttribute('aria-live', 'polite');
     function tiles(s) {
       var goal = alone(s, x);
-      var row = '<div class="ra-row">' + (s.t.length ? s.t.map(function (t) { return '<span class="ra-tile' + (goal ? ' goal' : t.c < 0 ? ' neg' : '') + '">' + termH(t, true) + '</span>'; }).join('') : '<span class="ra-tile">0</span>') + '</div>';
+      var row = '<div class="ra-row">' + (s.t.length ? s.t.map(function (t, i) { return (i && t.c > 0 ? '<span class="ra-plus">+</span>' : '') + '<span class="ra-tile' + (goal ? ' goal' : t.c < 0 ? ' neg' : '') + '">' + termH(t, true) + '</span>'; }).join('') : '<span class="ra-tile">0</span>') + '</div>';
       return '<div class="ra-stack">' + row + (s.d ? '<div class="ra-bar"></div><div class="ra-row"><span class="ra-tile div">' + termH(s.d, true) + '</span></div>' : '') + '</div>';
     }
     function solved() { return (alone(S.L, x) && !mentions(S.R, x)) || (alone(S.R, x) && !mentions(S.L, x)); }

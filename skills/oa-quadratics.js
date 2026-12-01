@@ -45,7 +45,7 @@
       '.qd-gr{display:block;width:100%;max-width:220px;height:auto;flex:1 1 190px}',
       '.qd-c2{fill:#C7D9F5;stroke:#1B1A22;stroke-width:1.5}.qd-cp{fill:#CDEBD9;stroke:#1B1A22;stroke-width:1.5}.qd-cn{fill:#F6D0CB;stroke:#1B1A22;stroke-width:1.5}',
       '.qd-c1{fill:#FBE7A6;stroke:#1B1A22;stroke-width:1.5}.qd-c0{fill:#EFEAE0;stroke:#B9B09A;stroke-width:1;stroke-dasharray:4 3}',
-      '.qd-ct{font:italic 600 17px "STIX Two Text",serif;fill:#1B1A22}',
+      '.qd-ct{font:600 17px "STIX Two Text",serif;fill:#1B1A22}',
       '.qd-side{font:600 16px "STIX Two Text",serif;fill:#1B1A22}',
       '.qd-gl{stroke:#E2DCCB;stroke-width:1}.qd-ax{stroke:#1B1A22;stroke-width:1.6}.qd-pa{stroke:#6B47C7;stroke-width:2.5;fill:none}',
       '.qd-tl{font:600 10px var(--mono,monospace);fill:#3A3550;paint-order:stroke;stroke:#FBF8EE;stroke-width:3px}',
@@ -134,11 +134,15 @@
       box.appendChild(sv('rect', { 'class': cid(p), x: OX + XW, y: OY, width: PW, height: XW }));
       box.appendChild(sv('rect', { 'class': cid(q), x: OX, y: OY + XW, width: XW, height: PW }));
       box.appendChild(sv('rect', { 'class': p * q === 0 ? 'qd-c0' : p * q > 0 ? 'qd-c1' : 'qd-cn', x: OX + XW, y: OY + XW, width: PW, height: PW }));
-      function ct(x, y, t) { box.appendChild(sv('text', { 'class': 'qd-ct', x: x, y: y, style: 'text-anchor:middle' }, t)); }
-      ct(OX + XW / 2, OY + XW / 2 + 6, 'x²'); ct(OX + XW + PW / 2, OY + XW / 2 + 6, p ? txt(p) + 'x' : '0'); ct(OX + XW / 2, OY + XW + PW / 2 + 6, q ? txt(q) + 'x' : '0'); ct(OX + XW + PW / 2, OY + XW + PW / 2 + 6, txt(p * q));
-      function side(x, y, t, anc) { box.appendChild(sv('text', { 'class': 'qd-side', x: x, y: y, style: 'text-anchor:' + anc }, t)); }
-      side(OX + XW / 2, OY - 10, 'x', 'middle'); side(OX + XW + PW / 2, OY - 10, (p < 0 ? '− ' : '+ ') + Math.abs(p), 'middle');
-      side(OX - 8, OY + XW / 2 + 5, 'x', 'end'); side(OX - 8, OY + XW + PW / 2 + 5, (q < 0 ? '− ' : '+ ') + Math.abs(q), 'end');
+      // numbers upright, x in italics
+      function ct(x, y, n, xp, cls) {
+        var t = sv('text', { 'class': cls || 'qd-ct', x: x, y: y, style: 'text-anchor:' + (cls ? (x < OX ? 'end' : 'middle') : 'middle') });
+        if (n !== '') t.appendChild(sv('tspan', {}, n)); if (xp) { t.appendChild(sv('tspan', { 'font-style': 'italic' }, 'x')); if (xp === 2) t.appendChild(sv('tspan', { dy: -7, 'font-size': 12 }, '2')); }
+        box.appendChild(t);
+      }
+      ct(OX + XW / 2, OY + XW / 2 + 6, '', 2); ct(OX + XW + PW / 2, OY + XW / 2 + 6, p ? (p === 1 ? '' : p === -1 ? '−' : txt(p)) : '0', p ? 1 : 0); ct(OX + XW / 2, OY + XW + PW / 2 + 6, q ? (q === 1 ? '' : q === -1 ? '−' : txt(q)) : '0', q ? 1 : 0); ct(OX + XW + PW / 2, OY + XW + PW / 2 + 6, txt(p * q), 0);
+      ct(OX + XW / 2, OY - 10, '', 1, 'qd-side'); ct(OX + XW + PW / 2, OY - 10, (p < 0 ? '− ' : '+ ') + Math.abs(p), 0, 'qd-side');
+      ct(OX - 8, OY + XW / 2 + 5, '', 1, 'qd-side'); ct(OX - 8, OY + XW + PW / 2 + 5, (q < 0 ? '− ' : '+ ') + Math.abs(q), 0, 'qd-side');
       box.setAttribute('aria-label', 'Area model: sides x ' + (p < 0 ? 'minus ' : 'plus ') + Math.abs(p) + ' and x ' + (q < 0 ? 'minus ' : 'plus ') + Math.abs(q) + '. Parts: x squared, ' + txt(p) + 'x, ' + txt(q) + 'x and ' + txt(p * q) + '.');
       if (showG) {
         while (gr.firstChild) gr.removeChild(gr.firstChild);
@@ -155,9 +159,9 @@
       }
       if (sl) { ins.p.i.value = p; ins.p.o.innerHTML = num(p); ins.q.i.value = q; ins.q.o.innerHTML = num(q); }
       if (!live || cfg.noRead) { read.innerHTML = ''; return; }
-      var prod = fac(p) + fac(q) + ' = ' + poly(1, p + q, p * q), T = cfg.target, m = '';
+      var fr = function (n) { return '(' + X + sgn(n) + ')'; }, prod = fr(p) + fr(q) + ' = ' + poly(1, p + q, p * q), T = cfg.target, m = '';
       if (T) { var okB = p + q === T.b, okC = p * q === T.c; m = '<br>Target ' + poly(1, T.b, T.c) + ': ' + (okB && okC ? '<span class="ok">✓ it matches</span>' : (okC ? '<span class="ok">constant ✓</span>' : '<span class="no">constant ✗</span>') + ', ' + (okB ? '<span class="ok">' + X + '-term ✓</span>' : '<span class="no">' + X + '-term ✗</span>')); }
-      read.innerHTML = prod + m + (showG && !cfg.quiet ? '<br>' + fac(p) + fac(q) + ' = 0 when ' + X + ' = ' + (p === q ? num(-p) : num(-p) + ' or ' + X + ' = ' + num(-q)) + ': where the graph crosses the x-axis.' : '');
+      read.innerHTML = prod + m + (showG && !cfg.quiet ? '<br>' + fr(p) + fr(q) + ' = 0 when ' + X + ' = ' + (p === q ? num(-p) : num(-p) + ' or ' + X + ' = ' + num(-q)) + ': where the graph crosses the x-axis.' : '');
     }
     if (live) {
       sl = document.createElement('div'); sl.className = 'qd-sl';
@@ -186,7 +190,7 @@
         hint: 'Which numbers squared give ' + k + '? There are two.', why: eq(inside + ' = ' + pm(s)) + 'Both ' + s + ' and −' + s + ' square to ' + k + '.' },
       { kind: 'do', type: 'num', final: 1, lab: X + ' =', ownq: 'Solve ' + L + ' = ' + k + ' (smaller solution first)', q: (h === 0 ? X + ' = ' + pm(s) : inside + ' = ' + pm(s) + ', so ' + X + ' = ' + num(h) + ' ± ' + s) + '. The two solutions, smaller first?', ans: sol,
         hint: h === 0 ? 'The positive root and its opposite.' : 'Work out ' + num(h) + ' − ' + s + ' and ' + num(h) + ' + ' + s + '.',
-        why: (h === 0 ? eq(X + ' = ' + pm(s)) : eq(inside + ' = ' + pm(s)) + eq(X + ' = ' + num(h) + ' ± ' + s)) + eq(X + ' = ' + num(sol[0]) + ' or ' + X + ' = ' + num(sol[1])) + 'Check: (' + num(sol[0]) + (h === 0 ? '' : sgn(-h)) + ')<sup>2</sup> = ' + par(sol[0] - h) + '<sup>2</sup> = ' + k + ' ✓',
+        why: (h === 0 ? eq(X + ' = ' + pm(s)) : eq(inside + ' = ' + pm(s)) + eq(X + ' = ' + num(h) + ' ± ' + s)) + eq(X + ' = ' + num(sol[0]) + ' or ' + X + ' = ' + num(sol[1])) + 'Check: (' + num(sol[0]) + (h === 0 ? '' : sgn(-h)) + ')<sup>2</sup> = ' + k + ' ✓',
         trap: [{ v: h === 0 ? [k / 2] : [s, -s].filter(function (w) { return sol.indexOf(w) < 0; }), say: h === 0 ? 'Squaring is not doubling: which number times itself is ' + k + '?' : 'That is ' + inside + '. Now ' + (h > 0 ? 'add ' + h : 'subtract ' + Math.abs(h)) + ' to get ' + X + '.' },
           { v: h === 0 ? [] : [-h + s, -h - s].filter(function (w) { return sol.indexOf(w) < 0; }), say: inside + ' = ' + pm(s) + ' means ' + X + ' = ' + num(h) + ' ± ' + s + '.' }] }
     ];
@@ -200,7 +204,7 @@
       { kind: 'decide', key: 'qd-zpp', type: 'mc', q: F + ' = 0. What next?', choices: d.choices, ans: d.ans, trap: d.trap,
         hint: 'If two numbers multiply to 0, at least one of them is 0.', why: 'Zero product property: ' + fac(-r1) + ' = 0 or ' + fac(-r2) + ' = 0.' },
       { kind: 'do', type: 'num', final: 1, lab: X + ' =', ownq: 'Solutions of ' + F + ' = 0 (smaller first)', q: 'Solve ' + X + sgn(-r1) + ' = 0 and ' + X + sgn(-r2) + ' = 0. The solutions, smaller first?', ans: sol,
-        hint: 'What value of ' + X + ' makes ' + X + sgn(-r1) + ' zero?', why: eq(X + sgn(-r1) + ' = 0 → ' + X + ' = ' + num(r1)) + eq(X + sgn(-r2) + ' = 0 → ' + X + ' = ' + num(r2)) + 'Check: (' + num(r1) + sgn(-r1) + ')(' + num(r1) + sgn(-r2) + ') = 0 · ' + par(r1 - r2) + ' = 0 ✓',
+        hint: 'What value of ' + X + ' makes ' + X + sgn(-r1) + ' zero?', why: eq(X + sgn(-r1) + ' = 0 → ' + X + ' = ' + num(r1)) + eq(X + sgn(-r2) + ' = 0 → ' + X + ' = ' + num(r2)) + 'Check: (' + num(r1) + sgn(-r1) + ')(' + num(r1) + sgn(-r2) + ') = 0 ✓',
         trap: { v: [-r1, -r2].filter(function (w) { return sol.indexOf(w) < 0; }), say: 'Trap: those are the numbers in the factors, with the wrong signs. ' + X + sgn(-r1) + ' = 0 gives ' + X + ' = ' + num(r1) + '.' } }
     ];
   }
@@ -274,13 +278,13 @@
         { t: X + ' = −' + v('b') + ' ± ' + frac('√' + v('b') + '<sup>2</sup> − 4' + v('a') + v('c'), '2' + v('a')), say: 'All of −' + v('b') + ' ± √… is divided by 2' + v('a') + '.' }], R);
       steps3.push({ kind: 'decide', key: 'qd-formula', type: 'mc', q: 'Now solve with the quadratic formula. Which is it?', choices: fs.choices, ans: fs.ans, trap: fs.trap,
         hint: 'The whole top is divided by 2' + v('a') + '.', why: FORM });
-      steps3.push({ kind: 'do', type: 'num', final: 1, frac: true, lab: X + ' =', ownq: 'Solve ' + EQ3 + (sols.length > 1 ? ' (smaller solution first)' : ''), q: X + ' = ' + frac(num(-B) + ' ± √' + D, 2 * a) + ' = ' + frac(num(-B) + ' ± ' + rt, 2 * a) + '. ' + (sols.length > 1 ? 'The solutions, smaller first?' : 'The solution?'), ans: sols,
+      steps3.push({ kind: 'do', type: 'num', frac: true, lab: X + ' =', ownq: 'Solve ' + EQ3 + (sols.length > 1 ? ' (smaller solution first)' : ''), q: X + ' = ' + frac(num(-B) + ' ± √' + D, 2 * a) + ' = ' + frac(num(-B) + ' ± ' + rt, 2 * a) + '. ' + (sols.length > 1 ? 'The solutions, smaller first?' : 'The solution?'), ans: sols,
         hint: sols.length > 1 ? 'Work out ' + frac(num(-B) + ' − ' + rt, 2 * a) + ' and ' + frac(num(-B) + ' + ' + rt, 2 * a) + '. Fractions are fine.' : '± 0 changes nothing: ' + frac(num(-B), 2 * a) + '.',
         why: eq(X + ' = ' + frac(num(-B) + ' ± ' + rt, 2 * a)) + (sols.length > 1 ? eq(X + ' = ' + frac(num(-B - rt), 2 * a) + ' or ' + X + ' = ' + frac(num(-B + rt), 2 * a)) + eq(X + ' = ' + num(sols[0]) + ' or ' + X + ' = ' + num(sols[1])) : eq(X + ' = ' + num(sols[0]))),
         trap: { v: sols.map(function (z) { return -z; }).filter(function (z) { return !sols.some(function (w) { return close(w, z); }); }), say: 'Start from −' + v('b') + ' = ' + num(-B) + ', the opposite of ' + v('b') + '.' } });
     }
     return {
-      q: 'For ' + EQ3 + ': find the discriminant and decide how many real solutions there are.' + (D >= 0 ? ' Then solve it with the quadratic formula.' : ''),
+      q: 'For ' + EQ3 + ': find the discriminant and decide how many real solutions there are.',
       steps: steps3,
       verify: function () {
         var f = function (x) { return a * x * x + B * x + C; }, vx = -B / (2 * a), vy = f(vx);
