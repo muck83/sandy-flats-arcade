@@ -25,7 +25,7 @@
       '.pm-off{fill:url(#pm-hatch);stroke:#B42318;stroke-width:2;stroke-dasharray:6 4}.pm-add{fill:#F5A65B;stroke:#1B1A22;stroke-width:2}' +
       '.pm-tk{stroke:#6B6480;stroke-width:1}.pm-tl{font:600 11px var(--mono,monospace);fill:#3A3550;text-anchor:middle}' +
       '.pm-in{font:700 14px var(--ui,sans-serif);fill:#1B1A22;text-anchor:middle;paint-order:stroke;stroke:#F7F3E3;stroke-width:3px}' +
-      '.pm-mo{font:700 14px var(--ui,sans-serif);fill:#1B1A22;text-anchor:middle}.pm-nm{font:700 12px var(--ui,sans-serif);fill:#5A5468}' +
+      '.pm-mo{font:700 14px var(--ui,sans-serif);fill:#1B1A22}.pm-nm{font:700 12px var(--ui,sans-serif);fill:#5A5468}' +
       '.pm-read{font-size:16px;margin:6px 4px 2px;min-height:1.4em;line-height:1.6}' +
       '.pm-ctl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 4px}.pm-ctl label{font:700 14px var(--ui,sans-serif);display:flex;align-items:center;gap:8px}' +
       '.pm-ctl input[type=range]{width:170px;accent-color:#C2410C}.pm-ctl output{font:700 14px var(--mono,monospace);min-width:3.6em}' +
@@ -42,7 +42,7 @@
     var NS = 'http://www.w3.org/2000/svg', still = !!cfg.still, noRead = !!cfg.noRead || still, locked = false;
     var st = { pct: cfg.pct || 0, add: cfg.add || 0 }, base = cfg.base || 100, an = cfg.addName || 'tax', ctl = still ? [] : (cfg.ctl || []);
     var money = still && cfg.money === 'all' ? 'base' : (cfg.money || 'all');
-    var W = 620, L = 70, S = 300 / 100, H = 196;   // 100% is 300 px wide
+    var row3 = ctl.indexOf('add') >= 0 || (cfg.add || 0) > 0, W = 640, L = 70, S = 260 / 100, H = row3 ? 262 : 172;   // 100% is 260 px wide; row 3 adds the tax or tip
     function sv(tag, at, t) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (t != null) e.textContent = t; return e; }
     function PX(p) { return L + p * S; }
     var svg = sv('svg', { 'class': 'pm-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
@@ -57,7 +57,7 @@
       svg.appendChild(sv('text', { 'class': 'pm-nm', x: 6, y: y1 + 23 }, 'original'));
       svg.appendChild(sv('rect', { 'class': 'pm-whole', x: PX(0), y: y1, width: 100 * S, height: bh }));
       svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(50), y: y1 + 23 }, '100%'));
-      if (money !== 'none') svg.appendChild(sv('text', { 'class': 'pm-mo', x: PX(100) + 8, y: y1 + 23, 'text-anchor': 'start' }, '= ' + $$(base)));
+      if (money !== 'none') svg.appendChild(sv('text', { 'class': 'pm-mo', x: PX(100) + 10, y: y1 + 23 }, '= ' + $$(base)));
       // tick marks every 10% under row 1
       for (var p = 0; p <= 150; p += 10) { if (p > Math.max(100, np + np * st.add / 100) + 5) break; svg.appendChild(sv('line', { 'class': 'pm-tk', x1: PX(p), y1: y1 + bh + 2, x2: PX(p), y2: y1 + bh + (p % 50 ? 6 : 10) })); if (p % 50 === 0) svg.appendChild(sv('text', { 'class': 'pm-tl', x: PX(p), y: y1 + bh + 22 }, p + '%')); }
       // row 2: after the change, then tax or tip on top
@@ -66,20 +66,26 @@
       if (st.pct < 0) { svg.appendChild(sv('rect', { 'class': 'pm-off', x: PX(np), y: y2, width: -st.pct * S, height: bh })); svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(np - st.pct / 2), y: y2 + 23 }, '−' + (-st.pct) + '%')); }
       if (st.pct > 0) { svg.appendChild(sv('rect', { 'class': 'pm-up', x: PX(100), y: y2, width: st.pct * S, height: bh })); svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(100 + st.pct / 2), y: y2 + 23 }, '+' + st.pct + '%')); }
       svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(Math.min(np, 100) / 2), y: y2 + 23 }, np + '%'));
-      var endP = st.pct < 0 ? np : np, aw = np * st.add / 100;
-      if (st.add > 0) {
-        var ay = y2 - 14;
-        svg.appendChild(sv('rect', { 'class': 'pm-add', x: PX(endP), y: ay, width: Math.max(aw * S, 3), height: bh + 28 }));
-        svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(endP + aw / 2), y: ay - 6 }, '+' + st.add + '% ' + an));
+      var aw = np * st.add / 100, y3 = y2 + 92;
+      if (row3) {   // row 3: the price you pay, with the tax or tip stacked on its end
+        svg.appendChild(sv('text', { 'class': 'pm-nm', x: 6, y: y3 + 23 }, 'with ' + an));
+        svg.appendChild(sv('rect', { 'class': 'pm-keep', x: PX(0), y: y3, width: np * S, height: bh }));
+        svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(np / 2), y: y3 + 23 }, np + '%'));
+        if (st.add > 0) {
+          svg.appendChild(sv('rect', { 'class': 'pm-add', x: PX(np), y: y3, width: Math.max(aw * S, 3), height: bh }));
+          svg.appendChild(sv('text', { 'class': 'pm-in', x: PX(np + aw / 2), y: y3 - 8 }, '+' + st.add + '% ' + an));
+        }
       }
       if (money === 'all') {
-        var my = y2 + bh + 24, parts = [];
+        var my = y2 + bh + 22, parts = [];
         parts.push([PX(Math.min(np, 100) / 2), $$(V.nw)]);
         if (st.pct < 0) parts.push([PX(np - st.pct / 2), '−' + $$(-V.ch)]);
         if (st.pct > 0) parts.push([PX(100 + st.pct / 2), '+' + $$(V.ch)]);
-        if (st.add > 0) parts.push([PX(endP + aw / 2) + 26, '+' + $$(V.ad)]);
-        parts.forEach(function (q) { svg.appendChild(sv('text', { 'class': 'pm-mo', x: q[0], y: my }, q[1])); });
-        if (st.add > 0) svg.appendChild(sv('text', { 'class': 'pm-mo', x: PX(endP + aw) + 52, y: y2 + 23, 'text-anchor': 'start' }, '= ' + $$(V.tot)));
+        parts.forEach(function (q) { svg.appendChild(sv('text', { 'class': 'pm-mo', x: q[0], y: my, 'text-anchor': 'middle' }, q[1])); });
+        if (row3 && st.add > 0) {
+          svg.appendChild(sv('text', { 'class': 'pm-mo', x: PX(np + aw / 2), y: y3 + bh + 20, 'text-anchor': 'middle' }, '+' + $$(V.ad)));
+          svg.appendChild(sv('text', { 'class': 'pm-mo', x: PX(np + aw) + 10, y: y3 + 23 }, '= ' + $$(V.tot)));
+        }
       }
       svg.setAttribute('aria-label', 'Percent bar. The original ' + $$(base) + ' is 100%. ' + (st.pct ? (st.pct < 0 ? st.pct * -1 + '% off leaves ' : st.pct + '% more makes ') + np + '%. ' : '') + (st.add ? 'Then ' + st.add + '% ' + an + ' is added on top.' : ''));
       if (noRead) { read.style.display = 'none'; return; }
