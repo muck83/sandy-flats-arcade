@@ -183,7 +183,15 @@
       wrong: function (v) { if (!s.trap) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap], ns = v.map(parse); for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return ns.some(function (n, k) { return n != null && same(t, n) && !same(n, s.ans[k]); }); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
   }
-  function ansText(s) { return s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.join(', ') + (s.unit ? ' ' + s.unit : ''); }
+  // a number as the student would write it: whole, a short decimal, or a fraction (0.0625 shows as 1/16)
+  function numText(x) {
+    if (Number.isInteger(x)) return x < 0 ? '−' + (-x) : String(x);
+    var sgn = x < 0 ? '−' : '', a = Math.abs(x);
+    if (Math.abs(Math.round(a * 100) - a * 100) < 1e-9) return sgn + String(+a.toFixed(2));   // 2.5, 0.75, 12.25 stay decimals
+    for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
+    return sgn + String(+a.toFixed(4));
+  }
+  function ansText(s) { return s.show || (s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.map(numText).join(', ') + (s.unit ? ' ' + s.unit : '')); }
 
   /* ---------------- 1. Notes ---------------- */
   function notes(host, D) {
@@ -317,7 +325,7 @@
       ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
       chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
       var sol = el('div', { 'class': 'done' + (ok ? '' : ' no') }, [html('div', '', '<b>Full solution</b>')]);
-      p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span>' + (s.why || ansText(s)))); });
+      p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span><div class="wu-solw">' + (s.why || ansText(s)) + '</div>')); });
       card.appendChild(sol);
       after(ok);
     };
