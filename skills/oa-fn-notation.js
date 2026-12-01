@@ -177,7 +177,8 @@
       var box = el('div', 'fnm-box'); box.appendChild(el('div', 'fnm-name', F.name));
       box.appendChild(el('div', 'fnm-rule', nameH(F.name, v(F.vn)) + ' = ' + ruleH(F.r, F.vn)));
       var sg = back ? backStages(F.r) : stages(F.r), sw = el('div', 'fnm-stg');
-      sg.forEach(function (s, i) { var c = el('div', 'fnm-chip' + (F.stageVals[i] != null ? ' on' : ''), s.h); c.appendChild(el('i', '', F.stageVals[i] != null && !F.hid ? num(F.stageVals[i]) : '')); sw.appendChild(c); if (i < sg.length - 1) sw.appendChild(el('span', 'fnm-arrow', back ? '←' : '→')); });
+      var order = sg.map(function (_, i) { return i; }); if (back) order.reverse();   // backwards, the flow runs right to left
+      order.forEach(function (i, j) { var s = sg[i]; var c = el('div', 'fnm-chip' + (F.stageVals[i] != null ? ' on' : ''), s.h); c.appendChild(el('i', '', F.stageVals[i] != null && !F.hid ? num(F.stageVals[i]) : '')); sw.appendChild(c); if (j < sg.length - 1) sw.appendChild(el('span', 'fnm-arrow', back ? '←' : '→')); });
       box.appendChild(sw);
       box.appendChild(el('div', 'fnm-dir', still ? '' : back ? 'Running backwards: undo each stage, last one first.' : 'Running forwards'));
       if (back) { row.appendChild(inB); row.appendChild(el('span', 'fnm-arrow', '←')); row.appendChild(box); row.appendChild(el('span', 'fnm-arrow', '←')); row.appendChild(outB); }
@@ -188,7 +189,7 @@
       ctl.innerHTML = '';
       if (!still && !locked) {
         var rb = el('button', 'btn small primary', back ? '◀ Run backwards' : '▶ Run'); rb.type = 'button'; rb.onclick = run; ctl.appendChild(rb);
-        if (cfg.back && F.r.t === 'lin') { var tb = el('button', 'btn small', '⇄ Run backwards'); tb.type = 'button'; tb.setAttribute('aria-pressed', back ? 'true' : 'false'); tb.onclick = function () { F.back = !F.back; F.stageVals = []; F.ran = F.ranBack = false; if (F.out == null) F.out = F.y; msg = ''; draw(); }; ctl.appendChild(tb); }
+        if (cfg.back && F.r.t === 'lin') { var tb = el('button', 'btn small', back ? '⇄ Switch to forwards' : '⇄ Run backwards'); tb.type = 'button'; tb.setAttribute('aria-pressed', back ? 'true' : 'false'); tb.onclick = function () { F.back = !F.back; F.stageVals = []; F.ran = F.ranBack = false; if (F.out == null) F.out = F.y; msg = ''; draw(); }; ctl.appendChild(tb); }
         var cb = el('button', 'btn small', '⟲ Clear the graph'); cb.type = 'button'; cb.onclick = function () { F.pts = []; msg = ''; draw(); }; ctl.appendChild(cb);
       }
       if (cfg.noRead || still) { read.innerHTML = ''; return; }

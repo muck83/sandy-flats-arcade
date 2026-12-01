@@ -91,7 +91,7 @@
     return parts.map(function (p, i) { return i === 0 ? (p.neg ? '−' : '') + p.h : (p.neg ? ' − ' : ' + ') + p.h; }).join('');
   }
   var FRAC = false;   // label fraction bags as 2/3 x (set while a scale with fraction coefficients is drawn)
-  function numF(n) { for (var d = 2; d <= 12; d++) { var k = n * d; if (close(k, Math.round(k))) { var g = gcd(Math.round(k), d); return frac(Math.round(k) / g, d / g); } } return num(n); }
+  function numF(n) { if (close(n, Math.round(n))) return num(n); for (var d = 2; d <= 12; d++) { var k = n * d; if (close(k, Math.round(k))) { var g = gcd(Math.round(k), d); return frac(Math.round(k) / g, d / g); } } return num(n); }
   function bagsH(n, neg) {
     if (close(n, 0)) return '';
     if (close(n, Math.round(n)) && n <= 6) { var h = ''; for (var i = 0; i < Math.round(n); i++) h += '<span class="le-bag' + (neg ? ' neg' : '') + '">' + (neg ? '−x' : 'x') + '</span>'; return h; }

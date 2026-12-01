@@ -123,11 +123,11 @@
         { kind: 'decide', key: 'ur-cf', q: tag + top.charAt(0).toUpperCase() + top.slice(1) + ' per ' + bot1 + ': what do you work out?', hint: '“Per” means divide, and the thing before “per” goes on top.',
           why: 'Unit rate = ' + fr(qt(a, b), qt(c, d)) + ', a complex fraction: ' + top + ' over ' + botPl + '.' }),
       { kind: 'do', type: 'num', lab: 'multiply both rows by', q: 'In the ratio table, what do you multiply both rows by so the ' + botPl + ' become 1? (' + qt(c, d) + ' × ? = 1)', ans: [rec],
-        hint: 'What times ' + qt(c, d) + ' makes 1? Flip it.', why: eq(qt(c, d) + ' × ' + qt(d, c) + ' = 1') + 'Multiply both rows by the reciprocal, ' + qt(d, c) + '.',
+        hint: 'What times ' + qt(c, d) + ' makes 1? Flip it.', why: eq(qt(c, d) + ' × ' + qt(d, c, false) + ' = 1') + 'Multiply both rows by the reciprocal, ' + qt(d, c, false) + '.',
         trap: { v: [c / d], say: 'Multiplying by ' + qt(c, d) + ' makes it smaller, not 1. Use its reciprocal.' } },
-      { kind: 'do', type: 'num', final: final ? 1 : 0, lab: top.charAt(0).toUpperCase() + top.slice(1) + ' per ' + bot1 + ' =', q: 'The top row: ' + qt(a, b) + ' × ' + qt(d, c) + ' = ? ' + top + ' per ' + bot1, ans: [rate],
-        hint: 'Multiply the top by the same number, ' + qt(d, c) + '. A fraction or mixed number is fine (type it like 9/8).',
-        why: eq(fr(qt(a, b), qt(c, d)) + ' = ' + qt(a, b) + ' × ' + qt(d, c)) + eq(fr(qt(a, b), qt(c, d)) + ' = ' + qt(rn, rd)) + qt(rn, rd) + ' ' + top + ' per ' + bot1 + '.',
+      { kind: 'do', type: 'num', final: final ? 1 : 0, lab: top.charAt(0).toUpperCase() + top.slice(1) + ' per ' + bot1 + ' =', q: 'The top row: ' + qt(a, b) + ' × ' + qt(d, c, false) + ' = ? ' + top + ' per ' + bot1, ans: [rate],
+        hint: 'Multiply the top by the same number, ' + qt(d, c, false) + '. A fraction or mixed number is fine (type it like 9/8).',
+        why: eq(fr(qt(a, b), qt(c, d)) + ' = ' + qt(a, b) + ' × ' + qt(d, c, false)) + eq(fr(qt(a, b), qt(c, d)) + ' = ' + qt(rn, rd)) + qt(rn, rd) + ' ' + top + ' per ' + bot1 + '.',
         trap: [{ v: [r6(a * c / (b * d))], say: 'That multiplies ' + qt(a, b) + ' × ' + qt(c, d) + '. A complex fraction is a division: multiply by the reciprocal.' }, { v: [r6(b * c / (a * d))], say: 'That is ' + botPl + ' per ' + top.replace(/s$/, '') + ', the wrong way round.' }] }
     ];
   }
