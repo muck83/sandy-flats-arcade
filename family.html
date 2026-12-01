@@ -114,7 +114,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
-<script src="sfa-pathway.js?v=20261129a"></script>
+<script src="sfa-pathway.js?v=20261201a"></script>
 <script src="family-questions.js?v=20261129a"></script>
 <script src="sfa-guide.js?v=20261130a"></script>
 <script src="guides/family.js?v=20261130a"></script>
@@ -212,7 +212,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
         var row = document.createElement('div'); row.className = 'les' + (all ? ' done' : '');
         row.innerHTML = '<div><div class="no">Lesson ' + n + (all ? ' · complete' : '') + '</div><h3>' + esc(L[0]) + '</h3><div class="ic">I can ' + esc(L[1]) + '.</div></div>' +
           '<div class="pills">' + pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video') + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
-          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a></div>' + dinner(PW.id(U.u, n));
+          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a>' + (PW.slides(U.u, n) ? '<a class="pill key" href="' + PW.slides(U.u, n) + '">🖥️ Class slides</a>' : '') + '</div>' + dinner(PW.id(U.u, n));
         list.appendChild(row);
       });
       box.appendChild(list);
