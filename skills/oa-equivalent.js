@@ -399,4 +399,5 @@
     },
     summaryTitle: 'Equivalent expressions'
   };
+  SK[ID].example.whys = SK[ID].example.whys.map(tidy);
 })();

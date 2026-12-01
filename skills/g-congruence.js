@@ -211,8 +211,8 @@
   function gen(level, R) {
     var pre, seq, target, t, k, o, cands;
     if (level === 1) {
+      var kind = R.pick(['tr', 'rx', 'ry', 'r90', 'r270', 'r180', 'dil']);
       for (t = 0; t < 200; t++) {
-        var kind = R.pick(['tr', 'rx', 'ry', 'r90', 'r270', 'r180', 'dil']);
         if (kind === 'dil') { k = R.pick([2, 0.5]); pre = triangle(R, k === 2 ? 4 : 8, k === 0.5); seq = [{ op: 'dil', k: k }]; }
         else { pre = triangle(R, 6); seq = kind === 'tr' ? [{ op: 'tr', dx: nz(R, -6, 6), dy: nz(R, -6, 6) }] : [{ op: kind }]; }
         target = run(seq, pre);
@@ -226,8 +226,9 @@
       else cands.unshift([{ op: 'dil', k: 1 / k }]);
       o = options(R, seq, cands, pre, target);
     } else if (level === 2) {
+      var useDil = R.f() < .25;
       for (t = 0; t < 300; t++) {
-        if (R.f() < .25) { k = R.pick([2, 0.5]); pre = triangle(R, k === 2 ? 3 : 8, k === 0.5); seq = [{ op: 'dil', k: k }, { op: 'tr', dx: nz(R, -5, 5), dy: nz(R, -5, 5) }]; }
+        if (useDil) { k = R.pick([2, 0.5]); pre = triangle(R, k === 2 ? 3 : 8, k === 0.5); seq = [{ op: 'dil', k: k }, { op: 'tr', dx: nz(R, -5, 5), dy: nz(R, -5, 5) }]; }
         else { pre = triangle(R, 6); seq = [{ op: R.pick(['rx', 'ry', 'r90', 'r270', 'r180']) }, { op: 'tr', dx: nz(R, -6, 6), dy: nz(R, -6, 6) }]; }
         target = run(seq, pre);
         if (onGrid(target) && !same(run(seq.slice().reverse(), pre), target)) break;

@@ -390,4 +390,5 @@
     },
     summaryTitle: 'Solving two-step inequalities'
   };
+  SK[ID].example.whys = SK[ID].example.whys.map(tidy);
 })();
