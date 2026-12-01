@@ -98,7 +98,7 @@
       var labs = zoomed ? [w.lo, w.hi] : (cfg.labels || null);
       for (i = 0; i <= n; i++) {
         v = rnd(w.lo + i * w.step);
-        var big = close(v, Math.round(v)), lab = labs ? labs.some(function (L) { return close(L, v); }) : big;
+        var big = close(v, Math.round(v)) && !(cfg.labels && !zoomed), lab = labs ? labs.some(function (L) { return close(L, v); }) : big;
         svg.appendChild(sv('line', { 'class': 'nl-tk' + (big || lab ? ' big' : ''), x1: X(v), x2: X(v), y1: AY - (big || lab ? 11 : 7), y2: AY + (big || lab ? 11 : 7) }));
         if (lab) numLabel(v, X(v));
       }
@@ -173,7 +173,7 @@
       { kind: 'decide', key: 'nl-opp', type: 'mc', q: 'How do you find the opposite of ' + name + '?', choices: o.choices, ans: o.ans, trap: o.trap,
         hint: 'Try ↔ Show opposite on the number line. Where does the arc land?', why: 'Opposites are the same distance from 0 on opposite sides: they are mirror images across 0.' },
       { kind: 'do', type: 'num', final: 1, lab: finalLab, q: 'The opposite of ' + name + ' is ?', ans: [rnd(-v)], hint: name + ' is ' + txt(Math.abs(v)) + ' from 0. Go the same distance on the other side.',
-        why: eq('−' + par(v) + ' = ' + txt(-v)) + 'Same distance from 0: |' + txt(v) + '| = |' + txt(-v) + '| = ' + txt(Math.abs(v)) + '.', show: both(-v),
+        why: eq('−(' + txt(v) + ') = ' + txt(-v)) + 'Same distance from 0: |' + txt(v) + '| = |' + txt(-v) + '| = ' + txt(Math.abs(v)) + '.', show: both(-v),
         trap: { v: [v], say: v < 0 ? 'The opposite of a negative is positive: −' + par(v) + ' = ' + txt(-v) + '.' : 'The opposite of a positive number is negative.' } }
     ];
   }
@@ -213,8 +213,8 @@
           steps: [
             { kind: 'decide', key: 'nl-unit', type: 'mc', q: 'What is each space between two ticks worth?', choices: u.choices, ans: u.ans, trap: u.trap,
               hint: 'Look between 0 and 1. Count the spaces (jumps), not the tick marks.', why: 'There are ' + d + ' equal spaces between 0 and 1, so each space is ' + frac(1, d) + '.' },
-            { kind: 'do', type: 'num', lab: 'Spaces:', q: '<i>P</i> is past ' + txt(near) + '. How many spaces past ' + txt(near) + ' (moving away from 0)?', ans: [extra], hint: 'Start at the tick for ' + txt(near) + ' and count jumps toward <i>P</i>.',
-              why: '<i>P</i> is ' + extra + ' space' + (extra > 1 ? 's' : '') + ' of ' + frac(1, d) + ' past ' + txt(near) + ': ' + sp + ' spaces from 0 in all.', trap: { v: [extra + 1], say: 'Count the jumps, not the tick marks.' } },
+            { kind: 'do', type: 'num', lab: 'Spaces:', q: near === 0 ? 'How many spaces is <i>P</i> from 0?' : '<i>P</i> is past ' + txt(near) + '. How many spaces past ' + txt(near) + ' (moving away from 0)?', ans: [extra], hint: 'Start at the tick for ' + txt(near) + ' and count jumps toward <i>P</i>.',
+              why: '<i>P</i> is ' + extra + ' space' + (extra > 1 ? 's' : '') + ' of ' + frac(1, d) + (near === 0 ? ' from 0.' : ' past ' + txt(near) + ': ' + sp + ' spaces from 0 in all.'), trap: { v: [extra + 1], say: 'Count the jumps, not the tick marks.' } },
             { kind: 'do', type: 'num', final: 1, lab: 'P =', q: 'So <i>P</i> = ?', ans: [pv], hint: (nn < 0 ? 'Left of 0, so negative. ' : '') + 'It is ' + sp + ' spaces of ' + frac(1, d) + ' from 0.',
               why: eq('<i>P</i> = ' + (nn < 0 ? '−' : '') + frac(sp, d)) + (terminates(d) && asFrac(pv)[1] !== 1 ? eq('<i>P</i> = ' + txt(pv)) : ''), show: both(pv),
               trap: { v: [-pv, rnd((nn < 0 ? -sp : sp) / (d + 1)), rnd((nn < 0 ? -sp : sp) / (d - 1))].filter(function (w) { return !close(w, pv); }), say: 'Check the side of 0, and that each space is ' + frac(1, d) + ' (count spaces, not ticks).' } }
@@ -248,7 +248,7 @@
             trap: [{ choice: 1, say: 'The opposite of a negative is positive: it is on the other side of 0.' }, { choice: 2, say: 'Opposites are the same distance from 0, not one unit apart.' }], hint: 'Opposites are mirror images across 0.', why: 'Same distance from 0, other side.' },
           { kind: 'do', type: 'num', q: 'What is the opposite of ' + T0 + '? −(' + T0 + ') = ?', ans: [-tv], lab: '−(' + T0 + ') =', hint: T0 + ' is ' + txt(k + f) + ' from 0. Go the same distance right of 0.',
             why: eq('−(' + T0 + ') = ' + txt(-tv)), trap: { v: [tv], say: 'The opposite of a negative is positive: −(' + T0 + ') = ' + txt(-tv) + '.' } },
-          { kind: 'do', type: 'mc', final: 1, q: 'Which point is at ' + txt(-tv) + '?', choices: s2.choices, ans: s2.ans, trap: s2.trap, hint: 'Find ' + k + ' and ' + (k + 1) + ' on the right side of 0.',
+          { kind: 'do', type: 'mc', final: 1, q: 'Which point is at the opposite of ' + T0 + '?', choices: s2.choices, ans: s2.ans, trap: s2.trap, hint: 'Find ' + k + ' and ' + (k + 1) + ' on the right side of 0.',
             why: 'Point ' + letter(-tv) + ' is at ' + txt(-tv) + ', the same distance from 0 as point ' + letter(tv) + ': |' + T0 + '| = ' + txt(-tv) + '.' }
         ],
         verify: function () { return vals.length === 4 && vals[0] === tv && close(vals[3], -tv) && tv < -k && tv > -(k + 1) && new Set(vals).size === 4; }
@@ -268,8 +268,7 @@
       labMode = 'frac';
     }
     var P3 = rnd(Lv + j * s), span = rnd(Hv - Lv);
-    lo3 = rnd(Lv - s * (kind === 'uneven' ? 1 : 1)); hi3 = rnd(Hv + s * (kind === 'uneven' ? 1 : 1));
-    if (kind === 'negfrac' && hi3 > 0) hi3 = rnd(Hv + s);
+    lo3 = rnd(Lv - 2 * s); hi3 = rnd(Hv + 2 * s);
     var sc = mc('Find the distance between the two labels, then divide it by the number of spaces between them', [
       { t: 'Count the tick marks between the labels and divide by that', say: 'Count the spaces (jumps) between the labels, not the tick marks: there is one more space than in-between tick.' },
       { t: 'Each space is 1, as usual', say: 'Not on this line: check with the labels. The spaces are not worth 1 here.' }], R);

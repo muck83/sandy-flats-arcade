@@ -27,7 +27,10 @@
   // numbers a student types: whole numbers, decimals, fractions; a space between digits or a decimal comma can't be read
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
   function parse(s) {
-    s = String(s == null ? '' : s); if (/\d\s+[\d.\/]/.test(s) || /\d,\d/.test(s)) return null;
+    s = String(s == null ? '' : s);
+    var mx = s.trim().replace(/[−–—]/g, '-').match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);   // a mixed number: 1 1/2 = 1.5
+    if (mx) return +mx[4] && +mx[3] < +mx[4] ? (mx[1] ? -1 : 1) * (+mx[2] + (+mx[3]) / (+mx[4])) : null;
+    if (/\d\s+[\d.\/]/.test(s) || /\d,\d/.test(s)) return null;
     s = s.trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/^\+/, ''); if (!s) return null;
     var m = s.match(/^(-?\d+)\/(-?\d+)$/); if (m) return +m[2] ? (+m[1]) / (+m[2]) : null;
     return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
@@ -264,7 +267,7 @@
         else {
           vals = w.ins.map(function (x) { return x.value; });
           if (vals.some(function (x) { return !x.trim(); })) { fb.className = 'fb no'; fb.textContent = 'Fill in every blank.'; return; }
-          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
           var nums = vals.map(parse);
           ok = b.anyOrder ? nums.slice().sort(function (p, q) { return p - q; }).every(function (n, k) { return same(n, b.ans.slice().sort(function (p, q) { return p - q; })[k]); }) : nums.every(function (n, k) { return same(n, b.ans[k]); });
         }
@@ -344,7 +347,7 @@
     chk.onclick = function () {
       var vals = ws.map(function (w) { return w.read(); });
       if (ws.some(function (w, k) { return w.empty(vals[k]); })) { fb.className = 'fb no'; fb.textContent = 'Answer every box first.'; return; }
-      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5 (no spaces).'; return; } }
+      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; } }
       var oks = ws.map(function (w, k) { return w.ok(vals[k]); }), ok = oks.every(Boolean);
       ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
       chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
@@ -385,7 +388,7 @@
       }
       chk.onclick = function () {
         var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Answer first, or use the hint.'; return; }
-        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
         if (w.ok(v)) return done(true);
         tries++; fb.className = 'fb no'; fb.innerHTML = (w.wrong(v) || 'Not quite.') + (tries >= 2 ? ' You can use "Show me".' : ' Try again.');
         if (tries === 1) hb.click(); if (tries >= 2) sm.hidden = false;

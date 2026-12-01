@@ -44,8 +44,8 @@
       '.ts-scale{container-type:inline-size;position:relative;background:var(--paper,#F7F3E3);color:var(--paperink,#1B1A22);border-radius:12px;overflow:hidden}',
       '.ts-scale svg{display:block;width:100%;height:auto}',
       '.ts-beam{transition:transform .45s ease;transform-origin:240px 130px}',
-      '.ts-pan{position:absolute;width:38%;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-items:flex-end;gap:.8cqw;transition:bottom .45s ease}',
-      '.ts-pan.L{left:1.8%}.ts-pan.R{right:1.8%}',
+      '.ts-pan{position:absolute;width:38%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:.8cqw;transition:bottom .45s ease}',
+      '.ts-pan.L{left:.5%;width:42%}.ts-pan.R{right:1.8%}',
       '.ts-bag{display:inline-flex;align-items:center;justify-content:center;min-width:8cqw;height:7.5cqw;padding:0 1cqw;border-radius:9px 9px 15px 15px;background:#8E5BD6;color:#fff;font:600 clamp(12px,4.2cqw,22px) "STIX Two Text",serif;font-style:italic;border:2px solid #4A2C7A;box-sizing:border-box}',
       '.ts-bag.neg{background:#FFFFFF;color:#4A2C7A;border:2px dashed #4A2C7A}',
       '.ts-u{display:inline-flex;align-items:center;justify-content:center;width:4.4cqw;height:4.4cqw;border-radius:4px;background:#FFD86B;border:2px solid #A07A12;color:#1B1A22;font:700 clamp(8px,2.4cqw,13px) var(--mono,monospace);box-sizing:border-box}',
@@ -53,7 +53,7 @@
       '.ts-wt{display:inline-flex;align-items:center;justify-content:center;min-width:9cqw;height:7.5cqw;padding:0 1.6cqw;border-radius:7px;background:#FFD86B;color:#1B1A22;border:2px solid #A07A12;font:600 clamp(12px,4cqw,20px) "STIX Two Text",serif;box-sizing:border-box;white-space:nowrap}',
       '.ts-wt.neg{background:#F2A49B;border-color:#A8382C}',
       '.ts-grp{display:inline-flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:.6cqw;padding:.6cqw 1cqw;border:2px solid #1B1A22;border-radius:14px;background:rgba(255,255,255,.65);max-width:100%}',
-      '.ts-state{position:absolute;left:0;right:0;top:6px;text-align:center;font:600 clamp(10px,2.8cqw,13px) var(--ui,sans-serif);color:#3A3550}',
+      '.ts-state{position:absolute;right:10px;top:6px;text-align:right;font:600 clamp(10px,2.8cqw,13px) var(--ui,sans-serif);color:#3A3550}',
       '.ts-tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}',
       '.ts-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}',
       '.ts-ctl .ts-op[aria-pressed=true]{border-color:var(--marquee);background:#2E2712}',
@@ -89,19 +89,19 @@
     var L = e.p * (e.a * e.X + e.b), tilt = close(L, e.c) ? 0 : (L > e.c ? -7 : 7);
     var dy = Math.round(Math.sin(tilt * Math.PI / 180) * 140 * 10) / 10;
     var wrap = document.createElement('div'); wrap.className = 'ts-scale';
-    var pan = function (cx, d) { return '<g transform="translate(0,' + d + ')"><line x1="' + cx + '" y1="135" x2="' + cx + '" y2="175" stroke="#3B3226" stroke-width="2"/><rect x="' + (cx - 86) + '" y="175" width="172" height="8" rx="4" fill="#3B3226"/></g>'; };
-    wrap.innerHTML = '<svg viewBox="0 0 480 240" aria-hidden="true">' +
+    var pan = function (cx, d) { return '<g transform="translate(0,' + d + ')"><line x1="' + cx + '" y1="135" x2="' + cx + '" y2="212" stroke="#3B3226" stroke-width="2"/><rect x="' + (cx - 86) + '" y="212" width="172" height="8" rx="4" fill="#3B3226"/></g>'; };
+    wrap.innerHTML = '<svg viewBox="0 -40 480 280" aria-hidden="true">' +
       '<polygon points="240,134 212,226 268,226" fill="#6B5A3A"/><rect x="170" y="226" width="140" height="10" rx="4" fill="#6B5A3A"/>' +
       pan(100, -dy) + pan(380, dy) +
       '<g class="ts-beam" style="transform:rotate(' + tilt + 'deg)"><rect x="30" y="126" width="420" height="9" rx="4" fill="#3B3226"/></g>' +
       '<circle cx="240" cy="130" r="7" fill="#C9A23B"/></svg>';
     var pl = document.createElement('div'), pr = document.createElement('div'); pl.className = 'ts-pan L'; pr.className = 'ts-pan R';
-    var inner = bags(e.a) + units(e.b);
+    var inner = bags(e.a) + (e.p >= 3 && Math.abs(e.b) > 3 ? '<span class="ts-wt' + (e.b < 0 ? ' neg' : '') + '">' + num(e.b) + '</span>' : units(e.b));
     if (close(e.p, 1)) pl.innerHTML = inner;
     else if (close(e.p, Math.round(e.p)) && e.p > 1 && e.p <= 6) { var g = ''; for (var i = 0; i < e.p; i++) g += '<span class="ts-grp">' + inner + '</span>'; pl.innerHTML = g; }
     else pl.innerHTML = '<span class="ts-wt">' + lhs(e.p, e.a, e.b).replace(/<[^>]+>/g, '') + '</span>';
     pr.innerHTML = rText != null ? '<span class="ts-wt' + (e.c < 0 && !/ /.test(rText) ? ' neg' : '') + '">' + rText + '</span>' : units(e.c);
-    pl.style.bottom = 'calc(' + (27.1 + dy / 2.4) + '% + 2px)'; pr.style.bottom = 'calc(' + (27.1 - dy / 2.4) + '% + 2px)';
+    pl.style.bottom = 'calc(' + (10.2 + dy / 2.8) + '% + 2px)'; pr.style.bottom = 'calc(' + (10.2 - dy / 2.8) + '% + 2px)';
     wrap.appendChild(pl); wrap.appendChild(pr);
     var lab = document.createElement('div'); lab.className = 'ts-state'; lab.textContent = tilt ? 'Tipped: the two sides are not equal.' : 'Level: both sides are equal.'; wrap.appendChild(lab);
     wrap.setAttribute('role', 'img');
@@ -256,8 +256,8 @@
           { kind: 'decide', key: 'ts-neg-div', type: 'mc', q: 'Now ' + xT(-A) + ' = ' + num(m2) + '. What gets ' + X + ' alone?', choices: d4.choices, ans: d4.ans, trap: d4.trap,
             hint: 'The number multiplying ' + X + ' is −' + A + ', including its sign.', why: 'Divide both sides by −' + A + ': the whole coefficient, sign included.' },
           { kind: 'do', type: 'num', final: 1, lab: 'Equation 2: ' + X + ' =', q: 'So ' + X + ' = ?', ans: [x2], hint: 'Divide ' + num(m2) + ' by −' + A + '. Same signs give a positive, different signs a negative.',
-            why: eq(X + ' = ' + frac(num(m2), '−' + A)) + eq(X + ' = ' + num(x2)) + 'Check: −' + A + par(x2) + ' + ' + B + ' = ' + num(C) + ' ✓',
-            trap: { v: [-x2].filter(function (w) { return !close(w, x2); }), say: 'Sign error: you divided by ' + A + ' instead of −' + A + ' (or lost a negative). Check: −' + A + par(-x2) + ' + ' + B + ' is not ' + num(C) + '.' } }
+            why: eq(X + ' = ' + frac(num(m2), '−' + A)) + eq(X + ' = ' + num(x2)) + 'Check: −' + A + '(' + num(x2) + ') + ' + B + ' = ' + num(C) + ' ✓',
+            trap: { v: [-x2].filter(function (w) { return !close(w, x2); }), say: 'Sign error: you divided by ' + A + ' instead of −' + A + ' (or lost a negative). Check: −' + A + '(' + num(-x2) + ')' + ' + ' + B + ' is not ' + num(C) + '.' } }
         ],
         verify: function () { return p * (x1 + q) === r && -A * x2 + B === C && close(r / p - q, x1) && close((C - B) / -A, x2); }
       };
