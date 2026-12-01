@@ -135,7 +135,8 @@ body.hide .nmv{filter:blur(6px)}
   .ts .ph table{width:auto}
   .ts .ph table td,.ts .ph table th{padding:0 4px}
   /* summative: the three MYP criterion levels lead the sheet */
-  html,body.sheets{background:#fff!important}
+  html.sumprint{color-scheme:light}
+  html.sumprint,html.sumprint body{background:#fff!important}
   .ts table.sum{margin:2px 0 5px}
   .ts table.sum col.s1{width:22%}.ts table.sum col.s2{width:16%}
   .ts table.sum td,.ts table.sum th{font-size:9pt;line-height:1.25;padding:2px 5px}
@@ -147,6 +148,9 @@ body.hide .nmv{filter:blur(6px)}
   .ts.sm .box{padding:2px 6px;margin-top:4px}
   .ts.sm .tsov{margin-top:5px}
   .ts.sm .how2{font-size:7.6pt}
+  .ts.sm .hd{padding-bottom:4px;margin-bottom:4px}
+  .ts.sm .lines{height:.19in}
+  .ts.sm .box h3{font-size:9.5pt}
 }
 </style>
 </head><body>
@@ -681,7 +685,8 @@ body.hide .nmv{filter:blur(6px)}
     var box = document.getElementById('sheets'); box.innerHTML = '';
     list.forEach(function (r) { box.appendChild(sheet(r)); var ad = addendum(r); if (ad) box.appendChild(ad); });
     document.body.classList.add('sheets');
-    var off = function () { document.body.classList.remove('sheets'); window.removeEventListener('afterprint', off); };
+    if (summ()) document.documentElement.classList.add('sumprint');   // summative sheets: a white page even with background graphics on
+    var off = function () { document.body.classList.remove('sheets'); document.documentElement.classList.remove('sumprint'); window.removeEventListener('afterprint', off); };
     window.addEventListener('afterprint', off);
     window.print();
     setTimeout(off, 1500);
