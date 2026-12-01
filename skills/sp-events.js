@@ -85,7 +85,7 @@
     var node = h('div', 'sev-manip'), svg = sv('svg', { 'class': 'sev-svg', viewBox: '0 0 ' + GEO.W + ' ' + GEO.H, role: sorting ? 'group' : 'img' });
     node.appendChild(svg);
     var card = h('div', 'sev-card'), read = h('div', 'sev-read'); read.setAttribute('aria-live', 'polite');
-    var aLab = cfg.aLab || ('even numbers'.indexOf(ra) === 0 ? 'even' : RULES[ra][0]), bLab = cfg.bLab || RULES[rb][0];
+    var aLab = cfg.aLab || RULES[ra][0], bLab = cfg.bLab || RULES[rb][0];
     function members(k) { var out = []; for (var n = 1; n <= N; n++) if (region(n, ra, rb) === k) out.push(n); return out; }
     function inShade(k, sh) { return sh === 'u' ? k !== 'n' : sh === 'i' ? k === 'ab' : sh === 'ac' ? (k === 'b' || k === 'n') : sh === 'bc' ? (k === 'a' || k === 'n') : false; }
     function draw() {
@@ -204,7 +204,7 @@
       var pa = a / 100, pb = b / 100, pc = c / 100, pu = U / 100, pna = (100 - a) / 100;
       return {
         q: 'For two events, ' + Pr(A) + ' = ' + d2(pa) + ', ' + Pr(B) + ' = ' + d2(pb) + ' and ' + Pr(A + ' and ' + B) + ' = ' + d2(pc) + '. Find ' + Pr(A + ' or ' + B) + ' and ' + Pr('not ' + A) + '.',
-        fig: { manip: { counts: { ab: d2(pc) }, aLab: Pr(A).replace(/<[^>]+>/g, '') + ' = ' + d2(pa), bLab: 'P(B) = ' + d2(pb) } },
+        fig: { manip: { counts: { ab: d2(pc) }, aLab: 'P(A) = ' + d2(pa), bLab: 'P(B) = ' + d2(pb) } },
         steps: [
           { kind: 'decide', key: 'or-how', type: 'mc', q: 'How do you find ' + Pr(A + ' or ' + B) + '?', choices: [Pr(A) + ' + ' + Pr(B) + ' − ' + Pr(A + ' and ' + B), Pr(A) + ' + ' + Pr(B), Pr(A) + ' × ' + Pr(B), Pr(A + ' and ' + B)], ans: 0,
             trap: [{ choice: 1, say: 'Adding counts the overlap (' + A + ' and ' + B + ') twice. Subtract it once.' }, { choice: 2, say: '"Or" is about adding the events, then removing the double count, not multiplying.' }, { choice: 3, say: 'That is "and". "Or" covers everything in either event.' }],
@@ -245,7 +245,7 @@
           hint: 'Each person should be counted once.', why: 'Count each region inside the circles once.' },
         { kind: 'do', type: 'num', lab: 'In ' + AuB + ':', q: oa + ' + ' + ab + ' + ' + ob + ' = ?', ans: [nU3], trap: { v: [nU3 + ab], say: 'The overlap is counted twice.' }, hint: 'Add the three numbers inside the circles.', why: en.eq(oa + ' + ' + ab + ' + ' + ob + ' = ' + nU3) },
         { kind: 'do', type: 'num', final: 1, lab: Pr(AuB) + ' =', q: Pr(AuB) + ' = ' + fr(nU3, T) + ' = ? ' + askFmt(nU3, T), ans: [nU3 / T], show: frl(nU3, T),
-          trap: [{ v: [(nU3 + ab) / T], say: 'The overlap is counted twice: (' + oa + ' + ' + ab + ') + (' + ab + ' + ' + ob + ') is too many.' }, { v: [nU3 / (nU3)].filter(function () { return false; }), say: '' }, { v: [ab / T], say: 'That is ' + Pr(AnB) + ', "and".' }, { v: [nU3 / (T - nn)], say: 'Divide by all ' + T + ', including the ' + nn + ' outside the circles.' }],
+          trap: [{ v: [(nU3 + ab) / T], say: 'The overlap is counted twice: (' + oa + ' + ' + ab + ') + (' + ab + ' + ' + ob + ') is too many.' }, { v: [ab / T], say: 'That is ' + Pr(AnB) + ', "and".' }, { v: [nU3 / (T - nn)], say: 'Divide by all ' + T + ', including the ' + nn + ' outside the circles.' }],
           hint: 'Inside the circles, over everyone.', why: en.eq(Pr(AuB) + ' = ' + frs(nU3, T)) },
         { kind: 'decide', key: 'notB', type: 'mc', q: 'Which regions are in ' + Bc + ' (not ' + B + ')?', choices: [A + ' only, and outside both circles', 'Outside both circles only', B + ' only, and outside both circles'], ans: 0,
           trap: [{ choice: 1, say: A + ' only is also outside circle ' + B + '. Include it.' }, { choice: 2, say: 'That is not ' + A + '. You want everything outside circle ' + B + '.' }],

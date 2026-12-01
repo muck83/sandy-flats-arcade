@@ -48,7 +48,7 @@
   function manip(cfg) {
     cfg = cfg || {}; css();
     if (cfg.pair) {   // two figures side by side
-      var box = document.createElement('div'); box.className = 'gc-pair', subs = [];
+      var box = document.createElement('div'), subs = []; box.className = 'gc-pair';
       cfg.pair.forEach(function (c) { var cc = JSON.parse(JSON.stringify(c)); if (cfg.still) cc.still = true; if (cfg.noRead) cc.noRead = true; var m = manip(cc); subs.push(m); box.appendChild(m.node); });
       return { node: box, get: function () { return subs[0].get(); }, set: function () { }, lock: function () { subs.forEach(function (m) { m.lock(); }); } };
     }
@@ -135,7 +135,7 @@
         if (labs.r) { var m1 = mid(O(), T, [-16, 0]); var t1 = sv('text', { 'class': 'gc-lab gc-c0', x: m1[0], y: m1[1], 'text-anchor': 'end' }); labelText(t1, labs.r); svg.appendChild(t1); }
         if (labs.t) { var m2 = mid(T, Pq, [0, -16]); var t2 = sv('text', { 'class': 'gc-lab gc-c2', x: m2[0], y: m2[1] }); labelText(t2, labs.t); svg.appendChild(t2); }
         if (labs.op) { var m3 = mid(O(), Pq, [14, 16]); var t3 = sv('text', { 'class': 'gc-lab gc-c3', x: m3[0], y: m3[1] }); labelText(t3, labs.op); svg.appendChild(t3); }
-        svg.appendChild(sv('circle', { 'class': 'gc-pt', cx: cx, cy: cy, r: 4 })); name([cx, cy + 0.001], '', 0);
+        svg.appendChild(sv('circle', { 'class': 'gc-pt', cx: cx, cy: cy, r: 4 }));
         svg.appendChild(sv('text', { 'class': 'gc-nm', x: cx - 14, y: cy + 14, style: 'font-size:15px' }, nm.o));
         if (drag.length && !locked) svg.appendChild(sv('circle', { 'class': 'gc-h', cx: T[0], cy: T[1], r: 10, tabindex: '0', role: 'slider', 'data-k': 't', 'aria-label': 'Point ' + nm.t + ' where the tangent touches. Use the arrow keys to move it.' }));
         else svg.appendChild(sv('circle', { 'class': 'gc-pt', cx: T[0], cy: T[1], r: 5 }));
@@ -167,7 +167,7 @@
     if (cfg.diamBtn && !still) {
       btns = document.createElement('div'); btns.className = 'gc-btns';
       var bd = document.createElement('button'); bd.type = 'button'; bd.className = 'btn small'; bd.textContent = '⌀ Make AB a diameter';
-      bd.onclick = function () { set({ b: st.a + 180, p: md(st.a + 180 + 90) === md(st.p) ? st.p : st.a + 90 + (md(st.p - st.a) > 180 ? 180 : 0) }); }; btns.appendChild(bd); node.appendChild(btns);
+      bd.onclick = function () { set({ b: st.a + 180 }); }; btns.appendChild(bd); node.appendChild(btns);
     }
     if (drag.length) { var tip = document.createElement('div'); tip.className = 'gc-tip'; tip.textContent = 'Drag a yellow point around the circle (or tab to it and use the arrow keys).'; node.appendChild(tip); }
     fix(); draw();
@@ -275,7 +275,7 @@
     id: ID, area: 'G', name: 'Circle angles', full: 'Inscribed angles, radii and chords',
     manip: manip, gen: gen,
     hook: {
-      q: 'Three players stand on the edge of a round pond at P, and two flags stand at A and B on the edge too. The flags make a 100° arc. What angle does a player at P see between the flags?',
+      q: 'A player stands at P on the edge of a round pond. Two flags stand at A and B, also on the edge. The flags make a 100° arc. What angle does a player at P see between the flags?',
       fig: { manip: { a: 220, b: 320, p: 95, labs: { arc: '100°', insc: '?' }, noRead: true } },
       choices: ['100°', '50°', '200°'], ans: 1,
       after: '50°: from the edge of a circle, an angle is <b>half</b> the arc it looks across. From the center it would be the full 100°. Here is why, with radii, chords and tangents.'
