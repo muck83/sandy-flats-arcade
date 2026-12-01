@@ -181,3 +181,5 @@ body.wu-light .wu [aria-pressed=true]:not(.wu-opt):not([role=tab]){background:#F
 .step.wu-compact .why{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;background:none!important;border:0!important;padding:2px 0!important;font-size:14px;color:var(--muted)}
 .step.wu-compact .why .eqln{display:inline;margin:0;font-size:16px;color:var(--ink)}
 .steps{gap:6px}
+body.wu-light .cd-a{color:#2A5BB0}
+body.wu-light .cd-b{color:#A94F0C}

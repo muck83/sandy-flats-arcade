@@ -126,13 +126,13 @@
      level 2 (Developed): match three values of r to three plots; then, does a strong r show causation?
      level 3 (Deep, stretch): a strong correlation between two things: name the lurking variable and explain it. */
   var SCEN = [
-    { xl: 'Ice cream sales', yl: 'Drownings', r: 0.8, lurk: 'Temperature (hot weather)', how: 'Hot weather makes people buy ice cream and also go swimming, so both rise together' },
-    { xl: 'Firefighters at a fire', yl: 'Fire damage', r: 0.85, lurk: 'The size of the fire', how: 'Bigger fires bring more firefighters and also cause more damage' },
-    { xl: 'Shoe size of children', yl: 'Reading score', r: 0.75, lurk: 'The children\'s age', how: 'Older children have bigger feet and also read better' },
-    { xl: 'Umbrellas sold', yl: 'Car accidents', r: 0.75, lurk: 'Rainy weather', how: 'Rainy days bring umbrella sales and also slippery roads' },
-    { xl: 'Hot chocolate sales', yl: 'Flu cases', r: 0.8, lurk: 'Cold winter weather', how: 'Cold months bring more hot chocolate and also more flu' },
-    { xl: 'Heating bills', yl: 'Ice cream sales', r: -0.8, lurk: 'Temperature (cold weather)', how: 'Cold weather raises heating bills and also lowers ice cream sales' },
-    { xl: 'Number of TVs in a home', yl: 'Life expectancy in a country', r: 0.75, lurk: 'How wealthy the country is', how: 'Wealthier countries have more TVs and also better health care' }
+    { fam: 'temp', xl: 'Ice cream sales', yl: 'Drownings', r: 0.8, lurk: 'Temperature (hot weather)', how: 'Hot weather makes people buy ice cream and also go swimming, so both rise together' },
+    { fam: 'fire', xl: 'Firefighters at a fire', yl: 'Fire damage', r: 0.85, lurk: 'The size of the fire', how: 'Bigger fires bring more firefighters and also cause more damage' },
+    { fam: 'age', xl: 'Shoe size of children', yl: 'Reading score', r: 0.75, lurk: 'The children\'s age', how: 'Older children have bigger feet and also read better' },
+    { fam: 'rain', xl: 'Umbrellas sold', yl: 'Car accidents', r: 0.75, lurk: 'Rainy weather', how: 'Rainy days bring umbrella sales and also slippery roads' },
+    { fam: 'temp', xl: 'Hot chocolate sales', yl: 'Flu cases', r: 0.8, lurk: 'Cold winter weather', how: 'Cold months bring more hot chocolate and also more flu' },
+    { fam: 'temp', xl: 'Heating bills', yl: 'Ice cream sales', r: -0.8, lurk: 'Temperature (cold weather)', how: 'Cold weather raises heating bills and also lowers ice cream sales' },
+    { fam: 'wealth', xl: 'Number of TVs in a home', yl: 'Life expectancy in a country', r: 0.75, lurk: 'How wealthy the country is', how: 'Wealthier countries have more TVs and also better health care' }
   ];
   function nm(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
   function shuffle(a, R) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = R.i(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -182,7 +182,7 @@
       };
     }
     // level 3: explain a lurking variable
-    var s3 = R.pick(SCEN), seed3 = R.i(1, 999999), others = shuffle(SCEN.filter(function (x) { return x !== s3; }), R).slice(0, 2);
+    var s3 = R.pick(SCEN), seed3 = R.i(1, 999999), others = shuffle(SCEN.filter(function (x) { return x.fam !== s3.fam; }), R).filter(function (x, k, a) { return a.map(function (y) { return y.fam; }).indexOf(x.fam) === k; }).slice(0, 2);
     var LK = shuffle([s3.lurk, others[0].lurk, others[1].lurk], R), li = LK.indexOf(s3.lurk);
     var HOW = shuffle([s3.how, 'More ' + nm(s3.xl) + ' directly cause the change in ' + nm(s3.yl), 'The change in ' + nm(s3.yl) + ' directly causes the change in ' + nm(s3.xl)], R), hi = HOW.indexOf(s3.how);
     var D4 = ['Strong positive', 'Weak positive', 'Strong negative', 'Weak negative'], d4 = s3.r > 0 ? 0 : 2, p3 = plotted(s3.r, seed3);

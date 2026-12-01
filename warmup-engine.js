@@ -53,6 +53,7 @@
       var pc = before.slice(-1), nc = after.charAt(0);
       if (/[A-Za-z]/.test(pc) || /[A-Za-z]/.test(nc)) return ch;          // part of a word
       if (/\d\s+$/.test(before) && ch === 'm') return ch;                // a unit after a number: 12 m = 1200 cm
+      if (pc === '(' && nc === ')' && /(^|[\s>])\($/.test(before)) return ch;   // a list label like (b), not f(x)
       var pn = before.replace(/\s+$/, '').slice(-1), nn = after.replace(/^\s+/, '').charAt(0);
       var sq = nc === '²' && (/[\d=+×÷−(]/.test(pc) || i === 0);
       return ('=+×÷−)'.indexOf(nn) >= 0 && nn) || sq || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
@@ -186,7 +187,7 @@
         el('span', { 'class': 'wu-st-bar' }, [el('i', { style: 'width:' + Math.round(100 * Math.max(0, Math.min(1, x.pct))) + '%' })]),
         el('span', { 'class': 'wu-st-sub', text: x.sub })]);
     }));
-    app.appendChild(el('div', { 'class': 'wu-head' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: D.area + ' · Skill' }), el('h2', { text: D.full || D.name })]), el('div', { 'class': 'wu-lv' }, [badge(L), meter(L)])]));
+    app.appendChild(el('div', { 'class': 'wu-head' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: D.area + ' · Skill' }), html('h2', '', D.full || D.name)]), el('div', { 'class': 'wu-lv' }, [badge(L), meter(L)])]));
     app.appendChild(tabs);
     var host = el('div', {}); app.appendChild(host);
     if (m === 'notes') notes(host, D); else if (m === 'guided') guided(host, D); else own(host, D);
@@ -413,7 +414,7 @@
   // On-your-own style: only the final answer boxes, one check, then the full solution
   function finalOnly(card, D, p, after) {
     var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
-    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
+    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : s.ownq ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? s.ownq : mathify(s.ownq)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
     card.appendChild(box); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
     ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
     setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
