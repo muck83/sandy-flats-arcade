@@ -42,7 +42,7 @@
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
-<script src="sfa-pathway.js?v=20261129a"></script>
+<script src="sfa-pathway.js?v=20261201a"></script>
 <script>
 (function () {
   'use strict';
@@ -69,6 +69,8 @@
       var w = step(2, s.work, 'print/' + k + '.html', '📝 Notes + investigation', 'fill in the notes, then the 25-minute investigation');
       g.appendChild(w);
       g.appendChild(step(3, s.play, 'hw.html?g=' + k, '🎮 Homework game', s.play ? 'all 5 levels done' : s.hwStarted ? 'keep going: finish all 5 levels' : '5 levels, about 20 questions'));
+      var sl = SFA_PW.slides(U.u, n);
+      if (sl) { var a = el('a', { 'class': 'pws', href: sl }); a.innerHTML = '<span class="k">🖥️</span><span><b>Class slides + game</b><small>go back over the notes, practice and the class game</small></span>'; g.appendChild(a); }
       card.appendChild(g);
       var mine = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
       cb.onchange = function () { SFA_PW.mark('w', k, cb.checked); draw(); };
