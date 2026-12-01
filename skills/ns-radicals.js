@@ -166,7 +166,7 @@
           why: eq(E2 + ' = (' + rad(b, q) + ')<sup>' + p + '</sup>') },
         { kind: 'do', type: 'num', lab: rad(b, q) + ' =', q: rad(b, q) + ' = ?', ans: [r2], hint: 'What number ' + (q === 2 ? 'times itself' : 'used three times as a factor') + ' makes ' + b + '?',
           why: eq(rad(b, q) + ' = ' + r2) + 'because ' + r2 + '<sup>' + q + '</sup> = ' + b + '.', trap: { v: [b / q], say: 'A root is not dividing by ' + q + '. Which number ' + (q === 2 ? 'squared' : 'cubed') + ' makes ' + b + '?' } },
-        { kind: 'do', type: 'num', final: 1, lab: E2 + ' =', q: r2 + '<sup>' + p + '</sup> = ?', ownq: E2, ans: [val], hint: 'Multiply ' + r2 + ' by itself ' + p + ' times.',
+        { kind: 'do', type: 'num', final: 1, lab: E2 + ' =', q: r2 + '<sup>' + p + '</sup> = ?', ans: [val], hint: 'Multiply ' + r2 + ' by itself ' + p + ' times.',
           why: eq(E2 + ' = (' + rad(b, q) + ')<sup>' + p + '</sup>') + eq(E2 + ' = ' + r2 + '<sup>' + p + '</sup>') + eq(E2 + ' = ' + val),
           trap: [{ v: [b * p / q], say: 'That multiplies by ' + frac(p, q) + '. The exponent means a root and a power: (' + rad(b, q) + ')<sup>' + p + '</sup>.' }, { v: [r2 * p], say: r2 + '<sup>' + p + '</sup> means ' + r2 + ' multiplied by itself ' + p + ' times, not ' + r2 + ' × ' + p + '.' }] }
       ]);

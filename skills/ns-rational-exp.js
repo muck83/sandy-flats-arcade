@@ -112,7 +112,7 @@
       why: m === 1 ? eq(pw(b, 1, n) + ' = ' + rad(b, n)) : eq(pw(b, m, n) + ' = (' + rad(b, n) + ')<sup>' + m + '</sup>') };
   }
   function rootStep(b, n, r, final) {
-    return { kind: 'do', type: 'num', final: final ? 1 : undefined, lab: pw(b, 1, n) + ' =', q: rad(b, n) + ' = ?', ownq: pw(b, 1, n), ans: [r],
+    return { kind: 'do', type: 'num', final: final ? 1 : undefined, lab: pw(b, 1, n) + ' =', q: rad(b, n) + ' = ?', ans: [r],
       hint: 'Which number ' + (n === 2 ? 'times itself' : 'used ' + n + ' times as a factor') + ' makes ' + b + '?',
       why: eq(rad(b, n) + ' = ' + r) + 'because ' + r + '<sup>' + n + '</sup> = ' + b + '.',
       trap: [{ v: [b / n], say: 'A ' + RW[n] + ' is not ' + b + ' ÷ ' + n + '. Which number ' + (n === 2 ? 'squared' : 'to the power ' + n) + ' makes ' + b + '?' }, { v: [Math.pow(b, n)], say: 'That raised ' + b + ' to the power ' + n + '. You need the root.' }] };
@@ -134,7 +134,7 @@
     if (level === 1) {
       var n = R.pick([2, 2, 3]), r = n === 2 ? R.i(2, 10) : R.i(2, 5), m = n === 2 && R.f() < 0.4 ? 3 : 1, b = Math.pow(r, n), val = Math.pow(r, m);
       var steps = [meanStep(R, b, m, n), rootStep(b, n, r, m === 1)];
-      if (m > 1) steps.push({ kind: 'do', type: 'num', final: 1, lab: pw(b, m, n) + ' =', q: r + '<sup>' + m + '</sup> = ?', ownq: pw(b, m, n), ans: [val], hint: r + ' × ' + r + ' × ' + r + '.',
+      if (m > 1) steps.push({ kind: 'do', type: 'num', final: 1, lab: pw(b, m, n) + ' =', q: r + '<sup>' + m + '</sup> = ?', ans: [val], hint: r + ' × ' + r + ' × ' + r + '.',
         why: eq(pw(b, m, n) + ' = ' + r + '<sup>' + m + '</sup>') + eq(pw(b, m, n) + ' = ' + val), trap: [{ v: [b * m / n], say: 'That multiplies ' + b + ' by ' + frac(m, n) + '. Take the root, then the power.' }, { v: [r * m], say: r + '<sup>' + m + '</sup> means ' + r + ' × ' + r + ' × ' + r + '.' }] });
       steps.push({ kind: 'do', type: 'num', lab: 'Check:', q: 'Check on the ladder: ' + r + '<sup>' + n + '</sup> = ?', ans: [b], hint: 'Multiply ' + r + ' by itself ' + n + ' times.', why: eq(r + '<sup>' + n + '</sup> = ' + b) + n + ' rungs of × ' + r + ' make ' + b + ' ✓' });
       return {
@@ -165,7 +165,7 @@
           whyStep(R, b2, n2, r2),
           { kind: 'decide', key: 're-order', type: 'mc', q: 'Root first or power first?', choices: dOrd.choices, ans: dOrd.ans, trap: dOrd.trap,
             hint: 'Climb the ladder: does the order matter?', why: 'Either order: (' + rad(b2, n2) + ')<sup>' + m2 + '</sup> = ' + rad(b2 + '<sup>' + m2 + '</sup>', n2) + '.' },
-          { kind: 'do', type: 'num', final: 1, lab: E2 + ' =', q: r2 + '<sup>' + m2 + '</sup> = ?', ownq: E2, ans: [val2], hint: 'Multiply ' + r2 + ' by itself ' + m2 + ' times.',
+          { kind: 'do', type: 'num', final: 1, lab: E2 + ' =', q: r2 + '<sup>' + m2 + '</sup> = ?', ans: [val2], hint: 'Multiply ' + r2 + ' by itself ' + m2 + ' times.',
             why: eq(E2 + ' = (' + rad(b2, n2) + ')<sup>' + m2 + '</sup>') + eq(E2 + ' = ' + r2 + '<sup>' + m2 + '</sup>') + eq(E2 + ' = ' + val2),
             trap: [{ v: [b2 * m2 / n2], say: 'Trap: the exponent ' + frac(m2, n2) + ' does not multiply ' + b2 + '. Root, then power.' }, { v: [r2 * m2], say: r2 + '<sup>' + m2 + '</sup> means ' + r2 + ' multiplied by itself ' + m2 + ' times.' }] },
           { kind: 'do', type: 'mc', final: 1, lab: 'Rational?', q: 'Is ' + Ex + ' rational or irrational?', choices: dRat.choices, ans: dRat.ans, trap: dRat.trap, raw: true,
