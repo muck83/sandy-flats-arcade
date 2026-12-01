@@ -243,7 +243,7 @@
   function ansText(s) {
     if (s.show) return s.show; if (s.type === 'mc') return mathify(s.choices[s.ans]);
     var t = s.ans.map(numText).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
-    return t + (s.unit ? ' ' + s.unit : '');
+    return t + (s.unit ? (/^[°%]/.test(s.unit) ? '' : ' ') + s.unit : '');
   }
 
   /* ---------------- progress: a segmented bar that shows where the student is and how much is left ---------------- */

@@ -183,3 +183,12 @@ body.wu-light .wu [aria-pressed=true]:not(.wu-opt):not([role=tab]){background:#F
 .steps{gap:6px}
 body.wu-light .cd-a{color:#2A5BB0}
 body.wu-light .cd-b{color:#A94F0C}
+body.wu-light .gt-read .p,body.wu-light .nc-read .cy,body.wu-light .pg-run{color:#2A5BB0}
+body.wu-light .gt-read .i,body.wu-light .nc-read .cx{color:#A94F0C}
+body.wu-light .pg-rise{color:#B0441A}
+body.wu-light .oo-read .oo-tag{color:#B3261E}
+body.wu-light .pt-table td.q{color:#6B5A2A}
+body.wu-light .qg-story li.on{background:#FFF0C7;color:#5A3E00}
+/* finished steps: the reason reads as one line of text (no item-per-word wrapping) */
+.step.wu-compact .why{display:block!important}
+.step.wu-compact .why > *{vertical-align:baseline}
