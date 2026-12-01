@@ -98,7 +98,7 @@
       if (locked || still || st.next >= cards.length) return;
       var c = cards[st.next];
       if (c.k === k) { st.sorted.push(c); st.next++; st.miss = ''; }
-      else st.miss = 'Not ' + KN[k].toLowerCase() + '. ' + c.why;
+      else st.miss = 'Not ' + { survey: 'a survey', exp: 'an experiment', obs: 'an observational study' }[k] + '. ' + c.why;
       draw();
     }
     function drawSort() {

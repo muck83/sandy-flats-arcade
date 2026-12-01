@@ -109,7 +109,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var names = cfg.bag ? (cfg.names || ['1st draw', '2nd draw', '3rd draw']) : cfg.stages.map(function (s) { return s.name; });
       for (var d = 0; d < D; d++) svg.appendChild(sv('text', { 'class': 'spc-sh', x: X0 + (d + 1) * colW, y: 20 }, names[d]));
-      svg.appendChild(sv('text', { 'class': 'spc-sh', x: X0 + D * colW + 40 + LW / 2, y: 20 }, 'Outcome'));
+      if (String(names[D - 1]).length <= 9) svg.appendChild(sv('text', { 'class': 'spc-sh', x: X0 + D * colW + 40 + LW / 2, y: 20 }, 'Outcome'));
       var open = order.slice(0, st.grown), shown = 0;
       function isOpen(n) { return open.indexOf(n) >= 0; }
       function on(n) { return st.hl.some(function (k) { return k.indexOf(key(n.path)) === 0 && (k.length === key(n.path).length || k.charAt(key(n.path).length) === ','); }); }
