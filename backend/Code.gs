@@ -257,7 +257,7 @@ function checkAnswers(req) {
    and a 5-letter session id that every attempt started in it records. A session closes itself after 6 hours. A student
    already in the middle of an attempt keeps going after it closes. CHECK_LOG keeps the last 40 sessions (both teachers)
    for the dashboard's history. CHECK_MORE counts "10 more minutes" grants per student (checkMore), for 12 hours. */
-var CHECK_HOURS = 6, CHECK_ALPHA = 'BCDFGHJKLMNPQRSTVWXZ';
+var CHECK_HOURS = 12, CHECK_ALPHA = 'BCDFGHJKLMNPQRSTVWXZ';
 function gateRead(k) {
   var v = prop(k), o = null; if (!v) return null;
   try { o = JSON.parse(v); } catch (e) { return null; }
