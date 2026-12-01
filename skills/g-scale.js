@@ -36,10 +36,10 @@
     cfg = cfg || {}; css();
     var NS = 'http://www.w3.org/2000/svg', C = 38, PAD = 46, w = cfg.w || 4, h = cfg.line ? 0 : (cfg.h || 3), s = cfg.s || 2, u = cfg.unit || 'm';
     var ruler = !!cfg.ruler && !cfg.still, st = { len: cfg.len || 1, dir: cfg.dir || 'h' }, locked = false;
-    var cols = Math.ceil(w) + 2, rows = cfg.line ? 2 : Math.ceil(h) + 2, Wpx = cols * C + 2 * PAD, Hpx = rows * C + PAD + 70;
+    var cols = Math.max(Math.ceil(w) + 2, 8), rows = cfg.line ? 2 : Math.ceil(h) + 2, Wpx = cols * C + 2 * PAD, Hpx = rows * C + PAD + 70;
     var ox = PAD + (cfg.line ? 0.5 : 0.5) * C, oy = PAD + (cfg.line ? 1 : 0.5) * C;
     function sv(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
-    var svg = sv('svg', { 'class': 'gs-svg', viewBox: '0 0 ' + Wpx + ' ' + Hpx, role: 'img' });
+    var svg = sv('svg', { 'class': 'gs-svg', viewBox: '0 0 ' + Wpx + ' ' + Hpx, role: 'img', style: 'max-width:' + Wpx + 'px' });
     var read = document.createElement('div'); read.className = 'gs-read'; read.setAttribute('aria-live', 'polite');
     var maxLen = function () { return st.dir === 'h' ? cols - 1 : rows - 1; };
     function draw() {
@@ -96,7 +96,7 @@
     svg.addEventListener('pointerup', function () { dragging = false; });
     var node = document.createElement('div'); node.className = 'gs-manip'; node.appendChild(svg); node.appendChild(read);
     if (ruler && !cfg.line) {
-      var btns = document.createElement('div'); btns.className = 'gs-btns', b = document.createElement('button');
+      var btns = document.createElement('div'), b = document.createElement('button'); btns.className = 'gs-btns';
       b.type = 'button'; b.className = 'btn small'; b.textContent = '↻ Turn the ruler'; b.onclick = function () { set({ dir: st.dir === 'h' ? 'v' : 'h', len: 1 }); };
       btns.appendChild(b); node.appendChild(btns);
     }
@@ -112,7 +112,7 @@
   function gen(level, R) {
     var en = E(), room = R.pick(ROOMS);
     if (level === 1) {
-      var s = R.i(2, 5), w = R.i(3, 8), h = R.i(2, 5); if (w === h) w++;
+      var s = R.i(2, 5), w = R.i(3, 8), h = R.i(2, Math.min(5, w - 1));
       return {
         q: 'A plan of a ' + room + ' uses the scale <b>1 cm : ' + s + ' m</b>. On the plan the ' + room + ' is <b>' + w + ' cm</b> long and <b>' + h + ' cm</b> wide. Find its real length and width.',
         fig: { manip: { w: w, h: h, s: s, ruler: true, len: 1 } },
@@ -129,7 +129,7 @@
       };
     }
     if (level === 2) {
-      var half = R.f() < 0.6, s2 = half ? R.pick([2, 4, 6]) : R.i(2, 6), L = R.i(3, 8) + (half ? 0.5 : 0), W = R.i(2, 5);
+      var half = R.f() < 0.6, s2 = half ? R.pick([2, 4, 6]) : R.i(2, 6), L = R.i(3, 8) + (half ? 0.5 : 0), W = R.i(2, Math.min(5, Math.floor(L) - (half ? 0 : 1)));
       var RL = r2(L * s2), RW = W * s2, RA = r2(RL * RW), PA = r2(L * W);
       return {
         q: 'A plan of a ' + room + ' uses the scale <b>1 cm : ' + s2 + ' m</b>. On the plan the ' + room + ' is <b>' + L + ' cm</b> by <b>' + W + ' cm</b>. Find its real length and its real area.',
@@ -150,8 +150,8 @@
     }
     // level 3: redraw at a new scale (1 cm : a m becomes 1 cm : b m), then the area scale factor
     var P = R.pick([[2, 4], [4, 2], [3, 6], [6, 3], [2, 6], [6, 2]]), a = P[0], b = P[1], l = a * b / gcd(a, b), lo = Math.min(a, b), X, Y, guard = 0;
-    do { X = l * R.i(1, 4); Y = l * R.i(1, 3); guard++; } while ((X === Y || X / lo > 9 || Y / lo > 5 || Math.max(X, Y) / Math.max(a, b) < 1) && guard < 60);
-    if (X === Y || X / lo > 9 || Y / lo > 5) { X = l * 2; Y = l; }
+    do { X = l * R.i(1, 4); Y = l * R.i(1, 3); guard++; } while ((X <= Y || X / lo > 9 || Y / lo > 5 || Math.max(X, Y) / Math.max(a, b) < 1) && guard < 60);
+    if (X <= Y || X / lo > 9 || Y / lo > 5) { X = l * 2; Y = l; }
     var oL = X / a, oW = Y / a, nL = X / b, nW = Y / b, f = a / b, F = f * f, fT = frac(a, b), FT = frac(a * a, b * b);
     return {
       q: 'A ' + room + ' plan is drawn at <b>1 cm : ' + a + ' m</b>, <b>' + oL + ' cm</b> by <b>' + oW + ' cm</b>. It is redrawn at <b>1 cm : ' + b + ' m</b>. Find the new plan length and width, and how many times the old plan\'s area the new plan\'s area is.',
@@ -189,7 +189,7 @@
         blank: { type: 'type', text: 'At 1 cm : 3 m, each centimetre on the plan stands for {{0}} m', ans: [3], no: 'Read the scale: the number after the colon is the real length for 1 cm.' },
         keep: 'Scale 1 cm : 3 m: each 1 cm on the plan stands for {{0}} m in real life.' },
       { text: 'Measure the room on this plan: drag the red end of the ruler to the end of the room\'s length.',
-        manip: { w: 5, h: 3, s: 3, labels: false, ruler: true, convert: true, len: 1 },
+        manip: { w: 5, h: 3, s: 3, labels: false, ruler: true, len: 1 },
         blank: { type: 'manip', check: function (st) { return st.dir === 'h' && st.len === 5; }, ans: '5 cm', fill: function (m) { m.set({ dir: 'h', len: 5 }); }, no: 'Stretch the ruler until its end lines up with the right side of the room.' },
         keep: 'Measure the plan in cm first.' },
       { text: 'Your ruler says 5 cm. Each centimetre is 3 m.', blank: { type: 'type', text: 'Real length = 5 × 3 = {{0}} m', ans: [15], no: '5 groups of 3 m.' },
@@ -205,7 +205,7 @@
         blank: { type: 'choose', choices: ['There is no mistake', 'The unit: 4 cm on the plan is 8 m in real life', 'The number: it should be 2 cm'], ans: 1, no: 'The scale turns centimetres on the plan into metres in real life.' },
         keep: 'Trap: keep track of units. Plan lengths are in cm, real lengths in m.' },
       { text: 'The room is 15 m by 9 m in real life. Area is length × width, using the real lengths.',
-        blank: { type: 'type', text: 'Real area = 15 × 9 = {{0}} m²', ans: [135], no: 'Multiply the two real lengths: 15 × 9.' },
+        blank: { type: 'type', text: 'Real area = 15 × 9 = {{0}} m' + SQ, ans: [135], no: 'Multiply the two real lengths: 15 × 9.' },
         keep: 'Real area = real length × real width = 15 × 9 = {{0}} m' + SQ + '.' },
       { text: 'The plan area is 5 × 3 = 15 cm' + SQ + '. Sam says the real area is 15 × 3 = 45 m' + SQ + '. What went wrong?',
         blank: { type: 'choose', choices: ['Both the length and the width are × 3, so the area is × 3 × 3 = × 9', 'Nothing: the area is × 3 like the lengths', 'He should divide by 3'], ans: 0, no: '15 × 9 = 135, not 45. Each direction is scaled by 3.' },

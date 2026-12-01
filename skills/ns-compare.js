@@ -130,7 +130,8 @@
       var drag = -1, canDrag = !!cfg.place && !cfg.still && !cfg.truth;
       var X = function (v) { return X0 + (v - lo) / (hi - lo) * (X1 - X0); }, V = function (x) { return lo + (x - X0) / (X1 - X0) * (hi - lo); };
       var snap = function (v) { return Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)); };
-      svg = sv('svg', { 'class': 'nc-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Number line from ' + lo + ' to ' + hi });
+      // nothing to drag: crop the empty space above the line where placed cards would go
+      svg = sv('svg', { 'class': 'nc-svg', viewBox: canDrag || cfg.truth ? '0 0 ' + W + ' ' + H : '0 100 ' + W + ' 150', role: 'group', 'aria-label': 'Number line from ' + lo + ' to ' + hi });
       var draw = function () {
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         svg.appendChild(sv('line', { 'class': 'nc-ax', x1: X0 - 14, x2: X1 + 14, y1: LY, y2: LY }));
