@@ -207,7 +207,9 @@
     var ins = [], box = el('div', { 'class': 'wu-fill' });
     String(text).split(/(\{\{\d\}\})/).forEach(function (part) {
       var m = part.match(/^\{\{(\d)\}\}$/);
-      if (m) { var i = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': 'Blank ' + (+m[1] + 1) }); ins[+m[1]] = i; box.appendChild(i); }
+      // the same blank used twice: the second place shows what the student types in the first, rather than a second box
+      if (m && ins[+m[1]]) { var mir = el('span', { 'class': 'wu-mirror', 'aria-hidden': 'true', text: '?' }), src = ins[+m[1]]; src.addEventListener('input', function () { mir.textContent = src.value || '?'; }); box.appendChild(mir); }
+      else if (m) { var i = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': 'Blank ' + (+m[1] + 1) }); ins[+m[1]] = i; box.appendChild(i); }
       else if (part) box.appendChild(html('span', '', mathify(part)));
     });
     return { node: box, ins: ins };
@@ -240,6 +242,8 @@
     for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
     return sgn + String(+a.toFixed(4));
   }
+  // a student's fill-in shown in their notes: numbers written properly (−4, not -4; fractions stacked)
+  function fmtAns(x) { return typeof x === 'number' ? numText(x) : String(x == null ? '' : x).replace(/^-/, '−'); }
   function ansText(s) {
     if (s.show) return s.show; if (s.type === 'mc') return mathify(s.choices[s.ans]);
     var t = s.ans.map(numText).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
@@ -281,7 +285,7 @@
       drawer.innerHTML = ''; var n = Math.min(t.nc || 0, D.notes.length);
       drawer.appendChild(html('h3', '', '📒 My notes so far'));
       if (!n) { drawer.appendChild(html('p', 'muted', 'Your notes appear here as you fill them in.')); return; }
-      var ol = el('ol', { 'class': 'wu-keep' }); D.notes.slice(0, n).forEach(function (c, i) { var a = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null); ol.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (a ? a[+k] : '') + '</b>'; }))); });
+      var ol = el('ol', { 'class': 'wu-keep' }); D.notes.slice(0, n).forEach(function (c, i) { var a = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null); ol.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (a ? fmtAns(a[+k]) : '') + '</b>'; }))); });
       drawer.appendChild(ol);
     }
     // show one card: the ones before it are tucked away (their notes are in My notes so far)
@@ -350,7 +354,7 @@
     // a finished chunk folds to one line (what it taught, with the student's answer); tap it to open it again
     function fold(card, c, i) {
       var full = [].slice.call(card.childNodes), ans = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null);
-      var line = String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? ans[+k] : '') + '</b>'; }) || 'Done';
+      var line = String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? fmtAns(ans[+k]) : '') + '</b>'; }) || 'Done';
       var bar = el('button', { type: 'button', 'class': 'wu-fold', 'aria-expanded': 'false' }, [html('span', 'wu-fold-n', '✓ ' + (i + 1)), html('span', 'wu-fold-t', line), html('span', 'wu-fold-x', 'Open')]);
       full.forEach(function (n) { n.style && (n.dataset.hide = 1); if (n.style) n.style.display = 'none'; else card.removeChild(n); });
       card.classList.add('wu-folded'); card.insertBefore(bar, card.firstChild);
@@ -394,7 +398,7 @@
     var list = el('ol', { 'class': 'wu-keep' });
     D.notes.forEach(function (c, i) {
       var ans = (mine && mine[i]) || (c.blank.type === 'type' ? c.blank.ans : null);
-      list.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? ans[+k] : '') + '</b>'; })));
+      list.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? fmtAns(ans[+k]) : '') + '</b>'; })));
     });
     card.appendChild(list);
     card.appendChild(el('div', { 'class': 'btns noprint' }, [el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print my notes', onclick: function () { document.body.classList.add('print-notes'); card.classList.add('printing'); window.print(); setTimeout(function () { document.body.classList.remove('print-notes'); card.classList.remove('printing'); }, 800); } })]));

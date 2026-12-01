@@ -194,3 +194,5 @@ body.wu-light .qg-story li.on{background:#FFF0C7;color:#5A3E00}
 .step.wu-compact .why > *{vertical-align:baseline}
 /* finished steps with several working lines: an arrow between lines so they don't run together */
 .step.wu-compact .why .eqln + .eqln::before{content:'→';margin:0 8px;color:var(--muted);font-family:var(--ui);font-style:normal}
+.step.wu-compact .why .eqln{margin-right:8px}
+.wu-mirror{display:inline-block;min-width:2em;padding:2px 8px;border-bottom:2px dashed var(--line);font:600 18px var(--mono);text-align:center}
