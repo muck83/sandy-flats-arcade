@@ -1,0 +1,473 @@
+/* Sandy Flats lesson slides: the projector deck engine.
+   A lesson file (slides/u3-01.js …) calls SFA_DECK({...}) with its slides. slides.html?l=u3-01 shows it.
+
+   Reveal model: every element with data-f="n" appears at step n of its slide. Next (Space, →, PageDown, a clicker or a
+   click) reveals the next step, then moves to the next slide. Back (←) goes back one step.
+
+   Game rounds (t: 'round') all follow the same routine, whatever the template:
+     step 0 Scenario + Solve (a timer starts) · step 1 Commit (boards up / 1-4 fingers) · step 2 Defend · step 3 Reveal.
+   Templates: liar (Spot the Liar), wire (Cut the Wire), heist (Museum Heist), vault (Crack the Vault), temple (Temple of
+   Doom). In the four "pick 1 of 4" templates, clicking an option or pressing 1-4 plays what happens if the class chose
+   it: a wrong choice gets its own funny consequence, the right one is the reveal. See slides/README.md. */
+(function () {
+  'use strict';
+  var D = null, idx = 0, step = 0, steps = 0, stageEl, slideEl, scale = 1, muted = false;
+  window.SFA_DECK = function (d) { D = d; };
+  var ROUTE = ['Scenario', 'Solve', 'Commit', 'Defend', 'Reveal'];
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('sfa.slides.' + k)); localStorage.setItem('sfa.slides.' + k, JSON.stringify(v)); } catch (e) { return null; } }
+
+  /* ---------- sound: small synthesized effects, no files ---------- */
+  var AC = null;
+  function ac() { if (muted) return null; try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; } }
+  function tone(f, d, o) {
+    var c = ac(); if (!c) return; o = o || {}; var t = c.currentTime + (o.at || 0), g = c.createGain(), s = c.createOscillator();
+    s.type = o.type || 'square'; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(o.vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(g); g.connect(c.destination); s.start(t); s.stop(t + d + 0.02);
+  }
+  function noise(d, o) {
+    var c = ac(); if (!c) return; o = o || {}; var t = c.currentTime + (o.at || 0), n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(o.f || 900, t); if (o.fto) f.frequency.exponentialRampToValueAtTime(o.fto, t + d);
+    g.gain.setValueAtTime(o.vol || 0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  }
+  var SND = {
+    tick: function () { tone(1200, 0.05, { vol: 0.04 }); },
+    pop: function () { tone(500, 0.12, { to: 900, type: 'triangle', vol: 0.1 }); },
+    commit: function () { tone(330, 0.15, { vol: 0.06 }); tone(440, 0.15, { at: 0.16, vol: 0.06 }); tone(660, 0.3, { at: 0.32, vol: 0.07 }); },
+    drum: function () { for (var i = 0; i < 14; i++) noise(0.06, { at: i * 0.07, f: 600, vol: 0.18 + i * 0.01 }); noise(0.5, { at: 1.0, f: 3000, vol: 0.35 }); },
+    win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.25, { at: i * 0.12, type: 'triangle', vol: 0.12 }); }); tone(1047, 0.6, { at: 0.5, type: 'triangle', vol: 0.1 }); },
+    buzz: function () { tone(140, 0.5, { type: 'sawtooth', vol: 0.1 }); tone(110, 0.5, { at: 0.05, type: 'sawtooth', vol: 0.08 }); },
+    boom: function () { noise(1.6, { f: 1200, fto: 60, vol: 0.6 }); tone(90, 0.8, { to: 30, type: 'sine', vol: 0.3 }); },
+    snip: function () { noise(0.08, { f: 6000, vol: 0.3 }); tone(2200, 0.05, { at: 0.02, vol: 0.05 }); },
+    alarm: function () { for (var i = 0; i < 6; i++) { tone(880, 0.22, { at: i * 0.45, type: 'square', vol: 0.06 }); tone(660, 0.22, { at: i * 0.45 + 0.22, type: 'square', vol: 0.06 }); } },
+    zap: function () { tone(1400, 0.6, { to: 300, type: 'sawtooth', vol: 0.04 }); },
+    rumble: function () { noise(2.4, { f: 180, vol: 0.7 }); },
+    creak: function () { tone(90, 1.2, { to: 140, type: 'sawtooth', vol: 0.05 }); },
+    click: function () { tone(1800, 0.03, { vol: 0.06 }); },
+    whoosh: function () { noise(0.6, { f: 400, fto: 4000, vol: 0.2 }); },
+    siren: function () { for (var i = 0; i < 4; i++) tone(700, 0.4, { at: i * 0.4, to: 1000, type: 'triangle', vol: 0.06 }); }
+  };
+
+  /* ---------- graphs ---------- */
+  function gmap(o) {
+    var x = o.x || [-5, 5], y = o.y || [-5, 5], w = o.w || 460, h = o.h || w * (y[1] - y[0]) / (x[1] - x[0]), p = o.pad == null ? 8 : o.pad;
+    return { x: x, y: y, w: w, h: h, sx: function (v) { return p + (v - x[0]) / (x[1] - x[0]) * (w - 2 * p); }, sy: function (v) { return p + (y[1] - v) / (y[1] - y[0]) * (h - 2 * p); } };
+  }
+  // every item as polylines and points in data coordinates (used for drawing and for the laser)
+  function shapes(o) {
+    var M = gmap(o), out = [];
+    (o.items || []).forEach(function (it) {
+      var pl = [];
+      if (it.fn) { var a = it.from != null ? it.from : M.x[0], b = it.to != null ? it.to : M.x[1], n = it.n || 160; for (var i = 0; i <= n; i++) { var xx = a + (b - a) * i / n, yy = it.fn(xx); if (isFinite(yy)) pl.push([xx, yy]); } }
+      if (it.path) { var t0 = it.t[0], t1 = it.t[1], m = it.n || 220; for (var j = 0; j <= m; j++) pl.push(it.path(t0 + (t1 - t0) * j / m)); }
+      if (it.seg) pl = it.seg.slice();
+      if (it.vline != null) pl = [[it.vline, M.y[0]], [it.vline, M.y[1]]];
+      out.push({ it: it, pl: pl, pts: it.pts || [] });
+    });
+    return out;
+  }
+  function G(o) {
+    var M = gmap(o), s = '', st = o.step || 1, X = M.x, Y = M.y, dark = o.dark, ink = dark ? '#cfd5ff' : '#1b1f23';
+    s += '<svg class="gr" width="' + M.w + '" height="' + M.h + '" viewBox="0 0 ' + M.w + ' ' + M.h + '">';
+    s += '<defs><clipPath id="c' + (G.n = (G.n || 0) + 1) + '"><rect x="0" y="0" width="' + M.w + '" height="' + M.h + '"/></clipPath></defs>';
+    if (o.grid !== false) { s += '<g class="grid">'; for (var gx = Math.ceil(X[0] / st) * st; gx <= X[1]; gx += st) s += '<line x1="' + M.sx(gx) + '" x2="' + M.sx(gx) + '" y1="' + M.sy(Y[0]) + '" y2="' + M.sy(Y[1]) + '"/>'; for (var gy = Math.ceil(Y[0] / st) * st; gy <= Y[1]; gy += st) s += '<line y1="' + M.sy(gy) + '" y2="' + M.sy(gy) + '" x1="' + M.sx(X[0]) + '" x2="' + M.sx(X[1]) + '"/>'; s += '</g>'; }
+    if (X[0] <= 0 && X[1] >= 0) s += '<line class="axis" x1="' + M.sx(0) + '" x2="' + M.sx(0) + '" y1="' + M.sy(Y[0]) + '" y2="' + M.sy(Y[1]) + '"/>';
+    if (Y[0] <= 0 && Y[1] >= 0) s += '<line class="axis" y1="' + M.sy(0) + '" y2="' + M.sy(0) + '" x1="' + M.sx(X[0]) + '" x2="' + M.sx(X[1]) + '"/>';
+    if (o.ticks) {
+      var tx = o.ticks.x || o.ticks, ty = o.ticks.y || o.ticks;
+      (tx.length ? tx : []).forEach(function (v) { s += '<text class="tick" x="' + M.sx(v) + '" y="' + (M.sy(Math.max(Y[0], 0)) + 22) + '" text-anchor="middle">' + v + '</text>'; });
+      (ty.length ? ty : []).forEach(function (v) { if (v) s += '<text class="tick" x="' + (M.sx(Math.max(X[0], 0)) - 8) + '" y="' + (M.sy(v) + 6) + '" text-anchor="end">' + v + '</text>'; });
+    }
+    if (o.xl) s += '<text class="tick" x="' + M.w + '" y="' + (M.h + 26) + '" text-anchor="end">' + o.xl + '</text>';
+    if (o.yl) s += '<text class="tick" x="0" y="-12">' + o.yl + '</text>';
+    s += '<g clip-path="url(#c' + G.n + ')">';
+    shapes(o).forEach(function (sh) {
+      var it = sh.it, col = it.color || (dark ? '#5cc8ff' : '#0e6b70'), wd = it.w || 5;
+      if (sh.pl.length) s += '<polyline points="' + sh.pl.map(function (p) { return M.sx(p[0]).toFixed(1) + ',' + M.sy(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="' + wd + '" stroke-linecap="round" stroke-linejoin="round"' + (it.dash ? ' stroke-dasharray="12 10" opacity=".7"' : '') + '/>';
+      (it.ends || []).forEach(function (e, k) { if (!e || !sh.pl.length) return; var q = k ? sh.pl[sh.pl.length - 1] : sh.pl[0]; s += '<circle cx="' + M.sx(q[0]) + '" cy="' + M.sy(q[1]) + '" r="' + (it.r || 9) + '" fill="' + (e === 'open' ? (dark ? '#080b1a' : '#fff') : col) + '" stroke="' + col + '" stroke-width="4"/>'; });
+      sh.pts.forEach(function (p, k) { var op = it.open && it.open[k]; s += '<circle cx="' + M.sx(p[0]) + '" cy="' + M.sy(p[1]) + '" r="' + (it.r || 10) + '" fill="' + (op ? (dark ? '#080b1a' : '#fff') : col) + '" stroke="' + col + '" stroke-width="4"/>'; });
+      if (it.label) { var lp = it.at || sh.pl[sh.pl.length - 1] || sh.pts[0]; s += '<text class="lbl" fill="' + col + '" x="' + (M.sx(lp[0]) + (it.dx || 8)) + '" y="' + (M.sy(lp[1]) + (it.dy || -10)) + '">' + it.label + '</text>'; }
+    });
+    s += '</g><g class="fx"></g></svg>';
+    return s;
+  }
+  // where the vertical line x = v meets the graph (data coordinates)
+  function hitsAt(o, v) {
+    var out = [];
+    shapes(o).forEach(function (sh) {
+      var pl = sh.pl;
+      for (var i = 0; i + 1 < pl.length; i++) {
+        var a = pl[i], b = pl[i + 1];
+        if (a[0] === b[0]) { if (Math.abs(a[0] - v) < 1e-9) { out.push([v, Math.min(a[1], b[1])], [v, Math.max(a[1], b[1])]); } continue; }
+        if ((a[0] - v) * (b[0] - v) <= 0) { var t = (v - a[0]) / (b[0] - a[0]); out.push([v, a[1] + t * (b[1] - a[1])]); }
+      }
+      sh.pts.forEach(function (p, k) { if (Math.abs(p[0] - v) < 1e-9 && !(sh.it.open && sh.it.open[k])) out.push(p); });
+    });
+    out.sort(function (p, q) { return p[1] - q[1]; });
+    return out.filter(function (p, i) { return !i || Math.abs(p[1] - out[i - 1][1]) > 0.05; });
+  }
+  // sweep a laser across the svg inside `box`; stop at o.fail (a number) or sweep the whole way
+  function laser(box, o, fail, done) {
+    var svg = $('svg.gr', box); if (!svg) return; var M = gmap(o), fx = $('.fx', svg), beam = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    beam.setAttribute('class', 'beam'); beam.setAttribute('y1', M.sy(M.y[1])); beam.setAttribute('y2', M.sy(M.y[0])); fx.appendChild(beam);
+    var a = M.x[0], b = fail == null ? M.x[1] : fail, t0 = null, dur = 1800 * (b - a) / (M.x[1] - M.x[0]) + 300;
+    function fr(t) {
+      if (t0 == null) t0 = t; var k = Math.min(1, (t - t0) / dur), v = a + (b - a) * k;
+      beam.setAttribute('x1', M.sx(v)); beam.setAttribute('x2', M.sx(v));
+      if (k < 1) return requestAnimationFrame(fr);
+      if (fail == null) { beam.setAttribute('class', 'beam ok'); done && done(false); return; }
+      hitsAt(o, fail).forEach(function (p) {
+        var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'hit'); c.setAttribute('cx', M.sx(p[0])); c.setAttribute('cy', M.sy(p[1])); c.setAttribute('r', 13); fx.appendChild(c);
+      });
+      done && done(true);
+    }
+    requestAnimationFrame(fr);
+  }
+
+  /* ---------- characters (the films' cut-paper sprites, when available) ---------- */
+  var COLORS = { zero: '#7a5cff', one: '#ff8a3d', gus: '#2f9e60', priya: '#e04f8f', marcus: '#2f7fd1' };
+  var NAMES = { zero: 'Zero', one: 'One', gus: 'Gus', priya: 'Priya', marcus: 'Marcus' }, IMG = {};
+  function fig(who) {
+    if (!(who in IMG)) { IMG[who] = null; try { var sp = window.SFA_SPRITES && SFA_SPRITES.get(who); if (sp && sp.frames[0]) IMG[who] = sp.frames[0].toDataURL(); } catch (e) { } }
+    return IMG[who] ? '<img alt="" src="' + IMG[who] + '">' : '<div class="ph" style="background:' + (COLORS[who] || '#666') + '">' + (NAMES[who] || who).charAt(0) + '</div>';
+  }
+
+  /* ---------- text helpers ---------- */
+  var fN = 0;
+  function F() { return ++fN; }
+  // [[answer]] becomes a blank that fills in at the given step
+  function blanks(s, f) { return String(s).replace(/\[\[(.+?)\]\]/g, function (_, a) { return '<span class="bk" data-f="' + f + '"><b>' + a + '</b></span>'; }); }
+  function head(sl, kick) { return '<div class="top"><div><div class="kick">' + (kick || D.kick) + '</div><h2 class="h">' + sl.head + '</h2></div>' + (sl.side || '') + '</div>'; }
+  function foot() { return '<div class="foot"><span>Grade 8 Math · Unit ' + D.unit + ' · Lesson ' + D.n + ' · ' + D.title + '</span><span>' + (idx + 1) + ' / ' + D.slides.length + '</span></div>'; }
+
+  /* ---------- lesson slide types ---------- */
+  var R = {};
+  R.title = function (sl) {
+    return '<div class="sl title"><div class="kick">Grade 8 Math · Unit ' + D.unit + ' · Lesson ' + D.n + '</div><h1 class="h">' + D.title + '</h1>' +
+      '<div class="ican"><b>I can</b> ' + D.ican + '</div><div class="plan">' + (sl.plan || ['Notes · 5 min', 'Investigation · 25 min', 'Game', 'Exit question']).map(function (p) { return '<span>' + p + '</span>'; }).join('') + '</div>' +
+      (sl.art ? '<div class="art">' + sl.art.map(function (w) { return '<div class="sus"><div class="fig">' + fig(w) + '</div></div>'; }).join('') + '</div>' : '') + '</div>';
+  };
+  R.hook = function (sl) {
+    var f = F();
+    return '<div class="sl">' + head(sl, sl.kick || 'Think first') + '<div style="display:grid;grid-template-columns:1fr auto;gap:40px;flex:1;align-items:center"><div style="display:flex;flex-direction:column;gap:24px"><div class="rqq" style="font-size:44px">' + sl.q + '</div>' +
+      '<div class="board"><i>✍️</i> On your whiteboard</div><div class="box t fr" data-f="' + f + '"><div class="lab">' + (sl.alab || 'What we notice') + '</div>' + sl.a + '</div></div>' + (sl.graph ? G(sl.graph) : '') + '</div>' + foot() + '</div>';
+  };
+  R.notes = function (sl) {
+    return '<div class="sl notes">' + head(sl, sl.kick || 'Notes · fill in as we go') + '<ol>' + sl.items.map(function (s, i) { var f = F(); return '<li><span class="n">' + (sl.start ? sl.start + i : i + 1) + '</span><span>' + blanks(s, f) + '</span></li>'; }).join('') + '</ol>' +
+      (sl.box ? '<div class="box t fr" data-f="' + F() + '"><div class="lab">' + sl.box[0] + '</div>' + sl.box[1] + '</div>' : '') + foot() + '</div>';
+  };
+  R.picture = function (sl) {
+    return '<div class="sl">' + head(sl, sl.kick || 'Picture it') + '<div class="panels" style="grid-template-columns:repeat(' + sl.panels.length + ',1fr)">' +
+      sl.panels.map(function (p) { return '<div class="panel fr" data-f="' + F() + '">' + (p.graph ? G(p.graph) : p.html) + '<div class="cap">' + p.cap + '</div></div>'; }).join('') + '</div>' + (sl.note ? '<div class="box a fr" data-f="' + F() + '">' + sl.note + '</div>' : '') + foot() + '</div>';
+  };
+  R.example = function (sl) {
+    var rows = sl.rows.map(function (r, i) { return '<tr class="fr' + (i === sl.rows.length - 1 ? ' big' : '') + '" data-f="' + F() + '"><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+    return '<div class="sl">' + head(sl, sl.kick || 'Worked example') + '<div class="prob">' + sl.prob + '</div><div class="ex"><table class="moves"><tr><th>' + (sl.c1 || 'Move I choose') + '</th><th>' + (sl.c2 || 'What it gives me') + '</th></tr>' + rows + '</table>' +
+      (sl.graph ? '<div class="fr" data-f="' + (sl.graphAt === 0 ? 0 : F()) + '">' + G(sl.graph) + '</div>' : '') + '</div>' + (sl.hint ? '<div class="box a fr" data-f="' + F() + '"><div class="lab">Hint</div>' + sl.hint + '</div>' : '') + foot() + '</div>';
+  };
+  R.quick = function (sl) {
+    var cols = sl.cols || sl.items.length;
+    return '<div class="sl">' + head(sl, sl.kick || 'Your turn · on your notes') + '<div class="quick" style="grid-template-columns:repeat(' + cols + ',1fr)">' +
+      sl.items.map(function (it) { var f = F(); return '<div class="it"><div class="l">' + it.l + '</div><div>' + it.q + '</div>' + (it.graph ? G(it.graph) : '') + '<div class="a bk2" data-f="' + f + '"><span>' + it.a + '</span></div></div>'; }).join('') + '</div>' + foot() + '</div>';
+  };
+  R.practice = function (sl) {
+    var st = (sl.steps || []).map(function (s, i, A) { var last = i === A.length - 1; return '<div class="fr' + (last ? ' ans' : '') + '" data-f="' + F() + '">' + s + '</div>'; }).join('');
+    return '<div class="sl">' + head(sl, sl.kick || 'Practice · work it out, then we check') + '<div class="prac"><div><div class="q"><span class="tag">' + (sl.tag || 'Problem') + '</span><br>' + sl.q + '</div>' +
+      '<div class="board" style="margin-top:14px"><i>✍️</i> Whiteboards · show your moves</div><div class="steps">' + st + '</div></div>' + (sl.graph ? '<div' + (sl.graphLate ? ' class="fr" data-f="' + F() + '"' : '') + '>' + G(sl.graph) + '</div>' : '') + '</div>' + foot() + '</div>';
+  };
+  R.launch = function (sl) {
+    return '<div class="sl">' + head(sl, 'Investigation · ' + (sl.minutes || 25) + ' min') + '<div class="launch"><div style="display:flex;flex-direction:column;gap:22px"><div class="sit"><b>The situation.</b> ' + sl.sit + '</div><ol>' + sl.tasks.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol></div>' +
+      '<div class="box t" style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><div class="lab">Timer</div><div class="bigtimer" id="lt">' + (sl.minutes || 25) + ':00</div><div style="font-size:24px;color:var(--muted)">Press <b>T</b> to start the timer on screen. Notes pages ' + (sl.pages || '2 and 3') + '.</div>' +
+      (sl.check ? '<div class="lab" style="margin-top:12px">Check yourself</div><ul class="check" style="margin:0;padding-left:28px">' + sl.check.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '') + '</div></div>' + foot() + '</div>';
+  };
+  R.discover = function (sl) { sl.kick = sl.kick || 'What did you discover?'; return R.notes(sl); };
+  R.exit = function (sl) {
+    var lv = [['em', 'Emerging'], ['dv', 'Developed'], ['dp', 'Deep']];
+    return '<div class="sl exit">' + head(sl, 'Exit question · on paper, on your own') + '<div class="lv">' + sl.qs.map(function (q, i) { var f = F(); return '<div><span class="lvl ' + lv[i][0] + '">' + lv[i][1] + '</span><div>' + q[0] + '</div>' + (q[2] ? G(q[2]) : '') + '<div class="a fr" data-f="' + f + '">' + q[1] + '</div></div>'; }).join('') + '</div>' + foot() + '</div>';
+  };
+  R.text = function (sl) { return '<div class="sl">' + head(sl, sl.kick) + '<div style="font-size:38px;flex:1">' + sl.html + '</div>' + foot() + '</div>'; };
+
+  /* ---------- game slides ---------- */
+  R.gintro = function (sl) {
+    var how = [['1', 'Look at the scenario.'], ['2', 'Solve it on your own: whiteboard or paper.'], ['3', sl.commit || 'Commit: hold up 1, 2, 3 or 4 fingers.'], ['4', 'Defend it: one person explains why.'], ['5', 'Then we see what happens…']];
+    return '<div class="sl dark gtitle" style="justify-content:center;gap:30px"><div class="kick">Whole-class game · ' + sl.rounds + ' rounds</div><div class="gname">' + sl.name + '</div><div class="gtag">' + sl.tag + '</div>' +
+      '<div class="why" style="max-width:1200px">' + sl.story + '</div><div class="how">' + how.map(function (h) { return '<div><b>' + h[0] + '</b><span>' + h[1] + '</span></div>'; }).join('') + '</div>' +
+      (sl.art ? '<div class="art" style="position:absolute;right:80px;bottom:60px;display:flex;gap:6px;align-items:flex-end">' + sl.art.map(function (w) { return '<div class="sus"><div class="fig" style="height:230px">' + fig(w) + '</div></div>'; }).join('') + '</div>' : '') + '</div>';
+  };
+  R.gend = function (sl) {
+    return '<div class="sl dark" style="justify-content:center;align-items:center;text-align:center;gap:24px"><div class="kick">Game over</div><div class="gname">' + (sl.name || 'Case closed!') + '</div><div class="why" style="max-width:1100px">' + (sl.say || 'Add up the crew points. Press S to show the scoreboard.') + '</div>' +
+      (sl.big ? '<div class="box" style="background:rgba(255,255,255,.08);border-color:var(--gold);color:#fff;max-width:1200px;font-size:36px"><div class="lab" style="color:var(--gold)">The big idea</div>' + sl.big + '</div>' : '') + '</div>';
+  };
+
+  function routeBar(k) { return '<div class="route">' + ROUTE.map(function (r, i) { var cur = k === 0 ? (i <= 1 ? 1 : 0) : (i === k + 1); var was = !cur && i < (k === 0 ? 0 : k + 1); return (i ? '<i>›</i>' : '') + '<span class="' + (cur ? 'on' : was ? 'was' : '') + '" data-r="' + i + '">' + r + '</span>'; }).join('') + '</div>'; }
+  var T = {}; // templates: render(sl) → html; reveal(root, sl); pick(root, sl, i)
+  R.round = function (sl) {
+    var tp = T[sl.tpl];
+    return '<div class="sl dark round tpl-' + sl.tpl + '"><div class="rhead"><div class="rnd">' + (sl.label || 'Round') + '</div><div class="rt">' + routeBar(0) + '</div></div>' + tp.render(sl) + '<div class="ribbon hidden"></div>' + '</div>';
+  };
+  function whyBox(sl, vd) { return '<div class="whybox"><div class="vd">' + (vd || '✓') + '</div><div style="flex:1">' + sl.why + '</div>' + (sl.whyG ? G(Object.assign({}, sl.whyG, { w: 190, dark: true, pad: 4, ticks: null })) : '') + '</div>'; }
+  function confetti(n) { var c = mk('div', 'confetti'), cols = ['#ffc94a', '#3bff8a', '#ff5d8f', '#5cc8ff', '#fff']; for (var i = 0; i < (n || 120); i++) { var p = mk('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 5]; p.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; p.style.animationDelay = Math.random() * 0.6 + 's'; c.appendChild(p); } stageEl.appendChild(c); setTimeout(function () { c.remove(); }, 4200); }
+  function smoke() { var c = mk('div', 'smoke'); for (var i = 0; i < 26; i++) { var p = mk('i'), s = 260 + Math.random() * 380; p.style.width = p.style.height = s + 'px'; p.style.left = (Math.random() * 1600 - s / 2) + 'px'; p.style.top = (Math.random() * 900 - s / 2) + 'px'; p.style.animationDelay = Math.random() * 0.5 + 's'; c.appendChild(p); } stageEl.appendChild(c); setTimeout(function () { c.remove(); }, 3600); }
+  function boomWord(word, sub) { var b = mk('div', 'boomword', word + (sub ? '<small>' + sub + '</small>' : '')); stageEl.appendChild(b); setTimeout(function () { b.remove(); }, 2500); }
+  function shake() { slideEl.classList.remove('shake'); void slideEl.offsetWidth; slideEl.classList.add('shake'); }
+  function siren() { var s = mk('div', 'siren'); slideEl.appendChild(s); setTimeout(function () { s.remove(); }, 3200); }
+  function addWhy(root, sl, vd) { if ($('.whybox', root)) return; var w = mk('div'); w.innerHTML = whyBox(sl, vd); root.appendChild(w.firstChild); }
+
+  /* Spot the Liar: four suspects, one false statement */
+  T.liar = {
+    render: function (sl) {
+      return '<div class="case"><div class="file">' + (sl.file || 'Case file') + '</div><div class="eq">' + sl.eq + '</div><div class="rq" style="font-size:32px;color:#c9c6ef">' + (sl.ask || 'Three are telling the truth. Who is lying?') + '</div></div>' +
+        '<div class="lineup" style="grid-template-columns:repeat(' + sl.opts.length + ',1fr)">' + sl.opts.map(function (o, i) {
+          return '<div class="sus" data-o="' + i + '"><div class="said">' + o.say + '</div><div class="fig">' + fig(o.who) + '</div><div class="nm"><i>' + (i + 1) + '</i>' + (NAMES[o.who] || o.who) + '</div></div>';
+        }).join('') + '</div>';
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var s = $$('.sus', root)[i]; if (!s || $('.halo', s)) return; SND.buzz();
+      s.insertAdjacentHTML('beforeend', '<div class="halo"></div><div class="badge ok">Innocent!</div>');
+    },
+    reveal: function (root, sl) {
+      var L = $('.lineup', root), s = $$('.sus', root)[sl.ans]; SND.siren(); siren();
+      L.classList.add('shown'); s.classList.add('liar'); s.insertAdjacentHTML('beforeend', '<div class="stamp">LIAR!</div><div class="cuffs">🔗</div>');
+      setTimeout(function () { addWhy(root, sl, 'The truth'); }, 900);
+    }
+  };
+
+  /* Cut the Wire: a countdown on the bomb, four wires, cut the right one */
+  var WC = ['#e5383b', '#2f7fd1', '#f2c230', '#2f9e60'], WN = ['Red', 'Blue', 'Yellow', 'Green'];
+  function bombSVG() {
+    return '<svg viewBox="0 0 400 420" width="400" height="420"><path d="M250 70 q40 -50 90 -30" stroke="#8a6d2b" stroke-width="10" fill="none"/><circle cx="345" cy="38" r="12" fill="#ffc94a" class="fuse"/>' +
+      '<rect x="215" y="60" width="70" height="50" rx="8" fill="#2c2f38"/><circle cx="200" cy="240" r="175" fill="#22252e"/><circle cx="140" cy="170" r="40" fill="#3a3f4d" opacity=".7"/></svg><div class="readout">1:00</div>';
+  }
+  function wirePath(i, cut) {
+    var y = 55, c = WC[i];
+    if (!cut) return '<path d="M-110 ' + (y + (1.5 - i) * 30) + ' L0 ' + y + ' C 80 ' + (y - 50 + i * 30) + ', 180 ' + (y + 50 - i * 30) + ', 300 ' + y + '" stroke="' + c + '" stroke-width="16" fill="none" stroke-linecap="round"/>';
+    return '<path d="M-110 ' + (y + (1.5 - i) * 30) + ' L0 ' + y + ' C 60 ' + (y - 40) + ', 100 ' + (y + 20) + ', 130 ' + (y + 40) + '" stroke="' + c + '" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M175 ' + (y + 40) + ' C 200 ' + (y + 20) + ', 240 ' + (y - 10) + ', 300 ' + y + '" stroke="' + c + '" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  }
+  var BOOMS = ['Just smoke… and very messy hair.', 'Your eyebrows will grow back.', 'The snack machine is now covered in laban.', 'Confetti everywhere. Gus is not happy.', 'The bomb tech needs a new hat.', 'Doctor Undefined is laughing somewhere.'];
+  T.wire = {
+    render: function (sl) {
+      return '<div class="rq">' + sl.q + '</div><div class="bombzone"><div class="bomb">' + bombSVG() + '</div><div class="wires">' + sl.opts.map(function (o, i) {
+        return '<div class="wire" data-o="' + i + '" style="--wc:' + WC[i] + '"><svg viewBox="0 0 300 110">' + wirePath(i) + '</svg><div class="card"><span class="wn">' + (i + 1) + ' · ' + WN[i] + '</span><span>' + o + '</span></div></div>';
+      }).join('') + '</div></div>';
+    },
+    enter: function (root, sl) { var r = $('.readout', root), left = sl.sec || 60; clearInterval(T.wire.iv); function show() { r.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); } show(); T.wire.iv = setInterval(function () { if (r.classList.contains('safe') || !document.body.contains(r)) return clearInterval(T.wire.iv); if (left > 1) { left--; show(); if (left <= 10) SND.tick(); } else r.classList.add('blink'); }, 1000); },
+    cut: function (root, i) { var w = $$('.wire', root)[i]; if (!w || w.classList.contains('cut')) return null; w.classList.add('cut'); $('svg', w).innerHTML = wirePath(i, true); w.insertAdjacentHTML('beforeend', '<div class="spark">✨</div>'); SND.snip(); return w; },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      if (!T.wire.cut(root, i)) return;
+      setTimeout(function () { SND.boom(); smoke(); shake(); boomWord('BOOM!', (sl.boom && sl.boom[i]) || BOOMS[(idx + i) % BOOMS.length]); }, 250);
+    },
+    reveal: function (root, sl) {
+      var r = $('.readout', root); clearInterval(T.wire.iv); var w = T.wire.cut(root, sl.ans) || $$('.wire', root)[sl.ans]; w.classList.add('good');
+      setTimeout(function () { r.classList.remove('blink'); r.classList.add('safe'); r.textContent = 'SAFE'; SND.win(); confetti(); addWhy(root, sl, 'Defused!'); }, 400);
+    }
+  };
+
+  /* Museum Heist: four display cases; the vertical laser alarm only stays quiet on a function */
+  T.heist = {
+    render: function (sl) {
+      return '<div class="rq">' + (sl.q || 'Which case can the agent open? The laser scans straight up and down. If it ever touches the graph twice, the alarm goes off.') + '</div><div class="cases">' + sl.opts.map(function (o, i) {
+        var g = Object.assign({ w: 320, dark: true }, o.g); return '<div class="case4" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span><div class="plaque">' + (o.name || 'Case ' + (i + 1)) + '</div>' + G(g) + '</div>';
+      }).join('') + '</div><div class="agent">🕵️</div>';
+    },
+    scan: function (root, sl, i, cb) {
+      var c = $$('.case4', root)[i], o = sl.opts[i]; if (!c || c.dataset.done) return; c.dataset.done = 1;
+      laser(c, Object.assign({ w: 320, dark: true }, o.g), o.fail, function (bad) {
+        if (bad) { c.classList.add('alarm'); c.insertAdjacentHTML('beforeend', '<div class="badge bad">ALARM</div>'); } else { c.classList.add('safe'); c.insertAdjacentHTML('beforeend', '<div class="badge ok">SAFE</div>'); }
+        cb && cb(bad, c);
+      });
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      SND.zap(); T.heist.scan(root, sl, i, function (bad, c) { SND.alarm(); siren(); c.insertAdjacentHTML('beforeend', '<div class="cage"></div>'); });
+    },
+    reveal: function (root, sl) {
+      SND.zap(); var bad = 0;
+      sl.opts.forEach(function (_, i) { T.heist.scan(root, sl, i, function (b, c) { if (b) bad++; if (i === sl.ans) { c.insertAdjacentHTML('beforeend', '<div class="gem">💎</div>'); setTimeout(function () { SND.win(); confetti(80); addWhy(root, sl, 'Got it!'); }, 900); } }); });
+    }
+  };
+
+  /* Crack the Vault: three problems give the three numbers of the combination */
+  T.vault = {
+    render: function (sl) {
+      return '<div class="rq">Solve all three. The answers, in order, are the combination.</div><div class="vaultzone"><div class="vbox"><div class="inside"><div class="pz">' + sl.prize[0] + '</div><div class="pt">' + sl.prize[1] + '</div></div>' +
+        '<div class="vdoor"><div class="dials">' + sl.qs.map(function () { return '<div>??</div>'; }).join('') + '</div><div class="wheel"></div></div></div><div class="vqs">' + sl.qs.map(function (q, i) {
+          return '<div class="vq"><span class="dn">Dial ' + (i + 1) + '</span>' + q.q + '<div class="w hidden">' + q.w + '</div></div>';
+        }).join('') + '</div></div>';
+    },
+    reveal: function (root, sl) {
+      var ds = $$('.dials div', root), vq = $$('.vq', root), door = $('.vdoor', root);
+      sl.qs.forEach(function (q, i) {
+        setTimeout(function () {
+          var n = 0, iv = setInterval(function () { ds[i].textContent = Math.floor(Math.random() * 90 + 10); SND.click(); if (++n > 9) { clearInterval(iv); ds[i].textContent = q.a; ds[i].classList.add('set'); SND.pop(); vq[i].classList.add('done'); $('.w', vq[i]).classList.remove('hidden'); } }, 70);
+        }, i * 1300);
+      });
+      setTimeout(function () { door.classList.add('spin'); SND.creak(); }, sl.qs.length * 1300 + 300);
+      setTimeout(function () { door.classList.add('open'); SND.drum(); }, sl.qs.length * 1300 + 1500);
+      setTimeout(function () { (sl.prize[2] === 'sad' ? SND.buzz : SND.win)(); if (sl.prize[2] !== 'sad') confetti(90); }, sl.qs.length * 1300 + 2700);
+    }
+  };
+
+  /* Temple of Doom: four doors, one leads to the treasure */
+  var DOOM = [['🪨', 'BOULDER!'], ['🐍', 'Snakes. Why is it always snakes?'], ['🕷️', 'Giant spider. It wants a hug.'], ['🦇', 'Bats! So many bats.'], ['🐊', 'A crocodile having lunch.'], ['🦂', 'A scorpion. A desert classic.']];
+  T.temple = {
+    render: function (sl) {
+      return '<div class="rq">' + sl.q + '</div><div class="temple">' + sl.opts.map(function (o, i) {
+        return '<div class="door" data-o="' + i + '"><div class="behind"></div><div class="slab"><span class="gl">' + (i + 1) + '</span>' + (o.g ? G(Object.assign({ w: 240 }, o.g)) : '') + '<span>' + (o.t != null ? o.t : o) + '</span></div></div>';
+      }).join('') + '</div>';
+    },
+    open: function (root, i, good, sl) {
+      var d = $$('.door', root)[i]; if (!d || d.classList.contains('open')) return null;
+      var b = $('.behind', d), k = (sl.doom && sl.doom[i] != null) ? sl.doom[i] : (i + (sl.seed || 0)) % DOOM.length;
+      b.innerHTML = good ? '<div class="bz">💰</div>Treasure!' : '<div class="bz">' + DOOM[k][0] + '</div>' + DOOM[k][1];
+      if (good) d.classList.add('good'); d.classList.add('open'); SND.creak(); return k;
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var k = T.temple.open(root, i, false, sl); if (k == null) return;
+      setTimeout(function () {
+        if (k === 0) { SND.rumble(); shake(); var b = mk('div', 'boulder'), r = mk('div', 'run', '🏃'); slideEl.appendChild(r); slideEl.appendChild(b); setTimeout(function () { b.remove(); r.remove(); }, 2600); }
+        else SND.buzz();
+      }, 900);
+    },
+    reveal: function (root, sl) { T.temple.open(root, sl.ans, true, sl); setTimeout(function () { SND.win(); confetti(); addWhy(root, sl, 'Safe!'); }, 1000); }
+  };
+
+  // the four steps of a round
+  function roundStep(root, sl, k) {
+    var rt = $('.rt', root); if (rt) rt.innerHTML = routeBar(Math.min(k, 3));
+    var rb = $('.ribbon', root);
+    if (k === 1) { stopTimer(); SND.commit(); rb.className = 'ribbon'; var c = 3; rb.innerHTML = '<div>' + (sl.commit || (T[sl.tpl].pick ? 'Hold up 1, 2, 3 or 4 fingers' : 'Boards up! Write the combination')) + ' <span class="cd">3</span><small>On my signal: everyone, at the same time.</small></div>'; var iv = setInterval(function () { var e = $('.cd', rb); if (!e) return clearInterval(iv); c--; if (c > 0) { e.textContent = c; SND.tick(); } else { e.textContent = 'NOW!'; SND.pop(); clearInterval(iv); } }, 900); }
+    else if (k === 2) { rb.className = 'ribbon def'; rb.innerHTML = '<div>Defend it!<small>' + (sl.defend || 'One person explains: “I think it is … because …”') + '</small></div>'; }
+    else rb.className = 'ribbon hidden';
+    if (k >= 3 && !root.dataset.revealed) reveal(root);
+  }
+  function reveal(root) {
+    var sl = D.slides[idx]; if (root.dataset.revealed) return; root.dataset.revealed = 1; stopTimer();
+    var rb = $('.ribbon', root); if (rb) rb.className = 'ribbon hidden'; var rt = $('.rt', root); if (rt) rt.innerHTML = routeBar(3);
+    if (step < 3) { step = 3; }
+    T[sl.tpl].reveal(root, sl);
+  }
+
+  /* ---------- navigation ---------- */
+  function render(back) {
+    var sl = D.slides[idx]; fN = 0; G.n = 0;
+    stageEl.querySelectorAll('.confetti,.smoke,.boomword').forEach(function (e) { e.remove(); });
+    var html = R[sl.t](sl); var w = mk('div'); w.innerHTML = html; var el = w.firstChild;
+    if (back) el.classList.add('back');
+    if (slideEl) slideEl.remove(); stageEl.insertBefore(el, stageEl.firstChild); slideEl = el;
+    if (sl.t === 'round') { steps = 3; } else { steps = 0; $$('[data-f]', el).forEach(function (e) { steps = Math.max(steps, +e.dataset.f); }); }
+    step = back ? (sl.t === 'round' ? 0 : steps) : 0;
+    apply();
+    if (sl.t === 'round') { if (T[sl.tpl].enter) T[sl.tpl].enter(el, sl); if (sl.tpl !== 'wire') startTimer(sl.sec || (sl.tpl === 'vault' ? 120 : 60)); else stopTimer(); }
+    $$('[data-o]', el).forEach(function (o) { o.addEventListener('click', function (e) { e.stopPropagation(); pick(+o.dataset.o); }); });
+    try { history.replaceState(null, '', '#' + (idx + 1)); } catch (e) { }
+    $('#pos').textContent = (idx + 1) + ' / ' + D.slides.length;
+    $('#tn').innerHTML = '<b>Teacher notes · slide ' + (idx + 1) + '</b><br>' + (sl.say || (sl.t === 'round' ? 'Next: Commit → Defend → Reveal. Before the reveal, click (or press 1–4) the answer the class picked to play its consequence.' : 'No notes for this slide.'));
+    $$('#ov button').forEach(function (b, i) { b.classList.toggle('cur', i === idx); });
+  }
+  function apply() {
+    var sl = D.slides[idx];
+    if (sl.t === 'round') return roundStep(slideEl, sl, step);
+    $$('[data-f]', slideEl).forEach(function (e) { e.classList.toggle('on', +e.dataset.f <= step); });
+    if (step > 0) { var nw = $$('[data-f="' + step + '"]', slideEl); if (nw.length) SND.pop(); }
+  }
+  function pick(i) { var sl = D.slides[idx]; if (sl.t !== 'round' || !T[sl.tpl].pick || !sl.opts || i >= sl.opts.length) return; if (slideEl.dataset.revealed) return; T[sl.tpl].pick(slideEl, sl, i); }
+  function next() { if (step < steps) { step++; apply(); } else if (idx < D.slides.length - 1) { idx++; render(); } }
+  function prev() { var sl = D.slides[idx]; if (sl.t !== 'round' && step > 0) { step--; apply(); } else if (idx > 0) { idx--; render(true); } }
+  function go(i) { idx = Math.max(0, Math.min(D.slides.length - 1, i)); render(); }
+
+  /* ---------- timer ---------- */
+  var tLeft = 0, tIv = null, tEl;
+  function showT() { tEl.textContent = Math.floor(tLeft / 60) + ':' + ('0' + tLeft % 60).slice(-2); tEl.classList.toggle('low', tLeft > 0 && tLeft <= 10); tEl.classList.toggle('done', tLeft === 0); var lt = $('#lt'); if (lt) lt.textContent = tEl.textContent; }
+  function startTimer(sec) { clearInterval(tIv); tLeft = sec; tEl.classList.add('on'); showT(); tIv = setInterval(function () { if (tLeft > 0) { tLeft--; showT(); if (tLeft <= 5 && tLeft > 0) SND.tick(); if (tLeft === 0) { SND.buzz(); clearInterval(tIv); } } }, 1000); }
+  function stopTimer() { clearInterval(tIv); tIv = null; tEl.classList.remove('on'); }
+  function toggleTimer() { if (tEl.classList.contains('on')) return stopTimer(); var sl = D.slides[idx]; startTimer(sl.t === 'launch' ? (sl.minutes || 25) * 60 : sl.sec || 60); }
+
+  /* ---------- scoreboard ---------- */
+  var SC = null, TCOL = ['#ffc94a', '#5cc8ff', '#ff5d8f', '#3bff8a', '#c08bff', '#ff9a3d'];
+  function scores() { if (!SC) SC = store('score.' + D.id) || { n: 4, p: [0, 0, 0, 0, 0, 0] }; return SC; }
+  function drawScore() {
+    var s = scores(), b = $('#score'); b.innerHTML = '';
+    for (var i = 0; i < s.n; i++) (function (i) {
+      var t = mk('div', 'tm', '<div class="nm">Crew ' + (i + 1) + '</div><div class="pt">' + s.p[i] + '</div><button>−</button> <button>+</button>'); t.style.setProperty('--c', TCOL[i]);
+      var bs = t.querySelectorAll('button'); bs[0].onclick = function (e) { e.stopPropagation(); s.p[i] = Math.max(0, s.p[i] - 1); store('score.' + D.id, s); drawScore(); };
+      bs[1].onclick = function (e) { e.stopPropagation(); s.p[i]++; store('score.' + D.id, s); SND.pop(); drawScore(); var pt = $$('#score .pt')[i]; pt.classList.add('bump'); };
+      b.appendChild(t);
+    })(i);
+    var cfg = mk('div', 'tm', '<div class="nm">Crews</div><div class="pt" style="font-size:30px">' + s.n + '</div><button>−</button> <button>+</button><div class="key">reset: R</div>'); cfg.style.setProperty('--c', '#8a93c0');
+    var cb = cfg.querySelectorAll('button'); cb[0].onclick = function (e) { e.stopPropagation(); s.n = Math.max(2, s.n - 1); store('score.' + D.id, s); drawScore(); }; cb[1].onclick = function (e) { e.stopPropagation(); s.n = Math.min(6, s.n + 1); store('score.' + D.id, s); drawScore(); };
+    b.appendChild(cfg);
+  }
+
+  /* ---------- overview ---------- */
+  function label(sl, i) {
+    var k = { title: 'Title', hook: 'Warm-up', notes: 'Notes', picture: 'Picture it', example: 'Worked example', quick: 'Your turn', practice: 'Practice', launch: 'Investigation', discover: 'Discover', exit: 'Exit', gintro: 'Game', round: 'Game round', gend: 'Game end', text: 'Slide' }[sl.t] || sl.t;
+    var t = sl.head || sl.name || sl.label || (sl.t === 'title' ? D.title : '') || ''; return '<small>' + (i + 1) + ' · ' + k + '</small>' + String(t).replace(/<[^>]+>/g, '');
+  }
+
+  /* ---------- start ---------- */
+  function fit() { var w = innerWidth, h = innerHeight; scale = Math.min(w / 1600, h / 900); stageEl.style.transform = 'translate(' + (w - 1600 * scale) / 2 + 'px,' + (h - 900 * scale) / 2 + 'px) scale(' + scale + ')'; }
+  function start() {
+    document.title = 'Slides · U' + D.unit + ' L' + D.n + ' ' + D.title.replace(/<[^>]+>/g, '');
+    document.body.innerHTML = '<div id="stage"><div id="score"></div><div id="timer"></div></div>' +
+      '<div id="bar"><button id="bp" title="Back (←)">◀</button><span class="pos" id="pos"></span><button id="bn" title="Next (Space, →)">▶</button><button id="bo" title="All slides (O)">Slides</button><button id="bt" title="Timer (T)">Timer</button><button id="bs" title="Scoreboard (S)">Scores</button><button id="bm" title="Sound (M)">Sound on</button><button id="bnn" title="Teacher notes (N)">Notes</button><button id="bf" title="Full screen (F)">Full screen</button><a href="slides.html" style="color:#fff;text-decoration:none;padding:8px 13px">All decks</a></div>' +
+      '<div id="ov"><h2>' + D.title + ' · all slides</h2><p>Click a slide to jump to it. Esc closes.</p><div class="g">' + D.slides.map(function (s, i) { return '<button class="' + (/round|gintro|gend/.test(s.t) ? 'game' : '') + '" data-i="' + i + '">' + label(s, i) + '</button>'; }).join('') + '</div></div><div id="tn"></div><div id="blk"></div>';
+    stageEl = $('#stage'); tEl = $('#timer'); muted = !!store('muted'); $('#bm').textContent = muted ? 'Sound off' : 'Sound on';
+    fit(); addEventListener('resize', fit); drawScore();
+    var h = parseInt((location.hash || '').slice(1), 10); idx = h > 0 && h <= D.slides.length ? h - 1 : 0; render();
+    stageEl.addEventListener('click', function (e) { if (e.target.closest('#score,button,a')) return; next(); });
+    $('#bp').onclick = prev; $('#bn').onclick = next; $('#bo').onclick = function () { $('#ov').classList.toggle('on'); }; $('#bt').onclick = toggleTimer;
+    $('#bs').onclick = function () { $('#score').classList.toggle('on'); }; $('#bnn').onclick = function () { $('#tn').classList.toggle('on'); };
+    $('#bm').onclick = function () { muted = !muted; store('muted', muted); this.textContent = muted ? 'Sound off' : 'Sound on'; };
+    $('#bf').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { }); };
+    $$('#ov button').forEach(function (b) { b.onclick = function () { $('#ov').classList.remove('on'); go(+b.dataset.i); }; });
+    var mv; addEventListener('mousemove', function () { document.body.classList.add('mv'); clearTimeout(mv); mv = setTimeout(function () { document.body.classList.remove('mv'); }, 2200); });
+    addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; var k = e.key;
+      if ($('#ov').classList.contains('on') && k !== 'o' && k !== 'O' && k !== 'Escape') return;
+      if (k === ' ' || k === 'ArrowRight' || k === 'PageDown' || k === 'Enter' || k === 'ArrowDown') { e.preventDefault(); next(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') { e.preventDefault(); prev(); }
+      else if (k >= '1' && k <= '4') pick(+k - 1);
+      else if (k === 'o' || k === 'O') $('#ov').classList.toggle('on');
+      else if (k === 'Escape') { $('#ov').classList.remove('on'); $('#tn').classList.remove('on'); }
+      else if (k === 't' || k === 'T') toggleTimer();
+      else if (k === 's' || k === 'S') $('#score').classList.toggle('on');
+      else if (k === 'n' || k === 'N') $('#tn').classList.toggle('on');
+      else if (k === 'f' || k === 'F') $('#bf').onclick();
+      else if (k === 'm' || k === 'M') $('#bm').onclick();
+      else if (k === 'b' || k === 'B' || k === '.') $('#blk').classList.toggle('on');
+      else if ((k === 'r' || k === 'R') && $('#score').classList.contains('on')) { if (confirm('Reset all crew scores to 0?')) { var s = scores(); s.p = [0, 0, 0, 0, 0, 0]; store('score.' + D.id, s); drawScore(); } }
+      else if (k === 'Home') go(0); else if (k === 'End') go(D.slides.length - 1);
+    });
+  }
+
+  /* ---------- the list of decks (slides.html with no ?l=) ---------- */
+  var LIST = [
+    ['u3-01', 'Transformation Mystery', 'Spot the Liar'], ['u3-02', 'Function Machines', 'Cut the Wire'], ['u3-03', 'Graphs That Are Functions', 'Museum Heist'],
+    ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom']
+  ];
+  function index() {
+    document.title = 'Lesson Slides · Sandy Flats';
+    document.body.innerHTML = '<div class="idx"><div class="w"><div class="kick">Grade 8 Math · Unit 3 · Functions &amp; Graphing</div><h1>Lesson slides</h1><p style="font-size:18px;max-width:70ch">Projector decks that follow the printed notes, step by step, with practice problems and a whole-class game in each lesson. Students work on paper and mini whiteboards; nothing is needed on their devices.</p>' +
+      '<div class="cards">' + LIST.map(function (l, i) { return '<a class="c" href="slides.html?l=' + l[0] + '"><div class="k">Lesson ' + (i + 1) + '</div><h3>' + l[1] + '</h3><div style="font-size:15px;color:#56606a">Notes, worked example, Your turn, practice, investigation launch, discover, exit question</div><span class="gm">🎮 ' + l[2] + '</span></a>'; }).join('') + '</div>' +
+      '<div class="keys"><b>Running a deck.</b> <kbd>Space</kbd> or <kbd>→</kbd> next (reveals one step at a time) · <kbd>←</kbd> back · <kbd>O</kbd> all slides · <kbd>T</kbd> timer · <kbd>S</kbd> crew scoreboard · <kbd>N</kbd> teacher notes · <kbd>F</kbd> full screen · <kbd>B</kbd> blank screen · <kbd>M</kbd> sound on/off.<br><br>' +
+      '<b>Every game round has the same routine:</b> Scenario → Solve (a timer starts) → <kbd>Space</kbd> Commit (whiteboards or 1–4 fingers, with a 3-2-1 countdown) → <kbd>Space</kbd> Defend (one student explains) → <kbd>Space</kbd> Reveal. Before the reveal, click the answer the class chose (or press <kbd>1</kbd>–<kbd>4</kbd>) to play what happens if they are wrong.</div>' +
+      '<p style="margin-top:20px"><a href="teacher.html">Teacher page</a> · <a href="family.html">Learning pathway</a></p></div></div>';
+  }
+
+  function boot() {
+    var l = (location.search.match(/[?&]l=([\w-]+)/) || [])[1];
+    if (!l) return index();
+    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261201a';
+    s.onload = function () { if (D) start(); else document.body.textContent = 'This deck did not load.'; };
+    s.onerror = function () { document.body.innerHTML = '<p style="color:#fff;font:20px sans-serif;padding:40px">No slides for "' + l + '". <a style="color:#5cc8ff" href="slides.html">All decks</a></p>'; };
+    document.head.appendChild(s);
+  }
+  window.SFA_SLIDES = { G: G, hitsAt: hitsAt };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
