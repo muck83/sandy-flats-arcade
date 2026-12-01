@@ -196,3 +196,20 @@ body.wu-light .qg-story li.on{background:#FFF0C7;color:#5A3E00}
 .step.wu-compact .why .eqln + .eqln::before{content:'→';margin:0 8px;color:var(--muted);font-family:var(--ui);font-style:normal}
 .step.wu-compact .why .eqln{margin-right:8px}
 .wu-mirror{display:inline-block;min-width:2em;padding:2px 8px;border-bottom:2px dashed var(--line);font:600 18px var(--mono);text-align:center}
+/* growth: the estimate per goal area, and what the next skill could add */
+.wu-growth h3{margin-top:0}
+.wu-grow-row{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.wu-grow-lab{display:flex;flex-direction:column;font-size:14px}
+.wu-grow-bar{position:relative;height:12px;border-radius:6px;background:#EEE9DD;overflow:hidden}
+.wu-grow-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:6px}
+.wu-grow-bar i.start{background:#CFC6B2}
+.wu-grow-bar i.gain{background:linear-gradient(90deg,#1C7F45,#3DB06B)}
+.wu-grow-n{font:800 16px var(--mono);color:var(--muted);min-width:3em;text-align:right}
+.wu-grow-n.up{color:#1C7F45}
+.wu-grow-foot{font-size:13px;margin:8px 0 0}
+.wu-gain{font-size:13px;font-weight:700;color:#1C7F45}
+.wu-gain.soft{color:var(--muted);font-weight:500}
+.wu-grow-note{margin-top:10px;background:#EAF6EF;border-left:4px solid #1C7F45;border-radius:10px;padding:8px 12px}
+.wu-stuck{margin-top:10px;background:#FFF5DC;border-left:4px solid #E0A91F;border-radius:10px;padding:8px 12px}
+.wu-revnote{margin:10px 0 0}
+@media (max-width:640px){.wu-grow-row{grid-template-columns:1fr auto}.wu-grow-bar{grid-column:1/-1}}

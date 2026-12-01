@@ -106,10 +106,26 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       // choices: how often they took the recommended skill, and whether they keep passing over their weakest area
       var ch = (P && P.choices) || [], own = ch.filter(function (c) { return c.id !== c.rec; }).length, lastWeak = ch.length ? ch[ch.length - 1].weak : null;
       return { sid: r.sid, name: r.name, cls: r.cls, email: r.email, P: P, T: T, secs: secs, active: active, reachedP: reachedP, practisedP: practisedP, dev: dev, stuck: stuck,
-        cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null,
+        cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null, growth: growthOf(pl, P),
         choices: ch.length, ownPicks: own, skipWeak: (P && P.skipWeak) || 0, weakArea: lastWeak && CAT[lastWeak] ? AREAS[CAT[lastWeak].area] : '' };
     }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
   }
+  // the growth estimate per goal area, the same rule as the student's warm-up: start from the Fall MAP RIT; each
+  // Developed skill whose prerequisites are all known lifts it to that skill's band
+  var AREAN = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics' };
+  function growthOf(pl, P) {
+    var areas = pl && pl.placement && pl.placement.areas; if (!areas) return null;
+    var T = (P && P.t) || {}, un = (P && P.unassumed) || {}, known = {}, out = {};
+    Object.keys(areas).forEach(function (a) { (areas[a].assumed || []).forEach(function (id) { if (!un[id]) known[id] = 1; }); });
+    Object.keys(T).forEach(function (id) { if (lvlOf(T[id]) >= 3) known[id] = 1; });
+    Object.keys(areas).forEach(function (a) {
+      var base = areas[a].rit, est = base;
+      Object.keys(T).forEach(function (id) { var c = CAT[id]; if (c && c.area === a && lvlOf(T[id]) >= 3 && c.pre.every(function (q) { return known[q]; })) est = Math.max(est, c.band); });
+      out[a] = { base: base, est: est, grow: est - base };
+    });
+    return out;
+  }
+  function growthText(g) { return g ? ['NS', 'OA', 'G', 'SP'].filter(function (a) { return g[a]; }).map(function (a) { return AREAN[a] + ' ' + g[a].base + '→' + g[a].est + (g[a].grow ? ' (+' + g[a].grow + ')' : ''); }).join(' · ') : ''; }
   function skName(id) { return (CAT[id] || {}).name || id; }
   function mins(s) { return Math.round((s || 0) / 60); }
 
@@ -141,10 +157,11 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : 'All classes', onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }))]);
     var n = rows.length, using = rows.filter(function (r) { return r.secs > 0; }).length, devP = rows.reduce(function (a, r) { return a + Object.keys(r.reachedP).length; }, 0), stuck = rows.filter(function (r) { return r.stuck.length; }).length;
     sec.appendChild(el('div', { 'class': 'kpis' }, [kpi(String(n), 'students'), kpi(using + ' of ' + n, 'used the warm-up this period'), kpi(String(devP), 'skills reached Developed this period'), kpi(n ? Math.round(rows.reduce(function (a, r) { return a + mins(r.secs); }, 0) / n) + ' min' : '·', 'average time this period'), kpi(String(stuck), 'flagged as stuck (8 tries without Developed)')]));
-    var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Developed (all)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
+    var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Growth since Fall MAP (estimate)', 'Developed (all)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
     rows.forEach(function (r) {
       t.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: nice(r.name) }), S.cls ? null : el('span', { 'class': 'muted', text: ' · ' + r.cls }), r.placed ? null : el('div', { 'class': 'muted', style: 'font-size:12px', text: 'No MAP placement' })]),
         el('td', {}, [document.createTextNode(r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : 'Not started'), r.choices ? el('div', { 'class': 'muted', style: 'font-size:12px', text: 'Chose ' + r.choices + ' skill' + (r.choices === 1 ? '' : 's') + ': ' + (r.choices - r.ownPicks) + ' recommended, ' + r.ownPicks + ' their own pick' }) : null]),
+        el('td', { style: 'font-size:12px;min-width:180px' }, r.growth ? ['NS', 'OA', 'G', 'SP'].filter(function (a) { return r.growth[a]; }).map(function (a) { var g = r.growth[a]; return el('div', {}, [el('b', { text: AREAN[a] + ' ' }), document.createTextNode(g.base + ' → ' + g.est), g.grow ? el('span', { style: 'color:var(--green);font-weight:700', text: ' +' + g.grow }) : null]); }) : [el('span', { 'class': 'muted', text: 'needs a placement' })]),
         el('td', { 'class': 'n', text: String(r.dev.length) }), el('td', { 'class': 'n', text: String(Object.keys(r.reachedP).length) }), el('td', { 'class': 'n', text: String(mins(r.secs)) }), el('td', { 'class': 'n', text: String(r.active) }),
         el('td', { 'class': 'muted', text: r.last ? new Date(r.last).toLocaleDateString([], { day: 'numeric', month: 'short' }) : 'never' }),
         el('td', {}, [r.skipWeak >= 2 ? el('span', { 'class': 'flag', title: 'Passed over their weakest area ' + r.skipWeak + ' times in a row; after 3 the warm-up gives them that skill next', text: 'Avoiding ' + (r.weakArea || 'weakest area') }) : null, ' ', r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
@@ -236,6 +253,11 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       pg.appendChild(el('div', { 'class': 'hd' }, [el('div', {}, [el('h1', { text: 'Math warm-up progress report' }), el('div', { text: 'Grade 8 Math · ' + (per ? niceDate(per.start) + ' to ' + niceDate(per.end) : 'all work so far') })]), el('div', { 'class': 'who' }, [el('b', { text: nice(r.name) }), el('br'), r.cls ? 'Class ' + r.cls : ''])]));
       pg.appendChild(el('p', { text: 'Each school day, ' + first(r.name) + ' does a short warm-up on the skill that comes next for them, starting from their MAP Growth results. Every skill is taught with notes, then practised with guidance, then done on their own. "Developed" means they got 3 of their last 4 problems right on their own; "Deep" means they also solved harder stretch problems.' }));
       pg.appendChild(el('div', { 'class': 'nums' }, [el('div', {}, [el('b', { text: String(mins(r.secs)) }), 'minutes']), el('div', {}, [el('b', { text: String(r.active) }), 'days active']), el('div', {}, [el('b', { text: String(got.length) }), 'skills mastered this period']), el('div', {}, [el('b', { text: String(r.dev.length) }), 'skills mastered in all'])]));
+      if (r.growth) {
+        pg.appendChild(el('h2', { text: 'Growth since Fall MAP (estimate)' }));
+        pg.appendChild(el('ul', {}, ['NS', 'OA', 'G', 'SP'].filter(function (a) { return r.growth[a]; }).map(function (a) { var g = r.growth[a]; return el('li', { text: { NS: 'Numbers', OA: 'Algebra and functions', G: 'Geometry', SP: 'Statistics, probability and measurement' }[a] + ': Fall MAP ' + g.base + ', now about ' + g.est + (g.grow ? ' (+' + g.grow + ')' : ' (holding steady)') }); })));
+        pg.appendChild(el('p', { 'class': 'fine', text: 'The estimate comes from the skills ' + first(r.name) + ' has mastered in the warm-up. It is a guide to growth, not a MAP test score; the next MAP test gives the measured result.' }));
+      }
       pg.appendChild(el('h2', { text: 'Skills mastered this period' }));
       pg.appendChild(got.length ? el('ul', {}, got.map(function (id) { return el('li', { text: skName(id) + ' (' + LV[r.reachedP[id]] + ')' }); })) : el('p', { text: 'None yet in this period.' + (r.cur ? ' ' + first(r.name) + ' is working toward ' + skName(r.cur) + '.' : '') }));
       pg.appendChild(el('h2', { text: 'Working on now' }));
@@ -252,9 +274,9 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
     window.addEventListener('afterprint', off); window.print(); setTimeout(off, 1500);
   }
   function csv(rows, per) {
-    var head = ['Student', 'First name', 'Class', 'Student email', 'Parent email', 'Period', 'Minutes', 'Days active', 'Skills mastered this period', 'Working on', 'Message'];
+    var head = ['Student', 'First name', 'Class', 'Student email', 'Parent email', 'Period', 'Minutes', 'Days active', 'Skills mastered this period', 'Working on', 'Growth since Fall MAP (estimate)', 'Message'];
     var lines = [head].concat(rows.map(function (r) {
-      return [nice(r.name), first(r.name), r.cls, r.email || '', '', per ? per.start + ' to ' + per.end : 'all', mins(r.secs), r.active, Object.keys(r.reachedP).map(skName).join('; '), r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : '', summaryText(r, per)];
+      return [nice(r.name), first(r.name), r.cls, r.email || '', '', per ? per.start + ' to ' + per.end : 'all', mins(r.secs), r.active, Object.keys(r.reachedP).map(skName).join('; '), r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : '', growthText(r.growth), summaryText(r, per)];
     }));
     var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
     var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'warmup-progress' + (per ? '-' + per.start : '') + '.csv' }); document.body.appendChild(a); a.click(); a.remove();
@@ -273,7 +295,7 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       ids.slice(0, k).forEach(function (id, j) { var dev = j < k - 1; t[id] = { started: 1, notes: 1, g: 1, gd: 2, h: dev ? [1, 1, 1] : [1, 0], s: dev && rnd() < .3 ? 2 : 0, dev: dev ? 1 : 0, n: dev ? 3 : (i === 5 ? 9 : 2) }; var dd = iso(new Date(d0.getTime() + j * 864e5)); log.push({ d: dd, id: id, L: 1 }); if (dev) log.push({ d: dd, id: id, L: 3 }); });
       for (var q = 0; q < 5; q++) if (rnd() < .8) days[iso(new Date(d0.getTime() + q * 864e5))] = 300 + Math.floor(rnd() * 600);
       progress[r.sid] = { updated: new Date().toISOString(), raw: { v: 1, t: t, log: log, days: days, cur: ids[k - 1] } };
-      placement[r.sid] = { overallRIT: 225 + i * 3 };
+      placement[r.sid] = { overallRIT: 225 + i * 3, placement: { areas: { NS: { rit: 214 + i * 2, assumed: [] }, OA: { rit: 220 + i, assumed: [] }, G: { rit: 222 + i, assumed: [] }, SP: { rit: 216 + i * 2, assumed: [] } } } };
     });
     return { ok: true, main: !CO, period: per, roster: roster, progress: progress, placement: placement };
   }

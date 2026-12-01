@@ -103,7 +103,58 @@
   function go(v) { view = v; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   // opening a skill is a click, so the browser lets the warm-up go full screen then (the student can leave it any time)
   function goFull() { var d = document.documentElement; try { if (!(document.fullscreenElement || document.webkitFullscreenElement) && !window.SFA_NO_FS) (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { } }
-  function open(id) { goFull(); cur = id; home = false; view = null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 }); }
+  function open(id, mode) {
+    goFull();
+    // once a day, a short review first (at most two questions), then the skill
+    if (!mode && P.revDay !== today()) { var items = reviewItems(id); P.revDay = today(); save(); if (items.length) return reviewView(items, function () { open(id, 'skill'); }); }
+    cur = id; home = false; view = mode && mode !== 'skill' ? mode : null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 });
+  }
+
+  /* ---------------- quick review (spaced) and checking assumed skills ----------------
+     1. An assumed skill not checked yet (one that leads to a skill the student can work on comes first): one problem
+        on their own. Right: checked. Wrong: it goes back on their list to learn, at Limited.
+     2. A Developed skill that is due: review gaps grow 1, 3, 7, 14, 30 days with each right answer; a miss brings it
+        back the next day. Right answers on a skill also count as review for the skills it builds on. */
+  function daysSince(d) { if (!d) return 999; var a = Date.parse(today() + 'T00:00:00'), b = Date.parse(d + 'T00:00:00'); return isFinite(b) ? Math.round((a - b) / 864e5) : 999; }
+  function devDate(id) { var L = (P.log || []).filter(function (e) { return e.id === id && e.L >= 3; })[0]; return L ? L.d : today(); }
+  function reviewItems(skip) {
+    P.rev = P.rev || {}; P.verified = P.verified || {};
+    var out = [], as = assumed(), need = {};
+    ready().forEach(function (id) { ((CAT[id] || {}).pre || []).forEach(function (q) { need[q] = 1; }); });
+    var check = ids.filter(function (id) { return as[id] && !P.verified[id]; }).sort(function (a, b) { return ((need[b] ? 1 : 0) - (need[a] ? 1 : 0)) || (((CAT[a] || {}).band || 0) - ((CAT[b] || {}).band || 0)); });
+    if (check[0]) out.push({ id: check[0], kind: 'check' });
+    var gap = [1, 3, 7, 14, 30];
+    var due = ids.filter(function (id) { if (id === skip || lvl(id) < 3) return false; var r = P.rev[id] || {}; return daysSince(r.last || devDate(id)) >= gap[Math.min(r.n || 0, 4)]; })
+      .sort(function (a, b) { return daysSince((P.rev[b] || {}).last || devDate(b)) - daysSince((P.rev[a] || {}).last || devDate(a)); });
+    if (due[0]) out.push({ id: due[0], kind: 'review' });
+    return out.slice(0, 2);
+  }
+  function credit(id) {
+    var k = knownSet(), as = assumed(); P.rev = P.rev || {}; P.verified = P.verified || {};
+    ((CAT[id] || {}).pre || []).forEach(function (q) { if (!k[q]) return; var r = P.rev[q] || (P.rev[q] = { n: 0 }); r.last = today(); if (as[q]) P.verified[q] = 1; });
+  }
+  function reviewView(items, then) {
+    home = false; app.innerHTML = '';
+    var i = 0, prog = progressBar('⚡ Quick review', items.length);
+    app.appendChild(el('div', { 'class': 'wu-bar' }, [html('span', 'muted', 'A quick check on skills you already have, then your skill.'), el('button', { 'class': 'btn small', type: 'button', text: '💾 Save and exit', onclick: saveExit })]));
+    app.appendChild(prog.node); var host = el('div', {}); app.appendChild(host);
+    (function next() {
+      if (i >= items.length) { prog.finish(); return then(); }
+      var it = items[i], D = SK[it.id]; setVars(D.vars); prog.set(i, (it.kind === 'check' ? 'Do you still know this?' : 'Keep it fresh') + ': ' + D.name);
+      var p = makeProblem(D, 2, 'rev' + i), card = el('section', { 'class': 'card wu-review' }, [html('h3', '', (it.kind === 'check' ? '🔎 ' : '🔁 ') + D.name), html('p', 'wu-prob', p ? p.q : '')]);
+      host.innerHTML = ''; if (!p) { i++; return next(); }
+      var f = fig(D, p.fig, true); if (f) card.appendChild(f); host.appendChild(card);
+      finalOnly(card, D, p, function (ok) {
+        P.rev = P.rev || {}; P.verified = P.verified || {}; P.unassumed = P.unassumed || {};
+        var r = P.rev[it.id] || (P.rev[it.id] = { n: 0 }); r.last = today();
+        if (it.kind === 'check') { if (ok) { P.verified[it.id] = 1; r.n = 1; } else P.unassumed[it.id] = 1; }
+        else r.n = ok ? (r.n || 0) + 1 : 0;
+        save();
+        card.appendChild(html('p', 'wu-revnote', ok ? '✓ Still got it.' : it.kind === 'check' ? 'No problem: <b>' + D.name + '</b> is now on your list, so you can learn it properly.' : 'This one comes back tomorrow for another go.'));
+        card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: i + 1 < items.length ? 'Next →' : 'On to my skill →', onclick: function () { i++; next(); } })]));
+      });
+    })();
+  }
 
   /* ---------------- placement and the next skill ----------------
      The teacher uploads each student's MAP placement (warmup-teacher.html). A skill is ready when it is built, not
@@ -112,7 +163,21 @@
      the lowest RIT band. */
   var CAT = {}; ((window.SFA_CATALOG || {}).skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
   var PLACE = SFA.store.get('wu.place', null);   // { placement, overallRIT, period, at }
-  function assumed() { var a = {}; var pl = PLACE && PLACE.placement; if (pl && pl.areas) Object.keys(pl.areas).forEach(function (k) { (pl.areas[k].assumed || []).forEach(function (id) { a[id] = 1; }); }); return a; }
+  function assumed() { var a = {}, un = P.unassumed || {}; var pl = PLACE && PLACE.placement; if (pl && pl.areas) Object.keys(pl.areas).forEach(function (k) { (pl.areas[k].assumed || []).forEach(function (id) { if (!un[id]) a[id] = 1; }); }); return a; }
+
+  /* ---------------- growth: an estimate of the student's MAP level in each goal area ----------------
+     Start from the Fall MAP RIT in that area. Each skill the student reaches Developed on, whose prerequisites are all
+     known (Developed or assumed), lifts the estimate to that skill's band if it is higher. Students see the estimate
+     and how much it has grown, and how much the next skill could add. No percentiles anywhere. */
+  var AREAS = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics and measurement' };
+  function knownSet() { var k = assumed(); ids.forEach(function (id) { if (lvl(id) >= 3) k[id] = 1; }); return k; }
+  function estimate(area) {
+    var base = rit(area); if (!(base < 999)) return null;
+    var k = knownSet(), est = base;
+    Object.keys(CAT).forEach(function (id) { var c = CAT[id]; if (c.area === area && lvl(id) >= 3 && c.pre.every(function (q) { return k[q]; })) est = Math.max(est, c.band); });
+    return { base: base, est: est, grow: est - base };
+  }
+  function gainIf(id) { var c = CAT[id]; if (!c) return 0; var e = estimate(c.area); return e ? Math.max(0, c.band - e.est) : 0; }
   function ready() {
     var as = assumed(), known = function (id) { return as[id] || lvl(id) >= 3; };
     return ids.filter(function (id) { var c = CAT[id] || { pre: [] }; return !as[id] && lvl(id) < 3 && c.pre.every(known); });
@@ -489,7 +554,7 @@
       if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
     })(0);
     function finish() {
-      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; logLevel(cur, before); save(); view = null;
+      var before = lvl(cur); t.gd++; if (!reveals) { t.g++; credit(cur); } t.need = 0; logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
       card.appendChild(el('div', { 'class': 'done' }, [html('div', '', reveals ? '<b>Done.</b> You used "Show me" ' + reveals + ' time' + (reveals > 1 ? 's' : '') + '. One more guided problem will help.' : '<b>✓ Every step on your own.</b>' + (after > before ? ' You\'re now ' + LV[after] + '.' : ''))]));
       card.appendChild(el('div', { 'class': 'btns' }, [nextButton()]));
@@ -504,16 +569,28 @@
     var f = fig(D, p.fig, true); if (f) card.appendChild(f);
     host.appendChild(card);
     finalOnly(card, D, p, function (ok) {
-      var before = lvl(cur); t.n++;
+      var before = lvl(cur), estB = estimate((CAT[cur] || SK[cur]).area); t.n++;
+      if (ok) credit(cur);
       if (level === 3) { if (ok) t.s++; } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
       if (!ok) { t.need = 1; t.needLv = level; }   // a miss: one guided problem next, at the same level
       logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
+      var estA = estimate((CAT[cur] || SK[cur]).area);
       if (after > before) SFA.toast && SFA.toast(after >= 4 ? '🏆 Deep! You have mastered ' + D.name + '.' : 'Level up: ' + LV[after] + '!', 3800);
+      if (estB && estA && estA.est > estB.est) card.appendChild(html('div', 'wu-grow-note', '📈 Your ' + AREAS[(CAT[cur] || SK[cur]).area] + ' estimate rose to <b>' + estA.est + '</b> (+' + (estA.est - estB.est) + '). That is growth you made.'));
+      if (!ok && stuck(cur)) card.appendChild(stuckNote(cur));
       var nx = after >= 3 ? nextSkill() : null;
       card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
         nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } }) : null]));
     });
+  }
+  // stuck: 8 or more tries on their own without reaching Developed; the weakest earlier skill is the place to review
+  function stuck(id) { var t = P.t[id]; return !!(t && !t.dev && (t.n || 0) >= 8); }
+  function weakPre(id) { return ((CAT[id] || {}).pre || []).filter(function (q) { return SK[q]; }).sort(function (a, b) { return lvl(a) - lvl(b); })[0] || null; }
+  function stuckNote(id) {
+    var q = weakPre(id), box = el('div', { 'class': 'wu-stuck' }, [html('p', '', '<b>This one is taking a while, and that is normal.</b> ' + (q ? 'It builds on <b>' + SK[q].name + '</b>. A few minutes back there usually makes this one click.' : 'Ask Mr. Crowell for a hint on this one.'))]);
+    if (q) box.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🔁 Review ' + SK[q].name, onclick: function () { open(q, lvl(q) >= 3 ? 'guided' : 'skill'); } }), el('button', { 'class': 'btn', type: 'button', text: 'Keep going here', onclick: function () { box.remove(); } })]));
+    return box;
   }
   function progressLine(t, level) {
     if (level === 3) return html('div', 'mast', '<b>Stretch problems right:</b> ' + t.s + ' of 2 for Deep');
@@ -525,6 +602,19 @@
   function saveExit() { save(); try { SFA.toast && SFA.toast('Saved. You will carry on from here next time.', 2500); } catch (e) { } setTimeout(function () { location.href = 'index.html'; }, 700); }
   function mins(sec) { return Math.round((sec || 0) / 60); }
   function periodSecs(per) { var d = P.days || {}; return Object.keys(d).reduce(function (a, k) { return (!per || (k >= per.start && k <= per.end)) ? a + d[k] : a; }, 0); }
+  // the growth card: for each goal area, where the student started (Fall MAP) and the estimate now, as growth
+  function growthCard(nDev) {
+    var card = el('section', { 'class': 'card wu-growth' }, [html('h3', '', '📈 My growth')]), any = false;
+    ['NS', 'OA', 'G', 'SP'].forEach(function (a) {
+      var e = estimate(a); if (!e) return; any = true;
+      var span = 40, lo = e.base - 5, pct = function (v) { return Math.max(0, Math.min(100, (v - lo) / span * 100)); };
+      card.appendChild(el('div', { 'class': 'wu-grow-row' }, [el('div', { 'class': 'wu-grow-lab' }, [el('b', { text: AREAS[a] }), el('span', { 'class': 'muted', text: 'Fall MAP ' + e.base + ' → now about ' + e.est })]),
+        el('div', { 'class': 'wu-grow-bar' }, [el('i', { 'class': 'start', style: 'width:' + pct(e.base) + '%' }), el('i', { 'class': 'gain', style: 'left:' + pct(e.base) + '%;width:' + (pct(e.est) - pct(e.base)) + '%' })]),
+        el('span', { 'class': 'wu-grow-n' + (e.grow ? ' up' : ''), text: e.grow ? '+' + e.grow : '0' })]));
+    });
+    card.appendChild(html('p', 'muted wu-grow-foot', any ? 'Each skill you reach Developed on can lift your estimate. It is an estimate from the skills you have mastered, not a test score.' : 'Skills mastered so far: <b>' + nDev + '</b>. Each one is growth.'));
+    return card;
+  }
   function homeView() {
     var me = SFA.sync && SFA.sync.me, per = PLACE && PLACE.period;
     if (!me) { app.appendChild(el('section', { 'class': 'card' }, [html('h2', '', '🔥 Your daily warm-up'), html('p', '', 'Sign in with your student code at the top of this page. Your warm-up then starts from your own next skill and saves as you go.')])); return; }
@@ -535,7 +625,8 @@
     if (nx) {
       top.appendChild(el('div', { 'class': 'wu-next' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: 'Carry on · ' + (AREAN[SK[nx].area] || SK[nx].area) }), el('b', { text: SK[nx].full || SK[nx].name }), el('div', { 'class': 'muted', text: WHAT[modeOf(nx)] + ' · ' + LV[lvl(nx)] })]),
         el('button', { 'class': 'btn primary big', type: 'button', text: '▶ Carry on', onclick: function () { open(nx); } })]));
-      top.appendChild(html('p', 'muted', 'Finish this skill (reach Developed) and you get to choose your next one.'));
+      top.appendChild(html('p', 'muted', 'Finish this skill (reach Developed) and you get to choose your next one.' + (gainIf(nx) ? ' It will lift your ' + AREAS[CAT[nx].area] + ' estimate to ' + CAT[nx].band + ' (+' + gainIf(nx) + ').' : '')));
+      if (stuck(nx)) top.appendChild(stuckNote(nx));
     } else if (o && o.list.length) {
       top.appendChild(html('h3', 'wu-choose', o.forced ? 'Your next skill' : '🎯 Choose your next skill'));
       if (o.forced) top.appendChild(html('p', 'wu-forcenote', 'You have picked other topics three times, so this one is next: it is the area where practice will help you most. After it, you choose again.'));
@@ -544,11 +635,13 @@
         var c = CAT[id] || {}, rec = id === o.rec && !o.forced;
         grid.appendChild(el('button', { type: 'button', 'class': 'wu-offer' + (rec ? ' rec' : ''), onclick: function () { choose(id, o); } }, [
           el('span', { 'class': 'wu-area', text: (AREAN[SK[id].area] || SK[id].area) + (rec ? ' · ⭐ Recommended' : '') }),
-          el('b', { text: SK[id].full || SK[id].name }), el('span', { 'class': 'muted', text: lvl(id) ? LV[lvl(id)] + ': carry on' : 'New skill: starts with notes' })]));
+          el('b', { text: SK[id].full || SK[id].name }), el('span', { 'class': 'muted', text: lvl(id) ? LV[lvl(id)] + ': carry on' : 'New skill: starts with notes' }),
+          gainIf(id) ? el('span', { 'class': 'wu-gain', text: '📈 Learn this and your ' + AREAS[CAT[id].area] + ' estimate rises to ' + CAT[id].band + ' (+' + gainIf(id) + ')' }) : el('span', { 'class': 'wu-gain soft', text: 'Builds your ' + (AREAS[(CAT[id] || SK[id]).area] || '') + ' foundation' })]));
       });
       top.appendChild(grid);
     } else top.appendChild(html('p', 'qwin', dev.length ? '🏆 You have reached Developed on every skill that is ready for you. Great work! New skills are on the way.' : 'No skills are ready yet. Ask Mr. Crowell.'));
     app.appendChild(top);
+    app.appendChild(growthCard(dev.length));
     if (dev.length || started.length) {
       var box = el('section', { 'class': 'card' }, [html('h3', '', '⭐ My skills')]);
       dev.concat(started).forEach(function (id) { box.appendChild(el('div', { 'class': 'wu-skrow' }, [el('button', { 'class': 'wu-link', type: 'button', text: SK[id].name, onclick: function () { open(id); } }), badge(lvl(id))])); });
@@ -559,5 +652,5 @@
   loadPlacement();
   if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
-  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, estimate: function (a) { return estimate(a); }, review: function () { return reviewItems(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();
