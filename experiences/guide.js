@@ -12,6 +12,7 @@
     ['scaffold', 'Scaffolds: Dial Cheat Strips', 'for students who need support (4 per page)'], ['labels', 'Envelope labels', '1 sheet per crew']];
   X.load(X.param('x', 'ns-01'), function (E) {
     if (!E) { app.innerHTML = '<p>That experience is not here.</p>'; return; }
+    if (E.printables) PRINTS = E.printables.map(function (p) { return [p.id, p.name, '']; });
     document.title = 'Teacher Guide · ' + E.series + ' ' + E.episode + ': ' + E.title;
     document.getElementById('gDir').href = 'director.html?x=' + E.id;
     document.getElementById('gPrint').href = 'print/experience.html?x=' + E.id;
@@ -57,18 +58,18 @@
     h += sec(4, 's4', 'Mathematical content');
     var dials = E.scenes.filter(function (S) { return S.id === 'dials'; })[0];
     if (dials) h += '<h3>Whiteboard rounds (Act 1)</h3><ul>' + dials.steps.filter(function (s) { return s.stage && s.stage.panel && s.stage.panel.kind === 'challenge'; }).map(function (s) { var p = s.stage.panel; return '<li>' + (p.a ? '<b>Answer:</b> ' + esc(p.q) + '. ' + esc(p.a) : '<b>' + esc(p.q) + '</b>') + '</li>'; }).join('') + '</ul>';
-    h += '<h3>Envelope A: the 1998 logbook</h3><div class="logs">' + E.logbook.map(function (c) { return '<div class="lg">' + X.plot({ size: 6, unit: 9, pad: 4, lines: [{ L: c.line }], cls: 'ink' }) + '<div><b>Card ' + c.n + '</b> ↔ <b>Photo ' + c.photo + '</b><br>' + esc(X.eq(c.line)) + '<br><small>m = ' + X.num(c.line[0]) + ', b = ' + X.num(c.line[1]) + '</small></div></div>'; }).join('') + '</div>';
-    h += '<ol>' + E.calibration.map(function (q) { return '<li>' + esc(q.q) + '<br><span class="ans">' + esc(q.a) + '</span></li>'; }).join('') + '</ol>';
-    h += '<h3>Envelope B: the night report</h3><blockquote>' + E.report.body.map(function (b) { return '<p>' + b + '</p>'; }).join('') + '<p>' + esc(E.report.sign) + '</p></blockquote>';
+    if (E.logbook) h += '<h3>Envelope A: the 1998 logbook</h3><div class="logs">' + E.logbook.map(function (c) { return '<div class="lg">' + X.plot({ size: 6, unit: 9, pad: 4, lines: [{ L: c.line }], cls: 'ink' }) + '<div><b>Card ' + c.n + '</b> ↔ <b>Photo ' + c.photo + '</b><br>' + esc(X.eq(c.line)) + '<br><small>m = ' + X.num(c.line[0]) + ', b = ' + X.num(c.line[1]) + '</small></div></div>'; }).join('') + '</div>';
+    if (E.calibration) h += '<ol>' + E.calibration.map(function (q) { return '<li>' + esc(q.q) + '<br><span class="ans">' + esc(q.a) + '</span></li>'; }).join('') + '</ol>';
+    if (E.report) h += '<h3>' + (E.logbook ? 'Envelope B: the night report' : 'The 1998 note') + '</h3><blockquote>' + E.report.body.map(function (b) { return '<p>' + b + '</p>'; }).join('') + '<p>' + esc(E.report.sign) + '</p></blockquote>';
     var rep = E.scenes.filter(function (S) { return S.id === 'report'; })[0];
     if (rep) h += '<p class="ans">' + esc(rep.teacher.solution) + '</p>';
-    h += '<h3>Envelope C: the last line</h3><pre class="po">' + E.finalInstruction.map(esc).join('\n') + '</pre>';
+    h += '<h3>' + (E.logbook ? 'Envelope C: the last line' : 'The last line') + '</h3><pre class="po">' + E.finalInstruction.map(esc).join('\n') + '</pre>';
     var fin = E.scenes.filter(function (S) { return S.id === 'final'; })[0];
     if (fin) h += '<p class="ans">' + esc(fin.teacher.solution) + '</p>';
     var G = E.grid, Lt = X.grid(G);
     h += '<div class="gridkey">' + X.plot({ size: G.size, unit: 26, pad: 14, letters: Lt, lines: [{ L: G.answer.line, cls: 'ans' }].concat(G.plant.map(function (p) { return { L: p.line, cls: 'dec' }; })), cls: 'ink letters', labels: false }) +
       '<div><p><b>The Screen Grid, with the answer and the decoys.</b></p><p><span class="sw ans"></span> ' + esc(X.eq(G.answer.line)) + ' → <b>' + esc(G.answer.text) + '</b></p>' + G.plant.map(function (p) { return '<p><span class="sw dec"></span> ' + esc(X.eq(p.line)) + ' → ' + esc(p.text) + '<br><small>' + esc(p.why) + '</small></p>'; }).join('') + '<p class="note">Every other letter is random. The self-check below confirms no other line on the grid contains the start of the message.</p></div></div>';
-    h += '<h3>Shift Report (exit ticket)</h3><ol>' + E.exit.map(function (q) { return '<li><span class="lv">' + esc(q.lv) + '</span> ' + esc(q.q) + '<br><span class="ans">' + esc(q.a) + '</span></li>'; }).join('') + '</ol>';
+    if (E.exit) h += '<h3>Shift Report (exit ticket)</h3><ol>' + E.exit.map(function (q) { return '<li><span class="lv">' + esc(q.lv) + '</span> ' + esc(q.q) + '<br><span class="ans">' + esc(q.a) + '</span></li>'; }).join('') + '</ol>';
     h += '<h3>All teacher-only solutions, by scene</h3><ul>' + E.scenes.filter(function (S) { return S.teacher && S.teacher.solution; }).map(function (S) { return '<li><b>' + esc(S.title) + ':</b> ' + esc(S.teacher.solution) + '</li>'; }).join('') + '</ul>';
     h += '<p><b>Skills covered:</b> procedural fluency (reading m and b, writing the new equation), conceptual understanding (what each dial does to the graph), reasoning and justification (the report verdict), application (two changes in order), and error analysis (the forged report; Rami on the Shift Report; the decoy words).</p>';
 
@@ -83,7 +84,7 @@
 
     /* 6. printables */
     h += sec(6, 's6', 'Printable student materials');
-    h += '<p>All in-world documents print from one page, US Letter, black-and-white friendly.</p><ul class="prints">' + PRINTS.map(function (p) { return '<li><a href="print/experience.html?x=' + E.id + '&d=' + p[0] + '">' + esc(p[1]) + '</a> · ' + esc(p[2]) + '</li>'; }).join('') + '<li><a href="print/experience.html?x=' + E.id + '&d=all"><b>Everything for one crew</b></a></li></ul>';
+    h += '<p>All in-world documents print from one page, US Letter, black-and-white friendly.</p><ul class="prints">' + PRINTS.map(function (p) { return '<li><a href="print/experience.html?x=' + E.id + '&d=' + p[0] + '">' + esc(p[1]) + '</a>' + (p[2] ? ' · ' + esc(p[2]) : '') + '</li>'; }).join('') + (E.printables ? '' : '<li><a href="print/experience.html?x=' + E.id + '&d=all"><b>Everything for one crew</b></a></li>') + '</ul>';
 
     /* 7. differentiation */
     h += sec(7, 's7', 'Differentiation');
@@ -91,7 +92,7 @@
     h += '<h3>Scaffolds</h3><ul>' + E.differentiation.scaffolds.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     h += '<h3>Alternative approaches</h3><ul>' + E.differentiation.alternatives.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     h += '<h3>Extensions and bonus challenges</h3><ul>' + E.differentiation.extensions.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + E.scenes.filter(function (S) { return S.bonus; }).map(function (S) { return '<li><b>' + esc(S.title) + ':</b> ' + esc(S.bonus) + (S.bonusAnswer ? ' <span class="ans">(' + esc(S.bonusAnswer) + ')</span>' : '') + '</li>'; }).join('') + '</ul>';
-    h += '<p class="note"><b>Why strong students cannot do it all:</b> ' + esc(E.roles.rule) + ' Envelope A is dealt so nobody holds the photo for their own dial card; the whiteboards, the Decision Card and the Shift Report are individual.</p>';
+    h += '<p class="note"><b>Why strong students cannot do it all:</b> ' + esc(E.roles.rule) + (E.logbook ? ' Envelope A is dealt so nobody holds the photo for their own dial card; the whiteboards, the Decision Card and the Shift Report are individual.' : '') + '</p>';
 
     /* 8. assessment */
     h += sec(8, 's8', 'Assessment');

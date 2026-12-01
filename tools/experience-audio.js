@@ -21,8 +21,12 @@ async function post(url, body, what) {
     throw Object.assign(new Error(what + ': ' + r.status + ' ' + t.slice(0, 300)), { status: r.status });
   }
 }
-const tts = (voice, text, settings) => post('/text-to-speech/' + voice + '?output_format=mp3_44100_128',
-  { text, model_id: 'eleven_multilingual_v2', voice_settings: Object.assign({ stability: 0.45, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true }, settings || {}) }, 'tts');
+// E.voiceModel 'eleven_v3' is the expressive model: it reads audio tags such as [worried] or [whispers] (a cue's
+// `tone`), and takes only stability 0 (creative), 0.5 (natural) or 1 (robust). Otherwise eleven_multilingual_v2.
+const tts = (voice, text, settings, model) => post('/text-to-speech/' + voice + '?output_format=mp3_44100_128',
+  model === 'eleven_v3'
+    ? { text, model_id: model, voice_settings: { stability: 0.5, similarity_boost: 0.8 } }
+    : { text, model_id: 'eleven_multilingual_v2', voice_settings: Object.assign({ stability: 0.45, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true }, settings || {}) }, 'tts');
 const sfx = (text, sec, loop) => post('/sound-generation', Object.assign({ text, duration_seconds: Math.min(22, Math.max(0.5, sec || 2)), prompt_influence: 0.5 }, loop ? { loop: true } : {}), 'sfx')
   .catch(e => { if (loop && e.status >= 400 && e.status < 500) return sfx(text, sec, false); throw e; });
 const music = (prompt, sec) => post('/music', { prompt, music_length_ms: Math.round(sec * 1000) }, 'music');
@@ -42,7 +46,9 @@ const music = (prompt, sec) => post('/music', { prompt, music_length_ms: Math.ro
     const f = c.name + '.mp3'; files[c.name] = f;
     if (c.cue.who) {
       const v = V[c.cue.who]; if (!v || !v.id) throw new Error('no voice for ' + c.cue.who + ' in episodes/voices.json');
-      await make(f, () => tts(v.id, c.cue.say, Object.assign({}, v.settings, c.cue.whisper ? { stability: 0.85, style: 0 } : {})), c.cue.who);
+      const v3 = E.voiceModel === 'eleven_v3', tone = c.cue.tone || (c.cue.whisper ? 'whispers' : '');
+      const text = v3 && tone ? '[' + tone + '] ' + c.cue.say : c.cue.say;
+      await make(f, () => tts(v.id, text, Object.assign({}, v.settings, c.cue.whisper ? { stability: 0.85, style: 0 } : {}), E.voiceModel), c.cue.who);
     } else await make(f, () => sfx(c.cue.sfx, c.cue.len), 'sfx');
   }
   for (const [name, b] of Object.entries(E.beds || {})) {

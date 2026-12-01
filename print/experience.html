@@ -21,6 +21,7 @@ html,body{margin:0;background:#e9ecef;color:var(--ink);font-family:'Atkinson Hyp
 .xpplot .g line{stroke:#d5dade;stroke-width:.8}.xpplot .ax line{stroke:#1b1f23;stroke-width:1.6}.xpplot .ln{stroke:#1b1f23;stroke-width:3;stroke-linecap:round}.xpplot .ln.faint{stroke:#9aa3ab;stroke-width:2;stroke-dasharray:5 4}
 .xpplot .lb text{font:600 9px 'IBM Plex Mono';fill:#59626b;text-anchor:middle}.xpplot .lb text.r{text-anchor:end}
 .xpplot .lt text{font:700 17px 'IBM Plex Mono',monospace;fill:#1b1f23;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.hgrid svg{width:400px;height:400px}.hgrid .xpplot .lt text{font-size:14px;stroke-width:4px}
 .xpplot .lb.edge text{font:700 13px 'IBM Plex Mono';fill:#0e6b70}
 .row.exitg svg{width:150px;height:150px}
 /* role cards */
@@ -89,15 +90,17 @@ table.match td,table.match th{border:1.5px solid var(--ink);text-align:center;he
   var DOCS = [['roles', 'Role cards'], ['envelope-a', 'Envelope A'], ['envelope-b', 'Envelope B'], ['envelope-c', 'Envelope C'], ['decision', 'Decision Cards'], ['exit', 'Shift Report'], ['exit-key', 'Shift Report key'], ['scaffold', 'Scaffolds'], ['labels', 'Envelope labels']];
   X.load(X.param('x', 'ns-01'), function (E) {
     if (!E) { app.innerHTML = '<p>That experience is not here.</p>'; return; }
-    var d = X.param('d', ''), q = '?x=' + E.id + '&d=';
+    var d = X.param('d', ''), q = '?x=' + E.id + '&d=', own = E.printables && E.printables.length;
+    if (own) DOCS = E.printables.map(function (p) { return [p.id, p.name]; });
     document.title = (d ? (DOCS.filter(function (x) { return x[0] === d; })[0] || [0, d])[1] + ' · ' : '') + E.series + ' ' + E.episode + ': ' + E.title;
     bar.innerHTML = '<b>' + esc(E.series + ' ' + E.episode + ': ' + E.title) + '</b><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="../director.html?x=' + E.id + '">Director</a><a href="../experience-guide.html?x=' + E.id + '">Guide</a>' +
-      DOCS.concat([['all', 'Everything for one crew']]).map(function (x) { return '<a href="' + q + x[0] + '"' + (x[0] === d ? ' class="on"' : '') + '>' + esc(x[1]) + '</a>'; }).join('');
+      DOCS.concat(own ? [] : [['all', 'Everything for one crew']]).map(function (x) { return '<a href="' + q + x[0] + '"' + (x[0] === d ? ' class="on"' : '') + '>' + esc(x[1]) + '</a>'; }).join('');
     var R = {
-      roles: roles, 'envelope-a': envA, 'envelope-b': envB, 'envelope-c': envC, decision: decision, exit: function () { return exit(false); }, 'exit-key': function () { return exit(true); }, scaffold: scaffold, labels: labels
+      roles: roles, 'envelope-a': envA, 'envelope-b': envB, 'envelope-c': envC, decision: decision, exit: function () { return exit(false); }, 'exit-key': function () { return exit(true); }, scaffold: scaffold, labels: labels,
+      halfsheet: function () { return half(false); }, 'halfsheet-key': function () { return half(true); }
     };
     if (!d) { app.innerHTML = '<div class="idx"><h2>Print materials</h2><p>Choose a document above, or print <b>Everything for one crew</b> and copy it per crew. Decision Cards and Shift Reports are one per student.</p><ul>' + DOCS.map(function (x) { return '<li><a href="' + q + x[0] + '">' + esc(x[1]) + '</a></li>'; }).join('') + '</ul></div>'; return; }
-    var list = d === 'all' ? ['labels', 'roles', 'envelope-a', 'envelope-b', 'envelope-c', 'decision', 'exit', 'scaffold'] : [d];
+    var list = d === 'all' && own ? DOCS.map(function (x) { return x[0]; }) : d === 'all' ? ['labels', 'roles', 'envelope-a', 'envelope-b', 'envelope-c', 'decision', 'exit', 'scaffold'] : [d];
     app.innerHTML = list.map(function (k) { return R[k] ? R[k]() : ''; }).join('');
 
     function sheet(inner, cls) { return '<div class="sheet ' + (cls || '') + '">' + inner + '</div>'; }
@@ -152,6 +155,22 @@ table.match td,table.match th{border:1.5px solid var(--ink);text-align:center;he
     function scaffold() {
       var one = '<div class="strip"><div><h3>Dial Cheat Strip</h3><p><b>y = m x + b</b></p><p>↕️ <b>b</b> (SLIDE): where the line crosses the up-and-down axis, at (0, b).</p><p>↗️ <b>m</b> (TILT): for 1 step right, go up m steps. Minus m: go down.</p><p>Change <b>b</b>: the line slides, same steepness. Change <b>m</b>: it turns around (0, b).</p></div>' + graph([[2, 1], { L: [2, -2], cls: 'faint' }], { unit: 13 }) + '</div>';
       return sheet(one + one + one + one);
+    }
+    // the warm-up's one handout: a half-sheet per student with the Screen Grid (2 per page, no cutting needed)
+    function half(key) {
+      var G = E.grid, letters = X.grid(G), fill = function (t) { return key ? '<span class="ans">' + t + '</span>' : '<span style="display:inline-block;width:150px;border-bottom:1.3px solid #1b1f23"></span>'; };
+      var plot = X.plot({ size: G.size, unit: 29, pad: 22, letters: letters, edge: true, lines: key ? [{ L: G.answer.line }] : [] });
+      var one = '<div class="half" style="padding:18px 34px"><div class="hh"><div><div class="kick">' + esc(E.series) + ' · Episode ' + E.episode + (key ? ' · KEY' : '') + '</div><div class="ht">The Last Line</div></div><div class="nm">Name <i></i></div></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 400px;gap:14px;align-items:start"><div>' +
+        '<p class="q"><b>Start:</b> y = ½x − 2</p>' +
+        '<p class="q"><b>STEP 1</b> · slide it up 5</p><p class="q">y = ' + fill('½x + 3') + '</p>' +
+        '<p class="q" style="margin-top:12px"><b>STEP 2</b> · make it twice as steep</p><p class="q">y = ' + fill('x + 3') + '</p>' +
+        '<div class="box" style="font-size:13px;line-height:1.45;margin-top:12px"><b>Remember</b><br><b>b</b> = where the line crosses the up-and-down axis.<br><b>m</b> = go up m for every 1 step right.</div>' +
+        '<p class="q" style="margin-top:12px"><b>Draw</b> your STEP 2 line on the grid. Read the letters it passes through, left to right.</p>' +
+        '<p class="q" style="font:700 17px IBM Plex Mono;margin-top:10px">' + (key ? '<span class="ans" style="font-size:24px">' + G.answer.text + '</span>' : '_ _ _ _ _ _ _ _ _ _ _') + '</p>' +
+        (key ? '<p class="q" style="font-size:12px">Wrong words: ' + G.plant.map(function (p) { return '<b>' + p.text + '</b> (' + esc(p.why) + ')'; }).join('; ') + '</p>' : '') +
+        '</div><div class="hgrid">' + plot + '</div></div></div>';
+      return sheet(one + (key ? '' : one));
     }
     function labels() {
       return sheet(['A', 'B', 'C'].map(function (L) { return '<div class="label"><div class="t">' + esc(E.series) + ' · Envelope</div><div class="L">' + L + '</div><div class="w">DO NOT OPEN UNTIL THE MACHINE SAYS</div><div class="t" style="font-size:12px">Crew: ____________________</div></div>'; }).join(''));
