@@ -125,7 +125,7 @@
         svg.appendChild(poly);
         if (flat && lab !== 'none') {
           var mx = o.s.reduce(function (z, p) { return z + p[0]; }, 0) / o.s.length, my = o.s.reduce(function (z, p) { return z + p[1]; }, 0) / o.s.length;
-          if (fc.tri) { mx = (o.s[0][0] + o.s[1][0] + o.s[2][0]) / 3 + 6; my = (o.s[0][1] + o.s[1][1] + o.s[2][1]) / 3; }
+          if (fc.tri) { mx = (o.s[0][0] + o.s[1][0] + o.s[2][0]) / 3 - 6; my = (o.s[0][1] + o.s[1][1] + o.s[2][1]) / 3; }
           var big = Math.min(fc.d[0], fc.d[1]) * k;
           if (lab === 'dims' || (count && st.on[i])) {
             var txt = count && st.on[i] ? String(area(fc)) : fc.tri ? 'legs ' + fc.d[0] + ', ' + fc.d[1] : fc.d[0] + ' × ' + fc.d[1];
