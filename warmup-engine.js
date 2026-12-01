@@ -54,7 +54,7 @@
 
   /* ---------------- progress ---------------- */
   var P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} };
-  var LASTP = null;   // the problem on screen (for scripted tests)
+  var LASTP = null, LASTSTEPS = null;   // the problem and the guided steps on screen (for scripted tests)
   var OWNER = SFA.store.get('sync.sid', null);
   function st(id) { return P.t[id] || (P.t[id] = { started: 0, notes: 0, g: 0, gd: 0, h: [], s: 0, dev: 0, need: 0, n: 0, rv: 0, dk: {} }); }
   function lvl(id) {
@@ -186,7 +186,7 @@
           if (!ok) { // second miss: fill it in, with the reason, and carry on
             if (b.type === 'type') w.ins.forEach(function (x, k) { x.value = b.ans[k]; });
             if (b.type === 'choose') w.set(b.ans);
-            if (b.type === 'manip' && mp.set) { var a = String(b.ans).match(/(\d+) by (\d+)/); if (a) mp.set({ l: +a[1], w: +a[2] }); }
+            if (b.type === 'manip') { if (b.fill) b.fill(mp); else if (mp.set) { var a = String(b.ans).match(/(\d+) by (\d+)/); if (a) mp.set({ l: +a[1], w: +a[2] }); } }
           }
           if (w && w.lock) w.lock(); if (w && w.ins) w.ins.forEach(function (x) { x.disabled = true; }); if (mp) mp.lock();
           chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
@@ -277,7 +277,7 @@
     var list = el('div', { 'class': 'steps' }); card.appendChild(list); host.appendChild(card);
     // decide steps fade: a "what do you do next?" the student has got right twice is skipped (its reason still shows)
     var steps = p.steps.filter(function (s) { return !(s.kind === 'decide' && s.key && (t.dk[s.key] || 0) >= 2 && t.gd > 0); });
-    var faded = p.steps.length - steps.length;
+    var faded = p.steps.length - steps.length; LASTSTEPS = steps;
     if (faded) card.insertBefore(html('p', 'wu-fade', '⏩ You know what to do first now, so ' + (faded === 1 ? 'one "what next?" step is' : faded + ' "what next?" steps are') + ' skipped.'), list);
     (function stepAt(i) {
       if (i >= steps.length) return finish();
@@ -339,5 +339,5 @@
   }
 
   draw();
-  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; } };   // for testing
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); } };   // for testing
 })();
