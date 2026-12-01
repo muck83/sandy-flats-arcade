@@ -85,3 +85,4 @@
 .wu-offer b{font-size:17px}
 .wu-offer.rec{border-color:var(--marquee);box-shadow:0 0 0 2px rgba(255,201,74,.25)}
 .wu-forcenote{background:#2B2412;border-left:4px solid var(--marquee);border-radius:10px;padding:8px 12px}
+.wu-mcq .wu-q{margin:10px 0 2px;font-weight:600}

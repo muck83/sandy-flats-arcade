@@ -103,7 +103,7 @@
           });
         }
         svg.appendChild(c);
-        svg.appendChild(sv('text', { 'class': 'pg-ptl', x: PX(p[0]) + (p[0] > xmax * 0.7 ? -12 : 12), y: PY(p[1]) + (p[1] > ymax * 0.85 ? 20 : -10), 'text-anchor': p[0] > xmax * 0.7 ? 'end' : 'start' }, 'P(' + nm(p[0]) + ', ' + nm(p[1]) + ')'));
+        var pl = p[0] >= 2; svg.appendChild(sv('text', { 'class': 'pg-ptl', x: PX(p[0]) + (pl ? -13 : 13), y: PY(p[1]) + (pl ? (p[1] > ymax * 0.9 ? 22 : -10) : 20), 'text-anchor': pl ? 'end' : 'start' }, 'P(' + nm(p[0]) + ', ' + nm(p[1]) + ')'));
       }
       svg.setAttribute('aria-label', 'Graph, ' + (cfg.xl || 'x') + ' from 0 to ' + xmax + ', ' + (cfg.yl || 'y') + ' from 0 to ' + ymax + '.' + (p ? ' A line from the origin through P(' + nm(p[0]) + ', ' + nm(p[1]) + ').' : '') +
         (cfg.pts || []).map(function (q) { return ' Point ' + (q.lab || '(' + q.x + ', ' + q.y + ')') + '.'; }).join(''));

@@ -195,10 +195,10 @@
   // one step: mc (choices) or num (one or more boxes, with a label and a unit)
   function stepWidget(s) {
     // a wrong choice can name its mistake: trap { choice: i, say } (or a list of them)
-    if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); },
+    if (s.type === 'mc') { var c = choiceRow(s.choices, !s.raw); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); },
       wrong: function (v) { var ts = s.trap ? (Array.isArray(s.trap) ? s.trap : [s.trap]) : []; for (var i = 0; i < ts.length; i++) if (ts[i].choice === v) return ts[i].say; return null; } }; }
     var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': String(s.lab || 'Answer').replace(/<[^>]+>/g, '') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
-    var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
+    var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', s.raw ? s.lab : mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
@@ -337,7 +337,7 @@
   // On-your-own style: only the final answer boxes, one check, then the full solution
   function finalOnly(card, D, p, after) {
     var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
-    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w) { return w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
+    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
     card.appendChild(box); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
     ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
     setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
