@@ -235,10 +235,11 @@
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
   }
   // a number as the student would write it: whole, a short decimal, or a fraction (0.0625 shows as 1/16)
-  function numText(x) {
+  // frac: show a non-whole number as a fraction even when it has a short decimal (slopes: 9/2, not 4.5)
+  function numText(x, frac) {
     if (Number.isInteger(x)) return x < 0 ? '−' + (-x) : String(x);
     var sgn = x < 0 ? '−' : '', a = Math.abs(x);
-    if (Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return sgn + String(+a.toFixed(3));   // 2.5, 0.75, 0.125 stay decimals
+    if (!frac && Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return sgn + String(+a.toFixed(3));   // 2.5, 0.75, 0.125 stay decimals
     for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
     return sgn + String(+a.toFixed(4));
   }
@@ -246,7 +247,7 @@
   function fmtAns(x) { return typeof x === 'number' ? numText(x) : String(x == null ? '' : x).replace(/^-/, '−'); }
   function ansText(s) {
     if (s.show) return s.show; if (s.type === 'mc') return mathify(s.choices[s.ans]);
-    var t = s.ans.map(numText).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
+    var t = s.ans.map(function (x) { return numText(x, s.frac); }).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
     return t + (s.unit ? (/^[°%]/.test(s.unit) ? '' : ' ') + s.unit : '');
   }
 
@@ -442,7 +443,7 @@
     if (!p) { host.appendChild(html('p', 'muted', 'Couldn\'t make a problem. Reload the page.')); return; }
     var card = el('section', { 'class': 'card' }, [html('h3', '', '🪜 Guided practice' + (level === 3 ? ' · stretch' : '')), html('p', 'muted', t.need ? 'One guided problem to practise the steps, then back to On your own.' : 'One decision at a time. A hint comes after a first miss; "Show me" after a second. After every step you see why.'), html('p', 'wu-prob', p.q)]);
     // wide screens: the diagram stays on the left while the steps run down the right, so nothing scrolls away
-    var f = fig(D, p.fig), list = el('div', { 'class': 'steps' }), split = el('div', { 'class': 'wu-split' + (f ? '' : ' nofig') }, [f ? el('div', { 'class': 'wu-figcol' }, [f]) : null, list]);
+    var f = fig(D, p.fig), list = el('div', { 'class': 'steps' }), split = el('div', { 'class': 'wu-split' + (f ? (p.fig && p.fig.wide ? ' nofig' : '') : ' nofig') }, [f ? el('div', { 'class': 'wu-figcol' }, [f]) : null, list]);
     card.appendChild(split);
     var gp = progressBar('🪜 Guided practice · problem ' + Math.min((t.gd || 0) + 1, t.need ? (t.gd || 0) + 1 : 2) + (t.need ? '' : ' of 2'), 1);
     host.appendChild(gp.node); host.appendChild(card);
