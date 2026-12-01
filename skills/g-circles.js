@@ -62,7 +62,7 @@
     var svg = sv('svg', { 'class': 'gci-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var read = document.createElement('div'); read.className = 'gci-read'; read.setAttribute('aria-live', 'polite');
     function T(x, y, s, cls, anchor) {
-      var t = sv('text', { 'class': 'gci-t ' + (cls || ''), x: x, y: y }); if (anchor) t.setAttribute('text-anchor', anchor);
+      var t = sv('text', { 'class': 'gci-t ' + (cls || ''), x: x, y: y }); if (anchor) t.style.textAnchor = anchor;
       String(s).split(/\*([^*]+)\*/).forEach(function (p, i) { if (!p) return; if (i % 2) t.appendChild(sv('tspan', { 'class': 'gci-it' }, p)); else t.appendChild(document.createTextNode(p)); });
       svg.appendChild(t); return t;
     }
@@ -90,7 +90,7 @@
           svg.appendChild(sv('circle', { 'class': 'gci-dot', cx: cx, cy: cy, r: 4 }));
           if (cfg.inside) T(cx, cy + Math.min(46, RP * 0.5), cfg.inside);
           desc = 'A circle with its ' + (st.show === 'd' ? 'diameter' : 'radius') + ' drawn, labelled ' + lab.replace(/\*/g, '') + '.';
-          rd = 'Radius <b class="r">' + st.r + u + '</b> · diameter <b class="d">' + 2 * st.r + u + '</b>. The diameter is two radii end to end, through the centre.';
+          rd = st.show === 'd' ? 'Showing the <b class="d">diameter</b>: ' + v('d') + ' = ' + 2 * st.r + u + '. It is two radii end to end, through the centre.' : 'Showing the <b class="r">radius</b>: ' + v('r') + ' = ' + st.r + u + ', from the centre to the edge.';
         }
       } else if (mode === 'roll') {
         var GY = 205, D = 100, RR = D / 2, x0 = 62, s = Math.PI * D * st.roll, ccx = x0 + s, ccy = GY - RR;

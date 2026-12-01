@@ -206,6 +206,7 @@
     return level === 1 ? { A: [1, 2], B: [7, 10], T: [6, 8, 10] } : { A: [-3, 2], B: [5, -4], T: [8, 6, 10] };
   }
   function gen(level, R) {
+    R.f();   // the first draw of a freshly seeded generator can be small; skip it so every problem type comes up
     if (level < 3) {
       var o = twoPoints(R, level), A = o.A, B = o.B, run = Math.abs(B[0] - A[0]), rise = Math.abs(B[1] - A[1]), d = o.T[2];
       return {
@@ -254,7 +255,7 @@
         why: eq(nm + ' = ' + root(l.dx * l.dx + ' + ' + l.dy * l.dy)) + eq(nm + ' = ' + root(l.d * l.d)) + eq(nm + ' = ' + l.d + ' units'),
         trap: [{ v: [l.dx + l.dy], say: 'That adds the run and the rise. Use the Pythagorean theorem.' }, { v: [l.d * l.d], say: 'That is the square of the length. Take the square root.' }] });
     });
-    steps.push({ kind: 'do', type: 'num', final: 1, q: 'Perimeter = ' + L[0].d + ' + ' + L[1].d + ' + ' + L[2].d + ' = ?', ownq: 'Perimeter of △ABC', lab: 'Perimeter =', unit: 'units', ans: [per], hint: 'Add the three side lengths.',
+    steps.push({ kind: 'do', type: 'num', final: 1, q: 'Perimeter = ' + L[0].d + ' + ' + L[1].d + ' + ' + L[2].d + ' = ?', lab: 'Perimeter =', unit: 'units', ans: [per], hint: 'Add the three side lengths.',
       why: eq('Perimeter = AB + BC + AC') + eq('Perimeter = ' + L[0].d + ' + ' + L[1].d + ' + ' + L[2].d) + eq('Perimeter = ' + per + ' units'),
       trap: { v: [L[0].dx + L[0].dy + L[1].dx + L[1].dy + L[2].dx + L[2].dy], say: 'That adds runs and rises. Each slanted side needs the Pythagorean theorem.' } });
     return {
@@ -268,9 +269,12 @@
     };
   }
 
+  // a finished step shows its reason in a wrapping flex row, so each reason is kept as one piece (text and math together)
+  var oneWhy = function (h) { return '<span class="sk-why">' + h + '</span>'; };
+  function wrapGen(level, R) { var p = gen(level, R); if (p) p.steps.forEach(function (s) { s.why = oneWhy(s.why || ''); }); return p; }
   SK[ID] = {
     id: ID, area: 'G', name: 'Distance between two points', full: 'Distance between two points on the coordinate plane',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapGen,
     hook: {
       q: 'A drone flies straight from A to B. A walker goes 6 blocks east, then 8 blocks north, to get to the same place. How far does the drone fly?',
       fig: { manip: { a: [-4, -4], b: [2, 4], legs: true, dLab: '?', noRead: true } },
@@ -319,5 +323,6 @@
     w[3] = eq(sq(v('d')) + ' = 36 + 64') + eq(sq(v('d')) + ' = 100');
     w[4] = eq(v('d') + ' = ' + root('100')) + eq(v('d') + ' = 10 units') + 'Check: run + rise = 14 is longer, as the walk along the grid should be.';
   })();
+  SK[ID].example.whys = SK[ID].example.whys.map(oneWhy);
   css();
 })();

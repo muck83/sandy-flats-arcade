@@ -56,7 +56,7 @@
     var svg = sv('svg', { 'class': 'gpy-svg', viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
     var read = document.createElement('div'); read.className = 'gpy-read'; read.setAttribute('aria-live', 'polite');
     function T(x, y, s, cls, anchor) {
-      var t = sv('text', { 'class': 'gpy-t ' + (cls || ''), x: x, y: y }); if (anchor) t.setAttribute('text-anchor', anchor);
+      var t = sv('text', { 'class': 'gpy-t ' + (cls || ''), x: x, y: y }); if (anchor) t.style.textAnchor = anchor;
       String(s).split(/\*([^*]+)\*/).forEach(function (p, i) { if (!p) return; if (i % 2) t.appendChild(sv('tspan', { 'class': 'gpy-it' }, p)); else t.appendChild(document.createTextNode(p)); });
       svg.appendChild(t); return t;
     }
@@ -101,10 +101,10 @@
         var q = Math.min(14, u * 0.6); svg.appendChild(sv('path', { 'class': 'gpy-sqm', d: 'M' + (O[0] + q) + ' ' + O[1] + ' L' + (O[0] + q) + ' ' + (O[1] - q) + ' L' + O[0] + ' ' + (O[1] - q) }));
         var la = lab('a', String(a)), lb = lab('b', String(b)), lc = lab('c', fmt(c));
         if (sqs) {   // labels inside the triangle, next to each side
-          var ins = Math.min(a, b) * u > 70;
-          if (la) T(ins ? O[0] + 14 : O[0] - 14, (O[1] + A[1]) / 2, la, 'a', ins ? 'start' : 'end');
-          if (lb) T((O[0] + B[0]) / 2, ins ? O[1] - 14 : O[1] + 16, lb, 'b');
-          if (lc) { var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; T(mx - 16 * a / c, my + 16 * b / c, lc, 'c', 'end'); }
+          // side lengths sit just inside each side's own square, next to the side
+          if (la) T(O[0] - 8, (O[1] + A[1]) / 2, la, 'a', 'end');
+          if (lb) T((O[0] + B[0]) / 2, O[1] + 14, lb, 'b');
+          if (lc) { var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; T(mx + 14 * a / c, my - 14 * b / c, lc, 'c'); }
         } else {
           if (la) T(O[0] - 12, (O[1] + A[1]) / 2, la, 'a', 'end');
           if (lb) T((O[0] + B[0]) / 2, O[1] + 20, lb, 'b');
@@ -328,7 +328,7 @@
         keep: 'Trap: only add when finding the hypotenuse. For a leg, subtract.' },
       { text: 'In a box, the <b>floor diagonal</b> and the <b>height</b> make a right triangle whose hypotenuse is the <b>box diagonal</b>. Switch both on, then use the theorem twice for a 3 by 4 by 12 box.',
         manip: { mode: 'box', l: 4, w: 3, h: 12, btns: true },
-        blank: { type: 'type', text: 'Floor diagonal = √(3' + SQ + ' + 4' + SQ + ') = {{0}}. Box diagonal = √({{0}}' + SQ + ' + 12' + SQ + ') = {{1}}', ans: [5, 13], no: '9 + 16 = 25, √25 = 5. Then 25 + 144 = 169, √169 = 13.' },
+        blank: { type: 'type', text: 'Floor diagonal = √(3' + SQ + ' + 4' + SQ + ') = {{0}}. Box diagonal = √(floor diagonal' + SQ + ' + 12' + SQ + ') = {{1}}', ans: [5, 13], no: '9 + 16 = 25, √25 = 5. Then 25 + 144 = 169, √169 = 13.' },
         keep: '3-D: the theorem twice. 3 × 4 × 12 box: floor diagonal {{0}}, box diagonal {{1}}.' },
       { text: 'It also works backwards: if ' + v('a') + SQ + ' + ' + v('b') + SQ + ' = ' + v('c') + SQ + ', the triangle is right. Sides 5, 12, 13: 25 + 144 = 169 = 13' + SQ + '. The triangle is…',
         blank: { type: 'choose', choices: ['a right triangle', 'not a right triangle', 'impossible to tell'], ans: 0, no: 'The two smaller squares add up to exactly the biggest square, so it is right.' },

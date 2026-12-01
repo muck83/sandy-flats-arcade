@@ -237,6 +237,7 @@
       hint: 'Is each angle between the parallel lines? Are they on the same side of the transversal?', why: say };
   }
   function gen(level, R) {
+    R.f();   // the first draw of a freshly seeded generator can be small; skip it so every problem type comes up
     var t, g, val, a, b, c;
     if (level === 1 && R.f() < .5) {   // the third angle of a triangle
       var T = triangle(R, 25); a = T[0]; b = T[1]; c = T[2];
@@ -245,7 +246,7 @@
         fig: { manip: { mode: 'tri', ang: [a, b], labs: { A: a + '°', B: b + '°', C: '?' }, noRead: true } },
         steps: [sumDecide(),
           { kind: 'do', type: 'num', q: '∠A + ∠B = ' + a + '° + ' + b + '° = ?', lab: '∠A + ∠B =', unit: '°', ans: [a + b], hint: 'Add the two angles you know.', why: eq('∠A + ∠B = ' + a + '° + ' + b + '°') + eq('∠A + ∠B = ' + (a + b) + '°'), raw: true },
-          { kind: 'do', type: 'num', final: 1, q: '∠C = 180° − ' + (a + b) + '° = ?', ownq: '∠C', lab: '∠C =', unit: '°', ans: [c], hint: 'What is left of 180° after the two angles you know?', raw: true,
+          { kind: 'do', type: 'num', final: 1, q: '∠C = 180° − ' + (a + b) + '° = ?', lab: '∠C =', unit: '°', ans: [c], hint: 'What is left of 180° after the two angles you know?', raw: true,
             why: eq('∠C = 180° − ' + (a + b) + '°') + eq('∠C = ' + c + '°') + 'Check: ' + a + ' + ' + b + ' + ' + c + ' = 180 ✓',
             trap: [{ v: [360 - a - b], say: 'A triangle’s angles add to 180°, not 360°.' }, { v: [a + b], say: 'That is the two known angles together. Subtract it from 180°.' }] }],
         verify: function () { return a + b + c === 180 && Math.abs(180 - a - b - c) < 1e-9 && c > 0; }
@@ -274,13 +275,13 @@
         q: 'Lines ℓ and ' + v('m') + ' are parallel. ' + ANG[g] + ' = ' + val + '°. Find ' + ANG[alt] + ' and ' + ANG[same] + '.',
         fig: { manip: { mode: 'par', t: t, marks: [g], noRead: true } },
         steps: [parRel(g, alt, 0),
-          { kind: 'do', type: 'num', final: 1, q: 'Alternate interior angles are equal. ' + ANG[alt] + ' = ?', ownq: ANG[alt], lab: ANG[alt] + ' =', unit: '°', ans: [val], hint: 'Alternate interior angles on parallel lines match.', raw: true,
+          { kind: 'do', type: 'num', final: 1, q: 'Alternate interior angles are equal. ' + ANG[alt] + ' = ?', lab: ANG[alt] + ' =', unit: '°', ans: [val], hint: 'Alternate interior angles on parallel lines match.', raw: true,
             why: eq(ANG[alt] + ' = ' + ANG[g]) + eq(ANG[alt] + ' = ' + val + '°'), trap: { v: [180 - val], say: 'Alternate interior angles are equal, not supplementary.' } },
           parRel(g, same, 2),
           { kind: 'decide', key: 'same-supp', type: 'mc', q: 'So what is true about ' + ANG[g] + ' and ' + ANG[same] + '?', choices: ['They add to 180°', 'They are equal', 'They add to 90°'], ans: 0, raw: true,
             trap: [{ choice: 1, say: 'Same-side interior angles are not equal (unless both are 90°). One is acute and one is obtuse here.' }, { choice: 2, say: '90° would need a right angle. Same-side interior angles together make a straight angle.' }],
             hint: ANG[same] + ' sits on a straight line next to an angle equal to ' + ANG[g] + '.', why: 'Same-side interior angles are supplementary: ' + ANG[g] + ' + ' + ANG[same] + ' = 180°.' },
-          { kind: 'do', type: 'num', final: 1, q: ANG[same] + ' = 180° − ' + val + '° = ?', ownq: ANG[same], lab: ANG[same] + ' =', unit: '°', ans: [180 - val], hint: 'Subtract from 180°.', raw: true,
+          { kind: 'do', type: 'num', final: 1, q: ANG[same] + ' = 180° − ' + val + '° = ?', lab: ANG[same] + ' =', unit: '°', ans: [180 - val], hint: 'Subtract from 180°.', raw: true,
             why: eq(ANG[same] + ' = 180° − ' + val + '°') + eq(ANG[same] + ' = ' + (180 - val) + '°') + 'Check: ' + val + ' + ' + (180 - val) + ' = 180 ✓', trap: { v: [val], say: 'Same-side interior angles add to 180°; they are not equal.' } }],
         verify: function () { return parVal(alt, t) === val && parVal(same, t) + val === 180 && ALT[alt] === g && SAME[same] === g; }
       };
@@ -294,12 +295,12 @@
           { kind: 'decide', key: 'ext-rule', type: 'mc', q: 'How is the exterior angle ∠CBD related to ∠A and ∠C?', choices: ['It equals ∠A + ∠C', 'It equals 180° − ∠A', 'It equals ∠A − ∠C'], ans: 0, raw: true,
             trap: [{ choice: 1, say: '180° − ∠A would leave out ∠C. The exterior angle equals both remote interior angles added.' }, { choice: 2, say: 'Angles at B don’t come from a difference. Use the angle sum of the triangle.' }],
             hint: 'The exterior angle and ∠ABC make 180°. So do ∠A + ∠C and ∠ABC.', why: 'Exterior angle = the sum of the two remote interior angles: ∠CBD = ∠A + ∠C.' },
-          { kind: 'do', type: 'num', final: 1, q: '∠CBD = ' + a + '° + ' + c + '° = ?', ownq: '∠CBD', lab: '∠CBD =', unit: '°', ans: [ex], hint: 'Add the two remote interior angles.', raw: true,
+          { kind: 'do', type: 'num', final: 1, q: '∠CBD = ' + a + '° + ' + c + '° = ?', lab: '∠CBD =', unit: '°', ans: [ex], hint: 'Add the two remote interior angles.', raw: true,
             why: eq('∠CBD = ' + a + '° + ' + c + '°') + eq('∠CBD = ' + ex + '°'), trap: [{ v: [180 - a, 180 - c], say: 'That is 180° minus only one remote angle. Add both remote angles.' }, { v: [180 - ex], say: 'That is ∠ABC, the interior angle at B. The exterior angle is outside the triangle.' }] },
           { kind: 'decide', key: 'ext-line', type: 'mc', q: 'How do you find ∠ABC now?', choices: ['∠ABC = 180° − ∠CBD (they make a straight line)', '∠ABC = ∠CBD (vertical angles)', '∠ABC = 360° − ∠CBD'], ans: 0, raw: true,
             trap: [{ choice: 1, say: 'They are side by side on line AD, not opposite each other.' }, { choice: 2, say: 'A straight line is 180°, not 360°.' }],
             hint: 'A, B and D are on one straight line.', why: '∠ABC and ∠CBD form a straight angle: they add to 180°.' },
-          { kind: 'do', type: 'num', final: 1, q: '∠ABC = 180° − ' + ex + '° = ?', ownq: '∠ABC', lab: '∠ABC =', unit: '°', ans: [b], hint: 'Subtract from 180°.', raw: true,
+          { kind: 'do', type: 'num', final: 1, q: '∠ABC = 180° − ' + ex + '° = ?', lab: '∠ABC =', unit: '°', ans: [b], hint: 'Subtract from 180°.', raw: true,
             why: eq('∠ABC = 180° − ' + ex + '°') + eq('∠ABC = ' + b + '°') + 'Check: ' + a + ' + ' + b + ' + ' + c + ' = 180 ✓', trap: { v: [ex], say: 'That is the exterior angle. ∠ABC is the angle inside the triangle.' } }],
         verify: function () { return a + b + c === 180 && 180 - b === ex; }
       };
@@ -324,10 +325,10 @@
         { kind: 'decide', key: 'ext-solve', type: 'mc', q: lin(p + r, q + s) + ' = ' + eE + '. What next?', choices: ['Subtract ' + (p + r === 1 ? '' : p + r) + X + ' from both sides', 'Add ' + (p + r === 1 ? '' : p + r) + X + ' to both sides', 'Divide only the left side by ' + (p + r)], ans: 0, raw: true,
           trap: [{ choice: 1, say: 'Adding makes more ' + X + '-terms on both sides. Subtract to collect them on one side.' }, { choice: 2, say: 'Whatever you do, do it to both sides.' }],
           hint: 'Get the ' + X + '-terms on one side.', why: 'Collect the ' + X + '-terms on the right, where there are more of them.' },
-        { kind: 'do', type: 'num', final: 1, q: 'Solve for ' + X + '.', ownq: X, lab: X + ' =', ans: [x], hint: (q + s) + ' − ' + (w < 0 ? '(' + fm(w) + ')' : w) + ' = ' + dd + X + '. Then divide by ' + dd + '.', raw: true,
+        { kind: 'do', type: 'num', final: 1, q: 'Solve for ' + X + '.', lab: X + ' =', ans: [x], hint: (q + s) + ' − ' + (w < 0 ? '(' + fm(w) + ')' : w) + ' = ' + dd + X + '. Then divide by ' + dd + '.', raw: true,
           why: eq(fm(q + s) + ' = ' + (dd === 1 ? '' : dd) + X + (w > 0 ? ' + ' + w : ' − ' + (-w))) + eq(fm(q + s - w) + ' = ' + (dd === 1 ? '' : dd) + X) + eq(X + ' = ' + x),
           trap: { v: [(q + s + w) / dd, (q + s - w) / (u + p + r)].filter(function (z) { return z !== x; }), say: 'Check the signs when you move a term: do the same thing to both sides.' } },
-        { kind: 'do', type: 'num', final: 1, q: '∠CBD = ' + u + '(' + x + ') ' + (w > 0 ? '+ ' + w : '− ' + (-w)) + ' = ?', ownq: '∠CBD', lab: '∠CBD =', unit: '°', ans: [E3], hint: 'Put ' + X + ' = ' + x + ' into (' + eE + ').', raw: true,
+        { kind: 'do', type: 'num', final: 1, q: '∠CBD = ' + u + '(' + x + ') ' + (w > 0 ? '+ ' + w : '− ' + (-w)) + ' = ?', lab: '∠CBD =', unit: '°', ans: [E3], hint: 'Put ' + X + ' = ' + x + ' into (' + eE + ').', raw: true,
           why: eq('∠CBD = ' + u + '(' + x + ') ' + (w > 0 ? '+ ' + w : '− ' + (-w))) + eq('∠CBD = ' + E3 + '°') + 'Check: ∠A = ' + A3 + '°, ∠C = ' + C3 + '°, and ' + A3 + ' + ' + C3 + ' = ' + E3 + ' ✓',
           trap: [{ v: [x], say: 'That is ' + X + '. Substitute it to get the angle.' }, { v: [180 - E3], say: 'That is ∠ABC. The question asks for the exterior angle.' }] }],
       verify: function () { return (w - q - s) / (p + r - u) === x && A3 + C3 === E3 && A3 > 0 && C3 > 0 && A3 + C3 < 180; }
@@ -335,9 +336,12 @@
   }
 
   var tearNote = { mode: 'tri', v: [[70, 220], [330, 220], [150, 70]], drag: true, tear: true };
+  // a finished step shows its reason in a wrapping flex row, so each reason is kept as one piece (text and math together)
+  var oneWhy = function (h) { return '<span class="sk-why">' + h + '</span>'; };
+  function wrapGen(level, R) { var p = gen(level, R); if (p) p.steps.forEach(function (s) { s.why = oneWhy(s.why || ''); }); return p; }
   SK[ID] = {
     id: ID, area: 'G', name: 'Triangle angles and parallel lines', full: 'Triangle angle sum, exterior angles and parallel lines',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapGen,
     hook: {
       q: 'Cut any triangle out of paper. Tear off its three corners and put them together, point to point. What do the three corners make?',
       fig: { manip: { mode: 'tri', ang: [50, 72], labs: { A: '', B: '', C: '' }, noRead: true } },
@@ -389,5 +393,6 @@
     w[3] = 'Same-side interior angles add to 180°.' + eq('∠3 = 180° − 124°') + eq('∠3 = 56°');
     w[4] = eq('∠3 + ∠4 = 56° + 124°') + eq('∠3 + ∠4 = 180°') + 'They sit on a straight line at the top crossing, so 180° checks out ✓';
   })();
+  SK[ID].example.whys = SK[ID].example.whys.map(oneWhy);
   css();
 })();

@@ -206,9 +206,10 @@
   function seqStep(o, pre, target, final) {
     return { kind: 'do', type: 'mc', final: final ? 1 : 0, q: 'Which sequence maps △ABC onto △A′B′C′?', choices: o.choices, ans: o.ans, raw: true,
       hint: 'Try each move on one corner, A. Where does A land? Then check B. (You can test moves on the plane above.)',
-      why: seqText(o.seqs[o.ans]) + '.' + eq(pre.map(function (p, i) { return ['A', 'B', 'C'][i] + pt(p); }).join(', ') + ' → ' + target.map(function (p, i) { return ['A', 'B', 'C'][i] + '′' + pt(p); }).join(', ')) };
+      why: seqText(o.seqs[o.ans]) + '.' + pre.map(function (p, i) { var n = ['A', 'B', 'C'][i]; return eq(n + pt(p) + ' → ' + n + '′' + pt(target[i])); }).join('') };
   }
   function gen(level, R) {
+    R.f();   // the first draw of a freshly seeded generator can be small; skip it so every problem type comes up
     var pre, seq, target, t, k, o, cands;
     if (level === 1) {
       var kind = R.pick(['tr', 'rx', 'ry', 'r90', 'r270', 'r180', 'dil']);
@@ -253,7 +254,7 @@
     }
     var steps = lookSteps(pre, target, k), why3;
     if (level === 3) {
-      why3 = ['The dilation multiplies every side length by ' + kTxt(k) + ', so the size changes; the rotation keeps lengths and angles. Same shape, different size: similar.',
+      why3 = ['The dilation changes every side length by the same factor, so the size changes; the rotation keeps lengths and angles. Same shape, different size: similar',
         'The rotation turns the triangle, and turning changes its shape',
         'They are congruent: a dilation keeps the side lengths the same',
         'The image faces a different direction, and any change of direction means not congruent'];
@@ -285,9 +286,12 @@
   var N3 = { pre: [[-6, 1], [-2, 1], [-5, 4]], seq: [{ op: 'ry' }, { op: 'tr', dx: 0, dy: -6 }] };
   var N6 = { pre: [[1, 1], [4, 1], [1, 3]], seq: [{ op: 'dil', k: 2 }, { op: 'tr', dx: -9, dy: -8 }] };
   var EXP = [[-6, 1], [-3, 1], [-6, 3]], EXS = [{ op: 'ry' }, { op: 'tr', dx: 0, dy: -5 }];
+  // a finished step shows its reason in a wrapping flex row, so each reason is kept as one piece (text and math together)
+  var oneWhy = function (h) { return '<span class="sk-why">' + h + '</span>'; };
+  function wrapGen(level, R) { var p = gen(level, R); if (p) p.steps.forEach(function (s) { s.why = oneWhy(s.why || ''); }); return p; }
   SK[ID] = {
     id: ID, area: 'G', name: 'Congruence and similarity', full: 'Congruence and similarity through transformations',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapGen,
     hook: {
       q: 'Here are two triangles. Is the dashed one the same size and shape as △ABC?',
       fig: { manip: { pre: [[-6, 1], [-2, 1], [-5, 4]], target: run([{ op: 'r90' }, { op: 'tr', dx: 7, dy: -1 }], [[-6, 1], [-2, 1], [-5, 4]]), noRead: true } },
@@ -334,5 +338,6 @@
     w[1] = 'Across the ' + YA + ', ' + v('x') + ' changes sign.' + eq('A(−6, 1) → (6, 1)');
     w[3] = eq('C(−6, 3) → (6, 3)') + eq('(6, 3) → (6, −2)') + 'C lands on C′(6, −2) ✓, so the sequence works.';
   })();
+  SK[ID].example.whys = SK[ID].example.whys.map(oneWhy);
   css();
 })();

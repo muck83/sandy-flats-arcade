@@ -16,7 +16,7 @@
   function num(x) {
     var r = Math.round(x * 1e9) / 1e9, s = r < 0 ? '−' : '', a = Math.abs(r);
     if (close(a, Math.round(a))) return s + Math.round(a);
-    for (var d = 2; d <= 24; d++) { var n = a * d; if (close(n, Math.round(n))) { var g = gcd(Math.round(n), d); return s + frac(Math.round(n) / g, d / g); } }
+    for (var d = 2; d <= 24; d++) { var n = a * d; if (Math.abs(n - Math.round(n)) < 1e-6) { var g = gcd(Math.round(n), d); return s + frac(Math.round(n) / g, d / g); } }
     return s + String(Math.round(a * 1000) / 1000);
   }
   function par(x) { return x < 0 ? '(' + num(x) + ')' : num(x); }

@@ -142,6 +142,7 @@
     return { A: [1, 2], B: [1 + 3 * Nn, 2 + 2 * Nn] };
   }
   function gen(level, R) {
+    R.f();   // the first draw of a freshly seeded generator can be small; skip it so every problem type comes up
     var m, n, Nn, fromB = level === 3, useRatio;
     if (level === 1) { Nn = R.pick([2, 3, 3, 4]); m = R.i(1, Nn - 1); useRatio = false; }
     else { do { m = R.i(1, 4); n = R.i(1, 4); } while (m === n || gcd(m, n) > 1 || m + n > 6); Nn = m + n; useRatio = level === 3 || R.f() < .55; }
@@ -169,7 +170,7 @@
         hint: 'Move ' + F + ' of the way across and ' + F + ' of the way up, starting at ' + S0n + '.', why: 'P = ' + S0n + ' + ' + F + ' × (the change from ' + S0n + ' to ' + E0n + ').' },
       { kind: 'do', type: 'num', q: F + ' × ' + pr(dx) + ' and ' + F + ' × ' + pr(dy) + ' = ?', lab: 'across, up =', ans: [sx, sy], hint: 'Divide each change by ' + Nn + ', then multiply by ' + m + '.',
         why: eq(F + ' × ' + pr(dx) + ' = ' + RUN(fm(sx))) + eq(F + ' × ' + pr(dy) + ' = ' + RISE(fm(sy))), trap: { v: [m / n * dx, m / n * dy].filter(function (x) { return x !== sx && x !== sy; }), say: 'The fraction is ' + F + ', out of ' + Nn + ' parts in all.' } },
-      { kind: 'do', type: 'num', final: 1, q: 'P = (' + fm(S0[0]) + ' + ' + pr(sx) + ', ' + fm(S0[1]) + ' + ' + pr(sy) + ') = ?', ownq: 'P', lab: 'P (x, y) =', ans: [P[0], P[1]], hint: 'Add the moves to ' + S0n + '’s coordinates.',
+      { kind: 'do', type: 'num', final: 1, q: 'P = (' + fm(S0[0]) + ' + ' + pr(sx) + ', ' + fm(S0[1]) + ' + ' + pr(sy) + ') = ?', lab: 'P (x, y) =', ans: [P[0], P[1]], hint: 'Add the moves to ' + S0n + '’s coordinates.',
         why: eq('P = (' + fm(S0[0]) + ' + ' + pr(sx) + ', ' + fm(S0[1]) + ' + ' + pr(sy) + ')') + eq('P = ' + pt(P)) + 'Check: P is ' + m + ' of ' + Nn + ' equal steps from ' + S0n + ', and ' + n + ' from ' + E0n + '.',
         trap: [{ v: [wrongEnd[0], wrongEnd[1]].filter(function (x, i) { return x !== P[i]; }), say: 'That point is ' + F + ' of the way from ' + E0n + '. Start at ' + S0n + '.' },
           { v: [ofCoords[0], ofCoords[1]].filter(function (x, i) { return x !== P[i]; }), say: 'That takes ' + F + ' of ' + E0n + '’s coordinates. Take ' + F + ' of the change, then add it to ' + S0n + '.' },
@@ -188,9 +189,12 @@
   }
 
   var TWO3 = frac(2, 3);
+  // a finished step shows its reason in a wrapping flex row, so each reason is kept as one piece (text and math together)
+  var oneWhy = function (h) { return '<span class="sk-why">' + h + '</span>'; };
+  function wrapGen(level, R) { var p = gen(level, R); if (p) p.steps.forEach(function (s) { s.why = oneWhy(s.why || ''); }); return p; }
   SK[ID] = {
     id: ID, area: 'G', name: 'Partition a segment', full: 'Partition a segment in a given ratio',
-    manip: manip, gen: gen,
+    manip: manip, gen: wrapGen,
     hook: {
       q: 'A trail runs straight from A(0, 0) to B(6, 3). A water stop is ' + TWO3 + ' of the way from A to B. Where is it?',
       fig: { manip: { a: [0, 0], b: [6, 3], m: 2, n: 1, k: 0, showP: false, stairs: false, coords: true, noRead: true } },
@@ -244,5 +248,6 @@
     w[3] = eq(F + ' × 8 = ' + RUN('6')) + eq(F + ' × (−8) = ' + RISE('−6'));
     w[4] = eq('P = (−3 + 6, 5 + (−6))') + eq('P = (3, −1)') + 'Check: from P to B is 2 across and 2 down, one third of A to P (6 and 6), so AP : PB = 3 : 1 ✓';
   })();
+  SK[ID].example.whys = SK[ID].example.whys.map(oneWhy);
   css();
 })();
