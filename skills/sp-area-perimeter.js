@@ -176,7 +176,7 @@
     },
     notes: [
       { text: '<b>Area</b> is how many unit squares cover a shape. Make a rectangle <b>5</b> units long and <b>3</b> units wide: drag its corner.',
-        manip: { cols: 10, rows: 6, l: 2, w: 2, drag: true, tiles: true }, blank: { type: 'manip', check: function (s) { return (s.l === 5 && s.w === 3) || (s.l === 3 && s.w === 5); }, ans: '5 by 3', no: 'Drag the round corner until the readout says 5 long, 3 wide.' },
+        manip: { cols: 10, rows: 6, l: 2, w: 2, drag: true, tiles: true }, blank: { type: 'manip', check: function (s) { return (s.l === 5 && s.w === 3) || (s.l === 3 && s.w === 5); }, ans: '5 by 3', fill: function (m) { m.set({ l: 5, w: 3 }); }, no: 'Drag the round corner until the readout says 5 long, 3 wide.' },
         keep: '<b>Area</b> = the number of unit squares that cover a shape.' },
       { text: 'Count the squares in your 5 by 3 rectangle.', blank: { type: 'type', text: 'Area = {{0}} square units', ans: [15], no: 'Count row by row: 3 rows of 5.' }, keep: 'A 5 by 3 rectangle has an area of {{0}} square units.' },
       { text: 'Counting is slow. There are 3 rows with 5 squares in each row, so multiply.', blank: { type: 'type', text: '{{0}} × {{1}} = 15', ans: [3, 5], anyOrder: true, no: 'How many rows? How many in each row?' }, keep: 'Rows × squares in a row: {{0}} × {{1}} = 15.' },

@@ -37,7 +37,8 @@ var TABS = {
   ClimbLog: ['time', 'sid', 'session', 'skill', 'template', 'seed', 'mode', 'answer', 'result', 'tag', 'secs', 'flags'],
   ClimbAsk: ['time', 'sid', 'session', 'screen', 'skill', 'template', 'seed', 'note', 'answer', 'vals', 'status', 'reply', 'closed'],
   Squeeze: ['time', 'sid', 'season', 'profit', 'cash', 'plan', 'look'],
-  ShowOff: ['time', 'sid', 'season', 'score', 'right', 'seed', 'answers', 'look']
+  ShowOff: ['time', 'sid', 'season', 'score', 'right', 'seed', 'answers', 'look'],
+  Placement: ['sid', 'updated', 'overallRIT', 'placement']
 };
 var GAMES = /^g[1-9][0-9]?$/;
 var MAX_RAW = 40000;
@@ -120,6 +121,10 @@ function route(req) {
     case 'checkMore': return checkMore(req);
     case 'checkAnswers': return checkAnswers(req);
     case 'coPathway': return coPathway(req);
+    case 'myPlacement': return myPlacement(auth(req));
+    case 'placementSave': teacher(req); return placementSave(req);
+    case 'warmupPeriod': return warmupPeriod(req);
+    case 'warmupClass': return warmupClass(req);
     case 'squeezeSave': return squeezeSave(auth(req), req);
     case 'squeezeBoard': return squeezeBoard(req);
     case 'showoffSave': return showoffSave(auth(req), req);
@@ -230,6 +235,69 @@ function coPathway(req) {
     rows.push({ sid: sid, game: g, updated: r[2] instanceof Date ? r[2].toISOString() : String(r[2]), n: done.length, done: g === 'g80' ? done.slice(0, 80) : [] });
   });
   return { ok: true, main: who.all, classes: who.all ? [] : who.classes, roster: roster.map(publicStudent), rows: rows };
+}
+
+/* ---------------- the daily warm-up (warmup.html) ----------------
+   Placement tab: one row per student, from the teacher's MAP placement file (uploaded from warmup-teacher.html, where
+   names are matched to the Roster in the teacher's browser). placement is JSON: { areas: { NS: { rit, mode, start,
+   assumed } ... }, placementNeeded }. Progress itself saves like a game, under g81. WARMUP_PERIOD (a script property)
+   is the reporting period the teacher sets: { start, end, label } as YYYY-MM-DD dates. */
+function placementSheet() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Placement');
+  if (!sh) { sh = ss.insertSheet('Placement'); sh.appendRow(TABS.Placement); sh.setFrozenRows(1); }
+  return sh;
+}
+function placementMap() {
+  var sh = placementSheet(), n = sh.getLastRow(), out = {};
+  if (n < 2) return out;
+  sh.getRange(2, 1, n - 1, 4).getValues().forEach(function (r) { if (!r[0]) return; try { out[String(r[0])] = { overallRIT: r[2], placement: JSON.parse(String(r[3] || '{}')), updated: r[1] instanceof Date ? r[1].toISOString() : String(r[1]) }; } catch (e) { } });
+  return out;
+}
+function myPlacement(s) {
+  var m = placementMap()[s.sid] || null;
+  return { ok: true, placement: m ? m.placement : null, overallRIT: m ? m.overallRIT : null, period: jsonProp('WARMUP_PERIOD', null) };
+}
+// rows: [{ sid, overallRIT, placement }] for students on the Roster; replaces each student's row
+function placementSave(req) {
+  var rows = Array.isArray(req.rows) ? req.rows.slice(0, 400) : [], ids = {};
+  rosterRows().forEach(function (r) { ids[r.sid] = 1; });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = placementSheet(), n = sh.getLastRow(), at = {}, saved = 0, now = new Date();
+    if (n >= 2) sh.getRange(2, 1, n - 1, 1).getValues().forEach(function (r, i) { if (r[0]) at[String(r[0])] = i + 2; });
+    rows.forEach(function (x) {
+      var sid = String(x.sid || ''); if (!ids[sid]) return;
+      var json = JSON.stringify(x.placement || {}); if (json.length > 40000) return;
+      var row = [sid, now, num(x.overallRIT), json];
+      if (at[sid]) sh.getRange(at[sid], 1, 1, 4).setValues([row]); else { sh.appendRow(row); at[sid] = sh.getLastRow(); }
+      saved++;
+    });
+    return { ok: true, saved: saved };
+  } finally { lock.releaseLock(); }
+}
+// read by anyone signed in (students see the dates of the period); set only with the main teacher key
+function warmupPeriod(req) {
+  if (req.set) {
+    teacher(req);
+    var d = /^\d{4}-\d{2}-\d{2}$/, st = String(req.start || ''), en = String(req.end || '');
+    if (!d.test(st) || !d.test(en) || en < st) throw new Error('bad dates');
+    PropertiesService.getScriptProperties().setProperty('WARMUP_PERIOD', JSON.stringify({ start: st, end: en, label: safe(req.label || '', 60), at: Date.now() }));
+  }
+  return { ok: true, period: jsonProp('WARMUP_PERIOD', null) };
+}
+// the class view and the progress reports: each student's warm-up record (g81, whole) and placement; the co-teacher key gets her classes only
+function warmupClass(req) {
+  var who = coTeacher(req), roster = rosterRows().filter(function (r) { return coSees(who, r.cls); }), ids = {}, prog = {};
+  roster.forEach(function (r) { ids[r.sid] = 1; });
+  var sh = progressSheet(), n0 = sh.getLastRow();
+  if (n0 >= 2) sh.getRange(2, 1, n0 - 1, 13).getValues().forEach(function (r) {
+    var sid = String(r[0]); if (!ids[sid] || String(r[1]) !== 'g81') return;
+    try { prog[sid] = { updated: r[2] instanceof Date ? r[2].toISOString() : String(r[2]), raw: JSON.parse(String(r[12] || '{}')) }; } catch (e) { }
+  });
+  var pm = placementMap();
+  return { ok: true, main: who.all, period: jsonProp('WARMUP_PERIOD', null),
+    roster: roster.map(function (r) { var o = publicStudent(r); o.email = r.email; return o; }),
+    progress: prog, placement: Object.keys(pm).filter(function (k) { return ids[k]; }).reduce(function (a, k) { a[k] = pm[k]; return a; }, {}) };
 }
 
 // What each student answered on a Unit 2 Check, for the task sheets' addendum: games is a list of Check save keys

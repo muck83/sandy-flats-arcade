@@ -107,6 +107,7 @@
     nav.appendChild(link('climb-teacher.html', '🧗 Climb', page === 'climb-teacher.html'));
     nav.appendChild(link('review-u2-teacher.html', '📝 Unit 2 Review', page === 'review-u2-teacher.html'));
     nav.appendChild(link('check-u2-teacher.html', '🎯 Unit 2 Check', page === 'check-u2-teacher.html'));
+    nav.appendChild(link('warmup-teacher.html', '🔥 Warm-up', page === 'warmup-teacher.html'));
     nav.appendChild(link('summative-u2-teacher.html', '📄 Unit 2 Summative', page === 'summative-u2-teacher.html'));
     nav.appendChild(link('squeeze.html?screen#board', '🍋 Squeeze board', false));
     nav.appendChild(link('showoff-u2.html?screen#board', '🌟 Show-Off podium', false));
@@ -126,6 +127,7 @@
       var ln = +((Q.match(/[?&]l=(\d+)/) || [])[1] || 0), gf = (PLAN.filter(function (p) { return p.l === ln; })[0] || {}).game;
       if (gf) nav.appendChild(link(gf, /summative/.test(gf) ? '📄 Open the summative' : '🕹️ Play the game', false));
     }
+    nav.appendChild(link('warmup.html', '🔥 Warm-up', page === 'warmup.html'));
     nav.appendChild(link('pathway.html', '🧭 Pathway', page === 'pathway.html' || page === 'demo.html'));
     nav.appendChild(link('homework.html', '🎒 Homework', page === 'homework.html' || page === 'hw.html'));
     nav.appendChild(link('climb.html', '🧗 Climb', page === 'climb.html'));

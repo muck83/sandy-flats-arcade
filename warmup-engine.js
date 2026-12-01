@@ -27,12 +27,21 @@
   // numbers a student types: whole numbers, decimals, fractions; a space between digits or a decimal comma can't be read
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
   function parse(s) {
-    s = String(s == null ? '' : s); if (/\d\s+[\d.\/]/.test(s) || /\d,\d/.test(s)) return null;
+    s = String(s == null ? '' : s);
+    var mx = s.trim().replace(/[−–—]/g, '-').match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);   // a mixed number: 1 1/2 = 1.5
+    if (mx) return +mx[4] && +mx[3] < +mx[4] ? (mx[1] ? -1 : 1) * (+mx[2] + (+mx[3]) / (+mx[4])) : null;
+    if (/\d\s+[\d.\/]/.test(s) || /\d,\d/.test(s)) return null;
     s = s.trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/^\+/, ''); if (!s) return null;
     var m = s.match(/^(-?\d+)\/(-?\d+)$/); if (m) return +m[2] ? (+m[1]) / (+m[2]) : null;
     return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : null;
   }
   function same(a, b) { return Math.abs(a - b) < 1e-9; }
+  // the student typed x for answer a: exact, or (when a doesn't end within 3 decimals) a correctly rounded decimal with 2+ places
+  function matches(x, a) {
+    var n = parse(x); if (n == null) return false; if (same(n, a)) return true;
+    var m = String(x).trim().match(/\.(\d+)$/); if (!m || m[1].length < 2 || Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return false;
+    return Math.abs(n - a) <= 0.5 * Math.pow(10, -m[1].length) + 1e-12;
+  }
   // math in text: single-letter variables in italics (l, w, A, P, x, y, m, b), real minus signs
   // a letter counts as a variable only when it stands alone next to an operator (A = l × w, 2l + 2w), never inside a tag,
   // so "A rectangle" and the unit in "34 − 22 = ? m" stay plain
@@ -43,8 +52,10 @@
       if (before.lastIndexOf('<') > before.lastIndexOf('>')) return ch;   // inside a tag
       var pc = before.slice(-1), nc = after.charAt(0);
       if (/[A-Za-z]/.test(pc) || /[A-Za-z]/.test(nc)) return ch;          // part of a word
+      if (/\d\s+$/.test(before) && ch === 'm') return ch;                // a unit after a number: 12 m = 1200 cm
       var pn = before.replace(/\s+$/, '').slice(-1), nn = after.replace(/^\s+/, '').charAt(0);
-      return ('=+×÷−)²'.indexOf(nn) >= 0 && nn) || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
+      var sq = nc === '²' && (/[\d=+×÷−(]/.test(pc) || i === 0);
+      return ('=+×÷−)'.indexOf(nn) >= 0 && nn) || sq || ('=+×÷−('.indexOf(pn) >= 0 && pn) || /\d/.test(pc) ? '<i class="mv">' + ch + '</i>' : ch;
     });
     return out.replace(/(\d) - (\d)/g, '$1 − $2');
   }
@@ -54,7 +65,7 @@
 
   /* ---------------- progress ---------------- */
   var P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} };
-  var LASTP = null;   // the problem on screen (for scripted tests)
+  var LASTP = null, LASTSTEPS = null;   // the problem and the guided steps on screen (for scripted tests)
   var OWNER = SFA.store.get('sync.sid', null);
   function st(id) { return P.t[id] || (P.t[id] = { started: 0, notes: 0, g: 0, gd: 0, h: [], s: 0, dev: 0, need: 0, n: 0, rv: 0, dk: {} }); }
   function lvl(id) {
@@ -65,14 +76,14 @@
   function code(id) { return id.split('-')[0] + hash(id).toString(36).slice(0, 5); }
   function save() {
     // a different student signed in on this computer: start from their own progress, never carry this one over
-    var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); return; }
+    var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = true; loadPlacement(); draw(); return; }
     SFA.store.set(KEY, P);
     if (!SFA.sync || !SFA.sync.on) return;
     var ids = Object.keys(P.t), levels = ids.slice(0, 40).map(function (id) { var L = lvl(id); return { id: code(id), tier: ['none', 'limited', 'emerging', 'devel', 'deep'][L], done: L >= 3 }; });
     var dn = ids.filter(function (id) { return lvl(id) >= 3; }).length;
     SFA.sync.report(KEY, P, { levels: levels, levelsDone: dn, levelsTotal: ids.length, coreDone: dn, coreTotal: ids.length, standard: false, specials: [], assisted: ids.reduce(function (a, id) { return a + (P.t[id].rv || 0); }, 0), tickets: 0 });
   }
-  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); } });
+  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = !want; loadPlacement(); draw(); } });
 
   // which mode a skill is in now: notes first, then guided (twice, at least once with no Show me), then on your own;
   // a miss on your own sets need, so the next problem is guided
@@ -82,14 +93,80 @@
 
   /* ---------------- the page ---------------- */
   var Q = location.search, want = (Q.match(/[?&]skill=([a-z0-9-]+)/) || [])[1], ids = Object.keys(SK);
-  var cur = SK[want] ? want : ids[0], view = null;
+  var cur = SK[want] ? want : null, view = null, home = !cur;
   function go(v) { view = v; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function open(id) { cur = id; home = false; view = null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 }); }
+
+  /* ---------------- placement and the next skill ----------------
+     The teacher uploads each student's MAP placement (warmup-teacher.html). A skill is ready when it is built, not
+     assumed from MAP, not yet Developed, and every prerequisite is Developed or assumed. The student keeps their current
+     skill until it is Developed; the next one comes from a different goal area when possible (weakest area first), then
+     the lowest RIT band. */
+  var CAT = {}; ((window.SFA_CATALOG || {}).skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
+  var PLACE = SFA.store.get('wu.place', null);   // { placement, overallRIT, period, at }
+  function assumed() { var a = {}; var pl = PLACE && PLACE.placement; if (pl && pl.areas) Object.keys(pl.areas).forEach(function (k) { (pl.areas[k].assumed || []).forEach(function (id) { a[id] = 1; }); }); return a; }
+  function ready() {
+    var as = assumed(), known = function (id) { return as[id] || lvl(id) >= 3; };
+    return ids.filter(function (id) { var c = CAT[id] || { pre: [] }; return !as[id] && lvl(id) < 3 && c.pre.every(known); });
+  }
+  function rit(area) { var pl = PLACE && PLACE.placement; return pl && pl.areas && pl.areas[area] ? pl.areas[area].rit : 999; }
+  function order(list) {
+    var last = P.lastArea;
+    return list.slice().sort(function (a, b) {
+      var A = SK[a].area, B = SK[b].area;
+      return ((A === last) - (B === last)) || (rit(A) - rit(B)) || (((CAT[a] || {}).band || 0) - ((CAT[b] || {}).band || 0));
+    });
+  }
+  function nextSkill() { var r = ready(); if (P.cur && r.indexOf(P.cur) >= 0) return P.cur; return order(r)[0] || null; }
+  // the skill the student is part-way through (started, not yet Developed): they finish it before choosing again
+  function inProgress() { return P.cur && lvl(P.cur) > 0 && lvl(P.cur) < 3 && ready().indexOf(P.cur) >= 0 ? P.cur : null; }
+
+  /* ---------------- choosing the next skill ----------------
+     When there is no skill in progress, the student picks from up to three ready skills, each from a different goal
+     area when possible. One is marked Recommended (the one the warm-up would pick). The weakest area's skill is
+     always among them; if the student passes over it three times in a row, the next pick is that skill (with a note
+     saying why). Each choice is recorded for the teacher. */
+  function weakSkill(r) { return r.slice().sort(function (a, b) { return (rit(SK[a].area) - rit(SK[b].area)) || (((CAT[a] || {}).band || 0) - ((CAT[b] || {}).band || 0)); })[0] || null; }
+  function offers() {
+    var r = order(ready()), rec = r[0] || null, weak = weakSkill(r), out = [], areas = {};
+    if (!rec) return { list: [], rec: null, weak: null, forced: false };
+    if ((P.skipWeak || 0) >= 3 && weak) return { list: [weak], rec: weak, weak: weak, forced: true };
+    [rec, weak].concat(r).forEach(function (id) { if (!id || out.length >= 3 || out.indexOf(id) >= 0) return; if (areas[SK[id].area] && r.some(function (x) { return out.indexOf(x) < 0 && !areas[SK[x].area]; })) return; out.push(id); areas[SK[id].area] = 1; });
+    r.forEach(function (id) { if (out.length < 3 && out.indexOf(id) < 0) out.push(id); });
+    return { list: out, rec: rec, weak: weak, forced: false };
+  }
+  function choose(id, o) {
+    P.choices = P.choices || []; P.choices.push({ d: today(), id: id, rec: o.rec, weak: o.weak, offered: o.list }); if (P.choices.length > 100) P.choices = P.choices.slice(-100);
+    if (o.weak) P.skipWeak = id === o.weak ? 0 : (P.skipWeak || 0) + 1;
+    open(id);
+  }
+  function loadPlacement() {
+    if (!SFA.sync || !SFA.sync.on || !SFA.sync.me) return;
+    SFA.sync.call('myPlacement').then(function (j) { PLACE = { placement: j.placement, overallRIT: j.overallRIT, period: j.period, at: Date.now() }; SFA.store.set('wu.place', PLACE); if (home) draw(); }, function () { });
+  }
+
+  /* ---------------- time on task and a log of levels reached (for the progress reports) ----------------
+     P.days: { 'YYYY-MM-DD': seconds } while a skill is open and the tab is visible. P.log: [{ d, id, L }], one entry
+     each time a skill reaches a new level. */
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function logLevel(id, before) { var L = lvl(id); if (L > before) { P.log = P.log || []; P.log.push({ d: today(), id: id, L: L }); if (P.log.length > 400) P.log = P.log.slice(-400); } }
+  var ticks = 0;
+  setInterval(function () {
+    if (home || !cur || document.visibilityState !== 'visible') return;
+    P.days = P.days || {}; P.days[today()] = (P.days[today()] || 0) + 15;
+    if (++ticks % 4 === 0) save();
+  }, 15000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
+  window.addEventListener('pagehide', function () { save(); });
   function badge(L) { return el('span', { 'class': 'badge l' + L, text: LV[L] }); }
   function meter(L) { return el('div', { 'class': 'meter l' + L, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(function (k) { return el('i', { 'class': k <= L ? 'on' : '' }); })); }
 
   function draw() {
     app.innerHTML = '';
+    if (home) return homeView();
     if (!cur) { app.appendChild(html('p', 'muted', 'No skills are loaded.')); return; }
+    app.appendChild(el('div', { 'class': 'wu-bar' }, [el('button', { 'class': 'btn small', type: 'button', text: '← My warm-up', onclick: function () { save(); home = true; view = null; draw(); } }),
+      el('button', { 'class': 'btn small', type: 'button', text: '💾 Save and exit', title: 'Your place is saved: next time you open the warm-up you carry on from here', onclick: saveExit })]));
     var D = SK[cur], L = lvl(cur), m = view || modeOf(cur);
     var tabs = el('div', { 'class': 'wu-tabs', role: 'tablist' }, [['notes', '📝 Notes'], ['guided', '🪜 Guided'], ['own', '🎯 On your own']].map(function (x) {
       var locked = x[0] !== 'notes' && !st(cur).notes;
@@ -127,22 +204,37 @@
   }
   // one step: mc (choices) or num (one or more boxes, with a label and a unit)
   function stepWidget(s) {
-    if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); }, wrong: function () { return null; } }; }
-    var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': (s.lab || 'Answer') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
-    var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
+    // a wrong choice can name its mistake: trap { choice: i, say } (or a list of them)
+    if (s.type === 'mc') { var c = choiceRow(s.choices, !s.raw); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); },
+      wrong: function (v) { var ts = s.trap ? (Array.isArray(s.trap) ? s.trap : [s.trap]) : []; for (var i = 0; i < ts.length; i++) if (ts[i].choice === v) return ts[i].say; return null; } }; }
+    var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': String(s.lab || 'Answer').replace(/<[^>]+>/g, '') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
+    var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', s.raw ? s.lab : mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
-      ok: function (v) { return v.every(function (x, k) { var n = parse(x); return n != null && same(n, s.ans[k]); }); },
-      wrong: function (v) { var n = parse(v[0]); return s.trap && n != null && s.trap.v.some(function (t) { return same(t, n); }) ? s.trap.say : null; },
+      ok: function (v) { return v.every(function (x, k) { return matches(x, s.ans[k]); }); },
+      // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
+      wrong: function (v) { if (!s.trap) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap], ns = v.map(parse); for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return ns.some(function (n, k) { return n != null && same(t, n) && !same(n, s.ans[k]); }); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
   }
-  function ansText(s) { return s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.join(', ') + (s.unit ? ' ' + s.unit : ''); }
+  // a number as the student would write it: whole, a short decimal, or a fraction (0.0625 shows as 1/16)
+  function numText(x) {
+    if (Number.isInteger(x)) return x < 0 ? '−' + (-x) : String(x);
+    var sgn = x < 0 ? '−' : '', a = Math.abs(x);
+    if (Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return sgn + String(+a.toFixed(3));   // 2.5, 0.75, 0.125 stay decimals
+    for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
+    return sgn + String(+a.toFixed(4));
+  }
+  function ansText(s) {
+    if (s.show) return s.show; if (s.type === 'mc') return mathify(s.choices[s.ans]);
+    var t = s.ans.map(numText).join(', '); if (s.ans.length === 2 && /\(\s*x\s*,\s*y\s*\)/.test(String(s.lab || '').replace(/<[^>]+>/g, ''))) t = '(' + t + ')';
+    return t + (s.unit ? ' ' + s.unit : '');
+  }
 
   /* ---------------- 1. Notes ---------------- */
   function notes(host, D) {
-    var t = st(cur), mine = [];
-    if (!t.started) { t.started = 1; save(); }
+    var t = st(cur), mine = t.na || [];
+    if (!t.started) { t.started = 1; logLevel(cur, 0); save(); }
     if (t.notes && !(view === 'notes' && host.dataset.again)) {
       host.appendChild(summary(D, null));
       host.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn', type: 'button', text: '🔁 Do the notes again', onclick: function () { host.innerHTML = ''; host.dataset.again = 1; notes(host, D); } }), nextButton()]));
@@ -155,6 +247,14 @@
     hc.appendChild(hcr.node); hc.appendChild(el('div', { 'class': 'btns' }, [hb])); hc.appendChild(hfb);
     host.appendChild(hc);
     var body = el('div', {}); host.appendChild(body);
+    // came back part-way through: skip the opening question and carry on from the next chunk
+    if (t.nc > 0 && !host.dataset.again) {
+      hc.remove();
+      var back = el('section', { 'class': 'card wu-notes' }, [html('h3', '', '📒 Your notes so far'), html('p', 'muted', 'Welcome back: you are carrying on where you left off.')]);
+      var ol = el('ol', { 'class': 'wu-keep' }); D.notes.slice(0, Math.min(t.nc, D.notes.length)).forEach(function (c, i) { var a = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null); ol.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (a ? a[+k] : '') + '</b>'; }))); });
+      back.appendChild(ol); body.appendChild(back);
+      setTimeout(function () { chunk(t.nc); }, 0);
+    }
     hb.onclick = function () {
       var v = hcr.get(); if (v < 0) { hfb.className = 'fb no'; hfb.textContent = 'Pick one first: any guess is fine.'; return; }
       hcr.lock(); hb.remove(); hfb.className = 'fb ' + (v === hk.ans ? 'yes' : 'no'); hfb.textContent = v === hk.ans ? '✓ Yes!' : 'Good guess, but no.';
@@ -178,7 +278,7 @@
         else {
           vals = w.ins.map(function (x) { return x.value; });
           if (vals.some(function (x) { return !x.trim(); })) { fb.className = 'fb no'; fb.textContent = 'Fill in every blank.'; return; }
-          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
           var nums = vals.map(parse);
           ok = b.anyOrder ? nums.slice().sort(function (p, q) { return p - q; }).every(function (n, k) { return same(n, b.ans.slice().sort(function (p, q) { return p - q; })[k]); }) : nums.every(function (n, k) { return same(n, b.ans[k]); });
         }
@@ -186,11 +286,12 @@
           if (!ok) { // second miss: fill it in, with the reason, and carry on
             if (b.type === 'type') w.ins.forEach(function (x, k) { x.value = b.ans[k]; });
             if (b.type === 'choose') w.set(b.ans);
-            if (b.type === 'manip' && mp.set) { var a = String(b.ans).match(/(\d+) by (\d+)/); if (a) mp.set({ l: +a[1], w: +a[2] }); }
+            if (b.type === 'manip') { if (b.fill) b.fill(mp); else if (mp.set) { var a = String(b.ans).match(/(\d+) by (\d+)/); if (a) mp.set({ l: +a[1], w: +a[2] }); } }
           }
           if (w && w.lock) w.lock(); if (w && w.ins) w.ins.forEach(function (x) { x.disabled = true; }); if (mp) mp.lock();
           chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
-          mine[i] = b.type === 'type' ? b.ans : null;
+          mine[i] = b.type === 'type' ? (ok ? vals.map(parse) : b.ans) : null;
+          t.na = mine; t.nc = i + 1; save();
           setTimeout(function () { chunk(i + 1); }, ok ? 350 : 900);
         } else { fb.className = 'fb no'; fb.textContent = b.no + ' Try again.'; }
       };
@@ -219,7 +320,7 @@
       body.appendChild(card);
       finalOnly(card, D, p, function () {
         body.appendChild(summary(D, mine));
-        t.notes = 1; save();
+        t.notes = 1; t.nc = 0; save();
         body.appendChild(el('div', { 'class': 'btns' }, [nextButton('🪜 Start guided practice →')]));
       });
     }
@@ -250,19 +351,19 @@
   // On-your-own style: only the final answer boxes, one check, then the full solution
   function finalOnly(card, D, p, after) {
     var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
-    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w) { return w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
+    var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
     card.appendChild(box); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
     ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
     setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
     chk.onclick = function () {
       var vals = ws.map(function (w) { return w.read(); });
       if (ws.some(function (w, k) { return w.empty(vals[k]); })) { fb.className = 'fb no'; fb.textContent = 'Answer every box first.'; return; }
-      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5 (no spaces).'; return; } }
+      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; } }
       var oks = ws.map(function (w, k) { return w.ok(vals[k]); }), ok = oks.every(Boolean);
       ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
       chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
       var sol = el('div', { 'class': 'done' + (ok ? '' : ' no') }, [html('div', '', '<b>Full solution</b>')]);
-      p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span>' + (s.why || ansText(s)))); });
+      p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span><div class="wu-solw">' + (s.why || ansText(s)) + '</div>')); });
       card.appendChild(sol);
       after(ok);
     };
@@ -277,7 +378,7 @@
     var list = el('div', { 'class': 'steps' }); card.appendChild(list); host.appendChild(card);
     // decide steps fade: a "what do you do next?" the student has got right twice is skipped (its reason still shows)
     var steps = p.steps.filter(function (s) { return !(s.kind === 'decide' && s.key && (t.dk[s.key] || 0) >= 2 && t.gd > 0); });
-    var faded = p.steps.length - steps.length;
+    var faded = p.steps.length - steps.length; LASTSTEPS = steps;
     if (faded) card.insertBefore(html('p', 'wu-fade', '⏩ You know what to do first now, so ' + (faded === 1 ? 'one "what next?" step is' : faded + ' "what next?" steps are') + ' skipped.'), list);
     (function stepAt(i) {
       if (i >= steps.length) return finish();
@@ -298,7 +399,7 @@
       }
       chk.onclick = function () {
         var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Answer first, or use the hint.'; return; }
-        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15 or 2.5.'; return; }
+        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
         if (w.ok(v)) return done(true);
         tries++; fb.className = 'fb no'; fb.innerHTML = (w.wrong(v) || 'Not quite.') + (tries >= 2 ? ' You can use "Show me".' : ' Try again.');
         if (tries === 1) hb.click(); if (tries >= 2) sm.hidden = false;
@@ -307,7 +408,7 @@
       if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
     })(0);
     function finish() {
-      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; save(); view = null;
+      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
       card.appendChild(el('div', { 'class': 'done' }, [html('div', '', reveals ? '<b>Done.</b> You used "Show me" ' + reveals + ' time' + (reveals > 1 ? 's' : '') + '. One more guided problem will help.' : '<b>✓ Every step on your own.</b>' + (after > before ? ' You\'re now ' + LV[after] + '.' : ''))]));
       card.appendChild(el('div', { 'class': 'btns' }, [nextButton()]));
@@ -325,10 +426,12 @@
       var before = lvl(cur); t.n++;
       if (level === 3) { if (ok) t.s++; } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
       if (!ok) { t.need = 1; t.needLv = level; }   // a miss: one guided problem next, at the same level
-      save(); view = null;
+      logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
       if (after > before) SFA.toast && SFA.toast(after >= 4 ? '🏆 Deep! You have mastered ' + D.name + '.' : 'Level up: ' + LV[after] + '!', 3800);
-      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } })]));
+      var nx = after >= 3 ? nextSkill() : null;
+      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
+        nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } }) : null]));
     });
   }
   function progressLine(t, level) {
@@ -338,6 +441,42 @@
     return html('div', 'mast', '<b>Last 4 on your own:</b> <span class="dots">' + dots + '</span> <span class="muted">Goal: 3 of your last 4 right for Developed.</span>');
   }
 
+  function saveExit() { save(); try { SFA.toast && SFA.toast('Saved. You will carry on from here next time.', 2500); } catch (e) { } setTimeout(function () { location.href = 'index.html'; }, 700); }
+  function mins(sec) { return Math.round((sec || 0) / 60); }
+  function periodSecs(per) { var d = P.days || {}; return Object.keys(d).reduce(function (a, k) { return (!per || (k >= per.start && k <= per.end)) ? a + d[k] : a; }, 0); }
+  function homeView() {
+    var me = SFA.sync && SFA.sync.me, per = PLACE && PLACE.period;
+    if (!me) { app.appendChild(el('section', { 'class': 'card' }, [html('h2', '', '🔥 Your daily warm-up'), html('p', '', 'Sign in with your student code at the top of this page. Your warm-up then starts from your own next skill and saves as you go.')])); return; }
+    var nx = inProgress(), o = nx ? null : offers(), dev = ids.filter(function (id) { return lvl(id) >= 3; }), started = ids.filter(function (id) { return lvl(id) > 0 && lvl(id) < 3; });
+    var top = el('section', { 'class': 'card wu-home' }, [html('h2', '', '🔥 Your daily warm-up'),
+      html('p', 'muted', 'About 10 to 15 minutes. Work on your skill, then press 💾 Save and exit: next time you carry on from the same place.' + (per ? ' This period: ' + per.start + ' to ' + per.end + ', ' + mins(periodSecs(per)) + ' minutes so far.' : ''))]);
+    var AREAN = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics and measurement' }, WHAT = { notes: '📝 Notes', guided: '🪜 Guided practice', own: '🎯 On your own' };
+    if (nx) {
+      top.appendChild(el('div', { 'class': 'wu-next' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: 'Carry on · ' + (AREAN[SK[nx].area] || SK[nx].area) }), el('b', { text: SK[nx].full || SK[nx].name }), el('div', { 'class': 'muted', text: WHAT[modeOf(nx)] + ' · ' + LV[lvl(nx)] })]),
+        el('button', { 'class': 'btn primary big', type: 'button', text: '▶ Carry on', onclick: function () { open(nx); } })]));
+      top.appendChild(html('p', 'muted', 'Finish this skill (reach Developed) and you get to choose your next one.'));
+    } else if (o && o.list.length) {
+      top.appendChild(html('h3', 'wu-choose', o.forced ? 'Your next skill' : '🎯 Choose your next skill'));
+      if (o.forced) top.appendChild(html('p', 'wu-forcenote', 'You have picked other topics three times, so this one is next: it is the area where practice will help you most. After it, you choose again.'));
+      var grid = el('div', { 'class': 'wu-offers' });
+      o.list.forEach(function (id) {
+        var c = CAT[id] || {}, rec = id === o.rec && !o.forced;
+        grid.appendChild(el('button', { type: 'button', 'class': 'wu-offer' + (rec ? ' rec' : ''), onclick: function () { choose(id, o); } }, [
+          el('span', { 'class': 'wu-area', text: (AREAN[SK[id].area] || SK[id].area) + (rec ? ' · ⭐ Recommended' : '') }),
+          el('b', { text: SK[id].full || SK[id].name }), el('span', { 'class': 'muted', text: lvl(id) ? LV[lvl(id)] + ': carry on' : 'New skill: starts with notes' })]));
+      });
+      top.appendChild(grid);
+    } else top.appendChild(html('p', 'qwin', dev.length ? '🏆 You have reached Developed on every skill that is ready for you. Great work! New skills are on the way.' : 'No skills are ready yet. Ask Mr. Crowell.'));
+    app.appendChild(top);
+    if (dev.length || started.length) {
+      var box = el('section', { 'class': 'card' }, [html('h3', '', '⭐ My skills')]);
+      dev.concat(started).forEach(function (id) { box.appendChild(el('div', { 'class': 'wu-skrow' }, [el('button', { 'class': 'wu-link', type: 'button', text: SK[id].name, onclick: function () { open(id); } }), badge(lvl(id))])); });
+      app.appendChild(box);
+    }
+    if (!PLACE || !PLACE.placement) app.appendChild(html('p', 'muted', 'Your MAP starting point is not loaded yet, so you start from the first skills. That is fine: the ones you already know go quickly.'));
+  }
+  loadPlacement();
+  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
-  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; } };   // for testing
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();
