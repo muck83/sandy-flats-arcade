@@ -95,7 +95,9 @@
   var Q = location.search, want = (Q.match(/[?&]skill=([a-z0-9-]+)/) || [])[1], ids = Object.keys(SK);
   var cur = SK[want] ? want : null, view = null, home = !cur;
   function go(v) { view = v; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  function open(id) { cur = id; home = false; view = null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 }); }
+  // opening a skill is a click, so the browser lets the warm-up go full screen then (the student can leave it any time)
+  function goFull() { var d = document.documentElement; try { if (!(document.fullscreenElement || document.webkitFullscreenElement) && !window.SFA_NO_FS) (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { } }
+  function open(id) { goFull(); cur = id; home = false; view = null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 }); }
 
   /* ---------------- placement and the next skill ----------------
      The teacher uploads each student's MAP placement (warmup-teacher.html). A skill is ready when it is built, not
@@ -292,9 +294,18 @@
           chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
           mine[i] = b.type === 'type' ? (ok ? vals.map(parse) : b.ans) : null;
           t.na = mine; t.nc = i + 1; save();
-          setTimeout(function () { chunk(i + 1); }, ok ? 350 : 900);
+          setTimeout(function () { fold(card, c, i); chunk(i + 1); }, ok ? 700 : 1400);
         } else { fb.className = 'fb no'; fb.textContent = b.no + ' Try again.'; }
       };
+    }
+    // a finished chunk folds to one line (what it taught, with the student's answer); tap it to open it again
+    function fold(card, c, i) {
+      var full = [].slice.call(card.childNodes), ans = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null);
+      var line = String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (ans ? ans[+k] : '') + '</b>'; }) || 'Done';
+      var bar = el('button', { type: 'button', 'class': 'wu-fold', 'aria-expanded': 'false' }, [html('span', 'wu-fold-n', '✓ ' + (i + 1)), html('span', 'wu-fold-t', line), html('span', 'wu-fold-x', 'Open')]);
+      full.forEach(function (n) { n.style && (n.dataset.hide = 1); if (n.style) n.style.display = 'none'; else card.removeChild(n); });
+      card.classList.add('wu-folded'); card.insertBefore(bar, card.firstChild);
+      bar.onclick = function () { var openNow = bar.getAttribute('aria-expanded') !== 'true'; bar.setAttribute('aria-expanded', openNow ? 'true' : 'false'); bar.lastChild.textContent = openNow ? 'Close' : 'Open'; card.classList.toggle('wu-folded', !openNow); full.forEach(function (n) { if (n.style) n.style.display = openNow ? '' : 'none'; }); };
     }
     // a worked example, by prediction: the student works out each step, then it is shown with the reason
     function example() {

@@ -5,10 +5,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261118">
 <link rel="stylesheet" href="review-u2.css?v=20261130a">
-<link rel="stylesheet" href="warmup.css?v=20261201a">
-</head><body>
+<link rel="stylesheet" href="warmup.css?v=20261202a">
+</head><body class="wu-light">
 <div class="wrap rv wu">
-  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Warm-up</h1><div class="chips"></div></header>
+  <!-- the warm-up is its own space: no arcade menu, just the title, full screen and a way out -->
+  <header class="wu-top"><h1 class="gtitle">🔥 Warm-up</h1><div class="wu-topbtns"><button type="button" class="btn small" id="wuFull" aria-pressed="false">⛶ Full screen</button><a class="btn small" id="wuExit" href="index.html">Exit</a></div></header>
   <div id="sfaAccount"></div>
   <main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
 </div>
@@ -28,6 +29,17 @@
   IDS.forEach(function (id) { document.write('<script src="skills/' + id + '.js?v=' + V + '" onerror="void 0"><\/script>'); });
 })();
 </script>
-<script src="warmup-engine.js?v=20261201a"></script>
-<script src="sfa-nav.js"></script>
+<script src="warmup-engine.js?v=20261202a"></script>
+<script>
+/* full screen: a button toggles it (browsers only allow it after a click); Exit saves first (the engine saves on pagehide too) */
+(function () {
+  var b = document.getElementById('wuFull'), d = document.documentElement;
+  var can = !!(d.requestFullscreen || d.webkitRequestFullscreen);
+  if (!can) { b.hidden = true; return; }
+  function on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function sync() { b.textContent = on() ? '⤡ Leave full screen' : '⛶ Full screen'; b.setAttribute('aria-pressed', on() ? 'true' : 'false'); document.body.classList.toggle('wu-fs', on()); }
+  b.onclick = function () { try { if (on()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } catch (e) { } };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+})();
+</script>
 </body></html>
