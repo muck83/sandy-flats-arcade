@@ -197,7 +197,7 @@
     // a wrong choice can name its mistake: trap { choice: i, say } (or a list of them)
     if (s.type === 'mc') { var c = choiceRow(s.choices, true); return { node: c.node, read: c.get, ok: function (v) { return v === s.ans; }, empty: function (v) { return v < 0; }, lock: c.lock, show: function () { c.set(s.ans); },
       wrong: function (v) { var ts = s.trap ? (Array.isArray(s.trap) ? s.trap : [s.trap]) : []; for (var i = 0; i < ts.length; i++) if (ts[i].choice === v) return ts[i].say; return null; } }; }
-    var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': (s.lab || 'Answer') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
+    var ins = s.ans.map(function (_, k) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': String(s.lab || 'Answer').replace(/<[^>]+>/g, '') + (s.ans.length > 1 ? ' ' + (k + 1) : '') }); });
     var row = el('div', { 'class': 'wu-numrow' }, [s.lab ? html('span', 'wu-lab', mathify(s.lab)) : null].concat(ins).concat([s.unit ? html('span', 'wu-unit', s.unit) : null]));
     return { node: row, ins: ins, read: function () { return ins.map(function (i) { return i.value; }); },
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
@@ -211,7 +211,7 @@
   function numText(x) {
     if (Number.isInteger(x)) return x < 0 ? '−' + (-x) : String(x);
     var sgn = x < 0 ? '−' : '', a = Math.abs(x);
-    if (Math.abs(Math.round(a * 100) - a * 100) < 1e-9) return sgn + String(+a.toFixed(2));   // 2.5, 0.75, 12.25 stay decimals
+    if (Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return sgn + String(+a.toFixed(3));   // 2.5, 0.75, 0.125 stay decimals
     for (var d = 2; d <= 1000; d++) { var n = Math.round(a * d); if (Math.abs(n / d - a) < 1e-9) { var g = gcd(n, d); n /= g; return sgn + '<span class="frac"><span>' + n + '</span><span>' + (d / g) + '</span></span>'; } }
     return sgn + String(+a.toFixed(4));
   }
