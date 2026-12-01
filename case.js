@@ -1,4 +1,6 @@
-/* Sandy Flats Case Files: case.html?c=phantom plays cases/phantom.js on the class screen.
+/* Sandy Flats Case Files: case.html?c=phantom plays cases/phantom.js on the class screen (case.html?c=camel is Case 0,
+   the no-math training case). Optional per case: `screen` (the glowing sign on the stage), `howto` (a "How a case works"
+   card), `vote` (the prompt before the reveal) and `next` (a link shown after the answers).
    1. The case (voiced intro).  2. The investigation: a map of 8 leads, but only `visits` visits; each visit plays the
    witness and shows one piece of evidence, kept in the case notes.  3. Four questions (on the half-page handout too).
    4. A locked reveal, then the answers and a score with a bonus for unused visits. Progress is kept per case in this
@@ -19,9 +21,9 @@
   var SK = 'sfa.case.' + key;
   function saveS() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) { } }
   function loadS() { try { S = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { S = null; } if (!S) S = { visited: [], revealed: false, started: false }; }
-  load('cases/' + key + '.js?v=20261130a', function () {
+  load('cases/' + key + '.js?v=20261201a', function () {
     if (!C) { app.innerHTML = '<p class="muted">That case file is not here.</p>'; return; }
-    load('cases/audio/' + key + '/manifest.js?v=20261130a', function () { loadS(); draw(); });
+    load('cases/audio/' + key + '/manifest.js?v=20261201a', function () { loadS(); draw(); });
   });
 
   /* ---------- voices ---------- */
@@ -78,7 +80,8 @@
     app.appendChild(H('div', 'cshead', '<div class="cskick">' + esc(C.series) + ' · Case ' + C.n + ' · ' + esc(C.unit) + '</div><h2 class="cstitle">' + esc(C.title) + '</h2>'));
     // 1. the case
     var stage = H('section', 'csstage');
-    stage.innerHTML = '<div class="csscore"><span class="lab">DUNE RACER · HIGH SCORE</span><span class="num">59,200</span><span class="sig">??? </span></div><div class="cscap" aria-live="polite"></div>';
+    var scr = C.screen || { lab: 'DUNE RACER · HIGH SCORE', num: '59,200', sig: '???' };
+    stage.innerHTML = '<div class="csscore"><span class="lab">' + esc(scr.lab) + '</span><span class="num">' + esc(scr.num) + '</span><span class="sig">' + esc(scr.sig) + '</span></div><div class="cscap" aria-live="polite"></div>';
     cap = stage.querySelector('.cscap');
     var ctl = H('div', 'csctl');
     ctl.appendChild(btn('▶ Play the case', 'primary', function () { S.started = true; saveS(); playCues(C.intro, 'intro', cap); }));
@@ -88,6 +91,12 @@
     ctl.appendChild(H('span', 'muted small', A ? '🎙️ Voiced with ElevenLabs' : 'Browser voices'));
     stage.appendChild(ctl);
     app.appendChild(stage);
+    // how a case works (the training case shows it)
+    if (C.howto) {
+      var how = H('section', 'card cshow');
+      how.innerHTML = '<h3>🕵️ How a case works</h3><ol>' + C.howto.map(function (h) { return '<li><span class="ic">' + h[0] + '</span><b>' + esc(h[1]) + '</b><span>' + h[2] + '</span></li>'; }).join('') + '</ol>';
+      app.appendChild(how);
+    }
     // 2. the investigation
     var inv = H('section', 'card');
     inv.appendChild(H('div', 'csrow', '<h3>🔎 The investigation</h3><div class="csvisits" aria-live="polite"></div>'));
@@ -130,7 +139,7 @@
     revealBox.innerHTML = '';
     if (!S.revealed) {
       revealBox.appendChild(H('h3', '', '🔒 The reveal'));
-      revealBox.appendChild(H('p', 'muted', 'Every pair writes their four answers first. Then vote: who is the Phantom?'));
+      revealBox.appendChild(H('p', 'muted', esc(C.vote || 'Every pair writes their four answers first. Then vote: who is the Phantom?')));
       revealBox.appendChild(btn('🔓 Reveal the solution', 'primary', function () { if (confirm('Has every pair written their answers? The reveal shows the solution.')) { S.revealed = true; saveS(); paint(); revealBox.scrollIntoView({ behavior: 'smooth' }); var cp = revealBox.querySelector('.cscap'), hid = revealBox.querySelectorAll('.csans,.csscorecard'); hid.forEach(function (x) { x.hidden = true; }); playCues(C.reveal, 'reveal', cp, function () { hid.forEach(function (x) { x.hidden = false; }); }); } }));
     } else showAnswers();
   }
@@ -158,6 +167,7 @@
     revealBox.appendChild(H('div', 'csans', '<ol>' + C.questions.map(function (q) { return '<li><span class="lv lv-' + q.lv.toLowerCase() + '">' + q.lv + ' · ' + q.pts + '</span>' + esc(q.a) + '</li>'; }).join('') + '</ol>'));
     revealBox.appendChild(H('div', 'csscorecard', '<b>Score your sheet:</b> add the points for each question you got right (10 in total). Your class used <b>' + S.visited.length + '</b> visits, so everyone adds <b>+' + bonus + '</b> for unused visits.<br>' +
       C.rating.map(function (r) { return '<span>' + r[0] + '+ ' + esc(r[1]) + '</span>'; }).join('')));
+    if (C.next) { var nx = H('a', 'btn primary', '➡️ Next: ' + esc(C.next.label)); nx.href = C.next.href; revealBox.appendChild(H('div', 'csctl')).appendChild(nx); }
     try { localStorage.setItem('sfa.case.done.' + C.id, '1'); } catch (e) { }
   }
   window.SFA_CASE_TEST = { state: function () { return S; }, visit: function (id) { visit(C.leads.filter(function (x) { return x.id === id; })[0]); } };

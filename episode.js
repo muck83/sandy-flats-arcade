@@ -35,7 +35,7 @@
         '<g class="tubes"><rect x="120" y="30" width="220" height="8" rx="4"/><rect x="380" y="30" width="220" height="8" rx="4"/><rect x="640" y="30" width="220" height="8" rx="4"/></g></g>' +
       '<g class="lay cabinet"><rect y="0" width="960" height="540" fill="#07060c" opacity=".55"/><g transform="translate(330,70)"><rect width="300" height="430" rx="18" class="bigcab"/><rect x="34" y="40" width="232" height="170" rx="12" class="deadscr"/><text x="150" y="300" text-anchor="middle" class="plate">NIGHT SHIFT</text><circle cx="100" cy="350" r="22" class="dial"/><circle cx="200" cy="350" r="22" class="dial"/></g></g>' +
       '<g class="lay screen"><rect width="960" height="540" fill="url(#glow)"/><g transform="translate(0,-40)"><rect x="290" y="100" width="380" height="270" rx="28" class="bezel"/><rect x="300" y="110" width="360" height="250" rx="22" class="crt"/>' +
-        '<g clip-path="url(#crt)"><g class="grid">' + gridLines() + '</g><line class="laser" x1="300" y1="235" x2="660" y2="235"/><rect x="300" y="110" width="360" height="250" class="scan"/></g>' +
+        '<g clip-path="url(#crt)"><g class="grid">' + gridLines() + '</g><line class="laser" x1="300" y1="235" x2="660" y2="235"/><text class="crtout" x="480" y="258" text-anchor="middle"></text><rect x="300" y="110" width="360" height="250" class="scan"/></g>' +
         '<g class="dials"><g class="dw" transform="translate(410,430)"><circle r="32" class="dial big"/><line y2="-24" class="tick"/></g><g class="dw" transform="translate(550,430)"><circle r="32" class="dial big"/><line y2="-24" class="tick"/></g></g></g></g>' +
       '</svg>';
   }
@@ -48,6 +48,11 @@
     ln.style.opacity = 1;
     ln.setAttribute('x1', cx + x1 * u); ln.setAttribute('x2', cx + x2 * u);
     ln.setAttribute('y1', cy - (L[0] * x1 + L[1]) * u); ln.setAttribute('y2', cy - (L[0] * x2 + L[1]) * u);
+  }
+  // an input → output on the screen ({ in, out, c }), or null to clear it
+  function setShow(o) {
+    var t = stage.querySelector('.crtout'); if (!t) return;
+    t.innerHTML = o ? esc(o.in) + ' <tspan class="arr">→</tspan> <tspan style="fill:' + esc(o.c || '#3BFF8A') + '">' + esc(o.out) + '</tspan>' : '';
   }
   function scene(name) { stage.setAttribute('data-scene', name); }
   function turnDial(which) { var d = stage.querySelectorAll('.dw .tick')[which]; if (!d) return; var r = (+d.getAttribute('data-r') || 0) + 60; d.setAttribute('data-r', r); d.style.transform = 'rotate(' + r + 'deg)'; }
@@ -81,6 +86,7 @@
   function show(c) {
     if (c.scene) scene(c.scene);
     if ('line' in c) { if (c.line && i > 0 && E.cues.slice(0, i).some(function (p) { return p.line; })) turnDial(c.line[0] !== 1 ? 1 : 0); setLine(c.line); }
+    if ('show' in c) setShow(c.show);
     var p = E.cast[c.who];
     cap.innerHTML = c.who ? '<b style="color:' + p.color + '">' + esc(p.name) + '</b> ' + esc(c.say) + (/[.!?]$/.test(c.say) ? '' : '…') : '<i>' + esc(c.sfx) + '</i>';
     cap.style.visibility = capOn ? 'visible' : 'hidden';
@@ -102,7 +108,7 @@
   function stopAll() { clearTimeout(timer); if (audio) { audio.onended = null; audio.pause(); } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   function play() { ac(); if (ctx && ctx.state === 'suspended') ctx.resume(); if (i >= E.cues.length - 1) restart(true); playing = true; btnPlay.textContent = '⏸ Pause'; endCard.hidden = true; i = Math.max(-1, i - 1); step(); }
   function pause() { playing = false; stopAll(); btnPlay.textContent = '▶ Play'; }
-  function restart(silent) { stopAll(); i = -1; scene('title'); setLine(null); stage.querySelectorAll('.dw .tick').forEach(function (t) { t.setAttribute('data-r', 0); t.style.transform = ''; }); cap.innerHTML = ''; prog.style.width = '0%'; if (!silent) { playing = false; btnPlay.textContent = '▶ Play'; } }
+  function restart(silent) { stopAll(); i = -1; scene('title'); setLine(null); setShow(null); stage.querySelectorAll('.dw .tick').forEach(function (t) { t.setAttribute('data-r', 0); t.style.transform = ''; }); cap.innerHTML = ''; prog.style.width = '0%'; if (!silent) { playing = false; btnPlay.textContent = '▶ Play'; } }
   function end() {
     playing = false; btnPlay.textContent = '↻ Watch again'; scene('end'); endCard.hidden = false;
     try { localStorage.setItem('sfa.ep.' + E.id, JSON.stringify({ done: true, at: new Date().toISOString() })); } catch (e) { }
