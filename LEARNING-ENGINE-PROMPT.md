@@ -16,10 +16,28 @@ Build each skill so a student who arrives knowing nothing can leave at Developed
 
 ## The principle behind all three modes
 
+**Teach before you ask.** Every skill is taught first, with fill-in notes and a virtual manipulative, before any question the student is expected to answer alone. Never open a skill with problems the student hasn't been taught: that measures what they don't know without helping them learn it. The order is always Notes, then Guided, then On your own, and a miss On your own sends the student back to one guided problem before they try alone again.
+
 **The student writes or decides something every 20 to 40 seconds.** Text that asks nothing of the student doesn't get read. Each mode removes support:
 - **Learn:** the student fills in the notes as they are taught.
 - **Guided:** the student makes every decision, with help ready if they need it.
 - **On your own:** the student does all the steps alone and enters only the final answer.
+
+## Every skill has a virtual manipulative
+
+Each skill comes with an interactive model the student handles, built for that skill's idea. Examples:
+- **Area and perimeter:** a rectangle on a unit grid that the student resizes by dragging a corner, with buttons to show the unit squares and to walk the perimeter with a running total.
+- **Fractions:** fraction bars the student splits and compares.
+- **Integers:** a number line with hops, or zero pairs of counters.
+- **Ratios:** a tape diagram or a ratio table that grows.
+- **Angles:** a protractor and rays the student drags.
+- **Equations:** a balance the student keeps level.
+
+Rules for manipulatives:
+- **In Notes**, the student uses it to discover the idea. A blank can be checked against the manipulative itself, for example "drag the corner to make 5 by 3".
+- **In Guided practice**, it is there as a support, and a hint can point to it.
+- **It must never give the answer away.** When the unknown is something the manipulative would show, such as a missing side on a grid, draw the figure without the grid or readout. **On your own** always shows a still figure with no helper buttons.
+- **Accessible.** Every manipulative works with the keyboard as well as the mouse or touch. For example, arrow keys move a dragged corner, and a live text readout describes what changed.
 
 ## Math must look like a textbook
 
@@ -84,12 +102,13 @@ Rules for every step:
 - **Fading.** The first guided problem has decide steps before every move. Later ones drop the decide steps the student has handled correctly twice, leaving only "what does it look like now?", so the student moves toward working on their own.
 - **Steps build on each other on screen.** Earlier steps stay visible, lined up on the equals signs, so the finished problem looks like a textbook solution.
 
-Guided practice ends with: "Ready to try one on your own?" A student needs one guided problem finished without Show me before moving to On your own (that is Emerging).
+Guided practice ends with: "Ready to try one on your own?" A student does two guided problems before On your own: the first at the Emerging level, the second at the Developed level. At least one must be finished without Show me (that is Emerging).
 
 ## Mode 3 · On your own: the final answer, then the solution
 
 - **One new problem, no hints, no steps.** Only the final answer box or boxes. Students work on paper or in their head.
-- **One check.** Then the **full worked solution** appears, typeset and lined up, whether they were right or not. A wrong answer also shows the right answer next to each box, and offers "🪜 Guided practice" and the skill's video.
+- **One check.** Then the **full worked solution** appears, typeset and lined up, whether they were right or not. A wrong answer also shows the right answer next to each box.
+- **A miss sends the student back to guided.** After a wrong answer, the next problem is one guided problem at the same level. Then they try on their own again. Students are never left answering question after question they can't do.
 - **Progress shown every time:** "Last 4 on your own: ● ● ○ ●. Goal: 3 of your last 4 right for Developed."
 - **Stretch problems.** Once the student is at Developed, On your own serves harder problems, such as fractions, missing values or a different form. Two of those right gives Deep.
 
@@ -135,12 +154,17 @@ For each skill, provide the following, which the engine renders:
   - `hint`: a nudge that doesn't give the answer away
   - `why`: a one-line typeset explanation
   - `final`: true for the step or steps On your own asks for
+- `manip(config)`: the skill's manipulative. It returns a node, its current state (for blanks checked against it), a way to set it and a way to lock it, and it accepts options to hide the grid, readout and helper buttons.
 - `video`: an optional link for "explain it another way".
+
+See `skills/sp-area-perimeter.js`, run by `warmup-engine.js`, for a complete example.
 
 ## Done when
 
 - [ ] Every expression meets the notation rules: stacked fractions, subscripts, minus signs, italic variables, lined-up steps, consistent colours.
 - [ ] Learn has no stretch longer than two sentences without an interaction, and ends with filled-in notes the student can print.
+- [ ] The skill has a manipulative that the notes use, that guided practice can point to, and that never gives away an answer.
+- [ ] A miss On your own leads to one guided problem, then back to On your own.
 - [ ] Guided practice alternates decide and do steps. Every step has a hint, a reason, and feedback naming the error. Decide steps fade.
 - [ ] On your own asks only for the final answers, then shows the full typeset solution.
 - [ ] 200 generated problems per level all pass the independent check, with no unreadable or duplicate options.
