@@ -74,7 +74,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var p = st.p, q = st.q, ap = Math.abs(p), aq = Math.abs(q), i, j;
       // the picture is as big as it needs to be (room for one more tile each way), so there is no big empty space
-      var room = Math.min(MAXN, Math.max(cfg.room || 5, ap + 1, aq + 1)); WW = OX + XL + room * U + 34; HH = OY + XL + room * U + 22; svg.setAttribute('viewBox', '0 0 ' + WW + ' ' + HH); svg.style.width = Math.round(WW * 1.2) + 'px'; svg.style.maxWidth = '100%';
+      var room = Math.min(MAXN, Math.max(cfg.room || 4, ap + 1, aq + 1)); WW = OX + XL + room * U + 34; HH = OY + XL + room * U + 22; svg.setAttribute('viewBox', '0 0 ' + WW + ' ' + HH); svg.style.width = Math.round(WW * 1.2) + 'px'; svg.style.maxWidth = '100%';
       svg.appendChild(sv('rect', { 'class': 'fa-sq', x: OX, y: OY, width: XL, height: XL }));
       svg.appendChild(sv('text', { 'class': 'fa-tl', x: OX + XL / 2, y: OY + XL / 2 + 6 }, 'x²'));
       for (i = 0; i < ap; i++) svg.appendChild(sv('rect', { 'class': p > 0 ? 'fa-xp' : 'fa-xn', x: OX + XL + i * U, y: OY, width: U, height: XL }));

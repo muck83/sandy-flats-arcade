@@ -112,7 +112,7 @@
     if (n === 3) return 'a triangle';
     if (n === 4) {
       var right = P.every(function (p, k) { var a = P[(k + n - 1) % n], c = P[(k + 1) % n]; var d = (a[0] - p[0]) * (c[0] - p[0]) + (a[1] - p[1]) * (c[1] - p[1]); return Math.abs(d) < 1e-3 * per * per; });
-      if (right) return Math.abs(L[0] - L[1]) < 0.02 * per ? 'a square' : 'a rectangle';
+      if (right) return Math.abs(L[0] - L[1]) < 0.002 * per ? 'a square' : 'a rectangle';
       var par = function (i1, i2) { var a = P[i1], b = P[(i1 + 1) % 4], c = P[i2], d = P[(i2 + 1) % 4]; return Math.abs((b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])) < 1e-3 * per * per; };
       return par(0, 2) || par(1, 3) ? 'a trapezoid' : 'a quadrilateral';
     }
@@ -140,7 +140,7 @@
     var EL = 22 * DEG;
     // the size of the drawing: the solid (or the spun solid) fills the left part
     var ext = spin ? { H: cfg.spin === 'semi' ? cfg.a : cfg.a, R: cfg.spin === 'semi' ? cfg.a / 2 : cfg.b } : { H: S.H, R: S.R * Math.SQRT2 };
-    var k = Math.min(200 / (ext.H + 2 * ext.R * Math.sin(EL)), 250 / (2 * ext.R * 1.25));
+    var k = spin ? Math.min(225 / (ext.H * 1.25 + 2 * ext.R * Math.sin(EL)), 270 / (2 * ext.R * 1.15)) : Math.min(215 / (ext.H + 2 * ext.R * Math.sin(EL)), 260 / (2 * ext.R * 1.2));
     var cx = LW / 2, cy = Hpx / 2 + (ext.H * k) / 2 - ext.R * k * Math.sin(EL) * 0.15;
     function view() { var f = st.yaw * DEG; return { d: [Math.sin(f) * Math.cos(EL), Math.sin(EL), Math.cos(f) * Math.cos(EL)], r: [Math.cos(f), 0, -Math.sin(f)], u: [-Math.sin(f) * Math.sin(EL), Math.cos(EL), -Math.cos(f) * Math.sin(EL)] }; }
     function pr(p, vw) { return [cx + k * dot(p, vw.r), cy - k * dot(p, vw.u)]; }
@@ -224,7 +224,7 @@
         var lab = cfg.lab || {};
         if (lab.a) { var pa = pr(at([0, a / 2], 0), vw); svg.appendChild(sv('text', { 'class': 'gcs-lab', x: pa[0] - 14 - String(lab.a).length * 4.4, y: pa[1] }, lab.a)); }
         if (lab.b) { var pb = pr(at([b / 2, 0], 0), vw); svg.appendChild(sv('text', { 'class': 'gcs-lab', x: pb[0], y: pb[1] + 18 }, lab.b)); }
-        var rr = Math.max(0.6, (cfg.spin === 'semi' ? a / 2 : b) * 0.45), yA = 1.08 * top, arc2 = [];
+        var rr = Math.max(0.6, (cfg.spin === 'semi' ? a / 2 : b) * 0.45), yA = 1.13 * top, arc2 = [];
         for (i = 0; i <= 30; i++) arc2.push([rr * Math.cos((200 + 140 * i / 30) * DEG + t0 + Math.PI / 2), yA, rr * Math.sin((200 + 140 * i / 30) * DEG + t0 + Math.PI / 2)]);
         svg.appendChild(sv('path', { 'class': 'gcs-arrow', d: path(arc2, vw) }));
         var e1 = pr(arc2[30], vw), e0 = pr(arc2[27], vw), ang = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]);
@@ -355,7 +355,7 @@
           shapeStep(['Circle', 'Rectangle', 'Ellipse (oval)', 'Triangle'], 0, 'A slice parallel to the base copies the circular base.'),
           { kind: 'do', type: 'num', final: 1, lab: 'Diameter =', unit: u, q: 'The circle is the same size as the base. Its diameter = ? ' + u, ans: [2 * r], hint: 'The diameter is twice the radius.', why: en.eq(v('d') + ' = 2' + v('r')) + en.eq(v('d') + ' = 2 × ' + r + ' = ' + 2 * r + ' ' + u), trap: { v: [r], say: 'That is the radius. The diameter goes all the way across.' } }
         ],
-        verify: function () { var S = solidOf({ solid: 'cyl', r: r, h: hc }), sec = section(S, planeOf(cv ? 'v' : 'h', cv ? 10 : 11, S)); return nameOf(sec) === (cv ? 'a rectangle' : 'a circle') && (!cv || Math.abs(polyArea(sec) - 2 * r * hc) < 1e-3); }
+        verify: function () { var S = solidOf({ solid: 'cyl', r: r, h: hc }), sec = section(S, planeOf(cv ? 'v' : 'h', cv ? 10 : 11, S)); return nameOf(sec) === (cv ? 'a rectangle' : 'a circle') && (!cv || Math.abs(polyArea(sec) - 2 * r * hc) < 1e-3 * r * hc); }
       };
     }
     if (level === 2) {
