@@ -290,7 +290,7 @@
     var t1 = a * d / 2, t2 = (W - a) * bb / 2, t3 = (W - c) * (H - bb) / 2, t4 = c * (H - d) / 2, T = t1 + t2 + t3 + t4, box = W * H, AQ = box - T;
     var pts = [[a + 1, 1], [W + 1, bb + 1], [c + 1, H + 1], [1, d + 1]];
     return {
-      q: 'Find the area of quadrilateral <i>ABCD</i>. Each grid square is 1 square unit.',
+      q: 'Find the area of quadrilateral ABCD. Each grid square is 1 square unit.',
       fig: { manip: { kind: 'quad', pts: pts, gw: W + 2, gh: H + 2, box4: [1, 1, W + 1, H + 1], grid: true, boxBtn: true, noRead: true } },
       steps: [
         { kind: 'decide', key: 'box', type: 'mc', q: 'The sides are slanted, so no formula fits. How can you find the area?', choices: ['Draw a rectangle around it, then subtract the corner triangles', 'Multiply the two longest sides', 'Count only the whole squares inside'], ans: 0,
@@ -300,7 +300,7 @@
         { kind: 'do', type: 'num', q: 'The other corner triangles have legs ' + (W - a) + ' and ' + bb + ', ' + (W - c) + ' and ' + (H - bb) + ', ' + c + ' and ' + (H - d) + '. What is the total area of all <b>four</b> triangles?', ans: [T], hint: 'Find each one as ' + HALF + ' × leg × leg, then add all four.',
           why: en.eq(t1 + ' + ' + t2 + ' + ' + t3 + ' + ' + t4 + ' = ' + T), trap: { v: [2 * T], say: 'Each triangle is half of leg × leg. Did you halve every one?' } },
         { kind: 'decide', key: 'subtract', type: 'mc', q: 'What do you do with the rectangle and the triangles?', choices: ['Subtract the triangles from the rectangle', 'Add the triangles to the rectangle', 'The rectangle is the answer'], ans: 0,
-          hint: 'The triangles are outside the shape but inside the box.', why: 'The corner triangles are not part of ' + v('ABCD') + ', so take them away.' },
+          hint: 'The triangles are outside the shape but inside the box.', why: 'The corner triangles are not part of ' + 'ABCD' + ', so take them away.' },
         { kind: 'do', type: 'num', final: 1, lab: 'Area =', unit: 'square units', q: 'Area = ' + box + ' − ' + T + ' = ?', ans: [AQ], hint: 'Box minus corners.', why: en.eq(v('A') + ' = ' + box + ' − ' + T) + en.eq(v('A') + ' = ' + AQ + ' square units'),
           trap: { v: [box, box + T], say: 'Subtract the four corner triangles from the box.' } }
       ],
