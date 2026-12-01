@@ -65,14 +65,14 @@
   function code(id) { return id.split('-')[0] + hash(id).toString(36).slice(0, 5); }
   function save() {
     // a different student signed in on this computer: start from their own progress, never carry this one over
-    var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); return; }
+    var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = true; loadPlacement(); draw(); return; }
     SFA.store.set(KEY, P);
     if (!SFA.sync || !SFA.sync.on) return;
     var ids = Object.keys(P.t), levels = ids.slice(0, 40).map(function (id) { var L = lvl(id); return { id: code(id), tier: ['none', 'limited', 'emerging', 'devel', 'deep'][L], done: L >= 3 }; });
     var dn = ids.filter(function (id) { return lvl(id) >= 3; }).length;
     SFA.sync.report(KEY, P, { levels: levels, levelsDone: dn, levelsTotal: ids.length, coreDone: dn, coreTotal: ids.length, standard: false, specials: [], assisted: ids.reduce(function (a, id) { return a + (P.t[id].rv || 0); }, 0), tickets: 0 });
   }
-  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; draw(); } });
+  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = !want; loadPlacement(); draw(); } });
 
   // which mode a skill is in now: notes first, then guided (twice, at least once with no Show me), then on your own;
   // a miss on your own sets need, so the next problem is guided
@@ -82,14 +82,58 @@
 
   /* ---------------- the page ---------------- */
   var Q = location.search, want = (Q.match(/[?&]skill=([a-z0-9-]+)/) || [])[1], ids = Object.keys(SK);
-  var cur = SK[want] ? want : ids[0], view = null;
+  var cur = SK[want] ? want : null, view = null, home = !cur;
   function go(v) { view = v; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function open(id) { cur = id; home = false; view = null; P.cur = id; P.lastArea = SK[id].area; save(); draw(); window.scrollTo({ top: 0 }); }
+
+  /* ---------------- placement and the next skill ----------------
+     The teacher uploads each student's MAP placement (warmup-teacher.html). A skill is ready when it is built, not
+     assumed from MAP, not yet Developed, and every prerequisite is Developed or assumed. The student keeps their current
+     skill until it is Developed; the next one comes from a different goal area when possible (weakest area first), then
+     the lowest RIT band. */
+  var CAT = {}; ((window.SFA_CATALOG || {}).skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
+  var PLACE = SFA.store.get('wu.place', null);   // { placement, overallRIT, period, at }
+  function assumed() { var a = {}; var pl = PLACE && PLACE.placement; if (pl && pl.areas) Object.keys(pl.areas).forEach(function (k) { (pl.areas[k].assumed || []).forEach(function (id) { a[id] = 1; }); }); return a; }
+  function ready() {
+    var as = assumed(), known = function (id) { return as[id] || lvl(id) >= 3; };
+    return ids.filter(function (id) { var c = CAT[id] || { pre: [] }; return !as[id] && lvl(id) < 3 && c.pre.every(known); });
+  }
+  function rit(area) { var pl = PLACE && PLACE.placement; return pl && pl.areas && pl.areas[area] ? pl.areas[area].rit : 999; }
+  function order(list) {
+    var last = P.lastArea;
+    return list.slice().sort(function (a, b) {
+      var A = SK[a].area, B = SK[b].area;
+      return ((A === last) - (B === last)) || (rit(A) - rit(B)) || (((CAT[a] || {}).band || 0) - ((CAT[b] || {}).band || 0));
+    });
+  }
+  function nextSkill() { var r = ready(); if (P.cur && r.indexOf(P.cur) >= 0) return P.cur; return order(r)[0] || null; }
+  function loadPlacement() {
+    if (!SFA.sync || !SFA.sync.on || !SFA.sync.me) return;
+    SFA.sync.call('myPlacement').then(function (j) { PLACE = { placement: j.placement, overallRIT: j.overallRIT, period: j.period, at: Date.now() }; SFA.store.set('wu.place', PLACE); if (home) draw(); }, function () { });
+  }
+
+  /* ---------------- time on task and a log of levels reached (for the progress reports) ----------------
+     P.days: { 'YYYY-MM-DD': seconds } while a skill is open and the tab is visible. P.log: [{ d, id, L }], one entry
+     each time a skill reaches a new level. */
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function logLevel(id, before) { var L = lvl(id); if (L > before) { P.log = P.log || []; P.log.push({ d: today(), id: id, L: L }); if (P.log.length > 400) P.log = P.log.slice(-400); } }
+  var ticks = 0;
+  setInterval(function () {
+    if (home || !cur || document.visibilityState !== 'visible') return;
+    P.days = P.days || {}; P.days[today()] = (P.days[today()] || 0) + 15;
+    if (++ticks % 4 === 0) save();
+  }, 15000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
+  window.addEventListener('pagehide', function () { save(); });
   function badge(L) { return el('span', { 'class': 'badge l' + L, text: LV[L] }); }
   function meter(L) { return el('div', { 'class': 'meter l' + L, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(function (k) { return el('i', { 'class': k <= L ? 'on' : '' }); })); }
 
   function draw() {
     app.innerHTML = '';
+    if (home) return homeView();
     if (!cur) { app.appendChild(html('p', 'muted', 'No skills are loaded.')); return; }
+    app.appendChild(el('div', { 'class': 'wu-bar' }, [el('button', { 'class': 'btn small', type: 'button', text: '← My warm-up', onclick: function () { save(); home = true; view = null; draw(); } }),
+      el('button', { 'class': 'btn small', type: 'button', text: '💾 Save and exit', title: 'Your place is saved: next time you open the warm-up you carry on from here', onclick: saveExit })]));
     var D = SK[cur], L = lvl(cur), m = view || modeOf(cur);
     var tabs = el('div', { 'class': 'wu-tabs', role: 'tablist' }, [['notes', '📝 Notes'], ['guided', '🪜 Guided'], ['own', '🎯 On your own']].map(function (x) {
       var locked = x[0] !== 'notes' && !st(cur).notes;
@@ -134,15 +178,16 @@
       empty: function (v) { return v.some(function (x) { return !String(x).trim(); }); },
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
       ok: function (v) { return v.every(function (x, k) { var n = parse(x); return n != null && same(n, s.ans[k]); }); },
-      wrong: function (v) { var n = parse(v[0]); return s.trap && n != null && s.trap.v.some(function (t) { return same(t, n); }) ? s.trap.say : null; },
+      // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
+      wrong: function (v) { var n = parse(v[0]); if (!s.trap || n == null) return null; var ts = Array.isArray(s.trap) ? s.trap : [s.trap]; for (var i = 0; i < ts.length; i++) if ((ts[i].v || []).some(function (t) { return same(t, n); })) return ts[i].say; return null; },
       lock: function () { ins.forEach(function (i) { i.disabled = true; }); }, show: function () { ins.forEach(function (i, k) { i.value = String(s.ans[k]); }); } };
   }
   function ansText(s) { return s.type === 'mc' ? mathify(s.choices[s.ans]) : s.ans.join(', ') + (s.unit ? ' ' + s.unit : ''); }
 
   /* ---------------- 1. Notes ---------------- */
   function notes(host, D) {
-    var t = st(cur), mine = [];
-    if (!t.started) { t.started = 1; save(); }
+    var t = st(cur), mine = t.na || [];
+    if (!t.started) { t.started = 1; logLevel(cur, 0); save(); }
     if (t.notes && !(view === 'notes' && host.dataset.again)) {
       host.appendChild(summary(D, null));
       host.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn', type: 'button', text: '🔁 Do the notes again', onclick: function () { host.innerHTML = ''; host.dataset.again = 1; notes(host, D); } }), nextButton()]));
@@ -155,6 +200,14 @@
     hc.appendChild(hcr.node); hc.appendChild(el('div', { 'class': 'btns' }, [hb])); hc.appendChild(hfb);
     host.appendChild(hc);
     var body = el('div', {}); host.appendChild(body);
+    // came back part-way through: skip the opening question and carry on from the next chunk
+    if (t.nc > 0 && !host.dataset.again) {
+      hc.remove();
+      var back = el('section', { 'class': 'card wu-notes' }, [html('h3', '', '📒 Your notes so far'), html('p', 'muted', 'Welcome back: you are carrying on where you left off.')]);
+      var ol = el('ol', { 'class': 'wu-keep' }); D.notes.slice(0, Math.min(t.nc, D.notes.length)).forEach(function (c, i) { var a = mine[i] || (c.blank.type === 'type' ? c.blank.ans : null); ol.appendChild(html('li', '', String(c.keep || '').replace(/\{\{(\d)\}\}/g, function (_, k) { return '<b class="wu-got">' + (a ? a[+k] : '') + '</b>'; }))); });
+      back.appendChild(ol); body.appendChild(back);
+      setTimeout(function () { chunk(t.nc); }, 0);
+    }
     hb.onclick = function () {
       var v = hcr.get(); if (v < 0) { hfb.className = 'fb no'; hfb.textContent = 'Pick one first: any guess is fine.'; return; }
       hcr.lock(); hb.remove(); hfb.className = 'fb ' + (v === hk.ans ? 'yes' : 'no'); hfb.textContent = v === hk.ans ? '✓ Yes!' : 'Good guess, but no.';
@@ -190,7 +243,8 @@
           }
           if (w && w.lock) w.lock(); if (w && w.ins) w.ins.forEach(function (x) { x.disabled = true; }); if (mp) mp.lock();
           chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.innerHTML = ok ? '✓ Got it.' : 'Here it is filled in. ' + b.no;
-          mine[i] = b.type === 'type' ? b.ans : null;
+          mine[i] = b.type === 'type' ? (ok ? vals.map(parse) : b.ans) : null;
+          t.na = mine; t.nc = i + 1; save();
           setTimeout(function () { chunk(i + 1); }, ok ? 350 : 900);
         } else { fb.className = 'fb no'; fb.textContent = b.no + ' Try again.'; }
       };
@@ -219,7 +273,7 @@
       body.appendChild(card);
       finalOnly(card, D, p, function () {
         body.appendChild(summary(D, mine));
-        t.notes = 1; save();
+        t.notes = 1; t.nc = 0; save();
         body.appendChild(el('div', { 'class': 'btns' }, [nextButton('🪜 Start guided practice →')]));
       });
     }
@@ -307,7 +361,7 @@
       if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
     })(0);
     function finish() {
-      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; save(); view = null;
+      var before = lvl(cur); t.gd++; if (!reveals) t.g++; t.need = 0; logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
       card.appendChild(el('div', { 'class': 'done' }, [html('div', '', reveals ? '<b>Done.</b> You used "Show me" ' + reveals + ' time' + (reveals > 1 ? 's' : '') + '. One more guided problem will help.' : '<b>✓ Every step on your own.</b>' + (after > before ? ' You\'re now ' + LV[after] + '.' : ''))]));
       card.appendChild(el('div', { 'class': 'btns' }, [nextButton()]));
@@ -325,10 +379,12 @@
       var before = lvl(cur); t.n++;
       if (level === 3) { if (ok) t.s++; } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
       if (!ok) { t.need = 1; t.needLv = level; }   // a miss: one guided problem next, at the same level
-      save(); view = null;
+      logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
       if (after > before) SFA.toast && SFA.toast(after >= 4 ? '🏆 Deep! You have mastered ' + D.name + '.' : 'Level up: ' + LV[after] + '!', 3800);
-      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } })]));
+      var nx = after >= 3 ? nextSkill() : null;
+      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
+        nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Next skill: ' + SK[nx].name, onclick: function () { open(nx); } }) : null]));
     });
   }
   function progressLine(t, level) {
@@ -338,6 +394,32 @@
     return html('div', 'mast', '<b>Last 4 on your own:</b> <span class="dots">' + dots + '</span> <span class="muted">Goal: 3 of your last 4 right for Developed.</span>');
   }
 
+  function saveExit() { save(); try { SFA.toast && SFA.toast('Saved. You will carry on from here next time.', 2500); } catch (e) { } setTimeout(function () { location.href = 'index.html'; }, 700); }
+  function mins(sec) { return Math.round((sec || 0) / 60); }
+  function periodSecs(per) { var d = P.days || {}; return Object.keys(d).reduce(function (a, k) { return (!per || (k >= per.start && k <= per.end)) ? a + d[k] : a; }, 0); }
+  function homeView() {
+    var me = SFA.sync && SFA.sync.me, per = PLACE && PLACE.period;
+    if (!me) { app.appendChild(el('section', { 'class': 'card' }, [html('h2', '', '🔥 Your daily warm-up'), html('p', '', 'Sign in with your student code at the top of this page. Your warm-up then starts from your own next skill and saves as you go.')])); return; }
+    var nx = nextSkill(), dev = ids.filter(function (id) { return lvl(id) >= 3; }), started = ids.filter(function (id) { return lvl(id) > 0 && lvl(id) < 3; });
+    var top = el('section', { 'class': 'card wu-home' }, [html('h2', '', '🔥 Your daily warm-up'),
+      html('p', 'muted', 'About 10 to 15 minutes. Work on your skill, then press 💾 Save and exit: next time you carry on from the same place.' + (per ? ' This period: ' + per.start + ' to ' + per.end + ', ' + mins(periodSecs(per)) + ' minutes so far.' : ''))]);
+    if (nx) {
+      var m = modeOf(nx), what = { notes: '📝 Notes', guided: '🪜 Guided practice', own: '🎯 On your own' }[m];
+      top.appendChild(el('div', { 'class': 'wu-next' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: (P.cur === nx && lvl(nx) ? 'Carry on · ' : 'Next skill · ') + (CAT[nx] ? CAT[nx].area : SK[nx].area) }), el('b', { text: SK[nx].full || SK[nx].name }), el('div', { 'class': 'muted', text: what + ' · ' + LV[lvl(nx)] })]),
+        el('button', { 'class': 'btn primary big', type: 'button', text: lvl(nx) ? '▶ Carry on' : '▶ Start', onclick: function () { open(nx); } })]));
+      var later = order(ready().filter(function (id) { return id !== nx; })).slice(0, 3);
+      if (later.length) top.appendChild(el('p', { 'class': 'muted', text: 'Coming up: ' + later.map(function (id) { return SK[id].name; }).join(' · ') }));
+    } else top.appendChild(html('p', 'qwin', dev.length ? '🏆 You have reached Developed on every skill that is ready for you. Great work! New skills are on the way.' : 'No skills are ready yet. Ask Mr. Crowell.'));
+    app.appendChild(top);
+    if (dev.length || started.length) {
+      var box = el('section', { 'class': 'card' }, [html('h3', '', '⭐ My skills')]);
+      dev.concat(started).forEach(function (id) { box.appendChild(el('div', { 'class': 'wu-skrow' }, [el('button', { 'class': 'wu-link', type: 'button', text: SK[id].name, onclick: function () { open(id); } }), badge(lvl(id))])); });
+      app.appendChild(box);
+    }
+    if (!PLACE || !PLACE.placement) app.appendChild(html('p', 'muted', 'Your MAP starting point is not loaded yet, so you start from the first skills. That is fine: the ones you already know go quickly.'));
+  }
+  loadPlacement();
+  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
-  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); } };   // for testing
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();

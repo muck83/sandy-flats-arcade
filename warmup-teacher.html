@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warm-up Dashboard · Sandy Flats</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<style>
+/* Warm-up dashboard: the reporting period, MAP placement upload, the class, and progress reports for families.
+   ?co opens it with the co-teacher key (her classes only, no period or placement changes). ?demo: a pretend class. */
+.wtd{max-width:1300px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+.panel h2{margin:0 0 6px;font:800 20px var(--ui)}
+.panel .sub{color:var(--muted);margin:0 0 8px;font-size:15px;line-height:1.45}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.inp{font:600 15px var(--ui);padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:700 14px var(--ui);padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--marquee);color:#1B1A22;border-color:var(--marquee)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:800 26px var(--ui)}.kpi span{font-size:13px;color:var(--muted)}
+.tw{overflow-x:auto;margin-top:10px;border:2px solid var(--line);border-radius:12px}
+table.wt{border-collapse:collapse;width:100%;font-size:14px}
+table.wt th,table.wt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.wt th{font:800 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.wt td.n{font:700 14px var(--mono);text-align:center}
+.flag{display:inline-block;background:#3A1E12;border:1px solid #FF8E54;color:#FFB48A;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700}
+.ok{color:var(--green)}.err{color:#FF8E84}
+table.match{border-collapse:collapse;font-size:14px;margin-top:8px}
+table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+#reports{display:none}
+/* progress reports: one white page per student */
+@media print{
+  body.rep .wrap{display:none!important}
+  body.rep #reports{display:block}
+  @page{size:letter portrait;margin:.55in}
+  .rp{page-break-after:always;font:11pt/1.4 Arial,Helvetica,sans-serif;color:#000;background:#fff}
+  .rp:last-child{page-break-after:auto}
+  .rp h1{font:700 18pt Arial,sans-serif;margin:0}
+  .rp .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+  .rp .who{text-align:right}.rp .who b{font-size:14pt}
+  .rp .nums{display:flex;gap:12px;margin:8px 0 12px}
+  .rp .nums div{flex:1;border:1px solid #888;border-radius:6px;padding:6px 8px;text-align:center}
+  .rp .nums b{display:block;font-size:18pt}
+  .rp h2{font:700 12pt Arial,sans-serif;margin:12px 0 4px}
+  .rp ul{margin:2px 0;padding-left:1.3em}
+  .rp .lines{border-bottom:1px solid #999;height:.3in}
+  .rp .fine{font-size:9pt;color:#444;margin-top:12px}
+}
+</style>
+</head><body>
+<div class="wrap wtd">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Warm-up Dashboard</h1><div class="chips" id="chips"></div></header>
+  <main id="body"><p class="muted">Loading…</p></main>
+</div>
+<div id="reports" aria-hidden="true"></div>
+<script src="config.js"></script>
+<script src="sfa-kit.js"></script>
+<script src="skills/catalog.js?v=20261201a"></script>
+<script>
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body'), chips = document.getElementById('chips');
+  var CO = /[?&]co\b/.test(location.search), DEMO = /[?&]demo\b/.test(location.search);
+  var CAT = {}; (window.SFA_CATALOG.skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
+  var AREAS = window.SFA_CATALOG.areas, LV = ['Not started', 'Limited', 'Emerging', 'Developed', 'Deep'];
+  var SITE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+
+  /* ---------- key: the same keys as the other dashboards ---------- */
+  var KEY = CO ? 'sfa.cokey' : 'sfa.classkey';
+  var Key = {
+    get: function () { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
+    set: function (k, remember) { try { sessionStorage.setItem(KEY, k); if (remember) { var d = new Date(); d.setDate(d.getDate() + 30); localStorage.setItem(KEY, JSON.stringify({ k: k, until: d.getTime() })); } } catch (e) { } },
+    del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } }
+  };
+  function api(op, extra) {
+    var b = { op: op, teacherKey: Key.get() }; Object.keys(extra || {}).forEach(function (k) { b[k] = extra[k]; });
+    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'error'); return j; });
+  }
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  function first(n) { return nice(n).split(' ')[0]; }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function niceDate(s) { if (!s) return ''; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString([], { day: 'numeric', month: 'long' }); }
+  function pref(k, d) { try { var v = localStorage.getItem('sfa.wtd.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function setPref(k, v) { try { localStorage.setItem('sfa.wtd.' + k, JSON.stringify(v)); } catch (e) { } }
+  var S = { j: null, cls: pref('cls', ''), err: null, rosterAll: null };
+
+  /* ---------- one row per student, from their warm-up record ---------- */
+  function lvlOf(t) { if (!t || !t.started) return 0; if (t.dev) return t.s >= 2 ? 4 : 3; return (t.g >= 1 || (t.h || []).filter(Boolean).length >= 2) ? 2 : 1; }
+  function inP(d, per) { return !per || (d >= per.start && d <= per.end); }
+  function rowsOf(j) {
+    var per = j.period;
+    return (j.roster || []).map(function (r) {
+      var g = (j.progress || {})[r.sid], P = g ? g.raw : null, T = (P && P.t) || {}, log = (P && P.log) || [], days = (P && P.days) || {};
+      var secs = 0, active = 0; Object.keys(days).forEach(function (k) { if (inP(k, per)) { secs += days[k]; if (days[k] >= 60) active++; } });
+      var reachedP = {}; log.forEach(function (e) { if (inP(e.d, per) && e.L >= 3) reachedP[e.id] = Math.max(reachedP[e.id] || 0, e.L); });
+      var practisedP = {}; log.forEach(function (e) { if (inP(e.d, per)) practisedP[e.id] = 1; });
+      var dev = Object.keys(T).filter(function (id) { return lvlOf(T[id]) >= 3; });
+      var stuck = Object.keys(T).filter(function (id) { var t = T[id]; return !t.dev && (t.n || 0) >= 8; });
+      var curId = P && P.cur, curL = curId ? lvlOf(T[curId]) : 0;
+      var pl = (j.placement || {})[r.sid];
+      return { sid: r.sid, name: r.name, cls: r.cls, email: r.email, P: P, T: T, secs: secs, active: active, reachedP: reachedP, practisedP: practisedP, dev: dev, stuck: stuck,
+        cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null };
+    }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
+  }
+  function skName(id) { return (CAT[id] || {}).name || id; }
+  function mins(s) { return Math.round((s || 0) / 60); }
+
+  /* ---------- screens ---------- */
+  function askKey(msg) {
+    var inp = el('input', { type: 'password', 'class': 'inp', style: 'width:22em;max-width:100%;font-family:var(--mono)', autocomplete: 'off', 'aria-label': 'Teacher key' });
+    var rem = el('input', { type: 'checkbox', id: 'remKey' });
+    var go = el('button', { type: 'button', 'class': 'btn primary', text: 'Open', onclick: function () { if (inp.value.trim()) { Key.set(inp.value.trim(), rem.checked); load(); } } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    body.innerHTML = '';
+    body.appendChild(el('div', { 'class': 'panel', style: 'max-width:640px' }, [el('h2', { text: CO ? 'Your co-teacher key' : 'Teacher key' }), el('p', { 'class': 'muted', text: msg || (CO ? 'The same key as your My Students page. You see your classes only.' : 'The same key as Class Results.') }),
+      el('div', { 'class': 'bar' }, [inp, go]), el('label', { 'for': 'remKey', style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, [rem, 'Remember on this computer for 30 days']),
+      el('p', { 'class': 'muted', style: 'font-size:13px' }, ['Just looking? ', el('a', { href: '?demo' + (CO ? '&co' : ''), text: 'Open it with a pretend class' }), '.'])]));
+    inp.focus();
+  }
+  function render() {
+    body.innerHTML = ''; chips.innerHTML = '';
+    chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: '↻ Refresh', onclick: function () { load(); } }));
+    if (!DEMO) chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: 'Sign out', onclick: function () { Key.del(); S.j = null; askKey(); } }));
+    if (S.err) { body.appendChild(el('p', { 'class': 'err', text: S.err })); return; }
+    var j = S.j; if (!j) return;
+    body.appendChild(periodPanel(j));
+    if (j.main && !CO) body.appendChild(placementPanel(j));
+    var all = rowsOf(j), classes = all.map(function (r) { return r.cls; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).sort();
+    if (S.cls && classes.indexOf(S.cls) < 0) S.cls = '';
+    var rows = all.filter(function (r) { return !S.cls || r.cls === S.cls; }), per = j.period;
+    var sec = el('section', { 'class': 'panel' }, [el('h2', { text: 'The class' + (per ? ': ' + niceDate(per.start) + ' to ' + niceDate(per.end) : '') }),
+      el('p', { 'class': 'sub', text: 'Students open the warm-up from the 🔥 Warm-up link on their Sandy Flats pages, signed in with their own code. It starts each one at their next skill and saves as they go: when they press Save and exit (or just leave), they carry on from the same place next time. Minutes count while a skill is open on screen.' }),
+      el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : 'All classes', onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }))]);
+    var n = rows.length, using = rows.filter(function (r) { return r.secs > 0; }).length, devP = rows.reduce(function (a, r) { return a + Object.keys(r.reachedP).length; }, 0), stuck = rows.filter(function (r) { return r.stuck.length; }).length;
+    sec.appendChild(el('div', { 'class': 'kpis' }, [kpi(String(n), 'students'), kpi(using + ' of ' + n, 'used the warm-up this period'), kpi(String(devP), 'skills reached Developed this period'), kpi(n ? Math.round(rows.reduce(function (a, r) { return a + mins(r.secs); }, 0) / n) + ' min' : '·', 'average time this period'), kpi(String(stuck), 'flagged as stuck (8 tries without Developed)')]));
+    var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Developed (all)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
+    rows.forEach(function (r) {
+      t.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: nice(r.name) }), S.cls ? null : el('span', { 'class': 'muted', text: ' · ' + r.cls }), r.placed ? null : el('div', { 'class': 'muted', style: 'font-size:12px', text: 'No MAP placement' })]),
+        el('td', { text: r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : 'Not started' }),
+        el('td', { 'class': 'n', text: String(r.dev.length) }), el('td', { 'class': 'n', text: String(Object.keys(r.reachedP).length) }), el('td', { 'class': 'n', text: String(mins(r.secs)) }), el('td', { 'class': 'n', text: String(r.active) }),
+        el('td', { 'class': 'muted', text: r.last ? new Date(r.last).toLocaleDateString([], { day: 'numeric', month: 'short' }) : 'never' }),
+        el('td', {}, [r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
+    });
+    sec.appendChild(el('div', { 'class': 'tw' }, [t]));
+    sec.appendChild(el('div', { 'class': 'bar' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🖨 Progress reports for ' + (S.cls ? 'class ' + S.cls : 'everyone shown'), onclick: function () { printReports(rows); } }),
+      el('button', { 'class': 'btn', type: 'button', text: '⬇ Mail-merge CSV', title: 'One row per student with a ready-to-send message, for YAMM or Gmail mail merge', onclick: function () { csv(rows, per); } }),
+      el('span', { 'class': 'muted', style: 'font-size:13px', text: 'Reports print one page per student on a white page (Save as PDF to email). The CSV has a parent message per student; add parent emails in the empty column.' })]));
+    body.appendChild(sec);
+  }
+  function kpi(v, l) { return el('div', { 'class': 'kpi' }, [el('b', { text: v }), el('span', { text: l })]); }
+
+  // the reporting period: set by the main teacher (the co-teacher sees it); quick choices for this week or two weeks
+  function periodPanel(j) {
+    var per = j.period, can = j.main && !CO;
+    var st = el('input', { type: 'date', 'class': 'inp', value: per ? per.start : '' }), en = el('input', { type: 'date', 'class': 'inp', value: per ? per.end : '' }), msg = el('span', { 'class': 'muted', role: 'status' });
+    function quick(daysFromMon, len) { var d = new Date(), dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow + daysFromMon); st.value = iso(d); var e = new Date(d); e.setDate(e.getDate() + len - 1); en.value = iso(e); }
+    var save = el('button', { 'class': 'btn primary', type: 'button', text: 'Save period', onclick: function () {
+      if (!st.value || !en.value || en.value < st.value) { msg.textContent = ' Pick a start and an end date (end on or after start).'; return; }
+      if (DEMO) { S.j.period = { start: st.value, end: en.value }; render(); return; }
+      msg.textContent = ' Saving…'; api('warmupPeriod', { set: true, start: st.value, end: en.value }).then(function (r) { S.j.period = r.period; render(); }, function (e) { msg.textContent = ' ' + e.message; }); } });
+    return el('section', { 'class': 'panel' }, [el('h2', { text: '📅 Reporting period' }),
+      el('p', { 'class': 'sub', text: per ? 'Now: ' + niceDate(per.start) + ' to ' + niceDate(per.end) + '. The class table and the progress reports count work done in this period. Students see the dates on their warm-up.' : 'No period set yet: the table counts all work. Set the week (or a longer stretch) the reports should cover.' }),
+      can ? el('div', { 'class': 'bar' }, [el('label', {}, ['From ', st]), el('label', {}, ['to ', en]),
+        el('button', { 'class': 'btn small', type: 'button', text: 'This week (Mon–Fri)', onclick: function () { quick(0, 5); } }),
+        el('button', { 'class': 'btn small', type: 'button', text: 'This week + next', onclick: function () { quick(0, 12); } }), save, msg]) : el('p', { 'class': 'muted', text: 'Mr. Crowell sets the period.' })]);
+  }
+
+  /* ---------- MAP placement upload (main teacher): names are matched to the Roster here, in this browser ---------- */
+  function norm(n) { n = String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); var p = n.split(','); var last = (p[0] || '').replace(/[^a-z]/g, ''), firsts = (p[1] || '').trim().split(/\s+/).map(function (x) { return x.replace(/[^a-z]/g, ''); }).filter(Boolean); return { last: last, first: firsts[0] || '', all: firsts }; }
+  function matchAll(list, roster) {
+    var used = {};
+    return list.map(function (x) {
+      var a = norm(x.name), hits = roster.filter(function (r) { var b = norm(r.name); return b.last === a.last && b.first === a.first; });
+      if (hits.length !== 1) hits = roster.filter(function (r) { var b = norm(r.name); return b.last === a.last && (b.all.indexOf(a.first) >= 0 || a.all.indexOf(b.first) >= 0); });
+      var m = hits.length === 1 && !used[hits[0].sid] ? hits[0] : null; if (m) used[m.sid] = 1;
+      return { x: x, sid: m ? m.sid : '', auto: !!m };
+    });
+  }
+  function placementPanel(j) {
+    var box = el('div', {}), file = el('input', { type: 'file', accept: '.json,application/json', 'class': 'inp' });
+    var nPlaced = Object.keys(j.placement || {}).length;
+    file.onchange = function () {
+      var f = file.files[0]; if (!f) return;
+      var rd = new FileReader(); rd.onload = function () {
+        var list; try { list = JSON.parse(rd.result); } catch (e) { box.textContent = 'That file isn\'t valid JSON.'; return; }
+        if (!Array.isArray(list) || !list[0] || !list[0].areas) { box.textContent = 'That doesn\'t look like starting_points.json (a list of students with areas).'; return; }
+        (S.rosterAll ? Promise.resolve(S.rosterAll) : DEMO ? Promise.resolve(S.j.roster) : api('roster').then(function (r) { S.rosterAll = r.roster; return r.roster; })).then(function (roster) { review(list, roster); }, function (e) { box.textContent = e.message; });
+      }; rd.readAsText(f);
+    };
+    function review(list, roster) {
+      var m = matchAll(list, roster), opts = [['', '(not on the roster: skip)']].concat(roster.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (r) { return [r.sid, nice(r.name) + ' · ' + r.cls]; }));
+      box.innerHTML = '';
+      var auto = m.filter(function (x) { return x.auto; }).length;
+      box.appendChild(el('p', {}, [el('b', { text: auto + ' of ' + m.length }), ' names matched the Roster. Check the ones below that didn\'t, pick the right student (or leave them skipped), then save.']));
+      var t = el('table', { 'class': 'match' }, [el('tr', {}, [el('th', { text: 'MAP name' }), el('th', { text: 'MAP class' }), el('th', { text: 'Roster student' })])]);
+      m.filter(function (x) { return !x.auto; }).forEach(function (x) {
+        var sel = el('select', { 'class': 'inp' }, opts.map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+        sel.onchange = function () { x.sid = sel.value; };
+        t.appendChild(el('tr', {}, [el('td', { text: x.x.name }), el('td', { text: 'Math ' + x.x.section }), el('td', {}, [sel])]));
+      });
+      if (auto < m.length) box.appendChild(t);
+      var msg = el('span', { 'class': 'muted', role: 'status' });
+      box.appendChild(el('div', { 'class': 'bar' }, [el('button', { 'class': 'btn primary', type: 'button', text: 'Save placements', onclick: function () {
+        var rows = m.filter(function (x) { return x.sid; }).map(function (x) { var a = {}; Object.keys(x.x.areas).forEach(function (k) { var v = x.x.areas[k]; a[k] = { rit: v.rit, mode: v.mode, start: v.start, assumed: v.assumed }; }); return { sid: x.sid, overallRIT: x.x.overallRIT || 0, placement: { areas: a, placementNeeded: !!x.x.placementNeeded } }; });
+        if (DEMO) { msg.textContent = ' (pretend class: nothing saved) ' + rows.length + ' would be saved.'; return; }
+        msg.textContent = ' Saving ' + rows.length + '…';
+        api('placementSave', { rows: rows }).then(function (r) { msg.textContent = ' Saved ' + r.saved + ' placements.'; load(); }, function (e) { msg.textContent = ' ' + e.message; });
+      } }), msg]));
+    }
+    return el('section', { 'class': 'panel' }, [el('h2', { text: '🧭 MAP placement' }),
+      el('p', { 'class': 'sub', text: (nPlaced ? nPlaced + ' students have a placement. ' : 'No placements yet. ') + 'Choose the starting_points.json file from your computer. Names are matched to your Roster in this browser; the file itself is not uploaded, only each matched student\'s starting point goes to your results sheet. Upload again after Winter MAP to re-place everyone.' }),
+      el('div', { 'class': 'bar' }, [file]), box]);
+  }
+
+  /* ---------- progress reports for families ---------- */
+  function summaryText(r, per) {
+    var got = Object.keys(r.reachedP), pr = Object.keys(r.practisedP).filter(function (id) { return !r.reachedP[id] && id !== r.cur; });
+    var s = first(r.name) + ' spent ' + mins(r.secs) + ' minutes on the math warm-up' + (per ? ' between ' + niceDate(per.start) + ' and ' + niceDate(per.end) : '') + ', on ' + r.active + ' day' + (r.active === 1 ? '' : 's') + '. ';
+    s += got.length ? 'New skills mastered (Developed or Deep): ' + got.map(skName).join('; ') + '. ' : 'No new skill reached Developed yet in this period. ';
+    if (r.cur) s += 'Now working on: ' + skName(r.cur) + ' (' + LV[r.curL] + '). ';
+    if (pr.length) s += 'Also practised: ' + pr.map(skName).join('; ') + '. ';
+    return s.trim();
+  }
+  function printReports(list) {
+    var per = S.j.period, box = document.getElementById('reports'); box.innerHTML = '';
+    list.forEach(function (r) {
+      var got = Object.keys(r.reachedP), pg = el('section', { 'class': 'rp' });
+      pg.appendChild(el('div', { 'class': 'hd' }, [el('div', {}, [el('h1', { text: 'Math warm-up progress report' }), el('div', { text: 'Grade 8 Math · ' + (per ? niceDate(per.start) + ' to ' + niceDate(per.end) : 'all work so far') })]), el('div', { 'class': 'who' }, [el('b', { text: nice(r.name) }), el('br'), r.cls ? 'Class ' + r.cls : ''])]));
+      pg.appendChild(el('p', { text: 'Each school day, ' + first(r.name) + ' does a short warm-up on the skill that comes next for them, starting from their MAP Growth results. Every skill is taught with notes, then practised with guidance, then done on their own. "Developed" means they got 3 of their last 4 problems right on their own; "Deep" means they also solved harder stretch problems.' }));
+      pg.appendChild(el('div', { 'class': 'nums' }, [el('div', {}, [el('b', { text: String(mins(r.secs)) }), 'minutes']), el('div', {}, [el('b', { text: String(r.active) }), 'days active']), el('div', {}, [el('b', { text: String(got.length) }), 'skills mastered this period']), el('div', {}, [el('b', { text: String(r.dev.length) }), 'skills mastered in all'])]));
+      pg.appendChild(el('h2', { text: 'Skills mastered this period' }));
+      pg.appendChild(got.length ? el('ul', {}, got.map(function (id) { return el('li', { text: skName(id) + ' (' + LV[r.reachedP[id]] + ')' }); })) : el('p', { text: 'None yet in this period.' + (r.cur ? ' ' + first(r.name) + ' is working toward ' + skName(r.cur) + '.' : '') }));
+      pg.appendChild(el('h2', { text: 'Working on now' }));
+      pg.appendChild(el('p', { text: r.cur ? skName(r.cur) + ': ' + LV[r.curL] + '.' : 'Has not started the warm-up yet.' }));
+      if (r.stuck.length) pg.appendChild(el('p', { text: 'Finding it hard: ' + r.stuck.map(skName).join('; ') + '. We will revisit the skills that lead up to it.' }));
+      pg.appendChild(el('h2', { text: 'How you can help' }));
+      pg.appendChild(el('ul', {}, [el('li', { text: 'Ask ' + first(r.name) + ' to show you the skill they are working on and explain one problem to you.' }), el('li', { text: 'Encourage a few minutes every school day: short, regular practice works best.' }), el('li', { text: 'If a skill is hard, the notes and guided practice can be repeated as many times as needed.' })]));
+      pg.appendChild(el('h2', { text: 'Teacher comment' })); pg.appendChild(el('div', { 'class': 'lines' })); pg.appendChild(el('div', { 'class': 'lines' }));
+      pg.appendChild(el('div', { 'class': 'fine', text: 'Sandy Flats Arcade · Grade 8 Math · Mr. Crowell' }));
+      box.appendChild(pg);
+    });
+    document.body.classList.add('rep');
+    var off = function () { document.body.classList.remove('rep'); window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off); window.print(); setTimeout(off, 1500);
+  }
+  function csv(rows, per) {
+    var head = ['Student', 'First name', 'Class', 'Student email', 'Parent email', 'Period', 'Minutes', 'Days active', 'Skills mastered this period', 'Working on', 'Message'];
+    var lines = [head].concat(rows.map(function (r) {
+      return [nice(r.name), first(r.name), r.cls, r.email || '', '', per ? per.start + ' to ' + per.end : 'all', mins(r.secs), r.active, Object.keys(r.reachedP).map(skName).join('; '), r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : '', summaryText(r, per)];
+    }));
+    var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'warmup-progress' + (per ? '-' + per.start : '') + '.csv' }); document.body.appendChild(a); a.click(); a.remove();
+    window.WTD_LAST_CSV = text;
+  }
+
+  /* ---------- a pretend class (nothing is read or saved) ---------- */
+  function demo() {
+    var rnd = (function () { var a = 11; return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
+    var names = ['Haddad, Eli', 'Ito, Hana', 'Khan, Ava', 'Lopez, Ben', 'Mensah, Jun', 'Nguyen, Rosa', 'Novak, Leo', 'Okafor, Pia'], ids = ['sp-area-perimeter', 'oa-order-ops', 'ns-compare', 'ns-ratio', 'sp-angle-measure', 'ns-decimals'];
+    var d0 = new Date(), dow = (d0.getDay() + 6) % 7; d0.setDate(d0.getDate() - dow); var per = { start: iso(d0), end: iso(new Date(d0.getTime() + 4 * 864e5)) };
+    var roster = names.map(function (n, i) { return { sid: 'd' + i, name: n, cls: i % 2 ? '4' : '3', email: 'student' + i + '@example.org' }; }), progress = {}, placement = {};
+    roster.forEach(function (r, i) {
+      if (i === 3) return;
+      var t = {}, log = [], days = {}; var k = 1 + Math.floor(rnd() * 3);
+      ids.slice(0, k).forEach(function (id, j) { var dev = j < k - 1; t[id] = { started: 1, notes: 1, g: 1, gd: 2, h: dev ? [1, 1, 1] : [1, 0], s: dev && rnd() < .3 ? 2 : 0, dev: dev ? 1 : 0, n: dev ? 3 : (i === 5 ? 9 : 2) }; var dd = iso(new Date(d0.getTime() + j * 864e5)); log.push({ d: dd, id: id, L: 1 }); if (dev) log.push({ d: dd, id: id, L: 3 }); });
+      for (var q = 0; q < 5; q++) if (rnd() < .8) days[iso(new Date(d0.getTime() + q * 864e5))] = 300 + Math.floor(rnd() * 600);
+      progress[r.sid] = { updated: new Date().toISOString(), raw: { v: 1, t: t, log: log, days: days, cur: ids[k - 1] } };
+      placement[r.sid] = { overallRIT: 225 + i * 3 };
+    });
+    return { ok: true, main: !CO, period: per, roster: roster, progress: progress, placement: placement };
+  }
+
+  function load() {
+    if (DEMO) { if (!S.j) S.j = demo(); render(); return; }
+    if (!CFG.endpoint) { body.textContent = 'Results saving isn\'t switched on for this copy of the arcade.'; return; }
+    if (!Key.get()) return askKey();
+    api('warmupClass').then(function (j) { S.j = j; S.err = null; render(); }, function (e) {
+      if (/teacher key/.test(e.message)) { Key.del(); askKey('That key didn\'t work. Check it and try again.'); return; }
+      S.err = /unknown op/i.test(e.message) ? 'The results script needs updating for the warm-up (paste the newest Code.gs and redeploy).' : 'Couldn\'t reach the results sheet. ' + e.message; render();
+    });
+  }
+  load();
+})();
+</script>
+</body></html>

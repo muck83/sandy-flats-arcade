@@ -233,6 +233,13 @@ if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.wri
         el('a', { 'class': 'btn primary big', href: 'pathway-teacher.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '🧭 Open Pathway Progress' })
       ])
     ]));
+
+    // 5. the daily warm-up
+    body.appendChild(el('section', { 'class': 'panel' }, [
+      el('h2', { text: '5. Daily warm-up: progress and family reports' }),
+      el('p', { 'class': 'muted', text: 'Students open 🔥 Warm-up from their Sandy Flats pages, signed in with their code. Each one starts at their own next skill from their MAP results and carries on where they left off. The dashboard shows your classes and prints a progress report for each student to send home.' }),
+      el('div', { 'class': 'bar' }, [el('a', { 'class': 'btn primary big', href: 'warmup-teacher.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '🔥 Open the Warm-up Dashboard' })])
+    ]));
   }
 
   // extra time for one student: none, +25%, +50%, double

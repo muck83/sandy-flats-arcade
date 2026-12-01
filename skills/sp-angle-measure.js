@@ -10,12 +10,12 @@
   var NAMES = [['A', 'B', 'C', 'O'], ['P', 'S', 'R', 'Q'], ['D', 'E', 'F', 'G'], ['K', 'L', 'M', 'N'], ['T', 'U', 'W', 'V']];
 
   var CSS = [
-    '.am-manip{margin:10px 0;max-width:560px}',
+    '.am-manip{margin:10px 0;max-width:560px}.am-manip.full{max-width:430px}',
     '.am-svg{width:100%;height:auto;display:block;background:var(--paper,#FBF7EC);border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none}',
     '.am-pro{fill:rgba(91,150,230,.10);stroke:#55607A;stroke-width:1.5}',
     '.am-tk{stroke:#4A4560;stroke-width:1}',
-    '.am-in{font:700 11px var(--ui,system-ui,sans-serif);fill:#1F5FA8;text-anchor:middle;dominant-baseline:central}',
-    '.am-out{font:700 11px var(--ui,system-ui,sans-serif);fill:#B0362A;text-anchor:middle;dominant-baseline:central}',
+    '.am-in{font:700 11px var(--ui,system-ui,sans-serif);fill:#1F5FA8;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
+    '.am-out{font:700 11px var(--ui,system-ui,sans-serif);fill:#B0362A;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
     '.am-key{font:700 12px var(--ui,system-ui,sans-serif);dominant-baseline:central}',
     '.am-ray{stroke:#1B1A22;stroke-width:3;stroke-linecap:round}',
     '.am-ray.dr{stroke:#6B33B8}',
@@ -54,26 +54,13 @@
     function nm(i, j) { return '∠' + names[i] + V + names[j]; }
     function arcPath(a0, a1, r) { var p = P(a0, r), q = P(a1, r); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 0 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
     function draw() {
+      var ae = typeof document !== 'undefined' && document.activeElement, fi = ae && ae.getAttribute && svg.contains(ae) ? ae.getAttribute('data-i') : null;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var d, p, q;
-      if (cfg.protractor && !full) {   // a half protractor: inner (blue) scale is 0 on the right, outer (red) scale is 0 on the left
-        p = P(0, RP); q = P(180, RP);
-        svg.appendChild(sv('path', { 'class': 'am-pro', d: 'M' + p[0] + ' ' + p[1] + ' A' + RP + ' ' + RP + ' 0 0 0 ' + q[0] + ' ' + q[1] + ' Z' }));
-        for (d = 0; d <= 180; d++) {
-          var len = d % 10 === 0 ? 14 : d % 5 === 0 ? 9 : 5; p = P(d, RP); q = P(d, RP - len);
-          svg.appendChild(sv('line', { 'class': 'am-tk', x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1) }));
-          if (d % 10 === 0) {
-            p = P(d, RP - 24); svg.appendChild(sv('text', { 'class': 'am-out', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(180 - d)));
-            p = P(d, RP - 42); svg.appendChild(sv('text', { 'class': 'am-in', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(d)));
-          }
-        }
-        svg.appendChild(sv('text', { 'class': 'am-key', x: 10, y: H - 12, fill: '#B0362A' }, 'red: outer scale, 0 on the left'));
-        svg.appendChild(sv('text', { 'class': 'am-key', x: W - 10, y: H - 12, fill: '#1F5FA8', 'text-anchor': 'end' }, 'blue: inner scale, 0 on the right'));
-      }
       if (cfg.nts) svg.appendChild(sv('text', { 'class': 'am-nts', x: 12, y: 22 }, 'Not drawn to scale'));
       // arcs and their labels
       (cfg.arcs || []).forEach(function (a) {
-        var a0 = rays[a.f], a1 = a0 + meas(a.f, a.t), r = a.wh ? (full ? 96 : 104) : (full ? 52 : 58), m = meas(a.f, a.t);
+        var a0 = rays[a.f], a1 = a0 + meas(a.f, a.t), r = a.wh ? (full ? 96 : 104) : (full ? 64 : 58), m = meas(a.f, a.t);
         var lab = a.lab === 'live' ? m + '°' : a.lab, isQ = lab === '?';
         svg.appendChild(sv('path', { 'class': 'am-arc' + (a.wh ? ' wh' : '') + (isQ ? ' q' : ''), d: arcPath(a0, a1, r) }));
         if (lab) {
@@ -92,6 +79,20 @@
         svg.appendChild(sv('line', { 'class': 'am-ray' + (drag.indexOf(i) >= 0 ? ' dr' : ''), x1: cx, y1: cy, x2: e[0].toFixed(1), y2: e[1].toFixed(1) }));
         var t = P(r, tip + 22); svg.appendChild(sv('text', { 'class': 'am-nm', x: t[0].toFixed(1), y: t[1].toFixed(1) }, names[i]));
       });
+      if (cfg.protractor && !full) {   // a half protractor: inner (blue) scale is 0 on the right, outer (red) scale is 0 on the left
+        p = P(0, RP); q = P(180, RP);
+        svg.appendChild(sv('path', { 'class': 'am-pro', d: 'M' + p[0] + ' ' + p[1] + ' A' + RP + ' ' + RP + ' 0 0 0 ' + q[0] + ' ' + q[1] + ' Z' }));
+        for (d = 0; d <= 180; d++) {
+          var len = d % 10 === 0 ? 14 : d % 5 === 0 ? 9 : 5; p = P(d, RP); q = P(d, RP - len);
+          svg.appendChild(sv('line', { 'class': 'am-tk', x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1) }));
+          if (d % 10 === 0) {
+            var ny = d === 0 || d === 180 ? -9 : 0; p = P(d, RP - 24); p[1] += ny; svg.appendChild(sv('text', { 'class': 'am-out', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(180 - d)));
+            p = P(d, RP - 42); p[1] += ny; svg.appendChild(sv('text', { 'class': 'am-in', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(d)));
+          }
+        }
+        svg.appendChild(sv('text', { 'class': 'am-key', x: 10, y: H - 12, fill: '#B0362A' }, 'red: outer scale, 0 on the left'));
+        svg.appendChild(sv('text', { 'class': 'am-key', x: W - 10, y: H - 12, fill: '#1F5FA8', 'text-anchor': 'end' }, 'blue: inner scale, 0 on the right'));
+      }
       svg.appendChild(sv('circle', { 'class': 'am-o', cx: cx, cy: cy, r: 4 }));
       var ov = P(rot + (full ? 0 : 0), 0); svg.appendChild(sv('text', { 'class': 'am-nm', x: ov[0], y: ov[1] + (full ? 20 : 18) }, V));
       if (!locked) drag.forEach(function (i) {
@@ -100,12 +101,13 @@
           'aria-label': 'Ray ' + V + names[i] + ' at ' + rays[i] + ' degrees on the inner scale. Up or left arrow turns it 1 degree counter-clockwise, down or right arrow turns it back; Page Up and Page Down move 10.' });
         h.addEventListener('keydown', function (ev) {
           var dd = { ArrowUp: 1, ArrowLeft: 1, ArrowDown: -1, ArrowRight: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (!dd) return;
-          ev.preventDefault(); move(i, rays[i] + dd); setTimeout(function () { var hh = svg.querySelector('.am-h[data-i="' + i + '"]'); if (hh) hh.focus(); }, 0);
+          ev.preventDefault(); move(i, rays[i] + dd);
         });
         svg.appendChild(h);
       });
       svg.setAttribute('aria-label', 'Rays ' + rays.map(function (r, i) { return V + names[i]; }).join(', ') + ' from vertex ' + V + (cfg.protractor ? ', on a protractor' : '') +
         ((cfg.arcs || []).filter(function (a) { return a.lab && a.lab !== 'live'; }).map(function (a) { return '. ' + nm(a.f, a.t) + (a.lab === '?' ? ' is unknown' : ' is ' + a.lab.replace('°', ' degrees')); }).join('')));
+      if (fi != null) { var nf = svg.querySelector('.am-h[data-i="' + fi + '"]'); if (nf) nf.focus(); }
       if (cfg.noRead) { read.innerHTML = ''; return; }
       var bits = [], n = rays.length, hide = cfg.hideRead || [];
       for (var i = 0; i < (full ? n : n - 1); i++) { var j = (i + 1) % n; if (hide.indexOf(i) < 0) bits.push(nm(i, j) + ' = <b>' + meas(i, j) + '°</b>'); }
@@ -136,7 +138,7 @@
     });
     svg.addEventListener('pointermove', function (e) { if (dragging >= 0) move(dragging, degAt(e)); });
     svg.addEventListener('pointerup', function () { dragging = -1; });
-    var node = document.createElement('div'); node.className = 'am-manip'; node.appendChild(svg); node.appendChild(read);
+    var node = document.createElement('div'); node.className = 'am-manip' + (full ? ' full' : ''); node.appendChild(svg); node.appendChild(read);
     if (drag.length) { var tp = document.createElement('div'); tp.className = 'am-tip'; tp.textContent = 'Drag a round handle to turn its ray (or tab to it and use the arrow keys).'; node.appendChild(tp); }
     draw();
     return {
@@ -183,7 +185,7 @@
             'Subtract: ' + AC + ' − ' + AB, ['Add: ' + AC + ' + ' + AB, 'Read ray ' + Vx + b1 + ' on the outer scale']),
           { kind: 'do', type: 'num', final: 1, lab: BC + ' =', unit: '°', q: BC + ' = ' + (a + b) + '° − ' + a + '°. What is ' + BC + '?', ans: [b],
             hint: 'Count up from ' + a + ' to ' + (a + b) + '.',
-            why: en.eq(BC + ' = ' + (a + b) + '° − ' + a + '°') + en.eq(BC + ' = ' + b + '°') + 'Check: ' + a + '° + ' + b + '° = ' + (a + b) + '° ✓',
+            why: '<div>' + en.eq(BC + ' = ' + (a + b) + '° − ' + a + '°') + en.eq(BC + ' = ' + b + '°') + 'Check: ' + a + '° + ' + b + '° = ' + (a + b) + '° ✓</div>',
             trap: { v: [2 * a + b], say: 'You added. ' + BC + ' is only part of ' + AC + ', so subtract.' } }
         ],
         verify: function () { var r = fig1.manip.rays; return r[2] - r[1] === b && a + b === r[2] && b > 0; }
@@ -206,14 +208,14 @@
             hint: 'Ray ' + Vx + b1 + ' is inside ' + WN + ': the two smaller angles fill the big one with no gap.', why: en.eq((unkFirst ? UN + ' + ' + KN : KN + ' + ' + UN) + ' = ' + WN) },
             (unkFirst ? UN + ' + ' + KN : KN + ' + ' + UN) + ' = ' + WN, [KN + ' + ' + WN + ' = ' + UN, UN + ' = 90°, because it looks like a right angle']),
           opts(R, { kind: 'do', type: 'mc', q: 'Let ' + v('x') + ' be the size of ' + UN + ' in degrees. Which equation fits the figure?',
-            hint: 'The two parts add up to the whole, ' + Wh + '°.', why: 'Let ' + v('x') + ' = ' + UN + '.' + en.eq(k + ' + ' + v('x') + ' = ' + Wh) },
+            hint: 'The two parts add up to the whole, ' + Wh + '°.', why: '<div>Let ' + v('x') + ' = ' + UN + '.' + en.eq(k + ' + ' + v('x') + ' = ' + Wh) + '</div>' },
             k + ' + ' + v('x') + ' = ' + Wh, [k + ' + ' + Wh + ' = ' + v('x'), v('x') + ' − ' + k + ' = ' + Wh]),
           opts(R, { kind: 'decide', key: 'undo-add', type: 'mc', q: 'How do you get ' + v('x') + ' on its own?',
             hint: v('x') + ' has ' + k + ' added to it. Do the opposite to both sides.', why: en.eq(v('x') + ' = ' + Wh + ' − ' + k) },
             'Subtract ' + k + ' from both sides', ['Add ' + k + ' to both sides', 'Subtract ' + Wh + ' from both sides']),
           { kind: 'do', type: 'num', final: 1, lab: UN + ' =', unit: '°', q: v('x') + ' = ' + Wh + ' − ' + k + '. What is ' + UN + '?', ans: [x],
             hint: 'Count up from ' + k + ' to ' + Wh + '.',
-            why: en.eq(v('x') + ' = ' + Wh + ' − ' + k) + en.eq(v('x') + ' = ' + x) + 'So ' + UN + ' = ' + x + '°. Check: ' + k + '° + ' + x + '° = ' + Wh + '° ✓',
+            why: '<div>' + en.eq(v('x') + ' = ' + x) + 'So ' + UN + ' = ' + x + '°. Check: ' + k + '° + ' + x + '° = ' + Wh + '° ✓</div>',
             trap: { v: [Wh + k], say: 'You added. ' + UN + ' is a part of the ' + Wh + '° angle, so it must be smaller than ' + Wh + '°: subtract.' } }
         ],
         verify: function () { return k + x === Wh && Wh - k === x && x > 0 && x < Wh; }
@@ -236,11 +238,11 @@
         { kind: 'do', type: 'num', lab: 'Sum =', unit: '°', q: 'Add the two angles you know: ' + A + '° + ' + B + '°. What do you get?', ans: [A + B],
           hint: right ? 'A right angle is 90°.' : 'Add the two labels.', why: en.eq(A + '° + ' + B + '° = ' + (A + B) + '°') },
         opts(R, { kind: 'decide', key: 'rest-of-turn', type: 'mc', q: 'How do you find ' + CA3 + '?',
-          hint: CA3 + ' is whatever is left of the full turn.', why: en.eq(v('x') + ' = 360 − ' + (A + B)) },
+          hint: CA3 + ' is whatever is left of the full turn.', why: '<div>Let ' + v('x') + ' = ' + CA3 + '.' + en.eq(v('x') + ' = 360 − ' + (A + B)) + '</div>' },
           'Subtract ' + (A + B) + '° from 360°', ['Subtract ' + (A + B) + '° from 180°', 'Add ' + (A + B) + '° and 360°']),
         { kind: 'do', type: 'num', final: 1, lab: CA3 + ' =', unit: '°', q: 'What is ' + CA3 + '?', ans: [C],
           hint: 'Subtract the sum from the full turn.',
-          why: 'Let ' + v('x') + ' = ' + CA3 + '.' + en.eq(v('x') + ' = 360 − ' + (A + B)) + en.eq(v('x') + ' = ' + C) + 'Check: ' + A + '° + ' + B + '° + ' + C + '° = 360° ✓',
+          why: '<div>' + en.eq(v('x') + ' = ' + C) + 'So ' + CA3 + ' = ' + C + '°. Check: ' + A + '° + ' + B + '° + ' + C + '° = 360° ✓</div>',
           trap: { v: others([180 - A - B, A + B - 180], C), say: 'That uses 180°, the angle on a straight line. These angles go all the way around the point: 360°.' } }
       ],
       verify: function () { return A + B + C === 360 && C === 360 - (A + B) && C > 0; }
@@ -277,7 +279,7 @@
         blank: { type: 'choose', choices: ['∠AOB + ∠BOC = ∠AOC', '∠AOB + ∠AOC = ∠BOC', '∠AOB = ∠BOC'], fmt: true, ans: 0, no: 'The two small angles fill the big one: part + part = whole.' },
         keep: '<div class="eqbox">∠AOB + ∠BOC = ∠AOC</div><br>Angle measure is <b>additive</b>: part + part = whole.' },
       { text: 'To find a missing part, subtract the part you know from the whole. ∠AOC = 150° and ∠AOB = 62°.',
-        blank: { type: 'type', text: '∠BOC = 150° − 62° = {{0}}°', ans: [88], no: '150 − 62: take 60 away, then 2 more.' },
+        blank: { type: 'type', text: '∠BOC: 150° − 62° = {{0}}°', ans: [88], no: '150 − 62: take 60 away, then 2 more.' },
         keep: 'Missing part = whole − known part. 150° − 62° = {{0}}°.' },
       { text: 'A ray splits a 100° angle. One part looks square, so Lee says that part is 90°. Is Lee right?',
         blank: { type: 'choose', choices: ['Yes: it looks like a right angle', 'No: only a small square mark means 90°'], ans: 1, no: 'Figures are often not drawn to scale. Use the numbers, not how it looks.' },
