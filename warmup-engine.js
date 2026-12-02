@@ -365,8 +365,47 @@
     // show one card: the ones before it are tucked away (their notes are in My notes so far)
     function present(card, k, label) {
       [].forEach.call(body.children, function (n) { n.style.display = 'none'; });
-      body.appendChild(card); stepNo = k; prog.set(k, label); drawer.hidden = true;
+      if (look) { look.remove(); look = null; }
+      if (card.parentNode !== body) body.appendChild(card); card.style.display = ''; stepNo = k; prog.set(k, label); drawer.hidden = true;
+      if (!seen.some(function (e) { return e.card === card; })) seen.push({ card: card, k: k, label: label, chip: chipFor(k) });
+      curCard = card; paintBack();
       try { prog.node.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { }
+    }
+    // look back: every card done so far stays clickable, so a later question can be answered from an earlier note
+    var seen = [], curCard = null, look = null, back = el('div', { 'class': 'wu-back', role: 'navigation', 'aria-label': 'Look back at earlier notes' });
+    prog.node.appendChild(back);
+    function chipFor(k) { return k === 0 ? '🤔' : k <= D.notes.length ? String(k) : k === D.notes.length + 1 ? '✏️' : k === D.notes.length + 2 ? '✅' : '📒'; }
+    function paintBack() {
+      back.innerHTML = ''; var past = seen.filter(function (e) { return e.card !== curCard; });
+      if (!past.length) { back.hidden = true; return; } back.hidden = false;
+      back.appendChild(html('span', 'wu-back-l', '👀 Look back:'));
+      seen.forEach(function (e) {
+        var isCur = e.card === curCard, on = look && look.dataset.k === String(e.k);
+        back.appendChild(el('button', { type: 'button', 'class': 'wu-chip' + (isCur ? ' cur' : '') + (on ? ' on' : ''), title: isCur ? 'Where I am: ' + e.label : e.label, 'aria-label': (isCur ? 'Where I am: ' : 'Look back at ') + e.label, 'aria-current': isCur ? 'step' : null, text: e.chip, onclick: function () { if (isCur) backToNow(); else lookAt(e); } }));
+      });
+    }
+    function lookAt(e) {
+      [].forEach.call(body.children, function (n) { n.style.display = 'none'; });
+      if (look) look.remove();
+      var cur0 = seen.filter(function (x) { return x.card === curCard; })[0];
+      look = el('div', { 'class': 'wu-looking' }, [html('span', '', '👀 Looking back at <b>' + e.label + '</b>'), el('button', { 'class': 'btn primary small', type: 'button', text: 'Back to ' + (cur0 ? cur0.label : 'where I was') + ' →', onclick: backToNow })]);
+      look.dataset.k = e.k; body.insertBefore(look, body.firstChild); e.card.style.display = ''; drawer.hidden = true; paintBack();
+      try { prog.node.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) { }
+    }
+    function backToNow() {
+      if (look) { look.remove(); look = null; }
+      [].forEach.call(body.children, function (n) { n.style.display = n === curCard ? '' : 'none'; }); paintBack();
+    }
+    // after a break, the notes already done are rebuilt filled in, so they can still be looked back at
+    function pastChunk(i) {
+      var c = D.notes[i], b = c.blank, card = el('section', { 'class': 'card wu-chunk' }, [html('div', 'wu-cn', String(i + 1)), html('p', '', c.text)]), mp = null, w;
+      if (c.manip) { mp = D.manip(JSON.parse(JSON.stringify(c.manip))); card.appendChild(mp.node); }
+      if (b.type === 'type') { w = inlineBlanks(b.text); card.appendChild(w.node); var a = mine[i] || b.ans; w.ins.forEach(function (x, k) { x.value = fmtAns(a[k]).replace(/<[^>]+>/g, ''); x.disabled = true; }); }
+      else if (b.type === 'choose') { w = choiceRow(b.choices, b.fmt); card.appendChild(w.node); w.set(b.ans); w.lock(); }
+      else if (b.type === 'manip' && mp) { try { if (b.fill) b.fill(mp); } catch (e) { } }
+      if (mp) mp.lock();
+      card.appendChild(html('div', 'fb yes', '✓ Done'));
+      return card;
     }
     // hook: a question to think about before any teaching
     var hk = D.hook, hc = el('section', { 'class': 'card wu-hook' }, [html('h3', '', '🤔 Think first'), html('p', '', hk.q)]);
@@ -374,10 +413,11 @@
     var hcr = choiceRow(hk.choices), hb = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' }), hfb = el('div', { 'class': 'fb', 'aria-live': 'polite' });
     hc.appendChild(hcr.node); hc.appendChild(el('div', { 'class': 'btns' }, [hb])); hc.appendChild(hfb);
     var body = el('div', { 'class': 'wu-stage-body' }); host.appendChild(body);
-    body.appendChild(hc); prog.set(0, 'Think first');
+    body.appendChild(hc); prog.set(0, 'Think first'); seen.push({ card: hc, k: 0, label: 'Think first', chip: '🤔' }); curCard = hc;
     // came back part-way through: skip the opening question and carry on from the next chunk
     if (t.nc > 0 && !host.dataset.again) {
-      hc.remove(); prog.welcome('Welcome back: you are carrying on where you left off. Your notes so far are in 📒 My notes so far.');
+      hc.remove(); seen = []; prog.welcome('Welcome back: you are carrying on where you left off. Tap 👀 a number to look back at an earlier note.');
+      for (var pi = 0; pi < Math.min(t.nc, D.notes.length); pi++) { var pc = pastChunk(pi); pc.style.display = 'none'; body.appendChild(pc); seen.push({ card: pc, k: pi + 1, label: 'Note ' + (pi + 1) + ' of ' + D.notes.length, chip: String(pi + 1) }); }
       setTimeout(function () { chunk(t.nc); }, 0);
     }
     hb.onclick = function () {
@@ -519,7 +559,11 @@
     var f = fig(D, p.fig), list = el('div', { 'class': 'steps' }), split = el('div', { 'class': 'wu-split' + (f ? (p.fig && p.fig.wide ? ' nofig' : '') : ' nofig') }, [f ? el('div', { 'class': 'wu-figcol' }, [f]) : null, list]);
     card.appendChild(split);
     var gp = progressBar('🪜 Guided practice · problem ' + Math.min((t.gd || 0) + 1, t.need ? (t.gd || 0) + 1 : 2) + (t.need ? '' : ' of 2'), 1);
-    host.appendChild(gp.node); host.appendChild(card);
+    host.appendChild(gp.node);
+    // guided practice can open the student's notes beside the problem
+    var gdr = el('div', { 'class': 'wu-drawer', hidden: '' });
+    gp.node.firstChild.appendChild(el('button', { type: 'button', 'class': 'btn small wu-mynotes', text: '📒 My notes', 'aria-expanded': 'false', onclick: function () { gdr.hidden = !gdr.hidden; this.setAttribute('aria-expanded', gdr.hidden ? 'false' : 'true'); if (!gdr.hidden && !gdr.firstChild) gdr.appendChild(summary(D, t.na)); } }));
+    host.appendChild(gdr); host.appendChild(card);
     // decide steps fade: a "what do you do next?" the student has got right twice is skipped (its reason still shows)
     var steps = p.steps.filter(function (s) { return !(s.kind === 'decide' && s.key && (t.dk[s.key] || 0) >= 2 && t.gd > 0); });
     var faded = p.steps.length - steps.length; LASTSTEPS = steps;
