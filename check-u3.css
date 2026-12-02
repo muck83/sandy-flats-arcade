@@ -1,0 +1,49 @@
+/* Unit 3 Check: the question screen and the completed task sheet (white paper, prints on one page) */
+.ck3{max-width:980px}
+.ck3 h2{font-family:var(--display);font-weight:400;letter-spacing:.03em;color:var(--marquee);margin:0 0 6px;font-size:22px}
+.ck3 .card{margin-top:14px}
+.ck3 .muted{color:var(--muted)}
+.btn.big{font-size:18px;padding:12px 22px}
+.warnbox{background:#2B2412;border-left:4px solid var(--marquee);padding:8px 12px;border-radius:10px}
+.chip.static.warn{border-color:#FF9F45;color:#FFCF9A}.chip.static.late{border-color:var(--red);color:#FF8E84}
+.ckhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ckhead .strand{font:600 12px var(--ui);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ckhead b{font-size:18px}.ckhead .qn{font:600 14px var(--ui);color:var(--muted)}
+.ckdots{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.ckdots i{width:22px;height:8px;border-radius:4px;background:#2E2A3D}
+.ckdots i.gap{margin-left:10px}.ckdots i:first-child{margin-left:0}
+.ckdots i.d{background:var(--teal)}.ckdots i.c{background:var(--marquee)}
+.ckrev{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px;background:var(--panel)}
+.ckrev.ok{border-color:#2E8F63}.ckrev.no{border-color:#6B3036}
+.ckrev summary{cursor:pointer}
+/* the task sheet */
+.ts3{background:#fff;color:#1b1f23;border-radius:14px;padding:22px 24px;margin-top:14px;font-family:'Atkinson Hyperlegible',Arial,sans-serif}
+.ts3 .muted{color:#59626b}
+.ts3h{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.ts3k{font:700 11.5px/1.2 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.ts3t{font:800 26px/1.1 'Bricolage Grotesque','Arial Black',sans-serif;margin-top:4px}
+.ts3who{font-size:13.5px;display:grid;gap:3px;min-width:200px}
+.ts3eu{font-size:13.5px;margin:10px 0 0}
+.ts3r{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px;line-height:1.3;min-width:640px}
+.ts3r th,.ts3r td{border:1.2px solid #59626b;padding:7px 8px;vertical-align:top;text-align:left}
+.ts3r th{background:#eef6f6;font-size:12.5px}
+.ts3r td.sc{width:30%}.ts3r td.sc b{font-size:13px}
+.ts3r td.rc.on{background:#FFF1B8;outline:3px solid #1b1f23;outline-offset:-3px;font-weight:700}
+.ts3r .tick{font-size:15px}
+.ts3why{font-size:12px;color:#3b434b;margin-top:5px}
+.ts3lv{display:inline-block;margin-top:6px;font:700 13px Arial,sans-serif;padding:3px 10px;border-radius:999px;border:2px solid #1b1f23;background:#fff}
+.ts3lv.l1{background:#FAD4D0}.ts3lv.l2{background:#FFE2C2}.ts3lv.l3{background:#FFEFAE}.ts3lv.l4{background:#C9F5D9}
+.ts3lv.big{font-size:16px;padding:4px 14px;margin:0 4px}
+.ts3o{margin-top:12px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ts3n{margin-top:12px;border:1.5px solid #0e6b70;background:#eef6f6;border-radius:10px;padding:8px 14px;font-size:13.5px}
+.ts3n ul{margin:4px 0 0;padding-left:18px}.ts3n li{margin:3px 0}
+.ts3n a{color:#0e6b70;font-weight:700}
+.ts3 .scroll{overflow-x:auto}
+@media print{
+  body{background:#fff!important}
+  .topbar,#sfaAccount,.noprint,.sfa-nav,nav{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .ts3{margin:0;padding:0;border-radius:0}
+  .ts3r{min-width:0}
+  .ts3sheet{page-break-after:always}
+}
