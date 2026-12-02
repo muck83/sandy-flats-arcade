@@ -1,0 +1,34 @@
+/* Unit 3 Review: additions to review-u2.css (graphs with open and closed dots, mapping diagrams, number lines, interval-notation answer boxes) */
+.gr.g3 .cv{stroke:#2456D6;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.gr.g3 .ah,.nl .ah{fill:#2456D6}
+.gr.g3 .cd,.nl .cd{fill:#2456D6;stroke:#2456D6;stroke-width:2}
+.gr.g3 .od,.nl .od{fill:#FFFDF5;stroke:#2456D6;stroke-width:2.5}
+.gr.g3 .vl{stroke:#E8584C;stroke-width:2;stroke-dasharray:6 5}
+.mapg{width:100%;max-width:300px;height:auto;display:block;background:#FFFDF5;border-radius:10px}
+.mapg .mo{fill:none;stroke:#2B2A33;stroke-width:1.6}
+.mapg .mt{font:700 13px var(--ui);fill:#2B2A33;text-anchor:middle}
+.mapg .mv{font:600 16px var(--mono);fill:#1B1A22;text-anchor:middle}
+.mapg .ma{stroke:#2456D6;stroke-width:2}
+.mapg .mh{fill:#2456D6}
+.nl{width:100%;max-width:380px;height:auto;display:block;background:#FFFDF5;border-radius:10px}
+.nl .nla{stroke:#2B2A33;stroke-width:1.6}.nl .nlt{stroke:#2B2A33;stroke-width:1.2}.nl .nls{stroke:#2456D6;stroke-width:5}
+.nl .tk{font:500 11px var(--mono);fill:#6B6676;text-anchor:middle}
+table.tb.ht th{padding:6px 12px}
+table.tb.ht td{padding:6px 14px}
+.prob .pq br+*{display:inline}
+.mcs.yn{grid-template-columns:repeat(2,minmax(0,140px))}
+.mcs.yn button{text-align:center;font-weight:800;letter-spacing:.06em}
+.ivrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.ivlab{min-width:76px}
+.ivp{display:inline-flex;align-items:center;gap:4px}
+.ivp input{font:600 18px var(--mono);width:74px;padding:8px 8px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink);text-align:center}
+.ivp input:focus{border-color:var(--marquee);outline:none}
+.ivb{font:700 26px var(--mono);width:38px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--marquee);cursor:pointer;padding:0;line-height:1}
+.ivb:hover{border-color:var(--marquee)}
+.ivb:disabled{cursor:default;opacity:.85}
+.ivc{font:700 20px var(--mono)}
+.ivu{font:700 22px var(--mono);color:var(--marquee);padding:0 4px}
+.ivinf{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;font-size:13px}
+.setin{width:220px!important}
+.brace{font:700 22px var(--mono);color:var(--muted)}
+@media (max-width:600px){ .ivp input{width:60px} .ivlab{min-width:0;width:100%} .setin{width:170px!important} }

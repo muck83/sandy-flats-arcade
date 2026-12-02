@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit 3 Check · Results</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<link rel="stylesheet" href="review-u2.css?v=20261130a">
+<link rel="stylesheet" href="check-u3.css?v=20261202a">
+<style>
+.dash3{max-width:1200px}
+.dash3 h2{font-family:var(--display);font-weight:400;letter-spacing:.03em;color:var(--marquee);margin:0 0 6px;font-size:22px}
+.dash3 .card{margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input,.bar select{font:600 15px var(--ui);padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)}
+table.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+table.rt th,table.rt td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.lvp{display:inline-block;min-width:44px;text-align:center;font:700 12px var(--ui);padding:3px 8px;border-radius:999px;background:var(--lc);color:#1A1500}
+.l0 .lvp,.lvp.l0{color:var(--ink)}
+.abc{font:600 12px var(--mono);color:var(--muted);margin-left:6px}
+.dist{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.dist div{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+#sheets{display:none}
+@media print{
+  .dash3 > *:not(#sheets){display:none!important}
+  #sheets{display:block!important}
+  .ts3sheet{page-break-after:always;break-after:page}
+  .ts3sheet:last-child{page-break-after:auto}
+  .ts3r{font-size:10.5px}
+}
+</style>
+</head><body>
+<div class="wrap dash3">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Unit 3 Check · Results</h1></header>
+  <main id="body"><p class="muted">Loading…</p></main>
+  <div id="sheets"></div>
+</div>
+<div id="app" hidden aria-hidden="true"></div>
+<script>window.SFA_R3_LIB = 1;</script>
+<script src="config.js"></script>
+<script src="sfa-kit.js"></script>
+<script src="review-u3.js?v=20261202a"></script>
+<script src="check-u3.js?v=20261202a"></script>
+<script>
+/* Unit 3 Check results: one row per student from the class Sheet (game g83). Levels use the leveling guide's formative
+   rule (check-u3.js). The CSV has one level column per success criterion and the overall C1 code, for PowerTeacher. */
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el, CU3 = window.CU3, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body');
+  var KEY = 'sfa.classkey', LV = CU3.LV, CODE = CU3.CODE, SECS = CU3.SECS;
+  var Key = {
+    get: function () { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
+    set: function (k, remember) { try { sessionStorage.setItem(KEY, k); if (remember) { var d = new Date(); d.setHours(23, 59, 59, 0); localStorage.setItem(KEY, JSON.stringify({ k: k, until: d.getTime() })); } } catch (e) { } },
+    del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } }
+  };
+  function api(op) {
+    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ op: op, teacherKey: Key.get() }) })
+      .then(function (r) { return r.text(); }).then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
+      .then(function (j) { if (!j.ok) throw new Error(j.error); return j; });
+  }
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  var S = { rows: [], cls: '', sort: 'name' };
+
+  function login(msg) {
+    body.innerHTML = '';
+    var inp = el('input', { type: 'password', placeholder: 'Teacher key', autocomplete: 'off' }), rem = el('input', { type: 'checkbox' });
+    var go = function () { Key.set(inp.value.trim(), rem.checked); load(); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    body.appendChild(el('section', { 'class': 'card' }, [el('h2', { text: 'Teacher key' }), el('p', { 'class': 'muted', text: msg || 'The same key as Class Results.' }), el('div', { 'class': 'bar' }, [inp, el('label', {}, [rem, ' Remember until tonight']), el('button', { 'class': 'btn primary', type: 'button', text: 'Open', onclick: go })])]));
+  }
+  function load() {
+    if (!Key.get()) return login();
+    body.innerHTML = '<p class="muted">Loading the class…</p>';
+    api('class').then(build, function (e) { if (/key/i.test(e.message)) { Key.del(); login('That key did not work.'); } else body.innerHTML = '<p class="say bad">Couldn\'t load: ' + e.message + '</p>'; });
+  }
+  function build(j) {
+    var by = {}; (j.progress || []).forEach(function (p) { if (p.game === CU3.KEY) by[p.sid] = p; });
+    S.rows = (j.roster || []).map(function (s) {
+      var p = by[s.sid], a = p ? CU3.decode(p.levels) : null;
+      return { sid: s.sid, name: nice(s.name), raw: s.name, cls: s.cls || '', a: a && a.ok ? a : null, updated: p ? p.updated : '' };
+    });
+    render();
+  }
+  function status(r) { return !r.a ? 'Not started' : r.a.done ? 'Finished' : 'In progress'; }
+  function shown() {
+    var rows = S.rows.filter(function (r) { return !S.cls || r.cls === S.cls; });
+    var k = S.sort;
+    return rows.sort(function (a, b) {
+      if (k === 'name') return a.name.localeCompare(b.name);
+      if (k === 'c1') return ((b.a && b.a.c1) || 0) - ((a.a && a.a.c1) || 0) || a.name.localeCompare(b.name);
+      var i = +k; return ((b.a && b.a.lv[i]) || 0) - ((a.a && a.a.lv[i]) || 0) || a.name.localeCompare(b.name);
+    });
+  }
+  function pill(L) { return el('span', { 'class': 'lvp l' + L, text: L ? CODE[L] : '–' }); }
+  function render() {
+    body.innerHTML = '';
+    var classes = []; S.rows.forEach(function (r) { if (r.cls && classes.indexOf(r.cls) < 0) classes.push(r.cls); }); classes.sort();
+    var sel = el('select', { 'aria-label': 'Class', onchange: function () { S.cls = sel.value; render(); } }, [el('option', { value: '', text: 'All classes' })].concat(classes.map(function (c) { return el('option', { value: c, text: 'Class ' + c }); })));
+    sel.value = S.cls;
+    var rows = shown(), fin = rows.filter(function (r) { return r.a && r.a.done; });
+    var top = el('section', { 'class': 'card' }, [
+      el('h2', { text: 'Unit 3 Check: C1 levels' }),
+      el('p', { 'class': 'muted', text: 'Students open check-u3.html (or the big Unit 3 button on the arcade home page), sign in and take it: 18 questions, about 15 minutes. Levels use the leveling guide\'s formative rule for each success criterion (A /3, B /2, C /1), and the overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
+      el('div', { 'class': 'bar' }, [sel, el('button', { 'class': 'btn small', type: 'button', text: '↻ Refresh', onclick: load }), el('button', { 'class': 'btn small', type: 'button', text: '⬇ CSV', onclick: csv }), el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print task sheets (finished)', onclick: printSheets }), el('a', { 'class': 'btn small', href: 'check-u3.html?demo', target: '_blank', rel: 'noopener', text: '✏️ Try it as a student' })])
+    ]);
+    var dist = el('div', { 'class': 'dist' });
+    [0, 1, 2, 'c1'].forEach(function (k) {
+      var name = k === 'c1' ? 'Overall C1' : SECS[k].short, cnt = [0, 0, 0, 0, 0];
+      fin.forEach(function (r) { cnt[k === 'c1' ? r.a.c1 : r.a.lv[k]]++; });
+      dist.appendChild(el('div', {}, [el('b', { text: name + ': ' }), [1, 2, 3, 4].map(function (L) { return CODE[L] + ' ' + cnt[L]; }).join(' · ')]));
+    });
+    top.appendChild(el('p', { 'class': 'muted', style: 'margin:10px 0 0', text: fin.length + ' finished · ' + rows.filter(function (r) { return r.a && !r.a.done; }).length + ' in progress · ' + rows.filter(function (r) { return !r.a; }).length + ' not started' }));
+    top.appendChild(dist);
+    body.appendChild(top);
+    var t = el('table', { 'class': 'rt' }), head = [['name', 'Student'], [null, 'Class'], [null, 'Status'], [null, 'Min'], [null, 'Right']].concat(SECS.map(function (s, i) { return [String(i), s.short]; })).concat([['c1', 'C1']]);
+    t.appendChild(el('tr', {}, head.map(function (h) { return el('th', { text: h[1] + (h[0] && S.sort === h[0] ? ' ▾' : ''), onclick: h[0] ? function () { S.sort = h[0]; render(); } : null }); })));
+    rows.forEach(function (r) {
+      var a = r.a, tr = el('tr', {});
+      tr.appendChild(el('td', { text: r.name })); tr.appendChild(el('td', { text: r.cls })); tr.appendChild(el('td', { text: status(r) }));
+      tr.appendChild(el('td', { text: a ? String(Math.round(a.secs / 60)) : '' }));
+      tr.appendChild(el('td', { text: a ? a.counts.reduce(function (s, c) { return s + c.A + c.B + c.C; }, 0) + '/' + a.counts.reduce(function (s, c) { return s + c.n; }, 0) : '' }));
+      SECS.forEach(function (s, i) { var c = a && a.counts[i]; tr.appendChild(el('td', {}, a ? [pill(a.done ? a.lv[i] : 0), el('span', { 'class': 'abc', text: 'A' + c.A + ' B' + c.B + ' C' + c.C })] : [])); });
+      tr.appendChild(el('td', {}, a ? [pill(a.done ? a.c1 : 0)] : []));
+      t.appendChild(tr);
+    });
+    body.appendChild(el('section', { 'class': 'card' }, [el('div', { 'class': 'scroll' }, [t])]));
+  }
+  function csv() {
+    var head = ['Student', 'Class', 'Status', 'Started', 'Minutes', 'Right', 'Answered'].concat(SECS.map(function (s) { return s.short + ' (criterion)'; })).concat(['C1 overall', 'C1 code']).concat([].concat.apply([], SECS.map(function (s) { return [s.short + ' A/3', s.short + ' B/2', s.short + ' C/1']; })));
+    var lines = [head].concat(shown().map(function (r) {
+      var a = r.a; if (!a) return [r.name, r.cls, 'Not started'];
+      var done = a.done;
+      return [r.name, r.cls, status(r), new Date(a.t0).toLocaleString(), Math.round(a.secs / 60), a.counts.reduce(function (s, c) { return s + c.A + c.B + c.C; }, 0), a.counts.reduce(function (s, c) { return s + c.n; }, 0)]
+        .concat(SECS.map(function (s, i) { return done ? LV[a.lv[i]] : 'Incomplete'; })).concat([done ? LV[a.c1] : 'Incomplete', done ? CODE[a.c1] : 'INC'])
+        .concat([].concat.apply([], a.counts.map(function (c) { return [c.A, c.B, c.C]; })));
+    }));
+    var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'unit3-check-results.csv' }); document.body.appendChild(a); a.click(); a.remove();
+  }
+  // a task sheet for each finished student, built from their stored counts (the sheet needs a seed and results: rebuild a
+  // result list with the same counts in each part, which gives the same tallies and levels)
+  function printSheets() {
+    var box = document.getElementById('sheets'); box.innerHTML = '';
+    shown().filter(function (r) { return r.a && r.a.done; }).forEach(function (r) {
+      var res = [], seed = 1; SECS.forEach(function (s, i) { var t = r.a.rs[s.id] || ''; for (var k = 0; k < 6; k++) res.push(t[k] === 'y' ? 1 : 0); });
+      // seed 1 has the same A/B/C shape (3/2/1 per section) as every seed, so the tallies match
+      var sh = CU3.sheet({ name: r.name, cls: r.cls, when: new Date(r.a.t0).toLocaleDateString(), seed: seed, res: res, link: false });
+      box.appendChild(el('div', { 'class': 'ts3sheet' }, [sh]));
+    });
+    if (!box.children.length) { SFA.toast('No finished Checks to print yet.'); return; }
+    setTimeout(function () { window.print(); }, 200);
+  }
+  if (!CFG.endpoint) body.innerHTML = '<p class="say bad">No results script is set up (config.js).</p>'; else load();
+})();
+</script>
+</body></html>
