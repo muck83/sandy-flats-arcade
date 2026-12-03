@@ -55,10 +55,15 @@ require('fs').mkdirSync(out, { recursive: true });
     } else if (sc.kind === 'tool') {
       // measurement tools: real button presses toward the goal (balance: add weights; jug: pour)
       const info = await p.evaluate(() => { const s = G23.cur().sc; return { tool: s.tool, kg: s.cfg.left && s.cfg.left.kg, goal: !!s.goal }; });
-      if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
+      if (info.tool !== 'balance' && info.tool !== 'jug') {
+        // array, groups, bar and later tools: set the module's example state, then Check (goal tools record on change)
+        if (!wrongNow) await p.evaluate(() => { const c = G23.cur(); if (c.sc.example) c.tool.set(c.sc.example); });
+        await p.waitForTimeout(150);
+        if (await p.locator('.g23-check').count()) { await p.click('.g23-check'); await p.waitForTimeout(250); }
+      } else if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
       else if (info.tool === 'balance') { for (let k = 0; k < 30; k++) { const st = await p.evaluate(() => G23.cur().tool.get()); if (st.balanced) break; const sizes = await p.locator('.bal-btn:not(.back):not([disabled])').allInnerTexts(); const need = st.left - st.right; let pick = sizes.map(t => +t.replace(/\D/g, '')).filter(w => w <= need).sort((a, b) => b - a)[0]; if (!pick) break; await p.locator('.bal-btn', { hasText: '+ ' + pick + ' kg' }).click(); } }
       else { for (let k = 0; k < 12; k++) { const ok = await p.evaluate(() => { const c = G23.cur(); return c.sc.goal ? c.sc.goal(c.tool.get()) : c.sc.check(c.tool.get()); }); if (ok) break; await p.locator('.bal-btn').first().click(); } }
-      if (!info.goal) { await p.click('.g23-check'); await p.waitForTimeout(250); }
+      if (!info.goal && (info.tool === 'balance' || info.tool === 'jug')) { await p.click('.g23-check'); await p.waitForTimeout(250); }
     } else if (sc.kind === 'ways') {
       const t = sc.total, h = Math.floor(t / 100), te = Math.floor(t / 10) % 10, o = t % 10;
       for (const w of [{ h, t: te, o }, { h: h - 1, t: te + 10, o }, { h, t: te - 1, o: o + 10 }]) { await p.evaluate((w) => G23.cur().bt.reset(w), w); await p.click('.g23-check'); await p.waitForTimeout(150); if (!(await p.locator('.g23-check').count())) break; }
