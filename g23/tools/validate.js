@@ -51,7 +51,8 @@ def.parts.forEach((part) => {
       const words = (sc.fig && sc.fig.html || '').match(/(\d+) hundreds?\D+(\d+) tens?\D+(\d+) ones?/);
       if (words && val({ h: +words[1], t: +words[2], o: +words[3] }) !== sc.ans) bad(label, 'the words show ' + words[1] + ' hundreds ' + words[2] + ' tens ' + words[3] + ' ones = ' + val({ h: +words[1], t: +words[2], o: +words[3] }) + ', but it is keyed ' + sc.ans);
       let want;
-      if (data.total !== undefined) want = Math.floor(data.total / data.per);
+      if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' ? acc - arr[i + 1] : NaN), data.calc[0]);
+      else if (data.total !== undefined) want = Math.floor(data.total / data.per);
       else if (data.h !== undefined) want = val(data);
       else if (sc.fig && sc.fig.bt) want = val(sc.fig.bt);
       else { bad(label, 'dial answer has no data to check it against'); return; }
@@ -64,7 +65,7 @@ def.parts.forEach((part) => {
 
     if (kind === 'solve') {
       if (data.a === undefined || sc.a !== data.a || sc.b !== data.b) bad(label, 'solve task numbers do not match its data');
-      else if (sc.ans !== data.a + data.b) bad(label, 'answer key says ' + sc.ans + ' but ' + data.a + ' + ' + data.b + ' = ' + (data.a + data.b));
+      else { const want = sc.op === '-' ? data.a - data.b : data.a + data.b; if (sc.ans !== want) bad(label, 'answer key says ' + sc.ans + ' but ' + data.a + ' ' + (sc.op || '+') + ' ' + data.b + ' = ' + want); if (want < 0) bad(label, 'negative answer'); }
       if (sc.detect && sc.detect(sc.ans).length === 0 && false) bad(label, '');
     }
     if (kind === 'build' || kind === 'explore' || kind === 'ways') {

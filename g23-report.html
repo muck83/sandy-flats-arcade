@@ -4,21 +4,21 @@
 <title>Assignment Report · Grade 2–3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261204b">
-<link rel="stylesheet" href="g23/teach.css?v=20261204b">
+<link rel="stylesheet" href="g23/g23.css?v=20261204c">
+<link rel="stylesheet" href="g23/teach.css?v=20261204c">
 <style>.g23-wrap{max-width:1280px}.rp-table td:nth-child(9){min-width:170px}</style>
 </head><body>
 <div class="g23-wrap">
   <div class="g23-page-top"><a href="g23-teach.html#reports">← All assignments</a><a href="g23.html">Student view →</a></div>
   <div id="app"></div>
 </div>
-<script src="g23/catalog.js?v=20261204b"></script>
-<script src="g23/store.js?v=20261204b"></script>
-<script src="g23/seed.js?v=20261204b"></script>
-<script src="g23/evidence.js?v=20261204b"></script>
-<script src="g23/warmups.js?v=20261204b"></script>
-<script src="g23/base-ten.js?v=20261204b"></script>
-<script src="g23/engine.js?v=20261204b"></script>
+<script src="g23/catalog.js?v=20261204c"></script>
+<script src="g23/store.js?v=20261204c"></script>
+<script src="g23/seed.js?v=20261204c"></script>
+<script src="g23/evidence.js?v=20261204c"></script>
+<script src="g23/warmups.js?v=20261204c"></script>
+<script src="g23/base-ten.js?v=20261204c"></script>
+<script src="g23/engine.js?v=20261204c"></script>
 <script>
 /* The teacher report: decisions before data. Leads with the next teaching move (a warm-up for a shared need, a follow-up
    for the students who need it, an extension for secure students), then the learning needs with their evidence,
@@ -28,8 +28,8 @@
   var app = document.getElementById('app'), el = G23.el, q = new URLSearchParams(location.search);
   var A = S.assignment(q.get('a')) || S.assignments('DEMO2')[0];
   if (!A) { app.textContent = 'No assignment yet. Assign a skill first.'; return; }
-  var s = document.createElement('script'); s.src = 'g23/modules/' + A.module + '.js?v=20261204b'; s.onload = render; document.body.appendChild(s);
-  var NEXT = { 'pv-bundle': 'add-2d' };
+  var s = document.createElement('script'); s.src = 'g23/modules/' + A.module + '.js?v=20261204c'; s.onload = render; document.body.appendChild(s);
+  var NEXT = { 'pv-bundle': 'add-2d', 'add-2d': 'sub-1000' };
   var MODEN = { adaptive: 'Adaptive learning', introduce: 'Introduce', practice: 'Practice', assess: 'Assess' };
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render() {
@@ -51,7 +51,8 @@
     app.appendChild(el('div', { 'class': 'rp-cards' }, [['secure', 'Secure'], ['dev', 'Developing'], ['gaps', 'Foundational gaps'], ['none', 'Not yet assessed']].map(function (k) { return el('div', { 'class': 'rp-card k-' + k[0] }, [el('b', { text: String(count[k[0]]) }), el('span', { text: k[1] })]); })));
 
     // 1. the decision
-    var top = needList.filter(function (n) { return n.open.length; })[0];
+    // only real misconceptions with a prepared warm-up are recommended; counting errors with no pattern are listed but not acted on
+    var top = needList.filter(function (n) { return n.open.length && n.m.warmup && G23Warmups[n.m.warmup]; })[0];
     if (top) {
       var w = G23Warmups[top.m.warmup], names = top.open.map(function (x) { return x.r.st.name; });
       var d = el('section', { 'class': 'rp-decide' }, [el('div', { 'class': 'g23-kicker', text: 'Recommended 5-minute warm-up' }), el('h2', { text: w ? w.title : top.m.label }),
@@ -114,8 +115,9 @@
     if (e.reported) return 'No tool · said "' + e.reported + '"';
     var m = String(e.method || e.strategy || '');
     if (/compensation/.test(m)) return 'Observed: overshoot and come back on the number line (compensation)';
-    if (/tens-then-ones/.test(m)) return 'Observed: jumped tens, then ones';
-    if (/count-on/.test(m)) return 'Observed: counted on in ones';
+    if (/tens-then-ones/.test(m)) return 'Observed: jumped hundreds or tens first, then ones';
+    if (/count-on/.test(m)) return 'Observed: counted on or back in ones';
+    if (/blocks:break/.test(m)) return 'Observed: took away with blocks, breaking a ten or hundred';
     if (/blocks:trade/.test(m)) return 'Observed: built with blocks and traded 10 ones';
     if (/blocks/.test(m)) return 'Observed: used blocks';
     if (/then/.test(m)) return 'Observed: two different ways';

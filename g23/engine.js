@@ -87,7 +87,7 @@
       var b = part.bank[i];
       (b.screens || [b]).forEach(function (s, k) {
         var sc = Object.assign({ sid: part.key + '.' + i + '.' + k + '.' + at, at: at, dim: b.dim, group: b.group, claim: b.claim }, s, b.support ? { ev: 'visual', support: true } : {});
-        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.kind === 'solve') sc.tools = []; }
+        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
         out.push(sc);
       });
     });
@@ -337,12 +337,14 @@
     // solve, with tools the student chooses; the method is observed (block trades, number-line jumps) or asked for
     solve: function (c) {
       var sc = c.sc;
-      c.body.appendChild(el('div', { 'class': 'g23-eq', html: sc.a + ' + ' + sc.b + ' = <span class="g23-qm">?</span>' }));
+      var sub = sc.op === '-', target = sub ? -sc.b : sc.b;
+      c.body.appendChild(el('div', { 'class': 'g23-eq', html: sc.a + (sub ? ' − ' : ' + ') + sc.b + ' = <span class="g23-qm">?</span>' }));
       var f = fig(sc.fig); if (f) c.body.appendChild(f);
       var area = el('div', { 'class': 'g23-toolarea' }), bt = null, line = null, toolsUsed = [], lastTool = null;
       function tens(n) { return Math.floor(n / 10) % 10; }
-      function openBlocks() { if (!bt) { bt = G23BT({ skin: 'blocks', ar: arOn, h: Math.floor(sc.a / 100) + Math.floor(sc.b / 100), t: tens(sc.a) + tens(sc.b), o: sc.a % 10 + sc.b % 10, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }); bt.onChange(function () { lastTool = 'blocks'; }); } lastTool = 'blocks'; area.innerHTML = ''; area.appendChild(bt.node); if (toolsUsed.indexOf('blocks') < 0) toolsUsed.push('blocks'); }
-      function openLine() { if (!line) { line = G23Line({ start: sc.a, max: sc.max || (sc.a + sc.b <= 100 ? 100 : 200), jumps: [10, 1] }); line.onChange(function () { lastTool = 'line'; }); } lastTool = 'line'; area.innerHTML = ''; area.appendChild(line.node); if (toolsUsed.indexOf('line') < 0) toolsUsed.push('line'); }
+      function openBlocks() { if (!bt) { bt = sub ? G23BT({ skin: 'blocks', ar: arOn, h: Math.floor(sc.a / 100), t: tens(sc.a), o: sc.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } })
+          : G23BT({ skin: 'blocks', ar: arOn, h: Math.floor(sc.a / 100) + Math.floor(sc.b / 100), t: tens(sc.a) + tens(sc.b), o: sc.a % 10 + sc.b % 10, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }); bt.onChange(function () { lastTool = 'blocks'; }); } c.bt = bt; lastTool = 'blocks'; area.innerHTML = ''; area.appendChild(bt.node); if (toolsUsed.indexOf('blocks') < 0) toolsUsed.push('blocks'); }
+      function openLine() { if (!line) { var top = sub ? sc.a : sc.a + sc.b, mx = sc.max || (top <= 100 ? 100 : top <= 200 ? 200 : Math.ceil(top / 100) * 100); line = G23Line({ start: sc.a, max: mx, jumps: mx > 200 ? [100, 10, 1] : [10, 1] }); line.onChange(function () { lastTool = 'line'; }); } c.line = line; lastTool = 'line'; area.innerHTML = ''; area.appendChild(line.node); if (toolsUsed.indexOf('line') < 0) toolsUsed.push('line'); }
       var tools = sc.tools || ['blocks', 'line'], toolRow = el('div', { 'class': 'g23-toolrow' });
       if (tools.indexOf('blocks') >= 0) toolRow.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: openBlocks }));
       if (tools.indexOf('line') >= 0) toolRow.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: openLine }));
@@ -352,8 +354,8 @@
       c.body.appendChild(d.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
       function method() {
         var m = [];
-        if (line && line.get().hops.length) m.push('line:' + (G23Line.strategy(line.get().hops, sc.b) || 'other'));
-        if (bt) m.push(bt.get().packs ? 'blocks:trade' : 'blocks');
+        if (line && line.get().hops.length) m.push('line:' + (G23Line.strategy(line.get().hops, target) || 'other'));
+        if (bt) m.push(sub ? (bt.get().unpacks ? 'blocks:break' : 'blocks') : bt.get().packs ? 'blocks:trade' : 'blocks');
         return m.length ? m.join('+') : 'no tool';
       }
       function cls(m) { return /line/.test(m) ? 'line' : /blocks/.test(m) ? 'blocks' : 'mental'; }
@@ -363,7 +365,7 @@
         var v = d.get(); c.tries++;
         if (first) { // strategy switching: the second way must be a different kind of method, and land on the answer
           // the second way is judged by the tool the student is using now
-          var now = lastTool || 'mental', m2 = now === 'line' && line ? 'line:' + (G23Line.strategy(line.get().hops, sc.b) || 'other') : now === 'blocks' && bt ? (bt.get().packs ? 'blocks:trade' : 'blocks') : 'no tool';
+          var now = lastTool || 'mental', m2 = now === 'line' && line ? 'line:' + (G23Line.strategy(line.get().hops, target) || 'other') : now === 'blocks' && bt ? (bt.get().packs || bt.get().unpacks ? 'blocks:trade' : 'blocks') : 'no tool';
           var landed = (now === 'line' && line && line.get().value === sc.ans) || (now === 'blocks' && bt && bt.get().total === sc.ans && bt.get().o < 10 && bt.get().t < 10);
           if (now === firstCls || !landed) { c.hints++; return feedback(c, now === firstCls ? MOD.fb.switchDifferent : MOD.fb.switchLand, 'no'); }
           chk.remove(); d.lock(); if (bt) bt.lock(); if (line) line.lock();

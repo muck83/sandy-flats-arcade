@@ -169,10 +169,10 @@
     return { node: root, get: get, onChange: function (f) { subs.push(f); }, lock: function () { locked = true; [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); } };
   };
   // what a line of jumps shows about method (observed, not inferred from a single click)
-  window.G23Line.strategy = function (hops, b) {
+  window.G23Line.strategy = function (hops, b) { // b is the signed change: +15 when adding 15, -127 when taking away 127
     if (!hops.length) return null;
     var sum = hops.reduce(function (s, d) { return s + d; }, 0), tens = hops.filter(function (d) { return Math.abs(d) >= 10; }), ones = hops.filter(function (d) { return Math.abs(d) < 10; });
-    if (hops.some(function (d) { return d < 0; }) && sum === b) return 'compensation';
+    if (hops.some(function (d) { return d < 0; }) && hops.some(function (d) { return d > 0; }) && sum === b) return 'compensation';
     if (!tens.length && ones.length >= 5) return 'count-on';
     if (tens.length && sum === b) return 'tens-then-ones';
     return 'other';

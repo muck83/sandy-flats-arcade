@@ -24,7 +24,7 @@
   function solve(a, b, group, extra) {
     var it = { group: group, dim: group === 'switch' ? 'flexible' : 'procedure', claim: group === 'switch' ? 'strategy' : (a % 10 + b % 10 > 9 ? 'add-regroup' : 'add-noregroup'), kind: 'solve', a: a, b: b, ans: a + b, data: { a: a, b: b },
       say: S('What is ' + a + ' plus ' + b + '?', 'What is ' + words(a) + ' plus ' + words(b) + '?'), detect: detectAdd(a, b) };
-    if (group === 'switch') { it.switch = true; it.say = S('Solve ' + a + ' + ' + b + '. ~ Then show it a second, different way.', 'Solve ' + words(a) + ' plus ' + words(b) + '. ~ Then show it a second, different way.'); }
+    if (group === 'switch') { it.switch = true; it.plainSay = it.say; it.say = S('Solve ' + a + ' + ' + b + '. ~ Then show it a second, different way.', 'Solve ' + words(a) + ' plus ' + words(b) + '. ~ Then show it a second, different way.'); }
     for (var k in extra || {}) it[k] = extra[k];
     return it;
   }

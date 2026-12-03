@@ -1,13 +1,130 @@
 {
-  "note": "AISR Grade 3 pacing (2026-27) mapped to continuum modules. Weeks and topics as shared by the Grade 3 team; Units 3 and 4 have unit titles only, so their module lists are a proposal to confirm with the team.",
-  "weeks": [
-    { "unit": "Unit 2: Addition and subtraction within 1,000", "from": "2026-11-15", "to": "2026-11-19", "topics": ["Place value and base-ten blocks", "Subtraction on an open number line", "Representing numbers in different ways", "Vertical number lines and rounding to the nearest ten and hundred", "Apple Tree Farm application, part 1"], "modules": ["pv-bundle", "pv-forms", "as-models1000", "pv-round", "as-stories"] },
-    { "unit": "Unit 2: Addition and subtraction within 1,000", "from": "2026-11-22", "to": "2026-11-26", "topics": ["Estimating and solving using different strategies", "Apple Tree Farm application, part 2", "Desert word problems", "Writing mathematical stories", "Mathematical stories with unknowns"], "modules": ["pv-round", "as-algorithm", "as-stories", "as-equal"] },
-    { "unit": "Unit 2: Addition and subtraction within 1,000", "from": "2026-11-29", "to": "2026-12-03", "topics": ["One-step word problems", "Two-step word problems, parts 1 to 3", "Writing and sharing original word problems"], "modules": ["as-stories", "md-twostep", "add-2d"] },
-    { "unit": "Unit 2: Addition and subtraction within 1,000 (measurement)", "from": "2026-12-06", "to": "2026-12-10", "topics": ["Assessment for Bend 1", "Exploring weight and volume", "Measuring fairly", "Standard units and kilograms", "Introduction to the liter"], "modules": ["me-mass-volume", "me-length"] },
-    { "unit": "No topics listed yet", "from": "2026-12-13", "to": "2026-12-17", "topics": ["Suggested: check-back reviews of Unit 2 skills"], "modules": [] },
-    { "unit": "No topics listed yet", "from": "2027-01-10", "to": "2027-01-21", "topics": ["Suggested: retention check-backs, then readiness for multiplication (equal groups)"], "modules": ["md-groups"] },
-    { "unit": "Unit 3: Relating multiplication to division", "from": "2027-01-24", "to": "2027-03-18", "topics": ["Unit title only so far"], "modules": ["md-groups", "md-share", "md-related", "md-properties", "md-facts", "md-tens", "md-stories", "md-twostep", "md-patterns"] },
-    { "unit": "Unit 4: Fractions on a number line", "from": "2027-03-21", "to": "2027-04-22", "topics": ["Unit title only so far"], "modules": ["fr-shares", "fr-unit", "fr-line", "fr-equiv", "fr-compare"] }
-  ]
+ "note": "AISR Grade 3 pacing (2026-27) mapped to continuum modules. Weeks and topics as shared by the Grade 3 team; Units 3 and 4 have unit titles only, so their module lists are a proposal to confirm with the team.",
+ "weeks": [
+  {
+   "unit": "Unit 2: Addition and subtraction within 1,000",
+   "from": "2026-11-15",
+   "to": "2026-11-19",
+   "topics": [
+    "Place value and base-ten blocks",
+    "Subtraction on an open number line",
+    "Representing numbers in different ways",
+    "Vertical number lines and rounding to the nearest ten and hundred",
+    "Apple Tree Farm application, part 1"
+   ],
+   "modules": [
+    "sub-1000",
+    "pv-bundle",
+    "pv-forms",
+    "as-models1000",
+    "pv-round",
+    "as-stories"
+   ]
+  },
+  {
+   "unit": "Unit 2: Addition and subtraction within 1,000",
+   "from": "2026-11-22",
+   "to": "2026-11-26",
+   "topics": [
+    "Estimating and solving using different strategies",
+    "Apple Tree Farm application, part 2",
+    "Desert word problems",
+    "Writing mathematical stories",
+    "Mathematical stories with unknowns"
+   ],
+   "modules": [
+    "sub-1000",
+    "pv-round",
+    "as-algorithm",
+    "as-stories",
+    "as-equal"
+   ]
+  },
+  {
+   "unit": "Unit 2: Addition and subtraction within 1,000",
+   "from": "2026-11-29",
+   "to": "2026-12-03",
+   "topics": [
+    "One-step word problems",
+    "Two-step word problems, parts 1 to 3",
+    "Writing and sharing original word problems"
+   ],
+   "modules": [
+    "sub-1000",
+    "as-stories",
+    "md-twostep",
+    "add-2d"
+   ]
+  },
+  {
+   "unit": "Unit 2: Addition and subtraction within 1,000 (measurement)",
+   "from": "2026-12-06",
+   "to": "2026-12-10",
+   "topics": [
+    "Assessment for Bend 1",
+    "Exploring weight and volume",
+    "Measuring fairly",
+    "Standard units and kilograms",
+    "Introduction to the liter"
+   ],
+   "modules": [
+    "me-mass-volume",
+    "me-length"
+   ]
+  },
+  {
+   "unit": "No topics listed yet",
+   "from": "2026-12-13",
+   "to": "2026-12-17",
+   "topics": [
+    "Suggested: check-back reviews of Unit 2 skills"
+   ],
+   "modules": []
+  },
+  {
+   "unit": "No topics listed yet",
+   "from": "2027-01-10",
+   "to": "2027-01-21",
+   "topics": [
+    "Suggested: retention check-backs, then readiness for multiplication (equal groups)"
+   ],
+   "modules": [
+    "md-groups"
+   ]
+  },
+  {
+   "unit": "Unit 3: Relating multiplication to division",
+   "from": "2027-01-24",
+   "to": "2027-03-18",
+   "topics": [
+    "Unit title only so far"
+   ],
+   "modules": [
+    "md-groups",
+    "md-share",
+    "md-related",
+    "md-properties",
+    "md-facts",
+    "md-tens",
+    "md-stories",
+    "md-twostep",
+    "md-patterns"
+   ]
+  },
+  {
+   "unit": "Unit 4: Fractions on a number line",
+   "from": "2027-03-21",
+   "to": "2027-04-22",
+   "topics": [
+    "Unit title only so far"
+   ],
+   "modules": [
+    "fr-shares",
+    "fr-unit",
+    "fr-line",
+    "fr-equiv",
+    "fr-compare"
+   ]
+  }
+ ]
 }

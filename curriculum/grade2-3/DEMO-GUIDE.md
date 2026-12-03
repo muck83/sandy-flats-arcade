@@ -47,4 +47,20 @@ To start over, choose **Reset demo data** on the teacher page.
 - **Real accounts and central records.** The demo store (`g23/store.js`) has the same functions a pilot backend would need (Apps Script and a school-owned Sheet).
 - **The knowledge network across all skills.** Prerequisite links exist in the curriculum map, but evidence does not yet flow between modules.
 - **Inferring strategies beyond tool patterns.** Deliberately left out: the engine asks the student instead.
-- **More modules.** Only place value and two-digit addition are built. Grade 3 Unit 2 (subtraction on an open number line, two-step problems, then kilograms and litres) is the obvious next set.
+- **More modules.** Three are built:
+  - place value (Grade 2)
+  - two-digit addition (Grade 2)
+  - subtracting within 1,000 (Grade 3, for Unit 2 now)
+
+  Next for Grade 3 Unit 2: kilograms and litres (`me-mass-volume`). Then Units 3 and 4, once the team shares lesson topics.
+
+## Subtracting within 1,000 (built for AISR Grade 3, Unit 2)
+
+- **Apple Tree Farm** opens the module, as in the unit.
+- **Two tools:** blocks that break into tens and ones (including across zeros, like 400 − 162), and an open number line with jumps of 100, 10 and 1, backwards or forwards.
+- **The detective** separates three errors:
+  - taking the smaller digit from the larger in each place (52 − 27 = 35)
+  - trouble breaking across a zero
+  - adding instead of subtracting
+- **Two ways:** strategy-switch questions accept counting back, counting up or take-too-much-and-give-back.
+- **Problems:** estimating with rounding to the nearest hundred, desert word problems (a rally, a camel market) and two-step problems. If a student stops after the first step of a two-step problem, that is recorded.
