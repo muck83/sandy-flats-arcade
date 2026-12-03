@@ -5,53 +5,79 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
 <link rel="stylesheet" href="g23/g23.css?v=20261204d">
-<link rel="stylesheet" href="g23/teach.css?v=20261204d">
-</head><body>
-<div class="g23-wrap">
-  <div class="g23-page-top"><a href="index.html">← Sandy Flats</a><a href="g23.html">Student view →</a></div>
-  <div class="tl-who"><span>👩‍🏫 Signed in as <b>Demo Teacher</b> · Grade 2 Demo (8 students: 6 simulated, 2 empty to try yourself)</span><button type="button" class="tl-small" id="reset">Reset demo data</button></div>
-  <nav class="tl-tabs" role="tablist"><button role="tab" aria-selected="true" data-t="lib">Assign a skill</button><button role="tab" aria-selected="false" data-t="rep">Reports</button></nav>
+<link rel="stylesheet" href="g23/teach.css?v=20261205a">
+</head><body class="td">
+<a class="td-skip" href="#main">Skip to content</a>
+<div class="td-shell">
+  <aside class="td-side" aria-label="Teacher navigation">
+    <div class="td-brand"><span class="td-logo" aria-hidden="true">▦</span><div><b>Grade 2–3 Maths</b><small>Teacher dashboard</small></div></div>
+    <nav class="td-nav">
+      <a href="#today" data-nav="today"><span aria-hidden="true">◎</span>Today</a>
+      <a href="#classes" data-nav="classes"><span aria-hidden="true">▤</span>Classes</a>
+      <a href="#curriculum" data-nav="curriculum"><span aria-hidden="true">☰</span>Curriculum</a>
+      <a href="#live" data-nav="live"><span aria-hidden="true">●</span>Live</a>
+      <a href="#evidence" data-nav="evidence"><span aria-hidden="true">◇</span>Evidence</a>
+      <a href="#assessments" data-nav="assessments"><span aria-hidden="true">▥</span>Assessments</a>
+      <a href="#studio" data-nav="studio"><span aria-hidden="true">✎</span>Teaching Studio</a>
+    </nav>
+    <div class="td-side-foot">
+      <div class="td-me">👩‍🏫 <b>Demo Teacher</b><small>2 demo classes · invented students</small></div>
+      <a href="g23.html">Student view →</a>
+      <a href="index.html">← Sandy Flats</a>
+      <button type="button" class="td-linkbtn" id="reset">Reset demo data</button>
+    </div>
+  </aside>
 
-  <section id="lib">
-    <input class="tl-search" id="q" type="search" placeholder="Search skills or standards… (e.g. place value, addition, 3.NF)" aria-label="Search skills or standards">
-    <div class="tl-filters" role="group" aria-label="Filter"><button class="tl-f" aria-pressed="false" data-g="">All</button><button class="tl-f" aria-pressed="false" data-g="2">Grade 2</button><button class="tl-f" aria-pressed="false" data-g="3">Grade 3</button><button class="tl-f" aria-pressed="true" data-g="built">Ready to assign</button><button class="tl-f" aria-pressed="false" data-g="g3now">This week in Grade 3</button></div>
-    <div id="pace" class="tl-pace" hidden></div>
-    <div id="list" class="g23-card"></div>
-  </section>
+  <main class="td-main" id="main" tabindex="-1">
+    <div id="view"></div>
 
-  <section id="rep" hidden>
-    <div id="asgs" class="g23-card"></div>
-  </section>
-  <p class="tl-note">Demo: everything is stored in this browser only. In a pilot, the same screens would read a school-owned record (first name, class and the evidence below; nothing else).</p>
+    <!-- Curriculum: the skill library and the assign panel -->
+    <section id="lib" hidden>
+      <header class="td-head"><div><div class="td-kicker">Curriculum</div><h1>Assign a skill</h1><p class="td-sub">Search the Grade 2–3 plan. Built skills can be assigned now.</p></div></header>
+      <input class="tl-search" id="q" type="search" placeholder="Search skills or standards… (e.g. place value, addition, 3.NF)" aria-label="Search skills or standards">
+      <div class="tl-filters" role="group" aria-label="Filter"><button class="tl-f" aria-pressed="false" data-g="">All</button><button class="tl-f" aria-pressed="false" data-g="2">Grade 2</button><button class="tl-f" aria-pressed="false" data-g="3">Grade 3</button><button class="tl-f" aria-pressed="true" data-g="built">Ready to assign</button><button class="tl-f" aria-pressed="false" data-g="g3now">This week in Grade 3</button></div>
+      <div id="pace" class="tl-pace" hidden></div>
+      <div id="list" class="g23-card"></div>
+      <p class="tl-note">Demo: everything is stored in this browser only. In a pilot, the same screens would read a school-owned record (first name, class and the evidence; nothing else).</p>
+    </section>
+  </main>
 </div>
 <script src="g23/catalog.js?v=20261204d"></script>
-<script src="g23/store.js?v=20261204d"></script>
-<script src="g23/seed.js?v=20261204d"></script>
+<script src="g23/store.js?v=20261205a"></script>
+<script src="g23/seed.js?v=20261205a"></script>
+<script src="g23/evidence.js?v=20261205a"></script>
+<script src="g23/warmups.js?v=20261204d"></script>
+<script src="g23/base-ten.js?v=20261204d"></script>
+<script src="g23/measure.js?v=20261204d"></script>
+<script src="g23/engine.js?v=20261204d"></script>
+<script src="g23/replay.js?v=20261205a"></script>
 <script>
+/* Curriculum: the skill library and the assign panel. G23Lib.openAssign({ module, cls, sids, mode, minutes, title }) opens
+   the panel pre-filled (used by the class matrix, the assessments repair and the recommended actions). */
 (function () {
-  var S = G23Store; if (!S.seeded()) S.seed();
+  var S = G23Store; S.ensureSeed();
   var built = {}; (window.G23_BUILT || []).forEach(function (b) { built[b.id] = b; });
-  var CLS = S.cls('DEMO2');
   var MODES = [['adaptive', 'Adaptive learning (recommended)', 'Starts with questions, investigates any mistakes, and teaches only what each student needs.'],
     ['introduce', 'Introduce', 'Builds the concept from the beginning, with the full discovery lesson.'],
     ['practice', 'Practice', 'Focuses on the skill, with short support when needed.'],
     ['assess', 'Assess', 'Independent questions only: no instruction, hints or pictures.']];
-  var all = [], grade = 'built', list = document.getElementById('list'), q = document.getElementById('q'), open = null;
+  var all = [], grade = 'built', list = document.getElementById('list'), q = document.getElementById('q'), open = null, pending = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   fetch('curriculum/grade2-3/curriculum-map.json').then(function (r) { return r.json(); }).then(function (d) {
     all = d.modules.map(function (m) { m.strandName = d.strands[m.strand] || ''; return m; });
     if (!all.some(function (m) { return m.id === 'add-2d'; })) all.unshift({ id: 'add-2d', title: 'Adding two-digit numbers', grade: '2', standards: ['2.NBT.5', '2.NBT.9'], strandName: 'Addition and subtraction', objective: 'Add within 100 using place value and strategies' });
     (window.G23_BUILT || []).forEach(function (b) { if (!all.some(function (m) { return m.id === b.id; })) all.unshift({ id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand, objective: b.objective || '' }); });
-    paint();
-  }).catch(function () { all = (window.G23_BUILT || []).map(function (b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand }; }); paint(); });
+    paint(); flush();
+  }).catch(function () { all = (window.G23_BUILT || []).map(function (b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand }; }); paint(); flush(); });
   // AISR Grade 3 calendar: which skills match this week (and next)
   var PACE = null, today = new Date().toISOString().slice(0, 10);
-  fetch('curriculum/grade2-3/aisr-grade3-pacing.json').then(function (r) { return r.json(); }).then(function (d) { PACE = d.weeks; paint(); }).catch(function () { });
+  fetch('curriculum/grade2-3/aisr-grade3-pacing.json').then(function (r) { return r.json(); }).then(function (d) { PACE = d.weeks; if (!open) paint(); }).catch(function () { });
   function paceFor(id) { return (PACE || []).filter(function (w) { return w.modules.indexOf(id) >= 0; }); }
   function thisWeek() { var w = (PACE || []).filter(function (w) { return w.from <= today && today <= w.to; })[0]; if (w) return w; return (PACE || []).filter(function (w) { return w.from > today; })[0]; }
   function fmt(d) { return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
   function paint() {
     var t = q.value.trim().toLowerCase(), wk = grade === 'g3now' ? thisWeek() : null, pace = document.getElementById('pace');
+    open = null;
     pace.hidden = !wk; if (wk) pace.innerHTML = '<b>Grade 3 · ' + esc(wk.unit) + ' · ' + fmt(wk.from) + '–' + fmt(wk.to) + '</b><br>' + wk.topics.map(esc).join(' · ');
     var rows = all.filter(function (m) {
       if (grade === 'built' && !built[m.id]) return false;
@@ -61,7 +87,7 @@
     }).sort(function (a, b) { return (built[b.id] ? 1 : 0) - (built[a.id] ? 1 : 0); });
     list.innerHTML = rows.length ? '' : '<p>No skills match.</p>';
     rows.forEach(function (m) {
-      var row = document.createElement('div'); row.className = 'tl-row';
+      var row = document.createElement('div'); row.className = 'tl-row'; row.dataset.mod = m.id;
       var pc = paceFor(m.id).filter(function (w) { return /^Unit/.test(w.unit); })[0];
       row.innerHTML = '<div><b>' + esc(m.title) + '</b><small>' + (m.strandName ? esc(m.strandName) + ' · ' : '') + 'Grade ' + esc(m.grade) + ' · ' + esc(m.standards.join(', ')) + (pc ? ' · <span class="tl-pc">AISR Grade 3 ' + esc(pc.unit.split(':')[0]) + ', ' + fmt(pc.from) + '</span>' : '') + '</small></div>' +
         (built[m.id] ? '<button class="tl-assign" type="button">Assign</button>' : '<span class="tl-soon">In development</span>');
@@ -69,46 +95,57 @@
       list.appendChild(row);
     });
   }
-  function toggle(row, m) {
-    if (open) { open.remove(); if (open.dataset.id === m.id) { open = null; return; } }
+  function toggle(row, m, pre) {
+    if (open) { var same = open.dataset.id === m.id; open.remove(); open = null; if (same && !pre) return; }
+    pre = pre || {};
+    var classes = S.classes(), CLS = S.cls(pre.cls) || classes[0];
     var p = document.createElement('div'); p.className = 'tl-panel'; p.dataset.id = m.id;
-    p.innerHTML = '<div class="tl-grid"><label>Class<select class="tl-sel"><option>' + esc(CLS.name) + ' · ' + CLS.students.length + ' students</option></select></label>' +
-      '<div><span class="tl-lab">Learning time</span><div class="tl-times" role="radiogroup" aria-label="Learning time">' + [5, 10, 15, 25].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === 15) + '" data-min="' + n + '">' + n + ' min</button>'; }).join('') + '</div></div></div>' +
-      '<details class="tl-more"><summary>Additional settings: <b class="tl-modename">Adaptive learning</b> · <span class="tl-whoname">All students</span></summary>' +
-      '<div class="tl-modes" role="radiogroup" aria-label="Learning approach">' + MODES.map(function (x, i) { return '<label><input type="radio" name="mode-' + m.id + '" value="' + x[0] + '"' + (i ? '' : ' checked') + '><span><b>' + x[1] + '</b><br><small>' + x[2] + '</small></span></label>'; }).join('') + '</div>' +
-      '<div class="tl-lab">Assign to</div><div class="tl-studs"><label class="tl-all"><input type="checkbox" checked> All students</label>' + CLS.students.map(function (s) { return '<label><input type="checkbox" value="' + s.sid + '" checked disabled> ' + s.pic + ' ' + esc(s.name) + '</label>'; }).join('') + '</div></details>' +
+    var startMode = pre.mode || 'adaptive', startMin = pre.minutes || 15;
+    p.innerHTML = (pre.reason ? '<p class="tl-prefill">' + esc(pre.reason) + '</p>' : '') +
+      '<div class="tl-grid"><label>Class<select class="tl-sel">' + classes.map(function (c) { return '<option value="' + c.code + '"' + (c.code === CLS.code ? ' selected' : '') + '>' + esc(c.name) + ' · ' + c.students.length + ' students</option>'; }).join('') + '</select></label>' +
+      '<div><span class="tl-lab">Learning time</span><div class="tl-times" role="radiogroup" aria-label="Learning time">' + [5, 8, 10, 15, 25].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === startMin) + '" data-min="' + n + '">' + n + ' min</button>'; }).join('') + '</div></div></div>' +
+      '<details class="tl-more"' + (pre.sids ? ' open' : '') + '><summary>Additional settings: <b class="tl-modename"></b> · <span class="tl-whoname">All students</span></summary>' +
+      '<div class="tl-modes" role="radiogroup" aria-label="Learning approach">' + MODES.map(function (x) { return '<label><input type="radio" name="mode-' + m.id + '" value="' + x[0] + '"' + (x[0] === startMode ? ' checked' : '') + '><span><b>' + x[1] + '</b><br><small>' + x[2] + '</small></span></label>'; }).join('') + '</div>' +
+      '<div class="tl-lab">Assign to</div><div class="tl-studs"></div></details>' +
       '<button type="button" class="tl-go">Assign to class</button><div class="tl-done" aria-live="polite"></div>';
     row.appendChild(p); open = p;
-    var mins = 15;
+    var mins = startMin, studs = p.querySelector('.tl-studs'), sel = p.querySelector('.tl-sel'), allBox, boxes;
+    function modeName() { var v = p.querySelector('input[type=radio]:checked').value; return MODES.filter(function (x) { return x[0] === v; })[0][1].replace(' (recommended)', ''); }
+    p.querySelector('.tl-modename').textContent = modeName();
+    function who() { var picked = boxes.filter(function (b) { return b.checked; }); p.querySelector('.tl-whoname').textContent = allBox.checked ? 'All students' : picked.length + ' students'; var go = p.querySelector('.tl-go'); go.textContent = allBox.checked ? 'Assign to class' : 'Assign to ' + picked.length + ' student' + (picked.length === 1 ? '' : 's'); go.disabled = !allBox.checked && !picked.length; }
+    function people(sids) {
+      CLS = S.cls(sel.value);
+      studs.innerHTML = '<label class="tl-all"><input type="checkbox"' + (sids ? '' : ' checked') + '> All students</label>' + CLS.students.map(function (s) { var on = !sids || sids.indexOf(s.sid) >= 0; return '<label><input type="checkbox" value="' + s.sid + '"' + (on ? ' checked' : '') + (sids ? '' : ' disabled') + '> ' + s.pic + ' ' + esc(s.name) + '</label>'; }).join('');
+      allBox = studs.querySelector('.tl-all input'); boxes = [].slice.call(studs.querySelectorAll('input[value]'));
+      allBox.onchange = function () { boxes.forEach(function (b) { b.disabled = allBox.checked; b.checked = true; }); who(); };
+      boxes.forEach(function (b) { b.onchange = who; }); who();
+    }
+    people(pre.sids && pre.sids.length ? pre.sids : null);
+    sel.onchange = function () { people(null); };
     [].forEach.call(p.querySelectorAll('.tl-times button'), function (b) { b.onclick = function () { mins = +b.dataset.min; [].forEach.call(p.querySelectorAll('.tl-times button'), function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); }; });
-    var allBox = p.querySelector('.tl-all input'), boxes = [].slice.call(p.querySelectorAll('.tl-studs input[value]'));
-    function who() { var picked = boxes.filter(function (b) { return b.checked; }); p.querySelector('.tl-whoname').textContent = allBox.checked ? 'All students' : picked.length + ' students'; p.querySelector('.tl-go').textContent = allBox.checked ? 'Assign to class' : 'Assign to ' + picked.length + ' students'; }
-    allBox.onchange = function () { boxes.forEach(function (b) { b.disabled = allBox.checked; b.checked = true; }); who(); };
-    boxes.forEach(function (b) { b.onchange = who; });
-    [].forEach.call(p.querySelectorAll('input[type=radio]'), function (r) { r.onchange = function () { p.querySelector('.tl-modename').textContent = MODES.filter(function (x) { return x[0] === r.value; })[0][1].replace(' (recommended)', ''); }; });
+    [].forEach.call(p.querySelectorAll('input[type=radio]'), function (r) { r.onchange = function () { p.querySelector('.tl-modename').textContent = modeName(); }; });
     p.querySelector('.tl-go').onclick = function () {
       var mode = p.querySelector('input[type=radio]:checked').value, sids = allBox.checked ? null : boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-      var a = S.assign({ cls: CLS.code, module: m.id, mode: mode, minutes: mins, sids: sids, title: m.title });
-      p.querySelector('.tl-done').innerHTML = '✓ Assigned: ' + esc(m.title) + ' · ' + mins + ' min · ' + MODES.filter(function (x) { return x[0] === mode; })[0][1].replace(' (recommended)', '') + '. Students see it when they sign in. <a href="g23-report.html?a=' + a.id + '">Open the report</a>';
+      var a = S.assign({ cls: CLS.code, module: m.id, mode: mode, minutes: mins, sids: sids, title: pre.title || m.title });
+      p.querySelector('.tl-done').innerHTML = '✓ Assigned: ' + esc(a.title) + ' · ' + esc(CLS.name) + ' · ' + mins + ' min · ' + modeName() + '. Students see it when they sign in. <a href="g23-report.html?a=' + a.id + '">Open the report</a> · <a href="#live/' + a.id + '">Watch live</a>';
       this.disabled = true; this.textContent = 'Assigned ✓';
     };
+    if (pre.module) setTimeout(function () { row.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 0);
+  }
+  function flush() { if (!pending || !all.length) return; var pre = pending; pending = null; openAssign(pre); }
+  function openAssign(pre) {
+    if (!all.length) { pending = pre; return; }
+    grade = 'built'; q.value = '';
+    [].forEach.call(document.querySelectorAll('.tl-f'), function (x) { x.setAttribute('aria-pressed', x.dataset.g === 'built' ? 'true' : 'false'); });
+    paint();
+    var row = list.querySelector('.tl-row[data-mod="' + pre.module + '"]'), m = all.filter(function (x) { return x.id === pre.module; })[0];
+    if (row && m) toggle(row, m, pre);
   }
   q.oninput = paint;
   [].forEach.call(document.querySelectorAll('.tl-f'), function (b) { b.onclick = function () { grade = b.dataset.g; [].forEach.call(document.querySelectorAll('.tl-f'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); paint(); }; });
-  // reports tab: every assignment for the class
-  function reports() {
-    var box = document.getElementById('asgs'), as = S.assignments(CLS.code);
-    box.innerHTML = '<h3>Assignments: ' + esc(CLS.name) + '</h3>' + (as.length ? '' : '<p>Nothing assigned yet.</p>');
-    as.forEach(function (a) {
-      var sids = a.sids || CLS.students.map(function (s) { return s.sid; }), started = sids.filter(function (sid) { return S.sessions(sid, a.module).some(function (p) { return p.asg === a.id && p.started; }); }).length;
-      var row = document.createElement('a'); row.className = 'tl-row tl-asg'; row.href = 'g23-report.html?a=' + a.id;
-      row.innerHTML = '<div><b>' + esc(a.title || a.module) + '</b><small>' + esc(a.mode) + ' · ' + a.minutes + ' min · ' + (a.sids ? sids.length + ' students' : 'whole class') + ' · ' + new Date(a.at).toLocaleDateString() + (a.sim ? ' · includes simulated work' : '') + '</small></div><span class="tl-soon">' + started + ' of ' + sids.length + ' started ➜</span>';
-      box.appendChild(row);
-    });
-  }
-  [].forEach.call(document.querySelectorAll('.tl-tabs button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('.tl-tabs button'), function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); document.getElementById('lib').hidden = b.dataset.t !== 'lib'; document.getElementById('rep').hidden = b.dataset.t !== 'rep'; if (b.dataset.t === 'rep') reports(); }; });
-  if (location.hash === '#reports') document.querySelector('[data-t=rep]').click();
-  document.getElementById('reset').onclick = function () { if (confirm('Reset all demo data (assignments, student work, sign-ins) and reload the simulated class?')) { S.resetDemo(); S.seed(); location.reload(); } };
+  window.G23Lib = { openAssign: openAssign, modes: MODES };
+  document.getElementById('reset').onclick = function () { if (confirm('Reset all demo data (assignments, student work, teacher notes, sign-ins) and reload the simulated classes?')) { S.resetDemo(); S.seed(); location.hash = '#today'; location.reload(); } };
 })();
 </script>
+<script src="g23/dash.js?v=20261205a"></script>
 </body></html>
