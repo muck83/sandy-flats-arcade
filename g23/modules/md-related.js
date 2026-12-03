@@ -33,10 +33,10 @@
   function twoArrays(a, b) { var o = { cell: 24 }; return '<div style="display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap">' + arr(a, b, o) + arr(b, a, o) + '</div>'; }
   function table(per, rows, target, head) { // a ratio table; the last row gives the total and asks for the count
     var td = 'border:2px solid var(--line);padding:6px 16px;text-align:center';
-    return '<table style="margin:0 auto;border-collapse:collapse;font-size:24px;font-weight:800;background:#fff" aria-label="A table of ' + head[0] + ' and ' + head[1] + '">' +
+    return '<div style="background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px"><table style="margin:0 auto;border-collapse:collapse;font-size:24px;font-weight:800;background:#fff" aria-label="A table of ' + head[0] + ' and ' + head[1] + '">' +
       '<tr>' + head.map(function (h) { return '<th style="' + td + ';background:var(--paper);font-size:18px">' + h + '</th>'; }).join('') + '</tr>' +
       rows.map(function (r) { return '<tr><td style="' + td + '">' + r + '</td><td style="' + td + '">' + r * per + '</td></tr>'; }).join('') +
-      '<tr><td style="' + td + ';color:var(--accent-d)">?</td><td style="' + td + '">' + target + '</td></tr></table>';
+      '<tr><td style="' + td + ';color:var(--accent-d)">?</td><td style="' + td + '">' + target + '</td></tr></table></div>';
   }
 
   /* ---------- detectors ---------- */

@@ -19,6 +19,7 @@
   // the spoken form: numbers in words, signs read aloud, a "?" in an equation read as "what number"
   function speak(s) {
     return s.replace(/\?(?=\s*[×÷+−=])/g, 'what number').replace(/([×÷+−=]\s*)\?/g, '$1what number')
+      .replace(/(^|\s)\?(?=\s|$)/g, '$1question mark')
       .replace(/×/g, 'times').replace(/÷/g, 'divided by').replace(/−/g, 'minus').replace(/\+/g, 'plus').replace(/=/g, 'equals')
       .replace(/\d+/g, function (n) { return words(+n); });
   }

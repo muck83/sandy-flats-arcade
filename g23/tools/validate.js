@@ -66,6 +66,19 @@ def.parts.forEach((part) => {
 
     if (kind === 'tool') {
       const cfg = sc.cfg || {};
+      // array / groups / bar: rebuild the state get() would report from the example (no DOM needed)
+      const gen = (s) => {
+        if (sc.tool === 'array') { const r = s.rows != null ? s.rows : (cfg.rows || 0), c = s.cols != null ? s.cols : (cfg.cols || 0), cut = s.cut != null ? s.cut : null; return { rows: r, cols: c, total: r * c, cut, parts: cut != null ? [r * cut, r * (c - cut)] : null, peeks: 0, log: [] }; }
+        if (sc.tool === 'groups') { const tot = cfg.total || 12;
+          if ((cfg.mode || 'share') === 'share') { const K = cfg.plates || 3, p = []; for (let i = 0; i < K; i++) p.push((s.plates || [])[i] || 0); const eq = p.every((v) => v === p[0]); return { plates: p, groups: K, size: eq ? p[0] : null, leftover: tot - p.reduce((a, b) => a + b, 0), total: tot, equal: eq, peeks: 0, log: [] }; }
+          const size = s.size || cfg.size || 2, g = s.groups || 0, p = []; for (let i = 0; i < g; i++) p.push(size); return { plates: p, groups: g, size, leftover: tot - g * size, total: tot, equal: true, peeks: 0, log: [] }; }
+        if (sc.tool === 'bar') { const parts = (s.parts || cfg.parts || []).map((p) => ({ v: p.v, len: p.v })), lab = {}; parts.forEach((p, i) => { lab[i] = p.v; }); const unk = s.unknown != null ? s.unknown : (cfg.unknown != null ? cfg.unknown : null); if (unk === 'whole') lab.whole = '?'; return { type: s.type || cfg.type, parts, n: parts.length, whole: s.whole != null ? s.whole : cfg.whole, diff: s.diff != null ? s.diff : cfg.diff, unknown: unk, labels: lab, total: parts.reduce((a, p) => a + (+p.v || 0), 0), log: [] }; }
+        return null; };
+      if (gen({})) {
+        if (sc.goal) { if (sc.goal(gen({}))) bad(label, 'goal already reached at the start'); }
+        else if (!sc.example) bad(label, 'tool task has no example answer');
+        else { let okEx = false; try { okEx = sc.check(gen(sc.example)); } catch (e) { okEx = false; } if (!okEx) bad(label, 'its own example answer fails the check'); }
+      } else {
       const sim = (s) => sc.tool === 'balance' ? { right: s.total, left: cfg.left.kg, balanced: s.total === cfg.left.kg, total: s.total, weights: [] } : { level: s.total != null ? s.total : s.level, total: s.total };
       const start = sc.tool === 'balance' ? sim({ total: (cfg.start || []).reduce((a, b) => a + b, 0) }) : sim({ total: cfg.level || 0 });
       if (sc.goal) { if (sc.goal(start)) bad(label, 'goal already reached at the start'); }
@@ -75,6 +88,7 @@ def.parts.forEach((part) => {
         if (sc.check(start)) bad(label, 'already solved before the student does anything');
         if (data.value !== undefined && sc.tool === 'balance' && cfg.left.kg !== data.value) bad(label, 'object weighs ' + cfg.left.kg + ', data says ' + data.value);
         if (sc.tool === 'balance' && cfg.left.kg > 20) bad(label, 'heavier than the weights allow');
+      }
       }
     }
     if (kind === 'dial' && sc.fig && (sc.fig.scale || sc.fig.jug)) { const f = sc.fig.scale || sc.fig.jug; if (f[0] !== sc.ans) bad(label, 'the picture shows ' + f[0] + ' but the key says ' + sc.ans); if (f[0] > f[1]) bad(label, 'needle beyond the scale'); if (Math.abs(f[0] / f[2] - Math.round(f[0] / f[2])) > 1e-9) bad(label, 'value is between marks'); }

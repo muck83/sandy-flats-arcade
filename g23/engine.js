@@ -200,7 +200,8 @@
   }
   function layout(c) {
     var wide = window.innerWidth >= 860 && window.innerWidth > window.innerHeight * 1.15;
-    c.card.classList.toggle('split', !!(wide && c.vis));
+    var own = [].slice.call(c.body.children).filter(function (n) { return n !== c.fb && n !== c.next.parentNode; });
+    c.card.classList.toggle('split', !!(wide && c.vis && own.length));
     fit(c);
   }
   function fit(c) {
@@ -279,7 +280,7 @@
     if (f.scatter) return scatter(f.scatter, f.seed || 7);
     if (f.scale) return el('div', { 'class': 'g23-fig', html: G23Fig.scale.apply(null, f.scale) });
     if (f.jug) return el('div', { 'class': 'g23-fig', style: 'text-align:center', html: G23Fig.jug.apply(null, f.jug) });
-    if (f.tool) return G23Tools[f.tool](Object.assign({ still: true }, f.cfg)).node;
+    if (f.tool) { var tn = G23Tools[f.tool](Object.assign({ still: true }, f.cfg)).node; tn.classList.add('g23-toolnode'); return tn; }
     return null;
   }
   function scatter(n, seed) {
