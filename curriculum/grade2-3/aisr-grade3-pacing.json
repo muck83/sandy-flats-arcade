@@ -68,6 +68,7 @@
     "Introduction to the liter"
    ],
    "modules": [
+    "mass-volume",
     "me-mass-volume",
     "me-length"
    ]

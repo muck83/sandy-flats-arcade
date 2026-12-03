@@ -4,8 +4,8 @@
 <title>Teacher · Grade 2–3 Maths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261204c">
-<link rel="stylesheet" href="g23/teach.css?v=20261204c">
+<link rel="stylesheet" href="g23/g23.css?v=20261204d">
+<link rel="stylesheet" href="g23/teach.css?v=20261204d">
 </head><body>
 <div class="g23-wrap">
   <div class="g23-page-top"><a href="index.html">← Sandy Flats</a><a href="g23.html">Student view →</a></div>
@@ -24,9 +24,9 @@
   </section>
   <p class="tl-note">Demo: everything is stored in this browser only. In a pilot, the same screens would read a school-owned record (first name, class and the evidence below; nothing else).</p>
 </div>
-<script src="g23/catalog.js?v=20261204c"></script>
-<script src="g23/store.js?v=20261204c"></script>
-<script src="g23/seed.js?v=20261204c"></script>
+<script src="g23/catalog.js?v=20261204d"></script>
+<script src="g23/store.js?v=20261204d"></script>
+<script src="g23/seed.js?v=20261204d"></script>
 <script>
 (function () {
   var S = G23Store; if (!S.seeded()) S.seed();
@@ -41,7 +41,7 @@
   fetch('curriculum/grade2-3/curriculum-map.json').then(function (r) { return r.json(); }).then(function (d) {
     all = d.modules.map(function (m) { m.strandName = d.strands[m.strand] || ''; return m; });
     if (!all.some(function (m) { return m.id === 'add-2d'; })) all.unshift({ id: 'add-2d', title: 'Adding two-digit numbers', grade: '2', standards: ['2.NBT.5', '2.NBT.9'], strandName: 'Addition and subtraction', objective: 'Add within 100 using place value and strategies' });
-    if (!all.some(function (m) { return m.id === 'sub-1000'; })) all.unshift({ id: 'sub-1000', title: 'Subtracting within 1,000', grade: '3', standards: ['3.NBT.2', '3.OA.8'], strandName: 'Addition and subtraction', objective: 'Subtract within 1,000 with an open number line, breaking tens and hundreds, estimating to check' });
+    (window.G23_BUILT || []).forEach(function (b) { if (!all.some(function (m) { return m.id === b.id; })) all.unshift({ id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand, objective: b.objective || '' }); });
     paint();
   }).catch(function () { all = (window.G23_BUILT || []).map(function (b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand }; }); paint(); });
   // AISR Grade 3 calendar: which skills match this week (and next)

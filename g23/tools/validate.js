@@ -51,7 +51,8 @@ def.parts.forEach((part) => {
       const words = (sc.fig && sc.fig.html || '').match(/(\d+) hundreds?\D+(\d+) tens?\D+(\d+) ones?/);
       if (words && val({ h: +words[1], t: +words[2], o: +words[3] }) !== sc.ans) bad(label, 'the words show ' + words[1] + ' hundreds ' + words[2] + ' tens ' + words[3] + ' ones = ' + val({ h: +words[1], t: +words[2], o: +words[3] }) + ', but it is keyed ' + sc.ans);
       let want;
-      if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' ? acc - arr[i + 1] : NaN), data.calc[0]);
+      if (data.value !== undefined) want = data.value;
+      else if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' ? acc - arr[i + 1] : NaN), data.calc[0]);
       else if (data.total !== undefined) want = Math.floor(data.total / data.per);
       else if (data.h !== undefined) want = val(data);
       else if (sc.fig && sc.fig.bt) want = val(sc.fig.bt);
@@ -63,6 +64,20 @@ def.parts.forEach((part) => {
       if (sc.peek && sc.peek.bt && val(sc.peek.bt) !== sc.ans) bad(label, 'the help picture shows ' + val(sc.peek.bt));
     }
 
+    if (kind === 'tool') {
+      const cfg = sc.cfg || {};
+      const sim = (s) => sc.tool === 'balance' ? { right: s.total, left: cfg.left.kg, balanced: s.total === cfg.left.kg, total: s.total, weights: [] } : { level: s.total != null ? s.total : s.level, total: s.total };
+      const start = sc.tool === 'balance' ? sim({ total: (cfg.start || []).reduce((a, b) => a + b, 0) }) : sim({ total: cfg.level || 0 });
+      if (sc.goal) { if (sc.goal(start)) bad(label, 'goal already reached at the start'); }
+      else {
+        if (!sc.example) bad(label, 'tool task has no example answer');
+        else if (!sc.check(sim(sc.example))) bad(label, 'its own example answer fails the check');
+        if (sc.check(start)) bad(label, 'already solved before the student does anything');
+        if (data.value !== undefined && sc.tool === 'balance' && cfg.left.kg !== data.value) bad(label, 'object weighs ' + cfg.left.kg + ', data says ' + data.value);
+        if (sc.tool === 'balance' && cfg.left.kg > 20) bad(label, 'heavier than the weights allow');
+      }
+    }
+    if (kind === 'dial' && sc.fig && (sc.fig.scale || sc.fig.jug)) { const f = sc.fig.scale || sc.fig.jug; if (f[0] !== sc.ans) bad(label, 'the picture shows ' + f[0] + ' but the key says ' + sc.ans); if (f[0] > f[1]) bad(label, 'needle beyond the scale'); if (Math.abs(f[0] / f[2] - Math.round(f[0] / f[2])) > 1e-9) bad(label, 'value is between marks'); }
     if (kind === 'solve') {
       if (data.a === undefined || sc.a !== data.a || sc.b !== data.b) bad(label, 'solve task numbers do not match its data');
       else { const want = sc.op === '-' ? data.a - data.b : data.a + data.b; if (sc.ans !== want) bad(label, 'answer key says ' + sc.ans + ' but ' + data.a + ' ' + (sc.op || '+') + ' ' + data.b + ' = ' + want); if (want < 0) bad(label, 'negative answer'); }
@@ -117,7 +132,7 @@ Object.keys(def.probes || {}).forEach((t) => {
 // detectors only name listed misconceptions (or a slip)
 def.parts.forEach((part) => screensOf(part).forEach(([where, sc]) => {
   if (!sc.detect) return;
-  const tries = sc.kind === 'solve' || sc.kind === 'dial' ? [0, 1, 7, 99, (sc.ans || 0) + 1, (sc.ans || 0) + 10, (sc.ans || 0) - 100] : sc.kind === 'choose' ? sc.choices.map((_, i) => i) : [{ h: 1, t: 0, o: 0, total: 100 }, { h: 0, t: 12, o: 3, total: 123 }];
+  const tries = sc.kind === 'tool' ? [{ right: 1, left: 5, balanced: false, total: 1 }, { right: 9, left: 5, balanced: false, total: 9 }] : sc.kind === 'solve' || sc.kind === 'dial' ? [0, 1, 7, 99, (sc.ans || 0) + 1, (sc.ans || 0) + 10, (sc.ans || 0) - 100] : sc.kind === 'choose' ? sc.choices.map((_, i) => i) : [{ h: 1, t: 0, o: 0, total: 100 }, { h: 0, t: 12, o: 3, total: 123 }];
   tries.forEach((v) => (sc.detect(v) || []).forEach((t) => { if (t !== 'slip' && !def.misconceptions[t]) bad(where, 'detector names unknown misconception ' + t); }));
 }));
 if (errs.length) { console.error('VALIDATION FAILED (' + errs.length + ')\n  ' + errs.join('\n  ')); process.exit(1); }

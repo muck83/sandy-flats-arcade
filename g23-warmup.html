@@ -4,8 +4,8 @@
 <title>Class Warm-up · Grade 2–3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261204c">
-<link rel="stylesheet" href="g23/teach.css?v=20261204c">
+<link rel="stylesheet" href="g23/g23.css?v=20261204d">
+<link rel="stylesheet" href="g23/teach.css?v=20261204d">
 <style>
   .wu-q{font:900 clamp(30px,5vw,52px)/1.15 "Nunito Sans",system-ui;color:var(--nav);margin:6px 0 12px}
   .wu-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
@@ -20,9 +20,16 @@
   <div class="g23-page-top"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></div>
   <div id="app"></div>
 </div>
-<script src="g23/warmups.js?v=20261204c"></script>
-<script src="g23/base-ten.js?v=20261204c"></script>
+<script src="g23/warmups.js?v=20261204d"></script>
+<script src="g23/base-ten.js?v=20261204d"></script>
 <script>
+// a module can carry its own warm-ups (module.warmups); load it when the report passes ?m=
+window.G23 = { mods: {}, S: function (c, s) { return s ? c + '¦' + s : c; }, module: function (d) { G23.mods[d.id] = d; } };
+(function () {
+  var q = new URLSearchParams(location.search), m = (q.get('m') || '').replace(/[^a-z0-9-]/g, '');
+  if (m) { var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js'; s.onload = s.onerror = function () { var d = G23.mods[m]; if (d && d.warmups) Object.keys(d.warmups).forEach(function (k) { if (!G23Warmups[k]) G23Warmups[k] = d.warmups[k]; }); show(); }; document.body.appendChild(s); } else show();
+})();
+function show() {
 (function () {
   var q = new URLSearchParams(location.search), W = G23Warmups[q.get('w')] || G23Warmups.conservation, n = q.get('n');
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -36,5 +43,6 @@
   document.getElementById('demo').appendChild(G23BT(Object.assign({ chart: true }, W.demo)).node);
   document.getElementById('proj').onclick = function () { document.body.classList.toggle('projector'); this.textContent = document.body.classList.contains('projector') ? '👩‍🏫 Teacher view' : '🖥 Projector view'; };
 })();
+}
 </script>
 </body></html>
