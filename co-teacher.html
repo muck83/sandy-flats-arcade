@@ -230,7 +230,8 @@ if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.wri
       ]),
       el('div', { 'class': 'bar' }, [
         el('button', { type: 'button', 'class': 'btn', text: 'Copy pathway link', onclick: function () { copy(PWL, this); } }),
-        el('a', { 'class': 'btn primary big', href: 'pathway-teacher.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '🧭 Open Pathway Progress' })
+        el('a', { 'class': 'btn primary big', href: 'pathway-teacher.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '🧭 Open Pathway Progress' }),
+        el('a', { 'class': 'btn big', href: 'homework-missing.html?co' + (window.CU2_COTRY_DEMO ? '&demo' : ''), text: '📋 Missing homework' })
       ])
     ]));
 
