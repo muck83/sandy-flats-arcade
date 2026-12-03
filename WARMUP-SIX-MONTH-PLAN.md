@@ -1,6 +1,6 @@
 # Warm-up: the six-month plan
 
-The daily warm-up (`warmup.html`) teaches each student the next skill on their own path from MAP: notes with a manipulative, then guided practice, then on their own. This plan says what has to be built, and when, so that no student runs out of skills over about six months, roughly 22 school weeks after breaks.
+The daily warm-up (`warmup.html`) teaches each student the next skill on their own path from MAP: notes with a manipulative, then guided practice, then on their own. This plan said what had to be built, and when, so that no student runs out of skills over about six months, roughly 22 school weeks after breaks.
 
 It comes from a simulation of all 73 placed students (Grade 8 Math 3, 4, 5). Each student works through the 98-skill map with the warm-up's own rules for choosing the next skill, at two paces:
 - **3 skills a week:** the realistic pace for a 10 to 15 minute warm-up with notes, guided practice and on your own.
@@ -8,30 +8,28 @@ It comes from a simulation of all 73 placed students (Grade 8 Math 3, 4, 5). Eac
 
 The figures are counts only; no student names are in this file.
 
-## Where we are
+## Where we are (updated 3 December 2026)
 
-- **Built and tested:** 34 skills, the 24 in the first set plus the 10 buffer skills (4 of those are still being finished).
-- **That covers about 2 weeks.** Every student has at least 10 skills to work on, and the median student has about 19.
-- **At 3 skills a week,** the first students run out in week 3, and half have run out by week 7.
+- **All 98 skills in the MAP map are built and tested.** Every batch below is done, so no student runs out of map skills. The top students still finish the map early (see "Still to do").
+- **Engine features finished:**
+  - Daily quick review: once a day, up to 2 quick problems before the skill. Review gaps grow 1, 3, 7, 14, 30 days with each right answer, and a miss brings the skill back the next day.
+  - Checking assumed skills: the first time an assumed skill comes up in review, one problem confirms it. A miss puts it on the student's list.
+  - Credit for prerequisites: right answers on a skill also count as review for the skills it builds on.
+  - Stuck: after 8 tries without Developed, the student is offered a review of the weakest prerequisite, and the dashboard flags it.
+  - Growth view: an estimated RIT per goal area, starting from Fall MAP, on the student page, the teacher dashboard, the parent report and the CSV.
+  - Looking back: students can reopen the notes for skills they did earlier.
+  - Deep: 2 stretch problems right after Developed.
+- **Left out on purpose:** test-out (2 right on their own at the start of a new skill counts as Developed). The daily check on assumed skills does part of that job instead.
 
-## What six months needs
+## Still to do
 
-- **The rest of the map: 64 more skills.** Over six months the median student uses about 65 skills at 3 a week, or about 86 at 5 a week, after skipping what MAP shows they already know. Every one of the 98 skills is needed by some student, so the whole map has to be built.
-- **Content beyond the map for the top students.** Even with all 98 built, 11 students finish the map before six months at 3 a week (between weeks 11 and 22). At 5 a week, every student finishes it by about week 20. Plan for three things:
-  - Deep stretch rounds on mastered skills: the engine already serves stretch problems after Developed.
-  - About 15 to 20 Algebra 1 extension skills past the top of the map, which is RIT 261: linear and exponential modelling, quadratics, functions.
-  - Re-placement after Winter MAP, by uploading the new placement file on the dashboard.
-- **Engine features still to add** (from the original handoff):
-  - Spaced review: 1 or 2 quick items on Developed or assumed skills at the start of each warm-up.
-  - Checking assumed skills: the first time an assumed skill comes up in review, one problem confirms it.
-  - Test-out: 2 right on their own at the start of a new skill counts as Developed, for students whose MAP undersold them.
-  - Credit for prerequisites: a right answer counts as review for the skills it builds on.
-  - Stuck: after 8 tries without Developed, also send the student back to review the weakest prerequisite (the dashboard flag already exists).
-  - Growth view: an estimated RIT per goal area on the dashboard, to compare with Winter MAP.
+- **Algebra 1 extension skills, about 15 to 20, past the top of the map (RIT 261):** linear and exponential modelling, quadratics, functions. Even with all 98 skills, 11 students finish the map before six months at 3 skills a week (between weeks 11 and 22). At 5 a week, every student finishes by about week 20. Until the extension skills exist, these students keep going with stretch problems on mastered skills.
+- **Winter MAP (January):** upload the new placement file on the Warm-up Dashboard, compare the growth view with Winter RIT, and re-run this plan's simulation.
+- **Test-out (optional):** add it only if Winter MAP shows students whose Fall MAP undersold them are moving too slowly.
 
-## Build schedule
+## Build schedule (all six batches built)
 
-The skills are listed in the order students first need them at 3 a week. The number on each row is how many of the 73 students reach that skill within six months. Building each batch by its week keeps everyone supplied, with the current two-week buffer as a cushion.
+This is the original schedule, kept for reference. Every skill in it is now built and tested. The skills are listed in the order students first need them at 3 a week. The number on each row is how many of the 73 students reach that skill within six months.
 
 ### Batch 1: build in week 1 (needed from week 1) (11 skills)
 
@@ -130,13 +128,11 @@ The skills are listed in the order students first need them at 3 a week. The num
 
 | When | What |
 |---|---|
-| Before launch | Update the Apps Script (Claude in Chrome prompt), merge, upload `starting_points.json` on the Warm-up Dashboard, set the first reporting period |
-| Weeks 1 to 3 | Batches 1 to 3 (about 43 skills); add spaced review and test-out to the engine |
-| Weeks 4 to 8 | Batches 4 and 5 (about 21 skills); checking assumed skills, credit for prerequisites, the stuck review |
-| Weeks 8 to 11 | Batch 6, then the Algebra 1 extension skills for the top students; the growth view |
+| Before launch | Update the Apps Script (Claude in Chrome prompt), upload `starting_points.json` on the Warm-up Dashboard, set the first reporting period |
+| By about week 10 | Algebra 1 extension skills, so the first students to finish the map (from week 11) have somewhere to go |
 | Every 2 or 4 weeks | Set the period, print progress reports and send the mail merge home |
-| January (Winter MAP) | Re-upload placements; compare the growth view with Winter RIT; re-run this plan's simulation |
+| January (Winter MAP) | Re-upload placements; compare the growth view with Winter RIT; re-run this plan's simulation; decide on test-out |
 
 ## How the numbers were made
 
-The bands and prerequisites come from `skills/catalog.js`. A skill is ready when every prerequisite is assumed from MAP or already mastered. The next skill comes from a different goal area when possible, weakest area first, then the lowest band. These are the same rules as `warmup-engine.js`. Students without a Fall MAP score are placed at RIT 210 in every area. Re-run the simulation after each batch, and after Winter MAP.
+The bands and prerequisites come from `skills/catalog.js`. A skill is ready when every prerequisite is assumed from MAP or already mastered. The next skill comes from a different goal area when possible, weakest area first, then the lowest band. These are the same rules as `warmup-engine.js`. Students without a Fall MAP score are placed at RIT 210 in every area. Re-run the simulation after Winter MAP, and after the extension skills are added.
