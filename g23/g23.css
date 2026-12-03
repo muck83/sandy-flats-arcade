@@ -207,3 +207,66 @@ button.dl-num{cursor:pointer;color:var(--ink)}
   .g23-checkrow,.g23-nextrow{margin-top:4px}
   .g23-next,.g23-go,.g23-check{min-height:50px}
 }
+.bt-links{display:grid;gap:8px;margin-top:8px}
+.bt-linkrow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}
+.bt-linklab{font-weight:800;color:var(--muted);font-size:15px}
+.bt-exp{font:800 24px/1.2 "Nunito Sans",system-ui,sans-serif;background:#fff;border:2px solid #CDBF9F;border-radius:10px;padding:6px 12px}
+.bt-line{position:relative;height:58px;background:#fff;border:2px solid #CDBF9F;border-radius:10px;cursor:pointer;margin-right:18px}
+.bt-ticks span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:12px;color:var(--muted)}
+.bt-ticks span::before{content:'';position:absolute;left:50%;bottom:16px;width:2px;height:10px;background:#B9AF98}
+.bt-mark{position:absolute;top:2px;transform:translateX(-50%);min-width:48px;height:32px;border-radius:16px;border:2px solid var(--nav);background:var(--support);color:#fff;font-weight:900;cursor:grab;touch-action:none}
+.bt-mark:focus-visible{outline:4px solid var(--nav);outline-offset:2px}
+.g23line{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 26px}
+.gl-track{position:relative;height:96px;border-bottom:3px solid #8C8270;margin-bottom:22px}
+.gl-ticks span{position:absolute;bottom:-22px;transform:translateX(-50%);font-size:12px;color:var(--muted)}
+.gl-ticks span::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:8px;background:#8C8270}
+.gl-start{position:absolute;bottom:-6px;width:10px;height:10px;border-radius:50%;background:var(--nav);transform:translateX(-50%)}
+.gl-pt{position:absolute;bottom:4px;transform:translateX(-50%);background:var(--mastery);color:#fff;font-weight:900;border-radius:12px;padding:2px 8px;font-size:15px}
+.gl-arcs{position:absolute;inset:0}
+.gl-arc{position:absolute;bottom:0;height:22px;border:2px solid var(--support);border-bottom:0;border-radius:50% 50% 0 0}
+.gl-arc.big{height:44px;border-color:var(--nav)}
+.gl-arc.back{border-color:var(--red);height:16px}
+.gl-arc b{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.gl-arc:not(.big) b{display:none}
+.gl-path{text-align:center;font-weight:800;margin:4px 0}
+.gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}
+.gl-btn.back{border-color:#D9A5A0;background:#FFF1EF}
+.g23-signin{text-align:center;max-width:720px;margin:20px auto}
+.g23-signin h1{color:var(--nav);font-size:clamp(24px,3.4vw,32px)}
+.g23-coderow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.g23-code{min-height:56px;width:220px;border-radius:14px;border:3px solid var(--line);font:900 26px/1 "Nunito Sans",system-ui;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.g23-code:focus{outline:3px solid var(--nav)}
+.g23-demo{color:var(--muted);font-size:15px}
+.g23-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0}
+.g23-pic{display:grid;justify-items:center;gap:2px;padding:12px;border-radius:18px;border:3px solid var(--line);background:#fff;cursor:pointer;min-height:130px}
+.g23-pic:hover,.g23-pic:focus-visible{border-color:var(--mastery);outline:none}
+.g23-picface{font-size:52px;line-height:1.1}
+.g23-pic b{font-size:20px;color:var(--nav)}.g23-pic small{color:var(--muted)}
+.g23-landtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.g23-today.more{background:#F2F6FA;border-color:#C9D7E6;margin-top:10px}
+.g23-skillrow{display:flex;justify-content:space-between;padding:12px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--nav);font-weight:800;font-size:19px}
+.g23-jrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.g23-jrow small{display:block;color:var(--muted)}
+.g23-chip-st{border-radius:16px;padding:4px 12px;font-weight:800;font-size:14px;background:#EEE9DE;color:var(--nav)}
+.g23-chip-st.s-secure{background:#DDF0E5}.g23-chip-st.s-dev{background:#FFF1D6}.g23-chip-st.s-gaps{background:#FBE3E0}
+.g23-me{background:#fff;border:2px solid var(--line);border-radius:12px;padding:1px 8px;margin-right:6px;color:var(--nav);text-transform:none;letter-spacing:0}
+.g23-clock{text-transform:none;letter-spacing:0;color:var(--nav)}
+.g23-hi{font-size:22px;font-weight:800;color:var(--nav)}
+.g23-probetag{display:inline-block;background:#EAF3FF;border:2px solid var(--support);color:var(--nav);font-weight:800;border-radius:12px;padding:2px 10px;margin-bottom:6px;font-size:15px}
+.g23-eq{font:900 clamp(40px,7vw,64px)/1.1 "Nunito Sans",system-ui;text-align:center;color:var(--nav);margin:4px 0}
+.g23-qm{color:var(--mastery)}
+.g23-toolhint{text-align:center;color:var(--muted);margin:0}
+.g23-toolrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.g23-toolbtn{min-height:52px;border-radius:14px;border:2px solid var(--support);background:#fff;font-weight:900;font-size:18px;padding:0 18px;cursor:pointer}
+.g23-toolrow.g23-pulse .g23-toolbtn{animation:btglow 1.6s ease-in-out infinite}
+.g23-toolarea:empty{display:none}
+.ad-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ad-ways>div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.5}
+.ad-ways b{display:block;color:var(--nav)}.ad-ways small{display:block;color:var(--muted)}
+@media (max-width:640px){.ad-ways{grid-template-columns:1fr}}
+.g23-claims{list-style:none;padding:0;margin:4px auto;max-width:620px;text-align:left}
+.g23-claims li{padding:6px 0;border-top:1px solid var(--line)}
+.g23-dims li.d-demonstrated{border-color:#9CCFB0;background:#F2FAF5}.g23-dims li.d-developing,.g23-dims li.d-notyet{border-color:#E8C987;background:#FFF8EA}.g23-dims li.d-insufficient{border-color:#BCD3EA;background:#F3F8FD}
+.g23-status.s-secure{border-color:#9CCFB0;background:#F2FAF5}.g23-status.s-gaps{border-color:#E7B2AA;background:#FDF1EF}
+a.g23-next{text-decoration:none;display:inline-flex;align-items:center}

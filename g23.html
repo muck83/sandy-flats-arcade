@@ -4,53 +4,95 @@
 <title>Grade 2–3 Maths · Sandy Flats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261203c">
+<link rel="stylesheet" href="g23/g23.css?v=20261204b">
 </head><body>
 <div class="g23-wrap">
-  <div class="g23-page-top"><a href="index.html">← Sandy Flats</a></div>
+  <div class="g23-page-top"><a href="index.html">← Sandy Flats</a><a href="g23-teach.html">Teacher view →</a></div>
   <div id="app"></div>
 </div>
-<script src="g23/catalog.js?v=20261203c"></script>
-<script src="g23/base-ten.js?v=20261203c"></script>
-<script src="g23/engine.js?v=20261203c"></script>
+<script src="g23/catalog.js?v=20261204b"></script>
+<script src="g23/store.js?v=20261204b"></script>
+<script src="g23/seed.js?v=20261204b"></script>
+<script src="g23/evidence.js?v=20261204b"></script>
+<script src="g23/base-ten.js?v=20261204b"></script>
+<script src="g23/engine.js?v=20261204b"></script>
 <script>
-// with ?m=<id> the page runs that module (modules live in g23/modules/<id>.js); without it, it shows the student landing page
+/* With ?m=<id> this page runs that module for the signed-in student; otherwise it is the student's sign-in and landing page.
+   Demo class: code DEMO2 (data stays in this browser; see g23/store.js). */
 (function () {
+  var S = G23Store, el = G23.el, app = document.getElementById('app');
   var q = new URLSearchParams(location.search), m = (q.get('m') || '').replace(/[^a-z0-9-]/g, '');
-  function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
-  if (q.get('a') === '1' && m) try { localStorage.setItem('g23.assigned', JSON.stringify({ id: m, mode: q.get('mode') || 'adaptive', at: Date.now() })); } catch (e) { }
-  if (!m) return landing();
-  function landing() {
-    var app = document.getElementById('app'), built = window.G23_BUILT || [], byId = {}; built.forEach(function (b) { byId[b.id] = b; });
-    var asg = get('g23.assigned') || get('g23.last'), mod = asg && byId[asg.id] || built[0];
-    var link = function (id, mode) { return 'g23.html?m=' + id + '&mode=' + mode; };
-    function status(id) {
-      var r = get('g23.' + id + '.retain') || {}, any = ['adaptive', 'learn', 'practice'].map(function (k) { return get('g23.' + id + '.' + k); }).filter(Boolean);
-      if (r.due && !r.done && Date.now() >= r.due) return 'Check-back due';
-      if (r.done) return 'Check-back done';
-      if (any.some(function (p) { return p.done; })) return 'Finished · check-back ' + (r.due ? new Date(r.due).toLocaleDateString() : 'later');
-      if (any.some(function (p) { return p.started; })) return 'In progress';
-      return 'Not started';
-    }
-    var review = built.filter(function (b) { return status(b.id) === 'Check-back due'; });
-    app.innerHTML = '<div class="g23-land">' +
-      '<h1>Ready to explore?</h1>' +
-      '<section class="g23-today"><div><div class="g23-kicker">' + (get('g23.assigned') ? 'Today\'s assignment' : 'Keep going') + '</div><h2>' + mod.icon + ' ' + mod.title + '</h2><p>' + status(mod.id) + '</p></div>' +
-      '<a class="g23-go" href="' + link(mod.id, asg && asg.mode || 'adaptive') + '">Continue learning ➜</a></section>' +
-      '<div class="g23-tiles">' +
-      '<a class="g23-tile t-explore" href="' + link(mod.id, 'learn') + '"><b>🔍 Explore maths</b><span>Discover how it works</span></a>' +
-      '<a class="g23-tile t-practice" href="' + link(mod.id, 'practice') + '"><b>⭐ Practice zone</b><span>Strengthen skills</span></a>' +
-      '<a class="g23-tile t-review" href="' + (review.length ? link(review[0].id, 'adaptive') : '#') + '"' + (review.length ? '' : ' aria-disabled="true"') + '><b>🔁 Review</b><span>' + (review.length ? review.length + ' check-back ready' : 'Nothing due yet') + '</span></a>' +
-      '<a class="g23-tile t-journey" href="#journey"><b>🗺️ My journey</b><span>See my skills</span></a>' +
-      '</div><section id="journey" class="g23-card g23-journeylist"><h3>🗺️ My journey</h3><ul>' +
-      built.map(function (b) { return '<li><span>' + b.icon + ' ' + b.title + '</span><b>' + status(b.id) + '</b></li>'; }).join('') +
-      '</ul></section></div>';
+  if (!S.seeded()) S.seed();
+  var built = window.G23_BUILT || [], byId = {}; built.forEach(function (b) { byId[b.id] = b; });
+  var me = S.me();
+  if (!me && !q.get('guest')) return signIn();
+  if (m) return run(m);
+  loadAll(landing);
+
+  function loadAll(done) { var n = built.length; built.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261204b'; s.onload = s.onerror = function () { if (!--n) done(); }; document.body.appendChild(s); }); }
+  function run(id) { var s = document.createElement('script'); s.src = 'g23/modules/' + id + '.js?v=20261204b'; s.onload = function () { G23.start(app, id); }; s.onerror = function () { app.textContent = 'That module is not built yet.'; }; document.body.appendChild(s); }
+
+  // sign in: class code, then tap your picture (no typing a password for 7-year-olds)
+  function signIn() {
+    app.innerHTML = '';
+    var card = el('section', { 'class': 'g23-card g23-signin' }), code = el('input', { 'class': 'g23-code', maxlength: '8', autocomplete: 'off', 'aria-label': 'Class code', placeholder: 'Class code' });
+    var go = el('button', { type: 'button', 'class': 'g23-go', text: 'Find my class ➜' }), msg = el('p', { 'class': 'g23-fb no', 'aria-live': 'polite' });
+    card.appendChild(el('div', { 'class': 'g23-big', text: '👋' })); card.appendChild(el('h1', { text: 'Hello! Let\'s find your class.' }));
+    card.appendChild(el('div', { 'class': 'g23-coderow' }, [code, go])); card.appendChild(msg);
+    card.appendChild(el('p', { 'class': 'g23-demo', html: 'Demo class code: <b>DEMO2</b> (invented students; nothing leaves this device)' }));
+    app.appendChild(card); code.focus();
+    function find() { var c = S.cls(code.value); if (!c) { msg.textContent = 'I can\'t find that class. Check the code with your teacher.'; return; } pickYou(c); }
+    go.onclick = find; code.onkeydown = function (e) { if (e.key === 'Enter') find(); };
   }
-  var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js?v=20261203c';
-  var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js?v=20261203a';
-  s.onload = function () { G23.start(document.getElementById('app'), m); };
-  s.onerror = function () { document.getElementById('app').textContent = 'That module is not built yet.'; };
-  document.body.appendChild(s);
+  function pickYou(c) {
+    app.innerHTML = '';
+    var card = el('section', { 'class': 'g23-card g23-signin' }, [el('h1', { text: c.name + ': tap your picture' })]);
+    var grid = el('div', { 'class': 'g23-pics' });
+    c.students.forEach(function (s) {
+      grid.appendChild(el('button', { type: 'button', 'class': 'g23-pic', onclick: function () { S.signIn(s.sid); location.href = 'g23.html' + (m ? location.search : ''); } }, [el('span', { 'class': 'g23-picface', text: s.pic }), el('b', { text: s.name }), s.sim ? el('small', { text: 'simulated' }) : null]));
+    });
+    card.appendChild(grid); card.appendChild(el('button', { type: 'button', 'class': 'g23-link', text: '← A different class', onclick: signIn }));
+    app.appendChild(card);
+  }
+  function status(sid, mod, asgId) {
+    var ses = S.sessions(sid, mod), mine = ses.filter(function (p) { return !asgId || p.asg === asgId; });
+    if (mine.some(function (p) { return p.done && p.timeUp; })) return { t: 'Time used · carry on next time', k: 'time' };
+    if (mine.some(function (p) { return p.done; })) return { t: 'Finished', k: 'done' };
+    if (mine.some(function (p) { return p.started; })) return { t: 'In progress', k: 'prog' };
+    return { t: 'New', k: 'new' };
+  }
+  function landing() {
+    app.innerHTML = '';
+    var asg = S.forStudent(me.sid), wrap = el('div', { 'class': 'g23-land' });
+    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: me.pic + ' Hi ' + me.name + '! Ready to explore?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
+    if (asg.length) {
+      asg.forEach(function (a, i) {
+        var b = byId[a.module] || { title: a.module, icon: '🧮' }, st = status(me.sid, a.module, a.id);
+        wrap.appendChild(el('section', { 'class': 'g23-today' + (i ? ' more' : '') }, [
+          el('div', {}, [el('div', { 'class': 'g23-kicker', text: i ? 'Also assigned' : 'Today\'s assignment' }), el('h2', { text: b.icon + ' ' + b.title }), el('p', { text: st.t + (a.minutes ? ' · about ' + a.minutes + ' minutes' : '') })]),
+          el('a', { 'class': 'g23-go', href: 'g23.html?m=' + a.module + '&asg=' + a.id, text: st.k === 'new' ? 'Start ➜' : st.k === 'done' ? 'See my work' : 'Continue learning ➜' })]));
+      });
+    } else wrap.appendChild(el('section', { 'class': 'g23-today' }, [el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Today' }), el('h2', { text: 'No assignment yet' }), el('p', { text: 'Explore a skill below while you wait.' })])]));
+    var due = built.filter(function (b) { var r = S.retain(me.sid, b.id); return r.due && !r.done && Date.now() >= r.due; });
+    var first = built[0].id;
+    wrap.appendChild(el('div', { 'class': 'g23-tiles' }, [
+      el('a', { 'class': 'g23-tile t-explore', href: '#explore', onclick: function (e) { e.preventDefault(); pickSkill('introduce', 'Explore maths: choose a skill'); } }, [el('b', { text: '🔍 Explore maths' }), el('span', { text: 'Discover how it works' })]),
+      el('a', { 'class': 'g23-tile t-practice', href: '#practice', onclick: function (e) { e.preventDefault(); pickSkill('practice', 'Practice zone: choose a skill'); } }, [el('b', { text: '⭐ Practice zone' }), el('span', { text: 'Strengthen skills' })]),
+      el('a', { 'class': 'g23-tile t-review', href: due.length ? 'g23.html?m=' + due[0].id : '#', 'aria-disabled': due.length ? null : 'true' }, [el('b', { text: '🔁 Review' }), el('span', { text: due.length ? due.length + ' check-back ready' : 'Nothing due yet' })]),
+      el('a', { 'class': 'g23-tile t-journey', href: '#journey' }, [el('b', { text: '🗺️ My journey' }), el('span', { text: 'See what I can do' })])
+    ]));
+    var pick = el('section', { 'class': 'g23-card', hidden: true, id: 'pick' }); wrap.appendChild(pick);
+    function pickSkill(mode, title) { pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: title })); built.forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=' + mode }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); }); pick.scrollIntoView({ behavior: 'smooth' }); }
+    // my journey: evidence claims, never a score
+    var j = el('section', { 'class': 'g23-card g23-journeylist', id: 'journey' }, [el('h3', { text: '🗺️ My journey' })]);
+    built.forEach(function (b) {
+      var MOD = G23.mods[b.id]; if (!MOD) return;
+      var E = G23Evidence.compute(MOD, S.sessions(me.sid, b.id), S.retain(me.sid, b.id));
+      var shown = E.claims.filter(function (c) { return c.status === 'demonstrated'; });
+      j.appendChild(el('div', { 'class': 'g23-jrow' }, [el('div', {}, [el('b', { text: b.icon + ' ' + b.title }), el('small', { text: E.started ? (shown.length ? 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') : 'Keep going: not shown on my own yet') : 'Not started' })]), el('span', { 'class': 'g23-chip-st s-' + E.category.key, text: E.started ? E.category.label : 'Not started' })]));
+    });
+    wrap.appendChild(j); app.appendChild(wrap);
+  }
 })();
 </script>
 </body></html>

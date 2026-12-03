@@ -62,6 +62,11 @@ def.parts.forEach((part) => {
       if (sc.peek && sc.peek.bt && val(sc.peek.bt) !== sc.ans) bad(label, 'the help picture shows ' + val(sc.peek.bt));
     }
 
+    if (kind === 'solve') {
+      if (data.a === undefined || sc.a !== data.a || sc.b !== data.b) bad(label, 'solve task numbers do not match its data');
+      else if (sc.ans !== data.a + data.b) bad(label, 'answer key says ' + sc.ans + ' but ' + data.a + ' + ' + data.b + ' = ' + (data.a + data.b));
+      if (sc.detect && sc.detect(sc.ans).length === 0 && false) bad(label, '');
+    }
     if (kind === 'build' || kind === 'explore' || kind === 'ways') {
       const bt = sc.bt || {}, start = { h: bt.h || 0, t: bt.t || 0, o: bt.o || 0 }, a = bt.allow;
       const fixed = !allowed(a, 'add') && !allowed(a, 'remove');
@@ -99,6 +104,20 @@ def.parts.filter((p) => p.adaptive).forEach((p) => p.groups.forEach((g) => {
   if (its.filter((b) => !b.support).length < 2) bad(p.key + '/' + g, 'needs at least 2 independent items (one to start, one fresh try)');
   if (!its.some((b) => b.support && !b.micro)) bad(p.key + '/' + g, 'no support problem for quick practice');
   if (!its.some((b) => b.micro)) bad(p.key + '/' + g, 'no micro-lesson for adaptive learning');
+}));
+// every follow-up question: a valid key, valid routing, and a known misconception
+Object.keys(def.probes || {}).forEach((t) => {
+  const pr = def.probes[t], sc = pr.screen, n = sc.choices.length;
+  if (!(sc.ans >= 0 && sc.ans < n)) bad('probe ' + t, 'answer index out of range');
+  (pr.confirm || []).forEach((i) => { if (i < 0 || i >= n) bad('probe ' + t, 'confirm index out of range'); if (i === sc.ans && !pr.rightConfirms) bad('probe ' + t, 'the right answer is treated as confirming the misconception'); });
+  Object.keys(pr.alt || {}).forEach((i) => { if (!def.misconceptions[pr.alt[i]]) bad('probe ' + t, 'routes to unknown misconception ' + pr.alt[i]); });
+  if (!def.misconceptions[t]) bad('probe ' + t, 'not a listed misconception');
+});
+// detectors only name listed misconceptions (or a slip)
+def.parts.forEach((part) => screensOf(part).forEach(([where, sc]) => {
+  if (!sc.detect) return;
+  const tries = sc.kind === 'solve' || sc.kind === 'dial' ? [0, 1, 7, 99, (sc.ans || 0) + 1, (sc.ans || 0) + 10, (sc.ans || 0) - 100] : sc.kind === 'choose' ? sc.choices.map((_, i) => i) : [{ h: 1, t: 0, o: 0, total: 100 }, { h: 0, t: 12, o: 3, total: 123 }];
+  tries.forEach((v) => (sc.detect(v) || []).forEach((t) => { if (t !== 'slip' && !def.misconceptions[t]) bad(where, 'detector names unknown misconception ' + t); }));
 }));
 if (errs.length) { console.error('VALIDATION FAILED (' + errs.length + ')\n  ' + errs.join('\n  ')); process.exit(1); }
 console.log('VALIDATION OK: ' + screens + ' screens in ' + def.parts.length + ' parts, every answer re-derived and every task completable');

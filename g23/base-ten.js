@@ -34,7 +34,7 @@
   window.G23BT = function (cfg) {
     cfg = cfg || {};
     var S = SK[cfg.skin || 'blocks'], st = { h: cfg.h || 0, t: cfg.t || 0, o: cfg.o || 0 };
-    var act = { adds: 0, removes: 0, packs: 0, unpacks: 0, peeks: 0, badPacks: 0, undos: 0, resets: 0 }, hist = [], start0 = null, locked = !!cfg.still, subs = [], fresh = null, going = null;
+    var act = { adds: 0, removes: 0, packs: 0, unpacks: 0, peeks: 0, badPacks: 0, undos: 0, resets: 0, log: [] }, hist = [], start0 = null, lastAct = null, t0 = Date.now(), locked = !!cfg.still, subs = [], fresh = null, going = null;
     var allow = { add: true, remove: true, pack: true, unpack: true }; if (cfg.allow) for (var k in cfg.allow) allow[k] = cfg.allow[k];
     var readout = cfg.readout || 'live', shown = readout === 'live' || readout === 'digits';
     var root = el('div', { 'class': 'g23bt skin-' + (cfg.skin || 'blocks') + (cfg.still ? ' still' : '') });
@@ -54,11 +54,31 @@
     var peekBtn = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 Show the numbers', onclick: function () { act.peeks++; shown = true; peekBtn.hidden = true; render(); } });
     if (cfg.still && !cfg.chart) chartWrap.hidden = true;
     var note = el('div', { 'class': 'bt-note', 'aria-live': 'polite' });
-    var undoB = el('button', { type: 'button', 'class': 'bt-tool', text: '↶ Undo', onclick: function () { if (going || !hist.length || locked) return; st = hist.pop(); act.undos++; note.textContent = ''; changed(); } });
-    var resetB = el('button', { type: 'button', 'class': 'bt-tool', text: '⟲ Start again', onclick: function () { if (going || locked) return; remember(); st = { h: start0.h, t: start0.t, o: start0.o }; act.resets++; note.textContent = ''; changed(); } });
+    var undoB = el('button', { type: 'button', 'class': 'bt-tool', text: '↶ Undo', onclick: function () { if (going || !hist.length || locked) return; st = hist.pop(); act.undos++; note.textContent = ''; lastAct = ['undo', '']; changed(); } });
+    var resetB = el('button', { type: 'button', 'class': 'bt-tool', text: '⟲ Start again', onclick: function () { if (going || locked) return; remember(); st = { h: start0.h, t: start0.t, o: start0.o }; act.resets++; note.textContent = ''; lastAct = ['reset', '']; changed(); } });
     var toolsRow = el('div', { 'class': 'bt-tools' }, [undoB, resetB]);
+    var links = cfg.links || [], linkWrap = el('div', { 'class': 'bt-links' }), expEl = null, lineEl = null, marker = null, LMAX = cfg.lineMax || 1000;
+    if (links.indexOf('expanded') >= 0) { expEl = el('div', { 'class': 'bt-exp', 'aria-live': 'polite' }); linkWrap.appendChild(el('div', { 'class': 'bt-linkrow' }, [el('span', { 'class': 'bt-linklab', text: 'Expanded' }), expEl])); }
+    if (links.indexOf('line') >= 0) {
+      lineEl = el('div', { 'class': 'bt-line' }); var ticks = el('div', { 'class': 'bt-ticks' });
+      for (var tk = 0; tk <= 10; tk++) ticks.appendChild(el('span', { style: 'left:' + tk * 10 + '%', text: String(tk * LMAX / 10) }));
+      marker = el('button', { type: 'button', 'class': 'bt-mark', 'aria-label': 'Number line point. Arrow keys move it.' });
+      lineEl.appendChild(ticks); lineEl.appendChild(marker);
+      function setTotal(v) { if (locked || going) return; v = Math.max(0, Math.min(999, Math.round(v))); remember(); st = { h: Math.floor(v / 100), t: Math.floor(v / 10) % 10, o: v % 10 }; lastAct = ['line', '']; changed(); }
+      lineEl.addEventListener('click', function (e) { if (e.target === marker) return; var r = lineEl.getBoundingClientRect(); setTotal(Math.round(((e.clientX - r.left) / r.width) * LMAX / 10) * 10); });
+      marker.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 10, ArrowDown: -10, PageUp: 100, PageDown: -100 }[e.key]; if (d) { e.preventDefault(); setTotal(value() + d); } });
+      var dragging = false;
+      marker.addEventListener('pointerdown', function (e) { dragging = true; marker.setPointerCapture(e.pointerId); });
+      marker.addEventListener('pointermove', function (e) { if (!dragging) return; var r = lineEl.getBoundingClientRect(), v = Math.round(((e.clientX - r.left) / r.width) * LMAX); marker.style.left = Math.max(0, Math.min(100, v / LMAX * 100)) + '%'; marker.dataset.v = v; });
+      marker.addEventListener('pointerup', function () { if (dragging && marker.dataset.v) setTotal(+marker.dataset.v); dragging = false; delete marker.dataset.v; });
+      linkWrap.appendChild(el('div', { 'class': 'bt-linkrow' }, [el('span', { 'class': 'bt-linklab', text: 'Number line' }), lineEl]));
+    }
+    function paintLinks() {
+      if (expEl) { var parts = []; if (st.h) parts.push(st.h * 100); if (st.t) parts.push(st.t * 10); if (st.o) parts.push(st.o); expEl.textContent = (parts.length ? parts.join(' + ') : '0') + ' = ' + value(); }
+      if (marker) { marker.style.left = Math.min(100, value() / LMAX * 100) + '%'; marker.textContent = value(); }
+    }
     function paintTools() { undoB.disabled = locked || !hist.length; resetB.disabled = locked || (st.h === start0.h && st.t === start0.t && st.o === start0.o); toolsRow.hidden = !!cfg.still || locked; }
-    root.appendChild(chartWrap); root.appendChild(note); if (!cfg.still) root.appendChild(toolsRow); if (readout === 'toggle' && !cfg.still) root.appendChild(peekBtn); root.appendChild(live);
+    root.appendChild(chartWrap); if (links.length) root.appendChild(linkWrap); root.appendChild(note); if (!cfg.still) root.appendChild(toolsRow); if (readout === 'toggle' && !cfg.still) root.appendChild(peekBtn); root.appendChild(live);
 
     function value() { return st.h * 100 + st.t * 10 + st.o; }
     function words() { return st.h + ' ' + (st.h === 1 ? S.hun : S.huns) + ', ' + st.t + ' ' + (st.t === 1 ? S.ten : S.tens) + ', ' + st.o + ' ' + (st.o === 1 ? S.one : S.ones); }
@@ -82,8 +102,8 @@
         if (locked) return;
         var nm = p === 'h' ? S.hun : p === 't' ? S.ten : S.one;
         var row = el('div', { 'class': 'bt-pm' });
-        if (can(allow, 'remove', p)) row.appendChild(btn('bt-btn bt-minus', '−', 'Take away a ' + nm, function () { if (st[p] > 0) { remember(); st[p]--; act.removes++; changed(); } }, st[p] === 0));
-        if (can(allow, 'add', p)) row.appendChild(btn('bt-btn bt-plus', '+', 'Add a ' + nm, function () { if (st[p] < MAX[p]) { remember(); st[p]++; act.adds++; fresh = { p: p }; changed(); } }, st[p] >= MAX[p]));
+        if (can(allow, 'remove', p)) row.appendChild(btn('bt-btn bt-minus', '−', 'Take away a ' + nm, function () { if (st[p] > 0) { remember(); st[p]--; act.removes++; lastAct = ['remove', p]; changed(); } }, st[p] === 0));
+        if (can(allow, 'add', p)) row.appendChild(btn('bt-btn bt-plus', '+', 'Add a ' + nm, function () { if (st[p] < MAX[p]) { remember(); st[p]++; act.adds++; fresh = { p: p }; lastAct = ['add', p]; changed(); } }, st[p] >= MAX[p]));
         if (row.children.length) c.appendChild(row);
         if (p !== 'h' && can(allow, 'pack', p) && (st[p] >= 10 || cfg.decide)) c.appendChild(btn('bt-pack' + (cfg.decide ? ' calm' : ''), '📦 ' + S.pack[p], S.pack[p], function () { pack(p); }));
         if (p !== 'o' && can(allow, 'unpack', p) && st[p] > 0) {
@@ -97,7 +117,7 @@
       live.textContent = words() + (shown ? '. ' + value() + ' in all.' : '');
       fresh = null;
     }
-    function changed() { render(); paintTools(); subs.forEach(function (f) { f(get()); }); }
+    function changed() { if (lastAct) { act.log.push({ a: lastAct[0], p: lastAct[1], s: { h: st.h, t: st.t, o: st.o }, ms: Date.now() - t0 }); if (act.log.length > 80) act.log.shift(); lastAct = null; } render(); paintTools(); paintLinks(); subs.forEach(function (f) { f(get()); }); }
     function remember() { hist.push({ h: st.h, t: st.t, o: st.o }); if (hist.length > 60) hist.shift(); }
     function pack(p) {
       if (going) return;
@@ -105,18 +125,57 @@
       note.textContent = ''; remember();
       going = { p: p }; render(); var up = p === 'o' ? 't' : 'h';
       var mine = going;
-      setTimeout(function () { if (going !== mine) return; st[p] -= 10; st[up] += 1; act.packs++; going = null; fresh = { p: up }; changed(); }, 420);
+      setTimeout(function () { if (going !== mine) return; st[p] -= 10; st[up] += 1; act.packs++; going = null; fresh = { p: up }; lastAct = ['pack', p]; changed(); }, 420);
     }
-    function unpack(p) { var lower = p === 'h' ? 't' : 'o'; if (going || st[p] < 1 || st[lower] > MAX[lower] - 10) return; remember(); st[p]--; st[lower] += 10; act.unpacks++; changed(); }
-    function get() { return { h: st.h, t: st.t, o: st.o, total: value(), packs: act.packs, unpacks: act.unpacks, adds: act.adds, removes: act.removes, peeks: act.peeks, badPacks: act.badPacks, undos: act.undos, resets: act.resets }; }
-    start0 = { h: st.h, t: st.t, o: st.o }; render(); paintTools();
+    function unpack(p) { var lower = p === 'h' ? 't' : 'o'; if (going || st[p] < 1 || st[lower] > MAX[lower] - 10) return; remember(); st[p]--; st[lower] += 10; act.unpacks++; lastAct = ['unpack', p]; changed(); }
+    function get() { return { h: st.h, t: st.t, o: st.o, total: value(), packs: act.packs, unpacks: act.unpacks, adds: act.adds, removes: act.removes, peeks: act.peeks, badPacks: act.badPacks, undos: act.undos, resets: act.resets, log: act.log.slice(), start: start0 }; }
+    start0 = { h: st.h, t: st.t, o: st.o }; render(); paintTools(); paintLinks();
     return {
       node: root, get: get, onChange: function (f) { subs.push(f); },
-      set: function (s, quiet) { going = null; st = { h: s.h || 0, t: s.t || 0, o: s.o || 0 }; if (!quiet) root.classList.add('shown-me'); changed(); },
+      set: function (s, quiet) { going = null; lastAct = ['shown', '']; st = { h: s.h || 0, t: s.t || 0, o: s.o || 0 }; if (!quiet) root.classList.add('shown-me'); changed(); },
       reset: function (s) { going = null; st = { h: s.h || 0, t: s.t || 0, o: s.o || 0 }; changed(); },
       lock: function () { locked = true; render(); paintTools(); },
       showNumbers: function () { shown = true; render(); }
     };
+  };
+
+  /* open number line for adding: jump +10/+1/-1/-10 from a start; the jumps themselves are recorded as evidence */
+  window.G23Line = function (cfg) {
+    cfg = cfg || {}; var start = cfg.start || 0, max = cfg.max || 100, v = start, hops = [], log = [], locked = false, t0 = Date.now(), subs = [];
+    var root = el('div', { 'class': 'g23line' }), track = el('div', { 'class': 'gl-track' }), arcs = el('div', { 'class': 'gl-arcs' }), pt = el('div', { 'class': 'gl-pt' }), ticks = el('div', { 'class': 'gl-ticks' });
+    var step = max <= 100 ? 10 : max <= 200 ? 20 : 100;
+    for (var k = 0; k <= max; k += step) ticks.appendChild(el('span', { style: 'left:' + (k / max * 100) + '%', text: String(k) }));
+    track.appendChild(arcs); track.appendChild(ticks); track.appendChild(el('div', { 'class': 'gl-start', style: 'left:' + (start / max * 100) + '%' })); track.appendChild(pt);
+    var path = el('div', { 'class': 'gl-path', 'aria-live': 'polite' });
+    function hop(d) {
+      if (locked || v + d < 0 || v + d > max) return;
+      hops.push(d); v += d; log.push({ a: 'jump', d: d, v: v, ms: Date.now() - t0 }); paint(); subs.forEach(function (f) { f(get()); });
+    }
+    var btns = el('div', { 'class': 'gl-btns' }, (cfg.jumps || [10, 1]).reduce(function (a, j) { return a.concat([j, -j]); }, []).sort(function (a, b) { return b - a; }).map(function (d) {
+      return el('button', { type: 'button', 'class': 'gl-btn' + (d < 0 ? ' back' : ''), text: (d > 0 ? '+' : '−') + Math.abs(d), 'aria-label': (d > 0 ? 'Jump forward ' : 'Jump back ') + Math.abs(d), onclick: function () { hop(d); } });
+    }));
+    var undo = el('button', { type: 'button', 'class': 'bt-tool', text: '↶ Undo', onclick: function () { if (locked || !hops.length) return; v -= hops.pop(); log.push({ a: 'undo', v: v, ms: Date.now() - t0 }); paint(); } });
+    var reset = el('button', { type: 'button', 'class': 'bt-tool', text: '⟲ Start again', onclick: function () { if (locked) return; hops = []; v = start; log.push({ a: 'reset', v: v, ms: Date.now() - t0 }); paint(); } });
+    function paint() {
+      pt.style.left = (v / max * 100) + '%'; pt.textContent = v;
+      arcs.innerHTML = ''; var x = start;
+      hops.forEach(function (d) { var a = Math.min(x, x + d), w = Math.abs(d); arcs.appendChild(el('i', { 'class': 'gl-arc' + (d < 0 ? ' back' : '') + (w >= 10 ? ' big' : ''), style: 'left:' + (a / max * 100) + '%;width:' + (w / max * 100) + '%' }, [el('b', { text: (d > 0 ? '+' : '−') + w })])); x += d; });
+      path.textContent = hops.length ? start + ' ' + hops.map(function (d) { return (d > 0 ? '+ ' : '− ') + Math.abs(d); }).join(' ') + ' → ' + v : 'Start at ' + start + '. Jump to add.';
+      undo.disabled = locked || !hops.length;
+    }
+    function get() { return { value: v, hops: hops.slice(), log: log.slice(), start: start }; }
+    root.appendChild(track); root.appendChild(path); root.appendChild(btns); root.appendChild(el('div', { 'class': 'bt-tools' }, [undo, reset]));
+    paint();
+    return { node: root, get: get, onChange: function (f) { subs.push(f); }, lock: function () { locked = true; [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); } };
+  };
+  // what a line of jumps shows about method (observed, not inferred from a single click)
+  window.G23Line.strategy = function (hops, b) {
+    if (!hops.length) return null;
+    var sum = hops.reduce(function (s, d) { return s + d; }, 0), tens = hops.filter(function (d) { return Math.abs(d) >= 10; }), ones = hops.filter(function (d) { return Math.abs(d) < 10; });
+    if (hops.some(function (d) { return d < 0; }) && sum === b) return 'compensation';
+    if (!tens.length && ones.length >= 5) return 'count-on';
+    if (tens.length && sum === b) return 'tens-then-ones';
+    return 'other';
   };
 
   /* digit dials: one ▲/▼ wheel per place, so Grade 2 can answer with a number without typing */
