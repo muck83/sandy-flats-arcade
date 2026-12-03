@@ -1,10 +1,14 @@
-/* Grade 2–3 module engine: runs one module through its seven parts (curriculum/grade2-3/README.md):
-   challenge, explore, discover, notes, guided, on my own, transfer. Every screen is narrated (ElevenLabs clips in
-   g23/audio/<module>/<hash>.mp3, made by g23/tools/narrate.py), captions stay short, and answers are built or tapped.
-   Evidence is recorded in four kinds: visual (with the picture and numbers on), guided (with hints), independent
-   (picture faded, no hints) and transfer (a new setting). Progress is saved in this browser.
-   Narrated text is written with G23.S('caption', 'spoken'?) so the narration script can find every line;
-   '~' in a line is a short think-pause and '~~' a longer one. */
+/* Grade 2–3 learning engine. One workspace that runs a module's content in the way the assignment asks:
+     adaptive (default): start with questions; a wrong answer opens a "misconception detective" follow-up, then a short
+       lesson chosen from what the follow-up shows, then a fresh question (Revised Product Vision: observe, investigate,
+       develop, verify, reconnect).
+     introduce: the full lesson (challenge, explore, discover, notes, guided, on my own, transfer).
+     practice: more questions; picture support after a miss.  assess: questions only, no hints or help.
+     retain: an automatic check-back a week after finishing.
+   It records what students do (block actions, number-line jumps, tools used, strategies), keeps independent evidence
+   apart from supported work, respects a learning-time budget, and never awards anything for finishing or for time.
+   Narrated text is written with G23.S('caption', 'spoken'?); '~' is a short pause, '~~' a longer one. Clips are in
+   g23/audio/<module>/<hash>.mp3 (g23/tools/narrate.py). Data goes through G23Store (g23/store.js). */
 (function () {
   'use strict';
   var G = window.G23 = window.G23 || {};
@@ -18,13 +22,15 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  G.el = el;
   function caption(s) { return String(s || '').split('¦')[0].replace(/\s*~+\s*/g, ' ').trim(); }
   function spoken(s) { var p = String(s || '').split('¦'); return p[1] || p[0]; }
   function fnv(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
   G.key = function (s) { return fnv(spoken(s)); };
+  G.caption = caption;
 
   /* ---------- narration ---------- */
-  var AU = new Audio(), MOD = null, muted = false, lastSaid = null, sayEl = null;
+  var AU = new Audio(), MOD = null, muted = false, lastSaid = null;
   AU.preload = 'auto';
   function say(s, then) {
     lastSaid = s; if (!s) return;
@@ -32,7 +38,7 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (muted) { if (then) setTimeout(then, 50); return; }
     AU.onended = then || null;
-    AU.onerror = function () { // no clip yet: fall back to the browser's voice so nothing is silent
+    AU.onerror = function () { // no clip yet: the browser's voice, so nothing is silent
       if (!window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(spoken(s).replace(/~+/g, ', '));
       u.rate = 0.9; u.lang = 'en-US'; if (then) u.onend = then; speechSynthesis.speak(u);
     };
@@ -41,75 +47,130 @@
   }
   G.say = say;
 
-  /* ---------- saved progress ---------- */
-  var P = null, KEY = null;
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } }
-  function fresh() { return { pi: 0, si: 0, ev: {}, notes: {}, pick: {}, started: 0, done: 0, at: Date.now() }; }
+  /* ---------- state ---------- */
+  var ST = window.G23Store, ME = null, ASG = null, BUDGET = 0;
+  var MODES = { adaptive: 'Adaptive learning', introduce: 'Introduce', practice: 'Practice', assess: 'Assess', retain: 'Check-back' };
+  var MODE = 'adaptive', LIST = null, P = null;
+  function sid() { return ME ? ME.sid : 'guest'; }
+  function pmode() { return MODE === 'retain' ? 'checkback' : MODE; }
+  function load() { return ST.loadP(sid(), MOD.id, pmode()); }
+  function save() { ST.saveP(sid(), MOD.id, pmode(), P); }
+  function R() { return ST.retain(sid(), MOD.id); }
+  function setR(r) { ST.setRetain(sid(), MOD.id, r); }
+  function fresh() { return { pi: 0, si: 0, ev: {}, notes: {}, pick: {}, mis: {}, follow: {}, started: 0, done: 0, active: 0, at: Date.now() }; }
 
-  /* ---------- the parts ---------- */
-  var PARTS = { challenge: ['🎯', 'Challenge'], explore: ['🧪', 'Explore'], discover: ['🔍', 'Discover'], notes: ['📝', 'Notes'], guided: ['🪜', 'Guided'], own: ['⭐', 'On my own'], transfer: ['🌍', 'New place'] };
+  function partsFor(mode) {
+    var by = {}; MOD.parts.forEach(function (p) { by[p.key] = p; });
+    function own(extra) { var o = {}; for (var k in by.own) o[k] = by.own[k]; for (var j in extra) o[j] = extra[j]; return o; }
+    if (mode === 'introduce') return MOD.parts.map(function (p) { return p.key === 'own' ? own({ remedy: 'detective' }) : p; });
+    if (mode === 'practice') return [own({ remedy: 'support', perGroup: 2 }), by.transfer];
+    if (mode === 'assess') return [own({ remedy: null, noPeek: true }), Object.assign({}, by.transfer, { noPeek: true })];
+    if (mode === 'retain') return [{ key: 'retain', ev: 'retention', bank: by.own.bank, groups: MOD.retainGroups || by.own.groups.slice(0, 3), noPeek: true }];
+    return [own({ remedy: 'detective' }), by.transfer];
+  }
   function screensOf(part) {
     if (!part.bank) return part.screens;
     var pick = P.pick[part.key];
-    if (!pick) { // choose bank items once (one from each group if groups are given) and keep the choice for resume
+    if (!pick) {
       var idx = part.bank.map(function (_, i) { return i; });
-      if (part.groups) pick = part.groups.map(function (g) { var c = idx.filter(function (i) { return part.bank[i].group === g; }); return c[Math.floor(Math.random() * c.length)]; });
+      if (part.groups) { pick = []; part.groups.forEach(function (g) { var c = idx.filter(function (i) { return part.bank[i].group === g && !part.bank[i].support; }); for (var n = 0; n < (part.perGroup || 1) && c.length; n++) pick.push(c.splice(Math.floor(Math.random() * c.length), 1)[0]); }); }
       else { for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; } pick = idx.slice(0, part.take || idx.length); }
       P.pick[part.key] = pick; save();
     }
-    var out = []; pick.forEach(function (i) { var b = part.bank[i]; (b.screens || [b]).forEach(function (s, k) { out.push(Object.assign({ sid: part.key + '.' + i + '.' + k }, s)); }); });
+    var out = [];
+    pick.forEach(function (i, at) {
+      if (typeof i === 'string' && i.indexOf('probe:') === 0) { // a detective follow-up question
+        var bits = i.split(':'), pr = MOD.probes[bits[1]];
+        out.push(Object.assign({ sid: part.key + '.probe.' + bits[1] + '.' + at, at: at, ev: 'probe', probe: bits[1], group: bits[2] }, pr.screen));
+        return;
+      }
+      var b = part.bank[i];
+      (b.screens || [b]).forEach(function (s, k) {
+        var sc = Object.assign({ sid: part.key + '.' + i + '.' + k + '.' + at, at: at, dim: b.dim, group: b.group, claim: b.claim }, s, b.support ? { ev: 'visual', support: true } : {});
+        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
+        out.push(sc);
+      });
+    });
     return out;
   }
 
   /* ---------- page ---------- */
-  var host, journey, stage, sayBtn, arOn = false;
+  var host, journey, stage, clock, arOn = false;
   G.start = function (h, id) {
-    host = h; MOD = G.mods[id]; KEY = 'g23.' + id; P = load() || fresh();
-    if (!MOD) { host.textContent = 'Module not found.'; return; }
-    try { arOn = localStorage.getItem('g23.ar') === '1'; } catch (e) { }
+    MOD = G.mods[id]; if (!MOD) { h.textContent = 'Module not found.'; return; }
+    host = h; ME = ST.me();
+    var q = new URLSearchParams(location.search), want = q.get('mode'); if (want === 'learn') want = 'introduce';
+    ASG = q.get('asg') ? ST.assignment(q.get('asg')) : null; if (ASG && ASG.module !== id) ASG = null;
+    MODE = ASG ? ASG.mode : MODES[want] && want !== 'retain' ? want : 'adaptive';
+    BUDGET = ASG && ASG.minutes || +q.get('min') || 0;
+    var r = R(); if (q.get('retain') === 'now' && r.due && !r.done) { r.due = Date.now() - 1; setR(r); }
+    if (MODE !== 'assess' && r.due && !r.done && Date.now() >= r.due) MODE = 'retain';
+    P = load() || fresh();
+    if (ASG && P.asg && P.asg !== ASG.id && P.done) P = fresh(); // a new assignment of the same skill is a new attempt
+    P.mode = MODE; P.asg = ASG ? ASG.id : P.asg || null; P.budget = BUDGET; LIST = partsFor(MODE);
+    try { arOn = localStorage.getItem('g23.ar') === '1'; muted = localStorage.getItem('g23.mute') === '1'; localStorage.setItem('g23.last', JSON.stringify({ id: id, mode: MODE, at: Date.now() })); } catch (e) { }
     host.innerHTML = '';
+    var notesPanel = el('section', { 'class': 'g23-card g23-refnotes', hidden: true }, [el('h3', { text: '📒 Notes for this skill' }), refNotes()]);
     var tools = el('div', { 'class': 'g23-tools' }, [
+      MODE !== 'introduce' ? el('button', { type: 'button', 'class': 'g23-tool', title: 'Notes for this skill', 'aria-label': 'Notes for this skill', text: '📒', onclick: function () { notesPanel.hidden = !notesPanel.hidden; } }) : null,
       el('button', { type: 'button', 'class': 'g23-tool', 'aria-pressed': arOn ? 'true' : 'false', title: 'Show Arabic maths words', onclick: function () { arOn = !arOn; this.setAttribute('aria-pressed', arOn ? 'true' : 'false'); try { localStorage.setItem('g23.ar', arOn ? '1' : '0'); } catch (e) { } if (P.started && !P.done) show(); }, html: 'عربي' }),
-      el('button', { type: 'button', 'class': 'g23-tool', 'aria-pressed': 'true', title: 'Sound on or off', onclick: function () { muted = !muted; this.setAttribute('aria-pressed', muted ? 'false' : 'true'); this.textContent = muted ? '🔇' : '🔊'; if (muted) { AU.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); } }, text: '🔊' })
+      el('button', { type: 'button', 'class': 'g23-tool', 'aria-pressed': muted ? 'false' : 'true', title: 'Sound on or off', 'aria-label': 'Sound on or off', onclick: function () { muted = !muted; try { localStorage.setItem('g23.mute', muted ? '1' : '0'); } catch (e) { } this.setAttribute('aria-pressed', muted ? 'false' : 'true'); this.textContent = muted ? '🔇' : '🔊'; if (muted) { AU.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); } }, text: muted ? '🔇' : '🔊' })
     ]);
-    host.appendChild(el('header', { 'class': 'g23-top' }, [el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Grade ' + MOD.grade + ' · ' + MOD.strand }), el('h1', { text: MOD.title })]), tools]));
-    journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Parts of this module' }); host.appendChild(journey);
+    clock = el('span', { 'class': 'g23-clock', hidden: !BUDGET });
+    host.appendChild(el('header', { 'class': 'g23-top' }, [el('div', {}, [el('div', { 'class': 'g23-kicker' }, [ME ? el('span', { 'class': 'g23-me', text: ME.pic + ' ' + ME.name }) : null, 'Grade ' + MOD.grade + ' · ' + MOD.strand + ' · ' + MODES[MODE], clock]), el('h1', { text: MOD.title })]), tools]));
+    host.appendChild(notesPanel);
+    journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Where I am' }); host.appendChild(journey);
     stage = el('main', { 'class': 'g23-stage' }); host.appendChild(stage);
-    host.appendChild(el('footer', { 'class': 'g23-foot' }, [el('button', { type: 'button', 'class': 'g23-link', text: 'Start this module again', onclick: function () { if (confirm('Start this module again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })]));
+    host.appendChild(el('footer', { 'class': 'g23-foot' }, [el('a', { 'class': 'g23-link', href: 'g23.html', text: '← My work' }), ' · ', el('button', { type: 'button', 'class': 'g23-link', text: 'Start this again', onclick: function () { if (confirm('Start this skill again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })]));
     if (P.done) return summary();
     if (!P.started) return welcome();
     show();
   };
+  function refNotes() {
+    var ol = el('ol', { 'class': 'g23-notes' });
+    MOD.parts.forEach(function (p) { (p.screens || []).forEach(function (sc) { if (sc.note) ol.appendChild(el('li', { html: sc.note.replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>') })); }); });
+    return ol;
+  }
+  // children see a few stages; the parts stay inside
+  var STAGE = { challenge: 'explore', explore: 'explore', discover: 'explore', notes: 'understand', guided: 'understand', own: 'master', transfer: 'master', retain: 'review' };
+  var STAGES = { explore: ['🔍', 'Explore'], understand: ['💡', 'Understand'], master: ['⭐', 'Master'], review: ['🔁', 'Review'] };
   function paintJourney() {
-    journey.innerHTML = '';
-    MOD.parts.forEach(function (part, i) {
-      var meta = PARTS[part.key], n = screensOf(part).length, at = i < P.pi ? n : i === P.pi ? P.si : 0;
-      var dots = el('span', { 'class': 'gj-dots' }); for (var k = 0; k < n; k++) dots.appendChild(el('i', { 'class': k < at ? 'd' : (i === P.pi && k === at ? 'c' : '') }));
-      journey.appendChild(el('div', { 'class': 'gj-part' + (i < P.pi ? ' done' : i === P.pi ? ' cur' : ''), 'aria-current': i === P.pi ? 'step' : null }, [el('span', { 'class': 'gj-ico', text: i < P.pi ? '✓' : meta[0] }), el('span', { 'class': 'gj-name', text: meta[1] }), dots]));
+    journey.innerHTML = ''; STAGES.master[1] = MODE === 'assess' ? 'Show what I know' : 'Master';
+    var order = [], tally = {};
+    LIST.forEach(function (part, i) {
+      var stg = STAGE[part.key], n = screensOf(part).length, at = i < P.pi ? n : i === P.pi ? Math.min(P.si, n) : 0;
+      if (!tally[stg]) { tally[stg] = { n: 0, at: 0, cur: false }; order.push(stg); }
+      tally[stg].n += n; tally[stg].at += at; if (i === P.pi) tally[stg].cur = true;
     });
+    journey.style.gridTemplateColumns = 'repeat(' + order.length + ',1fr)';
+    order.forEach(function (stg) {
+      var t = tally[stg], done = t.at >= t.n && !t.cur, pct = t.n ? Math.round(100 * t.at / t.n) : 0;
+      journey.appendChild(el('div', { 'class': 'gj-part gj-' + stg + (done ? ' done' : t.cur ? ' cur' : ''), 'aria-current': t.cur ? 'step' : null, 'aria-label': STAGES[stg][1] + (done ? ', done' : t.cur ? ', in progress' : '') },
+        [el('span', { 'class': 'gj-ico', text: done ? '✓' : STAGES[stg][0] }), el('span', { 'class': 'gj-name', text: STAGES[stg][1] }), el('span', { 'class': 'gj-bar' }, [el('i', { style: 'width:' + pct + '%' })])]));
+    });
+    if (BUDGET) { var left = Math.max(0, Math.ceil(BUDGET - (P.active || 0) / 60000)); clock.textContent = ' · ⏱ about ' + left + ' min left'; }
   }
   function welcome() {
     paintJourney(); stage.innerHTML = '';
-    var card = el('section', { 'class': 'g23-card g23-welcome' }, [
-      el('div', { 'class': 'g23-big', text: MOD.icon || '🧮' }), el('h2', { text: MOD.title }),
-      el('p', { text: 'Turn your sound on. Tap start, and listen.' }),
-      el('button', { type: 'button', 'class': 'g23-go', text: '▶ Start', onclick: function () { P.started = 1; save(); AU.src = ''; show(); } })
-    ]);
-    stage.appendChild(card);
+    var txt = { retain: 'A week ago you finished this skill. Do you still remember it? Just a few questions.', assess: 'Show what you know. There are no hints this time, so take your time.' }[MODE] || 'Sound helps: tap 🔊 to hear any line again. Every word is also written on the screen.';
+    stage.appendChild(el('section', { 'class': 'g23-card g23-welcome' }, [
+      el('div', { 'class': 'g23-big', text: MODE === 'retain' ? '🔁' : MOD.icon || '🧮' }), el('h2', { text: (MODE === 'retain' ? 'Check-back: ' : '') + MOD.title }),
+      ME ? el('p', { 'class': 'g23-hi', text: 'Hi ' + ME.name + '!' }) : null, el('p', { text: txt }),
+      el('button', { type: 'button', 'class': 'g23-go', text: '▶ Start', onclick: function () { P.started = 1; P.startedAt = Date.now(); save(); AU.src = ''; if (MODE === 'retain' && MOD.fb.retainIntro) say(MOD.fb.retainIntro); show(); } })
+    ]));
   }
 
   /* ---------- one screen ---------- */
-  var CUR = null;
+  var CUR = null, screenT = 0;
   function show() {
-    var part = MOD.parts[P.pi]; if (!part) return finish();
+    var part = LIST[P.pi]; if (!part) return finish();
     var list = screensOf(part); if (P.si >= list.length) { P.pi++; P.si = 0; save(); return show(); }
     var sc = list[P.si]; sc.sid = sc.sid || part.key + '.' + P.si; sc.ev = sc.ev === undefined ? part.ev : sc.ev;
-    paintJourney(); stage.innerHTML = '';
-    var card = el('section', { 'class': 'g23-card g23-' + (sc.kind || 'talk') + ' part-' + part.key });
-    sayEl = el('p', { 'class': 'g23-say', text: caption(sc.say) });
-    sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { say(lastSaid || sc.say); } });
-    card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, sayEl]));
+    paintJourney(); stage.innerHTML = ''; screenT = Date.now();
+    var card = el('section', { 'class': 'g23-card g23-' + (sc.kind || 'talk') + ' part-' + part.key + (sc.probe ? ' g23-probe' : '') });
+    if (sc.probe) card.appendChild(el('div', { 'class': 'g23-probetag', text: '🔎 Let me understand your thinking' }));
+    var sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { say(lastSaid || sc.say); } });
+    card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: caption(sc.say) })]));
     var body = el('div', { 'class': 'g23-body' }), fb = el('div', { 'class': 'g23-fb', 'aria-live': 'polite' }), next = el('button', { type: 'button', 'class': 'g23-next', hidden: true, text: 'Next ➜', onclick: advance });
     card.appendChild(body); card.appendChild(fb); card.appendChild(el('div', { 'class': 'g23-nextrow' }, [next]));
     stage.appendChild(card);
@@ -120,13 +181,60 @@
   }
   function feedback(c, s, cls) { c.fb.className = 'g23-fb ' + (cls || ''); c.fb.textContent = caption(s); say(s); }
   function ready(c, s, cls) { if (s) feedback(c, s, cls); c.next.hidden = false; setTimeout(function () { c.next.focus({ preventScroll: true }); }, 60); }
+  function setMis(tag, status, note) {
+    if (!tag) return; var m = P.mis[tag] || { evidence: [] };
+    P.mis[tag] = { status: status, at: Date.now(), evidence: m.evidence.concat(note ? [note] : []).slice(-6) };
+  }
   function record(c, ok, extra) {
-    if (c.sc.note) P.notes[c.sc.sid] = c.sc.note;
-    if (!c.sc.ev) { save(); return; }
-    P.ev[c.sc.sid] = Object.assign({ ev: c.sc.ev, ok: !!ok, tries: c.tries, hints: c.hints, shown: c.shown, at: Date.now() }, extra || {});
+    var sc = c.sc;
+    if (sc.note) P.notes[sc.sid] = sc.note;
+    if (!sc.ev) { save(); return; }
+    var rec = Object.assign({ ev: sc.ev, kind: sc.kind || 'talk', dim: sc.dim || null, group: sc.group || null, claim: sc.claim || null, ok: !!ok, solved: !c.revealed, tries: c.tries, hints: c.hints, shown: c.shown, at: Date.now(), q: caption(sc.say).slice(0, 90) }, extra || {});
+    P.ev[sc.sid] = rec;
+    // the detective: a wrong independent answer is evidence of a possible misconception, not yet a diagnosis
+    if (!ok && (sc.ev === 'independent' || sc.ev === 'transfer' || sc.ev === 'retention') && sc.detect) {
+      var tags = sc.detect(extra && extra.answer) || []; rec.mis = tags;
+      tags.forEach(function (t) { if (t !== 'slip') setMis(t, (P.mis[t] && P.mis[t].status === 'likely') ? 'likely' : 'possible', rec.q + ' → answered ' + show1(extra && extra.answer)); });
+      if (sc.ev === 'independent' && c.part.remedy) remediate(c, tags);
+    } else if (!ok && sc.ev === 'independent' && c.part.remedy) remediate(c, []);
+    if (ok && P.follow[sc.at] && sc.ev === 'independent') setMis(P.follow[sc.at], 'improving', 'Right on a fresh question after support: ' + rec.q);
     save();
   }
-  function advance() { P.si++; save(); show(); }
+  function show1(a) { if (a == null) return '?'; if (typeof a === 'object') return a.total != null ? a.h + ' hundreds ' + a.t + ' tens ' + a.o + ' ones (' + a.total + ')' : JSON.stringify(a); return String(a); }
+  function advance() {
+    P.active = (P.active || 0) + Math.min(Date.now() - screenT, 180000);
+    P.si++; save();
+    if (BUDGET && P.active >= BUDGET * 60000 && !atEnd()) { P.timeUp = true; return finish(); }
+    show();
+  }
+  function atEnd() { var part = LIST[P.pi]; return !part || (P.pi === LIST.length - 1 && P.si >= screensOf(part).length); }
+  function bankFind(part, test, avoid) { var hit = -1; part.bank.forEach(function (b, i) { if (hit < 0 && test(b) && (!avoid || avoid.indexOf(i) < 0)) hit = i; }); return hit; }
+  function freshFor(part, g) { var pick = P.pick[part.key]; var i = bankFind(part, function (b) { return b.group === g && !b.support; }, pick); return i >= 0 ? i : bankFind(part, function (b) { return b.group === g && !b.support; }); }
+  function microFor(part, tag, g) { var i = tag ? bankFind(part, function (b) { return b.micro && (b.microFor || []).indexOf(tag) >= 0; }) : -1; return i >= 0 ? i : bankFind(part, function (b) { return b.micro && b.group === g; }); }
+  function insert(part, at, items, tag) {
+    items = items.filter(function (x) { return x !== -1 && x != null; });
+    var pick = P.pick[part.key]; pick.splice.apply(pick, [at, 0].concat(items));
+    // positions after the insert move along; the last inserted item is the fresh question that verifies the support
+    var moved = {}; Object.keys(P.follow).forEach(function (k) { moved[+k >= at ? +k + items.length : k] = P.follow[k]; }); P.follow = moved;
+    if (tag && items.length) P.follow[at + items.length - 1] = tag; save();
+  }
+  function remediate(c, tags) {
+    var part = c.part, g = c.sc.group; if (!g) return;
+    P.remed = P.remed || {}; var n = P.remed[part.key + g] || 0; if (n >= 2) return; P.remed[part.key + g] = n + 1;
+    var tag = tags.filter(function (t) { return t !== 'slip'; })[0], at = c.sc.at + 1;
+    if (part.remedy === 'support') return insert(part, at, [bankFind(part, function (b) { return b.group === g && b.support && !b.micro; }), freshFor(part, g)], tag);
+    if (!tag && tags[0] === 'slip') { c.slip = true; return insert(part, at, [freshFor(part, g)], null); }
+    if (tag && MOD.probes && MOD.probes[tag]) return insert(part, at, ['probe:' + tag + ':' + g], null);
+    insert(part, at, [microFor(part, tag, g), freshFor(part, g)], tag);
+  }
+  function probeDone(c, i) {
+    var tag = c.sc.probe, pr = MOD.probes[tag], g = c.sc.group, part = c.part, found = tag;
+    if ((pr.confirm || []).indexOf(i) >= 0) setMis(tag, 'likely', 'Follow-up: ' + caption(pr.screen.say) + ' → ' + strip(c.sc.choices[i]));
+    else if (pr.alt && pr.alt[i]) { found = pr.alt[i]; setMis(found, 'likely', 'Follow-up: ' + caption(pr.screen.say) + ' → ' + strip(c.sc.choices[i])); setMis(tag, 'unconfirmed', 'Follow-up pointed elsewhere'); }
+    else { setMis(tag, 'unconfirmed', 'Follow-up answered correctly: ' + strip(c.sc.choices[i]) + ' (perhaps a slip)'); found = null; }
+    insert(part, c.sc.at + 1, found ? [microFor(part, found, g), freshFor(part, g)] : [freshFor(part, g)], found);
+  }
+  function strip(x) { return String(typeof x === 'string' ? x : x.t).replace(/<[^>]+>/g, ''); }
   function fig(f) {
     if (!f) return null;
     if (f.nodeType) return f;
@@ -135,7 +243,7 @@
     if (f.scatter) return scatter(f.scatter, f.seed || 7);
     return null;
   }
-  function scatter(n, seed) { // a loose pile of dates, placed with a fixed seed so it looks the same every time
+  function scatter(n, seed) {
     var box = el('div', { 'class': 'g23-scatter', role: 'img', 'aria-label': 'A big pile of dates' }), a = seed >>> 0;
     function r() { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
     for (var i = 0; i < n; i++) box.appendChild(el('i', { 'class': 'bt-one', style: 'left:' + (2 + r() * 94).toFixed(1) + '%;top:' + (4 + r() * 86).toFixed(1) + '%;transform:rotate(' + Math.round(r() * 180) + 'deg)' }));
@@ -143,39 +251,37 @@
   }
   function target(sc) { var t = sc.target; return typeof t === 'number' ? { h: Math.floor(t / 100), t: Math.floor(t / 10) % 10, o: t % 10 } : t; }
   function matches(st, t) { return st.h === t.h && st.t === t.t && st.o === t.o; }
+  function acts(st) { return { answer: { h: st.h, t: st.t, o: st.o, total: st.total }, peeks: st.peeks, packs: st.packs, unpacks: st.unpacks, adds: st.adds, removes: st.removes, badPacks: st.badPacks, undos: st.undos, resets: st.resets, log: st.log, start: st.start }; }
+  function wrongLine(c) { var sc = c.sc; if (c.slip) return MOD.fb.slip || MOD.fb.reveal; return c.part.remedy && sc.ev === 'independent' ? MOD.fb.supportNext : MOD.fb.reveal; }
+  function strict(sc) { return sc.ev === 'independent' || sc.ev === 'transfer' || sc.ev === 'retention'; }
 
   var KINDS = {
     talk: function (c) { var f = fig(c.sc.fig); if (f) c.body.appendChild(f); if (c.sc.note) record(c, true); c.next.hidden = false; },
 
-    // tap one choice; predict screens accept any answer (they set up the discovery)
     choose: function (c) {
       var sc = c.sc, f = fig(sc.fig); if (f) c.body.appendChild(f);
       var row = el('div', { 'class': 'g23-choices' + (sc.big ? ' big' : '') }), btns = [];
-      sc.choices.forEach(function (ch, i) {
-        var b = el('button', { type: 'button', 'class': 'g23-choice', onclick: function () { pick(i); } }, [el('span', { html: typeof ch === 'string' ? ch : ch.t })]);
-        btns.push(b); row.appendChild(b);
-      });
+      sc.choices.forEach(function (ch, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', onclick: function () { pick(i); } }, [el('span', { html: typeof ch === 'string' ? ch : ch.t })]); btns.push(b); row.appendChild(b); });
       c.body.appendChild(row);
       function lock() { btns.forEach(function (b) { b.disabled = true; }); }
       function pick(i) {
         var ch = sc.choices[i];
         btns.forEach(function (b, j) { b.classList.toggle('picked', j === i); });
+        if (sc.probe) { lock(); c.tries = 1; record(c, i === sc.ans, { answer: i }); probeDone(c, i); return ready(c, (ch && ch.say) || MOD.fb.probeThanks); }
         if (sc.predict) { lock(); record(c, true, { pick: i }); return ready(c, (ch && ch.say) || sc.after); }
         var ok = i === sc.ans; c.tries++;
-        if (ok) { lock(); btns[i].classList.add('right'); record(c, c.tries === 1); return ready(c, (ch && ch.say) || sc.right || pickRight(), 'yes'); }
+        if (ok) { lock(); btns[i].classList.add('right'); record(c, c.tries === 1, { answer: i }); return ready(c, (ch && ch.say) || sc.right || pickRight(), 'yes'); }
         btns[i].classList.add('wrong');
-        if (sc.ev === 'independent' || sc.ev === 'transfer' || c.tries >= 2) { lock(); btns[sc.ans].classList.add('right'); record(c, false); return ready(c, (ch && ch.say) || sc.wrong || MOD.fb.reveal, 'no'); }
+        if (strict(sc) || c.tries >= 2) { lock(); btns[sc.ans].classList.add('right'); c.revealed = true; record(c, false, { answer: i }); return ready(c, (ch && ch.say) || sc.wrong || wrongLine(c), 'no'); }
         c.hints++; btns[i].disabled = true; feedback(c, (ch && ch.say) || sc.hint || MOD.fb.tryAgain, 'no');
       }
     },
 
-    // play freely until a goal is reached
     explore: function (c) {
       var sc = c.sc, bt = G23BT(Object.assign({ ar: arOn }, sc.bt)), done = false; c.body.appendChild(bt.node); c.bt = bt;
-      bt.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true); ready(c, sc.goalSay, 'yes'); } });
+      bt.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true, { log: st.log }); ready(c, sc.goalSay, 'yes'); } });
     },
 
-    // build a number (or reach a state) and check it
     build: function (c) {
       var sc = c.sc, bt = G23BT(Object.assign({ ar: arOn }, sc.bt)), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }); c.bt = bt;
       c.body.appendChild(bt.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
@@ -183,9 +289,9 @@
       chk.onclick = function () {
         var st = bt.get(), ok = sc.check ? sc.check(st) : matches(st, tg);
         c.tries++;
-        if (ok) { chk.remove(); bt.lock(); record(c, c.tries === 1 && !st.peeks, { peeks: st.peeks }); return ready(c, sc.done || pickRight(), 'yes'); }
-        if (sc.ev === 'independent' || sc.ev === 'transfer') { chk.remove(); if (tg) bt.set(tg); bt.showNumbers(); bt.lock(); record(c, false, { peeks: st.peeks }); return ready(c, MOD.fb.reveal, 'no'); }
-        if (c.tries >= 3 && tg) { chk.remove(); c.shown = 1; bt.set(tg); bt.lock(); record(c, false); return ready(c, MOD.fb.showMe, 'no'); }
+        if (ok) { chk.remove(); bt.lock(); record(c, c.tries === 1 && !st.peeks, acts(st)); return ready(c, sc.done || pickRight(), 'yes'); }
+        if (strict(sc)) { chk.remove(); var a = acts(st); c.revealed = true; record(c, false, a); if (tg) bt.set(tg); else if (sc.example) bt.set(sc.example); bt.showNumbers(); bt.lock(); return ready(c, wrongLine(c), 'no'); }
+        if (c.tries >= 3 && (tg || sc.example)) { chk.remove(); c.shown = 1; c.revealed = true; var a2 = acts(st); record(c, false, a2); bt.set(tg || sc.example); bt.lock(); return ready(c, MOD.fb.showMe, 'no'); }
         c.hints++;
         var line = (sc.diag && sc.diag(st)) || (tg && diagnose(st, tg)) || MOD.fb.tryAgain;
         if (c.tries === 2) line = line === MOD.fb.tryAgain ? MOD.fb.onePlace : line;
@@ -193,33 +299,120 @@
       };
     },
 
-    // answer with number dials; an optional picture can be asked for (and that is recorded)
     dial: function (c) {
       var sc = c.sc, f = fig(sc.fig); if (f) c.body.appendChild(f);
       var peeked = 0;
       if (sc.peek) {
-        var holder = el('div', { 'class': 'g23-peekfig' }), pb = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 Show me a picture', onclick: function () { peeked = 1; pb.remove(); holder.appendChild(fig(sc.peek)); } });
+        var holder = el('div', { 'class': 'g23-peekfig' }), pb = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 Show me with blocks', onclick: function () { peeked = 1; pb.remove(); holder.appendChild(fig(sc.peek)); } });
         c.body.appendChild(pb); c.body.appendChild(holder);
       }
-      var d = G23Dial({ ar: arOn }), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' });
+      var d = G23Dial(Object.assign({ ar: arOn }, sc.dial || {})), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' });
       c.body.appendChild(d.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
       chk.onclick = function () {
         var v = d.get(); c.tries++;
-        if (v === sc.ans) { chk.remove(); d.lock(); record(c, c.tries === 1 && !peeked, { peeks: peeked }); return ready(c, sc.done || pickRight(), 'yes'); }
-        if (sc.ev === 'independent' || sc.ev === 'transfer' || c.tries >= 3) { chk.remove(); d.set(sc.ans); d.lock(); c.shown = sc.ev === 'guided' ? 1 : 0; record(c, false, { peeks: peeked, said: v }); return ready(c, sc.reveal || MOD.fb.reveal, 'no'); }
+        if (v === sc.ans) { chk.remove(); d.lock(); record(c, c.tries === 1 && !peeked, { peeks: peeked, answer: v }); return ready(c, sc.done || pickRight(), 'yes'); }
+        if (strict(sc) || c.tries >= 3) { chk.remove(); c.shown = sc.ev === 'guided' ? 1 : 0; c.revealed = true; record(c, false, { peeks: peeked, answer: v }); d.set(sc.ans); d.lock(); return ready(c, sc.reveal && !(c.part.remedy && sc.ev === 'independent') ? sc.reveal : wrongLine(c), 'no'); }
         c.hints++; feedback(c, (sc.diag && sc.diag(v)) || MOD.fb.dialHint, 'no');
       };
     },
 
-    // the student's notes so far
+    // the same number in several ways (open: any correct decomposition counts)
+    ways: function (c) {
+      var sc = c.sc, bt = G23BT(Object.assign({ ar: arOn }, sc.bt)), found = [], keep = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Save this way' }); c.bt = bt;
+      var table = el('table', { 'class': 'g23-ways' }), tb = el('tbody');
+      table.appendChild(el('thead', {}, [el('tr', {}, ['Way', 'Hundreds', 'Tens', 'Ones'].map(function (h) { return el('th', { text: h }); }))])); table.appendChild(tb);
+      function paint() { tb.innerHTML = ''; for (var i = 0; i < sc.n; i++) { var w = found[i]; tb.appendChild(el('tr', {}, [el('td', { text: String(i + 1) })].concat(w ? [w.h, w.t, w.o].map(function (x) { return el('td', { text: String(x) }); }) : [el('td', { 'class': 'empty', colspan: '3', text: '?' })]))); } }
+      paint(); c.body.appendChild(bt.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [keep])); c.body.appendChild(table);
+      keep.onclick = function () {
+        var st = bt.get(); c.tries++;
+        if (st.total !== sc.total) { c.hints++; return feedback(c, sc.wrongTotal, 'no'); }
+        if (sc.rule && !sc.rule(st)) { c.hints++; return feedback(c, sc.ruleSay, 'no'); }
+        if (found.some(function (w) { return w.h === st.h && w.t === st.t && w.o === st.o; })) { c.hints++; return feedback(c, MOD.fb.sameWay, 'no'); }
+        found.push({ h: st.h, t: st.t, o: st.o }); paint();
+        if (found.length >= sc.n) { keep.remove(); bt.lock(); record(c, c.hints === 0, { ways: found, packs: st.packs, unpacks: st.unpacks, log: st.log, start: st.start }); return ready(c, sc.done, 'yes'); }
+        feedback(c, found.length === 1 ? sc.oneMore : MOD.fb.anotherWay, 'yes');
+      };
+    },
+
+    // solve, with tools the student chooses; the method is observed (block trades, number-line jumps) or asked for
+    solve: function (c) {
+      var sc = c.sc;
+      var sub = sc.op === '-', target = sub ? -sc.b : sc.b;
+      c.body.appendChild(el('div', { 'class': 'g23-eq', html: sc.a + (sub ? ' − ' : ' + ') + sc.b + ' = <span class="g23-qm">?</span>' }));
+      var f = fig(sc.fig); if (f) c.body.appendChild(f);
+      var area = el('div', { 'class': 'g23-toolarea' }), bt = null, line = null, toolsUsed = [], lastTool = null;
+      function tens(n) { return Math.floor(n / 10) % 10; }
+      function openBlocks() { if (!bt) { bt = sub ? G23BT({ skin: 'blocks', ar: arOn, h: Math.floor(sc.a / 100), t: tens(sc.a), o: sc.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } })
+          : G23BT({ skin: 'blocks', ar: arOn, h: Math.floor(sc.a / 100) + Math.floor(sc.b / 100), t: tens(sc.a) + tens(sc.b), o: sc.a % 10 + sc.b % 10, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }); bt.onChange(function () { lastTool = 'blocks'; }); } c.bt = bt; lastTool = 'blocks'; area.innerHTML = ''; area.appendChild(bt.node); if (toolsUsed.indexOf('blocks') < 0) toolsUsed.push('blocks'); }
+      function openLine() { if (!line) { var top = sub ? sc.a : sc.a + sc.b, mx = sc.max || (top <= 100 ? 100 : top <= 200 ? 200 : Math.ceil(top / 100) * 100); line = G23Line({ start: sc.a, max: mx, jumps: mx > 200 ? [100, 10, 1] : [10, 1] }); line.onChange(function () { lastTool = 'line'; }); } c.line = line; lastTool = 'line'; area.innerHTML = ''; area.appendChild(line.node); if (toolsUsed.indexOf('line') < 0) toolsUsed.push('line'); }
+      var tools = sc.tools || ['blocks', 'line'], toolRow = el('div', { 'class': 'g23-toolrow' });
+      if (tools.indexOf('blocks') >= 0) toolRow.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: openBlocks }));
+      if (tools.indexOf('line') >= 0) toolRow.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: openLine }));
+      if (toolRow.children.length) { c.body.appendChild(el('p', { 'class': 'g23-toolhint', text: 'Work it out any way you like. A tool can help.' })); c.body.appendChild(toolRow); }
+      c.body.appendChild(area);
+      var d = G23Dial({ places: sc.ans >= 100 ? ['h', 't', 'o'] : ['t', 'o'], ar: arOn }), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' });
+      c.body.appendChild(d.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
+      function method() {
+        var m = [];
+        if (line && line.get().hops.length) m.push('line:' + (G23Line.strategy(line.get().hops, target) || 'other'));
+        if (bt) m.push(sub ? (bt.get().unpacks ? 'blocks:break' : 'blocks') : bt.get().packs ? 'blocks:trade' : 'blocks');
+        return m.length ? m.join('+') : 'no tool';
+      }
+      function cls(m) { return /line/.test(m) ? 'line' : /blocks/.test(m) ? 'blocks' : 'mental'; }
+      function evidence() { return { answer: d.get(), tools: toolsUsed.slice(), method: method(), lineHops: line ? line.get().hops : null, log: bt ? bt.get().log : line ? line.get().log : null, start: bt ? bt.get().start : null }; }
+      var first = null, firstCls = null;
+      chk.onclick = function () {
+        var v = d.get(); c.tries++;
+        if (first) { // strategy switching: the second way must be a different kind of method, and land on the answer
+          // the second way is judged by the tool the student is using now
+          var now = lastTool || 'mental', m2 = now === 'line' && line ? 'line:' + (G23Line.strategy(line.get().hops, target) || 'other') : now === 'blocks' && bt ? (bt.get().packs || bt.get().unpacks ? 'blocks:trade' : 'blocks') : 'no tool';
+          var landed = (now === 'line' && line && line.get().value === sc.ans) || (now === 'blocks' && bt && bt.get().total === sc.ans && bt.get().o < 10 && bt.get().t < 10);
+          if (now === firstCls || !landed) { c.hints++; return feedback(c, now === firstCls ? MOD.fb.switchDifferent : MOD.fb.switchLand, 'no'); }
+          chk.remove(); d.lock(); if (bt) bt.lock(); if (line) line.lock();
+          record(c, true, Object.assign(evidence(), { strategy: first + ' then ' + m2, ways: 2 })); return ready(c, MOD.fb.switchDone, 'yes');
+        }
+        if (v === sc.ans) {
+          var m = method();
+          if (sc.switch) { first = m; firstCls = cls(m) === 'mental' ? 'mental' : (lastTool || cls(m)); toolRow.classList.add('g23-pulse'); chk.textContent = '✓ Check my other way'; return feedback(c, cls(m) === 'mental' ? MOD.fb.switchAskTool : MOD.fb.switchAsk, 'yes'); }
+          chk.remove(); d.lock(); if (bt) bt.lock(); if (line) line.lock();
+          if (cls(m) === 'mental' && sc.ask !== false) return askHow(Object.assign(evidence(), { strategy: 'no tool' }));
+          record(c, c.tries === 1, Object.assign(evidence(), { strategy: m })); return ready(c, sc.done || pickRight(), 'yes');
+        }
+        if (strict(sc) || c.tries >= 3) { chk.remove(); var e1 = evidence(); c.shown = sc.ev === 'guided' ? 1 : 0; c.revealed = true; record(c, false, Object.assign(e1, { strategy: method() })); d.set(sc.ans); d.lock(); return ready(c, wrongLine(c), 'no'); }
+        c.hints++; var tags = sc.detect ? sc.detect(v) : [], hint = tags[0] && MOD.fb['hint_' + tags[0]];
+        feedback(c, hint || MOD.fb.solveHint, 'no');
+      };
+      // when no tool was used, ask how (self-report is kept apart from observed method)
+      function askHow(ev) {
+        var row = el('div', { 'class': 'g23-choices' }), opts = MOD.howOptions || ['I split tens and ones', 'I counted on', 'I made a ten', 'I just knew it'];
+        feedback(c, MOD.fb.howAsk, 'yes');
+        opts.forEach(function (o) { row.appendChild(el('button', { type: 'button', 'class': 'g23-choice', text: o, onclick: function () { [].forEach.call(row.children, function (b) { b.disabled = true; }); this.classList.add('picked'); record(c, c.tries === 1, Object.assign(ev, { reported: o })); ready(c, MOD.fb.howThanks, 'yes'); } })); });
+        c.body.appendChild(row);
+      }
+    },
+
+    // the student completes each note by choosing the missing word
     mynotes: function (c) {
-      var ul = el('ol', { 'class': 'g23-notes' });
-      Object.keys(P.notes).forEach(function (k) { ul.appendChild(el('li', { html: P.notes[k] })); });
-      c.body.appendChild(ul); c.next.hidden = false;
+      var ol = el('ol', { 'class': 'g23-note-fill' }), left = 0;
+      Object.keys(P.notes).forEach(function (k) {
+        var tpl = P.notes[k], m = tpl.match(/\[([^\]]+)\]/), li = el('li');
+        if (!m) { li.innerHTML = tpl; ol.appendChild(li); return; }
+        var opts = m[1].split('|'), right = opts[0], shuffled = opts.slice().sort(function (a, b) { return (G.key(a + k) > G.key(b + k)) ? 1 : -1; });
+        var parts = tpl.split(m[0]); left++;
+        li.appendChild(el('span', { html: parts[0] })); var slot = el('span', { 'class': 'g23-blank', html: '&nbsp;' }); li.appendChild(slot); li.appendChild(el('span', { html: parts[1] }));
+        var chips = el('span', { 'class': 'g23-chips' }, shuffled.map(function (o) {
+          return el('button', { type: 'button', 'class': 'g23-chip', text: o, onclick: function () {
+            if (o !== right) { this.classList.add('wrong'); this.disabled = true; c.hints++; return feedback(c, MOD.fb.noteTry, 'no'); }
+            slot.className = 'g23-filled'; slot.textContent = o; chips.remove(); left--;
+            if (!left) { record(c, true); ready(c, MOD.fb.notesDone, 'yes'); } else { c.fb.textContent = ''; }
+          } });
+        }));
+        li.appendChild(el('div', {}, [chips])); ol.appendChild(li);
+      });
+      c.body.appendChild(ol); if (!left) c.next.hidden = false;
     }
   };
   function pickRight() { var r = MOD.fb.right; return r[Math.floor(Math.random() * r.length)]; }
-  // what is wrong with a build, in place-value words (the module supplies the lines)
   function diagnose(st, t) {
     var F = MOD.fb;
     if (st.o === t.h && st.h === t.o && st.t === t.t && t.h !== t.o) return F.reversed;
@@ -231,41 +424,38 @@
     return null;
   }
 
-  /* ---------- the end: what I can do ---------- */
-  function finish() { P.done = 1; save(); summary(); }
-  function evidence() {
-    var rows = { visual: [], guided: [], independent: [], transfer: [] };
-    Object.keys(P.ev).forEach(function (k) { var e = P.ev[k]; if (rows[e.ev]) rows[e.ev].push(e); });
-    function status(list, rule) { if (!list.length) return null; return rule(list); }
-    return {
-      visual: status(rows.visual, function (l) { return l.filter(function (e) { return e.ok || !e.shown; }).length >= Math.ceil(l.length * 0.75); }),
-      guided: status(rows.guided, function (l) { return l.every(function (e) { return !e.shown; }); }),
-      independent: status(rows.independent, function (l) { return l.filter(function (e) { return e.ok && !e.peeks; }).length >= Math.max(1, l.length - 1); }),
-      transfer: status(rows.transfer, function (l) { return l.every(function (e) { return e.ok; }); }),
-      rows: rows
-    };
+  /* ---------- the end ---------- */
+  function finish() {
+    P.done = 1; P.finishedAt = Date.now(); save();
+    var r = R();
+    if (MODE === 'retain') { var l = Object.keys(P.ev).map(function (k) { return P.ev[k]; }); r.done = Date.now(); r.right = l.filter(function (e) { return e.ok && !e.peeks; }).length; r.of = l.length; setR(r); }
+    else if (!r.due && !P.timeUp && MODE !== 'assess') { r.due = Date.now() + 7 * 864e5; setR(r); }
+    summary();
   }
-  G.evidence = function () { return evidence(); };
+  G.evidence = function () { return G23Evidence.compute(MOD, ST.sessions(sid(), MOD.id), R()); };
+  var DIMS = [['supported', '🤝 With support', 'I can do it with the blocks, the chart or a hint.'], ['independent', '⭐ On my own', 'I can do new questions without help.'], ['flexible', '🔀 More than one way', 'I can find or use different ways.'], ['transferable', '🌍 Somewhere new', 'I can use it in a new kind of problem.'], ['retained', '🔁 I remember it', 'I can still do it a week later.']];
   function summary() {
-    P.pi = MOD.parts.length; paintJourney(); stage.innerHTML = '';
-    var E = evidence(), card = el('section', { 'class': 'g23-card g23-summary' });
-    card.appendChild(el('div', { 'class': 'g23-big', text: '🎉' }));
-    card.appendChild(el('h2', { text: 'You finished ' + MOD.title + '!' }));
-    var L = [['visual', 'With pictures', 'I can do it when I can see the blocks and the numbers.'], ['guided', 'With a little help', 'I can do it with hints.'], ['independent', 'On my own', 'I can do it without the picture.'], ['transfer', 'In a new place', 'I can use it in a new story.']];
-    var list = el('ul', { 'class': 'g23-ev' });
-    L.forEach(function (r) {
-      var s = E[r[0]], l = E.rows[r[0]], okN = l.filter(function (e) { return e.ok; }).length;
-      list.appendChild(el('li', { 'class': s ? 'yes' : s === false ? 'notyet' : 'none' }, [el('b', { text: (s ? '✅ ' : s === false ? '🌱 ' : '· ') + r[1] }), el('span', { text: s ? r[2] : s === false ? 'Not yet. Keep practising.' : '' }), el('small', { text: l.length ? okN + ' of ' + l.length + ' right the first time' + (l.some(function (e) { return e.peeks; }) ? ' · asked for the picture' : '') + (l.some(function (e) { return e.hints; }) ? ' · used hints' : '') : '' })]));
+    P.pi = LIST.length; paintJourney(); stage.innerHTML = '';
+    var E = G.evidence(), card = el('section', { 'class': 'g23-card g23-summary' });
+    card.appendChild(el('div', { 'class': 'g23-big', text: P.timeUp ? '⏱' : MODE === 'retain' ? '🔁' : '🎉' }));
+    card.appendChild(el('h2', { text: P.timeUp ? 'Time is up for today!' : MODE === 'retain' ? 'Check-back done!' : 'You finished ' + MOD.title + '!' }));
+    card.appendChild(el('div', { 'class': 'g23-status s-' + E.category.key }, [el('span', { text: P.timeUp ? 'Saved. You can carry on next time.' : 'Session complete ✓' }), el('b', { text: E.category.label }), el('small', { text: 'Finishing or running out of time does not decide this. Only the work you did on your own does.' })]));
+    var dl = el('ul', { 'class': 'g23-dims' });
+    DIMS.forEach(function (d) {
+      var v = E.dims[d[0]], st = v.status, icon = { demonstrated: '✅', developing: '🌱', notyet: '🌱', insufficient: '🔎', due: '📅', unassessed: '·' }[st];
+      var note = st === 'due' ? 'Check-back on ' + new Date(v.due).toLocaleDateString() : v.n ? v.right + ' of ' + v.n + (st === 'insufficient' ? ', need a little more evidence' : '') : 'Not checked yet';
+      dl.appendChild(el('li', { 'class': 'd-' + st }, [el('div', { 'class': 'g23-dimtop' }, [el('b', { text: d[1] }), el('span', { text: icon + ' ' + G23Evidence.label(st) })]), el('small', { text: d[2] + ' · ' + note })]));
     });
-    card.appendChild(list);
-    var ul = el('ol', { 'class': 'g23-notes' }); Object.keys(P.notes).forEach(function (k) { ul.appendChild(el('li', { html: P.notes[k] })); });
-    card.appendChild(el('h3', { text: '📝 My notes' })); card.appendChild(ul);
-    card.appendChild(el('div', { 'class': 'g23-nextrow' }, [el('button', { type: 'button', 'class': 'g23-next', text: '🖨 Print', onclick: function () { window.print(); } })]));
+    card.appendChild(dl);
+    var cl = E.claims.filter(function (x) { return x.status !== 'unassessed'; });
+    if (cl.length) { card.appendChild(el('h3', { text: 'What I showed' })); card.appendChild(el('ul', { 'class': 'g23-claims' }, cl.map(function (x) { return el('li', { 'class': 'c-' + x.status }, [el('span', { text: { demonstrated: '✅', developing: '🌱', notyet: '🌱' }[x.status] }), ' ' + x.text]); }))); }
+    if (Object.keys(P.notes).length) { card.appendChild(el('h3', { text: '📝 My notes' })); card.appendChild(el('ol', { 'class': 'g23-notes' }, Object.keys(P.notes).map(function (k) { return el('li', { html: P.notes[k].replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>') }); }))); }
+    card.appendChild(el('div', { 'class': 'g23-nextrow' }, [el('a', { 'class': 'g23-next', href: 'g23.html', text: 'Back to my work' })]));
     stage.appendChild(card);
-    say(MOD.fb.finished);
+    say(P.timeUp ? (MOD.fb.timeUp || MOD.fb.finished) : MOD.fb.finished);
   }
 
-  // test hooks: the current screen and its builder
   G.cur = function () { return CUR; };
   G.state = function () { return P; };
+  G.mode = function () { return MODE; };
 })();
