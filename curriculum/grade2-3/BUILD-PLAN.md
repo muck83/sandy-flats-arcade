@@ -69,7 +69,9 @@ How to build the rest of the continuum with several agents working in parallel. 
 - **C5, then `as-equal`:** the equal sign as balance; mathematical stories with unknowns.
 - **C4, then `as-stories` and `md-twostep`:** one-step and two-step word problems within 1,000, including writing a story for an equation (a choose or build-a-bar-model task, never free typing).
 
-### Wave 2: Grade 3 Unit 3, relating multiplication to division (needed by 24 January)
+### Wave 2: Grade 3 Unit 3, relating multiplication to division (needed by 24 January) — BUILT December 2026
+All eight modules, C1 (arrays and groups) and C4 (bar model) are built, validated, narrated and walked in all four modes with no scrolling. Still open: map them to weeks once the Grade 3 team shares the Unit 3 lesson list, and add a "more than one way" item to each.
+
 - **C1 first.**
 - **Then, in order of the prerequisite chain:**
   1. `md-groups` (equal groups and arrays)

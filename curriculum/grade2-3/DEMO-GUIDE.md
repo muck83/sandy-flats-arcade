@@ -59,12 +59,12 @@ To start over, choose **Reset demo data** on the teacher page.
 - **Real accounts and central records.** The demo store (`g23/store.js`) has the same functions a pilot backend would need (Apps Script and a school-owned Sheet).
 - **The knowledge network across all skills.** Prerequisite links exist in the curriculum map, but evidence does not yet flow between modules.
 - **Inferring strategies beyond tool patterns.** Deliberately left out: the engine asks the student instead.
-- **More modules.** Three are built:
-  - place value (Grade 2)
-  - two-digit addition (Grade 2)
-  - subtracting within 1,000 (Grade 3, for Unit 2 now)
+- **More modules.** Twelve are built:
+  - Grade 2: place value, two-digit addition
+  - Grade 3 Unit 2: subtracting within 1,000; kilograms and litres
+  - Grade 3 Unit 3 (Wave 2): equal groups and arrays, sharing and grouping, multiplication and division as partners, properties, fact strategies, multiplying by tens, multiplication and division stories (bar model), patterns in tables
 
-  Next for Grade 3 Unit 2: kilograms and litres (`me-mass-volume`). Then Units 3 and 4, once the team shares lesson topics.
+  Next: Wave 1 tools for Unit 2 (vertical number line, balance equations) and Wave 3 (fractions, Unit 4). See BUILD-PLAN.md.
 
 ## Subtracting within 1,000 (built for AISR Grade 3, Unit 2)
 

@@ -11,5 +11,7 @@ window.G23_BUILT = [
   { id: 'md-related', title: 'Multiplication and division are partners', strand: 'Multiplication and division', grade: '3', standard: '3.OA.6', icon: '🔁', next: 'md-properties' },
   { id: 'md-properties', title: 'Shortcuts that always work', strand: 'Multiplication and division', grade: '3', standard: '3.OA.5', icon: '🔀', next: 'md-facts' },
   { id: 'md-facts', title: 'Times tables through strategies', strand: 'Multiplication and division', grade: '3', standard: '3.OA.7', icon: '✖️', next: 'md-tens' },
-  { id: 'md-tens', title: 'Multiplying by tens', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3', icon: '🔟' }
+  { id: 'md-tens', title: 'Multiplying by tens', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3', icon: '🔟', next: 'md-stories' },
+  { id: 'md-stories', title: 'Multiplication and division stories', strand: 'Multiplication and division', grade: '3', standard: '3.OA.3', icon: '🎟️', next: 'md-patterns' },
+  { id: 'md-patterns', title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' }
 ];
