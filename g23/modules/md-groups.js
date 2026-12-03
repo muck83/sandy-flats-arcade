@@ -16,8 +16,8 @@
   // the spoken form of a caption: numbers in words, signs read aloud, a lone ? read as "what number"
   function spoken(cap) {
     return cap.replace(/ma'amoul/g, 'ma-MOOL').replace(/\b(\d+)s\b/g, function (m, n) { return PL[n] || words(+n) + 's'; })
-      .replace(/(^|\s)\?(?=\s|$)/g, '$1what number').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/−/g, ' minus ')
-      .replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim();
+      .replace(/\b(\d+)([A-Z])\b/g, '$1 $2').replace(/(^|\s)\?(?=\s*$)/, '$1what number?').replace(/(^|\s)\?(?=\s|$)/g, '$1what number').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/−/g, ' minus ')
+      .replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').trim().replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
   }
   function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
   // still pictures (the module also loads on pages without the C1 component, so fall back to nothing there)
@@ -264,7 +264,7 @@
         { kind: 'choose', predict: true, fig: { html: grp(3, 4) }, say: T('Faisal says 3 groups of 4 makes 7, ~ because 3 + 4 = 7. ~~ What do you think?'),
           choices: ['7', '12', '34'], after: T('Let\'s make the groups and see.') },
         { kind: 'tool', tool: 'groups', cfg: { mode: 'group', total: 20, size: 4 }, check: function (st) { return st.groups === 3 && st.size === 4; }, example: { size: 4, groups: 3 },
-          say: T('Make 3 groups of 4. ~ Then check.'), diag: function (st) { return st.groups > 3 ? S('That is too many groups. ~ Undo one.') : S('Make another group of 4.'); },
+          say: T('Make 3 groups of 4. ~ Then check.'), diag: function (st) { return st.groups > 3 ? S('That is too many groups. ~ Undo one.') : S('Make another group of four.'); },
           done: T('3 groups of 4 is 4 + 4 + 4 = 12. ~ Not 7!') },
         { kind: 'choose', ev: 'visual', claim: 'equal-groups', say: T('Always, sometimes, or never? ~ In a multiplication, ~ every group has the same number.'),
           choices: ['Always', 'Sometimes', 'Never'], ans: 0, hint: T('Think of 3 × 4: ~ 3 groups of 4.'), right: T('Always! ~ Multiplication is about equal groups.'), note: 'Multiplication needs [equal|different|big] groups.' }
@@ -273,7 +273,7 @@
       /* 4. notes: counters to arrays to symbols; the student completes the notes */
       { key: 'notes', ev: 'visual', screens: [
         { kind: 'talk', ev: null, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">➡️</span><b>row</b><small>صف · goes across</small></div><div><span class="pv-ico">⬇️</span><b>column</b><small>عمود · goes down</small></div><div><span class="pv-ico">✖️</span><b>×</b><small>ضرب · times, groups of</small></div></div>' },
-          say: T('An array has rows across ~ and columns down. ~ The sign × means groups of. ~ We say times.'), note: 'Rows go across and columns go [down|across|around].' },
+          say: T('An array has rows across ~ and columns down. ~ The sign × means groups of. ~ We say times.', 'An array has rows across ~ and columns down. ~ This sign means groups of. ~ We read it as times.'), note: 'Rows go across and columns go [down|across|around].' },
         { kind: 'tool', tool: 'array', claim: 'array', cfg: { rows: 0, cols: 0, readout: 'live' }, check: function (st) { return st.rows === 4 && st.cols === 5; }, example: { rows: 4, cols: 5 },
           say: T('Build 4 rows of 5.'), diag: function (st) { return st.rows !== 4 ? S('Check the rows: ~ they go across.') : S('Check how many in each row.'); },
           done: T('4 rows of 5. ~ 5 + 5 + 5 + 5 = 20. ~ We write 4 × 5 = 20.'), note: 'An array has [equal|different|empty] rows.' },

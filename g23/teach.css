@@ -68,7 +68,8 @@
 /* ===== teacher dashboard shell (g23-teach.html, g23/dash.js) ===== */
 body.td{font-size:15px;line-height:1.5;background:var(--bg)}
 .td-skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;border-radius:8px;z-index:100}.td-skip:focus{left:8px}
-.td-shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+.td-shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--nav) 224px,transparent 224px)}
+body.td-proj .td-shell{background:none}
 .td-side{background:var(--nav);color:#E6EDF3;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 .td-brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
 .td-brand b{display:block;color:#fff;font-size:16px;line-height:1.2}.td-brand small{color:#A9BCCD;font-size:12.5px}
@@ -298,6 +299,8 @@ body.td .tl-assign,body.td .tl-go{min-height:40px;font-size:15px;border-radius:1
 body.td .tl-panel{font-size:15px;border-width:1.5px}
 body.td .tl-times button,body.td .tl-sel{min-height:40px;font-size:14.5px;border-width:1.5px}
 body.td .tl-studs label{font-size:14px;border-width:1.5px}
-@media (max-width:860px){.td-shell{grid-template-columns:1fr}.td-side{position:static;height:auto}.td-nav{flex-direction:row;flex-wrap:wrap}.td-main{padding:18px 16px}.td-stats,.td-grp3{grid-template-columns:1fr}.td-barrow{grid-template-columns:1fr}}
+@media (max-width:860px){.td-shell{grid-template-columns:1fr;background:none}.td-side{position:static;height:auto}.td-nav{flex-direction:row;flex-wrap:wrap}.td-main{padding:18px 16px}.td-stats,.td-grp3{grid-template-columns:1fr}.td-barrow{grid-template-columns:1fr}}
 .td-legrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:-2px 0 12px}.td-legrow .td-legend{margin:0}
 .td-matrix .td-cell{padding:3px 7px}
+.td-ovr-row{border-top:1px solid #F0EDE5;padding-top:12px}
+.td-table td:first-child{white-space:nowrap}

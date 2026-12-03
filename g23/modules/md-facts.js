@@ -12,7 +12,7 @@
   var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
   function words(n) { var h = Math.floor(n / 100), r = n % 100, out = []; if (h) out.push(NUM[h] + ' hundred'); if (r) out.push(r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : '')); return out.join(' ') || 'zero'; }
-  function sp(c) { return c.replace(/=\s*\?/g, ' equals what?').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ').replace(/\d+/g, function (m) { return words(+m); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1'); }
+  function sp(c) { return c.replace(/=\s*\?/g, ' equals what?').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ').replace(/\d+/g, function (m) { return words(+m); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').replace(/(^|[.!?] +(?:~+ +)?)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function Q(c, s) { var t = s || sp(c); return t === c ? S(c) : S(c, t); }
   function X(a, b) { return a + ' × ' + b; }
   function rep(a, b) { var l = [b]; for (var i = 1; i < a; i++) l.push('+', b); return l; } // a groups of b, for the validator
@@ -166,7 +166,7 @@
         { kind: 'choose', claim: 'doubles', fig: { html: eq('2 × 9 = 18') }, say: Q('2 × 9 is 18. ~ What is 4 × 9?'), choices: ['36', '20', '27'], ans: 0,
           hint: Q('4 is double 2. ~ Double 18.'), right: Q('Yes! ~ Double 18 is 36.'), note: '4 × is double 2 ×, and 8 × is double [4 ×|5 ×|2 ×].' },
         { kind: 'tool', tool: 'groups', claim: 'divide', cfg: { mode: 'share', total: 24, plates: 4, readout: 'live' }, check: shared(24, 4), example: shareEx(24, 4), diag: shareDiagFn,
-          say: Q('Share 24 juice boxes ~ onto 4 tables.'), done: Q('6 on each table. ~ 24 ÷ 4 = 6, ~ because 4 × 6 = 24.'),
+          say: Q('Share 24 juice boxes ~ onto 4 plates.'), done: Q('6 on each plate. ~ 24 ÷ 4 = 6, ~ because 4 × 6 = 24.'),
           note: 'To divide, think of the [times fact|plus fact|biggest number].' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },

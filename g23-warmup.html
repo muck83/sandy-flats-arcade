@@ -41,6 +41,7 @@ function show() {
     '<h3>Launch</h3><p>' + esc(W.launch) + '</p><div class="t-only"><h3>Moves</h3><ol>' + W.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
     '<h3>Talk</h3><ul>' + W.talk.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div></div>';
   document.getElementById('demo').appendChild(G23BT(Object.assign({ chart: true }, W.demo)).node);
+  if (q.get('proj')) { document.body.classList.add('projector'); document.getElementById('proj').textContent = '👩‍🏫 Teacher view'; }
   document.getElementById('proj').onclick = function () { document.body.classList.toggle('projector'); this.textContent = document.body.classList.contains('projector') ? '👩‍🏫 Teacher view' : '🖥 Projector view'; };
 })();
 }

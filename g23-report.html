@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
 <link rel="stylesheet" href="g23/g23.css?v=20261204d">
-<link rel="stylesheet" href="g23/teach.css?v=20261204d">
+<link rel="stylesheet" href="g23/teach.css?v=20261205a">
 <style>.g23-wrap{max-width:1280px}.rp-table td:nth-child(9){min-width:170px}</style>
 </head><body>
 <div class="g23-wrap">
@@ -13,14 +13,14 @@
   <div id="app"></div>
 </div>
 <script src="g23/catalog.js?v=20261204d"></script>
-<script src="g23/store.js?v=20261204d"></script>
-<script src="g23/seed.js?v=20261204d"></script>
-<script src="g23/evidence.js?v=20261204d"></script>
+<script src="g23/store.js?v=20261205a"></script>
+<script src="g23/seed.js?v=20261205a"></script>
+<script src="g23/evidence.js?v=20261205a"></script>
 <script src="g23/warmups.js?v=20261204d"></script>
 <script src="g23/base-ten.js?v=20261204d"></script>
 <script src="g23/measure.js?v=20261204d"></script>
 <script src="g23/engine.js?v=20261204d"></script>
-<script src="g23/replay.js?v=20261204d"></script>
+<script src="g23/replay.js?v=20261205a"></script>
 <script>
 /* The teacher report: decisions before data. Leads with the next teaching move (a warm-up for a shared need, a follow-up
    for the students who need it, an extension for secure students), then the learning needs with their evidence,
@@ -119,6 +119,7 @@
     var cl = E.claims.filter(function (c) { return c.status !== 'unassessed'; });
     box.appendChild(el('b', { text: 'Claims (observed)' }));
     box.appendChild(el('ul', { 'class': 'rp-claims' }, cl.length ? cl.map(function (c) { return el('li', { text: { demonstrated: '✅ ', developing: '🌱 ', notyet: '· ' }[c.status] + c.text + ' · ' + G23Evidence.label(c.status) + ' (' + c.independent + ' independent of ' + c.observed + ' tasks)' }); }) : [el('li', { text: 'Not enough evidence yet.' })]));
+    box.appendChild(el('p', {}, [el('a', { href: 'g23-teach.html#evidence/' + r.st.sid + '/' + MOD.id, text: 'Open in the teacher dashboard (probe question, confirm or reject, notes) →' })]));
     box.appendChild(el('b', { text: 'Work, in order' }));
     var ul = el('ul', { 'class': 'rp-claims' });
     E.records.forEach(function (e) {

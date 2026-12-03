@@ -4,7 +4,17 @@ A working demo of the Revised Product Vision and the Teacher Assignment Workflow
 
 ## Five-minute tour
 
-1. **Teacher: see a report.** Open `g23-teach.html`, choose **Reports**, then the sample assignment.
+0. **Teacher dashboard.** Open `g23-teach.html`. The left sidebar has:
+   - **Today:** recommended actions, each with its reason and evidence; Dismiss or Snooze.
+   - **Classes:** the understanding matrix of students × claims. Select cells or a column, then **Assign selected**.
+   - **Curriculum:** the skill library and assign panel.
+   - **Live:** activity, not mastery. Needs attention, temporary groups, projector mode hides names.
+   - **Evidence:** a student × skill page with the probe question and **Confirm after probe / Reject inference / Add teacher note**, with an audit trail.
+   - **Assessments:** concept bars and targeted repair.
+   - **Teaching Studio:** starter, groups, resources. "Mark as taught" never changes mastery.
+
+   There are two demo classes: **DEMO2** (Grade 2) and **DEMO3** (Grade 3, with subtraction and measurement data).
+1. **Teacher: see a report.** Choose **Reports**, then the sample assignment.
    - It leads with the decision: a 5-minute warm-up ("How many hundreds hide in 14 tens?") for the 2 students whose follow-up answers point to the same regrouping gap.
    - It offers a one-click 8-minute follow-up for those 2 students, and an extension for the 3 secure students.
    - Below that are the learning needs with what each student actually did, and every student's evidence, with independent work kept apart from supported work.
@@ -22,6 +32,8 @@ A working demo of the Revised Product Vision and the Teacher Assignment Workflow
    - Instead of a lesson, you get a follow-up question that tests the likely cause.
    - Then you get a short lesson chosen from your answer, then a fresh question.
 5. **Back to the report** to see the new student's evidence and needs.
+
+Lessons fit a laptop window without scrolling: the picture sits beside the question and the card shrinks to fit.
 
 To start over, choose **Reset demo data** on the teacher page.
 

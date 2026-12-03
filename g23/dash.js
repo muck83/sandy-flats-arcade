@@ -363,8 +363,8 @@
         (x.inferred ? '<p class="td-sub">Original inference: <b>' + esc(MISS[x.inferred] || x.inferred) + '</b> · teacher ' + (x.teacher.type === 'reject' ? 'rejected' : 'confirmed') + ' it ' + when(x.teacher.at) + (x.teacher.type === 'reject' ? '. It no longer counts as a need.' : '.') + '</p>' : '') +
         '<div class="td-misc-grid"><div><h4>Evidence summary</h4><ul class="td-evl">' + (x.evidence.length ? x.evidence.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') : '<li>No details recorded.</li>') + '</ul></div>' +
         '<div><h4>Suggested probe question</h4>' + (pr ? '<p class="td-probe">“' + esc(cap(pr.screen.say)) + '”</p>' + (pr.screen.choices ? '<ul class="td-choices">' + pr.screen.choices.map(function (c, i) { return '<li>' + (i === pr.screen.ans ? '<b>✓ ' + esc(c) + '</b> <small>(expected)</small>' : (pr.confirm || []).indexOf(i) >= 0 ? esc(c) + ' <small>(supports the inference)</small>' : esc(c)) + '</li>'; }).join('') + '</ul>' : '') : '<p class="td-sub">No prepared probe. Ask the student to explain their answer out loud, with blocks if they help.</p>') + '</div></div>' +
-        '<h4>Next step</h4><p>' + nextStep(x, W, E) + '</p>' +
-        '<div class="td-actrow">' + (W ? '<a class="td-btn sm ghost" href="g23-warmup.html?w=' + encodeURIComponent(x.warmup) + '&m=' + m + '&n=1">▶ Warm-up: ' + esc(W.title) + '</a>' : '') + '<span class="td-spacer"></span>' +
+        '<h4>Next step</h4><p>' + nextStep(x, W, E) + (W ? ' <a class="td-linkbtn" href="g23-warmup.html?w=' + encodeURIComponent(x.warmup) + '&m=' + m + '&n=1">▶ Open the warm-up</a>' : '') + '</p>' +
+        '<div class="td-actrow td-ovr-row">' +
         '<button type="button" class="td-btn sm primary" data-ovr="confirm">✔ Confirm after probe</button><button type="button" class="td-btn sm ghost" data-ovr="reject">✕ Reject inference</button><button type="button" class="td-btn sm ghost" data-ovr="note">✎ Add teacher note</button></div>' +
         '<div class="td-ovr-form" hidden><label>Note (optional for confirm or reject)<textarea rows="2" placeholder="e.g. Asked the probe at my table; she said 12 tens is 120."></textarea></label><div class="td-actrow"><button type="button" class="td-btn sm primary" data-save>Save</button><button type="button" class="td-linkbtn" data-cancel>Cancel</button></div></div></article>';
     });
@@ -488,7 +488,8 @@
     var rows = studsOf(a).map(function (st) { return { st: st, E: evid(st.sid, a.module, a) }; }), took = rows.filter(function (r) { return r.E.started; });
     var claims = Object.keys(MOD.claims || {});
     var per = claims.map(function (id) { var c = { secure: [], dev: [], support: [], na: [] }; rows.forEach(function (r) { c[r.E.started ? cellOf(r.E, id) : 'na'].push(r.st); }); return { id: id, text: MOD.claims[id], c: c }; });
-    var gap = took.filter(function (r) { return claims.some(function (id) { var k = cellOf(r.E, id); return k === 'support' || k === 'dev'; }); }).map(function (r) { return r.st; });
+    // a gap: support on any claim, or developing once there is enough independent work to judge (not just a slow start)
+    var gap = took.filter(function (r) { var enough = r.E.records.filter(strictRec).length >= 3; return claims.some(function (id) { var k = cellOf(r.E, id); return k === 'support' || (k === 'dev' && enough); }); }).map(function (r) { return r.st; });
     h += '<section class="td-panel"><div class="td-panel-h"><h2>Concept evidence by claim</h2><span class="td-sub">' + took.length + ' of ' + rows.length + ' students have answers · ' + esc(C.name) + '</span></div>' +
       '<div class="td-legend">' + ['secure', 'dev', 'support', 'na'].map(function (k) { return cellHtml(k); }).join('') + '</div>' +
       '<div class="td-bars">' + per.map(function (p, i) {
@@ -533,7 +534,7 @@
       }).join('') + '</div>' + (grp.none.length ? '<p class="td-sub">Not yet assessed: ' + esc(names(grp.none.map(function (r) { return r.st; }))) + '.</p>' : '') + '</section>';
     h += '</div><div class="td-colside">';
     h += '<section class="td-panel"><div class="td-panel-h"><h2>Ready resources</h2></div><ul class="td-res">' +
-      (W ? '<li><a href="g23-warmup.html?w=' + encodeURIComponent(wkey) + '&m=' + m + '">📄 Warm-up page</a><small>Teacher notes, moves and talk prompts</small></li><li><a href="g23-warmup.html?w=' + encodeURIComponent(wkey) + '&m=' + m + '" target="_blank" rel="noopener">🖥 Projector demo</a><small>Opens in a new tab; choose Projector view there to hide teacher notes</small></li>' : '') +
+      (W ? '<li><a href="g23-warmup.html?w=' + encodeURIComponent(wkey) + '&m=' + m + '">📄 Warm-up page</a><small>Teacher notes, moves and talk prompts</small></li><li><a href="g23-warmup.html?w=' + encodeURIComponent(wkey) + '&m=' + m + '&proj=1" target="_blank" rel="noopener">🖥 Projector demo</a><small>Opens in a new tab with teacher notes hidden</small></li>' : '') +
       (asgM ? '<li><a href="g23-report.html?a=' + asgM.id + '">📊 Latest report</a><small>' + esc(asgM.title || asgM.module) + ' · ' + new Date(asgM.at).toLocaleDateString() + '</small></li>' : '<li class="td-sub">No report yet: this skill has not been assigned to ' + esc(C.name) + '.</li>') +
       '<li><a href="#class/' + C.code + '" data-mf="' + m + '">▦ Class matrix for this skill</a><small>Claim by claim</small></li></ul></section>';
     var tl = S.taught(C.code, m);
