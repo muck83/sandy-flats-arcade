@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missing Homework · Sandy Flats</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<style>
+/* Missing homework: for each lesson's homework game (hw.html, g31-g45 and g61-g75), the students who have not finished
+   all 5 levels. Same data and keys as Pathway Progress (op coPathway). ?co: co-teacher key, her classes only. ?demo: a pretend class. */
+.mhw{max-width:1180px}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+.panel h2{margin:0 0 6px;font:800 20px var(--ui)}
+.sub{color:var(--muted);margin:0 0 8px;font-size:15px;line-height:1.45}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.bar .lab{font:800 12px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:700 14px var(--ui);padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--marquee);color:#1B1A22;border-color:var(--marquee)}
+.inp{font:600 15px var(--ui);padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)}
+select.inp{padding:6px 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:800 26px var(--ui)}
+.kpi span{font-size:13px;color:var(--muted)}
+.hw{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px;break-inside:avoid}
+.hw.clear{border-color:#2f7a5a}
+.hwh{display:flex;justify-content:space-between;gap:10px 16px;align-items:baseline;flex-wrap:wrap}
+.hwh .n{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.hwh h3{margin:2px 0 0;font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
+.hwh .cnt{font:800 18px var(--ui)}
+.hwh .cnt small{font-weight:600;color:var(--muted);font-size:14px}
+.mh-meter{height:8px;border-radius:4px;background:#2E2A3D;overflow:hidden;margin-top:8px}
+.mh-meter i{display:block;height:100%;background:#3BFF8A}
+.mh-g{margin-top:12px}
+.mh-g .mh-gl{font:800 12px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mh-g.ns .mh-gl{color:#FF8E84}.mh-g.pt .mh-gl{color:#FFC94A}
+.mh-names{display:flex;flex-wrap:wrap;gap:6px}
+.mh-nm{font:700 14px var(--ui);padding:5px 10px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line)}
+.mh-g.ns .mh-nm{border-color:rgba(255,142,132,.5)}
+.mh-g.pt .mh-nm{border-color:rgba(255,201,74,.5)}
+.mh-nm small{color:var(--muted);font-weight:600;margin-left:4px}
+.mh-nm em{font-style:normal;font-family:var(--mono);font-size:12px;color:#FFC94A;margin-left:6px}
+.mh-cls{margin-top:8px}
+.mh-cls>b{display:block;font:700 13px var(--ui);color:var(--muted);margin:6px 0 4px}
+.mh-ok{color:#3BFF8A;font-weight:700;margin-top:10px}
+table.most{border-collapse:collapse;font-size:14px;margin-top:8px}
+table.most td{padding:5px 12px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.most td.c{font:700 14px var(--mono);color:#FF8E84;white-space:nowrap}
+.err{color:#FF8E84}
+@media print{body{background:#fff;color:#000}.noprint,.topbar{display:none!important}.panel,.hw,.kpi{border-color:#999;background:#fff;color:#000}.hwh h3{color:#000}.mh-nm{background:#fff;color:#000}}
+</style>
+</head><body>
+<div class="wrap mhw">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Missing Homework</h1><div class="chips" id="chips"></div></header>
+  <main id="body"><p class="muted">Loading…</p></main>
+</div>
+<script src="config.js"></script>
+<script src="sfa-kit.js"></script>
+<script src="sfa-pathway.js?v=20261201a"></script>
+<script>
+(function () {
+  'use strict';
+  var SFA = window.SFA, el = SFA.el, CFG = window.SFA_CONFIG || {}, PW = window.SFA_PW, body = document.getElementById('body'), chips = document.getElementById('chips');
+  var CO = /[?&]co\b/.test(location.search), DEMO = /[?&]demo\b/.test(location.search);
+
+  /* ---------- key: the same keys as Pathway Progress (co-teacher: sfa.cokey, main teacher: sfa.classkey) ---------- */
+  var KEY = CO ? 'sfa.cokey' : 'sfa.classkey';
+  var Key = {
+    get: function () { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
+    set: function (k, remember) { try { sessionStorage.setItem(KEY, k); if (remember) { var d = new Date(); d.setDate(d.getDate() + 30); localStorage.setItem(KEY, JSON.stringify({ k: k, until: d.getTime() })); } } catch (e) { } },
+    del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } }
+  };
+  function api(op) {
+    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ op: op, teacherKey: Key.get() }) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'error'); return j; });
+  }
+  function pref(k, d) { try { var v = localStorage.getItem('sfa.mhw.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function setPref(k, v) { try { localStorage.setItem('sfa.mhw.' + k, JSON.stringify(v)); } catch (e) { } }
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  function copyTxt(t, what) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast(what + ' copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
+
+  var S = { j: null, cls: pref('cls', ''), u: pref('u', 3), upto: pref('upto', {}), err: null, at: null };
+
+  /* ---------- homework levels per student per lesson, by the same rule as the pathway (finished = all 5 levels) ---------- */
+  function students(j) {
+    var lv = {};
+    (j.rows || []).forEach(function (x) { if (x.game !== PW.KEY) { var o = lv[x.sid] = lv[x.sid] || {}; o[x.game] = Math.max(o[x.game] || 0, x.n || 0); } });
+    return (j.roster || []).map(function (r) { return { sid: r.sid, name: nice(r.name), cls: r.cls || '', lv: lv[r.sid] || {} }; })
+      .sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || a.name.localeCompare(b.name); });
+  }
+  function levels(s, u, n) { return Math.min(s.lv[PW.gid(u, n)] || 0, PW.HW_LEVELS); }
+  // the last lesson anyone in these classes has started: a sensible default for "assigned so far"
+  function lastStarted(list, U) { var m = 0; U.L.forEach(function (_, i) { if (list.some(function (s) { return levels(s, U.u, i + 1) > 0; })) m = i + 1; }); return m || 1; }
+
+  /* ---------- screens ---------- */
+  function askKey(msg) {
+    var inp = el('input', { type: 'password', 'class': 'inp', style: 'width:22em;max-width:100%;font-family:var(--mono)', autocomplete: 'off', 'aria-label': 'Teacher key' });
+    var rem = el('input', { type: 'checkbox', id: 'remKey' });
+    var go = el('button', { type: 'button', 'class': 'btn primary', text: 'Open', onclick: function () { if (inp.value.trim()) { Key.set(inp.value.trim(), rem.checked); load(); } } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    body.innerHTML = '';
+    body.appendChild(el('div', { 'class': 'panel', style: 'max-width:640px' }, [
+      el('h2', { text: CO ? 'Your co-teacher key' : 'Teacher key' }),
+      el('p', { 'class': 'muted', text: msg || (CO ? 'The key from Mr. Crowell (the same one as your My Students page). You see only your classes.' : 'The same key as Class Results and Pathway Progress.') }),
+      el('div', { 'class': 'bar' }, [inp, go]),
+      el('label', { 'for': 'remKey', style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, [rem, 'Remember on this computer for 30 days']),
+      el('p', { 'class': 'muted', style: 'font-size:13px' }, ['Just looking? ', el('a', { href: '?demo' + (CO ? '&co' : ''), text: 'Open it with a pretend class' }), '.'])
+    ]));
+    inp.focus();
+  }
+
+  function render() {
+    body.innerHTML = ''; chips.innerHTML = '';
+    chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: '↻ Refresh', onclick: function () { load(); } }));
+    chips.appendChild(el('a', { 'class': 'btn small', href: 'pathway-teacher.html' + (CO ? '?co' : DEMO ? '?demo' : ''), text: 'Pathway Progress' }));
+    if (!DEMO) chips.appendChild(el('button', { type: 'button', 'class': 'btn small', text: 'Sign out', onclick: function () { Key.del(); S.j = null; askKey(); } }));
+    if (S.err) { body.appendChild(el('p', { 'class': 'err', text: S.err })); return; }
+    if (!S.j) return;
+
+    var all = students(S.j), classes = all.map(function (s) { return s.cls; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).sort();
+    if (S.cls && classes.indexOf(S.cls) < 0) S.cls = '';
+    var list = all.filter(function (s) { return !S.cls || s.cls === S.cls; }), U = PW.UNITS.filter(function (x) { return x.u === S.u; })[0];
+    var upto = Math.min(S.upto[S.u] || lastStarted(list, U), U.L.length);
+
+    var cseg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : (CO ? 'All my classes' : 'All classes'), onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }));
+    var useg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Unit' }, PW.UNITS.map(function (x) { return el('button', { type: 'button', 'aria-pressed': S.u === x.u ? 'true' : 'false', text: x.full, onclick: function () { S.u = x.u; setPref('u', x.u); render(); } }); }));
+    var sel = el('select', { 'class': 'inp', 'aria-label': 'Homework assigned so far' }, U.L.map(function (l, i) { var o = el('option', { value: String(i + 1), text: 'Lessons 1–' + (i + 1) + (i + 1 === 1 ? ' (Lesson 1 only)' : '') }); if (i + 1 === upto) o.selected = true; return o; }));
+    sel.onchange = function () { S.upto[S.u] = +sel.value; setPref('upto', S.upto); render(); };
+
+    // every lesson shown, newest first: who has not finished
+    var lessons = [], missingBy = {};
+    for (var n = upto; n >= 1; n--) {
+      var ns = [], pt = [];
+      list.forEach(function (s) { var v = levels(s, U.u, n); if (v === 0) ns.push(s); else if (v < PW.HW_LEVELS) pt.push({ s: s, v: v }); if (v < PW.HW_LEVELS) (missingBy[s.sid] = missingBy[s.sid] || { s: s, ls: [] }).ls.push(n); });
+      lessons.push({ n: n, title: U.L[n - 1][0], ns: ns, pt: pt });
+    }
+    var totalMissing = lessons.reduce(function (a, l) { return a + l.ns.length + l.pt.length; }, 0);
+    var allDone = list.filter(function (s) { return !missingBy[s.sid]; }).length;
+
+    body.appendChild(el('section', { 'class': 'panel' }, [
+      el('h2', { text: 'Who hasn’t finished the homework' + (CO ? ': your classes' : '') }),
+      el('p', { 'class': 'sub', text: 'One card per homework game, newest first. Finished means all ' + PW.HW_LEVELS + ' levels done. Results only arrive when a student plays signed in, so a student who played without signing in shows as not started.' }),
+      el('div', { 'class': 'bar noprint' }, [el('span', { 'class': 'lab', text: 'Class' }), cseg]),
+      el('div', { 'class': 'bar noprint' }, [el('span', { 'class': 'lab', text: 'Unit' }), useg]),
+      el('div', { 'class': 'bar noprint' }, [el('span', { 'class': 'lab', text: 'Assigned so far' }), sel]),
+      el('div', { 'class': 'kpis' }, [kpi(String(list.length), 'students' + (S.cls ? ' in class ' + S.cls : '')), kpi(String(upto), 'homework games shown'), kpi(String(totalMissing), 'unfinished homeworks in all'), kpi(allDone + ' of ' + list.length, 'students with every one finished')]),
+      el('div', { 'class': 'bar noprint' }, [
+        el('button', { type: 'button', 'class': 'btn small', text: '📋 Copy all lists', onclick: function () { copyTxt(lessons.map(function (l) { return lessonText(U, l); }).join('\n\n'), 'All lists'); } }),
+        el('button', { type: 'button', 'class': 'btn small', text: '⬇ CSV', onclick: function () { csv(U, lessons); } }),
+        el('button', { type: 'button', 'class': 'btn small', text: '🖨 Print', onclick: function () { window.print(); } }),
+        el('span', { 'class': 'muted', style: 'font-size:13px', text: S.at ? 'Updated ' + S.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '' })])
+    ]));
+    if (!list.length) { body.appendChild(el('p', { 'class': 'muted', text: 'No students yet.' })); return; }
+
+    lessons.forEach(function (l) {
+      var miss = l.ns.length + l.pt.length, done = list.length - miss, card = el('section', { 'class': 'hw' + (miss ? '' : ' clear') });
+      card.appendChild(el('div', { 'class': 'hwh' }, [
+        el('div', {}, [el('span', { 'class': 'n', text: 'Unit ' + U.u + ' · Lesson ' + l.n + ' homework' }), el('h3', { text: l.title })]),
+        el('div', { 'class': 'cnt' }, [String(miss), el('small', { text: ' of ' + list.length + ' not finished' })])]));
+      card.appendChild(el('div', { 'class': 'mh-meter', title: done + ' finished' }, [el('i', { style: 'width:' + Math.round(100 * done / list.length) + '%' })]));
+      if (!miss) card.appendChild(el('p', { 'class': 'mh-ok', text: '✓ Everyone has finished this one.' }));
+      if (l.ns.length) card.appendChild(group('ns', 'Not started (' + l.ns.length + ')', l.ns.map(function (s) { return { s: s }; })));
+      if (l.pt.length) card.appendChild(group('pt', 'Started, not finished (' + l.pt.length + ')', l.pt));
+      if (miss) card.appendChild(el('div', { 'class': 'bar noprint' }, [el('button', { type: 'button', 'class': 'btn small', text: '📋 Copy names', onclick: function () { copyTxt(lessonText(U, l), 'Lesson ' + l.n + ' list'); } })]));
+      body.appendChild(card);
+    });
+
+    // students missing the most, for follow-up
+    var most = Object.keys(missingBy).map(function (k) { return missingBy[k]; }).filter(function (m) { return m.ls.length >= 2; }).sort(function (a, b) { return b.ls.length - a.ls.length || a.s.name.localeCompare(b.s.name); });
+    if (most.length) body.appendChild(el('section', { 'class': 'panel' }, [el('h2', { text: 'Missing two or more' }), el('p', { 'class': 'sub', text: 'Students with the most unfinished homework in the lessons shown.' }),
+      el('table', { 'class': 'most' }, most.map(function (m) { return el('tr', {}, [el('td', { text: m.s.name + (S.cls ? '' : ' · ' + m.s.cls) }), el('td', { 'class': 'c', text: m.ls.length + ' missing' }), el('td', { 'class': 'muted', text: 'Lessons ' + m.ls.slice().sort(function (a, b) { return a - b; }).join(', ') })]); }))]));
+  }
+  function kpi(v, l) { return el('div', { 'class': 'kpi' }, [el('b', { text: v }), el('span', { text: l })]); }
+  // names, split by class when every class is showing
+  function group(kind, label, items) {
+    var g = el('div', { 'class': 'mh-g ' + kind }, [el('div', { 'class': 'mh-gl', text: label })]);
+    function chip(it) { return el('span', { 'class': 'mh-nm' }, [it.s.name].concat(it.v ? [el('em', { text: it.v + '/' + PW.HW_LEVELS })] : [])); }
+    if (S.cls) { g.appendChild(el('div', { 'class': 'mh-names' }, items.map(chip))); return g; }
+    var by = {}; items.forEach(function (it) { (by[it.s.cls] = by[it.s.cls] || []).push(it); });
+    Object.keys(by).sort().forEach(function (c) { g.appendChild(el('div', { 'class': 'mh-cls' }, [el('b', { text: 'Class ' + c }), el('div', { 'class': 'mh-names' }, by[c].map(chip))])); });
+    return g;
+  }
+  function lessonText(U, l) {
+    var t = 'Unit ' + U.u + ' Lesson ' + l.n + ' homework (' + l.title + ')' + (S.cls ? ', class ' + S.cls : '') + ': ' + (l.ns.length + l.pt.length) + ' not finished';
+    if (l.ns.length) t += '\nNot started: ' + l.ns.map(function (s) { return s.name + (S.cls ? '' : ' (' + s.cls + ')'); }).join(', ');
+    if (l.pt.length) t += '\nStarted, not finished: ' + l.pt.map(function (p) { return p.s.name + ' ' + p.v + '/' + PW.HW_LEVELS + (S.cls ? '' : ' (' + p.s.cls + ')'); }).join(', ');
+    return t;
+  }
+  function csv(U, lessons) {
+    var lines = [['Lesson', 'Homework', 'Student', 'Class', 'Status', 'Levels done']];
+    lessons.slice().reverse().forEach(function (l) {
+      l.ns.forEach(function (s) { lines.push(['U' + U.u + ' L' + l.n, l.title, s.name, s.cls, 'not started', 0]); });
+      l.pt.forEach(function (p) { lines.push(['U' + U.u + ' L' + l.n, l.title, p.s.name, p.s.cls, 'started', p.v + '/' + PW.HW_LEVELS]); });
+    });
+    var text = lines.map(function (r) { return r.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'missing-homework-u' + U.u + (S.cls ? '-' + S.cls : '') + '.csv' }); document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- a pretend class (nothing is read or saved) ---------- */
+  function demo() {
+    var R = (function () { var a = 11; return function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
+    var names = ['Haddad, Eli', 'Ito, Hana', 'Khan, Ava', 'Lopez, Ben', 'Mensah, Jun', 'Nguyen, Rosa', 'Novak, Leo', 'Okafor, Pia', 'Petrov, Ivan', 'Silva, Maya', 'Tan, Omar', 'Weber, Lena'];
+    var roster = names.map(function (n, i) { return { sid: 'd' + i, name: n, cls: i % 2 ? 'B' : 'A' }; }), rows = [];
+    roster.forEach(function (r) { for (var l = 1; l <= 5; l++) { var x = R(), hw = x < .62 ? 5 : x < .82 ? Math.ceil(R() * 4) : 0; if (hw) rows.push({ sid: r.sid, game: PW.gid(3, l), n: hw }); } });
+    return { ok: true, roster: roster, rows: rows };
+  }
+
+  function load() {
+    if (DEMO) { S.j = demo(); S.at = new Date(); S.err = null; render(); return; }
+    if (!CFG.endpoint) { body.textContent = 'Results saving isn\'t switched on for this copy of the arcade.'; return; }
+    if (!Key.get()) return askKey();
+    if (!S.j) body.innerHTML = '<p class="muted">Loading…</p>';
+    api('coPathway').then(function (j) { S.j = j; S.at = new Date(); S.err = null; render(); }, function (e) {
+      if (/teacher key/.test(e.message)) { Key.del(); askKey('That key didn\'t work. Check it and try again.'); return; }
+      S.err = /unknown op/i.test(e.message) ? 'The results script hasn\'t been updated for this page yet (it needs the newest Code.gs).' : 'Couldn\'t reach the results sheet. ' + e.message;
+      render();
+    });
+  }
+  load();
+})();
+</script>
+</body></html>
