@@ -9,12 +9,19 @@ This folder holds a conceptual maths course for Grades 2 and 3. Teachers can ass
 | `build_map.py` | Builds both files above. It checks that every prerequisite exists, that there are no loops, and that every IXL skill maps to exactly one module. Run `python3 curriculum/grade2-3/build_map.py`. |
 | `ixl_sections.py` | Maps each IXL catalog section and skill (by code only) to a module. |
 | `MANIPULATIVES.md` | **Step 2.** The 14 shared manipulative components and what each must do. |
+| `CONTEXT-AISR.md` | How the course is set in our context at the American International School of Riyadh: our learners, language support (including Arabic maths words), local contexts, the money, units and calendar decisions, and a review checklist. |
 
 ## Where we are in the development process
 
 1. **Curriculum map:** draft done. All 354 Grade 2 and 414 Grade 3 IXL skills are covered.
 2. **Shared manipulatives:** list and requirements done. Nothing is built yet.
-3. **Flagship modules:** proposed below. Not started.
+3. **Flagship modules:** the first one, `pv-bundle`, is built: `g23.html?m=pv-bundle`. Code is in `g23/`:
+   - `engine.js` runs the seven parts and records evidence.
+   - `base-ten.js` is the shared base-ten builder and number dials.
+   - `modules/pv-bundle.js` is the content.
+   - `audio/pv-bundle/` holds the narration (93 lines, ElevenLabs voice Bella, settings in `tools/voice.json`).
+
+   After editing any narrated line, run `python3 g23/tools/narrate.py pv-bundle`. It voices only new or changed lines and deletes unused clips. The other four flagships are not started.
 4. **Teacher review and student playtesting:** after step 3.
 5. **Revise the model, then large-scale production.**
 

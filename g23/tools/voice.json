@@ -1,0 +1,9 @@
+{
+  "voice_name": "Bella",
+  "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+  "model_id": "eleven_multilingual_v2",
+  "output_format": "mp3_44100_64",
+  "voice_settings": { "stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "use_speaker_boost": true, "speed": 0.9 },
+  "pauses": { "~": 0.6, "~~": 1.1 },
+  "guide": "An excellent elementary teacher sitting beside the student: warm, curious and encouraging; slightly slower than conversation; expressive, not a cartoon; natural pauses to think; clear pronunciation for English language learners."
+}

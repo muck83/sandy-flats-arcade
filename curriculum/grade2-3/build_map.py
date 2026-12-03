@@ -218,13 +218,60 @@ NEXT_G4 = {
  'da-lineplots': ['Grade 4: line plots with fractions'], 'da-graphs': ['Grade 4: interpret data'],
 }
 
+
+# AISR context (see CONTEXT-AISR.md): a local setting for the challenge or transfer question, with a wider-world partner
+CONTEXT = {
+ 'pv-bundle': 'Packing dates on a farm near Riyadh: boxes of 10, crates of 100; transfer to ma\'amoul in bags and boxes. Show Eastern Arabic digits as the same place-value system.',
+ 'pv-forms': 'Reading numbers on Riyadh street and building signs, and in Arabic and English side by side.',
+ 'pv-skip': 'Counting palm trees in rows of 5 and 10; Riyadh Metro carriages.',
+ 'pv-compare': 'Visitors to two Riyadh museums on one day; library books in two classes.',
+ 'pv-plus10': 'A water-bottle shop: 10 more in each pack, 100 more on each pallet.',
+ 'pv-odd-even': 'Pairing up for a class trip; shoes at the classroom door.',
+ 'pv-round': 'About how many people at a school sports day; Riyadh temperatures to the nearest ten.',
+ 'as-facts20': 'Dates on two plates; children on the school bus at two stops.',
+ 'as-within100': 'Points scored by two school teams; stamps collected for a class reward.',
+ 'as-many': 'Books read by four classes in a reading week.',
+ 'as-models1000': 'Visitors to the Boulevard over two evenings; bottles collected for recycling.',
+ 'as-algorithm': 'Riyadh Metro passengers at two stations; distances on a family road trip in kilometres.',
+ 'as-stories': 'A souq stall selling and restocking; children joining and leaving a club.',
+ 'as-equal': 'A market balance scale weighing dates on both sides.',
+ 'md-groups': 'Rows of palm trees; egg trays; courtyard floor tiles.',
+ 'md-share': 'Sharing ma\'amoul equally among guests; teams for a sports day.',
+ 'md-related': 'Seating guests in a majlis: rows and cushions.',
+ 'md-properties': 'Tiles in a courtyard split into two easy rectangles.',
+ 'md-facts': 'Packs of juice and water at a class party; wheels on desert buggies.',
+ 'md-tens': 'Boxes of 10 dates bought by 6 families.',
+ 'md-stories': 'Buying tickets for a family trip; packing camping (kashta) supplies.',
+ 'md-twostep': 'Planning a class picnic: food and money in two steps.',
+ 'md-patterns': 'Patterns in tile designs and in the hundred chart.',
+ 'md-area-model': 'Floor tiles for a classroom corner: 6 rows of 23.',
+ 'fr-shares': 'Sharing flatbread or a kabsa platter fairly.',
+ 'fr-unit': 'A date cake cut into equal slices; part of a class that walks to school.',
+ 'fr-line': 'How far along a walk to the Boulevard; a race track in the school field.',
+ 'fr-equiv': 'Two families sharing the same-sized cakes cut differently.',
+ 'fr-compare': 'Who ate more: a third or a quarter of the same pizza?',
+ 'me-length': 'Measuring date palms\' leaves, classroom objects; metre first, then inches and feet.',
+ 'me-length-stories': 'Ribbon for National Day decorations; a running track.',
+ 'me-time': 'The Sunday–Thursday school week; school bus times; Gregorian dates, with the Hijri calendar noted.',
+ 'me-elapsed': 'How long a school trip or a sports match lasts.',
+ 'me-money': 'Riyals and halalas at a souq first, then US coins as the standards require.',
+ 'me-mass-volume': 'A summer day in Riyadh near 45 °C (with °F); litres of water for a desert camp; dates weighed in kilograms.',
+ 'da-graphs': 'Class surveys: favourite fruit, how we travel to school, home languages.',
+ 'da-lineplots': 'Lengths of leaves or pencils measured in class.',
+ 'ge-shapes': 'Shapes in Riyadh architecture and geometric tile patterns (not religious objects).',
+ 'ge-area-tiles': 'Covering a courtyard or a mat with square tiles.',
+ 'ge-area-multiply': 'Area of a classroom carpet or a garden plot.',
+ 'ge-perimeter': 'Fencing a garden at school; a border around a poster.',
+ 'ge-lines-angles': 'Streets that meet and run side by side on a map of a neighbourhood.',
+ 'me-financial': 'Saving riyals in a savings jar towards a goal; spending at a school fair.',
+}
 mods = []
 ids = {m[0] for m in M}
 for (i, s, t, g, std, obj, pre, mis, man, cov, mins) in M:
     for p in pre: assert p in ids, (i, p)
     mods.append({'id': i, 'strand': s, 'title': t, 'grade': g, 'standards': std, 'objective': obj, 'prerequisites': pre,
                  'leadsTo': [], 'misconceptions': mis, 'manipulatives': man, 'coverage': cov,
-                 'referenceSkills': [], 'minutes': mins})
+                 'referenceSkills': [], 'minutes': mins, 'context': CONTEXT[i]})
 by = {m['id']: m for m in mods}
 for m in mods:
     for p in m['prerequisites']: by[p]['leadsTo'].append(m['id'])
@@ -283,6 +330,7 @@ L = ['# Grade 2–3 mathematics continuum: proposed curriculum map', '',
      f'**Coverage reference:** all {TOT2} Grade 2 and {TOT3} Grade 3 skills in the IXL catalogs map to exactly one module (checked by `build_map.py`; the mapping is in `ixl_sections.py`). '
      'IXL is a coverage reference, not a template: codes like `G3 OO.6` (Grade 3, section OO, skill 6) are listed so coverage can be checked, and no IXL wording, problems or images are used. '
      'Where the IXL Grade 3 catalog goes beyond Grade 3 standards (four- and five-digit numbers, facts to 12, two-digit by one-digit multiplication, lines and angles, lowest terms), the content sits in a module as an extension level or in a clearly marked extension module.', '',
+     '**Context:** every module is written for AISR students; see `CONTEXT-AISR.md` for how local contexts, language support and the US-curriculum decisions (money, units, calendar) are handled. Each module below has an AISR context line.', '',
      '## Summary', '', '| Strand | Modules | Grade 2 | Grade 3 | Both | Minutes |', '|---|---|---|---|---|---|']  # header kept
 for s, name in STRANDS.items():
     ms = [m for m in mods if m['strand'] == s]
@@ -306,6 +354,7 @@ for s, name in STRANDS.items():
               f"| **Common misconceptions** | {'<br>'.join('• ' + x for x in m['misconceptions'])} |",
               f"| **Manipulatives** | {', '.join(m['manipulatives'])} |",
               f"| **Must cover** | {'; '.join(m['coverage'])} |",
+              f"| **AISR context** | {m['context']} |",
               f"| **Reference skills** | {m['ixlCount']} IXL skills: {', '.join(m['referenceSkills'])} |",
               f"| **Estimated time** | {m['minutes']} min |", '']
 open(os.path.join(HERE, 'CURRICULUM-MAP.md'), 'w').write('\n'.join(L) + '\n')

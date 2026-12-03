@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 2–3 Maths · Sandy Flats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261203a">
+</head><body>
+<div class="g23-wrap">
+  <div class="g23-page-top"><a href="index.html">← Sandy Flats</a></div>
+  <div id="app"></div>
+</div>
+<script src="g23/base-ten.js?v=20261203a"></script>
+<script src="g23/engine.js?v=20261203a"></script>
+<script>
+// the module comes from ?m=<id> (default: the first flagship); modules live in g23/modules/<id>.js
+(function () {
+  var m = (new URLSearchParams(location.search).get('m') || 'pv-bundle').replace(/[^a-z0-9-]/g, '');
+  var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js?v=20261203a';
+  s.onload = function () { G23.start(document.getElementById('app'), m); };
+  s.onerror = function () { document.getElementById('app').textContent = 'That module is not built yet.'; };
+  document.body.appendChild(s);
+})();
+</script>
+</body></html>
