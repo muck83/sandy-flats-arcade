@@ -12,7 +12,7 @@
     return out.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
   }
   function right(e) { return e.ev === 'guided' || e.ev === 'visual' ? e.solved && !e.shown : e.ok && !e.peeks; }
-  function compute(MOD, sessions, retain) {
+  function compute(MOD, sessions, retain, overrides) {
     var R = records(sessions), r = retain || {};
     var sup = R.filter(function (e) { return e.ev === 'visual' || e.ev === 'guided'; });
     var ind = R.filter(function (e) { return e.ev === 'independent'; });
@@ -50,6 +50,10 @@
     var mis = {};
     sessions.forEach(function (p) { Object.keys(p.mis || {}).forEach(function (t) { var m = p.mis[t]; if (!mis[t] || (m.at || 0) > (mis[t].at || 0)) mis[t] = m; }); });
     var misList = Object.keys(mis).filter(function (t) { return t !== 'slip'; }).map(function (t) { var d = (MOD.misconceptions || {})[t] || {}; return { tag: t, label: d.label || t, status: mis[t].status, evidence: mis[t].evidence || [], foundational: !!d.foundational, warmup: d.warmup }; });
+    // teacher overrides (optional, from G23Store.overrides): the latest confirm or reject per tag wins. A rejected inference
+    // is no longer an open need; a confirmed one counts as likely and is marked confirmed by the teacher. The original
+    // inference is kept on the item (m.inferred) and in the store's audit trail.
+    applyOverrides(misList, overrides);
     // the teacher-facing category: Secure / Developing / Foundational gaps / Not yet assessed
     var open = misList.filter(function (m) { return m.status === 'likely' || m.status === 'possible'; });
     var category;
@@ -61,5 +65,18 @@
     var minutes = sessions.reduce(function (s, p) { return s + (p.active || 0); }, 0) / 60000;
     return { dims: dims, claims: claims, mis: misList, category: category, records: R, minutes: minutes, timeUp: sessions.some(function (p) { return p.timeUp; }), started: sessions.some(function (p) { return p.started; }) };
   }
-  window.G23Evidence = { compute: compute, label: function (s) { return LBL[s] || s; }, right: right };
+  function applyOverrides(misList, overrides) {
+    var last = {}, notes = {};
+    (overrides || []).forEach(function (o) { if (!o.tag) return; if (o.type === 'confirm' || o.type === 'reject') last[o.tag] = o; if (o.type === 'note') (notes[o.tag] = notes[o.tag] || []).push(o); });
+    misList.forEach(function (m) {
+      var o = last[m.tag]; m.notes = notes[m.tag] || [];
+      if (!o) return;
+      m.inferred = m.status; m.teacher = { type: o.type, by: o.by, at: o.at, note: o.note || '' };
+      if (o.type === 'reject') m.status = 'rejected';
+      else { m.status = 'likely'; m.confirmed = true; }
+    });
+    return misList;
+  }
+  LBL.rejected = 'Rejected by teacher'; LBL.confirmed = 'Confirmed by teacher';
+  window.G23Evidence = { applyOverrides: applyOverrides, compute: compute, label: function (s) { return LBL[s] || s; }, right: right };
 })();

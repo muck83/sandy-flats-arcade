@@ -1,4 +1,4 @@
-/* Simulated history for the demo class (DEMO2), so the teacher report has something to show before anyone plays.
+/* Simulated history for the demo classes (DEMO2, and DEMO3 below), so the teacher report has something to show before anyone plays.
    Every simulated student is marked sim:1 in g23/store.js and the report labels them "simulated". Noura and Faisal are
    left empty so a teacher can sign in as them and try the real thing. Invented data only. */
 (function () {
@@ -67,5 +67,118 @@
 
     // Mateo: started, two answers so far: not enough evidence for any claim
     S.saveP('d08', 'pv-bundle', 'adaptive', withAsg(session({ 'own.0.0.0': copy(good['own.0.0.0']), 'own.5.0.1': copy(good['own.5.0.1']) }, {}, { done: 0, pi: 0, si: 2, active: 4 * 60000 })));
+    if (window.G23SeedDemo3) window.G23SeedDemo3(S);
+  };
+
+  /* ---------- second demo class: DEMO3 "Grade 3 Demo" ----------
+     Subtracting within 1,000 (adaptive, three days ago) and Weight and capacity (assess, earlier today). Layla and Ethan are
+     left empty to try; Priya, Kofi, Hana, Lucas, Elena and Yusuf are simulated. Invented data only. */
+  function backdate(id, at) { var all = JSON.parse(localStorage.getItem('g23.asg') || '[]'); all.forEach(function (x) { if (x.id === id) x.at = at; }); localStorage.setItem('g23.asg', JSON.stringify(all)); }
+  function jumps(from, hops) { var v = from, ms = 0; return hops.map(function (d) { v += d; ms += 1200 + Math.round(Math.random() * 900); return { a: 'jump', d: d, v: v, ms: ms }; }); }
+  function sub(ev, group, dim, claim, a, b, ans, extra) { return rec(ev, group, dim, claim, ans === a - b, 'What is ' + a + ' minus ' + b + '?', Object.assign({ kind: 'solve', answer: ans }, ans === a - b ? {} : { solved: false }, extra || {})); }
+  window.G23SeedDemo3 = function (S) {
+    var at1 = NOW - 3 * DAY, at2 = NOW - 50 * 60000;
+    var a1 = S.assign({ cls: 'DEMO3', module: 'sub-1000', mode: 'adaptive', minutes: 15, sids: null, title: 'Subtracting within 1,000', sim: 1 });
+    backdate(a1.id, at1);
+    function t1(o) { Object.keys(o).forEach(function (k) { o[k].at = at1 + 60000 + Object.keys(o).indexOf(k) * 70000; }); return o; }
+    function w1(p) { p.asg = a1.id; p.budget = 15; p.at = p.startedAt = at1; p.finishedAt = at1 + (p.active || 0); return p; }
+    var good = {
+      'own.0.0.0': sub('independent', 'nobreak', 'procedure', 'nobreak', 468, 125, 343, { method: 'tens-then-ones', tools: ['line'], log: jumps(468, [-100, -20, -5]) }),
+      'own.5.0.1': sub('independent', 'break', 'procedure', 'break', 352, 127, 225, { method: 'blocks:break', tools: ['blocks'], start: { h: 3, t: 5, o: 2 }, log: log({ h: 3, t: 5, o: 2 }, [['unpack', 't']].concat(rep(7, 'remove', 'o'), rep(2, 'remove', 't'), [['remove', 'h']])) }),
+      'own.10.0.2': sub('independent', 'zero', 'procedure', 'zero', 400, 162, 238),
+      'own.15.0.3': sub('independent', 'switch', 'flexible', 'strategy', 245, 98, 147, { method: 'compensation then tens-then-ones', tools: ['line'], log: jumps(245, [-100, 2]) }),
+      'own.20.0.4': rec('independent', 'reason', 'concept', 'estimate', true, 'Which is the best estimate for 498 − 213?', { kind: 'choose', answer: 0 }),
+      'transfer.0.0.0': sub('transfer', 'story', null, 'apply', 845, 368, 477),
+      'transfer.2.0.1': rec('transfer', 'twostep', null, 'twostep', true, 'The school library has 500 books. Students borrow 128, then return 75…', { answer: 447 })
+    };
+    function copy(o) { return JSON.parse(JSON.stringify(o)); }
+
+    // Priya: secure; check-back due in a few days
+    S.saveP('e03', 'sub-1000', 'adaptive', w1(session(t1(copy(good)), {}, { active: 10 * 60000 })));
+    S.setRetain('e03', 'sub-1000', { due: NOW + 4 * DAY });
+
+    // Kofi: takes the smaller digit from the larger in each place; the follow-up supported it
+    var ko = copy(good);
+    ko['own.5.0.1'] = sub('independent', 'break', 'procedure', 'break', 352, 127, 235, { mis: ['smaller-from-larger'] });
+    ko['own.probe.smaller-from-larger.2'] = rec('probe', 'break', null, null, false, 'Quick question. In 52 minus 27, can we take 7 ones away from 2 ones without breaking a ten?', { kind: 'choose', answer: 0 });
+    ko['own.7.1.3'] = rec('visual', 'break', 'procedure', 'break', true, 'Let\'s use a tool together. What is 563 minus 238?', { kind: 'solve', answer: 325, tries: 2, hints: 1, tools: ['blocks'], method: 'blocks:break', start: { h: 5, t: 6, o: 3 }, log: log({ h: 5, t: 6, o: 3 }, [['unpack', 't']].concat(rep(8, 'remove', 'o'), rep(3, 'remove', 't'), rep(2, 'remove', 'h'))) });
+    ko['own.6.0.4'] = sub('independent', 'break', 'procedure', 'break', 641, 218, 437, { mis: ['smaller-from-larger'] });
+    ko['transfer.1.0.0'] = rec('transfer', 'story', null, 'apply', false, 'A camel market had 523 camels in the morning. By evening, 186 were sold…', { answer: 463, solved: false, mis: ['smaller-from-larger'] });
+    delete ko['transfer.0.0.0'];
+    S.saveP('e04', 'sub-1000', 'adaptive', w1(session(t1(ko), { 'smaller-from-larger': m('likely', ['What is 352 minus 127? → answered 235', 'Follow-up: can we take 7 ones from 2 ones without breaking a ten? → "Yes"', 'What is 641 minus 218? → answered 437', 'Transfer: 523 camels, 186 sold → answered 463']) }, { active: 15 * 60000 })));
+
+    // Hana: subtracting across a zero; the follow-up showed she sees 400 as 4 tens
+    var ha = copy(good);
+    ha['own.10.0.2'] = sub('independent', 'zero', 'procedure', 'zero', 400, 162, 362, { mis: ['across-zero'] });
+    ha['own.probe.across-zero.3'] = rec('probe', 'zero', null, null, false, 'Quick question. How many tens are there in 400?', { kind: 'choose', answer: 2 });
+    ha['own.12.0.4'] = sub('independent', 'zero', 'procedure', 'zero', 600, 358, 358, { mis: ['across-zero'] });
+    S.saveP('e05', 'sub-1000', 'adaptive', w1(session(t1(ha), { 'across-zero': m('likely', ['What is 400 minus 162? → answered 362', 'Follow-up: how many tens are there in 400? → 4', 'What is 600 minus 358? → answered 358']) }, { active: 14 * 60000 })));
+
+    // Lucas: the same 235 for 352 − 127, not yet followed up (ran out of time), and an estimate far off
+    var lu = { 'own.0.0.0': copy(good['own.0.0.0']), 'own.5.0.1': sub('independent', 'break', 'procedure', 'break', 352, 127, 235, { mis: ['smaller-from-larger'] }),
+      'own.20.0.2': rec('independent', 'reason', 'concept', 'estimate', false, 'Is 612 − 389 more or less than 300?', { kind: 'choose', answer: 0, solved: false, mis: ['estimate-off'] }) };
+    S.saveP('e06', 'sub-1000', 'adaptive', w1(session(t1(lu), { 'smaller-from-larger': m('possible', ['What is 352 minus 127? → answered 235 (ran out of time before the follow-up)']), 'estimate-off': m('possible', ['Is 612 − 389 more or less than 300? → "More than 300"']) }, { active: 15 * 60000, timeUp: true })));
+
+    // Elena: had trouble across a zero, then right on a fresh one after the short lesson; remembered it at the check-back
+    var en = copy(good);
+    en['own.10.0.2'] = sub('independent', 'zero', 'procedure', 'zero', 400, 162, 338, { mis: ['across-zero'] });
+    en['own.13.0.5'] = sub('independent', 'zero', 'procedure', 'zero', 503, 247, 256);
+    S.saveP('e07', 'sub-1000', 'adaptive', w1(session(t1(en), { 'across-zero': m('improving', ['What is 400 minus 162? → answered 338', 'Right on a fresh question after support: What is 503 minus 247?']) }, { active: 12 * 60000 })));
+
+    // Yusuf: started, two answers so far
+    S.saveP('e08', 'sub-1000', 'adaptive', w1(session(t1({ 'own.0.0.0': copy(good['own.0.0.0']), 'own.1.0.1': sub('independent', 'nobreak', 'procedure', 'nobreak', 796, 354, 442) }), {}, { done: 0, pi: 0, si: 2, active: 4 * 60000 })));
+
+    // Weight and capacity, assess mode (independent questions only), assigned earlier today
+    var a2 = S.assign({ cls: 'DEMO3', module: 'mass-volume', mode: 'assess', minutes: 10, sids: null, title: 'Weight and capacity: kilograms and litres (check)', sim: 1 });
+    backdate(a2.id, at2);
+    function mv(claim, group, ok, q, ans, extra) { return rec(group === 'kg' || group === 'litre' ? 'transfer' : 'independent', group, group === 'kg' || group === 'litre' ? null : (group === 'unit' || group === 'compare' ? 'concept' : 'procedure'), claim, ok, q, Object.assign({ answer: ans }, ok ? {} : { solved: false }, extra || {})); }
+    var full = {
+      'own.0.0.0': mv('read-mass', 'scale', true, 'Read the scale. How many kilograms is the backpack?', 14),
+      'own.1.0.1': mv('read-mass', 'scale', true, 'Read the scale. How many kilograms is the suitcase?', 35),
+      'own.6.0.2': mv('read-volume', 'jug', true, 'How many litres of water are in the jug?', 6),
+      'own.12.0.3': mv('measure-mass', 'balance', true, 'Use the kilogram weights to balance the box of dates. Then check.', 12, { kind: 'tool', log: [{ a: 'add', w: 5, s: 5, ms: 1500 }, { a: 'add', w: 5, s: 10, ms: 3100 }, { a: 'add', w: 2, s: 12, ms: 4700 }] }),
+      'own.17.0.4': mv('unit-sense', 'unit', true, 'About how heavy is a school backpack?', 0, { kind: 'choose' }),
+      'own.22.0.5': mv('compare', 'compare', true, 'A 5 kilogram bag of rice and a 5 kilogram bag of feathers. Which is heavier?', 2, { kind: 'choose' }),
+      'transfer.0.0.0': mv('apply', 'kg', true, 'A camel carries 25 kilograms of dates and 18 kilograms of water…', 43),
+      'transfer.3.0.1': mv('apply', 'litre', true, 'A water tank at a school in Nairobi holds 90 litres. The class uses 46 litres…', 44)
+    };
+    function t2(o, from) { var ks = Object.keys(o); ks.forEach(function (k, i) { o[k].at = (from || at2 + 5 * 60000) + i * 55000; }); return o; }
+    function w2(p, last) { p.asg = a2.id; p.budget = 10; p.mode = 'assess'; p.startedAt = p.at = at2 + 4 * 60000; if (p.done) p.finishedAt = last; return p; }
+    function lastAt(o) { return Object.keys(o).reduce(function (x, k) { return Math.max(x, o[k].at); }, 0); }
+    function put2(sid, ev, mis, extra) { t2(ev); S.saveP(sid, 'mass-volume', 'assess', w2(session(ev, mis, Object.assign({ mode: 'assess' }, extra)), lastAt(ev))); }
+    put2('e03', copy(full), {}, { active: 8 * 60000 });
+    var k2 = copy(full);
+    k2['own.0.0.0'] = mv('read-mass', 'scale', false, 'Read the scale. How many kilograms is the backpack?', 7, { mis: ['scale-reading'] });
+    k2['own.1.0.1'] = mv('read-mass', 'scale', false, 'Read the scale. How many kilograms is the suitcase?', 7, { mis: ['scale-reading'] });
+    k2['own.22.0.5'] = mv('compare', 'compare', false, 'Which is heavier: the big pillow or the small brick?', 0, { kind: 'choose', mis: ['bigger-heavier'] });
+    put2('e04', k2, { 'scale-reading': m('possible', ['Read the scale (backpack, marks in 2s) → answered 7', 'Read the scale (suitcase, marks in 5s) → answered 7']), 'bigger-heavier': m('possible', ['Big pillow or small brick → chose the big pillow']) }, { active: 9 * 60000 });
+    var h2 = copy(full);
+    h2['own.17.0.4'] = mv('unit-sense', 'unit', false, 'About how heavy is a school backpack?', 2, { kind: 'choose', mis: ['unit-sense'] });
+    h2['own.18.0.6'] = mv('unit-sense', 'unit', false, 'About how much water fills a bathtub?', 1, { kind: 'choose', mis: ['unit-sense'] });
+    put2('e05', h2, { 'unit-sense': m('possible', ['About how heavy is a school backpack? → "about 300 kg"', 'About how much water fills a bathtub? → "about 1 litre"']) }, { active: 9 * 60000 });
+    // Lucas is still working: the same scale error twice so far
+    var l2 = { 'own.0.0.0': mv('read-mass', 'scale', false, 'Read the scale. How many kilograms is the backpack?', 7, { mis: ['scale-reading'] }), 'own.6.0.1': copy(full['own.6.0.2']), 'own.1.0.2': mv('read-mass', 'scale', false, 'Read the scale. How many kilograms is the suitcase?', 7, { mis: ['scale-reading'] }) };
+    t2(l2, NOW - 4 * 60000); l2['own.1.0.2'].at = NOW - 40000;
+    S.saveP('e06', 'mass-volume', 'assess', w2(session(l2, { 'scale-reading': m('possible', ['Read the scale (backpack, marks in 2s) → answered 7', 'Read the scale (suitcase, marks in 5s) → answered 7']) }, { mode: 'assess', done: 0, pi: 0, si: 3, active: 5 * 60000, finishedAt: null }), 0));
+    var e2 = copy(full);
+    e2['own.23.0.6'] = mv('compare', 'compare', false, 'Reem measured a tank with 20 small cups. Yousef used 4 buckets. What can we say?', 0, { kind: 'choose', mis: ['unequal-units'] });
+    put2('e07', e2, { 'unequal-units': m('possible', ['20 cups or 4 buckets → "Reem found more water"']) }, { active: 8 * 60000 });
+    // Yusuf: opened it a few minutes ago, one answer
+    var y2 = { 'own.0.0.0': copy(full['own.0.0.0']) }; t2(y2, NOW - 9 * 60000);
+    S.saveP('e08', 'mass-volume', 'assess', w2(session(y2, {}, { mode: 'assess', done: 0, pi: 0, si: 1, active: 2 * 60000, finishedAt: null }), 0));
+  };
+
+  /* Demo only: freshen the timestamps of unfinished simulated sessions in an assignment so the Live view shows students
+     working and idle right now. It touches only students marked simulated and never changes what they answered. */
+  window.G23SeedLive = function (S, asg) {
+    var C = S.cls(asg.cls); if (!C) return 0; var n = 0, t = Date.now();
+    C.students.filter(function (st) { return st.sim && (!asg.sids || asg.sids.indexOf(st.sid) >= 0); }).forEach(function (st, i) {
+      var p = S.loadP(st.sid, asg.module, asg.mode); if (!p || p.asg !== asg.id || p.done) return;
+      var ks = Object.keys(p.ev || {}); if (!ks.length) return;
+      var gap = n % 2 ? 6 * 60000 : 30000; // alternate working (30 s ago) and idle (6 min ago)
+      ks.forEach(function (k, j) { p.ev[k].at = t - gap - (ks.length - 1 - j) * 60000; });
+      S.saveP(st.sid, asg.module, asg.mode, p); n++;
+    });
+    return n;
   };
 })();

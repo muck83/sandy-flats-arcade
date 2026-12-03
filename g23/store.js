@@ -11,6 +11,12 @@
       { sid: 'd01', name: 'Noura', pic: '🦊' }, { sid: 'd02', name: 'Faisal', pic: '🐢' }, { sid: 'd03', name: 'Ji-woo', pic: '🐼', sim: 1 },
       { sid: 'd04', name: 'Arjun', pic: '🦁', sim: 1 }, { sid: 'd05', name: 'Sofia', pic: '🐬', sim: 1 }, { sid: 'd06', name: 'Omar', pic: '🦉', sim: 1 },
       { sid: 'd07', name: 'Amara', pic: '🐝', sim: 1 }, { sid: 'd08', name: 'Mateo', pic: '🐙', sim: 1 }
+    ] },
+    // second demo class (invented names and pictures; e03-e08 carry simulated history from g23/seed.js)
+    DEMO3: { code: 'DEMO3', name: 'Grade 3 Demo', teacher: 'Demo Teacher', grade: '3', students: [
+      { sid: 'e01', name: 'Layla', pic: '🦒' }, { sid: 'e02', name: 'Ethan', pic: '🐧' }, { sid: 'e03', name: 'Priya', pic: '🦋', sim: 1 },
+      { sid: 'e04', name: 'Kofi', pic: '🐨', sim: 1 }, { sid: 'e05', name: 'Hana', pic: '🐳', sim: 1 }, { sid: 'e06', name: 'Lucas', pic: '🦜', sim: 1 },
+      { sid: 'e07', name: 'Elena', pic: '🐞', sim: 1 }, { sid: 'e08', name: 'Yusuf', pic: '🦔', sim: 1 }
     ] }
   };
   function get(k) { try { return JSON.parse(localStorage.getItem(NS + k)); } catch (e) { return null; } }
@@ -42,6 +48,39 @@
     /* demo data */
     resetDemo: function () { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(NS) === 0 && k !== NS + 'ar' && k !== NS + 'mute') ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); },
     seeded: function () { return !!get('seeded'); },
-    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); }
+    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); put('seeded3', Date.now()); },
+    /* seed what is missing: a browser seeded before DEMO3 existed gets the Grade 3 demo class added, nothing else changes */
+    ensureSeed: function () { if (!S.seeded()) return S.seed(); if (!get('seeded3') && window.G23SeedDemo3) { window.G23SeedDemo3(S); put('seeded3', Date.now()); } },
+
+    /* ---------- teacher dashboard (additive) ---------- */
+    teacher: function () { return 'Demo Teacher'; },
+    /* teacher overrides of an inferred misconception, kept as an audit trail (newest last). Never deleted, only added to.
+       o = { type: 'confirm' | 'reject' | 'note', tag?, note?, inferred?: { status, evidence } } */
+    overrides: function (sid, mod) { return get('ovr|' + sid + '|' + mod) || []; },
+    addOverride: function (sid, mod, o) {
+      var l = S.overrides(sid, mod), r = Object.assign({ id: 'o' + Date.now().toString(36) + l.length, by: S.teacher(), at: Date.now() }, o);
+      l.push(r); put('ovr|' + sid + '|' + mod, l); return r;
+    },
+    /* every override in a class, newest first: [{ sid, mod, ...override }] */
+    classOverrides: function (code) {
+      var c = S.cls(code), out = []; if (!c) return out;
+      (window.G23_BUILT || []).forEach(function (b) { c.students.forEach(function (st) { S.overrides(st.sid, b.id).forEach(function (o) { out.push(Object.assign({ sid: st.sid, mod: b.id }, o)); }); }); });
+      return out.sort(function (a, b) { return b.at - a.at; });
+    },
+    /* recommended actions: { key: { dismissed: at } | { snooze: until } } */
+    actionStates: function () { return get('acts') || {}; },
+    setActionState: function (key, st) { var a = get('acts') || {}; if (st) a[key] = st; else delete a[key]; put('acts', a); },
+    /* a small teacher log for things that must never touch evidence: nudges, lessons marked as taught */
+    log: function (kind, data) { var l = get('tlog') || []; var r = Object.assign({ kind: kind, by: S.teacher(), at: Date.now() }, data || {}); l.unshift(r); put('tlog', l.slice(0, 500)); return r; },
+    logs: function (kind) { return (get('tlog') || []).filter(function (r) { return !kind || r.kind === kind; }); },
+    nudge: function (asg, sid, note) { return S.log('nudge', { asg: asg, sid: sid, note: note || '' }); },
+    nudges: function (asg) { return S.logs('nudge').filter(function (r) { return r.asg === asg; }); },
+    markTaught: function (cls, mod, note) { return S.log('taught', { cls: cls, mod: mod, note: note || '' }); },
+    taught: function (cls, mod) { return S.logs('taught').filter(function (r) { return (!cls || r.cls === cls) && (!mod || r.mod === mod); }); },
+    /* temporary groups for a live lesson: [{ name, sids }] */
+    groups: function (asg) { return get('grp|' + asg) || []; },
+    setGroups: function (asg, g) { put('grp|' + asg, g); },
+    /* UI preferences for the dashboard (selected class, projector mode) */
+    pref: function (k, v) { var p = get('tdpref') || {}; if (arguments.length > 1) { p[k] = v; put('tdpref', p); } return p[k]; }
   };
 })();
