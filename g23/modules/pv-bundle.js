@@ -1,44 +1,159 @@
 /* Flagship module 1: Bundles of ten, bundles of a hundred (pv-bundle, Grade 2, 2.NBT.1).
    Representation: base-ten builder linked to a place-value chart. Concreteness fading: dates on a farm near Riyadh
-   (a date, a box of 10, a crate of 100) -> base-ten blocks -> digits only. Transfer: ma'amoul in bags and boxes.
-   Every narrated line goes through S() so g23/tools/narrate.py can voice it. '~' is a short pause, '~~' a longer one. */
+   (a date, a box of 10, a crate of 100) -> base-ten blocks -> digits only. Transfer: ma'amoul and water bottles.
+   Every answer is computed from the problem's own data by the helpers below (never typed by hand), and
+   g23/tools/validate.js re-derives each one independently. Every narrated line goes through S() so
+   g23/tools/narrate.py can voice it; '~' is a short pause, '~~' a longer one.
+   Revised after the December 2026 module audit: answer key fix, thinking tasks (same number different ways, find the
+   mistake, no-hundreds builds, always/sometimes/never), bigger banks with support problems for remediation,
+   notes the student completes, and a different kind of task for transfer. */
 (function () {
   var S = G23.S;
-  var T = function (n) { return { h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 }; };
-  var BLOCKS = { skin: 'blocks' };
-  function blocks(extra) { var o = {}; for (var k in BLOCKS) o[k] = BLOCKS[k]; for (var j in extra) o[j] = extra[j]; return o; }
-
-  // guided: build a number (decide the hundreds first), or trade when a place has 10 or more
-  function guidedBuild(n, words) {
-    var d = T(n), opts = [String(d.t), String(d.h), String(d.o)].filter(function (v, i, a) { return a.indexOf(v) === i; });
-    if (opts.length < 3) opts.push(String((d.h + 3) % 10));
-    return { group: 'build', screens: [
-      { kind: 'choose', ev: 'guided', say: S('Build ' + n + '. ~ First, how many hundreds do you need?', 'We are going to build ' + words + '. ~ First, ~ how many hundreds do you need?'),
-        choices: opts, ans: opts.indexOf(String(d.h)), hint: S('Look at the first digit. ~ It tells how many hundreds.'), right: S('Yes! ~ The first digit tells the hundreds.') },
-      { kind: 'build', ev: 'guided', say: S('Now build ' + n + '.', 'Now build ' + words + '. ~ Use the plus buttons.'), bt: blocks({ readout: 'digits' }), target: n }
-    ] };
+  var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  function words(n) { // American English, for clear narration: 305 -> "three hundred five"
+    var h = Math.floor(n / 100), r = n % 100, out = [];
+    if (h) out.push(NUM[h] + ' hundred');
+    if (r) out.push(r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''));
+    return out.join(' ') || 'zero';
   }
-  function guidedTrade(h, t, o, words) {
-    var n = h * 100 + t * 10 + o, packOnes = o > 9, what = packOnes ? 'ones' : 'tens';
-    return { group: 'trade', screens: [
+  function val(h, t, o) { return h * 100 + t * 10 + o; }
+  function blocks(extra) { var o = { skin: 'blocks' }; for (var j in extra) o[j] = extra[j]; return o; }
+
+  /* ---------- guided: decide what to do ---------- */
+  function guidedTrade(h, t, o) {
+    var n = val(h, t, o), packOnes = o > 9, what = packOnes ? 'ones' : 'tens', c = packOnes ? o : t;
+    return { group: 'trade', dim: 'concept', screens: [
       { kind: 'choose', ev: 'guided', fig: { bt: blocks({ h: h, t: t, o: o, chart: true, readout: 'digits' }) },
-        say: S('Look at the ' + what + '. ~ There are ' + (packOnes ? o : t) + '. ~ What can you do?', 'Look at the ' + what + '. ~ There are ' + (packOnes ? o : t) + ' ' + what + '. ~~ What can you do?'),
-        choices: [packOnes ? 'Trade 10 ones for a ten' : 'Trade 10 tens for a hundred', 'Write ' + (packOnes ? o : t) + ' in one place', 'Take some away'],
+        say: S('Look at the ' + what + '. ~ There are ' + c + '. ~ What can you do?', 'Look at the ' + what + '. ~ There are ' + words(c) + ' ' + what + '. ~~ What can you do?'),
+        choices: [packOnes ? 'Trade 10 ones for a ten' : 'Trade 10 tens for a hundred', 'Write ' + c + ' in one place', 'Take some away'],
         ans: 0, hint: S('Each place can only show 9. ~ What happens when you have 10?'), right: S('Yes! ~ Ten of one place make one of the next place.') },
       { kind: 'build', ev: 'guided', say: S('Make the trade. ~ Every place must show 9 or less.'), bt: blocks({ h: h, t: t, o: o, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }), target: n,
         diag: function (st) { return st.o > 9 ? S('There are still 10 or more ones. ~ Trade 10 ones for a ten.') : st.t > 9 ? S('There are still 10 or more tens. ~ Trade 10 tens for a hundred.') : null; } },
-      { kind: 'dial', ev: 'guided', say: S('What number did you make?', 'What number did you make? ~ Turn the dials.'), fig: { bt: blocks({ h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 }) }, ans: n,
-        done: S(n + '! ~ The trade did not change the number.', words + '! ~ The trade did not change the number.') }
+      { kind: 'dial', ev: 'guided', say: S('What number did you make?', 'What number did you make? ~ Turn the dials, ~ or tap a number.'), fig: { bt: blocks({ h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 }) },
+        ans: n, data: { h: h, t: t, o: o }, done: S(n + '! ~ The trade did not change the number.', words(n) + '! ~ The trade did not change the number.') }
+    ] };
+  }
+  // Activity 1: the same number, three different ways
+  function guidedWays(n) {
+    return { group: 'ways', dim: 'concept', screens: [
+      { kind: 'ways', ev: 'guided', total: n, n: 3, bt: blocks({ readout: 'live' }),
+        say: S('Show ' + n + ' in three different ways. ~ You can trade, ~ break, ~ add or take away. ~ Save each way.', 'Show ' + words(n) + ' in three different ways. ~ You can trade, ~ break, ~ add or take away. ~ Save each way when the total is ' + words(n) + '.'),
+        wrongTotal: S('Look at the total. ~ It needs to be ' + n + '.', 'Look at the total. ~ It needs to be ' + words(n) + '.'),
+        oneMore: S('That is one way! ~ Now find a different way. ~ Try breaking a hundred or a ten.'),
+        done: S('Three ways, ~ and every one is ' + n + '! ~ The same number can be made in many ways.', 'Three ways, ~ and every one is ' + words(n) + '! ~ The same number can be made in many ways.') }
+    ] };
+  }
+  // Activity 2: find the mistake, then prove it with blocks
+  function guidedMistake(right, wrong, t, o) {
+    var n = val(0, t, o), wrongN = (Math.floor(t / 10) + t % 10) * 10 + o; // the wrong friend adds the digits of the tens (12 tens -> 3 tens)
+    return { group: 'mistake', dim: 'concept', screens: [
+      { kind: 'choose', ev: 'guided', fig: { html: '<p class="pv-words">' + t + ' tens &nbsp; ' + o + ' ones</p>' },
+        say: S(right + ' says ' + t + ' tens and ' + o + ' ones make ' + n + '. ~ ' + wrong + ' says they make ' + wrongN + '. ~~ Who is right?', right + ' says ' + words(t) + ' tens and ' + words(o) + ' ones make ' + words(n) + '. ~ ' + wrong + ' says they make ' + words(wrongN) + '. ~~ Who is right?'),
+        choices: [right, wrong, 'Neither'], ans: 0, data: { n: n, wrongN: wrongN },
+        hint: S('Ten tens make one hundred. ~ How many hundreds hide inside the tens?'), right: S('Yes! ~ Now prove it with the blocks.') },
+      { kind: 'build', ev: 'guided', bt: blocks({ t: t, o: o, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }), target: n,
+        say: S('Prove it. ~ Trade so that every place shows 9 or less.'), done: S(t + ' tens is 1 hundred and ' + (t - 10) + ' tens. ~ So it really is ' + n + '.', words(t) + ' tens is one hundred and ' + words(t - 10) + ' tens. ~ So it really is ' + words(n) + '.') }
     ] };
   }
 
+  /* ---------- on my own: one of each kind, plus a support problem and a fresh try after a miss ---------- */
+  function ownBuild(n, support) {
+    return support
+      ? { group: 'build', dim: 'procedure', support: true, kind: 'build', bt: blocks({ readout: 'digits' }), target: n, say: S('Let\'s use the numbers to help. ~ Build ' + n + '.', 'Let\'s use the numbers to help. ~ Build ' + words(n) + '.') }
+      : { group: 'build', dim: 'procedure', kind: 'build', bt: blocks({ readout: 'toggle' }), target: n, say: S('Build ' + n + '.', 'Build ' + words(n) + '.') };
+  }
+  function ownRead(h, t, o, support) {
+    return { group: 'read', dim: 'procedure', support: !!support, kind: 'dial', fig: { bt: blocks({ h: h, t: t, o: o, chart: !!support, readout: 'digits' }) }, ans: val(h, t, o), data: { h: h, t: t, o: o },
+      say: support ? S('Let\'s count each place. ~ The chart helps. ~ What number do the blocks show?') : S('What number do the blocks show?') };
+  }
+  function ownUnusual(h, t, o, support) {
+    var hw = h === 1 ? 'hundred' : 'hundreds', ow = o === 1 ? 'one' : 'ones', line = h + ' ' + hw + ' &nbsp; ' + t + ' tens &nbsp; ' + o + ' ' + ow;
+    var it = { group: 'unusual', dim: 'concept', support: !!support, kind: 'dial', ans: val(h, t, o), data: { h: h, t: t, o: o }, fig: { html: '<p class="pv-words">' + line + '</p>' },
+      say: S(h + ' ' + hw + ', ' + t + ' tens and ' + o + ' ' + ow + '. ~ What number is it?', words(h) + ' ' + hw + ', ~ ' + words(t) + ' tens, ~ and ' + words(o) + ' ' + ow + '. ~~ What number is it?') };
+    if (support) { it.fig = { bt: blocks({ h: h, t: t, o: o, chart: true, readout: 'digits' }) }; it.say = S('Here are the blocks. ~ Trade 10 tens in your head for a hundred. ~ What number is it?'); }
+    else it.peek = { bt: blocks({ h: h, t: t, o: o, chart: true, readout: 'digits' }) };
+    return it;
+  }
+  // Activity 3: build a number without any hundreds (many right answers)
+  function ownOpen(n, support) {
+    return { group: 'open', dim: 'concept', support: !!support, kind: 'build', bt: blocks({ readout: support ? 'live' : 'toggle', allow: { add: ['t', 'o'], remove: true, pack: ['o'], unpack: true } }),
+      check: function (st) { return st.total === n && st.h === 0; }, example: { h: 0, t: Math.floor(n / 10), o: n % 10 }, data: { n: n },
+      diag: function (st) { return st.h > 0 ? S('No hundreds this time. ~ Can you break the hundred into tens?') : S('Look at the total. ~ Use only tens and ones.'); },
+      say: support ? S('Let\'s try one with the total showing. ~ Make ' + n + ' with no hundreds.', 'Let\'s try one with the total showing. ~ Make ' + words(n) + ' with no hundreds.') : S('Make ' + n + ' using no hundreds at all. ~ Only tens and ones.', 'Make ' + words(n) + ' using no hundreds at all. ~ Only tens and ones.') };
+  }
+  function ownReason(a, b, aVal, bVal, support) {
+    var ans = aVal === bVal ? 2 : aVal > bVal ? 0 : 1;
+    var it = { group: 'reason', dim: 'concept', support: !!support, kind: 'choose', choices: [a, b, 'They are the same'], ans: ans, data: { aVal: aVal, bVal: bVal },
+      say: S('Which is more: ~ ' + a + ', or ' + b + '?'),
+      right: ans === 2 ? S('Yes! ~ ' + a + ' and ' + b + ' are both ' + aVal + '.') : S('Yes! ~ ' + (ans === 0 ? a : b) + ' is ' + Math.max(aVal, bVal) + ', ~ and ' + (ans === 0 ? b : a) + ' is only ' + Math.min(aVal, bVal) + '.') };
+    if (support) it.fig = { html: '<p class="pv-words">' + a + ' = ' + aVal + ' &nbsp;·&nbsp; ' + b + ' = ?</p>' };
+    return it;
+  }
+
+  /* ---------- micro-lessons: launched by a miss in adaptive or learn mode, aimed at the misconception behind it ---------- */
+  function microBuild(n) { // digits and places: which digit goes where
+    var d = { h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 }, opts = [String(d.t), String(d.h), String(d.o)].filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (opts.length < 3) opts.push(String((d.h + 3) % 10));
+    return { group: 'build', dim: 'procedure', support: true, micro: true, screens: [
+      { kind: 'choose', say: S('Let\'s build ' + n + ' together. ~ How many hundreds does it need?', 'Let\'s build ' + words(n) + ' together. ~ How many hundreds does it need?'), choices: opts, ans: opts.indexOf(String(d.h)), data: d,
+        hint: S('The first digit, on the left, tells the hundreds.'), right: S('Yes! ~ The first digit tells the hundreds.') },
+      { kind: 'build', bt: blocks({ readout: 'digits' }), target: n, say: S('Now build ' + n + '. ~ One place at a time.', 'Now build ' + words(n) + '. ~ One place at a time.') }
+    ] };
+  }
+  function microRead(h, t, o) { // count each kind of block
+    var n = val(h, t, o);
+    return { group: 'read', dim: 'procedure', support: true, micro: true, screens: [
+      { kind: 'choose', fig: { bt: blocks({ h: h, t: t, o: o }) }, say: S('Count the flats first. ~ How many hundreds?'), choices: [String(h), String(t), String(h + 1)].filter(function (v, i, a) { return a.indexOf(v) === i; }), ans: 0, data: { h: h },
+        hint: S('A flat is the big square. ~ Count only the flats.'), right: S('Yes! ~ Now the rods and the cubes.') },
+      { kind: 'dial', fig: { bt: blocks({ h: h, t: t, o: o, chart: true, readout: 'digits' }) }, ans: n, data: { h: h, t: t, o: o }, say: S('The chart counts each place. ~ What number is it?') }
+    ] };
+  }
+  function microRegroup(h, t, o) { // ten tens make a hundred
+    var it = guidedTrade(h, t, o); it.group = 'unusual'; it.support = true; it.micro = true;
+    it.screens = [{ kind: 'talk', say: S('When there are more than 9 tens, ~ 10 of them make a hundred. ~ Let\'s see it with blocks.') }].concat(it.screens);
+    return it;
+  }
+  function microBreak(h, t, o) { // a hundred can be broken into tens
+    var n = val(h, t, o);
+    return { group: 'open', dim: 'concept', support: true, micro: true, screens: [
+      { kind: 'build', bt: blocks({ h: h, t: t, o: o, readout: 'live', allow: { add: false, remove: false, pack: false, unpack: ['h'] } }), check: function (st) { return st.h === 0 && st.total === n; }, example: { h: 0, t: t + 10 * h, o: o }, data: { n: n },
+        say: S('Break the hundred into tens. ~ Watch the total.'), diag: function () { return S('Tap break a hundred.'); }, done: S('No hundreds now, ~ and the total did not change!') }
+    ] };
+  }
+  function microSame() { // 1 ten and 10 ones are the same amount
+    return { group: 'reason', dim: 'concept', support: true, micro: true, screens: [
+      { kind: 'build', bt: blocks({ t: 1, readout: 'live', allow: { add: false, remove: false, pack: false, unpack: ['t'] } }), check: function (st) { return st.t === 0 && st.o === 10; }, example: { h: 0, t: 0, o: 10 }, data: { n: 10 },
+        say: S('Here is 1 ten. ~ Break it into ones. ~ Is it more, less, or the same?'), diag: function () { return S('Tap break a ten.'); }, done: S('The same! ~ 1 ten and 10 ones are both 10.') }
+    ] };
+  }
+
+  /* ---------- transfer: new settings, and a different kind of task ---------- */
+  function transferCompose(item, big, mid, one, h, t, o, place) {
+    var n = val(h, t, o);
+    return { group: 'compose', kind: 'dial', ans: n, data: { h: h, t: t, o: o },
+      fig: { html: '<div class="pv-shop"><div><span class="pv-ico">' + big[0] + '</span><b>' + h + '</b> ' + big[1] + '<small>100 ' + item + ' each</small></div><div><span class="pv-ico">' + mid[0] + '</span><b>' + t + '</b> ' + mid[1] + '<small>10 ' + item + ' each</small></div><div><span class="pv-ico">' + one + '</span><b>' + o + '</b> ' + item + '</div></div>' },
+      say: S(place + ' has ' + h + ' ' + big[1] + ' of 100 ' + item + ', ~ ' + t + ' ' + mid[1] + ' of 10, ~ and ' + o + ' more ' + item + '. ~~ How many ' + item + ' is that?'),
+      done: S('Yes! ~ ' + t + ' ' + mid[1] + ' is 1 hundred and ' + (t - 10) + ' tens. ~ So it is ' + n + ' ' + item + '.', 'Yes! ~ ' + words(t) + ' ' + mid[1] + ' is one hundred and ' + words(t - 10) + ' tens. ~ So it is ' + words(n) + ' ' + item + '.'),
+      reveal: S('It is ' + n + '. ~ ' + t + ' ' + mid[1] + ' is 1 hundred and ' + (t - 10) + ' tens, ~ so there are ' + (h + 1) + ' hundreds in all.', 'It is ' + words(n) + '. ~ ' + words(t) + ' ' + mid[1] + ' is one hundred and ' + words(t - 10) + ' tens, ~ so there are ' + words(h + 1) + ' hundreds in all.') };
+  }
+  function transferDecompose(total, item, pack, place) {
+    var full = Math.floor(total / 10), left = total % 10;
+    return { group: 'decompose', kind: 'dial', ans: full, data: { total: total, per: 10 }, dial: { places: ['t', 'o'] },
+      fig: { html: '<p class="pv-words">' + total + ' ' + item + ' &nbsp;→&nbsp; ' + pack + ' of 10</p>' },
+      say: S(place + ' has ' + total + ' ' + item + '. ~ They go in ' + pack + ' of 10, ~ with no big boxes. ~~ How many full ' + pack + ' can they make?', place + ' has ' + words(total) + ' ' + item + '. ~ They go in ' + pack + ' of ten, ~ with no big boxes. ~~ How many full ' + pack + ' can they make?'),
+      done: S('Yes! ~ ' + total + ' is ' + full + ' tens and ' + left + ' ones. ~ So ' + full + ' full ' + pack + ', ~ and ' + left + ' left over.', 'Yes! ~ ' + words(total) + ' is ' + words(full) + ' tens and ' + words(left) + ' ones. ~ So ' + words(full) + ' full ' + pack + ', ~ and ' + words(left) + ' left over.'),
+      reveal: S('It is ' + full + '. ~ ' + total + ' is ' + full + ' tens and ' + left + ' ones.', 'It is ' + words(full) + '. ~ ' + words(total) + ' is ' + words(full) + ' tens and ' + words(left) + ' ones.') };
+  }
+
   G23.module({
-    id: 'pv-bundle', title: 'Bundles of ten, bundles of a hundred', grade: '2', strand: 'Place value', icon: '📦',
+    id: 'pv-bundle', title: 'Bundles of ten, bundles of a hundred', grade: '2', strand: 'Place value', icon: '📦', retainGroups: ['read', 'unusual', 'open'],
     fb: {
       right: [S('Yes! ~ That\'s it.'), S('You got it!'), S('Well done!')],
       tryAgain: S('Not quite. ~ Have another try.'),
       onePlace: S('Say the number out loud. ~ Then build one place at a time.'),
       reveal: S('Not this time. ~ Here is the answer. ~ Take a look.'),
+      supportNext: S('Not this time. ~ Here is the answer. ~ Next, ~ let\'s try one together with more help.'),
       showMe: S('Here is one way to build it. ~ Take a look.'),
       reversed: S('Your digits are in the wrong places. ~ Hundreds come first, on the left.'),
       packOnes: S('You have 10 or more ones. ~ Trade 10 ones for a ten.'),
@@ -49,7 +164,12 @@
       zeroTens: S('The middle digit is zero. ~ That means no tens at all.'),
       zeroOnes: S('The last digit is zero. ~ That means no ones at all.'),
       dialHint: S('Not quite. ~ Count the hundreds first, ~ then the tens, ~ then the ones.'),
-      finished: S('You did it! ~ Look at everything you can do.')
+      sameWay: S('You already found that way. ~ Try a different one.'),
+      anotherWay: S('Another way! ~ Keep going.'),
+      noteTry: S('Try another word.'),
+      notesDone: S('Your notes are complete! ~ You wrote them yourself.'),
+      finished: S('You did it! ~ Look at everything you can do.'),
+      retainIntro: S('Welcome back! ~ Let\'s see what you remember. ~ Just a few questions.')
     },
     parts: [
       /* 1. challenge: a real problem before any teaching */
@@ -60,80 +180,77 @@
         { kind: 'talk', fig: { bt: { skin: 'dates', h: 1, t: 2, o: 4, chart: true, readout: 'live' } }, say: S('Counting one by one takes a long time. ~ Date farmers have a trick: ~ they pack dates in tens. ~ Look how easy it is to count now!') }
       ] },
 
-      /* 2. explore: play with the dates and discover packing */
+      /* 2. explore: play with the dates; the student decides when a box can be packed */
       { key: 'explore', screens: [
-        { kind: 'explore', bt: { skin: 'dates', readout: 'live', allow: { add: ['o'], remove: ['o'], pack: true, unpack: true } },
-          say: S('Tap the plus to add dates. ~ When you have 10 dates, ~ pack them into a box.'), goal: function (st) { return st.t >= 1; },
-          goalSay: S('You packed a box of 10 dates! ~ Tap next.') },
+        { kind: 'explore', bt: { skin: 'dates', readout: 'live', decide: true, allow: { add: ['o'], remove: ['o'], pack: true, unpack: true } },
+          say: S('Tap the plus to add dates. ~ Then pack a box. ~ How many dates does a box need?'), goal: function (st) { return st.t >= 1; },
+          goalSay: S('A box holds exactly 10 dates! ~ Tap next.') },
         { kind: 'explore', bt: { skin: 'dates', t: 8, o: 9, readout: 'live', allow: { add: ['o'], remove: ['o'], pack: true, unpack: true } },
           say: S('Keep packing. ~ What happens when you have 10 boxes?'), goal: function (st) { return st.h >= 1; },
           goalSay: S('Wow! ~ 10 boxes fill a crate. ~ A crate holds 100 dates!') }
       ] },
 
-      /* 3. predict, then discover */
+      /* 3. predict, then discover; then reason about what never changes */
       { key: 'discover', screens: [
         { kind: 'choose', predict: true, fig: { bt: { skin: 'dates', t: 10 } }, say: S('Here are 10 boxes. ~ Each box has 10 dates. ~~ How many dates are there in all?'),
           choices: ['10', '20', '100'], after: S('Let\'s find out.') },
         { kind: 'build', bt: { skin: 'dates', t: 10, readout: 'live', allow: { add: false, remove: false, pack: true, unpack: false } }, say: S('Pack the 10 boxes into a crate. ~ Then tap check.'),
-          check: function (st) { return st.h === 1 && st.t === 0; }, diag: function () { return S('Tap the yellow button to pack the boxes.'); },
-          done: S('10 boxes of 10 make 100. ~ 10 tens make 1 hundred!'), note: '<b>10 tens</b> make <b>1 hundred</b>' },
+          check: function (st) { return st.h === 1 && st.t === 0; }, example: { h: 1, t: 0, o: 0 }, diag: function () { return S('Tap the yellow button to pack the boxes.'); },
+          done: S('10 boxes of 10 make 100. ~ 10 tens make 1 hundred!'), note: '<b>10 tens</b> make 1 [hundred|ten|thousand]' },
         { kind: 'choose', predict: true, fig: { bt: { skin: 'dates', h: 1, t: 2, o: 5, chart: true, readout: 'live' } },
           say: S('Here is 1 crate, 2 boxes and 5 dates. ~ If we open the crate, ~ will there be more dates, fewer dates, or the same?'),
           choices: ['More', 'Fewer', 'The same'], after: S('Let\'s open it and see.') },
         { kind: 'build', bt: { skin: 'dates', h: 1, t: 2, o: 5, readout: 'live', allow: { add: false, remove: false, pack: false, unpack: ['h'] } }, say: S('Open the crate. ~ Watch the total. ~ Then tap check.'),
-          check: function (st) { return st.h === 0 && st.t === 12; }, diag: function () { return S('Tap open a crate.'); },
-          done: S('The same! ~ Still 125 dates. ~ Packing and opening never change how many there are.'), note: 'Packing and opening <b>never change</b> how many there are.' }
+          check: function (st) { return st.h === 0 && st.t === 12; }, example: { h: 0, t: 12, o: 5 }, diag: function () { return S('Tap open a crate.'); },
+          done: S('The same! ~ Still 125 dates.') },
+        // Activity 4: always, sometimes or never?
+        { kind: 'choose', fig: { bt: { skin: 'dates', t: 1, o: 10, chart: true, readout: 'live' } },
+          say: S('Always, sometimes, or never? ~ Trading 10 dates for a box changes how many dates there are.'),
+          choices: ['Always', 'Sometimes', 'Never'], ans: 2, hint: S('Think about the crate you just opened. ~ Did the total change?'),
+          right: S('Never! ~ You saw it yourself: ~ packing and opening never change the total.'), note: 'Packing and opening [never|always|sometimes] change how many there are.' }
       ] },
 
-      /* 4. notes: from dates to blocks to digits */
+      /* 4. notes: from dates to blocks to digits; the student completes the notes */
       { key: 'notes', ev: 'visual', screens: [
         { kind: 'talk', ev: null, fig: { html: '<div class="pv-legend"><figure><i class="bt-one"></i><figcaption>1 one</figcaption></figure><figure><i class="bt-ten">' + new Array(11).join('<b></b>') + '</i><figcaption>1 ten</figcaption></figure><figure><i class="bt-hun"></i><figcaption>1 hundred</figcaption></figure></div>' },
-          say: S('Mathematicians use blocks instead of dates. ~ A small cube is one. ~ A rod is ten. ~ A flat is one hundred.'), note: 'cube = <b>1 one</b>, rod = <b>1 ten</b>, flat = <b>1 hundred</b>' },
+          say: S('Mathematicians use blocks instead of dates. ~ A small cube is one. ~ A rod is ten, ~ like a box of 10 dates. ~ A flat is one hundred, ~ like a crate.'), note: 'A rod is 1 [ten|one|hundred], like a box of 10 dates.' },
         { kind: 'build', bt: blocks({ readout: 'live', allow: { add: ['o'], remove: ['o'], pack: true, unpack: true } }), say: S('Show that 10 ones make 1 ten. ~ Add 10 ones, ~ then trade them for a ten.'),
-          check: function (st) { return st.t === 1 && st.o === 0 && st.h === 0; }, diag: function (st) { return st.o < 10 && st.t === 0 ? S('Add ones until you have 10.') : st.o >= 10 ? S('Now trade the 10 ones for a ten.') : S('You need exactly 1 ten and no ones.'); },
-          done: S('10 ones make 1 ten.'), note: '<b>10 ones</b> make <b>1 ten</b>' },
+          check: function (st) { return st.t === 1 && st.o === 0 && st.h === 0; }, example: { h: 0, t: 1, o: 0 }, diag: function (st) { return st.o < 10 && st.t === 0 ? S('Add ones until you have 10.') : st.o >= 10 ? S('Now trade the 10 ones for a ten.') : S('You need exactly 1 ten and no ones.'); },
+          done: S('10 ones make 1 ten.'), note: '<b>10 ones</b> make 1 [ten|hundred|one]' },
         { kind: 'build', bt: blocks({ t: 9, o: 10, readout: 'live', allow: { add: false, remove: false, pack: true, unpack: true } }), say: S('Now make 1 hundred. ~ You will need to trade twice.'),
-          check: function (st) { return st.h === 1 && st.t === 0 && st.o === 0; }, diag: function (st) { return st.o >= 10 ? S('Start with the ones. ~ Trade 10 ones for a ten.') : S('Now you have 10 tens. ~ Trade them for a hundred.'); },
+          check: function (st) { return st.h === 1 && st.t === 0 && st.o === 0; }, example: { h: 1, t: 0, o: 0 }, diag: function (st) { return st.o >= 10 ? S('Start with the ones. ~ Trade 10 ones for a ten.') : S('Now you have 10 tens. ~ Trade them for a hundred.'); },
           done: S('You traded twice and made 1 hundred!') },
         { kind: 'choose', fig: { bt: blocks({ h: 2, t: 4, o: 3, chart: true, readout: 'live' }) }, say: S('This is 243. ~ Which digit tells how many tens?', 'This is two hundred forty-three. ~ Which digit tells how many tens?'),
-          choices: ['2', '4', '3'], ans: 1, big: true, hint: S('The tens are in the middle.'), right: S('Yes! ~ The 4 means 4 tens, ~ which is 40.'), note: 'In <b>243</b>: 2 hundreds, 4 tens, 3 ones. The place tells the value.' },
+          choices: ['2', '4', '3'], ans: 1, big: true, hint: S('The tens are in the middle.'), right: S('Yes! ~ The 4 means 4 tens, ~ which is 40.'), note: 'In 243, the 4 means 4 [tens|ones|hundreds]. The place tells the value.' },
         { kind: 'build', bt: blocks({ readout: 'digits' }), target: 305, say: S('Build 305. ~ Look carefully at the middle digit.', 'Build three hundred five. ~ Look carefully at the middle digit.'),
-          done: S('Yes! ~ The zero holds the tens place. ~ There are no tens.'), note: 'A <b>zero</b> holds a place: 305 has 0 tens.' },
+          done: S('Yes! ~ The zero holds the tens place. ~ There are no tens.'), note: 'A [zero|one|ten] holds a place: 305 has no tens.' },
         { kind: 'choose', fig: { bt: blocks({ h: 3, o: 5 }) }, say: S('Omar built this. ~ He says it shows 35. ~~ Is he right?', 'Omar built this. ~ He says it shows thirty-five. ~~ Is he right?'),
-          choices: ['Yes, it is 35', 'No, it is 305', 'No, it is 350'], ans: 1, hint: S('Count the flats. ~ Each flat is one hundred.'), right: S('Right! ~ 3 hundreds, no tens, 5 ones. ~ That is 305.', 'Right! ~ Three hundreds, ~ no tens, ~ five ones. ~ That is three hundred five.') },
-        { kind: 'mynotes', ev: null, say: S('Here are your notes so far. ~ Read them with me.') }
+          choices: ['Yes, it is 35', 'No, it is 305', 'No, it is 350'], ans: 1, data: { h: 3, t: 0, o: 5 }, hint: S('Count the flats. ~ Each flat is one hundred.'), right: S('Right! ~ 3 hundreds, no tens, 5 ones. ~ That is 305.', 'Right! ~ Three hundreds, ~ no tens, ~ five ones. ~ That is three hundred five.') },
+        { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
 
-      /* 5. guided: one build and one trade, chosen from a bank */
-      { key: 'guided', groups: ['build', 'trade'], bank: [
-        guidedBuild(246, 'two hundred forty-six'), guidedBuild(418, 'four hundred eighteen'), guidedBuild(530, 'five hundred thirty'), guidedBuild(172, 'one hundred seventy-two'),
-        guidedTrade(1, 13, 4, 'two hundred thirty-four'), guidedTrade(2, 11, 7, 'three hundred seventeen'), guidedTrade(3, 4, 16, 'three hundred fifty-six')
+      /* 5. guided: decide what to do (trade, find the mistake, many ways) */
+      { key: 'guided', groups: ['trade', 'mistake', 'ways'], bank: [
+        guidedTrade(1, 13, 4), guidedTrade(2, 11, 7), guidedTrade(3, 4, 16),
+        guidedMistake('Omar', 'Sara', 12, 4), guidedMistake('Ji-woo', 'Faisal', 15, 2), guidedMistake('Lina', 'Mateo', 11, 6),
+        guidedWays(134), guidedWays(152), guidedWays(126)
       ] },
 
-      /* 6. on my own: the picture fades; no hints */
-      { key: 'own', ev: 'independent', groups: ['build', 'read', 'unusual', 'reason'], bank: [
-        { group: 'build', kind: 'build', bt: blocks({ readout: 'toggle' }), target: 462, say: S('Build 462.', 'Build four hundred sixty-two.') },
-        { group: 'build', kind: 'build', bt: blocks({ readout: 'toggle' }), target: 709, say: S('Build 709.', 'Build seven hundred nine.') },
-        { group: 'read', kind: 'dial', fig: { bt: blocks({ h: 3, o: 8 }) }, ans: 308, say: S('What number do the blocks show?') },
-        { group: 'read', kind: 'dial', fig: { bt: blocks({ h: 5, t: 2 }) }, ans: 520, say: S('What number do the blocks show?') },
-        { group: 'unusual', kind: 'dial', ans: 243, fig: { html: '<p class="pv-words">2 hundreds &nbsp; 14 tens &nbsp; 3 ones</p>' }, peek: { bt: blocks({ h: 2, t: 14, o: 3, chart: true, readout: 'digits' }) },
-          say: S('2 hundreds, 14 tens and 3 ones. ~ What number is it?', 'Two hundreds, ~ fourteen tens, ~ and three ones. ~~ What number is it?') },
-        { group: 'unusual', kind: 'dial', ans: 415, fig: { html: '<p class="pv-words">3 hundreds &nbsp; 11 tens &nbsp; 5 ones</p>' }, peek: { bt: blocks({ h: 3, t: 11, o: 5, chart: true, readout: 'digits' }) },
-          say: S('3 hundreds, 11 tens and 5 ones. ~ What number is it?', 'Three hundreds, ~ eleven tens, ~ and five ones. ~~ What number is it?') },
-        { group: 'reason', kind: 'choose', choices: ['4 tens', '40 ones', 'They are the same'], ans: 2, say: S('Which is more: ~ 4 tens, or 40 ones?'), right: S('Yes! ~ 4 tens and 40 ones are both 40.') },
-        { group: 'reason', kind: 'choose', choices: ['1 hundred', '10 tens', 'They are the same'], ans: 2, say: S('Which is more: ~ 1 hundred, or 10 tens?'), right: S('Yes! ~ 10 tens make 1 hundred, ~ so they are the same.') }
+      /* 6. on my own: the picture fades, no hints; a miss brings back the picture for a similar problem, then a fresh try */
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['build', 'read', 'unusual', 'open', 'reason'], bank: [
+        ownBuild(462), ownBuild(709), ownBuild(851), ownBuild(346, true), microBuild(253),
+        ownRead(3, 0, 8), ownRead(5, 2, 0), ownRead(2, 6, 1), ownRead(4, 1, 7, true), microRead(1, 4, 6),
+        ownUnusual(2, 14, 3), ownUnusual(3, 11, 5), ownUnusual(1, 12, 6), ownUnusual(2, 13, 4, true), microRegroup(1, 12, 3),
+        ownOpen(172), ownOpen(145), ownOpen(160), ownOpen(118, true), microBreak(1, 3, 7),
+        ownReason('4 tens', '40 ones', 40, 40), ownReason('1 hundred', '10 tens', 100, 100), ownReason('3 hundreds', '25 tens', 300, 250), ownReason('2 tens', '20 ones', 20, 20, true), microSame()
       ] },
 
-      /* 7. transfer: the same idea in a new setting, never practised directly */
-      { key: 'transfer', ev: 'transfer', groups: ['t'], bank: [
-        { group: 't', kind: 'dial', ans: 356, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">🎁</span><b>2</b> big boxes<small>100 cookies each</small></div><div><span class="pv-ico">🛍️</span><b>15</b> bags<small>10 cookies each</small></div><div><span class="pv-ico">🍪</span><b>6</b> cookies</div></div>' },
-          say: S('A bakery packs ma\'amoul cookies. ~ A bag holds 10 cookies. ~ A big box holds 100. ~ The bakery has 2 big boxes, ~ 15 bags, ~ and 6 cookies. ~~ How many cookies is that?', 'A bakery packs ma-MOOL cookies. ~ A bag holds 10 cookies. ~ A big box holds 100. ~ The bakery has 2 big boxes, ~ 15 bags, ~ and 6 cookies. ~~ How many cookies is that?'),
-          done: S('Yes! ~ 15 bags is 1 hundred and 5 tens. ~ So it is 356 cookies.', 'Yes! ~ Fifteen bags is one hundred and five tens. ~ So it is three hundred fifty-six cookies.'),
-          reveal: S('It is 356. ~ 15 bags is 1 hundred and 5 tens, ~ so there are 3 hundreds in all.', 'It is three hundred fifty-six. ~ Fifteen bags is one hundred and five tens, ~ so there are three hundreds in all.') },
-        { group: 't', kind: 'dial', ans: 429, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">📦</span><b>3</b> boxes<small>100 pencils each</small></div><div><span class="pv-ico">✏️</span><b>12</b> packs<small>10 pencils each</small></div><div><span class="pv-ico">✏️</span><b>9</b> pencils</div></div>' },
-          say: S('A school shop in Seoul has 3 boxes of 100 pencils, ~ 12 packs of 10 pencils, ~ and 9 loose pencils. ~~ How many pencils is that?'),
-          done: S('Yes! ~ 12 packs is 1 hundred and 2 tens. ~ So it is 429 pencils.', 'Yes! ~ Twelve packs is one hundred and two tens. ~ So it is four hundred twenty-nine pencils.'),
-          reveal: S('It is 429. ~ 12 packs is 1 hundred and 2 tens, ~ so there are 4 hundreds in all.', 'It is four hundred twenty-nine. ~ Twelve packs is one hundred and two tens, ~ so there are four hundreds in all.') }
+      /* 7. transfer: a new setting AND a different kind of task (pack a total into tens) */
+      { key: 'transfer', ev: 'transfer', groups: ['compose', 'decompose'], bank: [
+        transferCompose('cookies', ['🎁', 'big boxes'], ['🛍️', 'bags'], '🍪', 2, 15, 6, 'A bakery packing ma\'amoul'),
+        transferCompose('pencils', ['📦', 'boxes'], ['✏️', 'packs'], '✏️', 3, 12, 9, 'A school shop in Seoul'),
+        transferDecompose(164, 'water bottles', 'packs', 'A shop in Riyadh'),
+        transferDecompose(235, 'stickers', 'sheets', 'A class in Nairobi')
       ] }
     ]
   });

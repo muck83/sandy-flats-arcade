@@ -3,19 +3,50 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grade 2–3 Maths · Sandy Flats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261203a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261203c">
 </head><body>
 <div class="g23-wrap">
   <div class="g23-page-top"><a href="index.html">← Sandy Flats</a></div>
   <div id="app"></div>
 </div>
-<script src="g23/base-ten.js?v=20261203a"></script>
-<script src="g23/engine.js?v=20261203a"></script>
+<script src="g23/catalog.js?v=20261203c"></script>
+<script src="g23/base-ten.js?v=20261203c"></script>
+<script src="g23/engine.js?v=20261203c"></script>
 <script>
-// the module comes from ?m=<id> (default: the first flagship); modules live in g23/modules/<id>.js
+// with ?m=<id> the page runs that module (modules live in g23/modules/<id>.js); without it, it shows the student landing page
 (function () {
-  var m = (new URLSearchParams(location.search).get('m') || 'pv-bundle').replace(/[^a-z0-9-]/g, '');
+  var q = new URLSearchParams(location.search), m = (q.get('m') || '').replace(/[^a-z0-9-]/g, '');
+  function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  if (q.get('a') === '1' && m) try { localStorage.setItem('g23.assigned', JSON.stringify({ id: m, mode: q.get('mode') || 'adaptive', at: Date.now() })); } catch (e) { }
+  if (!m) return landing();
+  function landing() {
+    var app = document.getElementById('app'), built = window.G23_BUILT || [], byId = {}; built.forEach(function (b) { byId[b.id] = b; });
+    var asg = get('g23.assigned') || get('g23.last'), mod = asg && byId[asg.id] || built[0];
+    var link = function (id, mode) { return 'g23.html?m=' + id + '&mode=' + mode; };
+    function status(id) {
+      var r = get('g23.' + id + '.retain') || {}, any = ['adaptive', 'learn', 'practice'].map(function (k) { return get('g23.' + id + '.' + k); }).filter(Boolean);
+      if (r.due && !r.done && Date.now() >= r.due) return 'Check-back due';
+      if (r.done) return 'Check-back done';
+      if (any.some(function (p) { return p.done; })) return 'Finished · check-back ' + (r.due ? new Date(r.due).toLocaleDateString() : 'later');
+      if (any.some(function (p) { return p.started; })) return 'In progress';
+      return 'Not started';
+    }
+    var review = built.filter(function (b) { return status(b.id) === 'Check-back due'; });
+    app.innerHTML = '<div class="g23-land">' +
+      '<h1>Ready to explore?</h1>' +
+      '<section class="g23-today"><div><div class="g23-kicker">' + (get('g23.assigned') ? 'Today\'s assignment' : 'Keep going') + '</div><h2>' + mod.icon + ' ' + mod.title + '</h2><p>' + status(mod.id) + '</p></div>' +
+      '<a class="g23-go" href="' + link(mod.id, asg && asg.mode || 'adaptive') + '">Continue learning ➜</a></section>' +
+      '<div class="g23-tiles">' +
+      '<a class="g23-tile t-explore" href="' + link(mod.id, 'learn') + '"><b>🔍 Explore maths</b><span>Discover how it works</span></a>' +
+      '<a class="g23-tile t-practice" href="' + link(mod.id, 'practice') + '"><b>⭐ Practice zone</b><span>Strengthen skills</span></a>' +
+      '<a class="g23-tile t-review" href="' + (review.length ? link(review[0].id, 'adaptive') : '#') + '"' + (review.length ? '' : ' aria-disabled="true"') + '><b>🔁 Review</b><span>' + (review.length ? review.length + ' check-back ready' : 'Nothing due yet') + '</span></a>' +
+      '<a class="g23-tile t-journey" href="#journey"><b>🗺️ My journey</b><span>See my skills</span></a>' +
+      '</div><section id="journey" class="g23-card g23-journeylist"><h3>🗺️ My journey</h3><ul>' +
+      built.map(function (b) { return '<li><span>' + b.icon + ' ' + b.title + '</span><b>' + status(b.id) + '</b></li>'; }).join('') +
+      '</ul></section></div>';
+  }
+  var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js?v=20261203c';
   var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js?v=20261203a';
   s.onload = function () { G23.start(document.getElementById('app'), m); };
   s.onerror = function () { document.getElementById('app').textContent = 'That module is not built yet.'; };

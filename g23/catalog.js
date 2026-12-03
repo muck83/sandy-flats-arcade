@@ -1,0 +1,4 @@
+/* Built Grade 2-3 modules (the full plan of 43 is in curriculum/grade2-3/curriculum-map.json). */
+window.G23_BUILT = [
+  { id: 'pv-bundle', title: 'Bundles of ten, bundles of a hundred', strand: 'Place value', grade: '2', standard: '2.NBT.1', icon: '📦' }
+];

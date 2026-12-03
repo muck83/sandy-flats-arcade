@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill Library · Grade 2–3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261203c">
+<style>
+  .tl-search{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);padding:0 16px;font:inherit;font-size:19px;background:#fff}
+  .tl-search:focus{outline:3px solid var(--nav);outline-offset:1px}
+  .tl-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .tl-f{min-height:44px;border-radius:22px;border:2px solid var(--line);background:#fff;padding:0 14px;font:inherit;font-weight:800;cursor:pointer}
+  .tl-f[aria-pressed="true"]{border-color:var(--nav);background:#E7EDF3}
+  .tl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .tl-row b{font-size:19px;color:var(--nav)} .tl-row small{display:block;color:var(--muted)}
+  .tl-assign{min-height:48px;border-radius:12px;border:0;background:var(--mastery);color:#fff;font:inherit;font-weight:900;padding:0 22px;cursor:pointer}
+  .tl-soon{color:var(--muted);font-weight:700;font-size:15px}
+  .tl-panel{border:2px solid var(--mastery);border-radius:16px;padding:14px 16px;margin:8px 0 4px;width:100%;background:#F4FAF6}
+  .tl-modes{display:grid;gap:8px;margin:8px 0}
+  .tl-modes label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer}
+  .tl-modes input{width:22px;height:22px;margin-top:3px}
+  .tl-link{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .tl-link input{flex:1;min-width:220px;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:0 12px;font:inherit;font-size:15px}
+  .tl-link button,.tl-link a{min-height:48px;border-radius:12px;border:2px solid var(--nav);background:#fff;color:var(--nav);font:inherit;font-weight:900;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+  .tl-preview{font-weight:800;color:var(--nav);margin-top:6px}
+  .tl-note{color:var(--muted);font-size:15px}
+</style>
+</head><body>
+<div class="g23-wrap">
+  <div class="g23-page-top"><a href="index.html">← Sandy Flats</a><a href="g23.html">Student page →</a></div>
+  <div class="g23-kicker">Grade 2–3 mathematics</div>
+  <h1 style="color:var(--nav);margin:2px 0 10px">Skill library</h1>
+  <input class="tl-search" id="q" type="search" placeholder="Search skills or standards… (e.g. place value, 3.NF)" aria-label="Search skills or standards">
+  <div class="tl-filters" role="group" aria-label="Filter by grade"><button class="tl-f" aria-pressed="true" data-g="">All</button><button class="tl-f" aria-pressed="false" data-g="2">Grade 2</button><button class="tl-f" aria-pressed="false" data-g="3">Grade 3</button><button class="tl-f" aria-pressed="false" data-g="built">Ready to assign</button></div>
+  <p class="tl-note">Default: <b>Adaptive learning</b>. Students start with questions, and the module teaches only what each student needs. Assigning gives you a link to post in Toddle or Seesaw, or to send to students.</p>
+  <div id="list" class="g23-card"></div>
+  <p class="tl-note">Progress is saved on each student's device for now. Class reports and assigning to groups need a student sign-in for Grade 2–3, which is the next step.</p>
+</div>
+<script src="g23/catalog.js?v=20261203c"></script>
+<script>
+(function () {
+  var built = {}; (window.G23_BUILT || []).forEach(function (b) { built[b.id] = b; });
+  var MODES = [['adaptive', 'Adaptive learning (recommended)', 'Begins with questions. Teaches a short lesson only when a student shows a misconception. About 5–15 minutes.'],
+    ['learn', 'Learn a new concept', 'The full discovery lesson: challenge, explore, discover, notes, guided, on my own, new place. About 20–25 minutes.'],
+    ['practice', 'Quick practice', 'Independent questions with picture support after a miss. About 5–10 minutes.']];
+  var all = [], grade = '', list = document.getElementById('list'), q = document.getElementById('q'), open = null;
+  var base = location.href.replace(/[^/]*$/, '');
+  fetch('curriculum/grade2-3/curriculum-map.json').then(function (r) { return r.json(); }).then(function (d) { all = d.modules.map(function (m) { m.strandName = d.strands[m.strand] || ''; return m; }); paint(); })
+    .catch(function () { all = (window.G23_BUILT || []).map(function (b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strand: '' }; }); paint(); });
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function paint() {
+    var t = q.value.trim().toLowerCase();
+    var rows = all.filter(function (m) {
+      if (grade === 'built' && !built[m.id]) return false;
+      if (grade && grade !== 'built' && String(m.grade).indexOf(grade) < 0) return false;
+      return !t || (m.title + ' ' + (m.strandName || '') + ' ' + m.standards.join(' ') + ' ' + m.id + ' ' + (m.objective || '')).toLowerCase().indexOf(t) >= 0;
+    }).sort(function (a, b) { return (built[b.id] ? 1 : 0) - (built[a.id] ? 1 : 0); });
+    list.innerHTML = rows.length ? '' : '<p>No skills match.</p>';
+    rows.forEach(function (m) {
+      var row = document.createElement('div'); row.className = 'tl-row';
+      row.innerHTML = '<div><b>' + esc(m.title) + '</b><small>' + (m.strandName ? esc(m.strandName) + ' · ' : '') + 'Grade ' + esc(m.grade) + ' · ' + esc(m.standards.join(', ')) + '</small></div>' +
+        (built[m.id] ? '<button class="tl-assign" type="button">Assign</button>' : '<span class="tl-soon">In development</span>');
+      if (built[m.id]) row.querySelector('.tl-assign').onclick = function () { toggle(row, m); };
+      list.appendChild(row);
+    });
+  }
+  function toggle(row, m) {
+    if (open) { open.remove(); if (open.dataset.id === m.id) { open = null; return; } }
+    var p = document.createElement('div'); p.className = 'tl-panel'; p.dataset.id = m.id;
+    p.innerHTML = '<div class="tl-modes" role="radiogroup" aria-label="Learning approach">' + MODES.map(function (x, i) { return '<label><input type="radio" name="mode-' + m.id + '" value="' + x[0] + '"' + (i ? '' : ' checked') + '><span><b>' + x[1] + '</b><br><small>' + x[2] + '</small></span></label>'; }).join('') + '</div>' +
+      '<div class="tl-preview"></div><div class="tl-link"><input readonly aria-label="Assignment link"><button type="button">📋 Copy link</button><a target="_blank" rel="noopener">Open as a student</a></div>';
+    row.appendChild(p); open = p;
+    var inp = p.querySelector('input[readonly]'), a = p.querySelector('a'), pv = p.querySelector('.tl-preview');
+    function upd() { var mode = p.querySelector('input[type=radio]:checked').value, url = base + 'g23.html?m=' + m.id + '&mode=' + mode + '&a=1'; inp.value = url; a.href = url; pv.textContent = m.title + ' · ' + MODES.filter(function (x) { return x[0] === mode; })[0][1].replace(' (recommended)', '') + ' · Grade ' + m.grade; }
+    [].forEach.call(p.querySelectorAll('input[type=radio]'), function (r) { r.onchange = upd; }); upd();
+    p.querySelector('button').onclick = function () { inp.select(); var btn = this, done = function () { btn.textContent = '✓ Copied'; }; try { navigator.clipboard.writeText(inp.value).then(done, function () { document.execCommand('copy'); done(); }); } catch (e) { document.execCommand('copy'); done(); } };
+  }
+  q.oninput = paint;
+  [].forEach.call(document.querySelectorAll('.tl-f'), function (b) { b.onclick = function () { grade = b.dataset.g; [].forEach.call(document.querySelectorAll('.tl-f'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); paint(); }; });
+})();
+</script>
+</body></html>
