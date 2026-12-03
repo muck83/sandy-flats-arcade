@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const [mod, mode, out, sid = 'd01', minutes = '15', keep] = process.argv.slice(2);
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1024, height: 900 } }); const p = await ctx.newPage();
+  const vp = (process.env.G23_VP || '1366x768').split('x').map(Number); const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: vp[0], height: vp[1] } }); const p = await ctx.newPage();
   const errs = [], missing = new Set(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   p.on('response', r => { if (/\.mp3$/.test(r.url()) && r.status() >= 400) missing.add(r.url().split('/').pop()); });
   await p.addInitScript(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); });
@@ -20,7 +20,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await p.goto((process.env.G23_URL || 'http://localhost:8765/') + 'g23.html?m=' + mod + '&asg=' + asg); await p.waitForTimeout(700);
   console.log('mode:', await p.evaluate(() => G23.mode()));
   await p.click('.g23-go'); await p.waitForTimeout(250);
-  let n = 0, missed = false, log = [];
+  let n = 0, missed = false, log = [], scrolls = [];
   while (n < 90) {
     if (await p.locator('.g23-summary').count()) break;
     const sc = await p.evaluate(() => { const c = G23.cur(), s = c.sc; return { kind: s.kind || 'talk', sid: s.sid, ev: s.ev, predict: !!s.predict, probe: s.probe || null, ans: s.ans, choices: s.choices && s.choices.length, target: s.target, example: s.example, total: s.total, a: s.a, b: s.b, op: s.op || '+', sw: !!s.switch, tools: s.tools, say: s.say.split('¦')[0], sup: !!s.support }; });
@@ -86,6 +86,8 @@ require('fs').mkdirSync(out, { recursive: true });
     } else if (sc.kind === 'mynotes') {
       for (let k = 0; k < 30 && await p.locator('.g23-chip:not([disabled])').count(); k++) { await p.locator('.g23-chip:not([disabled])').first().click(); await p.waitForTimeout(60); }
     }
+    // no scrolling: the whole lesson screen must fit the window
+    await p.waitForTimeout(120); const over = await p.evaluate(() => Math.round(document.documentElement.scrollHeight - window.innerHeight)); if (over > 2) scrolls.push(tag + ' +' + over + 'px');
     const fb = await p.locator('.g23-fb').innerText();
     log.push(tag + ' ' + sc.kind + (sc.probe ? ' [FOLLOW-UP ' + sc.probe + ']' : '') + (sc.sup ? ' [support]' : '') + (wrongNow ? ' [MISSED ON PURPOSE]' : '') + ' | ' + sc.say.slice(0, 50) + ' | ' + fb.slice(0, 60));
     await p.screenshot({ path: out + tag + '-done.png', fullPage: true });
@@ -100,6 +102,7 @@ require('fs').mkdirSync(out, { recursive: true });
   console.log('report cards:', (await p.locator('.rp-cards').innerText()).replace(/\n/g, ' '));
   console.log('decision:', (await p.locator('.rp-decide').first().innerText()).replace(/\n/g, ' | ').slice(0, 300));
   await p.screenshot({ path: out + 'zz-report.png', fullPage: true });
+  console.log('scrolling screens (' + vp.join('x') + '):', scrolls.length, scrolls.slice(0, 12).join(', '));
   console.log('screens:', n, '| missing clips:', missing.size, '| errors:', errs);
   await b.close();
 })();

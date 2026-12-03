@@ -87,7 +87,7 @@
       var b = part.bank[i];
       (b.screens || [b]).forEach(function (s, k) {
         var sc = Object.assign({ sid: part.key + '.' + i + '.' + k + '.' + at, at: at, dim: b.dim, group: b.group, claim: b.claim }, s, b.support ? { ev: 'visual', support: true } : {});
-        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
+        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.cfg && sc.cfg.readout === 'toggle') sc.cfg = Object.assign({}, sc.cfg, { readout: 'hidden' }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
         out.push(sc);
       });
     });
@@ -121,7 +121,9 @@
     host.appendChild(notesPanel);
     journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Where I am' }); host.appendChild(journey);
     stage = el('main', { 'class': 'g23-stage' }); host.appendChild(stage);
-    host.appendChild(el('footer', { 'class': 'g23-foot' }, [el('a', { 'class': 'g23-link', href: 'g23.html', text: '← My work' }), ' · ', el('button', { type: 'button', 'class': 'g23-link', text: 'Start this again', onclick: function () { if (confirm('Start this skill again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })]));
+    var bar = document.querySelector('.g23-page-top'), links = [el('a', { 'class': 'g23-link', href: 'g23.html', text: '← My work' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Start this again', onclick: function () { if (confirm('Start this skill again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })];
+    if (bar) { bar.innerHTML = ''; links.forEach(function (x) { bar.appendChild(x); }); } else host.appendChild(el('footer', { 'class': 'g23-foot' }, links));
+    document.body.classList.add('g23-lesson');
     if (P.done) return summary();
     if (!P.started) return welcome();
     show();
@@ -176,9 +178,43 @@
     stage.appendChild(card);
     CUR = { sc: sc, part: part, card: card, body: body, fb: fb, next: next, tries: 0, hints: 0, shown: 0 };
     (KINDS[sc.kind || 'talk'])(CUR);
+    arrange(CUR);
     say(sc.say);
     try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { }
   }
+  /* ---------- no scrolling ----------
+     The picture or manipulative goes in a left column and the question, answer, feedback and Next in a right column on
+     landscape screens; then, if the card is still taller than the window, the picture and then the card are scaled down
+     until it fits (down to 60%). Re-runs whenever the screen's content changes or the window is resized. */
+  var VISUAL = '.g23bt,.g23toolnode,.g23-toolnode,.g23-fig,.g23-scatter,.g23line,.g23-peekfig,.g23-toolarea,' + (G.extraVisual || '.g23-visual-x');
+  function arrange(c) {
+    var vis = el('div', { 'class': 'g23-visual' });
+    [].slice.call(c.body.children).forEach(function (n) { if (n.matches && n.matches(VISUAL)) vis.appendChild(n); });
+    if (vis.children.length) c.card.insertBefore(vis, c.body);
+    c.body.appendChild(c.fb); c.body.appendChild(c.next.parentNode);
+    c.vis = vis.children.length ? vis : null;
+    layout(c);
+    if (c.obs) c.obs.disconnect();
+    var t = null; c.obs = new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { fit(c); }, 60); });
+    c.obs.observe(c.card, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+  function layout(c) {
+    var wide = window.innerWidth >= 860 && window.innerWidth > window.innerHeight * 1.15;
+    c.card.classList.toggle('split', !!(wide && c.vis));
+    fit(c);
+  }
+  function fit(c) {
+    if (!c || !c.card.isConnected) return;
+    var card = c.card, vis = c.vis;
+    card.style.zoom = ''; if (vis) vis.style.zoom = '';
+    function over() { return card.getBoundingClientRect().bottom + 10 > window.innerHeight; }
+    if (!over()) return;
+    var z;
+    if (vis) for (z = 0.95; z >= 0.6 && over(); z -= 0.05) vis.style.zoom = z.toFixed(2);
+    for (z = 0.95; z >= 0.7 && over(); z -= 0.05) card.style.zoom = z.toFixed(2);
+  }
+  window.addEventListener('resize', function () { clearTimeout(window.__g23rs); window.__g23rs = setTimeout(function () { if (CUR) layout(CUR); }, 120); });
+
   function feedback(c, s, cls) { c.fb.className = 'g23-fb ' + (cls || ''); c.fb.textContent = caption(s); say(s); }
   function ready(c, s, cls) { if (s) feedback(c, s, cls); c.next.hidden = false; setTimeout(function () { c.next.focus({ preventScroll: true }); }, 60); }
   function setMis(tag, status, note) {
@@ -287,12 +323,12 @@
 
     // a measurement tool (balance, jug): explore toward a goal, or reach a state and check it
     tool: function (c) {
-      var sc = c.sc, w = G23Tools[sc.tool](Object.assign({}, sc.cfg)); c.tool = w; c.body.appendChild(w.node);
+      var sc = c.sc, w = G23Tools[sc.tool](Object.assign({}, sc.cfg)); c.tool = w; w.node.classList.add('g23-toolnode'); c.body.appendChild(w.node);
       if (sc.goal) { var done = false; w.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true, { log: st.log }); ready(c, sc.goalSay, 'yes'); } }); return; }
       var chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
       chk.onclick = function () {
         var st = w.get(), ok = sc.check(st); c.tries++;
-        if (ok) { chk.remove(); w.lock(); record(c, c.tries === 1, { answer: st, log: st.log }); return ready(c, sc.done || pickRight(), 'yes'); }
+        if (ok) { chk.remove(); w.lock(); record(c, c.tries === 1 && !st.peeks, { answer: st, log: st.log }); return ready(c, sc.done || pickRight(), 'yes'); }
         if (strict(sc)) { chk.remove(); c.revealed = true; record(c, false, { answer: st, log: st.log }); if (sc.example) w.set(sc.example); w.lock(); return ready(c, wrongLine(c), 'no'); }
         if (c.tries >= 3 && sc.example) { chk.remove(); c.shown = 1; c.revealed = true; record(c, false, { answer: st, log: st.log }); w.set(sc.example); w.lock(); return ready(c, MOD.fb.showMe, 'no'); }
         c.hints++; feedback(c, (sc.diag && sc.diag(st)) || MOD.fb.tryAgain, 'no');
@@ -401,10 +437,10 @@
       };
       // when no tool was used, ask how (self-report is kept apart from observed method)
       function askHow(ev) {
-        var row = el('div', { 'class': 'g23-choices' }), opts = MOD.howOptions || ['I split tens and ones', 'I counted on', 'I made a ten', 'I just knew it'];
+        var row = el('div', { 'class': 'g23-choices g23-how' }), opts = MOD.howOptions || ['I split tens and ones', 'I counted on', 'I made a ten', 'I just knew it'];
         feedback(c, MOD.fb.howAsk, 'yes');
         opts.forEach(function (o) { row.appendChild(el('button', { type: 'button', 'class': 'g23-choice', text: o, onclick: function () { [].forEach.call(row.children, function (b) { b.disabled = true; }); this.classList.add('picked'); record(c, c.tries === 1, Object.assign(ev, { reported: o })); ready(c, MOD.fb.howThanks, 'yes'); } })); });
-        c.body.appendChild(row);
+        c.body.insertBefore(row, c.fb);
       }
     },
 

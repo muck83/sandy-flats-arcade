@@ -300,3 +300,41 @@ a.g23-next{text-decoration:none;display:inline-flex;align-items:center}
 .fig-scale{width:min(340px,80vw);height:auto}
 .fig-item{font-size:52px}
 @media (prefers-reduced-motion:reduce){.bal-beam,.bal-pan,.jug-water{transition:none}}
+
+/* ---------- lessons fit the window: no scrolling ---------- */
+body.g23-lesson .g23-wrap{max-width:1240px;padding:4px 16px 6px}
+body.g23-lesson .g23-page-top{margin:0 0 2px;font-size:14px;gap:12px}
+body.g23-lesson .g23-page-top .g23-link{font-size:14px}
+.g23-card.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);column-gap:22px;align-items:start}
+.g23-card.split>.g23-sayrow,.g23-card.split>.g23-probetag{grid-column:1/-1}
+.g23-card.split>.g23-visual{grid-column:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.g23-card.split>.g23-body{grid-column:2;align-self:center}
+.g23-card.split .g23-choices{flex-direction:column;align-items:stretch}
+.g23-card.split .g23-choice{min-width:0;width:100%}
+.g23-card.split .g23-choices.big{flex-direction:row;justify-content:center}
+.g23-card.split .g23-checkrow,.g23-card.split .g23-nextrow{justify-content:center}
+.g23-card.split .g23-eq{font-size:clamp(36px,4.2vw,56px)}
+.g23-card.split .g23-toolrow{flex-wrap:wrap}
+.g23-visual .g23-toolarea:empty{display:none}
+.g23-card.split .g23-visual .g23-toolarea:empty{display:flex;align-items:center;justify-content:center;min-height:240px;border:3px dashed var(--line);border-radius:16px;color:var(--muted);font-weight:800;text-align:center;padding:16px}
+.g23-card.split .g23-visual .g23-toolarea:empty::before{content:'Choose a tool to help, or work it out in your head.'}
+.g23-visual:not(:empty){margin-bottom:8px}
+.g23-card.split .g23-visual{margin-bottom:0}
+@media (max-height:960px) and (min-width:700px){
+  body.g23-lesson .g23-top h1{font-size:21px;margin:0 0 2px}
+  body.g23-lesson .g23-kicker{font-size:11.5px}
+  body.g23-lesson .g23-tool{height:40px;min-width:44px}
+  body.g23-lesson .g23-journey{margin:2px 0 6px}
+  body.g23-lesson .gj-part{padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  body.g23-lesson .gj-ico{font-size:15px;display:inline}
+  body.g23-lesson .gj-name{display:inline;font-size:14px}
+  body.g23-lesson .gj-bar{flex-basis:100%;margin:2px 6px 1px;height:5px}
+  body.g23-lesson .g23-card{padding:10px 18px 12px}
+  body.g23-lesson .g23-sayrow{margin-bottom:6px}
+  body.g23-lesson .g23-replay{width:44px;height:44px;font-size:19px}
+  body.g23-lesson .g23-say{font-size:21px}
+}
+
+/* "how did you work it out?" answers: a compact two-column grid so the screen does not grow */
+.g23-choices.g23-how,.g23-card.split .g23-choices.g23-how{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g23-choices.g23-how .g23-choice{min-height:48px;padding:8px 10px;font-size:16px;line-height:1.2}
