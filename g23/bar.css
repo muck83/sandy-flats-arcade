@@ -2,6 +2,8 @@
 .bm{position:relative;width:100%;max-width:720px;height:264px;margin:0 auto;padding:6px;box-sizing:border-box;display:flex;flex-direction:column;background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;color:var(--ink,#1F2A37);container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;text-align:left}
 .bm *{box-sizing:border-box}
 .bm.bm-still{height:auto}
+.bm-still .bm-stage{height:auto;padding-bottom:4px}
+.bm-still.bm-compare .bm-stage{gap:14px}
 .bm-stage{position:relative;flex:none;height:146px;padding:2px 4px 0;display:flex;flex-direction:column}
 .bm-lane{position:relative;padding-right:26px}
 /* the whole: a number slot on top of a bracket that spans the bar */
@@ -82,6 +84,7 @@
   .bm-count{min-width:58px;font-size:15px}
   .bm-name{width:54px;font-size:14px}
   .bm-read{font-size:15px}
+  .bm-k-fn{font-size:14px}
 }
 .bm-dragging .bm-bar,.bm-dragging .bm-cell,.bm-dragging .bm-top,.bm-dragging .bm-diff{transition:none}
 @media (prefers-reduced-motion:reduce){.bm-bar,.bm-cell,.bm-top,.bm-diff{transition:none}.bm-grip:hover::before,.bm-grip.bm-on::before{transform:none}}

@@ -43,7 +43,7 @@
     cfg = cfg || {};
     var still = !!cfg.still, locked = still, LK = lockSet(cfg.locked), subs = [], log = [], t0 = Date.now();
     var type = null, parts = [], whole = null, diff = null, unknown = null, snap = cfg.snap !== false, S = 0, step = 1;
-    var sel = 0, note = '', pad = null, drag = null, names = cfg.names || [], lastLaneW = 0;
+    var step0 = 0, sel = 0, note = '', pad = null, drag = null, names = cfg.names || [], lastLaneW = 0;
     var V = {}; // the stage's live nodes, rebuilt by build()
 
     /* ---------- the model ---------- */
@@ -72,7 +72,8 @@
       unknown = normU(u); clearUnknownSlot();
       if (s.snap != null) snap = !!s.snap;
       if (s.max > 0) S = +s.max; else if (!S) S = autoScale();
-      step = cfg.step || niceUp(S / 50);
+      if (s.max > 0 || !step0) step0 = cfg.step || niceUp(S / 50);
+      step = step0;
       fillLens(); derive();
       if (sel >= parts.length) sel = 0;
     }
@@ -117,7 +118,7 @@
           else if (A.v == null && B.v == null) { if (aLong && A.len - diff > 0) B.len = A.len - diff; else if (!aLong && B.len - diff > 0) A.len = B.len - diff; }
         }
       }
-      var need = needed(); if (need > S + 1e-9) { S = niceMax(need * 1.1); step = cfg.step || niceUp(S / 50); }
+      var need = needed(); if (need > S + 1e-9) S = niceMax(need * 1.1); // the step stays as set at the start
     }
     function fixed(i) {
       if (!snap) return false;
@@ -204,7 +205,7 @@
     }
     function setUnknown(slot) {
       if (!canUnk()) return;
-      var prev = unknown; unknown = slot; if (slot != null) clearUnknownSlot();
+      var prev = unknown; unknown = slot; if (slot != null && !LK.label) clearUnknownSlot(); // given numbers stay when only the "?" can move
       act({ a: 'unknown', slot: slot, from: prev }); changed();
     }
     function tapSlot(slot) {
