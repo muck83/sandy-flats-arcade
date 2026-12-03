@@ -4,21 +4,22 @@
 <title>Assignment Report · Grade 2–3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261204c">
-<link rel="stylesheet" href="g23/teach.css?v=20261204c">
+<link rel="stylesheet" href="g23/g23.css?v=20261204d">
+<link rel="stylesheet" href="g23/teach.css?v=20261204d">
 <style>.g23-wrap{max-width:1280px}.rp-table td:nth-child(9){min-width:170px}</style>
 </head><body>
 <div class="g23-wrap">
   <div class="g23-page-top"><a href="g23-teach.html#reports">← All assignments</a><a href="g23.html">Student view →</a></div>
   <div id="app"></div>
 </div>
-<script src="g23/catalog.js?v=20261204c"></script>
-<script src="g23/store.js?v=20261204c"></script>
-<script src="g23/seed.js?v=20261204c"></script>
-<script src="g23/evidence.js?v=20261204c"></script>
-<script src="g23/warmups.js?v=20261204c"></script>
-<script src="g23/base-ten.js?v=20261204c"></script>
-<script src="g23/engine.js?v=20261204c"></script>
+<script src="g23/catalog.js?v=20261204d"></script>
+<script src="g23/store.js?v=20261204d"></script>
+<script src="g23/seed.js?v=20261204d"></script>
+<script src="g23/evidence.js?v=20261204d"></script>
+<script src="g23/warmups.js?v=20261204d"></script>
+<script src="g23/base-ten.js?v=20261204d"></script>
+<script src="g23/measure.js?v=20261204d"></script>
+<script src="g23/engine.js?v=20261204d"></script>
 <script>
 /* The teacher report: decisions before data. Leads with the next teaching move (a warm-up for a shared need, a follow-up
    for the students who need it, an extension for secure students), then the learning needs with their evidence,
@@ -28,12 +29,13 @@
   var app = document.getElementById('app'), el = G23.el, q = new URLSearchParams(location.search);
   var A = S.assignment(q.get('a')) || S.assignments('DEMO2')[0];
   if (!A) { app.textContent = 'No assignment yet. Assign a skill first.'; return; }
-  var s = document.createElement('script'); s.src = 'g23/modules/' + A.module + '.js?v=20261204c'; s.onload = render; document.body.appendChild(s);
-  var NEXT = { 'pv-bundle': 'add-2d', 'add-2d': 'sub-1000' };
+  var s = document.createElement('script'); s.src = 'g23/modules/' + A.module + '.js?v=20261204d'; s.onload = render; document.body.appendChild(s);
+  var NEXT = {}; (window.G23_BUILT || []).forEach(function (b) { if (b.next) NEXT[b.id] = b.next; });
   var MODEN = { adaptive: 'Adaptive learning', introduce: 'Introduce', practice: 'Practice', assess: 'Assess' };
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render() {
-    var MOD = G23.mods[A.module], C = S.cls(A.cls), studs = C.students.filter(function (st) { return !A.sids || A.sids.indexOf(st.sid) >= 0; });
+    var MOD = G23.mods[A.module]; Object.keys(MOD.warmups || {}).forEach(function (k) { if (!G23Warmups[k]) G23Warmups[k] = MOD.warmups[k]; });
+    var C = S.cls(A.cls), studs = C.students.filter(function (st) { return !A.sids || A.sids.indexOf(st.sid) >= 0; });
     var rows = studs.map(function (st) {
       var ses = S.sessions(st.sid, A.module).filter(function (p) { return p.asg === A.id || p.mode === 'checkback'; });
       var E = G23Evidence.compute(MOD, ses, S.retain(st.sid, A.module));
@@ -58,7 +60,7 @@
       var d = el('section', { 'class': 'rp-decide' }, [el('div', { 'class': 'g23-kicker', text: 'Recommended 5-minute warm-up' }), el('h2', { text: w ? w.title : top.m.label }),
         el('p', { text: names.length + ' student' + (names.length > 1 ? 's' : '') + ' showed ' + (top.open.some(function (x) { return x.status === 'likely'; }) ? 'likely' : 'possible') + ' confusion: ' + top.m.label.toLowerCase() + ' (' + names.join(', ') + '). Preview it, check the evidence below, and decide whether to run it.' })]);
       var acts = el('div', { 'class': 'rp-actions' });
-      if (w) acts.appendChild(el('a', { 'class': 'rp-btn primary', href: 'g23-warmup.html?w=' + top.m.warmup + '&n=' + names.length, text: '▶ Preview the warm-up' }));
+      if (w) acts.appendChild(el('a', { 'class': 'rp-btn primary', href: 'g23-warmup.html?w=' + top.m.warmup + '&n=' + names.length + '&m=' + A.module, text: '▶ Preview the warm-up' }));
       acts.appendChild(el('button', { type: 'button', 'class': 'rp-btn', text: 'Assign an 8-minute follow-up to ' + names.join(', '), onclick: function () { S.assign({ cls: A.cls, module: A.module, mode: 'adaptive', minutes: 8, sids: top.open.map(function (x) { return x.r.st.sid; }), title: (A.title || MOD.title) + ' (follow-up)' }); this.textContent = '✓ Follow-up assigned'; this.disabled = true; } }));
       acts.appendChild(el('a', { 'class': 'rp-btn', href: '#needs', text: 'Review the evidence' }));
       d.appendChild(acts); app.appendChild(d);
@@ -152,6 +154,10 @@
     var NAME = { o: 'one', t: 'ten', h: 'hundred' }, UP = { o: 'ten', t: 'hundred' };
     function at(i) {
       view.innerHTML = '';
+      if (log[0] && !log[0].s && log[0].a !== 'jump') { // a measurement tool: list the steps
+        view.appendChild(el('ol', { 'class': 'rp-claims' }, log.slice(0, i).map(function (x) { return el('li', { text: x.w != null ? (x.a === 'add' ? 'Added ' : 'Took off ') + x.w + ' kg (now ' + x.s + ' kg)' : x.l != null ? (x.a === 'pour' ? 'Poured in to ' : 'Poured out to ') + x.l + ' L' : x.a }); })));
+        txt.textContent = i ? 'Step ' + i + ' of ' + log.length : 'Start'; return;
+      }
       if (log[0] && log[0].a === 'jump') { // number line
         var hops = log.slice(0, i).filter(function (x) { return x.a === 'jump'; }), v = hops.length ? hops[hops.length - 1].v : (e.lineHops ? null : null);
         view.appendChild(el('p', { 'class': 'pv-words', text: hops.length ? hops.map(function (x) { return (x.d > 0 ? '+' : '−') + Math.abs(x.d); }).join('  ') + '  →  ' + v : 'Start' }));

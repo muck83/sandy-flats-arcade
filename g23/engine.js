@@ -167,7 +167,7 @@
     var list = screensOf(part); if (P.si >= list.length) { P.pi++; P.si = 0; save(); return show(); }
     var sc = list[P.si]; sc.sid = sc.sid || part.key + '.' + P.si; sc.ev = sc.ev === undefined ? part.ev : sc.ev;
     paintJourney(); stage.innerHTML = ''; screenT = Date.now();
-    var card = el('section', { 'class': 'g23-card g23-' + (sc.kind || 'talk') + ' part-' + part.key + (sc.probe ? ' g23-probe' : '') });
+    var card = el('section', { 'class': 'g23-card k-' + (sc.kind || 'talk') + ' part-' + part.key + (sc.probe ? ' g23-probe' : '') });
     if (sc.probe) card.appendChild(el('div', { 'class': 'g23-probetag', text: '🔎 Let me understand your thinking' }));
     var sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { say(lastSaid || sc.say); } });
     card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: caption(sc.say) })]));
@@ -200,7 +200,7 @@
     if (ok && P.follow[sc.at] && sc.ev === 'independent') setMis(P.follow[sc.at], 'improving', 'Right on a fresh question after support: ' + rec.q);
     save();
   }
-  function show1(a) { if (a == null) return '?'; if (typeof a === 'object') return a.total != null ? a.h + ' hundreds ' + a.t + ' tens ' + a.o + ' ones (' + a.total + ')' : JSON.stringify(a); return String(a); }
+  function show1(a) { if (a == null) return '?'; if (typeof a === 'object' && a.level != null) return a.level + ' L'; if (typeof a === 'object' && a.weights) return a.total + ' kg of weights'; if (typeof a === 'object') return a.total != null ? a.h + ' hundreds ' + a.t + ' tens ' + a.o + ' ones (' + a.total + ')' : JSON.stringify(a); return String(a); }
   function advance() {
     P.active = (P.active || 0) + Math.min(Date.now() - screenT, 180000);
     P.si++; save();
@@ -241,6 +241,9 @@
     if (f.bt) { var b = G23BT(Object.assign({ still: true, ar: arOn }, f.bt)); return b.node; }
     if (f.html) return el('div', { 'class': 'g23-fig', html: f.html });
     if (f.scatter) return scatter(f.scatter, f.seed || 7);
+    if (f.scale) return el('div', { 'class': 'g23-fig', html: G23Fig.scale.apply(null, f.scale) });
+    if (f.jug) return el('div', { 'class': 'g23-fig', style: 'text-align:center', html: G23Fig.jug.apply(null, f.jug) });
+    if (f.tool) return G23Tools[f.tool](Object.assign({ still: true }, f.cfg)).node;
     return null;
   }
   function scatter(n, seed) {
@@ -280,6 +283,20 @@
     explore: function (c) {
       var sc = c.sc, bt = G23BT(Object.assign({ ar: arOn }, sc.bt)), done = false; c.body.appendChild(bt.node); c.bt = bt;
       bt.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true, { log: st.log }); ready(c, sc.goalSay, 'yes'); } });
+    },
+
+    // a measurement tool (balance, jug): explore toward a goal, or reach a state and check it
+    tool: function (c) {
+      var sc = c.sc, w = G23Tools[sc.tool](Object.assign({}, sc.cfg)); c.tool = w; c.body.appendChild(w.node);
+      if (sc.goal) { var done = false; w.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true, { log: st.log }); ready(c, sc.goalSay, 'yes'); } }); return; }
+      var chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
+      chk.onclick = function () {
+        var st = w.get(), ok = sc.check(st); c.tries++;
+        if (ok) { chk.remove(); w.lock(); record(c, c.tries === 1, { answer: st, log: st.log }); return ready(c, sc.done || pickRight(), 'yes'); }
+        if (strict(sc)) { chk.remove(); c.revealed = true; record(c, false, { answer: st, log: st.log }); if (sc.example) w.set(sc.example); w.lock(); return ready(c, wrongLine(c), 'no'); }
+        if (c.tries >= 3 && sc.example) { chk.remove(); c.shown = 1; c.revealed = true; record(c, false, { answer: st, log: st.log }); w.set(sc.example); w.lock(); return ready(c, MOD.fb.showMe, 'no'); }
+        c.hints++; feedback(c, (sc.diag && sc.diag(st)) || MOD.fb.tryAgain, 'no');
+      };
     },
 
     build: function (c) {
