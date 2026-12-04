@@ -67,6 +67,37 @@
     return { group: 'compare', claim: 'apply', kind: 'choose', say: Q(say), choices: ch, ans: ans, data: { aVal: A, bVal: B }, fig: { html: fig }, detect: function () { return ['count-error']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one times-tens product shown two ways ---------- */
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'two-ways' };
+  function repText(n, k) { var a = []; for (var i = 0; i < k; i++) a.push(n); return a.join(' + '); }
+  function flexAdd(a, b, k) { // build it with tens, then pick the repeated addition that is the same product
+    var t = b / 10, base = [repText(b, a), a + ' + ' + b, a * t + ' ones'], ch = rot(base, k), L = { more: buildDiag.more, less: buildDiag.less };
+    return Object.assign({}, FX, { screens: [
+      { kind: 'build', bt: { skin: 'blocks', readout: 'hidden', allow: { add: ['t'], remove: ['t'], pack: true, unpack: false } }, check: function (st) { return st.total === a * b; }, example: { h: 0, t: a * t, o: 0 }, data: { n: a * b },
+        diag: function (st) { return st.total < a * b ? L.more : L.less; }, detect: function (v) { return v && v.total != null ? detectTens(a, b)(v.total) : ['slip']; },
+        say: Q('Show ' + X(a, b) + ' with tens: ~ ' + a + ' groups of ' + t + ' tens.') },
+      { kind: 'choose', fig: { html: eq(X(a, b) + ' = ' + a * b) }, say: Q('Which is a second way to show ' + X(a, b) + '?'), choices: ch, ans: ch.indexOf(base[0]),
+        detect: function (i) { return ch[i] === base[1] ? ['adds'] : ['drop-ten']; } }
+    ] });
+  }
+  function flexTurn(a, b, k) { // work it out, then pick the turned multiplication that is the same product
+    var t = b / 10, base = [X(b, a), X(a, t), a + ' + ' + b], ch = rot(base, k);
+    return Object.assign({}, FX, { screens: [
+      tensQ('twoways', a, b, FX),
+      { kind: 'choose', fig: { html: eq(X(a, b) + ' = ' + a * b) }, say: Q('Which multiplication shows the same product a second way?'), choices: ch, ans: ch.indexOf(base[0]),
+        detect: function (i) { return ch[i] === base[1] ? ['drop-ten'] : ['adds']; } }
+    ] });
+  }
+  function flexArray(a, b) { // work it out, then show it as an array of boxes of 10
+    var t = b / 10;
+    return Object.assign({}, FX, { screens: [
+      tensQ('twoways', a, b, FX),
+      { kind: 'tool', tool: 'array', cfg: { rows: 1, cols: 1, maxRows: 8, maxCols: 8, readout: 'hidden' }, check: function (st) { if (st.rows === undefined) return st.total === a * t; return (st.rows === a && st.cols === t) || (st.rows === t && st.cols === a); }, example: ex(a, t),
+        diag: function () { return arrDiag; }, detect: function (st) { if (!st || st.rows == null) return ['slip']; if (st.total === a * b || st.cols === b || st.rows === b) return ['tens-place']; if (st.total === a + t) return ['adds']; return ['count-error']; },
+        say: Q('Show ' + X(a, b) + ' a second way. ~ Each counter is a box of 10. ~ Make ' + a + ' rows of ' + t + ' boxes.') }
+    ] });
+  }
+
   G23.module({
     id: 'md-tens', title: 'Multiplying by tens', grade: '3', strand: 'Multiplication and division', icon: '🔟', retainGroups: ['big', 'meaning', 'missing'],
     claims: {
@@ -74,7 +105,8 @@
       'times-tens': 'Multiplies a one-digit number by a multiple of 10 (2 × 30 = 60)',
       'hundreds': 'Trades 10 tens for a hundred when the tens make 10 or more (3 × 40 = 12 tens = 120)',
       'missing': 'Finds a missing factor with multiples of 10 (4 × ? = 240)',
-      'apply': 'Uses multiplying by tens in new situations'
+      'apply': 'Uses multiplying by tens in new situations',
+      'two-ways': 'Shows a times-tens product more than one way (as tens, as repeated addition, as an array of tens) and sees they match'
     },
     misconceptions: {
       'tens-place': { label: 'Writes the digits side by side (3 × 40 = 34 or 340)', foundational: true, warmup: 'mdt-tens' },
@@ -164,7 +196,7 @@
           hint: Q('How many tens make a hundred?'), right: Q('Yes! ~ 10 tens make a hundred. ~ 12 tens is 120.'), note: '10 tens make [1 hundred|10 ones|1 ten].' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
-      { key: 'guided', groups: ['build', 'steps', 'mistake'], bank: [
+      { key: 'guided', groups: ['build', 'steps', 'mistake', 'twoways'], bank: [
         { group: 'build', dim: 'procedure', claim: 'times-tens', kind: 'build', ev: 'guided', bt: { skin: 'blocks', readout: 'live', allow: { add: ['t'], remove: ['t'], pack: true, unpack: false } }, check: function (st) { return st.total === 5 * 30; }, example: { h: 0, t: 15, o: 0 }, data: { n: 5 * 30 },
           diag: function (st) { return st.total < 150 ? buildDiag.more : buildDiag.less; }, say: Q('Use tens to show 5 × 30.'), done: Q('15 tens is 150.') },
         { group: 'build', dim: 'procedure', claim: 'hundreds', kind: 'build', ev: 'guided', bt: { skin: 'blocks', t: 16, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: false } }, target: 8 * 20,
@@ -182,9 +214,20 @@
           hint: Q('3 groups of 4 tens. ~ How many tens?'), right: Q('Reem is right. ~ 3 groups of 4 tens is 12 tens: ~ 120.') },
         { group: 'mistake', dim: 'concept', claim: 'times-tens', kind: 'choose', ev: 'guided', fig: { html: eq('4 × 60 = ?') }, data: { n: 4 * 60, wrongN: 4 * 6 },
           say: Q('Lina says 4 × 60 = 24. ~ Faisal says 4 × 60 = 240. ~~ Who is right?'), choices: ['Lina', 'Faisal', 'Neither'], ans: 1,
-          hint: Q('Is 4 × 60 more than 4 × 6?'), right: Q('Faisal is right. ~ 4 × 6 tens is 24 tens: ~ 240.') }
+          hint: Q('Is 4 × 60 more than 4 × 6?'), right: Q('Faisal is right. ~ 4 × 6 tens is 24 tens: ~ 240.') },
+        { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: eq('12 tens &nbsp;·&nbsp; 30 + 30 + 30 + 30') }, say: Q('Amara works out 4 × 30 as 12 tens. ~ Mateo adds 30 + 30 + 30 + 30. ~~ Who is right?'), choices: ['Both of them', 'Only Amara', 'Only Mateo'], ans: 0,
+            hint: Q('Work out both ways. ~ Do they match?'), right: Q('Both! ~ 12 tens is 120, ~ and 30 + 30 + 30 + 30 is 120.') },
+          tensQ('twoways', 4, 30, { ev: 'guided', dim: 'flexible', claim: 'two-ways', say: Q('Use either way. ~ What is 4 × 30?'), done: Q('120, ~ both ways!') })
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+          { kind: 'build', ev: 'guided', bt: { skin: 'blocks', readout: 'live', allow: { add: ['t'], remove: ['t'], pack: true, unpack: false } }, check: function (st) { return st.total === 2 * 60; }, example: { h: 0, t: 12, o: 0 }, data: { n: 2 * 60 },
+            diag: function (st) { return st.total < 120 ? buildDiag.more : buildDiag.less; }, say: Q('Yousef shows 2 × 60 with tens: ~ 2 groups of 6 tens. ~ Build it.'), done: Q('12 tens is 120.') },
+          { kind: 'choose', ev: 'guided', fig: { html: eq('2 × 60 = 120') }, say: Q('Which is a second way to show 2 × 60?'), choices: ['2 + 60', '60 + 60', '2 × 6'], ans: 1,
+            hint: Q('2 groups of 60.'), right: Q('Yes! ~ 60 + 60 is 120 too. ~ The same product.') }
+        ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['small', 'big', 'meaning', 'missing'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['small', 'big', 'meaning', 'missing', 'twoways'], bank: [
         tensQ('small', 2, 30), tensQ('small', 3, 20), tensQ('small', 4, 20), tensQ('small', 2, 40),
         tensQ('small', 3, 30, { support: true, fig: { html: tensFig(3, 3) }, say: Q('Let\'s count the tens. ~ 3 groups of 3 tens. ~ What is 3 × 30?') }),
         { group: 'small', dim: 'concept', support: true, micro: true, microFor: ['drop-ten'], screens: [
@@ -213,6 +256,12 @@
         { group: 'missing', dim: 'concept', support: true, micro: true, microFor: [], screens: [
           { kind: 'talk', fig: { html: eq('4 × ? = 240 &nbsp;·&nbsp; 240 = 24 tens') }, say: Q('4 × ? = 240. ~ 240 is 24 tens. ~ 4 groups of 6 tens is 24 tens, ~ so the missing number is 60.') },
           missQ(5, 30, { say: Q('150 is 15 tens. ~ 5 times what is 150?'), done: Q('30! ~ 5 groups of 3 tens is 15 tens.') })
+        ] },
+        flexAdd(3, 40, 0), flexTurn(5, 70, 1), flexArray(4, 30), flexAdd(2, 80, 2),
+        tensQ('twoways', 3, 50, Object.assign({}, FX, { support: true, fig: { html: tensFig(3, 5) + eq('50 + 50 + 50') }, say: Q('Two ways. ~ 3 groups of 5 tens is 15 tens. ~ Or add 50 + 50 + 50. ~ What is 3 × 50?') })),
+        { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+          { kind: 'talk', fig: { html: tensFig(3, 4) + eq('40 + 40 + 40 = 120') }, say: Q('Two ways to see 3 × 40. ~ 3 groups of 4 tens is 12 tens: ~ 120. ~ Or add: ~ 40 + 40 + 40 = 120. ~ The same product!') },
+          { kind: 'choose', fig: { html: eq('2 × 70 = 140') }, say: Q('Which is a second way to show 2 × 70?'), choices: ['70 + 70', '2 + 70'], ans: 0, hint: Q('2 groups of 70.'), right: Q('Yes! ~ 70 + 70 = 140.') }
         ] }
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['story', 'compare'], bank: [

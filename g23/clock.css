@@ -1,5 +1,5 @@
 /* Clock and elapsed time (g23/clock.js). Fixed heights so the page never jumps:
-   set / read 300 px and elapsed 396 px in a column 560 px or wider (fits the ~700 × 460 lesson column);
+   set / read 340 px and elapsed 396 px in a column 560 px or wider (fits the ~700 × 460 lesson column);
    below 560 px the clock stacks above its controls. */
 .ck{position:relative;width:100%;max-width:700px;margin:0 auto;padding:8px;box-sizing:border-box;background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;color:var(--ink,#1F2A37);container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;text-align:left;font-family:inherit}
 .ck *{box-sizing:border-box}
@@ -14,7 +14,7 @@
 .ck-rim{fill:#fff;stroke:var(--nav,#254761);stroke-width:6}
 .ck-tk{stroke:#56606E;stroke-width:1.6}
 .ck-tk5{stroke:#1F2A37;stroke-width:3.6;stroke-linecap:round}
-.ck-num{font:900 27px "Nunito","Nunito Sans",system-ui,sans-serif;fill:#1F2A37;text-anchor:middle}
+.ck-num{font:900 25px "Nunito","Nunito Sans",system-ui,sans-serif;fill:#1F2A37;text-anchor:middle}
 .ck-mn{font:900 13px "Nunito Sans",system-ui,sans-serif;fill:#8A5A10;text-anchor:middle}
 .ck-hh line{stroke:var(--nav,#254761);stroke-width:12;stroke-linecap:round}
 .ck-mh-line{stroke:#B3261E;stroke-width:6;stroke-linecap:round}
@@ -58,7 +58,7 @@
 .ck-ask{font-weight:900;font-size:18px;color:var(--nav,#254761);text-align:center}
 .ck-entry{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .ck-spin{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:86px}
-.ck-sp{min-height:44px;height:44px;font-size:18px;padding:0}
+.ck-sp{min-height:48px;height:48px;font-size:18px;padding:0}
 .ck-sp[hidden]{display:none}
 .ck-val{height:62px;border-radius:12px;border:3px solid var(--nav,#254761);background:#fff;display:flex;align-items:center;justify-content:center;font:900 38px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#1F2A37;cursor:default}
 .ck-val.ck-empty{color:#A6ADB8}
@@ -71,8 +71,11 @@
 /* elapsed */
 .ck-faces{display:flex;gap:12px;justify-content:center}
 .ck-faces .ck-fg{width:150px}
-.ck-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-height:30px;font-weight:900;font-size:18px;color:var(--nav,#254761);line-height:1.2}
-.ck-jl{color:#8A5A10;word-spacing:4px}
+.ck-totrow{display:flex;align-items:center;gap:6px;min-height:48px}
+.ck-totrow .ck-peek{flex:none}
+.ck-total{flex:1;min-width:0;max-height:66px;overflow:hidden;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-height:30px;font-weight:900;font-size:17px;color:var(--nav,#254761);line-height:1.2}
+.ck-jl{color:#8A5A10;display:flex;flex-wrap:wrap;gap:0 8px}
+.ck-j1{white-space:nowrap}
 .ck-sum.ck-off{color:#A6ADB8}
 .ck-jumps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .ck-jumps .ck-b{padding:0 4px}
@@ -98,7 +101,7 @@
 .ck-figpair .ck-cap{flex-basis:100%}
 
 /* still pictures */
-.ck-still{display:block}
+.ck-still{display:block;container-type:normal}
 .ck-still.ck-set,.ck-still.ck-read{width:auto;max-width:260px;display:inline-block}
 .ck-still.ck-set .ck-face,.ck-still.ck-read .ck-face{width:min(240px,62vw)}
 .ck-still .ck-status{display:none}
@@ -106,10 +109,10 @@
 
 /* wide (the lesson's left column): clock left, controls right */
 @container (min-width:560px){
-  .ck-set:not(.ck-still),.ck-read:not(.ck-still){display:grid;grid-template-columns:268px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px;height:300px}
+  .ck-set:not(.ck-still)>.ck-in,.ck-read:not(.ck-still)>.ck-in{display:grid;grid-template-columns:268px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px;height:340px}
   .ck-set:not(.ck-still) .ck-main,.ck-read:not(.ck-still) .ck-main{grid-row:1/3;align-self:center;width:268px}
   .ck-set:not(.ck-still) .ck-status,.ck-read:not(.ck-still) .ck-status{grid-column:2;margin-top:0}
-  .ck-elapsed:not(.ck-still){display:grid;grid-template-columns:312px minmax(0,1fr);grid-template-areas:"faces side" "line line" "status status";column-gap:14px;row-gap:4px;height:396px}
+  .ck-elapsed:not(.ck-still)>.ck-in{display:grid;grid-template-columns:312px minmax(0,1fr);grid-template-areas:"faces side" "line line" "status status";column-gap:14px;row-gap:4px;height:396px}
   .ck-elapsed:not(.ck-still) .ck-faces{grid-area:faces;align-self:center}
   .ck-elapsed:not(.ck-still) .ck-side{grid-area:side}
   .ck-elapsed:not(.ck-still) .ck-status{grid-area:status;margin-top:0;min-height:32px}

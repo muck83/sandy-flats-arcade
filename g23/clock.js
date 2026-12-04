@@ -24,7 +24,7 @@
      jumps; landed is true when they reach cfg.end; toEnd is the minutes still to go (negative after going past it).
      minutes: minutes after midnight with a.m./p.m., or after 12 o'clock without. Angles are degrees clockwise from 12.
    set(state) takes an example: set / read { h, m, ampm } or { minutes }; elapsed { jumps: [60, 35] } or { elapsed: 95 }.
-   log entries: { a: 'drag'|'key'|'btn'|'ampm', to } { a: 'entry', part, v } { a: 'jump', d } { a: 'undo' } { a: 'clear' }
+   log entries: { a: 'drag'|'key'|'btn'|'ampm', to } { a: 'entry', part, v } { a: 'jump', d, v: minutes so far } { a: 'undo', d } { a: 'clear' }
      { a: 'peek', what, on }, each with ms since the tool was made.
    G23Tools.clock.state(cfg, example): the pure function behind get() (no DOM), for g23/tools/validate.js.
    G23Fig.clock(h, m, opts) or G23Fig.clock({ h, m, labels, caption, mode: 'elapsed', start, end }): a still picture
@@ -117,10 +117,10 @@
     var s = '<svg class="ck-svg" viewBox="0 0 300 300" ' + (o.aria ? 'role="img" aria-label="' + o.aria + '"' : 'aria-hidden="true"') + ' focusable="false">';
     s += '<circle class="ck-rim" cx="150" cy="150" r="127"/>';
     for (var i = 0; i < 60; i++) {
-      var big = i % 5 === 0, a = pt(126, i * 6), b = pt(big ? 111 : 119, i * 6);
+      var big = i % 5 === 0, a = pt(126, i * 6), b = pt(big ? 113 : 119, i * 6);
       s += '<line class="' + (big ? 'ck-tk5' : 'ck-tk') + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
     }
-    for (var n = 1; n <= 12; n++) { var q = pt(93, n * 30); s += '<text class="ck-num" x="' + q[0] + '" y="' + (+q[1] + 9.5).toFixed(1) + '">' + n + '</text>'; }
+    for (var n = 1; n <= 12; n++) { var q = pt(89, n * 30); s += '<text class="ck-num" x="' + q[0] + '" y="' + (+q[1] + 9).toFixed(1) + '">' + n + '</text>'; }
     s += '<g class="ck-mins"' + (o.labels ? '' : ' style="display:none"') + '>';
     for (var mm = 0; mm < 60; mm += 5) { var w = pt(141, mm * 6); s += '<text class="ck-mn" x="' + w[0] + '" y="' + (+w[1] + 4.5).toFixed(1) + '">' + (mm ? mm : '00') + '</text>'; }
     s += '</g><path class="ck-arc" d=""/><circle class="ck-ring" cx="150" cy="150" r="104" style="display:none"/>';
@@ -162,7 +162,7 @@
     function noAnim() { root.classList.add('ck-noanim'); void root.offsetWidth; setTimeout(function () { root.classList.remove('ck-noanim'); }, 30); }
 
     /* nodes */
-    var root = el('div', { 'class': 'ck ck-' + mode + (still ? ' ck-still' : ''), role: still ? 'img' : 'group' });
+    var root = el('div', { 'class': 'ck ck-' + mode + (still ? ' ck-still' : ''), role: still ? 'img' : 'group' }), box = el('div', { 'class': 'ck-in' });
     var faceA = el('div', { 'class': 'ck-face' }), faceB = null, side = el('div', { 'class': 'ck-side' }), status = el('div', { 'class': 'ck-status', 'aria-live': 'polite' });
     var digEl = el('div', { 'class': 'ck-dig' }), digHM = el('span', { 'class': 'ck-hm' }), digAP = el('span', { 'class': 'ck-ap' }), digBtn = null, labBtn = null, totBtn = null;
     var line = null, lineW = 0, jumpBtns = [], undoB, clearB, ctl = el('div', { 'class': 'ck-ctl' }), apBtns = {}, spin = {};
@@ -179,10 +179,11 @@
 
     if (mode === 'elapsed') {
       faceB = el('div', { 'class': 'ck-face' });
-      root.appendChild(el('div', { 'class': 'ck-faces' }, [el('figure', { 'class': 'ck-fg' }, [faceA, el('figcaption', { text: 'Start' })]), el('figure', { 'class': 'ck-fg' }, [faceB, el('figcaption', { 'class': 'ck-nowcap', text: 'After the jumps' })])]));
-    } else root.appendChild(el('figure', { 'class': 'ck-fg ck-main' }, [faceA, cfg.caption ? el('figcaption', { text: cfg.caption }) : null]));
-    if (!still) root.appendChild(side);
-    if (still && mode === 'elapsed' && cfg.caption) root.appendChild(el('div', { 'class': 'ck-cap', text: cfg.caption }));
+      box.appendChild(el('div', { 'class': 'ck-faces' }, [el('figure', { 'class': 'ck-fg' }, [faceA, el('figcaption', { text: 'Start' })]), el('figure', { 'class': 'ck-fg' }, [faceB, el('figcaption', { 'class': 'ck-nowcap', text: 'After the jumps' })])]));
+    } else box.appendChild(el('figure', { 'class': 'ck-fg ck-main' }, [faceA, cfg.caption ? el('figcaption', { text: cfg.caption }) : null]));
+    root.appendChild(box);
+    if (!still) box.appendChild(side);
+    if (still && mode === 'elapsed' && cfg.caption) box.appendChild(el('div', { 'class': 'ck-cap', text: cfg.caption }));
 
     var knob = mode === 'set' && !still;
     faceA.innerHTML = faceSVG(mode === 'elapsed' ? (st0.start || 0) : tc + (mode === 'read' ? 0 : 0), { labels: lshown, knob: knob });
@@ -222,7 +223,7 @@
         e.preventDefault();
         drag = { id: e.pointerId, last: ma, raw: tc, from: tc };
         try { faceA.setPointerCapture(e.pointerId); } catch (x) { /* older browsers */ }
-        root.classList.add('ck-dragging'); faceA.focus({ preventScroll: true }); note = '';
+        root.classList.add('ck-dragging'); note = '';
       });
       faceA.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
@@ -289,11 +290,11 @@
     function jump(d) {
       if (locked) return;
       var sum = jumps.reduce(function (a, b) { return a + b; }, 0); if (sum + d > maxEl) return;
-      jumps.push(d); note = ''; act({ a: 'jump', d: d }); changed();
+      jumps.push(d); note = ''; act({ a: 'jump', d: d, v: sum + d }); changed();
     }
     if (mode === 'elapsed') {
       line = el('div', { 'class': 'ck-line' });
-      root.appendChild(line);
+      box.appendChild(line);
       if (!still) {
         sizes.forEach(function (d) { var b = btn(jlab(d), 'Jump on ' + dur(d), function () { jump(d); }, 'ck-jump'); jumpBtns.push(b); });
         undoB = btn('↶ Undo', 'Undo the last jump', function () { if (!jumps.length) return; var d = jumps.pop(); if (d >= 60) noAnim(); act({ a: 'undo', d: d }); changed(); }, 'ck-back');
@@ -308,18 +309,18 @@
         var digRow = el('div', { 'class': 'ck-digrow' }, [digEl]);
         if (digital === 'toggle') { digBtn = peekBtn('digital', 'Hide digital', 'Show digital'); digRow.appendChild(digBtn); }
         if (mode === 'elapsed') {
-          var totEl = el('div', { 'class': 'ck-total' });
-          side.appendChild(totEl); side._tot = totEl;
-          if (total === 'toggle') { totBtn = peekBtn('total', 'Hide total', 'Show total'); }
+          var totEl = el('div', { 'class': 'ck-total', 'aria-live': 'polite' });
+          side._tot = totEl;
+          if (total === 'toggle') totBtn = peekBtn('total', 'Hide total', 'Show total');
+          side.appendChild(el('div', { 'class': 'ck-totrow' }, [totEl, totBtn]));
         }
         side.appendChild(digRow);
-        if (totBtn) digRow.appendChild(totBtn);
         if (mode === 'set' && ap) ctl.insertBefore(apRow(setAP), ctl.firstChild);
       }
       if (labels === 'toggle') { labBtn = peekBtn('labels', 'Hide minute numbers', 'Show minute numbers'); (mode === 'read' ? side : ctl).appendChild(el('div', { 'class': 'ck-row ck-labrow' }, [labBtn])); }
       side.appendChild(ctl);
     }
-    root.appendChild(status);
+    box.appendChild(status);
     if (still) status.hidden = true;
 
     function paintLine(s) {
@@ -332,8 +333,13 @@
       out += '<line class="ck-tl-base" x1="' + (pad - 10) + '" y1="' + y0 + '" x2="' + (w - pad + 10) + '" y2="' + y0 + '"/>';
       for (var t = lo; t <= hi; t += minor) { var big = t % 60 === 0, x = X(t).toFixed(1); out += '<line class="' + (big ? 'ck-tl-h' : 'ck-tl-m') + '" x1="' + x + '" y1="' + (y0 - (big ? 9 : 5)) + '" x2="' + x + '" y2="' + (y0 + (big ? 9 : 5)) + '"/>'; if (big) out += '<text class="ck-tl-lab" x="' + x + '" y="' + (y0 + 25) + '">' + fmt(t, false).hm + '</text>'; }
       // start and end flags under the line
-      out += '<g class="ck-tl-start"><line x1="' + X(st).toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + X(st).toFixed(1) + '" y2="' + (y0 + 32) + '"/><text x="' + (X(st) + 4).toFixed(1) + '" y="' + (y0 + 44) + '">Start ' + fmt(st, ap).hm + '</text></g>';
-      if (unwrapEnd != null) out += '<g class="ck-tl-end"><line x1="' + X(unwrapEnd).toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + X(unwrapEnd).toFixed(1) + '" y2="' + (y0 + 32) + '"/><text x="' + (X(unwrapEnd) - 4).toFixed(1) + '" y="' + (y0 + 44) + '" text-anchor="end">End ' + fmt(unwrapEnd, ap).hm + '</text></g>';
+      // a flag's words go to the side with room: start to the left of its line when it fits, end to the right
+      var sT = 'Start ' + fmt(st, ap).hm, xs = X(st), sw = sT.length * 7.8, sLeft = xs - 4 - sw >= 2;
+      out += '<g class="ck-tl-start"><line x1="' + xs.toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + xs.toFixed(1) + '" y2="' + (y0 + 32) + '"/><text x="' + (sLeft ? xs - 4 : xs + 4).toFixed(1) + '" y="' + (y0 + 44) + '"' + (sLeft ? ' text-anchor="end"' : '') + '>' + sT + '</text></g>';
+      if (unwrapEnd != null) {
+        var eT = 'End ' + fmt(unwrapEnd, ap).hm, xe = X(unwrapEnd), ew = eT.length * 7.8, eRight = xe + 4 + ew <= w - 2 && (sLeft || xe - 4 - ew < xs + 4 + sw);
+        out += '<g class="ck-tl-end"><line x1="' + xe.toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + xe.toFixed(1) + '" y2="' + (y0 + 32) + '"/><text x="' + (eRight ? xe + 4 : xe - 4).toFixed(1) + '" y="' + (y0 + 44) + '"' + (eRight ? '' : ' text-anchor="end"') + '>' + eT + '</text></g>';
+      }
       // the jumps as arcs above the line
       var at = st;
       s.jumps.forEach(function (d, i) {
@@ -389,8 +395,11 @@
           digEl.setAttribute('aria-label', shown ? 'Now ' + fn.hm + ' ' + fn.ap : 'Time hidden');
           if (side._tot) side._tot.innerHTML = '';
           if (side._tot) {
-            var list = s.jumps.length ? s.jumps.map(jlab).join(' ') : 'No jumps yet';
-            side._tot.appendChild(el('span', { 'class': 'ck-jl', text: list }));
+            var jl = el('span', { 'class': 'ck-jl' }), shownJ = s.jumps.length > 6 ? s.jumps.slice(-5) : s.jumps;
+            if (!s.jumps.length) jl.textContent = 'No jumps yet';
+            if (s.jumps.length > 6) jl.appendChild(el('span', { text: '… ' }));
+            shownJ.forEach(function (d) { jl.appendChild(el('span', { 'class': 'ck-j1', text: jlab(d) })); });
+            side._tot.appendChild(jl);
             if (s.jumps.length) side._tot.appendChild(el('b', { 'class': 'ck-sum' + (tshown ? '' : ' ck-off'), text: tshown ? '= ' + dur(s.elapsed) : '= ?' }));
           }
           var sum = s.elapsed; jumpBtns.forEach(function (b, i) { b.disabled = locked || sum + sizes[i] > maxEl; });

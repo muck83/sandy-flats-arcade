@@ -22,7 +22,7 @@
   // the spoken form: numbers in words, signs read aloud, a "?" in an equation read as "what number"
   function speak(s) {
     return s.replace(/(\d),(\d{3})/g, '$1$2').replace(/\?(?=\s*[×÷+−=])/g, 'what number').replace(/([×÷+−=]\s*)\?/g, '$1what number')
-      .replace(/(^|\s)\?(?=\s|$)/g, '$1question mark').replace(/"\?"/g, 'question mark')
+      .replace(/\bthe \?(?=\s|$)/g, 'the question mark').replace(/(^|\s)\?(?=\s|$)/g, '$1a question mark').replace(/"\?"/g, 'question mark')
       .replace(/×/g, 'times').replace(/÷/g, 'divided by').replace(/−/g, 'minus').replace(/\+/g, 'plus').replace(/=/g, 'equals')
       .replace(/\bkm\b/g, 'kilometres').replace(/\d+/g, function (n) { return words(+n); });
   }
@@ -286,7 +286,19 @@
           hint: T('The two parts make the whole.'), right: T('Yes! ~ 155 + 245 = 400. ~ The parts make the whole.'), note: 'Check a subtraction by [adding|subtracting again|guessing].' },
         { kind: 'mynotes', ev: null, say: T('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
-      { key: 'guided', groups: ['bar', 'where', 'mistake', 'decide'], bank: [
+      { key: 'guided', groups: ['bar', 'where', 'ways', 'mistake', 'decide'], bank: [
+        { group: 'ways', dim: 'flexible', claim: 'equation', screens: [
+          { kind: 'choose', ev: 'guided', fig: barFig(PW([35, 48], '?')), say: T('? − 35 = 48 tells the bird story. ~ Which other equation finds the start?', 'Question mark minus 35 = 48 tells the bird story. ~ Which other equation finds the start?'),
+            choices: [{ t: '48 − 35 = ?', say: T('That takes the birds away twice. ~ The start is the whole.') }, { t: '48 + 35 = ?' }, { t: '35 − 48 = ?', say: T('We cannot take 48 from 35. ~ Put the parts together.') }], ans: 1, right: T('Yes! ~ Both equations find the same start.') },
+          { kind: 'choose', ev: 'guided', fig: eqFig('48 + 35 → 50 + 35 − 2'), say: T('Mateo works out 48 + 35 ~ as 50 + 35, ~ then takes away 2. ~ Does that work?'),
+            choices: [{ t: 'No: add the ones first', say: T('There is more than one way. ~ Try 50 + 35, then take away 2.') }, { t: 'No: 50 is not in the story', say: T('He used 50 to make it easy, ~ then fixed it.') }, { t: 'Yes: ' + (50 + 35) + ' − 2 = ' + (50 + 35 - 2) }], ans: 2, right: T('Yes! ~ 48 + 35 = 83, ~ another way.') }
+        ] },
+        { group: 'ways', dim: 'flexible', claim: 'change', screens: [
+          { kind: 'choose', ev: 'guided', fig: barFig(PW([245, '?'], 400)), say: T('245 + ? = 400. ~ Which is another way to find the ?', '245 + what number = 400. ~ Which is another way to find the question mark?'),
+            choices: [{ t: '400 + 245 = ?', say: T('That is more than the whole. ~ The ? is a part.', 'That is more than the whole. ~ The question mark is a part.') }, { t: '245 − 400 = ?', say: T('Start with the whole, 400.') }, { t: '400 − 245 = ?' }], ans: 2, right: T('Yes! ~ The whole take away the part we know.') },
+          { kind: 'choose', ev: 'guided', fig: eqFig('245 → 250 → 300 → 400'), say: T('Sofia counts up from 245 ~ to 250, ~ to 300, ~ to 400. ~ How far did she count?'),
+            choices: [{ t: '250 + 300 + 400', say: T('Add the jumps, ~ not the numbers she landed on.') }, { t: (250 - 245) + ' + ' + (300 - 250) + ' + ' + (400 - 300) + ' = ' + (400 - 245) }, { t: '400 − 300 = ' + (400 - 300), say: T('That is only the last jump.') }], ans: 1, right: T('Yes! ~ 155, ~ the same as 400 − 245.') }
+        ] },
         { group: 'bar', dim: 'procedure', claim: 'model', screens: [
           barTask(PW([247, '?'], 503), 'The school library had 503 books. ~ 247 were borrowed. ~ Build the bar.', { numbers: [247, 503], extra: { ev: 'guided', done: T('503 is the whole. ~ The ? is the books still there.', '503 is the whole. ~ The question mark is the books still there.') } }),
           guidedStory('bar', 'result', '-', 503, 247, 'count-error', 'How many books are still in the library?', barFig(PW([247, '?'], 503)), T('256 books. ~ We broke across the zero.'))

@@ -252,12 +252,12 @@
       var units = cur === 'SAR' ? { maj: 'riyals', min: 'halalas' } : { maj: 'dollars', min: 'cents' };
       (centsOnly ? ['min'] : ['maj', 'min']).forEach(function (f) {
         var b = el('button', { type: 'button', 'class': 'mo-field', 'data-f': f, onclick: function () { if (locked) return; entry.f = f; paintEntry(); }, onkeydown: function (e) { fieldKey(e, f); } });
-        fields[f] = b; entryRow.appendChild(b); entryRow.appendChild(el('span', { 'class': 'mo-unit', text: units[f] }));
+        fields[f] = b; entryRow.appendChild(el('span', { 'class': 'mo-fgrp' }, [b, el('span', { 'class': 'mo-unit', text: units[f] })]));
       });
       pad = el('div', { 'class': 'mo-pad', role: 'group', 'aria-label': 'Number pad' });
       '1234567890'.split('').forEach(function (k) { pad.appendChild(el('button', { type: 'button', 'class': 'mo-key', text: k, onclick: function () { typeDigit(k); } })); });
       pad.appendChild(el('button', { type: 'button', 'class': 'mo-key mo-del', text: '⌫', 'aria-label': 'Delete a digit', onclick: function () { typeDigit('del'); } }));
-      root.appendChild(entryRow); root.appendChild(pad);
+      foot.insertBefore(entryRow, btns); root.appendChild(pad);
     }
     var live = el('div', { 'class': 'sr-only', 'aria-live': 'polite', role: 'status' }); root.appendChild(live);
     var ghost = null, drag = null, noClick = 0;
@@ -334,15 +334,22 @@
     function flash() { root.classList.remove('mo-full'); void root.offsetWidth; root.classList.add('mo-full'); }
 
     /* ---------- exchange panel ---------- */
+    function mini(d) { return el('span', { 'class': 'mo-mini' + (META[d].coin ? '' : ' note'), 'aria-hidden': 'true', html: svgOf(d, labels) }); }
     function openPanel(k) {
       var i = idx(k); if (i < 0) return;
       sel = k; var d = items[i].d;
       panel.innerHTML = '';
-      panel.appendChild(el('div', { 'class': 'mo-ptitle' }, [el('span', { 'class': 'mo-pico', html: svgOf(d, labels) }), el('b', { text: META[d].one })]));
       var row = el('div', { 'class': 'mo-prow' });
+      row.appendChild(el('div', { 'class': 'mo-ptitle' }, [mini(d), el('b', { text: META[d].one })]));
       row.appendChild(el('button', { type: 'button', 'class': 'mo-btn', text: '↩ Put back', onclick: function () { closePanel(); removeAt(idx(k), 'tap'); } }));
-      breakOpts(d).forEach(function (q) { var n = V[d] / V[q]; row.appendChild(el('button', { type: 'button', 'class': 'mo-btn mo-x', text: (n === 1 ? 'Swap for ' + aOf(q) : 'Change for ' + many(n, q)), onclick: function () { breakPiece(k, q); } })); });
-      tradeOpts(d).forEach(function (q) { var n = V[q] / V[d]; row.appendChild(el('button', { type: 'button', 'class': 'mo-btn mo-x mo-up', text: 'Trade ' + many(n, d) + ' for ' + aOf(q), onclick: function () { trade(k, q); } })); });
+      breakOpts(d).forEach(function (q) {
+        var n = V[d] / V[q], t = n === 1 ? 'Swap for ' + aOf(q) : 'Change for ' + many(n, q);
+        row.appendChild(el('button', { type: 'button', 'class': 'mo-btn mo-x', 'aria-label': t, title: t, onclick: function () { breakPiece(k, q); } }, [el('span', { 'class': 'mo-arrow', text: '→' }), n > 1 ? el('span', { text: n + ' ×' }) : null, mini(q)]));
+      });
+      tradeOpts(d).forEach(function (q) {
+        var n = V[q] / V[d], t = 'Trade ' + many(n, d) + ' for ' + aOf(q);
+        row.appendChild(el('button', { type: 'button', 'class': 'mo-btn mo-x mo-up', 'aria-label': t, title: t, onclick: function () { trade(k, q); } }, [el('span', { text: n + ' ×' }), mini(d), el('span', { 'class': 'mo-arrow', text: '→' }), mini(q)]));
+      });
       row.appendChild(el('button', { type: 'button', 'class': 'mo-btn mo-cancel', text: 'Cancel', onclick: function () { closePanel(true); } }));
       panel.appendChild(row);
       panel.hidden = false; paintTray();
@@ -443,7 +450,7 @@
     function paint() {
       var ae = document.activeElement, key = focusAfter || (ae && root.contains(ae) && ae.getAttribute('data-key')); focusAfter = null;
       paintBank(); paintTray(); paintEntry();
-      if (mode === 'count') read.textContent = shown ? 'Total: ' + F(total()) : '';
+      if (mode === 'count') { read.textContent = shown ? 'Total: ' + F(total()) : ''; read.hidden = !shown; }
       else read.textContent = shown ? 'Total: ' + F(total()) : rmode === 'toggle' ? 'Total: ?' : items.length + (items.length === 1 ? ' piece' : ' pieces');
       read.classList.toggle('mo-hid', !shown);
       peekBtn.textContent = shown ? '🙈 Hide total' : '👀 Show total';
@@ -455,7 +462,7 @@
       if (locked) panel.hidden = true;
       if (key) focusKey(key);
     }
-    function changed() { paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
+    function changed() { panel.hidden = true; paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
     paint();
 
     function get() {

@@ -395,7 +395,7 @@
       if (focusK) { var f = root.querySelector('[data-k="' + focusK + '"]'); if (f && !f.disabled) { try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); } } else if (!locked && /^[LR]:/.test(focusK)) { var g = root.querySelector('.eqb-box,.eqb-zone,.eqb-card,.eqb-key'); if (g) g.focus(); } }
     }
 
-    load(cfg && { answers: cfg.answers, ops: cfg.chosen, sign: cfg.startSign });
+    load({});
     sel = still ? null : firstEmpty();
     paint();
     return {
@@ -412,7 +412,7 @@
     var c = {}, k, src = a && typeof a === 'object' && !Array.isArray(a) ? a : opts || {};
     for (k in src) c[k] = src[k];
     if (src !== a) { c.left = a; c.right = b; }
-    delete c.answers; delete c.answer; delete c.fill; delete c.chosen; delete c.startSign; delete c.readout; // a picture never shows the answer
+    delete c.answers; delete c.answer; delete c.fill; delete c.ops; delete c.readout; // a picture never shows the answer
     c.still = true;
     return T.eqbalance(c).node.outerHTML;
   };

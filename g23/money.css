@@ -24,12 +24,12 @@
 @keyframes mo-pop{from{transform:scale(.55);opacity:.3}to{transform:scale(1);opacity:1}}
 /* counting: a tick on each counted piece */
 .mo-pc.mo-ticked svg{opacity:.55}
-.mo-tick{position:absolute;right:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--mastery,#398266);color:#fff;font-size:14px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.mo-tick{position:absolute;right:-5px;top:-5px;z-index:1;width:22px;height:22px;border-radius:50%;background:var(--mastery,#398266);color:#fff;font-size:14px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
 /* the tray */
 .mo-tray{position:relative;height:172px;overflow-y:auto;overscroll-behavior:contain;border:3px dashed #C9B98F;border-radius:14px;background:#FBF3E1;padding:4px}
-.mo-count .mo-tray{height:196px;border-style:solid}
+.mo-count .mo-tray{border-style:solid}
 .mo-tray.mo-over{border-color:var(--nav,#254761);background:#EAF2FA}
-.mo-trayin{display:flex;flex-wrap:wrap;gap:0 2px;align-content:flex-start;align-items:center}
+.mo-trayin{display:flex;flex-wrap:wrap;gap:2px 4px;padding:3px 3px 0 0;align-content:flex-start;align-items:center}
 .mo-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted,#56606E);font-weight:800;font-size:17px;pointer-events:none;text-align:center;padding:8px}
 .g23mo.mo-full .mo-tray{animation:mo-shake .3s}
 @keyframes mo-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -43,19 +43,26 @@
 .mo-btn:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:1px}
 .mo-btn:disabled{opacity:.45;cursor:default}
 /* exchange panel: sits over the bank so the box does not grow */
-.mo-panel{position:absolute;left:0;right:0;top:0;z-index:6;min-height:100%;max-height:300px;overflow-y:auto;background:#fff;border:3px solid var(--nav,#254761);border-radius:12px;padding:6px 8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.mo-ptitle{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--nav,#254761);margin-bottom:4px}
-.mo-pico svg{display:block;max-height:30px;width:auto}
-.mo-prow{display:flex;flex-wrap:wrap;gap:6px}
+.mo-panel{position:absolute;left:0;right:0;top:0;bottom:0;z-index:6;overflow-y:auto;background:#fff;border:3px solid var(--nav,#254761);border-radius:12px;padding:5px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.mo-ptitle{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--nav,#254761);min-height:48px;padding-right:4px}
+.mo-prow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.mo-x{display:inline-flex;align-items:center;gap:4px;padding:0 8px;font-size:17px;font-weight:900}
+.mo-arrow{font-size:18px}
+.mo-mini{display:inline-flex}
+.mo-mini svg{display:block;width:30px;height:30px}
+.mo-mini.note svg{width:56px;height:28px}
 .mo-x{background:#F3F8FC}
 .mo-up{background:#EEF7F1}
 .mo-cancel{color:var(--muted,#56606E)}
 /* count mode: the amount entry */
-.mo-entry{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:17px;color:var(--nav,#254761)}
+.mo-count .mo-read{flex:0 0 100%}
+.mo-entry{flex:1 1 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:17px;color:var(--nav,#254761)}
 .mo-field{min-width:72px;height:48px;padding:0 10px;border:2px solid var(--nav,#254761);border-radius:12px;background:#fff;color:var(--ink,#1F2A37);font:inherit;font-size:24px;font-weight:900;cursor:text}
 .mo-field.mo-on{box-shadow:0 0 0 3px var(--discovery,#D5A24D)}
 .mo-field:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:2px}
+.mo-fgrp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mo-unit{margin-right:6px}
+.g23mo.mo-locked .mo-field{border-color:var(--line,#E2DED3);cursor:default}
 .mo-pad{display:flex;flex-wrap:wrap;gap:4px}
 .mo-key{width:48px;height:48px;border-radius:10px;border:2px solid var(--line,#E2DED3);background:#fff;color:var(--nav,#254761);font:inherit;font-size:21px;font-weight:900;cursor:pointer}
 .mo-key:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:1px}

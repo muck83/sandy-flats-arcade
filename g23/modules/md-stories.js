@@ -123,6 +123,39 @@
     ] };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one story, two equations from the same fact family ---------- */
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'two-ways' };
+  function rot(list, k) { k = k % list.length; return list.slice(k).concat(list.slice(0, k)); }
+  // base[0] is the right pair; map names what each wrong pair suggests
+  function pairPick(base, map, k, fig) {
+    var ch = rot(base, k);
+    return Object.assign({}, FX, { kind: 'choose', fig: fig || null, say: T('Now show the same story a second way. ~~ Which two equations both fit it?'), choices: ch, ans: ch.indexOf(base[0]),
+      detect: function (i) { return [map[base.indexOf(ch[i])] || 'slip']; } });
+  }
+  function flexMult(g, s, cap, fig, k) {
+    return Object.assign({}, FX, { screens: [
+      mult('twoways', g, s, cap, fig, FX),
+      pairPick([g + ' × ' + s + ' = ? and ' + s + ' × ' + g + ' = ?', g + ' + ' + s + ' = ? and ' + s + ' + ' + g + ' = ?', g + ' × ' + s + ' = ? and ' + g + ' ÷ ' + s + ' = ?'], { 1: 'times-as-plus', 2: 'keyword' }, k, fig)
+    ] });
+  }
+  function flexShare(total, n, cap, fig, k) {
+    return Object.assign({}, FX, { screens: [
+      divide('twoways', total, n, cap, fig, FX),
+      pairPick([n + ' × ? = ' + total + ' and ' + total + ' ÷ ' + n + ' = ?', total + ' × ' + n + ' = ? and ' + total + ' ÷ ' + n + ' = ?', total + ' + ' + n + ' = ? and ' + total + ' − ' + n + ' = ?'], { 1: 'unknown-place', 2: 'keyword' }, k, fig)
+    ] });
+  }
+  function flexBar(g, s, cap, k) { // build the bar, then pick the two equations that fit the same story
+    var ex = { type: 'equal', parts: [], unknown: 'whole' }; for (var i = 0; i < g; i++) ex.parts.push({ v: s });
+    var hint = { n: T('Make ' + g + ' equal parts.'), v: T('Write ' + s + ' in a part.'), q: T('Put ? on the total.', 'Put the question mark on the total.') };
+    return Object.assign({}, FX, { screens: [
+      { kind: 'tool', tool: 'bar', cfg: { type: 'equal', max: Math.max(30, g * s) }, check: function (st) { return st.n === g && st.parts[0].v === s && st.unknown === 'whole'; }, example: ex,
+        diag: function (st) { return st.n !== g ? hint.n : st.parts[0].v !== s ? hint.v : hint.q; },
+        detect: function (st) { if (!st || !st.parts) return ['slip']; if (st.n === s && st.parts[0] && st.parts[0].v === g) return ['slip']; if (st.n === g && st.parts[0] && st.parts[0].v === s) return ['unknown-place']; return ['keyword']; },
+        say: T(cap + ' ~ Show it with a bar: ~ ' + g + ' equal parts of ' + s + ', ~ and ? on the total.') },
+      pairPick([g + ' × ' + s + ' = ? and ' + s + ' × ' + g + ' = ?', g + ' + ' + s + ' = ? and ' + s + ' + ' + g + ' = ?', g + ' × ' + s + ' = ? and ' + g + ' ÷ ' + s + ' = ?'], { 1: 'times-as-plus', 2: 'keyword' }, k, barFig(equalBar(g, s, 'whole')))
+    ] });
+  }
+
   G23.module({
     id: 'md-stories', title: 'Multiplication and division stories', grade: '3', strand: 'Multiplication and division', icon: '🎟️', retainGroups: ['groups', 'share', 'howmany'],
     claims: {
@@ -133,7 +166,8 @@
       'equation': 'Writes an equation with a symbol (?) for the unknown number',
       'model': 'Shows a story with a bar model or equal groups',
       'twostep': 'Solves two-step stories with the four operations',
-      'apply': 'Uses multiplication and division to decide things in new situations'
+      'apply': 'Uses multiplication and division to decide things in new situations',
+      'two-ways': 'Matches one story to more than one equation from the same fact family (4 × ? = 28 and 28 ÷ 4 = ?)'
     },
     misconceptions: {
       'keyword': { label: 'Chooses the operation from a key word ("each", "in all") or uses the numbers in order', foundational: true, warmup: 'md-story-picture' },
@@ -288,7 +322,7 @@
           twoStep(3, 8, 'share', 6, 'Now share them. ~ How many oranges does each friend get?', eqFig('3 × 8 = 24 → 24 ÷ 6 = ?'), { ev: 'guided', diag: (function () { var o = T('24 is all the oranges. ~ Now share them among 6.'), x = T('6 × ? = 24.'); return function (v) { return v === 24 ? o : x; }; })(), done: T('4 oranges each.') })
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['groups', 'arrays', 'share', 'howmany', 'twostep'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['groups', 'arrays', 'share', 'howmany', 'twostep', 'twoways'], bank: [
         mult('groups', 6, 4, 'Faisal\'s family buys 6 Metro tickets. ~ Each costs 4 riyals. ~~ How many riyals in all?', chips([['🎟️', 6, 'tickets'], ['💵', 4, 'riyals each']])),
         mult('groups', 7, 3, T('There are 7 tents at the kashta. ~ 3 people sleep in each. ~~ How many people?', 'There are seven tents at the KASH-ta. ~ Three people sleep in each. ~~ How many people?'), chips([['⛺', 7, 'tents'], ['🧍', 3, 'in each']])),
         mult('groups', 9, 2, 'Each bottle holds 2 litres of water. ~ The family packs 9 bottles. ~~ How many litres?', chips([['🧴', 9, 'bottles'], ['💧', 2, 'litres each']])),
@@ -315,7 +349,17 @@
         twoStep(2, 12, 'share', 6, 'The class has 2 boxes of 12 markers. ~ They share them equally among 6 tables. ~~ How many markers for each table?', chips([['📦', 2, 'boxes'], ['🖍️', 12, 'in a box'], ['🪑', 6, 'tables']])),
         twoStep(3, 5, 'plus', 15, 'Sofia has 15 stickers. ~ She gets 3 packs of 5 more. ~~ How many stickers now?', chips([['⭐', 15, 'stickers'], ['📦', 3, 'packs'], ['⭐', 5, 'in a pack']])),
         support(twoStep(4, 5, 'then-minus', 3, 'Two steps. ~ Yousef has 4 bags of 5 apples. ~ He eats 3. ~ First, how many apples? ~ Then take away 3. ~ How many are left?'), groupsFig(4, 5)),
-        microTwo()
+        microTwo(),
+        flexShare(28, 4, 'Noura shares 28 dates equally ~ among 4 friends. ~~ How many dates does each friend get?', chips([['🌴', 28, 'dates'], ['🧒', 4, 'friends']]), 0),
+        flexMult(6, 4, 'Faisal\'s family buys 6 Metro tickets. ~ Each costs 4 riyals. ~~ How many riyals in all?', chips([['🎟️', 6, 'tickets'], ['💵', 4, 'riyals each']]), 1),
+        flexBar(5, 3, 'Each jug holds 3 litres. ~ The family takes 5 jugs.', 2),
+        flexShare(36, 9, 'A 36 metre rope is cut into 9 equal pieces. ~~ How long is each piece, in metres?', chips([['🪢', 36, 'metres'], ['✂️', 9, 'equal pieces']]), 2),
+        support(divide('twoways', 24, 3, 'Let\'s picture it. ~ 24 riyals shared by 3 children. ~ 3 × ? = 24 ~ and 24 ÷ 3 = ? ~ tell the same story. ~ How many riyals each?', null, FX), barFig(equalBar(3, null, 'part', 24))),
+        { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+          { kind: 'talk', fig: barFig(equalBar(4, 7, null, 28)), say: T('One story, ~ two equations. ~ 28 dates shared by 4 friends. ~ As a multiplication: ~ 4 × ? = 28. ~ As a division: ~ 28 ÷ 4 = ?. ~ Both find 7.') },
+          { kind: 'choose', fig: chips([['🌴', 30, 'dates'], ['🛍️', 5, 'in each bag']]), say: T('30 dates, ~ 5 in each bag. ~ ? × 5 = 30 fits. ~ Which other equation fits too?'), choices: ['30 ÷ 5 = ?', '30 × 5 = ?', '30 + 5 = ?'], ans: 0,
+            hint: T('We know the total, 30.'), right: T('Yes! ~ ? × 5 = 30 and 30 ÷ 5 = ? ~ tell the same story.') }
+        ] }
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['enough', 'story'], bank: (function () {
         function enough(cap, rows, per, need, icon) {
