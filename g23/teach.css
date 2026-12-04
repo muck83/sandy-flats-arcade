@@ -304,3 +304,6 @@ body.td .tl-studs label{font-size:14px;border-width:1.5px}
 .td-matrix .td-cell{padding:3px 7px}
 .td-ovr-row{border-top:1px solid #F0EDE5;padding-top:12px}
 .td-table td:first-child{white-space:nowrap}
+
+/* evidence carried from earlier skills */
+.td-carry{margin:0;padding-left:18px}.td-carry>li{margin:6px 0}.td-carry ul{margin:4px 0 0;padding-left:18px;font-size:14px}

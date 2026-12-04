@@ -44,6 +44,16 @@
     if (!E.started) E.category = { key: 'none', label: a ? 'Not started' : 'Not yet assessed' };
     E.ses = ses; E.misClaims = misClaims(E); return E;
   }
+  // evidence carried forward: likely or teacher-confirmed needs (and foundational gaps) in the skills that come before this one
+  function carried(sid, m) {
+    var out = [];
+    (binfo(m).after || []).forEach(function (p) {
+      if (!mod(p)) return; var E = evid(sid, p); if (!E || !E.started) return;
+      var needs = E.mis.filter(function (x) { return x.status === 'likely'; });
+      if (needs.length || E.category.key === 'gaps') out.push({ mod: p, info: binfo(p), cat: E.category, needs: needs });
+    });
+    return out;
+  }
   function strictRec(e) { return e.ev === 'independent' || e.ev === 'transfer' || e.ev === 'retention'; }
   // which claims each misconception was seen on: tagged records, or records quoted in the inference's evidence
   function misClaims(E) {
@@ -159,6 +169,16 @@
             title: 'Plan targeted repair after “' + (a.title || info.title) + '”', reason: plural(gaps.length, 'student') + ' showed gaps on at least one claim.', ev: nl.length ? evidenceLine(nl[0]) : '', who: gaps.map(function (r) { return r.st; }),
             acts: [{ label: 'Open assessment', href: '#assessments/' + a.id, primary: true }] });
         }
+        // a struggle here that may come from an earlier skill
+        var back = {};
+        rows.forEach(function (r) { if (!r.E || !r.E.started || r.E.category.key === 'secure') return; carried(r.st.sid, a.module).forEach(function (c) { c.needs.forEach(function (x) { var k = c.mod + '|' + x.tag; (back[k] = back[k] || { c: c, x: x, who: [] }).who.push(r.st); }); }); });
+        Object.keys(back).forEach(function (k) { var b = back[k];
+          out.push({ key: 'back|' + a.id + '|' + k, pri: 3, cls: C, kind: 'Earlier skill',
+            title: 'Check “' + b.c.info.title + '” for ' + names(b.who),
+            reason: 'They are still developing on ' + info.title.toLowerCase() + ', and their earlier work shows “' + b.x.label.toLowerCase() + '”. That gap may be the real reason.',
+            ev: (b.x.evidence || [])[0] || '', who: b.who,
+            acts: [{ label: 'Open earlier evidence', href: '#evidence/' + b.who[0].sid + '/' + b.c.mod, primary: true }, { label: 'Assign the earlier skill', prefill: { cls: C.code, module: b.c.mod, mode: 'adaptive', minutes: 8, sids: b.who.map(function (w) { return w.sid; }), title: b.c.info.title + ' (refresh)', reason: 'Earlier gap: ' + b.x.label.toLowerCase() } }] });
+        });
         var secure = rows.filter(function (r) { return r.E && r.E.category.key === 'secure'; }), nx = info.next && mod(info.next) && binfo(info.next);
         if (secure.length && nx && a.mode !== 'assess') out.push({ key: 'extend|' + a.id, pri: 4, cls: C, kind: 'Extend',
           title: 'Extend ' + names(secure.map(function (r) { return r.st; })) + ' to “' + nx.title + '”',
@@ -372,6 +392,8 @@
     h += '</div><div class="td-colside">';
     // evidence summary (dimensions)
     var D = E.dims, DL = [['independent', 'On their own'], ['supported', 'With support'], ['flexible', 'More than one way'], ['transferable', 'Somewhere new'], ['retained', 'Remembered']];
+    var cf = carried(sid, m);
+    h += '<section class="td-panel"><div class="td-panel-h"><h2>From earlier skills</h2></div>' + (cf.length ? '<ul class="td-carry">' + cf.map(function (c) { return '<li><a href="#evidence/' + sid + '/' + c.mod + '">' + esc(c.info.icon + ' ' + c.info.title) + '</a> ' + catBadge(c.cat) + (c.needs.length ? '<ul>' + c.needs.map(function (x) { return '<li>' + esc(x.label) + (x.confirmed ? ' <small>(confirmed by teacher)</small>' : ' <small>(likely)</small>') + '</li>'; }).join('') + '</ul>' : '') + '</li>'; }).join('') + '</ul><p class="td-sub">A gap in an earlier skill can be the real reason for a struggle here. Check it before reteaching this skill.</p>' : '<p class="td-empty">No open needs in the skills that come before this one' + ((binfo(m).after || []).length ? '' : ' (none are built yet)') + '.</p>') + '</section>';
     h += '<section class="td-panel"><div class="td-panel-h"><h2>Evidence summary</h2></div><dl class="td-dims">' + DL.map(function (d) { var v = D[d[0]]; return '<div><dt>' + d[1] + '</dt><dd>' + dimText(v) + '</dd></div>'; }).join('') + '</dl><p class="td-sub">' + Math.round(E.minutes) + ' min of learning time' + (E.timeUp ? ' · ran out of time' : '') + '.</p></section>';
     // audit
     h += '<section class="td-panel"><div class="td-panel-h"><h2>Audit trail</h2></div>' + auditList(ovr.slice().reverse().map(function (o) { return Object.assign({ mod: m }, o); }), false) + '</section>';

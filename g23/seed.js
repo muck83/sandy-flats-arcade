@@ -113,6 +113,14 @@
     ha['own.probe.across-zero.3'] = rec('probe', 'zero', null, null, false, 'Quick question. How many tens are there in 400?', { kind: 'choose', answer: 2 });
     ha['own.12.0.4'] = sub('independent', 'zero', 'procedure', 'zero', 600, 358, 358, { mis: ['across-zero'] });
     S.saveP('e05', 'sub-1000', 'adaptive', w1(session(t1(ha), { 'across-zero': m('likely', ['What is 400 minus 162? → answered 362', 'Follow-up: how many tens are there in 400? → 4', 'What is 600 minus 358? → answered 358']) }, { active: 14 * 60000 })));
+    // Hana's earlier place-value work (last term): the zero as a placeholder was already a likely gap, which the
+    // dashboard carries forward to subtraction across zeros ("From earlier skills" and an "Earlier skill" action)
+    S.saveP('e05', 'pv-bundle', 'adaptive', session({
+      'own.1.0.0': rec('independent', 'build', 'procedure', 'zero', false, 'Build 709.', { kind: 'build', answer: { h: 0, t: 7, o: 9, total: 79 }, solved: false, mis: ['zero-place'] }),
+      'own.probe.zero-place.1': rec('probe', 'build', null, null, false, 'Quick question. In 305, how many tens are there?', { kind: 'choose', answer: 2 }),
+      'own.5.0.2': rec('independent', 'read', 'procedure', 'zero', false, 'What number do the blocks show?', { answer: 36, solved: false, mis: ['zero-place'] }),
+      'own.0.0.3': rec('independent', 'build', 'procedure', 'read', true, 'Build 462.', { kind: 'build', answer: { h: 4, t: 6, o: 2, total: 462 } })
+    }, { 'zero-place': { status: 'likely', at: NOW - 40 * DAY, evidence: ['Build 709 → built 79 (7 tens, 9 ones)', 'Follow-up: In 305, how many tens are there? → 5', 'What number do the blocks show (306)? → answered 36'] } }, { at: NOW - 40 * DAY, startedAt: NOW - 40 * DAY, finishedAt: NOW - 40 * DAY + 9 * 60000, active: 9 * 60000 }));
 
     // Lucas: the same 235 for 352 − 127, not yet followed up (ran out of time), and an estimate far off
     var lu = { 'own.0.0.0': copy(good['own.0.0.0']), 'own.5.0.1': sub('independent', 'break', 'procedure', 'break', 352, 127, 235, { mis: ['smaller-from-larger'] }),
