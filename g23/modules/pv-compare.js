@@ -292,7 +292,7 @@
 
       /* 6. on my own */
       { key: 'own', ev: 'independent', adaptive: true, groups: ['symbol', 'greater', 'models', 'order', 'digits'], bank: [
-        ownSymbol(462, 426), ownSymbol(518, 581), ownSymbol(390, 309), ownSymbol(253, 235, true), microSymbol(),
+        ownSymbol(462, 426), ownSymbol(581, 518), ownSymbol(390, 309), ownSymbol(235, 253, true), microSymbol(),
         ownGreater(201, 199), ownGreater(92, 145), ownGreater(589, 610), ownGreater(370, 307, true), microFirst(),
         ownModel({ h: 2, t: 0, o: 0 }, { h: 0, t: 9, o: 8 }), ownModel({ h: 1, t: 3, o: 0 }, { h: 0, t: 13, o: 0 }), ownModel({ h: 2, t: 9, o: 9 }, { h: 3, t: 0, o: 1 }), ownModel({ h: 1, t: 2, o: 0 }, { h: 0, t: 9, o: 9 }, true), microPieces(),
         ownOrder([92, 145, 230], 0), ownOrder([301, 199, 260], 1), ownOrder([450, 405, 54], 2), ownOrder([320, 302, 230], 1, true), microBiggest(),

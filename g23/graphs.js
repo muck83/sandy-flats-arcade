@@ -88,7 +88,7 @@
         var half = cfg.half != null ? !!cfg.half : key % 2 === 0;
         var slots = cfg.max ? +cfg.max : Math.max(6, Math.ceil(need / key) + 2);
         slots = Math.max(1, Math.min(30, slots));
-        var round = function (p) { p = Math.max(0, Math.min(slots, +p || 0)); return half ? Math.round(p * 2) / 2 : Math.round(p); };
+        var round = function (p) { p = Math.max(0, Math.min(slots, +p || 0)); return half ? Math.round(p * 2) / 2 : Math.floor(p + 1e-9); };
         var pics = {};
         cs.forEach(function (c) {
           var p;
@@ -332,10 +332,13 @@
     var selName = el('span', { 'class': 'gr-selname', 'aria-hidden': 'true' });
     var minus = el('button', { type: 'button', 'class': 'gr-btn gr-step', onclick: function () { step(-1, 'btn'); } });
     var plus = el('button', { type: 'button', 'class': 'gr-btn gr-step', onclick: function () { step(1, 'btn'); } });
+    function move(d) { if (locked) return; sel = Math.max(0, Math.min(S.categories.length - 1, sel + d)); paint(); say(valueText(cur(), cfg, catAt(sel), shown)); }
+    var prevB = type === 'line' ? el('button', { type: 'button', 'class': 'gr-btn gr-mv', text: '◀', 'aria-label': 'Go left along the line', onclick: function () { move(-1); } }) : null;
+    var nextB = type === 'line' ? el('button', { type: 'button', 'class': 'gr-btn gr-mv', text: '▶', 'aria-label': 'Go right along the line', onclick: function () { move(1); } }) : null;
     var halfB = type === 'picture' && S.half ? el('button', { type: 'button', 'class': 'gr-btn gr-half', onclick: function () { toggleHalf('btn'); } }) : null;
     var peekB = rmode === 'toggle' ? el('button', { type: 'button', 'class': 'gr-btn gr-peek', onclick: function () { if (locked) return; shown = !shown; if (shown) peeks++; log.push({ a: 'peek', on: shown, ms: ms() }); say(shown ? 'Numbers shown.' : 'Numbers hidden.'); changed(); } }) : null;
     var resetB = el('button', { type: 'button', 'class': 'gr-btn gr-reset', text: '↺ Start again', onclick: function () { if (locked) return; load(graphState(cfg, { peeks: peeks })); used = []; cardSel = null; log.push({ a: 'reset', ms: ms() }); say('Started again.'); changed(); } });
-    var foot = el('div', { 'class': 'gr-foot' }, [el('div', { 'class': 'gr-selbox' }, [selName, minus, plus, halfB]), el('div', { 'class': 'gr-btns' }, [peekB, resetB])]);
+    var foot = el('div', { 'class': 'gr-foot' }, [el('div', { 'class': 'gr-selbox' }, [selName, prevB, nextB, minus, plus, halfB]), el('div', { 'class': 'gr-btns' }, [peekB, resetB])]);
     root.appendChild(foot);
     var live = el('div', { 'class': 'sr-only', 'aria-live': 'polite', role: 'status' }); root.appendChild(live);
     function say(t) { live.textContent = ''; live.textContent = t; }
@@ -457,7 +460,7 @@
       cards.forEach(function (cv, k) {
         var isUsed = used.indexOf(k) >= 0;
         var b = el('button', { type: 'button', 'class': 'gr-card' + (isUsed ? ' gr-used' : '') + (cardSel === k ? ' gr-on' : ''), 'data-k': k, 'aria-pressed': cardSel === k ? 'true' : 'false', 'aria-disabled': isUsed || locked ? 'true' : null, 'aria-label': fracWords(+cv) + (cfg.unit ? ' ' + cfg.unit : '') + (isUsed ? ', on the line' : ''), html: esc(frac(+cv)) + (isUsed ? '<span class="gr-ck" aria-hidden="true">✓</span>' : '') });
-        b.addEventListener('click', function () { if (isUsed || locked || Date.now() - noClick < 400) return; cardSel = cardSel === k ? null : k; say(cardSel === k ? 'Picked the ' + fracWords(+cv) + ' card. Now tap where it goes on the line, or press Enter on the line.' : 'Card put down.'); paint(); if (cardSel === k) { wantFocus = true; paint(); } });
+        b.addEventListener('click', function () { if (isUsed || locked || (noClickK === k && Date.now() - noClick < 400)) return; cardSel = cardSel === k ? null : k; say(cardSel === k ? 'Picked the ' + fracWords(+cv) + ' card. Now tap where it goes on the line, or press Enter on the line.' : 'Card put down.'); paint(); if (cardSel === k) { wantFocus = true; paint(); } });
         b.addEventListener('keydown', function (e) { var bs = [].slice.call(cardRow.querySelectorAll('.gr-card')), i = bs.indexOf(b); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var j = Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1))); bs[j].focus(); } });
         b.addEventListener('pointerdown', function (e) {
           if (isUsed || locked || (e.button != null && e.button > 0)) return;
@@ -474,7 +477,7 @@
           if (!cdrag || cdrag.b !== b) return;
           var d = cdrag; cdrag = null; if (ghost) { ghost.remove(); ghost = null; } b.classList.remove('gr-lifted');
           [].forEach.call(plot.querySelectorAll('.gr-over'), function (x) { x.classList.remove('gr-over'); });
-          if (!d.on) return; noClick = Date.now(); if (cancel) return;
+          if (!d.on) return; noClick = Date.now(); noClickK = d.k; if (cancel) return;
           var t = hit(e); if (!t) { say('The card needs to go over the number line.'); return; }
           cardSel = d.k; sel = +t.getAttribute('data-i'); placeCard(sel, 'drag', d.pt);
         };
@@ -483,7 +486,7 @@
         cardRow.appendChild(b);
       });
     }
-    var cdrag = null, noClick = 0;
+    var cdrag = null, noClick = 0, noClickK = null;
     function hit(e) {
       var ts = plot.querySelectorAll('.gr-track');
       for (var i = 0; i < ts.length; i++) { var r = ts[i].getBoundingClientRect(); if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 60) return ts[i]; }
@@ -514,6 +517,7 @@
         minus.setAttribute('aria-label', 'Take an X off ' + fracWords(+c)); plus.setAttribute('aria-label', (cardSel != null ? 'Put the card at ' : 'Put an X over ') + fracWords(+c));
       }
       var now = type === 'picture' ? pics[c] : vals[c];
+      if (prevB) { prevB.disabled = locked || sel <= 0; nextB.disabled = locked || sel >= S.categories.length - 1; }
       minus.disabled = locked || !ed || now <= 0; plus.disabled = locked || !ed || now >= st.max;
       if (peekB) { peekB.textContent = shown ? '🙈 Hide numbers' : '👀 Show numbers'; peekB.setAttribute('aria-pressed', shown ? 'true' : 'false'); }
       chBtns.forEach(function (b) { var n = +b.getAttribute('data-n'); b.setAttribute('aria-pressed', n === (type === 'picture' ? key : scale) ? 'true' : 'false'); b.disabled = locked; });

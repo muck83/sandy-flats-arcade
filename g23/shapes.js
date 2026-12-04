@@ -493,7 +493,8 @@
       if (mode === 'lines') {
         var trow = el('div', { 'class': 'gb-row gb-tools', role: 'group', 'aria-label': 'What to draw' });
         var TL = { segment: ['Segment', 'Line segment: stops at both pegs'], ray: ['Ray', 'Ray: starts at a peg and goes on for ever'], line: ['Line', 'Line: goes on for ever both ways'] };
-        types.forEach(function (t) { toolBs[t] = btn(el('span', { 'class': 'gb-ico gb-ico-' + t, 'aria-hidden': 'true' }), TL[t][1], function () { if (tool === t) return; tool = t; act({ a: 'tool', t: t }); note = TL[t][1] + '.'; paint(); }, 'gb-seg'); toolBs[t].appendChild(document.createTextNode(TL[t][0])); trow.appendChild(toolBs[t]); });
+        var ICO = { segment: '<line x1="5" y1="7" x2="25" y2="7"/><circle cx="5" cy="7" r="4"/><circle cx="25" cy="7" r="4"/>', ray: '<line x1="5" y1="7" x2="24" y2="7"/><circle cx="5" cy="7" r="4"/><path d="M30 7 21 2v10z"/>', line: '<line x1="6" y1="7" x2="24" y2="7"/><path d="M0 7 9 2v10zM30 7 21 2v10z"/>' };
+        types.forEach(function (t) { toolBs[t] = btn('', TL[t][1], function () { if (tool === t) return; tool = t; act({ a: 'tool', t: t }); note = TL[t][1] + '.'; paint(); }, 'gb-seg'); toolBs[t].innerHTML = '<svg class="gb-ico" viewBox="0 0 30 14" aria-hidden="true" focusable="false">' + ICO[t] + '</svg>' + TL[t][0]; trow.appendChild(toolBs[t]); });
         if (types.length > 1) side.appendChild(trow);
       }
       undoB = btn('↶ Undo', 'Undo', function () { undo(); }, 'gb-back');
@@ -755,7 +756,7 @@
     var undoB = el('button', { type: 'button', 'class': 'ss-b ss-back', text: '↶ Undo', onclick: function () { if (locked || !hist.length) return; placed = hist.pop(); sel = null; act({ a: 'undo' }); note = 'Undone.'; changed(); } });
     var resetB = el('button', { type: 'button', 'class': 'ss-b ss-back', text: '⟲ Start again', onclick: function () { if (locked) return; var any = S.shapes.some(function (s) { return placed[s.id] != null; }); if (!any) return; hist.push(cp(placed)); S.shapes.forEach(function (s) { placed[s.id] = null; }); sel = null; act({ a: 'reset' }); note = 'All the shapes are back.'; changed(); } });
     var hintB = hm === 'toggle' ? el('button', { type: 'button', 'class': 'ss-b ss-peek', onclick: function () { if (locked) return; hintsOn = !hintsOn; if (hintsOn) peeks++; act({ a: 'peek', on: hintsOn }); changed(); } }) : null;
-    if (!still) { ctl.appendChild(undoB); ctl.appendChild(resetB); if (hintB) ctl.appendChild(hintB); root.appendChild(ctl); root.appendChild(status); }
+    if (!still) { ctl.appendChild(undoB); ctl.appendChild(resetB); if (hintB) ctl.appendChild(hintB); root.appendChild(el('div', { 'class': 'ss-foot' }, [ctl, status])); }
 
     function placeIn(id, z, how) {
       var s = shape(id); if (!s) return;

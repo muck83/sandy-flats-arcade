@@ -35,7 +35,7 @@
     var c = cyc([F(a, b), F(a, b + 1), F(a + 1, b)], k);
     var it = { group: 'read', dim: 'concept', claim: 'read', kind: 'choose', big: true, fig: line({ max: 1, parts: b, points: ptA(a, b) }), choices: c.choices, ans: c.ans,
       say: T('The line from 0 to 1 is cut into equal spaces. ~~ What fraction is at point A?'),
-      right: T('Yes! ~ ' + b + ' equal spaces, ~ and A is ' + a + ' jumps from 0: ~ ' + a + '/' + b + '.'),
+      right: T('Yes! ~ ' + b + ' equal spaces, ~ and A is ' + a + (a === 1 ? ' jump' : ' jumps') + ' from 0: ~ ' + a + '/' + b + '.'),
       detect: function (i) { return i === c.at(1) ? ['ticks-not-spaces'] : i === c.at(2) ? ['start-at-one'] : []; } };
     if (support) { it.support = true; it.fig = line({ max: 1, parts: b, strip: true, point: { num: a, den: b } }); it.say = T('Count the spaces from 0 to 1: ~ that is the bottom number. ~ Count the jumps from 0 to the point: ~ that is the top. ~~ What fraction is it?'); }
     return it;
