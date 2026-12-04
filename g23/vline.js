@@ -26,7 +26,17 @@
    example answer can be shown: set({ half: 345, placed: 347, roundedTo: 350 }).
    G23Tools.vline.state(cfg, s): the state get() reports right after set(s) (s = {} for the start), with no DOM.
    G23Fig.vline(cfg): a still picture (HTML string) of the line with the card at cfg.value; it never shows a rounding.
-     cfg.label false puts "?" on the card; cfg.showHalf draws the halfway flag. */
+     cfg.label false puts "?" on the card; cfg.showHalf draws the halfway flag.
+   Opt-in options (all off by default, so existing modules are unchanged):
+     labelEvery: n   number every nth tick (counted from lo; the two ends keep their plates), e.g. a thermometer with
+                     step 1 and labelEvery 5 numbers 15, 20, 25. Overrides labels: 'all'.
+     suffix: '°C'    a unit written after every number the line shows or says (plates, tick labels, flag, card, chip,
+                     readout, prompts, aria). A non-numeric string in cfg.unit (unit: '°C') is read as the suffix too, and
+                     the benchmark size then falls back to its default (hi − lo).
+     stepHint: false the nudge buttons say "Up" / "Down" with no step size (today "Up 2" tells what a mark is worth).
+     confirm: false  when 'place' is the last step, there is no "It goes here / Done" button: putting the card on the
+                     line completes the step (placedSet true, stage 'done') and the card stays movable until lock(), so
+                     the engine's Check is the only confirmation. Ignored when another step follows 'place'. */
 (function () {
   'use strict';
   function el(tag, a, kids) {
@@ -38,6 +48,10 @@
   function r6(x) { return Math.round(x * 1e6) / 1e6; }
   function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   var UNAME = { 1: ['one', 'ones'], 10: ['ten', 'tens'], 100: ['hundred', 'hundreds'], 1000: ['thousand', 'thousands'] };
+  // the benchmark size from cfg.unit (a number), and the suffix (cfg.suffix, or a non-numeric cfg.unit such as '°C')
+  function numUnit(cfg) { var u = cfg.unit; return u != null && u !== '' && isFinite(+u) ? +u : null; }
+  function sufOf(cfg) { if (cfg.suffix != null) return String(cfg.suffix); var u = cfg.unit; return typeof u === 'string' && u !== '' && !isFinite(+u) ? u : ''; }
+  function noConfirm(cfg, steps) { return cfg.confirm === false && steps[steps.length - 1] === 'place'; }
   function uname(u, pl) { var n = UNAME[u]; return n ? n[pl ? 1 : 0] : (pl ? 'benchmarks' : 'benchmark'); }
 
   /* ---------- the pure model: start state, or the state after set(s) ---------- */
@@ -45,7 +59,7 @@
     cfg = cfg || {}; s = s || {};
     var mode = cfg.mode === 'place' || cfg.mode === 'benchmarks' ? cfg.mode : 'round';
     var value = +cfg.value;
-    var unit0 = +(cfg.unit || (cfg.hi != null && cfg.lo != null ? cfg.hi - cfg.lo : 10));
+    var unit0 = +(numUnit(cfg) || (cfg.hi != null && cfg.lo != null ? cfg.hi - cfg.lo : 10));
     var unit = +(s.unit || unit0), lo, hi;
     if (s.lo != null) { lo = +s.lo; hi = s.hi != null ? +s.hi : lo + unit; }
     else if (s.unit == null && cfg.lo != null) { lo = +cfg.lo; hi = cfg.hi != null ? +cfg.hi : lo + unit; }
@@ -61,7 +75,7 @@
     var roundedTo = s.roundedTo != null ? +s.roundedTo : null;
     var benchmarksSet = s.benchmarksSet != null ? !!s.benchmarksSet : !has('benchmarks') || s.lo != null;
     var halfSet = s.halfSet != null ? !!s.halfSet : !has('half') || s.half != null;
-    var placedSet = s.placedSet != null ? !!s.placedSet : !has('place') || s.placed != null;
+    var placedSet = s.placedSet != null ? !!s.placedSet : !has('place') || s.placed != null || (noConfirm(cfg, steps) && placed != null);
     var done = { benchmarks: benchmarksSet, half: halfSet, place: placedSet, round: roundedTo != null }, stage = 'done';
     for (var i = 0; i < steps.length; i++) if (!done[steps[i]]) { stage = steps[i]; break; }
     return { mode: mode, value: value, lo: lo, hi: hi, unit: unit, step: step, half: half, halfSet: halfSet, placed: placed, placedSet: placedSet, roundedTo: roundedTo, benchmarksSet: benchmarksSet, stage: stage, steps: steps, rolled: false, peeks: 0, log: [] };
@@ -72,8 +86,10 @@
     cfg = cfg || {};
     var still = !!cfg.still, locked = still, subs = [], log = [], t0 = Date.now(), peeks = 0;
     var readout = still ? 'hidden' : (cfg.readout === 'live' || cfg.readout === 'hidden' ? cfg.readout : 'toggle');
-    var units = cfg.units ? cfg.units.map(Number) : (cfg.mode === 'benchmarks' && !cfg.unit && !(cfg.lo != null && cfg.hi != null) ? [10, 100] : null);
+    var units = cfg.units ? cfg.units.map(Number) : (cfg.mode === 'benchmarks' && !numUnit(cfg) && !(cfg.lo != null && cfg.hi != null) ? [10, 100] : null);
     var snap = +cfg.snap || 1;
+    var SUF = sufOf(cfg), hint = cfg.stepHint !== false, every = Math.max(0, Math.round(+cfg.labelEvery || 0));
+    function N(v) { return String(v) + SUF; } // a number as shown or said, with the unit suffix (if any)
     var S = model(cfg, {}), note = '', rolled = false, rollTo = null, wobble = false, drag = null, panelFor = null, tickKey = '';
 
     /* ---------- helpers ---------- */
@@ -114,7 +130,7 @@
     function confirmBench() {
       if (locked || S.stage !== 'benchmarks') return;
       var ok = S.value >= S.lo && S.value <= S.hi; act({ a: 'benchset', lo: S.lo, hi: S.hi, ok: ok });
-      if (!ok) { note = S.value + ' does not fit between ' + S.lo + ' and ' + S.hi + '. Try two other ' + uname(S.unit, true) + '.'; changed(); return; }
+      if (!ok) { note = N(S.value) + ' does not fit between ' + N(S.lo) + ' and ' + N(S.hi) + '. Try two other ' + uname(S.unit, true) + '.'; changed(); return; }
       note = ''; S.benchmarksSet = true; S.half = cfg.showHalf ? mid() : null; S.halfSet = !has('half');
       S.placed = cfg.placed != null ? +cfg.placed : null; S.placedSet = !has('place'); S.roundedTo = null; unroll(); changed();
     }
@@ -126,7 +142,7 @@
     function confirmHalf() { if (locked || S.stage !== 'half' || S.half == null) return; S.halfSet = true; act({ a: 'halfset', v: S.half }); note = ''; changed(); }
     function setCard(v, by, quiet) {
       if (!canCard()) return false; v = snapTo(v, snap); if (v === S.placed) return false;
-      S.placed = v; unroll(); note = ''; if (!quiet) { act({ a: 'place', v: v, by: by }); changed(); } return true;
+      S.placed = v; if (noConfirm(cfg, S.steps)) S.placedSet = true; unroll(); note = ''; if (!quiet) { act({ a: 'place', v: v, by: by }); changed(); } return true;
     }
     function nudgeCard(d, big, by) { if (!canCard()) return; var q = big ? Math.max(S.step, snap) : snap; setCard(S.placed == null ? (d > 0 ? S.lo + q : S.hi - q) : S.placed + d * q, by || 'button'); }
     function confirmPlace() { if (locked || S.stage !== 'place' || S.placed == null) return; S.placedSet = true; act({ a: 'placeset', v: S.placed }); note = ''; changed(); }
@@ -172,12 +188,12 @@
     if (read) root.appendChild(read);
 
     function buildTicks() {
-      var key = S.lo + ':' + S.hi + ':' + S.step + ':' + cfg.labels; if (key === tickKey) return; tickKey = key; ticks.innerHTML = '';
+      var key = S.lo + ':' + S.hi + ':' + S.step + ':' + cfg.labels + ':' + every; if (key === tickKey) return; tickKey = key; ticks.innerHTML = '';
       var n = Math.round(S.unit / S.step);
       for (var i = 0; i <= n; i++) {
         var v = r6(S.lo + i * S.step), end = i === 0 || i === n;
         var t = el('div', { 'class': 'vl-tick' + (end ? ' vl-end' : ''), style: 'bottom:' + pct(v), 'data-v': v });
-        if (cfg.labels === 'all' && !end) t.appendChild(el('span', { 'class': 'vl-tl', text: String(v) }));
+        if (!end && (every ? i % every === 0 : cfg.labels === 'all')) t.appendChild(el('span', { 'class': 'vl-tl', text: N(v) }));
         ticks.appendChild(t);
       }
     }
@@ -258,22 +274,24 @@
         panel.appendChild(el('div', { 'class': 'vl-stack', role: 'group', 'aria-label': 'Move the halfway flag' }, [P.up, P.dn]));
         P.ok = btn('vl-ok', ['✓ This is halfway'], confirmHalf); panel.appendChild(P.ok);
       } else if (w === 'place') {
-        P.chip = el('div', { 'class': 'vl-chip', role: 'button', tabindex: '0', text: String(S.value) });
+        P.chip = el('div', { 'class': 'vl-chip', role: 'button', tabindex: '0', text: N(S.value) });
         P.chip.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); nudgeCard(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey, 'key'); var c = card; setTimeout(function () { if (!c.hidden) c.focus(); }, 0); } });
         wire(P.chip, function () { return canCard() ? 'card' : null; });
         panel.appendChild(P.chip);
         var fine = snap < Math.max(S.step, snap);
-        P.up = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), ' ' + snap], function () { nudgeCard(1, false); }, 'Move the card up ' + snap);
-        P.dn = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), ' ' + snap], function () { nudgeCard(-1, false); }, 'Move the card down ' + snap);
+        // stepHint false: no step size on the buttons or in their names (the size would tell what a mark is worth)
+        var amt = function (q, word) { return hint ? ' ' + q : word; };
+        P.up = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), hint ? ' ' + snap : null], function () { nudgeCard(1, false); }, 'Move the card up' + amt(snap, fine ? ' a little' : ''));
+        P.dn = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), hint ? ' ' + snap : null], function () { nudgeCard(-1, false); }, 'Move the card down' + amt(snap, fine ? ' a little' : ''));
         var kids = [P.up, P.dn];
         if (fine) {
           var q = Math.max(S.step, snap);
-          P.up2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▲▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), ' ' + q], function () { nudgeCard(1, true); }, 'Move the card up ' + q);
-          P.dn2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▼▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), ' ' + q], function () { nudgeCard(-1, true); }, 'Move the card down ' + q);
+          P.up2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▲▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), hint ? ' ' + q : null], function () { nudgeCard(1, true); }, 'Move the card up' + amt(q, ' a lot'));
+          P.dn2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▼▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), hint ? ' ' + q : null], function () { nudgeCard(-1, true); }, 'Move the card down' + amt(q, ' a lot'));
           kids = [P.up2, P.up, P.dn, P.dn2];
         }
         panel.appendChild(el('div', { 'class': 'vl-stack' + (fine ? ' vl-grid' : ''), role: 'group', 'aria-label': 'Move the card' }, kids));
-        P.ok = btn('vl-ok', [''], confirmPlace); panel.appendChild(P.ok);
+        if (!noConfirm(cfg, S.steps)) { P.ok = btn('vl-ok', [''], confirmPlace); panel.appendChild(P.ok); }
       } else if (w === 'round') {
         P.hi = btn('vl-pick vl-pick-hi', [el('span', { 'aria-hidden': 'true', text: '⬆ ' }), el('b')], function () { choose(S.hi); });
         P.lo = btn('vl-pick vl-pick-lo', [el('span', { 'aria-hidden': 'true', text: '⬇ ' }), el('b')], function () { choose(S.lo); });
@@ -297,43 +315,43 @@
 
     function describe() {
       var w = view(), U = uname(S.unit), Us = uname(S.unit, true);
-      if (w === 'benchmarks' && S.stage === 'benchmarks') return 'Benchmarks: ' + S.lo + ' at the bottom, ' + S.hi + ' at the top.';
+      if (w === 'benchmarks' && S.stage === 'benchmarks') return 'Benchmarks: ' + N(S.lo) + ' at the bottom, ' + N(S.hi) + ' at the top.';
       if (w === 'half' && S.stage === 'half') {
         if (S.half == null) return 'Tap the line or press the arrows to put the flag on it.';
         var a = r6(S.half - S.lo), b = r6(S.hi - S.half);
-        return readout === 'hidden' ? 'The flag is at ' + S.half + '.' : 'The flag is at ' + S.half + ': ' + a + ' up from ' + S.lo + ', ' + b + ' down from ' + S.hi + '.';
+        return readout === 'hidden' ? 'The flag is at ' + N(S.half) + '.' : 'The flag is at ' + N(S.half) + ': ' + N(a) + ' up from ' + N(S.lo) + ', ' + N(b) + ' down from ' + N(S.hi) + '.';
       }
       if (w === 'place') {
-        if (S.placed == null) return 'Drag ' + S.value + ' onto the line, tap the line, or press the arrows.';
-        return readout === 'live' ? 'The card points to ' + S.placed + ' on the line.' : S.value + ' is on the line, ' + where(S.placed) + '.';
+        if (S.placed == null) return 'Drag ' + N(S.value) + ' onto the line, tap the line, or press the arrows.';
+        return readout === 'live' ? 'The card points to ' + N(S.placed) + ' on the line.' : N(S.value) + ' is on the line, ' + where(S.placed) + '.';
       }
       if (w === 'round') {
-        if (rolled && !wobble) return (Math.abs(S.placed - mid()) < 1e-9 ? 'Exactly halfway, so it rounds up: it rolls to ' : 'It rolls to the nearer ' + U + ': ') + rollTo + '.';
+        if (rolled && !wobble) return (Math.abs(S.placed - mid()) < 1e-9 ? 'Exactly halfway, so it rounds up: it rolls to ' : 'It rolls to the nearer ' + U + ': ') + N(rollTo) + '.';
         if (rolled) return 'Exactly halfway… which way?';
-        if (S.roundedTo != null) return 'You chose ' + S.roundedTo + '.';
-        return S.value + ' is between ' + S.lo + ' and ' + S.hi + '. Which ' + U + ' is it nearer?';
+        if (S.roundedTo != null) return 'You chose ' + N(S.roundedTo) + '.';
+        return N(S.value) + ' is between ' + N(S.lo) + ' and ' + N(S.hi) + '. Which ' + U + ' is it nearer?';
       }
       return '';
     }
     function prompt() {
       var w = view(), U = uname(S.unit), Us = uname(S.unit, true);
-      if (w === 'benchmarks') return 'Which two ' + Us + ' is ' + S.value + ' between?';
-      if (w === 'half') return S.halfSet ? 'Halfway is marked.' : 'Move the flag to halfway between ' + S.lo + ' and ' + S.hi + '.';
-      if (w === 'place') return 'Put ' + S.value + ' on the line.';
-      return 'Round ' + S.value + ' to the nearest ' + U + '.';
+      if (w === 'benchmarks') return 'Which two ' + Us + ' is ' + N(S.value) + ' between?';
+      if (w === 'half') return S.halfSet ? 'Halfway is marked.' : 'Move the flag to halfway between ' + N(S.lo) + ' and ' + N(S.hi) + '.';
+      if (w === 'place') return 'Put ' + N(S.value) + ' on the line.';
+      return 'Round ' + N(S.value) + ' to the nearest ' + U + '.';
     }
 
     function paint() {
       buildTicks();
       var benchOK = showBench();
-      plateHi.textContent = String(S.hi); plateLo.textContent = String(S.lo);
+      plateHi.textContent = N(S.hi); plateLo.textContent = N(S.lo);
       plateHi.classList.toggle('vl-chosen', S.roundedTo === S.hi); plateLo.classList.toggle('vl-chosen', S.roundedTo === S.lo);
       plateHi.classList.toggle('vl-hit', rolled && !wobble && rollTo === S.hi); plateLo.classList.toggle('vl-hit', rolled && !wobble && rollTo === S.lo);
       root.classList.toggle('vl-picking', !still && S.stage === 'benchmarks');
       // flag
       flag.hidden = S.half == null || !benchOK;
       [].forEach.call(ticks.children, function (t) { t.classList.toggle('vl-under', !flag.hidden && +t.getAttribute('data-v') === S.half); });
-      if (!flag.hidden) { flag.style.bottom = pct(S.half); flag.querySelector('.vl-flagpill').textContent = String(S.half); }
+      if (!flag.hidden) { flag.style.bottom = pct(S.half); flag.querySelector('.vl-flagpill').textContent = N(S.half); }
       flag.classList.toggle('vl-live', canFlag());
       flag.classList.toggle('vl-given', !!cfg.showHalf || S.halfSet);
       // card
@@ -341,26 +359,26 @@
       card.hidden = !showCard;
       if (showCard) {
         var at = rolled && !wobble ? rollTo : S.placed;
-        card.style.bottom = pct(at); card.querySelector('.vl-cardnum').textContent = cfg.label === false ? '?' : String(S.value);
+        card.style.bottom = pct(at); card.querySelector('.vl-cardnum').textContent = cfg.label === false ? '?' : N(S.value);
       }
       card.classList.toggle('vl-live', canCard()); card.classList.toggle('vl-wobble', wobble); card.classList.toggle('vl-rolled', rolled && !wobble);
       ghost.hidden = !(showCard && rolled && !wobble); if (!ghost.hidden) ghost.style.bottom = pct(S.placed);
       col.classList.toggle('vl-tappable', canFlag() || canCard());
-      var desc = 'Vertical number line from ' + S.lo + ' at the bottom to ' + S.hi + ' at the top' + (S.half != null && benchOK ? ', halfway flag at ' + S.half : '') + (showCard ? ', card ' + (cfg.label === false ? 'with a question mark' : String(S.value)) + ' ' + where(S.placed) : '') + '.';
+      var desc = 'Vertical number line from ' + N(S.lo) + ' at the bottom to ' + N(S.hi) + ' at the top' + (S.half != null && benchOK ? ', halfway flag at ' + N(S.half) : '') + (showCard ? ', card ' + (cfg.label === false ? 'with a question mark' : N(S.value)) + ' ' + where(S.placed) : '') + '.';
       if (still) { root.setAttribute('aria-label', desc); return; }
       root.setAttribute('aria-label', 'Vertical number line');
       srd.textContent = desc;
       // sliders
-      sliderAttrs(flag, canFlag(), 'Halfway flag', S.half, String(S.half));
-      sliderAttrs(card, canCard(), 'Card ' + S.value, S.placed, readout === 'live' ? 'at ' + S.placed : where(S.placed));
+      sliderAttrs(flag, canFlag(), 'Halfway flag', S.half, N(S.half));
+      sliderAttrs(card, canCard(), 'Card ' + N(S.value), S.placed, readout === 'live' ? 'at ' + N(S.placed) : where(S.placed));
       root.classList.toggle('vl-locked', locked);
       buildSteps(); buildPanel();
       var w = view();
       P.q.textContent = prompt();
       if (w === 'benchmarks') {
-        P.pair.textContent = S.lo + ' and ' + S.hi; P.pair.setAttribute('aria-label', 'Benchmarks ' + S.lo + ' and ' + S.hi);
+        P.pair.textContent = N(S.lo) + ' and ' + N(S.hi); P.pair.setAttribute('aria-label', 'Benchmarks ' + N(S.lo) + ' and ' + N(S.hi));
         P.dn.disabled = locked || S.lo - S.unit < 0; P.up.disabled = locked; P.ok.disabled = locked;
-        P.ok.textContent = '✓ Use ' + S.lo + ' and ' + S.hi;
+        P.ok.textContent = '✓ Use ' + N(S.lo) + ' and ' + N(S.hi);
         if (P.units) P.units.forEach(function (b, i) { b.setAttribute('aria-pressed', units[i] === S.unit ? 'true' : 'false'); b.disabled = locked; });
       } else if (w === 'half') {
         P.up.disabled = P.dn.disabled = !canFlag(); P.ok.disabled = !canFlag() || S.half == null; P.ok.hidden = S.halfSet;
@@ -369,10 +387,10 @@
         P.chip.hidden = S.placed != null || locked;
         [P.up, P.dn, P.up2, P.dn2].forEach(function (b) { if (b) b.disabled = !canCard(); });
         if (S.placed != null) { if (S.placed >= S.hi) { P.up.disabled = true; if (P.up2) P.up2.disabled = true; } if (S.placed <= S.lo) { P.dn.disabled = true; if (P.dn2) P.dn2.disabled = true; } }
-        P.ok.disabled = locked || S.placed == null || S.stage !== 'place'; P.ok.textContent = S.stage === 'done' ? '✓ Placed' : has('round') ? '✓ It goes here' : '✓ Done';
+        if (P.ok) P.ok.disabled = locked || S.placed == null || S.stage !== 'place'; if (P.ok) P.ok.textContent = S.stage === 'done' ? '✓ Placed' : has('round') ? '✓ It goes here' : '✓ Done';
       } else if (w === 'round') {
-        P.hi.querySelector('b').textContent = String(S.hi); P.lo.querySelector('b').textContent = String(S.lo);
-        P.hi.setAttribute('aria-label', 'Rounds to ' + S.hi); P.lo.setAttribute('aria-label', 'Rounds to ' + S.lo);
+        P.hi.querySelector('b').textContent = N(S.hi); P.lo.querySelector('b').textContent = N(S.lo);
+        P.hi.setAttribute('aria-label', 'Rounds to ' + N(S.hi)); P.lo.setAttribute('aria-label', 'Rounds to ' + N(S.lo));
         P.hi.setAttribute('aria-pressed', S.roundedTo === S.hi ? 'true' : 'false'); P.lo.setAttribute('aria-pressed', S.roundedTo === S.lo ? 'true' : 'false');
         P.hi.disabled = P.lo.disabled = locked;
         if (P.roll) { P.roll.disabled = locked || S.placed == null || (rolled && !wobble); P.roll.hidden = locked; }
