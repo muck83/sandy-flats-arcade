@@ -13,6 +13,7 @@ window.G23_BUILT = [
   { id: 'md-properties', after: ['md-groups'], title: 'Shortcuts that always work', strand: 'Multiplication and division', grade: '3', standard: '3.OA.5', icon: '🔀', next: 'md-facts' },
   { id: 'md-facts', after: ['md-properties', 'md-related'], title: 'Times tables through strategies', strand: 'Multiplication and division', grade: '3', standard: '3.OA.7', icon: '✖️', next: 'md-tens' },
   { id: 'md-tens', after: ['md-facts', 'pv-bundle'], title: 'Multiplying by tens', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3', icon: '🔟', next: 'md-stories' },
-  { id: 'md-stories', after: ['md-related'], title: 'Multiplication and division stories', strand: 'Multiplication and division', grade: '3', standard: '3.OA.3', icon: '🎟️', next: 'md-patterns' },
-  { id: 'md-patterns', after: ['md-facts'], title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' }
-];
+  { id: 'md-stories', after: ['md-related'], title: 'Multiplication and division stories', strand: 'Multiplication and division', grade: '3', standard: '3.OA.3', icon: '🎟️', next: 'md-twostep' },
+  { id: 'md-patterns', after: ['md-facts'], title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' },
+  { id: 'as-stories', after: ['add-2d', 'sub-1000'], title: 'Story problems with bar models', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.1', icon: '📊', next: 'md-twostep' },
+  { id: 'md-twostep', after: ['md-stories', 'sub-1000'], title: 'Two-step problems and is it reasonable?', strand: 'Multiplication and division', grade: '3', standard: '3.OA.8', icon: '🧺', next: 'md-patterns' }];
