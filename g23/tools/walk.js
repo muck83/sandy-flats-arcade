@@ -3,6 +3,7 @@
    with a wrong answer the detective can read, then opens the teacher report. Screenshots of every screen go to <shots>.
    Usage (serve the repo first: python3 -m http.server 8765):
      node g23/tools/walk.js <module> <adaptive|introduce|practice|assess> <shots-dir> [sid=d01] [minutes=15]
+     env: G23_URL, G23_VP=1366x768, G23_TAG=<misconception tag> (miss on purpose with that misconception)
    Pass: no "STUCK", "missing clips: 0" (after narration), "errors: []". */
 const { chromium } = require('playwright');
 const [mod, mode, out, sid = 'd01', minutes = '15', keep] = process.argv.slice(2);
@@ -25,12 +26,15 @@ require('fs').mkdirSync(out, { recursive: true });
     if (await p.locator('.g23-summary').count()) break;
     const sc = await p.evaluate(() => { const c = G23.cur(), s = c.sc; return { kind: s.kind || 'talk', sid: s.sid, ev: s.ev, predict: !!s.predict, probe: s.probe || null, ans: s.ans, choices: s.choices && s.choices.length, target: s.target, example: s.example, total: s.total, a: s.a, b: s.b, op: s.op || '+', sw: !!s.switch, tools: s.tools, say: s.say.split('¦')[0], sup: !!s.support }; });
     const tag = String(++n).padStart(2, '0') + '-' + sc.sid.replace(/\W/g, '_');
-    const wrongNow = !missed && sc.ev === 'independent'; if (wrongNow) missed = true;
+    // G23_TAG=<misconception>: miss the first independent question with an answer that triggers that tag (tests its probe and lesson)
+    const TAG = process.env.G23_TAG || null; let tagV = null;
+    if (TAG && !missed && sc.ev === 'independent') tagV = await p.evaluate((TAG) => { const s = G23.cur().sc; if (!s.detect) return null; if (s.kind === 'choose') { for (let i = 0; i < s.choices.length; i++) if (i !== s.ans && (s.detect(i) || [])[0] === TAG) return i; return null; } const a = s.ans, A = s.a || 0, B = s.b || 0, c = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100, A + B, Math.abs(A - B)]; for (let x = 0; x < 1000; x++) c.push(x); for (const x of c) if (x >= 0 && x < 1000 && x !== a && (s.detect(x) || [])[0] === TAG) return x; return null; }, TAG);
+    const wrongNow = TAG ? tagV !== null : (!missed && sc.ev === 'independent'); if (wrongNow) missed = true;
     await p.waitForTimeout(80); await p.screenshot({ path: out + tag + '.png', fullPage: true });
     if (sc.kind === 'choose') {
       if (sc.predict) await p.locator('.g23-choice').nth(1).click();
       else if (sc.probe) { const ci = await p.evaluate(([m, t]) => G23.mods[m].probes[t].confirm[0], [mod, sc.probe]); await p.locator('.g23-choice').nth(ci).click(); }
-      else { if (wrongNow || sc.ev === 'guided') { await p.locator('.g23-choice').nth((sc.ans + 1) % sc.choices).click(); await p.waitForTimeout(100); } if (await p.locator('.g23-next[hidden]').count()) await p.locator('.g23-choice').nth(sc.ans).click(); }
+      else { if (wrongNow || sc.ev === 'guided') { await p.locator('.g23-choice').nth(wrongNow && tagV !== null ? tagV : (sc.ans + 1) % sc.choices).click(); await p.waitForTimeout(100); } if (await p.locator('.g23-next[hidden]').count()) await p.locator('.g23-choice').nth(sc.ans).click(); }
     } else if (sc.kind === 'explore' && await p.evaluate(() => { const a = G23.cur().sc.bt.allow; return !!a && a.add === false && a.remove; })) {
       // a take-away exploration: break blocks, then take away to reach the goal (real buttons)
       await p.locator('.bt-open:not([disabled])').last().click(); await p.waitForTimeout(100);
@@ -69,7 +73,7 @@ require('fs').mkdirSync(out, { recursive: true });
       for (const w of [{ h, t: te, o }, { h: h - 1, t: te + 10, o }, { h, t: te - 1, o: o + 10 }]) { await p.evaluate((w) => G23.cur().bt.reset(w), w); await p.click('.g23-check'); await p.waitForTimeout(150); if (!(await p.locator('.g23-check').count())) break; }
     } else if (sc.kind === 'dial' || sc.kind === 'solve') {
       let v = sc.ans;
-      if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; for (const x of c) { if (x >= 0 && x < 1000 && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
+      if (wrongNow && tagV !== null) v = tagV; else if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; for (const x of c) { if (x >= 0 && x < 1000 && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
       // use the number line like a student who jumps tens then ones (observed strategy), unless missing on purpose
       if (sc.kind === 'solve' && !wrongNow && (sc.tools == null || sc.tools.indexOf('line') >= 0) && (sc.sw || n % 2)) {
         await p.locator('.g23-toolbtn', { hasText: 'number line' }).click();
