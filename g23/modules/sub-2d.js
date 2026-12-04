@@ -70,9 +70,8 @@
     hops.forEach(function (d, i) {
       var x1 = X(pts[i]), x2 = X(pts[i + 1]), mx = (x1 + x2) / 2, w = Math.abs(x2 - x1), h = Math.max(16, Math.min(46, w * 0.45)), col = d < 0 ? '#B03A2E' : '#2E6DA4';
       s += '<path d="M' + x1 + ' ' + (base - 4) + ' Q' + mx + ' ' + (base - 4 - h * 2) + ' ' + x2 + ' ' + (base - 4) + '" fill="none" stroke="' + col + '" stroke-width="2.6"/>';
-      if (w >= 22 || hops.length <= 3) s += '<text x="' + mx + '" y="' + (base - 8 - h) + '" text-anchor="middle" font-size="15" font-weight="800" fill="' + col + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '</text>';
+      if (w >= 20 || hops.length <= 3) s += '<text x="' + mx + '" y="' + (base - 8 - h) + '" text-anchor="middle" font-size="15" font-weight="800" fill="' + col + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '</text>';
     });
-    if (hops.length > 3) s += '<text x="' + W / 2 + '" y="16" text-anchor="middle" font-size="15" font-weight="800" fill="#B03A2E">' + hops.length + ' jumps of ' + (hops[0] < 0 ? '−' : '+') + Math.abs(hops[0]) + '</text>';
     pts.forEach(function (v, i) {
       var x = X(v), last = i === pts.length - 1, lab = i === 0 ? String(v) : last ? (o.end === '?' ? '?' : o.ends ? String(v) : '') : o.mid ? String(v) : '';
       s += '<line x1="' + x + '" y1="' + (base - 8) + '" x2="' + x + '" y2="' + (base + 8) + '" stroke="#4A5563" stroke-width="' + (i === 0 || last ? 3 : 2) + '"/>';

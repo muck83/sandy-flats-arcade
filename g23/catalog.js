@@ -5,7 +5,7 @@
 window.G23_BUILT = [
   { id: 'pv-bundle', title: 'Bundles of ten, bundles of a hundred', strand: 'Place value', grade: '2', standard: '2.NBT.1', icon: '📦', next: 'add-2d' },
   { id: 'add-2d', after: ['pv-bundle'], title: 'Adding two-digit numbers', strand: 'Addition', grade: '2', standard: '2.NBT.5', icon: '➕', next: 'sub-1000' },
-  { id: 'sub-1000', after: ['pv-bundle', 'add-2d'], title: 'Subtracting within 1,000', strand: 'Subtraction', grade: '3', standard: '3.NBT.2', icon: '➖', next: 'mass-volume' },
+  { id: 'sub-1000', after: ['pv-bundle', 'add-2d', 'sub-2d'], title: 'Subtracting within 1,000', strand: 'Subtraction', grade: '3', standard: '3.NBT.2', icon: '➖', next: 'mass-volume' },
   { id: 'mass-volume', after: ['sub-1000'], title: 'Weight and capacity: kilograms and litres', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '⚖️', next: 'me-temperature' },
   { id: 'md-groups', after: ['add-2d'], title: 'Equal groups and arrays', strand: 'Multiplication', grade: '3', standard: '3.OA.1', icon: '🟦', next: 'md-share' },
   { id: 'md-share', after: ['md-groups'], title: 'Sharing and grouping: what division means', strand: 'Division', grade: '3', standard: '3.OA.2', icon: '🍽️', next: 'md-related' },
@@ -47,4 +47,5 @@ window.G23_BUILT = [
   { id: 'ge-area-tiles', after: ['md-groups'], title: 'Area: how many squares cover it?', strand: 'Geometry', grade: '3', standard: '3.MD.5', icon: '🟩', next: 'ge-area-multiply' },
   { id: 'ge-area-multiply', after: ['ge-area-tiles', 'md-properties'], title: 'Area by multiplying', strand: 'Geometry', grade: '3', standard: '3.MD.7', icon: '🏠', next: 'ge-perimeter' },
   { id: 'ge-perimeter', after: ['ge-area-multiply', 'me-length'], title: 'Perimeter: the distance around', strand: 'Geometry', grade: '3', standard: '3.MD.8', icon: '🔳', next: 'ge-lines-angles' },
-  { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' }];
+  { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
+  { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' }];
