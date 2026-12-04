@@ -10,6 +10,10 @@
    cfg.unknown: the symbol drawn in an empty box (default '□'). cfg.ops: the signs a student may choose (default ['+', '-']).
    cfg.add: true (4) or a number: lets students put up to that many extra cards on each pan ("make it balance").
    cfg.sign: true puts a =, < or > button in the middle for "which sign makes it true?" and inequalities.
+   cfg.requireOps: ['-'] (or '-' for a single sign): the intended signs for the sign boxes, in reading order (the order of
+     get().ops). Opt-in: with it, balanced is true only when the chosen signs are these as well, so "□ ? 175 = 248" from
+     a take-away story does not count as balanced with 73 + 175; get() then also reports opsRight (every sign box holds
+     its intended sign). The beam still follows the amounts. Without it nothing changes.
    cfg.tilt: false keeps the beam level (so a "true or false?" task is not given away). cfg.still: a picture, no controls.
    cfg.readout: 'live' (each pan's total is shown; the default, or 'hidden' when tilt is false), 'hidden', or 'toggle'
      (a button shows the totals; each showing is counted in peeks).
@@ -17,7 +21,8 @@
    get() -> { left: '8 + 5', right: '7 + 6', leftValue, rightValue, balanced, filled, tilt: 'left'|'right'|'level'
      (the side that is down), answers: [box values in reading order, left pan first], answer (the first box),
      ops: [chosen signs], placed: { left: [{ op, v }], right: [...] } (extra cards), sign, signTrue, relation, peeks, log }
-     balanced is true only when every box is filled, every sign chosen and both sides are equal.
+     balanced is true only when every box is filled, every sign chosen and both sides are equal (and, with requireOps, the
+     signs are the intended ones).
    set(state) accepts an example: { answers: [7] } or { answer: 7 }, { ops: ['-'] }, { sign: '<' }, or whole pans
      { left: '8 + 5', right: '7 + 6' } (numbers in the boxes' places fill them; extra terms become placed cards).
      set(get()) round-trips.
@@ -105,10 +110,18 @@
           else { if (it.box) answers.push(it.v); if (i && it.opbox) ops.push(it.op); }
         });
       });
-      var rel = lv === rv ? '=' : lv < rv ? '<' : '>', sm = !!(cfg && cfg.sign);
-      return { left: str(L), right: str(R), leftValue: lv, rightValue: rv, balanced: f && lv === rv, filled: f,
+      var rel = lv === rv ? '=' : lv < rv ? '<' : '>', sm = !!(cfg && cfg.sign), want = wantOps(cfg);
+      var opsRight = want ? ops.length === want.length && ops.every(function (o, i) { return o === want[i]; }) : null;
+      var st = { left: str(L), right: str(R), leftValue: lv, rightValue: rv, balanced: f && lv === rv && opsRight !== false, filled: f,
         tilt: lv === rv ? 'level' : lv > rv ? 'left' : 'right', answers: answers, answer: answers.length ? answers[0] : null,
         ops: ops, placed: placed, sign: sm ? sign : null, signTrue: sm ? (f && sign === rel) : null, relation: rel };
+      if (want) st.opsRight = opsRight;
+      return st;
+    }
+    // cfg.requireOps: the intended signs (an array, or one sign as a string); null when not asked for
+    function wantOps(cfg) {
+      var r = cfg && cfg.requireOps; if (r == null || r === false || r === true) return null;
+      return (Array.isArray(r) ? r : [r]).map(normOp);
     }
     function state(cfg, s) { var m = apply(cfg, s), st = summary(m.L, m.R, m.sign, cfg); st.peeks = 0; st.log = []; return st; }
     state.parse = parse; state.apply = apply; state.summary = summary; state.value = value; state.full = full; state.str = str; state.normOp = normOp; state.item = item;
@@ -358,6 +371,7 @@
       if (!tiltOn) return st.filled ? (hasBoxes() || st.placed.left.length || st.placed.right.length || !maxAdd ? 'Everything is filled in. Check when you are ready.' : 'Put cards on the pans.') : todo.trim() || 'Fill in each pan.';
       var w;
       if (st.balanced) w = 'Balanced! Both sides are the same amount' + (shown ? ': ' + lv + ' and ' + rv : '') + '.';
+      else if (lv === rv && st.filled && st.opsRight === false) w = 'Level' + nums + ', but does each sign match the story? Check + and ' + MINUS + '.';
       else if (lv === rv) w = 'Level so far' + nums + ', but something is still empty.';
       else w = (st.tilt === 'left' ? 'The left side is heavier' : 'The right side is heavier') + nums + '.';
       return w + (st.balanced ? '' : todo) + (signMode && !sign ? ' Choose =, < or > in the middle.' : '');

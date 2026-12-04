@@ -47,6 +47,8 @@
     [['set(example)', function (w) { w.set({ left: '15', right: '9 + 6' }); }]]);
   sec('sign', 'Which sign makes it true?', '8 + 4 ? 5 + 6, beam held level (tilt: false), choose =, < or >.', { left: '8 + 4', right: '5 + 6', sign: true, tilt: false },
     [['set(example)', function (w) { w.set({ sign: '>' }); }]]);
+  sec('req', 'Hidden sign from a take-away story (requireOps)', 'There were some cards; 175 were given away and 248 are left. □ ? 175 = 248 with requireOps: [\'-\']: 73 + 175 is level but not balanced.', { left: '□ ? 175', right: 248, readout: 'live', requireOps: ['-'] },
+    [['set 73 +', function (w) { w.set({ answers: [73], ops: ['+'] }); }], ['set 423 −', function (w) { w.set({ answers: [423], ops: ['-'] }); }]]);
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
   f.innerHTML = '<h2>Still pictures (G23Fig.eqbalance and still: true)</h2><p>No controls, level beam, empty boxes, no totals.</p><div class="t-figs">' +
     G23Fig.eqbalance(['8 + 5'], ['□ + 6']) +

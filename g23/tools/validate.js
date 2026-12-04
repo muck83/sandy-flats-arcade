@@ -29,7 +29,7 @@ function vlineState(cfg, s) {
   return { mode: mode, value: value, lo: lo, hi: hi, unit: unit, step: step, half: half, halfSet: halfSet, placed: placed, placedSet: placedSet, roundedTo: roundedTo, benchmarksSet: benchmarksSet, stage: stage, steps: steps, rolled: false, peeks: 0, log: [] };
 }
 /* ---- tool states rebuilt from an example (one function per shared component; see each component's report) ---- */
-const TOOLSTATE = { vline: vlineState };
+const TOOLSTATE = {};  // filled from each component's own G23Tools.<name>.state (vlineState above is kept only as a reference)
 // shared components that export a pure G23Tools.<name>.state(cfg, example): load them without a DOM and use that
 (function loadToolStates() {
   const fs = require('fs'), vm = require('vm'), path = require('path'), dir = path.join(__dirname, '..');
