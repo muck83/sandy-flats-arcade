@@ -335,6 +335,9 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
   body.g23-lesson .g23-say{font-size:21px}
 }
 
+/* once Check has been pressed and removed, its empty row takes no space */
+body.g23-lesson .g23-checkrow:empty{display:none}
+
 /* "how did you work it out?" answers: a compact two-column grid so the screen does not grow */
 .g23-choices.g23-how,.g23-card.split .g23-choices.g23-how{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g23-choices.g23-how .g23-choice{min-height:48px;padding:8px 10px;font-size:16px;line-height:1.2}
@@ -462,6 +465,21 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
   body.g23-lesson .bt-btn{width:44px;height:44px;font-size:26px}
   body.g23-lesson .bt-pack,body.g23-lesson .bt-open{font-size:14px;padding:4px 6px}
   body.g23-lesson .bt-head{font-size:15px}
+  body.g23-lesson .bt-cell{font-size:30px}
+  body.g23-lesson .bt-total{font-size:22px;margin-top:0}
+  /* blocks linked to the expanded form and a number line: a narrower label column, every other number on the line */
+  body.g23-lesson .bt-links{gap:6px;margin-top:6px}
+  body.g23-lesson .bt-linkrow{grid-template-columns:80px minmax(0,1fr);gap:6px}
+  body.g23-lesson .bt-linklab{font-size:14px}
+  body.g23-lesson .bt-exp{font-size:20px;padding:4px 8px}
+  body.g23-lesson .bt-line{height:52px;margin-right:12px}
+  body.g23-lesson .bt-ticks span:nth-child(even){color:transparent}
+  /* notes to fill in and the "ways" table */
+  body.g23-lesson .g23-note-fill{font-size:18px;line-height:1.5;padding-left:22px}
+  body.g23-lesson .g23-note-fill li{margin:4px 0}
+  body.g23-lesson .g23-chip{min-height:44px;font-size:17px;margin:2px 3px}
+  body.g23-lesson .g23-ways{font-size:18px}
+  body.g23-lesson .g23-ways th,body.g23-lesson .g23-ways td{padding:3px 6px}
   /* answer dials: three places fit the card side by side */
   body.g23-lesson .g23dial{gap:6px}
   body.g23-lesson .dl-col{gap:3px;padding:4px 4px 5px}
