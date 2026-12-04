@@ -122,7 +122,7 @@
     }
     for (var n = 1; n <= 12; n++) { var q = pt(89, n * 30); s += '<text class="ck-num" x="' + q[0] + '" y="' + (+q[1] + 9).toFixed(1) + '">' + n + '</text>'; }
     s += '<g class="ck-mins"' + (o.labels ? '' : ' style="display:none"') + '>';
-    for (var mm = 0; mm < 60; mm += 5) { var w = pt(141, mm * 6); s += '<text class="ck-mn" x="' + w[0] + '" y="' + (+w[1] + 4.5).toFixed(1) + '">' + (mm ? mm : '00') + '</text>'; }
+    for (var mm = 0; mm < 60; mm += 5) { var w = pt(142, mm * 6); s += '<text class="ck-mn" x="' + w[0] + '" y="' + (+w[1] + 6).toFixed(1) + '">' + (mm ? mm : '00') + '</text>'; }
     s += '</g><path class="ck-arc" d=""/><circle class="ck-ring" cx="150" cy="150" r="104" style="display:none"/>';
     s += '<g class="ck-hand ck-hh" style="' + rot(tc / 2) + '"><line x1="150" y1="162" x2="150" y2="86"/></g>';
     s += '<g class="ck-hand ck-mh" style="' + rot(tc * 6) + '"><line class="ck-mh-line" x1="150" y1="166" x2="150" y2="44"/>' +
@@ -145,7 +145,7 @@
   /* ---------- the tool ---------- */
   T.clock = function (cfg0) {
     var cfg = {}, k; for (k in (cfg0 || {})) cfg[k] = cfg0[k];
-    var RO = { hidden: 'hide', live: 'show', toggle: 'toggle', show: 'show', hide: 'hide' };
+    var RO = { hidden: 'hide', live: 'show', toggle: 'toggle', show: 'show', hide: 'hide', 'true': 'show', 'false': 'hide' };
     if (cfg.readout && RO[cfg.readout]) cfg.digital = RO[cfg.readout] === 'hide' || !cfg.digital ? RO[cfg.readout] : cfg.digital;
     var still = !!cfg.still, locked = still, st0 = clockState(cfg, {}), mode = st0.mode, step = st0.step, ap = !!cfg.ampm, P = ap ? 1440 : 720;
     var digital = still ? 'hide' : (RO[cfg.digital] || 'toggle'), labels = RO[cfg.labels] || 'hide', total = RO[cfg.total] || 'show';
@@ -186,8 +186,7 @@
     if (still && mode === 'elapsed' && cfg.caption) box.appendChild(el('div', { 'class': 'ck-cap', text: cfg.caption }));
 
     var knob = mode === 'set' && !still;
-    faceA.innerHTML = faceSVG(mode === 'elapsed' ? (st0.start || 0) : tc + (mode === 'read' ? 0 : 0), { labels: lshown, knob: knob });
-    if (mode === 'read') faceA.innerHTML = faceSVG(st0.clock.minutes, { labels: lshown });
+    faceA.innerHTML = faceSVG(mode === 'elapsed' ? st0.start : mode === 'read' ? st0.clock.minutes : tc, { labels: lshown, knob: knob });
     if (faceB) faceB.innerHTML = faceSVG(st0.start, { labels: false });
     var svgA = faceA.querySelector('svg'), hhA = svgA.querySelector('.ck-hh'), mhA = svgA.querySelector('.ck-mh');
     var svgB = faceB && faceB.querySelector('svg'), hhB = svgB && svgB.querySelector('.ck-hh'), mhB = svgB && svgB.querySelector('.ck-mh');
@@ -317,7 +316,7 @@
         side.appendChild(digRow);
         if (mode === 'set' && ap) ctl.insertBefore(apRow(setAP), ctl.firstChild);
       }
-      if (labels === 'toggle') { labBtn = peekBtn('labels', 'Hide minute numbers', 'Show minute numbers'); (mode === 'read' ? side : ctl).appendChild(el('div', { 'class': 'ck-row ck-labrow' }, [labBtn])); }
+      if (labels === 'toggle') { labBtn = peekBtn('labels', 'Hide minute numbers', 'Show minute numbers'); labBtn._short = ['Hide 5, 10, 15', 'Show 5, 10, 15']; (mode === 'read' ? side : ctl).appendChild(el('div', { 'class': 'ck-row ck-labrow' }, [labBtn])); }
       side.appendChild(ctl);
     }
     box.appendChild(status);
@@ -411,7 +410,7 @@
       if (ap && apBtns.am) { var cur = mode === 'set' ? s.ampm : entry.ampm; ['am', 'pm'].forEach(function (a) { apBtns[a].setAttribute('aria-pressed', cur === a ? 'true' : 'false'); }); }
       [digBtn, labBtn, totBtn].forEach(function (b) {
         if (!b) return; var on = b === digBtn ? shown : b === labBtn ? lshown : tshown;
-        b.textContent = (on ? '🙈 ' : '👀 ') + b._txt[on ? 0 : 1]; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', b._txt[on ? 0 : 1]);
+        b.textContent = (on ? '🙈 ' : '👀 ') + (b._short || b._txt)[on ? 0 : 1]; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', b._txt[on ? 0 : 1]);
       });
       if (!still) {
         [].forEach.call(root.querySelectorAll('.ck-b'), function (b) { if (locked) b.disabled = true; });
@@ -452,11 +451,10 @@
     c.still = true; c.digital = 'hide';
     if (c.mode === 'elapsed') {
       // a start clock and (when given) an end clock, with captions; no time line, no digits
-      var ap = !!c.ampm, s0 = clockState(c, {}), out = '<div class="ck ck-still ck-figpair" role="img" aria-label="Two clocks: the start and the end">';
+      var s0 = clockState(c, {}), out = '<div class="ck ck-still ck-figpair" role="img" aria-label="Two clocks: the start and the end">';
       var one = function (t, cap) { var hw = handsWords(t); return '<figure class="ck-fg"><div class="ck-face" aria-label="' + cap + ' clock: long hand ' + hw.m + ', short hand ' + hw.h + '">' + faceSVG(t, {}) + '</div><figcaption>' + cap + '</figcaption></figure>'; };
       out += one(s0.start, c.startLabel || 'Start');
       if (s0.end != null) out += one(s0.end, c.endLabel || 'End');
-      void ap;
       return out + (c.caption ? '<div class="ck-cap">' + c.caption + '</div>' : '') + '</div>';
     }
     var node = T.clock(c).node; node.classList.add('ck-fig');

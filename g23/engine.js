@@ -87,7 +87,7 @@
       var b = part.bank[i];
       (b.screens || [b]).forEach(function (s, k) {
         var sc = Object.assign({ sid: part.key + '.' + i + '.' + k + '.' + at, at: at, dim: b.dim, group: b.group, claim: b.claim }, s, b.support ? { ev: 'visual', support: true } : {});
-        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.cfg && sc.cfg.readout === 'toggle') sc.cfg = Object.assign({}, sc.cfg, { readout: 'hidden' }); if (sc.cfg && sc.cfg.total === 'toggle') sc.cfg = Object.assign({}, sc.cfg, { total: 'hide' }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
+        if (part.noPeek) { delete sc.peek; if (sc.bt && sc.bt.readout === 'toggle') sc.bt = Object.assign({}, sc.bt, { readout: 'hidden' }); if (sc.cfg && sc.cfg.readout === 'toggle') sc.cfg = Object.assign({}, sc.cfg, { readout: 'hidden' }); if (sc.cfg && sc.cfg.total === 'toggle') sc.cfg = Object.assign({}, sc.cfg, { total: 'hide' }); if (sc.cfg) ['digital', 'labels'].forEach(function (k) { if (sc.cfg[k] === 'toggle') { var o = {}; o[k] = 'hide'; sc.cfg = Object.assign({}, sc.cfg, o); } }); if (sc.kind === 'solve') { sc.tools = []; if (sc.switch) { sc.switch = false; if (sc.plainSay) sc.say = sc.plainSay; } } }
         out.push(sc);
       });
     });

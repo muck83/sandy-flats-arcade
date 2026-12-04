@@ -15,7 +15,7 @@
 .ck-tk{stroke:#56606E;stroke-width:1.6}
 .ck-tk5{stroke:#1F2A37;stroke-width:3.6;stroke-linecap:round}
 .ck-num{font:900 25px "Nunito","Nunito Sans",system-ui,sans-serif;fill:#1F2A37;text-anchor:middle}
-.ck-mn{font:900 13px "Nunito Sans",system-ui,sans-serif;fill:#8A5A10;text-anchor:middle}
+.ck-mn{font:900 17px "Nunito Sans",system-ui,sans-serif;fill:#8A5A10;text-anchor:middle}
 .ck-hh line{stroke:var(--nav,#254761);stroke-width:12;stroke-linecap:round}
 .ck-mh-line{stroke:#B3261E;stroke-width:6;stroke-linecap:round}
 .ck-mh-hit{stroke:transparent;stroke-width:44;stroke-linecap:round}
@@ -96,7 +96,7 @@
 .ck-tl-jl{font:900 14px "Nunito Sans",system-ui,sans-serif;fill:#6B4608;text-anchor:middle}
 .ck-tl-now{fill:#B3261E;stroke:#fff;stroke-width:2.5}
 .ck-tl-now.ck-on{fill:var(--mastery,#398266)}
-.ck-figpair{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.ck-still.ck-figpair{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .ck-figpair .ck-fg{width:min(170px,40vw)}
 .ck-figpair .ck-cap{flex-basis:100%}
 
@@ -140,9 +140,17 @@
   .ck-read .ck-entry .ck-aprow{flex-direction:row;width:100%}
   .ck-read .ck-entry .ck-aprow>.ck-b{flex:1 1 0;height:48px}
   .ck-val{height:52px;font-size:30px}
-  .ck-faces .ck-fg{width:min(140px,44cqw)}
-  .ck-elapsed .ck-side{margin-top:4px}
-  .ck-line{margin-top:4px}
+  /* elapsed: only the clock after the jumps (the start is on the time line), beside the readouts */
+  .ck-elapsed:not(.ck-still)>.ck-in{display:grid;grid-template-columns:minmax(0,42cqw) minmax(0,1fr);grid-template-areas:"faces tot" "faces dig" "jumps jumps" "line line" "status status";column-gap:8px;row-gap:6px;align-items:center}
+  .ck-elapsed:not(.ck-still) .ck-faces{grid-area:faces}
+  .ck-elapsed:not(.ck-still) .ck-faces .ck-fg:first-child{display:none}
+  .ck-elapsed:not(.ck-still) .ck-faces .ck-fg{width:100%}
+  .ck-elapsed:not(.ck-still) .ck-side{display:contents}
+  .ck-elapsed:not(.ck-still) .ck-totrow{grid-area:tot;flex-direction:column;align-items:stretch}
+  .ck-elapsed:not(.ck-still) .ck-digrow{grid-area:dig;flex-direction:column}
+  .ck-elapsed:not(.ck-still) .ck-ctl{grid-area:jumps}
+  .ck-elapsed:not(.ck-still) .ck-line{grid-area:line}
+  .ck-elapsed:not(.ck-still) .ck-status{grid-area:status;margin-top:0}
   .ck-b{font-size:16px}
   .ck-dig{font-size:30px;height:50px;line-height:50px}
   .ck-digrow .ck-peek{min-height:50px}
