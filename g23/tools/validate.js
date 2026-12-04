@@ -2,6 +2,50 @@
    Re-derives every answer from each problem's own data, independently of the answer key, and checks that every task
    can actually be completed with the buttons it allows. Exits with an error listing every problem found.
    Added after the December 2026 audit found "2 hundreds, 14 tens and 3 ones" keyed as 243 instead of 343. */
+const r6 = (x) => Math.round(x * 1e6) / 1e6;
+function vlineState(cfg, s) {
+  cfg = cfg || {}; s = s || {};
+  var mode = cfg.mode === 'place' || cfg.mode === 'benchmarks' ? cfg.mode : 'round';
+  var value = +cfg.value;
+  var unit0 = +(cfg.unit || (cfg.hi != null && cfg.lo != null ? cfg.hi - cfg.lo : 10));
+  var unit = +(s.unit || unit0), lo, hi;
+  if (s.lo != null) { lo = +s.lo; hi = s.hi != null ? +s.hi : lo + unit; }
+  else if (s.unit == null && cfg.lo != null) { lo = +cfg.lo; hi = cfg.hi != null ? +cfg.hi : lo + unit; }
+  else { lo = Math.floor(value / unit) * unit; hi = lo + unit; }
+  unit = r6(hi - lo);
+  var step = cfg.step && unit === unit0 ? +cfg.step : unit / 10;
+  if (unit / step > 20) step = unit / 10;
+  var steps = cfg.steps ? cfg.steps.slice() : mode === 'benchmarks' ? ['benchmarks', 'half', 'place', 'round'] : mode === 'place' ? ['half', 'place'] : ['half', 'place', 'round'];
+  if (!cfg.steps) steps = steps.filter(function (k) { return !(k === 'half' && cfg.showHalf) && !(k === 'place' && cfg.placed != null); });
+  var has = function (k) { return steps.indexOf(k) >= 0; };
+  var half = s.half != null ? +s.half : cfg.showHalf ? r6((lo + hi) / 2) : null;
+  var placed = s.placed != null ? +s.placed : cfg.placed != null ? +cfg.placed : null;
+  var roundedTo = s.roundedTo != null ? +s.roundedTo : null;
+  var benchmarksSet = s.benchmarksSet != null ? !!s.benchmarksSet : !has('benchmarks') || s.lo != null;
+  var halfSet = s.halfSet != null ? !!s.halfSet : !has('half') || s.half != null;
+  var placedSet = s.placedSet != null ? !!s.placedSet : !has('place') || s.placed != null;
+  var done = { benchmarks: benchmarksSet, half: halfSet, place: placedSet, round: roundedTo != null }, stage = 'done';
+  for (var i = 0; i < steps.length; i++) if (!done[steps[i]]) { stage = steps[i]; break; }
+  return { mode: mode, value: value, lo: lo, hi: hi, unit: unit, step: step, half: half, halfSet: halfSet, placed: placed, placedSet: placedSet, roundedTo: roundedTo, benchmarksSet: benchmarksSet, stage: stage, steps: steps, rolled: false, peeks: 0, log: [] };
+}
+/* ---- tool states rebuilt from an example (one function per shared component; see each component's report) ---- */
+const TOOLSTATE = { vline: vlineState };
+// shared components that export a pure G23Tools.<name>.state(cfg, example): load them without a DOM and use that
+(function loadToolStates() {
+  const fs = require('fs'), vm = require('vm'), path = require('path'), dir = path.join(__dirname, '..');
+  const SKIP = ['engine', 'store', 'seed', 'evidence', 'catalog', 'warmups', 'dash', 'replay', 'base-ten', 'measure', 'arrays', 'bar'];
+  fs.readdirSync(dir).filter((f) => f.endsWith('.js') && SKIP.indexOf(f.slice(0, -3)) < 0).forEach((f) => {
+    const noop = () => {}, fake = () => ({ appendChild: noop, setAttribute: noop, addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, style: {} });
+    const ctx = { window: {}, document: { readyState: 'complete', addEventListener: noop, createElement: fake, createElementNS: fake, querySelector: () => null, head: fake(), body: fake() }, console, setTimeout: noop, clearTimeout: noop, matchMedia: () => ({ matches: false }), navigator: {} };
+    ctx.window.document = ctx.document; ctx.window.matchMedia = ctx.matchMedia; ctx.window.addEventListener = noop;
+    try { vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }); } catch (e) { return; }
+    const T = ctx.window.G23Tools || {};
+    // components whose pure model has a different shape
+    if (ctx.window.G23RulerModel && !TOOLSTATE.ruler) TOOLSTATE.ruler = (cfg, ex) => ctx.window.G23RulerModel.fromExample(cfg, ex);
+    if (T.money && T.money.state && !TOOLSTATE.money) TOOLSTATE.money = (cfg, ex) => T.money.state(ex, cfg);  // money takes (example, cfg)
+    Object.keys(T).forEach((k) => { if (T[k] && typeof T[k].state === 'function' && !TOOLSTATE[k]) TOOLSTATE[k] = (cfg, ex) => T[k].state(cfg, ex); });
+  });
+})();
 const fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'pv-bundle';
 let def = null;
@@ -52,7 +96,7 @@ def.parts.forEach((part) => {
       if (words && val({ h: +words[1], t: +words[2], o: +words[3] }) !== sc.ans) bad(label, 'the words show ' + words[1] + ' hundreds ' + words[2] + ' tens ' + words[3] + ' ones = ' + val({ h: +words[1], t: +words[2], o: +words[3] }) + ', but it is keyed ' + sc.ans);
       let want;
       if (data.value !== undefined) want = data.value;
-      else if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' ? acc - arr[i + 1] : NaN), data.calc[0]);
+      else if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' || arr[i] === '−' ? acc - arr[i + 1] : arr[i] === '×' || arr[i] === '*' || arr[i] === 'x' ? acc * arr[i + 1] : arr[i] === '÷' || arr[i] === '/' ? (acc % arr[i + 1] === 0 ? acc / arr[i + 1] : NaN) : NaN), data.calc[0]);
       else if (data.total !== undefined) want = Math.floor(data.total / data.per);
       else if (data.h !== undefined) want = val(data);
       else if (sc.fig && sc.fig.bt) want = val(sc.fig.bt);
@@ -66,6 +110,21 @@ def.parts.forEach((part) => {
 
     if (kind === 'tool') {
       const cfg = sc.cfg || {};
+      // array / groups / bar: rebuild the state get() would report from the example (no DOM needed)
+      const gen = (s) => {
+        if (TOOLSTATE[sc.tool]) { const st = TOOLSTATE[sc.tool](cfg, s); if (sc.tool === 'vline' && s.roundedTo != null && s.roundedTo !== st.lo && s.roundedTo !== st.hi) bad(label, 'example rounds to ' + s.roundedTo + ', not to ' + st.lo + ' or ' + st.hi); return st; }
+        if (sc.tool === 'array') { const r = s.rows != null ? s.rows : (cfg.rows || 0), c = s.cols != null ? s.cols : (cfg.cols || 0), cut = s.cut != null ? s.cut : null; return { rows: r, cols: c, total: r * c, cut, parts: cut != null ? [r * cut, r * (c - cut)] : null, peeks: 0, log: [] }; }
+        if (sc.tool === 'groups') { const tot = cfg.total || 12;
+          if ((cfg.mode || 'share') === 'share') { const K = cfg.plates || 3, p = []; for (let i = 0; i < K; i++) p.push((s.plates || [])[i] || 0); const eq = p.every((v) => v === p[0]); return { plates: p, groups: K, size: eq ? p[0] : null, leftover: tot - p.reduce((a, b) => a + b, 0), total: tot, equal: eq, peeks: 0, log: [] }; }
+          const size = s.size || cfg.size || 2, g = s.groups || 0, p = []; for (let i = 0; i < g; i++) p.push(size); return { plates: p, groups: g, size, leftover: tot - g * size, total: tot, equal: true, peeks: 0, log: [] }; }
+        if (sc.tool === 'bar') { const parts = (s.parts || cfg.parts || []).map((p) => ({ v: p.v, len: p.v })), lab = {}; parts.forEach((p, i) => { lab[i] = p.v; }); const unk = s.unknown != null ? s.unknown : (cfg.unknown != null ? cfg.unknown : null); if (unk === 'whole') lab.whole = '?'; return { type: s.type || cfg.type, parts, n: parts.length, whole: s.whole != null ? s.whole : cfg.whole, diff: s.diff != null ? s.diff : cfg.diff, unknown: unk, labels: lab, total: parts.reduce((a, p) => a + (+p.v || 0), 0), log: [] }; }
+        return null; };
+      if (gen({})) {
+        if (sc.goal) { if (sc.goal(gen({}))) bad(label, 'goal already reached at the start'); }
+        else if (!sc.example) bad(label, 'tool task has no example answer');
+        else { let okEx = false; try { okEx = sc.check(gen(sc.example)); } catch (e) { okEx = false; } if (!okEx) bad(label, 'its own example answer fails the check'); }
+        if (!sc.goal) { let pre = false; try { pre = sc.check(gen({})); } catch (e) { pre = false; } if (pre) bad(label, 'already solved before the student does anything'); }
+      } else {
       const sim = (s) => sc.tool === 'balance' ? { right: s.total, left: cfg.left.kg, balanced: s.total === cfg.left.kg, total: s.total, weights: [] } : { level: s.total != null ? s.total : s.level, total: s.total };
       const start = sc.tool === 'balance' ? sim({ total: (cfg.start || []).reduce((a, b) => a + b, 0) }) : sim({ total: cfg.level || 0 });
       if (sc.goal) { if (sc.goal(start)) bad(label, 'goal already reached at the start'); }
@@ -75,6 +134,7 @@ def.parts.forEach((part) => {
         if (sc.check(start)) bad(label, 'already solved before the student does anything');
         if (data.value !== undefined && sc.tool === 'balance' && cfg.left.kg !== data.value) bad(label, 'object weighs ' + cfg.left.kg + ', data says ' + data.value);
         if (sc.tool === 'balance' && cfg.left.kg > 20) bad(label, 'heavier than the weights allow');
+      }
       }
     }
     if (kind === 'dial' && sc.fig && (sc.fig.scale || sc.fig.jug)) { const f = sc.fig.scale || sc.fig.jug; if (f[0] !== sc.ans) bad(label, 'the picture shows ' + f[0] + ' but the key says ' + sc.ans); if (f[0] > f[1]) bad(label, 'needle beyond the scale'); if (Math.abs(f[0] / f[2] - Math.round(f[0] / f[2])) > 1e-9) bad(label, 'value is between marks'); }

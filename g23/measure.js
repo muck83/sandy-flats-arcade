@@ -70,7 +70,7 @@
   };
 
   /* ---------- still pictures to read ---------- */
-  window.G23Fig = {
+  window.G23Fig = Object.assign(window.G23Fig || {}, {
     // a kitchen-style dial scale: marks every `tick`, numbers every `label`, needle at kg (the value is never printed)
     scale: function (kg, max, tick, label, item) {
       var cx = 150, cy = 150, r = 112, out = '<svg viewBox="0 0 300 190" class="fig-scale" role="img" aria-label="A dial scale' + (item ? ' with ' + item : '') + '">';
@@ -90,5 +90,5 @@
       for (var v = tick; v <= cap + 1e-9; v += tick) { var lab = Math.abs(v / label - Math.round(v / label)) < 1e-9; out += '<div class="jug-mark' + (lab ? ' lab' : '') + '" style="top:' + (100 - v / cap * 100) + '%">' + (lab ? '<span>' + (Math.round(v * 10) / 10) + (v === cap ? ' L' : '') + '</span>' : '') + '</div>'; }
       return out + '</div></div></div></div>';
     }
-  };
+  });
 })();

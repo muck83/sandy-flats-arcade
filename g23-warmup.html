@@ -6,6 +6,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
 <link rel="stylesheet" href="g23/g23.css?v=20261204d">
 <link rel="stylesheet" href="g23/teach.css?v=20261204d">
+<link rel="stylesheet" href="g23/arrays.css?v=20261205a">
+<link rel="stylesheet" href="g23/bar.css?v=20261205a">
+<link rel="stylesheet" href="g23/shapes.css?v=20261205a">
+<link rel="stylesheet" href="g23/graphs.css?v=20261205a">
+<link rel="stylesheet" href="g23/clock.css?v=20261205a">
+<link rel="stylesheet" href="g23/money.css?v=20261205a">
+<link rel="stylesheet" href="g23/ruler.css?v=20261205a">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261205a">
+<link rel="stylesheet" href="g23/fractions.css?v=20261205a">
+<link rel="stylesheet" href="g23/vline.css?v=20261205a">
 <style>
   .wu-q{font:900 clamp(30px,5vw,52px)/1.15 "Nunito Sans",system-ui;color:var(--nav);margin:6px 0 12px}
   .wu-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
@@ -16,12 +26,22 @@
   body.projector .wu-teacher,body.projector .wu-side .t-only{display:none}
 </style>
 </head><body>
-<div class="g23-wrap">
-  <div class="g23-page-top"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></div>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></nav>
   <div id="app"></div>
-</div>
+</main>
 <script src="g23/warmups.js?v=20261204d"></script>
 <script src="g23/base-ten.js?v=20261204d"></script>
+<script src="g23/arrays.js?v=20261205a"></script>
+<script src="g23/bar.js?v=20261205a"></script>
+<script src="g23/shapes.js?v=20261205a"></script>
+<script src="g23/graphs.js?v=20261205a"></script>
+<script src="g23/clock.js?v=20261205a"></script>
+<script src="g23/money.js?v=20261205a"></script>
+<script src="g23/ruler.js?v=20261205a"></script>
+<script src="g23/eqbalance.js?v=20261205a"></script>
+<script src="g23/fractions.js?v=20261205a"></script>
+<script src="g23/vline.js?v=20261205a"></script>
 <script>
 // a module can carry its own warm-ups (module.warmups); load it when the report passes ?m=
 window.G23 = { mods: {}, S: function (c, s) { return s ? c + '¦' + s : c; }, module: function (d) { G23.mods[d.id] = d; } };
@@ -35,12 +55,13 @@ function show() {
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var app = document.getElementById('app');
   app.innerHTML = '<div class="g23-kicker">5-minute warm-up' + (n ? ' · prepared because ' + esc(n) + ' student' + (n > 1 ? 's' : '') + ' showed this need' : '') + '</div>' +
-    '<div class="wu-q">' + esc(W.title) + '</div>' +
+    '<h1 class="wu-q">' + esc(W.title) + '</h1>' +
     '<div class="wu-teacher"><b>Teacher review:</b> this warm-up was chosen from the class evidence. Read it through and adjust before you run it. ' + esc(W.listen) + '</div>' +
     '<div class="wu-grid" style="margin-top:12px"><div id="demo"></div><div class="wu-side g23-card">' +
     '<h3>Launch</h3><p>' + esc(W.launch) + '</p><div class="t-only"><h3>Moves</h3><ol>' + W.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
     '<h3>Talk</h3><ul>' + W.talk.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div></div>';
-  document.getElementById('demo').appendChild(G23BT(Object.assign({ chart: true }, W.demo)).node);
+  document.getElementById('demo').appendChild(W.demo && W.demo.tool && window.G23Tools && G23Tools[W.demo.tool] ? G23Tools[W.demo.tool](Object.assign({}, W.demo.cfg)).node : G23BT(Object.assign({ chart: true }, W.demo)).node);
+  if (q.get('proj')) { document.body.classList.add('projector'); document.getElementById('proj').textContent = '👩‍🏫 Teacher view'; }
   document.getElementById('proj').onclick = function () { document.body.classList.toggle('projector'); this.textContent = document.body.classList.contains('projector') ? '👩‍🏫 Teacher view' : '🖥 Projector view'; };
 })();
 }

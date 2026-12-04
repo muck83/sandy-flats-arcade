@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1 Arrays Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../arrays.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:flex;flex-wrap:wrap;gap:12px}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">C1: arrays and equal groups (test page)</h1>
+  <div id="out"></div>
+</div>
+<script src="../arrays.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function sec(id, title, note, make) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = make(); s.appendChild(w.node);
+    var pre = document.createElement('div'); pre.className = 't-state';
+    function show(st) { var c = {}; for (var k in st) if (k !== 'log') c[k] = st[k]; c.logLength = st.log ? st.log.length : 0; pre.textContent = JSON.stringify(c); }
+    if (w.get) { show(w.get()); w.onChange(show); s.appendChild(pre); }
+    out.appendChild(s); W[id] = w;
+  }
+  sec('live', 'Array: counters, live readout', 'Make 3 rows of 4. + / − buttons, drag the dark corner, or arrow keys on it.', function () { return G23Tools.array({ rows: 0, cols: 0 }); });
+  sec('toggle', 'Array: hidden numbers with a peek button', 'readout: toggle (peeks are counted).', function () { return G23Tools.array({ rows: 2, cols: 5, readout: 'toggle' }); });
+  sec('hidden', 'Array: readout hidden, rows locked', 'readout: hidden, allow.rows false, 4 rows fixed.', function () { return G23Tools.array({ rows: 4, cols: 2, readout: 'hidden', allow: { rows: false } }); });
+  sec('cut', 'Array: cut line (distributive property)', 'Split 3 × 6 into two easier parts. Tap the array, drag the scissors, or use the buttons.', function () { return G23Tools.array({ rows: 3, cols: 6, cut: true, allow: { rows: false, cols: false } }); });
+  sec('grid', 'Array: grid of unit squares', 'mode: grid, max 6 × 8.', function () { return G23Tools.array({ rows: 2, cols: 3, mode: 'grid', maxRows: 6, maxCols: 8 }); });
+  sec('area', 'Area: unit squares with side labels', 'mode: area, unit cm, cut allowed.', function () { return G23Tools.array({ rows: 4, cols: 7, mode: 'area', unit: 'cm', cut: true }); });
+  sec('stillA', 'Array: still (tool with still: true)', 'No controls, no numbers.', function () { return G23Tools.array({ rows: 3, cols: 5, still: true }); });
+  sec('share', 'Groups: share 12 onto 3 plates', 'Deal, tap a plate to add one, tap a counter (or −) to send it back.', function () { return G23Tools.groups({ mode: 'share', total: 12, plates: 3 }); });
+  sec('share13', 'Groups: share 13 onto 4 plates (remainder), numbers toggle', 'readout: toggle.', function () { return G23Tools.groups({ mode: 'share', total: 13, plates: 4, readout: 'toggle' }); });
+  sec('group', 'Groups: make groups of 3 from 14', 'mode: group, size 3.', function () { return G23Tools.groups({ mode: 'group', total: 14, size: 3 }); });
+  sec('choose', 'Groups: choose the size (20 counters)', 'mode: group, no size given.', function () { return G23Tools.groups({ mode: 'group', total: 20 }); });
+  sec('share10', 'Groups: 30 onto 10 plates', 'Many plates must still fit.', function () { return G23Tools.groups({ mode: 'share', total: 30, plates: 10 }); });
+  sec('stillG', 'Groups: still (tool with still: true, set to 4,4,4)', 'No controls.', function () { var g = G23Tools.groups({ mode: 'share', total: 12, plates: 3, still: true }); g.set({ plates: [4, 4, 4] }); return g; });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still figures (G23Fig)</h2><p>array(3,4), array(4,6,{mode:"area"}), array(3,6,{cut:4}), groups(3,4), groups(4,3,{leftover:2}), groups(3,4,{plates:true})</p><div class="t-figs">' +
+    G23Fig.array(3, 4) + G23Fig.array(4, 6, { mode: 'area', unit: 'm' }) + G23Fig.array(3, 6, { cut: 4 }) + G23Fig.groups(3, 4) + G23Fig.groups(4, 3, { leftover: 2 }) + G23Fig.groups(3, 4, { plates: true }) + '</div>';
+  out.appendChild(f);
+})();
+</script>
+</body>
+</html>

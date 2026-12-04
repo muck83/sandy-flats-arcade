@@ -36,12 +36,36 @@
       detect: function (v) { if (v === (op === '-' ? a + b : Math.abs(a - b))) return ['op-confusion']; if (Math.abs(v - ans) === 1 || Math.abs(v - ans) === 10) return ['slip']; return ['count-error']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): read the scale, then check on the balance (and back) ---------- */
+  // two screens, both scored: find the mass one way, then show the same mass a second way
+  function bareIt(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexScaleBal(kg, max, tick, label, icon, name) {
+    var bal = bareIt(balanceItem(name, icon, kg, [1, 2, 5]));
+    bal.say = S('Now check it a second way. ~ Balance the ' + name + ' with kilogram weights.');
+    bal.done = S('Balanced! ~ The scale and the balance agree: ~ ' + kg + ' kilograms.', 'Balanced! ~ The scale and the balance agree: ~ ' + words(kg) + ' kilograms.');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bareIt(scaleItem(kg, max, tick, label, icon, name)), bal] };
+  }
+  function flexBalScale(kg, max, tick, label, icon, name) {
+    var bal = bareIt(balanceItem(name, icon, kg, [1, 2, 5])), sc = bareIt(scaleItem(kg, max, tick, label, icon, name));
+    sc.say = S('Now show it a second way. ~ The ' + name + ' is on a scale. ~ Each small mark is ' + tick + ' kilograms. ~ What does the scale say?', 'Now show it a second way. ~ The ' + name + ' is on a scale. ~ Each small mark is ' + words(tick) + ' kilograms. ~ What does the scale say?');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bal, sc] };
+  }
+  function flexSupport() { var it = scaleItem(12, 20, 2, 10, '🧺', 'basket', true); it.group = 'twoways'; it.dim = 'flexible'; it.claim = 'twoways'; return it; }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { scale: [4, 10, 1, 2, '🍉'] }, say: S('Two ways to find a mass. ~ A scale: ~ read the needle, ~ 4 kilograms. ~ A balance: ~ add weights until the beam is level, ~ 4 kilograms again.', 'Two ways to find a mass. ~ A scale: ~ read the needle, ~ four kilograms. ~ A balance: ~ add weights until the beam is level, ~ four kilograms again.') },
+      { kind: 'tool', tool: 'balance', cfg: { left: { name: 'watermelon', icon: '🍉', kg: 4 }, weights: [1, 2] }, check: function (st) { return st.balanced; }, example: { total: 4 }, data: { value: 4 },
+        say: S('Now balance the same watermelon.'), done: S('Level! ~ 4 kilograms, ~ the same as the scale.', 'Level! ~ Four kilograms, ~ the same as the scale.') }
+    ] };
+  }
+
   G23.module({
     id: 'mass-volume', title: 'Weight and capacity: kilograms and litres', grade: '3', strand: 'Measurement', icon: '⚖️', retainGroups: ['scale', 'jug', 'compare'],
     claims: {
       'read-mass': 'Reads a scale in kilograms, including marks that count in 2s, 5s or 10s', 'read-volume': 'Reads a measuring jug in litres',
       'measure-mass': 'Measures mass with a balance and kilogram weights', 'unit-sense': 'Makes sensible estimates in kilograms and litres',
-      'compare': 'Compares fairly: bigger is not always heavier, and units must be the same size', 'apply': 'Solves measurement word problems'
+      'compare': 'Compares fairly: bigger is not always heavier, and units must be the same size', 'apply': 'Solves measurement word problems',
+      'twoways': 'Finds the same mass two ways: reading a scale and balancing with kilogram weights'
     },
     misconceptions: {
       'bigger-heavier': { label: 'Thinks bigger objects are always heavier', foundational: true, warmup: 'heavier' },
@@ -121,7 +145,7 @@
         choose('mistake', 'read-mass', 'Omar read this scale and said 7 kilograms. ~~ Is he right?', null, ['Yes, 7 kilograms', 'No: each mark is 2 kilograms, so it is 14', 'No: it is 10 kilograms'], 1, 'scale-reading', { ev: 'guided', fig: { scale: [14, 20, 2, 10, '🧺'] }, hint: S('How much is each small mark worth?'), right: S('Right! ~ Omar counted 7 marks, ~ but each mark is 2 kilograms. ~ 7 twos is 14.', 'Right! ~ Omar counted seven marks, ~ but each mark is two kilograms. ~ Seven twos is fourteen.') }),
         choose('mistake', 'compare', 'Sofia says the bigger box must be heavier. ~~ Is she right?', null, ['Yes, bigger is always heavier', 'No: we need to weigh them to know'], 1, 'bigger-heavier', { ev: 'guided', fig: { tool: 'balance', cfg: { left: { name: 'big box of tissues', icon: '📦', kg: 1 }, right: { name: 'small bag of sand', icon: '🛍️', kg: 4 } } }, hint: S('Look at the balance. ~ Which side is lower?'), right: S('Right! ~ The small bag of sand is heavier. ~ Size does not tell us the mass.') })
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['scale', 'jug', 'balance', 'unit', 'compare'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['scale', 'jug', 'balance', 'unit', 'compare', 'twoways'], bank: [
         scaleItem(6, 10, 1, 2, '🍉', 'watermelon'), scaleItem(14, 20, 2, 10, '🎒', 'backpack'), scaleItem(35, 50, 5, 10, '🧳', 'suitcase'), scaleItem(18, 20, 2, 10, '🐕', 'dog'), scaleItem(8, 20, 2, 10, '🎃', 'pumpkin', true),
         { group: 'scale', dim: 'procedure', support: true, micro: true, microFor: ['scale-reading'], screens: [
           { kind: 'talk', fig: { scale: [12, 20, 2, 10] }, say: S('On this scale, ~ the numbers say 0, 10, 20. ~ There are 5 small steps from 0 to 10, ~ so each step is 2 kilograms. ~ Count by twos: ~ 2, 4, 6, 8, 10, 12.', 'On this scale, ~ the numbers say zero, ten, twenty. ~ There are five small steps from zero to ten, ~ so each step is two kilograms. ~ Count by twos: ~ two, four, six, eight, ten, twelve.') },
@@ -149,7 +173,9 @@
         choose('compare', 'compare', 'Which side is heavier?', null, ['The lower side', 'The higher side', 'The bigger thing'], 0, 'bigger-heavier', { support: true, fig: { tool: 'balance', cfg: { left: { name: 'balloon', icon: '🎈', kg: 1 }, right: { name: 'stone', icon: '🪨', kg: 3 } } } }),
         { group: 'compare', dim: 'concept', support: true, micro: true, microFor: ['bigger-heavier', 'unequal-units'], screens: [
           { kind: 'talk', fig: { tool: 'balance', cfg: { left: { name: 'beach ball', icon: '🏐', kg: 1 }, right: { name: 'small stone', icon: '🪨', kg: 2 } } }, say: S('The beach ball is big, ~ but the small stone side goes down. ~ To compare fairly, ~ we weigh things on a balance, ~ or measure both with the same units.') }
-        ] }
+        ] },
+        flexScaleBal(14, 20, 2, 10, '🎒', 'backpack'), flexScaleBal(6, 10, 1, 2, '🍉', 'watermelon'), flexScaleBal(15, 20, 5, 10, '🧳', 'suitcase'), flexBalScale(8, 20, 2, 10, '🎃', 'pumpkin'),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['kg', 'litre'], bank: [
         story('kg', '+', 25, 18, 'kg', 'A camel carries 25 kilograms of dates ~ and 18 kilograms of water. ~~ How many kilograms is that altogether?', 'A camel carries twenty-five kilograms of dates ~ and eighteen kilograms of water. ~~ How many kilograms is that altogether?', '<div class="pv-shop"><div><span class="pv-ico">🐪</span><b>25</b> kg dates</div><div><span class="pv-ico">💧</span><b>18</b> kg water</div></div>'),
