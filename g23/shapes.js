@@ -623,7 +623,7 @@
     /* painting */
     function factsHTML(st) {
       var rows = [];
-      function row(k, v) { rows.push('<div class="gb-fr"><span>' + k + '</span><b>' + v + '</b></div>'); }
+      function row(k, v, wide) { rows.push('<div class="gb-fr' + (wide ? ' gb-fwide' : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'); }
       if (mode === 'lines') {
         row('Drawn', st.items.length ? [st.segments && plural(st.segments, 'segment'), st.rays && plural(st.rays, 'ray'), st.lines && plural(st.lines, 'line')].filter(Boolean).join(', ') : 'nothing yet');
         row('Right angles', st.rightAngles);
@@ -636,12 +636,12 @@
       if (!st.closed) return '<div class="gb-fnote">The band is open (' + plural(st.pts.length, 'peg') + '). Close it to see the facts.</div>';
       if (st.kind === 'flat') return '<div class="gb-fnote">The band is flat: it has no inside. Move a corner.</div>';
       if (cfg.names && st.simple) row('Shape', st.kind);
-      row('Sides', st.sides + ' <small>· vertices ' + st.vertices + '</small>');
+      row('Sides', st.sides); row('Vertices', st.vertices);
       row('Right angles', st.rightAngles);
       row('Parallel pairs', st.parallelPairs);
       row('All sides equal', st.equalSides ? 'yes' : 'no');
-      row('Perimeter', st.perimeterWhole ? st.perimeter + ' ' + unit : '≈' + (Math.round(st.perimeter * 10) / 10) + ' ' + unit + ' <small>(slanted sides are not whole ' + unit + ')</small>');
-      row('Area', st.area == null ? '<small>the band crosses itself</small>' : st.area + ' ' + sq);
+      row('Perimeter', st.perimeterWhole ? st.perimeter + ' ' + unit : '≈' + (Math.round(st.perimeter * 10) / 10) + ' ' + unit + ' <small>(slanted sides are not whole ' + unit + ')</small>', !st.perimeterWhole);
+      row('Area', st.area == null ? '<small>the band crosses itself</small>' : st.area + ' ' + sq, true);
       if (st.given && st.given.area != null) rows.push('<div class="gb-fr gb-fgiven"><span>Dashed shape</span><b>area ' + st.given.area + ', perimeter ' + (st.given.perimeterWhole ? st.given.perimeter : '≈' + (Math.round(st.given.perimeter * 10) / 10)) + '</b></div>');
       return rows.join('');
     }
@@ -714,9 +714,9 @@
     var boxes = S.multi && !S.venn;
     var A = S.bins[0], B = S.bins[1];
     var zones = S.venn ? [
-      { id: 'a', set: [A.id], label: 'Only: ' + A.label, short: 'Only ' + A.label },
-      { id: 'ab', set: [A.id, B.id], label: 'Both', short: 'Both' },
-      { id: 'b', set: [B.id], label: 'Only: ' + B.label, short: 'Only ' + B.label },
+      { id: 'a', set: [A.id], label: 'Only ' + A.label, short: 'Only ' + A.label },
+      { id: 'ab', set: [A.id, B.id], label: 'Both ' + A.label + ' and ' + B.label, short: 'Both' },
+      { id: 'b', set: [B.id], label: 'Only ' + B.label, short: 'Only ' + B.label },
       { id: 'none', set: [], label: 'Neither', short: 'Neither' }] : S.bins.map(function (b) { return { id: b.id, set: [b.id], label: b.label, short: b.label }; });
 
     function cp(p) { var o = {}; for (var k in p) o[k] = Array.isArray(p[k]) ? p[k].slice() : p[k]; return o; }
@@ -732,7 +732,8 @@
     }
     function zoneById(z) { for (var i = 0; i < zones.length; i++) if (zones[i].id === z) return zones[i]; return null; }
     function cardName(s) { return s.alt || 'Shape ' + s.letter; }
-    function hintText(s) { var f = s.facts; if (f.round) return 'curved, no corners'; if (!f.closed) return 'not closed'; return plural(f.sides, 'side') + ', ' + plural(f.rightAngles, 'right angle'); }
+    function hintText(s) { var f = s.facts; if (f.round) return 'curved'; if (!f.closed) return 'not closed'; return plural(f.sides, 'side') + ' · ' + f.rightAngles + ' ∟'; }
+    function hintWords(s) { var f = s.facts; if (f.round) return 'curved, no corners'; if (!f.closed) return 'not closed'; return plural(f.sides, 'side') + ', ' + plural(f.rightAngles, 'right angle'); }
 
     var root = el('div', { 'class': 'g23ss' + (S.venn ? ' ss-venn-on' : '') + (still ? ' ss-still' : ''), role: still ? 'img' : 'group', 'aria-label': still ? 'Shapes to sort' : 'Sort the shapes' });
     var tray = el('div', { 'class': 'ss-tray', role: 'group', 'aria-label': 'Shapes to sort' });
@@ -783,7 +784,7 @@
     }
     function cardEl(s, where) {
       var big = where === 'tray', px = big ? 62 : 46;
-      var b = el('button', { type: 'button', 'class': 'ss-card' + (big ? '' : ' ss-small') + (sel === s.id ? ' ss-sel' : '') + (boxes && big && placed[s.id] ? ' ss-used' : ''), 'data-id': s.id, 'data-where': where, 'aria-pressed': sel === s.id ? 'true' : 'false', 'aria-label': cardName(s) + (placed[s.id] != null && where === 'tray' && boxes ? ', in ' + placed[s.id].length + (placed[s.id].length === 1 ? ' box' : ' boxes') : '') });
+      var b = el('button', { type: 'button', 'class': 'ss-card' + (big ? '' : ' ss-small') + (sel === s.id ? ' ss-sel' : '') + (boxes && big && placed[s.id] ? ' ss-used' : ''), 'data-id': s.id, 'data-where': where, 'aria-pressed': sel === s.id ? 'true' : 'false', 'aria-label': cardName(s) + (hintsOn ? ': ' + hintWords(s) : '') + (placed[s.id] != null && where === 'tray' && boxes ? ', in ' + placed[s.id].length + (placed[s.id].length === 1 ? ' box' : ' boxes') : '') });
       b.innerHTML = shapeSVG(s, px, { pad: 15 }) + '<span class="ss-let" aria-hidden="true">' + s.letter + '</span>' + (boxes && big && placed[s.id] ? '<span class="ss-count" aria-hidden="true">' + placed[s.id].length + '</span>' : '') + (hintsOn ? '<span class="ss-hint">' + hintText(s) + '</span>' : '');
       if (still) { b.disabled = true; b.tabIndex = -1; return b; }
       b.addEventListener('click', function (e) {
