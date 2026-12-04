@@ -125,6 +125,41 @@
       say: T('One digit is missing. ~ What is the missing digit?'), detect: function (v) { return v === d + 1 || v === d - 1 ? ['carry-not-added'] : ['count-error']; } }, extra || {});
   }
 
+  /* ---------- more than one way (the Flexible dimension): the column method, then the blocks or an estimate ---------- */
+  // two screens, both scored: work it out in columns, then show or check the same answer a second way
+  function bare(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support', 'peek', 'peekLabel'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexAdd(a, b) {
+    var s = a + b;
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bare(addQ(a, b)),
+      { kind: 'build', bt: Object.assign(put(a, b), { readout: 'hidden', allow: TRADES }), target: s, diag: tradeDiag,
+        detect: function (st) { return st && (st.o > 9 || st.t > 9) ? ['carry-not-added'] : ['count-error']; },
+        say: T('Now show it a second way. ~ Here are ' + a + ' and ' + b + ' as blocks. ~ Make the trades.'), done: T('The blocks agree: ~ ' + s + '. ~ Each little 1 is a trade.') }
+    ] };
+  }
+  function flexSub(a, b) {
+    var d = a - b, y = D(b), det = detectSub(a, b);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bare(subQ(a, b)),
+      { kind: 'build', bt: Object.assign(canon(a), { readout: 'hidden', allow: { add: false, remove: true, pack: false, unpack: true } }), target: d,
+        detect: function (st) { return st && st.total != null ? det(st.total) : ['count-error']; },
+        say: T('Now show it a second way. ~ Here is ' + a + '. ~ Break blocks if you need to, ~ then take away ' + y[0] + ' hundreds, ' + y[1] + ' tens and ' + y[2] + ' ones.'), done: T('The blocks agree: ~ ' + d + '. ~ Each crossing out is a break.') }
+    ] };
+  }
+  function flexEst(a, b, k) {
+    var e = bare(bestEst(a, '+', b, k)); e.say = T('Now check it a second way. ~ Round to the nearest hundred. ~ Which estimate is close to your answer?');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bare(addQ(a, b)), e] };
+  }
+  function flexSupport(a, b) {
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'build', bt: Object.assign(put(a, b), { readout: 'digits', allow: TRADES }), target: a + b, diag: tradeDiag,
+      detect: function (st) { return st && (st.o > 9 || st.t > 9) ? ['carry-not-added'] : ['count-error']; },
+      say: T('Here are ' + a + ' and ' + b + ' as blocks. ~ Trade 10 ones for a ten, ~ and 10 tens for a hundred.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: col(268, 157, '+', { carry: { t: '1', h: '1' }, ans: '425' }) }, say: T('Two ways to find 268 + 157. ~ In columns, ~ each little 1 is a trade. ~ With blocks, ~ make the same trades. ~ Both give 425.') },
+      { kind: 'build', bt: Object.assign(put(268, 157), { readout: 'digits', allow: TRADES }), target: 425, say: T('Make the trades with the blocks.'), diag: tradeDiag, done: T('425! ~ The same as the columns.') }
+    ] };
+  }
+
   /* ---------- micro-lessons: each written step is a block action ---------- */
   var STILL_ONES = S('There are still 10 or more ones. ~ Trade 10 ones for a ten.'), STILL_TENS = S('There are still 10 or more tens. ~ Trade 10 tens for a hundred.');
   var BREAK_T = S('Tap break a ten.'), BREAK_H = S('Break a hundred first.'), THEN_T = S('Now break a ten into ones.');
@@ -219,7 +254,8 @@
       'align': 'Lines up the digits by place (ones under ones)',
       'estimate': 'Estimates to check that an answer is sensible',
       'missing': 'Finds a missing digit by working column by column',
-      'apply': 'Uses the column method in new situations, including larger numbers and two steps'
+      'apply': 'Uses the column method in new situations, including larger numbers and two steps',
+      'twoways': 'Shows the same sum or difference two ways: in columns and with blocks, or checked by an estimate'
     },
     misconceptions: {
       'carry-not-added': { label: 'Writes the regrouped 1 but never adds it (or breaks a ten but does not take it from the tens)', foundational: true, warmup: 'alg-carry' },
@@ -322,7 +358,7 @@
           { kind: 'choose', ev: 'guided', say: T('What did Mateo do in the ones?'), choices: ['He took 2 from 7 instead of breaking a ten', 'He added', 'Nothing'], ans: 0, hint: T('Look at the ones: 2 − 7.'), right: T('Yes! ~ He turned it round. ~ He needed to break a ten.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'align', 'estimate', 'missing'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'align', 'estimate', 'missing', 'twoways'], bank: [
         addQ(365, 278), addQ(548, 186), addQ(279, 436), addQ(604, 257),
         addQ(356, 237, { support: true, peek: null, fig: { bt: Object.assign(put(356, 237), { chart: true, readout: 'digits' }) }, say: T('Use the blocks to help. ~ What is 356 + 237?') }), microCarry(), microPlace(),
         subQ(812, 357), subQ(563, 278), subQ(741, 368), subQ(506, 229),
@@ -332,7 +368,8 @@
         estQ(389, '+', 246, 815), estQ(512, '+', 279, 791), estQ(831, '-', 465, smallerFromLarger(831, 465)), bestEst(487, '+', 315, 1),
         Object.assign(estQ(704, '-', 298, 406), { support: true, fig: { html: words2('704 → 700 &nbsp; 298 → 300') }, say: T('704 is about 700. ~ 298 is about 300. ~ Is 406 a sensible answer for 704 − 298?') }), microEstimate(),
         missQ(457, 268, 'aT'), missQ(386, 257, 'bO'), missQ(365, 278, 'aH'),
-        missQ(274, 158, 'aT', { support: true, fig: { html: col(274, 158, '+', { boxA: 't', carry: { t: '1', h: '1' }, ans: '432' }) }, say: T('The little 1s are shown. ~ What is the missing digit?') }), microMissing()
+        missQ(274, 158, 'aT', { support: true, fig: { html: col(274, 158, '+', { boxA: 't', carry: { t: '1', h: '1' }, ans: '432' }) }, say: T('The little 1s are shown. ~ What is the missing digit?') }), microMissing(),
+        flexAdd(457, 268), flexAdd(379, 145), flexSub(724, 356), flexEst(386, 427, 2), flexSupport(248, 175), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['bigger', 'twostep'], bank: [
         { group: 'bigger', claim: 'apply', kind: 'dial', ans: 949 + 949, data: { calc: [949, '+', 949] }, dial: DIAL4, fig: { html: col(949, 949, '+') }, detect: detectAdd(949, 949),
