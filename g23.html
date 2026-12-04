@@ -103,15 +103,34 @@
       el('a', { 'class': 'g23-tile t-journey', href: '#journey' }, [el('b', { text: '🗺️ My journey' }), el('span', { text: 'See what I can do' })])
     ]));
     var pick = el('section', { 'class': 'g23-card', hidden: true, id: 'pick' }); wrap.appendChild(pick);
-    function pickSkill(mode, title) { pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: title })); built.forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=' + mode }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); }); pick.scrollIntoView({ behavior: 'smooth' }); }
+    // the skill picker: my grade first, grouped by topic; other grades behind one button
+    var myCls = S.cls(me.cls) || {}, myGrade = myCls.grade || '';
+    function pickSkill(mode, title) {
+      pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: title }));
+      function list(rows) {
+        var by = {}, order = [];
+        rows.forEach(function (b) { var k = b.strand || 'More'; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(b); });
+        order.forEach(function (k) {
+          pick.appendChild(el('h4', { 'class': 'g23-skillhead', text: k }));
+          by[k].forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=' + mode }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); });
+        });
+      }
+      var mine = built.filter(function (b) { return !myGrade || b.grade === myGrade; }), rest = built.filter(function (b) { return mine.indexOf(b) < 0; });
+      list(mine);
+      if (rest.length) { var more = el('button', { type: 'button', 'class': 'g23-link', text: 'Show ' + rest.length + ' more skills from other grades', onclick: function () { more.remove(); list(rest); } }); pick.appendChild(more); }
+      pick.scrollIntoView({ behavior: 'smooth' });
+    }
     // my journey: evidence claims, never a score
     var j = el('section', { 'class': 'g23-card g23-journeylist', id: 'journey' }, [el('h3', { text: '🗺️ My journey' })]);
+    var notYet = 0;
     built.forEach(function (b) {
       var MOD = G23.mods[b.id]; if (!MOD) return;
       var E = G23Evidence.compute(MOD, S.sessions(me.sid, b.id), S.retain(me.sid, b.id));
+      if (!E.started) { notYet++; return; }  // only skills I have tried; the rest wait in Explore maths
       var shown = E.claims.filter(function (c) { return c.status === 'demonstrated'; });
-      j.appendChild(el('div', { 'class': 'g23-jrow' }, [el('div', {}, [el('b', { text: b.icon + ' ' + b.title }), el('small', { text: E.started ? (shown.length ? 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') : 'Keep going: not shown on my own yet') : 'Not started' })]), el('span', { 'class': 'g23-chip-st s-' + E.category.key, text: E.started ? E.category.label : 'Not started' })]));
+      j.appendChild(el('div', { 'class': 'g23-jrow' }, [el('div', {}, [el('b', { text: b.icon + ' ' + b.title }), el('small', { text: E.started ? (shown.length ? 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') : 'Keep going: not shown on my own yet') : 'Not started' })]), el('span', { 'class': 'g23-chip-st s-' + E.category.key, text: ({ secure: '⭐ I can do it!', dev: '🌱 Getting there', gaps: '💪 Keep practising', none: 'Just started' })[E.category.key] || E.category.label })]));
     });
+    j.appendChild(el('p', { 'class': 'g23-jmore', text: notYet === built.length ? 'Your journey starts when you try your first skill.' : notYet + ' more skills are waiting in Explore maths.' }));
     wrap.appendChild(j); app.appendChild(wrap);
   }
 })();

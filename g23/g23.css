@@ -498,3 +498,7 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links) .bt-linkrow{grid-template-columns:1fr;gap:4px}
   body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links) .bt-line{margin-right:14px}
 }
+
+/* student skill picker grouped by topic */
+.g23-skillhead{margin:14px 0 4px;font-size:15px;color:var(--muted,#5b6170);text-transform:uppercase;letter-spacing:.04em}
+.g23-jmore{margin:10px 0 0;color:var(--muted,#5b6170);font-weight:700}
