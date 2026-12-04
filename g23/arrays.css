@@ -105,3 +105,11 @@
 @media (prefers-reduced-motion:reduce){.gp-c{animation:none}.g23ar.dragging .ar-handle{transform:none}}
 .g23gp .ar-line1{min-height:56px;font-size:19px;display:flex;align-items:center;justify-content:center}
 .g23gp.still .gp-pile.empty{display:none}
+/* phones in a lesson: a slightly shorter stage and group area (both size their contents to the box) */
+@media (max-width:520px){
+  .g23-lesson .ar-stage{height:280px}
+  .g23-lesson .gp-area{height:212px}
+  .g23-lesson .gp-pile{height:92px}
+  .g23-lesson .ar-ctrl{margin-top:8px}
+  .g23-lesson .gp-msg{min-height:22px;margin-top:4px}
+}
