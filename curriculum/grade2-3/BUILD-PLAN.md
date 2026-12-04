@@ -4,25 +4,54 @@ How to build the rest of the continuum with several agents working in parallel. 
 - `MODULE-BRIEF.md`: the contract every module agent follows.
 - `CURRICULUM-MAP.md`: the 43 modules, their prerequisites and their IXL coverage.
 
-## Where we are (4 December 2026)
+## Where we are (5 December 2026)
 
-**Built, narrated and tested (4 modules):**
+**The whole continuum is built.** Every module on the curriculum map exists, plus two that complete split map entries:
+- `as-within100` is covered by `add-2d` and `sub-2d`.
+- `me-mass-volume` is covered by `mass-volume` and `me-temperature`.
 
-| Module | Grade | Fits |
+**What every module has:**
+- The seven parts and the four assignment modes.
+- The misconception detective, with probes, detectors and micro-lessons.
+- Warm-ups.
+- A "more than one way" group.
+- Evidence that carries forward through each module's `after` links.
+
+**How every module is checked:** `g23/tools/validate.js` re-derives every answer, and `g23/tools/walk.js` drives every mode with no stuck screens, no errors and no scrolling at laptop sizes.
+
+**Narration** (ElevenLabs, voice Bella) covers the first 17 modules. The character quota ran out on 4 December and resets on 30 December. Until then the other modules use the browser voice.
+- Run `sh g23/tools/narrate-all.sh` once the quota resets. Existing clips are skipped.
+- `python3 g23/tools/status.py` prints the current table of modules and narration status.
+
+**Shared components** (`g23/<name>.js` and `.css`, loaded on every page by `g23/tools/addtool.py`). Each exposes `G23Tools.<name>`, a still figure in `G23Fig`, and a pure state function the validator uses.
+
+| Component | File | Used for |
 |---|---|---|
-| `pv-bundle` (place value) | 2 | Grade 3 Unit 2, week 1 review |
-| `add-2d` (adding two-digit numbers) | 2 | |
-| `sub-1000` (subtracting within 1,000) | 3 | Grade 3 Unit 2 |
-| `mass-volume` (kilograms and litres) | 3 | Grade 3 Unit 2, 6–10 December |
+| Base-ten blocks, open number line, dials | `base-ten.js` | place value, addition and subtraction |
+| Balance, jug, dial scale | `measure.js` | mass and capacity |
+| C1 arrays and equal groups | `arrays.js` | multiplication, division, area |
+| C2 fraction strips, shapes and number line | `fractions.js` | Unit 4 fractions, line plots |
+| C3 vertical number line | `vline.js` | rounding, thermometers |
+| C4 bar model | `bar.js` | word problems |
+| C5 equation balance | `eqbalance.js` | the equal sign, unknowns |
+| C6 ruler and repeated units | `ruler.js` | length |
+| C7 clock and elapsed time | `clock.js` | time |
+| C8 coins and notes (SAR and USD) | `money.js` | money, financial literacy |
+| C9 graph builder | `graphs.js` | picture graphs, bar graphs, line plots |
+| C10 geoboard and shape sorter | `shapes.js` | geometry, perimeter |
 
-**Shared parts:**
-- **Engine** (`g23/engine.js`): four assignment modes, detective, time budget, solve workspace.
-- **Evidence model** (`g23/evidence.js`).
-- **Demo store and class** (`g23/store.js`, `g23/seed.js`).
-- **Components:** base-ten blocks with linked views and the open number line (`base-ten.js`), and the balance, jug and scale (`measure.js`).
-- **Tools:** the validator, narration and the walk tool.
+**Publishing:**
+- A module is published with one line in `g23/catalog.js`, written by `g23/tools/addmod.py`.
+- The `after` field lists the built skills that come before it, so the dashboard can say "From earlier skills".
+- The `next` field drives "extend secure students".
 
-**Publishing a module** is one line in `g23/catalog.js`. The library, student pages and report read it.
+**Still to do:**
+- Narration after 30 December.
+- Real-device checks on an iPad and a Chromebook.
+- A screen-reader pass.
+- Confirming the riyal coin and note colours with the business office.
+- Mapping Units 3 and 4 to weeks once the Grade 3 team shares lesson lists.
+- A pilot backend (Apps Script and a school-owned Sheet behind the same `G23Store` functions).
 
 ## How the work is split
 
@@ -64,7 +93,7 @@ How to build the rest of the continuum with several agents working in parallel. 
 
 ## Waves (ordered by the AISR calendar)
 
-### Wave 1: finish Grade 3 Unit 2 (now to 17 December, including the review gap)
+### Wave 1: finish Grade 3 Unit 2 (now to 17 December, including the review gap) — BUILT December 2026
 - **C3, then `pv-round`:** rounding to the nearest ten and hundred on a vertical number line, and estimating sums and differences.
 - **C5, then `as-equal`:** the equal sign as balance; mathematical stories with unknowns.
 - **C4, then `as-stories` and `md-twostep`:** one-step and two-step word problems within 1,000, including writing a story for an equation (a choose or build-a-bar-model task, never free typing).
@@ -94,7 +123,7 @@ All eight modules, C1 (arrays and groups) and C4 (bar model) are built, validate
   - commutativity not trusted
 - **Ask the Grade 3 team for their Unit 3 lesson list** before the Wave 2 agents start, and map it into `aisr-grade3-pacing.json`.
 
-### Wave 3: Grade 3 Unit 4, fractions on a number line (needed by 21 March)
+### Wave 3: Grade 3 Unit 4, fractions on a number line (needed by 21 March) — BUILT December 2026
 - **C2 first.**
 - **Then:**
   1. `fr-shares`
@@ -111,7 +140,7 @@ All eight modules, C1 (arrays and groups) and C4 (bar model) are built, validate
   - unequal parts accepted as halves
   - adds the same number to the top and bottom of a fraction to make an equivalent one
 
-### Wave 4: the rest of the continuum
+### Wave 4: the rest of the continuum — BUILT December 2026
 - **Grade 2 number:**
   - `pv-forms`
   - `pv-skip`

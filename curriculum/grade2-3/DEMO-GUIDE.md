@@ -57,14 +57,13 @@ To start over, choose **Reset demo data** on the teacher page.
 ## Not built (decisions or later work)
 
 - **Real accounts and central records.** The demo store (`g23/store.js`) has the same functions a pilot backend would need (Apps Script and a school-owned Sheet).
-- **The knowledge network across all skills.** Prerequisite links exist in the curriculum map, but evidence does not yet flow between modules.
+- **The knowledge network.** Each built module lists the skills that come before it (`after` in `g23/catalog.js`). The teacher's Evidence page shows needs from those earlier skills, and Today recommends checking them when a student struggles. Students' lessons don't yet start from earlier evidence on their own.
 - **Inferring strategies beyond tool patterns.** Deliberately left out: the engine asks the student instead.
-- **More modules.** Twelve are built:
-  - Grade 2: place value, two-digit addition
-  - Grade 3 Unit 2: subtracting within 1,000; kilograms and litres
-  - Grade 3 Unit 3 (Wave 2): equal groups and arrays, sharing and grouping, multiplication and division as partners, properties, fact strategies, multiplying by tens, multiplication and division stories (bar model), patterns in tables
+- **Narration for the newer modules.** The first 17 modules are voiced by Bella. The rest use the browser voice until the ElevenLabs quota resets on 30 December; then run `sh g23/tools/narrate-all.sh`.
 
-  Next: Wave 1 tools for Unit 2 (vertical number line, balance equations) and Wave 3 (fractions, Unit 4). See BUILD-PLAN.md.
+## The modules
+
+Every module on the Grade 2–3 curriculum map is built: place value, addition and subtraction, multiplication and division, fractions, measurement (length, mass, capacity, temperature, time, money), data and geometry, with ten shared manipulatives. `python3 g23/tools/status.py` prints the full table. In the teacher library, search by skill, strand or standard, or use the "This week in Grade 3" filter.
 
 ## Subtracting within 1,000 (built for AISR Grade 3, Unit 2)
 
