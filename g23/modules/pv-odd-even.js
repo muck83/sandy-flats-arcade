@@ -153,7 +153,7 @@
     ] };
   }
   function microPattern() {
-    return { group: 'pattern', dim: 'concept', support: true, micro: true, microFor: [], screens: [
+    return { group: 'pattern', dim: 'concept', support: true, micro: true, microFor: ['count-error'], screens: [
       { kind: 'talk', fig: { html: hundred(20) }, say: T('Even numbers go up in twos: ~ 2, 4, 6, 8, 10. ~ They end in 0, 2, 4, 6 or 8. ~ The odd numbers are in between.') },
       { kind: 'dial', fig: { html: hundred(20) }, ans: 18, data: { calc: [16, '+', 2] }, dial: DIAL, say: T('What even number comes after 16?') }
     ] };

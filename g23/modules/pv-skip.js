@@ -181,7 +181,7 @@
   }
   var TRADE = Q('Now you have 10 tens. ~ Trade them for a hundred.'), ADDTEN = Q('Tap plus on the tens.');
   function microRound() {
-    return { group: 'fromany', dim: 'concept', support: true, micro: true, microFor: ['round-only'], screens: [
+    return { group: 'fromany', dim: 'concept', support: true, micro: true, microFor: ['round-only', 'count-error'], screens: [
       { kind: 'talk', fig: { html: chart(21, 4, [23, 33, 43, 53], null) }, say: Q('We can count by tens from any number. ~ Start at 23 ~ and jump down the chart: ~ 33, 43, 53. ~ The ones digit stays 3.') },
       { kind: 'dial', fig: { html: chart(31, 4, [36, 46, 56], 66) }, say: Q('Count by tens: ~ 36, 46, 56. ~ What comes next?'), ans: 66, data: { calc: [56, '+', 10] }, dial: { places: ['t', 'o'] },
         done: Q('Yes! ~ The ones digit stayed 6.') }

@@ -75,15 +75,19 @@
   var DIAL4 = { places: ['th', 'h', 't', 'o'], labels: { th: 'Thousands' } };
 
   /* ---------- the misconception detective ---------- */
+  function mixed(n, v) { // the same three digits in another order (406 -> 460, 604, 64)
+    var d = dig(n), s = [d.h, d.t, d.o];
+    return v !== n && [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].some(function (p) { return s[p[0]] * 100 + s[p[1]] * 10 + s[p[2]] === v; });
+  }
   function detectNum(n) { // a number answer (dial)
     var d = dig(n);
     return function (v) {
       if (v === spoke(n) && v !== n) return ['zero-write'];
       if (String(v) === joined(n) && v !== n) return ['expand-join'];
       if (/0/.test(String(n)) && String(v) === dropped(n)) return ['zero-drop'];
-      if (v === swapTO(n) || v === val(d.o, d.t, d.h)) return ['place-mix'];
+      if (v === swapTO(n) || v === val(d.o, d.t, d.h) || mixed(n, v)) return ['place-mix'];
       if (near(v, n)) return ['slip'];
-      return ['place-mix'];
+      return []; // no pattern: not evidence of a misconception (the group's lesson, then a fresh question)
     };
   }
   function detectUnusual(h, t, o) {
@@ -91,7 +95,7 @@
     return function (v) {
       if (v === h * 100 + t + o || v === h * 100 + (t % 10) * 10 + o) return ['tens-count'];
       if (near(v, n)) return ['slip'];
-      return ['place-mix'];
+      return [];
     };
   }
 
@@ -193,7 +197,7 @@
     var d = dig(n), alts = /0/.test(String(n)) ? [words(Number(dropped(n))), words(swapTO(n))] : [words(swapTO(n)), words(val(d.t, d.h, d.o))], ch = rot([words(n)].concat(alts), k);
     return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
       { kind: 'build', bt: blocks({ readout: 'hidden' }), target: n, say: Q('Build ' + exp(n) + ' with blocks.'),
-        detect: function (a) { if (!a || a.total == null) return ['slip']; if (a.total === swapTO(n)) return ['place-mix']; if (String(a.total) === dropped(n)) return ['zero-drop']; return near(a.total, n) ? ['slip'] : ['place-mix']; } },
+        detect: function (a) { if (!a || a.total == null) return ['slip']; if (a.total === swapTO(n) || mixed(n, a.total)) return ['place-mix']; if (String(a.total) === dropped(n)) return ['zero-drop']; return near(a.total, n) ? ['slip'] : []; } },
       { kind: 'choose', fig: { bt: blocks({ h: d.h, t: d.t, o: d.o, readout: 'hidden' }) }, choices: ch, ans: ch.indexOf(words(n)),
         detect: function (i) { return /0/.test(String(n)) && ch[i] === alts[0] ? ['zero-drop'] : ch[i] === words(n) ? [] : ['place-mix']; },
         say: Q('Now name your blocks a second way. ~ Which words name them?'), right: Q('Yes! ~ ' + exp(n) + ' is ' + words(n) + '.', 'Yes! ~ ' + sp(exp(n)) + ' is ' + words(n) + '.') }

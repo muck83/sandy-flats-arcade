@@ -280,7 +280,7 @@
       'no-estimate': { confirm: [0],
         screen: { kind: 'choose', fig: { html: words2('389 + 246 = 815') }, say: T('Quick question. ~ 389 + 246 is about 400 + 200. ~ Is 815 a sensible answer?'), choices: ['Yes', 'No: it should be about 600'], ans: 1 } },
       // no clear pattern yet: does the student know what the little 1 stands for? a wrong pick points to the carry
-      'count-error': { confirm: [1, 2], alt: { 1: 'carry-not-added' },
+      'count-error': { confirm: [2], alt: { 1: 'carry-not-added' },
         screen: { kind: 'choose', fig: { html: col(457, 268, '+', { carry: { t: '1' }, ans: '5' }) }, say: T('Quick question. ~ What does the little 1 above the tens stand for?'), choices: ['A ten, traded from 10 ones', 'One more one', 'A mistake'], ans: 0 } }
     },
     warmups: {

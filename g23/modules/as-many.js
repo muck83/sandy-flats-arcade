@@ -104,7 +104,7 @@
   var STILL_ONES = S('There are still 10 or more ones. ~ Trade them for a ten.'), STILL_TENS = S('There are 10 or more tens. ~ Trade them for a hundred.');
   function microAddend() {
     var l = [18, 22, 31];
-    return { group: 'four', dim: 'concept', support: true, micro: true, microFor: ['lose-addend'], screens: [
+    return { group: 'four', dim: 'concept', support: true, micro: true, microFor: ['lose-addend', 'count-error'], screens: [
       { kind: 'talk', fig: { html: words2('✓18 + ✓22 + ✓31') }, say: T('18 + 22 = 40. ~ But we are not finished: ~ there is still 31. ~ Tick each number as you add it.') },
       { kind: 'dial', fig: { html: words2(plus(l)) }, ans: sum(l), data: { calc: calcOf(l) }, dial: DIAL2, say: T('So what is 18 + 22 + 31?'), done: T('71! ~ 40 and 31 more.') }
     ] };

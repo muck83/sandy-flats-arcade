@@ -79,7 +79,7 @@
   }
   function detectMissing(known, total) {
     var ans = total - known;
-    return function (v) { if (v === total + known) return ['fact-family']; if (v === ans + 1) return ['count-start']; if (v === ans - 1) return ['slip']; return ['fact-family']; };
+    return function (v) { if (v === total + known) return ['fact-family']; if (v === ans + 1) return ['count-start']; if (v === ans - 1) return ['slip']; return ['count-error']; };
   }
 
   /* ---------- independent items ---------- */
