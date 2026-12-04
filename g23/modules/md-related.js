@@ -117,6 +117,44 @@
       say: T('Is ' + a + ' × ' + b + ' the same as ' + b + ' × ' + a + '?'), detect: function () { return ['no-commute']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one situation told by two equations of the same family ---------- */
+  function flexStory(a, b, thing, who, k) { // a division story: the division equation, then the same story as a multiplication
+    var p = a * b, c1 = cyc([p + ' ÷ ' + a + ' = ?', p + ' − ' + a + ' = ?', a + ' ÷ ' + p + ' = ?'], k), c2 = cyc([a + ' × ? = ' + p, a + ' + ? = ' + p, p + ' × ' + a + ' = ?'], k + 1);
+    var say = who + ' puts ' + p + ' ' + thing + ' in ' + a + ' equal rows. ~ ';
+    var fig = { html: words2(p + ' ' + thing + ' · ' + a + ' equal rows') };
+    return { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+      { kind: 'choose', big: true, fig: fig, say: T(say + 'How many in each row? ~~ Which division matches?'), choices: c1.choices, ans: c1.ans, detect: function (i) { return i === c1.at(1) ? ['missing-factor'] : ['slip']; } },
+      { kind: 'choose', big: true, fig: fig, say: T('Now tell the same story a second way, ~ as a multiplication. ~~ Which one matches?'), choices: c2.choices, ans: c2.ans, detect: function (i) { return i === c2.at(1) ? ['missing-factor'] : ['family-one-way']; } }
+    ] };
+  }
+  function flexArray(a, b) { // one array: a multiplication, then the same array as a division
+    var p = a * b;
+    return { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+      { kind: 'dial', fig: { html: arr(a, b) }, ans: p, data: { calc: addCalc(b, a) }, dial: { places: ['t', 'o'] }, say: T(a + ' rows of ' + b + '. ~~ ' + a + ' × ' + b + ' = ?'),
+        detect: function (v) { if (v === a + b) return ['times-as-plus']; return Math.abs(v - p) === a || Math.abs(v - p) === b ? ['slip'] : ['count-error']; } },
+      { kind: 'dial', fig: { html: arr(a, b) }, ans: b, data: { total: p, per: a }, dial: { places: ['t', 'o'] }, say: T('Read the same array a second way, ~ as a division. ~~ ' + p + ' ÷ ' + a + ' = ?'),
+        detect: function (v) { if (v === p || v === p - a) return ['missing-factor']; if (v === a) return ['slip']; return ['family-one-way']; } }
+    ] };
+  }
+  function flexPair(a, b, thing, k) { // find the number, then pick the pair of equations that both tell it
+    var p = a * b, c = cyc([a + ' × ' + b + ' = ' + p + ' and ' + p + ' ÷ ' + a + ' = ' + b, a + ' + ' + b + ' = ' + (a + b) + ' and ' + p + ' − ' + a + ' = ' + (p - a), a + ' × ' + p + ' = ' + b + ' and ' + b + ' ÷ ' + a + ' = ' + p], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+      { kind: 'dial', fig: { html: words2(p + ' ' + thing + ' · ' + a + ' equal rows') }, ans: b, data: { total: p, per: a }, dial: { places: ['t', 'o'] }, say: T(p + ' ' + thing + ' in ' + a + ' equal rows. ~~ How many in each row?'), detect: detectUnknown(a, p) },
+      { kind: 'choose', fig: { html: words2(p + ' ' + thing + ' · ' + a + ' equal rows · ' + b + ' in each') }, say: T('Which two equations both tell this story?'), choices: c.choices, ans: c.ans, detect: function (i) { return i === c.at(1) ? ['missing-factor'] : ['family-one-way']; } }
+    ] };
+  }
+  function flexSupport(a, b) {
+    var p = a * b;
+    return { group: 'twoways', dim: 'flexible', claim: 'two-ways', support: true, kind: 'dial', fig: { html: arr(a, b) }, ans: b, data: { total: p, per: a }, dial: { places: ['t', 'o'] }, detect: detectUnknown(a, p),
+      say: T('This array shows ' + a + ' × ' + b + ' = ' + p + '. ~ The same array shows a division too. ~ ' + p + ' in ' + a + ' rows. ~ ' + p + ' ÷ ' + a + ' = ?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: arr(3, 6) }, say: T('One story, ~ two equations. ~ 18 chairs in 3 equal rows. ~ As a multiplication: ~ 3 × 6 = 18. ~ As a division: ~ 18 ÷ 3 = 6. ~ Both tell the same story.') },
+      { kind: 'choose', fig: { html: arr(3, 6) }, say: T('3 × 6 = 18 tells this story. ~ Which division tells it too?'), choices: ['18 ÷ 3 = 6', '18 − 3 = 15', '3 ÷ 18 = 6'], ans: 0, big: true, hint: T('Use the same three numbers: ~ 3, 6 and 18.'), right: T('Yes! ~ 3 × 6 = 18 and 18 ÷ 3 = 6. ~ Two ways, one story.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microFamily() {
     return { group: 'family', dim: 'concept', support: true, micro: true, microFor: ['family-one-way'], screens: [
@@ -171,7 +209,8 @@
       'div-as-mult': 'Solves a division by thinking of the missing factor (32 ÷ 4 = ? because 4 × ? = 32)',
       'any-position': 'Finds the unknown in any place of a multiplication or division equation',
       'commute': 'Trusts that the order of the factors does not change the product (3 × 4 = 4 × 3)',
-      'apply': 'Uses missing factors in new situations (a table, two equal products)'
+      'apply': 'Uses missing factors in new situations (a table, two equal products)',
+      'two-ways': 'Tells one situation with two equations from the same family (5 × ? = 30 and 30 ÷ 5 = ?)'
     },
     misconceptions: {
       'missing-factor': { label: 'Cannot find a missing factor: gives the product, or adds or subtracts (4 × ? = 28 → 28 or 24)', foundational: true, warmup: 'md-missing' },
@@ -272,7 +311,7 @@
       ] },
 
       /* 5. guided: array to family, find a missing factor, find the mistake and decide what to do */
-      { key: 'guided', groups: ['family', 'unknown', 'mistake'], bank: [
+      { key: 'guided', groups: ['family', 'unknown', 'mistake', 'twoways'], bank: [
         { group: 'family', dim: 'concept', claim: 'family', screens: [
           { kind: 'dial', ev: 'guided', fig: { html: arr(4, 5) }, ans: 5, data: { total: 20, per: 4 }, dial: { places: ['t', 'o'] }, say: T('4 rows of 5 is 20. ~ So 20 ÷ 4 = ?'), done: T('5. ~ 20 ÷ 4 = 5.') },
           { kind: 'choose', ev: 'guided', fig: { html: arr(4, 5) }, say: T('Which fact is also in this family?'), choices: ['20 ÷ 5 = 4', '20 ÷ 4 = 16', '5 ÷ 20 = 4'], ans: 0, big: true,
@@ -303,16 +342,27 @@
           { kind: 'choose', ev: 'guided', say: T('Lina knows 7 × 3 = 21. ~ To find 3 × 7, ~ she starts counting from 1. ~~ What could she do instead?'), choices: ['Use 7 × 3 = 21: the order does not matter', 'Add 3 and 7', 'Guess'], ans: 0,
             hint: T('Turn the array in your head.'), right: T('Yes! ~ 3 × 7 is the same array turned.') },
           { kind: 'dial', ev: 'guided', ans: 21, data: { calc: addCalc(7, 3) }, dial: { places: ['t', 'o'] }, fig: { html: words2('7 × 3 = 21 &nbsp;·&nbsp; 3 × 7 = ?') }, say: T('So what is 3 × 7?'), done: T('21. ~ 3 × 7 = 7 × 3.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: arr(5, 4) }, say: T('20 desks in 5 rows of 4. ~ Sofia writes 5 × 4 = 20. ~ Arjun writes 20 ÷ 5 = 4. ~~ Who is right?'), choices: ['Both of them', 'Only Sofia', 'Only Arjun'], ans: 0,
+            hint: T('Do both use 5, 4 and 20?'), right: T('Both! ~ One array, ~ told two ways.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'two-ways', screens: [
+          { kind: 'tool', ev: 'guided', tool: 'array', cfg: { rows: 5, cols: 0, allow: { rows: false }, readout: 'live' }, check: function (st) { return st.rows === 5 && st.cols === 6; }, example: { rows: 5, cols: 6 },
+            say: T('Ji-woo puts 30 chairs in 5 equal rows. ~ Build it.'), diag: function (st) { return st.cols < 6 ? S('Not thirty yet. ~ Add columns.') : S('More than thirty. ~ Take a column away.'); } },
+          { kind: 'choose', ev: 'guided', say: T('Which two equations both tell Ji-woo\'s story?'), choices: ['5 + 6 = 11 and 30 − 5 = 25', '5 × 6 = 30 and 30 ÷ 5 = 6', '5 × 30 = 6 and 6 ÷ 5 = 30'], ans: 1,
+            hint: T('Use 5, 6 and 30.'), right: T('Yes! ~ 5 × 6 = 30 and 30 ÷ 5 = 6. ~ The same story, two ways.') }
         ] }
       ] },
 
       /* 6. on my own: five kinds, symbols only; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['family', 'unknown', 'divide', 'position', 'turn'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['family', 'unknown', 'divide', 'position', 'turn', 'twoways'], bank: [
         famPick(3, 6, 0), famPick(4, 7, 1), famMissing(5, 8, 2), famPick(6, 3, 2), famPick(2, 9, 1, true), microFamily(),
         unknown(4, 28), unknown(6, 42), unknown(3, 24), unknownBuild(5, 35), unknown(2, 16, true), microUnknown(),
         divide(32, 4), divide(42, 7), divide(36, 9), divide(40, 8), divide(18, 3, true), microDivide(),
         posFirst(5, 40), posWhole(3, 6), posDivisor(35, 7), posFirst(9, 27), posWhole(4, 5, true), microPosition(),
-        turnDial(8, 3), turnDial(9, 4), turnChoose(6, 4, 0), turnChoose(7, 2, 2), turnDial(6, 5, true), microTurn()
+        turnDial(8, 3), turnDial(9, 4), turnChoose(6, 4, 0), turnChoose(7, 2, 2), turnDial(6, 5, true), microTurn(),
+        flexStory(4, 6, 'cushions', 'Noura', 0), flexArray(3, 7), flexPair(6, 4, 'chairs', 2), flexStory(5, 3, 'water bottles', 'Faisal', 1), flexSupport(4, 5), microTwoWays()
       ] },
 
       /* 7. transfer: new settings and new kinds of task (a pattern table; two equal products) */

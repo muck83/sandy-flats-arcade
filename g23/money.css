@@ -1,0 +1,86 @@
+/* Coins and notes (g23/money.js). Fits a ~700 px column; the tray has a fixed height so the box never jumps while the
+   student works (make mode about 400 px tall with every SAR piece in the bank; count mode about 390 px). */
+.g23mo{position:relative;width:100%;max-width:700px;margin:0 auto;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;color:var(--ink,#1F2A37);container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;text-align:left}
+.g23mo *{box-sizing:border-box}
+.g23mo [hidden]{display:none !important}
+.mo-head{font-weight:800;font-size:17px;line-height:1.25;color:var(--nav,#254761);padding:0 2px}
+/* the bank: notes on one row, coins on the next */
+.mo-bankwrap{position:relative}
+.mo-bank{display:flex;flex-direction:column;gap:2px;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:12px;padding:3px 4px}
+.mo-bank.mo-off{opacity:.55}
+.mo-row{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;justify-content:center}
+/* a piece of money: always at least a 48 px target */
+.mo-pc{position:relative;appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:2px;margin:0;min-width:52px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;touch-action:none;font:inherit;color:inherit}
+.mo-pc svg{display:block;pointer-events:none;transition:transform .12s ease}
+.mo-pc.note{min-width:96px}
+.mo-bank .mo-pc{cursor:grab}
+.mo-pc:hover svg{transform:translateY(-2px)}
+.mo-pc:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:0}
+.mo-pc[aria-disabled="true"]{cursor:default}
+.mo-pc[aria-disabled="true"]:hover svg{transform:none}
+.mo-pc.mo-lifted{opacity:.35}
+.mo-pc.mo-sel{background:#FCEFD3;box-shadow:inset 0 0 0 3px var(--discovery,#D5A24D)}
+.mo-pc.mo-pop svg{animation:mo-pop .22s ease-out}
+@keyframes mo-pop{from{transform:scale(.55);opacity:.3}to{transform:scale(1);opacity:1}}
+/* counting: a tick on each counted piece */
+.mo-pc.mo-ticked svg{opacity:.55}
+.mo-tick{position:absolute;right:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--mastery,#398266);color:#fff;font-size:14px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+/* the tray */
+.mo-tray{position:relative;height:172px;overflow-y:auto;overscroll-behavior:contain;border:3px dashed #C9B98F;border-radius:14px;background:#FBF3E1;padding:4px}
+.mo-count .mo-tray{height:196px;border-style:solid}
+.mo-tray.mo-over{border-color:var(--nav,#254761);background:#EAF2FA}
+.mo-trayin{display:flex;flex-wrap:wrap;gap:0 2px;align-content:flex-start;align-items:center}
+.mo-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted,#56606E);font-weight:800;font-size:17px;pointer-events:none;text-align:center;padding:8px}
+.g23mo.mo-full .mo-tray{animation:mo-shake .3s}
+@keyframes mo-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* the readout and buttons */
+.mo-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:50px}
+.mo-read{flex:1 1 160px;font-weight:900;font-size:20px;color:var(--nav,#254761);min-height:28px}
+.mo-read.mo-hid{color:var(--muted,#56606E);font-weight:800;font-size:17px}
+.mo-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mo-btn{min-height:48px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#E2DED3);background:#fff;color:var(--nav,#254761);font:inherit;font-size:15px;font-weight:800;cursor:pointer;line-height:1.15}
+.mo-btn:hover{border-color:var(--nav,#254761)}
+.mo-btn:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:1px}
+.mo-btn:disabled{opacity:.45;cursor:default}
+/* exchange panel: sits over the bank so the box does not grow */
+.mo-panel{position:absolute;left:0;right:0;top:0;z-index:6;min-height:100%;max-height:300px;overflow-y:auto;background:#fff;border:3px solid var(--nav,#254761);border-radius:12px;padding:6px 8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.mo-ptitle{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--nav,#254761);margin-bottom:4px}
+.mo-pico svg{display:block;max-height:30px;width:auto}
+.mo-prow{display:flex;flex-wrap:wrap;gap:6px}
+.mo-x{background:#F3F8FC}
+.mo-up{background:#EEF7F1}
+.mo-cancel{color:var(--muted,#56606E)}
+/* count mode: the amount entry */
+.mo-entry{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:17px;color:var(--nav,#254761)}
+.mo-field{min-width:72px;height:48px;padding:0 10px;border:2px solid var(--nav,#254761);border-radius:12px;background:#fff;color:var(--ink,#1F2A37);font:inherit;font-size:24px;font-weight:900;cursor:text}
+.mo-field.mo-on{box-shadow:0 0 0 3px var(--discovery,#D5A24D)}
+.mo-field:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:2px}
+.mo-unit{margin-right:6px}
+.mo-pad{display:flex;flex-wrap:wrap;gap:4px}
+.mo-key{width:48px;height:48px;border-radius:10px;border:2px solid var(--line,#E2DED3);background:#fff;color:var(--nav,#254761);font:inherit;font-size:21px;font-weight:900;cursor:pointer}
+.mo-key:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:1px}
+.mo-del{width:58px}
+/* locked: a picture of the answer */
+.g23mo.mo-locked .mo-pc{cursor:default}
+/* the piece that follows a finger or the mouse while dragging */
+.mo-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;transform:translate(-50%,-60%) scale(1.08);filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.mo-ghost svg{display:block}
+/* still pictures (G23Fig.money and still: true) */
+.g23mo.still{display:block;padding:6px;background:#fff}
+.mo-fig{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;justify-content:center;padding:4px}
+.mo-figpc{display:inline-flex}
+.mo-figpc svg{display:block}
+@container (max-width:420px){
+  .mo-pc{min-width:48px;min-height:48px;padding:0}
+  .mo-pc.note{min-width:92px}
+  .mo-head{font-size:16px}
+  .mo-read{font-size:18px}
+  .mo-key{width:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mo-pc svg{transition:none}
+  .mo-pc:hover svg{transform:none}
+  .mo-pc.mo-pop svg{animation:none}
+  .g23mo.mo-full .mo-tray{animation:none}
+  .mo-ghost{transform:translate(-50%,-60%)}
+}

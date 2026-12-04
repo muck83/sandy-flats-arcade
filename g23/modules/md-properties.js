@@ -90,13 +90,43 @@
   }
   function shop(items) { return '<div class="pv-shop">' + items.map(function (x) { return '<div><span class="pv-ico">' + x[0] + '</span><b>' + x[1] + '</b>' + x[2] + '</div>'; }).join('') + '</div>'; }
 
+  /* ---------- more than one way (the Flexible dimension): one product found by two shortcuts ---------- */
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'flexible' };
+  function flexDouble(a, b, p, k) { // a cut, then recognise a double as a second way (a is even)
+    var h = a / 2, base = [X(h, b) + ' + ' + X(h, b), X(a, p) + ' + ' + (b - p), a + ' + ' + b], ch = rot(base, k);
+    return Object.assign({}, FX, { screens: [
+      { kind: 'dial', fig: { html: AF(a, b, { cut: p }) }, ans: a * b, data: { calc: rep(a, b) }, dial: { places: ['h', 't', 'o'] }, detect: detectMul(a, b, p),
+        say: Q('What is ' + X(a, b) + '? ~ Use the cut: ~ ' + X(a, p) + ' + ' + X(a, b - p) + '.') },
+      { kind: 'choose', fig: { html: eq(X(a, b) + ' = ' + a * b) }, say: Q('Which is a second way to find ' + X(a, b) + '?'), choices: ch, ans: ch.indexOf(base[0]),
+        detect: function (i) { return ch[i] === base[1] ? ['break-apart'] : ch[i] === base[2] ? ['adds'] : []; } }
+    ] });
+  }
+  function flexTurn(a, b, p) { // a cut, then show the same product as the turned array
+    return Object.assign({}, FX, { screens: [
+      { kind: 'dial', fig: { html: AF(a, b, { cut: p }) }, ans: a * b, data: { calc: rep(a, b) }, dial: { places: ['h', 't', 'o'] }, detect: detectMul(a, b, p),
+        say: Q('What is ' + X(a, b) + '? ~ Use the two parts.') },
+      turnTool(a, b, Q('Show ' + X(a, b) + ' a second way. ~ Turn the array into ' + b + ' rows of ' + a + '.'), FX)
+    ] });
+  }
+  function flexCuts(a, b, p1, p2, k) { // two different cuts of the same array
+    var b1 = [X(a, p1) + ' + ' + X(a, b - p1), X(a, p1) + ' + ' + (b - p1), a + ' + ' + b], c1 = rot(b1, k);
+    var b2 = [X(a, p2) + ' + ' + X(a, b - p2), X(a, p2) + ' + ' + (b - p2), X(a, p1) + ' + ' + X(a, p2)], c2 = rot(b2, k + 1);
+    return Object.assign({}, FX, { screens: [
+      { kind: 'choose', fig: { html: AF(a, b, { cut: p1 }) }, say: Q('Which shows this cut of ' + X(a, b) + '?'), choices: c1, ans: c1.indexOf(b1[0]),
+        detect: function (i) { return c1[i] === b1[1] ? ['break-apart'] : c1[i] === b1[2] ? ['adds'] : []; } },
+      { kind: 'choose', fig: { html: AF(a, b, { cut: p2 }) }, say: Q('Here is a second way to cut the same ' + X(a, b) + '. ~ Which shows it?'), choices: c2, ans: c2.indexOf(b2[0]),
+        detect: function (i) { return c2[i] === b2[1] ? ['break-apart'] : ['count-error']; } }
+    ] });
+  }
+
   G23.module({
     id: 'md-properties', title: 'Shortcuts that always work', grade: '3', strand: 'Multiplication and division', icon: '🔀', retainGroups: ['turn', 'split', 'zero'],
     claims: {
       'commute': 'Knows a turned fact without counting again (3 × 7 = 7 × 3)',
       'split': 'Cuts an array into two easier parts and adds them (7 × 8 = 7 × 5 + 7 × 3)',
       'zero-one': 'Multiplies by 0 and 1 and says why (5 groups of 0 is 0)',
-      'apply': 'Uses the shortcuts in new situations'
+      'apply': 'Uses the shortcuts in new situations',
+      'flexible': 'Finds the same product more than one way (a cut, a double or a turned array) and sees that the answers match'
     },
     misconceptions: {
       'no-commute': { label: 'Does not trust that 7 × 3 = 3 × 7, and counts the turned fact again', foundational: true, warmup: 'mdp-turn' },
@@ -197,7 +227,7 @@
           hint: Q('Count the dates.'), right: Q('6! ~ 6 × 1 = 6.'), note: 'Any number times 1 is [the same number|0|one more].' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
-      { key: 'guided', groups: ['turn', 'cut', 'mistake'], bank: [
+      { key: 'guided', groups: ['turn', 'cut', 'mistake', 'twoways'], bank: [
         turnTool(2, 9, Q('Reem knows 2 × 9 = 18. ~ Turn the array into 9 rows of 2.'), { ev: 'guided' }),
         (function () { var ch = ['3 × 8 = 24', '3 × 8 = 11', '3 × 8 = 38']; return { group: 'turn', dim: 'concept', claim: 'commute', kind: 'choose', ev: 'guided', say: Q('Faisal knows 8 × 3 = 24. ~ What else does he know?'), choices: ch, ans: ch.indexOf(X(3, 8) + ' = ' + 3 * 8),
           hint: Q('Turn the array in your head.'), right: Q('Yes! ~ 3 × 8 = 8 × 3 = 24.') }; })(),
@@ -218,9 +248,20 @@
           hint: Q('How many rows does the small part have?'), right: Q('Lina is right. ~ The small part is 6 × 2, ~ not just 2.') },
         { group: 'mistake', dim: 'concept', claim: 'zero-one', kind: 'choose', ev: 'guided', fig: { html: eq('9 × 0 = ?') }, data: { n: 0, wrongN: 9 },
           say: Q('Ji-woo says 9 × 0 = 9. ~ Arjun says 9 × 0 = 0. ~~ Who is right?'), choices: ['Ji-woo', 'Arjun', 'Neither'], ans: 1,
-          hint: Q('9 groups of 0. ~ How many is that?'), right: Q('Arjun is right. ~ 9 groups of nothing is nothing.') }
+          hint: Q('9 groups of 0. ~ How many is that?'), right: Q('Arjun is right. ~ 9 groups of nothing is nothing.') },
+        { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: pair(AF(6, 8, { cut: 5, cell: 20 }), eq('3 × 8 + 3 × 8')) }, say: Q('Noura finds 6 × 8 as 6 × 5 + 6 × 3. ~ Daniel doubles 3 × 8. ~~ Who is right?'), choices: ['Both of them', 'Only Noura', 'Only Daniel'], ans: 0,
+            hint: Q('Work out both ways. ~ Do they match?'), right: Q('Both! ~ 30 + 18 = 48, ~ and 24 + 24 = 48.') },
+          { kind: 'dial', ev: 'guided', fig: { html: eq('6 × 8 = 6 × 5 + 6 × 3 = 3 × 8 + 3 × 8') }, ans: 48, data: { calc: rep(6, 8) }, dial: { places: ['h', 't', 'o'] }, detect: detectMul(6, 8, 5),
+            say: Q('Use either way. ~ What is 6 × 8?'), done: Q('48, ~ both ways!') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+          { kind: 'dial', ev: 'guided', fig: { html: AF(4, 7, { cut: 5 }) }, ans: 28, data: { calc: rep(4, 7) }, dial: { places: ['h', 't', 'o'] }, detect: detectMul(4, 7, 5),
+            say: Q('Yousef cuts 4 × 7 into 4 × 5 and 4 × 2. ~ What is 4 × 7?'), done: Q('28! ~ 20 + 8 = 28.') },
+          turnTool(4, 7, Q('Now show 4 × 7 a second way. ~ Turn the array into 7 rows of 4.'), { ev: 'guided', group: 'twoways', dim: 'flexible', claim: 'flexible' })
+        ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['turn', 'cut', 'split', 'zero'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['turn', 'cut', 'split', 'zero', 'twoways'], bank: [
         turnQ(3, 7, 0), turnQ(4, 9, 1), turnQ(6, 8, 2), turnQ(5, 9, 1),
         turnTool(3, 7, Q('Let\'s turn it together. ~ Make 7 rows of 3. ~ Does the total change?'), { support: true }),
         { group: 'turn', dim: 'concept', support: true, micro: true, microFor: ['no-commute'], screens: [
@@ -248,6 +289,13 @@
         { group: 'zero', dim: 'concept', support: true, micro: true, microFor: ['zero-one'], screens: [
           { kind: 'talk', fig: { html: GF(4, 0, { plates: true }) }, say: Q('4 × 0 means 4 groups of 0. ~ Every plate is empty, ~ so there are 0 dates. ~ 4 × 1 means 4 groups of 1: ~ 4 dates.') },
           { kind: 'choose', say: Q('What is 7 × 0?'), choices: ['7', '0', '70'], ans: 1, right: Q('0! ~ 7 groups of nothing is nothing.') }
+        ] },
+        flexDouble(6, 7, 5, 0), flexTurn(3, 8, 5), flexCuts(7, 6, 5, 3, 1), flexDouble(8, 6, 5, 2),
+        Object.assign({}, FX, { support: true, kind: 'dial', fig: { html: pair(AF(4, 6, { cell: 20 }), AF(4, 6, { cell: 20 })) }, ans: 48, data: { calc: rep(8, 6) }, dial: { places: ['h', 't', 'o'] }, detect: detectMul(8, 6, 5),
+          say: Q('Let\'s try a double. ~ 8 × 6 is two lots of 4 × 6. ~ 4 × 6 is 24. ~ What is 8 × 6?') }),
+        { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+          { kind: 'talk', fig: { html: pair(AF(6, 7, { cut: 5, cell: 22 }), eq('3 × 7 + 3 × 7')) }, say: Q('Two ways to find 6 × 7. ~ Cut it: ~ 6 × 5 + 6 × 2 = 30 + 12. ~ Or double 3 × 7: ~ 21 + 21. ~ Both make 42.') },
+          { kind: 'choose', fig: { html: eq('8 × 7 = ?') }, say: Q('Which is a second way to find 8 × 7?'), choices: ['4 × 7 + 4 × 7', '8 × 5 + 2', '8 + 7'], ans: 0, hint: Q('8 rows is two lots of 4 rows.'), right: Q('Yes! ~ Double 4 × 7: ~ 28 + 28 = 56.') }
         ] }
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['missing', 'compare'], bank: [

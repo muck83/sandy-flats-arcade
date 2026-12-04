@@ -65,6 +65,19 @@
       detect: function (v) { if (Math.abs(v - q) === 1) return ['skip-count']; if (v === total - per || v === total + per) return ['adds']; return ['count-error']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one fact found by two different strategies ---------- */
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'two-strategies' };
+  function rot(list, k) { k = k % list.length; return list.slice(k).concat(list.slice(0, k)); }
+  // base[0] is the right second strategy; base[1] is the factors added; base[2] is a broken-apart fact with one part not multiplied
+  function flexTwo(a, b, how, base, k) {
+    var ch = rot(base, k);
+    return Object.assign({}, FX, { screens: [
+      factQ('twoways', a, b, how, null, FX),
+      Object.assign({}, FX, { kind: 'choose', fig: { html: eq(X(a, b) + ' = ' + a * b) }, say: Q('Which is a second way to find ' + X(a, b) + '?'), choices: ch, ans: ch.indexOf(base[0]),
+        detect: function (i) { return ch[i] === base[1] ? ['adds'] : ch[i] === base[2] ? (/^10 ×/.test(base[2]) ? ['nines-pattern'] : ['break-apart']) : []; } })
+    ] });
+  }
+
   G23.module({
     id: 'md-facts', title: 'Times tables through strategies', grade: '3', strand: 'Multiplication and division', icon: '✖️', retainGroups: ['fives', 'nines', 'break'],
     claims: {
@@ -73,7 +86,8 @@
       'nines': 'Uses ten groups take away one for the 9s (9 × 7 = 70 − 7)',
       'break': 'Breaks apart facts to 12 into known facts (6 × 12 = 6 × 10 + 6 × 2)',
       'divide': 'Uses a multiplication fact to divide (56 ÷ 8 = 7 because 8 × 7 = 56)',
-      'apply': 'Uses facts in new situations'
+      'apply': 'Uses facts in new situations',
+      'two-strategies': 'Finds the same fact with two different strategies (doubles, fives, tens or breaking apart) and sees they agree'
     },
     misconceptions: {
       'adds': { label: 'Adds the numbers instead of multiplying (6 × 8 = 14)', foundational: true, warmup: 'mdf-groups' },
@@ -170,7 +184,7 @@
           note: 'To divide, think of the [times fact|plus fact|biggest number].' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
-      { key: 'guided', groups: ['strategy', 'nines', 'mistake'], bank: [
+      { key: 'guided', groups: ['strategy', 'nines', 'mistake', 'twoways'], bank: [
         { group: 'strategy', dim: 'flexible', claim: 'fives', screens: [
           { kind: 'choose', ev: 'guided', say: Q('To find 6 × 8, ~ which fact helps?'), choices: ['5 × 8, then one more 8', '6 + 8', '6 × 10, then add 8'], ans: 0, hint: Q('Which one is a fact you know, ~ plus one group?'), right: Q('Yes! ~ 5 eights, then one more eight.') },
           factQ('fives', 6, 8, '5 × 8 is 40.', null, { ev: 'guided', done: Q('48! ~ 40 + 8 = 48.') })
@@ -193,9 +207,20 @@
           hint: Q('Start with 10 × 7 = 70. ~ Take away 7.'), right: Q('Amara is right. ~ 70 − 7 = 63.') },
         { group: 'mistake', dim: 'concept', claim: 'fives', kind: 'choose', ev: 'guided', fig: { html: eq('6 × 8 = ?') }, data: { n: 6 * 8, wrongN: 6 + 8 },
           say: Q('Daniel says 6 × 8 = 14. ~ Noura says 6 × 8 = 48. ~~ Who is right?'), choices: ['Daniel', 'Noura', 'Neither'], ans: 1,
-          hint: Q('6 × 8 means 6 groups of 8.'), right: Q('Noura is right. ~ Daniel added 6 and 8.') }
+          hint: Q('6 × 8 means 6 groups of 8.'), right: Q('Noura is right. ~ Daniel added 6 and 8.') },
+        { group: 'twoways', dim: 'flexible', claim: 'two-strategies', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: eq('4 × 6 + 4 × 6 &nbsp;·&nbsp; 5 × 6 + 3 × 6') }, say: Q('Omar finds 8 × 6 by doubling 4 × 6. ~ Reem finds 5 × 6 + 3 × 6. ~~ Who is right?'), choices: ['Both of them', 'Only Omar', 'Only Reem'], ans: 0,
+            hint: Q('Work out both ways. ~ Do they match?'), right: Q('Both! ~ 24 + 24 = 48, ~ and 30 + 18 = 48.') },
+          factQ('twoways', 8, 6, 'Pick either way.', null, { ev: 'guided', dim: 'flexible', claim: 'two-strategies', done: Q('48, ~ both ways!') })
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'two-strategies', screens: [
+          { kind: 'tool', tool: 'array', ev: 'guided', cfg: { rows: 6, cols: 7, cut: true, readout: 'live', allow: { rows: false, cols: false } }, check: arrIs(6, 7, 5), example: ex(6, 7, 5), diag: cutDiagFn,
+            say: Q('Lina uses fives for 6 × 7. ~ Cut off the 6 × 5 part.'), done: Q('30 + 12 = 42.') },
+          { kind: 'choose', ev: 'guided', fig: { html: eq('6 × 7 = 42') }, say: Q('Which is a second way to find 6 × 7?'), choices: ['6 + 7', 'Double 3 × 7', '6 × 5 + 2'], ans: 1,
+            hint: Q('6 is double 3.'), right: Q('Yes! ~ 3 × 7 is 21, ~ and double 21 is 42. ~ The same answer.') }
+        ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['doubles', 'fives', 'nines', 'break', 'divide'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['doubles', 'fives', 'nines', 'break', 'divide', 'twoways'], bank: [
         factQ('doubles', 4, 7, 'Use doubles.'), factQ('doubles', 8, 6, 'Use doubles.'), factQ('doubles', 8, 8, 'Use doubles.'), factQ('doubles', 8, 7, 'Use doubles.'),
         supportQ('doubles', 4, 8, 'Let\'s double. ~ 2 × 8 is 16. ~ 4 × 8 is double that.', eq('2 × 8 = 16')),
         { group: 'doubles', dim: 'concept', support: true, micro: true, microFor: ['adds'], screens: [
@@ -236,6 +261,15 @@
           { kind: 'tool', tool: 'groups', cfg: { mode: 'share', total: 18, plates: 3, readout: 'live' }, check: shared(18, 3), example: shareEx(18, 3), diag: shareDiagFn,
             say: Q('Share 18 onto 3 plates.'), done: Q('6 each. ~ 18 ÷ 3 = 6, ~ because 3 × 6 = 18.') },
           divQ(35, 5, { done: Q('7! ~ 5 × 7 = 35.') })
+        ] },
+        flexTwo(8, 6, 'Use doubles.', ['5 × 6 + 3 × 6', '8 + 6', '5 × 6 + 3'], 0),
+        flexTwo(6, 7, 'Use fives.', ['Double 3 × 7', '6 + 7', '6 × 5 + 2'], 1),
+        flexTwo(9, 8, 'Use tens.', ['5 × 8 + 4 × 8', '9 + 8', '10 × 8 − 1'], 2),
+        flexTwo(4, 12, 'Break it apart.', ['Double 2 × 12', '4 + 12', '4 × 10 + 2'], 1),
+        factQ('twoways', 8, 6, 'Two ways meet. ~ Double 4 × 6: ~ 24 + 24. ~ Or 5 × 6 + 3 × 6: ~ 30 + 18.', null, { dim: 'flexible', claim: 'two-strategies', support: true, fig: { html: eq('4 × 6 + 4 × 6 &nbsp;·&nbsp; 5 × 6 + 3 × 6') } }),
+        { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+          { kind: 'talk', fig: { html: AF(8, 7, { cut: 5 }) + eq('4 × 7 + 4 × 7') }, say: Q('Two ways to find 8 × 7. ~ Use fives: ~ 8 × 5 + 8 × 2 = 40 + 16. ~ Or double 4 × 7: ~ 28 + 28. ~ Both make 56.') },
+          { kind: 'choose', fig: { html: eq('6 × 9 = 54') }, say: Q('Which is a second way to find 6 × 9?'), choices: ['Double 3 × 9', '6 + 9'], ans: 0, hint: Q('6 is double 3.'), right: Q('Yes! ~ 27 + 27 = 54. ~ The same answer.') }
         ] }
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['story', 'missing'], bank: [

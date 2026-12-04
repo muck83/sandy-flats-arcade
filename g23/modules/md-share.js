@@ -115,7 +115,7 @@
   /* ---------- more than one way (the Flexible dimension): one division read as sharing and as grouping ---------- */
   function readAs(c) { return function (i) { return i === c.at(1) ? ['div-as-minus'] : i === c.at(2) ? ['order-swap'] : []; }; }
   function flexShare(total, by, thing) { // share it, then say what the same division asks as grouping
-    var n = q(total, by), c = cyc(['How many groups of ' + by + ' are in ' + total + '?', 'How many are left after ' + by + ' are taken away?', 'How many groups of ' + total + ' are in ' + by + '?'], total % 3);
+    var n = q(total, by), c = cyc(['How many groups of ' + by + ' are in ' + total + '?', 'How many are left after ' + by + ' are taken away?', 'How many groups of ' + total + ' are in ' + by + '?'], by % 3);
     var L = { uneq: T('Some plates have more. ~ Make them the same.'), left: T('There are still ' + thing + ' in the pile.') };
     return { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
       { kind: 'tool', tool: 'groups', cfg: { mode: 'share', total: total, plates: by, readout: 'hidden' }, check: function (st) { return st.equal && st.leftover === 0; }, example: { plates: addCalc(n, by).filter(function (x) { return x !== '+'; }) },
