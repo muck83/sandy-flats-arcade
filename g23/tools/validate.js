@@ -40,6 +40,9 @@ const TOOLSTATE = { vline: vlineState };
     ctx.window.document = ctx.document; ctx.window.matchMedia = ctx.matchMedia; ctx.window.addEventListener = noop;
     try { vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }); } catch (e) { return; }
     const T = ctx.window.G23Tools || {};
+    // components whose pure model has a different shape
+    if (ctx.window.G23RulerModel && !TOOLSTATE.ruler) TOOLSTATE.ruler = (cfg, ex) => ctx.window.G23RulerModel.fromExample(cfg, ex);
+    if (T.money && T.money.state && !TOOLSTATE.money) TOOLSTATE.money = (cfg, ex) => T.money.state(ex, cfg);  // money takes (example, cfg)
     Object.keys(T).forEach((k) => { if (T[k] && typeof T[k].state === 'function' && !TOOLSTATE[k]) TOOLSTATE[k] = (cfg, ex) => T[k].state(cfg, ex); });
   });
 })();
