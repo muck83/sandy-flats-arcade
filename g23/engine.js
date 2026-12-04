@@ -211,22 +211,24 @@
     card.style.zoom = ''; if (vis) vis.style.zoom = '';
     function over() { return card.getBoundingClientRect().bottom + 10 > window.innerHeight; }
     if (!over()) return;
-    // never scale a touch target below 44 px: the smallest button that is 44 px or more at full size sets how far each
-    // part may shrink (on a phone that is almost not at all, so the compact layouts in the CSS do the work instead)
+    // touch targets keep a minimum size: the smallest button at or above it sets how far each part may shrink. On a
+    // phone that is 44 px, so there is almost no shrinking and the compact layouts in the CSS do the work instead; on
+    // wider screens it is 36 px, so a tall tool can still be scaled a little to fit beside or above the question.
+    var T = window.innerWidth < 700 ? 44 : 36;
     function least(root, skip) {
       var m = Infinity;
       [].forEach.call(root.querySelectorAll('button,input,select,[role="button"],[role="slider"],[tabindex="0"]'), function (b) {
         if (skip && skip.contains(b)) return; var r = b.getBoundingClientRect(), d = Math.min(r.width, r.height);
-        if (d >= 44 && d < m) m = d;
+        if (d >= T && d < m) m = d;
       });
       return m;
     }
     var mv = vis ? least(vis) : Infinity, mo = least(card, vis), z, vz = 1;
-    var vMin = Math.max(0.6, 44 / mv), cMin = 0.7;
+    var vMin = Math.max(0.6, T / mv), cMin = 0.7;
     // side by side, shrinking the picture only helps when the picture column is the taller one
     var visTaller = !vis || !card.classList.contains('split') || vis.getBoundingClientRect().bottom >= c.body.getBoundingClientRect().bottom - 1;
     if (vis && visTaller) for (z = 0.95; z >= vMin - 1e-6 && over(); z -= 0.05) { vis.style.zoom = z.toFixed(2); vz = z; }
-    cMin = Math.max(cMin, 44 / mo, 44 / (mv * vz));
+    cMin = Math.max(cMin, T / mo, T / (mv * vz));
     for (z = 0.95; z >= cMin - 1e-6 && over(); z -= 0.05) card.style.zoom = z.toFixed(2);
   }
   window.addEventListener('resize', function () { clearTimeout(window.__g23rs); window.__g23rs = setTimeout(function () { if (CUR) layout(CUR); }, 120); });
