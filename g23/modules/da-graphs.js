@@ -17,10 +17,11 @@
   }
   // the spoken form: numbers in words, signs and degrees read aloud
   function speak(s) {
-    return s.replace(/°C/g, ' degrees Celsius').replace(/−/g, 'minus').replace(/\+/g, 'plus').replace(/=/g, 'equals').replace(/×/g, 'times')
+    return s.replace(/\s*°C/g, ' degrees Celsius').replace(/−/g, 'minus').replace(/\+/g, 'plus').replace(/=/g, 'equals').replace(/×/g, 'times')
       .replace(/½/g, ' and a half').replace(/\d+/g, function (n) { return words(+n); });
   }
   function T(cap, sp) { var s = speak(sp || cap); return s === cap ? S(cap) : S(cap, s); }
+  function sayOf(x) { return x.indexOf('¦') >= 0 ? x : T(x); }  // a caption, or a line already made with T
   function mix(base, extra) { extra = extra || {}; Object.keys(extra).forEach(function (k) { if (extra[k] === undefined) delete base[k]; else base[k] = extra[k]; }); return base; }
   function byChoice(map) { return function (i) { return map[i] ? [map[i]] : ['slip']; }; }
   function calc(list) { return list.slice(1).reduce(function (acc, x, i, arr) { return i % 2 ? acc : arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '×' ? acc * arr[i + 1] : acc - arr[i + 1]; }, list[0]); }
@@ -40,7 +41,7 @@
     return function (st) {
       if (!st || !st.values || !st.pics) return ['slip'];
       var cs = keys(data).filter(function (c) { return data[c]; });
-      if (cs.every(function (c) { return st.pics[c] === data[c]; }) && key !== 1) return ['ignore-key'];
+      if (key !== 1 && cs.every(function (c) { return st.pics[c] === Math.min(data[c], st.max); })) return ['ignore-key'];
       var off = cs.filter(function (c) { return st.values[c] !== data[c]; });
       if (off.length && off.every(function (c) { return data[c] % key && Math.abs(st.values[c] - data[c]) === key / 2; })) return ['half-pic'];
       return ['slip'];
@@ -83,19 +84,19 @@
     if (pics % 1 === 0 || pics < 1.5) throw new Error('picRead needs a half picture: ' + title);
     var vals = [ans, ig, hw], tags = [null, 'ignore-key', 'half-pic'], ch = [], map = {}, at = 0;
     for (var i = 0; i < 3; i++) { var f = (i + rot) % 3; ch.push(String(vals[f])); if (tags[f]) map[i] = tags[f]; else at = i; }
-    return mix({ group: 'picture', dim: 'procedure', claim: 'read-picture', kind: 'choose', fig: still(pg(title, given, key)), say: T(cap), choices: ch, ans: at,
+    return mix({ group: 'picture', dim: 'procedure', claim: 'read-picture', kind: 'choose', fig: still(pg(title, given, key)), say: sayOf(cap), choices: ch, ans: at,
       data: { n: ans, wrongN: ig }, detect: byChoice(map) }, extra);
   }
   // read one row of a picture graph on the dials
   function picDial(title, given, key, ask, cap, extra) {
     var pics = given[ask] / key, ans = calc([pics, '×', key]);
-    return mix({ group: 'picture', dim: 'procedure', claim: 'read-picture', kind: 'dial', fig: still(pg(title, given, key)), ans: ans, data: { calc: [pics, '×', key] }, dial: { places: ['t', 'o'] }, say: T(cap),
+    return mix({ group: 'picture', dim: 'procedure', claim: 'read-picture', kind: 'dial', fig: still(pg(title, given, key)), ans: ans, data: { calc: [pics, '×', key] }, dial: { places: ['t', 'o'] }, say: sayOf(cap),
       detect: function (v) { if (v === Math.ceil(pics) || v === Math.floor(pics)) return ['ignore-key']; if (v === Math.ceil(pics) * key || v === Math.floor(pics) * key) return pics % 1 ? ['half-pic'] : ['slip']; return ['slip']; } }, extra);
   }
   // read one bar (dial)
   function barRead(title, given, scale, ask, cap, extra) {
     var v0 = given[ask], below = Math.floor(v0 / scale) * scale, above = below + scale;
-    return mix({ group: 'bar', dim: 'procedure', claim: 'read-bar', kind: 'dial', fig: still(bg(title, given, scale)), ans: v0, data: { value: v0 }, dial: { places: ['t', 'o'] }, say: T(cap),
+    return mix({ group: 'bar', dim: 'procedure', claim: 'read-bar', kind: 'dial', fig: still(bg(title, given, scale)), ans: v0, data: { value: v0 }, dial: { places: ['t', 'o'] }, say: sayOf(cap),
       detect: function (v) {
         if (v0 % scale && (v === below || v === above)) return ['between-lines'];
         if (scale > 1 && (v === Math.floor(v0 / scale) || v === Math.ceil(v0 / scale))) return ['ignore-key'];
@@ -106,8 +107,8 @@
   // how many more / fewer (dial) from a still graph; a and b are the two categories
   function compare(cfg, a, b, cap, extra) {
     var A = cfg.given[a], B = cfg.given[b], ans = Math.abs(A - B), key = cfg.key || cfg.scale || 1;
-    var picDiff = cfg.type === 'picture' ? Math.abs(Math.ceil(A / key) - Math.ceil(B / key)) : Math.abs(Math.ceil(A / key) - Math.ceil(B / key));
-    return mix({ group: 'compare', dim: 'concept', claim: 'compare', kind: 'dial', fig: still(cfg), ans: ans, data: { calc: [Math.max(A, B), '-', Math.min(A, B)] }, dial: { places: ['t', 'o'] }, say: T(cap),
+    var picDiff = Math.abs(Math.ceil(A / key) - Math.ceil(B / key));  // pictures or grid squares counted as 1 each
+    return mix({ group: 'compare', dim: 'concept', claim: 'compare', kind: 'dial', fig: still(cfg), ans: ans, data: { calc: [Math.max(A, B), '-', Math.min(A, B)] }, dial: { places: ['t', 'o'] }, say: sayOf(cap),
       detect: function (v) {
         if (v === A + B) return ['add-for-more'];
         if (v === A || v === B) return ['one-total'];
@@ -118,13 +119,13 @@
   }
   function makePic(title, data, key, cap, extra) {
     return mix({ group: 'make', dim: 'procedure', claim: 'make', kind: 'tool', tool: 'graph', cfg: { type: 'picture', title: title, categories: keys(data), data: data, key: key, icon: KID, table: 'tally', readout: 'toggle' },
-      check: function (st) { return !!st && st.matches === true; }, example: { values: data }, detect: detMakePic(data, key), diag: diagPic(data, key), say: T(cap) }, extra);
+      check: function (st) { return !!st && st.matches === true; }, example: { values: data }, detect: detMakePic(data, key), diag: diagPic(data, key), say: sayOf(cap) }, extra);
   }
   function makeBar(title, data, scale, cap, extra) {
     return mix({ group: 'make', dim: 'procedure', claim: 'make', kind: 'tool', tool: 'graph', cfg: { type: 'bar', title: title, categories: keys(data), data: data, scale: scale, table: 'number', readout: 'toggle' },
-      check: function (st) { return !!st && st.matches === true; }, example: { values: data }, detect: detMakeBar(data, scale), diag: diagBar(data, scale), say: T(cap) }, extra);
+      check: function (st) { return !!st && st.matches === true; }, example: { values: data }, detect: detMakeBar(data, scale), diag: diagBar(data, scale), say: sayOf(cap) }, extra);
   }
-  function pick(group, claim, cap, choices, ans, map, extra) { return mix({ group: group, dim: 'concept', claim: claim, kind: 'choose', say: T(cap), choices: choices, ans: ans, detect: byChoice(map) }, extra); }
+  function pick(group, claim, cap, choices, ans, map, extra) { return mix({ group: group, dim: 'concept', claim: claim, kind: 'choose', say: sayOf(cap), choices: choices, ans: ans, detect: byChoice(map) }, extra); }
 
   /* ---------- data ---------- */
   var G_CHALLENGE_A = pg('Class A', { Bus: 6, Car: 4 }, 1), G_CHALLENGE_B = pg('Class B', { Bus: 6, Car: 4 }, 2);
@@ -151,8 +152,8 @@
     probes: {
       'ignore-key': { confirm: [0],
         screen: { kind: 'choose', fig: still(pg(SCHOOL, { Bus: 8, Car: 6 }, 2)), say: T('Quick question. ~ Look at the key. ~ What does one picture stand for?'), choices: ['1 child', '2 children', '8 children'], ans: 1 } },
-      // a right answer here (1) means the student knows the half; "2" or "half a child" counts the half as a whole picture or as nothing
-      'half-pic': { confirm: [1, 2], alt: { 2: 'ignore-key' },
+      // "2 children" counts the half as a whole picture; "half a child" reads the picture without the key
+      'half-pic': { confirm: [1], alt: { 2: 'ignore-key' },
         screen: { kind: 'choose', fig: still(pg(SCHOOL, { Bus: 7, Car: 4 }, 2)), say: T('Quick question. ~ Each picture is 2 children. ~ How many does half a picture stand for?'), choices: ['1 child', '2 children', 'Half a child'], ans: 0 } },
       'between-lines': { confirm: [0, 2],
         screen: { kind: 'choose', fig: still(bg(FRUIT, { Dates: 7, Apples: 4 }, 2)), say: T('Quick question. ~ The dates bar stops halfway between 6 and 8. ~ What number is that?'), choices: ['6', '7', '8'], ans: 1 } },
@@ -224,11 +225,11 @@
         { kind: 'choose', predict: true, fig: still(G_KEY2), say: T('Here, ~ each picture stands for 2 children. ~ The bus row has 4 pictures. ~~ How many children come by bus?'),
           choices: ['4', '6', '8'], after: T('Let\'s count by twos.') },
         { kind: 'talk', fig: still(Object.assign({}, G_KEY2, { readout: 'live' })), say: T('Count by twos: ~ 2, 4, 6, 8. ~ 8 children! ~ Half a picture is half of 2: ~ 1 child.') },
-        makePic(SCHOOL, { Bus: 8, Car: 5, Walk: 6, Metro: 3 }, 2, 'Now you make it. ~ Each picture is 2. ~ Use ½ for an odd number.',
+        makePic(SCHOOL, { Bus: 8, Car: 5, Walk: 6, Metro: 3 }, 2, T('Now you make it. ~ Each picture is 2. ~ Use the ½ button for an odd number.', 'Now you make it. ~ Each picture is 2. ~ Use the half button for an odd number.'),
           { group: undefined, dim: undefined, detect: undefined, ev: 'visual', cfg: { type: 'picture', title: SCHOOL, categories: ['Bus', 'Car', 'Walk', 'Metro'], data: { Bus: 8, Car: 5, Walk: 6, Metro: 3 }, key: 2, icon: KID, table: 'tally', readout: 'live' },
             done: T('5 is 2 pictures and a half. ~ 3 is 1 picture and a half.', '5 is 2 pictures and a half. ~ 3 is 1 picture and a half.') }),
         { kind: 'choose', ev: 'visual', claim: 'read-picture', say: T('Always, sometimes or never? ~ One picture stands for 1.'), choices: ['Always', 'Sometimes', 'Never'], ans: 1,
-          hint: T('Think of the bus graph.'), right: T('Sometimes! ~ The key tells you.') }
+          hint: T('Think of the bus graph.'), right: T('Sometimes! ~ The key tells you.'), note: 'One picture stands for [what the key says|always 1|one thing].' }
       ] },
       { key: 'notes', ev: 'visual', screens: [
         makeBar(FRUIT, { Dates: 9, Apples: 6, Bananas: 3, Oranges: 8 }, 2, 'The lines count by 2. ~ Make the bars match the table.',
@@ -259,7 +260,7 @@
         { group: 'decide', dim: 'concept', claim: 'scale', screens: [
           { kind: 'choose', ev: 'guided', say: T('Three classes read 35, 20 and 40 books. ~ Which scale fits best?'),
             choices: [{ t: 'Count by 1', say: T('That needs 40 lines! ~ Too many to read.') }, { t: 'Count by 5' }, { t: 'Count by 100', say: T('Then every bar is tiny. ~ Try a smaller count.') }], ans: 1, right: T('Yes! ~ 5s reach 40 in 8 lines.') },
-          { kind: 'tool', tool: 'graph', ev: 'guided', claim: 'scale', cfg: { type: 'bar', title: 'Books read this term', categories: ['Class A', 'Class B', 'Class C'], data: { 'Class A': 35, 'Class B': 20, 'Class C': 40 }, scaleChoice: [1, 2, 5, 10], scale: 1, table: 'number' },
+          { kind: 'tool', tool: 'graph', ev: 'guided', claim: 'scale', cfg: { type: 'bar', title: 'Books read this term', categories: ['Class A', 'Class B', 'Class C'], data: { 'Class A': 35, 'Class B': 20, 'Class C': 40 }, scaleChoice: [1, 2, 5, 10], scale: 1, max: 40, table: 'number' },
             check: function (st) { return !!st && st.matches === true && st.scale >= 5; }, example: { scale: 5, values: { 'Class A': 35, 'Class B': 20, 'Class C': 40 } },
             diag: function (st) { return st && st.scale < 5 ? T('Choose a bigger count-by first.') : T('Check each bar against the table.'); },
             say: T('Choose the count-by, ~ then make the bars.'), done: T('Count by 5, ~ and every bar fits.') }
@@ -311,11 +312,11 @@
         (function () { var g = pg('Books read at a school in Nairobi', { 'Grade 2': 25, 'Grade 3': 40, 'Grade 4': 15 }, 10, { icon: 'book' });
           return { group: 'total', claim: 'apply', dim: 'concept', kind: 'dial', fig: still(g), ans: calc([25, '+', 40, '+', 15]), data: { calc: [25, '+', 40, '+', 15] }, dial: { places: ['t', 'o'] },
             say: T('A school in Nairobi made this graph. ~ Each book stands for 10. ~~ How many books did the 3 grades read in all?'),
-            detect: function (v) { if (v === 8 || v === 9) return ['ignore-key']; if (v === 40) return ['one-total']; return Math.abs(v - 80) === 5 ? ['half-pic'] : ['count-error']; } }; })(),
+            detect: function (v) { if (v === 8 || v === 9) return ['ignore-key']; if (v === 40) return ['one-total']; if (v === 90 || v === 70) return ['half-pic']; return ['count-error']; } }; })(),
         (function () { var g = bg('Rainy days in Seoul', { Jun: 7, Jul: 15, Aug: 12 }, 2);
           return { group: 'total', claim: 'apply', dim: 'concept', kind: 'dial', fig: still(g), ans: calc([7, '+', 15, '+', 12]), data: { calc: [7, '+', 15, '+', 12] }, dial: { places: ['t', 'o'] },
             say: T('This graph shows rainy days in Seoul. ~~ How many rainy days were there ~ in the 3 months altogether?'),
-            detect: function (v) { if (v === 6 + 14 + 12 || v === 8 + 16 + 12) return ['between-lines']; if (v === 15) return ['one-total']; return ['count-error']; } }; })(),
+            detect: function (v) { if (v === 6 + 14 + 12 || v === 8 + 16 + 12) return ['between-lines']; if (v === 17) return ['ignore-key']; if (v === 15) return ['one-total']; return ['count-error']; } }; })(),
         pick('fit', 'scale', 'Ji-woo asked 40 children in Seoul ~ about their pets: ~ 18 cats, 12 fish, 10 birds. ~~ Which key fits best for a picture graph?', ['Each picture = 2', 'Each picture = 5', 'Each picture = 10'], 0, {},
           { fig: { html: '<div class="pv-shop"><div><span class="pv-ico">🐈</span><b>18</b><small>cats</small></div><div><span class="pv-ico">🐟</span><b>12</b><small>fish</small></div><div><span class="pv-ico">🐦</span><b>10</b><small>birds</small></div></div>' } }),
         pick('fit', 'scale', 'A class in Riyadh counted cars at the gate: ~ 120, 90 and 150. ~~ Which scale fits best for a bar graph?', ['Count by 1', 'Count by 10', 'Count by 100'], 1, {},
