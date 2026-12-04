@@ -178,7 +178,7 @@
   function microMissing() {
     return { group: 'missing', dim: 'concept', support: true, micro: true, microFor: [], screens: [
       { kind: 'talk', fig: { html: col(457, 268, '+', { boxA: 't', carry: { t: '1', h: '1' }, ans: '725' }) }, say: T('Work one column at a time. ~ Ones: 7 + 8 = 15, ~ so a little 1 goes above the tens. ~ Tens: ~ the missing digit + 6 + 1 makes 12. ~ So it is 5.') },
-      missQ(386, 257, 'bO', { group: null, claim: null, detect: null, say: T('Ones first. ~ 6 + the missing digit ends in 3. ~ What is the missing digit?') })
+      missQ(386, 257, 'bO', { detect: undefined, say: T('Ones first. ~ 6 + the missing digit ends in 3. ~ What is the missing digit?') })
     ] };
   }
 

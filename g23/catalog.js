@@ -27,4 +27,9 @@ window.G23_BUILT = [
   { id: 'fr-unit', after: ['fr-shares'], title: 'Unit fractions build fractions', strand: 'Fractions', grade: '3', standard: '3.NF.1', icon: '🍰', next: 'fr-line' },
   { id: 'fr-line', after: ['fr-unit'], title: 'Fractions live on the number line', strand: 'Fractions', grade: '3', standard: '3.NF.2', icon: '📍', next: 'fr-equiv' },
   { id: 'fr-equiv', after: ['fr-line'], title: 'Same amount, different names', strand: 'Fractions', grade: '3', standard: '3.NF.3', icon: '🟰', next: 'fr-compare' },
-  { id: 'fr-compare', after: ['fr-equiv'], title: 'Comparing fractions', strand: 'Fractions', grade: '3', standard: '3.NF.3d', icon: '🍕' }];
+  { id: 'fr-compare', after: ['fr-equiv'], title: 'Comparing fractions', strand: 'Fractions', grade: '3', standard: '3.NF.3d', icon: '🍕' },
+  { id: 'as-facts20', title: 'Make ten, doubles and fact partners', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.2', icon: '➕', next: 'pv-odd-even' },
+  { id: 'pv-odd-even', after: ['as-facts20'], title: 'Partners and leftovers: odd and even', strand: 'Place value', grade: '2', standard: '2.OA.3', icon: '👟', next: 'add-2d' },
+  { id: 'as-many', after: ['add-2d'], title: 'Adding a list of numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.6', icon: '📚', next: 'as-models1000' },
+  { id: 'as-models1000', after: ['add-2d', 'pv-bundle'], title: 'Regrouping within 1000 with models', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.7', icon: '🧱', next: 'as-algorithm' },
+  { id: 'as-algorithm', after: ['as-models1000'], title: 'Fast and accurate: the column method', strand: 'Addition and subtraction', grade: '3', standard: '3.NBT.2', icon: '🧾', next: 'sub-1000' }];
