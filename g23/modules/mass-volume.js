@@ -9,15 +9,27 @@
   var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
   function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
-  function detectScale(v, tick) { return function (x) { if (x * tick === v || x === v / tick) return ['scale-reading']; if (Math.abs(x - v) === tick) return ['slip']; return ['scale-reading']; }; }
+  // a misread scale: counting every small mark as 1 (from 0, or on from the last number), or reading the numbered marks
+  // as 1 each (or each small mark as a whole numbered step); one mark out is a slip; anything else has no clear pattern yet
+  function detectScale(v, tick, label) {
+    label = label || tick;
+    var lo = Math.floor(v / label) * label, marks = [];
+    if (tick > 1) marks.push(v / tick, lo + (v - lo) / tick);
+    if (label !== tick) marks.push(v / label, v * label / tick);
+    return function (x) {
+      if (x !== v && Math.abs(x - v) !== tick && marks.indexOf(x) >= 0) return ['scale-reading'];
+      if (Math.abs(x - v) === tick) return ['slip'];
+      return ['count-error'];
+    };
+  }
   function scaleItem(kg, max, tick, label, icon, name, support) {
-    var it = { group: 'scale', dim: 'procedure', claim: 'read-mass', kind: 'dial', ans: kg, data: { value: kg }, dial: { places: ['t', 'o'] }, fig: { scale: [kg, max, tick, label, icon] }, detect: detectScale(kg, tick),
+    var it = { group: 'scale', dim: 'procedure', claim: 'read-mass', kind: 'dial', ans: kg, data: { value: kg }, dial: { places: ['t', 'o'] }, fig: { scale: [kg, max, tick, label, icon] }, detect: detectScale(kg, tick, label),
       say: tick === 1 ? S('How many kilograms does the ' + name + ' weigh? ~ Read the scale.') : S('How many kilograms does the ' + name + ' weigh? ~ Look carefully: ~ each small mark is ' + tick + ' kilograms.', 'How many kilograms does the ' + name + ' weigh? ~ Look carefully: ~ each small mark is ' + words(tick) + ' kilograms.') };
     if (support) { it.support = true; it.say = S('Let\'s count the marks together. ~ Start at 0 and count by ' + tick + 's to the needle. ~ How many kilograms?', 'Let\'s count the marks together. ~ Start at zero and count by ' + words(tick) + 's to the needle. ~ How many kilograms?'); }
     return it;
   }
   function jugItem(l, cap, tick, label, support) {
-    var it = { group: 'jug', dim: 'procedure', claim: 'read-volume', kind: 'dial', ans: l, data: { value: l }, dial: { places: ['t', 'o'] }, fig: { jug: [l, cap, tick, label] }, detect: detectScale(l, tick),
+    var it = { group: 'jug', dim: 'procedure', claim: 'read-volume', kind: 'dial', ans: l, data: { value: l }, dial: { places: ['t', 'o'] }, fig: { jug: [l, cap, tick, label] }, detect: detectScale(l, tick, label),
       say: label === tick ? S('How many litres of water are in the jug?') : S('How many litres of water are in the jug? ~ Not every mark has a number.') };
     if (support) { it.support = true; it.say = S('Let\'s read it together. ~ Find the top of the water, ~ then count the marks up from the bottom. ~ How many litres?'); }
     return it;
@@ -74,7 +86,7 @@
       'balance-direction': { label: 'Reads a balance the wrong way round', warmup: 'heavier' },
       'unit-sense': { label: 'Estimates in kg or litres are far from real objects', warmup: 'benchmarks' },
       'op-confusion': { label: 'Adds instead of subtracting (or the reverse)', warmup: 'op' },
-      'count-error': { label: 'Calculation errors, no clear pattern yet' }
+      'count-error': { label: 'Reading or calculation errors, no clear pattern yet' }
     },
     probes: {
       'scale-reading': { confirm: [0],
@@ -133,7 +145,7 @@
         { kind: 'tool', tool: 'balance', claim: 'measure-mass', cfg: { left: { name: 'bag of rice', icon: '🍚', kg: 6 }, weights: [1, 2, 5] }, data: { value: 6 }, check: function (st) { return st.balanced; }, example: { total: 6 },
           diag: function (st) { return st.right > st.left ? S('Too heavy: ~ the weights side went down.') : S('Not heavy enough yet.'); },
           say: S('Now you have 1, 2 and 5 kilogram weights. ~ Balance the bag of rice.', 'Now you have one, two and five kilogram weights. ~ Balance the bag of rice.'), done: S('Balanced! ~ The rice weighs 6 kilograms.', 'Balanced! ~ The rice weighs six kilograms.'), note: 'On a balance, the [lower|higher] side is heavier.' },
-        { kind: 'dial', claim: 'read-mass', fig: { scale: [14, 20, 2, 10, '🎒'] }, ans: 14, data: { value: 14 }, dial: { places: ['t', 'o'] }, detect: detectScale(14, 2),
+        { kind: 'dial', claim: 'read-mass', fig: { scale: [14, 20, 2, 10, '🎒'] }, ans: 14, data: { value: 14 }, dial: { places: ['t', 'o'] }, detect: detectScale(14, 2, 10),
           say: S('Read this scale. ~ The numbers go 0, 10, 20. ~ How much is each small mark worth? ~ How heavy is the bag?', 'Read this scale. ~ The numbers go zero, ten, twenty. ~ How much is each small mark worth? ~ How heavy is the bag?'), done: S('14 kilograms! ~ Each small mark is 2 kilograms.', 'Fourteen kilograms! ~ Each small mark is two kilograms.'), note: 'Before reading a scale, find out what each [mark|number|needle] is worth.' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },

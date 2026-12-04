@@ -48,7 +48,7 @@
   // rotate choices so the right one (list[0]) lands at position k; at(j) is where list[j] ended up
   function cyc(list, k) { var n = list.length, out = []; for (var i = 0; i < n; i++) out.push(list[(i - k + n * 3) % n]); return { choices: out, ans: k % n, at: function (j) { return (k + j) % n; } }; }
   function ok(st) { return st && typeof st.total === 'number'; }
-  function near(a, b) { return Math.abs(a - b) <= 10; }
+  function near(a, b, allow) { return Math.abs(a - b) <= 10 || !!allow && allow.some(function (d) { return Math.abs(a - b) === V[d]; }); } // within 10, or one allowed coin off (SAR tasks without small coins)
 
   /* ---------- count a collection (count mode: tap each piece, type the amount) ---------- */
   function detectCount(items) {
@@ -73,7 +73,7 @@
     return it;
   }
   /* ---------- make an amount (any way, or with the fewest pieces) ---------- */
-  function detectMake(cur, target) {
+  function detectMake(cur, target, allow) {
     return function (st) {
       if (!ok(st)) return ['count-error'];
       if (st.total === target && st.fewest === false) return ['not-fewest'];
@@ -81,32 +81,32 @@
       if (st.items && swapped(st.items) === target && st.total !== target) return ['bigger-more'];
       if (st.items && halalasAsRiyals(st.items) === target && st.total !== target) return ['mixes-units'];
       if (cur === 'SAR' && st.total === asTenths(target)) return ['mixes-units'];
-      return st.total && near(st.total, target) ? ['slip'] : ['count-error'];
+      return st.total && near(st.total, target, allow) ? ['slip'] : ['count-error'];
     };
   }
   function makeItem(cur, allow, target, fewest, support) {
     var it = { group: 'make', dim: 'procedure', claim: fewest ? 'fewest' : 'make', kind: 'tool', tool: 'money', data: { value: target },
       cfg: { currency: cur, allow: allow, target: target, readout: support ? 'live' : 'toggle' },
       check: fewest ? function (st) { return st.total === target && st.fewest; } : function (st) { return st.total === target; },
-      example: { total: target }, detect: detectMake(cur, target),
+      example: { total: target }, detect: detectMake(cur, target, allow),
       say: fewest ? T('Make ' + amt(cur, target) + ' ~ with the fewest coins you can.') : T('Make ' + amt(cur, target) + '.') };
     if (fewest) it.diag = function (st) { return st.total === target ? L.fewer : L.notYet; };
     if (support) { it.support = true; it.say = fewest ? T('Start with the biggest coin that fits. ~ Make ' + amt(cur, target) + ' with the fewest coins.') : T('Watch the total as you go. ~ Make ' + amt(cur, target) + '.'); }
     return it;
   }
   /* ---------- make change: price and paid; the change goes in the tray ---------- */
-  function detectChange(price, paid) {
+  function detectChange(price, paid, allow) {
     return function (st) {
       if (!ok(st)) return ['count-error'];
       if (st.total === paid + price) return ['adds-for-change'];
-      return st.total && near(st.total, paid - price) ? ['slip'] : ['count-error'];
+      return st.total && near(st.total, paid - price, allow) ? ['slip'] : ['count-error'];
     };
   }
   function changeItem(cur, allow, price, paid, thing, support) {
     var ch = paid - price;
     var it = { group: 'change', dim: 'procedure', claim: 'change', kind: 'tool', tool: 'money', data: { value: ch, price: price, paid: paid },
       cfg: { currency: cur, allow: allow, price: price, paid: paid, readout: support ? 'live' : 'hidden' },
-      check: function (st) { return st.total === paid - price; }, example: { total: ch }, detect: detectChange(price, paid),
+      check: function (st) { return st.total === paid - price; }, example: { total: ch }, detect: detectChange(price, paid, allow),
       diag: function (st) { return st.total > paid - price ? L.tooMuch : L.notYet; },
       say: T(thing + ' costs ' + amt(cur, price) + '. ~ You pay ' + amt(cur, paid) + '. ~~ Put your change in the tray.') };
     if (support) { it.support = true; it.say = T('Count up from ' + amt(cur, price) + ' to ' + amt(cur, paid) + '. ~ Put the change in the tray.'); }
@@ -345,7 +345,7 @@
         countItem('USD', ['c25', 'c10', 'c1', 'c10', 'c5', 'c1'], { notation: 'cents' }), countItem('USD', ['c10', 'c10', 'c5', 'c10', 'c1', 'c1'], { notation: 'cents', labels: false }),
         countItem('USD', ['b1', 'c25', 'c10', 'c25', 'c5', 'c5']),
         countItem('SAR', ['h50', 'r1', 'n5', 'r1'], null, true),
-        { group: 'count', dim: 'concept', support: true, micro: true, microFor: ['counts-pieces', 'count-error'], screens: [
+        { group: 'count', dim: 'concept', support: true, micro: true, microFor: ['counts-pieces'], screens: [
           { kind: 'talk', fig: { html: pair(['h10', 'h10', 'h10', 'h10', 'h10'], '5 coins', ['r1'], '1 coin') }, say: T('5 coins ~ or 1 coin? ~ Five 10-halala coins make 50 halalas. ~ The 1-riyal coin is 100 halalas. ~ Count the value, ~ not the pieces.') },
           Object.assign(countItem('SAR', ['n5', 'r2', 'h50', 'h10', 'h10']), { group: null, say: T('Count on from the biggest: ~ 5 riyals, ~ 7 riyals, ~ then the halalas.'), done: T('7 riyals 70 halalas. ~ You counted the value of each piece.') })
         ] },

@@ -266,7 +266,7 @@
         howItem('Sports day:', at(8, 45, 'am'), at(10, 20, 'am'), 1),
         howItem('The museum visit:', at(10, 50, 'am'), at(11, 25, 'am'), 2),
         howItem('Art club:', at(1, 45, 'pm'), at(2, 30, 'pm'), 0, { extra: { support: true, fig: { tool: 'clock', cfg: { mode: 'elapsed', ampm: true, start: cfgT(at(1, 45, 'pm')), end: cfgT(at(2, 30, 'pm')), still: true } }, say: Q('Art club: ~ 1:45 to 2:30. ~ Use the time line. ~ How long is that?') } }),
-        { group: 'howlong', dim: 'concept', support: true, micro: true, microFor: ['base-ten-time', 'cross-hour'], screens: [
+        { group: 'howlong', dim: 'concept', support: true, micro: true, microFor: ['base-ten-time'], screens: [
           { kind: 'talk', fig: { tool: 'clock', cfg: { mode: 'elapsed', ampm: true, start: cfgT(TRIP[0]), end: cfgT(TRIP[1]), still: true } }, say: Q('An hour has 60 minutes, ~ not 100. ~ So we jump instead of subtracting: ~ 20 minutes to 10:00, ~ 1 hour to 11:00, ~ then 15 minutes.') },
           bare(jumpItem('Now you:', at(10, 45, 'am'), at(12, 10, 'pm'), 5, { readout: 'show', total: 'show', say: Q('Now you. ~ 10:45 to 12:10. ~ Jump to 11:00 first.') }))
         ] },
@@ -293,7 +293,7 @@
         endItem('Friday: the family leaves for Grandma\'s at 4:40 p.m. ~ The drive is 45 minutes. ~ Set the clock to when they arrive.', at(4, 40, 'pm'), 45),
         endItem('The bus leaves school at 2:35 p.m. ~ The ride is 40 minutes. ~ Set the clock to when it arrives.', at(2, 35, 'pm'), 40),
         endItem('Swimming starts at 9:45 a.m. ~ It lasts 30 minutes. ~ Set the clock to when it ends. ~ The time shows as you move.', at(9, 45, 'am'), 30, { support: true, readout: 'show' }),
-        { group: 'endtime', dim: 'procedure', support: true, micro: true, microFor: [], screens: [
+        { group: 'endtime', dim: 'procedure', support: true, micro: true, microFor: ['cross-hour', 'ampm'], screens: [
           { kind: 'talk', fig: rd(11, 50, { labels: 'show' }), say: Q('11:50 and 10 minutes more is 12:00, ~ not 11:60. ~ When the minutes reach 60, ~ the hour goes up by one.') },
           bare(endItem('Now you. ~ Start at 11:50. ~ Move on 25 minutes.', at(11, 50, 'am'), 25, { readout: 'show' }))
         ] },

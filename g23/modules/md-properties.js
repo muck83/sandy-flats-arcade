@@ -77,7 +77,7 @@
   function oneQ(a, b, k) {
     var n = a === 1 ? b : a, base = [String(n), String(n + 1), '1'], ch = rot(base, k);
     return { group: 'zero', dim: 'concept', claim: 'zero-one', kind: 'choose', say: Q('What is ' + X(a, b) + '?'), choices: ch, ans: ch.indexOf(String(n)),
-      detect: function () { return ['zero-one']; } };
+      detect: function (i) { return ch[i] === base[1] ? ['adds'] : ['zero-one']; } };  // n + 1 is adding the 1; "1" is the times-1 rule muddled
   }
   function missing(a, b, p, say, spoken, fig) {
     return { group: 'missing', claim: 'apply', kind: 'dial', ans: a * (b - p), data: { calc: rep(a, b - p) }, dial: { places: ['h', 't', 'o'] }, fig: { html: fig }, say: Q(say, spoken),

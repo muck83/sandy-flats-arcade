@@ -285,7 +285,7 @@
           { kind: 'talk', fig: { html: box(F({ w: 5, h: 4, cells: cellsOf(SH.r54).map(function (c) { return [c[0], c[1], c[0] > 0 && c[0] < 4 && c[1] > 0 && c[1] < 3 ? 'b' : 'a']; }), poly: SH.r54 })) }, say: Q('Area counts every square: ~ the edge squares ~ and the inside squares too. ~ ' + edgeCount(SH.r54) + ' on the edge, ~ ' + (shoelace(SH.r54) - edgeCount(SH.r54)) + ' inside: ~ ' + shoelace(SH.r54) + '.') },
           Object.assign(scr(countQ(SH.r64, 'carpet')), { say: Q('Now you count. ~ Edge and inside. ~ What is the area?'), done: Q(shoelace(SH.r64) + ' squares! ~ Every square counts.') })
         ] },
-        { group: 'count', dim: 'procedure', support: true, micro: true, microFor: ['adds-sides', 'count-error'], screens: [
+        { group: 'count', dim: 'procedure', support: true, micro: true, microFor: ['adds-sides'], screens: [
           { kind: 'talk', fig: { html: box(F({ w: 5, h: 3, cells: cellsOf(SH.r53).map(function (c) { return [c[0], c[1], c[1] % 2 ? 'b' : 'a']; }), poly: SH.r53 })) }, say: Q('3 rows of 5 is not 3 + 5. ~ Count every square, ~ row by row: ~ 5, 10, 15.') },
           Object.assign(scr(countQ(SH.r73, 'tray')), { say: Q('3 rows of 7. ~ Count row by row. ~ What is the area?'), done: Q(shoelace(SH.r73) + '! ~ 7, 14, 21.') })
         ] },

@@ -284,7 +284,7 @@
       { key: 'own', ev: 'independent', adaptive: true, groups: ['rect', 'around', 'recti', 'unknown', 'compare'], bank: [
         rectQ(6, 2, 'garden', 0), rectQ(7, 4, 'classroom carpet', 1), rectQ(5, 3, 'majlis rug', 2), rectQ(8, 3, 'date-farm plot', 1), rectQ(9, 2, 'poster', 0),
         Object.assign(rectQ(5, 2, 'rug', 2), { support: true, fig: { html: rectFig(5, 2, { all: true }) }, say: Q('Let\'s label every side. ~ Opposite sides are equal. ~ How long is the fence around the rug?') }),
-        { group: 'rect', dim: 'procedure', support: true, micro: true, microFor: ['two-sides', 'count-error'], screens: [
+        { group: 'rect', dim: 'procedure', support: true, micro: true, microFor: ['two-sides'], screens: [
           { kind: 'talk', fig: { html: rectFig(6, 2, { all: true }) }, say: Q('A rectangle has 4 sides. ~ Opposite sides are equal. ~ 6 + 2 + 6 + 2 = ' + 2 * (6 + 2) + ' m.') },
           scr(rectDial(7, 3, 'Label the other two sides in your head. ~ What is the perimeter?'))
         ] },
@@ -304,13 +304,13 @@
         ] },
         rectiQ(SH.r3, USHOW, 'courtyard'), rectiQ(SH.r4, LSHOW, 'garden'), rectiQ(SH.r5, USHOW, 'stage'), rectiQ(SH.r6, LSHOW, 'playground'),
         Object.assign(rectiQ(SH.r1, [0, 1, 2, 3, 4, 5], 'courtyard'), { support: true, say: Q('Every side has a number here. ~ Add all 6 sides. ~ What is the perimeter?') }),
-        { group: 'recti', dim: 'procedure', support: true, micro: true, microFor: ['missing-sides', 'count-error'], screens: [
+        { group: 'recti', dim: 'procedure', support: true, micro: true, microFor: ['missing-sides'], screens: [
           { kind: 'talk', fig: { html: shapeFig(SH.r1, LSHOW, 1) }, say: Q('This shape has 6 sides, ~ but only 4 numbers. ~ The right side is ' + (5 - 3) + ' m: ~ 5 − 3. ~ Find every side, ~ then add them all.') },
           scr(rectiQ(SH.r4, LSHOW, 'garden'))
         ] },
         unkRect(20, 4, 'garden'), unkRect(18, 3, 'pool'), unkRect(24, 5, 'courtyard'), unkPoly(TRI, [6, 6, 5], 2, 'sail'), unkPoly(HOUSE, [4, 4, 5, 8, 5], 3, 'sign'),
         Object.assign(unkRect(14, 2, 'rug'), { support: true, fig: { html: rectFig(5, 2, { qw: true, all: false, text: 'Perimeter 14' + M }) }, say: Q('Let\'s take away the two short sides: ~ 14 − 2 − 2 = 10. ~ The two long sides share 10. ~ How long is each?') }),
-        { group: 'unknown', dim: 'procedure', support: true, micro: true, microFor: ['two-sides', 'missing-sides', 'count-error'], screens: [
+        { group: 'unknown', dim: 'procedure', support: true, micro: true, microFor: ['two-sides', 'missing-sides'], screens: [
           { kind: 'talk', fig: { html: rectFig(6, 4, { all: true }) }, say: Q('A rectangle has two long sides and two short sides. ~ Perimeter 20, ~ width 4. ~ 20 − 4 − 4 = 12. ~ Half of 12 is 6.') },
           scr(unkRect(16, 3, 'garden'))
         ] },

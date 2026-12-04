@@ -107,7 +107,8 @@
     var p = a * b;
     var it = { group: 'turn', dim: 'concept', claim: 'commute', kind: 'dial', ans: p, data: { calc: addCalc(a, b) }, dial: { places: ['t', 'o'] }, fig: { html: words2(a + ' × ' + b + ' = ' + p + ' &nbsp;·&nbsp; ' + b + ' × ' + a + ' = ?') },
       say: T(a + ' × ' + b + ' = ' + p + '. ~~ What is ' + b + ' × ' + a + '?'),
-      detect: function (v) { if (v === a + b) return ['times-as-plus']; return ['no-commute']; } };
+      // recounting the turned fact from scratch and landing one group off shows it was not trusted; other misses have no clear pattern
+      detect: function (v) { if (v === a + b) return ['times-as-plus']; if (v === p + a || v === p - a || v === p + b || v === p - b) return ['no-commute']; return Math.abs(v - p) === 1 ? ['slip'] : ['count-error']; } };
     if (support) { it.support = true; it.fig = { html: twoArrays(a, b) }; it.say = T('Here is ' + a + ' × ' + b + ', ~ and the same array turned. ~ ' + a + ' × ' + b + ' = ' + p + '. ~ What is ' + b + ' × ' + a + '?'); }
     return it;
   }
@@ -133,7 +134,7 @@
       { kind: 'dial', fig: { html: arr(a, b) }, ans: p, data: { calc: addCalc(b, a) }, dial: { places: ['t', 'o'] }, say: T(a + ' rows of ' + b + '. ~~ ' + a + ' × ' + b + ' = ?'),
         detect: function (v) { if (v === a + b) return ['times-as-plus']; return Math.abs(v - p) === a || Math.abs(v - p) === b ? ['slip'] : ['count-error']; } },
       { kind: 'dial', fig: { html: arr(a, b) }, ans: b, data: { total: p, per: a }, dial: { places: ['t', 'o'] }, say: T('Read the same array a second way, ~ as a division. ~~ ' + p + ' ÷ ' + a + ' = ?'),
-        detect: function (v) { if (v === p || v === p - a) return ['missing-factor']; if (v === a) return ['slip']; return ['family-one-way']; } }
+        detect: function (v) { if (v === p || v === p - a || v === p + a) return ['missing-factor']; if (v === a || Math.abs(v - b) === 1) return ['slip']; return ['count-error']; } }
     ] };
   }
   function flexPair(a, b, thing, k) { // find the number, then pick the pair of equations that both tell it
@@ -182,7 +183,7 @@
     ] };
   }
   function microTurn() {
-    return { group: 'turn', dim: 'concept', support: true, micro: true, microFor: ['no-commute'], screens: [
+    return { group: 'turn', dim: 'concept', support: true, micro: true, microFor: ['no-commute', 'times-as-plus'], screens: [
       { kind: 'talk', fig: { html: twoArrays(2, 5) }, say: T('2 rows of 5 ~ and 5 rows of 2. ~ It is the same array, turned. ~ Both are 10. ~ The order does not change the product.') },
       { kind: 'tool', tool: 'array', cfg: { rows: 2, cols: 5, readout: 'live' }, check: function (st) { return st.rows === 5 && st.cols === 2; }, example: { rows: 5, cols: 2 },
         say: T('Turn it: ~ make 5 rows of 2. ~ Watch the total.'), diag: function (st) { return st.rows !== 5 ? S('Make five rows.') : S('Two in each row.'); }, done: T('Still 10. ~ 2 × 5 = 5 × 2.') }

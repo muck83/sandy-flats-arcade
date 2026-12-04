@@ -318,7 +318,7 @@
         story('add', 'add-len', '+', 45, 38, 'Amara runs 45 m, ~ then 38 m more. ~~ How far does she run?', chips([['🏃', '45 m', ''], ['🏃', '38 m', 'more']])),
         story('add', 'add-len', '+', 54, 29, 'A table is 54 cm long. ~ Faisal pushes a 29 cm box next to it. ~~ How long are they together?', chips([['🪑', '54 cm', 'table'], ['📦', '29 cm', 'box']])),
         story('add', 'add-len', '+', 25, 30, 'Let\'s use the number line. ~ A rope is 25 m. ~ We add 30 m more. ~ Start at 25 ~ and jump 30.', nlFig({ lo: 0, hi: 60, step: 10, dots: [25] }), { support: true }),
-        { group: 'add', dim: 'concept', support: true, micro: true, microFor: ['count-error'], screens: [
+        { group: 'add', dim: 'concept', support: true, micro: true, microFor: [], screens: [
           { kind: 'talk', fig: nlFig({ lo: 30, hi: 80, step: 10, arcs: [[36, 46], [46, 56], [56, 63]] }), say: T('To add 36 + 27 on a number line, ~ start at 36. ~ Jump 10, ~ and 10 more: ~ 56. ~ Then jump 7: ~ 63.') },
           story(null, 'add-len', '+', 42, 25, 'Now you. ~ A ribbon is 42 cm. ~ Add 25 cm more. ~ Jump the tens, ~ then the ones.', null, { group: undefined, dim: undefined, detect: undefined, done: T('67 cm. ~ 42, 52, 62, then 67.') })
         ] },
