@@ -325,7 +325,7 @@
 
     // a measurement tool (balance, jug): explore toward a goal, or reach a state and check it
     tool: function (c) {
-      var sc = c.sc, w = G23Tools[sc.tool](Object.assign({}, sc.cfg)); c.tool = w; w.node.classList.add('g23-toolnode'); c.body.appendChild(w.node);
+      var sc = c.sc, f0 = fig(sc.fig), w = G23Tools[sc.tool](Object.assign({}, sc.cfg)); c.tool = w; w.node.classList.add('g23-toolnode'); if (f0) c.body.appendChild(f0); c.body.appendChild(w.node);
       if (sc.goal) { var done = false; w.onChange(function (st) { if (!done && sc.goal(st)) { done = true; record(c, true, { log: st.log }); ready(c, sc.goalSay, 'yes'); } }); return; }
       var chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
       chk.onclick = function () {

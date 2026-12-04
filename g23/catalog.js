@@ -21,4 +21,10 @@ window.G23_BUILT = [
   { id: 'me-money', after: ['add-2d', 'sub-1000'], title: 'Coins and bills', strand: 'Measurement', grade: '2', standard: '2.MD.8', icon: '🪙', next: 'me-financial' },
   { id: 'me-financial', after: ['me-money'], title: 'Earning, spending and saving', strand: 'Measurement', grade: '3', standard: 'Financial literacy (extension)', icon: '🫙' },
   { id: 'me-length', after: ['as-facts20'], title: 'Measuring length', strand: 'Measurement', grade: '2', standard: '2.MD.1', icon: '📏', next: 'me-length-stories' },
-  { id: 'me-length-stories', after: ['me-length', 'add-2d'], title: 'Length on the number line', strand: 'Measurement', grade: '2', standard: '2.MD.5', icon: '🎀', next: 'da-lineplots' }];
+  { id: 'me-length-stories', after: ['me-length', 'add-2d'], title: 'Length on the number line', strand: 'Measurement', grade: '2', standard: '2.MD.5', icon: '🎀', next: 'da-lineplots' },
+  { id: 'as-equal', after: ['add-2d', 'sub-1000'], title: 'The equal sign means balance', strand: 'Addition and subtraction', grade: '3', standard: '2.OA.1', icon: '⚖️', next: 'as-stories' },
+  { id: 'fr-shares', after: ['md-groups'], title: 'Fair shares', strand: 'Fractions', grade: '3', standard: '3.G.2', icon: '🫓', next: 'fr-unit' },
+  { id: 'fr-unit', after: ['fr-shares'], title: 'Unit fractions build fractions', strand: 'Fractions', grade: '3', standard: '3.NF.1', icon: '🍰', next: 'fr-line' },
+  { id: 'fr-line', after: ['fr-unit'], title: 'Fractions live on the number line', strand: 'Fractions', grade: '3', standard: '3.NF.2', icon: '📍', next: 'fr-equiv' },
+  { id: 'fr-equiv', after: ['fr-line'], title: 'Same amount, different names', strand: 'Fractions', grade: '3', standard: '3.NF.3', icon: '🟰', next: 'fr-compare' },
+  { id: 'fr-compare', after: ['fr-equiv'], title: 'Comparing fractions', strand: 'Fractions', grade: '3', standard: '3.NF.3d', icon: '🍕' }];

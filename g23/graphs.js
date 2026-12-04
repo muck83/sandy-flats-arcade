@@ -521,7 +521,7 @@
       minus.disabled = locked || !ed || now <= 0; plus.disabled = locked || !ed || now >= st.max;
       if (peekB) { peekB.textContent = shown ? '🙈 Hide numbers' : '👀 Show numbers'; peekB.setAttribute('aria-pressed', shown ? 'true' : 'false'); }
       chBtns.forEach(function (b) { var n = +b.getAttribute('data-n'); b.setAttribute('aria-pressed', n === (type === 'picture' ? key : scale) ? 'true' : 'false'); b.disabled = locked; });
-      foot.hidden = locked; root.classList.toggle('gr-locked', locked);
+      foot.hidden = locked || cfg.allow === false; root.classList.toggle('gr-locked', locked);
       if (chooser) chooser.classList.toggle('gr-off', locked);
       paintCards();
     }

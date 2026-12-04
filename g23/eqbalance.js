@@ -355,7 +355,7 @@
       var todo = hasBoxes() && !st.filled ? (usePad ? ' Type a number in the box.' : ' Put a card in the box.') : '';
       if (st.answers.length && st.answers.every(function (v) { return v != null; }) && st.ops.some(function (o) { return o == null; })) todo = ' Choose + or ' + MINUS + '.';
       if (signMode) { var s0 = sign ? '' : ' Choose =, < or > in the middle.'; if (!tiltOn) return (s0 || 'Change the sign if you need to.') + todo; }
-      if (!tiltOn) return st.filled ? 'Everything is filled in. Check when you are ready.' : todo.trim() || 'Fill in each pan.';
+      if (!tiltOn) return st.filled ? (hasBoxes() || st.placed.left.length || st.placed.right.length || !maxAdd ? 'Everything is filled in. Check when you are ready.' : 'Put cards on the pans.') : todo.trim() || 'Fill in each pan.';
       var w;
       if (st.balanced) w = 'Balanced! Both sides are the same amount' + (shown ? ': ' + lv + ' and ' + rv : '') + '.';
       else if (lv === rv) w = 'Level so far' + nums + ', but something is still empty.';
