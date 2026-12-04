@@ -176,7 +176,7 @@
       var n = Math.round(S.unit / S.step);
       for (var i = 0; i <= n; i++) {
         var v = r6(S.lo + i * S.step), end = i === 0 || i === n;
-        var t = el('div', { 'class': 'vl-tick' + (end ? ' vl-end' : ''), style: 'bottom:' + pct(v) });
+        var t = el('div', { 'class': 'vl-tick' + (end ? ' vl-end' : ''), style: 'bottom:' + pct(v), 'data-v': v });
         if (cfg.labels === 'all' && !end) t.appendChild(el('span', { 'class': 'vl-tl', text: String(v) }));
         ticks.appendChild(t);
       }
@@ -243,7 +243,6 @@
       P.q = el('p', { 'class': 'vl-q' }); panel.appendChild(P.q);
       var w = view();
       if (w === 'benchmarks') {
-        P.chipv = el('div', { 'class': 'vl-chip vl-chip-static', text: String(S.value) }); panel.appendChild(P.chipv);
         if (units && units.length > 1) {
           P.units = units.map(function (u) { return btn('vl-unit', [cap(uname(u, true))], function () { setUnit(u); }, 'Round to the nearest ' + uname(u)); });
           panel.appendChild(el('div', { 'class': 'vl-seg', role: 'group', 'aria-label': 'Nearest ten or hundred' }, P.units));
@@ -264,13 +263,13 @@
         wire(P.chip, function () { return canCard() ? 'card' : null; });
         panel.appendChild(P.chip);
         var fine = snap < Math.max(S.step, snap);
-        P.up = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▲' }), ' Up ' + snap], function () { nudgeCard(1, false); }, 'Move the card up ' + snap);
-        P.dn = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▼' }), ' Down ' + snap], function () { nudgeCard(-1, false); }, 'Move the card down ' + snap);
+        P.up = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), ' ' + snap], function () { nudgeCard(1, false); }, 'Move the card up ' + snap);
+        P.dn = btn('vl-arw', [el('span', { 'aria-hidden': 'true', text: '▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), ' ' + snap], function () { nudgeCard(-1, false); }, 'Move the card down ' + snap);
         var kids = [P.up, P.dn];
         if (fine) {
           var q = Math.max(S.step, snap);
-          P.up2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▲▲' }), ' Up ' + q], function () { nudgeCard(1, true); }, 'Move the card up ' + q);
-          P.dn2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▼▼' }), ' Down ' + q], function () { nudgeCard(-1, true); }, 'Move the card down ' + q);
+          P.up2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▲▲' }), el('span', { 'class': 'vl-w', text: ' Up' }), ' ' + q], function () { nudgeCard(1, true); }, 'Move the card up ' + q);
+          P.dn2 = btn('vl-arw vl-big', [el('span', { 'aria-hidden': 'true', text: '▼▼' }), el('span', { 'class': 'vl-w', text: ' Down' }), ' ' + q], function () { nudgeCard(-1, true); }, 'Move the card down ' + q);
           kids = [P.up2, P.up, P.dn, P.dn2];
         }
         panel.appendChild(el('div', { 'class': 'vl-stack' + (fine ? ' vl-grid' : ''), role: 'group', 'aria-label': 'Move the card' }, kids));
@@ -333,6 +332,7 @@
       root.classList.toggle('vl-picking', !still && S.stage === 'benchmarks');
       // flag
       flag.hidden = S.half == null || !benchOK;
+      [].forEach.call(ticks.children, function (t) { t.classList.toggle('vl-under', !flag.hidden && +t.getAttribute('data-v') === S.half); });
       if (!flag.hidden) { flag.style.bottom = pct(S.half); flag.querySelector('.vl-flagpill').textContent = String(S.half); }
       flag.classList.toggle('vl-live', canFlag());
       flag.classList.toggle('vl-given', !!cfg.showHalf || S.halfSet);

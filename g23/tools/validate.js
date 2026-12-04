@@ -2,6 +2,34 @@
    Re-derives every answer from each problem's own data, independently of the answer key, and checks that every task
    can actually be completed with the buttons it allows. Exits with an error listing every problem found.
    Added after the December 2026 audit found "2 hundreds, 14 tens and 3 ones" keyed as 243 instead of 343. */
+const r6 = (x) => Math.round(x * 1e6) / 1e6;
+function vlineState(cfg, s) {
+  cfg = cfg || {}; s = s || {};
+  var mode = cfg.mode === 'place' || cfg.mode === 'benchmarks' ? cfg.mode : 'round';
+  var value = +cfg.value;
+  var unit0 = +(cfg.unit || (cfg.hi != null && cfg.lo != null ? cfg.hi - cfg.lo : 10));
+  var unit = +(s.unit || unit0), lo, hi;
+  if (s.lo != null) { lo = +s.lo; hi = s.hi != null ? +s.hi : lo + unit; }
+  else if (s.unit == null && cfg.lo != null) { lo = +cfg.lo; hi = cfg.hi != null ? +cfg.hi : lo + unit; }
+  else { lo = Math.floor(value / unit) * unit; hi = lo + unit; }
+  unit = r6(hi - lo);
+  var step = cfg.step && unit === unit0 ? +cfg.step : unit / 10;
+  if (unit / step > 20) step = unit / 10;
+  var steps = cfg.steps ? cfg.steps.slice() : mode === 'benchmarks' ? ['benchmarks', 'half', 'place', 'round'] : mode === 'place' ? ['half', 'place'] : ['half', 'place', 'round'];
+  if (!cfg.steps) steps = steps.filter(function (k) { return !(k === 'half' && cfg.showHalf) && !(k === 'place' && cfg.placed != null); });
+  var has = function (k) { return steps.indexOf(k) >= 0; };
+  var half = s.half != null ? +s.half : cfg.showHalf ? r6((lo + hi) / 2) : null;
+  var placed = s.placed != null ? +s.placed : cfg.placed != null ? +cfg.placed : null;
+  var roundedTo = s.roundedTo != null ? +s.roundedTo : null;
+  var benchmarksSet = s.benchmarksSet != null ? !!s.benchmarksSet : !has('benchmarks') || s.lo != null;
+  var halfSet = s.halfSet != null ? !!s.halfSet : !has('half') || s.half != null;
+  var placedSet = s.placedSet != null ? !!s.placedSet : !has('place') || s.placed != null;
+  var done = { benchmarks: benchmarksSet, half: halfSet, place: placedSet, round: roundedTo != null }, stage = 'done';
+  for (var i = 0; i < steps.length; i++) if (!done[steps[i]]) { stage = steps[i]; break; }
+  return { mode: mode, value: value, lo: lo, hi: hi, unit: unit, step: step, half: half, halfSet: halfSet, placed: placed, placedSet: placedSet, roundedTo: roundedTo, benchmarksSet: benchmarksSet, stage: stage, steps: steps, rolled: false, peeks: 0, log: [] };
+}
+/* ---- tool states rebuilt from an example (one function per shared component; see each component's report) ---- */
+const TOOLSTATE = { vline: vlineState };
 const fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'pv-bundle';
 let def = null;
@@ -68,6 +96,7 @@ def.parts.forEach((part) => {
       const cfg = sc.cfg || {};
       // array / groups / bar: rebuild the state get() would report from the example (no DOM needed)
       const gen = (s) => {
+        if (TOOLSTATE[sc.tool]) { const st = TOOLSTATE[sc.tool](cfg, s); if (sc.tool === 'vline' && s.roundedTo != null && s.roundedTo !== st.lo && s.roundedTo !== st.hi) bad(label, 'example rounds to ' + s.roundedTo + ', not to ' + st.lo + ' or ' + st.hi); return st; }
         if (sc.tool === 'array') { const r = s.rows != null ? s.rows : (cfg.rows || 0), c = s.cols != null ? s.cols : (cfg.cols || 0), cut = s.cut != null ? s.cut : null; return { rows: r, cols: c, total: r * c, cut, parts: cut != null ? [r * cut, r * (c - cut)] : null, peeks: 0, log: [] }; }
         if (sc.tool === 'groups') { const tot = cfg.total || 12;
           if ((cfg.mode || 'share') === 'share') { const K = cfg.plates || 3, p = []; for (let i = 0; i < K; i++) p.push((s.plates || [])[i] || 0); const eq = p.every((v) => v === p[0]); return { plates: p, groups: K, size: eq ? p[0] : null, leftover: tot - p.reduce((a, b) => a + b, 0), total: tot, equal: eq, peeks: 0, log: [] }; }
