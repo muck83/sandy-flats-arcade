@@ -105,6 +105,36 @@
       detect: function (v) { var r = det(v); if (r[0] === 'count-error' && RULES.some(function (x) { return x !== d && v === last + x; })) return ['wrong-digit']; return r; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): work it out in your head, then show it with blocks ---------- */
+  // two screens, both scored: find 10 or 100 more or less from the digits, then make the same change with the blocks
+  function allowFor(d) {
+    if (d === 10) return { add: ['t'], remove: false, pack: ['t'], unpack: false };
+    if (d === -10) return { add: false, remove: ['t'], pack: false, unpack: ['h'] };
+    if (d === 100) return { add: ['h'], remove: false, pack: false, unpack: false };
+    return { add: false, remove: ['h'], pack: false, unpack: false };
+  }
+  function flexBlocks(n, d) {
+    var ans = n + d, det = detectPlus(n, d), piece = Math.abs(d) === 100 ? 'flat' : 'rod';
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: ans, data: { calc: calc(n, d) }, detect: det, fig: { html: ask(n, d) }, say: Q('What is ' + phrase(d) + ' than ' + n + '?') },
+      { kind: 'build', bt: bt(n, { readout: 'hidden', allow: allowFor(d) }), target: ans,
+        detect: function (a) { return a && a.total != null ? det(a.total) : ['slip']; },
+        say: Q('Now show it a second way. ~ Here is ' + n + ' in blocks. ~ ' + (d > 0 ? 'Add' : 'Take away') + ' one ' + piece + (Math.abs(d) === 10 && (d > 0 ? dig(n).t === 9 : dig(n).t === 0) ? ', ~ and trade if you need to.' : '.')),
+        done: Q('Yes! ~ ' + n + ' ' + (d > 0 ? '+' : '−') + ' ' + Math.abs(d) + ' = ' + ans + ', ~ in your head and with blocks.') }
+    ] };
+  }
+  function flexSupport(n, d) {
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'build', bt: bt(n, { readout: 'digits', allow: allowFor(d) }), target: n + d,
+      detect: function (a) { return a && a.total != null ? detectPlus(n, d)(a.total) : ['slip']; },
+      say: Q('Here is ' + n + '. ~ The chart shows the digits. ~ ' + (d > 0 ? 'Add' : 'Take away') + ' one ' + (Math.abs(d) === 100 ? 'flat' : 'rod') + ' ~ to show ' + phrase(d) + '.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { bt: bt(463, { chart: true, readout: 'live' }) }, say: Q('Two ways to find 10 more than 463. ~ In your head: ~ the tens digit goes up by 1, ~ so 473. ~ With blocks: ~ add one rod. ~ Both show 473.') },
+      { kind: 'build', bt: bt(463, { readout: 'digits', allow: allowFor(10) }), target: 473, say: Q('Show 10 more than 463 with the blocks.'), done: Q('Yes! ~ One more rod: ~ 473.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microTen() {
     return { group: 'more10', dim: 'concept', support: true, micro: true, microFor: ['wrong-digit'], screens: [
@@ -159,7 +189,8 @@
       'hundred': 'Finds 100 more or 100 less by changing the hundreds digit',
       'full': 'Adds or takes away 10 when the tens digit is 9 or 0 (395 + 10, 402 − 10)',
       'machine': 'Finds and uses +10, −10 and +100 rules in input-output tables',
-      'apply': 'Uses 10 and 100 more or less in new situations'
+      'apply': 'Uses 10 and 100 more or less in new situations',
+      'twoways': 'Finds 10 or 100 more or less two ways: from the digits in the head and with blocks'
     },
     misconceptions: {
       'wrong-digit': { label: 'Changes the wrong digit when adding or taking away 10 or 100 (237 + 10 → 238)', foundational: true, warmup: 'pvp-digit' },
@@ -257,12 +288,13 @@
       ] },
 
       /* 6. on my own */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['more10', 'less10', 'hundred', 'nine', 'table'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['more10', 'less10', 'hundred', 'nine', 'table', 'twoways'], bank: [
         ownPlus('more10', 'ten', 237, 10), ownPlus('more10', 'ten', 652, 10), ownPlus('more10', 'ten', 418, 10), ownPlus('more10', 'ten', 341, 10, true), microTen(),
         ownPlus('less10', 'ten', 582, -10), ownPlus('less10', 'ten', 467, -10), ownPlus('less10', 'ten', 815, -10), ownPlus('less10', 'ten', 238, -10, true), microLess(),
         ownPlus('hundred', 'hundred', 615, -100), ownPlus('hundred', 'hundred', 284, 100), ownPlus('hundred', 'hundred', 409, -100), ownPlus('hundred', 'hundred', 356, 100, true), microHundred(),
         ownPlus('nine', 'full', 395, 10), ownPlus('nine', 'full', 601, -10), ownPlus('nine', 'full', 796, 10), ownPlus('nine', 'full', 293, 10, true), microNine(),
-        ownTable(10, [235, 470, 592]), ownTable(100, [128, 345, 861]), ownTable(-10, [450, 307, 812]), ownTable(100, [210, 433, 675], true), microTable()
+        ownTable(10, [235, 470, 592]), ownTable(100, [128, 345, 861]), ownTable(-10, [450, 307, 812]), ownTable(100, [210, 433, 675], true), microTable(),
+        flexBlocks(346, 10), flexBlocks(528, -100), flexBlocks(295, 10), flexBlocks(703, -10), flexSupport(254, 100), microTwoWays()
       ] },
 
       /* 7. transfer: two moves in a row, and working backwards */

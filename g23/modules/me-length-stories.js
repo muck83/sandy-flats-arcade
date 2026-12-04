@@ -153,6 +153,30 @@
   }
 
   var NAMES1 = ['Noura', 'Faisal'], NAMES2 = ['Lina', 'Omar'];
+  /* ---------- more than one way (the Flexible dimension): solve a length story, then show it on a line or a bar ---------- */
+  var FLAT = { group: undefined, dim: undefined, claim: undefined };  // a screen inside a twoways item takes the item's group, dim and claim
+  // two screens, both scored: the story on the dials, then the number line that shows it
+  function flexJump(op, a, b, cap, lo, hi, rot) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      story(null, null, op, a, b, cap, null, FLAT),
+      jumpQ('Now show it a second way. ~ Which number line shows ' + a + ' ' + (op === '-' ? '−' : '+') + ' ' + b + '?', a, op, b, lo, hi, rot, FLAT)
+    ] };
+  }
+  // the story on the dials, then a bar model of it
+  function flexBar(op, a, b, cap, m, names) {
+    var t = barTask(m, 'Now show the same story a second way: ~ make a bar model. ~ Put the ? on the length we do not know.', { names: names });
+    t.detect = function (st) { var k = tokens(st); if (!k) return ['slip']; return k.type !== m.type ? ['op-confusion'] : ['slip']; };
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [story(null, null, op, a, b, cap, null, FLAT), t] };
+  }
+  function flexSupport() { return jumpQ('Let\'s look at the jumps. ~ Start at 30. ~ Adding makes the jump go forward. ~ Which number line shows 30 + 20?', 30, '+', 20, 0, 60, 1, { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true }); }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: nlFig({ lo: 30, hi: 80, step: 10, arcs: [[45, 70]] }), say: T('A ribbon is 45 cm. ~ We add 25 cm. ~ On the dials: ~ 45 + 25 = 70. ~ On a number line: ~ start at 45, ~ jump 25, ~ land on 70. ~ Two ways, ~ the same 70 cm.') },
+      { kind: 'choose', fig: barFig(PW([45, 25], 70), ['ribbon', 'more']), say: T('This bar shows the same story. ~ What is the whole length?'), choices: ['70 cm', '20 cm', '45 cm'], ans: 0,
+        detect: byChoice({ 1: 'op-confusion' }), hint: T('The whole is both parts together.'), right: T('Yes! ~ 45 + 25 = 70 cm.') }
+    ] };
+  }
+
   G23.module({
     id: 'me-length-stories', title: 'Length on the number line', grade: '2', strand: 'Measurement', icon: '🎀', retainGroups: ['add', 'sub', 'jumps'],
     claims: {
@@ -162,7 +186,8 @@
       'line-show': 'Shows whole numbers on a number line with equal spaces, and a length as a distance from 0',
       'line-ops': 'Shows sums and differences of lengths as jumps on a number line',
       'model': 'Shows a length story with a bar model and puts the ? on the unknown',
-      'apply': 'Uses lengths and number lines in new situations: two-step stories and reading a number-line diagram'
+      'apply': 'Uses lengths and number lines in new situations: two-step stories and reading a number-line diagram',
+      'flexible': 'Solves a length story more than one way: on the dials, and as jumps on a number line or a bar model'
     },
     misconceptions: {
       'op-confusion': { label: 'Adds when the story asks how much longer or how much is left (or subtracts when it asks for the total)', foundational: true, warmup: 'lens-picture' },
@@ -288,7 +313,7 @@
           guided(story('decide', 'add-len', '+', 38, 24, 'So how long is the string?'), T('62 cm. ~ 38 + 24 = 62.'))
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'unit', 'line', 'jumps'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'unit', 'line', 'jumps', 'twoways'], bank: [
         story('add', 'add-len', '+', 36, 27, 'Two ribbons for National Day: ~ 36 cm and 27 cm. ~~ How long are they end to end?', chips([['🎀', '36 cm', ''], ['🎀', '27 cm', '']])),
         story('add', 'add-len', '+', 45, 38, 'Amara runs 45 m, ~ then 38 m more. ~~ How far does she run?', chips([['🏃', '45 m', ''], ['🏃', '38 m', 'more']])),
         story('add', 'add-len', '+', 54, 29, 'A table is 54 cm long. ~ Faisal pushes a 29 cm box next to it. ~~ How long are they together?', chips([['🪑', '54 cm', 'table'], ['📦', '29 cm', 'box']])),
@@ -334,7 +359,12 @@
         { group: 'jumps', dim: 'concept', support: true, micro: true, microFor: ['count-points'], screens: [
           { kind: 'talk', fig: nlFig({ lo: 20, hi: 26, step: 1, arcs: [[20, 21], [21, 22], [22, 23], [23, 24], [24, 25], [25, 26]], arcText: false }), say: T('From 20 to 26 ~ there are 7 numbers, ~ but only 6 jumps. ~ A distance counts the jumps. ~ 26 − 20 = 6.') },
           distQ('How far is it from 40 to 45?', 40, 45, 'cm', 0, { group: undefined, dim: undefined, detect: undefined, hint: T('Count the jumps, ~ not the numbers.'), right: T('Yes! ~ 5 jumps: ~ 5 cm.') })
-        ] }
+        ] },
+        flexJump('+', 34, 25, 'A rope is 34 m. ~ Omar ties on 25 m more. ~~ How long is the rope now?', 0, 70, 0),
+        flexJump('-', 60, 25, 'A ribbon is 60 cm. ~ Reem cuts off 25 cm. ~~ How much is left?', 0, 90, 2),
+        flexBar('+', 46, 28, 'A shelf is 46 cm. ~ Faisal puts a 28 cm shelf next to it. ~~ How long are they together?', PW([46, 28], '?'), ['shelf', 'shelf']),
+        flexBar('-', 72, 45, 'Lina\'s paper chain is 72 cm. ~ Omar\'s is 45 cm. ~~ How much longer is Lina\'s?', CMP(72, 45, '?'), ['Lina', 'Omar']),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['twostep', 'diagram'], bank: [
         dialQ('twostep', [40, '+', 35, '-', 20], 'A runner in Nairobi runs 40 m, ~ then 35 m more, ~ then walks back 20 m. ~~ How far from the start is she?', chips([['🏃', '40 m', ''], ['🏃', '35 m', 'more'], ['🚶', '20 m', 'back']]),

@@ -188,6 +188,37 @@
 
   var WHOLE1 = { stack: [{ parts: 1, shaded: 1 }, { parts: 4, shaded: 4 }], guide: false, partLabels: true };
 
+  /* ---------- more than one way (the Flexible dimension): the same amount on a strip, on a line and in symbols ---------- */
+  // a task from the helpers above used as a screen inside a twoways item (it takes the item's group, dim and claim)
+  function flexScr(it, say) { delete it.group; delete it.dim; delete it.claim; delete it.support; if (say) it.say = say; return it; }
+  // two screens, both scored: n/d made with smaller parts on the strip, then put on a line cut the same way
+  function flexStripLine(n, d, to) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexScr(stripItem(n, d, to)),
+      flexScr(lineItem(n, d, to), T('Now show the same amount a second way. ~ This line is cut into ' + ords(to) + '. ~ Put the point at ' + fs(n, d) + '.'))
+    ] };
+  }
+  // a point on the line, then the same amount written as an equivalent fraction
+  function flexLineMissing(n, d, to) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexScr(lineItem(n, d, to)),
+      flexScr(missNum(n, d, to), T('Now write it a second way: ~ ' + fs(n, d) + ' = ?/' + to))
+    ] };
+  }
+  function flexSupport() {
+    var it = lineItem(1, 2, 4, true); it.group = 'twoways'; it.dim = 'flexible'; it.claim = 'flexible';
+    it.say = T('The line is cut into fourths. ~ 1/2 is halfway. ~ Move the point until the strip shows 1/2.');
+    return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: stack([{ parts: 2, shaded: 1 }, { parts: 4, shaded: 2 }]), say: T('1/2 and 2/4 reach the same red line. ~ On a number line ~ they sit at the same point, ~ halfway from 0 to 1. ~ Two names, ~ one amount.') },
+      { kind: 'tool', tool: 'fline', cfg: { max: 1, parts: 6, allow: { parts: false }, readout: 'live' }, check: function (st) { return pt(st) === 3; }, example: { point: { num: 3, den: 6 } },
+        detect: function (st) { var k = pt(st); return k === 1 ? ['part-size'] : k === 2 ? ['count-ticks'] : ['slip']; },
+        diag: function () { return T('Count the spaces from 0. ~ How many sixths make 1/2?'); }, say: T('This line is cut into sixths. ~ Put the point at 1/2.'), done: T('3/6 is at the same point as 1/2.') }
+    ] };
+  }
+
   G23.module({
     id: 'fr-equiv', title: 'Same amount, different names', grade: '3', strand: 'Fractions', icon: '🍰', retainGroups: ['strip', 'line', 'whole'],
     claims: {
@@ -196,7 +227,8 @@
       'equiv-missing': 'Finds the missing number in an equivalent fraction (2/3 = ?/6)',
       'equiv-explain': 'Explains whether two fractions are equivalent by the size of the parts, not by the numbers alone',
       'wholes': 'Writes whole numbers as fractions and knows 4/4 = 1 and 3/1 = 3',
-      'apply': 'Uses equivalent fractions in new situations (measuring scoops, distances in a race)'
+      'apply': 'Uses equivalent fractions in new situations (measuring scoops, distances in a race)',
+      'flexible': 'Shows the same amount more than one way: with strips, at a point on the number line, and as an equivalent fraction'
     },
     misconceptions: {
       'add-same': { label: 'Adds the same number to the top and the bottom to make an equivalent fraction (2/3 → 3/4)', foundational: true, warmup: 'fr-add-same' },
@@ -366,12 +398,14 @@
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['name', 'strip', 'line', 'missing', 'whole'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['name', 'strip', 'line', 'missing', 'whole', 'twoways'], bank: [
         nameItem(2, 3, 2, 0), nameItem(1, 2, 2, 2), nameItem(3, 4, 2, 1), biggerItem(1, 2, 2, 'date cake', 2), nameItem(1, 3, 2, 1, true), microAdd(),
         stripItem(2, 3, 6), stripItem(3, 4, 8), stripItem(1, 2, 6), stripOpen(3, 4), stripItem(1, 2, 4, true), microSize(),
         lineItem(1, 2, 6), lineItem(2, 3, 6), lineItem(3, 4, 8), lineItem(1, 2, 8), lineItem(1, 2, 4, true), microTicks(),
         missNum(2, 3, 6), missNum(3, 4, 8), missDen(1, 2, 3), missNum(1, 3, 9), missNum(1, 2, 4, true), microBig(),
-        oneItem(6, 0), wholeItem(4, 2), allItem(3, 1), wholeItem(5, 1), wholeItem(3, 0, true), microWhole()
+        oneItem(6, 0), wholeItem(4, 2), allItem(3, 1), wholeItem(5, 1), wholeItem(3, 0, true), microWhole(),
+        flexStripLine(1, 2, 4), flexStripLine(2, 3, 6), flexLineMissing(3, 4, 8), flexLineMissing(1, 3, 6),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (measuring scoops; who ran farther) */

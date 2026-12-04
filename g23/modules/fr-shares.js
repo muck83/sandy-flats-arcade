@@ -180,6 +180,45 @@
       say: T(say) };
   }
 
+  /* ---------- more than one way (the Flexible dimension): show a share, then show or name it a second way ---------- */
+  // two screens, both scored, so one picked item gives two flexible records
+  function flexCutScr(shape, cut, n, say) {
+    return { kind: 'tool', tool: 'fraction', cfg: { shape: shape, cut: cut, parts: 1, denoms: DEN, readout: 'hidden' }, check: function (st) { return st.equal && st.parts === n && st.count === 1; }, example: { parts: n, shaded: [0] },
+      detect: function (st) { if (guard(st)) return ['slip']; return st.parts === n && st.count === n - 1 ? ['shaded-unshaded'] : ['slip']; },
+      diag: function (st) { return st.parts !== n ? T('You need ' + n + ' equal parts.') : T('Shade just one part.'); }, say: T(say) };
+  }
+  // cut and shade one share, then name it in words
+  function flexName(shape, n, thing, k) {
+    var alt = { 3: 4, 4: 2, 6: 3 }[n], c = cyc([one(n), one(n - 1), one(alt)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexCutScr(shape, undefined, n, 'Cut the ' + thing + ' into ' + ORD[n][1] + '. ~ Shade one share.'),
+      { kind: 'choose', fig: fx({ shape: shape, parts: n, shaded: [0] }), say: T('Now show it a second way: ~ in words. ~~ What is the shaded share called?'), choices: c.choices, ans: c.ans,
+        detect: function (i) { return i === c.at(1) ? ['shaded-unshaded'] : ['slip']; } }
+    ] };
+  }
+  // the same share of the same tray, cut two different ways
+  function flexCut(n, cutA, cutB, thing) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexCutScr('rect', cutA, n, 'Cut the ' + thing + ' into ' + ORD[n][1] + '. ~ Shade ' + one(n) + '.'),
+      flexCutScr('rect', cutB, n, 'Now the same ' + thing + ', ~ cut a different way. ~ Shade ' + one(n) + ' again.')
+    ] };
+  }
+  function flexSupport() {
+    var c = cyc([one(4), one(3), one(2)], 1);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true, kind: 'choose', fig: fx({ shape: 'rect', cut: 'grid', parts: 4, shaded: [0] }), choices: c.choices, ans: c.ans,
+      say: T('This tray is cut into squares, ~ not strips. ~ Count all the equal parts. ~~ What is the shaded share called?'),
+      detect: function (i) { return i === c.at(1) ? ['shaded-unshaded'] : ['slip']; } };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: pair({ shape: 'rect', cut: 'cols', parts: 4, shaded: [0] }, { shape: 'rect', cut: 'grid', parts: 4, shaded: [0] }, 'Strips', 'Squares') },
+        say: T('One fourth, ~ shown two ways. ~ Strips or squares, ~ each shaded part is 1 of 4 equal parts. ~ We can also say it in words: ~ one fourth.') },
+      { kind: 'choose', fig: { html: pair({ shape: 'rect', cut: 'cols', parts: 2, shaded: [0] }, { shape: 'rect', cut: 'rows', parts: 2, shaded: [0] }, 'A', 'B') }, say: T('Is each shaded part one half?'),
+        choices: ['Yes: each is 1 of 2 equal parts', 'No: they look different'], ans: 0, detect: function (i) { return i === 1 ? ['same-shape'] : ['slip']; },
+        hint: T('Count the equal parts in each tray.'), right: T('Yes! ~ Two ways to show one half.') }
+    ] };
+  }
+
   G23.module({
     id: 'fr-shares', title: 'Fair shares', grade: '3', strand: 'Fractions', icon: '🫓', retainGroups: ['fair', 'cut', 'name'],
     claims: {
@@ -188,7 +227,8 @@
       'name': 'Names a share (a half, a third, a fourth, a sixth, an eighth) and the whole (2 halves, 3 thirds, 4 fourths)',
       'size': 'Knows that more equal shares of the same whole means smaller shares',
       'shape': 'Sees that equal shares of the same whole need not be the same shape',
-      'apply': 'Uses equal shares in new situations (a half of 8 slices; equal teams)'
+      'apply': 'Uses equal shares in new situations (a half of 8 slices; equal teams)',
+      'flexible': 'Shows the same share more than one way: cut a different way, and named in words'
     },
     misconceptions: {
       'unequal-halves': { label: 'Accepts unequal parts as halves (or thirds, fourths)', foundational: true, warmup: 'frs-fair' },
@@ -339,7 +379,7 @@
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['fair', 'cut', 'name', 'size', 'shape'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['fair', 'cut', 'name', 'size', 'shape', 'twoways'], bank: [
         fairItem('circle', 2, [1.6, 1], 'roti', 'Faisal', 0), fairItem('rect', 3, [1.6, 1, 0.6], 'kabsa tray', 'Lina', 1), fairItem('strip', 4, true, 'date cake', 'Omar', 2), fairEqual('rows', 2, 'sandwich', 'Noura', 1),
         fairItem('rect', 2, [1.7, 1], 'tray', 'Daniel', 0, true), microFair(),
         cutItem('circle', 4, 'roti'), cutItem('rect', 3, 'kabsa tray'), cutItem('strip', 6, 'date cake'), cutItem('circle', 8, 'big roti'), cutItem('rect', 4, 'tray', true), microCut(),
@@ -348,7 +388,9 @@
         sizeItem(2, 4, 'roti', 0), sizeItem(8, 4, 'date cake', 1), sizeStory('Noura', 1, 'Omar', 3, 2), sizeStory('Ji-woo', 5, 'Arjun', 2, 1),
         sizeItem(3, 6, 'cake', 1, true), microSize(),
         shapeItem('cols', 'rows', 2, 0), shapeYes('cols', 'grid', 4, 'tray', 1), shapeItem('grid', 'cols', 6, 2), shapeFlex(),
-        shapeItem('rows', 'cols', 2, 1, true), microShape()
+        shapeItem('rows', 'cols', 2, 1, true), microShape(),
+        flexName('circle', 4, 'roti', 0), flexName('strip', 3, 'date cake', 1), flexCut(2, 'cols', 'rows', 'sandwich'), flexCut(4, 'rows', 'grid', 'kabsa tray'),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (half as eighths; equal teams of children) */

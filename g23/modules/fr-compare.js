@@ -169,6 +169,35 @@
       detect: function (i) { return [tagFor(a, b, i === 0, i === 1, i === 2)]; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): compare by the numbers, then check on the number line ---------- */
+  // a task from the helpers above used as a screen inside a twoways item (it takes the item's group, dim and claim)
+  function flexScr(it, say) { delete it.group; delete it.dim; delete it.claim; delete it.support; if (say) it.say = say; return it; }
+  // two screens, both scored: the symbol first (same top or same bottom), then the same comparison on the line
+  function flexSymLine(a, b, parts) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexScr(sym('twoways', 'flexible', a, b)),
+      flexScr(greaterPoint(a, b, parts), T('Now compare a second way. ~ Which is greater: ~ ' + fs(a) + ' or ' + fs(b) + '? ~ Put the point on it.'))
+    ] };
+  }
+  // the line first, then the same comparison with a symbol
+  function flexLineSym(a, b, parts) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexScr(greaterPoint(a, b, parts)),
+      flexScr(sym('twoways', 'flexible', a, b), T('Now show it a second way. ~ Compare ' + fs(a) + ' ? ' + fs(b) + '. ~~ Choose the symbol.'))
+    ] };
+  }
+  function flexSupport() {
+    var it = sym('twoways', 'flexible', [2, 6], [5, 6], true); it.dim = 'flexible'; return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: lineFig({ parts: 8, points: [{ num: 3, den: 8, label: 'A' }, { num: 5, den: 8, label: 'B' }] }), say: T('Two ways to compare 3/8 and 5/8. ~ The numbers: ~ same size parts, ~ 5 is more than 3. ~ The line: ~ 5/8 is farther from 0. ~ Both say 5/8 > 3/8.') },
+      { kind: 'tool', tool: 'fline', cfg: { max: 1, parts: 4, allow: { parts: false }, readout: 'live' }, check: function (st) { return pt(st) === 2; }, example: { point: { num: 2, den: 4 } },
+        detect: function (st) { return pt(st) === 1 ? ['bigger-denominator'] : ['slip']; },
+        diag: function () { return T('1/2 is halfway from 0 to 1.'); }, say: T('1/2 or 1/4: ~ which is greater? ~ Put the point on 1/2 ~ and look.'), done: T('1/2 is farther from 0, ~ so 1/2 > 1/4.') }
+    ] };
+  }
+
   G23.module({
     id: 'fr-compare', title: 'Comparing fractions', grade: '3', strand: 'Fractions', icon: '🍕', retainGroups: ['samenum', 'samedenom', 'wholes'],
     claims: {
@@ -178,7 +207,8 @@
       'symbols': 'Records comparisons with >, < and =',
       'same-whole': 'Checks that both fractions are of the same whole before comparing, and knows 4/4 = 1',
       'justify': 'Explains why a comparison is right or wrong by the size and number of the parts',
-      'apply': 'Orders fractions and compares them in new situations'
+      'apply': 'Orders fractions and compares them in new situations',
+      'flexible': 'Compares fractions more than one way: by the numbers (same top or same bottom) and on the number line'
     },
     misconceptions: {
       'bigger-denominator': { label: 'Thinks a bigger denominator means a bigger fraction (1/6 > 1/3)', foundational: true, warmup: 'fr-bigger-bottom' },
@@ -354,12 +384,14 @@
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['samenum', 'samedenom', 'strips', 'line', 'wholes'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['samenum', 'samedenom', 'strips', 'line', 'wholes', 'twoways'], bank: [
         sym('samenum', 'same-num', [1, 3], [1, 6]), sym('samenum', 'same-num', [2, 8], [2, 4]), sym('samenum', 'same-num', [3, 4], [3, 6]), sym('samenum', 'same-num', [1, 8], [1, 2]), sym('samenum', 'same-num', [1, 4], [1, 2], true), microTop(),
         sym('samedenom', 'same-denom', [3, 8], [5, 8]), sym('samedenom', 'same-denom', [5, 6], [2, 6]), sym('samedenom', 'same-denom', [2, 4], [3, 4]), sym('samedenom', 'same-denom', [7, 8], [4, 8]), sym('samedenom', 'same-denom', [2, 6], [4, 6], true), microBottom(),
         sameTopTool(2, 4, 'less'), sameBottomTool(3, 8, 'more'), sameTopTool(1, 4, 'more'), sameBottomTool(4, 6, 'less'), sameTopTool(2, 3, 'less', true), microStrips(),
         greaterPoint([2, 6], [5, 6], 6), greaterPoint([3, 8], [3, 4], 8), greaterPoint([1, 2], [1, 4], 4), greaterPoint([7, 8], [4, 8], 8), greaterPoint([1, 3], [2, 3], 3, true), microLine(),
-        wholesItem('Omar', 'Lina', [1, 2], 'pizza', 0), wholesRule(1), sym('wholes', 'same-whole', [4, 4], [1, 1]), wholesItem('Sofia', 'Mateo', [1, 3], 'cake', 2), wholesItem('Noura', 'Yousef', [1, 4], 'flatbread', 1, true), microWholes()
+        wholesItem('Omar', 'Lina', [1, 2], 'pizza', 0), wholesRule(1), sym('wholes', 'same-whole', [4, 4], [1, 1]), wholesItem('Sofia', 'Mateo', [1, 3], 'cake', 2), wholesItem('Noura', 'Yousef', [1, 4], 'flatbread', 1, true), microWholes(),
+        flexSymLine([3, 8], [5, 8], 8), flexSymLine([2, 3], [2, 6], 6), flexLineSym([5, 6], [3, 6], 6), flexLineSym([1, 4], [1, 2], 4),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (put three in order; a distance story) */

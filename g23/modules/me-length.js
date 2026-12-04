@@ -160,6 +160,35 @@
   var PENCIL = function (len, x) { return obj('pencil', 'pencil', len, x); }, CRAYON = function (len, x) { return obj('crayon', 'crayon', len, x); };
   var LEAF = function (len, x) { return obj('palm leaf', 'leaf', len, x); }, RIBBON = function (len, x) { return obj('ribbon', 'ribbon', len, x); };
 
+  /* ---------- more than one way (the Flexible dimension): the same length with a ruler and with repeated units ---------- */
+  var FLAT = { group: undefined, dim: undefined, claim: undefined };  // a screen inside a twoways item takes the item's group, dim and claim
+  // two screens, both scored: measure with the ruler, then lay units end to end along the same object
+  function flexRulerUnits(o, start, uname, ukind, ulen, preset) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      measure(null, o, 'cm', start, 'Measure the ' + o.name + ' with the ruler. ~ Slide the ruler if you need to.', FLAT),
+      units(null, o, uname, ukind, ulen, preset, 'Now measure the same ' + o.name + ' a second way: ~ with ' + uname + 's end to end. ~ How many ' + uname + 's long is it?', FLAT)
+    ] };
+  }
+  // units first, then the ruler
+  function flexUnitsRuler(o, start, uname, ukind, ulen, preset) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      units(null, o, uname, ukind, ulen, preset, 'Measure the ' + o.name + ' with ' + uname + 's end to end. ~ How many ' + uname + 's long is it?', FLAT),
+      measure(null, o, 'cm', start, 'Now measure the same ' + o.name + ' a second way: ~ with the ruler, in centimetres.', FLAT)
+    ] };
+  }
+  function flexSupport() {
+    var o = obj('straw', 'stick', 6);
+    return measure('twoways', o, 'cm', 2, 'The straw is 3 paper clips long. ~ Now use the ruler. ~ Slide it so the straw starts at 0. ~ How many centimetres?',
+      { dim: 'flexible', claim: 'flexible', support: true, cfg: { unit: 'cm', max: 12, objects: [o], objectStart: 2, readout: 'live' } });
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: unitPic(RIBBON(12), 'paper clip', 'clip', 3, [0, 3, 6, 9]), say: T('One ribbon, two ways to measure it. ~ With a ruler: ~ 12 cm. ~ With paper clips end to end: ~ 4 clips. ~ The ribbon did not change: ~ only the unit did.') },
+      { kind: 'choose', say: T('A pencil is 4 cubes long. ~ Each cube is 2 cm. ~ How long is it with a ruler?'), choices: ['8 cm', '4 cm', '6 cm'], ans: 0,
+        detect: byChoice({ 1: 'bigger-unit-more', 2: 'count-error' }), hint: T('Count by 2s: ~ one 2 for each cube.'), right: T('Yes! ~ 2, 4, 6, 8: ~ 8 cm.') }
+    ] };
+  }
+
   G23.module({
     id: 'me-length', title: 'Measuring length', grade: '2', strand: 'Measurement', icon: '📏', retainGroups: ['offset', 'measure', 'units'],
     claims: {
@@ -169,7 +198,8 @@
       'unit-size': 'Explains that a bigger unit gives a smaller number of units, and a smaller unit a bigger number',
       'estimate': 'Chooses a sensible unit and tool, and estimates lengths in cm, m, inches and feet',
       'compare': 'Finds how much longer one object is than another',
-      'apply': 'Uses length ideas in new situations: where an object ends, and the length of a path'
+      'apply': 'Uses length ideas in new situations: where an object ends, and the length of a path',
+      'flexible': 'Measures the same length more than one way: with a ruler and with copies of a unit, and sees both describe the same length'
     },
     misconceptions: {
       'start-at-1': { label: 'Starts measuring at 1 instead of 0', foundational: true, warmup: 'len-zero' },
@@ -322,7 +352,7 @@
           compare('decide', PENCIL(10, { start: 2 }), CRAYON(7, { start: 1 }), 'cm', 'Slide both to 0, ~ then find the difference.', { ev: 'guided', detect: undefined, cfg: { unit: 'cm', max: 13, objects: [PENCIL(10, { start: 2 }), CRAYON(7, { start: 1 })], dragRuler: false, dragObject: true, ask: 'difference', readout: 'toggle' }, done: T('3 cm longer. ~ 10 − 7 = 3.') })
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['offset', 'measure', 'units', 'size', 'compare'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['offset', 'measure', 'units', 'size', 'compare', 'twoways'], bank: [
         offsetPic(PENCIL(6), 'cm', 3, 0, 'How long is the pencil?'),
         offsetPic(LEAF(9), 'cm', 2, 1, 'How long is this palm leaf?'),
         offsetPic(RIBBON(7), 'cm', 4, 2, 'How long is the ribbon?'),
@@ -378,7 +408,10 @@
         { group: 'compare', dim: 'concept', support: true, micro: true, microFor: ['add-for-diff'], screens: [
           { kind: 'talk', fig: twoPic(PENCIL(9), CRAYON(6)), say: T('How much longer ~ is the part that sticks out. ~ Line both up at 0. ~ The pencil goes 3 cm past the crayon. ~ 9 − 6 = 3, ~ not 9 + 6.') },
           comparePic(RIBBON(10), LEAF(4), 'cm', 0, 'How much longer is the ribbon ~ than the leaf?', { group: undefined, dim: undefined, detect: undefined, hint: T('Look at the part of the ribbon past the leaf.'), right: T('6 cm longer. ~ 10 − 4 = 6.') })
-        ] }
+        ] },
+        flexRulerUnits(PENCIL(9), 1, 'paper clip', 'clip', 3, []), flexRulerUnits(LEAF(8), 2, 'cube', 'cube', 2, []),
+        flexUnitsRuler(RIBBON(12), 1, 'paper clip', 'clip', 3, []), flexUnitsRuler(obj('stick', 'stick', 10), 2, 'cube', 'cube', 2, []),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['end', 'path'], bank: [
         dialQ('end', [4, '+', 9], 'In a toy shop in Tokyo, ~ a toy train starts at 4 on a ruler. ~ It is 9 cm long. ~~ Where does it end?', chips([['🚂', '4', 'starts at'], ['📏', '9 cm', 'long'], ['❓', '?', 'ends at']]),

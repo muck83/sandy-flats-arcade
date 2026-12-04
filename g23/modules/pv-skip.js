@@ -134,6 +134,43 @@
       say: support ? Q('Use the picture. ~ ' + (step < 0 ? 'Count back' : 'Count on') + ' by ' + jumpName(step) + ': ~ ' + list(seq) + '. ~ What comes next?') : Q((step < 0 ? 'Count back' : 'Count') + ' by ' + jumpName(step) + ': ~ ' + list(seq) + '. ~ What comes next?') };
   }
 
+  /* ---------- more than one way (the Flexible dimension): a count by jumps is also an addition ---------- */
+  // two screens, both scored: count on by jumps, then show the same count a second way as one addition
+  function addChoices(prev, total, k) { var alts = total % 100 === 0 ? [total / 100, total / 10] : total % 10 === 0 ? [total / 10, total * 10] : [total * 10, total + 10]; return rot([prev + ' + ' + total].concat(alts.map(function (x) { return prev + ' + ' + x; })), k); }
+  function flexAdd(seq, step, k) { // next in the count, then the matching addition
+    var prev = seq[seq.length - 1], ans = prev + step, ch = addChoices(prev, step, k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: ans, data: { calc: [prev, '+', step] }, dial: { places: places(ans) }, detect: detectSeq(seq, step), fig: { html: strip(seq.concat([null]), step, false) },
+        say: Q('Count by ' + jumpName(step) + ': ~ ' + list(seq) + '. ~ What comes next?') },
+      { kind: 'choose', big: true, fig: { html: strip(seq.concat([ans]), step, false) }, choices: ch, ans: ch.indexOf(prev + ' + ' + step),
+        detect: function (i) { return i === ch.indexOf(prev + ' + ' + step) ? [] : ['jump-size']; },
+        say: Q('Show the last jump a second way. ~ Which addition takes ' + prev + ' to ' + ans + '?'), right: Q('Yes! ~ ' + prev + ' + ' + step + ' = ' + ans + '. ~ Counting on by ' + jumpName(step) + ' adds ' + step + ' each time.') }
+    ] };
+  }
+  function flexJumps(a, n, step, k) { // land after n jumps, then the same count as one addition
+    var b = n * step, ans = a + b, ch = addChoices(a, b, k), seq = [a]; for (var i = 1; i <= n; i++) seq.push(i === n ? null : a + i * step);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: ans, data: { calc: [a, '+', b] }, dial: { places: places(ans) }, fig: { html: strip(seq, step, true) },
+        detect: function (v) { if (v === ans) return []; if (v === a + n || v === a + n * (step === 100 ? 10 : 100)) return ['jump-size']; if (v === a - b) return ['direction']; if (crosses(a, b) && v === ans - 100) return ['cross-reset']; return Math.abs(v - ans) === 1 ? ['slip'] : ['count-error']; },
+        say: Q('Start at ' + a + '. ~ Jump on ' + n + ' ' + jumpName(step) + '. ~ Where do you land?') },
+      { kind: 'choose', big: true, fig: { html: strip(seq.slice(0, n).concat([ans]), step, true) }, choices: ch, ans: ch.indexOf(a + ' + ' + b),
+        detect: function (i) { return i === ch.indexOf(a + ' + ' + b) ? [] : ['jump-size']; },
+        say: Q('Show the same ' + n + ' jumps a second way. ~ Which one addition is it?'), right: Q('Yes! ~ ' + n + ' jumps of ' + step + ' is ' + b + '. ~ ' + a + ' + ' + b + ' = ' + ans + '.') }
+    ] };
+  }
+  function flexSupport(seq, step) {
+    var prev = seq[seq.length - 1], ans = prev + step;
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'dial', ans: ans, data: { calc: [prev, '+', step] }, dial: { places: places(ans) }, detect: detectSeq(seq, step),
+      fig: { html: strip(seq.concat([null]), step, true) }, say: Q('Each jump is + ' + step + '. ~ What is ' + prev + ' + ' + step + '?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: strip([134, 144, 154, 164], 10, true) }, say: Q('Counting by tens is adding 10 each time. ~ 134, 144, 154, 164. ~ 3 jumps of 10 is 30, ~ so 134 + 30 = 164 too.') },
+      { kind: 'choose', big: true, fig: { html: strip([210, 220, 230, 240], 10, true) }, say: Q('3 jumps of 10 from 210. ~ Which addition is the same?'), choices: ['210 + 30', '210 + 3', '210 + 300'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['jump-size']; }, hint: Q('Each jump is 10. ~ What are 3 tens?'), right: Q('Yes! ~ 210 + 30 = 240.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microCross() {
     return { group: 'cross', dim: 'concept', support: true, micro: true, microFor: ['cross-reset', 'cross-join'], screens: [
@@ -192,7 +229,8 @@
       'by5': 'Counts by fives, including across a hundred',
       'by100': 'Counts by hundreds from any number',
       'back': 'Counts back by tens and fives, including across a hundred',
-      'apply': 'Uses jumps to read number lines and solve stories'
+      'apply': 'Uses jumps to read number lines and solve stories',
+      'twoways': 'Shows the same count two ways: as jumps on a strip and as one addition'
     },
     misconceptions: {
       'cross-reset': { label: 'Loses track of the hundreds when crossing a hundred (380, 390, 300)', foundational: true, warmup: 'pvs-cross' },
@@ -296,12 +334,13 @@
       ] },
 
       /* 6. on my own */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['cross', 'fromany', 'by5', 'by100', 'back'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['cross', 'fromany', 'by5', 'by100', 'back', 'twoways'], bank: [
         ownCross([370, 380, 390], 10, 0), ownCross([575, 585, 595], 10, 1), ownCross([685, 690, 695], 5, 2), ownCross([270, 280, 290], 10, 1, true), microCross(),
         ownSeq('fromany', 'fromany', [47, 57, 67], 10), ownSeq('fromany', 'cross', [176, 186, 196], 10), ownSeq('fromany', 'fromany', [432, 442, 452], 10), ownSeq('fromany', 'fromany', [24, 34, 44], 10, true, { html: chart(21, 4, [24, 34, 44], 54) }), microRound(),
         ownSeq('by5', 'by5', [35, 40, 45], 5), ownSeq('by5', 'by5', [185, 190, 195], 5), ownSeq('by5', 'by5', [420, 425, 430], 5), ownSeq('by5', 'by5', [60, 65, 70], 5, true), microFives(),
         ownSeq('by100', 'by100', [250, 350, 450], 100), ownSeq('by100', 'by100', [617, 717, 817], 100), ownSeq('by100', 'by100', [130, 230, 330], 100), ownSeq('by100', 'by100', [208, 308, 408], 100, true), microHundreds(),
-        ownSeq('back', 'back', [430, 420, 410], -10), ownSeq('back', 'back', [520, 510, 500], -10), ownSeq('back', 'back', [310, 305, 300], -5), ownSeq('back', 'back', [330, 320, 310], -10, true), microBack()
+        ownSeq('back', 'back', [430, 420, 410], -10), ownSeq('back', 'back', [520, 510, 500], -10), ownSeq('back', 'back', [310, 305, 300], -5), ownSeq('back', 'back', [330, 320, 310], -10, true), microBack(),
+        flexAdd([247, 257, 267], 10, 0), flexAdd([385, 390, 395], 5, 1), flexJumps(126, 3, 10, 2), flexJumps(240, 4, 100, 1), flexSupport([352, 362, 372], 10), microTwoWays()
       ] },
 
       /* 7. transfer: reading a number line, and a story with jumps */

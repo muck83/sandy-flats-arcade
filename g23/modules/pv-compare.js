@@ -134,6 +134,50 @@
       } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): compare by place value, then see it on a number line or with signs ---------- */
+  // a number line from lo to hi (ends labelled) with dots A and B; greater is further right
+  function numline(lo, hi, pts) {
+    var out = '<div role="img" aria-label="A number line from ' + lo + ' to ' + hi + ' with two dots, A and B" style="position:relative;height:120px;margin:0 34px">';
+    out += '<div style="position:absolute;left:0;right:0;top:66px;height:4px;background:var(--nav);border-radius:2px"></div>';
+    for (var i = 0; i <= 10; i++) out += '<div style="position:absolute;left:' + i * 10 + '%;top:' + (i % 5 ? 58 : 52) + 'px;width:3px;height:' + (i % 5 ? 20 : 32) + 'px;margin-left:-1px;background:var(--nav)"></div>';
+    [lo, hi].forEach(function (v, i) { out += '<div style="position:absolute;left:' + i * 100 + '%;top:90px;transform:translateX(-50%);font-weight:900;font-size:20px">' + v + '</div>'; });
+    pts.forEach(function (p) { var x = (p[0] - lo) / (hi - lo) * 100; out += '<div style="position:absolute;left:' + x + '%;top:6px;transform:translateX(-50%);text-align:center;font-weight:900;font-size:24px;color:var(--accent-d)">' + p[1] + '<div style="width:18px;height:18px;margin:2px auto 0;border-radius:50%;background:var(--accent-d)"></div></div>'; });
+    return out + '</div>';
+  }
+  function flexLine(a, b, k) { // which is greater by the places, then which dot it is on a number line
+    var hi = Math.max(a, b), lo = Math.min(a, b), L = Math.floor(lo / 100) * 100, R = Math.ceil((hi + 1) / 100) * 100, left = k % 2 === 0;
+    var pA = left ? lo : hi, pB = left ? hi : lo, ch = ['A', 'B', 'They are at the same point'], hiIdx = pA === hi ? 0 : 1;
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'choose', big: true, fig: { html: cards([a, b]) }, choices: [String(a), String(b), 'They are equal'], ans: cmpIdx(a, b), data: { aVal: a, bVal: b },
+        detect: function (i) { return i === cmpIdx(a, b) ? [] : i === 2 ? ['slip'] : whyWrong(lo, hi); }, say: Q('Compare the places. ~ Which is greater?') },
+      { kind: 'choose', fig: { html: numline(L, R, [[pA, 'A'], [pB, 'B']]) }, choices: ch, ans: hiIdx,
+        detect: function (i) { return i === hiIdx ? [] : i === 2 ? ['slip'] : whyWrong(lo, hi); },
+        say: Q('Now check a second way. ~ One dot is ' + a + ', ~ the other is ' + b + '. ~ Which dot is ' + hi + '?'), right: Q('Yes! ~ ' + hi + ' is further right, ~ so it is greater.') }
+    ] };
+  }
+  function flexModels(A, B) { // which blocks show more, then the same comparison with digits and a sign
+    var a = A.h * 100 + A.t * 10 + A.o, b = B.h * 100 + B.t * 10 + B.o, pa = A.h + A.t + A.o, pb = B.h + B.t + B.o, ans = cmpIdx(a, b);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'choose', fig: { html: pair(A, B, false) }, choices: ['A', 'B', 'They are the same'], ans: ans, data: { aVal: a, bVal: b }, say: Q('Which shows more?'),
+        detect: function (i) { if (i === ans) return []; if (i === 2) return ['slip']; return (i === 0 ? pa > pb : pb > pa) ? ['piece-count'] : ['slip']; } },
+      { kind: 'choose', big: true, fig: { html: pair(A, B, true) + '<div style="height:6px"></div>' + box(a, b) }, choices: SIGNS.slice(), ans: ans, data: { aVal: a, bVal: b },
+        detect: function (i) { return i === ans ? [] : i === 2 ? ['slip'] : ['symbol']; },
+        say: Q('A is ' + a + '. ~ B is ' + b + '. ~ Show the same comparison a second way. ~ Which sign goes in the box?'), right: Q('Yes! ~ ' + a + ' ' + SIGNS[ans] + ' ' + b + '.') }
+    ] };
+  }
+  function flexSupport(a, b) {
+    var hi = Math.max(a, b), lo = Math.min(a, b), L = Math.floor(lo / 100) * 100, R = Math.ceil((hi + 1) / 100) * 100, ch = [String(a), String(b), 'They are equal'];
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'choose', big: true, fig: { html: numline(L, R, [[a, a], [b, b]]) }, choices: ch, ans: cmpIdx(a, b), data: { aVal: a, bVal: b },
+      detect: function (i) { return i === cmpIdx(a, b) ? [] : i === 2 ? ['slip'] : whyWrong(lo, hi); }, say: Q('On a number line, ~ greater is further right. ~ Which is greater?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: cols([362, 326]) + numline(300, 400, [[326, 326], [362, 362]]) }, say: Q('Two ways to compare. ~ The places: ~ 6 tens beat 2 tens. ~ The number line: ~ 362 is further right. ~ Both say 362 > 326.') },
+      { kind: 'choose', fig: { html: numline(500, 600, [[541, 'A'], [514, 'B']]) }, say: Q('One dot is 541, ~ the other is 514. ~ Which dot is 541?'), choices: ['A', 'B', 'They are at the same point'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['slip']; }, hint: Q('541 is greater. ~ Greater is further right.'), right: Q('Yes! ~ 541 is further right.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microSymbol() {
     return { group: 'symbol', dim: 'concept', support: true, micro: true, microFor: ['symbol'], screens: [
@@ -190,7 +234,8 @@
       'models': 'Compares base-ten models by value, not by how many blocks',
       'order': 'Orders three numbers from least to greatest',
       'digits': 'Makes the greatest and least number from three digits',
-      'apply': 'Compares numbers in new situations (tables, "between")'
+      'apply': 'Compares numbers in new situations (tables, "between")',
+      'twoways': 'Compares the same two numbers two ways: by the places and on a number line, as blocks and with a sign'
     },
     misconceptions: {
       'first-digit': { label: 'Compares the first digits only, even when the numbers have different lengths (92 > 145)', foundational: true, warmup: 'pvc-places' },
@@ -291,12 +336,13 @@
       ] },
 
       /* 6. on my own */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['symbol', 'greater', 'models', 'order', 'digits'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['symbol', 'greater', 'models', 'order', 'digits', 'twoways'], bank: [
         ownSymbol(462, 426), ownSymbol(581, 518), ownSymbol(390, 309), ownSymbol(235, 253, true), microSymbol(),
         ownGreater(201, 199), ownGreater(92, 145), ownGreater(589, 610), ownGreater(370, 307, true), microFirst(),
         ownModel({ h: 2, t: 0, o: 0 }, { h: 0, t: 9, o: 8 }), ownModel({ h: 1, t: 3, o: 0 }, { h: 0, t: 13, o: 0 }), ownModel({ h: 2, t: 9, o: 9 }, { h: 3, t: 0, o: 1 }), ownModel({ h: 1, t: 2, o: 0 }, { h: 0, t: 9, o: 9 }, true), microPieces(),
         ownOrder([92, 145, 230], 0), ownOrder([301, 199, 260], 1), ownOrder([450, 405, 54], 2), ownOrder([320, 302, 230], 1, true), microBiggest(),
-        ownDigits([4, 7, 2], true), ownDigits([6, 3, 8], false), ownDigits([5, 1, 9], true), ownDigits([3, 8, 5], true, true), microDigits()
+        ownDigits([4, 7, 2], true), ownDigits([6, 3, 8], false), ownDigits([5, 1, 9], true), ownDigits([3, 8, 5], true, true), microDigits(),
+        flexLine(452, 425, 0), flexLine(381, 219, 1), flexModels({ h: 2, t: 1, o: 3 }, { h: 1, t: 9, o: 8 }), flexModels({ h: 3, t: 0, o: 9 }, { h: 3, t: 2, o: 0 }), flexSupport(264, 246), microTwoWays()
       ] },
 
       /* 7. transfer: "between" and a data table, never practised directly */

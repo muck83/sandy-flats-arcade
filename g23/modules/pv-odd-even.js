@@ -84,6 +84,48 @@
   }
   var MORE_PAIRS = S('There are still 2 or more in the pile. ~ Make another pair.');
 
+  /* ---------- more than one way (the Flexible dimension): pairs, the ones digit and doubles all tell the same story ---------- */
+  // two screens, both scored: decide odd or even one way, then show the same number a second way
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'twoways' };
+  function flexRows(n, icon, seed) { // a pile -> odd or even, then the same pile as two equal rows (a double)
+    return Object.assign({ screens: [
+      { kind: 'choose', choices: OE, ans: oe(n), fig: { html: scatter(n, icon, seed) }, detect: detectParity(n, true), say: T('Is this pile odd or even?') },
+      { kind: 'dial', ans: n / 2, data: { calc: [n, '÷', 2] }, dial: DIAL, fig: { html: scatter(n, icon, seed) }, say: T('Show it a second way. ~ The same ' + n + ' stand in two equal rows. ~ How many in each row?'),
+        detect: function (v) { return v === n / 2 ? [] : v === n ? ['not-equal'] : Math.abs(v - n / 2) === 1 ? ['not-equal'] : ['count-error']; }, done: T(n + ' = ' + n / 2 + ' + ' + n / 2 + '. ~ A double, ~ so it is even.') }
+    ] }, FX);
+  }
+  function flexOdd(n, k) { // the ones digit -> odd, then the same number as a double and one more
+    var h = (n - 1) / 2, right = h + ' + ' + h + ' + 1', ch = rot3([right, (h + 1) + ' + ' + (h + 1), h + ' + ' + h], k);
+    return Object.assign({ screens: [
+      { kind: 'choose', choices: OE, ans: oe(n), fig: bt(n), detect: detectParity(n), say: T('Is ' + n + ' odd or even?') },
+      { kind: 'choose', choices: ch, ans: ch.indexOf(right), fig: { html: pairs(n, '🧒') }, detect: function (i) { return ch[i] === right ? [] : ['pair-count']; },
+        say: T('Show ' + n + ' a second way. ~ Which is ' + n + ' as a double and one left over?'), right: T('Yes! ~ ' + right + ' = ' + n + '. ~ One has no partner.') }
+    ] }, FX);
+  }
+  function flexEven(n, k) { // the ones digit -> even, then the same number as a double
+    var h = n / 2, right = h + ' + ' + h, ch = rot3([right, (h - 1) + ' + ' + (h + 1), '10 + ' + (n - 10)], k);
+    return Object.assign({ screens: [
+      { kind: 'choose', choices: OE, ans: oe(n), fig: { html: words2(String(n)) }, detect: detectParity(n), say: T('Is ' + n + ' odd or even?') },
+      { kind: 'choose', choices: ch, ans: ch.indexOf(right), fig: { html: words2(n + ' = ? + ?') }, detect: function (i) { return ch[i] === right ? [] : ['not-equal']; },
+        say: T('Show ' + n + ' a second way. ~ Which shows ' + n + ' as a double?'), right: T('Yes! ~ ' + right + '. ~ The same number twice.') }
+    ] }, FX);
+  }
+  function flexCheck(n) { // the ones digit -> odd or even, then check it by making pairs
+    return Object.assign({ screens: [
+      { kind: 'choose', choices: OE, ans: oe(n), fig: bt(n), detect: detectParity(n), say: T('Is ' + n + ' odd or even?') },
+      pairTool(n, 'Check it a second way. ~ Make pairs of the ' + n + ' shoes.', isOdd(n) ? 'One left over: ~ ' + n + ' is odd.' : 'None left over: ~ ' + n + ' is even.',
+        { detect: function () { return ['pair-count']; } })
+    ] }, FX);
+  }
+  function rot3(list, k) { k = k % 3; return list.slice(k).concat(list.slice(0, k)); }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: pairs(12, '🧒') }, say: T('Two ways to see that 12 is even. ~ Pairs: ~ every child has a partner. ~ A double: ~ 6 + 6 = 12.') },
+      { kind: 'choose', fig: { html: pairs(10, '🧒') }, say: T('Which shows these 10 as a double?'), choices: ['5 + 5', '4 + 6', '10 + 0'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['not-equal']; }, hint: T('Count each row.'), right: T('Yes! ~ 5 + 5 = 10.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microTens() {
     return { group: 'number', dim: 'concept', support: true, micro: true, microFor: ['tens-digit'], screens: [
@@ -124,7 +166,8 @@
       'digit': 'Uses the ones digit to tell whether a two-digit number is odd or even',
       'double': 'Writes an even number as a double (14 = 7 + 7)',
       'pattern': 'Continues odd and even number patterns',
-      'apply': 'Uses odd and even in new situations'
+      'apply': 'Uses odd and even in new situations',
+      'twoways': 'Shows odd or even two ways: by pairs, by the ones digit and as a double (and one more)'
     },
     misconceptions: {
       'tens-digit': { label: 'Judges a two-digit number by its tens digit (36 is odd "because 3 is odd")', foundational: true, warmup: 'oe-ones' },
@@ -239,7 +282,7 @@
           { kind: 'choose', ev: 'guided', say: T('How could Yousef check?'), choices: ['Make pairs and look for one left over', 'See if the number is big', 'Count the tens'], ans: 0, hint: T('What did we do with the shoes?'), right: T('Yes! ~ Pairs never lie.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['picture', 'number', 'double', 'pattern'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['picture', 'number', 'double', 'pattern', 'twoways'], bank: [
         parityQ('picture', 13, 'Is this group of shoes odd or even?', scatter(13, '👟', 11), true),
         parityQ('picture', 16, 'Is this group of children odd or even?', scatter(16, '🧒', 5), true),
         parityQ('picture', 11, 'Is this group of pencils odd or even?', scatter(11, '✏️', 8), true),
@@ -255,7 +298,10 @@
         microDouble(),
         nextIn([14, 16, 18]), nextIn([21, 23, 25]), nextIn([42, 44, 46]),
         nextIn([6, 8, 10], { support: true, fig: { html: hundred(20) }, say: T('Use the blue numbers. ~ Even numbers: ~ 6, 8, 10. ~ What comes next?') }),
-        microPattern()
+        microPattern(),
+        flexRows(14, '🧒', 9), flexOdd(27, 1), flexEven(34, 2), flexCheck(13),
+        Object.assign(parityQ('twoways', 12, 'Look at the two rows. ~ Every child needs a partner. ~ Is 12 odd or even?', pairs(12, '🧒'), true), { dim: 'flexible', claim: 'twoways', support: true }),
+        microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['side', 'sum'], bank: [
         { group: 'side', claim: 'apply', kind: 'choose', fig: { html: words2('Left: 1, 3, 5 … &nbsp; Right: 2, 4, 6 …') }, say: T('In a theatre in Cairo, ~ odd seat numbers are on the left ~ and even ones on the right. ~~ Which side is seat 37 on?'),

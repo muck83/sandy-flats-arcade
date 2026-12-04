@@ -187,6 +187,45 @@
       detect: function () { return ['slip']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): a fraction as a model and as unit fractions ---------- */
+  // two screens, both scored, so one picked item gives two flexible records
+  function flexBuildScr(shape, a, b, say) {
+    return { kind: 'tool', tool: 'fraction', cfg: { shape: shape, parts: 1, denoms: DEN, readout: 'hidden' }, check: function (st) { return st.equal && st.parts === b && st.count === a; }, example: { parts: b, shaded: first(a) },
+      detect: function (st) { if (guard(st)) return ['slip']; if (st.parts === b && st.count === b - a) return ['shaded-unshaded']; if (st.parts === a && st.count === b) return ['two-numbers']; return ['slip']; },
+      diag: function (st) { return st.parts !== b ? T('You need ' + b + ' equal parts.') : T('Shade ' + a + ' parts.'); }, say: T(say) };
+  }
+  // build a/b, then write it as unit fractions added
+  function flexPlus(shape, a, b, thing, k) {
+    var c = cyc([plus(a, b), a + ' + ' + b, plus(b, a)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexBuildScr(shape, a, b, 'Show ' + a + '/' + b + ' of the ' + thing + '.'),
+      { kind: 'choose', fig: fx({ shape: shape, parts: b, shaded: a, partLabels: true }), say: T('Now write ' + a + '/' + b + ' a second way.'), choices: c.choices, ans: c.ans,
+        detect: function (i) { return i === c.ans ? ['slip'] : ['two-numbers']; } }
+    ] };
+  }
+  // read the fraction a picture shows, then build the same fraction on a strip
+  function flexRead(shape, b, a, thing, k, cut) {
+    var c = cyc([F(a, b), F(a, b - a), F(b, a)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      { kind: 'choose', big: true, fig: fx({ shape: shape, parts: b, shaded: a, cut: cut }), choices: c.choices, ans: c.ans, say: T('The ' + thing + ' is cut into equal parts. ~~ What fraction is shaded?'),
+        detect: function (i) { return i === c.at(1) ? ['shaded-unshaded'] : i === c.at(2) ? ['two-numbers'] : ['slip']; } },
+      flexBuildScr('strip', a, b, 'Show the same fraction a second way: ~ on this date cake strip.')
+    ] };
+  }
+  function flexSupport() {
+    var c = cyc([plus(2, 4), '2 + 4', plus(4, 2)], 2);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true, kind: 'choose', fig: fx({ shape: 'strip', parts: 4, shaded: 2, partLabels: true }), choices: c.choices, ans: c.ans,
+      say: T('Each shaded part is 1/4. ~ 2 parts are shaded. ~~ Which is the same as 2/4?'), detect: function (i) { return i === c.ans ? ['slip'] : ['two-numbers']; } };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: fx({ shape: 'strip', parts: 3, shaded: 2, partLabels: true }), say: T('One fraction, two ways to show it. ~ As a picture: ~ 2 of 3 equal parts. ~ As unit fractions: ~ 1/3 + 1/3 = 2/3.') },
+      { kind: 'tool', tool: 'fraction', cfg: { shape: 'circle', parts: 4, allow: { parts: false }, readout: 'live', partLabels: true }, check: function (st) { return st.parts === 4 && st.count === 3; }, example: { parts: 4, shaded: first(3) },
+        detect: function (st) { if (guard(st)) return ['slip']; return st.count === 1 ? ['shaded-unshaded'] : ['slip']; },
+        say: T('1/4 + 1/4 + 1/4. ~ Show it on the roti.'), diag: function () { return T('Shade 3 parts of size 1/4.'); }, done: T('3 fourths: ~ 3/4.') }
+    ] };
+  }
+
   G23.module({
     id: 'fr-unit', title: 'Unit fractions build fractions', grade: '3', strand: 'Fractions', icon: '🍰', retainGroups: ['read', 'unit', 'build'],
     claims: {
@@ -195,7 +234,8 @@
       'read': 'Names the fraction a model shows: the bottom number counts all the equal parts, the top counts the shaded parts',
       'size': 'Knows a bigger bottom number means smaller parts of the same whole (1/8 < 1/4)',
       'equal': 'Checks that the parts are equal before naming a fraction',
-      'apply': 'Uses fractions in new situations (part of a group; more than one whole)'
+      'apply': 'Uses fractions in new situations (part of a group; more than one whole)',
+      'flexible': 'Shows the same fraction more than one way: as a picture, on a strip, and as unit fractions added'
     },
     misconceptions: {
       'shaded-unshaded': { label: 'Names the fraction by shaded and unshaded parts (1/3 for 1 of 4)', foundational: true, warmup: 'fru-name' },
@@ -339,7 +379,7 @@
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'unit', 'build', 'size', 'equal'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'unit', 'build', 'size', 'equal', 'twoways'], bank: [
         readItem('circle', 4, 1, 'roti', 0), readItem('rect', 6, 2, 'date cake', 1, false, 'grid'), readItem('strip', 8, 3, 'ma\'amoul tray', 2), readItem('circle', 3, 2, 'kabsa tray', 1),
         readItem('rect', 4, 1, 'tray', 2, true), microRead(), microTwo(),
         unitItem('circle', 4, 'roti'), unitItem('rect', 3, 'kabsa tray'), unitItem('strip', 8, 'date cake'), unitPick(6, 'date cake', 1),
@@ -349,7 +389,9 @@
         sizeItem(8, 4, 'date cake', 0), sizeItem(3, 6, 'roti', 1), sizeItem(2, 3, 'kabsa tray', 2), smallest([2, 4, 8], 1),
         sizeItem(4, 2, 'cake', 1, true), microSize(),
         equalItem('rect', 4, true, 'tray', 'Yousef', 0), equalItem('circle', 3, [1.5, 0.9, 0.6], 'roti', 'Daniel', 1), equalItem('strip', 4, [1.4, 0.8, 0.8, 1], 'date cake', 'Sofia', 0), equalFix(3, 'tray'),
-        equalItem('rect', 2, [1.7, 1], 'tray', 'Mateo', 1, true), microEqual()
+        equalItem('rect', 2, [1.7, 1], 'tray', 'Mateo', 1, true), microEqual(),
+        flexPlus('circle', 3, 4, 'roti', 0), flexPlus('rect', 2, 3, 'kabsa tray', 2), flexRead('rect', 6, 5, 'tray', 1, 'grid'), flexRead('circle', 8, 3, 'big roti', 2),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (part of a group; more than one whole) */

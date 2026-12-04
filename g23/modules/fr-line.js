@@ -168,6 +168,49 @@
       detect: function (v) { if (v === n + 1) return ['ticks-not-spaces']; if (wholes === 2 && v === den) return ['only-below-one']; return ['slip']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): a fraction as a strip and as a point on the line ---------- */
+  // two screens, both scored, so one picked item gives two flexible records
+  function flexStripScr(b, a, parts, say) {
+    var cfg = parts ? { shape: 'strip', parts: b, allow: { parts: false }, readout: 'hidden' } : { shape: 'strip', parts: 1, denoms: DEN, readout: 'hidden' };
+    return { kind: 'tool', tool: 'fraction', cfg: cfg, check: function (st) { return st.equal && st.parts === b && st.count === a; }, example: { parts: b, shaded: (function () { var s = []; for (var i = 0; i < a; i++) s.push(i); return s; })() },
+      detect: function (st) { if (guard(st)) return ['slip']; if (st.parts === b + 1) return ['ticks-not-spaces']; if (st.parts === b && st.count === a + 1) return ['start-at-one']; return ['slip']; },
+      diag: function (st) { return st.parts !== b ? T('You need ' + b + ' equal parts.') : T('Shade ' + a + ' parts.'); }, say: T(say) };
+  }
+  // a strip first, then the same fraction as a point on the line
+  function flexStripLine(b, a, thing) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flexStripScr(b, a, false, 'Show ' + a + '/' + b + ' of the ' + thing + ' strip.'),
+      { kind: 'tool', tool: 'fline', cfg: { max: 1, parts: 1, denoms: DEN, readout: 'hidden' }, check: function (st) { return st.parts === b && at(st) === a; }, example: { parts: b, point: { num: a, den: b } },
+        detect: function (st) { if (guard(st)) return ['slip']; if (st.parts === b - 1) return ['ticks-not-spaces']; if (st.parts === b && at(st) === a - 1) return ['start-at-one']; return ['slip']; },
+        diag: function (st) { return st.parts !== b ? T('Count the spaces. ~ You need ' + b + '.') : at(st) == null ? T('Now tap the line to place a point.') : T('Count the jumps from 0.'); },
+        say: T('Now show the same ' + a + '/' + b + ' a second way: ~ cut the line ~ and place the point.') }
+    ] };
+  }
+  // a point on the line first, then the same fraction shaded on a strip
+  function flexLineStrip(b, a, k) {
+    var c = cyc([F(a, b), F(a, b + 1), F(a + 1, b)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      { kind: 'choose', big: true, fig: line({ max: 1, parts: b, points: ptA(a, b) }), choices: c.choices, ans: c.ans, say: T('What fraction is at point A?'),
+        detect: function (i) { return i === c.at(1) ? ['ticks-not-spaces'] : i === c.at(2) ? ['start-at-one'] : ['slip']; } },
+      flexStripScr(b, a, true, 'Show the same fraction a second way: ~ shade it on the strip.')
+    ] };
+  }
+  function flexSupport() {
+    var c = cyc([F(3, 4), F(3, 5), F(4, 4)], 1);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true, kind: 'choose', big: true, fig: line({ max: 1, parts: 4, strip: true, point: { num: 3, den: 4 } }), choices: c.choices, ans: c.ans,
+      say: T('The strip and the line show the same fraction. ~ Count the shaded parts, ~ or the jumps from 0. ~~ What fraction is it?'),
+      detect: function (i) { return i === c.at(1) ? ['ticks-not-spaces'] : i === c.at(2) ? ['start-at-one'] : ['slip']; } };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: line({ max: 1, parts: 4, strip: true, hops: true, point: { num: 3, den: 4 } }),
+        say: T('One fraction, two ways. ~ On the strip: ~ 3 of 4 equal parts are shaded. ~ On the line: ~ 3 jumps of 1/4 from 0. ~ Both show 3/4.') },
+      { kind: 'tool', tool: 'fline', cfg: { max: 1, parts: 3, point: null, allow: { parts: false }, readout: 'live' }, check: function (st) { return at(st) === 2; }, example: { parts: 3, point: { num: 2, den: 3 } },
+        detect: function (st) { return at(st) === 1 ? ['start-at-one'] : ['slip']; },
+        say: T('A strip shows 2/3. ~ Place 2/3 on the line.'), diag: function () { return T('Start at 0, ~ then make 2 jumps.'); }, done: T('2 jumps of 1/3: ~ the same 2/3.') }
+    ] };
+  }
+
   G23.module({
     id: 'fr-line', title: 'Fractions live on the number line', grade: '3', strand: 'Fractions', icon: '📏', retainGroups: ['read', 'place', 'cut'],
     claims: {
@@ -176,7 +219,8 @@
       'read': 'Names the fraction at a point by counting spaces from 0',
       'whole': 'Writes whole numbers as fractions (1 = 4/4, 2 = 6/3) and finds them on the line',
       'beyond': 'Places and names fractions between 1 and 2',
-      'apply': 'Uses the number line in new situations (distances on a track; equal hops)'
+      'apply': 'Uses the number line in new situations (distances on a track; equal hops)',
+      'flexible': 'Shows the same fraction more than one way: as a shaded strip and as a point on the number line'
     },
     misconceptions: {
       'ticks-not-spaces': { label: 'Counts tick marks instead of spaces (calls 4 spaces fifths)', foundational: true, warmup: 'frl-spaces' },
@@ -318,7 +362,7 @@
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'place', 'cut', 'whole', 'beyond'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'place', 'cut', 'whole', 'beyond', 'twoways'], bank: [
         readItem(4, 3, 0), readItem(3, 2, 1), readItem(6, 5, 2), readItem(8, 3, 1),
         readItem(4, 1, 2, true), microTicks(),
         placeItem(4, 3, 'The path to the park is cut into fourths. ~ Place 3/4.'), placeItem(3, 2, 'Place 2/3.'), placeItem(8, 5, 'A row of date palms is cut into eighths. ~ Place 5/8.'), placeItem(6, 4, 'Place 4/6.'),
@@ -328,7 +372,9 @@
         wholeAt(4, 0), wholeTwo(3, 1), wholeEq(6, 2), wholeFlex(),
         wholeAt(3, 1, true), microWhole(),
         beyondRead(4, 5, 0), beyondRead(3, 4, 1), beyondPlace(2, 3, 'The line goes to 2. ~ Place 3/2.'), beyondPlace(4, 7, 'The line goes to 2. ~ Place 7/4.'),
-        beyondRead(4, 6, 2, true), microBeyond()
+        beyondRead(4, 6, 2, true), microBeyond(),
+        flexStripLine(4, 3, 'date cake'), flexStripLine(3, 2, 'ribbon'), flexLineStrip(6, 5, 1), flexLineStrip(8, 3, 2),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (choose your own cut on a 2 km track; count equal hops to a whole) */
