@@ -121,6 +121,46 @@
     return it;
   }
 
+  /* ---------- more than one way (the Flexible dimension): the same total read by rows and by columns ---------- */
+  // two screens, both scored: find the total one way, then show the same counters a second way
+  function flexTurn(r, c, thing) {
+    var t = r * c, L = { same: T('That is the same way. ~ Turn it: ~ make ' + c + ' rows of ' + r + '.'), rows: T('Make ' + c + ' rows of ' + r + '.') };
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      { kind: 'dial', fig: { html: arr(r, c) }, ans: t, data: { calc: addCalc(c, r) }, dial: { places: ['t', 'o'] }, detect: detectTotal(r, c), say: T(r + ' rows of ' + c + ' ' + thing + '. ~ How many ' + thing + '?') },
+      { kind: 'tool', tool: 'array', cfg: { rows: 0, cols: 0, readout: 'hidden' }, check: function (st) { return st.rows === c && st.cols === r; }, example: { rows: c, cols: r },
+        detect: function (st) { if (!st || st.rows == null) return ['slip']; if (st.total === r + c) return ['times-as-plus']; return st.total === t ? ['slip'] : ['count-error']; },
+        diag: function (st) { return st.rows === r && st.cols === c ? L.same : L.rows; },
+        say: T('Show the same ' + t + ' a second way. ~ Turn the array: ~ build ' + c + ' rows of ' + r + '.') }
+    ] };
+  }
+  function flexAdd(r, c, thing, k) {
+    var t = r * c, ch = cyc([rep(r, c), r + ' + ' + c, rep(r, r)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      { kind: 'dial', fig: { html: arr(r, c) }, ans: t, data: { calc: addCalc(c, r) }, dial: { places: ['t', 'o'] }, detect: detectTotal(r, c), say: T('Count by rows. ~ How many ' + thing + '?') },
+      { kind: 'choose', fig: { html: arr(r, c) }, say: T('Now count the same ' + thing + ' by columns. ~ Which addition is that?'), choices: ch.choices, ans: ch.ans,
+        detect: function (i) { return i === ch.at(1) ? ['times-as-plus'] : ['slip']; } }
+    ] };
+  }
+  function flexPlates(g, n, k) {
+    var t = g * n, ch = cyc([g + ' rows of ' + n, g + ' rows of ' + g, (g + n) + ' rows of 1'], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      { kind: 'dial', fig: { html: grp(g, n, { plates: true }) }, ans: t, data: { calc: addCalc(n, g) }, dial: { places: ['t', 'o'] }, detect: detectTotal(g, n), say: T(g + ' plates, ~ ' + n + ' dates on each. ~ How many dates?') },
+      { kind: 'choose', fig: { html: grp(g, n, { plates: true }) }, say: T('The same dates go in an array instead. ~ Which array shows them?'), choices: ch.choices, ans: ch.ans,
+        detect: function (i) { return i === ch.at(2) ? ['times-as-plus'] : ['slip']; } }
+    ] };
+  }
+  function flexSupport(r, c) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true, kind: 'dial', fig: { html: arr(r, c) }, ans: r * c, data: { calc: addCalc(r, c) }, dial: { places: ['t', 'o'] }, detect: detectTotal(c, r),
+      say: T('Count this array by columns this time. ~ Each column has ' + r + '. ~ Count by ' + r + 's. ~ How many?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: arr(3, 4) }, say: T('One array, two ways to see it. ~ By rows: ~ 4 + 4 + 4 = 12. ~ By columns: ~ 3 + 3 + 3 + 3 = 12. ~ 3 × 4 and 4 × 3 are both 12.') },
+      { kind: 'tool', tool: 'array', cfg: { rows: 0, cols: 0, readout: 'live' }, check: function (st) { return st.rows === 4 && st.cols === 3; }, example: { rows: 4, cols: 3 },
+        say: T('Now turn it. ~ Build 4 rows of 3.'), diag: function (st) { return st.rows !== 4 ? S('Check the rows.') : S('Check the columns.'); }, done: T('4 rows of 3 is 12 too. ~ Same counters, ~ turned around.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microMeaning() {
     return { group: 'meaning', dim: 'concept', support: true, micro: true, microFor: ['times-as-plus'], screens: [
@@ -184,7 +224,8 @@
       'repeated': 'Finds a total of equal groups by repeated addition',
       'times': 'Reads a multiplication as groups: 5 × 3 means 5 groups of 3, not 5 + 3',
       'skip': 'Counts on by the group size instead of counting one by one',
-      'apply': 'Uses rows and columns in new situations (a bitten bar, a photo line-up)'
+      'apply': 'Uses rows and columns in new situations (a bitten bar, a photo line-up)',
+      'flexible': 'Shows the same total more than one way: by rows or by columns, as an array or as equal groups'
     },
     misconceptions: {
       'times-as-plus': { label: 'Reads 5 × 3 as 5 + 3', foundational: true, warmup: 'md-groups-of' },
@@ -285,7 +326,7 @@
       ] },
 
       /* 5. guided: build and count, match the multiplication, find the mistake and decide what to do */
-      { key: 'guided', groups: ['build', 'write', 'mistake'], bank: [
+      { key: 'guided', groups: ['build', 'write', 'mistake', 'twoways'], bank: [
         { group: 'build', dim: 'procedure', claim: 'array', screens: [
           { kind: 'tool', ev: 'guided', tool: 'array', cfg: { rows: 0, cols: 0, readout: 'live' }, check: function (st) { return st.rows === 3 && st.cols === 6; }, example: { rows: 3, cols: 6 },
             say: T('Daniel\'s family tiles a courtyard: ~ 3 rows of 6 tiles. ~ Build it.'), diag: function (st) { return st.rows !== 3 ? S('Check the rows.') : S('Check how many in each row.'); } },
@@ -317,16 +358,26 @@
             hint: T('Count each plate.'), right: T('Right! ~ 5, 3 and 4 are not equal groups.') },
           { kind: 'choose', ev: 'guided', fig: { html: uneq([5, 3, 4], true) }, say: T('What should Yousef do?'), choices: ['Move one from the 5 to the 3', 'Add another plate', 'Nothing: it is fine'], ans: 0,
             hint: T('Which plate has too many? ~ Which has too few?'), right: T('Yes! ~ Then every plate has 4: ~ 3 × 4.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: arr(3, 6) }, say: T('Ji-woo counts by rows: ~ 6, 12, 18. ~ Arjun counts by columns: ~ 3, 6, 9, 12, 15, 18. ~~ Who is right?'), choices: ['Both of them', 'Only Ji-woo', 'Only Arjun'], ans: 0,
+            hint: T('Did they both reach the same number?'), right: T('Both! ~ Rows or columns, ~ it is the same 18 counters.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+          { kind: 'tool', ev: 'guided', tool: 'array', cfg: { rows: 0, cols: 0, readout: 'live' }, check: function (st) { return (st.rows === 4 && st.cols === 3) || (st.rows === 3 && st.cols === 4); }, example: { rows: 4, cols: 3 }, fig: null,
+            say: T('Reem has 4 plates of 3 ma\'amoul. ~ Show the same ma\'amoul a second way: ~ as an array.'), diag: function (st) { return st.total !== 12 ? S('Use 4 rows of 3.', 'Use four rows of three.') : S('Each row needs the same number.'); },
+            done: T('4 rows of 3. ~ Plates or an array, ~ it is still 12.') }
         ] }
       ] },
 
       /* 6. on my own: five kinds, the picture fading to symbols; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['meaning', 'array', 'groups', 'equal', 'skip'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['meaning', 'array', 'groups', 'equal', 'skip', 'twoways'], bank: [
         meaning(4, 3, 0), meaning(5, 2, 1), meaning(3, 6, 2), meaningWords(6, 2, 1), meaning(2, 5, 0, true), microMeaning(),
         arrayCount(3, 6, 'counters'), arrayCount(4, 5, 'counters'), arrayBuild(3, 7), arrayBuild(4, 4), arrayCount(2, 7, 'counters', true), microArray(),
         groupsBuild(3, 5), groupsBuild(4, 2), groupsCount(5, 3, 'dates'), groupsCount(3, 7, 'dates'), groupsBuild(2, 4, true), microGroups(),
         equalPick(3, 4, 0), equalPick(4, 3, 2), equalJudge('Lina', [6, 4, 2], 1), equalPick(2, 5, 1, true), microEqual(),
-        skip(4, 6, 'eggs', 'trays'), skip(5, 4, 'dates', 'bags'), skip(6, 5, 'pencils', 'boxes'), skip(3, 10, 'markers', 'packs', true), microSkip()
+        skip(4, 6, 'eggs', 'trays'), skip(5, 4, 'dates', 'bags'), skip(6, 5, 'pencils', 'boxes'), skip(3, 10, 'markers', 'packs', true), microSkip(),
+        flexTurn(3, 5, 'tiles'), flexAdd(4, 6, 'counters', 1), flexPlates(5, 3, 2), flexSupport(3, 6), microTwoWays()
       ] },
 
       /* 7. transfer: new settings and new kinds of task (a whole from its edges; an open array for a total) */

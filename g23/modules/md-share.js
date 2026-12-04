@@ -112,6 +112,53 @@
       detect: function (v) { if (v === total - cols) return ['div-as-minus']; if (v === cols) return ['slip']; return ['count-error']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one division read as sharing and as grouping ---------- */
+  function readAs(c) { return function (i) { return i === c.at(1) ? ['div-as-minus'] : i === c.at(2) ? ['order-swap'] : []; }; }
+  function flexShare(total, by, thing) { // share it, then say what the same division asks as grouping
+    var n = q(total, by), c = cyc(['How many groups of ' + by + ' are in ' + total + '?', 'How many are left after ' + by + ' are taken away?', 'How many groups of ' + total + ' are in ' + by + '?'], total % 3);
+    var L = { uneq: T('Some plates have more. ~ Make them the same.'), left: T('There are still ' + thing + ' in the pile.') };
+    return { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
+      { kind: 'tool', tool: 'groups', cfg: { mode: 'share', total: total, plates: by, readout: 'hidden' }, check: function (st) { return st.equal && st.leftover === 0; }, example: { plates: addCalc(n, by).filter(function (x) { return x !== '+'; }) },
+        detect: function (st) { if (!st || st.plates == null) return ['slip']; return st.equal ? ['slip'] : ['unequal-share']; }, diag: function (st) { return st.equal ? L.left : L.uneq; },
+        say: T('Show ' + total + ' ÷ ' + by + ' as sharing: ~ share ' + total + ' ' + thing + ' onto ' + by + ' plates.') },
+      { kind: 'choose', say: T(total + ' ÷ ' + by + ' = ' + n + '. ~ Now read it a second way, ~ as grouping. ~~ Which question does it answer?'), choices: c.choices, ans: c.ans, detect: readAs(c) }
+    ] };
+  }
+  function flexGroup(total, size, thing, bag) { // group it, then read the same division as sharing
+    var n = q(total, size), L = { size: T('Each ' + bag + ' needs ' + size + '. ~ Change the group size first.'), left: T('Keep making ' + bag + 's ~ until the pile is empty.') };
+    return { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
+      { kind: 'tool', tool: 'groups', cfg: { mode: 'group', total: total, choose: true, readout: 'hidden' }, check: function (st) { return st.size === size && st.leftover === 0; }, example: { size: size, groups: n },
+        detect: function (st) { if (!st || st.size == null) return ['slip']; if (st.size === n && st.groups === size && n !== size) return ['share-only']; return ['slip']; }, diag: function (st) { return st.size !== size ? L.size : L.left; },
+        say: T('Show ' + total + ' ÷ ' + size + ' as grouping: ~ put ' + total + ' ' + thing + ' into ' + bag + 's of ' + size + '.') },
+      { kind: 'dial', ans: n, data: { total: total, per: size }, dial: { places: ['t', 'o'] },
+        detect: function (v) { if (v === total - size) return ['div-as-minus']; if (v === size) return ['share-only']; return [1, 2].indexOf(Math.abs(v - n)) >= 0 ? ['slip'] : ['count-error']; },
+        say: T('Now read ' + total + ' ÷ ' + size + ' a second way, ~ as sharing: ~ ' + total + ' ' + thing + ' shared onto ' + size + ' plates. ~~ How many on each plate?') }
+    ] };
+  }
+  function flexArray(total, rows, thing) { // an array read by rows (sharing) and as groups of the row size (grouping)
+    var n = q(total, rows);
+    return { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
+      { kind: 'dial', fig: { html: arr(rows, n) }, ans: n, data: { total: total, per: rows }, dial: { places: ['t', 'o'] }, say: T(total + ' ' + thing + ' shared into ' + rows + ' equal rows. ~~ How many in each row?'),
+        detect: function (v) { if (v === total - rows) return ['div-as-minus']; if (v === rows) return ['slip']; return ['count-error']; } },
+      { kind: 'dial', ans: n, data: { total: total, per: rows }, dial: { places: ['t', 'o'] }, say: T('Now read ' + total + ' ÷ ' + rows + ' a second way, ~ as grouping: ~~ how many groups of ' + rows + ' are in ' + total + '?'),
+        detect: function (v) { if (v === total - rows) return ['div-as-minus']; if (v === rows) return ['share-only']; return [1, 2].indexOf(Math.abs(v - n)) >= 0 ? ['slip'] : ['count-error']; } }
+    ] };
+  }
+  function flexSupport(total, by) {
+    var n = q(total, by);
+    return { group: 'twoways', dim: 'flexible', claim: 'both-ways', support: true, kind: 'dial', fig: { html: grp(by, n, { plates: true }) }, ans: n, data: { total: total, per: by }, dial: { places: ['t', 'o'] },
+      detect: function (v) { return v === total - by ? ['div-as-minus'] : ['count-error']; },
+      say: T(total + ' shared onto ' + by + ' plates ~ gives ' + n + ' on each. ~ Now read ' + total + ' ÷ ' + by + ' as grouping: ~ how many groups of ' + by + ' are in ' + total + '?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: twoWays('<b>Sharing</b>20 onto 5 plates<small>4 on each</small>', '<b>Grouping</b>20 in groups of 5<small>4 groups</small>') },
+        say: T('One division, ~ two ways to read it. ~ 20 ÷ 5 shares 20 onto 5 plates: ~ 4 on each. ~ It also asks: ~ how many groups of 5 are in 20? ~ 4 groups. ~ The same answer!') },
+      { kind: 'tool', tool: 'groups', cfg: { mode: 'group', total: 20, size: 5, readout: 'live' }, check: function (st) { return st.leftover === 0; }, example: { size: 5, groups: 4 },
+        say: T('Show 20 ÷ 5 as grouping: ~ make groups of 5 ~ until none are left.'), diag: function () { return S('Keep making groups of five.'); }, done: T('4 groups of 5. ~ Sharing or grouping, ~ 20 ÷ 5 = 4.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microMeaning() {
     return { group: 'meaning', dim: 'concept', support: true, micro: true, microFor: ['share-only'], screens: [
@@ -165,7 +212,8 @@
       'group': 'Divides by grouping: finds how many groups of a given size',
       'sentence': 'Reads and writes a division sentence (12 ÷ 3 = 4) with the whole first',
       'array-div': 'Uses the rows and columns of an array to divide',
-      'apply': 'Uses division in new situations (equal jumps on a number line, finding the whole)'
+      'apply': 'Uses division in new situations (equal jumps on a number line, finding the whole)',
+      'both-ways': 'Reads one division both ways: as sharing (how many in each) and as grouping (how many groups)'
     },
     misconceptions: {
       'share-only': { label: 'Thinks division only means sharing (cannot read 12 ÷ 3 as "how many groups of 3")', foundational: true, warmup: 'md-two-meanings' },
@@ -274,7 +322,7 @@
       ] },
 
       /* 5. guided: decide sharing or grouping and do it; arrays; find the mistake */
-      { key: 'guided', groups: ['which', 'array', 'mistake'], bank: [
+      { key: 'guided', groups: ['which', 'array', 'mistake', 'twoways'], bank: [
         { group: 'which', dim: 'concept', claim: 'group', screens: [
           { kind: 'choose', ev: 'guided', say: T('Sports day: ~ 20 children, ~ teams of 5. ~~ What do we know?'), choices: ['The size of each team', 'The number of teams'], ans: 0,
             hint: T('Listen again: ~ teams of 5.'), right: T('Yes! ~ We know the size, ~ so we find how many teams.') },
@@ -310,18 +358,29 @@
             hint: T('Count every plate.'), right: T('Right! ~ The plates are not equal.') },
           { kind: 'choose', ev: 'guided', say: T('What can Mateo say?'), choices: ['14 does not share equally onto 3 plates', 'Each plate has 5', 'Each plate has 14'], ans: 0,
             hint: T('Is there a way to make them equal?'), right: T('Yes! ~ 14 shared by 3 is 4 each, ~ with 2 left over.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
+          { kind: 'choose', ev: 'guided', fig: { html: words2('18 ÷ 6') }, say: T('Lina reads 18 ÷ 6 as 18 shared onto 6 plates. ~ Omar reads it as 18 in bags of 6. ~~ Who is right?'), choices: ['Both of them', 'Only Lina', 'Only Omar'], ans: 0,
+            hint: T('Can a division be sharing and grouping?'), right: T('Both! ~ Sharing and grouping are two ways to read the same division.') },
+          { kind: 'dial', ev: 'guided', ans: 3, data: { total: 18, per: 6 }, dial: { places: ['t', 'o'] }, say: T('Read it either way. ~ 18 ÷ 6 = ?'), done: T('3 on each plate, ~ or 3 bags. ~ 18 ÷ 6 = 3 both ways.') }
+        ] },
+        { group: 'twoways', dim: 'flexible', claim: 'both-ways', screens: [
+          { kind: 'tool', ev: 'guided', tool: 'groups', cfg: { mode: 'group', total: 20, choose: true, readout: 'live' }, check: function (st) { return st.size === 4 && st.leftover === 0; }, example: { size: 4, groups: 5 },
+            say: T('Daniel shared 20 dates onto 4 plates: ~ 5 on each. ~ Show 20 ÷ 4 a second way: ~ make bags of 4.'), diag: function (st) { return st.size !== 4 ? S('Each bag needs four. ~ Change the group size.') : S('Keep making bags.'); } },
+          { kind: 'dial', ev: 'guided', ans: 5, data: { total: 20, per: 4 }, dial: { places: ['t', 'o'] }, say: T('How many bags of 4?'), done: T('5 bags. ~ Sharing gave 5 on each plate, ~ grouping gave 5 bags. ~ 20 ÷ 4 = 5.') }
         ] }
       ] },
 
       /* 6. on my own: five kinds; a miss brings a follow-up, a lesson and a fresh try */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['meaning', 'share', 'group', 'sentence', 'array'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['meaning', 'share', 'group', 'sentence', 'array', 'twoways'], bank: [
         meaning(20, 5, 'children', 'team', 'teams', 0), meaning(18, 6, 'dates', 'bag', 'bags', 1), meaningPick('Reem', 12, 3, 'stickers', 'page', 2), meaning(24, 8, 'cushions', 'row', 'rows', 2),
         meaning(15, 5, 'children', 'team', 'teams', 1, true), microMeaning(),
         shareTool(15, 3, 'dates'), shareTool(16, 4, 'ma\'amoul'), shareDial(24, 4, 'dates', 'children'), shareDial(35, 5, 'pencils', 'tables'), shareTool(12, 4, 'dates', true), microShare(),
         groupTool(20, 4, 'dates', 'bag'), groupTool(18, 3, 'children', 'team'), groupDial(30, 6, 'players', 'teams'), groupDial(28, 7, 'cushions', 'rows'), groupTool(12, 3, 'dates', 'bag', true), microGroup(),
         sentence(24, 4, '24 cushions are shared equally by 4 rooms. ~~ Which sentence matches?', 0), sentence(21, 3, '21 books, ~ 3 on each shelf. ~~ How many shelves? ~ Which sentence matches?', 1),
         sentence(15, 3, 'Which sentence matches this picture?', 2, grp(5, 3)), sentence(24, 6, '24 dates on 6 plates, ~ the same on each. ~~ Which sentence matches?', 1, grp(6, 4, { plates: true }), true), microSentence(),
-        arrRows(28, 4, 'palm trees'), arrCols(24, 6, 'tiles'), arrRows(30, 5, 'chairs'), arrRows(21, 3, 'cars', true), microArray()
+        arrRows(28, 4, 'palm trees'), arrCols(24, 6, 'tiles'), arrRows(30, 5, 'chairs'), arrRows(21, 3, 'cars', true), microArray(),
+        flexShare(12, 3, 'dates'), flexGroup(20, 4, 'dates', 'bag'), flexArray(24, 4, 'chairs'), flexShare(15, 5, 'ma\'amoul'), flexSupport(12, 4), microTwoWays()
       ] },
 
       /* 7. transfer: new settings, new kinds of task (equal jumps on a line; find the whole) */
