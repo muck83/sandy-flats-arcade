@@ -53,7 +53,7 @@
       for (var j = 0; j < (xs[i] || 0); j++) { var y = base - 14 - j * xh; out += '<path d="M' + (x - 7) + ' ' + (y - 7) + 'L' + (x + 7) + ' ' + (y + 7) + 'M' + (x + 7) + ' ' + (y - 7) + 'L' + (x - 7) + ' ' + (y + 7) + '" stroke="#254761" stroke-width="3.2" stroke-linecap="round"/>'; }
     });
     if (unit) out += '<text x="' + W / 2 + '" y="' + (H - 2) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#56606E">' + UNITW[unit] + '</text>';
-    return '<div style="background:#fff;border:2px solid #E2DED3;border-radius:14px;padding:6px 8px;max-width:480px;margin:0 auto">' + (title ? '<div style="font-weight:900;font-size:17px;color:#254761;margin:0 0 2px">' + title + '</div>' : '') + out + '</svg></div>';
+    return '<div style="background:#fff;border:2px solid #E2DED3;border-radius:14px;padding:6px 8px;width:100%;max-width:480px;margin:0 auto;box-sizing:border-box">' + (title ? '<div style="font-weight:900;font-size:17px;color:#254761;margin:0 0 2px">' + title + '</div>' : '') + out + '</svg></div>';
   }
   // ticks from lo to hi in steps of marks; labels on whole numbers only
   function ticksOf(lo, hi, marks) { var t = []; for (var v = lo; v <= hi + 1e-9; v = r6(v + marks)) { var f = r6(v - Math.floor(v + 1e-9)); t.push({ v: v, lab: f ? '' : String(v), k: f === 0 ? 'w' : f === 0.5 ? 'h' : 'q' }); } return t; }
