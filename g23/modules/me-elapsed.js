@@ -52,7 +52,7 @@
     if (parts(e).m >= parts(s).m) throw new Error('me-elapsed: ' + TT(s) + ' to ' + TT(e) + ' needs no borrowing');
     var opts = [[dur(d), []], [hm(b.h, b.m), ['base-ten-time']], [hm(n.h, n.m), ['base-ten-time']]], order = rotate(opts, rot);
     return Object.assign({ group: 'howlong', dim: 'concept', claim: 'sixty', kind: 'choose', fig: pair(s, e, o.cap), choices: order.map(function (i) { return opts[i][0]; }), ans: order.indexOf(0),
-      detect: function (i) { return opts[order[i]] ? opts[order[i]][1] : []; }, say: Q(what + ' ~ ' + TT(s) + ' to ' + TT(e) + '. ~~ How long is that?'),
+      detect: function (i) { return opts[order[i]] ? opts[order[i]][1] : []; }, say: Q(what + ' ~ ' + TT(s) + ' to ' + dot(TT(e)) + ' ~~ How long is that?'),
       hint: Q('Jump to the next o\'clock first.'), right: Q('Yes! ~ ' + dur(d) + '.') }, o.extra || {});
   }
   // jump from the start to the end on the time line
@@ -61,7 +61,7 @@
     var dPast = Q('You went past the end time. ~ Undo a jump.'), dShort = Q('Not there yet. ~ Keep jumping to ' + dot(TT(e)));
     return { group: o.group || 'jumps', dim: 'procedure', claim: 'jumps', kind: 'tool', tool: 'clock', support: o.support || undefined,
       cfg: { mode: 'elapsed', ampm: true, start: cfgT(s), end: cfgT(e), step: step, readout: o.readout || 'toggle', total: o.total || 'toggle' }, data: { start: TT(s), end: TT(e), minutes: d },
-      say: o.say || Q(what + ' ~ ' + TT(s) + ' to ' + TT(e) + '. ~ Jump from the start to the end.'),
+      say: o.say || Q(what + ' ~ ' + TT(s) + ' to ' + dot(TT(e)) + ' ~ Jump from the start to the end.'),
       check: function (st) { return !!st && st.landed === true; }, example: { jumps: plan(s, e, sizes) },
       detect: function (st) { return st && st.toEnd != null && st.toEnd < 0 ? ['past-end'] : ['slip']; },
       diag: function (st) { return st && st.toEnd < 0 ? dPast : dShort; },

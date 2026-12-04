@@ -191,7 +191,7 @@
   }
   // where each drawn thing reaches on the board (rays and lines stop just past the outside pegs)
   function extent(it, D) {
-    var a = it.a, d = sub(it.b, it.a), lo = -0.4, hiX = D.cols - 0.6, hiY = D.rows - 0.6, t0 = -Infinity, t1 = Infinity;
+    var a = it.a, d = sub(it.b, it.a), lo = -0.25, hiX = D.cols - 0.75, hiY = D.rows - 0.75, t0 = -Infinity, t1 = Infinity;
     if (it.type === 'segment') return [a, it.b];
     [[d[0], a[0], lo, hiX], [d[1], a[1], lo, hiY]].forEach(function (s) {
       if (Math.abs(s[0]) < 1e-12) return;
@@ -359,13 +359,13 @@
     var u = sub(A.b, A.a), v = sub(B.b, B.a), d = cross(u, v); if (Math.abs(d) < 1e-12) return null;
     var t = cross(sub(B.a, A.a), v) / d; return [A.a[0] + t * u[0], A.a[1] + t * u[1]];
   }
-  function lengthLabels(corners, closed, turn) {
+  function lengthLabels(corners, closed, turn, D) {
     var s = '', n = corners.length, m = closed ? n : n - 1;
     for (var i = 0; i < m; i++) {
       var a = corners[i], b = corners[(i + 1) % n], e = sub(b, a), L = len(e); if (L < 1e-9) continue;
-      var whole = Math.abs(L - Math.round(L)) < 1e-6, nx = e[1] / L, ny = -e[0] / L, sg = closed ? -(turn || 1) : 1;
+      var whole = Math.abs(L - Math.round(L)) < 1e-6, nx = e[1] / L, ny = -e[0] / L, sg = closed ? (turn || 1) : 1;
       var mx = cx((a[0] + b[0]) / 2) + nx * 22 * sg, my = cx((a[1] + b[1]) / 2) + ny * 22 * sg, txt = whole ? String(Math.round(L)) : '≈' + (Math.round(L * 10) / 10);
-      var w = txt.length * 11 + 12;
+      var w = txt.length * 11 + 12; mx = clamp(mx, w / 2 + 3, D.cols * U - w / 2 - 3); my = clamp(my, 16, D.rows * U - 16);
       s += '<g class="gb-lab' + (whole ? '' : ' gb-lab-diag') + '"><rect x="' + f1(mx - w / 2) + '" y="' + f1(my - 13) + '" width="' + w + '" height="26" rx="8"/><text x="' + f1(mx) + '" y="' + f1(my + 6) + '">' + txt + '</text></g>';
     }
     return s;
@@ -409,7 +409,7 @@
   // a shape card / still shape: pts fitted into a px × px square
   function shapeSVG(s, px, o) {
     o = o || {};
-    var pts = normPts(s.pts), pad = o.labels ? 30 : 10, inner = 100 - 2 * pad, out;
+    var pts = normPts(s.pts), pad = o.labels ? 24 : o.pad || 10, inner = 100 - 2 * pad, out;
     if (!pts.length) pts = [[0, 0], [1, 1]];
     var x0 = Math.min.apply(null, pts.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
     var y0 = Math.min.apply(null, pts.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
@@ -432,11 +432,12 @@
     }
     if (o.labels && !s.round) {
       var turn = 0, n = Q.length; for (var j = 0; j < n; j++) turn += cross(Q[j], Q[(j + 1) % n]);
-      var sg = turn >= 0 ? -1 : 1;
+      var sg = turn >= 0 ? 1 : -1;
       o.labels.forEach(function (lab, i) {
         if (lab == null || lab === '' || (s.open && i >= n - 1)) return;
         var a = Q[i % n], b = Q[(i + 1) % n], e = sub(b, a), L = len(e) || 1, nx = e[1] / L * sg, ny = -e[0] / L * sg;
-        out += '<text class="ss-lab" x="' + f1((a[0] + b[0]) / 2 + nx * 11) + '" y="' + f1((a[1] + b[1]) / 2 + ny * 11 + 3.5) + '">' + esc(lab) + '</text>';
+        var side = Math.abs(nx) > Math.abs(ny), anc = side ? (nx > 0 ? 'start' : 'end') : 'middle', off = side ? 4 : 8;
+        out += '<text class="ss-lab" text-anchor="' + anc + '" x="' + f1((a[0] + b[0]) / 2 + nx * off) + '" y="' + f1((a[1] + b[1]) / 2 + ny * off + 3) + '">' + esc(lab) + '</text>';
       });
     }
     return out + '</svg>';
@@ -482,7 +483,7 @@
     var root = el('div', { 'class': 'g23gb gb-' + mode + (still ? ' gb-still' : ''), role: still ? 'img' : 'group', 'aria-label': still ? 'A peg board' : mode === 'lines' ? 'Peg board for lines and rays' : 'Peg board with a band' });
     var box = el('div', { 'class': 'gb-in' }), board = el('div', { 'class': 'gb-board' }), side = el('div', { 'class': 'gb-side' });
     var status = el('div', { 'class': 'gb-status', 'aria-live': 'polite' }), facts = el('div', { 'class': 'gb-facts', 'aria-live': 'polite' });
-    var px = cellPx(D); board.style.width = (D.cols * px) + 'px'; board.style.setProperty('--gbcols', D.cols);
+    var px = cellPx(D); board.style.width = (still ? Math.min(D.cols * 52, 300) : D.cols * px) + 'px'; board.style.setProperty('--gbcols', D.cols);
     box.appendChild(board); root.appendChild(box);
     function btn(text, aria, fn, cls) { return el('button', { type: 'button', 'class': 'gb-b' + (cls ? ' ' + cls : ''), 'aria-label': aria, onclick: function (e) { if (!locked) fn(e); } }, [text]); }
     var undoB, clearB, closeB, lenB = null, factB = null, toolBs = {};
@@ -666,7 +667,7 @@
           marks.push([[cx(I[0]), cx(I[1])], u, v]);
         });
       }
-      if (lensOn && mode === 'shape' && shownPts.length > 1 && A.simple !== false) labels = lengthLabels(A.corners, cl, A.turn);
+      if (lensOn && mode === 'shape' && shownPts.length > 1 && A.simple !== false) labels = lengthLabels(A.corners, cl, A.turn, D);
       var desc = still ? (mode === 'lines' ? 'A peg board with lines drawn on it' : pts.length ? 'A peg board with a band stretched over ' + plural(pts.length, 'peg') : 'A peg board') : null;
       board.innerHTML = boardSVG({ D: D, PS: PS, grid: !!cfg.grid, given: gShape, gitems: gItems, pts: shownPts, closed: cl, items: items, preview: preview, marks: marks, labels: labels, sel: sel, pend: pend, cursor: kbd && !locked && document.activeElement === board ? cursor : null, still: still || locked, aria: desc });
       root.classList.toggle('gb-locked', locked);
@@ -783,7 +784,7 @@
     function cardEl(s, where) {
       var big = where === 'tray', px = big ? 62 : 46;
       var b = el('button', { type: 'button', 'class': 'ss-card' + (big ? '' : ' ss-small') + (sel === s.id ? ' ss-sel' : '') + (boxes && big && placed[s.id] ? ' ss-used' : ''), 'data-id': s.id, 'data-where': where, 'aria-pressed': sel === s.id ? 'true' : 'false', 'aria-label': cardName(s) + (placed[s.id] != null && where === 'tray' && boxes ? ', in ' + placed[s.id].length + (placed[s.id].length === 1 ? ' box' : ' boxes') : '') });
-      b.innerHTML = shapeSVG(s, px, {}) + '<span class="ss-let" aria-hidden="true">' + s.letter + '</span>' + (boxes && big && placed[s.id] ? '<span class="ss-count" aria-hidden="true">' + placed[s.id].length + '</span>' : '') + (hintsOn ? '<span class="ss-hint">' + hintText(s) + '</span>' : '');
+      b.innerHTML = shapeSVG(s, px, { pad: 15 }) + '<span class="ss-let" aria-hidden="true">' + s.letter + '</span>' + (boxes && big && placed[s.id] ? '<span class="ss-count" aria-hidden="true">' + placed[s.id].length + '</span>' : '') + (hintsOn ? '<span class="ss-hint">' + hintText(s) + '</span>' : '');
       if (still) { b.disabled = true; b.tabIndex = -1; return b; }
       b.addEventListener('click', function (e) {
         e.stopPropagation(); if (locked) return; if (noClick) { noClick = false; return; }
@@ -893,7 +894,7 @@
       var o = {}, k, src = pts && !Array.isArray(pts) && typeof pts === 'object' ? pts : opts || {};
       for (k in src) o[k] = src[k];
       if (Array.isArray(pts)) o.pts = pts;
-      var px = o.px || 120, alt = o.alt || (o.round ? 'A curved shape' : o.open ? 'A figure that is not closed' : 'A shape');
+      var px = o.px || (o.labels ? 170 : 120), alt = o.alt || (o.round ? 'A curved shape' : o.open ? 'A figure that is not closed' : 'A shape');
       return '<figure class="ss-fig" role="img" aria-label="' + esc(alt) + '">' + shapeSVG({ pts: o.pts || [], open: !!o.open, round: !!o.round }, px, { labels: o.labels, marks: o.marks, grid: o.grid }) + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
     }
   };
