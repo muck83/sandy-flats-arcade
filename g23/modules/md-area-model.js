@@ -64,7 +64,7 @@
   function rodsFig(a, b) {
     var T = Math.floor(b / 10), o = b % 10, rod = '<i class="bt-ten">' + new Array(11).join('<b></b>') + '</i>', one = '<i class="bt-one"></i>';
     var out = '<div role="img" aria-label="' + a + ' groups of ' + T + ' tens and ' + o + ' ones" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">';
-    for (var i = 0; i < a; i++) out += '<div style="--c:5px;display:flex;align-items:flex-end;gap:3px;padding:7px;border:3px solid #D9A441;border-radius:12px;background:#FFF8E7">' + new Array(T + 1).join(rod) + '<span style="display:grid;grid-template-columns:repeat(' + Math.min(o, 3) + ',auto);gap:2px;margin-left:3px">' + new Array(o + 1).join(one) + '</span></div>';
+    for (var i = 0; i < a; i++) out += '<div style="--c:7px;display:flex;align-items:flex-end;gap:4px;padding:8px;border:3px solid #D9A441;border-radius:12px;background:#FFF8E7">' + new Array(T + 1).join(rod) + '<span style="display:grid;grid-template-columns:repeat(' + Math.min(o, 3) + ',auto);gap:2px;margin-left:3px">' + new Array(o + 1).join(one) + '</span></div>';
     return out + '</div>';
   }
 
@@ -98,7 +98,7 @@
       if (perim && (v === 2 * (a + b) || v === 2 * (a + b) - 4 || v === a + b)) return ['perimeter'];
       if (v === +(String(a * T) + String(B)) || v === a * T + B || v === a * T) return ['digits'];
       if (v === A || v === B || v === A + o || v === t + B) return ['one-part'];
-      if (v === A + a * T || (T > 1 && v === a * 10 + B) || (o > 1 && v === A + a * (o - 1))) return ['bad-split'];
+      if (v === A + a * T || (T > 1 && v === a * 10 + B)) return ['bad-split'];
       if (v === ab - 10 || v === ab + 10 || v === ab - 100 || v === ab + 100 || (String(A) + String(B)).length <= 3 && v === +(String(A) + String(B))) return ['add-parts'];
       if (Math.abs(v - ab) === 1) return ['slip'];
       return ['calc-error'];

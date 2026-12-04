@@ -38,4 +38,5 @@ window.G23_BUILT = [
   { id: 'pv-compare', after: ['pv-forms'], title: 'Which is greater?', strand: 'Place value', grade: '2', standard: '2.NBT.4', icon: '🐊', next: 'pv-round' },
   { id: 'pv-plus10', after: ['pv-skip'], title: 'Ten more, a hundred less', strand: 'Place value', grade: '2', standard: '2.NBT.8', icon: '🔼', next: 'add-2d' },
   { id: 'me-time', after: ['pv-skip'], title: 'Telling time', strand: 'Measurement', grade: '2', standard: '2.MD.7', icon: '🕐', next: 'me-elapsed' },
-  { id: 'me-elapsed', after: ['me-time', 'add-2d'], title: 'How long did it take?', strand: 'Measurement', grade: '3', standard: '3.MD.1', icon: '⏱️', next: 'mass-volume' }];
+  { id: 'me-elapsed', after: ['me-time', 'add-2d'], title: 'How long did it take?', strand: 'Measurement', grade: '3', standard: '3.MD.1', icon: '⏱️', next: 'mass-volume' },
+  { id: 'md-area-model', after: ['md-properties', 'md-tens'], title: 'Multiplying bigger numbers with area models', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3 (extension, 4.NBT.5)', icon: '🧩', next: 'ge-area-multiply' }];
