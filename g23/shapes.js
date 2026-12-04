@@ -414,9 +414,10 @@
     var x0 = Math.min.apply(null, pts.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
     var y0 = Math.min.apply(null, pts.map(function (p) { return p[1]; })), y1 = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
     var w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6), k = inner / Math.max(w, h), ox = pad + (inner - w * k) / 2, oy = pad + (inner - h * k) / 2;
+    var vbH = o.fit ? Math.max(Math.round(h * k + 2 * pad), 36) : 100; if (o.fit) oy = (vbH - h * k) / 2;
     function T(p) { return [ox + (p[0] - x0) * k, oy + (p[1] - y0) * k]; }
     var Q = pts.map(T), attr = Q.map(function (p) { return f1(p[0]) + ',' + f1(p[1]); }).join(' ');
-    out = '<svg class="ss-svg" viewBox="0 0 100 100" width="' + px + '" height="' + px + '" ' + (o.aria ? 'role="img" aria-label="' + esc(o.aria) + '"' : 'aria-hidden="true"') + ' focusable="false">';
+    out = '<svg class="ss-svg" viewBox="0 0 100 ' + vbH + '" width="' + px + '" height="' + Math.round(px * vbH / 100) + '" ' + (o.aria ? 'role="img" aria-label="' + esc(o.aria) + '"' : 'aria-hidden="true"') + ' focusable="false">';
     if (o.grid && !s.round) {
       for (var gx = Math.ceil(x0); gx <= x1 + 1e-9; gx++) { var a1 = T([gx, y0]), a2 = T([gx, y1]); out += '<line class="ss-grid" x1="' + f1(a1[0]) + '" y1="' + f1(a1[1]) + '" x2="' + f1(a2[0]) + '" y2="' + f1(a2[1]) + '"/>'; }
       for (var gy = Math.ceil(y0); gy <= y1 + 1e-9; gy++) { var b1 = T([x0, gy]), b2 = T([x1, gy]); out += '<line class="ss-grid" x1="' + f1(b1[0]) + '" y1="' + f1(b1[1]) + '" x2="' + f1(b2[0]) + '" y2="' + f1(b2[1]) + '"/>'; }
@@ -640,7 +641,7 @@
       row('Right angles', st.rightAngles);
       row('Parallel pairs', st.parallelPairs);
       row('All sides equal', st.equalSides ? 'yes' : 'no');
-      row('Perimeter', st.perimeterWhole ? st.perimeter + ' ' + unit : '≈' + (Math.round(st.perimeter * 10) / 10) + ' ' + unit + ' <small>(slanted sides are not whole ' + unit + ')</small>', !st.perimeterWhole);
+      row('Perimeter', st.perimeterWhole ? st.perimeter + ' ' + unit : '≈' + (Math.round(st.perimeter * 10) / 10) + ' ' + unit + ' <small>(slanted sides: not whole ' + unit + ')</small>', !st.perimeterWhole);
       row('Area', st.area == null ? '<small>the band crosses itself</small>' : st.area + ' ' + sq, true);
       if (st.given && st.given.area != null) rows.push('<div class="gb-fr gb-fgiven"><span>Dashed shape</span><b>area ' + st.given.area + ', perimeter ' + (st.given.perimeterWhole ? st.given.perimeter : '≈' + (Math.round(st.given.perimeter * 10) / 10)) + '</b></div>');
       return rows.join('');
@@ -896,7 +897,7 @@
       for (k in src) o[k] = src[k];
       if (Array.isArray(pts)) o.pts = pts;
       var px = o.px || (o.labels ? 170 : 120), alt = o.alt || (o.round ? 'A curved shape' : o.open ? 'A figure that is not closed' : 'A shape');
-      return '<figure class="ss-fig" role="img" aria-label="' + esc(alt) + '">' + shapeSVG({ pts: o.pts || [], open: !!o.open, round: !!o.round }, px, { labels: o.labels, marks: o.marks, grid: o.grid }) + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
+      return '<figure class="ss-fig" role="img" aria-label="' + esc(alt) + '">' + shapeSVG({ pts: o.pts || [], open: !!o.open, round: !!o.round }, px, { labels: o.labels, marks: o.marks, grid: o.grid, fit: true }) + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
     }
   };
   // added to whatever G23Fig already holds (and again once every script has run)
