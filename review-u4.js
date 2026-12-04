@@ -923,7 +923,7 @@
   /* Mastery Quest: the same 10 skills, levels and rules as the rest of the review, laid out as a trail of three stages
      (one per success criterion). Each skill shows its next step and opens straight at it. Nothing is tracked separately:
      every level comes from lvl(), so practice anywhere in the review moves the quest. */
-  var PAPER = {};   // filled in when the paper practice is built (print/build-u4-review.js)
+  var PAPER = { q1: 'Em Q1 · Dv Q1', q2: 'Em Q2 · Dv Q2 · Dp Q1', q3: 'Em Q3 · Dv Q3 · Dp Q2–3', s1: 'Em Q4–5 · Dv Q4 · Dp Q4', s2: 'Em Q6 · Dv Q5', s3: 'Em Q7 · Dv Q6 · Dp Q6', s4: 'Em Q8 · Dv Q7–8 · Dp Q5', a1: 'Em Q9 · Dv Q9 · Dp Q7–8', a2: 'Em Q10 · Dv Q10, Q12 · Dp Q9, Q12', a3: 'Dv Q11 · Dp Q10–11' };   // print/build-u4-review.js
   var STAGE = { eq: ['⚖️', 'Balance Bluff'], sys: ['✖️', 'Crossroads Canyon'], app: ['🐪', 'Caravan Crossing'] };
   function nextStep(id) {
     var L = lvl(id), t = P.t[id] || { h: [], s: 0, g: 0 }, last = (t.h || []).slice(-4), right = last.reduce(function (a, b) { return a + b; }, 0);
