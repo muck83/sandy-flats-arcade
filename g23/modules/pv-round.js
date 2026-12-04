@@ -35,10 +35,11 @@
     var A = round(n, u), L = low(n, u), H = L + u, M = L + u / 2;
     return function (v) {
       if (v == null || v === A) return [];
+      if (v === L && A === H && n === M) return ['halfway'];
       if (u === 100 && v === onesRule(n)) return ['ones-digit'];
-      if (u === 100 && v === low(n, 10)) return ['ones-digit'];
+      if (u === 100 && v === low(n, 10) && v !== n) return ['ones-digit'];
       if ((u === 100 && v % 10 === 0 && v % 100 !== 0) || (u === 10 && v === round(n, 100) && v !== L && v !== H)) return ['wrong-place'];
-      if (v === L && A === H) return n === M ? ['halfway'] : ['truncates'];
+      if (v === L && A === H) return ['truncates'];
       if (v % u !== 0) return ['not-benchmark'];
       return ['slip'];
     };
@@ -108,9 +109,9 @@
     if (right.length !== 1) throw new Error('pv-round: ' + cands + ' should hold exactly one number that rounds to ' + target);
     var tags = cands.map(function (c) {
       if (round(c, u) === target) return [];
+      if (c === target + u / 2) return ['halfway'];
       if (u === 100 && onesRule(c) === target) return ['ones-digit'];
       if (low(c, u) === target) return ['truncates'];
-      if (c === target + u / 2) return ['halfway'];
       return ['slip'];
     });
     var it = { group: 'which', dim: 'concept', claim: 'which', kind: 'choose', choices: cands.map(String), ans: cands.indexOf(right[0]),
@@ -123,19 +124,28 @@
     var ra = round(a, u), rb = round(b, u), list = [ra, op === '−' ? '-' : '+', rb], ans = calc(list), exact = calc([a, list[1], b]);
     var trunc = calc([low(a, u), list[1], low(b, u)]), tenR = u === 100 ? calc([round(a, 10), list[1], round(b, 10)]) : null;
     var it = { group: 'estimate', dim: 'procedure', claim: 'estimate', kind: 'dial', ans: ans, data: { calc: list }, dial: { places: places(Math.max(ans, exact)) },
-      detect: function (v) { if (v === exact) return ['estimate-unrounded']; if (v === trunc) return ['truncates']; if (v === tenR) return ['wrong-place']; return Math.abs(v - ans) === u ? ['slip'] : ['estimate-unrounded']; },
+      detect: function (v) { if (v === exact) return ['estimate-unrounded']; if (v === trunc) return ['truncates']; if (v === tenR) return ['wrong-place']; return Math.abs(v - exact) < u / 2 ? ['estimate-unrounded'] : ['slip']; },
       fig: { html: words2(a + ' ' + op + ' ' + b) },
       say: Q('Round each number to the nearest ' + UN(u) + '. ~ Then estimate ' + a + ' ' + op + ' ' + b + '.') };
     if (support) { it.support = true; it.fig = { html: words2(a + ' → ' + ra + ' &nbsp;·&nbsp; ' + b + ' → ' + rb) }; it.say = Q('Here are the rounded numbers. ~ What is ' + ra + ' ' + op + ' ' + rb + '?'); }
     return it;
   }
+  // compatible (friendly) numbers: another way to estimate, near quarters of a hundred
+  function ownCompat(a, b) {
+    var fa = round(a, 25), fb = round(b, 25), list = [fa + ' + ' + fb, low(a, 100) + ' + ' + low(b, 100), a + ' + ' + b], tags = [[], ['truncates'], ['estimate-unrounded']];
+    if (fa % 100 === 0 && fb % 100 === 0) throw new Error('pv-round: ' + a + ' and ' + b + ' need friendly numbers that are not whole hundreds');
+    var order = [2, 0, 1];
+    return { group: 'estimate', dim: 'flexible', claim: 'estimate', kind: 'choose', choices: order.map(function (i) { return list[i]; }), ans: order.indexOf(0),
+      fig: { html: words2(a + ' + ' + b) }, detect: function (i) { return tags[order[i]]; },
+      say: Q('Which friendly numbers make ' + a + ' + ' + b + ' easy to estimate?'), right: Q('Yes! ~ ' + fa + ' + ' + fb + ' = ' + (fa + fb) + '.') };
+  }
   // use an estimate to judge a friend's answer
   function ownCheck(name, a, op, b, given, support) {
-    var u = 100, ra = round(a, u), rb = round(b, u), est = calc([ra, op === '−' ? '-' : '+', rb]), exact = calc([a, op === '−' ? '-' : '+', b]);
-    var ok = Math.abs(given - est) < 50, okWrong = Math.abs(exact - est) >= 50;
+    var u = a < 100 ? 10 : 100, ra = round(a, u), rb = round(b, u), est = calc([ra, op === '−' ? '-' : '+', rb]), exact = calc([a, op === '−' ? '-' : '+', b]);
+    var ok = Math.abs(given - est) < u / 2, okWrong = Math.abs(exact - est) >= u / 2;
     if (okWrong) throw new Error('pv-round: the estimate ' + est + ' is not close to ' + exact);
     var trunc = calc([low(a, u), op === '−' ? '-' : '+', low(b, u)]);
-    var choices = [ok ? 'Yes: it is close to ' + est : 'Yes: it looks right', ok ? 'No: it should be about ' + (trunc === est ? est + 100 : trunc) : 'No: it should be about ' + est];
+    var choices = [ok ? 'Yes: it is close to ' + est : 'Yes: it looks right', ok ? 'No: it should be about ' + (trunc === est ? est + u : trunc) : 'No: it should be about ' + est];
     var it = { group: 'check', dim: 'concept', claim: 'check', kind: 'choose', choices: choices, ans: ok ? 0 : 1, fig: { html: words2(a + ' ' + op + ' ' + b + ' = ' + given + ' ?') },
       detect: function (i) { return ok ? (trunc !== est ? ['truncates'] : ['estimate-off']) : ['estimate-off']; },
       say: Q(name + ' says ' + a + ' ' + op + ' ' + b + ' = ' + given + '. ~ Estimate: ~ is that reasonable?'),
@@ -224,6 +234,17 @@
     ] };
   }
 
+  // two friends estimate the same sum in two ways (rounding, friendly numbers)
+  function guidedTwoWays(a, b) {
+    var ra = round(a, 100), rb = round(b, 100), fa = round(a, 25), fb = round(b, 25), list = [fa, '+', fb], ans = calc(list);
+    return { group: 'estimate', dim: 'flexible', claim: 'estimate', screens: [
+      { kind: 'choose', ev: 'guided', fig: { html: shop([['🧒', ra + ' + ' + rb, 'Mateo rounds'], ['👧', fa + ' + ' + fb, 'Amara uses friendly numbers']]) },
+        say: Q('Mateo and Amara estimate ' + a + ' + ' + b + ' in two ways. ~~ Are both good estimates?'), choices: ['Yes: both are close', 'Only Mateo\'s', 'Only Amara\'s'], ans: 0,
+        hint: Q('Work out ' + a + ' + ' + b + '. ~ Is each estimate close?'), right: Q('Yes! ~ There is more than one good way to estimate.') },
+      { kind: 'dial', ev: 'guided', fig: { html: words2(fa + ' + ' + fb) }, ans: ans, data: { calc: list }, dial: { places: places(ans) }, say: Q('What is Amara\'s estimate?'), done: Q('About ' + ans + '. ~ The exact answer is ' + (a + b) + '.') }
+    ] };
+  }
+
   /* ---------- transfer: new settings, new kinds of task ---------- */
   function transferRange(target, u, most, say) {
     var list = most ? [target, '+', u / 2, '-', 1] : [target, '-', u / 2], ans = calc(list);
@@ -234,13 +255,16 @@
       done: Q('Yes! ~ ' + ans + ' rounds to ' + target + ', ~ but ' + (most ? ans + 1 : ans - 1) + ' does not.'),
       reveal: Q('It is ' + ans + '. ~ ' + ans + ' rounds to ' + target + ', ~ but ' + (most ? ans + 1 : ans - 1) + ' does not.') };
   }
-  function transferPlan(say, items, budget, unit, fig) {
+  // mode 'spend': enough when the total fits the money; mode 'reach': enough when the total reaches what is needed
+  function transferPlan(say, items, target, mode, fig) {
     var ests = items.map(function (x) { return round(x, 100); }), est = ests.reduce(function (s, x) { return s + x; }, 0), exact = items.reduce(function (s, x) { return s + x; }, 0);
-    var enough = est <= budget; if ((exact <= budget) !== enough) throw new Error('pv-round: the estimate and the exact total disagree for a budget of ' + budget);
+    function ok(t) { return mode === 'spend' ? t <= target : t >= target; }
+    var enough = ok(est); if (ok(exact) !== enough) throw new Error('pv-round: the estimate and the exact total disagree for ' + target);
+    var cmp = mode === 'spend' ? (enough ? ' fits in ' : ' is more than ') : (enough ? ' reaches ' : ' is less than ');
     return { group: 'plan', claim: 'apply', kind: 'choose', fig: { html: fig }, say: Q(say),
-      choices: ['Yes: about ' + est + ' is enough', 'No: about ' + est + ' is not enough'].map(function (c, i) { return i === 0 ? (enough ? c : 'Yes, there is enough') : (enough ? 'No, it is not enough' : c); }), ans: enough ? 0 : 1,
+      choices: enough ? ['Yes: about ' + est + cmp + target, 'No: it is not enough'] : ['Yes: it is enough', 'No: about ' + est + cmp + target], ans: enough ? 0 : 1,
       detect: function () { return ['estimate-off']; },
-      right: Q('Yes! ~ ' + ests.join(' + ') + ' = ' + est + '. ~ ' + (enough ? 'That fits in ' + budget + '.' : 'That is less than ' + budget + '.')) };
+      right: Q('Yes! ~ ' + ests.join(' + ') + ' = ' + est + ', ~ and ' + est + cmp + target + '.') };
   }
 
   G23.module({
@@ -352,7 +376,7 @@
         { kind: 'choose', claim: 'halfway', fig: still(600, 700, 650, { showHalf: true }), say: Q('What is 650 to the nearest hundred?'), choices: ['700', '600', '650'], ans: 0,
           hint: Q('650 is exactly halfway.'), right: Q('Yes! ~ Halfway rounds up.'), note: 'Exactly halfway rounds [up|down].' },
         { kind: 'choose', claim: 'estimate', fig: { html: words2('298 + 413') }, say: Q('Which is the best way to estimate 298 + 413?'), choices: ['300 + 400', '298 + 413', '200 + 400'], ans: 0,
-          hint: Q('Round each number to the nearest hundred.'), right: Q('Yes! ~ 300 + 400 = 700.'), note: 'To estimate, [round first|add first], then add.' },
+          hint: Q('Round each number to the nearest hundred.'), right: Q('Yes! ~ 300 + 400 = 700.'), note: 'To estimate, [round first|work it out exactly], then add or subtract.' },
         { kind: 'mynotes', ev: null, say: S('Now write your notes. ~ Tap the missing word in each one.') }
       ] },
 
@@ -361,7 +385,7 @@
         guidedSteps(682), guidedSteps(415),
         guidedMistake(347, 'Lina', 'Omar', onesRule(347), 'because 7 is big', 'because seven is big'),
         guidedMistake(468, 'Reem', 'Faisal', low(468, 100), 'because you drop the 6 and the 8', 'because you drop the six and the eight'),
-        guidedEstimate('Yousef', 289, '+', 422), guidedEstimate('Noura', 731, '−', 268)
+        guidedEstimate('Yousef', 289, '+', 422), guidedEstimate('Noura', 731, '−', 268), guidedTwoWays(248, 276)
       ] },
 
       /* 6. on my own: round, find numbers that round, estimate, check */
@@ -369,7 +393,7 @@
         ownTen(347), ownTen(586), ownTen(128), ownTen(765), ownTen(432), ownTen(63, true), microTruncate(), microHalf(), microBench(),
         ownHundred(347), ownHundred(468), ownHundred(652), ownHundred(850), ownHundred(236, true), microOnes(), microPlace(),
         ownWhich(400, 100, [337, 449, 462]), ownWhich(70, 10, [75, 66, 79]), ownWhich(600, 100, [650, 553, 681]), ownWhich(50, 10, [43, 47, 41], true), microWhich(),
-        ownEstimate(312, '+', 489, 100), ownEstimate(678, '−', 231, 100), ownEstimate(46, '+', 38, 10), ownEstimate(256, '+', 418, 100, true), microEstimate(),
+        ownEstimate(312, '+', 489, 100), ownEstimate(678, '−', 231, 100), ownEstimate(46, '+', 38, 10), ownEstimate(256, '+', 418, 100, true), ownCompat(248, 253), ownCompat(126, 374), microEstimate(),
         ownCheck('Omar', 389, '+', 214, 503), ownCheck('Reem', 721, '−', 386, 335), ownCheck('Lina', 58, '+', 31, 69), ownCheck('Daniel', 403, '+', 288, 691, true), microCheck()
       ] },
 
@@ -377,8 +401,8 @@
       { key: 'transfer', ev: 'transfer', groups: ['range', 'plan'], bank: [
         transferRange(50, 10, true, 'A London bus has about 50 people, ~ to the nearest ten. ~~ What is the greatest number it could be?'),
         transferRange(300, 100, false, 'A Riyadh Metro train has about 300 people, ~ to the nearest hundred. ~~ What is the smallest number it could be?'),
-        transferPlan('Sofia\'s class has 900 riyals for a trip. ~ The bus is 285 riyals ~ and lunch is 472. ~~ Estimate: ~ is there enough?', [285, 472], 900, 'riyals', shop([['🚌', '285', 'riyals'], ['🥙', '472', 'riyals'], ['💰', '900', 'to spend']])),
-        transferPlan('A school in Nairobi needs 600 chairs. ~ It has 312 ~ and orders 196 more. ~~ Estimate: ~ is that enough?', [312, 196], 600, 'chairs', shop([['🪑', '312', 'chairs'], ['📦', '196', 'ordered'], ['🎯', '600', 'needed']]))
+        transferPlan('Sofia\'s class has 900 riyals for a trip. ~ The bus is 285 riyals ~ and lunch is 472. ~~ Estimate: ~ is there enough?', [285, 472], 900, 'spend', shop([['🚌', '285', 'riyals'], ['🥙', '472', 'riyals'], ['💰', '900', 'to spend']])),
+        transferPlan('A school in Nairobi needs 600 chairs. ~ It has 312 ~ and orders 196 more. ~~ Estimate: ~ is that enough?', [312, 196], 600, 'reach', shop([['🪑', '312', 'chairs'], ['📦', '196', 'ordered'], ['🎯', '600', 'needed']]))
       ] }
     ]
   });

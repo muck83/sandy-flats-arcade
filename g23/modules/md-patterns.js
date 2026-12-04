@@ -151,6 +151,34 @@
     ] };
   }
 
+  /* ---------- more than one way (the Flexible dimension): one table fact found two ways ---------- */
+  var FX = { group: 'twoways', dim: 'flexible', claim: 'two-ways' };
+  function rot(list, k) { k = k % list.length; return list.slice(k).concat(list.slice(0, k)); }
+  // base[0] is the right second way; map names what each wrong way suggests
+  function secondWay(cap, base, map, k, fig) {
+    var ch = rot(base, k);
+    return Object.assign({}, FX, { kind: 'choose', fig: fig || null, say: T(cap), choices: ch, ans: ch.indexOf(base[0]), detect: function (i) { return [map[base.indexOf(ch[i])] || 'slip']; } });
+  }
+  function flexDouble(r, c, k) { // r is even: read r × c from the table, then double the half row as a second way
+    var h = r / 2, f = grid('×', [h, r - 1, r], [c], { rows: [h, r - 1], q: r + ',' + c, size: 34 });
+    return Object.assign({}, FX, { screens: [
+      cellQ('twoways', '×', r, c, [h, r - 1, r], [c], 'What number goes in the ? square?', Object.assign({ fig: f }, FX)),
+      secondWay('Which is a second way to find ' + r + ' × ' + c + ' from the table?', ['Double ' + h + ' × ' + c + ': ' + h * c + ' + ' + h * c, (r - 1) * c + ' + 1', r + ' + ' + c], { 1: 'row-step', 2: 'table-mixup' }, k, f)
+    ] });
+  }
+  function flexTurn(r, c, k) { // a times-table square, then where the same product sits again (the turned array)
+    return Object.assign({}, FX, { screens: [
+      cellQ('twoways', '×', r, c, [r - 1, r, r + 1], [c - 1, c, c + 1], 'This is the times table. ~ What number goes in the ? square?', FX),
+      secondWay(r + ' × ' + c + ' = ' + r * c + '. ~ Where else in the times table is ' + r * c + '?', ['Row ' + c + ', column ' + r, 'Row ' + r + ', column ' + (c + 1), 'Row ' + (r + c) + ', column 1'], { 1: 'row-step', 2: 'table-mixup' }, k)
+    ] });
+  }
+  function flexRule(k4, pairsIn, qIn, kk) { // a times-4 rule, then the same rule said a second way
+    return Object.assign({}, FX, { screens: [
+      rule('twoways', k4, pairsIn, qIn, Object.assign({ say: T('Find the rule. ~ What comes out for ' + qIn + '?') }, FX)),
+      secondWay('The rule is times 4. ~ Which is a second way to do the same rule?', ['Double, then double again', 'Add 4', 'Times 2'], { 1: 'row-step', 2: 'fact-error' }, kk)
+    ] });
+  }
+
   G23.module({
     id: 'md-patterns', title: 'Patterns in tables', grade: '3', strand: 'Multiplication and division', icon: '🔢', retainGroups: ['rows', 'oddeven', 'explain'],
     claims: {
@@ -160,7 +188,8 @@
       'counter': 'Tests a claim with more cases and looks for a counterexample',
       'tables': 'Reads and compares the addition table and the times table',
       'rules': 'Finds input-output rules and square-number patterns',
-      'apply': 'Finds and explains patterns in a new setting (hundred chart, growing tiles)'
+      'apply': 'Finds and explains patterns in a new setting (hundred chart, growing tiles)',
+      'two-ways': 'Finds a table fact more than one way (doubling a row, one more group, turning) and sees the answers agree'
     },
     misconceptions: {
       'overgeneralise': { label: 'Assumes a pattern seen in a few cases is always true (e.g. "odd × odd is even")', foundational: true, warmup: 'md-prove-it' },
@@ -293,7 +322,7 @@
             choices: [{ t: '6 groups is 3 groups and 3 more groups' }, { t: '6 is a bigger number', say: T('Bigger is true, but why exactly double? ~ Think 6 = 3 + 3.') }, { t: 'I saw it in the table', say: T('That says what you saw. ~ Why does it happen? ~ Think 6 = 3 + 3.') }], ans: 0, right: T('Yes! ~ 6 × 4 = 3 × 4 + 3 × 4.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['rows', 'oddeven', 'explain', 'tables', 'rules'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['rows', 'oddeven', 'explain', 'tables', 'rules', 'twoways'], bank: [
         rowGap('rows', 6, [2, 3, 4, 5], 4), rowGap('rows', 7, [3, 4, 5, 6], 5), rowGap('rows', 9, [4, 5, 6, 7], 6), rowGap('rows', 8, [5, 6, 7, 8], 7),
         rowGap('rows', 3, [4, 5, 6, 7], 6, { support: true, fig: grid('×', [3], range(1, 7), { rows: [3], q: '3,6', size: 34 }), say: T('Let\'s use the table. ~ The 3s row adds 3 each time. ~ What number is missing?') }),
         microRow(),
@@ -316,7 +345,13 @@
         microTables(),
         rule('rules', 4, [2, 3, 4], 6), rule('rules', 3, [5, 6, 7], 9), squares(5), rule('rules', 6, [1, 2, 3], 5),
         rule('rules', 2, [3, 4, 5], 8, { support: true, say: T('Let\'s find the rule. ~ 3 gives 6, ~ 4 gives 8: ~ the rule is times 2. ~ What comes out for 8?') }),
-        microRules()
+        microRules(),
+        flexDouble(6, 8, 0), flexTurn(4, 7, 1), flexRule(4, [2, 3, 5], 7, 2), flexDouble(8, 6, 1),
+        cellQ('twoways', '×', 6, 7, [3, 5, 6], [7], 'Two ways meet. ~ Double the 3s: ~ 21 + 21. ~ Or the 5s and one more 7: ~ 35 + 7. ~ What number goes in the ? square?', Object.assign({ support: true, fig: grid('×', [3, 5, 6], [7], { rows: [3, 5], q: '6,7', size: 34 }) }, FX)),
+        { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+          { kind: 'talk', fig: grid('×', [3, 5, 6], [8], { rows: [3, 5, 6], size: 34 }), say: T('Two ways to find 6 × 8 in the table. ~ Double the 3s: ~ 24 + 24. ~ Or the 5s and one more 8: ~ 40 + 8. ~ Both make 48.') },
+          { kind: 'choose', fig: grid('×', [9, 10], [7], { rows: [10], q: '9,7', size: 34 }), say: T('10 × 7 = 70. ~ Which is a way to find 9 × 7?'), choices: ['70 − 7', '70 − 1'], ans: 0, hint: T('One row fewer takes away a whole 7.'), right: T('Yes! ~ 70 − 7 = 63. ~ The 3s three times gives 63 too.') }
+        ] }
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['hundred', 'growing'], bank: (function () {
         function grow(cap, per, steps, ask) {

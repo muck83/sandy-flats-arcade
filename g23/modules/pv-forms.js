@@ -50,7 +50,7 @@
     if (d.t) rows.push('<span style="visibility:hidden">0</span><span style="color:' + PC.t + '">' + d.t + '</span><span style="color:' + PC.t + '">0</span>');
     if (d.o) rows.push('<span style="visibility:hidden">0</span><span style="visibility:hidden">0</span><span style="color:' + PC.o + '">' + d.o + '</span>');
     var cell = 'display:inline-block;width:0.72em;text-align:center';
-    var out = '<div role="img" aria-label="Place value cards for ' + exp(n) + '" style="display:flex;justify-content:center"><div style="font:900 50px/1.15 ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 26px;text-align:right">';
+    var out = '<div role="img" aria-label="Place value cards for ' + exp(n) + '" style="display:flex;justify-content:center"><div style="font-weight:900;font-size:50px;line-height:1.15;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 26px;text-align:right">';
     rows.forEach(function (r) { out += '<div>' + r.replace(/<span style="/g, '<span style="' + cell + ';') + '</div>'; });
     var ansRow = showAnswer ? String(n).split('').map(function (x, i) { return '<span style="' + cell + ';color:' + [PC.h, PC.t, PC.o][i] + '">' + x + '</span>'; }).join('') : '<span style="' + cell + ';width:2.16em;color:var(--accent-d)">?</span>';
     return out + '<div style="border-top:4px solid var(--nav);margin-top:4px;padding-top:2px">' + ansRow + '</div></div></div>';
@@ -70,8 +70,8 @@
       '<div lang="ar" dir="rtl" style="font-size:44px;font-weight:900">' + arabic + '</div><div style="font-size:30px;font-weight:900;letter-spacing:1px">' + english + '</div></div></div>';
   }
   function shop(items) { return '<div class="pv-shop">' + items.map(function (x) { return '<div><span class="pv-ico">' + x[0] + '</span><b>' + x[1] + '</b>' + x[2] + '</div>'; }).join('') + '</div>'; }
-  function note(v) { return '<span style="display:inline-block;background:#3F8A5C;color:#fff;border:2px solid #24603C;border-radius:6px;padding:2px 10px;font:900 22px/1.2 inherit">' + v + '</span>'; }
-  function coin(v) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#D9B44A;border:3px solid #9A7A1C;color:#4A3A08;font:900 20px/1 inherit">' + v + '</span>'; }
+  function note(v) { return '<span style="display:inline-block;background:#3F8A5C;color:#fff;border:2px solid #24603C;border-radius:6px;padding:2px 10px;font-weight:900;font-size:22px;line-height:1.2">' + v + '</span>'; }
+  function coin(v) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#D9B44A;border:3px solid #9A7A1C;color:#4A3A08;font-weight:900;font-size:20px;line-height:1">' + v + '</span>'; }
   var DIAL4 = { places: ['th', 'h', 't', 'o'], labels: { th: 'Thousands' } };
 
   /* ---------- the misconception detective ---------- */
