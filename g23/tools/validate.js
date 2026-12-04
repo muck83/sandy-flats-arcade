@@ -30,6 +30,19 @@ function vlineState(cfg, s) {
 }
 /* ---- tool states rebuilt from an example (one function per shared component; see each component's report) ---- */
 const TOOLSTATE = { vline: vlineState };
+// shared components that export a pure G23Tools.<name>.state(cfg, example): load them without a DOM and use that
+(function loadToolStates() {
+  const fs = require('fs'), vm = require('vm'), path = require('path'), dir = path.join(__dirname, '..');
+  const SKIP = ['engine', 'store', 'seed', 'evidence', 'catalog', 'warmups', 'dash', 'replay', 'base-ten', 'measure', 'arrays', 'bar'];
+  fs.readdirSync(dir).filter((f) => f.endsWith('.js') && SKIP.indexOf(f.slice(0, -3)) < 0).forEach((f) => {
+    const noop = () => {}, fake = () => ({ appendChild: noop, setAttribute: noop, addEventListener: noop, classList: { add: noop, remove: noop, toggle: noop }, style: {} });
+    const ctx = { window: {}, document: { readyState: 'complete', addEventListener: noop, createElement: fake, createElementNS: fake, querySelector: () => null, head: fake(), body: fake() }, console, setTimeout: noop, clearTimeout: noop, matchMedia: () => ({ matches: false }), navigator: {} };
+    ctx.window.document = ctx.document; ctx.window.matchMedia = ctx.matchMedia; ctx.window.addEventListener = noop;
+    try { vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f }); } catch (e) { return; }
+    const T = ctx.window.G23Tools || {};
+    Object.keys(T).forEach((k) => { if (T[k] && typeof T[k].state === 'function' && !TOOLSTATE[k]) TOOLSTATE[k] = (cfg, ex) => T[k].state(cfg, ex); });
+  });
+})();
 const fs = require('fs'), path = require('path');
 const id = process.argv[2] || 'pv-bundle';
 let def = null;
@@ -107,6 +120,7 @@ def.parts.forEach((part) => {
         if (sc.goal) { if (sc.goal(gen({}))) bad(label, 'goal already reached at the start'); }
         else if (!sc.example) bad(label, 'tool task has no example answer');
         else { let okEx = false; try { okEx = sc.check(gen(sc.example)); } catch (e) { okEx = false; } if (!okEx) bad(label, 'its own example answer fails the check'); }
+        if (!sc.goal) { let pre = false; try { pre = sc.check(gen({})); } catch (e) { pre = false; } if (pre) bad(label, 'already solved before the student does anything'); }
       } else {
       const sim = (s) => sc.tool === 'balance' ? { right: s.total, left: cfg.left.kg, balanced: s.total === cfg.left.kg, total: s.total, weights: [] } : { level: s.total != null ? s.total : s.level, total: s.total };
       const start = sc.tool === 'balance' ? sim({ total: (cfg.start || []).reduce((a, b) => a + b, 0) }) : sim({ total: cfg.level || 0 });

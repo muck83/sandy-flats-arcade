@@ -331,8 +331,8 @@
       chk.onclick = function () {
         var st = w.get(), ok = sc.check(st); c.tries++;
         if (ok) { chk.remove(); w.lock(); record(c, c.tries === 1 && !st.peeks, { answer: st, log: st.log }); return ready(c, sc.done || pickRight(), 'yes'); }
-        if (strict(sc)) { chk.remove(); c.revealed = true; record(c, false, { answer: st, log: st.log }); if (sc.example) w.set(sc.example); w.lock(); return ready(c, wrongLine(c), 'no'); }
-        if (c.tries >= 3 && sc.example) { chk.remove(); c.shown = 1; c.revealed = true; record(c, false, { answer: st, log: st.log }); w.set(sc.example); w.lock(); return ready(c, MOD.fb.showMe, 'no'); }
+        if (strict(sc)) { chk.remove(); c.revealed = true; record(c, false, { answer: st, log: st.log }); if (sc.example) w.set(sc.example); if (w.showNumbers) w.showNumbers(); w.lock(); return ready(c, wrongLine(c), 'no'); }
+        if (c.tries >= 3 && sc.example) { chk.remove(); c.shown = 1; c.revealed = true; record(c, false, { answer: st, log: st.log }); w.set(sc.example); if (w.showNumbers) w.showNumbers(); w.lock(); return ready(c, MOD.fb.showMe, 'no'); }
         c.hints++; feedback(c, (sc.diag && sc.diag(st)) || MOD.fb.tryAgain, 'no');
       };
     },
