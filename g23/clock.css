@@ -119,7 +119,27 @@
 }
 /* narrow (a phone): stacked */
 @container (max-width:559px){
-  .ck-set:not(.ck-still) .ck-main,.ck-read:not(.ck-still) .ck-main{width:min(232px,72cqw);margin:0 auto 6px}
+  /* set: the readout across the top, the clock left of the buttons */
+  .ck-set:not(.ck-still)>.ck-in{display:grid;grid-template-columns:minmax(0,46cqw) minmax(0,1fr);grid-template-areas:"dig dig" "face ctl" "status status";column-gap:8px;row-gap:6px;align-items:center}
+  .ck-set:not(.ck-still) .ck-side{display:contents}
+  .ck-set:not(.ck-still) .ck-digrow{grid-area:dig}
+  .ck-set:not(.ck-still) .ck-main{grid-area:face}
+  .ck-set:not(.ck-still) .ck-ctl{grid-area:ctl;gap:5px}
+  .ck-set:not(.ck-still) .ck-ctl .ck-b{padding:0 4px;font-size:15px}
+  .ck-set:not(.ck-still) .ck-status{grid-area:status;margin-top:0}
+  /* read: the question across the top, the clock left of the time to write */
+  .ck-read:not(.ck-still)>.ck-in{display:grid;grid-template-columns:minmax(0,44cqw) minmax(0,1fr);grid-template-areas:"ask ask" "face entry" "lab lab" "status status";column-gap:8px;row-gap:6px;align-items:center}
+  .ck-read:not(.ck-still) .ck-side{display:contents}
+  .ck-read:not(.ck-still) .ck-ask{grid-area:ask;font-size:16px}
+  .ck-read:not(.ck-still) .ck-main{grid-area:face}
+  .ck-read:not(.ck-still) .ck-entry{grid-area:entry;gap:4px}
+  .ck-read:not(.ck-still) .ck-labrow{grid-area:lab}
+  .ck-read:not(.ck-still) .ck-status{grid-area:status;margin-top:0}
+  .ck-read .ck-spin{width:min(76px,21cqw)}
+  .ck-read .ck-colon{font-size:30px}
+  .ck-read .ck-entry .ck-aprow{flex-direction:row;width:100%}
+  .ck-read .ck-entry .ck-aprow>.ck-b{flex:1 1 0;height:48px}
+  .ck-val{height:52px;font-size:30px}
   .ck-faces .ck-fg{width:min(140px,44cqw)}
   .ck-elapsed .ck-side{margin-top:4px}
   .ck-line{margin-top:4px}
@@ -127,7 +147,5 @@
   .ck-dig{font-size:30px;height:50px;line-height:50px}
   .ck-digrow .ck-peek{min-height:50px}
   .ck-status{font-size:15px}
-  .ck-spin{width:76px}
-  .ck-entry .ck-aprow{width:76px}
 }
 @media (prefers-reduced-motion:reduce){.ck-hand{transition:none}}

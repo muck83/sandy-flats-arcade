@@ -70,6 +70,8 @@
       '<div lang="ar" dir="rtl" style="font-size:44px;font-weight:900">' + arabic + '</div><div style="font-size:30px;font-weight:900;letter-spacing:1px">' + english + '</div></div></div>';
   }
   function shop(items) { return '<div class="pv-shop">' + items.map(function (x) { return '<div><span class="pv-ico">' + x[0] + '</span><b>' + x[1] + '</b>' + x[2] + '</div>'; }).join('') + '</div>'; }
+  function note(v) { return '<span style="display:inline-block;background:#3F8A5C;color:#fff;border:2px solid #24603C;border-radius:6px;padding:2px 10px;font:900 22px/1.2 inherit">' + v + '</span>'; }
+  function coin(v) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#D9B44A;border:3px solid #9A7A1C;color:#4A3A08;font:900 20px/1 inherit">' + v + '</span>'; }
   var DIAL4 = { places: ['th', 'h', 't', 'o'], labels: { th: 'Thousands' } };
 
   /* ---------- the misconception detective ---------- */
@@ -364,8 +366,8 @@
       { key: 'transfer', ev: 'transfer', groups: ['clues', 'money'], bank: [
         transferClues('A treasure hunt at school in Riyadh', ['The hundreds digit is 4.', 'There are no tens.', 'The ones digit is 2 more than the hundreds digit.'], 'The hundreds digit is four. ~ There are no tens. ~ The ones digit is two more than the hundreds digit.', 4, 0, 6),
         transferClues('A library shelf in Seoul', ['The hundreds digit is 6.', 'The tens digit is 0.', 'The ones digit is 3 less than the hundreds digit.'], 'The hundreds digit is six. ~ The tens digit is zero. ~ The ones digit is three less than the hundreds digit.', 6, 0, 3),
-        transferMoney('A shop in Riyadh', 'riyals', [[7, 1, '🪙', '1-riyal coins'], [3, 100, '💵', '100-riyal notes']], 'Noura pays with 7 one-riyal coins and 3 hundred-riyal notes.'),
-        transferMoney('A market in Nairobi', 'shillings', [[5, 10, '🪙', '10-shilling coins'], [2, 100, '💵', '100-shilling notes']], 'Daniel pays with 5 ten-shilling coins and 2 hundred-shilling notes.')
+        transferMoney('A shop in Riyadh', 'riyals', [[7, 1, coin(1), '1-riyal coins'], [3, 100, note(100), '100-riyal notes']], 'Noura pays with 7 one-riyal coins and 3 hundred-riyal notes.'),
+        transferMoney('A market in Nairobi', 'shillings', [[5, 10, coin(10), '10-shilling coins'], [2, 100, note(100), '100-shilling notes']], 'Daniel pays with 5 ten-shilling coins and 2 hundred-shilling notes.')
       ] }
     ]
   });

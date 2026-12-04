@@ -218,8 +218,8 @@
       faceA.addEventListener('pointerdown', function (e) {
         if (locked || drag) return;
         var p = toBox(e), dx = p[0] - C, dy = p[1] - C, r = Math.sqrt(dx * dx + dy * dy), a = angOf(p), ma = ((tc % 60) + 60) % 60 * 6;
-        var off = Math.abs(((a - ma + 540) % 360) - 180), tip = pt(106, ma), dt = Math.sqrt(Math.pow(p[0] - tip[0], 2) + Math.pow(p[1] - tip[1], 2));
-        if (!(dt < 34 || (r > 26 && r < 150 && off < 24))) { if (r < 150) { note = 'Drag the long hand (the minute hand). Its red knob is the handle.'; paint(); } return; }
+        var hitR = Math.max(34, 26 * 300 / Math.max(1, svgA.getBoundingClientRect().width)), off = Math.abs(((a - ma + 540) % 360) - 180), tip = pt(106, ma), dt = Math.sqrt(Math.pow(p[0] - tip[0], 2) + Math.pow(p[1] - tip[1], 2));
+        if (!(dt < hitR || (r > 26 && r < 150 && off < 24))) { if (r < 150) { note = 'Drag the long hand (the minute hand). Its red knob is the handle.'; paint(); } return; }
         e.preventDefault();
         drag = { id: e.pointerId, last: ma, raw: tc, from: tc };
         try { faceA.setPointerCapture(e.pointerId); } catch (x) { /* older browsers */ }
