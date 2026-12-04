@@ -264,7 +264,7 @@
     return { group: 'plan', claim: 'apply', kind: 'choose', fig: { html: fig }, say: Q(say),
       choices: enough ? ['Yes: about ' + est + cmp + target, 'No: it is not enough'] : ['Yes: it is enough', 'No: about ' + est + cmp + target], ans: enough ? 0 : 1,
       detect: function () { return ['estimate-off']; },
-      right: Q('Yes! ~ ' + ests.join(' + ') + ' = ' + est + ', ~ and ' + est + cmp + target + '.') };
+      right: Q('Right! ~ ' + ests.join(' + ') + ' = ' + est + ', ~ and ' + est + cmp + target + '.') };
   }
 
   G23.module({
