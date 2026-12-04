@@ -70,6 +70,28 @@
       say: T('Here are ' + plus(l) + ' as blocks. ~ Make the trades, ~ so every place shows 9 or less.'), detect: function (st) { return st && (st.o > 9 || st.t > 9) ? ['lose-ten'] : ['count-error']; } }, extra || {});
   }
 
+  /* ---------- more than one way (the Flexible dimension): add the list, then show it with blocks or a friendly order ---------- */
+  // two screens, both scored: find the total one way, then show or recognise it a second way
+  function bare(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support', 'peek', 'peekLabel'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexBlocks(l) { // add in your head, then make the trades with the blocks
+    var b = bare(buildQ(l)); b.bt = Object.assign(together(l), { readout: 'hidden', allow: { add: false, remove: false, pack: true, unpack: true } });
+    b.say = T('Now show it a second way. ~ Here are ' + plus(l) + ' as blocks. ~ Make the trades.'); b.done = T('The blocks agree: ~ ' + sum(l) + '.');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bare(add('x', l)), b] };
+  }
+  function flexFriendly(l, k) { // add in order, then find the friendly ten that makes it easier
+    var f = bare(friendly(l, k)); f.say = T('Now think of a second way. ~ Which two numbers make a friendly ten to add first?');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bare(add('x', l)), f] };
+  }
+  function flexSupport(l) { var it = supportList('twoways', l, 'The blocks show every ten and one. ~ What is ' + plus(l) + '?'); it.dim = 'flexible'; it.claim = 'twoways'; return it; }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: '<div class="ad-ways" style="grid-template-columns:repeat(2,1fr)"><div><b>In order</b>16 + 25 = 41<br>41 + 4 = 45</div><div><b>Friendly ten first</b>16 + 4 = 20<br>20 + 25 = 45</div></div>' },
+        say: T('Two ways to add 16 + 25 + 4. ~ In order, ~ or the friendly ten first. ~ Both make 45.') },
+      { kind: 'choose', fig: { html: words2('33 + 18 + 7') }, say: T('Which two make a friendly ten?'), choices: ['33 and 7', '33 and 18', '18 and 7'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : i === 1 ? ['order-only'] : ['count-error']; }, hint: T('Which ones add to 10?'), right: T('Yes! ~ 33 + 7 = 40.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microTen() {
     var l = [24, 36, 15], s = sum(l);
@@ -110,7 +132,8 @@
       'regroup': 'Keeps every new ten when the ones from several numbers make 10 or more',
       'friendly': 'Chooses an order that makes friendly tens (23 + 7, 18 + 12)',
       'order': 'Knows that changing the order of the numbers keeps the total',
-      'apply': 'Adds lists of numbers in new situations'
+      'apply': 'Adds lists of numbers in new situations',
+      'twoways': 'Adds the same list two ways: in the head and with blocks, in order and with a friendly ten first'
     },
     misconceptions: {
       'lose-ten': { label: 'Loses a regrouped ten when the ones of several numbers make 10 or more', foundational: true, warmup: 'many-ten' },
@@ -222,7 +245,7 @@
           { kind: 'choose', ev: 'guided', say: T('What did Daniel forget?'), choices: ['The number 31', 'A new ten', 'Nothing'], ans: 0, hint: T('18 + 22 = 40. ~ What is left?'), right: T('Yes! ~ He stopped before adding 31.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['three', 'friendly', 'four', 'build'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['three', 'friendly', 'four', 'build', 'twoways'], bank: [
         add('three', [24, 36, 15]), add('three', [17, 25, 33]), add('three', [46, 28, 14]), add('three', [38, 21, 12]),
         supportList('three', [26, 15, 32], 'Let\'s use the blocks. ~ What is 26 + 15 + 32?'), microTen(),
         friendly([27, 15, 3], 0), friendly([12, 46, 8], 1), friendly([35, 21, 5], 2), sameQ([34, 16, 25], [25, 34, 16]),
@@ -230,7 +253,8 @@
         add('four', [12, 25, 18, 35]), add('four', [23, 14, 7, 26]), add('four', [31, 19, 22, 18]),
         supportList('four', [15, 22, 5, 18], 'Let\'s use the blocks. ~ What is 15 + 22 + 5 + 18?'), microAddend(),
         buildQ([27, 46, 19]), buildQ([35, 18, 24, 16]), buildQ([45, 38, 27]),
-        Object.assign(buildQ([16, 23, 14]), { support: true, bt: Object.assign(together([16, 23, 14]), { readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }), say: T('Let\'s trade together. ~ Here are 16 + 23 + 14. ~ Trade 10 ones for a ten.') }), microBuild()
+        Object.assign(buildQ([16, 23, 14]), { support: true, bt: Object.assign(together([16, 23, 14]), { readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } }), say: T('Let\'s trade together. ~ Here are 16 + 23 + 14. ~ Trade 10 ones for a ten.') }), microBuild(),
+        flexBlocks([28, 34, 16]), flexBlocks([45, 17, 23]), flexFriendly([36, 18, 4], 1), flexFriendly([19, 25, 11], 2), flexSupport([27, 14, 32]), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['around', 'missing'], bank: [
         add('around', [23, 17, 23, 17], 'A school garden in Kenya has four sides. ~~ How far is it all the way around?', { claim: 'apply', fig: { html: shape([23, 17, 23, 17], 'm') }, peek: null }),

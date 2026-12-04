@@ -155,6 +155,35 @@
     return it;
   }
 
+  /* ---------- more than one way (the Flexible dimension): round in the head, then on the line; estimate by rounding, then with friendly numbers ---------- */
+  // two screens, both scored, so one picked item gives two pieces of evidence
+  function asScreen(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexLine(n, u) {
+    var A = round(n, u);
+    var line = asScreen(lineRound(n, u, { showHalf: true, say: Q('Now show it a second way. ~ Place ' + n + ' on the line, ~ then round it.'), done: Q('The line agrees: ~ ' + n + ' rounds to ' + A + '.') }));
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: A, data: { value: A }, dial: { places: places(A) }, detect: detectRound(n, u), say: Q('Round ' + n + ' to the nearest ' + UN(u) + '.') },
+      line
+    ] };
+  }
+  function flexEstimate(a, b) {
+    var est = asScreen(ownEstimate(a, '+', b, 100)), comp = asScreen(ownCompat(a, b));
+    comp.say = Q('Now estimate a second way. ~ Which friendly numbers make ' + a + ' + ' + b + ' easy?');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [est, comp] };
+  }
+  function flexSupport(n) {
+    var A = round(n, 100), L = low(n, 100);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'dial', ans: A, data: { value: A }, dial: { places: places(A) }, detect: detectRound(n, 100),
+      fig: still(L, L + 100, n, { showHalf: true }), say: Q('The line shows ' + n + ' and the halfway flag. ~ Round ' + n + ' to the nearest hundred.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: still(200, 300, 262, { showHalf: true }), say: Q('Two ways to round 262. ~ In your head: ~ 262 is more than halfway, 250, ~ so 300. ~ On the line: ~ 262 sits above the flag ~ and rolls up to 300.') },
+      { kind: 'choose', fig: still(400, 500, 431, { showHalf: true }), say: Q('431 to the nearest hundred. ~ Use the line.'), choices: ['400', '500', '430'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : i === 1 ? ['ones-digit'] : ['wrong-place']; }, hint: Q('Is 431 above or below the flag at 450?'), right: Q('Yes! ~ Below the flag, ~ so 400.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microTruncate() {
     return { group: 'ten', dim: 'concept', support: true, micro: true, microFor: ['truncates'], screens: [
@@ -276,7 +305,8 @@
       'which': 'Finds numbers that round to a given ten or hundred',
       'estimate': 'Estimates sums and differences by rounding first',
       'check': 'Uses an estimate to check whether an answer is reasonable',
-      'apply': 'Uses rounding to decide in new situations'
+      'apply': 'Uses rounding to decide in new situations',
+      'twoways': 'Rounds and estimates two ways: in the head and on the line, by rounding and with friendly numbers'
     },
     misconceptions: {
       'ones-digit': { label: 'Decides by the ones digit even for the nearest hundred (347 → 400, or 340)', foundational: true, warmup: 'round-digit' },
@@ -389,12 +419,13 @@
       ] },
 
       /* 6. on my own: round, find numbers that round, estimate, check */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['ten', 'hundred', 'which', 'estimate', 'check'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['ten', 'hundred', 'which', 'estimate', 'check', 'twoways'], bank: [
         ownTen(347), ownTen(586), ownTen(128), ownTen(765), ownTen(432), ownTen(63, true), microTruncate(), microHalf(), microBench(),
         ownHundred(347), ownHundred(468), ownHundred(652), ownHundred(850), ownHundred(236, true), microOnes(), microPlace(),
         ownWhich(400, 100, [337, 449, 462]), ownWhich(70, 10, [75, 66, 79]), ownWhich(600, 100, [650, 553, 681]), ownWhich(50, 10, [43, 47, 41], true), microWhich(),
         ownEstimate(312, '+', 489, 100), ownEstimate(678, '−', 231, 100), ownEstimate(46, '+', 38, 10), ownEstimate(256, '+', 418, 100, true), ownCompat(248, 253), ownCompat(126, 374), microEstimate(),
-        ownCheck('Omar', 389, '+', 214, 503), ownCheck('Reem', 721, '−', 386, 335), ownCheck('Lina', 58, '+', 31, 69), ownCheck('Daniel', 403, '+', 288, 691, true), microCheck()
+        ownCheck('Omar', 389, '+', 214, 503), ownCheck('Reem', 721, '−', 386, 335), ownCheck('Lina', 58, '+', 31, 69), ownCheck('Daniel', 403, '+', 288, 691, true), microCheck(),
+        flexLine(347, 100), flexLine(685, 10), flexEstimate(276, 451), flexEstimate(523, 248), flexSupport(372), microTwoWays()
       ] },
 
       /* 7. transfer: new settings and new kinds of task (greatest or smallest number; a budget decision) */

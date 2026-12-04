@@ -71,6 +71,38 @@
       detect: function (i) { return [tags[i] || 'count-error']; } }, extra || {});
   }
 
+  /* ---------- more than one way (the Flexible dimension): work it out with the numbers, then show it with blocks ---------- */
+  // two screens, both scored: find the answer from the digits, then make the same sum or difference with the blocks
+  function flexAdd(a, b) {
+    var s = a + b;
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: s, data: { calc: [a, '+', b] }, dial: { places: places(s) }, fig: { html: words2(a + ' + ' + b) }, detect: detectAdd(a, b), say: T('What is ' + a + ' + ' + b + '?') },
+      { kind: 'build', bt: Object.assign(put(a, b), { readout: 'hidden', allow: TRADES }), target: s, diag: tradeDiag,
+        detect: function (st) { return st && (st.o > 9 || st.t > 9) ? ['forgot-regroup'] : ['count-error']; },
+        say: T('Now show it a second way. ~ Here are ' + a + ' and ' + b + ' as blocks. ~ Make the trades.'), done: T('The blocks agree: ~ ' + s + '.') }
+    ] };
+  }
+  function flexSub(a, b) {
+    var d = a - b, x = D(b), det = detectSub(a, b);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', ans: d, data: { calc: [a, '-', b] }, dial: { places: places(d) }, fig: { html: words2(a + ' − ' + b) }, detect: det, say: T('What is ' + a + ' − ' + b + '?') },
+      { kind: 'build', bt: Object.assign(canon(a), { readout: 'hidden', allow: { add: false, remove: true, pack: false, unpack: true } }), target: d,
+        detect: function (st) { return st && st.total != null ? det(st.total) : ['count-error']; },
+        say: T('Now show it a second way. ~ Here is ' + a + '. ~ Break blocks if you need to, ~ then take away ' + x[0] + ' hundreds, ' + x[1] + ' tens and ' + x[2] + ' ones.'), done: T('The blocks agree: ~ ' + d + '.') }
+    ] };
+  }
+  function flexSupport(a, b) {
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'build', bt: Object.assign(put(a, b), { readout: 'digits', allow: TRADES }), target: a + b, diag: tradeDiag,
+      detect: function (st) { return st && (st.o > 9 || st.t > 9) ? ['forgot-regroup'] : ['count-error']; },
+      say: T('Here are ' + a + ' and ' + b + ' together. ~ Trade 10 ones for a ten, ~ and 10 tens for a hundred.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { bt: blocks(3, 9, 12, { chart: true, readout: 'digits' }) }, say: T('Two ways to find 247 + 155. ~ With the numbers: ~ 12 ones, ~ 10 tens, ~ so 402. ~ With blocks: ~ make the same trades. ~ Both show 402.') },
+      { kind: 'build', bt: blocks(3, 9, 12, { readout: 'digits', allow: TRADES }), target: 402, say: T('Make the trades.'), diag: tradeDiag, done: T('402! ~ The same as with the numbers.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   var STILL_ONES = S('There are still 10 or more ones. ~ Trade 10 ones for a ten.'), STILL_TENS = S('There are still 10 or more tens. ~ Trade 10 tens for a hundred.');
   var TAKE_MORE = S('Keep going. ~ Take away 2 hundreds, 6 tens and 8 ones.');
@@ -127,7 +159,8 @@
       'zero': 'Subtracts across zeros with the blocks (500 − 236)',
       'place': 'Adds and takes away tens and hundreds in the right place (325 + 40)',
       'explain': 'Explains a trade with the blocks',
-      'apply': 'Adds and subtracts within 1,000 in new situations'
+      'apply': 'Adds and subtracts within 1,000 in new situations',
+      'twoways': 'Adds and subtracts within 1,000 two ways: with the digits and with the blocks, and the answers match'
     },
     misconceptions: {
       'wrong-place': { label: 'Regroups in the wrong place (10 ones become a hundred)', foundational: true, warmup: 'm1k-place' },
@@ -238,7 +271,7 @@
           { kind: 'choose', ev: 'guided', say: T('What should Yousef do first?'), choices: ['Break a hundred into 10 tens', 'Take 0 from 5', 'Add 125'], ans: 0, hint: T('There are no tens or ones in 300.'), right: T('Yes! ~ Break a hundred, ~ then a ten.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'zero', 'place', 'explain'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['add', 'sub', 'zero', 'place', 'explain', 'twoways'], bank: [
         solve(258, 167, 'add'), solve(346, 227, 'add'), solve(475, 138, 'add'), solve(529, 284, 'add'),
         support(solve(263, 158, 'add'), 'Let\'s use a tool together. ~ What is 263 + 158? ~ Try the blocks.'), microWrongPlace(), microForgot(),
         solveSub(463, 128, 'sub'), solveSub(642, 375, 'sub'), solveSub(734, 281, 'sub'), solveSub(851, 326, 'sub'),
@@ -251,7 +284,8 @@
         explainQ('We trade 10 ones. ~ Where does the new block go?', blocks(2, 4, 13), ['In the hundreds', 'In the tens', 'In the ones'], 1, { 0: 'wrong-place', 2: 'forgot-regroup' }),
         explainQ('To take 8 ones from 3 ones, ~ what do we break?', blocks(4, 6, 3), ['A hundred', 'Nothing: 8 − 3 = 5', 'A ten'], 2, { 0: 'wrong-place', 1: 'smaller-from-larger' }),
         explainQ('Which is the same as 4 hundreds?', blocks(4, 0, 0), ['3 hundreds and 10 tens', '3 hundreds and 10 ones', '40 ones'], 0, { 1: 'wrong-place', 2: 'across-zero' }),
-        explainQ('Let\'s look at the blocks. ~ There are 14 ones. ~ What should we do?', blocks(1, 6, 14), ['Trade 10 ones for a ten', 'Trade 10 ones for a hundred', 'Take some away'], 0, { 1: 'wrong-place', 2: 'forgot-regroup' }, { support: true }), microExplain()
+        explainQ('Let\'s look at the blocks. ~ There are 14 ones. ~ What should we do?', blocks(1, 6, 14), ['Trade 10 ones for a ten', 'Trade 10 ones for a hundred', 'Take some away'], 0, { 1: 'wrong-place', 2: 'forgot-regroup' }, { support: true }), microExplain(),
+        flexAdd(346, 227), flexAdd(475, 138), flexSub(642, 375), flexSub(503, 268), flexSupport(268, 147), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['missing', 'compare'], bank: [
         solveSub(700, 438, 'missing', { claim: 'apply', fig: { html: shop([['♻️', '700', 'bottles to collect'], ['🧴', '438', 'collected so far']]) }, say: T('The recycling club wants to collect 700 bottles. ~ They have 438. ~~ How many more do they need?') }),

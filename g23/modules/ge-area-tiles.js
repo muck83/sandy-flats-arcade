@@ -47,9 +47,9 @@
       var P = o.poly, A = 0; P.forEach(function (a, i) { var b = P[(i + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; });
       var sg = A > 0 ? 1 : -1;
       o.labels.forEach(function (lab, i) {
-        if (!lab) return; var a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], nx = Math.sign(dy) * sg, ny = -Math.sign(dx) * sg, mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2;
-        if (dy === 0) s += '<text x="' + f1(mx) + '" y="' + f1(my + (ny < 0 ? -9 : 21)) + '" text-anchor="middle" font-size="17" font-weight="800" fill="#1F2A37">' + lab + '</text>';
-        else s += '<text x="' + f1(mx + (nx < 0 ? -7 : 7)) + '" y="' + f1(my + 6) + '" text-anchor="' + (nx < 0 ? 'end' : 'start') + '" font-size="17" font-weight="800" fill="#1F2A37">' + lab + '</text>';
+        if (!lab) return; var a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / ln * sg, ny = -dx / ln * sg, mx = (X(a[0]) + X(b[0])) / 2 + nx * 10, my = (Y(a[1]) + Y(b[1])) / 2 + ny * 10;
+        var side = Math.abs(nx) > 0.45, anc = side ? (nx > 0 ? 'start' : 'end') : 'middle';
+        s += '<text x="' + f1(mx) + '" y="' + f1(my + (side ? 6 : ny > 0 ? 13 : 0)) + '" text-anchor="' + anc + '" font-size="17" font-weight="800" fill="#1F2A37">' + lab + '</text>';
       });
     }
     (o.texts || []).forEach(function (t) { s += '<text x="' + X(t[0]) + '" y="' + f1(Y(t[1]) + 6) + '" text-anchor="middle" font-size="' + (t[3] || 17) + '" font-weight="800" fill="#1F2A37">' + t[2] + '</text>'; });

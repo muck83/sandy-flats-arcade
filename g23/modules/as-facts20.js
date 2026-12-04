@@ -111,6 +111,45 @@
   }
   function support(it, fig, say) { it.support = true; if (fig) it.fig = { html: fig }; it.say = T(say); return it; }
 
+  /* ---------- more than one way (the Flexible dimension): make a ten and doubles give the same fact ---------- */
+  // two screens, both scored: find the sum one way, then recognise a second strategy for the same fact
+  function rot3(l, k) { k = k % 3; return l.slice(k).concat(l.slice(0, k)); }
+  function flexTen(a, b, k) { // make a ten, then check with a near double
+    var s = a + b, m = Math.min(a, b), right = m + ' + ' + m + ' + 1', ch = rot3([right, (m + 1) + ' + ' + (m + 1) + ' + 1', m + ' + ' + m], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { html: frames(a, b) }, ans: s, data: { calc: [a, '+', b] }, dial: DIAL, detect: detectAdd(a, b), say: T('Make a ten. ~ What is ' + a + ' + ' + b + '?') },
+      { kind: 'choose', fig: { html: rows(m, m + 1) }, choices: ch, ans: ch.indexOf(right), detect: function (i) { return ch[i] === right ? [] : ['near-double']; },
+        say: T('Check it a second way, ~ with a double. ~ Which is the same as ' + a + ' + ' + b + '?'), right: T('Yes! ~ ' + m + ' + ' + m + ' = ' + 2 * m + ', ~ and 1 more is ' + s + '.') }
+    ] };
+  }
+  function flexDouble(a, b, k) { // a near double, then check by making a ten
+    var s = a + b, big = Math.max(a, b), small = Math.min(a, b), right = '10 + ' + (s - 10), ch = rot3([right, '10 + ' + small, '10 + ' + big], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { html: rows(small, big) }, ans: s, data: { calc: [a, '+', b] }, dial: DIAL, detect: detectAdd(a, b, true), say: T('Use a double. ~ What is ' + a + ' + ' + b + '?') },
+      { kind: 'choose', fig: { html: frames(big, small) }, choices: ch, ans: ch.indexOf(right), detect: function (i) { return ch[i] === right ? [] : ['no-strategy']; },
+        say: T('Check it a second way, ~ by making a ten. ~ Which is the same as ' + a + ' + ' + b + '?'), right: T('Yes! ~ ' + big + ' + ' + (10 - big) + ' makes 10, ~ and ' + (s - 10) + ' more is ' + s + '.') }
+    ] };
+  }
+  function flexFamily(t, b, k) { // subtract, then show it a second way with the addition fact
+    var d = t - b, right = b + ' + ' + d + ' = ' + t, ch = rot3([right, t + ' + ' + b + ' = ' + (t + b), d + ' − ' + b + ' = ' + Math.abs(d - b)], k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { html: words2(t + ' − ' + b) }, ans: d, data: { calc: [t, '-', b] }, dial: DIAL, detect: detectSub(t, b), say: T('What is ' + t + ' − ' + b + '?') },
+      { kind: 'choose', fig: { html: words2(t + ' − ' + b + ' = ' + d) }, choices: ch, ans: ch.indexOf(right), detect: function (i) { return ch[i] === right ? [] : ['fact-family']; },
+        say: T('Show it a second way. ~ Which addition fact proves it?'), right: T('Yes! ~ ' + right + '. ~ Think addition to subtract.') }
+    ] };
+  }
+  function flexSupport(a, b) {
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'dial', fig: { html: frames(a, b) }, ans: a + b, data: { calc: [a, '+', b] }, dial: DIAL, detect: detectAdd(a, b),
+      say: T('The first frame is full: ~ that is 10. ~ Count the rest. ~ What is ' + a + ' + ' + b + '?') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: frames(7, 8) }, say: T('Two ways to find 7 + 8. ~ Make a ten: ~ 7 + 3 = 10, ~ and 5 more is 15. ~ A double: ~ 7 + 7 = 14, ~ and 1 more is 15. ~ The same answer!') },
+      { kind: 'choose', fig: { html: rows(6, 7) }, say: T('Which is the same as 6 + 7?'), choices: ['6 + 6 + 1', '7 + 7 + 1', '6 + 6'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['near-double']; }, hint: T('Find the double in the dots.'), right: T('Yes! ~ 6 + 6 = 12, ~ and 1 more is 13.') }
+    ] };
+  }
+
   /* ---------- micro-lessons, one for each thing the detective can find ---------- */
   function microTen() {
     return { group: 'maketen', dim: 'concept', support: true, micro: true, microFor: ['no-strategy', 'count-error'], screens: [
@@ -178,7 +217,8 @@
       'subtract': 'Subtracts within 20 by thinking addition or using the ten',
       'three': 'Adds three numbers, looking for a ten first',
       'family': 'Knows related facts (7 + 6 = 13, so 13 − 6 = 7) and finds missing addends',
-      'apply': 'Uses facts within 20 in new situations'
+      'apply': 'Uses facts within 20 in new situations',
+      'twoways': 'Finds the same fact two ways: making a ten and using a double, subtracting and thinking addition'
     },
     misconceptions: {
       'count-start': { label: 'Counts on from the first number including it (8 + 5: "8, 9, 10, 11, 12")', foundational: true, warmup: 'f20-counton' },
@@ -318,7 +358,7 @@
           { kind: 'choose', ev: 'guided', say: T('What did Arjun do wrong?'), choices: ['He took 4 from 6 in the ones', 'He added', 'Nothing'], ans: 0, hint: T('Look at the ones: 4 and 6.'), right: T('Yes! ~ He turned it round. ~ He should break the ten.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['maketen', 'doubles', 'subtract', 'three', 'family'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['maketen', 'doubles', 'subtract', 'three', 'family', 'twoways'], bank: [
         solve(8, 5, 'maketen'), solve(9, 6, 'maketen'), solve(7, 5, 'maketen'), solve(8, 6, 'maketen'),
         support(solve(9, 4, 'maketen'), frames(9, 4), 'Let\'s use the ten-frames. ~ What is 9 + 4?'), microTen(), microStart(),
         solve(6, 7, 'doubles'), solve(8, 9, 'doubles'), solve(7, 8, 'doubles'),
@@ -328,7 +368,8 @@
         three([4, 7, 6]), three([8, 5, 2]), three([3, 9, 7]),
         support(three([6, 5, 4]), frames(6, 4), 'The 6 and the 4 fill a ten. ~ What is 6 + 5 + 4?'), microAddend(),
         missing(8, 14), missing(7, 16), famChoose(9, 4, 1), famChoose(8, 5, 2),
-        support(missing(6, 13), family(6, 7), 'Let\'s use the fact family. ~ 6 + ? = 13. ~ What is the missing number?'), microFamily()
+        support(missing(6, 13), family(6, 7), 'Let\'s use the fact family. ~ 6 + ? = 13. ~ What is the missing number?'), microFamily(),
+        flexTen(8, 7, 0), flexDouble(9, 8, 1), flexTen(6, 7, 2), flexFamily(15, 8, 1), flexSupport(9, 5), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['table', 'unknown'], bank: [
         { group: 'table', claim: 'apply', kind: 'dial', ans: 17, data: { calc: [8, '+', 13, '-', 4] }, dial: DIAL, fig: { html: table([4, 6, 8], [13, 15, '?']) },
