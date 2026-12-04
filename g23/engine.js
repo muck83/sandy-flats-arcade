@@ -248,7 +248,7 @@
   function atEnd() { var part = LIST[P.pi]; return !part || (P.pi === LIST.length - 1 && P.si >= screensOf(part).length); }
   function bankFind(part, test, avoid) { var hit = -1; part.bank.forEach(function (b, i) { if (hit < 0 && test(b) && (!avoid || avoid.indexOf(i) < 0)) hit = i; }); return hit; }
   function freshFor(part, g) { var pick = P.pick[part.key]; var i = bankFind(part, function (b) { return b.group === g && !b.support; }, pick); return i >= 0 ? i : bankFind(part, function (b) { return b.group === g && !b.support; }); }
-  function microFor(part, tag, g) { var i = tag ? bankFind(part, function (b) { return b.micro && (b.microFor || []).indexOf(tag) >= 0; }) : -1; return i >= 0 ? i : bankFind(part, function (b) { return b.micro && b.group === g; }); }
+  function microFor(part, tag, g) { var i = tag ? bankFind(part, function (b) { return b.micro && b.group === g && (b.microFor || []).indexOf(tag) >= 0; }) : -1; if (i < 0 && tag) i = bankFind(part, function (b) { return b.micro && (b.microFor || []).indexOf(tag) >= 0; }); /* prefer the lesson in the question's own group */ return i >= 0 ? i : bankFind(part, function (b) { return b.micro && b.group === g; }); }
   function insert(part, at, items, tag) {
     items = items.filter(function (x) { return x !== -1 && x != null; });
     var pick = P.pick[part.key]; pick.splice.apply(pick, [at, 0].concat(items));

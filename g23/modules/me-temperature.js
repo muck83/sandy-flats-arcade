@@ -261,7 +261,7 @@
     ] };
   }
   function microChange() {
-    return { group: 'change', dim: 'concept', support: true, micro: true, microFor: ['change-as-end', 'op-confusion', 'count-error'], screens: [
+    return { group: 'change', dim: 'concept', support: true, micro: true, microFor: ['change-as-end', 'op-confusion'], screens: [
       { kind: 'talk', fig: { html: box([[thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 21 }), 'Start: 21 °C'], [thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 28 }), 'End: 28 °C']]) },
         say: T('The end temperature is 28 °C. ~ The change is how far the red line moved: ~ from 21 up to 28. ~ That is 7 degrees warmer.') },
       { kind: 'dial', fig: { html: box([[thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 23 }), 'Start: 23 °C'], [thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 29 }), 'End: 29 °C']]) },
