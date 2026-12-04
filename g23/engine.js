@@ -118,7 +118,7 @@
       el('button', { type: 'button', 'class': 'g23-tool', 'aria-pressed': muted ? 'false' : 'true', title: 'Sound on or off', 'aria-label': 'Sound on or off', onclick: function () { muted = !muted; try { localStorage.setItem('g23.mute', muted ? '1' : '0'); } catch (e) { } this.setAttribute('aria-pressed', muted ? 'false' : 'true'); this.textContent = muted ? '🔇' : '🔊'; if (muted) { AU.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); } }, text: muted ? '🔇' : '🔊' })
     ]);
     clock = el('span', { 'class': 'g23-clock', hidden: !BUDGET });
-    host.appendChild(el('header', { 'class': 'g23-top' }, [el('div', {}, [el('div', { 'class': 'g23-kicker' }, [ME ? el('span', { 'class': 'g23-me', text: ME.pic + ' ' + ME.name }) : null, 'Grade ' + MOD.grade + ' · ' + MOD.strand + ' · ' + MODES[MODE], clock]), el('h1', { text: MOD.title })]), tools]));
+    host.appendChild(el('header', { 'class': 'g23-top' }, [el('div', {}, [el('div', { 'class': 'g23-kicker' }, [ME ? el('span', { 'class': 'g23-me', text: ME.pic + ' ' + ME.name }) : null, el('span', { 'class': 'g23-k-grade', text: 'Grade ' + MOD.grade }), el('span', { 'class': 'g23-k-strand', text: ' · ' + MOD.strand }), el('span', { 'class': 'g23-k-mode', text: ' · ' + MODES[MODE] }), clock]), el('h1', { text: MOD.title })]), tools]));
     host.appendChild(notesPanel);
     journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Where I am' }); host.appendChild(journey);
     stage = el('section', { 'class': 'g23-stage', 'aria-label': 'Lesson' }); host.appendChild(stage);
@@ -151,7 +151,7 @@
       journey.appendChild(el('div', { 'class': 'gj-part gj-' + stg + (done ? ' done' : t.cur ? ' cur' : ''), 'aria-current': t.cur ? 'step' : null, 'aria-label': STAGES[stg][1] + (done ? ', done' : t.cur ? ', in progress' : '') },
         [el('span', { 'class': 'gj-ico', text: done ? '✓' : STAGES[stg][0] }), el('span', { 'class': 'gj-name', text: STAGES[stg][1] }), el('span', { 'class': 'gj-bar' }, [el('i', { style: 'width:' + pct + '%' })])]));
     });
-    if (BUDGET) { var left = Math.max(0, Math.ceil(BUDGET - (P.active || 0) / 60000)); clock.textContent = ' · ⏱ about ' + left + ' min left'; }
+    if (BUDGET) { var left = Math.max(0, Math.ceil(BUDGET - (P.active || 0) / 60000)); clock.innerHTML = ''; clock.appendChild(document.createTextNode(' · ⏱ ')); clock.appendChild(el('span', { 'class': 'g23-k-long', text: 'about ' })); clock.appendChild(document.createTextNode(left + ' min')); clock.appendChild(el('span', { 'class': 'g23-k-long', text: ' left' })); }
   }
   function welcome() {
     paintJourney(); stage.innerHTML = '';
@@ -464,9 +464,21 @@
 
     // the student completes each note by choosing the missing word
     mynotes: function (c) {
-      var ol = el('ol', { 'class': 'g23-note-fill' }), left = 0;
+      // every note is in the list; on phones the CSS shows one note at a time (li.cur) with a small "Note 1 of 5" step
+      var ol = el('ol', { 'class': 'g23-note-fill' }), left = 0, lis = [], cur = 0;
+      var prev = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Previous note', text: '‹', onclick: function () { go(cur - 1); } });
+      var nxt = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Next note', text: '›', onclick: function () { go(cur + 1); } });
+      var lab = el('span', { 'class': 'g23-notelab', 'aria-live': 'polite' });
+      function done(li) { return !li.querySelector('.g23-chips'); }
+      function go(i) {
+        if (i < 0 || i >= lis.length) return; cur = i;
+        lis.forEach(function (li, j) { li.classList.toggle('cur', j === i); });
+        lab.textContent = 'Note ' + (i + 1) + ' of ' + lis.length;
+        prev.disabled = i === 0; nxt.disabled = i >= lis.length - 1 || !done(lis[i]);
+      }
+      function firstOpen(from) { for (var j = from; j < lis.length; j++) if (!done(lis[j])) return j; return -1; }
       Object.keys(P.notes).forEach(function (k) {
-        var tpl = P.notes[k], m = tpl.match(/\[([^\]]+)\]/), li = el('li');
+        var tpl = P.notes[k], m = tpl.match(/\[([^\]]+)\]/), li = el('li', { value: lis.length + 1 }), idx = lis.length; lis.push(li);
         if (!m) { li.innerHTML = tpl; ol.appendChild(li); return; }
         var opts = m[1].split('|'), right = opts[0], shuffled = opts.slice().sort(function (a, b) { return (G.key(a + k) > G.key(b + k)) ? 1 : -1; });
         var parts = tpl.split(m[0]); left++;
@@ -474,13 +486,17 @@
         var chips = el('span', { 'class': 'g23-chips' }, shuffled.map(function (o) {
           return el('button', { type: 'button', 'class': 'g23-chip', text: o, onclick: function () {
             if (o !== right) { this.classList.add('wrong'); this.disabled = true; c.hints++; return feedback(c, MOD.fb.noteTry, 'no'); }
-            slot.className = 'g23-filled'; slot.textContent = o; chips.remove(); left--;
+            slot.className = 'g23-filled'; slot.textContent = o; chips.parentNode.remove(); left--;
             if (!left) { record(c, true); ready(c, MOD.fb.notesDone, 'yes'); } else { c.fb.textContent = ''; }
+            var n = firstOpen(idx + 1); if (n < 0) n = firstOpen(0); go(n < 0 ? idx : n);
           } });
         }));
-        li.appendChild(el('div', {}, [chips])); ol.appendChild(li);
+        li.appendChild(el('div', { 'class': 'g23-chiprow' }, [chips])); ol.appendChild(li);
       });
-      c.body.appendChild(ol); if (!left) c.next.hidden = false;
+      c.body.appendChild(ol);
+      if (lis.length > 1) { c.body.appendChild(el('div', { 'class': 'g23-notestep' }, [prev, lab, nxt])); var f = firstOpen(0); go(f < 0 ? lis.length - 1 : f); }
+      else if (lis.length) lis[0].classList.add('cur');
+      if (!left) c.next.hidden = false;
     }
   };
   function pickRight() { var r = MOD.fb.right; return r[Math.floor(Math.random() * r.length)]; }

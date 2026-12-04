@@ -156,6 +156,7 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .g23-chip.wrong{border-color:var(--red);background:#FDECEA}
 .g23-filled{display:inline-block;min-width:60px;border-bottom:3px solid var(--green);color:var(--green);font-weight:900;padding:0 6px}
 .g23-blank{display:inline-block;min-width:60px;border-bottom:3px dashed #B9B2A3}
+.g23-notestep{display:none}
 .g23-dims{list-style:none;padding:0;margin:12px auto;max-width:620px;text-align:left;display:grid;gap:10px}
 .g23-dims li{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
 .g23-dimtop{display:flex;justify-content:space-between;font-size:19px}
@@ -395,6 +396,9 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-top>div:first-child{display:contents}
   body.g23-lesson .g23-kicker{grid-area:kick;font-size:11px;line-height:1.35;letter-spacing:.04em}
   body.g23-lesson .g23-me{padding:0 6px;margin-right:4px}
+  /* one line: student, grade and time (the strand and mode are on the landing page) */
+  body.g23-lesson .g23-kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.g23-lesson .g23-k-strand,body.g23-lesson .g23-k-mode,body.g23-lesson .g23-k-long{display:none}
   body.g23-lesson .g23-top h1{grid-area:title;font-size:18px;line-height:1.15;margin:2px 0 4px}
   body.g23-lesson .g23-tools{grid-area:tools;gap:6px}
   body.g23-lesson .g23-tool{height:44px;min-width:44px;padding:0 8px;border-radius:14px}
@@ -478,6 +482,15 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-note-fill{font-size:18px;line-height:1.5;padding-left:22px}
   body.g23-lesson .g23-note-fill li{margin:4px 0}
   body.g23-lesson .g23-chip{min-height:44px;font-size:17px;margin:2px 3px}
+  /* notes to fill in: one note at a time with a small "Note 1 of 5" step (all notes stay in the list) */
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep){list-style:none;padding-left:0}
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li{display:none;margin:0;line-height:1.45;min-height:7.5em}
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li.cur{display:block}
+  body.g23-lesson .g23-note-fill .g23-chiprow{margin-top:6px}
+  body.g23-lesson .g23-notestep{display:flex;align-items:center;justify-content:center;gap:10px}
+  body.g23-lesson .g23-notelab{font-size:15px;font-weight:800;color:var(--muted);min-width:96px;text-align:center}
+  body.g23-lesson .g23-notenav{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer}
+  body.g23-lesson .g23-notenav:disabled{opacity:.35;cursor:default}
   body.g23-lesson .g23-ways{font-size:18px}
   body.g23-lesson .g23-ways th,body.g23-lesson .g23-ways td{padding:3px 6px}
   /* answer dials: three places fit the card side by side */
