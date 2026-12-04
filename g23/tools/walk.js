@@ -28,7 +28,14 @@ require('fs').mkdirSync(out, { recursive: true });
     const tag = String(++n).padStart(2, '0') + '-' + sc.sid.replace(/\W/g, '_');
     // G23_TAG=<misconception>: miss the first independent question with an answer that triggers that tag (tests its probe and lesson)
     const TAG = process.env.G23_TAG || null; let tagV = null;
-    if (TAG && !missed && sc.ev === 'independent') tagV = await p.evaluate((TAG) => { const s = G23.cur().sc; if (!s.detect) return null; if (s.kind === 'choose') { for (let i = 0; i < s.choices.length; i++) if (i !== s.ans && (s.detect(i) || [])[0] === TAG) return i; return null; } const a = s.ans, A = s.a || 0, B = s.b || 0, c = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100, A + B, Math.abs(A - B)]; for (let x = 0; x < 1000; x++) c.push(x); for (const x of c) if (x >= 0 && x < 1000 && x !== a && (s.detect(x) || [])[0] === TAG) return x; return null; }, TAG);
+    if (TAG && !missed && sc.ev === 'independent') tagV = await p.evaluate((TAG) => { const s = G23.cur().sc; if (!s.detect) return null; if (s.kind === 'tool') { const c0 = G23.cur(), t = c0.tool, st0 = t.get(), ex = s.example || {}, cands = []; const T = (o) => { t.set(o); const st = t.get(); return !s.check(st) && (s.detect(st) || [])[0] === TAG; };
+        if (ex.plates) { const n = ex.plates.length, tot = ex.plates.reduce((a, b) => a + b, 0); cands.push({ plates: [ex.plates[0] + 1].concat(ex.plates.slice(1, n - 1), [ex.plates[n - 1] - 1]) }); }
+        if (ex.total != null && ex.rows == null) for (const d of [1, 2, 3, 4, -1, -2, -3]) cands.push({ total: ex.total + d });
+        if (ex.rows != null) for (const d of [-2, -1, 1, 2]) { cands.push(Object.assign({}, ex, { rows: ex.rows + d })); cands.push(Object.assign({}, ex, { cols: ex.cols + d })); }
+        if (ex.size != null) for (const d of [-1, 1]) cands.push(Object.assign({}, ex, { groups: ex.groups + d }));
+        for (const c of cands) { try { if (T(c)) return 'TOOL'; } catch (e) {} }
+        try { t.set(st0); } catch (e) {} return null; }
+      if (s.kind === 'choose') { for (let i = 0; i < s.choices.length; i++) if (i !== s.ans && (s.detect(i) || [])[0] === TAG) return i; return null; } const a = s.ans, A = s.a || 0, B = s.b || 0, c = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100, A + B, Math.abs(A - B)]; for (let x = 0; x < 1000; x++) c.push(x); const cap = Math.pow(10, document.querySelectorAll('.dl-col').length || 3); for (const x of c) if (x >= 0 && x < cap && x !== a && (s.detect(x) || [])[0] === TAG) return x; return null; }, TAG);
     const wrongNow = TAG ? tagV !== null : (!missed && sc.ev === 'independent'); if (wrongNow) missed = true;
     await p.waitForTimeout(80); await p.screenshot({ path: out + tag + '.png', fullPage: true });
     if (sc.kind === 'choose') {
@@ -62,12 +69,13 @@ require('fs').mkdirSync(out, { recursive: true });
       if (info.tool !== 'balance' && info.tool !== 'jug') {
         // array, groups, bar and later tools: set the module's example state, then Check (goal tools record on change)
         if (!wrongNow) await p.evaluate(() => { const c = G23.cur(); if (c.sc.example) c.tool.set(c.sc.example); });
+        if (wrongNow && tagV === 'TOOL') console.log('TOOL-TAG state:', JSON.stringify(await p.evaluate(() => { const g = G23.cur().tool.get(); delete g.log; return g; })));
         await p.waitForTimeout(150);
         if (await p.locator('.g23-check').count()) { await p.click('.g23-check'); await p.waitForTimeout(250); }
-      } else if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
+      } else if (wrongNow && tagV === 'TOOL') { } else if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
       else if (info.tool === 'balance') { for (let k = 0; k < 30; k++) { const st = await p.evaluate(() => G23.cur().tool.get()); if (st.balanced) break; const sizes = await p.locator('.bal-btn:not(.back):not([disabled])').allInnerTexts(); const need = st.left - st.right; let pick = sizes.map(t => +t.replace(/\D/g, '')).filter(w => w <= need).sort((a, b) => b - a)[0]; if (!pick) break; await p.locator('.bal-btn', { hasText: '+ ' + pick + ' kg' }).click(); } }
       else { for (let k = 0; k < 12; k++) { const ok = await p.evaluate(() => { const c = G23.cur(); return c.sc.goal ? c.sc.goal(c.tool.get()) : c.sc.check(c.tool.get()); }); if (ok) break; await p.locator('.bal-btn').first().click(); } }
-      if (!info.goal && (info.tool === 'balance' || info.tool === 'jug')) { await p.click('.g23-check'); await p.waitForTimeout(250); }
+      if (!info.goal && (info.tool === 'balance' || info.tool === 'jug') && await p.locator('.g23-check').count()) { await p.click('.g23-check'); await p.waitForTimeout(250); }
     } else if (sc.kind === 'ways') {
       const t = sc.total, h = Math.floor(t / 100), te = Math.floor(t / 10) % 10, o = t % 10;
       for (const w of [{ h, t: te, o }, { h: h - 1, t: te + 10, o }, { h, t: te - 1, o: o + 10 }]) { await p.evaluate((w) => G23.cur().bt.reset(w), w); await p.click('.g23-check'); await p.waitForTimeout(150); if (!(await p.locator('.g23-check').count())) break; }
