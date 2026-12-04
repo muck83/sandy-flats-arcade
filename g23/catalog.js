@@ -15,7 +15,7 @@ window.G23_BUILT = [
   { id: 'md-tens', after: ['md-facts', 'pv-bundle'], title: 'Multiplying by tens', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3', icon: '🔟', next: 'md-stories' },
   { id: 'md-stories', after: ['md-related'], title: 'Multiplication and division stories', strand: 'Multiplication and division', grade: '3', standard: '3.OA.3', icon: '🎟️', next: 'md-twostep' },
   { id: 'md-patterns', after: ['md-facts'], title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' },
-  { id: 'as-stories', after: ['add-2d', 'sub-1000'], title: 'Story problems with bar models', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.1', icon: '📊', next: 'md-twostep' },
+  { id: 'as-stories', after: ['add-2d', 'sub-1000'], title: 'Story problems with bar models', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.1', icon: '📖', next: 'md-twostep' },
   { id: 'md-twostep', after: ['md-stories', 'sub-1000'], title: 'Two-step problems and is it reasonable?', strand: 'Multiplication and division', grade: '3', standard: '3.OA.8', icon: '🧺', next: 'md-patterns' },
   { id: 'pv-round', after: ['pv-compare', 'pv-skip'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' },
   { id: 'me-money', after: ['add-2d', 'sub-1000'], title: 'Coins and bills', strand: 'Measurement', grade: '2', standard: '2.MD.8', icon: '🪙', next: 'me-financial' },
@@ -39,4 +39,6 @@ window.G23_BUILT = [
   { id: 'pv-plus10', after: ['pv-skip'], title: 'Ten more, a hundred less', strand: 'Place value', grade: '2', standard: '2.NBT.8', icon: '🔼', next: 'add-2d' },
   { id: 'me-time', after: ['pv-skip'], title: 'Telling time', strand: 'Measurement', grade: '2', standard: '2.MD.7', icon: '🕐', next: 'me-elapsed' },
   { id: 'me-elapsed', after: ['me-time', 'add-2d'], title: 'How long did it take?', strand: 'Measurement', grade: '3', standard: '3.MD.1', icon: '⏱️', next: 'mass-volume' },
-  { id: 'md-area-model', after: ['md-properties', 'md-tens'], title: 'Multiplying bigger numbers with area models', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3 (extension, 4.NBT.5)', icon: '🧩', next: 'ge-area-multiply' }];
+  { id: 'md-area-model', after: ['md-properties', 'md-tens'], title: 'Multiplying bigger numbers with area models', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3 (extension, 4.NBT.5)', icon: '🧩', next: 'ge-area-multiply' },
+  { id: 'da-graphs', after: ['as-stories', 'md-groups'], title: 'Picture and bar graphs', strand: 'Data', grade: '3', standard: '3.MD.3', icon: '📊', next: 'da-lineplots' },
+  { id: 'da-lineplots', after: ['me-length', 'fr-line'], title: 'Line plots from measuring', strand: 'Data', grade: '3', standard: '3.MD.4', icon: '📐' }];
