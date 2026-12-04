@@ -160,3 +160,11 @@
   .ss-venn .ss-z-none{min-height:68px}
 }
 @media (prefers-reduced-motion:reduce){.gb-v.gb-first{animation:none}.ss-ghost{transform:none}}
+/* lessons on a phone: a slightly smaller geoboard (pegs stay at least 52 px apart) and no "Facts hidden" box while the
+   facts are hidden (the Show facts button already says so), so the board, its buttons and Check fit the screen */
+@media (max-width:520px){
+  .g23-lesson .g23gb:not(.gb-still) .gb-board{max-width:min(100%,calc(var(--gbcols,5) * 52px))}
+  .g23-lesson .g23gb:not(.gb-still) .gb-facts:has(> .gb-off:only-child){display:none}
+  .g23-lesson .g23gb .gb-in{gap:6px}
+  .g23-lesson .g23ss .ss-tray{min-height:76px}
+}

@@ -105,11 +105,36 @@
 @media (prefers-reduced-motion:reduce){.gp-c{animation:none}.g23ar.dragging .ar-handle{transform:none}}
 .g23gp .ar-line1{min-height:56px;font-size:19px;display:flex;align-items:center;justify-content:center}
 .g23gp.still .gp-pile.empty{display:none}
-/* phones in a lesson: a slightly shorter stage and group area (both size their contents to the box) */
+/* lessons on short screens and phones: a shorter stage (the array sizes its cells to the box) and tighter controls,
+   so the tool, its controls and the question fit without scrolling */
+@media (max-height:860px) and (min-width:700px){
+  .g23-lesson .ar-stage{height:296px}
+  .g23-lesson .ar-ctrl,.g23-lesson .ar-cutrow{margin-top:6px}
+  .g23-lesson .ar-read{margin-top:4px}
+  .g23-lesson .ar-line1{min-height:26px;font-size:19px}
+  .g23-lesson .ar-line2{min-height:32px;font-size:24px}
+  .g23-lesson .g23gp .ar-line1{min-height:40px}
+  .g23-lesson .gp-area{height:224px}
+  .g23-lesson .gp-pile{height:96px}
+}
+@media (max-height:760px) and (min-width:700px){
+  .g23-lesson .ar-stage{height:262px}
+  .g23-lesson .gp-area{height:204px}
+  .g23-lesson .gp-pile{height:88px}
+}
 @media (max-width:520px){
-  .g23-lesson .ar-stage{height:280px}
-  .g23-lesson .gp-area{height:212px}
-  .g23-lesson .gp-pile{height:92px}
-  .g23-lesson .ar-ctrl{margin-top:8px}
+  .g23-lesson .ar-stage{height:240px}
+  .g23-lesson .gp-area{height:188px}
+  .g23-lesson .gp-pile{height:88px}
   .g23-lesson .gp-msg{min-height:22px;margin-top:4px}
+  /* Rows and Columns side by side, each label above its − n + */
+  .g23-lesson .ar-ctrl{margin-top:8px;gap:8px 14px;flex-wrap:nowrap}
+  .g23-lesson .ar-pm{display:grid;grid-template-columns:auto auto auto;grid-template-areas:"lab lab lab";align-items:center;justify-items:center;gap:2px 6px}
+  .g23-lesson .ar-pm>.ar-lab{grid-column:1/-1;min-width:0;text-align:center;font-size:15px;line-height:1.1}
+  .g23-lesson .ar-btn{width:48px;height:48px;font-size:28px!important}
+  .g23-lesson .ar-n{min-width:28px;font-size:24px}
+  .g23-lesson .ar-cutrow{margin-top:8px}
+  .g23-lesson .ar-read{margin-top:4px}
+  .g23-lesson .ar-line1{min-height:26px;font-size:18px}
+  .g23-lesson .ar-line2{min-height:30px;font-size:22px}
 }

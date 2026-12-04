@@ -171,3 +171,7 @@ span.gr-card{min-height:34px;min-width:34px;font-size:16px;cursor:default}
   .g23gr.gr-bump .gr-sel{animation:none}
   .gr-ghost{transform:translate(-50%,-70%)}
 }
+/* lessons on a phone: line plot X marks a little smaller so the plot, its cards and buttons fit the screen */
+@media (max-width:520px){
+  .g23-lesson .gr-lp{--xh:min(26px,calc(150px / var(--m)))}
+}

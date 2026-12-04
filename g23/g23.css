@@ -342,6 +342,45 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
 /* phone width: four answer dials fit the card */
 @media (max-width:420px){.g23dial{gap:6px}.dl-col{padding:6px 4px}.dl-btn,.dl-num{width:52px}}
 
+/* answer dials on phones and short screens: the arrows sit beside the digit (up above down), so a dial is about 120 px
+   tall instead of 190; the digit pad opens over what is below instead of widening the dial */
+@media (max-width:699px),(max-height:960px),(orientation:portrait){
+  body.g23-lesson .g23dial{gap:8px;padding:2px}
+  body.g23-lesson .dl-col{position:relative;display:grid;grid-template-columns:auto auto;grid-template-areas:"lab lab" "num up" "num dn";gap:4px;padding:4px 6px 6px;border-radius:14px}
+  body.g23-lesson .dl-lab{grid-area:lab;font-size:13px;line-height:1.2}
+  body.g23-lesson .dl-col>.dl-btn:first-of-type{grid-area:up}
+  body.g23-lesson .dl-col>.dl-btn:last-of-type{grid-area:dn}
+  body.g23-lesson .dl-num{grid-area:num;align-self:stretch;width:50px;font-size:40px;display:flex;align-items:center;justify-content:center;padding:0}
+  body.g23-lesson .dl-btn{width:46px;height:46px;font-size:19px}
+  body.g23-lesson .dl-pad{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:20;grid-template-columns:repeat(5,44px);gap:4px;margin:0;padding:6px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  body.g23-lesson .dl-col:first-child .dl-pad{left:0;transform:none}
+  body.g23-lesson .dl-col:last-child:not(:first-child) .dl-pad{left:auto;right:0;transform:none}
+  body.g23-lesson .dl-pad button{height:44px;font-size:19px}
+  /* four places do not fit side by side this way: keep the tall dial, a little smaller */
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-col{display:flex;padding:4px}
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-num{width:48px;font-size:36px;padding:4px 0}
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-btn{width:48px;height:44px}
+}
+@media (max-height:960px) and (min-width:700px),(orientation:portrait) and (min-width:700px){
+  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(34px,3.6vw,48px)}
+  body.g23-lesson .g23-toolhint{font-size:17px;line-height:1.3}
+  body.g23-lesson .g23-toolbtn{min-height:48px}
+  body.g23-lesson .g23-choices.g23-how .g23-choice{font-size:15px;padding:4px 8px}
+  body.g23-lesson .g23-card.split .g23-choices.g23-how{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+}
+/* very short windows (1280 x 720 and less): trim the last spare pixels from the question column */
+@media (max-height:760px) and (min-width:700px){
+  body.g23-lesson .g23-card{padding-top:8px;padding-bottom:8px}
+  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(32px,3.2vw,42px)}
+  body.g23-lesson .g23-body{gap:6px}
+  body.g23-lesson .g23-toolhint{font-size:16px}
+  body.g23-lesson .g23-fb{min-height:22px;margin-top:2px;font-size:19px}
+  /* feedback and Next share one row in the question column */
+  body.g23-lesson .g23-card.split .g23-body>.g23-fb{min-height:50px;padding-right:150px;display:flex;align-items:center;line-height:1.25}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow{justify-content:flex-end;margin-top:-56px;pointer-events:none}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+}
+
 /* ---------- phones and narrow windows (under 700 px): a compact header, then the card stacks ----------
    The picture or tool sits above the question; components switch to their compact modes through their own container
    queries. engine.js fit() never scales a touch target below 44 px, so these rules do the work instead of zoom. */
@@ -379,14 +418,10 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
   body.g23-lesson .g23-toolbtn{min-height:48px;font-size:16px;padding:0 12px}
   body.g23-lesson .g23-visual:not(:empty){margin-bottom:0}
   body.g23-lesson .g23-visual{display:flex;flex-direction:column;gap:6px}
-}
-@media (max-width:699px){
-  /* number line tool */
+  /* number line tool: six jump buttons fit one row */
   body.g23-lesson .g23line{padding:6px 16px 8px;border-radius:14px}
   body.g23-lesson .gl-track{height:70px;margin-bottom:20px}
   body.g23-lesson .gl-path{font-size:15px;line-height:1.3;margin:2px 0}
-  body.g23-lesson .gl-btns{gap:6px}
-  body.g23-lesson .gl-btn{min-width:56px;min-height:48px;font-size:18px}
   /* module figures */
   body.g23-lesson .pv-shop{gap:8px}
   body.g23-lesson .pv-shop>div{min-width:0;flex:1 1 120px;padding:4px 10px;font-size:16px}
@@ -396,79 +431,40 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
   body.g23-lesson .pv-words{font-size:22px;padding:8px;margin:2px 0}
   body.g23-lesson .fig-wrap{padding:6px}
   body.g23-lesson .fig-item{font-size:40px}
-}
-@media (max-width:699px){
   body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
   body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
   body.g23-lesson .pv-shop>div>small{grid-column:2}
-}
-@media (max-width:699px){
   body.g23-lesson .g23gp .ar-line1{min-height:40px}
-}
-/* answer dials on phones and short screens: the arrows sit beside the digit (up above down), so a dial is about 120 px
-   tall instead of 190; the digit pad opens over what is below instead of widening the dial */
-@media (max-width:699px),(max-height:960px),(orientation:portrait){
-  body.g23-lesson .g23dial{gap:8px;padding:2px}
-  body.g23-lesson .dl-col{position:relative;display:grid;grid-template-columns:auto auto;grid-template-areas:"lab lab" "num up" "num dn";gap:4px;padding:4px 6px 6px;border-radius:14px}
-  body.g23-lesson .dl-lab{grid-area:lab;font-size:13px;line-height:1.2}
-  body.g23-lesson .dl-col>.dl-btn:first-of-type{grid-area:up}
-  body.g23-lesson .dl-col>.dl-btn:last-of-type{grid-area:dn}
-  body.g23-lesson .dl-num{grid-area:num;align-self:stretch;width:50px;font-size:40px;display:flex;align-items:center;justify-content:center;padding:0}
-  body.g23-lesson .dl-btn{width:46px;height:46px;font-size:19px}
-  body.g23-lesson .dl-pad{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:20;grid-template-columns:repeat(5,44px);gap:4px;margin:0;padding:6px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
-  body.g23-lesson .dl-col:first-child .dl-pad{left:0;transform:none}
-  body.g23-lesson .dl-col:last-child:not(:first-child) .dl-pad{left:auto;right:0;transform:none}
-  body.g23-lesson .dl-pad button{height:44px;font-size:19px}
-  /* four places do not fit side by side this way: keep the tall dial, a little smaller */
-  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-col{display:flex;padding:4px}
-  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-num{width:48px;font-size:36px;padding:4px 0}
-  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-btn{width:48px;height:44px}
-}
-@media (max-height:960px) and (min-width:700px),(orientation:portrait) and (min-width:700px){
-  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(34px,3.6vw,48px)}
-  body.g23-lesson .g23-toolhint{font-size:17px;line-height:1.3}
-  body.g23-lesson .g23-toolbtn{min-height:48px}
-  body.g23-lesson .g23-choices.g23-how .g23-choice{font-size:15px;padding:4px 8px}
-  body.g23-lesson .g23-card.split .g23-choices.g23-how{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-}
-@media (max-width:699px){
-  /* six jump buttons fit one row */
   body.g23-lesson .gl-btns{gap:4px}
-  body.g23-lesson .gl-btn{min-width:48px;padding:0 2px;font-size:17px}
-}
-/* very short windows (1280 x 720 and less): trim the last spare pixels from the question column */
-@media (max-height:760px) and (min-width:700px){
-  body.g23-lesson .g23-card{padding-top:8px;padding-bottom:8px}
-  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(32px,3.2vw,42px)}
-  body.g23-lesson .g23-body{gap:6px}
-  body.g23-lesson .g23-toolhint{font-size:16px}
-  body.g23-lesson .g23-fb{min-height:22px;margin-top:2px;font-size:19px}
-}
-@media (max-width:699px){
+  body.g23-lesson .gl-btn{min-width:48px;min-height:48px;padding:0 2px;font-size:17px}
   /* once a tool is open the "a tool can help" hint has done its job */
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolhint{display:none}
-}
-@media (max-width:699px){
   /* feedback and Next share one row: the words wrap to the left of the button */
   body.g23-lesson .g23-body>.g23-fb{min-height:50px;padding-right:132px;display:flex;align-items:center;line-height:1.25}
   body.g23-lesson .g23-body>.g23-nextrow{margin-top:-58px;pointer-events:none}
   body.g23-lesson .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
-}
-@media (max-height:760px) and (min-width:700px){
-  /* feedback and Next share one row in the question column */
-  body.g23-lesson .g23-card.split .g23-body>.g23-fb{min-height:50px;padding-right:150px;display:flex;align-items:center;line-height:1.25}
-  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow{justify-content:flex-end;margin-top:-56px;pointer-events:none}
-  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
-}
-@media (max-width:699px){
   /* the balance: narrower pans so they stay inside the card on a phone */
   body.g23-lesson .g23bal,body.g23-lesson .g23jug{padding:8px}
   body.g23-lesson .bal-stand{height:190px}
-  body.g23-lesson .bal-pan{width:112px;min-height:84px}
-  body.g23-lesson .bal-pan.l{left:-42px}
-  body.g23-lesson .bal-pan.r{right:-42px}
+  body.g23-lesson .g23bal{overflow-x:clip}
+  body.g23-lesson .bal-pan{width:104px;min-height:84px}
+  body.g23-lesson .bal-pan.l{left:-36px}
+  body.g23-lesson .bal-pan.r{right:-36px}
   body.g23-lesson .bal-ico{font-size:36px}
   body.g23-lesson .bal-item small{font-size:14px;line-height:1.1}
   body.g23-lesson .bal-post{height:120px}
   body.g23-lesson .bal-btn{min-height:48px;font-size:17px;padding:0 12px}
+  /* base-ten builder: three equal columns so each column's − and + (44 px each) sit side by side without overlapping */
+  body.g23-lesson .g23bt{padding:6px}
+  body.g23-lesson .bt-mat,body.g23-lesson .bt-chart{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body.g23-lesson .bt-col{padding:4px 3px}
+  body.g23-lesson .bt-pm{gap:2px}
+  body.g23-lesson .bt-btn{width:44px;height:44px;font-size:26px}
+  body.g23-lesson .bt-pack,body.g23-lesson .bt-open{font-size:14px;padding:4px 6px}
+  body.g23-lesson .bt-head{font-size:15px}
+  /* answer dials: three places fit the card side by side */
+  body.g23-lesson .g23dial{gap:6px}
+  body.g23-lesson .dl-col{gap:3px;padding:4px 4px 5px}
+  body.g23-lesson .dl-num{width:46px;font-size:38px}
+  body.g23-lesson .dl-btn{width:44px;height:44px}
 }
