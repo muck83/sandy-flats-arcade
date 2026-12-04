@@ -96,6 +96,44 @@
       say: Q(what + ' at ' + T(h, m) + '. ~ a.m. or p.m.?'), hint: Q('a.m. is from midnight to midday. ~ p.m. is after midday.'), right: Q('Yes! ~ ' + dot(T(h, m, ap))) }, o);
   }
 
+  /* ---------- more than one way (the Flexible dimension): the same time on the analogue clock, the digital clock and in words ---------- */
+  function flat(x) { delete x.group; delete x.dim; delete x.claim; delete x.support; return x; } // a screen inside a twoways item takes the item's group, dim and claim
+  var WORD = { 15: 'quarter past', 30: 'half past', 45: 'quarter to' };
+  function inWords(h, m) { return WORD[m] + ' ' + (m === 45 ? nextH(h) : h); }
+  // two screens, both scored: read the analogue clock as a digital time, then say the same time in words
+  function flexWords(h, m, rot) {
+    guard(h, m);
+    var right = inWords(h, m), wrongH = m === 45 ? WORD[m] + ' ' + h : WORD[m] + ' ' + nextH(h);
+    var opts = [[right, []], [wrongH, m === 45 ? ['slip'] : ['hour-next']], [T(h, fives(m)), ['minute-number']]], order = opts.map(function (_, i) { return (i + rot) % opts.length; });
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flat(readItem(h, m, false, { say: Q('Write the time on the digital clock.') })),
+      { kind: 'choose', fig: fig(h, m), choices: order.map(function (i) { return opts[i][0]; }), ans: order.indexOf(0), detect: function (i) { return opts[order[i]][1].length ? opts[order[i]][1] : ['slip']; },
+        say: Q('Now say ' + T(h, m) + ' a second way. ~ Which words tell the same time?'), hint: Q('Where is the long hand?'), right: Q('Yes! ~ ' + T(h, m) + ' is ' + right + '.') }
+    ] };
+  }
+  // set the analogue clock to a digital time, then pick the digital clock that shows the same time
+  function flexSet(h, m, rot) {
+    guard(h, m);
+    var sw = swapOf(h, m), opts = [[T(h, m), []], [T(nextH(h), m), ['hour-next']], [T(sw.h, sw.m), ['hands-swap']]], order = opts.map(function (_, i) { return (i + rot) % opts.length; });
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flat(setItem(h, m, false, h, { say: Q('The digital clock says ' + T(h, m) + '. ~ Show it on this clock.') })),
+      { kind: 'choose', fig: fig(h, m), big: true, choices: order.map(function (i) { return opts[i][0]; }), ans: order.indexOf(0), detect: function (i) { return opts[order[i]][1].length ? opts[order[i]][1] : ['slip']; },
+        say: Q('Here is a clock with hands. ~ Which digital time shows the same time?'), hint: Q('The short hand tells the hour it has passed.'), right: Q('Yes! ~ ' + T(h, m) + ', ~ two ways.') }
+    ] };
+  }
+  function flexSupport() {
+    var opts = ['half past 6', 'half past 7', '6:06'];
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true, kind: 'choose', fig: fig(6, 30, { labels: 'show' }), choices: opts, ans: 0,
+      detect: function (i) { return i === 1 ? ['hour-next'] : i === 2 ? ['minute-number'] : ['slip']; },
+      say: Q('The clock shows 6:30. ~ The long hand is halfway round. ~ Which words say the same time?'), hint: Q('The short hand has passed the 6.'), right: Q('Yes! ~ 6:30 is half past 6.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: fig(3, 15, { labels: 'show' }), say: Q('One time, three ways. ~ The clock with hands. ~ The digital clock: ~ 3:15. ~ And words: ~ quarter past 3.') },
+      flat(setItem(4, 45, false, 4, { readout: 'show', labels: 'show', say: Q('Quarter to 5 is 4:45. ~ Set the clock to 4:45.') }))
+    ] };
+  }
+
   G23.module({
     id: 'me-time', title: 'Telling time', grade: '2', strand: 'Measurement', icon: '🕐', retainGroups: ['which', 'read', 'set'],
     claims: {
@@ -104,7 +142,8 @@
       read5: 'Reads a clock to the nearest five minutes and writes the time',
       set5: 'Shows a written time on a clock, with the short hand in the right place',
       ampm: 'Chooses a.m. or p.m. from what is happening in the day',
-      apply: 'Uses time words (half past, quarter past) and puts times in order'
+      apply: 'Uses time words (half past, quarter past) and puts times in order',
+      'flexible': 'Shows the same time more than one way: on a clock with hands, as a digital time, and in words'
     },
     misconceptions: {
       'hands-swap': { label: 'Swaps the hour and minute hands', foundational: true, warmup: 'clk-long-short' },
@@ -218,7 +257,7 @@
       ] },
 
       /* 6. on my own: which time, read, set, count fives, a.m. or p.m. */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['which', 'read', 'set', 'fives', 'ampm'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['which', 'read', 'set', 'fives', 'ampm', 'twoways'], bank: [
         whichItem(2, 45, 1), whichItem(9, 50, 2), whichItem(7, 40, 3), whichItem(5, 55, 1),
         Object.assign(whichItem(4, 35, 0, { labels: true, say: Q('The short hand has passed the 4. ~ What time is it?') }), { support: true }),
         { group: 'which', dim: 'concept', support: true, micro: true, microFor: ['hour-next'], screens: [
@@ -257,7 +296,9 @@
         { group: 'ampm', dim: 'concept', support: true, micro: true, microFor: ['ampm'], screens: [
           { kind: 'talk', fig: { html: shop([['🌅', 'a.m.', 'bus, first lesson'], ['☀️', '12:00', 'midday'], ['🌇', 'p.m.', 'bus home, dinner']]) }, say: Q('a.m. is from midnight to midday: ~ the morning. ~ p.m. is from midday to midnight: ~ afternoon and evening.') },
           bare(ampmItem('The bus home', 2, 35, 'pm'))
-        ] }
+        ] },
+        flexWords(4, 15, 0), flexWords(2, 45, 1), flexSet(7, 25, 2), flexSet(10, 20, 1),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: new kinds of task in new places (time words; putting times in order) */

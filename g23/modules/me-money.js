@@ -186,6 +186,32 @@
   // lines used inside feedback functions (made at load so the narration script voices them)
   var L = { fewer: T('That makes it! ~ Can you use fewer coins? ~ Try a bigger coin.'), notYet: T('Not yet. ~ Check the total.'), tooMuch: T('That is too much change. ~ Count up from the price.'), swap: T('Tap a 10-halala coin, ~ then trade 10 of them for 1 riyal.') };
 
+  /* ---------- more than one way (the Flexible dimension): the same amount made with different coins ---------- */
+  function flat(x) { delete x.group; delete x.dim; delete x.claim; delete x.support; return x; } // a screen inside a twoways item takes the item's group, dim and claim
+  function names(cur, allow) { return allow.map(function (d) { return NAME[d] + 's'; }).join(', ').replace(/, ([^,]*)$/, ' and $1'); }
+  // two screens, both scored: make the amount one way, then again with a different set of coins
+  function flexMake(cur, target, allowA, allowB) {
+    var a = flat(makeItem(cur, allowA, target, false)), b = flat(makeItem(cur, allowB, target, false));
+    b.say = T('Now make the same ' + amt(cur, target) + ' a second way. ~ This time use ' + names(cur, allowB) + '.');
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [a, b] };
+  }
+  // count a collection, then make the same amount with other coins
+  function flexCount(cur, items, allowB, cfgx) {
+    var total = sum(items), b = flat(makeItem(cur, allowB, total, false));
+    b.say = T('Now make the same ' + amt(cur, total) + ' a second way, ~ with ' + names(cur, allowB) + '.');
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [flat(countItem(cur, items, cfgx)), b] };
+  }
+  function flexSupport() {
+    var it = makeItem('USD', ['c10', 'c5'], 25, false, true); it.group = 'twoways'; it.dim = 'flexible'; it.claim = 'flexible';
+    it.say = T('A quarter is 25¢. ~ Make 25¢ another way, ~ with dimes and nickels. ~ Watch the total as you go.'); return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: pair(['h50', 'h50'], '2 coins', ['h25', 'h25', 'h25', 'h25'], '4 coins') }, say: T('Two ways to make 1 riyal. ~ Two 50-halala coins, ~ or four 25-halala coins. ~ Different coins, ~ the same amount: ~ 100 halalas.') },
+      Object.assign(makeItem('SAR', ['h25', 'h10', 'h5'], 50, false, true), { group: null, say: T('Make 50 halalas ~ without a 50-halala coin.'), done: T('50 halalas, ~ made a different way.') })
+    ] };
+  }
+
   G23.module({
     id: 'me-money', title: 'Coins and bills', grade: '2', strand: 'Measurement', icon: '🪙', retainGroups: ['count', 'make', 'change'],
     claims: {
@@ -195,7 +221,8 @@
       'fewest': 'Makes an amount with the fewest coins by starting with the biggest',
       'change': 'Makes change by counting up from the price to the amount paid',
       'notation': 'Writes amounts correctly (1 riyal 5 halalas is 1.05 riyals; 45¢ is $0.45)',
-      'apply': 'Uses money in new problems: enough money, and money stories'
+      'apply': 'Uses money in new problems: enough money, and money stories',
+      'flexible': 'Makes the same amount more than one way, with different coins and notes'
     },
     misconceptions: {
       'counts-pieces': { label: 'Counts each coin or note as one, whatever it is worth (7 pieces → 7)', foundational: true, warmup: 'mo-value' },
@@ -313,7 +340,7 @@
           say: T('Reem has 1 riyal and 5 halalas. ~ She wrote 1.5 riyals. ~~ Is she right?'), choices: ['Yes', 'No: it is ' + point(105) + ' riyals', 'No: it is 15 riyals'], ans: 1,
           data: { n: 105, wrongN: 150 }, hint: T('How many halalas make 1 riyal?'), right: T('Right! ~ 1.5 riyals is 1 riyal 50 halalas. ~ 5 halalas is ' + point(105) + '.') }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['count', 'make', 'change', 'value', 'notation'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['count', 'make', 'change', 'value', 'notation', 'twoways'], bank: [
         countItem('SAR', ['n10', 'h50', 'r1', 'h25', 'n5', 'h25', 'h10']), countItem('SAR', ['r2', 'h10', 'r1', 'h50', 'h25', 'h50', 'h10']),
         countItem('USD', ['c25', 'c10', 'c1', 'c10', 'c5', 'c1'], { notation: 'cents' }), countItem('USD', ['c10', 'c10', 'c5', 'c10', 'c1', 'c1'], { notation: 'cents', labels: false }),
         countItem('USD', ['b1', 'c25', 'c10', 'c25', 'c5', 'c5']),
@@ -346,7 +373,10 @@
         { group: 'notation', dim: 'concept', support: true, micro: true, microFor: ['mixes-units'], screens: [
           { kind: 'talk', fig: { html: '<div class="pv-shop"><div><small>riyals</small><b>1</b></div><div><b>.</b></div><div><small>halalas</small><b>05</b></div></div>' }, say: T('100 halalas make 1 riyal, ~ so halalas use two places after the point. ~ 1 riyal 5 halalas is 1.05. ~ 1.5 would be 1 riyal 50 halalas.') },
           { kind: 'talk', fig: { html: line('45¢ = $0.45') }, say: T('Dollars and cents work the same way. ~ 45¢ is $0.45, ~ not $45.') }
-        ] }
+        ] },
+        flexMake('SAR', 150, ['r1', 'h50', 'h25'], ['h50', 'h25', 'h10']), flexMake('USD', 50, ['c25', 'c10', 'c5'], ['c10', 'c5', 'c1']),
+        flexCount('USD', ['c25', 'c25', 'c10', 'c5'], ['c10', 'c5'], { notation: 'cents' }), flexCount('SAR', ['r2', 'r1', 'h50'], ['r1', 'h50', 'h25']),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['enough', 'story'], bank: [
         enough(['h25', 'h10', 'h10', 'h10', 'h5', 'h5', 'h5', 'h10', 'h10'], 100, 'Amara', 'at the school canteen', 'A juice', 1),

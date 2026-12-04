@@ -112,6 +112,33 @@
 
   var TRIP = [at(9, 40, 'am'), at(11, 15, 'am')], LUNCH = [at(11, 40, 'am'), at(12, 15, 'pm')];
 
+  /* ---------- more than one way (the Flexible dimension): the same elapsed time by jumps and by counting minutes ---------- */
+  function flat(x) { delete x.group; delete x.dim; delete x.claim; delete x.support; return x; } // a screen inside a twoways item takes the item's group, dim and claim
+  // two screens, both scored: jump along the time line, then count the same minutes on the dials
+  function flexJumpMin(what, s, e) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flat(jumpItem(what, s, e, 5)),
+      flat(minItem(what, s, e, { say: Q('Now find it a second way. ~ ' + TT(s, true) + ' to ' + TT(e, true) + '. ~ How many minutes is that?') }))
+    ] };
+  }
+  // choose how long from the two clocks, then show the same time with jumps on the time line
+  function flexHowJump(what, s, e, rot) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      flat(howItem(what, s, e, rot)),
+      flat(jumpItem(what, s, e, 5, { say: Q('Now show it a second way. ~ Jump from ' + TT(s, true) + ' to ' + dot(TT(e, true))) }))
+    ] };
+  }
+  function flexSupport() {
+    var it = minItem('Drawing time:', at(10, 40, 'am'), at(11, 15, 'am'), { support: true, say: Q('Drawing time: ~ 10:40 to 11:15. ~ Jump to 11:00 first: ~ 20 minutes. ~ Then 15 more. ~ How many minutes in all?') });
+    it.group = 'twoways'; it.dim = 'flexible'; it.claim = 'flexible'; return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { tool: 'clock', cfg: { mode: 'elapsed', ampm: true, start: '1:40 pm', end: '2:15 pm', still: true } }, say: Q('1:40 to 2:15, ~ two ways. ~ Jumps: ~ 20 minutes to 2:00, ~ then 15 minutes. ~ Counting: ~ 20 + 15 = 35 minutes. ~ Both give 35 minutes.') },
+      flat(jumpItem('Now you:', at(9, 45, 'am'), at(10, 20, 'am'), 5, { total: 'show', say: Q('Now you. ~ 9:45 to 10:20. ~ Jump to 10:00 first.') }))
+    ] };
+  }
+
   G23.module({
     id: 'me-elapsed', title: 'How long did it take?', grade: '3', strand: 'Measurement', icon: '⏱️', retainGroups: ['howlong', 'jumps', 'read1'],
     claims: {
@@ -119,7 +146,8 @@
       jumps: 'Finds elapsed time with jumps on a time line: to the next o\'clock, then hours, then minutes',
       sixty: 'Knows an hour is 60 minutes, so times do not subtract like ordinary numbers',
       endtime: 'Finds when something ends from its start time and how long it lasts, across the hour',
-      apply: 'Solves elapsed-time problems in schedules, including working back to a start time'
+      apply: 'Solves elapsed-time problems in schedules, including working back to a start time',
+      'flexible': 'Finds the same elapsed time more than one way: with jumps on a time line and by counting the minutes'
     },
     misconceptions: {
       'base-ten-time': { label: 'Subtracts times as if an hour had 100 minutes (11:15 − 9:40 = 1:75 or 2:35)', foundational: true, warmup: 'el-sixty' },
@@ -232,7 +260,7 @@
       ] },
 
       /* 6. on my own: how long, jumps, to the minute, end times, minutes across the hour */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['howlong', 'jumps', 'read1', 'endtime', 'minutes'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['howlong', 'jumps', 'read1', 'endtime', 'minutes', 'twoways'], bank: [
         howItem('The class trip:', at(9, 40, 'am'), at(11, 15, 'am'), 1),
         howItem('The bus ride:', at(6, 50, 'am'), at(7, 35, 'am'), 2),
         howItem('Sports day:', at(8, 45, 'am'), at(10, 20, 'am'), 1),
@@ -277,7 +305,10 @@
         { group: 'minutes', dim: 'procedure', support: true, micro: true, microFor: ['count-start'], screens: [
           { kind: 'talk', fig: rd(2, 47, { labels: 'show' }), say: Q('Count the jumps, ~ not the start. ~ From 2:47 to 2:50: ~ 48, ~ 49, ~ 50. ~ That is 3 minutes.') },
           bare(minItem('Now you:', at(2, 47, 'pm'), at(2, 52, 'pm'), { say: Q('Now you. ~ 2:47 to 2:52. ~ Count the jumps. ~ How many minutes?') }))
-        ] }
+        ] },
+        flexJumpMin('The library visit:', at(10, 40, 'am'), at(11, 25, 'am')), flexJumpMin('Football practice:', at(1, 35, 'pm'), at(2, 20, 'pm')),
+        flexHowJump('The school play:', at(9, 35, 'am'), at(11, 10, 'am'), 1), flexHowJump('A visit to the souq:', at(3, 45, 'pm'), at(5, 20, 'pm'), 2),
+        flexSupport(), microTwoWays()
       ] },
 
       /* 7. transfer: a schedule to compare, and working back to a start time (never practised) */

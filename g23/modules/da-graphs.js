@@ -131,6 +131,32 @@
   var G_CHALLENGE_A = pg('Class A', { Bus: 6, Car: 4 }, 1), G_CHALLENGE_B = pg('Class B', { Bus: 6, Car: 4 }, 2);
   var G_KEY2 = pg(SCHOOL, { Bus: 8, Car: 5, Walk: 6, Metro: 3 }, 2);
 
+  /* ---------- more than one way (the Flexible dimension): the same data as a picture graph and as a bar graph ---------- */
+  var FLAT = { group: undefined, dim: undefined, claim: undefined };  // a screen inside a twoways item takes the item's group, dim and claim
+  // two screens, both scored: read the picture graph, then show the same data as a bar graph
+  function flexPicBar(title, data, key, scale, ask, cap) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      picDial(title, data, key, ask, cap, FLAT),
+      makeBar(title, data, scale, 'Now show the same data a second way: ~ make a bar graph. ~ The lines count by ' + scale + '.', FLAT)
+    ] };
+  }
+  // read the bar graph, then show the same data as a picture graph
+  function flexBarPic(title, data, scale, key, ask, cap) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      barRead(title, data, scale, ask, cap, FLAT),
+      makePic(title, data, key, 'Now show the same data a second way: ~ make a picture graph. ~ Each picture is ' + key + '.', FLAT)
+    ] };
+  }
+  function flexSupport() {
+    return picDial(SCHOOL, { Bus: 8, Car: 5 }, 2, 'Car', 'The bar graph says 5 children come by car. ~ The picture graph shows the same data. ~ Each picture is 2. ~ How many come by car?', { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true });
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: still(bg(FRUIT, { Dates: 6, Apples: 3 }, 2, { readout: 'live' })), say: T('The same votes, ~ two ways. ~ In a picture graph with a key of 2, ~ 6 dates is 3 pictures. ~ In a bar graph counting by 2, ~ the dates bar stops at the 6 line.') },
+      barRead(FRUIT, { Dates: 6, Apples: 3 }, 2, 'Apples', 'Apples has 1 picture and a half. ~ How many is that on the bar graph?', { group: undefined, dim: undefined, done: T('3: ~ halfway between 2 and 4.') })
+    ] };
+  }
+
   G23.module({
     id: 'da-graphs', title: 'Picture and bar graphs', grade: '3', strand: 'Data', icon: '📊', retainGroups: ['picture', 'bar', 'compare'],
     claims: {
@@ -139,7 +165,8 @@
       'read-bar': 'Reads a bar graph whose scale counts by 2, 5 or 10, including bars that stop halfway between lines',
       'compare': 'Answers "how many more" and "how many fewer" by finding the difference',
       'scale': 'Chooses a key or scale that fits the data',
-      'apply': 'Uses graphs in new settings: totals across a scaled graph, and choosing a key'
+      'apply': 'Uses graphs in new settings: totals across a scaled graph, and choosing a key',
+      'flexible': 'Shows the same data more than one way: as a picture graph and as a bar graph'
     },
     misconceptions: {
       'ignore-key': { label: 'Counts pictures or grid squares as 1 each, ignoring the key or scale', foundational: true, warmup: 'gr-key' },
@@ -266,7 +293,7 @@
             say: T('Choose the count-by, ~ then make the bars.'), done: T('Count by 5, ~ and every bar fits.') }
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['picture', 'bar', 'compare', 'make'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['picture', 'bar', 'compare', 'make', 'twoways'], bank: [
         picRead(SCHOOL, { Bus: 12, Car: 7, Walk: 4, Metro: 5 }, 2, 'Car', 0, 'How many children come by car?'),
         picRead(FRUIT, { Dates: 9, Apples: 6, Bananas: 3, Oranges: 8 }, 2, 'Dates', 1, 'How many children chose dates?'),
         picRead(LANG, { Arabic: 45, English: 30, Urdu: 15, Korean: 10 }, 10, 'Arabic', 2, 'How many children speak Arabic at home?'),
@@ -306,7 +333,12 @@
         { group: 'make', dim: 'concept', support: true, micro: true, microFor: [], screens: [
           { kind: 'talk', fig: still(pg(FRUIT, { Dates: 6, Apples: 3 }, 2, { readout: 'live' })), say: T('To make a graph, ~ go one row at a time. ~ 6 votes, ~ each picture is 2: ~ 3 pictures. ~ 3 votes: ~ 1 picture and a half.') },
           makePic(FRUIT, { Dates: 4, Apples: 7 }, 2, 'Now you. ~ Each picture is 2.', { group: undefined, dim: undefined, detect: undefined, done: T('2 pictures, ~ and 3 and a half.') })
-        ] }
+        ] },
+        flexPicBar(FRUIT, { Dates: 8, Apples: 5, Bananas: 4, Oranges: 7 }, 2, 2, 'Apples', 'How many children chose apples?'),
+        flexPicBar(SCHOOL, { Bus: 10, Car: 6, Walk: 3 }, 2, 2, 'Bus', 'How many children come by bus?'),
+        flexBarPic('Books borrowed this week', { Sun: 20, Mon: 35, Tue: 25 }, 5, 10, 'Mon', 'How many books were borrowed on Monday?'),
+        flexBarPic(LANG, { Arabic: 30, English: 25, Urdu: 10 }, 5, 10, 'English', 'How many children speak English at home?'),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['total', 'fit'], bank: [
         (function () { var g = pg('Books read at a school in Nairobi', { 'Grade 2': 25, 'Grade 3': 40, 'Grade 4': 15 }, 10, { icon: 'book' });

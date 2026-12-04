@@ -120,6 +120,48 @@
   var FRONDS = [3, 3.5, 4, 4, 4.5, 4.5, 5];
   var BEANS = [3, 4, 4, 5, 5, 6, 6, 6, 7], WORMS = [2, 2.5, 2.5, 3, 3, 3.5, 4], SHELLS = [4, 5, 5, 6, 8, 9], DATES = [3, 3, 4, 4, 4, 5, 6];
 
+  /* ---------- more than one way (the Flexible dimension): the same data as a line plot and as a table ---------- */
+  var FLAT = { group: undefined, dim: undefined, claim: undefined };  // a screen inside a twoways item takes the item's group, dim and claim
+  // a small table: one column for each length, how many objects have it
+  function table(vals, counts, unit) {
+    return '<table style="border-collapse:collapse;margin:0 auto;font-size:16px;background:#fff"><tr><th style="padding:3px 7px;text-align:left">' + unit + '</th>' + vals.map(function (v) { return '<td style="padding:3px 7px;border:1px solid #C9B98F;font-weight:800">' + fr(v) + '</td>'; }).join('') +
+      '</tr><tr><th style="padding:3px 7px;text-align:left">How many</th>' + counts.map(function (c) { return '<td style="padding:3px 7px;border:1px solid #C9B98F">' + c + '</td>'; }).join('') + '</tr></table>';
+  }
+  // which table shows the data: the right counts, one for each length (one X per value), and one count moved to the next length
+  function tableQ(data, unit, rot, cap) {
+    var vals = []; data.forEach(function (x) { if (vals.indexOf(x) < 0) vals.push(x); }); vals.sort(function (a, b) { return a - b; });
+    var right = vals.map(function (v) { return count(data, v); }), ones = vals.map(function () { return 1; }), moved = right.slice();
+    var i = right.indexOf(Math.max.apply(null, right)), j = i === 0 ? 1 : i - 1; moved[i] -= 1; moved[j] += 1;
+    var opts = [[table(vals, right, unit), null], [table(vals, ones, unit), 'one-x-per-value'], [table(vals, moved, unit), 'slip']];
+    if (opts[0][0] === opts[1][0] || opts[0][0] === opts[2][0] || opts[1][0] === opts[2][0]) throw new Error('da-lineplots: table choices collide');
+    var ch = [], map = {}, a = 0;
+    for (var k = 0; k < 3; k++) { var f = (k + rot) % 3; ch.push(opts[f][0]); if (opts[f][1]) map[k] = opts[f][1]; else a = k; }
+    return { kind: 'choose', say: sayOf(cap), choices: ch, ans: a, detect: byChoice(map) };
+  }
+  // two screens, both scored: make the line plot, then pick the table that shows the same data
+  function flexPlotTable(title, data, lo, hi, unit, rot) {
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      makeLine(undefined, title, data, lo, hi, 1, unit, 'Make a line plot of the cards.', FLAT),
+      tableQ(data, UNITW[unit], rot, 'Now show the same data a second way. ~ Which table matches your line plot?')
+    ] };
+  }
+  // read a still line plot, then pick the table that shows it
+  function flexReadTable(title, data, lo, hi, unit, at, rot) {
+    var t = tableQ(data, UNITW[unit], (rot + 1) % 3, 'Now show the same data a second way. ~ Which table matches the line plot?'); t.fig = still(title, data, lo, hi, 1, unit);
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
+      lpRead(title, data, lo, hi, 1, unit, at, rot, 'How many are ' + at + ' ' + unit + ' long?', FLAT), t
+    ] };
+  }
+  function flexSupport() {
+    return lpRead(LEAF_T, [6, 7, 7, 8], 5, 9, 1, 'cm', 7, 1, 'The table says 2 leaves are 7 cm. ~ The line plot shows the same data. ~ Count the Xs above 7.', { group: 'twoways', dim: 'flexible', claim: 'flexible', support: true });
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: plotSVG(LEAF_T, ticksOf(5, 8, 1), [1, 2, 1, 0], 'cm') + table([5, 6, 7], [1, 2, 1], 'centimetres') }, say: T('The same leaves, ~ two ways. ~ The line plot has 2 Xs above 6. ~ The table says 6 cm: ~ 2. ~ One X for each leaf, ~ one count for each length.') },
+      lpRead(LEAF_T, [5, 6, 6, 6, 8], 4, 9, 1, 'cm', 6, 0, 'The table says 3 leaves are 6 cm. ~ How many Xs are above 6?', { group: undefined, dim: undefined, right: T('3 Xs: ~ the same as the table.') })
+    ] };
+  }
+
   G23.module({
     id: 'da-lineplots', title: 'Line plots from measuring', grade: '3', strand: 'Data', icon: '📐', retainGroups: ['read', 'make', 'fraction'],
     claims: {
@@ -128,7 +170,8 @@
       'read': 'Reads a line plot: the number of Xs shows how many objects have that length',
       'spacing': 'Knows a line plot is a number line in equal steps, including lengths with no data',
       'measure': 'Measures to the nearest half or quarter inch',
-      'apply': 'Answers new questions from a line plot: how many longer or shorter, longest minus shortest'
+      'apply': 'Answers new questions from a line plot: how many longer or shorter, longest minus shortest',
+      'flexible': 'Shows the same measurements more than one way: as a line plot and as a table'
     },
     misconceptions: {
       'one-x-per-value': { label: 'Plots one X for each different length instead of one for each object', foundational: true, warmup: 'lp-each' },
@@ -236,7 +279,7 @@
           makeLine('decide', QLEAF_T, [2, 2.5, 3.5, 4, 4], 2, 4, 0.5, 'in', 'Now make Reem\'s line plot.', { ev: 'guided', detect: undefined, done: T('Halves on the middle marks.') })
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'make', 'fraction', 'spacing', 'measure'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['read', 'make', 'fraction', 'spacing', 'measure', 'twoways'], bank: [
         lpRead(LEAF_T, LEAVES, 5, 12, 1, 'cm', 8, 0, 'How many leaves are 8 cm long?'),
         lpRead(FROND_T, [3, 3.5, 4, 4, 4.5, 4.5, 4.5, 5, 5], 3, 6, 0.5, 'm', 4.5, 1, 'How many fronds are 4½ m long?'),
         lpRead(PENCIL_T, [4, 4.5, 5, 5, 5.5, 6, 6, 6, 6], 3, 7, 0.5, 'in', 6, 2, 'How many pencils are 6 inches long?'),
@@ -283,7 +326,10 @@
           { kind: 'talk', fig: { tool: 'ruler', cfg: { unit: 'in', marks: 0.25, max: 4, objects: [{ name: 'leaf', kind: 'leaf', len: 2.25 }], objectStart: 0, dragRuler: false, readout: 'hidden', ask: 'none' } },
             say: T('Each inch is cut into 4 quarters. ~ Find the last whole inch: ~ 2. ~ Then count the quarter marks: ~ 1. ~ The leaf is 2¼ inches.') },
           measure('leaf', 'leaf', 1.75, 0.25, 2, 'Now you. ~ How long is this leaf?', { group: undefined, dim: undefined, detect: undefined, right: T('1¾ inches: ~ 1 and 3 quarters.') })
-        ] }
+        ] },
+        flexPlotTable(LEAF_T, [6, 7, 7, 8, 8, 8, 9], 5, 10, 'cm', 0), flexPlotTable(PENCIL_T, [12, 13, 13, 14, 15, 15], 11, 16, 'cm', 2),
+        flexReadTable(FROND_T, [3, 4, 4, 4, 5, 6], 2, 7, 'm', 4, 1), flexReadTable(LEAF_T, [5, 5, 6, 7, 7, 7, 8], 4, 9, 'cm', 7, 2),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['longer', 'range'], bank: [
         dialQ('longer', still('Bean plants in Seoul', BEANS, 2, 8, 1, 'cm'), BEANS.filter(function (x) { return x > 5; }).length, { calc: [count(BEANS, 6), '+', count(BEANS, 7)] },

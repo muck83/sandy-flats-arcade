@@ -143,6 +143,31 @@
       detect: function (v) { return Math.abs(v - ans) === 1 || Math.abs(v - ans) === 10 ? ['slip'] : ['count-error']; } };
   }
 
+  /* ---------- more than one way (the Flexible dimension): the same saving or spending with numbers and with money ---------- */
+  function flat(x) { delete x.group; delete x.dim; delete x.claim; delete x.support; return x; } // a screen inside a twoways item takes the item's group, dim and claim
+  // two screens, both scored: how many weeks on the dials, then the savings jar after those weeks
+  function flexSave(goal, per, name, thing, icon) {
+    var n = q(goal, per), jar = flat(jarTool(per, n, name));
+    jar.say = T('Show it a second way. ~ ' + name + ' puts ' + R(per) + ' in the jar each week. ~ Fill the jar for ' + n + ' weeks.');
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [flat(saveWeeks(goal, per, name, thing, icon)), jar] };
+  }
+  // what is left on the dials, then the same amount shown with money
+  function flexLeft(money, buys) {
+    var spent = cost(buys), list = [money, '-', spent], ans = calc(list);
+    var d = { kind: 'dial', ans: ans, data: { calc: list }, dial: { places: ['t', 'o'] }, fig: { html: shop(buys.map(function (k) { return tile(PRICE[k][0], R(PRICE[k][2]), PRICE[k][1]); })) },
+      say: T('You have ' + R(money) + '. ~ You buy a ' + label(buys) + '. ~~ How many riyals are left?'),
+      detect: function (v) { return v === money + spent || v === spent || v > money ? ['over-budget'] : Math.abs(v - ans) === 1 ? ['slip'] : ['count-error']; } };
+    var t = flat(leftTool(money, buys)); t.say = T('Now show the ' + R(ans) + ' left a second way: ~ with money. ~ Put it in the tray.');
+    return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [d, t] };
+  }
+  function flexSupport() { var it = saveWeeks(15, 5, 'Reem', 'a puzzle', '🧩', true); it.group = 'twoways'; it.dim = 'flexible'; it.claim = 'flexible'; return it; }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: jars([['Noura', 5]], 4) }, say: T('Noura saves 5 riyals a week for 20 riyals. ~ With numbers: ~ count in 5s, ~ 4 weeks. ~ With money: ~ the jar after 4 weeks ~ holds 20 riyals. ~ The same plan, ~ two ways.') },
+      Object.assign(jarTool(5, 2, 'Noura', true), { group: null, done: T('10 riyals: ~ 5 and 5.') })
+    ] };
+  }
+
   G23.module({
     id: 'me-financial', title: 'Earning, spending and saving', grade: '3', strand: 'Measurement', icon: '🫙', retainGroups: ['save', 'budget', 'plan'],
     claims: {
@@ -151,7 +176,8 @@
       'budget': 'Plans spending that stays within the money they have, and finds what is left',
       'plan': 'Explains with numbers why saving first saves more than saving what is left',
       'bank': 'Explains deposits, withdrawals and borrowing (borrowed money is paid back)',
-      'apply': 'Uses saving and spending ideas in new situations'
+      'apply': 'Uses saving and spending ideas in new situations',
+      'flexible': 'Shows the same saving or spending plan more than one way: with numbers and with money'
     },
     misconceptions: {
       'needs-wants': { label: 'Confuses needs with wants', foundational: true, warmup: 'fi-needs' },
@@ -260,7 +286,7 @@
           say: T('Sofia has 15 riyals. ~ She says she can buy the book and the game. ~~ Is she right?'), choices: ['Yes', 'No: they cost ' + R(cost(['book', 'game']))], ans: 1,
           data: { n: cost(['book', 'game']), wrongN: 15 }, hint: T('Add the two prices first.'), right: T('Right! ~ 9 and 7 make 16. ~ That is more than 15.') }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['needs', 'save', 'budget', 'plan', 'bank'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['needs', 'save', 'budget', 'plan', 'bank', 'twoways'], bank: [
         needOrWant('bread', 'sweets', 'game', 2), needOrWant('shoes', 'ball', 'toy', 0), needFirst('Faisal', 8, 'medicine', 6, 'game', 5, 1),
         needOrWant('notebook', 'stickers', 'sweets', 1, true),
         { group: 'needs', dim: 'concept', support: true, micro: true, microFor: ['needs-wants'], screens: [
@@ -290,7 +316,9 @@
         { group: 'bank', dim: 'concept', support: true, micro: true, microFor: ['borrow-keep', 'bank-same'], screens: [
           { kind: 'talk', fig: { html: shop([tile('🏦', 'Bank', 'keeps a record of your amount'), tile('🤝', 'Borrow', 'pay back the same amount')]) }, say: T('A bank does not keep your own coins. ~ It keeps a record of how much is yours. ~ When you borrow money, ~ you pay back the same amount.') },
           Object.assign(borrow('Amara', 'her aunt', 10, 2), { group: null, right: T('Yes! ~ She pays back 10 riyals.') })
-        ] }
+        ] },
+        flexSave(30, 5, 'Faisal', 'a kite', '🪁'), flexSave(24, 4, 'Reem', 'a book', '📘'), flexLeft(20, ['book', 'pen']), flexLeft(15, ['popcorn', 'juice']),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['goal', 'choice'], bank: [
         { group: 'goal', claim: 'apply', kind: 'dial', ans: calc([40, '-', 12, '÷', 4]), data: { calc: [40, '-', 12, '÷', 4] }, dial: { places: ['t', 'o'] },
