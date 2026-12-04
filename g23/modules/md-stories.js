@@ -138,7 +138,7 @@
     misconceptions: {
       'keyword': { label: 'Chooses the operation from a key word ("each", "in all") or uses the numbers in order', foundational: true, warmup: 'md-story-picture' },
       'unknown-place': { label: 'Puts the unknown in the wrong place: multiplies the total when the groups or group size is unknown', foundational: true, warmup: 'md-where-unknown' },
-      'times-as-plus': { label: 'Reads 5 × 3 as 5 + 3 (adds the numbers instead of making equal groups)', foundational: true, warmup: 'md-groups-of' },
+      'times-as-plus': { label: 'Reads 5 × 3 as 5 + 3 (adds the numbers instead of making equal groups)', foundational: true, warmup: 'mds-groups-of' },
       'one-step-only': { label: 'Solves only the first step of a two-step story', warmup: 'md-two-step' },
       'fact-error': { label: 'Multiplication fact errors, no clear pattern yet' }
     },
@@ -168,7 +168,7 @@
         steps: ['Ask what we know: the total (20) and the size of each group (5).', 'Group the 20 cubes in 5s. Count the groups: 4.', 'Write ? × 5 = 20, so 20 ÷ 5 = 4. Check: 20 × 5 = 100 tickets would be far too many.'],
         talk: ['How can you tell whether the total is known?', 'Why is 100 tickets not sensible?'],
         listen: 'Listen for "we already know the total, so we divide". Students who multiply 20 × 5 put the unknown on the total.' },
-      'md-groups-of': { title: '5 × 3: five and three, or five threes?', skill: 'md-stories',
+      'mds-groups-of': { title: '5 × 3: five and three, or five threes?', skill: 'md-stories',
         demo: { skin: 'blocks', o: 15, readout: 'live' },
         launch: 'Write 5 × 3. Ask: "Arjun says it is 8. Reem says 15. Who is right?"',
         steps: ['Vote, then build 5 groups of 3 cubes on the board.', 'Count by 3s together: 3, 6, 9, 12, 15.', 'Write 3 + 3 + 3 + 3 + 3 = 15 next to 5 × 3 = 15, and 5 + 3 = 8 beside it to compare.'],

@@ -96,6 +96,7 @@
 
   /* ---------- page ---------- */
   var host, journey, stage, clock, arOn = false;
+  G.ar = function () { return arOn; };  // modules can label their own figures in Arabic
   G.start = function (h, id) {
     MOD = G.mods[id]; if (!MOD) { h.textContent = 'Module not found.'; return; }
     host = h; ME = ST.me();
@@ -357,7 +358,7 @@
       var sc = c.sc, f = fig(sc.fig); if (f) c.body.appendChild(f);
       var peeked = 0;
       if (sc.peek) {
-        var holder = el('div', { 'class': 'g23-peekfig' }), pb = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 Show me with blocks', onclick: function () { peeked = 1; pb.remove(); holder.appendChild(fig(sc.peek)); } });
+        var holder = el('div', { 'class': 'g23-peekfig' }), pb = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 ' + (sc.peekLabel || (sc.peek && sc.peek.bt ? 'Show me with blocks' : 'Show me a picture')), onclick: function () { peeked = 1; pb.remove(); holder.appendChild(fig(sc.peek)); } });
         c.body.appendChild(pb); c.body.appendChild(holder);
       }
       var d = G23Dial(Object.assign({ ar: arOn }, sc.dial || {})), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' });

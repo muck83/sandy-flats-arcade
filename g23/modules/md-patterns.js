@@ -166,7 +166,7 @@
       'overgeneralise': { label: 'Assumes a pattern seen in a few cases is always true (e.g. "odd × odd is even")', foundational: true, warmup: 'md-prove-it' },
       'no-justify': { label: 'Describes a pattern but does not explain why it happens', warmup: 'md-why-pattern' },
       'row-step': { label: 'Loses the step along a times-table row (counts on by 1 or by the wrong number)', warmup: 'md-row-step' },
-      'table-mixup': { label: 'Mixes up the addition table and the times table (gives 3 + 4 for 3 × 4)', warmup: 'md-groups-of' },
+      'table-mixup': { label: 'Mixes up the addition table and the times table (gives 3 + 4 for 3 × 4)', warmup: 'mdpat-groups-of' },
       'fact-error': { label: 'Multiplication fact errors, no clear pattern yet' }
     },
     probes: {
@@ -201,7 +201,7 @@
         steps: ['Add 6 cubes for each step on the board: 6, 12, 18.', 'Ask what one more step adds (one more group of 6): 24.', 'Check from the other side: 30 − 6 = 24.'],
         talk: ['Why does the 6s row go up by 6 and not by 1?', 'How much does the 9s row go up by?'],
         listen: 'Listen for "one more group of 6". Students who say 19 count on by 1.' },
-      'md-groups-of': { title: '3 × 4: three and four, or three fours?', skill: 'md-patterns',
+      'mdpat-groups-of': { title: '3 × 4: three and four, or three fours?', skill: 'md-patterns',
         demo: { skin: 'blocks', o: 12, readout: 'live' },
         launch: 'Show a corner of the addition table and the times table side by side. Point to row 3, column 4 in each. Ask: "Are these the same number?"',
         steps: ['Read the corner sign of each table aloud.', 'Build 3 + 4 (7 cubes) and 3 × 4 (3 groups of 4: 12 cubes).', 'Find another cell where the two tables differ, and one where they agree (2 + 2 and 2 × 2).'],

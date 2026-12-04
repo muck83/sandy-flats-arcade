@@ -52,7 +52,7 @@ def.parts.forEach((part) => {
       if (words && val({ h: +words[1], t: +words[2], o: +words[3] }) !== sc.ans) bad(label, 'the words show ' + words[1] + ' hundreds ' + words[2] + ' tens ' + words[3] + ' ones = ' + val({ h: +words[1], t: +words[2], o: +words[3] }) + ', but it is keyed ' + sc.ans);
       let want;
       if (data.value !== undefined) want = data.value;
-      else if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' ? acc - arr[i + 1] : NaN), data.calc[0]);
+      else if (data.calc) want = data.calc.slice(1).reduce((acc, x, i, arr) => i % 2 ? acc : (arr[i] === '+' ? acc + arr[i + 1] : arr[i] === '-' || arr[i] === '−' ? acc - arr[i + 1] : arr[i] === '×' || arr[i] === '*' || arr[i] === 'x' ? acc * arr[i + 1] : arr[i] === '÷' || arr[i] === '/' ? (acc % arr[i + 1] === 0 ? acc / arr[i + 1] : NaN) : NaN), data.calc[0]);
       else if (data.total !== undefined) want = Math.floor(data.total / data.per);
       else if (data.h !== undefined) want = val(data);
       else if (sc.fig && sc.fig.bt) want = val(sc.fig.bt);
