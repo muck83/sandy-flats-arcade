@@ -41,4 +41,6 @@ window.G23_BUILT = [
   { id: 'me-elapsed', after: ['me-time', 'add-2d'], title: 'How long did it take?', strand: 'Measurement', grade: '3', standard: '3.MD.1', icon: '⏱️', next: 'mass-volume' },
   { id: 'md-area-model', after: ['md-properties', 'md-tens'], title: 'Multiplying bigger numbers with area models', strand: 'Multiplication and division', grade: '3', standard: '3.NBT.3 (extension, 4.NBT.5)', icon: '🧩', next: 'ge-area-multiply' },
   { id: 'da-graphs', after: ['as-stories', 'md-groups'], title: 'Picture and bar graphs', strand: 'Data', grade: '3', standard: '3.MD.3', icon: '📊', next: 'da-lineplots' },
-  { id: 'da-lineplots', after: ['me-length', 'fr-line'], title: 'Line plots from measuring', strand: 'Data', grade: '3', standard: '3.MD.4', icon: '📐' }];
+  { id: 'da-lineplots', after: ['me-length', 'fr-line'], title: 'Line plots from measuring', strand: 'Data', grade: '3', standard: '3.MD.4', icon: '📐' },
+  { id: 'ge-shapes', title: 'Sorting shapes by their attributes', strand: 'Geometry', grade: '2', standard: '2.G.1', icon: '🔷', next: 'ge-lines-angles' },
+  { id: 'ge-lines-angles', after: ['ge-shapes'], title: 'Lines, rays and right angles', strand: 'Geometry', grade: '3', standard: '3.G.1', icon: '📏' }];
