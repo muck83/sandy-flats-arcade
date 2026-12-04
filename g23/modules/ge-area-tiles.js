@@ -32,7 +32,7 @@
   var COL = { a: ['#DCEAF7', '#6C9BC6'], b: ['#FBE7BE', '#B88A35'], g: ['#D8EFE2', '#398266'], r: ['#F6D4D1', '#B3261E'], m: ['#FFF9EC', '#B88A35'] };
   function f1(x) { return Math.round(x * 10) / 10; }
   function F(o) {
-    var W = o.w, H = o.h, u = o.u || Math.max(16, Math.min(32, Math.floor(260 / W), Math.floor(180 / H)));
+    var W = o.w, H = o.h, u = o.u || Math.max(16, Math.min(40, Math.floor(300 / W), Math.floor(200 / H)));
     var pad = o.pad != null ? o.pad : (o.labels || o.texts ? 40 : 6), vw = Math.round(W * u + 2 * pad), vh = Math.round(H * u + 2 * pad);
     function X(x) { return f1(pad + x * u); } function Y(y) { return f1(pad + y * u); }
     function pts(p) { return p.map(function (q) { return X(q[0]) + ',' + Y(q[1]); }).join(' '); }
@@ -67,6 +67,7 @@
     if (how === 'overlap') { t.push([0.5, 0.5, 1, 1, 'b']); t.push([w - 1.6, 0.4, 1, 1, 'b']); t.push([1.4, h - 1.5, 1, 1, 'b']); }
     return F({ w: w, h: h, u: u || 26, poly: rectPts(0, 0, w, h), mat: 'm', tiles: t, alt: how === 'gaps' ? 'Tiles with gaps between them' : how === 'overlap' ? 'Tiles that overlap' : 'Tiles that fit edge to edge' });
   }
+  function tileCount(w, h, how) { return w * h + (how === 'gaps' ? -3 : how === 'overlap' ? 3 : 0); }
   // a mat covered with big squares (2 by 2 units each) or small squares
   function bigSquares(w, h, u) { var t = []; for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) t.push([x, y, 2, 2, 'b']); return F({ w: w, h: h, u: u || 22, poly: rectPts(0, 0, w, h), tiles: t, alt: 'A mat covered with big squares' }); }
   function smallSquares(w, h, u) { return F({ w: w, h: h, u: u || 22, poly: rectPts(0, 0, w, h), cells: cellsOf(rectPts(0, 0, w, h)), alt: 'A mat covered with small squares' }); }
@@ -74,9 +75,9 @@
   /* ---------- the shapes used for counting ---------- */
   var SH = {
     r43: rectPts(0, 0, 4, 3), r53: rectPts(0, 0, 5, 3), r54: rectPts(0, 0, 5, 4), r63: rectPts(0, 0, 6, 3), r73: rectPts(0, 0, 7, 3), r64: rectPts(0, 0, 6, 4),
-    L1: [[0, 0], [2, 0], [2, 2], [5, 2], [5, 4], [0, 4]], L2: [[0, 0], [3, 0], [3, 3], [6, 3], [6, 5], [0, 5]],
-    T1: [[0, 0], [6, 0], [6, 2], [4, 2], [4, 4], [2, 4], [2, 2], [0, 2]], U1: [[0, 0], [2, 0], [2, 2], [4, 2], [4, 0], [6, 0], [6, 3], [0, 3]],
-    P1: [[0, 0], [4, 0], [4, 1], [5, 1], [5, 4], [1, 4], [1, 3], [0, 3]]
+    L1: [[0, 0], [2, 0], [2, 2], [6, 2], [6, 4], [0, 4]], L2: [[0, 0], [3, 0], [3, 3], [6, 3], [6, 5], [0, 5]],
+    T1: [[0, 0], [6, 0], [6, 2], [4, 2], [4, 4], [2, 4], [2, 2], [0, 2]], U1: [[0, 0], [2, 0], [2, 2], [5, 2], [5, 0], [7, 0], [7, 4], [0, 4]],
+    P1: [[0, 0], [4, 0], [4, 1], [6, 1], [6, 4], [1, 4], [1, 3], [0, 3]], r74: rectPts(0, 0, 7, 4)
   };
 
   /* ---------- question builders: every key computed from the shape ---------- */
@@ -93,13 +94,13 @@
   // gaps and overlaps: the right tiling first, then the gappy one, then the overlapping one (rotated; the order stays cyclic)
   function coverPick(w, h, k, say) {
     var kinds = rot(['right', 'gaps', 'overlap'], k), L = ['A', 'B', 'C'];
-    return { group: 'cover', dim: 'concept', claim: 'cover', kind: 'choose', fig: { html: row(kinds.map(function (t, i) { return [tiling(w, h, t, 18), L[i]]; })) },
+    return { group: 'cover', dim: 'concept', claim: 'cover', kind: 'choose', fig: { html: row(kinds.map(function (t, i) { return [tiling(w, h, t, w > 4 ? 24 : 28), L[i]]; })) },
       say: Q(say), choices: L.slice(), ans: kinds.indexOf('right'), detect: function (i) { return kinds[i] === 'right' ? [] : ['gaps-overlaps']; } };
   }
-  function coverCount(n, how, k, name) {
-    var base = how === 'gaps' ? ['More than ' + n + ' squares', 'Exactly ' + n + ' squares', 'Less than ' + n + ' squares'] : ['Less than ' + n + ' squares', 'Exactly ' + n + ' squares', 'More than ' + n + ' squares'];
+  function coverCount(w, h, how, k, name) {
+    var n = tileCount(w, h, how), base = how === 'gaps' ? ['More than ' + n + ' squares', 'Exactly ' + n + ' squares', 'Less than ' + n + ' squares'] : ['Less than ' + n + ' squares', 'Exactly ' + n + ' squares', 'More than ' + n + ' squares'];
     var ch = rot(base, k);
-    return { group: 'cover', dim: 'concept', claim: 'cover', kind: 'choose', fig: { html: box(tiling(4, 3, how, 30)) },
+    return { group: 'cover', dim: 'concept', claim: 'cover', kind: 'choose', fig: { html: box(tiling(w, h, how, 30)) },
       say: how === 'gaps' ? Q(name + ' tiled the courtyard but left gaps. ~ He counted ' + n + ' tiles. ~ What is the area?') : Q(name + '\'s tiles overlap. ~ She counted ' + n + ' tiles. ~ What is the area?'),
       choices: ch, ans: ch.indexOf(base[0]), detect: function (i) { return ch[i] === base[1] ? ['gaps-overlaps'] : ['count-error']; } };
   }
@@ -110,7 +111,8 @@
       fig: { html: box(F({ w: C, h: R, poly: rectPts(0, 0, C, R), cells: cells, mat: 'm' })) }, say: Q('The ' + name + ' is split into equal squares. ~ The first row and column are drawn. ~ How many squares in all?'),
       detect: function (v) { if (v === R + C - 1 || v === R + C) return ['adds-sides']; if (v === 2 * (R + C)) return ['area-perimeter']; if (Math.abs(v - R * C) === 1 || Math.abs(v - R * C) === R || Math.abs(v - R * C) === C) return ['slip']; return ['count-error']; } }, extra || {});
   }
-  function arrIs(R, C) { return function (st) { if (!st || st.rows === undefined) return !!st && st.total === R * C && false; return st.rows === R && st.cols === C; }; }
+  function arrIs(R, C) { return function (st) { if (!st || st.rows === undefined) return false; return st.rows === R && st.cols === C; }; }
+  function scr(o) { delete o.group; delete o.support; return o; } // a builder's question used as one screen of a lesson
   function partTool(R, C, name, support) {
     return { group: 'partition', dim: 'concept', claim: 'partition', kind: 'tool', tool: 'array', support: !!support, cfg: { mode: 'grid', rows: 1, cols: 1, maxRows: 6, maxCols: 8, readout: support ? 'live' : 'toggle' },
       check: arrIs(R, C), example: { rows: R, cols: C }, data: { calc: [R, '×', C] },
@@ -161,7 +163,7 @@
       'area-perimeter': { confirm: [1, 2],
         screen: { kind: 'choose', fig: { html: box(covered(SH.r43, { u: 30 })) }, say: Q('Quick question. ~ What does the area of this rug tell us?'), choices: ['How many squares cover it', 'How far it is around the edge', 'How many squares touch the edge'], ans: 0 } },
       'gaps-overlaps': { confirm: [0],
-        screen: { kind: 'choose', fig: { html: box(tiling(4, 3, 'gaps', 30)) }, say: Q('Quick question. ~ Yousef covered this mat with 9 tiles, ~ but left gaps. ~ Is the area 9 squares?'), choices: ['Yes, he used 9 tiles', 'No, the gaps need covering too'], ans: 1 } },
+        screen: { kind: 'choose', fig: { html: box(tiling(4, 3, 'gaps', 30)) }, say: Q('Quick question. ~ Yousef covered this mat with ' + tileCount(4, 3, 'gaps') + ' tiles, ~ but left gaps. ~ Is the area ' + tileCount(4, 3, 'gaps') + ' squares?'), choices: ['Yes, he used ' + tileCount(4, 3, 'gaps') + ' tiles', 'No, the gaps need covering too'], ans: 1 } },
       // "8" adds the 3 rows and 5 columns; "16" goes around the edge (area and perimeter mixed up), a different explanation
       'adds-sides': { confirm: [1], alt: { 2: 'area-perimeter' },
         screen: { kind: 'choose', fig: { html: box(covered(SH.r53, { u: 30 })) }, say: Q('Quick question. ~ This tray has 3 rows of 5 squares. ~ How many squares?'), choices: ['15', '8', '16'], ans: 0 } },
@@ -219,7 +221,7 @@
         { kind: 'choose', predict: true, fig: { html: row([[F({ w: 6, h: 2, u: 26, poly: rectPts(0, 0, 6, 2), mat: 'b', alt: 'A long thin rug' }), 'Rug A'], [F({ w: 4, h: 3, u: 26, poly: rectPts(0, 0, 4, 3), mat: 'b', alt: 'A wider rug' }), 'Rug B']]) },
           say: Q('Two rugs for a majlis. ~ Which rug covers more floor?'), choices: ['Rug A', 'Rug B', 'The same'], after: Q('Let\'s cover them with squares and see.') },
         { kind: 'talk', fig: { html: row([[covered(rectPts(0, 0, 6, 2), { u: 26 }), 'Rug A'], [covered(rectPts(0, 0, 4, 3), { u: 26 }), 'Rug B']]) },
-          say: Q('Both rugs are covered by 12 squares. ~ They look different, ~ but they cover the same amount of floor.') }
+          say: Q('Both rugs are covered by ' + 6 * 2 + ' squares. ~ They look different, ~ but they cover the same amount of floor.') }
       ] },
       { key: 'explore', screens: [
         { kind: 'tool', tool: 'array', cfg: { mode: 'area', unit: 'm', rows: 2, cols: 2, maxRows: 6, maxCols: 8, readout: 'live' }, goal: function (st) { return !!st && st.total === 12; }, example: { rows: 3, cols: 4 },
@@ -227,17 +229,17 @@
           goalSay: Q('12 squares! ~ The area is 12 square metres. ~ Other rectangles have 12 squares too.') }
       ] },
       { key: 'discover', screens: [
-        { kind: 'talk', fig: { html: '<div class="pv-shop"><div><b>area</b><span lang="ar" dir="rtl">مساحة</span>squares that cover</div><div><b>square unit</b><span lang="ar" dir="rtl">وحدة مربعة</span>1 small square</div></div>' + box(covered(rectPts(0, 0, 3, 2), { u: 30 })) },
+        { kind: 'talk', fig: { html: '<div class="pv-shop"><div><b>area</b><span lang="ar" dir="rtl">مساحة</span>squares that cover</div><div><b>square unit</b><span lang="ar" dir="rtl">وحدة مربعة</span>1 small square</div></div>' + box(covered(rectPts(0, 0, 3, 2), { u: 44 })) },
           say: Q('Area is how many squares cover a shape. ~ Each square is one square unit.') },
-        { kind: 'choose', ev: 'visual', claim: 'cover', fig: { html: row([[tiling(4, 3, 'gaps', 20), 'A'], [tiling(4, 3, 'overlap', 20), 'B'], [tiling(4, 3, 'right', 20), 'C']]) },
+        { kind: 'choose', ev: 'visual', claim: 'cover', fig: { html: row([[tiling(4, 3, 'gaps', 28), 'A'], [tiling(4, 3, 'overlap', 28), 'B'], [tiling(4, 3, 'right', 28), 'C']]) },
           say: Q('Three children tiled the same mat. ~ Who measured the area fairly?'), choices: ['A', 'B', 'C'], ans: 2,
           hint: Q('Look for gaps, ~ and for tiles on top of other tiles.'), right: Q('Yes! ~ C fits edge to edge. ~ A has gaps, ~ and B has overlaps.'),
           note: 'To measure area, tiles must have [no gaps and no overlaps|some gaps|some overlaps].' },
-        { kind: 'talk', fig: { html: shop([['✋', 'square cm', 'a fingertip'], ['🟫', 'square m', 'a big floor tile'], ['🇺🇸', 'square inch, square foot', 'used in the USA']]) },
+        { kind: 'talk', fig: { html: shop([['✋', 'square cm', 'a fingertip'], ['🟫', 'square m', 'a big floor tile'], ['📏', 'square inch, square foot', 'used in the USA']]) },
           say: Q('We say area in square units. ~ Square centimetres for small things, ~ square metres for floors. ~ In America, ~ square inches and square feet.') },
         { kind: 'choose', ev: 'visual', claim: 'unit-squares', fig: { html: row([[covered(SH.L1, { u: 20 }), 'A'], [covered(rectPts(0, 0, 4, 4), { u: 20 }), 'B']]) },
           say: Q('Always, sometimes, or never? ~ Shapes that look different have different areas.'), choices: ['Always', 'Sometimes', 'Never'], ans: 1,
-          hint: Q('Count the squares in A and in B.'), right: Q('Sometimes! ~ These two look different, ~ but both are 16 squares.'),
+          hint: Q('Count the squares in A and in B.'), right: Q('Sometimes! ~ These two look different, ~ but both are ' + shoelace(SH.L1) + ' squares.'),
           note: 'Shapes that look different can have [the same|only different] area.' }
       ] },
       { key: 'notes', ev: 'visual', screens: [
@@ -245,7 +247,7 @@
           diag: function (st) { return st.rows === 4 && st.cols === 3 ? Q('Rows go across. ~ Columns go down. ~ Swap them.') : Q('Count the rows going across, ~ then the columns going down.'); },
           say: Q('Split the classroom carpet into 3 rows and 4 columns of equal squares.'), done: Q('3 rows of 4: ~ 12 equal squares.'),
           note: 'A row goes [across|down|around], and a column goes down.' },
-        Object.assign(countQ(SH.L1, 'L-shaped mat'), { claim: 'unit-squares', group: null, detect: null, say: Q('Count every square, ~ inside too. ~ What is the area of this mat?'), done: Q('16 squares! ~ The area is 16 square units.'),
+        Object.assign(scr(countQ(SH.L1, 'L-shaped mat')), { say: Q('Count every square, ~ inside too. ~ What is the area of this mat?'), done: Q(shoelace(SH.L1) + ' squares! ~ The area is ' + shoelace(SH.L1) + ' square units.'),
           note: 'Area is the number of [unit squares|edges|corners] that cover a shape.' }),
         { kind: 'choose', claim: 'units', fig: { html: box(covered(rectPts(0, 0, 1, 1), { u: 60, texts: [[0.5, 1.6, '1 m on each side', 15]] })) }, say: Q('A square tile is 1 metre on each side. ~ What is its area?', 'A square tile is one meter on each side. ~ What is its area?'),
           choices: ['1 square metre', '1 metre', '4 metres'], ans: 0, hint: Q('Area is measured in squares.'), right: Q('Yes! ~ One square metre.', 'Yes! ~ One square meter.'),
@@ -256,36 +258,36 @@
         { group: 'count', dim: 'procedure', claim: 'unit-squares', screens: [
           { kind: 'choose', ev: 'guided', fig: { html: box(F({ w: 5, h: 4, poly: rectPts(0, 0, 5, 4), mat: 'm', alt: 'An empty rectangle' })) }, say: Q('Noura wants the area of this plot. ~ What should she do first?'),
             choices: ['Cover it with squares, edge to edge', 'Walk around the edge', 'Measure one side'], ans: 0, hint: Q('Area is about covering.'), right: Q('Yes! ~ Cover it with squares, ~ no gaps, ~ no overlaps.') },
-          Object.assign(countQ(SH.r54, 'plot'), { ev: 'guided', group: 'count', say: Q('Now count the squares, ~ row by row. ~ What is the area?'), done: Q('20 squares! ~ 4 rows of 5.') })
+          Object.assign(countQ(SH.r54, 'plot'), { ev: 'guided', group: 'count', say: Q('Now count the squares, ~ row by row. ~ What is the area?'), done: Q(shoelace(SH.r54) + ' squares! ~ 4 rows of 5.') })
         ] },
-        Object.assign(countQ(SH.T1, 'T-shaped rug'), { ev: 'guided', done: Q('16 squares cover the rug.') }),
+        Object.assign(countQ(SH.T1, 'T-shaped rug'), { ev: 'guided', done: Q(shoelace(SH.T1) + ' squares cover the rug.') }),
         Object.assign(coverPick(4, 3, 1, 'Which tiling shows the area of the mat?'), { ev: 'guided', hint: Q('Find the tiles that fit edge to edge.'), right: Q('Yes! ~ No gaps, ~ no overlaps.') }),
-        Object.assign(coverCount(10, 'gaps', 0, 'Faisal'), { ev: 'guided', hint: Q('The gaps are part of the courtyard too.'), right: Q('Yes! ~ The gaps need tiles too, ~ so the area is more than 10.') }),
-        { group: 'mistake', dim: 'concept', claim: 'unit-squares', kind: 'choose', ev: 'guided', fig: { html: box(covered(SH.r43, { u: 30 })) }, data: { n: 12, wrongN: 10 },
-          say: Q('Omar counted the squares on the edge of this rug. ~ He says the area is 10. ~~ Is he right?'), choices: ['Yes, it is 10', 'No: count the inside squares too, so 12', 'No: it is 14'], ans: 1,
-          hint: Q('Are there squares in the middle?'), right: Q('Right! ~ Area counts every square, ~ inside too: ~ 12.') },
+        Object.assign(coverCount(5, 2, 'gaps', 0, 'Faisal'), { ev: 'guided', hint: Q('The gaps are part of the courtyard too.'), right: Q('Yes! ~ The gaps need tiles too, ~ so the area is more than ' + tileCount(5, 2, 'gaps') + '.') }),
+        { group: 'mistake', dim: 'concept', claim: 'unit-squares', kind: 'choose', ev: 'guided', fig: { html: box(covered(SH.r43, { u: 30 })) }, data: { n: shoelace(SH.r43), wrongN: edgeCount(SH.r43) },
+          say: Q('Omar counted the squares on the edge of this rug. ~ He says the area is ' + edgeCount(SH.r43) + '. ~~ Is he right?'), choices: ['Yes, it is ' + edgeCount(SH.r43), 'No: count the inside squares too, so ' + shoelace(SH.r43), 'No: it is ' + perimOf(SH.r43)], ans: 1,
+          hint: Q('Are there squares in the middle?'), right: Q('Right! ~ Area counts every square, ~ inside too: ~ ' + shoelace(SH.r43) + '.') },
         { group: 'mistake', dim: 'concept', claim: 'units', kind: 'choose', ev: 'guided', fig: { html: row([[bigSquares(4, 4, 18), 'Lina: 4 big'], [smallSquares(4, 4, 18), 'Arjun: 16 small']]) },
           say: Q('Lina and Arjun covered the same mat. ~ Lina says it is 4. ~ Arjun says it is 16. ~~ Who is right?'), choices: ['Both: their squares are different sizes', 'Only Arjun', 'Only Lina'], ans: 0,
           hint: Q('Is it the same mat?'), right: Q('Both! ~ Bigger squares, ~ fewer of them. ~ Always say which square unit.') }
       ] },
       { key: 'own', ev: 'independent', adaptive: true, groups: ['cover', 'count', 'partition', 'units', 'build'], bank: [
         coverPick(4, 3, 0, 'Which tiling shows the area of the mat?'), coverPick(5, 2, 2, 'Which children measured the area fairly?'),
-        coverCount(9, 'gaps', 1, 'Daniel'), coverCount(15, 'overlap', 2, 'Sofia'),
+        coverCount(4, 3, 'gaps', 1, 'Daniel'), coverCount(4, 3, 'overlap', 2, 'Sofia'), coverCount(5, 3, 'overlap', 0, 'Reem'),
         { group: 'cover', dim: 'concept', claim: 'cover', support: true, kind: 'choose', fig: { html: row([[tiling(4, 2, 'gaps', 24), 'A'], [tiling(4, 2, 'right', 24), 'B']]) },
           say: Q('Let\'s look closely. ~ Find the gaps. ~ Which tiling covers the whole mat?'), choices: ['A', 'B'], ans: 1, detect: function (i) { return i === 0 ? ['gaps-overlaps'] : []; } },
         { group: 'cover', dim: 'concept', support: true, micro: true, microFor: ['gaps-overlaps'], screens: [
           { kind: 'talk', fig: { html: row([[tiling(4, 3, 'gaps', 20), 'gaps'], [tiling(4, 3, 'overlap', 20), 'overlaps']]) }, say: Q('Gaps leave floor that is not counted. ~ Overlaps count the same floor twice. ~ Tiles must fit edge to edge.') },
-          { kind: 'choose', fig: { html: box(tiling(4, 3, 'gaps', 30)) }, say: Q('Amara counted 9 tiles here. ~ Is the area 9 squares?'), choices: ['No, more: the gaps need tiles', 'Yes, 9 squares'], ans: 0, right: Q('Yes! ~ Fill the gaps: ~ 12 squares.') }
+          { kind: 'choose', fig: { html: box(tiling(4, 3, 'gaps', 30)) }, say: Q('Amara counted ' + tileCount(4, 3, 'gaps') + ' tiles here. ~ Is the area ' + tileCount(4, 3, 'gaps') + ' squares?'), choices: ['No, more: the gaps need tiles', 'Yes, ' + tileCount(4, 3, 'gaps') + ' squares'], ans: 0, right: Q('Yes! ~ Fill the gaps: ~ ' + 4 * 3 + ' squares.') }
         ] },
-        countQ(SH.r43, 'majlis rug'), countQ(SH.L2, 'L-shaped garden'), countQ(SH.U1, 'courtyard'), countQ(SH.P1, 'carpet'), countQ(SH.r73, 'mat'),
+        countQ(SH.r43, 'majlis rug'), countQ(SH.L2, 'L-shaped garden'), countQ(SH.U1, 'courtyard'), countQ(SH.P1, 'carpet'), countQ(SH.r74, 'mat'),
         Object.assign(countQ(SH.r53, 'tray'), { support: true, fig: { html: box(F({ w: 5, h: 3, cells: cellsOf(SH.r53).map(function (c) { return [c[0], c[1], c[1] % 2 ? 'b' : 'a']; }), poly: SH.r53 })) }, say: Q('Let\'s count row by row. ~ 5 in each row. ~ 5, 10, ~ and one more row. ~ What is the area?') }),
         { group: 'count', dim: 'procedure', support: true, micro: true, microFor: ['area-perimeter'], screens: [
-          { kind: 'talk', fig: { html: box(F({ w: 5, h: 4, cells: cellsOf(SH.r54).map(function (c) { return [c[0], c[1], c[0] > 0 && c[0] < 4 && c[1] > 0 && c[1] < 3 ? 'b' : 'a']; }), poly: SH.r54 })) }, say: Q('Area counts every square: ~ the edge squares ~ and the inside squares too. ~ 14 on the edge, ~ 6 inside: ~ 20.') },
-          Object.assign(countQ(SH.r64, 'carpet'), { group: null, say: Q('Now you count. ~ Edge and inside. ~ What is the area?'), done: Q('24 squares! ~ Every square counts.') })
+          { kind: 'talk', fig: { html: box(F({ w: 5, h: 4, cells: cellsOf(SH.r54).map(function (c) { return [c[0], c[1], c[0] > 0 && c[0] < 4 && c[1] > 0 && c[1] < 3 ? 'b' : 'a']; }), poly: SH.r54 })) }, say: Q('Area counts every square: ~ the edge squares ~ and the inside squares too. ~ ' + edgeCount(SH.r54) + ' on the edge, ~ ' + (shoelace(SH.r54) - edgeCount(SH.r54)) + ' inside: ~ ' + shoelace(SH.r54) + '.') },
+          Object.assign(scr(countQ(SH.r64, 'carpet')), { say: Q('Now you count. ~ Edge and inside. ~ What is the area?'), done: Q(shoelace(SH.r64) + ' squares! ~ Every square counts.') })
         ] },
         { group: 'count', dim: 'procedure', support: true, micro: true, microFor: ['adds-sides', 'count-error'], screens: [
           { kind: 'talk', fig: { html: box(F({ w: 5, h: 3, cells: cellsOf(SH.r53).map(function (c) { return [c[0], c[1], c[1] % 2 ? 'b' : 'a']; }), poly: SH.r53 })) }, say: Q('3 rows of 5 is not 3 + 5. ~ Count every square, ~ row by row: ~ 5, 10, 15.') },
-          Object.assign(countQ(SH.r63, 'tray'), { group: null, say: Q('3 rows of 6. ~ Count row by row. ~ What is the area?'), done: Q('18! ~ 6, 12, 18.') })
+          Object.assign(scr(countQ(SH.r73, 'tray')), { say: Q('3 rows of 7. ~ Count row by row. ~ What is the area?'), done: Q(shoelace(SH.r73) + '! ~ 7, 14, 21.') })
         ] },
         partQ(3, 5, 'courtyard'), partQ(4, 6, 'date-farm plot'), partQ(2, 7, 'garden bed'), partTool(2, 5, 'plot'), partTool(4, 3, 'carpet'),
         partTool(3, 4, 'carpet', true),
@@ -295,7 +297,7 @@
         ] },
         unitQ('Which unit fits the area of a classroom floor?', ['square metres', 'square centimetres', 'metres'], ['unit-size', 'area-perimeter'], 0),
         unitQ('Which unit fits the area of a stamp?', ['square centimetres', 'square metres', 'centimetres'], ['unit-size', 'area-perimeter'], 1),
-        unitQ('Each square is 1 square foot. ~ What is the area of the rug?', ['6 square feet', '6 feet', '10 feet'], ['unit-size', 'area-perimeter'], 2, box(covered(rectPts(0, 0, 3, 2), { u: 30 }))),
+        unitQ('Each square is 1 square foot. ~ What is the area of the rug?', [3 * 2 + ' square feet', 3 * 2 + ' feet', perimOf(rectPts(0, 0, 3, 2)) + ' feet'], ['unit-size', 'area-perimeter'], 2, box(covered(rectPts(0, 0, 3, 2), { u: 30 }))),
         unitQ('Mat A has 4 big squares. ~ Mat B has 6 small squares. ~ Which mat is bigger?', ['Mat A', 'Mat B', 'They are the same'], ['unit-size', 'count-error'], 1, row([[bigSquares(4, 4, 18), 'A'], [smallSquares(3, 2, 18), 'B']])),
         unitQ('Let\'s compare. ~ A square centimetre is tiny. ~ A square metre is big. ~ Which fits a school courtyard?', ['square metres', 'square centimetres'], ['unit-size'], 0, null, { support: true }),
         { group: 'units', dim: 'concept', support: true, micro: true, microFor: ['unit-size'], screens: [
@@ -313,12 +315,12 @@
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['finish', 'design'], bank: [
         (function () { var p = rectPts(0, 0, 5, 4), all = cellsOf(p), have = all.filter(function (c) { return c[1] < 2 || c[0] < 2; }), need = all.length - have.length;
-          return { group: 'finish', claim: 'apply', kind: 'dial', ans: need, data: { value: all.filter(function (c) { return !(c[1] < 2 || c[0] < 2); }).length }, dial: { places: ['t', 'o'] }, fig: { html: box(F({ w: 5, h: 4, poly: p, mat: 'm', cells: have.map(function (c) { return [c[0], c[1], 'g']; }), grid: true })) },
+          return { group: 'finish', claim: 'apply', kind: 'dial', ans: need, data: { value: all.filter(function (c) { return !(c[1] < 2 || c[0] < 2); }).length }, dial: { places: ['t', 'o'] }, fig: { html: box(F({ w: 5, h: 4, poly: p, mat: 'm', cells: have.map(function (c) { return [c[0], c[1], 'g']; }) })) },
             say: Q('A quilt in Nairobi needs square patches. ~ Some are sewn on. ~ How many more patches will cover the quilt?'), detect: function (v) { if (v === all.length) return ['gaps-overlaps']; if (v === have.length) return ['count-error']; if (v === perimOf(p)) return ['area-perimeter']; return Math.abs(v - need) === 1 ? ['slip'] : ['count-error']; } }; })(),
-        (function () { var p = SH.L2, all = cellsOf(p), have = all.filter(function (c) { return c[1] >= 3; }), need = all.length - have.length;
-          return { group: 'finish', claim: 'apply', kind: 'dial', ans: need, data: { value: all.filter(function (c) { return c[1] < 3; }).length }, dial: { places: ['t', 'o'] }, fig: { html: box(F({ w: 6, h: 5, poly: p, mat: 'm', cells: have.map(function (c) { return [c[0], c[1], 'g']; }), grid: false })) },
-            say: Q('Workers in Madrid are tiling a square in a park. ~ Some tiles are laid. ~ How many more tiles will cover it?'), detect: function (v) { if (v === all.length) return ['gaps-overlaps']; if (v === have.length) return ['count-error']; if (v === perimOf(p)) return ['area-perimeter']; return Math.abs(v - need) === 1 ? ['slip'] : ['count-error']; } }; })(),
-        buildGeo(8, 'A park in Madrid needs a flower bed with an area of 8 squares. ~ It must not be a rectangle. ~ Design it.', true, [[0, 0], [3, 0], [3, 2], [1, 2], [1, 3], [0, 3]], 'design'),
+        (function () { var p = SH.L2, all = cellsOf(p), have = all.filter(function (c) { return c[1] >= 3 || c[0] === 0; }), need = all.length - have.length;
+          return { group: 'finish', claim: 'apply', kind: 'dial', ans: need, data: { value: all.filter(function (c) { return c[1] < 3 && c[0] > 0; }).length }, dial: { places: ['t', 'o'] }, fig: { html: box(F({ w: 6, h: 5, poly: p, mat: 'm', cells: have.map(function (c) { return [c[0], c[1], 'g']; }), grid: false })) },
+            say: Q('Workers in Madrid are tiling a corner of a park. ~ Some tiles are laid. ~ How many more tiles will cover it?'), detect: function (v) { if (v === all.length) return ['gaps-overlaps']; if (v === have.length) return ['count-error']; if (v === perimOf(p)) return ['area-perimeter']; return Math.abs(v - need) === 1 ? ['slip'] : ['count-error']; } }; })(),
+        buildGeo(8, 'A park in Madrid needs a flower bed with an area of 8 squares. ~ It must not be a rectangle. ~ Design it.', true, [[0, 0], [3, 0], [3, 2], [2, 2], [2, 3], [0, 3]], 'design'),
         buildGeo(7, 'A school in Seoul wants a reading corner with an area of 7 squares. ~ Design the floor.', false, [[0, 0], [3, 0], [3, 2], [1, 2], [1, 3], [0, 3]], 'design')
       ] }
     ]

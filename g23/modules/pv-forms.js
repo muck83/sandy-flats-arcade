@@ -169,6 +169,58 @@
     return it;
   }
 
+  /* ---------- more than one way (the Flexible dimension): one number shown as blocks, digits, words and expanded form ---------- */
+  // two screens, both scored: find the number one way, then name the same number a second way
+  function flexExpChoices(n, k) { var d = dig(n); return rot([exp(n), exp(swapTO(n)) === exp(n) ? d.h * 100 + ' + ' + d.o * 10 + ' + ' + d.t : exp(swapTO(n)), [d.h, d.t, d.o].join(' + ')], k); }
+  function flexExpDetect(n, ch) { return function (i) { return ch[i] === exp(n) ? [] : ['place-mix']; }; }
+  function flexBlocks(n, k) { // blocks -> digits, then the same number in expanded form
+    var d = dig(n), ch = flexExpChoices(n, k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { bt: blocks({ h: d.h, t: d.t, o: d.o, readout: 'hidden' }) }, ans: n, data: d, detect: detectNum(n), say: Q('What number do the blocks show?') },
+      { kind: 'choose', big: true, fig: { bt: blocks({ h: d.h, t: d.t, o: d.o, readout: 'hidden' }) }, choices: ch, ans: ch.indexOf(exp(n)), detect: flexExpDetect(n, ch),
+        say: Q('Now name the same blocks a second way. ~ Which expanded form shows them?'), right: Q('Yes! ~ ' + n + ' = ' + exp(n) + '. ~ Two names, ~ one number.') }
+    ] };
+  }
+  function flexWords(n, k) { // words -> digits, then the same number in expanded form
+    var w = words(n), ch = flexExpChoices(n, k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { html: big(cap(w)) }, ans: n, data: dig(n), dial: DIAL4, detect: detectNum(n), say: Q('Write ' + w + ' with digits.') },
+      { kind: 'choose', big: true, fig: { html: big(cap(w)) }, choices: ch, ans: ch.indexOf(exp(n)), detect: flexExpDetect(n, ch),
+        say: Q('Now write ' + w + ' a second way. ~ Which expanded form is it?', 'Now write ' + w + ' a second way. ~ Which expanded form is it?'), right: Q('Yes! ~ ' + exp(n) + '. ~ The same number, ~ another name.') }
+    ] };
+  }
+  function flexBuild(n, k) { // expanded form -> build with blocks, then the same number in words
+    var d = dig(n), alts = /0/.test(String(n)) ? [words(Number(dropped(n))), words(swapTO(n))] : [words(swapTO(n)), words(val(d.t, d.h, d.o))], ch = rot([words(n)].concat(alts), k);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'build', bt: blocks({ readout: 'hidden' }), target: n, say: Q('Build ' + exp(n) + ' with blocks.'),
+        detect: function (a) { if (!a || a.total == null) return ['slip']; if (a.total === swapTO(n)) return ['place-mix']; if (String(a.total) === dropped(n)) return ['zero-drop']; return near(a.total, n) ? ['slip'] : ['place-mix']; } },
+      { kind: 'choose', fig: { bt: blocks({ h: d.h, t: d.t, o: d.o, readout: 'hidden' }) }, choices: ch, ans: ch.indexOf(words(n)),
+        detect: function (i) { return /0/.test(String(n)) && ch[i] === alts[0] ? ['zero-drop'] : ch[i] === words(n) ? [] : ['place-mix']; },
+        say: Q('Now name your blocks a second way. ~ Which words name them?'), right: Q('Yes! ~ ' + exp(n) + ' is ' + words(n) + '.', 'Yes! ~ ' + sp(exp(n)) + ' is ' + words(n) + '.') }
+    ] };
+  }
+  function flexUnusual(h, t, o, k) { // an unusual name -> digits, then the usual expanded form for the same number
+    var n = val(h, t, o), ch = flexExpChoices(n, k), hw = h === 1 ? 'hundred' : 'hundreds';
+    var line = h + ' ' + hw + ' &nbsp; ' + t + ' tens &nbsp; ' + o + (o === 1 ? ' one' : ' ones'), spoken = h + ' ' + hw + ', ' + t + ' tens and ' + o + (o === 1 ? ' one' : ' ones');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [
+      { kind: 'dial', fig: { html: big(line) }, ans: n, data: { h: h, t: t, o: o }, detect: detectUnusual(h, t, o), say: Q(spoken + '. ~ What number is it?') },
+      { kind: 'choose', big: true, fig: { html: big(line) }, choices: ch, ans: ch.indexOf(exp(n)), detect: function (i) { return ch[i] === exp(n) ? [] : ch[i] === [dig(n).h, dig(n).t, dig(n).o].join(' + ') ? ['place-mix'] : ['tens-count']; },
+        say: Q('The same number has a usual name too. ~ Which expanded form is it?'), right: Q('Yes! ~ ' + spoken + ' is ' + exp(n) + '.') }
+    ] };
+  }
+  function flexSupport(n) {
+    var d = dig(n);
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', support: true, kind: 'dial', fig: { bt: blocks({ h: d.h, t: d.t, o: d.o, chart: true, readout: 'digits' }) }, ans: n, data: d, detect: detectNum(n),
+      say: Q('The blocks show ' + exp(n) + '. ~ The chart helps. ~ Write the same number with digits.') };
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: { html: names(253) }, say: Q('One number, ~ many names. ~ 253, ~ 200 + 50 + 3, ~ and two hundred fifty-three ~ all mean the same blocks.') },
+      { kind: 'choose', big: true, fig: { bt: blocks({ h: 4, t: 1, o: 6, readout: 'hidden' }) }, say: Q('These blocks are 416. ~ Which is another name for them?'), choices: ['400 + 10 + 6', '4 + 1 + 6', '400 + 60 + 1'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['place-mix']; }, hint: Q('Count the flats, ~ the rods, ~ then the cubes.'), right: Q('Yes! ~ 416 = 400 + 10 + 6.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microJoin() {
     return { group: 'expand', dim: 'concept', support: true, micro: true, microFor: ['expand-join'], screens: [
@@ -238,6 +290,7 @@
       'zero': 'Knows an empty place needs no part in expanded form, but its 0 stays in the number',
       'unusual': 'Works out numbers given in unusual ways (23 tens and 4 ones)',
       'flexible': 'Names the same number in more than one way',
+      'twoways': 'Shows the same number two ways on its own: blocks, digits, words and expanded form',
       'apply': 'Uses number forms in new situations (clues, money)'
     },
     misconceptions: {
@@ -354,12 +407,13 @@
       ] },
 
       /* 6. on my own */
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['expand', 'write', 'name', 'zero', 'unusual'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['expand', 'write', 'name', 'zero', 'unusual', 'twoways'], bank: [
         ownExpand(345, 0), ownExpand(407, 1), ownExpand(560, 2), ownExpand(283, 1, true), microJoin(),
         ownWrite(306), ownWrite(805), ownWrite(409), ownWrite(607, true), microWrite(), microDrop(),
         ownName(507, 0), ownName(860, 1), ownName(913, 2), ownName(402, 1, true), microPlace(),
         ownZero('Lina', 400, 7, 407), ownZero('Mateo', 900, 3, 903), ownZero('Reem', 600, 4, 640), ownZero('Arjun', 500, 2, 502, true), microTerm(),
-        ownUnusual(0, 23, 4), ownUnusual(2, 13, 0), ownUnusual(0, 16, 8), ownUnusual(0, 18, 5, true), microTrade()
+        ownUnusual(0, 23, 4), ownUnusual(2, 13, 0), ownUnusual(0, 16, 8), ownUnusual(0, 18, 5, true), microTrade(),
+        flexBlocks(352, 0), flexWords(608, 1), flexBuild(274, 2), flexUnusual(4, 13, 2, 1), flexSupport(461), microTwoWays()
       ] },
 
       /* 7. transfer: clue puzzles and money, never practised directly */
