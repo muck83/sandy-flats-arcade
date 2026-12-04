@@ -158,6 +158,31 @@
   };
   function guided(it, done) { var det = it.detect; it.ev = 'guided'; it.diag = function (v) { return GD[det(v)[0]] || GD.other; }; it.done = done; delete it.detect; return it; }
 
+  /* ---------- more than one way (the Flexible dimension): solve the story, then show it as an equation or check it with an estimate ---------- */
+  // two screens, both scored: answer the story on the dials, then show or check the same story a second way
+  function bareIt(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexEq(a, op, b, op2, c, cap, fig, eqs, k) {
+    var o = at(k, eqs, { 1: 'keyword', 2: 'one-step-only' });
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bareIt(two('x', 'x', a, op, b, op2, c, false, cap, fig)),
+      { kind: 'choose', fig: fig, say: T('Now show the same story a second way. ~ Which equation fits it?'), choices: o.choices, ans: o.ans, detect: byChoice(o.map), right: T('Yes! ~ The equation tells both steps.') }
+    ] };
+  }
+  function flexEst(a, op, b, op2, c, cap, fig, k) {
+    var e = bareIt(estPick('x', a, op, b, op2, c, k)); e.say = T('Now check it a second way. ~ Round each number to the nearest hundred. ~ Which estimate is close to your answer?');
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bareIt(two('x', 'x', a, op, b, op2, c, false, cap, fig)), e] };
+  }
+  function flexSupport() {
+    var it = support(two('twoways', 'twoways', 120, '+', 140, '-', 90, false, 'Let\'s use the bar. ~ 120 + 140 − 90 = n. ~ 120 red beads and 140 blue. ~ 90 are used. ~ How many are left?'), barFig(PW([120, 140], '?')));
+    it.dim = 'flexible'; return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: barFig(PW([3, 4], '?')), say: T('One story, two ways to show it. ~ 3 children have 4 stickers each, ~ then get 5 more. ~ As steps: ~ 3 × 4 = 12, ~ 12 + 5 = 17. ~ As one equation: ~ 3 × 4 + 5 = s.') },
+      { kind: 'choose', fig: eqFig('4 bags of 5 oranges · 3 are eaten'), say: T('4 bags of 5 oranges. ~ 3 are eaten. ~ Which equation fits?'), choices: ['4 × 5 − 3 = r', '4 + 5 − 3 = r', '4 × 5 = r'], ans: 0,
+        detect: byChoice({ 1: 'keyword', 2: 'one-step-only' }), hint: T('First find all the oranges, ~ then take away.'), right: T('Yes! ~ 20 − 3 = 17.') }
+    ] };
+  }
+
   /* ---------- micro-lessons ---------- */
   function microTwo() {
     return { group: 'addsub', dim: 'concept', support: true, micro: true, microFor: ['one-step-only'], screens: [
@@ -208,7 +233,8 @@
       'estimate': 'Rounds to estimate and decides whether an answer is reasonable',
       'extra': 'Picks out the numbers a story needs and ignores the rest',
       'model': 'Shows the two steps of a story with a bar model',
-      'apply': 'Uses two-step thinking to decide things in new situations'
+      'apply': 'Uses two-step thinking to decide things in new situations',
+      'twoways': 'Solves a two-step story and shows it a second way: as one equation with a letter, or checked by an estimate'
     },
     misconceptions: {
       'one-step-only': { label: 'Solves only the first step of a two-step story', foundational: true, warmup: 'two-step' },
@@ -350,7 +376,7 @@
           guided(two('check', 'addsub', 298, '+', 405, '-', 196, false, 'Now work it out. ~ What is 298 + 405 − 196?', eqFig('298 + 405 − 196 = □')), T('507. ~ Close to 500. ~ Reasonable!'))
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['addsub', 'mixed', 'letter', 'estimate', 'extra'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['addsub', 'mixed', 'letter', 'estimate', 'extra', 'twoways'], bank: [
         two('addsub', 'addsub', 245, '+', 128, '-', 186, false, 'For the picnic, ~ the class makes 245 sandwiches. ~ Parents bring 128 more. ~ 186 are eaten. ~~ How many are left?', chips([['🥪', 245, 'made'], ['🥪', 128, 'more'], ['😋', 186, 'eaten']])),
         two('addsub', 'addsub', 312, '-', 145, '+', 88, false, 'A Metro train has 312 people. ~ 145 get off at a station. ~ 88 get on. ~~ How many are on the train now?', chips([['🚇', 312, 'people'], ['🚶', 145, 'get off'], ['🧍', 88, 'get on']])),
         two('addsub', 'addsub', 600, '-', 275, '-', 148, false, 'The school library has 600 books. ~ 275 are borrowed on Sunday ~ and 148 on Monday. ~~ How many are left?', chips([['📚', 600, 'books'], ['🎒', 275, 'Sunday'], ['🎒', 148, 'Monday']])),
@@ -376,7 +402,15 @@
         two('extra', 'extra', 4, '×', 15, '-', 100, true, 'Park tickets cost 15 riyals. ~ A family of 4 goes at 5 o\'clock. ~ They pay with 100 riyals. ~~ How many riyals is the change?', chips([['🎟️', 15, 'riyals each'], ['👪', 4, 'people'], ['🕔', 5, 'o\'clock'], ['💵', 100, 'paid']]), { unneeded: 5 }),
         two('extra', 'extra', 18, '+', 14, '-', 45, true, 'The school bus has 45 seats. ~ 18 children get on at the first stop ~ and 14 at the next. ~ The ride takes 25 minutes. ~~ How many seats are empty?', chips([['💺', 45, 'seats'], ['🧒', 18, 'first stop'], ['🧒', 14, 'next stop'], ['⏱️', 25, 'minutes']]), { unneeded: 25 }),
         support(two('extra', 'extra', 2, '×', 7, '+', 6, false, 'Let\'s cross out what we do not need. ~ 2 boxes of 7 pencils ~ and 6 loose pencils. ~ Reem is 9. ~ How many pencils?', null, { unneeded: 9 }), chips([['📦', '2 × 7', 'pencils'], ['✏️', 6, 'loose'], ['🎂', '9 ✗', 'not needed']])),
-        microExtra()
+        microExtra(),
+        flexEq(236, '+', 147, '-', 95, 'At a kashta, ~ the families bring 236 dates ~ and buy 147 more. ~ They eat 95. ~~ How many dates are left?', chips([['🌴', 236, 'brought'], ['🌴', 147, 'bought'], ['😋', 95, 'eaten']]),
+          ['236 + 147 − 95 = d', '236 + 147 + 95 = d', '236 + 147 = d'], 0),
+        flexEq(6, '×', 7, '+', 12, 'The library has 6 shelves of 7 comics. ~ 12 more comics arrive. ~~ How many comics now?', chips([['📚', 6, 'shelves'], ['📖', 7, 'on a shelf'], ['➕', 12, 'more']]),
+          ['6 × 7 + 12 = c', '6 + 7 + 12 = c', '6 × 7 = c'], 1),
+        flexEq(500, '-', 168, '-', 145, 'A Metro train has 500 seats. ~ 168 people sit down at the first stop ~ and 145 at the next. ~~ How many seats are still empty?', chips([['🚇', 500, 'seats'], ['🧍', 168, 'first stop'], ['🧍', 145, 'next stop']]),
+          ['500 − 168 − 145 = e', '500 + 168 + 145 = e', '500 − 168 = e'], 2),
+        flexEst(318, '+', 297, '-', 204, T('At Wadi Hanifa, ~ 318 people walk in the morning ~ and 297 in the afternoon. ~ 204 of them ride bikes. ~~ How many walk without a bike?', 'At ' + WADI + ', ~ 318 people walk in the morning ~ and 297 in the afternoon. ~ 204 of them ride bikes. ~~ How many walk without a bike?'), chips([['🚶', 318, 'morning'], ['🚶', 297, 'afternoon'], ['🚲', 204, 'ride bikes']]), 1),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['question', 'enough'], bank: (function () {
         function question(cap, eq, choices, k, map) { var o = at(k, choices, map); return { group: 'question', claim: 'apply', dim: 'concept', kind: 'choose', say: T(cap), fig: eqFig(eq), choices: o.choices, ans: o.ans, detect: byChoice(o.map) }; }

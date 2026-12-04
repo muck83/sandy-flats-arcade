@@ -134,6 +134,33 @@
   function guidedDiag(det) { return function (v) { var t = det(v)[0]; return GD[t] || GD.other; }; }
   function guidedStory(group, claim, op, a, b, wrongOp, cap, fig, done) { var it = story(group, claim, op, a, b, wrongOp, cap, fig, { ev: 'guided' }); it.diag = guidedDiag(it.detect); it.done = done; delete it.detect; return it; }
 
+  /* ---------- more than one way (the Flexible dimension): solve the story, then show it as an equation or a bar ---------- */
+  // two screens, both scored: answer the story on the dials, then show the same story a second way
+  function bareIt(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexEq(op, a, b, wrongOp, cap, fig, choices, ans, map) {
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bareIt(story('x', 'x', op, a, b, wrongOp, cap, fig)),
+      { kind: 'choose', fig: fig, say: T('Now show the same story a second way. ~ Which equation fits it?'), choices: choices, ans: ans, detect: function (i) { return i === ans ? [] : map[i] ? [map[i]] : ['slip']; },
+        right: T('Yes! ~ ' + choices[ans] + ' tells the same story.', 'Yes! ~ That equation tells the same story.') }
+    ] };
+  }
+  function flexBar(op, a, b, wrongOp, cap, fig, m, wrongTag, names) {
+    var bar = barTask(m, 'Now show the same story a second way. ~ Tap where the ? goes on the bar.', { place: true, names: names });
+    bar.say = T('Now show the same story a second way. ~ Tap where the ? goes on the bar.', 'Now show the same story a second way. ~ Tap where the question mark goes on the bar.');
+    bar.detect = function (st) { var t = tokens(st); return !t || (t.top !== '?' && t.parts.indexOf('?') < 0) ? ['slip'] : [wrongTag]; };
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [bareIt(story('x', 'x', op, a, b, wrongOp, cap, fig)), bar] };
+  }
+  function flexSupport() {
+    var it = support(story('twoways', 'twoways', '-', 350, 175, 'keyword', 'Let\'s use the bar. ~ Mateo had 175 cards. ~ He got some more. ~ Now he has 350. ~ How many more did he get?'), barFig(PW([175, '?'], 350)));
+    it.dim = 'flexible'; return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: barFig(PW([120, '?'], 300)), say: T('One story, two ways to show it. ~ The bar: ~ 300 is the whole, ~ 120 is one part. ~ The equation: ~ 120 + ? = 300. ~ Both find the same missing part: ~ 180.', 'One story, two ways to show it. ~ The bar: ~ three hundred is the whole, ~ one hundred twenty is one part. ~ The equation: ~ one hundred twenty plus what number equals three hundred. ~ Both find the same missing part: ~ one hundred eighty.') },
+      { kind: 'choose', fig: barFig(PW([90, '?'], 250)), say: T('Which equation matches this bar?'), choices: ['90 + ? = 250', '90 + 250 = ?', '250 + ? = 90'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : i === 1 ? ['keyword'] : ['slip']; }, hint: T('Which number is the whole?'), right: T('Yes! ~ The parts make the whole.') }
+    ] };
+  }
+
   /* ---------- micro-lessons, one per misconception ---------- */
   function microKeyword() {
     return { group: 'change', dim: 'concept', support: true, micro: true, microFor: ['keyword'], screens: [
@@ -187,7 +214,8 @@
       'compare': 'Solves compare stories: how many more or fewer, and the smaller or larger amount',
       'model': 'Shows a story with a bar model and puts the ? on the unknown',
       'equation': 'Matches a story to an equation with a ? for the unknown',
-      'apply': 'Uses bar models and equations to solve stories in new situations'
+      'apply': 'Uses bar models and equations to solve stories in new situations',
+      'twoways': 'Solves a story and shows the same story a second way, as an equation or a bar model'
     },
     misconceptions: {
       'keyword': { label: 'Chooses the operation from a key word ("left" means subtract, "more" means add)', foundational: true, warmup: 'as-story-picture' },
@@ -332,7 +360,7 @@
           guidedStory('decide', 'compare', '-', 410, 275, 'compare-add', 'How many fewer bottle caps?', barFig(CMP(410, 275, '?'), ['Mateo', 'Sofia']), T('135 fewer. ~ 275 + 135 = 410.'))
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['result', 'change', 'start', 'compare', 'match'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['result', 'change', 'start', 'compare', 'match', 'twoways'], bank: [
         story('result', 'result', '-', 642, 358, 'count-error', T('A souq stall had 642 boxes of dates. ~ It sold 358. ~~ How many boxes are left?', 'A sook stall had 642 boxes of dates. ~ It sold 358. ~~ How many boxes are left?'), chips([['📦', 642, 'boxes'], ['🛍️', 358, 'sold']])),
         story('result', 'result', '+', 476, 389, 'count-error', '476 people visited the Boulevard on Thursday ~ and 389 on Friday. ~~ How many in all?', chips([['🎡', 476, 'Thursday'], ['🎡', 389, 'Friday']])),
         story('result', 'result', '-', 700, 436, 'count-error', 'The school library has 700 books. ~ 436 are borrowed. ~~ How many are on the shelves?', chips([['📚', 700, 'books'], ['🎒', 436, 'borrowed']])),
@@ -358,7 +386,16 @@
         pick('match', 'equation', 'Which story fits 300 − ? = 125?', ['300 people at a park; 125 more came', '125 people at a park; then 300 went home', '300 people at a park; some went home; 125 stayed'], 2, { 0: 'keyword' }, { fig: eqFig('300 − ? = 125', 'طرح') }),
         pick('match', 'equation', 'Some birds were in a tree. ~ 35 flew away. ~ 48 are left. ~~ Which equation fits?', ['48 − 35 = ?', '? − 35 = 48', '48 − ? = 35'], 1, { 0: 'start-unknown', 2: 'start-unknown' }, { fig: chips([['🐦', '?', 'at first'], ['🕊️', 35, 'flew away'], ['🐦', 48, 'left']]) }),
         Object.assign(pick('match', 'equation', 'Let\'s use the bar. ~ Which story fits this bar?', ['Yousef had 60 riyals and got 150 more', 'Yousef had 150 riyals and got 60 more', 'Yousef had 150 riyals and spent 60'], 2, {}, { fig: barFig(PW([60, '?'], 150)) }), { support: true }),
-        microMatch()
+        microMatch(),
+        flexEq('-', 410, 236, 'keyword', 'Omar had 236 marbles. ~ He got some more. ~ Now he has 410. ~~ How many more did he get?', chips([['🔵', 236, 'at first'], ['🔵', '?', 'more'], ['🔵', 410, 'now']]),
+          ['236 + ? = 410', '236 + 410 = ?', '410 + ? = 236'], 0, { 1: 'keyword' }),
+        flexBar('+', 280, 125, 'start-unknown', 'Some people were on a Metro train. ~ 125 got off. ~ 280 are still on the train. ~~ How many were on the train at first?', chips([['🚇', '?', 'at first'], ['🚶', 125, 'got off'], ['🚇', 280, 'still on']]),
+          PW([125, 280], '?'), 'start-unknown'),
+        flexBar('-', 520, 365, 'compare-add', 'The school library has 520 books. ~ The art room has 365 books. ~~ How many more books does the library have?', chips([['📚', 520, 'library'], ['🎨', 365, 'art room']]),
+          CMP(520, 365, '?'), 'compare-add', ['Library', 'Art room']),
+        flexEq('-', 704, 358, 'count-error', 'A souq stall had 704 dates. ~ It sold 358. ~~ How many dates are left?', chips([['🌴', 704, 'dates'], ['🛍️', 358, 'sold']]),
+          ['704 + 358 = ?', '704 − 358 = ?', '358 − 704 = ?'], 1, { 0: 'keyword' }),
+        flexSupport(), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['barstory', 'table'], bank: (function () {
         function barstory(cap, m, names, choices, ans, map) { return { group: 'barstory', claim: 'apply', dim: 'concept', kind: 'choose', say: T(cap), fig: barFig(m, names), choices: choices, ans: ans, detect: byChoice(map) }; }

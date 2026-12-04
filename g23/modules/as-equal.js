@@ -160,6 +160,38 @@
     ] };
   }
 
+  /* ---------- more than one way (the Flexible dimension): solve the equation, then show it on the balance ---------- */
+  // two screens, both scored: find the box from the symbols, then make the same equation balance
+  function boxCalc(L, R) { // the box worked out from the numbers, as a calc the validator re-derives
+    var c = L.slice(); R.forEach(function (x, i) { if (i === 0 || x === null) return; if (i % 2 === 1) c.push(R[i + 1] === null ? x : x === '+' ? '-' : '+'); else c.push(x); });
+    return c.filter(function (x) { return x !== null; });
+  }
+  function boxDial(L, R) {
+    var ans = solve(L, R), next = val(L, 0), all = givens(L, R).reduce(function (a, b) { return a + b; }, 0), start = L[0] === null;
+    var c = start ? [R[0], L[1] === '+' ? '-' : '+', L[2]] : boxCalc(L, R), combine = start ? (L[1] === '+' ? L[2] + R[0] : R[0] - L[2]) : null;
+    return { kind: 'dial', ans: ans, data: { calc: c }, dial: { places: ans >= 100 ? ['h', 't', 'o'] : ['t', 'o'] }, fig: { html: '<p class="pv-words">' + eq(L, R) + '</p>' }, say: T(eq(L, R) + ' ~ What number goes in the box?'),
+      detect: function (v) { if (v === ans) return []; if (start && v === combine) return ['start-unknown']; if (!start && (v === next || v === all)) return ['answer-next']; return calcTags(L, R, v); } };
+  }
+  function bareIt(it) { var o = {}; for (var k in it) if (['group', 'dim', 'claim', 'support'].indexOf(k) < 0) o[k] = it[k]; return o; }
+  function flexBalance(L, R) {
+    var b = bareIt(balance('x', L, R, 'Now show it a second way. ~ Make the balance level: ~ ' + eq(L, R), LV.indep));
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [boxDial(L, R), b] };
+  }
+  function flexUnknown(L, R) {
+    var u = bareIt(unknown('x', L, R, 'Now show it a second way. ~ Fill the box on the balance: ~ ' + eq(L, R), LV.indep));
+    return { group: 'twoways', dim: 'flexible', claim: 'twoways', screens: [boxDial(L, R), u] };
+  }
+  function flexSupport(L, R) {
+    var it = balance('twoways', L, R, 'Let\'s use the balance. ~ ' + eq(L, R) + ' ~ Watch the beam.', LV.help, { support: true }); it.dim = 'flexible'; it.claim = 'twoways'; return it;
+  }
+  function microTwoWays() {
+    return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
+      { kind: 'talk', fig: still([6, '+', 7], [10, '+', 3], { tilt: true, readout: 'live' }), say: T('Two ways to check 6 + 7 = 10 + 3. ~ With numbers: ~ both sides are 13. ~ On the balance: ~ the beam stays level.') },
+      { kind: 'choose', fig: { html: '<p class="pv-words">5 + 9 = □ + 4</p>' }, say: T('5 + 9 = □ + 4 ~ Which number makes both sides 14?'), choices: ['10', '14', '18'], ans: 0,
+        detect: function (i) { return i === 0 ? [] : ['answer-next']; }, hint: T('5 + 9 is 14. ~ What and 4 make 14?'), right: T('Yes! ~ 10 + 4 = 14. ~ The beam would be level.') }
+    ] };
+  }
+
   G23.module({
     id: 'as-equal', title: 'The equal sign means balance', grade: '3', strand: 'Addition and subtraction', icon: '⚖️', retainGroups: ['truefalse', 'balance', 'unknown'],
     claims: {
@@ -168,7 +200,8 @@
       'unknown': 'Finds an unknown in any position within 1,000 (□ + 245 = 600)',
       'story': 'Writes a story as an equation with an unknown, choosing + or − by picturing the story',
       'compare': 'Compares sums and differences with =, < and >',
-      'apply': 'Uses balance thinking in new situations'
+      'apply': 'Uses balance thinking in new situations',
+      'twoways': 'Shows the same equation two ways: solving it with numbers and making the balance level'
     },
     misconceptions: {
       'answer-next': { label: 'Reads = as "the answer comes next" (8 + 5 = □ + 6 answered 13, or 19 by adding everything)', foundational: true, warmup: 'eq-same' },
@@ -299,7 +332,7 @@
           story('decide', [312, '-', null], [186], '+', 'So 312 − □ = 186. ~ Choose the sign, ~ then fill the box.', null, LV.show, { ev: 'guided', done: T(solve([312, '-', null], [186]) + ' got off. ~ ' + solve([312, '-', null], [186]) + ' + 186 = 312.') })
         ] }
       ] },
-      { key: 'own', ev: 'independent', adaptive: true, groups: ['truefalse', 'balance', 'unknown', 'story', 'sign'], bank: [
+      { key: 'own', ev: 'independent', adaptive: true, groups: ['truefalse', 'balance', 'unknown', 'story', 'sign', 'twoways'], bank: [
         tf('truefalse', [13], [8, '+', 5]),
         tf('truefalse', [8, '+', 5], [13, '+', 2]),
         tf('truefalse', [9, '+', 6], [6, '+', 9]),
@@ -327,7 +360,9 @@
         sign('sign', [20], [13, '+', 7], ['<>', 'op-left'], null, LV.indep),
         sign('sign', [452, '-', 127], [smallerFromLarger(452, 127)], ['=', 'smaller-from-larger'], null, LV.indep),
         sign('sign', [9, '+', 5], [6, '+', 7], null, 'Let\'s use the balance. ~ 9 + 5 ? 6 + 7 ~ Watch the beam, ~ then choose the sign.', LV.help, { support: true }),
-        microSign()
+        microSign(),
+        flexBalance([9, '+', 6], [null, '+', 8]), flexBalance([50, '+', 30], [null, '+', 60]), flexBalance([14, '-', 5], [null, '-', 3]), flexUnknown([null, '+', 238], [500]),
+        flexSupport([8, '+', 7], [null, '+', 5]), microTwoWays()
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['make', 'relate'], bank: (function () {
         // open: any cards that make the pans balance count (more than one right answer)
