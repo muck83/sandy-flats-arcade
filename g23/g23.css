@@ -338,3 +338,6 @@ body.g23-lesson .g23-page-top .g23-link{font-size:14px}
 /* "how did you work it out?" answers: a compact two-column grid so the screen does not grow */
 .g23-choices.g23-how,.g23-card.split .g23-choices.g23-how{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g23-choices.g23-how .g23-choice{min-height:48px;padding:8px 10px;font-size:16px;line-height:1.2}
+
+/* phone width: four answer dials fit the card */
+@media (max-width:420px){.g23dial{gap:6px}.dl-col{padding:6px 4px}.dl-btn,.dl-num{width:52px}}

@@ -17,7 +17,7 @@ window.G23_BUILT = [
   { id: 'md-patterns', after: ['md-facts'], title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' },
   { id: 'as-stories', after: ['add-2d', 'sub-1000'], title: 'Story problems with bar models', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.1', icon: '📊', next: 'md-twostep' },
   { id: 'md-twostep', after: ['md-stories', 'sub-1000'], title: 'Two-step problems and is it reasonable?', strand: 'Multiplication and division', grade: '3', standard: '3.OA.8', icon: '🧺', next: 'md-patterns' },
-  { id: 'pv-round', after: ['pv-bundle'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' },
+  { id: 'pv-round', after: ['pv-compare', 'pv-skip'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' },
   { id: 'me-money', after: ['add-2d', 'sub-1000'], title: 'Coins and bills', strand: 'Measurement', grade: '2', standard: '2.MD.8', icon: '🪙', next: 'me-financial' },
   { id: 'me-financial', after: ['me-money'], title: 'Earning, spending and saving', strand: 'Measurement', grade: '3', standard: 'Financial literacy (extension)', icon: '🫙' },
   { id: 'me-length', after: ['as-facts20'], title: 'Measuring length', strand: 'Measurement', grade: '2', standard: '2.MD.1', icon: '📏', next: 'me-length-stories' },
@@ -32,4 +32,8 @@ window.G23_BUILT = [
   { id: 'pv-odd-even', after: ['as-facts20'], title: 'Partners and leftovers: odd and even', strand: 'Place value', grade: '2', standard: '2.OA.3', icon: '👟', next: 'add-2d' },
   { id: 'as-many', after: ['add-2d'], title: 'Adding a list of numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.6', icon: '📚', next: 'as-models1000' },
   { id: 'as-models1000', after: ['add-2d', 'pv-bundle'], title: 'Regrouping within 1000 with models', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.7', icon: '🧱', next: 'as-algorithm' },
-  { id: 'as-algorithm', after: ['as-models1000'], title: 'Fast and accurate: the column method', strand: 'Addition and subtraction', grade: '3', standard: '3.NBT.2', icon: '🧾', next: 'sub-1000' }];
+  { id: 'as-algorithm', after: ['as-models1000'], title: 'Fast and accurate: the column method', strand: 'Addition and subtraction', grade: '3', standard: '3.NBT.2', icon: '🧾', next: 'sub-1000' },
+  { id: 'pv-forms', after: ['pv-bundle'], title: 'One number, many names', strand: 'Place value', grade: '2', standard: '2.NBT.3', icon: '🪧', next: 'pv-compare' },
+  { id: 'pv-skip', after: ['pv-bundle'], title: 'Counting in jumps', strand: 'Place value', grade: '2', standard: '2.NBT.2', icon: '🦘', next: 'pv-plus10' },
+  { id: 'pv-compare', after: ['pv-forms'], title: 'Which is greater?', strand: 'Place value', grade: '2', standard: '2.NBT.4', icon: '🐊', next: 'pv-round' },
+  { id: 'pv-plus10', after: ['pv-skip'], title: 'Ten more, a hundred less', strand: 'Place value', grade: '2', standard: '2.NBT.8', icon: '🔼', next: 'add-2d' }];
