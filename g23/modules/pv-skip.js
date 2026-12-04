@@ -86,9 +86,10 @@
   /* ---------- guided ---------- */
   function guidedLine(a, b, claim) {
     var jump = b >= 100 ? 100 : 10, n = b / jump;
-    return { group: 'line', dim: 'procedure', claim: claim, screens: [
-      { kind: 'solve', ev: 'guided', a: a, b: b, ans: a + b, data: { a: a, b: b }, tools: ['line'], ask: false,
-        say: Q('Start at ' + a + '. ~ Jump forward ' + n + ' ' + jumpName(jump) + ' on the number line. ~ Where do you land?'),
+    return { group: 'line', dim: 'flexible', claim: claim, screens: [
+      { kind: 'solve', ev: 'guided', a: a, b: b, ans: a + b, data: { a: a, b: b }, tools: ['line', 'blocks'], switch: true,
+        plainSay: Q('Start at ' + a + '. ~ Jump forward ' + n + ' ' + jumpName(jump) + '. ~ Where do you land?'),
+        say: Q('Start at ' + a + '. ~ Jump forward ' + n + ' ' + jumpName(jump) + ' on the number line. ~ Then check with the blocks.'),
         done: Q('Yes! ~ ' + n + ' jumps of ' + jump + ' from ' + a + ' is ' + (a + b) + '.') }
     ] };
   }
