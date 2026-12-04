@@ -229,6 +229,10 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .gl-arc.back{border-color:var(--red);height:16px}
 .gl-arc b{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
 .gl-arc:not(.big) b{display:none}
+/* hop labels that would overlap: placed at another height, or left out (see G23Line labels()) */
+.gl-arc b.off{display:none}
+.gl-arc b{line-height:14px}
+.gl-runlab{position:absolute;transform:translateX(-50%);font-size:12px;line-height:14px;white-space:nowrap}
 .gl-path{text-align:center;font-weight:800;margin:4px 0}
 .gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}
@@ -438,18 +442,39 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .pv-words{font-size:22px;padding:8px;margin:2px 0}
   body.g23-lesson .fig-wrap{padding:6px}
   body.g23-lesson .fig-item{font-size:40px}
+  /* rows of pictures drawn in fixed 40 px cells (pairs of children: 8 to 14 a row) get smaller cells, the same size in
+     both rows so each pair still lines up as a column */
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8)){padding-left:8px!important;padding-right:8px!important}
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8))>div{gap:2px!important}
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8))>div>span{width:min(40px,5.2vw)!important;height:min(40px,5.2vw)!important;font-size:min(30px,4.6vw)!important}
   body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
   body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
   body.g23-lesson .pv-shop>div>small{grid-column:2}
   body.g23-lesson .g23gp .ar-line1{min-height:40px}
   body.g23-lesson .gl-btns{gap:4px}
   body.g23-lesson .gl-btn{min-width:48px;min-height:48px;padding:0 2px;font-size:17px}
+  /* the path of jumps and icon-only Undo / Start again share one row under the track, the jump buttons below them */
+  body.g23-lesson .g23line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center}
+  body.g23-lesson .g23line>.gl-track{grid-column:1/-1}
+  body.g23-lesson .g23line>.gl-path{grid-column:1;grid-row:2;text-align:left;font-size:14px;line-height:1.25;margin:0}
+  body.g23-lesson .g23line>.bt-tools{grid-column:2;grid-row:2;margin:0;gap:4px}
+  body.g23-lesson .g23line>.gl-btns{grid-column:1/-1;grid-row:3;margin-top:4px}
+  body.g23-lesson .g23line .bt-tool{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:1}
+  body.g23-lesson .g23line .bt-tool::before{font-size:22px}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:first-child::before{content:'↶'}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:last-child::before{content:'⟲'}
+  /* once a tool is open, the question and the tool choices are a little more compact */
+  body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-eq{font-size:34px}
+  body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolbtn{min-height:44px}
   /* once a tool is open the "a tool can help" hint has done its job */
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolhint{display:none}
   /* feedback and Next share one row: the words wrap to the left of the button */
-  body.g23-lesson .g23-body>.g23-fb{min-height:50px;padding-right:132px;display:flex;align-items:center;line-height:1.25}
-  body.g23-lesson .g23-body>.g23-nextrow{margin-top:-58px;pointer-events:none}
+  /* (only while Next is showing: before that the empty feedback line is short and nothing is pulled up over it) */
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:132px;display:flex;align-items:center;line-height:1.25}
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-58px;pointer-events:none}
   body.g23-lesson .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+  body.g23-lesson .g23-body>.g23-nextrow:has(> .g23-next[hidden]){margin-top:0}
+  body.g23-lesson .g23-body>.g23-fb:empty{min-height:0;margin-top:-8px}
   /* the balance: narrower pans so they stay inside the card on a phone */
   body.g23-lesson .g23bal,body.g23-lesson .g23jug{padding:8px}
   body.g23-lesson .bal-stand{height:190px}
@@ -484,15 +509,16 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-chip{min-height:44px;font-size:17px;margin:2px 3px}
   /* notes to fill in: one note at a time with a small "Note 1 of 5" step (all notes stay in the list) */
   body.g23-lesson .g23-note-fill:has(+ .g23-notestep){list-style:none;padding-left:0}
-  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li{display:none;margin:0;line-height:1.45;min-height:7.5em}
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li{display:none;margin:0;line-height:1.45;min-height:5.5em}
   body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li.cur{display:block}
   body.g23-lesson .g23-note-fill .g23-chiprow{margin-top:6px}
   body.g23-lesson .g23-notestep{display:flex;align-items:center;justify-content:center;gap:10px}
   body.g23-lesson .g23-notelab{font-size:15px;font-weight:800;color:var(--muted);min-width:96px;text-align:center}
-  body.g23-lesson .g23-notenav{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer}
+  body.g23-lesson .g23-notenav{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:16px;color:var(--nav);line-height:1;cursor:pointer}
   body.g23-lesson .g23-notenav:disabled{opacity:.35;cursor:default}
-  body.g23-lesson .g23-ways{font-size:18px}
-  body.g23-lesson .g23-ways th,body.g23-lesson .g23-ways td{padding:3px 6px}
+  body.g23-lesson .g23-ways{font-size:16px;line-height:1.2}
+  body.g23-lesson .g23-ways th,body.g23-lesson .g23-ways td{padding:2px 6px}
+  body.g23-lesson .g23-ways th{font-size:13px}
   /* answer dials: three places fit the card side by side */
   body.g23-lesson .g23dial{gap:6px}
   body.g23-lesson .dl-col{gap:3px;padding:4px 4px 5px}
@@ -515,3 +541,61 @@ body.g23-lesson .g23-checkrow:empty{display:none}
 /* student skill picker grouped by topic */
 .g23-skillhead{margin:14px 0 4px;font-size:15px;color:var(--muted,#5b6170);text-transform:uppercase;letter-spacing:.04em}
 .g23-jmore{margin:10px 0 0;color:var(--muted,#5b6170);font-weight:700}
+
+/* ---------- touch screens (phones and tablets, either way up): every target at least 44 px ----------
+   Detected by the pointer, not the width, so an iPad in landscape (1180 x 820) is treated as touch and a laptop is not.
+   engine.js fit() uses the same test and does not zoom a touch target below 44 px. */
+@media (pointer:coarse),(hover:none){
+  body.g23-lesson .g23-tool{height:44px;min-width:44px}
+  body.g23-lesson .dl-pad{grid-template-columns:repeat(5,44px)}
+  body.g23-lesson .dl-pad button{height:44px}
+  /* the number-line point keeps its 32 px pill but is a 44 px tall target */
+  body.g23-lesson .bt-mark{top:-4px;height:44px;min-width:52px;border:0;background:transparent;z-index:1}
+  body.g23-lesson .bt-mark::before{content:'';position:absolute;left:0;right:0;top:6px;bottom:6px;border-radius:16px;border:2px solid var(--nav);background:var(--support);z-index:-1}
+  /* the small text buttons above the header get a 44 px hit area without taking more room */
+  body.g23-lesson .g23-page-top .g23-link,body.g23-lesson .g23-page-top a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-10px 0}
+}
+
+/* ---------- landscape phones (very short, wide windows such as 844 x 390): the question sits beside the picture
+   (engine.js layout()), the header is one tight block, and some vertical scrolling is accepted ---------- */
+@media (max-height:500px) and (min-width:700px){
+  :root{--c:6px}
+  body.g23-lesson .g23-wrap{padding:2px 12px 4px}
+  /* feedback gets the whole question column, Next sits under it */
+  body.g23-lesson .g23-card.split .g23-body>.g23-fb{padding-right:0;min-height:24px}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow{margin-top:4px}
+  body.g23-lesson .g23-card.split .g23-toolrow{flex-direction:row;gap:6px}
+  body.g23-lesson .g23-card.split .g23-toolbtn{min-height:44px;font-size:15px;padding:0 10px}
+  /* without a picture column, feedback and Next share one row as on phones */
+  body.g23-lesson .g23-card:not(.split) .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:48px;padding-right:150px;display:flex;align-items:center;line-height:1.25;margin-top:2px}
+  body.g23-lesson .g23-card:not(.split) .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-52px;pointer-events:none}
+  body.g23-lesson .g23-card:not(.split) .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+  /* the journey is one slim line: icon, name and progress bar side by side */
+  body.g23-lesson .gj-part{flex-wrap:nowrap}
+  body.g23-lesson .gj-bar{flex:1 1 40px;max-width:160px;margin:0 4px}
+  /* the header line is short: student, grade, time */
+  body.g23-lesson .g23-k-strand,body.g23-lesson .g23-k-mode,body.g23-lesson .g23-k-long{display:none}
+  body.g23-lesson .g23-page-top{min-height:22px}
+  body.g23-lesson .g23-top h1{font-size:18px}
+  body.g23-lesson .g23-kicker{font-size:11px}
+  body.g23-lesson .g23-journey{margin:0 0 4px;gap:4px}
+  body.g23-lesson .gj-part{padding:1px 4px}
+  body.g23-lesson .gj-dots{display:none}
+  body.g23-lesson .g23-card{padding:6px 12px 8px;border-radius:16px}
+  body.g23-lesson .g23-say{font-size:18px;line-height:1.3;margin-top:2px}
+  body.g23-lesson .g23-sayrow{margin-bottom:4px}
+  body.g23-lesson .g23-card.split{column-gap:14px}
+  body.g23-lesson .g23-card.split .g23-eq{font-size:32px}
+  body.g23-lesson .g23-toolhint{display:none}
+  body.g23-lesson .g23-card.split .g23-visual .g23-toolarea:empty{min-height:120px}
+  body.g23-lesson .g23-next,body.g23-lesson .g23-check,body.g23-lesson .g23-go{min-height:48px;font-size:19px}
+  body.g23-lesson .g23-choice{min-height:48px;padding:4px 12px;font-size:18px}
+  body.g23-lesson .pv-shop>div{padding:4px 10px;font-size:16px;min-width:120px}
+  body.g23-lesson .pv-shop b{font-size:28px}
+  body.g23-lesson .pv-ico{font-size:26px;line-height:1.1}
+  body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
+  body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
+  body.g23-lesson .pv-shop>div>small{grid-column:2}
+  body.g23-lesson .gl-track{height:70px;margin-bottom:20px}
+  body.g23-lesson .g23line{padding:6px 16px 8px}
+}

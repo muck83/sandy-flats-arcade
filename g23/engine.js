@@ -200,11 +200,13 @@
     c.obs.observe(c.card, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   }
   function layout(c) {
-    var wide = window.innerWidth >= 860 && window.innerWidth > window.innerHeight * 1.15;
+    // landscape phones (e.g. 844 x 390) are short enough that the side-by-side layout is worth it at under 860 px too
+    var wide = window.innerWidth >= 860 && window.innerWidth > window.innerHeight * 1.15 || window.innerWidth >= 700 && window.innerWidth > window.innerHeight * 1.6;
     var own = [].slice.call(c.body.children).filter(function (n) { return n !== c.fb && n !== c.next.parentNode; });
     c.card.classList.toggle('split', !!(wide && c.vis && own.length));
     fit(c);
   }
+  function TOUCH() { try { return matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches || 'ontouchstart' in window; } catch (e) { return false; } }
   function fit(c) {
     if (!c || !c.card.isConnected) return;
     var card = c.card, vis = c.vis;
@@ -214,7 +216,8 @@
     // touch targets keep a minimum size: the smallest button at or above it sets how far each part may shrink. On a
     // phone that is 44 px, so there is almost no shrinking and the compact layouts in the CSS do the work instead; on
     // wider screens it is 36 px, so a tall tool can still be scaled a little to fit beside or above the question.
-    var T = window.innerWidth < 700 ? 44 : 36;
+    // a touch screen (phone or tablet, either way up) keeps 44 px whatever its width; a laptop with a mouse may go to 36 px
+    var T = window.innerWidth < 700 || TOUCH() ? 44 : 36;
     function least(root, skip) {
       var m = Infinity;
       [].forEach.call(root.querySelectorAll('button,input,select,[role="button"],[role="slider"],[tabindex="0"]'), function (b) {
@@ -466,8 +469,8 @@
     mynotes: function (c) {
       // every note is in the list; on phones the CSS shows one note at a time (li.cur) with a small "Note 1 of 5" step
       var ol = el('ol', { 'class': 'g23-note-fill' }), left = 0, lis = [], cur = 0;
-      var prev = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Previous note', text: '‹', onclick: function () { go(cur - 1); } });
-      var nxt = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Next note', text: '›', onclick: function () { go(cur + 1); } });
+      var prev = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Previous note', text: '◀', onclick: function () { go(cur - 1); } });
+      var nxt = el('button', { type: 'button', 'class': 'g23-notenav', 'aria-label': 'Next note', text: '▶', onclick: function () { go(cur + 1); } });
       var lab = el('span', { 'class': 'g23-notelab', 'aria-live': 'polite' });
       function done(li) { return !li.querySelector('.g23-chips'); }
       function go(i) {
