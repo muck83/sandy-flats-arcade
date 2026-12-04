@@ -149,7 +149,7 @@ body.td-proj .td-shell{background:none}
 .c-secure{background:#E3F1EA;color:#25614A;border-color:#BFDCCB}
 .c-dev{background:#FDF1D8;color:#7A520E;border-color:#EDD3A0}
 .c-support{background:#FBE4E0;color:#93392F;border-color:#EFC1B9}
-.c-na{background:#F5F4F0;color:#6B7280;border-color:#E6E3DA}
+.c-na{background:#F5F4F0;color:#555B66;border-color:#E6E3DA}
 .td-legend{display:inline-flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .td-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .td-toolbar .td-legend{margin:0}
@@ -157,7 +157,7 @@ body.td-proj .td-shell{background:none}
 .td-mis i,.td-cat i{font-style:normal}
 .m-likely{background:#FBE4E0;color:#93392F}.m-possible{background:#FDF1D8;color:#7A520E}.m-improving{background:#E3F1EA;color:#25614A}
 .m-confirmed{background:#93392F;color:#fff}.m-rejected{background:#EEE;color:#555;text-decoration:line-through}.m-unconfirmed{background:#EEE;color:#555}
-.k-secure.td-cat{background:#E3F1EA;color:#25614A}.k-dev.td-cat{background:#FDF1D8;color:#7A520E}.k-gaps.td-cat{background:#FBE4E0;color:#93392F}.k-none.td-cat{background:#F5F4F0;color:#6B7280}
+.k-secure.td-cat{background:#E3F1EA;color:#25614A}.k-dev.td-cat{background:#FDF1D8;color:#7A520E}.k-gaps.td-cat{background:#FBE4E0;color:#93392F}.k-none.td-cat{background:#F5F4F0;color:#555B66}
 /* matrix */
 .td-matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;max-height:calc(100vh - 230px);margin-bottom:18px}
 .td-matrix{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}

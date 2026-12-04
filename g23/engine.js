@@ -121,7 +121,7 @@
     host.appendChild(el('header', { 'class': 'g23-top' }, [el('div', {}, [el('div', { 'class': 'g23-kicker' }, [ME ? el('span', { 'class': 'g23-me', text: ME.pic + ' ' + ME.name }) : null, 'Grade ' + MOD.grade + ' · ' + MOD.strand + ' · ' + MODES[MODE], clock]), el('h1', { text: MOD.title })]), tools]));
     host.appendChild(notesPanel);
     journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Where I am' }); host.appendChild(journey);
-    stage = el('main', { 'class': 'g23-stage' }); host.appendChild(stage);
+    stage = el('section', { 'class': 'g23-stage', 'aria-label': 'Lesson' }); host.appendChild(stage);
     var bar = document.querySelector('.g23-page-top'), links = [el('a', { 'class': 'g23-link', href: 'g23.html', text: '← My work' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Start this again', onclick: function () { if (confirm('Start this skill again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })];
     if (bar) { bar.innerHTML = ''; links.forEach(function (x) { bar.appendChild(x); }); } else host.appendChild(el('footer', { 'class': 'g23-foot' }, links));
     document.body.classList.add('g23-lesson');

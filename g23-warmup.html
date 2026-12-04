@@ -18,10 +18,10 @@
   body.projector .wu-teacher,body.projector .wu-side .t-only{display:none}
 </style>
 </head><body>
-<div class="g23-wrap">
-  <div class="g23-page-top"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></div>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></nav>
   <div id="app"></div>
-</div>
+</main>
 <script src="g23/warmups.js?v=20261204d"></script>
 <script src="g23/base-ten.js?v=20261204d"></script>
 <script src="g23/arrays.js?v=20261205a"></script>
@@ -39,7 +39,7 @@ function show() {
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var app = document.getElementById('app');
   app.innerHTML = '<div class="g23-kicker">5-minute warm-up' + (n ? ' · prepared because ' + esc(n) + ' student' + (n > 1 ? 's' : '') + ' showed this need' : '') + '</div>' +
-    '<div class="wu-q">' + esc(W.title) + '</div>' +
+    '<h1 class="wu-q">' + esc(W.title) + '</h1>' +
     '<div class="wu-teacher"><b>Teacher review:</b> this warm-up was chosen from the class evidence. Read it through and adjust before you run it. ' + esc(W.listen) + '</div>' +
     '<div class="wu-grid" style="margin-top:12px"><div id="demo"></div><div class="wu-side g23-card">' +
     '<h3>Launch</h3><p>' + esc(W.launch) + '</p><div class="t-only"><h3>Moves</h3><ol>' + W.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +

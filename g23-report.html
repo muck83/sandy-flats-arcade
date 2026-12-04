@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="g23/teach.css?v=20261205a">
 <style>.g23-wrap{max-width:1280px}.rp-table td:nth-child(9){min-width:170px}</style>
 </head><body>
-<div class="g23-wrap">
-  <div class="g23-page-top"><a href="g23-teach.html#reports">← All assignments</a><a href="g23.html">Student view →</a></div>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="g23-teach.html#reports">← All assignments</a><a href="g23.html">Student view →</a></nav>
   <div id="app"></div>
-</div>
+</main>
 <script src="g23/catalog.js?v=20261204d"></script>
 <script src="g23/store.js?v=20261205a"></script>
 <script src="g23/seed.js?v=20261205a"></script>
@@ -102,7 +102,7 @@
 
     // 4. each student: evidence, kept independent vs supported, with replay
     var sb = el('section', { 'class': 'g23-card' }, [el('h3', { text: 'Students' })]);
-    var tb = el('table', { 'class': 'rp-table' }); tb.appendChild(el('tr', {}, ['Student', 'Status', 'On my own', 'With support', 'More than one way', 'Somewhere new', 'Remembered', 'Time', 'Needs', ''].map(function (h) { return el('th', { text: h }); })));
+    var tb = el('table', { 'class': 'rp-table' }); tb.appendChild(el('tr', {}, ['Student', 'Status', 'On my own', 'With support', 'More than one way', 'Somewhere new', 'Remembered', 'Time', 'Needs', ''].map(function (h) { return h ? el('th', { text: h }) : el('th', {}, [el('span', { 'class': 'sr-only', text: 'Details' })]); })));
     rows.forEach(function (r) {
       var E = r.E, D = E.dims, used = Math.round(E.minutes);
       function cell(d) { if (d.status === 'unassessed') return el('td', { 'class': 'rp-ev', text: '—' }); if (d.status === 'due') return el('td', { 'class': 'rp-ev', text: '📅 due ' + new Date(d.due).toLocaleDateString() }); return el('td', {}, [el('b', { text: G23Evidence.label(d.status) }), el('div', { 'class': 'rp-ev', text: d.right + ' of ' + d.n })]); }
