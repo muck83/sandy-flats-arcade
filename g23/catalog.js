@@ -36,4 +36,6 @@ window.G23_BUILT = [
   { id: 'pv-forms', after: ['pv-bundle'], title: 'One number, many names', strand: 'Place value', grade: '2', standard: '2.NBT.3', icon: '🪧', next: 'pv-compare' },
   { id: 'pv-skip', after: ['pv-bundle'], title: 'Counting in jumps', strand: 'Place value', grade: '2', standard: '2.NBT.2', icon: '🦘', next: 'pv-plus10' },
   { id: 'pv-compare', after: ['pv-forms'], title: 'Which is greater?', strand: 'Place value', grade: '2', standard: '2.NBT.4', icon: '🐊', next: 'pv-round' },
-  { id: 'pv-plus10', after: ['pv-skip'], title: 'Ten more, a hundred less', strand: 'Place value', grade: '2', standard: '2.NBT.8', icon: '🔼', next: 'add-2d' }];
+  { id: 'pv-plus10', after: ['pv-skip'], title: 'Ten more, a hundred less', strand: 'Place value', grade: '2', standard: '2.NBT.8', icon: '🔼', next: 'add-2d' },
+  { id: 'me-time', after: ['pv-skip'], title: 'Telling time', strand: 'Measurement', grade: '2', standard: '2.MD.7', icon: '🕐', next: 'me-elapsed' },
+  { id: 'me-elapsed', after: ['me-time', 'add-2d'], title: 'How long did it take?', strand: 'Measurement', grade: '3', standard: '3.MD.1', icon: '⏱️', next: 'mass-volume' }];
