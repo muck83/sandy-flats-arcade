@@ -67,7 +67,7 @@
     var it = { group: 'save', dim: 'procedure', claim: 'save', kind: 'tool', tool: 'money', data: { value: total },
       cfg: { currency: 'SAR', allow: ['n10', 'n5', 'r1'], target: total, readout: support ? 'live' : 'toggle', goal: 'Fill the savings jar.' },
       check: function (st) { return st.total === total; }, example: { total: total },
-      detect: function (st) { return !ok(st) ? ['count-error'] : st.total === per * 100 || st.total === weeks * 100 ? ['count-error'] : ['slip']; },
+      detect: function (st) { return ok(st) && st.total && Math.abs(st.total - total) <= 100 ? ['slip'] : ['count-error']; },
       say: T(name + ' puts ' + R(per) + ' in a savings jar each week. ~~ Show the jar after ' + weeks + ' weeks.') };
     if (support) { it.support = true; it.say = T('Add ' + R(per) + ' for each week. ~ Show the jar after ' + weeks + ' weeks.'); }
     return it;
@@ -93,7 +93,7 @@
     var it = { group: 'budget', dim: 'procedure', claim: 'budget', kind: 'tool', tool: 'money', data: { value: left * 100 },
       cfg: { currency: 'SAR', allow: ['n5', 'r2', 'r1'], readout: support ? 'live' : 'toggle', goal: 'Put the money left over in the tray.' },
       fig: null, check: function (st) { return st.total === left * 100; }, example: { total: left * 100 },
-      detect: function (st) { return !ok(st) ? ['count-error'] : st.total === spent * 100 || st.total > money * 100 ? ['over-budget'] : ['slip']; },
+      detect: function (st) { return !ok(st) ? ['count-error'] : st.total === spent * 100 || st.total > money * 100 ? ['over-budget'] : st.total && Math.abs(st.total - left * 100) <= 100 ? ['slip'] : ['count-error']; },
       say: T('You have ' + R(money) + '. ~ You buy a ' + label(buys) + ' ~ for ' + buys.map(function (k) { return R(PRICE[k][2]); }).join(' and ') + '. ~~ How much is left?') };
     if (support) { it.support = true; it.say = T('You have ' + R(money) + '. ~ Take away ' + R(spent) + ' for the ' + label(buys) + '. ~ Show what is left.'); }
     return it;
@@ -120,7 +120,7 @@
     var it = { group: 'plan', dim: 'procedure', claim: 'plan', kind: 'dial', ans: ans, data: { calc: list }, dial: { places: ['t', 'o'] },
       fig: { html: shop([tile('💵', R(income), 'this week'), tile('🛍️', R(spent), 'spent first')]) },
       say: T(name + ' gets ' + R(income) + ' and spends ' + R(spent) + ' first. ~~ How much is left to save?'),
-      detect: function (v) { return v === income + spent ? ['count-error'] : ['slip']; } };
+      detect: function (v) { return Math.abs(v - ans) === 1 ? ['slip'] : ['count-error']; } };
     if (support) { it.support = true; it.say = T(name + ' spends first. ~ ' + R(income) + ' take away ' + R(spent) + '. ~ How much is left to save?'); }
     return it;
   }
@@ -133,14 +133,14 @@
   function bankSame(name, amount, k) {
     var c = cyc([R(amount) + ', in any notes or coins', 'The exact coins he put in', 'Nothing: the bank keeps it'], k);
     return { group: 'bank', dim: 'concept', claim: 'bank', kind: 'choose', choices: c.choices, ans: c.ans,
-      say: T(name + ' puts ' + R(amount) + ' of coins in the bank. ~ Later he takes out ' + R(amount) + '. ~~ What does he get?'), detect: function (i) { return i === c.at(1) ? ['bank-same'] : i === c.at(2) ? ['borrow-keep'] : ['slip']; } };
+      say: T(name + ' puts ' + R(amount) + ' of coins in the bank. ~ Later he takes out ' + R(amount) + '. ~~ What does he get?'), detect: function (i) { return i === c.ans ? ['slip'] : ['bank-same']; } };
   }
   function account(name, start, op, amount) {
     var list = [start, op, amount], ans = calc(list);
     return { group: 'bank', dim: 'procedure', claim: 'bank', kind: 'dial', ans: ans, data: { calc: list }, dial: { places: ['t', 'o'] },
       fig: { html: shop([tile('🏦', R(start), 'in the bank'), tile(op === '+' ? '⬆️' : '⬇️', R(amount), op === '+' ? 'deposit (put in)' : 'withdrawal (take out)')]) },
       say: T(name + ' has ' + R(start) + ' in the bank ~ and ' + (op === '+' ? 'puts in' : 'takes out') + ' ' + R(amount) + '. ~~ How much is in the bank now?'),
-      detect: function (v) { return v === (op === '+' ? start - amount : start + amount) ? ['count-error'] : ['slip']; } };
+      detect: function (v) { return Math.abs(v - ans) === 1 || Math.abs(v - ans) === 10 ? ['slip'] : ['count-error']; } };
   }
 
   G23.module({

@@ -17,4 +17,6 @@ window.G23_BUILT = [
   { id: 'md-patterns', after: ['md-facts'], title: 'Patterns in tables', strand: 'Multiplication and division', grade: '3', standard: '3.OA.9', icon: '🔢' },
   { id: 'as-stories', after: ['add-2d', 'sub-1000'], title: 'Story problems with bar models', strand: 'Addition and subtraction', grade: '2', standard: '2.OA.1', icon: '📊', next: 'md-twostep' },
   { id: 'md-twostep', after: ['md-stories', 'sub-1000'], title: 'Two-step problems and is it reasonable?', strand: 'Multiplication and division', grade: '3', standard: '3.OA.8', icon: '🧺', next: 'md-patterns' },
-  { id: 'pv-round', after: ['pv-bundle'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' }];
+  { id: 'pv-round', after: ['pv-bundle'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' },
+  { id: 'me-money', after: ['add-2d', 'sub-1000'], title: 'Coins and bills', strand: 'Measurement', grade: '2', standard: '2.MD.8', icon: '🪙', next: 'me-financial' },
+  { id: 'me-financial', after: ['me-money'], title: 'Earning, spending and saving', strand: 'Measurement', grade: '3', standard: 'Financial literacy (extension)', icon: '🫙' }];
