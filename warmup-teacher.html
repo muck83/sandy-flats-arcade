@@ -57,13 +57,13 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
 <div id="reports" aria-hidden="true"></div>
 <script src="config.js"></script>
 <script src="sfa-kit.js"></script>
-<script src="skills/catalog.js?v=20261204b"></script>
+<script src="skills/catalog.js?v=20261204c"></script>
 <script>
 (function () {
   'use strict';
   var SFA = window.SFA, el = SFA.el, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body'), chips = document.getElementById('chips');
   var CO = /[?&]co\b/.test(location.search), DEMO = /[?&]demo\b/.test(location.search);
-  var CAT = {}; (window.SFA_CATALOG.skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
+  var CAT = {}; (window.SFA_CATALOG.skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; }); (window.SFA_CATALOG.ext || []).forEach(function (id) { if (CAT[id]) CAT[id].ext = true; });
   var AREAS = window.SFA_CATALOG.areas, LV = ['Not started', 'Limited', 'Emerging', 'Developed', 'Deep'];
   var SITE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
 
@@ -110,7 +110,8 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
         choices: ch.length, ownPicks: own, skipWeak: (P && P.skipWeak) || 0, weakArea: lastWeak && CAT[lastWeak] ? AREAS[CAT[lastWeak].area] : '' };
     }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
   }
-  // the growth estimate per goal area, the same rule as the student's warm-up: start from the Fall MAP RIT; each
+  // the growth estimate per goal area, the same rule as the student's warm-up: start from the latest MAP RIT (growth is
+  // counted from the Fall MAP RIT, kept as areas[a].fall when a later MAP file is uploaded); each
   // Developed skill whose prerequisites are all known lifts it to that skill's band
   var AREAN = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics' };
   function growthOf(pl, P) {
@@ -119,8 +120,8 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
     Object.keys(areas).forEach(function (a) { (areas[a].assumed || []).forEach(function (id) { if (!un[id]) known[id] = 1; }); });
     Object.keys(T).forEach(function (id) { if (lvlOf(T[id]) >= 3) known[id] = 1; });
     Object.keys(areas).forEach(function (a) {
-      var base = areas[a].rit, est = base;
-      Object.keys(T).forEach(function (id) { var c = CAT[id]; if (c && c.area === a && lvlOf(T[id]) >= 3 && c.pre.every(function (q) { return known[q]; })) est = Math.max(est, c.band); });
+      var base = areas[a].fall != null ? areas[a].fall : areas[a].rit, est = areas[a].rit;   // growth since Fall MAP; the latest MAP RIT is the floor
+      Object.keys(T).forEach(function (id) { var c = CAT[id]; if (c && c.area === a && !c.ext && lvlOf(T[id]) >= 3 && c.pre.every(function (q) { return known[q]; })) est = Math.max(est, c.band); });
       out[a] = { base: base, est: est, grow: est - base };
     });
     return out;
@@ -226,7 +227,7 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       if (auto < m.length) box.appendChild(t);
       var msg = el('span', { 'class': 'muted', role: 'status' });
       box.appendChild(el('div', { 'class': 'bar' }, [el('button', { 'class': 'btn primary', type: 'button', text: 'Save placements', onclick: function () {
-        var rows = m.filter(function (x) { return x.sid; }).map(function (x) { var a = {}; Object.keys(x.x.areas).forEach(function (k) { var v = x.x.areas[k]; a[k] = { rit: v.rit, mode: v.mode, start: v.start, assumed: v.assumed }; }); return { sid: x.sid, overallRIT: x.x.overallRIT || 0, placement: { areas: a, placementNeeded: !!x.x.placementNeeded } }; });
+        var rows = m.filter(function (x) { return x.sid; }).map(function (x) { var a = {}, was = ((S.j.placement || {})[x.sid] || {}).placement, wa = (was && was.areas) || {}; Object.keys(x.x.areas).forEach(function (k) { var v = x.x.areas[k], o = wa[k]; a[k] = { rit: v.rit, mode: v.mode, start: v.start, assumed: v.assumed, fall: o ? (o.fall != null ? o.fall : o.rit) : v.rit }; }); /* a re-upload (Winter MAP) keeps the Fall RIT for growth */ return { sid: x.sid, overallRIT: x.x.overallRIT || 0, placement: { areas: a, placementNeeded: !!x.x.placementNeeded } }; });
         if (DEMO) { msg.textContent = ' (pretend class: nothing saved) ' + rows.length + ' would be saved.'; return; }
         msg.textContent = ' Saving ' + rows.length + '…';
         api('placementSave', { rows: rows }).then(function (r) { msg.textContent = ' Saved ' + r.saved + ' placements.'; load(); }, function (e) { msg.textContent = ' ' + e.message; });

@@ -4,6 +4,9 @@
    Rows: [id, area, band, prerequisites, name]. The Algebra 1 extension rows (band 262 and up) are not from the
    Learning Continuum: their bands are estimates that place them past the top of the map. */
 window.SFA_CATALOG = {
+  /* Algebra 1 extension skills: past the top of the MAP map. Their bands only order them; they are left out of the
+     estimated RIT (growth view), which stays on MAP bands. */
+  ext: ["oa-point-slope", "oa-avg-rate", "oa-exp-fn", "oa-sys-ineq", "oa-quad-graph", "oa-piecewise", "oa-inverse-fn", "oa-complete-square"],
   areas: {"NS": "The Real and Complex Number Systems", "OA": "Operations and Algebraic Thinking", "G": "Geometry", "SP": "Statistics and Probability"},
   skills: [
     ["ns-compare", "NS", 218, [], "Compare and order fractions and decimals"],
