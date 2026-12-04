@@ -43,4 +43,7 @@ window.G23_BUILT = [
   { id: 'da-graphs', after: ['as-stories', 'md-groups'], title: 'Picture and bar graphs', strand: 'Data', grade: '3', standard: '3.MD.3', icon: '📊', next: 'da-lineplots' },
   { id: 'da-lineplots', after: ['me-length', 'fr-line'], title: 'Line plots from measuring', strand: 'Data', grade: '3', standard: '3.MD.4', icon: '📐' },
   { id: 'ge-shapes', title: 'Sorting shapes by their attributes', strand: 'Geometry', grade: '2', standard: '2.G.1', icon: '🔷', next: 'ge-lines-angles' },
-  { id: 'ge-lines-angles', after: ['ge-shapes'], title: 'Lines, rays and right angles', strand: 'Geometry', grade: '3', standard: '3.G.1', icon: '📏' }];
+  { id: 'ge-lines-angles', after: ['ge-shapes'], title: 'Lines, rays and right angles', strand: 'Geometry', grade: '3', standard: '3.G.1', icon: '📏' },
+  { id: 'ge-area-tiles', after: ['md-groups'], title: 'Area: how many squares cover it?', strand: 'Geometry', grade: '3', standard: '3.MD.5', icon: '🟩', next: 'ge-area-multiply' },
+  { id: 'ge-area-multiply', after: ['ge-area-tiles', 'md-properties'], title: 'Area by multiplying', strand: 'Geometry', grade: '3', standard: '3.MD.7', icon: '🏠', next: 'ge-perimeter' },
+  { id: 'ge-perimeter', after: ['ge-area-multiply', 'me-length'], title: 'Perimeter: the distance around', strand: 'Geometry', grade: '3', standard: '3.MD.8', icon: '🔳', next: 'ge-lines-angles' }];
