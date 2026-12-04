@@ -19,4 +19,6 @@ window.G23_BUILT = [
   { id: 'md-twostep', after: ['md-stories', 'sub-1000'], title: 'Two-step problems and is it reasonable?', strand: 'Multiplication and division', grade: '3', standard: '3.OA.8', icon: '🧺', next: 'md-patterns' },
   { id: 'pv-round', after: ['pv-bundle'], title: 'Nearest ten, nearest hundred', strand: 'Place value', grade: '3', standard: '3.NBT.1', icon: '🎯', next: 'sub-1000' },
   { id: 'me-money', after: ['add-2d', 'sub-1000'], title: 'Coins and bills', strand: 'Measurement', grade: '2', standard: '2.MD.8', icon: '🪙', next: 'me-financial' },
-  { id: 'me-financial', after: ['me-money'], title: 'Earning, spending and saving', strand: 'Measurement', grade: '3', standard: 'Financial literacy (extension)', icon: '🫙' }];
+  { id: 'me-financial', after: ['me-money'], title: 'Earning, spending and saving', strand: 'Measurement', grade: '3', standard: 'Financial literacy (extension)', icon: '🫙' },
+  { id: 'me-length', after: ['as-facts20'], title: 'Measuring length', strand: 'Measurement', grade: '2', standard: '2.MD.1', icon: '📏', next: 'me-length-stories' },
+  { id: 'me-length-stories', after: ['me-length', 'add-2d'], title: 'Length on the number line', strand: 'Measurement', grade: '2', standard: '2.MD.5', icon: '🎀', next: 'da-lineplots' }];
