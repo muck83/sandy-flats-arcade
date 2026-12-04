@@ -226,7 +226,7 @@
       ] },
       { key: 'guided', groups: ['add', 'sub', 'mistake'], bank: [
         { group: 'add', dim: 'procedure', claim: 'add-trade', screens: [solve(367, 258, 'add', { ev: 'guided', tools: ['blocks'], ask: false, say: T('Use the blocks. ~ Make both trades. ~ What is 367 + 258?') })] },
-        { group: 'add', dim: 'procedure', claim: 'add-trade', screens: [solve(486, 235, 'add', { ev: 'guided', tools: ['line'], ask: false, say: T('Use the number line. ~ Jump hundreds, then tens, then ones. ~ What is 486 + 235?') })] },
+        { group: 'add', dim: 'flexible', claim: 'add-trade', screens: [solve(486, 235, 'add', { ev: 'guided', dim: 'flexible', switch: true, ask: false, plainSay: T('What is 486 + 235?'), say: T('Solve 486 + 235 with the blocks or the number line. ~ Then show it a second way.') })] },
         { group: 'sub', dim: 'procedure', claim: 'sub-break', screens: [solveSub(642, 375, 'sub', { ev: 'guided', tools: ['blocks'], ask: false, say: T('Use the blocks. ~ Break what you need. ~ What is 642 − 375?') })] },
         { group: 'sub', dim: 'procedure', claim: 'zero', screens: [solveSub(605, 287, 'zero', { ev: 'guided', tools: ['blocks'], ask: false, say: T('Use the blocks. ~ There are no tens. ~ What is 605 − 287?') })] },
         { group: 'mistake', dim: 'concept', claim: 'explain', screens: [

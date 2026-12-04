@@ -101,15 +101,15 @@
         st.pics = pics; st.key = key; st.half = half; st.max = slots;
       } else {
         var sc = choices(cfg.scaleChoice), scale = +(ex.scale || cfg.scale || (sc ? sc[0] : autoScale(need))) || 1;
-        var top = cfg.max ? +cfg.max : scale * Math.max(5, Math.ceil(need * 1.1 / scale) + (Math.ceil(need * 1.1 / scale) * scale <= need ? 1 : 0));
+        var top = cfg.max ? +cfg.max : scale * Math.max(5, Math.floor(need / scale) + 1);
         if (top < need) top = Math.ceil(need / scale) * scale;
         var snap = +cfg.snap || 0;
         if (!snap) {
+          // bars stop on the lines, or halfway between them for an even scale, unless the data needs smaller steps
           var vs = cs.map(function (c) { return gv[c]; }).concat(dv ? cs.map(function (c) { return dv[c]; }) : []);
-          var cand = [scale, scale / 2, 1].filter(function (s) { return s >= 1 && s % 1 === 0; });
-          snap = 1;
-          for (var i = 0; i < cand.length; i++) { if (vs.every(function (x) { return Math.abs(x / cand[i] - Math.round(x / cand[i])) < 1e-9; }) && (dv || gv && vs.some(Boolean) || cand[i] < scale || scale <= 2)) { snap = cand[i]; break; } }
-          if (!dv && !vs.some(Boolean)) snap = scale > 2 && scale % 2 === 0 ? scale / 2 : 1;
+          var fits = function (s) { return vs.every(function (x) { return Math.abs(x / s - Math.round(x / s)) < 1e-9; }); };
+          var want = scale % 2 === 0 ? scale / 2 : scale;
+          snap = fits(want) ? want : 1;
         }
         cs.forEach(function (c) {
           var v = !ok(c) ? gv[c] : exv ? +(exv[c] || 0) : gv[c];
@@ -181,10 +181,17 @@
       : (h ? 'Left and right arrows change it; up and down go to the next row.' : 'Up and down arrows change it; left and right go to the next bar.');
     return ' role="slider" tabindex="' + (i === v.sel ? 0 : -1) + '" aria-orientation="' + (h ? 'horizontal' : 'vertical') + '" aria-valuemin="0" aria-valuemax="' + mx + '" aria-valuenow="' + now + '" aria-valuetext="' + esc(valueText(st, cfg, c, v.show)) + '" aria-label="' + esc(st.type === 'line' ? 'Over ' + fracWords(+c) : labOf(cfg, c, st)) + '"' + (ed ? '' : ' aria-readonly="true" aria-disabled="true"') + ' title="' + esc(ed ? hint : 'This one is already done.') + '"';
   }
+  // the key: "Key: (picture) = 2   (half picture) = 1" (head: false leaves out the word Key and the whole picture)
+  function keyHTML(st, cfg, whole) {
+    var cats = st.categories, k0 = iconOf(cfg, cats[0]), same = cats.every(function (c) { return iconOf(cfg, c) === k0; }), out = '';
+    if (whole) out += '<b>Key:</b> ' + (same ? '<span class="gr-kp">' + picSVG(k0) + '</span> = ' : 'each picture = ') + st.key;
+    if (st.half && st.key % 2 === 0) out += ' <span class="gr-khalf">' + (same ? '<span class="gr-kp half">' + picSVG(k0) + '</span> = ' : 'half a picture = ') + st.key / 2 + '</span>';
+    return out;
+  }
   function pct(x) { return r6(x * 100) + '%'; }
   function plotHTML(st, cfg, v) {
     var cats = st.categories, out = '', h = isH(st, cfg);
-    var cls = function (i, c) { return 'gr-track' + (v.live && i === v.sel ? ' gr-sel' : '') + (v.live && !v.editable(c) ? ' gr-fixed' : ''); };
+    var cls = function (i, c) { return 'gr-track' + (v.live && i === v.sel ? ' gr-sel' : '') + (v.live ? (v.editable(c) ? ' gr-ed' : ' gr-fixed') : ''); };
     if (st.type === 'picture') {
       out += '<div class="gr-pic ' + (h ? 'gr-h' : 'gr-v') + '" style="--n:' + st.max + ';--k:' + cats.length + '">';
       var row = function (c, i) {
@@ -197,8 +204,7 @@
       };
       if (h) cats.forEach(function (c, i) { out += '<div class="gr-prow"><div class="gr-lab">' + esc(labOf(cfg, c, st)) + '</div>' + row(c, i) + '</div>'; });
       else { out += '<div class="gr-pcols">'; cats.forEach(function (c, i) { out += row(c, i); }); out += '</div><div class="gr-labs">'; cats.forEach(function (c) { out += '<div class="gr-lab">' + esc(labOf(cfg, c, st)) + '</div>'; }); out += '</div>'; }
-      var k0 = iconOf(cfg, cats[0]), same = cats.every(function (c) { return iconOf(cfg, c) === k0; });
-      out += '<div class="gr-key" aria-hidden="' + (v.live ? 'true' : 'false') + '"><b>Key:</b> ' + (same ? '<span class="gr-kp">' + picSVG(k0) + '</span>' : 'each picture') + ' = ' + st.key + (st.half && st.key % 2 === 0 ? ' <span class="gr-khalf"><span class="gr-kp half">' + picSVG(k0) + '</span> = ' + st.key / 2 + '</span>' : '') + '</div>';
+      if (!v.noKey) out += '<div class="gr-key">' + keyHTML(st, cfg, true) + '</div>';
       return out + '</div>';
     }
     if (st.type === 'bar') {
@@ -314,6 +320,8 @@
       });
       head.appendChild(chooser);
     }
+    var keyBox = null;
+    if (type === 'picture') { keyBox = el('div', { 'class': chooser ? 'gr-keyx' : 'gr-key gr-keyhead' }); (chooser || head).appendChild(keyBox); }
     if (head.children.length) root.appendChild(head);
     var cardRow = null;
     if (cards.length) { cardRow = el('div', { 'class': 'gr-cards', role: 'group', 'aria-label': 'Data cards. Drag a card onto the line, or tap a card and then tap where it goes.' }); root.appendChild(cardRow); }
@@ -486,8 +494,9 @@
     var wantFocus = false;
     function paint() {
       var st = cur(), had = wantFocus || (document.activeElement && plot.contains(document.activeElement)); wantFocus = false;
-      plot.innerHTML = plotHTML(st, cfg, { live: !locked, show: shown, sel: sel, editable: editable });
-      if (locked) plot.firstChild && plot.firstChild.setAttribute('aria-hidden', 'false');
+      plot.innerHTML = plotHTML(st, cfg, { live: !locked, show: shown, sel: sel, editable: editable, noKey: true });
+      if (keyBox) keyBox.innerHTML = keyHTML(st, cfg, !chooser);
+      if (locked) { plot.setAttribute('role', 'img'); plot.setAttribute('aria-label', altOf(st, cfg)); } else { plot.removeAttribute('role'); plot.removeAttribute('aria-label'); }
       if (had && !locked) { var t = plot.querySelector('.gr-track[data-i="' + sel + '"]'); if (t) t.focus({ preventScroll: true }); }
       var c = catAt(sel), ed = editable(c);
       var nm = type === 'line' ? 'Over ' + frac(+c) : labOf(cfg, c, st);

@@ -24,7 +24,7 @@
       .replace(/(\d+)\/\?/g, function (m, n) { return words(+n) + ' over what number'; })
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); })
       .replace(/ = /g, ' equals ').replace(/ > /g, ' is greater than ').replace(/ < /g, ' is less than ')
-      .replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim().replace(/(^|[.!?:] ~* *)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      .replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim().replace(/(^|[.!?] ~* *)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
   function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
   function fr(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }

@@ -21,7 +21,7 @@
     return cap.replace(/kashta/g, 'KASH-ta')
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); })
       .replace(/ = /g, ' equals ').replace(/ > /g, ' is greater than ').replace(/ < /g, ' is less than ').replace(/ \? /g, ' ~ and ~ ')
-      .replace(/metre/g, 'meter').replace(/colour/g, 'color').replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim().replace(/(^|[.!?:] ~* *)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      .replace(/metre/g, 'meter').replace(/colour/g, 'color').replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim().replace(/(^|[.!?] ~* *)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
   function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
   function fr(n, d) { return d === 1 ? '<span class="fr-frac"><b>' + n + '</b></span>' : '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }

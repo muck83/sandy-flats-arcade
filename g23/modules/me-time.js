@@ -16,6 +16,7 @@
   function two(m) { return (m < 10 ? '0' : '') + m; }
   // a written time: 4:45, or 4:45 p.m.
   function T(h, m, ap) { return h + ':' + two(m) + (ap ? (ap === 'am' ? ' a.m.' : ' p.m.') : ''); }
+  function dot(t) { return /\.$/.test(t) ? t : t + '.'; } // ends a sentence with a time, without a.m.. twice
   function sayTime(h, m) { h = +h; m = +m; return words(h) + ' ' + (m === 0 ? 'o\'clock' : m < 10 ? 'oh ' + words(m) : words(m)); }
   // the spoken form of a caption: times and numbers in words
   function sp(c) { return c.replace(/(\d{1,2}):(\d{2})/g, function (_, h, m) { return sayTime(h, m); }).replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/\d+/g, function (x) { return words(+x); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!:])/g, '$1').trim(); }
@@ -31,6 +32,7 @@
     var sw = swapOf(h, m); if (sw.h === h && sw.m === m) throw new Error('me-time: swapping the hands of ' + h + ':' + m + ' gives the same time');
   }
   function fig(h, m, extra) { var c = { mode: 'read', h: h, m: m }; for (var k in extra || {}) c[k] = extra[k]; return { tool: 'clock', cfg: c }; }
+  function bare(x) { delete x.group; return x; } // a screen inside a bank item takes the item's group
   function shop(items) { return '<div class="pv-shop">' + items.map(function (x) { return '<div><span class="pv-ico">' + x[0] + '</span><b>' + x[1] + '</b>' + (x[2] || '') + '</div>'; }).join('') + '</div>'; }
 
   /* ---------- the detective: what a wrong time might mean ---------- */
@@ -56,18 +58,18 @@
       cfg: { mode: 'read', h: h, m: m, ampm: ap || false, step: 5, labels: o.labels || 'toggle' }, data: { time: T(h, m, ap) },
       say: o.say || Q('Write the time.'), check: function (st) { return !!st && st.same === true; }, example: { h: h, m: m, ampm: ap || null },
       detect: detectTime(h, m, ap), diag: function (st) { if (!st) return null; if (st.h !== h) return dH; if (st.m !== m) return dM; return dA; },
-      done: o.done || Q('Yes! ~ It is ' + T(h, m, ap) + '.') };
+      done: o.done || Q('Yes! ~ It is ' + dot(T(h, m, ap))), support: o.support || undefined };
   }
   // set mode: the clock starts at sh o'clock; the student moves the long hand (and a.m./p.m.) to h:m
   function setItem(h, m, ap, sh, o) {
     o = o || {}; guard(h, m); sh = sh || 12;
-    var dH = Q('Check the short hand. ~ It should be just past the ' + h + '.'), dM = Q('The long hand shows the minutes. ~ Count by fives.'), dA = Q(ap === 'pm' ? 'Is it a.m. or p.m.? ~ It is after midday.' : 'Is it a.m. or p.m.? ~ It is in the morning.');
+    var dH = Q('Check the short hand. ~ It should be past the ' + h + '.'), dM = Q('The long hand shows the minutes. ~ Count by fives.'), dA = Q(ap === 'pm' ? 'Is it a.m. or p.m.? ~ It is after midday.' : 'Is it a.m. or p.m.? ~ It is in the morning.');
     return { group: o.group || 'set', dim: 'procedure', claim: 'set5', kind: 'tool', tool: 'clock',
       cfg: { mode: 'set', h: sh, m: 0, ampm: ap ? (o.startAp || 'am') : false, step: 5, readout: o.readout || 'toggle', labels: o.labels || 'toggle' }, data: { time: T(h, m, ap) },
-      say: o.say || Q('Set the clock to ' + T(h, m, ap) + '.'),
+      say: o.say || Q('Set the clock to ' + dot(T(h, m, ap))),
       check: function (st) { return !!st && st.h === h && st.m === m && (!ap || st.ampm === ap); }, example: { h: h, m: m, ampm: ap || null },
       detect: detectTime(h, m, ap), diag: function (st) { if (!st) return null; if (st.m !== m) return dM; if (st.h !== h) return dH; return dA; },
-      done: o.done || Q('Yes! ~ That is ' + T(h, m, ap) + '.') };
+      done: o.done || Q('Yes! ~ That is ' + dot(T(h, m, ap))), support: o.support || undefined };
   }
   // which time does the clock show? each wrong choice is a reading the detective can name
   function whichItem(h, m, rot, o) {
@@ -83,7 +85,7 @@
   // the long hand points at a number: how many minutes?
   function fivesItem(n, h, o) {
     o = o || {}; var ans = n * 5; guard(h, ans);
-    return { group: 'fives', dim: 'concept', claim: 'five', kind: 'dial', ans: ans, data: { calc: [n, '×', 5] }, dial: { places: ['t', 'o'] }, fig: fig(h, ans, o.labels ? { labels: 'show' } : null),
+    return { support: o.support || undefined, group: 'fives', dim: 'concept', claim: 'five', kind: 'dial', ans: ans, data: { calc: [n, '×', 5] }, dial: { places: ['t', 'o'] }, fig: fig(h, ans, o.labels ? { labels: 'show' } : null),
       detect: function (v) { if (v === n) return ['minute-number']; return ['slip']; },
       say: o.say || Q('The long hand points at the ' + n + '. ~ How many minutes after the hour?'), done: Q(n + ' fives make ' + ans + '. ~ ' + ans + ' minutes.') };
   }
@@ -91,7 +93,7 @@
   function ampmItem(what, h, m, ap, o) {
     o = o || {}; var ch = ['a.m.', 'p.m.'];
     return Object.assign({ group: 'ampm', dim: 'concept', claim: 'ampm', kind: 'choose', choices: ch, ans: ap === 'am' ? 0 : 1, detect: function (i) { return i === (ap === 'am' ? 0 : 1) ? [] : ['ampm']; },
-      say: Q(what + ' at ' + T(h, m) + '. ~ a.m. or p.m.?'), hint: Q('a.m. is from midnight to midday. ~ p.m. is after midday.'), right: Q('Yes! ~ ' + T(h, m, ap) + '.') }, o);
+      say: Q(what + ' at ' + T(h, m) + '. ~ a.m. or p.m.?'), hint: Q('a.m. is from midnight to midday. ~ p.m. is after midday.'), right: Q('Yes! ~ ' + dot(T(h, m, ap))) }, o);
   }
 
   G23.module({
@@ -205,6 +207,8 @@
           choices: ['The short hand: which hour has it passed?', 'The biggest number', 'The long hand: that is the hour'], ans: 0, hint: Q('Which hand tells the hour?'), right: Q('Yes! ~ It has passed the 8. ~ Then count fives to the long hand: ~ 40. ~ 8:40.') },
         { group: 'steps', dim: 'procedure', claim: 'five', kind: 'choose', ev: 'guided', fig: fig(11, 35), say: Q('The short hand has passed the 11. ~ The long hand is on the 7. ~ What next?'),
           choices: ['Count by fives to the 7: 35', 'Say 7 minutes', 'Say 7 o\'clock'], ans: 0, hint: Q('The long hand counts in fives.'), right: Q('Yes! ~ 11:35.') },
+        { group: 'steps', dim: 'flexible', claim: 'read5', kind: 'choose', ev: 'guided', fig: fig(4, 30), say: Q('This clock shows 4:30. ~ What is another way to say it?'),
+          choices: ['half past 4', 'half past 5', '4 and a half minutes'], ans: 0, hint: Q('The long hand has gone half way round.'), right: Q('Yes! ~ 4:30 and half past 4 are the same time.') },
         { group: 'mistake', dim: 'concept', claim: 'hands', kind: 'choose', ev: 'guided', fig: fig(3, 45), say: Q('Faisal read this clock as 4:45. ~~ Is he right?'),
           choices: ['Yes, it is 4:45', 'No: it has passed the 3, so 3:45', 'No: it is 9:20'], ans: 1, hint: Q('Has the short hand reached the 4 yet?'), right: Q('Right! ~ The short hand is nearly at 4, ~ but it has only passed the 3. ~ 3:45.') },
         { group: 'mistake', dim: 'concept', claim: 'hands', kind: 'choose', ev: 'guided', fig: fig(10, 15), say: Q('Lina read this clock as 3:50. ~~ Is she right?'),
@@ -219,7 +223,7 @@
         Object.assign(whichItem(4, 35, 0, { labels: true, say: Q('The short hand has passed the 4. ~ What time is it?') }), { support: true }),
         { group: 'which', dim: 'concept', support: true, micro: true, microFor: ['hour-next'], screens: [
           { kind: 'talk', fig: fig(2, 45, { labels: 'show' }), say: Q('The short hand is near the 3, ~ but it has not reached it. ~ It has passed the 2, ~ so the hour is 2. ~ It is 2:45.') },
-          readItem(8, 50, false, { labels: 'show', say: Q('Now you try. ~ Which hour has the short hand passed?') })
+          bare(readItem(8, 50, false, { labels: 'show', say: Q('Now you try. ~ Which hour has the short hand passed?') }))
         ] },
         readItem(4, 50, 'pm', { say: Q('The family leaves for Friday family time. ~ It is afternoon. ~ Write the time.') }),
         readItem(7, 25, 'am', { say: Q('The school bus comes. ~ It is morning. ~ Write the time.') }),
@@ -228,7 +232,7 @@
         readItem(9, 35, 'am', { labels: 'show', support: true, say: Q('The minute numbers are showing. ~ It is morning. ~ Write the time.') }),
         { group: 'read', dim: 'concept', support: true, micro: true, microFor: ['hands-swap'], screens: [
           { kind: 'talk', fig: fig(4, 15, { labels: 'show' }), say: Q('The short hand is the hour hand. ~ The long hand is the minute hand. ~ Long hand, ~ long word: ~ minutes. ~ This is 4:15.') },
-          setItem(10, 20, false, 10, { readout: 'show', labels: 'show', say: Q('Drag the long hand to show 20 minutes. ~ Watch the short hand.') })
+          bare(setItem(10, 20, false, 10, { readout: 'show', labels: 'show', say: Q('Drag the long hand to show 20 minutes. ~ Watch the short hand.') }))
         ] },
         setItem(3, 25, 'pm', 3, { say: Q('Art club ends at 3:25 p.m. ~ Set the clock.') }),
         setItem(12, 10, 'pm', 12, { say: Q('The midday prayer break starts at 12:10 p.m. ~ Set the clock.') }),
@@ -237,13 +241,13 @@
         setItem(9, 15, 'am', 9, { readout: 'show', labels: 'show', support: true, say: Q('Set the clock to 9:15 a.m. ~ The time shows as you move.') }),
         { group: 'set', dim: 'procedure', support: true, micro: true, microFor: [], screens: [
           { kind: 'talk', fig: fig(5, 30, { labels: 'show' }), say: Q('To set 5:30, ~ move the long hand to 30 minutes, ~ on the 6. ~ The short hand moves too, ~ halfway past the 5.') },
-          setItem(5, 30, false, 5, { readout: 'show', labels: 'show', say: Q('Now you set 5:30.') })
+          bare(setItem(5, 30, false, 5, { readout: 'show', labels: 'show', say: Q('Now you set 5:30.') }))
         ] },
         fivesItem(9, 4), fivesItem(4, 10), fivesItem(10, 7), fivesItem(7, 2),
         fivesItem(5, 3, { labels: true, support: true, say: Q('The long hand is on the 5. ~ Count by fives. ~ How many minutes?') }),
         { group: 'fives', dim: 'concept', support: true, micro: true, microFor: ['minute-number'], screens: [
           { kind: 'talk', fig: fig(4, 45, { labels: 'show' }), say: Q('For the long hand, ~ each number is 5 minutes. ~ Count by fives: ~ 5, 10, 15, 20 … ~ The 9 means 45 minutes, ~ not 9.') },
-          Object.assign(fivesItem(8, 6, { labels: true, say: Q('Now you try. ~ The long hand is on the 8. ~ Count by fives.') }), { group: null })
+          bare(fivesItem(8, 6, { labels: true, say: Q('Now you try. ~ The long hand is on the 8. ~ Count by fives.') }))
         ] },
         ampmItem('The school bus picks you up', 6, 45, 'am'),
         ampmItem('Friday family dinner', 7, 30, 'pm'),
@@ -252,28 +256,29 @@
         ampmItem('The first lesson starts', 7, 50, 'am', { support: true, fig: { html: shop([['🌅', 'a.m.', 'midnight to midday'], ['🌇', 'p.m.', 'midday to midnight']]) } }),
         { group: 'ampm', dim: 'concept', support: true, micro: true, microFor: ['ampm'], screens: [
           { kind: 'talk', fig: { html: shop([['🌅', 'a.m.', 'bus, first lesson'], ['☀️', '12:00', 'midday'], ['🌇', 'p.m.', 'bus home, dinner']]) }, say: Q('a.m. is from midnight to midday: ~ the morning. ~ p.m. is from midday to midnight: ~ afternoon and evening.') },
-          ampmItem('The bus home', 2, 35, 'pm', { group: null })
+          bare(ampmItem('The bus home', 2, 35, 'pm'))
         ] }
       ] },
 
       /* 7. transfer: new kinds of task in new places (time words; putting times in order) */
       { key: 'transfer', ev: 'transfer', groups: ['words', 'order'], bank: (function () {
         // a time said in words: each wrong choice is a reading the detective can name
-        function wordsItem(say, h, m, ap) {
+        function wordsItem(say, h, m, ap, rot) {
           var opts = [[T(h, m, ap), []], [T(nextH(h), m, ap), ['hour-next']], [T(h, m, ap === 'am' ? 'pm' : 'am'), ['ampm']], [T(h, fives(m), ap), ['minute-number']]];
-          return { group: 'words', claim: 'apply', kind: 'choose', choices: opts.map(function (x) { return x[0]; }), ans: 0, detect: function (i) { return opts[i] ? opts[i][1] : []; }, say: Q(say) };
+          var order = opts.map(function (_, i) { return (i + rot) % opts.length; });
+          return { group: 'words', claim: 'apply', kind: 'choose', choices: order.map(function (i) { return opts[i][0]; }), ans: order.indexOf(0), detect: function (i) { return opts[order[i]] ? opts[order[i]][1] : []; }, say: Q(say) };
         }
         // which comes first or last in the day? choosing by the number alone ignores a.m. and p.m.
         function orderItem(say, list, latest) {
           var mins = list.map(function (x) { return (x[1] % 12 + (x[3] === 'pm' ? 12 : 0)) * 60 + x[2]; }), best = mins.indexOf(latest ? Math.max.apply(null, mins) : Math.min.apply(null, mins));
-          var byNum = list.map(function (x) { return (x[1] % 12) * 60 + x[2]; }), numPick = byNum.indexOf(latest ? Math.max.apply(null, byNum) : Math.min.apply(null, byNum));
+          var byNum = list.map(function (x) { return x[1] * 60 + x[2]; }), numPick = byNum.indexOf(latest ? Math.max.apply(null, byNum) : Math.min.apply(null, byNum));
           if (numPick === best) throw new Error('me-time: order item does not test a.m. and p.m.');
           return { group: 'order', claim: 'apply', kind: 'choose', choices: list.map(function (x) { return x[0] + ' ' + T(x[1], x[2], x[3]); }), ans: best,
             detect: function (i) { return i === best ? [] : i === numPick ? ['ampm'] : ['slip']; }, say: Q(say) };
         }
         return [
-          wordsItem('In London, ~ Daniel\'s train leaves at half past 5 in the afternoon. ~~ Which time is that?', 5, 30, 'pm'),
-          wordsItem('In Seoul, ~ Ji-woo\'s piano lesson starts at quarter to 10 in the morning. ~~ Which time is that?', 9, 45, 'am'),
+          wordsItem('In London, ~ Daniel\'s train leaves at half past 5 in the afternoon. ~~ Which time is that?', 5, 30, 'pm', 2),
+          wordsItem('In Seoul, ~ Ji-woo\'s piano lesson starts at quarter to 10 in the morning. ~~ Which time is that?', 9, 45, 'am', 1),
           orderItem('Which comes first in the school day?', [['Bus home', 1, 50, 'pm'], ['Lunch', 11, 45, 'am'], ['Prayer break', 12, 10, 'pm']], false),
           orderItem('A class trip in Nairobi. ~~ Which comes last in the day?', [['Museum', 10, 15, 'am'], ['Picnic', 12, 30, 'pm'], ['Bus back', 2, 5, 'pm']], true)
         ];

@@ -323,9 +323,9 @@
         story('story', [null, '+', 140], [530], '+', 'A Metro train carried 530 people. ~ That is 140 more than a bus. ~~ How many were on the bus?', chips([['🚇', 530, 'train'], ['➕', 140, 'more than the bus']]), LV.indep),
         story('story', [120, '+', null], [250], '+', 'Let\'s use the balance. ~ Reem had 120 riyals. ~ She saved some more. ~ Now she has 250.', null, LV.help, { support: true }),
         microKeyword(),
-        sign('sign', [8, '+', 4], [12, '+', 3], ['=', 'answer-next']),
-        sign('sign', [20], [13, '+', 7], ['<>', 'op-left']),
-        sign('sign', [452, '-', 127], [smallerFromLarger(452, 127)], ['=', 'smaller-from-larger']),
+        sign('sign', [8, '+', 4], [12, '+', 3], ['=', 'answer-next'], null, LV.indep),
+        sign('sign', [20], [13, '+', 7], ['<>', 'op-left'], null, LV.indep),
+        sign('sign', [452, '-', 127], [smallerFromLarger(452, 127)], ['=', 'smaller-from-larger'], null, LV.indep),
         sign('sign', [9, '+', 5], [6, '+', 7], null, 'Let\'s use the balance. ~ 9 + 5 ? 6 + 7 ~ Watch the beam, ~ then choose the sign.', LV.help, { support: true }),
         microSign()
       ] },

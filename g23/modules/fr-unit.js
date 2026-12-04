@@ -18,7 +18,7 @@
   function fw(n, d) { return d === 1 ? words(n) + ' over one' : words(n) + ' ' + ORD[d][n === 1 ? 0 : 1]; }
   function spoken(cap) {
     return cap.replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); }).replace(/ma'amoul/g, 'ma-MOOL').replace(/kabsa/g, 'KAB-sa')
-      .replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').trim();
+      .replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').trim().replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
   }
   function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
   function F(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }
