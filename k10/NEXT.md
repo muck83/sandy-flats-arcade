@@ -50,10 +50,10 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2â€
 
 | Batch | Modules | Status |
 |---|---|---|
-| A: place value and facts | pv-forms, pv-compare, pv-skip, pv-plus10, pv-odd-even, pv-round, as-facts20 | running |
-| B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | queued |
-| C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | queued |
-| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | queued |
+| A: place value and facts | pv-forms, pv-compare, pv-skip, pv-plus10, pv-odd-even, pv-round, as-facts20 | done |
+| B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | 5 done; as-algorithm and me-money running |
+| C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | md-share and md-related done; the rest running |
+| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | md-twostep running; the rest queued |
 | E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | queued |
 | F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | queued |
 | G: new modules if time is left | Grade 4 multi-digit multiplication (area model with place-value disks), then Grade 5 decimals, each with practice | queued |
