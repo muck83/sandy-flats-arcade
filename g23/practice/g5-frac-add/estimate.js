@@ -46,5 +46,5 @@
     if (q.kind === 'estimate-reasonable' && !q.isRight && (function () { var s = q.shown.split('/'); return Math.abs(+s[0] / +s[1] - v) < 1e-9; })()) return 'the wrong answer is right';
     return '';
   }
-  G23Practice.register({ id: 'g5fa-estimate', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-estimate', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

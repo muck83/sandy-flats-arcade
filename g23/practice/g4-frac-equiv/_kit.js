@@ -35,7 +35,7 @@
     c = c || {};
     var a = c.a, b = c.b;
     return {
-      'additive-equivalence': 'Adding the same number to the top and the bottom changes the amount. Split the parts instead: multiply the top and the bottom by the same number.',
+      'additive-equivalence': 'Adding the same to the top and the bottom changes the amount. Multiply both by the same number instead.',
       'one-part-scaled': 'When every part is split into ' + (c.m || 'n') + ', there are ' + (c.m || 'n') + ' times as many pieces in all and ' + (c.m || 'n') + ' times as many shaded. Change both numbers.',
       'numerators-only': a ? 'Don’t compare only the tops. ' + fs(a) + ' and ' + fs(b) + ' have different-sized pieces. Rename them with the same bottom number, or use 1/2.' : 'Don’t compare only the top numbers: the size of the pieces matters too.',
       'bigger-denominator-bigger': 'A bigger bottom number means more, smaller pieces. With the same top number, the fraction with the smaller bottom number is greater.',

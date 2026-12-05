@@ -114,6 +114,8 @@
     q.detect = function (v) { return v === q.ans ? null : wrongs[v] || 'slip'; };
     q.tip = function (tag) { return tip(tag, q); };
     q.explain = { steps: explainSteps(q, N, R) };
+    // after a miss: the pieces over a ruler in the common unit, renamed and worked out (practice.js explain.fig)
+    if (b.n > 0) q.explain.fig = figU({ a: a, b: b, op: op, unit: D, eq: true, regrouped: op === '-' && a.w && fa < fb ? 1 : 0 });
     if (o.fig) q.fig = o.fig;
     return q;
   }
@@ -211,9 +213,17 @@
     if (q.ask === 'regroup') return Math.abs((q.a.w - 1) + q.ans / q.D - val(q.a)) < 1e-9 ? '' : 'regroup';
     return 'unknown ask';
   }
+  // every question gets the ruler picture after a miss unless it already has one (not for Grade 4 review items)
+  function withFig(make) {
+    return function (score, R, recent) {
+      var q = make(score, R, recent);
+      if (q && q.explain && !q.explain.fig && q.a && q.b && q.b.n > 0 && !/compare|equiv/.test(q.kind || '')) { var D = lcm(q.a.d, q.b.d), fa = q.a.n * D / q.a.d, fb = q.b.n * D / q.b.d; q.explain.fig = figU({ a: q.a, b: q.b, op: q.op, unit: D, eq: true, regrouped: q.op === '-' && q.a.w && fa < fb ? 1 : 0 }); }
+      return q;
+    };
+  }
   // checks every whiteboard: it must end with the example's own answer and never print the student's
   function boardAudit(B) { return B.steps.length >= 4 ? '' : 'too few steps'; }
 
   window.G23G5FA = { ri: ri, pick: pick, gcd: gcd, lcm: lcm, P: P, M: M, val: val, imp: imp, inU: inU, mixedOf: mixedOf, str: str, words: words, ords: ords, spk: spk, fr: fr, mx: mx, mxq: mxq, sym: sym,
-    figU: figU, fresh: fresh, coprime: coprime, proper: proper, pair: pair, mixedPair: mixedPair, tip: tip, dialQ: dialQ, choiceQ: choiceQ, BANDS: BANDS, band: band, onBench: onBench, sketch: sketch, boardAudit: boardAudit, auditQ: auditQ, T: T };
+    figU: figU, fresh: fresh, coprime: coprime, proper: proper, pair: pair, mixedPair: mixedPair, tip: tip, dialQ: dialQ, choiceQ: choiceQ, BANDS: BANDS, band: band, onBench: onBench, sketch: sketch, boardAudit: boardAudit, auditQ: auditQ, withFig: withFig, T: T };
 })();

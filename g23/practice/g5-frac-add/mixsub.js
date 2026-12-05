@@ -31,5 +31,5 @@
     if (q.input === 'choice') { var t = q.choices[q.ans], m = t.match(/^(\d+)(?: (\d+)\/(\d+))?$/); return m && Math.abs(+m[1] + (m[2] ? m[2] / m[3] : 0) - (K.val(q.a) - K.val(q.b))) < 1e-9 ? '' : 'choice key'; }
     return K.auditQ(q);
   }
-  G23Practice.register({ id: 'g5fa-mixsub', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-mixsub', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

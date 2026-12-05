@@ -25,5 +25,5 @@
     return { title: 'The smallest unit that fits', steps: K.sketch(p.a, p.b, '+', { fade: q.level >= 2 ? 1 : 0 }) };
   }
   function audit(q) { var D = K.lcm(q.a.d, q.b.d); if (D === q.a.d * q.b.d || q.a.d % q.b.d === 0 || q.b.d % q.a.d === 0) return 'not a smaller-denominator pair'; if (q.kind === 'lcd-which') return q.choices[q.ans] === String(D) ? '' : 'lcd key'; if (q.D !== D) return 'not the smallest'; return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-lcd', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-lcd', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

@@ -347,11 +347,13 @@
         choiceQ(q, [[seqText(X, good), null], [seqText(X, trap), 'nonlinear-as-linear'], [seqText(X, X.map(function (x) { return x * x + b; })), 'nonlinear-as-linear']], R);
         q.explain = { steps: ['The x values jump by 1, 2, then 1.', 'Linear means the same change in y for each 1 in x: ' + m + ' per 1, so ' + 2 * m + ' when x jumps by 2.'] };
       } else {
-        var ctxs = [['A taxi charges 8 SAR plus 3 SAR per km', 'Savings that double every year', 'The area of a square as its side grows'], ['A tank drains 20 L every minute', 'A ball\'s height as it is thrown up and falls', 'Bacteria that triple every hour'], ['A plant grows 2 cm every week', 'The area of a circle as its radius grows', 'Money that earns 10% of itself every year']], k = ri(0, 2, R), cx = ctxs[k];
-        q.key = 'li4' + k + m; q.text = 'Which one is a linear relationship?'; q.say = q.text;
+        var LIN = ['A taxi charges 8 SAR plus 3 SAR for each km', 'A tank drains 20 L every minute', 'A plant grows 2 cm every week', 'A candle gets 1 cm shorter every hour', 'A gym charges 200 SAR to join and 100 SAR a month', 'A train covers 4 km every minute', 'A phone loses 10% of a full charge every hour', 'Sara saves 25 SAR every week'];
+        var NON = ['Savings that double every year', 'The area of a square as its side grows', 'A ball\'s height as it is thrown up and falls', 'Bacteria that triple every hour', 'The area of a circle as its radius grows', 'Money that earns 10% of itself every year', 'A car that speeds up from a standstill: distance against time', 'The volume of a cube as its edge grows'];
+        var li = ri(0, LIN.length - 1, R), n1 = ri(0, NON.length - 1, R), n2; do { n2 = ri(0, NON.length - 1, R); } while (n2 === n1);
+        var cx = [LIN[li], NON[n1], NON[n2]];
+        q.key = 'li4' + li + '-' + n1 + '-' + n2; q.text = 'Which one is a linear relationship?'; q.say = q.text;
         choiceQ(q, [[cx[0], null], [cx[1], 'nonlinear-as-linear'], [cx[2], 'nonlinear-as-linear']], R);
-        q.explain = { steps: ['Linear: the same amount is added (or taken away) for each equal step.', '"' + cx[0] + '" changes by the same amount each time; the others grow faster and faster or change direction.'] };
-        if (m > 3) q.key += 'b';
+        q.explain = { steps: ['Linear: the same amount is added (or taken away) for each equal step.', '"' + cx[0] + '" changes by the same amount each time; the others grow faster and faster, or change direction.'] };
       }
       q.board = 'linear'; return q;
     }, R, recent);

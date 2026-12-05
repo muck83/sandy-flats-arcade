@@ -15,5 +15,5 @@
     return { title: 'One fraction gets a new name', steps: K.sketch(p.a, p.b, '+', { fade: q.level - 1 }) };
   }
   function audit(q) { var hi = Math.max(q.a.d, q.b.d), lo = Math.min(q.a.d, q.b.d); if (hi % lo || hi === lo) return 'not a multiple pair'; if (q.level === 1 && !q.fig) return 'picture'; return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-multiple', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-multiple', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

@@ -23,7 +23,7 @@
   function cfgs(p, big, R) {
     var or = K.orient(R), sm = { a: '', b: '', c: '' }, bg = { a: '', b: '', c: '' };
     sm[p.kSide] = String(p.s[p.kSide]); sm[p.aSide] = String(p.s[p.aSide]); bg[p.kSide] = String(p.big[p.kSide]); bg[p.aSide] = big ? '?' : String(p.big[p.aSide]);
-    var pad = Math.round(32 + 70 * (1 - Math.min(1, 1 / Math.max(p.f, 1 / p.f))));
+    var pad = Math.round(32 + 36 * (1 - Math.min(1, 1 / Math.max(p.f, 1 / p.f))));
     var small = { legs: p.t, text: sm, roles: false, angleText: '', H: 200, pad: p.f > 1 ? pad : 32 }, large = { legs: p.t, text: bg, roles: false, angleText: '', H: 200, rot: or.rot, flip: or.flip, pad: p.f > 1 ? 32 : pad };
     return [small, large];
   }

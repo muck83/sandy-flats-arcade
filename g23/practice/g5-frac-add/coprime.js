@@ -23,5 +23,5 @@
     return { title: 'A unit that fits both', steps: K.sketch(p.a, p.b, '+', { fade: q.level - 1, wrong: q.level >= 2 }) };
   }
   function audit(q) { if (K.gcd(q.a.d, q.b.d) !== 1) return 'not coprime'; if (q.input === 'choice') { var c = q.choices[q.ans].split('/'); return Math.abs(+c[0] / +c[1] - K.val(q.a) - K.val(q.b)) < 1e-9 ? '' : 'choice key'; } return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-coprime', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-coprime', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

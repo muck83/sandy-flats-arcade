@@ -25,5 +25,5 @@
     return { title: 'Adding same-sized parts', steps: K.sketch(p.a, p.b, '+', { fade: q.level >= 3 ? 1 : 0 }) };
   }
   function audit(q) { if (q.a.d !== q.b.d) return 'denominators differ'; if (q.level === 1 && q.fig == null) return 'level 1 needs the picture'; return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-like', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-like', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

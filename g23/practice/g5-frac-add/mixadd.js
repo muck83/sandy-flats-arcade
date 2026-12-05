@@ -26,5 +26,5 @@
     return { title: 'Adding mixed numbers', steps: K.sketch(s.a, s.b, '+', { fade: q.level - 1 }) };
   }
   function audit(q) { if (!q.a.w || !q.b.w) return 'not mixed numbers'; if (q.input === 'choice') { var c = q.choices[q.ans].match(/(\d+) (\d+)\/(\d+)/); return Math.abs(+c[1] + c[2] / c[3] - K.val(q.a) - K.val(q.b)) < 1e-9 ? '' : 'choice key'; } return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-mixadd', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-mixadd', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

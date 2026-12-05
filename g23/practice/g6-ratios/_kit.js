@@ -7,7 +7,7 @@
      L4 (90-100): non-whole multipliers, harder forms and contexts.
    Misconception tags are the lesson's (additive-scaling, scale-one-side, order-reversed, part-whole-mix,
    divide-wrong-way, unit-rate-unit-missing, percent-as-count) plus slip. Pictures come from g23/dnl.js (G23Fig.dnl*),
-   and after an answer the picture shows the completed version. Whiteboards draw the model and the symbols together on
+   and after a miss the explanation shows the completed picture (explain.fig). Whiteboards draw the model and the symbols together on
    different numbers; level 3 and up fade to a shorter example, and several open with an incorrect example to critique
    (Ali adds 3 to each: 2 : 5 -> 5 : 8). Exposed as window.G23Ratio. Our own questions: no IXL or textbook wording. */
 (function () {
@@ -24,8 +24,8 @@
   function fresh(gen, R, recent) { for (var g = 0; g < 80; g++) { var p = gen(R); if (p && recent.indexOf(p.key) < 0) return p; } return gen(R); }
   var F = function (name, o) { var G = (typeof window !== 'undefined' && window.G23Fig) || {}; return G[name] ? G[name](o) : ''; };
   function box(html) { var d = document.createElement('div'); d.className = 'pr-ratiofig'; d.innerHTML = html; return d; }
-  // a picture for the question, and its completed version after the answer (q.done is set by check)
-  function figs(q, ask, done) { if (!ask) return; q.fig = { node: function () { return box(q.done && done ? done : ask); } }; }
+  // a picture for the question, and its completed version shown after a miss (explain.fig)
+  function figs(q, ask, done) { if (ask) q.fig = { node: function () { return box(ask); } }; if (done) q.explain.fig = { node: function () { return box(done); } }; }
 
   /* ---------- contexts ---------- */
   var MIX = [
@@ -79,7 +79,7 @@
   function numQ(o) {
     var q = { key: o.key, kind: o.kind, level: o.level, ans: o.ans, text: o.text, say: o.say || sp(o.text), data: o.data || {}, places: o.places || places(o.ans), tools: [] };
     if (o.eq) q.eq = o.eq;
-    q.check = function (v) { q.done = true; return v === q.ans; };
+    q.check = function (v) { return v === q.ans; };
     q.detect = function (v) { if (v === q.ans) return null; for (var i = 0; i < (o.wrong || []).length; i++) if (o.wrong[i][0] === v && v !== q.ans) return o.wrong[i][1]; return 'slip'; };
     q.tip = function (tag) { return tipFor(tag, q); };
     q.explain = { steps: o.steps };
@@ -91,7 +91,7 @@
     var opts = o.keep ? o.opts : shuffle(o.opts, R);
     var q = { key: o.key, kind: o.kind, level: o.level, input: 'choice', text: o.text, say: o.say || sp(o.text), data: o.data || {}, tools: [] };
     q.choices = opts.map(function (x) { return x.t; }); q.ans = opts.map(function (x) { return !!x.ok; }).indexOf(true);
-    q.check = function (i) { q.done = true; return i === q.ans; };
+    q.check = function (i) { return i === q.ans; };
     q.detect = function (i) { return opts[i] && !opts[i].ok ? opts[i].tag || 'slip' : null; };
     q.tip = function (tag) { return tipFor(tag, q); };
     q.explain = { steps: o.steps };

@@ -27,5 +27,5 @@
     return { title: 'Taking away with a common unit', steps: K.sketch(p.a, p.b, '-', { fade: q.level - 1 }) };
   }
   function audit(q) { if (q.op !== '-' || K.val(q.a) <= K.val(q.b)) return 'not a take-away'; if (q.input === 'choice') { var c = q.choices[q.ans].split('/'); return Math.abs(+c[0] / +c[1] - (K.val(q.a) - K.val(q.b))) < 1e-9 ? '' : 'choice key'; } return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-sub', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-sub', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

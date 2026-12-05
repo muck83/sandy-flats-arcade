@@ -70,7 +70,7 @@
       var key = 'sm' + t.join('-') + m + f; if (recent.indexOf(key) >= 0) continue;
       var or = K.orient(R), q = { key: key, kind: 'similar', level: level, s1: s1, s2: s2, b1: b1, ans: b2, places: K.places(b2), tools: [] };
       q.text = 'The triangles are similar. ' + s1 + ' matches ' + s2 + '. Find the missing side.'; q.say = q.text;
-      q.fig = { node: K.figPair({ legs: t, text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', H: 190, pad: 32 + Math.round(60 * (1 - 1 / f)) }, { legs: t, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '', H: 190, rot: or.rot, flip: or.flip }) };
+      q.fig = { node: K.figPair({ legs: t, text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', H: 190, pad: 32 + Math.round(36 * (1 - 1 / f)) }, { legs: t, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '', H: 190, rot: or.rot, flip: or.flip }) };
       q.check = function (v) { return v === q.ans; };
       q.detect = function (v) { return v === q.ans ? null : v === b1 + s2 - s1 ? 'additive-scale' : Math.abs(v - q.ans) === 1 ? 'slip' : 'calc-error'; };
       q.tip = function (tag) { return tag === 'additive-scale' ? 'Multiply by the scale factor ' + s2 + ' ÷ ' + s1 + ' = ' + f + '; do not add.' : K.tip(tag); };

@@ -26,11 +26,11 @@
     } else if (p.form === 'sam') {
       var A = [n + p.k, d + p.k];
       q.text = 'Sam says ' + fs([n, d]) + ' = ' + fs(A) + ', because he added ' + p.k + ' to the top and the bottom. Is he right?';
-      opts = [{ t: 'No: ' + fs([n, d]) + ' = ' + fs([N, D]) + ', not ' + fs(A), ok: true }, { t: 'Yes: adding the same to both keeps it equal', tag: 'additive-equivalence' }];
+      opts = [{ t: 'No: ' + fs([n, d]) + ' = ' + fs([N, D]) + ', not ' + fs(A), ok: true }, { t: 'Yes: he added the same to both', tag: 'additive-equivalence' }];
       q.fig = K.lines([[n, d], A]); q.A = A;
     } else {
       q.text = 'Why is ' + fs([n, d]) + ' = ' + fs([N, D]) + '?'; q.fig = K.html(K.FS({ num: n, den: d, split: m, models: ['strip'], eq: true, compact: true }));
-      opts = [{ t: 'Each part is split into ' + m + ': ' + m + ' times the pieces and ' + m + ' times the shaded ones', ok: true }, { t: 'You add ' + (D - d) + ' to the top and the bottom', tag: 'additive-equivalence' }, { t: 'Only the bottom changes when the parts are split', tag: 'one-part-scaled' }];
+      opts = [{ t: 'Each part split into ' + m + ': ' + m + ' times the pieces, ' + m + ' times the shaded', ok: true }, { t: 'You add ' + (D - d) + ' to the top and the bottom', tag: 'additive-equivalence' }, { t: 'Only the bottom changes when the parts are split', tag: 'one-part-scaled' }];
     }
     q.say = K.say(q.text);
     opts = K.shuffle(opts, R);
@@ -38,7 +38,9 @@
     q.check = function (i) { return i === q.ans; };
     q.detect = function (i) { return i === q.ans ? null : opts[i].tag; };
     q.tip = function (tag) { return K.tip(tag, { m: m }); };
-    q.explain = { steps: ['Splitting each part into ' + m + ' makes ' + d + ' × ' + m + ' = ' + D + ' pieces in all.', 'The shaded part becomes ' + n + ' × ' + m + ' = ' + N + ' pieces.', 'So ' + fs([n, d]) + ' = ' + fs([N, D]) + ': the same amount, a new name.'] };
+    if (p.form === 'sam') q.explain = { steps: [fs([n, d]) + ' and ' + fs(q.A) + ' are different points on the lines.', 'Multiplying keeps it equal: ' + fs([n, d]) + ' = ' + fs([N, D]) + '.'] };
+    else if (p.form === 'why') q.explain = { steps: [d + ' × ' + m + ' = ' + D + ' pieces in all, ' + n + ' × ' + m + ' = ' + N + ' shaded.', 'The shaded amount is the same, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.'] };
+    else q.explain = { steps: ['Splitting each part into ' + m + ' makes ' + d + ' × ' + m + ' = ' + D + ' pieces in all.', 'The shaded part becomes ' + n + ' × ' + m + ' = ' + N + ' pieces.', 'So ' + fs([n, d]) + ' = ' + fs([N, D]) + ': the same amount, a new name.'] };
     return q;
   }
   function board(q, R) {

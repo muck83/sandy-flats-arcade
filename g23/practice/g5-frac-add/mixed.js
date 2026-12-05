@@ -60,5 +60,5 @@
     if (q.kind === 'mixed-equiv') return q.ans * q.a.d === q.a.n * q.D ? '' : 'equivalence';
     return K.auditQ(q);
   }
-  G23Practice.register({ id: 'g5-frac-add', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5-frac-add', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();

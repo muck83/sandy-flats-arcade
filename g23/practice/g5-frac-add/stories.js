@@ -51,5 +51,5 @@
     return { title: 'A story with fractions', steps: steps };
   }
   function audit(q) { if (q.input === 'choice') return q.ans === 0 ? '' : 'reasonable key'; if (q.eq) return 'stories hide the equation'; return K.auditQ(q); }
-  G23Practice.register({ id: 'g5fa-stories', make: make, board: board, audit: audit, boardAudit: K.boardAudit });
+  G23Practice.register({ id: 'g5fa-stories', make: K.withFig(make), board: board, audit: audit, boardAudit: K.boardAudit });
 })();
