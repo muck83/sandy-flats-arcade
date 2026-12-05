@@ -56,7 +56,11 @@ window.G23_BUILT = [
   { id: 'g7-integers', after: ['g6-ratios'], title: 'Adding and subtracting integers', strand: 'The number system', grade: '7', standard: '7.NS.1', icon: '±', next: 'g8-slope' },
   { id: 'g8-slope', after: ['g6-ratios', 'g7-integers'], title: 'Slope and linear equations', strand: 'Functions', grade: '8', standard: '8.EE.6', icon: '📈', next: 'g9-equations' },
   { id: 'g9-equations', after: ['g7-integers', 'g8-slope'], title: 'Solving linear equations', strand: 'Algebra', grade: '9', standard: 'A.REI.3', icon: '⚖️', next: 'g10-trig' },
-  { id: 'g10-trig', after: ['g9-equations', 'g8-slope'], title: 'Right-triangle trigonometry', strand: 'Geometry', grade: '10', standard: 'G.SRT.8', icon: '📐', next: '' }];
+  { id: 'g10-trig', after: ['g9-equations', 'g8-slope'], title: 'Right-triangle trigonometry', strand: 'Geometry', grade: '10', standard: 'G.SRT.8', icon: '📐', next: '' },
+  /* Grade 10 Integrated Math: rational functions (three linked modules; see curriculum/k10/) */
+  { id: 'g10-rat-graphs', after: ['g8-slope', 'g9-equations'], title: 'Graphs of rational functions', strand: 'Functions', grade: '10', standard: 'F-IF.7d', icon: '〰️', next: 'g10-rat-expr' },
+  { id: 'g10-rat-expr', after: ['g5-frac-add', 'g9-equations'], title: 'Rational expressions', strand: 'Algebra', grade: '10', standard: 'A-APR.7', icon: '➗', next: 'g10-rat-eq' },
+  { id: 'g10-rat-eq', after: ['g10-rat-expr', 'g10-rat-graphs'], title: 'Solving rational equations', strand: 'Algebra', grade: '10', standard: 'A-REI.2', icon: '🟰', next: '' }];
 /* Practice to 100 skills (g23-practice.html?s=<id>; ?mod=<module> lists a module's skills). Each skill's generator is in
    g23/practice/<module>/<file>.js, after the module kit g23/practice/<module>/_kit.js. Our own skill list: the IXL
    crosswalk (curriculum/grade2-3/ixl_sections.py) is kept at section level in ixl. claims and tags link a skill to the
@@ -186,5 +190,8 @@ window.G23_PRACTICE = [
   { id: 'trig-method', module: 'g10-trig', file: 'method', order: 8, title: 'Which ratio? Which method?', blurb: 'sin, cos, tan, an inverse or Pythagoras', grade: '10', icon: '🧭', ixl: '', claims: ['flexible', 'apply'], tags: ['opp-adj-swap', 'hyp-misidentified', 'inverse-misuse'] },
   { id: 'g10-trig', module: 'g10-trig', file: 'mixed', order: 9, title: 'Mixed review: solve the triangle', blurb: 'Everything together, with elevation and depression', grade: '10', icon: '🎯', ixl: '', claims: ['similar', 'side', 'angle', 'flexible', 'apply'], tags: [] },
   /* practice: g10 (keep this line; add this grade's skills directly above it) */
+  /* practice: g10-rat-graphs (keep this line; add this module's skills directly above it) */
+  /* practice: g10-rat-expr (keep this line; add this module's skills directly above it) */
+  /* practice: g10-rat-eq (keep this line; add this module's skills directly above it) */
 ];
 window.G23_PV = '20261205f';
