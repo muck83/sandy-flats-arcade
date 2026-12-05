@@ -391,11 +391,11 @@
         fig: F('dnlGraph', { pts: pts, names: names, line: true, coords: lv === 1, guide: [x, '?'], xmax: xmax, ymax: ymax }), figDone: F('dnlGraph', { pts: pts, names: names, line: true, coords: true, guide: [x, ans], xmax: xmax, ymax: ymax }) });
     }
     if (lv === 2) {
-      var d = ri(1, 3, R), cand = [{ p: [2 * a, 2 * b], ok: true }, { p: [2 * a + d, 2 * b + d], tag: 'additive-scaling' }, { p: [2 * b, 2 * a], tag: 'order-reversed' }];
+      var d = ri(2, 4, R), cand = [{ p: [2 * a, 2 * b], ok: true }, { p: [2 * a + d, 2 * b + d], tag: 'additive-scaling' }, { p: [2 * b, 2 * a], tag: 'order-reversed' }];
       var letters = ['A', 'B', 'C'], order = shuffle([0, 1, 2], R), opts = order.map(function (i, j) { return { t: letters[j] + ' (' + cand[i].p[0] + ', ' + cand[i].p[1] + ')', ok: cand[i].ok, tag: cand[i].tag }; });
       return choiceQ({ key: p.key, kind: 'graph-which', level: lv, keep: true, text: 'The line shows ' + R_(a, b) + ' and its equivalent ratios. Which point is on the line?', data: { a: a, b: b },
         opts: opts, steps: ['On the line, every point is ' + R_(a, b) + ' times the same number.', R_(2 * a, 2 * b) + ' is ' + R_(a, b) + ' × 2, so it is on the line.'],
-        fig: F('dnlGraph', { pts: order.map(function (i) { return cand[i].p; }), letters: letters, names: names, xmax: Math.max(10, 2 * b + 4), ymax: Math.max(2 * b + 4, 2 * a + 4) }) + '' }, R);
+        fig: F('dnlGraph', { pts: order.map(function (i) { return cand[i].p; }), letters: letters, names: names, line: true, ratio: [a, b], xmax: Math.max(2 * a + d, 2 * b) + 3, ymax: Math.max(2 * b + d, 2 * a) + 3 }) }, R);
     }
     var t1 = [[a, b], [2 * a, 2 * b], [3 * a, 3 * b]], t2 = [[a, b], [a + 2, b + 2], [a + 4, b + 4]], t3 = [[a, b], [2 * a, b], [3 * a, b]];
     function tt(t) { return t.map(function (r) { return '(' + r[0] + ', ' + r[1] + ')'; }).join(' '); }

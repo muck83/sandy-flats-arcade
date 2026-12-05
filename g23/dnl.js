@@ -32,7 +32,7 @@
    G23Fig.dnlTable(o): a ratio table. o: { names, rows ([[x, y]...], '?' allowed), ops ([{ from, to, txt }]: the same
      arrow on both columns), hi (row index to shade), width, alt }
    G23Fig.dnlGraph(o): a graph in the first quadrant. o: { pts ([[x, y], ...]), xmax, ymax, xstep, ystep, names
-     ([x name, y name]), line (true: the line through (0, 0) and the points), letters (['A', 'B', ...] instead of
+     ([x name, y name]), line (true: the line through (0, 0) and the points; ratio [a, b] sets its direction, default the first point), letters (['A', 'B', ...] instead of
      coordinates), coords (true: write (x, y) beside each point), guide ([x, y]: dashed guides to a point, the y given or
      '?'), width, alt }
    No DOM work happens at load time, so the validator can load this file in node. */
@@ -184,7 +184,8 @@
     var names = o.names || ['', ''], rows = o.rows || [], ops = o.ops || [], cw = o.cw || 112, aw = ops.length ? 62 : 8, W = aw * 2 + cw * 2, rh = 40, hh = 34, out = '';
     var x0 = aw, H = hh + rows.length * rh + 4;
     out += '<rect x="' + x0 + '" y="0" width="' + cw * 2 + '" height="' + hh + '" fill="#EEF2F6" stroke="' + INK + '" stroke-width="2"/>';
-    out += txt(x0 + cw / 2, 22, names[0], { size: 14, weight: 800, fill: TOP }) + txt(x0 + cw * 1.5, 22, names[1], { size: 14, weight: 800, fill: BOT });
+    var hs = function (t) { return Math.max(10, Math.min(14, Math.floor(cw * 1.8 / Math.max(1, String(t).length)))); };
+    out += txt(x0 + cw / 2, 22, names[0], { size: hs(names[0]), weight: 800, fill: TOP }) + txt(x0 + cw * 1.5, 22, names[1], { size: hs(names[1]), weight: 800, fill: BOT });
     rows.forEach(function (r, i) {
       var y = hh + i * rh;
       out += '<rect x="' + x0 + '" y="' + y + '" width="' + cw * 2 + '" height="' + rh + '" fill="' + (o.hi === i ? '#FCE8E6' : PAPER) + '" stroke="' + INK + '" stroke-width="2"/>';
@@ -220,7 +221,7 @@
     out += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + (H - bt) + '" y2="' + (H - bt) + '" stroke="' + INK + '" stroke-width="2.5"/><line x1="' + l + '" x2="' + l + '" y1="' + t + '" y2="' + (H - bt) + '" stroke="' + INK + '" stroke-width="2.5"/>';
     if (o.names) { out += txt((l + W - r) / 2, H - 8, o.names[0], { size: 14, weight: 800, fill: TOP }); out += '<text transform="translate(14 ' + f1((t + H - bt) / 2) + ') rotate(-90)" text-anchor="middle" font-size="14" font-weight="800" fill="' + BOT + '">' + esc(o.names[1]) + '</text>'; }
     if (o.line && pts.length) {
-      var p0 = pts[0], k = p0[1] / p0[0], xe = Math.min(xmax, ymax / k);
+      var p0 = o.ratio || pts[0], k = p0[1] / p0[0], xe = Math.min(xmax, ymax / k);
       out += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + f1(X(xe)) + '" y2="' + f1(Y(k * xe)) + '" stroke="' + TOP + '" stroke-width="2.5" stroke-dasharray="7 5"/>';
     }
     if (o.guide) {
@@ -240,7 +241,7 @@
   var FIGGRAPH = function (o) {
     o = o || {};
     var alt = o.alt || 'A graph of ' + (o.names ? o.names[1] + ' against ' + o.names[0] : 'points') + (o.line ? ', with a line through (0, 0)' : '');
-    return '<div class="dnl-fig" role="img" aria-label="' + esc(alt) + '">' + graphSVG({ W: o.width || 420, H: o.height || 300, pts: o.pts, xmax: o.xmax, ymax: o.ymax, xstep: o.xstep, ystep: o.ystep, names: o.names, line: o.line, letters: o.letters, coords: o.coords, guide: o.guide, hi: o.hi }) + '</div>';
+    return '<div class="dnl-fig" role="img" aria-label="' + esc(alt) + '">' + graphSVG({ W: o.width || 420, H: o.height || 300, pts: o.pts, xmax: o.xmax, ymax: o.ymax, xstep: o.xstep, ystep: o.ystep, names: o.names, line: o.line, letters: o.letters, coords: o.coords, guide: o.guide, hi: o.hi, ratio: o.ratio }) + '</div>';
   };
 
   /* ================= ratio table: pure state ================= */
