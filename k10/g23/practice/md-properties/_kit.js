@@ -55,7 +55,7 @@
   }
   function cutPic(a, b, p, labels, inside) { return function () { return arrEl(a, b, { cut: p, labels: labels, inside: inside ? [a * p, a * (b - p)] : null }); }; }
   // a turn: the array and the turned array side by side, each with a caption
-  function pairPic(a, b, capA, capB) { return function () { return side([stack([arrEl(a, b, { small: true }), cap(capA)], 4), stack([arrEl(b, a, { small: true }), cap(capB)], 4)]); }; }
+  function pairPic(a, b, capA, capB) { return function () { var L = stack([arrEl(a, b, { small: true }), cap(capA)], 4), Rt = stack([arrEl(b, a, { small: true }), cap(capB)], 4); L.style.width = Rt.style.width = 'auto'; return side([L, Rt]); }; }
   // a double: the array as two equal halves, one above the other
   function halvesPic(h, b) { return function () { return stack([arrEl(h, b, { small: true }), arrEl(h, b, { small: true }), cap(X(h, b) + ' and ' + X(h, b) + ' again')], 6); }; }
   // a cut across the rows: the two parts one above the other
@@ -621,8 +621,8 @@
   }
   function claimPic(c) {
     if (c.t === 'split') return cutPic(c.a, c.b, c.p, true);
-    if (c.t === 'zero') return platesPic(Math.min(c.n, 6), 0, 'Every plate is empty');
-    if (c.t === 'one') return platesPic(Math.min(c.n, 8), 1, '1 on every plate');
+    if (c.t === 'zero') return platesPic(Math.min(c.n, 9), 0, c.n > 9 ? 'Every plate is empty, however many plates' : X(c.n, 0) + ': ' + c.n + ' empty plates');
+    if (c.t === 'one') return platesPic(Math.min(c.n, 9), 1, c.n > 9 ? '1 on every plate, however many plates' : X(c.n, 1) + ': ' + c.n + ' plates of 1');
     if (c.t === 'turn') return pairPic(c.a, c.b, c.a + ' rows of ' + c.b, c.b + ' rows of ' + c.a);
     return function () { return stack([arrEl(c.a, c.b), cap(c.a + ' rows of ' + c.b)], 4); };
   }

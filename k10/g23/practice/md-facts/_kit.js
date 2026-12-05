@@ -633,7 +633,7 @@
     tipFn(q, { 'adds': why.adds, 'skip-count': why['skip-count'], 'nines-pattern': why['nines-pattern'], 'break-apart': why['break-apart'], 'count-error': good + ' is right: ' + X(a, b) + ' = ' + a * b + '. Check each line.' });
     q.explain = { steps: [good + ': ' + G.lines.join(' ') + '.', why[err], 'So ' + good + ' is right: ' + X(a, b) + ' = ' + a * b + '.'] };
     var cards = function () { var c1 = workCard(nm[0], (goodFirst ? G : B).lines), c2 = workCard(nm[1], (goodFirst ? B : G).lines); return '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' + c1 + c2 + '</div>'; };
-    var model = G.s === 'nines' || G.s === 'break' || G.s === 'fives' ? stratModel(G.s, a, b) : stratModel(G.s, a, b);
+    var model = arr(a, b, null, true); // one compact array: the two workings are the main picture
     setFig(q, cards, model, 'Show the array');
     return q;
   }
@@ -698,7 +698,7 @@
       tipFn(q, factTips(a === 9 || b === 9 ? 'nines' : 'plain', a, b));
       q.explain = { steps: [a + ' ' + ctx[1] + ' with ' + b + ' in each is ' + a + ' groups of ' + b + ': ' + X(a, b) + '.'].concat(stepsFor(b >= 11 ? 'break' : a === 9 ? 'nines' : [4, 8].indexOf(a) >= 0 ? 'doubles' : [6, 7].indexOf(a) >= 0 ? 'fives' : 'plain', a, b).slice(-2)) };
       main = function () { return shop([[ctx[0], a, ctx[1]], [ctx[0], b, ctx[2]]]); };
-      model = function () { return arr(a, b)() + cap(a + ' rows of ' + b + ': ' + a + ' equal groups'); };
+      model = function () { return arr(a, b, null, true)() + cap(a + ' rows of ' + b + ': ' + a + ' equal groups'); };
     } else {
       var si = Math.floor(R() * SHARE_STORY.length); ctx = SHARE_STORY[si]; var n = b, p = a * n;
       q.a = a; q.b = n; q.p = p; q.key = 'story-share-' + si + '-' + p + '/' + a;
@@ -706,7 +706,7 @@
       tipFn(q, { 'adds': 'Think of groups: how many groups of ' + a + ' make ' + p + '? Adding or taking away ' + a + ' once does not tell you.', 'skip-count': 'One group off. Count by ' + a + 's to ' + p + ' and count the jumps.', 'count-error': 'Think: ' + a + ' × what number = ' + p + '?' });
       q.explain = { steps: ['We know the total, ' + p + ', and the size of each group, ' + a + '.', 'Think: ' + a + ' × ? = ' + p + '. Count by ' + a + 's.', X(a, n) + ' = ' + p + ', so the answer is ' + n + '.'] };
       main = function () { return shop([[ctx[0], p, ctx[1]], [ctx[0], a, ctx[2]]]); };
-      model = function () { return arr(n, a)() + cap('Rows of ' + a + ' · ' + p + ' in all'); };
+      model = function () { return arr(n, a, null, true)() + cap('Rows of ' + a + ' · ' + p + ' in all'); };
     }
     setFig(q, main, model, 'Show a picture');
     return q;
