@@ -294,7 +294,7 @@
         'slip': 'So close! Check each place again: ' + calc + '.',
         'count-error': 'One side is ' + T0 + '. What number makes ' + fmt(p.bs) + ' come to ' + T0 + ' as well?'
       });
-      function v0Tip() { return 'The box is not the total of one side. = means "the same as": ' + fmt(p.ks) + ' is ' + T0 + ', so ' + fmt(p.bs) + ' must be ' + T0 + ' too.'; }
+      function v0Tip() { return 'The box is not the total of one side, or of all the numbers. = means "the same as": ' + fmt(p.ks) + ' is ' + T0 + ', so ' + fmt(p.bs) + ' must be ' + T0 + ' too.'; }
     },
     board: function (q, R) {
       var e; for (var g = 0; g < 40; g++) { e = balGen(q.lv, R, q.form); if (eqStr(e.L, e.R) !== eqStr(q.L, q.R)) break; }
@@ -666,7 +666,7 @@
       function check(v) { return fmt(bs).replace('?', v) + ' = ' + val(bs, v); }
       var wrongV = neither ? v1 : v1 === p.x ? v2 : v1;
       var tips = {
-        'answer-next': wrongV + ' is the total of one side, or of everything. = means both sides are the same: ' + check(wrongV) + ', not ' + T0 + '.',
+        'answer-next': wrongV + (wrongV === T0 ? ' is the total of the other side, not the box' : ' is all the numbers added together') + '. = means both sides are the same: ' + check(wrongV) + ', not ' + T0 + '.',
         'start-unknown': wrongV + ' comes from combining the two numbers we can see. Put it in the box: ' + check(wrongV) + ', not ' + T0 + '.',
         'smaller-from-larger': wrongV + ' comes from taking the smaller digit from the larger. Put it in the box: ' + check(wrongV) + ', not ' + T0 + '.',
         'slip': 'Put each number in the box: ' + check(wrongV) + ', not ' + T0 + '.',

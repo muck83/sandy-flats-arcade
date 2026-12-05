@@ -146,7 +146,7 @@
     if (m.cap && !(compact && ph)) box.appendChild(capP(m.cap));
     var n = G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: m.h, t: m.t, o: m.o }).node;
     // keep the card from scrolling: many flats stack, so the block size (--c) shrinks with the number of hundreds
-    var w = window.innerWidth, hh = window.innerHeight, c = w < 520 ? (compact ? 3 : m.h > 4 || m.t > 9 ? 4 : 5) : (hh < 820 ? (m.h > 6 ? 5 : m.h > 3 ? 6 : 7) : (m.h > 6 ? 6 : 8));
+    var w = window.innerWidth, hh = window.innerHeight, c = w < 520 ? (compact ? 3 : 4) : (hh < 820 ? (m.h > 6 ? 5 : m.h > 3 ? 6 : 7) : (m.h > 6 ? 6 : 8));
     n.style.setProperty('--c', c + 'px');
     box.appendChild(n); return box;
   }
@@ -154,6 +154,7 @@
     var box = document.createElement('div'); box.className = 'asm-fig asm-bar'; box.style.cssText = 'width:100%;max-width:520px;margin:0 auto';
     if (m.cap && !compact) box.appendChild(capP(m.cap));
     var d = document.createElement('div'); d.innerHTML = window.G23Fig && G23Fig.bar ? G23Fig.bar(m.bar, m.opts || {}) : '';
+    if (compact && window.innerWidth < 520) d.style.zoom = '0.8';
     box.appendChild(d); return box;
   }
   function shown(m, compact) { return { model: m.kind, m: m, node: function () { return m.kind === 'bar' ? barNode(m, compact) : blocksNode(m, compact); } }; }
@@ -651,7 +652,7 @@
       var opTip = op === '+' ? (kind === 'start' ? 'We want the amount at the start, before some went. Put back what went: add ' + b + ' + ' + c + '.' : 'The story puts two amounts together, so add.')
         : kind === 'compare' ? 'To find how many more (or fewer), find the difference: subtract the smaller number from the larger.' : kind === 'more' ? 'We know the goal and how many so far. The part still needed is the difference: subtract.' : 'Some go away, so the amount gets smaller: subtract.';
       var tips = tipsFor(x, y, op, opTip), arith = op === '+' ? addSteps(x, y) : subSteps(x, y);
-      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Two amounts go together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'We know the start and what is left: subtract to find how many went.' : kind === 'more' ? 'We know the goal and how many so far: subtract to find the part still needed.' : 'We take some away from the whole: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: after(model) };
+      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Put together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'Start and end are known: subtract.' : kind === 'more' ? 'Goal and so far are known: subtract.' : 'Some go away: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: after(model) };
       var det = op === '+' ? detectAdd(x, y) : detectSub(x, y);
       return finish(q, function (v) { if (v === (op === '+' ? Math.abs(x - y) : x + y)) return 'op-confusion'; var t = det(v); return t === 'op-confusion' ? 'count-error' : t; }, tips);
     },

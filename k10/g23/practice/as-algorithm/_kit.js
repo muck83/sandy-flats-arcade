@@ -721,7 +721,7 @@
         q.given = given; q.kind = lv === 4 ? 'sensible-story' : 'sensible'; q.key = 'e' + lv + ':' + a + op + b + '=' + given;
         if (lv === 4) {
           var st = op === '-' ? pick(SUB_ST, R)(a, b) : pick(ADD_ST, R)(a, b, name);
-          q.text = st.replace(/ How (many|far|much)[^?]*\?$/, '') + ' ' + name + ' works it out and gets ' + given + '. Is that sensible?';
+          q.text = st + ' ' + name + '’s answer is ' + given + '. Is that sensible?';
         } else q.text = name + ' worked out ' + eqT + ' = ' + given + '. Estimate. Is that answer sensible?';
         opts = [{ t: 'Yes, it is close to the estimate', ok: right, tag: right ? null : 'no-estimate' }, { t: 'No, it is far from the estimate', ok: !right, tag: right ? 'no-estimate' : null }];
         q.fig = lv === 2 ? figModel(2, null, model, '👀 Show me the rounding') : null;
@@ -847,7 +847,8 @@
     if (type === 'carry-wrong-place') { p = addPair('ones', R); a = p.a; b = p.b; w = addSim(a, b, { jump: 0 }); return { op: '+', a: a, b: b, w: w, tag: type, marks: { carry: { h: '1' } } }; }
     if (type === 'left-align') { p = alignPair(2, R); a = p.a; b = p.b < 10 ? p.b + 30 : p.b; if (a + b > 999 || a + b * 10 > 9999) { a = 345; b = 52; } w = a + b * 10; return { op: '+', a: a, b: b, w: w, tag: type, marks: { shift: 1 } }; }
     if (type === 'smaller-from-larger') { p = subPair(pick(['ten', 'both', 'hundred'], R), R); return { op: '-', a: p.a, b: p.b, w: sfl(p.a, p.b), tag: type, marks: {} }; }
-    if (type === 'across-zero') { p = subPair('zero', R, 'h0o'); a = p.a; b = p.b; w = R() < 0.5 ? sfl(a, b) : a - b + 10; var m = subMarks(a, b); if (w !== sfl(a, b)) m.carry.t = '10'; else m = {}; return { op: '-', a: a, b: b, w: w, tag: type, marks: m }; }
+    if (type === 'across-zero') { for (var g = 0; g < 60; g++) { p = subPair('zero', R, 'h0o'); if (p.a - p.b >= 190) break; } a = p.a; b = p.b; w = a - b - 90; // broke the hundred twice: once for the ones, again for the tens
+      var m = { carry: { h: String(dig(a, 2) - 2), t: '10', o: String(dig(a, 0) + 10) }, cross: ['h', 't', 'o'] }; return { op: '-', a: a, b: b, w: w, tag: type, marks: m }; }
     if (type === 'carry-not-added-') { p = subPair('ten', R); a = p.a; b = p.b; w = subSim(a, b, { keep: [0] }); return { op: '-', a: a, b: b, w: w, tag: 'carry-not-added', marks: { carry: { o: String(dig(a, 0) + 10) }, cross: ['o'] } }; }
     var op = R() < 0.5 ? '+' : '-'; p = op === '+' ? addPair('two', R) : subPair(pick(['both', 'ten', 'hundred'], R), R);
     return { op: op, a: p.a, b: p.b, w: op === '-' ? p.a - p.b : p.a + p.b, tag: null, marks: op === '-' ? subMarks(p.a, p.b) : addMarks(p.a, p.b) };
@@ -891,13 +892,13 @@
       var est = op === '-' ? r100(a) - r100(b) : r100(a) + r100(b), spot = {
         'carry-not-added+': 'Look at the tens: the little 1 was written but never added.', 'carry-wrong-place': 'Look at the little 1: 10 ones make a ten, so it belongs above the tens, not the hundreds.',
         'left-align': 'Look at the lining up: ' + b + ' was written from the left, so its ones are not under the ones.', 'smaller-from-larger': 'Look at the ones: the top digit was too small, so the digits were turned round instead of breaking a ten.',
-        'across-zero': 'Look at the tens: there was a 0, and the break across it went wrong.', 'carry-not-added-': 'Look at the tens: a ten was broken into ones, but the tens digit was not made one less.' }[type];
+        'across-zero': 'Look at the hundreds: a hundred was broken twice. One break is enough: 1 hundred makes 10 tens, then 1 ten makes 10 ones, so the 0 becomes 9.', 'carry-not-added-': 'Look at the tens: a ten was broken into ones, but the tens digit was not made one less.' }[type];
       var rInk = Rt.base().concat(Rt.ansAll(r));
       if (op === '+') Object.keys(addMarks(a, b).carry).forEach(function (k) { rInk.push(Rt.carry(PK.indexOf(k))); });
       else Object.keys(subMarks(a, b).carry).forEach(function (k) { var p = PK.indexOf(k); rInk = rInk.concat(Rt.rewrite(p, subMarks(a, b).carry[k])); });
       return { title: 'Spot the mistake', steps: [
         { say: name + ' worked out ' + a + ' ' + opS(op) + ' ' + b + ' = ' + w + '. Is that right?', ink: [Tx(L.X(n - 1) - 30, 30, name + '’s work', 'small', 'start')].concat(wInk) },
-        { say: 'Estimate: about ' + r100(a) + ' ' + opS(op) + ' ' + r100(b) + ' = ' + est + '. ' + w + (Math.abs(w - est) > 100 ? ' is far from that. Something went wrong.' : ' is close, but let’s check each column.'), ink: [Tx(40, 300, 'about ' + est, 'lab', 'start')] },
+        { say: 'Estimate: about ' + r100(a) + ' ' + opS(op) + ' ' + r100(b) + ' = ' + est + '. ' + w + (Math.abs(w - est) > 100 ? ' is far from that. Something went wrong.' : ' is close, but let’s check each column.'), ink: [Tx(40, 300, 'about ' + fmt(est), 'lab', 'start')] },
         { say: spot, ink: [rect(L.X(Math.min(1, n - 1)) - 26, 72, 52, 200, 'ring', 'stroke:#C0392B'), Tx(40, 330, '✗', 'lab red', 'start')] },
         { say: 'Here it is done the right way, one column at a time.', ink: [Tx(Rt.X(n - 1) - 30, 30, 'the right way', 'small', 'start')].concat(rInk) },
         { say: 'So ' + a + ' ' + opS(op) + ' ' + b + ' = ' + r + ', not ' + w + '.', ink: [Rt.ring(len(r)), Tx(Rt.X(1), 316, '✓ ' + r, 'lab good')] }] };
@@ -934,6 +935,7 @@
         mk = { carry: {}, hi: PK[place] }; mk.carry[PK[place]] = '1'; var ansD = ''; for (var i = 0; i < place; i++) ansD = W.rows[i].w + ansD; mk.ans = ansD;
         for (i = 1; i < place; i++) if (W.rows[i - 1].cout) mk.carry[PK[i]] = '1';
         q.text = 'Look at the little 1 above the ' + PN[place] + '. What did the blocks do?';
+        if (place === 3) { mk = Object.assign({ ans: a + b, hi: 'th' }, addMarks(a, b)); q.text = 'Look at the 1 in the thousands place of the answer. What did the blocks do?'; }
         opts = [{ t: choice[keyC], ok: true }, { t: choice.note, tag: 'carry-not-added' }, { t: place === 1 ? choice.trade10 : choice.trade1, tag: 'carry-wrong-place' }, { t: place === 1 ? choice.break1 : choice.break10, tag: 'count-error' }];
         if (place < 3) { var h = dig(a, 2) + dig(b, 2), t = dig(a, 1) + dig(b, 1), o = dig(a, 0) + dig(b, 0); if (place === 1) { t += 1; o -= 10; } else { t += W.rows[0].cout - 10; h += 1; o = W.rows[0].w; } after = [h, t, o]; }
       } else {
@@ -961,7 +963,7 @@
           'across-zero': 'There were no tens to break. So a hundred was broken into 10 tens first, then one of those tens into 10 ones.',
           'count-error': op === '+' ? 'Adding puts blocks together, so we trade 10 small ones for 1 bigger one. A little 1 is a trade.' : 'Taking away needs more small blocks, so we break 1 bigger one into 10 small ones. Crossing out is a break.' }[tag] || '';
       };
-      q.explain = { steps: op === '+' ? ['A little 1 above the ' + PN[place] + ' is a new ' + PS[place] + '.', 'It came from trading 10 ' + PN[place - 1] + ' for 1 ' + PS[place] + '.'] : kind === 'zero' ? ['There were no tens to break.', 'So a hundred was broken into 10 tens, then a ten into 10 ones.', 'In the column: ' + dig(a, 2) + ' became ' + (dig(a, 2) - 1) + ', 0 became 9, and ' + dig(a, 0) + ' became ' + (dig(a, 0) + 10) + '.'] : ['Crossing out ' + dig(a, place) + ' and writing ' + (dig(a, place) - 1) + ' is breaking 1 ' + PS[place] + '.', 'The 10 new ' + PN[place - 1] + ' join the ' + dig(a, place - 1) + ': now there are ' + (dig(a, place - 1) + 10) + '.'],
+      q.explain = { steps: op === '+' ? [(place === 3 ? 'The 1 in the thousands place' : 'A little 1 above the ' + PN[place]) + ' is a new ' + PS[place] + '.', 'It came from trading 10 ' + PN[place - 1] + ' for 1 ' + PS[place] + '.'] : kind === 'zero' ? ['There were no tens to break.', 'So a hundred was broken into 10 tens, then a ten into 10 ones.', 'In the column: ' + dig(a, 2) + ' became ' + (dig(a, 2) - 1) + ', 0 became 9, and ' + dig(a, 0) + ' became ' + (dig(a, 0) + 10) + '.'] : ['Crossing out ' + dig(a, place) + ' and writing ' + (dig(a, place) - 1) + ' is breaking 1 ' + PS[place] + '.', 'The 10 new ' + PN[place - 1] + ' join the ' + dig(a, place - 1) + ': now there are ' + (dig(a, place - 1) + 10) + '.'],
         fig: { node: function () { return model ? stack(model()) : el(colHtml(a, b, op, mk)); } } };
       return q;
     },

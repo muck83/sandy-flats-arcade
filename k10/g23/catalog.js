@@ -275,7 +275,26 @@ window.G23_PRACTICE = [
   /* practice: me-length-stories (keep this line; add this module's skills directly above it) */
   /* practice: me-time (keep this line; add this module's skills directly above it) */
   /* practice: me-elapsed (keep this line; add this module's skills directly above it) */
+  { id: 'mon-value', module: 'me-money', file: 'value', order: 1, title: 'What is each coin worth?', blurb: 'A dime is smaller than a nickel, but worth more', grade: '2', icon: '🪙', ixl: 'G2 AA', claims: ['value'], tags: ['bigger-more', 'counts-pieces', 'mixes-units'] },
+  { id: 'mon-count', module: 'me-money', file: 'count', order: 2, title: 'Count the coins', blurb: 'Biggest first, then count on: 25, 50, 60, 65', grade: '2', icon: '🔢', ixl: 'G2 AA', claims: ['count'], tags: ['counts-pieces', 'bigger-more'] },
+  { id: 'mon-notes', module: 'me-money', file: 'notes', order: 3, title: 'Notes and coins', blurb: '5 riyals, 7 riyals, then the halalas', grade: '2', icon: '💵', ixl: 'G2 CC', claims: ['count'], tags: ['counts-pieces', 'mixes-units'] },
+  { id: 'mon-make', module: 'me-money', file: 'make', order: 4, title: 'Make an amount', blurb: 'Which coins make 40¢? Another way?', grade: '2', icon: '🧺', ixl: 'G2 AA', claims: ['make', 'flexible'], tags: ['bigger-more', 'mixes-units'] },
+  { id: 'mon-fewest', module: 'me-money', file: 'fewest', order: 5, title: 'The fewest coins', blurb: 'Start with the biggest coin that fits', grade: '2', icon: '🥇', ixl: 'G2 AA', claims: ['fewest'], tags: ['not-fewest'] },
+  { id: 'mon-change', module: 'me-money', file: 'change', order: 6, title: 'Make change', blurb: 'Count up from the price to what you paid', grade: '2', icon: '🔁', ixl: 'G2 BB', claims: ['change'], tags: ['adds-for-change'] },
+  { id: 'mon-write', module: 'me-money', file: 'write', order: 7, title: 'Write amounts', blurb: '1 riyal 5 halalas is 1.05 riyals; 45¢ is $0.45', grade: '2', icon: '✏️', ixl: 'G2 AA, G2 CC', claims: ['notation'], tags: ['mixes-units'] },
+  { id: 'mon-enough', module: 'me-money', file: 'enough', order: 8, title: 'Enough money?', blurb: 'Count the coins, then compare with the price', grade: '2', icon: '🛒', ixl: 'G2 AA', claims: ['apply'], tags: ['counts-pieces', 'bigger-more'] },
+  { id: 'mon-stories', module: 'me-money', file: 'stories', order: 9, title: 'Money stories', blurb: 'Prices at the souq, the canteen and the book fair', grade: '2', icon: '📖', ixl: 'G2 BB', claims: ['apply'], tags: ['adds-for-change'] },
+  { id: 'me-money', module: 'me-money', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 AA, G2 BB, G2 CC', claims: ['value', 'count', 'make', 'fewest', 'change', 'notation', 'apply', 'flexible'], tags: [] },
   /* practice: me-money (keep this line; add this module's skills directly above it) */
+  { id: 'fin-needs', module: 'me-financial', file: 'needs', order: 1, title: 'Need or want?', blurb: 'Water or a new toy: which do we need?', grade: '3', icon: '💧', ixl: 'G3 AAA', claims: ['needs', 'apply'], tags: ['needs-wants'] },
+  { id: 'fin-jar', module: 'me-financial', file: 'jar', order: 2, title: 'Fill the savings jar', blurb: '5 riyals a week for 4 weeks', grade: '3', icon: '🫙', ixl: 'G3 AAA', claims: ['save', 'flexible'], tags: ['count-error'] },
+  { id: 'fin-weeks', module: 'me-financial', file: 'weeks', order: 3, title: 'How many weeks to the goal?', blurb: 'Save 4 a week for a 24-riyal kite', grade: '3', icon: '🪁', ixl: 'G3 AAA', claims: ['save', 'apply'], tags: ['count-error', 'over-budget'] },
+  { id: 'fin-fits', module: 'me-financial', file: 'fits', order: 4, title: 'Will it fit the budget?', blurb: 'Add the prices, then compare', grade: '3', icon: '🛍️', ixl: 'G3 AAA', claims: ['budget', 'apply'], tags: ['over-budget', 'count-error'] },
+  { id: 'fin-left', module: 'me-financial', file: 'left', order: 5, title: 'Money left over', blurb: '20 riyals, spend 7: how much is left?', grade: '3', icon: '👛', ixl: 'G3 AAA', claims: ['budget', 'flexible'], tags: ['over-budget', 'count-error'] },
+  { id: 'fin-first', module: 'me-financial', file: 'first', order: 6, title: 'Save first or spend first?', blurb: 'Who saves more after 4 weeks?', grade: '3', icon: '⚖️', ixl: 'G3 AAA', claims: ['plan'], tags: ['spend-first', 'count-error'] },
+  { id: 'fin-bank', module: 'me-financial', file: 'bank', order: 7, title: 'Deposits and withdrawals', blurb: '30 in the bank, put in 15', grade: '3', icon: '🏦', ixl: 'G3 AAA', claims: ['bank'], tags: ['count-error'] },
+  { id: 'fin-borrow', module: 'me-financial', file: 'borrow', order: 8, title: 'Borrowing and the bank', blurb: 'Borrowed money is paid back', grade: '3', icon: '🤝', ixl: 'G3 AAA', claims: ['bank', 'apply'], tags: ['borrow-keep', 'bank-same'] },
+  { id: 'me-financial', module: 'me-financial', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '3', icon: '🎯', ixl: 'G3 AAA', claims: ['needs', 'save', 'budget', 'plan', 'bank', 'apply', 'flexible'], tags: [] },
   /* practice: me-financial (keep this line; add this module's skills directly above it) */
   /* practice: da-graphs (keep this line; add this module's skills directly above it) */
   /* practice: da-lineplots (keep this line; add this module's skills directly above it) */

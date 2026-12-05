@@ -326,7 +326,7 @@
       ink = []; for (var r = 0; r < k; r++) ink.push({ t: 'rect', x: 198, y: 136 + r * 26, width: 204, height: 28, rx: 12, cls: 'ring' });
       steps.push({ say: 'Ring each 10 ones. Each ring is a new ten.', ink: ink });
       steps.push({ say: O + ' ones make ' + tn(k) + ' and ' + on(O % 10) + '. So the ones make ' + (k === 1 ? '1 new ten' : k + ' new tens') + '.', ink: [fin(k === 1 ? '1 new ten' : k + ' new tens', 316)] });
-    } else steps.push({ say: 'So there are ' + O + ' ones altogether. That is more than 9, so they will make a new ten.', ink: [fin(on(O), 316)] });
+    } else steps.push({ say: 'So there are ' + O + ' ones altogether. That is more than 9, so they will make a new ten.', ink: [fin(on(O) + ' = ' + tn(k) + ' and ' + on(O % 10), 316)] });
     return { title: e.kind === 'ones-count' ? 'All the ones together' : 'New tens from the ones', steps: steps };
   }
   function onesAudit(q) {

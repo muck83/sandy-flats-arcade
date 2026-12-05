@@ -159,7 +159,7 @@
       { t: function (n, m, x, y) { return 'The Boulevard had ' + x + ' visitors on Sunday and ' + y + ' on Monday. How many more visitors came on Sunday?'; }, nm: function () { return ['Sunday', 'Monday']; } },
       { t: function (n, m, x, y) { return 'The red team collected ' + x + ' bottle caps. The blue team collected ' + y + '. How many fewer caps did the blue team collect?'; }, nm: function () { return ['Red', 'Blue']; } },
       { t: function (n, m, x, y) { return 'A Metro train carried ' + x + ' people. A bus carried ' + y + '. How many more people did the train carry?'; }, nm: function () { return ['Train', 'Bus']; } },
-      { t: function (n, m, x, y) { return 'A souq stall sold ' + x + ' boxes of dates and ' + y + ' boxes of ma\'amoul. How many more boxes of dates did it sell?'; }, nm: function () { return ['Dates', 'Ma\'amoul']; } },
+      { t: function (n, m, x, y) { return 'A souq stall sold ' + x + ' boxes of dates and ' + y + ' boxes of ma\'amoul. How many more boxes of dates did it sell?'; }, nm: function () { return ['Dates', 'Sweets']; } },
       { w: 1, t: function (n, m, x, y) { return 'A museum in Paris had ' + x + ' visitors on Saturday and ' + y + ' on Tuesday. How many fewer visitors came on Tuesday?'; }, nm: function () { return ['Sat', 'Tue']; } },
       { w: 1, t: function (n, m, x, y) { return 'Amara sold ' + x + ' mangoes at a market in Nairobi. Kofi sold ' + y + '. How many more mangoes did Amara sell?'; }, nm: function () { return ['Amara', 'Kofi']; } }
     ],
@@ -272,9 +272,11 @@
     var box = document.createElement('div'); box.className = 'ass-fig'; box.style.cssText = 'width:100%;max-width:560px;margin:0 auto';
     if (m.cap) box.appendChild(capP(m.cap));
     if (m.table) box.appendChild(tableNode(m.table));
-    if (m.bar) { var d = document.createElement('div'); d.innerHTML = window.G23Fig && G23Fig.bar ? G23Fig.bar(m.bar, m.names ? { names: m.names } : {}) : ''; if (m.table) d.style.marginTop = '8px'; box.appendChild(d); }
+    if (m.bar) { var d = document.createElement('div'); d.innerHTML = window.G23Fig && G23Fig.bar ? G23Fig.bar(m.bar, m.names ? { names: m.names.map(shortName) } : {}) : ''; if (m.table) d.style.marginTop = '8px'; box.appendChild(d); }
     return box;
   }
+  // bar names fit a 76 px label: days as three letters, other names to their first word
+  function shortName(n) { n = String(n); if (/day$/.test(n)) return n.slice(0, 3); var w = n.split(' ')[0]; return w.length > 7 ? w.slice(0, 6) + '.' : w; }
   function shown(m) { return { model: 'shown', m: m, node: function () { return barNode(m); } }; }
   function hidden(m) {
     return { model: 'reveal', m: m, reveal: true, node: function () {
@@ -563,7 +565,8 @@
         var eq = storyEq(type, s.x, s.y), other = TYPES[type].op === '+' ? ['take-res', 'change-take', 'cmp-diff', 'change-add'] : ['add-res', 'start-take', 'cmp-more'];
         other = shuffle(other.filter(function (t) { return t !== type; }), R).slice(0, 2);
         q.text = 'Which story fits this equation?'; q.say = 'Which story fits ' + sayOf(eq) + '?'; q.eq0 = eq; q.eq = eq.split(' ');
-        opts = [{ t: shortStory(type, s.x, s.y, s.names ? s.names : null), ok: true, st: type }].concat(other.map(function (t, i) { return { t: shortStory(t, s.x, s.y, null), tag: i === 0 ? WRONG_OP[type] : 'model-place', st: t }; }));
+        var pp = two(R);
+        opts = [{ t: shortStory(type, s.x, s.y, pp), ok: true, st: type }].concat(other.map(function (t, i) { return { t: shortStory(t, s.x, s.y, pp), tag: i === 0 ? WRONG_OP[type] : 'model-place', st: t }; }));
         q.fig = null;
       } else {
         q.text = s.text + ' Which equation fits the story?'; q.say = sayOf(q.text);
