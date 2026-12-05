@@ -19,6 +19,11 @@ EXTRACT = r"""
 const fs = require('fs'); const lines = new Set();
 global.window = global; global.G23 = { S: (c, s) => { const t = s ? c + '¦' + s : c; lines.add(s || c); return t; }, module: () => {} };
 const src = fs.readFileSync(process.argv[1], 'utf8');
+// shared helper files (g23/modules/_*.js) load first, as on the pages (only the module's own source is scanned for S('...')
+// literals below, so keep literal narrated lines in the modules, not in the shared files)
+const dir = require('path').dirname(process.argv[1]);
+const common = fs.readdirSync(dir).filter((f) => f[0] === '_' && f.endsWith('.js')).sort().map((f) => fs.readFileSync(require('path').join(dir, f), 'utf8'));
+common.forEach((c) => eval(c));
 eval(src);
 // lines inside functions (feedback for a particular mistake) only run when a student makes that mistake, so also read
 // every S('literal') or S('caption', 'spoken') written out in the source

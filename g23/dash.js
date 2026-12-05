@@ -575,6 +575,6 @@
   var left = BUILT.length;
   function ready() { loadWarmups(); window.addEventListener('hashchange', go); go(); }
   if (!left) ready();
-  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205b'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
+  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205c'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
   window.G23Dash = { go: go, evid: evid, cellOf: cellOf, recommendations: recommendations };
 })();

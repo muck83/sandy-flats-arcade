@@ -51,6 +51,9 @@ const id = process.argv[2] || 'pv-bundle';
 let def = null;
 global.window = global;
 global.G23 = { S: (c, s) => (s ? c + '¦' + s : c), module: (d) => { def = d; } };
+if (id[0] === '_') { console.log(id + ': shared helpers for modules, not a module (skipped)'); process.exit(0); }
+// shared helper files (g23/modules/_*.js) load before any module, as the pages load them before the modules
+fs.readdirSync(path.join(__dirname, '..', 'modules')).filter((f) => f[0] === '_' && f.endsWith('.js')).sort().forEach((f) => eval(fs.readFileSync(path.join(__dirname, '..', 'modules', f), 'utf8')));
 eval(fs.readFileSync(path.join(__dirname, '..', 'modules', id + '.js'), 'utf8'));
 if (!def) { console.error('module did not register'); process.exit(1); }
 
