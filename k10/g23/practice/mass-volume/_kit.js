@@ -43,22 +43,24 @@
   function scaleH(v, c, icon, small) {
     var s = G23Fig.scale(v, c.max, c.tick, c.label, small ? null : icon);
     if (c.g) s = s.replace('kilograms (kg)', 'grams (g)');
-    return s.replace('class="fig-scale"', 'class="fig-scale" style="width:' + (small ? 'min(220px,56vw)' : 'min(300px,70vw)') + '"');
+    return s.replace('class="fig-scale"', 'class="fig-scale" style="width:' + (small ? (phone() ? '180px' : '220px') : 'min(300px,70vw)') + '"');
   }
   function jugH(l, c, small) {
-    var h = small ? 150 : phone() ? 190 : 230;
-    return '<div style="display:inline-block;padding:2px 28px 2px 2px">' + G23Fig.jug(l, c.max, c.tick, c.label).replace('<div class="jug-wrap">', '<div class="jug-wrap" style="height:' + h + 'px;width:130px">') + '</div>';
+    var h = small ? (phone() ? 120 : 150) : phone() ? 190 : 230;
+    return '<div style="display:inline-block;padding:12px 28px 2px 2px">' + G23Fig.jug(l, c.max, c.tick, c.label).replace('<div class="jug-wrap">', '<div class="jug-wrap" style="height:' + h + 'px;width:130px">').replace('<div class="jug-body">', '<div class="jug-body" style="overflow:visible">').replace('class="jug-water" style="', 'class="jug-water" style="border-radius:0 0 14px 14px;') + '</div>';
   }
   // a still balance (no readout: the picture never says which side is heavier); masses drawn as 3 / 1, or 2 / 2 when level
-  function balNode(left, right, weights) {
+  function balNode(left, right, weights, small) {
     var B = G23Tools.balance({ still: true, left: left, right: right || null, start: weights || [], weights: [1, 2, 5] }), r = B.node.querySelector('.bal-read');
     if (r) r.parentNode.removeChild(r);
-    B.node.style.padding = '6px';
+    B.node.style.padding = '4px';
+    var z = small ? (phone() ? 0.6 : 0.8) : phone() ? 0.85 : 1;
+    if (z < 1) B.node.style.zoom = z;
     return B.node;
   }
   function wtH(w) { return '<span class="bal-w w' + w + '" style="display:inline-block;margin:2px">' + w + ' kg</span>'; }
   function cardsH(cards) { // [{ ico, n, t, big }]
-    return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">' + cards.map(function (c) { return '<div style="background:var(--paper,#fff);border:2px solid var(--line,#D5DCE4);border-radius:14px;padding:6px 10px;min-width:120px"><div style="font-size:' + (c.big ? 30 : 22) + 'px;line-height:1.2;letter-spacing:1px">' + c.ico + '</div><div style="font-weight:800;font-size:17px">' + c.t + '</div></div>'; }).join('') + '</div>';
+    return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">' + cards.map(function (c) { return '<div style="background:var(--paper,#fff);border:2px solid var(--line,#D5DCE4);border-radius:14px;padding:' + (phone() ? '3px 6px' : '6px 10px') + ';min-width:' + (phone() ? 90 : 120) + 'px"><div style="font-size:' + (c.big ? 30 : 22) * (phone() ? 0.8 : 1) + 'px;line-height:1.2;letter-spacing:1px">' + c.ico + '</div><div style="font-weight:800;font-size:17px">' + c.t + '</div></div>'; }).join('') + '</div>';
   }
   function rep(s, n) { var o = ''; for (var i = 0; i < n; i++) o += s; return o; }
 
@@ -122,9 +124,9 @@
     q.text = lv === 3 ? (mode === 'level' ? 'A ' + big[0] + ' and a ' + small[0] + ' are on a balance. The beam is level. Which is heavier?' : 'On a balance, the pan with the ' + light[0] + ' goes up and the pan with the ' + heavy[0] + ' goes down. Which is heavier?') : 'Look at the balance. Which is heavier?';
     var opts = [{ t: 'The ' + big[0], ok: heavy === big, tag: 'bigger-heavier' }, { t: 'The ' + small[0], ok: heavy === small, tag: 'balance-direction' }, { t: 'They weigh the same', ok: mode === 'level', tag: 'balance-direction' }];
     var det2 = choiceQ(q, opts, R, true);
-    var pic = function () { return balNode(L, Rt); }, rule = keyH('On a balance, the lower side is heavier. Level means the same.');
+    var pic = function () { return balNode(L, Rt); }, rule = keyH('On a balance, the lower side is heavier. Level means the same.'), spic = function () { return balNode(L, Rt, null, true); };
     if (lv <= 2) q.fig = figOf(q.model, pic, rule, 'How do I read a balance?');
-    q.explain = { steps: mode === 'level' ? ['The beam is level.', 'Level means both sides have the same mass.', 'They weigh the same, even though one is bigger.'] : ['The side with the ' + heavy[0] + ' goes down.', 'The lower side is heavier.', 'So the ' + heavy[0] + ' is heavier' + (heavy === small ? ', even though it is smaller.' : '.')], fig: figOf('shown', pic, rule) };
+    q.explain = { steps: mode === 'level' ? ['The beam is level.', 'Level means both sides have the same mass.', 'They weigh the same, even though one is bigger.'] : ['The side with the ' + heavy[0] + ' goes down.', 'The lower side is heavier.', 'So the ' + heavy[0] + ' is heavier' + (heavy === small ? ', even though it is smaller.' : '.')], fig: figOf('none', spic) };
     return finish(q, det2, {
       'bigger-heavier': mode === 'level' ? 'The beam is level, so they weigh the same. Being bigger does not make something heavier.' : 'Bigger is not always heavier. The ' + heavy[0] + ' side went down, so the ' + heavy[0] + ' is heavier.',
       'balance-direction': mode === 'level' ? 'When the beam is level, both sides weigh the same.' : 'The heavier side goes down, like a seesaw. The ' + heavy[0] + ' side is lower.',
@@ -145,8 +147,8 @@
 
   /* ================= WEIGHTS: measure with kilogram weights (level beam = same mass) ================= */
   var LOADS = [['sack of rice', '🍚'], ['box of dates', '🌴'], ['watermelon', '🍉'], ['bag of oranges', '🍊'], ['pumpkin', '🎃'], ['suitcase', '🧳'], ['box of books', '📚'], ['basket of mangoes', '🧺']];
-  function split(v, R) { // a random set of 1, 2 and 5 kg weights making v, 2-5 pieces, biggest first
-    for (var g = 0; g < 200; g++) { var left = v, out = []; while (left > 0 && out.length < 5) { var ok = [5, 2, 1].filter(function (w) { return w <= left; }), w = R() < 0.6 ? ok[0] : pick(ok, R); out.push(w); left -= w; } if (left === 0 && out.length >= 2 && out.length !== v && Math.abs(out.length - v) > 1) return out.sort(function (a, b) { return b - a; }); }
+  function split(v, R) { // a random set of 1, 2 and 5 kg weights making v, 2-4 pieces, biggest first
+    for (var g = 0; g < 200; g++) { var left = v, out = []; while (left > 0 && out.length < 4) { var ok = [5, 2, 1].filter(function (w) { return w <= left; }), w = R() < 0.6 ? ok[0] : pick(ok, R); out.push(w); left -= w; } if (left === 0 && out.length >= 2 && out.length !== v && Math.abs(out.length - v) > 1) return out.sort(function (a, b) { return b - a; }); }
     return null;
   }
   function fewest(v) { var out = []; [5, 2, 1].forEach(function (w) { while (v >= w) { out.push(w); v -= w; } }); return out; }
@@ -161,10 +163,10 @@
       if (sums[2] === sums[1] || sums[2] < 1) { sums[2] = v - cs.tick; tags[2] = 'slip'; }
       q.kind = 'weights-twoways'; q.claim = 'twoways'; q.v = v; q.cs = cs; q.ld = ld; q.key = 'wt-' + v + '-' + cs.max + cs.tick;
       q.text = 'The ' + ld[0] + ' is on the scale. Which weights would balance it?';
-      q.fig = { node: function () { return box([scaleH(v, cs, ld[1])]); } };
+      q.fig = { node: function () { return box([scaleH(v, cs, ld[1], phone())]); } };
       var opts = sums.map(function (s, i) { var ws = fewest(s); return { t: ws.map(function (w) { return w + ' kg'; }).join(', '), h: ws.map(wtH).join(''), ok: i === 0, tag: tags[i] }; });
       var det = choiceQ(q, opts, R);
-      q.explain = { steps: ['Each small mark on this scale is ' + cs.tick + ' kg.', 'The needle points to ' + v + ' kg.', 'Weights that make ' + v + ' kg: ' + fewest(v).join(' + ') + ' = ' + v + '.'], fig: { node: function () { return box([scaleH(v, cs, ld[1], true), keyH('Each small mark is ' + cs.tick + ' kg.')]); } } };
+      q.explain = { steps: ['Each small mark on this scale is ' + cs.tick + ' kg.', 'The needle points to ' + v + ' kg.', 'Weights that make ' + v + ' kg: ' + fewest(v).join(' + ') + ' = ' + v + '.'], fig: { node: function () { return box([scaleH(v, cs, ld[1], true)]); } } };
       return finish(q, det, {
         'scale-reading': 'Each small mark is worth ' + cs.tick + ' kg, not 1. Count by ' + cs.tick + 's to the needle: ' + v + ' kg.',
         'slip': 'So close! Read the needle again: it points to ' + v + ' kg. The weights must add up to that.',
@@ -172,13 +174,13 @@
       });
     }
     if (lv === 4) { // not level: heavier or lighter than the weights?
-      var ws0 = split(ri(4, 12, R), R), tot = ws0.reduce(function (s, w) { return s + w; }, 0), down = R() < 0.5;
+      var ws0 = fewest(ri(4, 12, R)), tot = ws0.reduce(function (s, w) { return s + w; }, 0), down = R() < 0.5;
       q.kind = 'weights-tilt'; q.tot = tot; q.down = down; q.ld = ld; q.key = 'wtl-' + tot + down + ld[0];
       q.text = 'The ' + ld[0] + ' side is ' + (down ? 'lower' : 'higher') + '. The weights add up to ' + tot + ' kg. What could the ' + ld[0] + ' weigh?';
-      var pic = function () { return balNode({ name: ld[0], icon: ld[1], kg: down ? tot + 2 : tot - 2 }, null, ws0); };
+      var pic = function (sm) { return balNode({ name: ld[0], icon: ld[1], kg: down ? tot + 2 : tot - 2 }, null, ws0, sm === true); };
       q.fig = { node: function () { return box([pic]); } };
       var det3 = choiceQ(q, [{ t: 'More than ' + tot + ' kg', ok: down, tag: 'balance-direction' }, { t: 'Less than ' + tot + ' kg', ok: !down, tag: 'balance-direction' }, { t: 'Exactly ' + tot + ' kg', tag: 'balance-direction' }], R, true);
-      q.explain = { steps: ['The weights are ' + ws0.join(' + ') + ' = ' + tot + ' kg.', 'The ' + ld[0] + ' side is ' + (down ? 'lower, so it is heavier.' : 'higher, so it is lighter.'), 'So it weighs ' + (down ? 'more' : 'less') + ' than ' + tot + ' kg.'], fig: { node: function () { return box([pic, keyH('The lower side is heavier.')]); } } };
+      q.explain = { steps: ['The weights are ' + ws0.join(' + ') + ' = ' + tot + ' kg.', 'The ' + ld[0] + ' side is ' + (down ? 'lower, so it is heavier.' : 'higher, so it is lighter.'), 'So it weighs ' + (down ? 'more' : 'less') + ' than ' + tot + ' kg.'], fig: { node: function () { return box([pic(true)]); } } };
       return finish(q, det3, {
         'balance-direction': 'The heavier side goes down. The ' + ld[0] + ' side is ' + (down ? 'lower, so it weighs more than ' : 'higher, so it weighs less than ') + tot + ' kg. Exactly ' + tot + ' kg would make the beam level.',
         'count-error': 'Look at which side is lower. That side is heavier.'
@@ -190,7 +192,7 @@
     q.text = lv === 3 ? 'The ' + ld[0] + ' balances ' + wList(ws) + '. How many kilograms does the ' + ld[0] + ' weigh?' : 'The beam is level. How many kilograms does the ' + ld[0] + ' weigh?';
     var pic2 = function () { return balNode({ name: ld[0], icon: ld[1], kg: v2 }, null, ws); }, how = keyH('Level means the same on both sides. Add the weights: ' + ws.join(' kg + ') + ' kg.');
     if (lv <= 2) q.fig = figOf(q.model, pic2, how, 'Show me how');
-    q.explain = { steps: ['The beam is level, so both sides weigh the same.', 'Add the weights: ' + ws.join(' + ') + ' = ' + v2 + '.', 'The ' + ld[0] + ' weighs ' + v2 + ' kg.'], fig: figOf('shown', pic2, keyH(ws.join(' + ') + ' = ' + v2 + ' kg')) };
+    q.explain = { steps: ['The beam is level, so both sides weigh the same.', 'Add the weights: ' + ws.join(' + ') + ' = ' + v2 + '.', 'The ' + ld[0] + ' weighs ' + v2 + ' kg.'], fig: { node: function () { return box([balNode({ name: ld[0], icon: ld[1], kg: v2 }, null, ws, true)]); } } };
     return finish(q, function (x) {
       if (x === ws.length) return 'counts-weights';
       if (Math.abs(x - v2) === 1) return 'slip';
@@ -309,7 +311,7 @@
     var pic = function () { return jug ? jugH(v, c) : scaleH(v, c, it[1]); }, small = function () { return jug ? jugH(v, c, true) : scaleH(v, c, it[1], true); };
     q.fig = figOf(q.model, pic, keyH(keyText(c, jug)), 'What is each mark worth?');
     var lo = Math.floor(v / c.label) * c.label, run = []; for (var x = lo + c.tick; x <= v; x += c.tick) run.push(x);
-    q.explain = { steps: ['The numbers go ' + [0, c.label, 2 * c.label].join(', ') + (2 * c.label < c.max ? ' and on' : '') + '.', keyText(c, jug), lo === v ? 'The ' + (jug ? 'water' : 'needle') + ' is right on ' + v + '.' : 'From ' + lo + ', count on by ' + c.tick + 's: ' + run.join(', ') + '.', 'It shows ' + v + ' ' + u + '.'], fig: figOf('shown', small, keyH(keyText(c, jug))) };
+    q.explain = { steps: [keyText(c, jug), lo === v ? 'The ' + (jug ? 'water' : 'needle') + ' is right on ' + v + '.' : 'From ' + lo + ', count on by ' + c.tick + 's: ' + run.join(', ') + '.', 'It shows ' + v + ' ' + u + '.'], fig: figOf('none', small) };
     var det = detectScale(v, c.tick, c.label);
     return finish(q, det, {
       'scale-reading': c.tick > 1 ? 'Each small mark is worth ' + c.tick + ' ' + u + ', not 1. Count by ' + c.tick + 's to the ' + (jug ? 'top of the water.' : 'needle.') : 'Only some marks have numbers. Each small mark is 1 ' + u + ', so count on by 1s from the last number.',
@@ -449,7 +451,7 @@
   function T(x, y, s, cls, style) { var o = { t: 'text', x: x, y: y, 'text-anchor': 'middle', cls: cls || 'lab', txt: String(s) }; if (style) o.style = style; return o; }
   function L(x1, y1, x2, y2, cls) { var o = { t: 'line', x1: Math.round(x1 * 10) / 10, y1: Math.round(y1 * 10) / 10, x2: Math.round(x2 * 10) / 10, y2: Math.round(y2 * 10) / 10 }; if (cls) o.cls = cls; return o; }
   function title(s) { return T(300, 40, s, s.length <= 18 ? 'big' : 'lab'); }
-  function final(s, y) { return T(300, y || 322, s, s.length <= 20 ? 'big good' : 'lab good'); }
+  function final(s, y) { var bg = s.length <= 20; return T(300, bg && y > 320 ? 320 : y || 320, s, bg ? 'big good' : 'lab good'); }
   function cross(x, y, w) { return [L(x - w, y - 12, x + w, y + 4, 'cross')]; }
   // a balance: tilt -1 left side down, 0 level, 1 right side down; labels under the pans
   function balInk(lt, rt, tilt) {
@@ -502,9 +504,9 @@
       return { title: 'Balance with weights', steps: [
         { say: 'The ' + ld2[0] + ' balances ' + wList(w2) + '.', ink: B2.ink },
         { say: 'The beam is level, so both sides weigh the same.', ink: [T(300, 60, 'level = the same', 'lab good')] },
-        { say: nm + ' counts ' + w2.length + ' weights and says ' + w2.length + ' kg. That counts the weights, not what they weigh.', ink: [T(300, 330, nm + ': ' + w2.length + ' kg?', 'small red')].concat(cross(300, 330, 80)) },
+        { say: nm + ' counts ' + w2.length + ' weights and says ' + w2.length + ' kg. That counts the weights, not what they weigh.', ink: [T(130, 330, nm + ': ' + w2.length + ' kg?', 'small red')].concat(cross(130, 330, 70)) },
         { say: 'Add what they weigh: ' + w2.join(' + ') + ' = ' + v2 + '.', ink: [T(300, 100, w2.join(' + ') + ' = ' + v2, 'lab')] },
-        { say: 'The ' + ld2[0] + ' weighs ' + v2 + ' kg.', ink: [final(v2 + ' kg', 296)] }] };
+        { say: 'The ' + ld2[0] + ' weighs ' + v2 + ' kg.', ink: [T(470, 318, v2 + ' kg', 'big good')] }] };
     },
     fair: function (q, R) {
       if (q.kind === 'fair-same') {
@@ -588,7 +590,7 @@
       { say: 'First, find what each small mark is worth. ' + keyText(c, jug), ink: S.key }];
     if (c.tick > 1 && v / c.tick !== v) steps.push({ say: nm + ' counts ' + v / c.tick + ' marks and says ' + v / c.tick + ' ' + u + '. But each mark is ' + c.tick + ', not 1.', ink: [T(jug ? 470 : 470, jug ? 40 : 330, nm + ': ' + v / c.tick + '?', 'small red')].concat(cross(470, jug ? 40 : 330, 60)) });
     steps.push({ say: lo === v ? 'It is right on ' + v + '.' : 'Start at ' + lo + ' and count on by ' + c.tick + 's: ' + S.run.join(', ') + '.', ink: S.count.length ? S.count : [{ t: 'circle', cx: 300, cy: 262, r: 16, cls: 'ring' }] });
-    steps.push({ say: 'It shows ' + v + ' ' + (u === 'L' ? 'litres' : u === 'g' ? 'grams' : 'kilograms') + '.', ink: [jug ? T(110, 290, v + ' ' + u, 'big good') : final(v + ' ' + u, 330)] });
+    steps.push({ say: 'It shows ' + v + ' ' + (u === 'L' ? 'litres' : u === 'g' ? 'grams' : 'kilograms') + '.', ink: [jug ? T(110, 290, v + ' ' + u, 'big good') : final(v + ' ' + u, 320)] });
     return { title: jug ? 'Reading a jug' : 'Reading a scale', steps: steps };
   }
   boards.jug = boards.scale1 = boards.scale2 = readBoard;

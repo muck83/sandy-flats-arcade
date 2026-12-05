@@ -66,7 +66,7 @@
     if (tag === 'whole-not-one') return 'When every part is there, it is 1 whole.' + (c.d ? ' ' + fs(c.d, c.d) + ' = 1.' : '');
     if (tag === 'n-over-n') return c.w ? fs(c.w, c.w) + ' is 1 whole cut into ' + c.w + ' parts. ' + fs(c.w, 1) + ' is ' + c.w + ' wholes.' : 'A number over itself is 1 whole. A number over 1 is that many wholes.';
     if (tag === 'count-ticks') return 'Count the spaces from 0, not the marks.' + (c.D ? ' Each space is 1 ' + unit(c.D) + '.' : '');
-    if (tag === 'slip') return 'So close! Count the parts again, one at a time.';
+    if (tag === 'slip') return 'Nearly there. Count the parts again, one at a time.';
     return '';
   }
   function tipFn(q, c) { q.tip = function (tag) { return tipText(tag, c); }; }
@@ -77,7 +77,7 @@
   function FL(o) { return typeof window !== 'undefined' && window.G23Fig && G23Fig.fline ? G23Fig.fline(o) : ''; }
   function S(x) { return typeof x === 'function' ? x() : x || ''; }
   function tight(h, pad) { return h.replace(/<div class="(frx-fig|fl-fig)/, '<div style="padding:' + (pad == null ? 6 : pad) + 'px;gap:3px" class="$1'); }
-  function bare(h) { return h.replace(/<div class="fl-fig"/, '<div style="border:0;padding:0;background:none;gap:0" class="fl-fig"'); }
+  function bare(h) { return h.replace(/<div class="fl-fig"/, '<div style="border:0;padding:0;background:none;gap:0;width:100%" class="fl-fig"'); }
   // stacked strips: rows [shaded, parts], the first one fixed (the red guide line marks where its shading ends)
   function stripsH(rows, o) { o = o || {}; return function () { return tight(FR({ stack: rows.map(function (r, i) { return { parts: r[1], shaded: r[0], lock: i === 0 }; }), guide: o.guide !== false, partLabels: o.labels !== false, width: o.width || 480 }), o.pad); }; }
   // number lines lined up (the same length, 0 to 1): each { d, pt: [num, den] | null, lab }
@@ -85,7 +85,7 @@
     o = o || {};
     return function () {
       var w = o.width || 760, h = list.map(function (L) { return bare(FL({ max: 1, parts: L.d, points: L.pt ? [{ num: L.pt[0], den: L.pt[1], label: L.lab || '' }] : [], labels: L.labels || 'wholes', width: w })); }).join('');
-      return '<div class="fl-fig" style="padding:6px 8px;gap:0">' + h + '</div>';
+      return '<div class="fl-fig" style="padding:6px 8px;gap:0;width:100%;box-sizing:border-box">' + h + '</div>';
     };
   }
   // shapes side by side (wholes): count circles, each cut into d parts, all shaded
@@ -213,10 +213,10 @@
   function lineBoard(a, b, o) {
     o = o || {};
     var n = a[0], d = a[1], N = b[0], D = b[1], X = 90, W = 420, px = X + W * n / d, steps = [];
-    steps.push({ say: o.open || 'Let’s name ' + fs(n, d) + ' in ' + units(D) + ' on a number line. The top line is cut into ' + units(d) + '.', ink: flat([[T(300, 34, o.title || fs(n, d) + ' = ?/' + D, 'lab')], nline(X, 104, W, d), [dot(px, 104)], F(px, 62, n, d, 'small')]).filter(function (s) { return !(s.t === 'text' && s.txt === '0' && s.y > 130) && !(s.t === 'text' && s.txt === '1' && s.y > 130); }) });
+    steps.push({ say: o.open || 'Let’s name ' + fs(n, d) + ' in ' + units(D) + ' on a number line. The top line is cut into ' + units(d) + '.', ink: flat([[T(300, 34, o.title || fs(n, d) + ' = ?/' + D, 'lab')], nline(X, 104, W, d), [dot(px, 104)], F(px, 58, n, d, 'small')]).filter(function (s) { return !(s.t === 'text' && s.txt === '0' && s.y > 130) && !(s.t === 'text' && s.txt === '1' && s.y > 130); }) });
     steps.push({ say: 'Draw a line the same length, cut into ' + units(D) + '.', ink: nline(X, 214, W, D) });
     steps.push({ say: 'The point stays in the same place. Drop it straight down.', ink: [guide(px, 116, 204), dot(px, 214, true)] });
-    steps.push({ say: 'Count the spaces from 0, not the marks: ' + counting(N) + '. That is ' + nw(N, D) + '.', ink: hops(X, 214, W, D, N).concat(F(Math.min(px + 46, 560), 236, N, D, 'small good')) });
+    steps.push({ say: 'Count the spaces from 0, not the marks: ' + counting(N) + '. That is ' + nw(N, D) + '.', ink: hops(X, 214, W, D, N).concat(F(Math.min(px + 46, 560), 250, N, D, 'small good')) });
     steps.push({ say: o.end || 'One point, two names: ' + fs(n, d) + ' = ' + fs(N, D) + '.', ink: [finRing(), fin(fs(n, d) + ' = ' + fs(N, D))] });
     return steps;
   }
@@ -339,7 +339,7 @@
     } else {
       dialQ(q, N, detMiss(N, n + D - d, n));
       q.eq = [fr(n, d), '=', fr('?', D)];
-      if (form === 'story') { var nm = pick(NAMES, R), si = ri(0, STRIP_STORY.length - 1, R); q.text = STRIP_STORY[si](n, d, D, nm); q.kind = 'strips-story'; q.key += '-' + si; setFig(q, null, null, '', stripsH([[n, d], [N, D]])); }
+      if (form === 'story') { var nm = pick(NAMES, R), si = ri(0, p.type === 'up' ? STRIP_STORY.length - 1 : STRIP_STORY.length - 2, R); q.text = STRIP_STORY[si](n, d, D, nm); q.kind = 'strips-story'; q.key += '-' + si; setFig(q, null, null, '', stripsH([[n, d], [N, D]])); }
       else {
         q.text = lv === 1 ? 'The top strip shows ' + fs(n, d) + '. How many ' + units(D) + ' reach the red line?' : 'How many ' + units(D) + ' make ' + fs(n, d) + '?';
         setFig(q, null, stripsH([[n, d], [0, D]]), 'Show the strips', stripsH([[n, d], [N, D]]));
@@ -673,7 +673,7 @@
       q.picChoices = true; q.figIsQuestion = true;
       q.explain = { steps: ['Find ' + fs(n, d) + ' on the strip in ' + units(D) + ': ' + nw(N, D) + '.', 'Count ' + N + ' spaces from 0 on the line.', 'That point is ' + fs(n, d) + ' = ' + fs(N, D) + '.'] };
       tipFn(q, { a: a, b: b, D: D });
-      setFig(q, stripsH([a], { guide: false }), stripsH([a, [0, D]]), 'Show the strip in ' + units(D), linesH([{ d: d, pt: a }, { d: D, pt: b }]));
+      setFig(q, lv === 2 ? stripsH([a], { guide: false }) : null, stripsH([a, [0, D]]), 'Show the strip in ' + units(D), linesH([{ d: d, pt: a }, { d: D, pt: b }]));
     } else if (form === 'list') {
       var L, b0, g = 0; do { b0 = pick(FRACS, R); L = lists(b0, R); g++; } while (!L && g < 50);
       q = base('twoways', 'list', lv, 'two-list-' + txt(L.ok)); q.base = b0; q.list = L.ok;

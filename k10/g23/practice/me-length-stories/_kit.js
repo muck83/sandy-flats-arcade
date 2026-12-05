@@ -156,7 +156,7 @@
     ticks.forEach(function (v) { s += '<line x1="' + X(v) + '" y1="' + (o.ruler ? y - 12 : y - 8) + '" x2="' + X(v) + '" y2="' + (o.ruler ? y + 2 : y + 8) + '" stroke="#1F2A37" stroke-width="2"/>'; });
     labels.forEach(function (v) { s += '<text x="' + X(v) + '" y="' + (y + 20) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2A37" font-family="Nunito Sans,sans-serif">' + v + '</text>'; });
     (o.arcs || []).forEach(function (a) {
-      var x1 = X(a[0]), x2 = X(a[1]), ah = Math.min(26, Math.max(10, Math.abs(x2 - x1) * 0.35)), back = a[1] < a[0], col = back ? '#C0392B' : '#2E86AB';
+      var x1 = X(a[0]), x2 = X(a[1]), ah = Math.min(o.arcMax || 26, Math.max(10, Math.abs(x2 - x1) * 0.35)), back = a[1] < a[0], col = back ? '#C0392B' : '#2E86AB';
       s += '<path d="M' + x1 + ' ' + (y - 3) + ' Q' + ((x1 + x2) / 2) + ' ' + (y - 3 - 2 * ah) + ' ' + x2 + ' ' + (y - 3) + '" fill="none" stroke="' + col + '" stroke-width="3"/>';
       s += '<circle cx="' + x2 + '" cy="' + (y - 3) + '" r="4" fill="' + col + '"/>';
       if (o.arcText !== false) s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y - 8 - ah) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + col + '" font-family="Nunito Sans,sans-serif">' + (back ? '−' : '+') + Math.abs(a[1] - a[0]) + '</text>';
@@ -232,9 +232,9 @@
 
   // board stories (short, different numbers from the student's)
   var SHORT = {
-    join: function (a, b, u) { return 'A ribbon is ' + a + ' ' + u + '. We tie on ' + b + ' ' + u + ' more. How long is it now?'; },
-    left: function (a, b, u) { return 'A rope is ' + a + ' ' + u + '. We cut off ' + b + ' ' + u + '. How much is left?'; },
-    longer: function (a, b, u) { return 'Lina runs ' + a + ' ' + u + '. Omar runs ' + b + ' ' + u + '. How much farther does Lina run?'; }
+    join: function (a, b, u) { return u === 'm' ? 'A path is ' + a + ' m. We add ' + b + ' m more. How long is it now?' : 'A ribbon is ' + a + ' cm. We tie on ' + b + ' cm more. How long is it now?'; },
+    left: function (a, b, u) { return u === 'm' ? 'A rope is ' + a + ' m. We cut off ' + b + ' m. How much is left?' : 'A ribbon is ' + a + ' cm. We cut off ' + b + ' cm. How much is left?'; },
+    longer: function (a, b, u) { return u === 'm' ? 'Lina runs ' + a + ' m. Omar runs ' + b + ' m. How much farther does Lina run?' : 'Lina\'s ribbon is ' + a + ' cm. Omar\'s is ' + b + ' cm. How much longer is Lina\'s?'; }
   };
   // a bar on the board: part-whole (two parts across 60..540, the whole above) or compare (two rows, the difference dashed)
   function barInk(s) {
@@ -257,15 +257,15 @@
   // a worked length story: the story, the bar, add or subtract (with the wrong way crossed out), the jumps, the answer
   function storyBoard(type, a, b, u) {
     var s = { type: type, a: a, b: b }, ans = type === 'join' ? a + b : a - b, story = SHORT[type](a, b, u), steps = [];
-    var eq = type === 'join' ? a + ' + ' + b + ' = ?' : a + ' − ' + b + ' = ?', wrong = type === 'join' ? a + ' − ' + b + ' = ' + (a - b) : a + ' + ' + b + ' = ' + (a + b);
+    var eq = type === 'join' ? a + ' + ' + b + ' = ?' : a + ' − ' + b + ' = ?', hi = Math.max(a, b), lo2 = Math.min(a, b), wrong = type === 'join' ? hi + ' − ' + lo2 + ' = ' + (hi - lo2) : a + ' + ' + b + ' = ' + (a + b);
     var start = type === 'longer' ? b : a, d = type === 'join' ? b : type === 'left' ? -b : a - b, end = start + d, sp2 = spanOf([start, end]), A = axisInk(sp2.lo, sp2.hi, 290);
     steps.push({ say: 'Here is a story. ' + story, ink: lines2(story, 28) });
-    steps.push({ say: type === 'join' ? 'Draw a bar. The two lengths are parts. We do not know the whole, so the ? goes on the whole.' : type === 'left' ? 'Draw a bar. ' + a + ' ' + u + ' is the whole rope. The piece cut off is one part. The ? is the part left.' : 'Draw two bars, one for each run. The ? is the piece of Lina\'s bar that sticks out past Omar\'s.', ink: barInk(s) });
-    steps.push({ say: type === 'join' ? 'Joined end to end makes one longer length, so we add. Not ' + a + ' − ' + b + ': nothing is taken away.' : type === 'left' ? 'Cutting off leaves less, so we subtract. Not ' + a + ' + ' + b + ': the rope does not get longer.' : 'How much farther is the difference, so we subtract. Not ' + a + ' + ' + b + ': that would put both runs end to end.',
+    steps.push({ say: type === 'join' ? 'Draw a bar. The two lengths are parts. We do not know the whole, so the ? goes on the whole.' : type === 'left' ? 'Draw a bar. ' + a + ' ' + u + ' is the whole length. The piece cut off is one part. The ? is the part left.' : 'Draw two bars, one for each ' + (u === 'm' ? 'run' : 'ribbon') + '. The ? is the piece of Lina\'s bar that sticks out past Omar\'s.', ink: barInk(s) });
+    steps.push({ say: type === 'join' ? 'Joined end to end makes one longer length, so we add. Not ' + hi + ' − ' + lo2 + ': nothing is taken away.' : type === 'left' ? 'Cutting off leaves less, so we subtract. Not ' + a + ' + ' + b + ': it does not get longer.' : 'How much longer is the difference, so we subtract. Not ' + a + ' + ' + b + ': that would put both runs end to end.',
       ink: [tx(170, 192, eq, 'lab'), tx(170, 226, '✗ not ' + wrong, 'tick red')] });
     steps.push({ say: (type === 'longer' ? 'On a number line, start at ' + b + ' and jump up to ' + a + '. ' : 'On a number line, start at ' + a + ' and jump ' + (type === 'join' ? 'forward ' : 'back ') + b + '. ') + 'Jump the tens, then the ones. We land on ' + (type === 'longer' ? a : end) + '.',
       ink: A.ink.concat([dotInk(A.X(start), 290)]).concat(hopInk(hopsOf(start, d), A.X, 290)).concat([dotInk(A.X(end), 290, true)]) });
-    steps.push({ say: type === 'longer' ? 'The jumps add up to ' + ans + '. So Lina runs ' + ans + ' ' + u + ' farther. Always say the unit.' : 'So ' + (type === 'join' ? a + ' + ' + b : a + ' − ' + b) + ' = ' + ans + '. The answer is ' + ans + ' ' + u + ', with the unit.', ink: answerInk(U(ans, u), 440, 204) });
+    steps.push({ say: type === 'longer' ? 'The jumps add up to ' + ans + '. So Lina' + (u === 'm' ? ' runs ' + ans + ' m farther' : '\'s ribbon is ' + ans + ' cm longer') + '. Always say the unit.' : 'So ' + (type === 'join' ? a + ' + ' + b : a + ' − ' + b) + ' = ' + ans + '. The answer is ' + ans + ' ' + u + ', with the unit.', ink: answerInk(U(ans, u), 440, 204) });
     return steps;
   }
 
@@ -457,7 +457,7 @@
       var c; do { c = pick([{ lo: 0, st: 10 }, { lo: 20, st: 10 }, { lo: 0, st: 5 }, { lo: 30, st: 5 }], R); } while (c.lo === q.lo && c.st === q.st);
       var v = range(c.lo, c.lo + 4 * c.st, c.st), fr = [0, 0.12, 0.42, 0.56, 1], X = function (f) { return Math.round(70 + f * 460); }, bad = [{ t: 'line', x1: 50, y1: 110, x2: 550, y2: 110, cls: 'axis' }], good = [{ t: 'line', x1: 50, y1: 250, x2: 550, y2: 250, cls: 'axis' }], gaps = [];
       v.forEach(function (n, i) { bad.push({ t: 'line', x1: X(fr[i]), y1: 102, x2: X(fr[i]), y2: 118, cls: 'axis' }, tx(X(fr[i]), 144, n, 'tick')); good.push({ t: 'line', x1: X(i / 4), y1: 242, x2: X(i / 4), y2: 258, cls: 'axis' }, tx(X(i / 4), 284, n, 'tick')); });
-      for (var i = 0; i < 4; i++) gaps.push(tx((X(fr[i]) + X(fr[i + 1])) / 2, 92, (fr[i + 1] - fr[i] > 0.3 ? 'long' : 'short'), 'tick red'));
+      for (var i = 0; i < 4; i++) gaps.push(tx((X(fr[i]) + X(fr[i + 1])) / 2, 92, (fr[i + 1] - fr[i] > 0.25 ? 'long' : 'short'), 'tick red'));
       var eqg = []; for (i = 0; i < 4; i++) eqg.push(tx((X(i / 4) + X((i + 1) / 4)) / 2, 232, '+' + c.st, 'small'));
       return { title: 'Equal spaces', steps: [
         { say: 'Arjun put ' + v.join(', ') + ' on a number line. Let\'s check it.', ink: [tx(300, 40, 'Is this number line right?', 'lab')].concat(bad) },
@@ -488,12 +488,11 @@
   fam.distance = {
     make: function (lv, R) {
       var a, d;
-      if (lv <= 2) { a = R() < 0.25 ? 0 : ri(1, 85, R); d = ri(lv === 1 ? 3 : 4, lv === 1 ? 7 : 9, R); }
+      if (lv <= 2) { a = ri(1, 85, R); d = ri(lv === 1 ? 3 : 4, lv === 1 ? 7 : 9, R); }
       else { for (var g = 0; g < 50; g++) { a = ri(11, 70, R); d = ri(lv === 3 ? 11 : 15, lv === 3 ? 29 : 45, R); if (a + d <= 99 && d % 10 && (lv === 3 || a % 10 + d % 10 >= 10)) break; } }
       var b = a + d, C = pick(lv === 4 ? DIST_W : DIST, R), u = C.u;
       var q = { fam: 'distance', lv: lv, kind: 'distance', a: a, b: b, d: d, u: u, key: 'dist' + a + '-' + b, gold: lv === 4 };
-      q.text = a === 0 && lv <= 2 ? 'A ribbon starts at 0 and ends at ' + b + ' cm. How long is it?' : fill(C.t, { a: a, b: b, nm: pick(NAMES, R) });
-      if (a === 0 && lv <= 2) q.u = u = 'cm';
+      q.text = fill(C.t, { a: a, b: b, nm: pick(NAMES, R) });
       q.say = sp(q.text); q.ans = d; q.places = ['t', 'o'];
       q.check = function (v) { return v === d; };
       q.detect = function (v) { if (v === d) return null; if (v === d + 1 || v === d - 1) return 'count-points'; if (v === b) return 'slip'; if (v === a + b) return 'op-confusion'; return 'count-error'; };
@@ -524,7 +523,7 @@
     },
     audit: function (q) {
       if (q.ans !== q.b - q.a) return 'answer';
-      var N = nums(q.text); if (N.indexOf(q.b) < 0 || (q.a && N.indexOf(q.a) < 0)) return 'numbers missing';
+      var N = nums(q.text); if (N.indexOf(q.b) < 0 || N.indexOf(q.a) < 0) return 'numbers missing';
       if (q.lv <= 2 && q.d > 9) return 'small gaps at levels 1 and 2';
       if (q.lv >= 3 && q.d < 11) return 'bigger gaps at level 3+';
       if (q.explain.steps.join(' ').indexOf(U(q.d, q.u)) < 0) return 'unit in the steps';
@@ -548,7 +547,7 @@
         if (a + b <= 100 && a - b >= 5 && b !== a) break;
       }
       if (a + b > 100 || a - b < 5) { a = 40; b = 25; }
-      var end = op === '-' ? a - b : a + b, wrong = op === '-' ? a + b : a - b, S = spanOf([0, a, end, wrong]), base = { lo: S.lo, hi: S.hi, step: 10, labelStep: S.labelStep, w: 300, h: 74 };
+      var end = op === '-' ? a - b : a + b, wrong = op === '-' ? a + b : a - b, S = spanOf([0, a, end, wrong]), base = { lo: S.lo, hi: S.hi, step: 10, labelStep: S.labelStep, w: 300, h: 66, arcMax: 20 };
       var q = { fam: 'showjump', lv: lv, kind: C ? 'jump-story' : 'jump', a: a, b: b, op: op, end: end, gold: lv === 4, key: 'sj' + a + op + b };
       if (C) { q.u = /cm/.test(C.t) ? 'cm' : 'm'; q.text = fill(C.t, { a: a, b: b, nm: pick(NAMES, R) }); }
       else { q.text = 'Which number line shows ' + a + ' ' + (op === '-' ? '−' : '+') + ' ' + b + '?'; q.eq = [a, op === '-' ? '−' : '+', b]; }
@@ -573,7 +572,7 @@
         { say: 'Let\'s show ' + a + ' ' + sym + ' ' + b + ' on a number line. Start at ' + a + '.', ink: [tx(300, 60, a + ' ' + sym + ' ' + b, 'big')].concat(A.ink).concat([dotInk(A.X(a), 230), tx(A.X(a), 300, 'start', 'small')]) },
         { say: op === '-' ? 'Taking away makes it shorter, so we jump back, to the left. Not forward: that would add.' : 'Adding makes it longer, so we jump forward, to the right. Not back: that would take away.', ink: [tx(300, 112, op === '-' ? '← back' : 'forward →', 'lab'), tx(300, 142, '✗ not ' + a + ' ' + (op === '-' ? '+' : '−') + ' ' + b + ' = ' + wrong, 'tick red')] },
         { say: 'Jump ' + (op === '-' ? 'back' : 'forward') + ' the tens, then the ones.', ink: hopInk(hopsOf(a, op === '-' ? -b : b), A.X, 230) },
-        { say: 'We land on ' + end + '. So ' + a + ' ' + sym + ' ' + b + ' = ' + end + '.', ink: [dotInk(A.X(end), 230, true), tx(A.X(end), 300, end, 'small good'), tx(470, 60, '= ' + end, 'big good')] }] };
+        { say: 'We land on ' + end + '. So ' + a + ' ' + sym + ' ' + b + ' = ' + end + '.', ink: [dotInk(A.X(end), 230, true), tx(A.X(end), 300, end, 'small good'), tx(Math.round(300 + (a + ' ' + sym + ' ' + b).length * 11.5 + 18), 60, '= ' + end, 'big good', 'start')] }] };
     },
     audit: function (q) {
       if (q.choices[q.ans] !== 'Start at ' + q.a + ', jump ' + (q.op === '-' ? 'back ' : 'forward ') + q.b) return 'right line';

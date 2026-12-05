@@ -130,7 +130,7 @@
   }
   function note(t) { return '<p style="margin:6px 0 0;font-size:17px;font-weight:800;color:var(--nav,#254761)">' + t + '</p>'; }
   // a picture choice inside a button (kept small so three fit on a phone)
-  function chPic(o) { return '<span style="display:block;width:' + (o.shape === 'strip' ? 150 : o.shape === 'circle' ? 96 : 116) + 'px;max-width:' + (o.shape === 'strip' ? 36 : 28) + 'vw;padding:2px">' + pic(Object.assign({ mh: '15vh', big: 1.7 }, o)) + '</span>'; }
+  function chPic(o) { return '<span style="display:block;width:' + (o.shape === 'strip' ? 200 : o.shape === 'circle' ? 120 : 150) + 'px;max-width:' + (o.shape === 'strip' ? 36 : 28) + 'vw;padding:2px">' + pic(Object.assign({ mh: '15vh', big: 1.7 }, o)) + '</span>'; }
   // fraction strips of the same whole, one share shaded in each (G23Fig.fraction)
   function strips(list) { return window.G23Fig && G23Fig.fraction ? frame(G23Fig.fraction({ stack: list.map(function (d) { return { parts: d, shaded: 1 }; }), width: 360 })) : ''; }
   function people(name, k) { return '<div class="pv-shop"><div><span class="pv-ico">🙂</span><b>1</b>' + name + '</div><div><span class="pv-ico">' + new Array(Math.min(k, 4) + 1).join('🧒') + '</span><b>' + k + '</b>' + (k === 1 ? 'friend' : 'friends') + '</div></div>'; }
@@ -357,7 +357,7 @@
       return q;
     },
     board: function (q, R) {
-      var k = q.form === 'count' || q.form === 'story' ? (q.n === 4 ? 2 : 3) : 3, n = k + 1, nm = pick(NAMES, R), th = q.form === 'word' ? 'pizza' : 'roti', S = slot('circle', 450, 196, 200, 190), ink = [];
+      var k = q.form === 'count' || q.form === 'story' ? (q.n === 4 ? 2 : 3) : 3, n = k + 1, nm = pick(NAMES, R), th = q.form === 'word' ? 'pizza' : 'roti', S = slot('circle', 450, 186, 200, 180), ink = [];
       for (var i = 0; i < n; i++) ink.push({ t: 'circle', cx: 70 + i * 52, cy: 170, r: 16, cls: i === 0 ? 'dotmark good' : 'one' });
       return { title: 'How many shares?', steps: [
         { say: nm + ' shares a ' + th + ' fairly with ' + k + ' friends. How many equal shares, and what are they called?', ink: title(nm + ' and ' + k + ' friends') },
@@ -402,7 +402,7 @@
       return q;
     },
     board: function (q, R) {
-      var n = otherN(q, [3, 4, 6], R), shape = q.shape === 'circle' ? 'rect' : 'circle', th = thingOf(shape, R), S = slot(shape, 190, 192, 280, 200);
+      var n = otherN(q, [3, 4, 6], R), shape = q.shape === 'circle' ? 'rect' : 'circle', th = thingOf(shape, R), S = slot(shape, 190, 176, 280, 176);
       return { title: 'Name the shaded share', steps: [
         { say: 'The ' + th + ' is cut into equal parts. Rami says the shaded part is ' + one(n - 1) + ', because 1 is shaded and ' + (n - 1) + ' are white.', ink: title('Rami: ' + one(n - 1) + '?').concat(shapeInk(shape, n, { shaded: [0] }, S.X, S.Y, S.W, S.H)) },
         { say: 'Rami compared the shaded part with the white parts. We compare it with the whole ' + th + '.', ink: [tx(470, 150, '✗ 1 and ' + (n - 1), 'lab red')] },
@@ -634,10 +634,10 @@
       return q;
     },
     board: function (q, R) {
-      var n = q.n === 4 ? 3 : 4, nm = two(R), S = slot('rect', 300, 176, 300, 160);
+      var n = q.n === 4 ? 3 : 4, nm = two(R), S = slot('rect', 300, 164, 300, 150);
       return { title: 'Who is right?', steps: [
-        { say: nm[0] + ' says the shaded part is ' + one(n - 1) + '. ' + nm[1] + ' says it is ' + one(n) + '. Who is right?', ink: title(nm[0] + ': ' + one(n - 1) + '   ' + nm[1] + ': ' + one(n)).concat(shapeInk('rect', n, { shaded: [1] }, S.X, S.Y, S.W, S.H)) },
-        { say: 'First check the parts are equal. They are all the same size.', ink: [tx(300, 290, '✓ equal parts', 'small good')] },
+        { say: nm[0] + ' says the shaded part is ' + one(n - 1) + '. ' + nm[1] + ' says it is ' + one(n) + '. Who is right?', ink: [tx(160, 54, nm[0] + ': ' + one(n - 1), 'lab'), tx(440, 54, nm[1] + ': ' + one(n), 'lab')].concat(shapeInk('rect', n, { shaded: [1] }, S.X, S.Y, S.W, S.H)) },
+        { say: 'First check the parts are equal. They are all the same size.', ink: [tx(300, 270, '✓ equal parts', 'small good')] },
         { say: 'Count every part, shaded and white: ' + n + '. ' + nm[0] + ' counted only the white parts.', ink: numsInk('rect', n, { shaded: [1] }, S.X, S.Y, S.W, S.H) },
         { say: 'The shaded part is 1 of ' + n + ' equal parts: ' + one(n) + '. ' + nm[1] + ' is right.', ink: answerInk(nm[1] + ' is right: ' + one(n)) }] };
     },
@@ -678,10 +678,10 @@
       }
       q.k = k; q.n = n; q.each = each; q.ans = each; q.say = sp(q.text);
       dialQ(q, function () { return 'slip'; });
-      var model = form === 'team' ? function () { return groupsH(k, each, '🧒') + note(k + ' equal teams of ' + each); } : function () { return mainPic({ shape: 'circle', n: n, shaded: (function () { var s = []; for (var i = 0; i < each; i++) s.push(i); return s; })(), max: 190, mh: '26vh' }) + note('The ' + n + ' slices in ' + k + ' equal groups.'); };
+      var model = form === 'team' ? function () { return groupsH(k, each, '🧒') + note(k + ' equal teams of ' + each); } : function () { return (n <= 12 ? mainPic({ shape: 'circle', n: n, shaded: (function () { var s = []; for (var i = 0; i < each; i++) s.push(i); return s; })(), max: 190, mh: '26vh' }) : groupsH(k, each, '🟦')) + note('The ' + n + ' in ' + k + ' equal groups.'); };
       q.fig = lv === 4 ? null : figModel(lv, null, model, form === 'team' ? '👀 Show me the teams' : '👀 Show me the slices');
       tipsQ(q, { 'slip': form === 'team' ? 'Share the ' + n + ' children into ' + k + ' equal teams, one at a time, then count one team. Check: ' + k + ' teams of ' + each + ' make ' + n + '.' : cap(one(k)) + ' is 1 of ' + k + ' equal parts. Split the ' + n + ' into ' + k + ' equal groups and count one group. Check: ' + k + ' groups of ' + each + ' make ' + n + '.' });
-      q.explain = { steps: form === 'team' ? ['Deal the ' + n + ' children into ' + k + ' equal teams.', 'Each team has ' + each + ': ' + k + ' × ' + each + ' = ' + n + '.'] : [cap(one(k)) + ' means 1 of ' + k + ' equal parts.', n + ' slices in ' + k + ' equal groups: ' + each + ' in each, because ' + k + ' × ' + each + ' = ' + n + '.'], fig: exFig(model) };
+      q.explain = { steps: form === 'team' ? ['Deal the ' + n + ' children into ' + k + ' equal teams.', 'Each team has ' + each + ': ' + k + ' × ' + each + ' = ' + n + '.'] : [cap(one(k)) + ' means 1 of ' + k + ' equal parts.', n + ' in ' + k + ' equal groups: ' + each + ' in each, because ' + k + ' × ' + each + ' = ' + n + '.'], fig: exFig(model) };
       return q;
     },
     board: function (q, R) {

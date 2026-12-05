@@ -106,12 +106,12 @@
   }
   function linesPic(list, note) { return function () { return card(linesSvg(list) + (note === false ? '' : '<div style="text-align:center;font-weight:800;font-size:14px;color:#5A6573">Same length from 0 to 1</div>')); }; }
   // two wholes of different sizes with the same fraction shaded (the small one first)
-  function wholesPic(f, shape, n1, n2) {
+  function wholesPic(f, shape, n1, n2, f2) { // f2: the big whole's fraction when it differs
     return function () {
       var s = phone() ? [80, 140] : [100, 180];
       if (shape === 'rect') s = phone() ? [100, 170] : [120, 220];
-      var one = function (w, nm) { return '<div style="text-align:center;width:' + w + 'px">' + FRs({ shape: shape, parts: f[1], shaded: f[0], width: w }) + '<div style="font-weight:900;font-size:16px;margin-top:2px">' + nm + '</div></div>'; };
-      return card('<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end">' + one(s[0], n1) + one(s[1], n2) + '</div>');
+      var one = function (w, nm, g) { return '<div style="text-align:center;width:' + w + 'px">' + FRs({ shape: shape, parts: g[1], shaded: g[0], width: w }) + '<div style="font-weight:900;font-size:16px;margin-top:2px">' + nm + '</div></div>'; };
+      return card('<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end">' + one(s[0], n1, f) + one(s[1], n2, f2 || f) + '</div>');
     };
   }
   // a whole strip above a strip of n/n (or the other way round)
@@ -303,13 +303,13 @@
           if (kind === 'den') {
             var d = pick([6, 8, 10, 12], R), n = ri(2, d - 3, R), up = ri(n + 1, d - 1, R), down = ri(1, n - 1, R);
             a = [n, d]; q.a = a; q.b = [up, d]; q.key = 'den4m-' + n + '/' + d + '-' + up + '.' + down;
-            q.text = 'Which number makes this true?  ' + n + '/' + d + ' < ?/' + d; q.say = sp(n + '/' + d + ' is less than how many ' + ords(d) + '?');
+            q.text = 'Which number makes this true?'; q.say = sp(n + '/' + d + ' is less than how many ' + ords(d) + '?');
             q.eq = [fr(n, d), '<', fr('?', d)];
             det = choiceQ(q, [{ t: String(up), ok: true }, { t: String(down), tag: 'reverse-rule' }, { t: String(n), tag: 'bottom-only' }], R);
           } else {
             var m = ri(1, 3, R), ds = NUMD.filter(function (x) { return x > m; }), mid = pick(ds.slice(1, -1), R), hi = pick(ds.filter(function (x) { return x > mid; }), R), lo = pick(ds.filter(function (x) { return x < mid; }), R);
             a = [m, mid]; q.a = a; q.b = [m, hi]; q.key = 'num4m-' + m + '/' + mid + '-' + hi + '.' + lo;
-            q.text = 'Which number makes this true?  ' + m + '/' + mid + ' > ' + m + '/?'; q.say = sp(m + '/' + mid + ' is greater than ' + m + ' over what number?');
+            q.text = 'Which number makes this true?'; q.say = sp(m + '/' + mid + ' is greater than ' + m + ' over what number?');
             q.eq = [fr(m, mid), '>', fr(m, '?')];
             det = choiceQ(q, [{ t: String(hi), ok: true }, { t: String(lo), tag: 'bigger-denominator' }, { t: String(mid), tag: 'top-only' }], R);
           }
@@ -361,12 +361,12 @@
     make: function (lv, R) {
       var kind = pick(['den', 'num'], R), pr = pairOf(kind, lv === 1 ? 1 : 2, R), a = pr[0], b = pr[1], pic = lv >= 3 ? 'line' : 'strip';
       if (lv === 4 && R() < 0.5) pic = 'strip';
-      var r = rel(a, b), big = val(a) > val(b) ? a : b, sm = big === a ? b : a, BW = 110;
+      var r = rel(a, b), big = val(a) > val(b) ? a : b, sm = big === a ? b : a, BW = 130;
       var q = { fam: 'show', lv: lv, a: a, b: b, pk: kind, pic: pic, kind: 'show-' + pic, key: 's' + lv + pic + '-' + fs(a) + fs(b) };
       q.text = 'Which picture shows ' + fs(a) + ' ' + r + ' ' + fs(b) + '?'; q.say = sp(q.text);
       var row = function (f, d, n, w) { return { f: f, d: d, n: n, w: w }; }, word = pic === 'line' ? 'number lines' : 'strips';
       // right: the same whole; different wholes: the smaller fraction drawn on a longer whole so it looks bigger
-      var wS = Math.min(190, Math.ceil(BW * val(big) / val(sm) * 1.25)), wB = wS >= 190 ? 72 : BW;
+      var wS = Math.min(220, Math.ceil(BW * val(big) / val(sm) * 1.25)), wB = wS >= 220 ? 84 : BW;
       var ok = { t: 'Same-length ' + word + ': ' + fs(a) + ' and ' + fs(b), ok: true, html: choicePic([row(a, a[1], a[0], BW), row(b, b[1], b[0], BW)], pic), w: [BW, BW] };
       var dw = { t: 'Different-length ' + word + ': ' + fs(a) + ' and ' + fs(b), tag: 'different-wholes', w: [a === big ? wB : wS, b === big ? wB : wS] };
       dw.html = choicePic([row(a, a[1], a[0], dw.w[0]), row(b, b[1], b[0], dw.w[1])], pic);
@@ -427,7 +427,7 @@
         q.text = nm[0] + ' ate 1/' + d2 + ' of a big cake. ' + nm[1] + ' ate 1/' + d1 + ' of a small cake. Can we be sure ' + nm[1] + ' ate more?';
         det = choiceQ(q, [{ t: 'No: the cakes are not the same size', ok: true }, { t: 'Yes: 1/' + d1 + ' > 1/' + d2 + ', so ' + nm[1] + ' ate more', tag: 'different-wholes' }, { t: 'Yes: ' + d2 + ' is more than ' + d1 + ', so ' + nm[0] + ' ate more', tag: 'bigger-denominator' }], R);
         q.fig = null;
-        q.explain = { steps: ['1/' + d1 + ' > 1/' + d2 + ' only for the same whole.', 'These cakes are different sizes, so we cannot be sure.'], fig: { node: wholesPic([1, d1], 'circle', 'small cake', 'big cake') } };
+        q.explain = { steps: ['1/' + d1 + ' > 1/' + d2 + ' only for the same whole.', 'These cakes are different sizes, so we cannot be sure.'], fig: { node: wholesPic([1, d1], 'circle', 'small cake', 'big cake', [1, d2]) } };
       } else if (form === 'fair') {
         var p = pairDen(3, R); q.a = p[0]; q.b = p[1];
         q.key = 'w4fair-' + fs(p[0]) + fs(p[1]) + th[0];
@@ -588,7 +588,7 @@
         q.text = nm[0] + ' eats 1/' + d1 + ' of a small cake. ' + nm[1] + ' eats 1/' + d2 + ' of a much bigger cake. Who eats more?';
         det = choiceQ(q, [{ t: 'We cannot be sure: the cakes are different sizes', ok: true }, { t: nm[0] + ': 1/' + d1 + ' > 1/' + d2, tag: 'different-wholes' }, { t: nm[1] + ': ' + d2 + ' is more than ' + d1, tag: 'bigger-denominator' }], R);
         q.fig = null;
-        q.explain = { steps: ['1/' + d1 + ' > 1/' + d2 + ' only when the wholes are the same size.', 'These cakes are different sizes, so we cannot be sure.'], fig: { node: wholesPic([1, d1], 'circle', 'small cake', 'big cake') } };
+        q.explain = { steps: ['1/' + d1 + ' > 1/' + d2 + ' only when the wholes are the same size.', 'These cakes are different sizes, so we cannot be sure.'], fig: { node: wholesPic([1, d1], 'circle', 'small cake', 'big cake', [1, d2]) } };
         q.say = sp(q.text);
         return finishChoice(q, det, tipsFor());
       }

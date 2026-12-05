@@ -25,10 +25,10 @@
   var NAMES = ['Noura', 'Omar', 'Ji-woo', 'Mateo', 'Aisha', 'Sofia', 'Yousef', 'Priya', 'Kwame', 'Lina', 'Hiro', 'Fatima', 'Leo', 'Amara', 'Ravi', 'Zainab', 'Chen', 'Maya', 'Arjun', 'Daniel', 'Faisal', 'Reem'];
   function phone() { return !!(typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 520); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function deg(v, u) { return v + ' ' + (u || '°C'); }
+  function deg(v, u) { return v + '\u00a0' + (u || '°C'); }
   // spoken text: degrees in full, signs in words
   function sp(t) {
-    return t.replace(/Ji-woo/g, 'Jee-woo').replace(/ ?°C\b/g, ' degrees Celsius').replace(/ ?°F\b/g, ' degrees Fahrenheit').replace(/(\d)°/g, '$1 degrees')
+    return t.replace(/Ji-woo/g, 'Jee-woo').replace(/[ \u00a0]?°C/g, ' degrees Celsius').replace(/[ \u00a0]?°F/g, ' degrees Fahrenheit').replace(/(\d)°/g, '$1 degrees')
       .replace(/ − /g, ' minus ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' equals ').replace(/➜/g, ' to ');
   }
 
@@ -45,7 +45,7 @@
   function thermoSVG(o) {
     var h = o.h || 200, top = 34, tx = o.hops ? 58 : 40, bot = top + h, W = tx + 80, H = bot + 44;
     function Y(v) { return (bot - (v - o.lo) / (o.hi - o.lo) * h); }
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="A thermometer marked in ' + (o.unit === '°F' ? 'degrees Fahrenheit' : 'degrees Celsius') + '" style="display:block;margin:0 auto">';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + Math.round(W * (o.scale || 1)) + '" height="' + Math.round(H * (o.scale || 1)) + '" role="img" aria-label="A thermometer marked in ' + (o.unit === '°F' ? 'degrees Fahrenheit' : 'degrees Celsius') + '" style="display:block;margin:0 auto">';
     s += '<text x="' + tx + '" y="16" text-anchor="middle" font-size="15" font-weight="800" fill="' + INK + '">' + (o.unit || '°C') + '</text>';
     s += '<rect x="' + (tx - 9) + '" y="' + (top - 12) + '" width="18" height="' + (h + 24) + '" rx="9" fill="#fff"/>';
     if (o.v != null) s += '<rect x="' + (tx - 5) + '" y="' + Y(o.v).toFixed(1) + '" width="10" height="' + (bot + 10 - Y(o.v)).toFixed(1) + '" fill="' + RED + '"/>';
@@ -65,7 +65,7 @@
         k++;
       }
       s += '<circle cx="' + (tx - 11) + '" cy="' + Y(from).toFixed(1) + '" r="4" fill="' + BLUE + '"/>';
-      s += '<text x="' + (tx - 30) + '" y="' + ((Y(from) + Y(o.v)) / 2).toFixed(1) + '" dy="0.35em" text-anchor="middle" font-size="14" font-weight="800" fill="' + BLUE + '">+' + o.minor + '</text>';
+      if (!o.noLabel) s += '<text x="' + (tx - 30) + '" y="' + ((Y(from) + Y(o.v)) / 2).toFixed(1) + '" dy="0.35em" text-anchor="middle" font-size="14" font-weight="800" fill="' + BLUE + '">+' + o.minor + '</text>';
     }
     return s + '</svg>';
   }
@@ -112,9 +112,10 @@
     for (var v = lo; v <= hi; v += step) { var big = v % 10 === 0; str += '<line x1="' + X(v).toFixed(1) + '" x2="' + X(v).toFixed(1) + '" y1="' + (y - (big ? 10 : 5)) + '" y2="' + (y + (big ? 10 : 5)) + '" stroke="' + INK + '" stroke-width="' + (big ? 2.5 : 1.5) + '"/>'; if (big) str += '<text x="' + X(v).toFixed(1) + '" y="' + (y + 28) + '" text-anchor="middle" font-size="15" font-weight="800" fill="' + INK + '">' + v + '</text>'; }
     var x1 = X(s), x2 = X(e), mx = (x1 + x2) / 2;
     str += '<path d="M' + x1.toFixed(1) + ' ' + (y - 6) + ' Q' + mx.toFixed(1) + ' ' + (y - 62) + ' ' + x2.toFixed(1) + ' ' + (y - 6) + '" fill="none" stroke="' + (d < 0 ? RED : BLUE) + '" stroke-width="3"/>';
-    str += '<text x="' + mx.toFixed(1) + '" y="' + (y - 38) + '" text-anchor="middle" font-size="16" font-weight="900" fill="' + (d < 0 ? RED : BLUE) + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '</text>';
+    str += '<text x="' + mx.toFixed(1) + '" y="' + (y - 38) + '" text-anchor="middle" font-size="16" font-weight="900" fill="' + (d < 0 ? RED : BLUE) + '">' + (showEnd === 'jump' ? '?' : (d < 0 ? '−' : '+') + Math.abs(d)) + '</text>';
     str += '<circle cx="' + x1.toFixed(1) + '" cy="' + y + '" r="6" fill="' + BLUE + '"/>';
     str += '<text x="' + x2.toFixed(1) + '" y="' + (y - 14) + '" text-anchor="middle" font-size="17" font-weight="900" fill="' + INK + '">' + (showEnd ? e : '?') + '</text>';
+    if (showEnd === 'jump') str += '<text x="' + x1.toFixed(1) + '" y="' + (y - 14) + '" text-anchor="middle" font-size="17" font-weight="900" fill="' + INK + '">' + s + '</text>';
     return str + '</svg>';
   }
   var BENCH = '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + [['🧊', '0 °C', 'water freezes'], ['🏫', '22 °C', 'a comfy classroom'], ['🙂', '37 °C', 'your body'], ['☀️', '45 °C', 'Riyadh in July']].map(function (x) { return '<div style="background:var(--paper,#fff);border:2px solid var(--line,#D5DCE4);border-radius:12px;padding:4px 8px;text-align:center;min-width:70px"><div style="font-size:24px">' + x[0] + '</div><b style="font-size:17px">' + x[1] + '</b><div style="font-size:13px;font-weight:700">' + x[2] + '</div></div>'; }).join('') + '</div>';
@@ -133,7 +134,13 @@
     } };
   }
   function setFig(q, main, model, label) { q.fig = q.model === 'shown' ? html(model) : q.model === 'reveal' ? reveal(main, model, label) : main ? html(main) : null; }
-  var qh = function () { return phone() ? 150 : 200; }, eh = function () { return phone() ? 104 : 170; };
+  var qh = function () { return phone() ? 150 : 200; }, eh = function () { return phone() ? 80 : 170; };
+  // the thermometer after a miss: on a phone only the stretch between the two numbers around the red line, so the screen stays short
+  function explainThermo(o) {
+    var c = Object.assign({}, o, { h: eh(), hops: true });
+    if (phone() && o.v != null) { var below = o.lo + Math.floor((o.v - o.lo) / o.major) * o.major; if (below === o.v) below -= o.major; c.lo = Math.max(o.lo, below); c.hi = c.lo + o.major; c.from = o.from != null ? Math.max(o.from, c.lo) : undefined; c.scale = 0.9; }
+    return thermoSVG(c);
+  }
 
   /* ---------- tags and tips ---------- */
   function finish(q, det, tips) {
@@ -166,7 +173,7 @@
   var ST_EASY = [], ST_GOLD = [];
   [[10, 1], [10, 2], [10, 5], [20, 5]].forEach(function (p) { [0, 10, 20, 30].forEach(function (lo) { [2, 3].forEach(function (k) { var hi = lo + k * p[0]; if (hi <= 50 && (p[1] > 1 || k === 2)) ST_EASY.push([lo, hi, p[0], p[1]]); }); }); });
   [[20, 2], [20, 10], [50, 10, '°F'], [50, 5, '°F'], [20, 5, '°F'], [20, 2, '°F'], [10, 2, '°F']].forEach(function (p) { [0, 10, 20, 30, 40, 50, 60].forEach(function (lo) { [2, 3].forEach(function (k) { var hi = lo + k * p[0]; if (hi <= (p[2] ? 100 : 50) && (p[0] !== 50 || lo === 0) && (p[0] !== 20 || lo % 20 === 0 || !p[2])) ST_GOLD.push(p[2] ? [lo, hi, p[0], p[1], p[2]] : [lo, hi, p[0], p[1]]); }); }); });
-  function stepModel(sc) { return function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: sc[0] + sc[2], hops: true, from: sc[0], unit: sc[4], h: qh() })]]) + lineH('From ' + sc[0] + ' to ' + (sc[0] + sc[2]) + ': ' + sc[2] / sc[3] + ' steps'); }; }
+  function stepModel(sc) { return function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: sc[0] + sc[2], hops: true, noLabel: true, from: sc[0], unit: sc[4], h: qh() })]]) + lineH('From ' + sc[0] + ' to ' + (sc[0] + sc[2]) + ': ' + sc[2] / sc[3] + ' steps'); }; }
   function stepMake(lv, R) {
     var q = { fam: 'step', lv: lv, claim: 'read-temp', model: modelFor(lv), kind: 'step' }, sc, u;
     if (lv === 3) { var pr = pick([[10, 1], [10, 2], [10, 5], [20, 2], [20, 5], [20, 10]], R), lo = pick([0, 10, 20, 30], R); sc = [lo, lo + 2 * pr[0], pr[0], pr[1]]; }
@@ -178,7 +185,7 @@
     var det = choiceQ(q, vals.map(function (v) { return { t: deg(v, u), ok: v === sc[3], tag: v === 1 ? 'scale-reading' : v === sc[2] ? 'nearest-label' : 'count-error' }; }), R, true);
     var bare = function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: null, unit: u, h: qh() })]]); };
     if (lv !== 3) setFig(q, bare, stepModel(sc), 'Show me the steps');
-    q.explain = { steps: ['From ' + sc[0] + ' to ' + (sc[0] + sc[2]) + ' is ' + sc[2] + ' degrees.', 'There are ' + n + ' equal steps.', sc[2] + ' shared into ' + n + ' steps is ' + sc[3] + ' each, so each mark is ' + deg(sc[3], u) + '.'], fig: html(function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[0] + sc[2], major: sc[2], minor: sc[3], v: sc[0] + sc[2], hops: true, from: sc[0], unit: u, h: eh() })]]); }) };
+    q.explain = { steps: ['From ' + sc[0] + ' to ' + (sc[0] + sc[2]) + ' is ' + sc[2] + ' degrees.', 'There are ' + n + ' equal steps.', sc[2] + ' shared into ' + n + ' steps is ' + sc[3] + ' each, so each mark is ' + deg(sc[3], u) + '.'], fig: html(function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[0] + sc[2], major: sc[2], minor: sc[3], v: sc[0] + sc[2], hops: true, noLabel: true, from: sc[0], unit: u, h: phone() ? 90 : eh(), scale: phone() ? 0.9 : 1 })]]); }) };
     return finish(q, det, {
       'scale-reading': 'Not every mark is 1 degree. ' + n + ' steps make ' + sc[2] + ' degrees here, so each step is ' + sc[3] + '.',
       'nearest-label': 'That is the jump from one number to the next. Count the small steps between them and share the ' + sc[2] + ' degrees.',
@@ -227,7 +234,7 @@
     setFig(q, bare, model, 'Show me how to count');
     var cnt = countUp(r.below, v, sc[3]);
     q.explain = { steps: ['From ' + sc[0] + ' to ' + (sc[0] + sc[2]) + ' there are ' + sc[2] / sc[3] + ' steps, so each mark is ' + sc[3] + '.', 'Start at ' + r.below + ' and count up by ' + sc[3] + 's: ' + cnt.join(', ') + '.', 'It shows ' + deg(v, u) + '.'],
-      fig: html(function () { return boxH([[thermoSVG(Object.assign({}, o, { h: eh(), hops: true }))]]); }) };
+      fig: html(function () { return boxH([[explainThermo(o)]]); }) };
     var ones = r.ones[0];
     return finish(q, detectRead(sc[0], sc[2], sc[3], v), {
       'scale-reading': 'Check what each mark is worth first. Here each mark is ' + sc[3] + ' degrees' + (sc[3] > 1 ? ', not 1' : '') + '. Count up by ' + sc[3] + 's from ' + r.below + '.' + (sc[3] > 1 && ones !== v ? '' : ''),
@@ -263,14 +270,15 @@
     }
     var u = '°C', q = { fam: 'show', lv: lv, claim: 'set-temp', model: modelFor(lv), kind: 'show', sc: sc, v: v, key: 'sh-' + sc.join('.') + '-' + v };
     q.text = ctx ? ctx[0] + ' ' + ctx[1] + ' was ' + deg(v) + '. Which thermometer shows ' + deg(v) + '?' : 'Which thermometer shows ' + deg(v) + '?';
-    var small = phone() ? 84 : 120, L = ['A', 'B', 'C'];
+    var L = ['A', 'B', 'C'];
     opts = shuffle(opts, R);
-    var det = choiceQ(q, opts.map(function (o, i) { return { t: 'Thermometer ' + L[i], ok: !!o.ok, tag: o.tag, h: '<div style="font-weight:900;font-size:16px">' + L[i] + '</div>' + thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: o.v, unit: u, h: small }) }; }), R, true);
+    var det = choiceQ(q, opts.map(function (o, i) { return { t: L[i], ok: !!o.ok, tag: o.tag }; }), R, true);
     q.vals = opts.map(function (o) { return o.v; });
     var r2 = readings(sc[0], sc[2], sc[3], v);
-    if (lv <= 2) setFig(q, null, function () { return lineH('Each mark is ' + deg(sc[3]) + '.') + lineH('Count up by ' + sc[3] + 's from ' + r2.below + '.'); }, 'Show me a hint');
+    var three = function () { var ph = phone(); return boxH(opts.map(function (o, i) { return [thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: o.v, unit: u, h: ph ? 130 : 180, scale: ph ? 0.78 : 1 }), L[i]]; })); };
+    setFig(q, three, function () { return three() + lineH('Each mark is ' + deg(sc[3]) + '. Count up by ' + sc[3] + 's from ' + r2.below + '.'); }, 'Show me a hint');
     q.explain = { steps: ['Each mark is ' + sc[3] + ' degrees.', 'Start at ' + r2.below + ' and count up by ' + sc[3] + 's: ' + countUp(r2.below, v, sc[3]).join(', ') + '.', 'The red line should stop there: thermometer ' + L[q.ans] + '.'],
-      fig: html(function () { return boxH([[thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: v, unit: u, h: eh(), hops: true }), L[q.ans]]]); }) };
+      fig: html(function () { return boxH([[explainThermo({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: v, unit: u }), L[q.ans]]]); }) };
     return finish(q, det, {
       'scale-reading': 'That thermometer counts every mark as 1. Each mark is ' + sc[3] + ' degrees here, so count up by ' + sc[3] + 's.',
       'nearest-label': 'That red line stops on ' + r2.nearest + ', a numbered mark. ' + v + ' is between the numbers: count the marks from ' + r2.below + '.',
@@ -281,14 +289,14 @@
   function showAudit(q) {
     var sc = q.sc; if (!scaleOk(sc, q.v)) return 'scale';
     if (q.vals[q.ans] !== q.v || q.vals.filter(function (x) { return x === q.v; }).length !== 1) return 'show answer';
-    if (!q.choicesHtml || q.choicesHtml.length !== 3) return 'picture choices missing';
-    if (q.lv >= 3 && q.fig) return 'no hint at level 3 and gold';
-    if (q.lv <= 2) return levelAudit(q, false);
-    return q.explain.fig ? '' : 'no model after a miss';
+    if (q.choices.length !== 3) return 'three thermometers';
+    return levelAudit(q, true);
   }
 
   /* ================= CHANGE: how many degrees warmer or colder? ================= */
   var TIMES = [['7 am', 'noon', 1], ['dawn', '2 pm', 1], ['9 am', '1 pm', 1], ['noon', 'evening', -1], ['3 pm', 'midnight', -1], ['afternoon', 'night', -1]];
+  var AT = { dawn: 'at dawn', evening: 'in the evening', afternoon: 'in the afternoon', night: 'at night' };
+  function at(t) { return AT[t] || 'at ' + t; }
   function changeMake(lv, R) {
     var a, b, t, lo, minor = lv === 4 ? 2 : 1, span = lv === 4 ? 40 : 20;
     for (var g = 0; g < 300; g++) {
@@ -305,9 +313,9 @@
     if (lv < 3 && Math.max(a, b) > sc[1]) sc[1] += 10;
     q.sc = sc;
     var two = function (h, capd) { return boxH([[thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: a, h: h }), cap(t[0]) + (capd ? ': ' + deg(a) : '')], [thermoSVG({ lo: sc[0], hi: sc[1], major: sc[2], minor: sc[3], v: b, h: h }), cap(t[1]) + (capd ? ': ' + deg(b) : '')]]); };
-    if (lv === 3) q.text = 'In Riyadh it was ' + deg(a) + ' at ' + t[0] + ' and ' + deg(b) + ' at ' + t[1] + '. How many degrees ' + word + ' was it at ' + t[1] + '?';
-    else if (lv === 4) q.text = 'Read both thermometers. How many degrees ' + word + ' was it at ' + t[1] + ' than at ' + t[0] + '?';
-    else q.text = 'How many degrees ' + word + ' was it at ' + t[1] + ' than at ' + t[0] + '?';
+    if (lv === 3) q.text = 'In Riyadh it was ' + deg(a) + ' ' + at(t[0]) + ' and ' + deg(b) + ' ' + at(t[1]) + '. How many degrees ' + word + ' was it ' + at(t[1]) + '?';
+    else if (lv === 4) q.text = 'Read both thermometers. How many degrees ' + word + ' was it ' + at(t[1]) + ' than ' + at(t[0]) + '?';
+    else q.text = 'How many degrees ' + word + ' was it ' + at(t[1]) + ' than ' + at(t[0]) + '?';
     if (lv === 4) q.fig = html(function () { return two(qh(), false); });
     else if (lv < 3) setFig(q, function () { return two(qh(), true); }, function () { return two(phone() ? 120 : 170, true) + stripH(a, b); }, 'Show me how to count up');
     var st = stopsOf(a, b), hops = []; for (var i = 1; i < st.length; i++) hops.push(st[i] - st[i - 1]);
@@ -390,9 +398,9 @@
     }
     return { small: [0, 20, 10, 2, 16], big: [0, 50, 10, 5, same ? 16 : 25] };
   }
-  function figPair(A, B, help) {
-    var h = phone() ? 140 : 190;
-    return boxH([[thermoSVG({ lo: A[0], hi: A[1], major: A[2], minor: A[3], v: A[4], h: h }), 'A' + (help ? ': marks of ' + A[3] : '')], [thermoSVG({ lo: B[0], hi: B[1], major: B[2], minor: B[3], v: B[4], h: h }), 'B' + (help ? ': marks of ' + B[3] : '')]]);
+  function figPair(A, B, help, small) {
+    var h = small ? (phone() ? 96 : 150) : phone() ? 120 : 190, k = phone() ? (small ? 0.75 : 0.92) : 1;
+    return boxH([[thermoSVG({ lo: A[0], hi: A[1], major: A[2], minor: A[3], v: A[4], h: h, scale: k }), 'A' + (help ? ': marks of ' + A[3] : '')], [thermoSVG({ lo: B[0], hi: B[1], major: B[2], minor: B[3], v: B[4], h: h, scale: k }), 'B' + (help ? ': marks of ' + B[3] : '')]]);
   }
   function compareMake(lv, R) {
     var form = lv === 4 ? pick(['plain', 'same', 'marks'], R) : 'plain', hot = R() < 0.5, G = cmpGen(R, form === 'same'), flip = R() < 0.5;
@@ -408,7 +416,7 @@
         var det0 = choiceQ(q, [{ t: 'No: ' + (A[4] > B[4] ? 'A' : 'B') + ' is hotter', ok: true }, { t: 'Yes: more marks is hotter', tag: 'marks-not-degrees' }, { t: 'You cannot tell', tag: 'count-error' }], R);
         q.wantT = 'No: ' + (A[4] > B[4] ? 'A' : 'B') + ' is hotter';
         q.fig = html(function () { return figPair(A, B, false); });
-        q.explain = { steps: ['A shows ' + deg(A[4]) + '. B shows ' + deg(B[4]) + '.', 'The marks are worth different amounts: ' + A[3] + ' on A and ' + B[3] + ' on B.', (A[4] > B[4] ? 'A' : 'B') + ' is hotter, so ' + who + ' is not right.'], fig: html(function () { return figPair(A, B, true); }) };
+        q.explain = { steps: ['A shows ' + deg(A[4]) + '. B shows ' + deg(B[4]) + '.', 'The marks are worth different amounts: ' + A[3] + ' on A and ' + B[3] + ' on B.', (A[4] > B[4] ? 'A' : 'B') + ' is hotter, so ' + who + ' is not right.'], fig: html(function () { return figPair(A, B, true, true); }) };
         return finish(q, det0, {
           'marks-not-degrees': 'More marks does not always mean hotter. The marks are worth different amounts, so read each number first.',
           'count-error': 'You can tell! Read each thermometer: find what each mark is worth, then compare the numbers.'
@@ -423,10 +431,10 @@
     q.want = want;
     if (lv === 4 || lv === 3) q.fig = html(function () { return figPair(A, B, false); });
     else setFig(q, function () { return figPair(A, B, false); }, function () { return figPair(A, B, true); }, 'Show me what the marks are worth');
-    q.explain = { steps: ['A: each mark is ' + A[3] + ', so A shows ' + deg(A[4]) + '.', 'B: each mark is ' + B[3] + ', so B shows ' + deg(B[4]) + '.', form === 'same' ? 'Both are ' + deg(A[4]) + ': the same, even though one red line is taller.' : (want === 0 ? 'A' : 'B') + ' is ' + (hot ? 'hotter' : 'colder') + '. Compare the numbers, not the heights.'], fig: html(function () { return figPair(A, B, true); }) };
+    q.explain = { steps: ['A: each mark is ' + A[3] + ', so A shows ' + deg(A[4]) + '.', 'B: each mark is ' + B[3] + ', so B shows ' + deg(B[4]) + '.', form === 'same' ? 'Both are ' + deg(A[4]) + ': the same, even though one red line is taller.' : (want === 0 ? 'A' : 'B') + ' is ' + (hot ? 'hotter' : 'colder') + '. Compare the numbers, not the heights.'], fig: html(function () { return figPair(A, B, true, true); }) };
     return finish(q, det, {
-      'marks-not-degrees': 'The taller red line is not always hotter. These scales count by different amounts, so read the numbers: A is ' + deg(A[4]) + ' and B is ' + deg(B[4]) + '.',
-      'count-error': 'Read each thermometer first: A is ' + deg(A[4]) + ' and B is ' + deg(B[4]) + '. Then compare the numbers.'
+      'marks-not-degrees': 'The taller red line is not always hotter. Read the numbers, not the heights.',
+      'count-error': 'Read both numbers first, then compare them.'
     });
   }
   function compareAudit(q) {
@@ -515,7 +523,7 @@
     }
     q.a = a; q.b = b; delete tags[q.ans];
     var sNum = form === 'two' ? a : form === 'forecast' ? a : form === 'start' ? a : Math.min(a, b), jumpD = form === 'two' ? u1 - f1 : form === 'forecast' ? b - a : form === 'start' ? b - a : Math.abs(a - b);
-    var model = function () { return form === 'two' ? jumpSVG(a, u1, true) + jumpSVG(a + u1, -f1, false) : jumpSVG(sNum, jumpD, !(form === 'forecast' || form === 'start')); };
+    var model = function () { return form === 'two' ? jumpSVG(a, u1, true) + jumpSVG(a + u1, -f1, false) : jumpSVG(sNum, jumpD, form === 'forecast' || form === 'start' ? false : 'jump'); };
     if (lv < 3) setFig(q, function () { return '<div style="font-size:34px">🌡️ ' + (form === 'cities' ? '🌍' : '☀️ 🌙') + '</div>'; }, model, 'Show me a number line');
     var expl = { month: ['Find the difference between ' + a + ' and ' + b + '.', 'Count up from ' + Math.min(a, b) + ': ' + stopsOf(a, b).join(' ➜ ') + '.', 'It is ' + q.ans + ' degrees ' + (b > a ? 'hotter' : 'cooler') + '.'],
       cities: ['Find the difference between ' + a + ' and ' + b + '.', Math.max(a, b) + ' − ' + Math.min(a, b) + ' = ' + q.ans + '.', 'Riyadh is ' + q.ans + ' degrees ' + (a > b ? 'warmer' : 'cooler') + '.'],

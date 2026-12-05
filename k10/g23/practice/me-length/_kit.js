@@ -42,6 +42,8 @@
   function F(cfg) { return window.G23Fig && G23Fig.ruler ? G23Fig.ruler(cfg) : ''; }
   function box(h) { var d = document.createElement('div'); d.className = 'ml-fig'; d.style.cssText = 'width:100%;max-width:640px;margin:0 auto'; d.innerHTML = h; return d; }
   function html(h) { return { node: function () { return box(typeof h === 'function' ? h() : h); } }; }
+  // the model after a miss: smaller on a phone, so the steps, the tip and the picture fit without scrolling
+  function ex(h) { return { node: function () { var b = box(typeof h === 'function' ? h() : h); if (window.innerWidth < 520) b.style.zoom = '0.72'; return b; } }; }
   // the plain picture stays until the button is tapped; then the model takes its place (so the card never grows)
   function reveal(main, model, label) {
     return { node: function () {
@@ -149,7 +151,7 @@
     var main = form === 'offset' ? function () { return F(plainCfg(ob, 'cm', s)); } : lv === 3 ? null : function () { return F(plainCfg(ob, 'cm', 0)); };
     var model = function () { return F(cubeCfg(ob, 'cm', s)); };
     setFig(q, main, model, 'Show me the spaces');
-    q.explain = { steps: [s ? 'The ' + o[0] + ' starts at ' + s + ' and ends at ' + e + '.' : 'The first mark is 0: nothing is measured yet.', 'Each centimetre is a space between two marks.', 'There are ' + (L + 1) + ' marks but ' + L + ' spaces, so it is ' + u(L, 'cm') + '.'], fig: html(model) };
+    q.explain = { steps: [s ? 'The ' + o[0] + ' starts at ' + s + ' and ends at ' + e + '.' : 'The first mark is 0: nothing is measured yet.', 'Each centimetre is a space between two marks.', 'There are ' + (L + 1) + ' marks but ' + L + ' spaces, so it is ' + u(L, 'cm') + '.'], fig: ex(model) };
     return finish(q, det, {
       'count-ticks': 'Counting marks gives one too many. The first mark only shows where it starts. Count the spaces: ' + L + '.',
       'end-number': 'It does not start at 0, so the end number is not the length. Count the spaces from ' + s + ' to ' + e + ': ' + L + '.',
@@ -230,11 +232,11 @@
     var model = form === 'count' ? main : form === 'compute' ? function () { return F(unitCfg(ob, un, right, false)); } : function () { return F(unitCfg(ob, un, pos, true)); };
     if (form === 'count') q.fig = html(main); else setFig(q, main, model, 'Show me the gaps');
     var counts = []; for (var t = 1; t <= n; t++) counts.push(t * un.len);
-    q.explain = form === 'count' ? { steps: ['Each ' + un.name + ' starts where the one before ends.', 'Count them: ' + marksList(1, n) + '.', 'The ' + o[0] + ' is ' + n + ' ' + (n === 1 ? un.name : un.plural) + ' long.'], fig: html(main) }
-      : form === 'compute' ? { steps: ['Lay the ' + un.plural + ' end to end, with no gaps.', 'Count by ' + un.len + 's up to ' + L + ': ' + counts.join(', ') + '.', 'That is ' + n + ' ' + un.plural + '.'], fig: html(model) }
-      : { steps: [form === 'gaps' ? 'There are gaps between the ' + un.plural + ': nobody measured those parts.' : 'The ' + un.plural + ' overlap: some parts are measured twice.', 'Units go end to end, with no gaps and no overlaps.', 'End to end, the ' + o[0] + ' is ' + n + ' ' + un.plural + ', so ' + k + ' is ' + (form === 'gaps' ? 'too few.' : 'too many.')], fig: html(function () { return F(unitCfg(ob, un, pos, true)) + F(unitCfg(ob, un, right, false)); }) };
+    q.explain = form === 'count' ? { steps: ['Each ' + un.name + ' starts where the one before ends.', 'Count them: ' + marksList(1, n) + '.', 'The ' + o[0] + ' is ' + n + ' ' + (n === 1 ? un.name : un.plural) + ' long.'], fig: ex(main) }
+      : form === 'compute' ? { steps: ['Lay the ' + un.plural + ' end to end, with no gaps.', 'Count by ' + un.len + 's up to ' + L + ': ' + counts.join(', ') + '.', 'That is ' + n + ' ' + un.plural + '.'], fig: ex(model) }
+      : { steps: [form === 'gaps' ? 'Gaps: nobody measured those parts.' : 'Overlaps: some parts are measured twice.', 'End to end, it is ' + n + ' ' + un.plural + ', so ' + k + ' is ' + (form === 'gaps' ? 'too few.' : 'too many.')], fig: ex(function () { return F(unitCfg(ob, un, pos, true)) + F(unitCfg(ob, un, right, false)); }) };
     return finish(q, det, {
-      'gaps-overlaps': form === 'gaps' ? 'Look between the ' + un.plural + '. The gaps were not measured, so the ' + o[0] + ' is more than ' + k + ' ' + un.plural + ' long.' : 'Look where the ' + un.plural + ' overlap. Those parts were counted twice, so the ' + o[0] + ' is fewer than ' + k + ' ' + un.plural + ' long.',
+      'gaps-overlaps': form === 'gaps' ? 'The gaps were not measured, so it is more than ' + k + ' ' + un.plural + '.' : 'Overlapping parts are counted twice, so it is fewer than ' + k + ' ' + un.plural + '.',
       'slip': 'So close! Touch each ' + un.name + ' as you count.',
       'count-error': form === 'compute' ? 'Count by ' + un.len + 's until you reach ' + L + ': ' + counts.join(', ') + '. Count how many jumps.' : 'Count the ' + un.plural + ' one by one, from one end of the ' + o[0] + ' to the other.'
     });
@@ -266,14 +268,14 @@
       q.text = 'The ' + P[2] + ' is ' + N + ' ' + from + ' long. Measured again in ' + to + ', the number will be…';
       det = choiceQ(q, [{ t: 'More than ' + N, ok: toSmall, tag: 'bigger-unit-more' }, { t: 'Fewer than ' + N, ok: !toSmall, tag: 'bigger-unit-more' }, { t: 'Still ' + N, tag: 'bigger-unit-more' }], R, true);
       q.toSmall = toSmall; q.key = 'sz-s' + P[2] + N + toSmall;
-      q.explain = { steps: [cap(P[1]) + ' are bigger than ' + P[0] + '.', 'The ' + P[2] + ' does not change. Only the unit changes.', toSmall ? 'Smaller units: we need more of them, so more than ' + N + '.' : 'Bigger units: we need fewer of them, so fewer than ' + N + '.'], fig: html(sizeFig) };
-      q.tipText = 'Think of the ribbon: 4 long clips, or 12 small cubes. ' + (toSmall ? cap(P[0]) + ' are smaller, so it takes more of them.' : cap(P[1]) + ' are bigger, so it takes fewer of them.');
+      q.explain = { steps: [cap(P[1]) + ' are bigger than ' + P[0] + '.', toSmall ? 'Smaller units: more of them, so more than ' + N + '.' : 'Bigger units: fewer of them, so fewer than ' + N + '.'], fig: ex(sizeFig) };
+      q.tipText = (toSmall ? cap(P[0]) + ' are smaller, so it takes more of them.' : cap(P[1]) + ' are bigger, so it takes fewer of them.');
     } else if (form === 'who') {
       q.text = nm[0] + ' measures the ' + P[2] + ' in ' + P[1] + '. ' + nm[1] + ' measures it in ' + P[0] + '. Who gets the bigger number?';
       det = choiceQ(q, [{ t: nm[0], tag: 'bigger-unit-more' }, { t: nm[1], ok: true }, { t: 'They get the same number', tag: 'bigger-unit-more' }], R, true);
       q.key = 'sz-w' + P[2] + nm.join('');
-      q.explain = { steps: [cap(P[0]) + ' are smaller than ' + P[1] + '.', 'Small units: we need many of them.', nm[1] + ' gets the bigger number.'], fig: html(sizeFig) };
-      q.tipText = 'Small units fit more times. ' + nm[1] + ' uses ' + P[0] + ', the smaller unit, so ' + nm[1] + ' counts more.';
+      q.explain = { steps: [cap(P[0]) + ' are smaller than ' + P[1] + ', so we need more of them.', nm[1] + ' gets the bigger number.'], fig: ex(sizeFig) };
+      q.tipText = 'Small units fit more times, so ' + nm[1] + ' counts more.';
     } else {
       var n = ri(2, 6, R), k = ri(2, 5, R);
       if (n === k) k = k === 5 ? 4 : k + 1;
@@ -281,8 +283,8 @@
       q.text = 'A ribbon is ' + n + ' paper clips long. One paper clip is as long as ' + k + ' cubes. How many cubes long is the ribbon?';
       det = function (v) { if (v <= n) return 'bigger-unit-more'; if (near(v, n * k)) return 'slip'; return 'count-error'; };
       var cs = []; for (var j = 1; j <= n; j++) cs.push(j * k);
-      q.explain = { steps: ['Each clip is ' + k + ' cubes long.', 'Count by ' + k + 's, once for each clip: ' + cs.join(', ') + '.', 'The ribbon is ' + n * k + ' cubes long. Smaller units, bigger number.'], fig: html(sizeFig) };
-      q.tipText = 'Cubes are smaller than clips, so the number of cubes is bigger. Count by ' + k + 's, ' + n + ' times.';
+      q.explain = { steps: ['Count by ' + k + 's, once for each clip: ' + cs.join(', ') + '.', 'The ribbon is ' + n * k + ' cubes long.'], fig: ex(sizeFig) };
+      q.tipText = 'Cubes are smaller, so there are more of them. Count by ' + k + 's, ' + n + ' times.';
     }
     if (form !== 'times') setFig(q, null, sizeFig, 'Show me a picture'); else q.fig = null;
     return finish(q, det || function () { return 'count-error'; }, {
@@ -354,12 +356,12 @@
       : lv === 4 ? 'They do not start at 0. How much longer is the ' + ob[0][0] + ' than the ' + ob[1][0] + ', in cm?' : 'How much longer is the ' + ob[0][0] + ' than the ' + ob[1][0] + ', in cm?';
     var main = lv === 3 ? null : function () { return F(twoCfg(a, b, sa, sb, false)); }, model = function () { return F(twoCfg(a, b, 0, 0, true)); };
     setFig(q, main, model, 'Line them up for me');
-    q.explain = { steps: [(lv === 4 ? 'Find each length: ' : '') + 'the ' + ob[0][0] + ' is ' + A + ' cm and the ' + ob[1][0] + ' is ' + B + ' cm.', 'Line both up at 0. How much longer is the part of the ' + ob[0][0] + ' past the ' + ob[1][0] + '.', A + ' − ' + B + ' = ' + D + '. It is ' + D + ' cm longer.'], fig: html(model) };
+    q.explain = { steps: [cap(ob[0][0]) + ': ' + A + ' cm. ' + cap(ob[1][0]) + ': ' + B + ' cm.', 'The part past the ' + ob[1][0] + ': ' + A + ' − ' + B + ' = ' + D + ' cm.'], fig: ex(model) };
     return finish(q, function (v) { if (v === A + B) return 'add-for-diff'; if (lv === 4 && v === endGap) return 'end-number'; if (near(v, D)) return 'slip'; return 'count-error'; }, {
-      'add-for-diff': A + ' + ' + B + ' is both together. How much longer is the difference: the part that sticks out, ' + A + ' − ' + B + '.',
+      'add-for-diff': A + ' + ' + B + ' is both together. How much longer is the part that sticks out: ' + A + ' − ' + B + '.',
       'end-number': 'They do not start in the same place, so the ends do not tell you. Find each length first: ' + A + ' cm and ' + B + ' cm.',
       'slip': 'So close! Count the spaces past the end of the ' + ob[1][0] + ' again, or work out ' + A + ' − ' + B + '.',
-      'count-error': 'How much longer means the part of the ' + ob[0][0] + ' past the ' + ob[1][0] + ': ' + A + ' − ' + B + '.'
+      'count-error': 'How much longer is the part past the ' + ob[1][0] + ': ' + A + ' − ' + B + '.'
     });
   }
   function compareAudit(q) {
