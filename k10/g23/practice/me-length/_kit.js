@@ -482,7 +482,7 @@
       for (var i = 1; i < V && V <= 30; i++) marks.push({ t: 'line', x1: 80 + Math.round(i * W / V), y1: 150, x2: 80 + Math.round(i * W / V), y2: 170, cls: 'axis' });
       return { title: 'About how ' + it[2] + '?', steps: [
         { say: 'About how ' + it[2] + ' is ' + aOrAn(it[0]) + '?', ink: [title('About how ' + it[2] + '?'), T(300, 100, cap(aOrAn(it[0])), 'lab')] },
-        { say: 'Use something you know: ' + bm[1] + ' is about ' + bm[0] + '.', ink: [{ t: 'rect', x: 80, y: 210, width: unitW, height: 26, rx: 4, cls: 'ring' }, T(300, 262, bm[0] + ' ≈ ' + bm[1], 'small')] },
+        { say: 'Use something you know: ' + bm[1] + ' is about ' + bm[0] + '.', ink: [{ t: 'rect', x: 80, y: 190, width: unitW, height: 26, rx: 4, cls: 'ring' }, T(300, 244, bm[0] + ' ≈ ' + bm[1], 'small')] },
         { say: 'How many of those fit along it? About ' + V + '.', ink: [{ t: 'line', x1: 80, y1: 160, x2: 80 + W, y2: 160, cls: 'axis' }].concat(marks, [T(300, 140, 'about ' + V + ' of them', 'small')]) },
         { say: nm + ' said ' + V + ' ' + uw(V, other) + '. That is far ' + (sys === 'cm' || sys === 'in' ? 'too long.' : 'too short.'), ink: [T(300, 276, nm + ': ' + V + ' ' + uw(V, other) + ' ✗', 'lab red')] },
         { say: 'So ' + aOrAn(it[0]) + ' is about ' + V + ' ' + uw(V, sys) + ' ' + it[2] + '.', ink: [final('about ' + V + ' ' + uw(V, sys))] }] };
