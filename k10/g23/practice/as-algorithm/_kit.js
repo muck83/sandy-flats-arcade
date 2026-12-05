@@ -147,6 +147,7 @@
   function addSteps(a, b) {
     var W = addWork(a, b), out = [];
     W.rows.forEach(function (r) {
+      if (!r.hasB && !r.cin && r.p > 0) return; // a digit copied down: the last line shows it
       var parts = (r.cin ? ['1'] : []).concat([String(r.x)], r.hasB ? [String(r.y)] : []), top = r.p === W.n - 1;
       var sum = parts.length > 1 ? parts.join(' + ') + ' = ' + r.s : String(r.s);
       if (r.cout && !top) out.push(Cap(PN[r.p]) + ': ' + sum + '. Write ' + r.w + ' and a little 1 above the ' + PN[r.p + 1] + '.');
@@ -901,7 +902,7 @@
         if (tag === 'count-error' && !c.tag) return 'Check it: ' + (op === '-' ? r + ' + ' + b + ' = ' + a : 'estimate, about ' + (r100(a) + r100(b))) + '. The work is right, so nothing went wrong.';
         return tip(tag, a, op, b) || 'Check it: estimate, or add back to see if it lands on the start.';
       };
-      q.explain = { steps: (c.tag ? [eqT + ' = ' + r + ', not ' + c.w + '. ' + WHY[type] + '.'] : ['The work is right: ' + eqT + ' = ' + r + '.']).concat(opSteps(a, op, b).slice(0, -1)), fig: explainFig(a, op, b) };
+      q.explain = { steps: (c.tag ? [eqT + ' = ' + r + ', not ' + c.w + '. ' + WHY[type] + '.'] : ['The work is right: ' + eqT + ' = ' + r + '.']).concat(opSteps(a, op, b).slice(0, -1)), fig: narrow() ? { node: function () { return el(colHtml(a, b, op, Object.assign({ ans: r }, op === '-' ? subMarks(a, b) : addMarks(a, b)))); } } : explainFig(a, op, b) };
       return q;
     },
     board: function (q, R) {

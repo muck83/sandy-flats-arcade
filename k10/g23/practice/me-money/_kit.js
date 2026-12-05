@@ -159,7 +159,7 @@
     }
     if (form === 'many') {
       var m = pick(MANY, R), s = m[0], o = m[1], us2 = isUS([s]), eq = V[o] / V[s], k;
-      do { k = ri(2, Math.min(9, eq + 3), R); } while (k === 1);
+      do { k = ri(2, Math.min(7, eq + 3), R); } while (k === 1);
       var vm = k * V[s], vo = V[o], items = []; for (var i = 0; i < k; i++) items.push(s);
       var nm = twoNames(R), ctx = lv === 4;
       q.kind = 'value-many'; q.s = s; q.o = o; q.k = k; q.key = 'vm-' + k + s + '-' + o + '-' + lv;
@@ -168,8 +168,8 @@
       var opts = [{ t: cap(manyT), ok: vm > vo, tag: 'counts-pieces' }, { t: cap(oneT), ok: vo > vm, tag: 'bigger-more' }, { t: sameT, ok: vm === vo, tag: 'count-error' }];
       if (vm > vo) opts[1].tag = 'bigger-more'; else if (vm < vo) opts[0].tag = 'counts-pieces';
       var det2 = choiceQ(q, opts, R, true);
-      var cnt = []; for (var j = 1; j <= k; j++) cnt.push(amt(us2, j * V[s]));
-      q.explain = { steps: ['Count on the ' + plural(s) + ': ' + cnt.join(', ') + '.', 'One ' + NAME[o] + ' is ' + amt(us2, vo) + '.', vm === vo ? 'They are worth the same.' : (vm > vo ? cap(NUM[k]) + ' ' + plural(s) + ' are worth more.' : 'The ' + NAME[o] + ' is worth more, even with fewer coins.')], fig: html(function () { return cardH(pic(items), NUM[k] + ' ' + plural(s)) + cardH(pic([o]), 'one ' + NAME[o]); }) };
+      var cnt = []; for (var j = 1; j <= k; j++) cnt.push(j * V[s]);
+      q.explain = { steps: ['Count on the ' + plural(s) + ': ' + cnt.join(', ') + (us2 ? '¢.' : ' halalas.'), 'One ' + NAME[o] + ' is ' + amt(us2, vo) + '.', vm === vo ? 'They are worth the same.' : (vm > vo ? cap(NUM[k]) + ' ' + plural(s) + ' are worth more.' : 'The ' + NAME[o] + ' is worth more, even with fewer coins.')], fig: html(function () { return cardH(pic(items), NUM[k] + ' ' + plural(s)) + cardH(pic([o]), 'one ' + NAME[o]); }) };
       return finish(q, det2, {
         'counts-pieces': 'More coins does not always mean more money. ' + cap(NUM[k]) + ' ' + plural(s) + ' make ' + amt(us2, vm) + '; one ' + NAME[o] + ' is ' + amt(us2, vo) + '.',
         'bigger-more': 'Count what the small coins are worth: ' + NUM[k] + ' ' + plural(s) + ' make ' + amt(us2, vm) + ', and one ' + NAME[o] + ' is ' + amt(us2, vo) + '.',

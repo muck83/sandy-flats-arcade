@@ -296,12 +296,11 @@
   }
   // the picture by level: L1 graph (banner on top), L2 equation under the banner (eq line hidden), L3+ none
   function levelFig(q, eq, v) {
-    // L1: the banner, and the graphs of both sides on request (shown at once on the worked-answer screen), so the
+    // L1: the banner, and the graphs of both sides on request, so the
     // picture supports the reasoning without reading the answer off for the student
     if (q.level === 1) { q.fig = { node: function () {
       var w = window4(eq, v), box = htmlNode(banHtml(eq, v), 'rqp-fig rqp-l1'), b = document.createElement('button'), g = function () { b.remove(); box.appendChild(htmlNode(G23Fig.rqgraph({ eq: eq, v: v, lo: w[0], hi: w[1], ylo: w[2], yhi: w[3], mark: 'none' }))); };
       b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = 'Show the graphs of both sides'; b.onclick = g; box.appendChild(b);
-      setTimeout(function () { var body = box.closest && box.closest('.pr-body'); if (body && body.querySelector('.pr-why') && b.parentNode && window.innerWidth >= 700) g(); }, 0);
       return box; } }; }
     else if (q.level === 2) { q.fig = figBanner(eq, v); q.showEq = false; }
   }

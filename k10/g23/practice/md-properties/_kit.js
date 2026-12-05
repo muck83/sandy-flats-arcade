@@ -645,7 +645,7 @@
         tips = {}; tips[s.tag] = s.tip; tips['count-error'] = s.tip;
         q.fig = null;
         var pic = s.t === 'turn' ? pairPic(s.a, s.b, s.a + ' rows of ' + s.b, s.b + ' rows of ' + s.a) : s.t === 'split' ? cutPic(s.a, s.b, 5, true) : s.t === 'zero' ? platesPic(5, 0, 'Every plate is empty: 0') : platesPic(5, 1, '1 on every plate: 5');
-        q.explain = { steps: [s.txt, s.tip, 'So the answer is ' + s.ans.toLowerCase() + '.'], fig: { node: pic } };
+        q.explain = { steps: ['Test the claim with numbers, or with a picture.', 'It is ' + s.ans.toLowerCase() + ' true.'], fig: { node: pic } };
         return finishChoice(q, det, tips);
       }
       var t = pick(['split', 'zero', 'one', 'turn', 'adds'], R), c = claims(t, lv, R), nm = two(R), neither = lv >= 3 && R() < 0.3;
@@ -657,7 +657,7 @@
       tips = claimTips(c);
       q.fig = figModel(lv, claimPic(c));
       var rightTxt = neither ? 'Neither of them is right: the answer is ' + (t === 'turn' ? X(c.b, c.a) + ' = ' + c.truth : t === 'zero' || t === 'one' ? c.e + ' = ' + c.truth : X(c.a, c.b) + ' = ' + c.truth) + '.' : (A.tag ? nm[1] : nm[0]) + ' is right: ' + c.right.txt + '.';
-      q.explain = { steps: ['Check each claim against the picture.', (tips[c.tag] || tips['count-error']), rightTxt], fig: { node: claimPic(c) } };
+      q.explain = { steps: ['Check each claim against the picture.', rightTxt], fig: { node: claimPic(c) } };
       return finishChoice(q, det, tips);
     },
     audit: function (q) {
