@@ -4,7 +4,7 @@ A working demo of the Revised Product Vision and the Teacher Assignment Workflow
 
 ## Five-minute tour
 
-0. **Teacher dashboard.** Open `g23-teach.html`. The left sidebar has:
+0. **Teacher dashboard.** Open `g23-teach.html`. A printable one-page guide for teachers is at `curriculum/grade2-3/teacher-guide.html` (also linked in the sidebar). The left sidebar has:
    - **Today:** recommended actions, each with its reason and evidence; Dismiss or Snooze.
    - **Classes:** the understanding matrix of students × claims. Select cells or a column, then **Assign selected**.
    - **Curriculum:** the skill library and assign panel.

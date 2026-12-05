@@ -470,7 +470,7 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolhint{display:none}
   /* feedback and Next share one row: the words wrap to the left of the button */
   /* (only while Next is showing: before that the empty feedback line is short and nothing is pulled up over it) */
-  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:132px;display:flex;align-items:center;line-height:1.25}
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:124px;display:flex;align-items:center;line-height:1.2;font-size:17px}
   body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-58px;pointer-events:none}
   body.g23-lesson .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
   body.g23-lesson .g23-body>.g23-nextrow:has(> .g23-next[hidden]){margin-top:0}
@@ -599,3 +599,5 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .gl-track{height:70px;margin-bottom:20px}
   body.g23-lesson .g23line{padding:6px 16px 8px}
 }
+/* phones: when blocks show the expanded form, it already gives the total, so drop the repeated "= 144" line */
+@media (max-width:699px){.g23bt:has(.bt-exp) .bt-total{display:none}.g23bt .bt-links{gap:6px;margin-top:6px}.g23bt .bt-exp{font-size:20px;padding:3px 10px}.g23bt:has(.bt-links) .bt-tools{margin-top:4px}}
