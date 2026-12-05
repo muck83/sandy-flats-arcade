@@ -78,5 +78,13 @@ window.G23_PRACTICE = [
   { id: 'add2d-missing', module: 'add-2d', file: 'missing', order: 9, title: 'Missing numbers', blurb: '35 + ? = 62', grade: '2', icon: '❓', ixl: 'G2 N', claims: ['apply'], tags: [] },
   { id: 'add2d-truefalse', module: 'add-2d', file: 'truefalse', order: 10, title: 'True or false?', blurb: '35 + 27 = 30 + 32', grade: '2', icon: '⚖️', ixl: 'G2 Q', claims: ['explain'], tags: [] },
   { id: 'add2d-stories', module: 'add-2d', file: 'stories', order: 11, title: 'Story problems', blurb: 'Put together, add to, how many more', grade: '2', icon: '📖', ixl: 'G2 N', claims: ['apply'], tags: ['op-confusion'] },
-  { id: 'add-2d', module: 'add-2d', file: 'mixed', order: 12, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 M, G2 N', claims: ['add-noregroup', 'add-regroup', 'strategy', 'apply'], tags: [] }];
+  { id: 'add-2d', module: 'add-2d', file: 'mixed', order: 12, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 M, G2 N', claims: ['add-noregroup', 'add-regroup', 'strategy', 'apply'], tags: [] },
+  { id: 'pvb-read', module: 'pv-bundle', file: 'read', order: 1, title: 'Hundreds, tens and ones', blurb: 'How many tens in 346?', grade: '2', icon: '🔢', ixl: 'G2 L', claims: ['read'], tags: ['digit-value'] },
+  { id: 'pvb-value', module: 'pv-bundle', file: 'value', order: 2, title: 'What is the digit worth?', blurb: 'The 4 in 346 is worth 40', grade: '2', icon: '💎', ixl: 'G2 L', claims: ['read'], tags: ['digit-value'] },
+  { id: 'pvb-blocks', module: 'pv-bundle', file: 'blocks', order: 3, title: 'Read the blocks', blurb: 'Flats, rods and cubes', grade: '2', icon: '🧱', ixl: 'G2 L', claims: ['read', 'ones-ten'], tags: [] },
+  { id: 'pvb-zero', module: 'pv-bundle', file: 'zero', order: 4, title: 'Zero holds a place', blurb: '4 hundreds and 7 ones = 407', grade: '2', icon: '0️⃣', ixl: 'G2 L', claims: ['zero'], tags: ['zero-place'] },
+  { id: 'pvb-tens', module: 'pv-bundle', file: 'tens', order: 5, title: 'Tens in hundreds', blurb: '30 tens make 300', grade: '2', icon: '📦', ixl: 'G2 L', claims: ['tens-hundred', 'decompose'], tags: ['decompose'] },
+  { id: 'pvb-regroup', module: 'pv-bundle', file: 'regroup', order: 6, title: 'Trade to find the number', blurb: '2 hundreds, 14 tens, 3 ones', grade: '2', icon: '🔁', ixl: 'G2 L', claims: ['regroup', 'ones-ten', 'tens-hundred'], tags: ['regroup-tens'] },
+  { id: 'pvb-trade', module: 'pv-bundle', file: 'trade', order: 7, title: 'Same number, new way', blurb: '346 = 2 hundreds, ? tens, 6 ones', grade: '2', icon: '⚖️', ixl: 'G2 L', claims: ['decompose', 'conserve'], tags: ['conservation', 'decompose'] },
+  { id: 'pv-bundle', module: 'pv-bundle', file: 'mixed', order: 8, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 L', claims: ['read', 'zero', 'regroup', 'decompose'], tags: [] }];
 window.G23_PV = '20261205f';

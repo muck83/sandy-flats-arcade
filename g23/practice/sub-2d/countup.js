@@ -86,6 +86,7 @@
     if (form === 'far') { q.text = 'How far is it from ' + b + ' to ' + a + '?'; q.say = q.text; q.eq = null; }
     if (form === 'compare') { q.text = COMPARE[Math.floor(R() * COMPARE.length)](a, b); q.say = q.text; }
     q.places = ['t', 'o'];
+    q.lineStart = q.b; // count up from the smaller number
     return q;
   }
 

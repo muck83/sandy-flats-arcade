@@ -4,7 +4,8 @@
    g23/practice/<module>/<file>.js with G23Practice.register({ id, make(score, rand, recent) -> question, board(q, rand) }),
    after the module's shared kit (g23/practice/<module>/_kit.js).
    A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index), fig?, check(v),
-   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools }.
+   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools, lineStart? (where the number line tool
+   starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
    Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
    a wrong one takes off 3 below 30, 5 below 60, 7 below 90 and 9 in the gold zone. About 17 right answers in a row reach
    100. One try per question; a wrong answer shows the worked steps and a tip read from the answer, then a new question.
@@ -115,7 +116,8 @@
       card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: cur.text }), wbBtn]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
-      if (cur.eq) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return x === '?' ? '<span class="g23-qm">?</span>' : x; }).join(' ') }));
+      // story and comparison questions don't show the equation: choosing the operation is part of the work
+      if (cur.eq && !/story|compare/.test(cur.kind || '') && cur.showEq !== false) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return x === '?' ? '<span class="g23-qm">?</span>' : x; }).join(' ') }));
       // a picture the question is about: number-line jumps to read (fig.line), or a node the skill builds (fig.node())
       if (cur.fig) { var fg = cur.fig.line ? figLine(cur.fig.line) : cur.fig.node ? cur.fig.node() : null; if (fg) { left.appendChild(fg); card.classList.add('has-fig'); } }
       // tools
@@ -123,7 +125,7 @@
       function show(node, name) { area.innerHTML = ''; area.appendChild(node); if (used.indexOf(name) < 0) used.push(name); card.classList.add('has-tool'); }
       var row = el('div', { 'class': 'g23-toolrow' }); cur.tools = cur.tools || [];
       if (cur.tools.indexOf('blocks') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: function () { if (!bt) bt = G23BT({ skin: 'blocks', t: Math.floor(cur.a / 10), o: cur.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } }); show(bt.node, 'blocks'); } }));
-      if (cur.tools.indexOf('line') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: function () { if (!line) line = G23Line({ start: cur.kind === 'missing' && cur.eq[0] === '?' ? cur.eq[4] : cur.a, max: K.lineMax, jumps: K.jumps }); show(line.node, 'line'); } }));
+      if (cur.tools.indexOf('line') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: function () { if (!line) line = G23Line({ start: cur.lineStart != null ? cur.lineStart : cur.kind === 'missing' && cur.eq && cur.eq[0] === '?' ? cur.eq[4] : cur.a, max: K.lineMax, jumps: K.jumps }); show(line.node, 'line'); } }));
       if (row.children.length) right.appendChild(row); if (cur.tools.length) left.appendChild(area);
       if (!cur.fig && !cur.tools.length) card.classList.add('no-left');
       // the answer: a dial for numbers, or choices (tap one, then Check)
