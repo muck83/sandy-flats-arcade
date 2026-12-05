@@ -20,7 +20,7 @@
       q.explain = { steps: ['Rename in ' + K.ords(D) + ': ' + K.str(a) + ' = ' + K.inU(a, D) + '/' + D + ' and ' + K.str(b) + ' = ' + K.inU(b, D) + '/' + D + '.', 'Take away the ' + K.ords(D) + ': ' + N + '/' + D + '.', 'Check: the answer is less than ' + K.str(a) + '.'] };
       return q;
     }
-    return K.dialQ({ a: a, b: b, op: '-', ask: p.form, D: D, kind: 'sub-' + p.form, level: level, key: p.key, fig: level === 1 ? K.figU({ a: a, b: b, op: '-', unit: D, eq: 'plain' }) : null });
+    return K.dialQ({ a: a, b: b, op: '-', ask: p.form, D: D, kind: 'sub-' + p.form, level: level, key: p.key, fig: level === 1 ? K.figU({ a: a, b: b, op: '-', unit: D, eq: false }) : null });
   }
   function board(q, R) {
     var p; do { p = K.pair('coprime', R, { op: '-' }); } while (p.key === K.str(q.a) + '-' + K.str(q.b));

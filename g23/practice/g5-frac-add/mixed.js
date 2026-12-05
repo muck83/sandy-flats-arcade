@@ -40,7 +40,7 @@
   // the generators of the other skills, with this skill's score mapped onto theirs
   var SK = {
     like: function (s, R, rec) { return K.dialQ(likeP(R)); },
-    multiple: function (s, R) { var p = K.pair('multiple', R, { under1: s < 30 }); return K.dialQ({ a: p.a, b: p.b, op: '+', ask: 'num', D: K.lcm(p.a.d, p.b.d), key: p.key, fig: s < 30 ? K.figU({ a: p.a, b: p.b, op: '+', unit: K.lcm(p.a.d, p.b.d), eq: 'plain' }) : null }); },
+    multiple: function (s, R) { var p = K.pair('multiple', R, { under1: s < 30 }); return K.dialQ({ a: p.a, b: p.b, op: '+', ask: 'num', D: K.lcm(p.a.d, p.b.d), key: p.key, fig: s < 30 ? K.figU({ a: p.a, b: p.b, op: '+', unit: K.lcm(p.a.d, p.b.d), eq: false }) : null }); },
     coprime: function (s, R) { var p = K.pair('coprime', R); return K.dialQ({ a: p.a, b: p.b, op: '+', ask: s >= 60 && R() < 0.4 ? 'den' : 'num', D: p.a.d * p.b.d, key: p.key + 'c' }); },
     sub: function (s, R) { var p = K.pair(K.pick(['multiple', 'coprime', 'lcd'], R), R, { op: '-' }); return K.dialQ({ a: p.a, b: p.b, op: '-', ask: 'num', D: K.lcm(p.a.d, p.b.d), key: p.key }); },
     lcd: function (s, R) { var p = K.pair('lcd', R); return K.dialQ({ a: p.a, b: p.b, op: '+', ask: s >= 90 ? 'den' : 'num', D: K.lcm(p.a.d, p.b.d), key: p.key + 'l' }); },

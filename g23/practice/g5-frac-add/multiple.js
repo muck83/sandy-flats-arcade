@@ -8,7 +8,7 @@
     var level = score < 40 ? 1 : score < 80 ? 2 : 3;
     var p = K.fresh(function (R) { var op = level === 3 && R() < 0.35 ? '-' : '+', x = K.pair('multiple', R, { big: level === 3, op: op, under1: level === 1 }); x.op = op; x.ask = level === 3 && R() < 0.35 ? 'den' : 'num'; x.key += x.ask; return x; }, R, recent);
     var D = K.lcm(p.a.d, p.b.d);
-    return K.dialQ({ a: p.a, b: p.b, op: p.op, ask: p.ask, D: D, kind: 'multiple-' + p.ask, level: level, key: p.key, fig: level === 1 ? K.figU({ a: p.a, b: p.b, op: p.op, unit: D, eq: 'plain' }) : null });
+    return K.dialQ({ a: p.a, b: p.b, op: p.op, ask: p.ask, D: D, kind: 'multiple-' + p.ask, level: level, key: p.key, fig: level === 1 ? K.figU({ a: p.a, b: p.b, op: p.op, unit: D, eq: false }) : null });
   }
   function board(q, R) {
     var p; do { p = K.pair('multiple', R, { under1: true }); } while (p.key === K.str(q.a) + '+' + K.str(q.b));

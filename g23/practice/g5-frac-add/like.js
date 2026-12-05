@@ -16,7 +16,7 @@
   function make(score, R, recent) {
     var level = score < 40 ? 1 : score < 70 ? 2 : 3, p = K.fresh(gen(level, R), R, recent) || { a: P(1, 4), b: P(2, 4), op: '+', ask: 'num', key: 'x' };
     var q = K.dialQ({ a: p.a, b: p.b, op: p.op, ask: p.ask, D: p.a.d, kind: 'like-' + p.ask, level: level, key: p.key,
-      fig: level === 1 ? K.figU({ a: p.a, b: p.b, op: p.op, unit: p.a.d, eq: 'plain' }) : null });
+      fig: level === 1 ? K.figU({ a: p.a, b: p.b, op: p.op, unit: p.a.d, eq: false }) : null });
     if (p.ask === 'den') q.slipTip = 'Same-sized parts: the unit stays ' + K.ords(p.a.d) + '. Only the number of parts changes.';
     return q;
   }

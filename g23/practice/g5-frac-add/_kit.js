@@ -162,7 +162,7 @@
     var ink = [T(300, 36, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), 'big'), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
     for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 30, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
     var est = Math.round(v * 2) / 2, estTxt = halfTxt(est);
-    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(X(est), yL - 18, 'about ' + estTxt, 'small')]) });
+    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(v >= est ? X(est) + 6 : X(est) - 6, yL - 18, 'about ' + estTxt, 'small', v >= est ? 'end' : 'start')]) });
     // (b) both pieces on one scale
     ink = pieces(a, X(0), yA, h, X, 'hop').concat(pieces(b, op === '-' ? X(va - vb) : X(va), yB, h, X, 'hop back'));
     steps.push({ say: spk(op === '-' ? 'Draw ' + str(a) + ', then the ' + str(b) + ' we take away from its end.' : 'Draw both pieces end to end on one scale: ' + str(a) + ', then ' + str(b) + '.'), ink: ink });
@@ -183,8 +183,8 @@
     // (e) add or subtract
     steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(475, regroup ? 264 : 232, '= ' + ans, 'big good')] });
     // (f) check against the estimate
-    var cx = X(v), lx = Math.abs(X(v) - X(est)) < 90 ? X(est) + (X(v) >= X(est) ? 90 : -90) : cx;
-    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(Math.max(60, Math.min(540, lx)), yL - 18, '✓ ' + ans, 'small')] });
+    var cx = X(v), right = v >= est;
+    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yL - 18, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
     // an incorrect example to critique (add-across)
     if (o.wrong && op === '+' && !a.w && !b.w) {
       var wv = (a.n + b.n) / (a.d + b.d);

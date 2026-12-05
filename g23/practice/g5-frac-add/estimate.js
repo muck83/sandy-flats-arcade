@@ -21,7 +21,7 @@
       q.kind = 'estimate-band'; q.text = 'Estimate, do not work it out. About how much is ' + expr + '?'; q.say = K.spk(q.text);
       var right = b3(v), across = b3(acr);
       K.choiceQ(q, CH.map(function (t, i) { return { t: t, ok: i === right, tag: i === across ? (op === '-' ? 'subtract-across' : 'add-across') : i > right ? 'no-estimate' : 'slip' }; }), R, true);
-      if (level === 1) q.fig = K.figU({ a: a, b: b, op: op, eq: 'plain', halves: true });
+      if (level === 1) q.fig = K.figU({ a: a, b: b, op: op, eq: false, halves: true });
       q.slipTip = 'Compare each fraction with 1/2. ' + K.str(a) + ' is ' + (K.val(a) < 0.5 ? 'less' : 'more') + ' than 1/2 and ' + K.str(b) + ' is ' + (K.val(b) < 0.5 ? 'less' : 'more') + ' than 1/2.';
     } else {
       var D = q.D, N = K.inU(a, D) + K.inU(b, D), wrongA = R() < 0.75, sn = wrongA ? a.n + b.n : N, sd = wrongA ? a.d + b.d : D;

@@ -18,7 +18,7 @@
       q.explain = { steps: ['Add the wholes: ' + a.w + ' + ' + b.w + ' = ' + (a.w + b.w) + '.', 'Add the fractions in ' + K.ords(D) + ': ' + fa + '/' + D + ' + ' + fb + '/' + D + ' = ' + (fa + fb) + '/' + D + '.', 'So ' + K.str(a) + ' + ' + K.str(b) + ' = ' + opts.filter(function (o) { return o.ok; })[0].t + '.'] };
       return q;
     }
-    return K.dialQ({ a: a, b: b, op: '+', ask: 'mixnum', D: D, kind: 'mixadd-' + (K.inU(a, D) % D + K.inU(b, D) % D >= D ? 'carry' : 'plain'), level: level, key: p.key, fig: level === 1 ? K.figU({ a: a, b: b, op: '+', unit: D, eq: 'plain' }) : null });
+    return K.dialQ({ a: a, b: b, op: '+', ask: 'mixnum', D: D, kind: 'mixadd-' + (K.inU(a, D) % D + K.inU(b, D) % D >= D ? 'carry' : 'plain'), level: level, key: p.key, fig: level === 1 ? K.figU({ a: a, b: b, op: '+', unit: D, eq: false }) : null });
   }
   function board(q, R) {
     var p; do { p = K.mixedPair(q.level === 3 ? 'carry' : 'add', R); } while (p.key === K.str(q.a) + '+' + K.str(q.b));

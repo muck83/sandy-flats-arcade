@@ -48,6 +48,11 @@ circle.rt-hit:focus-visible{fill:rgba(37,71,97,.15)}
   .rt-table{font-size:13px}.rt-table th,.rt-table td{padding:1px 5px}
   .rt-ways{grid-template-columns:1fr}
   .rt-ways>div{font-size:14px;padding:4px 8px}
+  .rt-fig{gap:4px 6px;padding:4px}
+  .rt-fig .rt{flex:1 1 140px;min-width:0}
+  .rt-fig .rt-svg{max-height:min(24vh,190px)}
+  .rt-cap{font-size:13px}
 }
+@media (max-width:640px) and (max-height:900px){.g23-practice .rt-fig .rt-svg{max-height:min(20vh,170px)}}
 /* practice page: the figure sits in the left column */
 .pr-left .rt-fig{border:0;padding:0}
