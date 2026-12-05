@@ -20,7 +20,8 @@
 .rq-tm{white-space:nowrap;padding:0 2px}
 .rq-op{padding:0 6px}
 .rq-eqs{padding:0 10px}
-.at-eqbig .rq-eqn,.g23-eq .rq-eqn{font-size:inherit}
+.at-eqbig .rq-eqn{font-size:inherit}
+.g23-eq .rq-eqn{font-size:.62em;line-height:1.1}
 /* the working */
 .rq-lines{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-variant-numeric:tabular-nums}
 .rq-li{display:grid;grid-template-columns:minmax(0,auto) 1fr;gap:2px 12px;align-items:baseline;padding:2px 8px;border-radius:8px;color:#56606E}
