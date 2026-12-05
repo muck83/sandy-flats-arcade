@@ -30,8 +30,9 @@
   }
   function support(a, b, group) { var it = solve(a, b, group); it.support = true; it.say = S('Let\'s use a tool together. ~ What is ' + a + ' plus ' + b + '? ~ Try the blocks or the number line.', 'Let\'s use a tool together. ~ What is ' + words(a) + ' plus ' + words(b) + '? ~ Try the blocks or the number line.'); return it; }
   function reason(q, spoken, choices, ans, group, claim, ex) {
-    return Object.assign({ group: group || 'reason', dim: 'concept', claim: claim || 'explain', kind: 'choose', say: S(q, spoken), choices: choices, ans: ans, detect: function () { return ['forgot-regroup']; } }, ex || {});
+    return Object.assign({ group: group || 'reason', dim: 'concept', claim: claim || 'explain', kind: 'choose', say: S(q, spoken), choices: choices, ans: ans, detect: function (i) { return i === ans ? [] : ['count-error']; } }, ex || {});
   }
+  function byChoice(map) { return function (i) { return map[i] ? [map[i]] : ['count-error']; }; }
   // micro-lessons aimed at each misconception
   function microRegroup(a, b) {
     var o = a % 10 + b % 10, t = Math.floor(a / 10) + Math.floor(b / 10);
@@ -152,10 +153,13 @@
         solve(27, 15, 'regroup'), solve(38, 24, 'regroup'), solve(46, 37, 'regroup'), solve(19, 46, 'regroup'), support(28, 17, 'regroup'), microRegroup(36, 28), microConcat(),
         solve(29, 13, 'switch'), solve(34, 28, 'switch'), solve(45, 19, 'switch'), support(25, 16, 'switch'), microSwitch(),
         reason('Which is the same as 36 + 47?', 'Which is the same as thirty-six plus forty-seven?', ['30 + 40 + 6 + 7', '36 + 40', '3 + 4 + 6 + 7'], 0, 'reason', 'explain'),
-        reason('Is 58 + 25 more or less than 80?', 'Is fifty-eight plus twenty-five more or less than eighty?', ['More than 80', 'Less than 80', 'Exactly 80'], 0, 'reason', 'explain'),
+        reason('Is 58 + 25 more or less than 80?', 'Is fifty-eight plus twenty-five more or less than eighty?', ['More than 80', 'Less than 80', 'Exactly 80'], 0, 'reason', 'explain', { detect: byChoice({ 1: 'forgot-regroup' }) }),
         reason('Does 25 + 38 give the same total as 38 + 25?', 'Does twenty-five plus thirty-eight give the same total as thirty-eight plus twenty-five?', ['Yes, the same', 'No, 25 + 38 is more', 'No, 38 + 25 is more'], 0, 'reason', 'explain'),
         Object.assign(reason('Which is the same as 24 + 18?', 'Which is the same as twenty-four plus eighteen?', ['20 + 10 + 4 + 8', '24 + 10', '2 + 1 + 4 + 8'], 0, 'reason', 'explain'), { support: true, fig: { bt: { skin: 'blocks', t: 3, o: 12, chart: true, readout: 'digits' } } }),
-        { group: 'reason', dim: 'concept', support: true, micro: true, microFor: [], screens: [{ kind: 'talk', fig: { bt: { skin: 'blocks', t: 6, o: 13, chart: true, readout: 'live' } }, say: S('36 plus 47 is 3 tens and 4 tens, ~ and 6 ones and 7 ones. ~ We can add the tens and the ones separately, ~ then trade.', 'Thirty-six plus forty-seven is three tens and four tens, ~ and six ones and seven ones. ~ We can add the tens and the ones separately, ~ then trade.') }] }
+        { group: 'reason', dim: 'concept', support: true, micro: true, microFor: [], screens: [{ kind: 'talk', fig: { bt: { skin: 'blocks', t: 6, o: 13, chart: true, readout: 'live' } }, say: S('36 plus 47 is 3 tens and 4 tens, ~ and 6 ones and 7 ones. ~ We can add the tens and the ones separately, ~ then trade.', 'Thirty-six plus forty-seven is three tens and four tens, ~ and six ones and seven ones. ~ We can add the tens and the ones separately, ~ then trade.') }] },
+        // a written answer of 713 cannot be entered on the two-place answer dial, so concat-ones is looked for here
+        reason('Kofi says 57 + 26 = 713. ~ Is he right?', 'Kofi says fifty-seven plus twenty-six is seven hundred thirteen. ~~ Is he right?', ['No, it is 83', 'Yes, he is right', 'No, it is 73'], 0, 'reason', 'explain',
+          { data: { a: 57, b: 26 }, detect: byChoice({ 1: 'concat-ones', 2: 'forgot-regroup' }) })
       ] },
       { key: 'transfer', ev: 'transfer', groups: ['story', 'measure'], bank: [
         transfer('story', 38, 25, 'A Riyadh Metro train has 38 people. ~ At the next station, 25 more get on. ~~ How many people are on the train now?', 'A Riyadh Metro train has thirty-eight people. ~ At the next station, twenty-five more get on. ~~ How many people are on the train now?', '<div class="pv-shop"><div><span class="pv-ico">🚇</span><b>38</b> on the train</div><div><span class="pv-ico">➕</span><b>25</b> get on</div></div>'),

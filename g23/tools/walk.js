@@ -3,12 +3,13 @@
    with a wrong answer the detective can read, then opens the teacher report. Screenshots of every screen go to <shots>.
    Usage (serve the repo first: python3 -m http.server 8765):
      node g23/tools/walk.js <module> <adaptive|introduce|practice|assess> <shots-dir> [sid=d01] [minutes=15]
+     env: G23_URL, G23_VP=1366x768, G23_TAG=<misconception tag> (miss on purpose with that misconception)
    Pass: no "STUCK", "missing clips: 0" (after narration), "errors: []". */
 const { chromium } = require('playwright');
 const [mod, mode, out, sid = 'd01', minutes = '15', keep] = process.argv.slice(2);
 require('fs').mkdirSync(out, { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1024, height: 900 } }); const p = await ctx.newPage();
+  const vp = (process.env.G23_VP || '1366x768').split('x').map(Number); const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: vp[0], height: vp[1] } }); const p = await ctx.newPage();
   const errs = [], missing = new Set(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   p.on('response', r => { if (/\.mp3$/.test(r.url()) && r.status() >= 400) missing.add(r.url().split('/').pop()); });
   await p.addInitScript(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); });
@@ -20,17 +21,27 @@ require('fs').mkdirSync(out, { recursive: true });
   await p.goto((process.env.G23_URL || 'http://localhost:8765/') + 'g23.html?m=' + mod + '&asg=' + asg); await p.waitForTimeout(700);
   console.log('mode:', await p.evaluate(() => G23.mode()));
   await p.click('.g23-go'); await p.waitForTimeout(250);
-  let n = 0, missed = false, log = [];
+  let n = 0, missed = false, log = [], scrolls = [];
   while (n < 90) {
     if (await p.locator('.g23-summary').count()) break;
     const sc = await p.evaluate(() => { const c = G23.cur(), s = c.sc; return { kind: s.kind || 'talk', sid: s.sid, ev: s.ev, predict: !!s.predict, probe: s.probe || null, ans: s.ans, choices: s.choices && s.choices.length, target: s.target, example: s.example, total: s.total, a: s.a, b: s.b, op: s.op || '+', sw: !!s.switch, tools: s.tools, say: s.say.split('¦')[0], sup: !!s.support }; });
     const tag = String(++n).padStart(2, '0') + '-' + sc.sid.replace(/\W/g, '_');
-    const wrongNow = !missed && sc.ev === 'independent'; if (wrongNow) missed = true;
+    // G23_TAG=<misconception>: miss the first independent question with an answer that triggers that tag (tests its probe and lesson)
+    const TAG = process.env.G23_TAG || null; let tagV = null;
+    if (TAG && !missed && sc.ev === 'independent') tagV = await p.evaluate((TAG) => { const s = G23.cur().sc; if (!s.detect) return null; if (s.kind === 'tool') { const c0 = G23.cur(), t = c0.tool, st0 = t.get(), ex = s.example || {}, cands = []; const T = (o) => { t.set(o); const st = t.get(); return !s.check(st) && (s.detect(st) || [])[0] === TAG; };
+        if (ex.plates) { const n = ex.plates.length, tot = ex.plates.reduce((a, b) => a + b, 0); cands.push({ plates: [ex.plates[0] + 1].concat(ex.plates.slice(1, n - 1), [ex.plates[n - 1] - 1]) }); }
+        if (ex.total != null && ex.rows == null) for (const d of [1, 2, 3, 4, -1, -2, -3]) cands.push({ total: ex.total + d });
+        if (ex.rows != null) for (const d of [-2, -1, 1, 2]) { cands.push(Object.assign({}, ex, { rows: ex.rows + d })); cands.push(Object.assign({}, ex, { cols: ex.cols + d })); }
+        if (ex.size != null) for (const d of [-1, 1]) cands.push(Object.assign({}, ex, { groups: ex.groups + d }));
+        for (const c of cands) { try { if (T(c)) return 'TOOL'; } catch (e) {} }
+        try { t.set(st0); } catch (e) {} return null; }
+      if (s.kind === 'choose') { for (let i = 0; i < s.choices.length; i++) if (i !== s.ans && (s.detect(i) || [])[0] === TAG) return i; return null; } const a = s.ans, A = s.a || 0, B = s.b || 0, c = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100, A + B, Math.abs(A - B)]; for (let x = 0; x < 1000; x++) c.push(x); const cap = Math.pow(10, document.querySelectorAll('.dl-col').length || 3); for (const x of c) if (x >= 0 && x < cap && x !== a && (s.detect(x) || [])[0] === TAG) return x; return null; }, TAG);
+    const wrongNow = TAG ? tagV !== null : (!missed && sc.ev === 'independent'); if (wrongNow) missed = true;
     await p.waitForTimeout(80); await p.screenshot({ path: out + tag + '.png', fullPage: true });
     if (sc.kind === 'choose') {
       if (sc.predict) await p.locator('.g23-choice').nth(1).click();
       else if (sc.probe) { const ci = await p.evaluate(([m, t]) => G23.mods[m].probes[t].confirm[0], [mod, sc.probe]); await p.locator('.g23-choice').nth(ci).click(); }
-      else { if (wrongNow || sc.ev === 'guided') { await p.locator('.g23-choice').nth((sc.ans + 1) % sc.choices).click(); await p.waitForTimeout(100); } if (await p.locator('.g23-next[hidden]').count()) await p.locator('.g23-choice').nth(sc.ans).click(); }
+      else { if (wrongNow || sc.ev === 'guided') { await p.locator('.g23-choice').nth(wrongNow && tagV !== null ? tagV : (sc.ans + 1) % sc.choices).click(); await p.waitForTimeout(100); } if (await p.locator('.g23-next[hidden]').count()) await p.locator('.g23-choice').nth(sc.ans).click(); }
     } else if (sc.kind === 'explore' && await p.evaluate(() => { const a = G23.cur().sc.bt.allow; return !!a && a.add === false && a.remove; })) {
       // a take-away exploration: break blocks, then take away to reach the goal (real buttons)
       await p.locator('.bt-open:not([disabled])').last().click(); await p.waitForTimeout(100);
@@ -55,16 +66,22 @@ require('fs').mkdirSync(out, { recursive: true });
     } else if (sc.kind === 'tool') {
       // measurement tools: real button presses toward the goal (balance: add weights; jug: pour)
       const info = await p.evaluate(() => { const s = G23.cur().sc; return { tool: s.tool, kg: s.cfg.left && s.cfg.left.kg, goal: !!s.goal }; });
-      if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
+      if (info.tool !== 'balance' && info.tool !== 'jug') {
+        // array, groups, bar and later tools: set the module's example state, then Check (goal tools record on change)
+        if (!wrongNow) await p.evaluate(() => { const c = G23.cur(); if (c.sc.example) c.tool.set(c.sc.example); });
+        if (wrongNow && tagV === 'TOOL') console.log('TOOL-TAG state:', JSON.stringify(await p.evaluate(() => { const g = G23.cur().tool.get(); delete g.log; return g; })));
+        await p.waitForTimeout(150);
+        if (await p.locator('.g23-check').count()) { await p.click('.g23-check'); await p.waitForTimeout(250); }
+      } else if (wrongNow && tagV === 'TOOL') { } else if (wrongNow) { if (info.tool === 'balance') await p.locator('.bal-btn').first().click(); else await p.locator('.bal-btn').first().click(); }
       else if (info.tool === 'balance') { for (let k = 0; k < 30; k++) { const st = await p.evaluate(() => G23.cur().tool.get()); if (st.balanced) break; const sizes = await p.locator('.bal-btn:not(.back):not([disabled])').allInnerTexts(); const need = st.left - st.right; let pick = sizes.map(t => +t.replace(/\D/g, '')).filter(w => w <= need).sort((a, b) => b - a)[0]; if (!pick) break; await p.locator('.bal-btn', { hasText: '+ ' + pick + ' kg' }).click(); } }
       else { for (let k = 0; k < 12; k++) { const ok = await p.evaluate(() => { const c = G23.cur(); return c.sc.goal ? c.sc.goal(c.tool.get()) : c.sc.check(c.tool.get()); }); if (ok) break; await p.locator('.bal-btn').first().click(); } }
-      if (!info.goal) { await p.click('.g23-check'); await p.waitForTimeout(250); }
+      if (!info.goal && (info.tool === 'balance' || info.tool === 'jug') && await p.locator('.g23-check').count()) { await p.click('.g23-check'); await p.waitForTimeout(250); }
     } else if (sc.kind === 'ways') {
       const t = sc.total, h = Math.floor(t / 100), te = Math.floor(t / 10) % 10, o = t % 10;
       for (const w of [{ h, t: te, o }, { h: h - 1, t: te + 10, o }, { h, t: te - 1, o: o + 10 }]) { await p.evaluate((w) => G23.cur().bt.reset(w), w); await p.click('.g23-check'); await p.waitForTimeout(150); if (!(await p.locator('.g23-check').count())) break; }
     } else if (sc.kind === 'dial' || sc.kind === 'solve') {
       let v = sc.ans;
-      if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; for (const x of c) { if (x >= 0 && x < 1000 && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
+      if (wrongNow && tagV !== null) v = tagV; else if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; for (const x of c) { if (x >= 0 && x < 1000 && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
       // use the number line like a student who jumps tens then ones (observed strategy), unless missing on purpose
       if (sc.kind === 'solve' && !wrongNow && (sc.tools == null || sc.tools.indexOf('line') >= 0) && (sc.sw || n % 2)) {
         await p.locator('.g23-toolbtn', { hasText: 'number line' }).click();
@@ -86,6 +103,8 @@ require('fs').mkdirSync(out, { recursive: true });
     } else if (sc.kind === 'mynotes') {
       for (let k = 0; k < 30 && await p.locator('.g23-chip:not([disabled])').count(); k++) { await p.locator('.g23-chip:not([disabled])').first().click(); await p.waitForTimeout(60); }
     }
+    // no scrolling: the whole lesson screen must fit the window
+    await p.waitForTimeout(120); const over = await p.evaluate(() => Math.round(document.documentElement.scrollHeight - window.innerHeight)); if (over > 2) scrolls.push(tag + ' +' + over + 'px');
     const fb = await p.locator('.g23-fb').innerText();
     log.push(tag + ' ' + sc.kind + (sc.probe ? ' [FOLLOW-UP ' + sc.probe + ']' : '') + (sc.sup ? ' [support]' : '') + (wrongNow ? ' [MISSED ON PURPOSE]' : '') + ' | ' + sc.say.slice(0, 50) + ' | ' + fb.slice(0, 60));
     await p.screenshot({ path: out + tag + '-done.png', fullPage: true });
@@ -100,6 +119,7 @@ require('fs').mkdirSync(out, { recursive: true });
   console.log('report cards:', (await p.locator('.rp-cards').innerText()).replace(/\n/g, ' '));
   console.log('decision:', (await p.locator('.rp-decide').first().innerText()).replace(/\n/g, ' | ').slice(0, 300));
   await p.screenshot({ path: out + 'zz-report.png', fullPage: true });
+  console.log('scrolling screens (' + vp.join('x') + '):', scrolls.length, scrolls.slice(0, 12).join(', '));
   console.log('screens:', n, '| missing clips:', missing.size, '| errors:', errs);
   await b.close();
 })();

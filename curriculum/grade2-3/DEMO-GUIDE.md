@@ -4,7 +4,17 @@ A working demo of the Revised Product Vision and the Teacher Assignment Workflow
 
 ## Five-minute tour
 
-1. **Teacher: see a report.** Open `g23-teach.html`, choose **Reports**, then the sample assignment.
+0. **Teacher dashboard.** Open `g23-teach.html`. The left sidebar has:
+   - **Today:** recommended actions, each with its reason and evidence; Dismiss or Snooze.
+   - **Classes:** the understanding matrix of students × claims. Select cells or a column, then **Assign selected**.
+   - **Curriculum:** the skill library and assign panel.
+   - **Live:** activity, not mastery. Needs attention, temporary groups, projector mode hides names.
+   - **Evidence:** a student × skill page with the probe question and **Confirm after probe / Reject inference / Add teacher note**, with an audit trail.
+   - **Assessments:** concept bars and targeted repair.
+   - **Teaching Studio:** starter, groups, resources. "Mark as taught" never changes mastery.
+
+   There are two demo classes: **DEMO2** (Grade 2) and **DEMO3** (Grade 3, with subtraction and measurement data).
+1. **Teacher: see a report.** Choose **Reports**, then the sample assignment.
    - It leads with the decision: a 5-minute warm-up ("How many hundreds hide in 14 tens?") for the 2 students whose follow-up answers point to the same regrouping gap.
    - It offers a one-click 8-minute follow-up for those 2 students, and an extension for the 3 secure students.
    - Below that are the learning needs with what each student actually did, and every student's evidence, with independent work kept apart from supported work.
@@ -22,6 +32,8 @@ A working demo of the Revised Product Vision and the Teacher Assignment Workflow
    - Instead of a lesson, you get a follow-up question that tests the likely cause.
    - Then you get a short lesson chosen from your answer, then a fresh question.
 5. **Back to the report** to see the new student's evidence and needs.
+
+Lessons fit a laptop window without scrolling: the picture sits beside the question and the card shrinks to fit.
 
 To start over, choose **Reset demo data** on the teacher page.
 
@@ -45,14 +57,13 @@ To start over, choose **Reset demo data** on the teacher page.
 ## Not built (decisions or later work)
 
 - **Real accounts and central records.** The demo store (`g23/store.js`) has the same functions a pilot backend would need (Apps Script and a school-owned Sheet).
-- **The knowledge network across all skills.** Prerequisite links exist in the curriculum map, but evidence does not yet flow between modules.
+- **The knowledge network.** Each built module lists the skills that come before it (`after` in `g23/catalog.js`). The teacher's Evidence page shows needs from those earlier skills, and Today recommends checking them when a student struggles. Students' lessons don't yet start from earlier evidence on their own.
 - **Inferring strategies beyond tool patterns.** Deliberately left out: the engine asks the student instead.
-- **More modules.** Three are built:
-  - place value (Grade 2)
-  - two-digit addition (Grade 2)
-  - subtracting within 1,000 (Grade 3, for Unit 2 now)
+- **Narration for the newer modules.** The first 17 modules are voiced by Bella. The rest use the browser voice until the ElevenLabs quota resets on 30 December; then run `sh g23/tools/narrate-all.sh`.
 
-  Next for Grade 3 Unit 2: kilograms and litres (`me-mass-volume`). Then Units 3 and 4, once the team shares lesson topics.
+## The modules
+
+Every module on the Grade 2–3 curriculum map is built: place value, addition and subtraction, multiplication and division, fractions, measurement (length, mass, capacity, temperature, time, money), data and geometry, with ten shared manipulatives. `python3 g23/tools/status.py` prints the full table. In the teacher library, search by skill, strand or standard, or use the "This week in Grade 3" filter.
 
 ## Subtracting within 1,000 (built for AISR Grade 3, Unit 2)
 
