@@ -363,8 +363,9 @@
       var opts;
       if (kind === 'point') {
         q.text = 'Which line shows ' + fs(a, b) + '?';
-        opts = [{ t: lab(b) + ', dot ' + a, h: miniLine(b, 1, a), ok: true, p: b, k: a }, { t: lab(lo) + ', dot ' + a, h: miniLine(lo, 1, a), tag: 'ticks-not-spaces', p: lo, k: a }, { t: lab(b) + ', dot ' + (a - 1), h: miniLine(b, 1, a - 1), tag: 'start-at-one', p: b, k: a - 1 }];
-        if (lo === a) opts[1] = { t: lab(hi) + ', dot ' + a, h: miniLine(hi, 1, a), tag: 'slip', p: hi, k: a };
+        // spoken text: how far along the dot is ("2 of 3 spaces"), short enough to keep the pictures in a row
+        opts = [{ t: a + ' of ' + lab(b), h: miniLine(b, 1, a), ok: true, p: b, k: a }, { t: a + ' of ' + lab(lo), h: miniLine(lo, 1, a), tag: 'ticks-not-spaces', p: lo, k: a }, { t: (a - 1) + ' of ' + lab(b), h: miniLine(b, 1, a - 1), tag: 'start-at-one', p: b, k: a - 1 }];
+        if (lo === a) opts[1] = { t: a + ' of ' + lab(hi), h: miniLine(hi, 1, a), tag: 'slip', p: hi, k: a };
       } else {
         q.text = kind === 'unit' ? 'Which line is cut so that each space is 1/' + b + '?' : kind === 'name2' ? 'Which line from 0 to 2 is cut into ' + ords(b) + '?' : 'Which line is cut into ' + ords(b) + '?';
         opts = [{ t: lab(b), h: miniLine(b, mx), ok: true, p: b }, { t: lab(lo), h: miniLine(lo, mx), tag: 'ticks-not-spaces', p: lo }, { t: lab(hi), h: miniLine(hi, mx), tag: 'slip', p: hi }];
@@ -492,7 +493,8 @@
         q.text = lv === 4 ? nm + ' shades part of a ' + thing + ' strip. Which point on the line shows the same fraction?' : 'The strip shows a fraction. Which point on the line shows the same fraction?';
         choiceQ(q, o, R, true); L = o[q.ans].t;
         var pts = o.map(function (c) { return { num: c.k, den: b, label: c.t }; });
-        var sep = function () { return FR({ shape: 'strip', parts: b, shaded: a, width: 460, alt: 'A strip with some parts shaded' }) + plain(1, b, pts, lv < 3); };
+        // the strip apart from the line; from level 3 it is shorter, so it no longer lines up and the parts must be counted
+        var sep = function () { var st = FR({ shape: 'strip', parts: b, shaded: a, width: 460, alt: 'A strip with some parts shaded' }); return (lv >= 3 ? '<div style="width:62%;margin:0 auto">' + st + '</div>' : st) + plain(1, b, pts, lv < 3); };
         q.fig = lv === 1 ? { model: 'shown', node: function () { return wrap(FL({ max: 1, parts: b, strip: true, point: { num: a, den: b }, points: pts })); } }
           : lv === 2 ? { model: 'reveal', node: function () { return revealNode(sep, function () { return FL({ max: 1, parts: b, strip: true, point: { num: a, den: b }, points: pts }); }, '👀 Line up the strip'); } }
           : plainFig(sep);
@@ -538,7 +540,7 @@
         dialQ(q, function (v) { if (v === n + 1) return 'ticks-not-spaces'; if (v === n - 1) return 'start-at-one'; if (w === 2 && v === d) return 'only-below-one'; return 'slip'; });
         q.tip = tips(d, n, { 'ticks-not-spaces': 'Count the hops over spaces, not the tick marks. Each whole has ' + d + ' spaces, so ' + m(w, 'whole') + ' take ' + n + ' hops.', 'start-at-one': 'Start at 0: the first hop lands on 1/' + d + '. ' + d + ' hops reach 1' + (w === 2 ? ', and ' + n + ' reach 2.' : '.'), 'only-below-one': d + ' hops reach only 1. Keep going past 1: ' + d + ' more reach 2, ' + n + ' in all.', 'slip': d + ' hops of 1/' + d + ' make 1. ' + (w === 2 ? 'Two wholes take ' + d + ' + ' + d + ' = ' + n + '.' : 'So the answer is ' + d + '.') });
         q.fig = lv >= 3 ? null : figLv(lv, function () { return plain(w, d, [], true); }, function () { return model(w, d, n, ' '); }, '👀 Show me the hops');
-        q.explain = { steps: ['Each hop is 1/' + d + '. ' + d + ' hops make 1.', w === 2 ? 'For 2, hop ' + d + ' more: ' + d + ' + ' + d + ' = ' + n + '.' : 'So ' + n + ' hops reach 1.', w + ' = ' + fs(n, d) + ': ' + n + (lv === 4 ? '.' : ' hops.')], fig: exFig(function () { return model(w, d, n, ' '); }) };
+        q.explain = { steps: ['Each hop is 1/' + d + '. ' + d + ' hops make 1.', w === 2 ? 'For 2, hop ' + d + ' more: ' + d + ' + ' + d + ' = ' + n + '.' : 'So ' + n + ' hops reach 1.', w + ' = ' + fs(n, d) + ', so the answer is ' + n + '.'], fig: exFig(function () { return model(w, d, n, ' '); }) };
       }
       q.say = sp(q.text.replace(' − ', ' minus '));
       return q;
@@ -598,7 +600,7 @@
         pts = ptA(a, b); mdl = function () { return model(2, b, a); };
         q.explain = { steps: [b + ' jumps of 1/' + b + ' reach 1.', 'A is ' + (a - b) + ' more: ' + a + ' jumps from 0.', 'A is at ' + fs(a, b) + ', between 1 and 2.'], fig: exFig(mdl) };
       }
-      q.say = sp(q.text); choiceQ(q, opts, R, true);
+      q.say = sp(q.text); choiceQ(q, opts, R);
       q.fig = lv === 4 ? plainFig(function () { return plain(mx, b, pts, false); }) : figLv(lv, function () { return plain(mx, b, pts, lv < 3); }, mdl);
       q.tip = tips(b, kind === 'zero' || kind === 'marks' ? a : b, kind === 'beyond' ? { 'only-below-one': 'The line keeps going past 1. ' + b + ' jumps reach 1, and A is ' + (a - b) + ' more: ' + fs(a, b) + '.' } : kind === 'zero' ? { 'start-at-one': 'Count the jumps from 0 to A: only ' + (a - 1) + '. ' + nm + ' counted the 0 mark as the first jump.', 'slip': 'The line is cut correctly into ' + b + ' spaces. Look at where the counting started.' } : kind === 'marks' ? { 'start-at-one': 'Start at 0: A is ' + a + (a === 1 ? ' jump' : ' jumps') + ' from 0, so it is ' + fs(a, b) + '.' } : null);
       return q;

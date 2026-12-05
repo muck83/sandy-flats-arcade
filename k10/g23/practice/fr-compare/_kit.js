@@ -58,7 +58,7 @@
     var big = a && b && val(a) > val(b) ? a : b, small = big === a ? b : a, t = {};
     var num = a && b && a[0] === b[0], den = a && b && a[1] === b[1];
     t['bigger-denominator'] = num ? cap(ords(small[1])) + ' are smaller parts than ' + ords(big[1]) + ', so ' + fs(small) + ' < ' + fs(big) + '. More parts in the same whole means smaller parts.' : 'More parts in the same whole means smaller parts. A bigger bottom number means smaller parts.';
-    t['top-only'] = num ? 'The top numbers match, but the parts are different sizes. ' + cap(cnt(big[0], big[1])) + ' are more than ' + cnt(small[0], small[1]) + '.' : 'Matching top numbers are not enough: look at the size of the parts too.';
+    t['top-only'] = num ? 'The top numbers match, but the parts are different sizes. ' + cap(cnt(big[0], big[1])) + (big[0] === 1 ? ' is' : ' are') + ' more than ' + cnt(small[0], small[1]) + '.' : 'Matching top numbers are not enough: look at the size of the parts too.';
     t['bottom-only'] = den ? 'Both are ' + ords(a[1]) + ', so the parts are the same size. Count them: ' + cnt(big[0], big[1]) + ' are more than ' + small[0] + '.' : 'Matching bottom numbers mean same-size parts. Then count the parts.';
     t['reverse-rule'] = den ? 'The parts are the same size here, so more parts means more: ' + fs(big) + ' > ' + fs(small) + '. "Bigger number, smaller part" is only about the bottom number.' : 'With the same bottom number, more parts means more.';
     t['different-wholes'] = 'We can only compare fractions of the same whole. Half of a big pizza is more than half of a small one.';
@@ -88,8 +88,23 @@
       return lab + '<div style="min-width:0">' + pic + '</div>';
     }).join('') + '</div>';
   }
-  function stripsPic(list, names) { return function () { return card(rowsHtml(list.map(function (f, i) { return { f: f, name: names ? names[i] : null }; }), 'strip') + '<div style="text-align:center;font-weight:800;font-size:14px;color:#5A6573;margin-top:4px">Same whole: the strips are the same length</div>'); }; }
-  function linesPic(list) { return function () { return card(rowsHtml(list.map(function (f) { return { f: f }; }), 'line') + '<div style="text-align:center;font-weight:800;font-size:14px;color:#5A6573;margin-top:2px">Same length from 0 to 1</div>'); }; }
+  // note: false leaves out the "same whole" line (after a miss the worked steps say it, and the phone has no room)
+  function stripsPic(list, names, note) { return function () { return card(rowsHtml(list.map(function (f, i) { return { f: f, name: names ? names[i] : null }; }), 'strip') + (note === false ? '' : '<div style="text-align:center;font-weight:800;font-size:14px;color:#5A6573;margin-top:4px">Same whole: the strips are the same length</div>')); }; }
+  // number lines of the same length from 0 to 1, one per fraction, the spaces from 0 to the point tinted (compact for phones)
+  function linesSvg(list) {
+    var X = 70, W = 360, RH = 66, H = list.length * RH + 6, out = '<svg viewBox="0 0 450 ' + H + '" width="100%" style="display:block;max-width:460px;margin:0 auto" role="img" aria-label="Number lines from 0 to 1 of the same length, with a point on each">';
+    list.forEach(function (f, i) {
+      var y = 26 + i * RH, d = f[1], k = f[0];
+      out += '<rect x="' + X + '" y="' + (y - 9) + '" width="' + f1(W * k / d) + '" height="18" fill="#DCEAF7"/>';
+      out += '<line x1="' + (X - 6) + '" y1="' + y + '" x2="' + (X + W + 6) + '" y2="' + y + '" stroke="' + INK + '" stroke-width="3"/>';
+      for (var j = 0; j <= d; j++) { var x = X + j * W / d, e = j === 0 || j === d; out += '<line x1="' + f1(x) + '" y1="' + (y - (e ? 13 : 9)) + '" x2="' + f1(x) + '" y2="' + (y + (e ? 13 : 9)) + '" stroke="' + INK + '" stroke-width="' + (e ? 3 : 2) + '"/>'; }
+      out += '<text x="' + X + '" y="' + (y + 31) + '" font-size="15" font-weight="800" text-anchor="middle" fill="' + INK + '">0</text><text x="' + (X + W) + '" y="' + (y + 31) + '" font-size="15" font-weight="800" text-anchor="middle" fill="' + INK + '">1</text>';
+      out += '<circle cx="' + f1(X + W * k / d) + '" cy="' + y + '" r="8" fill="#B3261E" stroke="#fff" stroke-width="2"/>';
+      out += '<g font-weight="900" fill="#254761" text-anchor="middle" font-size="20"><text x="26" y="' + (y - 4) + '">' + k + '</text><line x1="14" x2="38" y1="' + (y + 2) + '" y2="' + (y + 2) + '" stroke="#254761" stroke-width="2.5"/><text x="26" y="' + (y + 22) + '">' + d + '</text></g>';
+    });
+    return out + '</svg>';
+  }
+  function linesPic(list, note) { return function () { return card(linesSvg(list) + (note === false ? '' : '<div style="text-align:center;font-weight:800;font-size:14px;color:#5A6573">Same length from 0 to 1</div>')); }; }
   // two wholes of different sizes with the same fraction shaded (the small one first)
   function wholesPic(f, shape, n1, n2) {
     return function () {
@@ -238,7 +253,7 @@
         }
         q.say = sp(q.text); tips = tipsFor(a, b);
         q.fig = figModel(lv, stripsPic([a, b]));
-        q.explain = { steps: ['The same whole is cut into ' + d1 + ' parts and into ' + d2 + ' parts.', 'More parts means smaller parts: ' + fs(val(a) > val(b) ? b : a) + ' < ' + fs(val(a) > val(b) ? a : b) + '.'], fig: { node: stripsPic([a, b]) } };
+        q.explain = { steps: ['The same whole is cut into ' + d1 + ' parts and into ' + d2 + ' parts.', 'More parts means smaller parts: ' + fs(val(a) > val(b) ? b : a) + ' < ' + fs(val(a) > val(b) ? a : b) + '.'], fig: { node: stripsPic([a, b], null, false) } };
         return finishChoice(q, det, tips);
       }
       // level 3: the biggest or the smallest of three unit fractions
@@ -248,7 +263,7 @@
       q.text = 'Which is the ' + want + ': ' + three.map(function (d) { return '1/' + d; }).join(', ') + '?'; q.say = sp(q.text);
       det = choiceQ(q, three.map(function (d) { return { t: '1/' + d, ok: d === right, tag: d === opp ? 'bigger-denominator' : 'slip', html: fr(1, d) }; }), R, true);
       q.fig = null;
-      q.explain = { steps: ['More parts in the whole means smaller parts.', '1/' + srt[0] + ' is the biggest, 1/' + srt[2] + ' the smallest.'], fig: { node: stripsPic(srt.map(function (d) { return [1, d]; })) } };
+      q.explain = { steps: ['More parts in the whole means smaller parts.', '1/' + srt[0] + ' is the biggest, 1/' + srt[2] + ' the smallest.'], fig: { node: stripsPic(srt.map(function (d) { return [1, d]; }), null, false) } };
       return finishChoice(q, det, tipsFor([1, srt[0]], [1, srt[2]]));
     },
     audit: function (q) {
@@ -300,7 +315,7 @@
           }
           q.fig = null;
         }
-        q.explain = { steps: whyOf(q.a, q.b), fig: { node: stripsPic([q.a, q.b]) } };
+        q.explain = { steps: whyOf(q.a, q.b), fig: { node: stripsPic([q.a, q.b], null, false) } };
         return finishChoice(q, det, tipsFor(q.a, q.b));
       },
       audit: function (q) {
@@ -329,7 +344,7 @@
       q.say = sp(q.text);
       det = choiceQ(q, fracOpts(a, b, form !== 'zero', 'They are at the same place'), R, true);
       q.fig = figModel(lv, linesPic([a, b]), '👀 Show me the number lines');
-      q.explain = { steps: ['On lines of the same length, count the spaces from 0: ' + fs(a) + ' and ' + fs(b) + '.', 'The greater fraction is farther from 0: ' + fs(val(a) > val(b) ? a : b) + '.'], fig: { node: linesPic([a, b]) } };
+      q.explain = { steps: ['On lines of the same length, count the spaces from 0: ' + fs(a) + ' and ' + fs(b) + '.', 'The greater fraction is farther from 0: ' + fs(val(a) > val(b) ? a : b) + '.'], fig: { node: linesPic([a, b], false) } };
       return finishChoice(q, det, tipsFor(a, b));
     },
     audit: function (q) {
@@ -359,7 +374,7 @@
         : { t: 'Same-length ' + word + ', both cut into ' + ords(a[1]), tag: 'top-only', html: choicePic([row(a, a[1], a[0], BW), row(b, a[1], b[0], BW)], pic) };
       var det = choiceQ(q, lv === 1 ? [ok, w2] : [ok, dw, w2], R);
       q.fig = null; // the choices are the pictures
-      q.explain = { steps: ['Draw both on the same whole: the same length.', 'Then ' + fs(big) + ' reaches farther, so ' + fs(a) + ' ' + r + ' ' + fs(b) + '.'], fig: { node: pic === 'line' ? linesPic([a, b]) : stripsPic([a, b]) } };
+      q.explain = { steps: ['Draw both on the same whole: the same length.', 'Then ' + fs(big) + ' reaches farther, so ' + fs(a) + ' ' + r + ' ' + fs(b) + '.'], fig: { node: pic === 'line' ? linesPic([a, b], false) : stripsPic([a, b], null, false) } };
       return finishChoice(q, det, tipsFor(a, b));
     },
     audit: function (q) {
@@ -419,7 +434,7 @@
         q.text = 'To compare ' + fs(p[0]) + ' and ' + fs(p[1]) + ' of a ' + th[0] + ' fairly, what must be the same?';
         det = choiceQ(q, [{ t: 'The size of the whole ' + th[0], ok: true }, { t: 'The top numbers', tag: 'slip' }, { t: 'Nothing: ' + fs(p[0]) + ' is always ' + fs(p[1]), tag: 'different-wholes' }], R);
         q.fig = null;
-        q.explain = { steps: ['Fractions can only be compared when they are of the same whole.', 'With the same ' + th[0] + ', ' + fs(p[0]) + ' ' + rel(p[0], p[1]) + ' ' + fs(p[1]) + '.'], fig: { node: stripsPic([p[0], p[1]]) } };
+        q.explain = { steps: ['Fractions can only be compared when they are of the same whole.', 'With the same ' + th[0] + ', ' + fs(p[0]) + ' ' + rel(p[0], p[1]) + ' ' + fs(p[1]) + '.'], fig: { node: stripsPic([p[0], p[1]], null, false) } };
       } else {
         var m = ri(3, 8, R); q.n = m;
         q.key = 'w4claim-' + m + nm[0];
@@ -484,7 +499,7 @@
           q.text = nm + ' says ' + fs(a) + ' = ' + fs(b) + ', because ' + why.eq + '. Is ' + nm + ' right?';
           det = choiceQ(q, [{ t: 'No: ' + right + ', so ' + fs(big) + ' > ' + fs(sm), ok: true }, { t: 'Yes: ' + why.eq, tag: eq }, { t: 'No: ' + fs(sm) + ' > ' + fs(big) + ', because ' + why.mis, tag: mis }], R);
         }
-        q.explain = { steps: whyOf(big, sm), fig: { node: stripsPic([a, b]) } };
+        q.explain = { steps: whyOf(big, sm), fig: { node: stripsPic([a, b], null, false) } };
       }
       q.say = sp(q.text);
       q.fig = claim === 'wholes' ? null : figModel(lv, stripsPic([a, b]));
@@ -529,7 +544,7 @@
       q.say = sp(q.text);
       det = choiceQ(q, opts, R);
       q.fig = figModel(lv, stripsPic(list));
-      q.explain = { steps: [kind === 'den' ? 'Same whole, same bottom number: the parts are the same size, so count them.' : 'Same whole, same top number: fewer parts in the whole means bigger parts.', (dir === 'up' ? 'Least to greatest: ' : 'Greatest to least: ') + txt(right) + '.'], fig: { node: stripsPic(up) } };
+      q.explain = { steps: [kind === 'den' ? 'Same whole, same bottom number: the parts are the same size, so count them.' : 'Same whole, same top number: fewer parts in the whole means bigger parts.', (dir === 'up' ? 'Least to greatest: ' : 'Greatest to least: ') + txt(right) + '.'], fig: { node: stripsPic(up, null, false) } };
       return finishChoice(q, det, tipsFor(up[0], up[2]));
     },
     audit: function (q) {
@@ -583,7 +598,7 @@
       var aWins = less ? val(a) < val(b) : val(a) > val(b);
       det = choiceQ(q, [{ t: nm[0], ok: aWins, tag: wrongTag(kind) }, { t: nm[1], ok: !aWins, tag: wrongTag(kind) }, { t: 'The same', tag: eqTag(kind) }], R, true);
       q.fig = figModel(lv, stripsPic([a, b], nm));
-      q.explain = { steps: whyOf(a, b).concat([(aWins ? nm[0] : nm[1]) + (less ? ' has less.' : ' has more.')]), fig: { node: stripsPic([a, b], nm) } };
+      q.explain = { steps: whyOf(a, b).concat([(aWins ? nm[0] : nm[1]) + (less ? ' has less.' : ' has more.')]), fig: { node: stripsPic([a, b], nm, false) } };
       return finishChoice(q, det, tipsFor(a, b));
     },
     audit: function (q) {

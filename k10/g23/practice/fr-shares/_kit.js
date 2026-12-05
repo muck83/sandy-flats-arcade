@@ -116,7 +116,7 @@
       for (k = 1; k < o.fine[0]; k++) out += '<line x1="' + f1(X + k * W / o.fine[0]) + '" x2="' + f1(X + k * W / o.fine[0]) + '" y1="' + Y + '" y2="' + (Y + H) + '" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="4 3"/>';
       for (k = 1; k < o.fine[1]; k++) out += '<line y1="' + f1(Y + k * H / o.fine[1]) + '" y2="' + f1(Y + k * H / o.fine[1]) + '" x1="' + X + '" x2="' + (X + W) + '" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="4 3"/>';
     }
-    if (o.nums) P.forEach(function (q, i) { var fs = q.sz >= 34 ? 20 : q.sz >= 22 ? 15 : 12; out += '<text x="' + f1(q.cx) + '" y="' + f1(q.cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="900" fill="' + INK + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + (i + 1) + '</text>'; });
+    if (o.nums) P.forEach(function (q, i) { var fs = Math.round((q.sz >= 34 ? 20 : q.sz >= 22 ? 15 : 12) * (o.big || 1)); out += '<text x="' + f1(q.cx) + '" y="' + f1(q.cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="900" fill="' + INK + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + (i + 1) + '</text>'; });
     return out + '</svg>';
   }
   function frame(inner, extra) { return '<div style="background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;padding:8px;width:100%;box-sizing:border-box;text-align:center' + (extra || '') + '">' + inner + '</div>'; }
@@ -130,7 +130,7 @@
   }
   function note(t) { return '<p style="margin:6px 0 0;font-size:17px;font-weight:800;color:var(--nav,#254761)">' + t + '</p>'; }
   // a picture choice inside a button (kept small so three fit on a phone)
-  function chPic(o) { return '<span style="display:block;width:' + (o.shape === 'strip' ? 150 : o.shape === 'circle' ? 96 : 116) + 'px;max-width:26vw;padding:2px">' + pic(Object.assign({ mh: '15vh' }, o)) + '</span>'; }
+  function chPic(o) { return '<span style="display:block;width:' + (o.shape === 'strip' ? 150 : o.shape === 'circle' ? 96 : 116) + 'px;max-width:' + (o.shape === 'strip' ? 36 : 28) + 'vw;padding:2px">' + pic(Object.assign({ mh: '15vh', big: 1.7 }, o)) + '</span>'; }
   // fraction strips of the same whole, one share shaded in each (G23Fig.fraction)
   function strips(list) { return window.G23Fig && G23Fig.fraction ? frame(G23Fig.fraction({ stack: list.map(function (d) { return { parts: d, shaded: 1 }; }), width: 360 })) : ''; }
   function people(name, k) { return '<div class="pv-shop"><div><span class="pv-ico">🙂</span><b>1</b>' + name + '</div><div><span class="pv-ico">' + new Array(Math.min(k, 4) + 1).join('🧒') + '</span><b>' + k + '</b>' + (k === 1 ? 'friend' : 'friends') + '</div></div>'; }
@@ -293,15 +293,15 @@
       if (lv === 4) { q.gold = true; q.kind = 'pick-story'; q.text = pick(['Chefs in a Riyadh kitchen cut a ' + c.thing + ' into ' + pl(n) + '.', 'A class at AISR cuts a ' + c.thing + ' into ' + pl(n) + '.', 'A baker in Naples cuts a ' + c.thing + ' into ' + pl(n) + '.'], R) + ' Which picture shows it?'; }
       q.say = sp(q.text);
       choiceQ(q, [{ t: n + ' equal parts', ok: true, h: h(right) }, { t: n + ' not equal', tag: 'unequal-halves', h: h(bad) }, { t: m + ' equal parts', tag: 'slip', h: h(wrongN) }], R);
-      var card = function () { return '<div class="pv-shop"><div><b>' + n + '</b>equal parts</div><div><b>' + pl(n) + '</b>' + (n === 2 ? 'every part the same size' : 'every part the same size') + '</div></div>'; };
+      var card = function () { return frame('<b style="font-size:26px">' + cap(pl(n)) + '</b>' + note(n + ' parts, all the same size')); };
       q.fig = figModel(lv, null, card, '👀 What does ' + pl(n) + ' mean?');
       tipsQ(q, { 'unequal-halves': 'That one has ' + n + ' parts, but they are not the same size. ' + cap(pl(n)) + ' must be equal.', 'slip': 'Count the parts: that one has ' + m + '. ' + cap(pl(n)) + ' means ' + n + ' equal parts.' });
       q.explain = { steps: ['Count the parts in each picture. Then check they are the same size.', 'Only one has ' + n + ' equal parts: ' + pl(n) + '.'], fig: exFig(function () { return rowPics([{ o: Object.assign({ nums: true }, right), l: n + ' equal parts' }], true); }) };
       return q;
     },
     board: function (q, R) {
-      var n = otherN(q, [3, 4], R), shape = q.shape === 'strip' ? 'rect' : 'strip', th = thingOf(shape, R), sz = n === 3 ? [1.7, 1, 0.6] : [1.6, 0.6, 1.2, 0.8];
-      var S = [slot(shape, 105, 175, 170, 120), slot(shape, 300, 175, 170, 120), slot(shape, 495, 175, 170, 120)], cx = [105, 300, 495];
+      var n = otherN(q, [3, 4], R), shape = q.shape === 'rect' ? 'circle' : 'rect', th = thingOf(shape, R), sz = n === 3 ? [1.7, 1, 0.6] : [1.6, 0.6, 1.2, 0.8];
+      var S = [slot(shape, 105, 175, 170, 140), slot(shape, 300, 175, 170, 140), slot(shape, 495, 175, 170, 140)], cx = [105, 300, 495];
       return { title: 'Which one shows ' + pl(n) + '?', steps: [
         { say: 'Which ' + th + ' is cut into ' + pl(n) + '? ' + cap(pl(n)) + ' means ' + n + ' equal parts.', ink: title('Which shows ' + pl(n) + '?').concat(shapeInk(shape, n + 1, {}, S[0].X, S[0].Y, S[0].W, S[0].H), shapeInk(shape, n, { sizes: sz }, S[1].X, S[1].Y, S[1].W, S[1].H), shapeInk(shape, n, {}, S[2].X, S[2].Y, S[2].W, S[2].H)) },
         { say: 'Count the parts. The first one has ' + (n + 1) + ' parts, so it is not ' + pl(n) + '.', ink: numsInk(shape, n + 1, {}, S[0].X, S[0].Y, S[0].W, S[0].H).concat([tx(cx[0], 280, '✗ ' + (n + 1) + ' parts', 'small red')]) },
@@ -423,7 +423,7 @@
       var c = choose(lv, R, { ns: lv === 1 ? [2, 3, 4] : [2, 3, 4, 6, 8], plain: true }), n = c.n, nm = pick(NAMES, R), form = lv === 4 ? pick(['which', 'story'], R) : 'dial';
       if (c.shape === 'square' && n > 4) { c.shape = 'rect'; c.thing = thingOf('rect', R); }
       var Q = { shape: c.shape, n: n, cut: 'cols' }, q = { fam: 'whole', lv: lv, form: form, n: n, shape: c.shape, kind: 'whole-' + form, key: 'whole' + form + n + c.thing };
-      var full = function () { return mainPic(Object.assign({ nums: true, shaded: 'all' }, Q)) + note(n + ' ' + pl(n) + ' fill the whole ' + c.thing + '.'); };
+      var full = function () { return mainPic(Object.assign({ nums: true, shaded: 'all' }, Q)) + note('Count the shaded shares.'); };
       if (form === 'which') {
         q.gold = true; var m = n === 2 ? 4 : 2, opts = [{ t: cnt(n, n), ok: true }, { t: cnt(n - 1, n), tag: 'shaded-unshaded' }, { t: cnt(n, m), tag: 'slip' }];
         q.text = 'Which of these makes one whole ' + c.thing + '?';
@@ -525,7 +525,7 @@
     make: function (lv, R) {
       var forms = lv <= 2 ? ['bigger', 'yes'] : ['bigger', 'yes', 'yes'], form = pick(forms, R), nm = two(R);
       var P = pick(shapePairs(lv), R), sw = R() < 0.5, shape = P[0], n = P[1], cA = sw ? P[3] : P[2], cB = sw ? P[2] : P[3], th = thingOf(shape, R);
-      var unequal = form === 'yes' && lv >= 3 && R() < 0.35, A = { shape: shape, n: n, cut: cA, shaded: [ri(0, n - 1, R)] }, B = { shape: shape, n: n, cut: cB, shaded: [ri(0, n - 1, R)] };
+      var unequal = form === 'yes' && lv >= 2 && R() < 0.35, A = { shape: shape, n: n, cut: cA, shaded: [ri(0, n - 1, R)] }, B = { shape: shape, n: n, cut: cB, shaded: [ri(0, n - 1, R)] };
       if (unequal) { B = { shape: shape, n: n, cut: 'cols', sizes: uneq(n, R), shaded: [0] }; if (A.cut === 'cols') A.cut = n === 2 ? 'rows' : 'grid'; if (n === 2 && shape === 'rect') A.cut = 'rows'; }
       var q = { fam: 'shape', lv: lv, form: form, n: n, shape: shape, cA: A.cut, cB: B.cut, unequal: unequal, kind: 'shape-' + form, key: 'shape' + form + shape + n + A.cut + B.cut + (unequal ? 'u' : '') };
       if (lv === 4) { q.gold = true; q.kind = 'shape-story'; }
@@ -542,8 +542,10 @@
         if (lv === 4) q.text = 'A teacher at AISR shows two ' + th + (/ch$|sh$/.test(th) ? 'es' : 's') + ' of the same size. Is each shaded part ' + one(n) + '?';
         choiceQ(q, [{ t: 'Yes: both are ' + one(n), ok: !unequal, tag: 'unequal-halves' }, { t: 'No: they are different shapes', tag: 'same-shape' }, { t: 'No: B has unequal parts', ok: unequal, tag: 'slip' }], R, true);
       }
-      q.fig = fineOK ? figModel(lv, plain, model, '👀 Show me small pieces') : figPlain(plain);
-      if (!fineOK) q.needsModel = false;
+      var numModel = function () { return rowPics([{ o: Object.assign({ nums: true }, A), l: la }, { o: Object.assign({ nums: true }, B), l: lb }]) + note('Check: are all the parts the same size?'); };
+      if (unequal) q.fig = figModel(lv, plain, numModel, '👀 Show me how to check');
+      else q.fig = fineOK ? figModel(lv, plain, model, '👀 Show me small pieces') : figPlain(plain);
+      if (!fineOK && !unequal) q.needsModel = false;
       q.say = sp(q.text);
       tipsQ(q, { 'same-shape': unequal ? 'Shape does not matter, but size does. A is cut into ' + n + ' equal parts. B is not: its parts are different sizes.' : 'The parts look different, but each is 1 of ' + n + ' equal parts of the same ' + th + '. Equal shares can be different shapes.',
         'unequal-halves': 'Look at B: its parts are not the same size, so its shaded part is not ' + one(n) + '.',
@@ -564,7 +566,7 @@
       var r = q.choices[q.ans];
       if (q.form === 'bigger' && r !== 'The same: each is ' + one(q.n)) return 'bigger answer';
       if (q.form === 'yes' && r !== (q.unequal ? 'No: B has unequal parts' : 'Yes: both are ' + one(q.n))) return 'yes answer';
-      if (q.unequal && q.lv < 3) return 'unequal pair below level 3';
+      if (q.unequal && q.lv < 2) return 'unequal pair below level 2';
       if (q.lv < 3 && (q.cA === 'diag' || q.cB === 'diag')) return 'diagonal below level 3';
       return levelAudit(q);
     }

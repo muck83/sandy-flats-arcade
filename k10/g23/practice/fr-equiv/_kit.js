@@ -429,7 +429,7 @@
     if (q.which === 'num') dialQ(q, N, detMiss(N, n + D - d, n));
     else dialQ(q, D, detMiss(D, d + N - n, d));
     q.say = sp(q.which === 'num' ? (q.first ? fa(q.first) + ' = ' : '') + fs(n, d) + ' = ?/' + D : (q.first ? fa(q.first) + ' = ' : '') + fs(n, d) + ' = ' + N + '/?');
-    q.explain = { steps: q.which === 'num' ? pairSteps(a, b) : ['The strip for ' + fs(N, '?') + ' needs ' + N + ' parts to reach ' + fs(n, d) + '.', 'That happens with ' + units(D) + ': ' + nw(N, D) + '.', 'So ' + fs(n, d) + ' = ' + fs(N, D) + '.'] };
+    q.explain = { steps: q.which === 'num' ? pairSteps(a, b) : ['Which parts take ' + N + ' to reach ' + fs(n, d) + ' on the strip?', 'With ' + units(D) + ': ' + nw(N, D) + ' reach it.', 'So ' + fs(n, d) + ' = ' + fs(N, D) + '.'] };
     tipFn(q, { a: a, b: b, tips: q.which === 'den' ? { 'part-size': 'The bottom number changes when the parts change size. Which parts give ' + N + ' to the red line?', 'add-same': 'Adding the same number to the top and the bottom changes the amount. Look at the size of the parts.' } : null });
     setFig(q, null, stripsH([[n, d], [0, D]]), 'Show the strips', stripsH([[n, d], [N, D]]));
     return q;
@@ -512,7 +512,7 @@
   ];
   function wholesMake(lv, R, want) {
     var form = want || (lv === 4 ? pick(['story', 'den'], R) : pick(['pick', 'cut'], R)), w, d;
-    if (form === 'pick') { w = ri(2, lv === 1 ? 4 : 6, R); d = 1; }
+    if (form === 'pick') { w = lv === 1 ? ri(2, 4, R) : pick([2, 3, 4, 6, 8], R); d = 1; }
     else if (form === 'cut') { w = ri(2, 4, R); d = lv <= 2 ? pick([2, 4], R) : pick([2, 3, 4], R); if (w * d > 12 && lv <= 2) w = 2; }
     else { w = ri(2, 4, R); d = pick([2, 3, 4, 6, 8], R); }
     var q = base('wholes', form, lv, 'wholes-' + form + '-' + w + '-' + d); q.w = w; q.d = d;
@@ -548,7 +548,7 @@
   }
   function wholesBoardQ(q, R) {
     var w, d, g = 0;
-    do { w = ri(2, q.form === 'pick' ? 5 : 3, R); d = q.form === 'pick' ? 1 : pick([2, 3, 4], R); g++; } while (g < 40 && w === q.w && d === q.d);
+    do { w = q.form === 'pick' ? pick([2, 3, 4, 6], R) : ri(2, 3, R); d = q.form === 'pick' ? 1 : pick([2, 3, 4], R); g++; } while (g < 40 && w === q.w && d === q.d);
     return tidy({ title: d === 1 ? 'Wholes as fractions' : 'Count the parts in the wholes', steps: wholesBoard(w, d) });
   }
   function wholesAudit(q) {
@@ -571,12 +571,12 @@
       choiceQ(q, [{ t: 'No: ' + fa(fk) + ' is a different amount', ok: true }, { t: 'Yes: adding the same to both keeps it equal', tag: 'add-same' }, { t: 'Yes: both have ' + (a[1] - a[0]) + ' part' + (a[1] - a[0] === 1 ? '' : 's') + ' not shaded', tag: 'part-size' }], R);
       model = stripsH([a, fk]);
       steps = [fa(fk) + ' does not reach the red line.', 'Adding to the top and the bottom changes the amount.', 'So ' + fa(a) + ' and ' + fa(fk) + ' are not equal.'];
-      tipFn(q, { a: a, b: fk, tips: { 'part-size': 'Both have ' + (a[1] - a[0]) + ' white, but the parts are different sizes. Check the lengths.' } });
+      tipFn(q, { a: a, b: fk, tips: { 'part-size': 'Both have ' + (a[1] - a[0]) + ' not shaded, but the parts are different sizes. Check the lengths.' } });
     } else if (form === 'size') {
       var p = pick(PAIRS.filter(function (x) { return x.a[0] < x.b[1] && x.a[0] !== x.b[0] && (lv >= 3 || x.type !== 'cross'); }), R), A = p.a, Bf = [p.a[0], p.b[1]];
       q = base('mistake', form, lv, 'mis-size-' + fa(A) + '-' + fa(Bf)); q.a = A; q.b = Bf; q.ptype = p.type;
-      q.text = nm + ' says ' + fa(A) + ' = ' + fa(Bf) + ', because both have ' + A[0] + ' parts shaded. Is ' + nm + ' right?';
-      choiceQ(q, [{ t: 'No: ' + units(A[1]) + ' and ' + units(Bf[1]) + ' are different sizes', ok: true }, { t: 'Yes: both have ' + A[0] + ' parts shaded', tag: 'part-size' }, Bf[1] > A[1] ? { t: 'No: ' + fa(Bf) + ' is more, ' + Bf[1] + ' is bigger', tag: 'bigger-numbers' } : { t: 'Yes: the top numbers match', tag: 'part-size' }], R);
+      q.text = nm + ' says ' + fa(A) + ' = ' + fa(Bf) + ', because both have ' + A[0] + (A[0] === 1 ? ' part' : ' parts') + ' shaded. Is ' + nm + ' right?';
+      choiceQ(q, [{ t: 'No: ' + units(A[1]) + ' and ' + units(Bf[1]) + ' are different sizes', ok: true }, { t: 'Yes: both have ' + A[0] + (A[0] === 1 ? ' part' : ' parts') + ' shaded', tag: 'part-size' }, Bf[1] > A[1] ? { t: 'No: ' + fa(Bf) + ' is more, ' + Bf[1] + ' is bigger', tag: 'bigger-numbers' } : { t: 'Yes: the top numbers match', tag: 'part-size' }], R);
       model = stripsH([A, Bf]);
       steps = [cap1(units(A[1])) + ' and ' + units(Bf[1]) + ' are different sizes.', fa(Bf) + ' does not reach the red line.', 'So ' + fa(A) + ' and ' + fa(Bf) + ' are not equal.'];
       tipFn(q, { a: A, b: [p.b[0], p.b[1]], tips: { 'bigger-numbers': 'Bigger numbers can mean smaller parts. ' + fa(Bf) + ' stops before the red line.' } });
@@ -603,7 +603,7 @@
       steps = [d + ' ' + units(d) + ' fill the whole strip.', 'That is the same as 1 whole strip.', 'So ' + fs(d, d) + ' = 1.'];
       tipFn(q, { d: d });
     } else {
-      var w = lv <= 2 ? pick([2, 4], R) : pick([2, 3, 4, 5, 6], R);
+      var w = lv <= 2 ? pick([2, 4], R) : pick([2, 3, 4, 6, 8], R);
       q = base('mistake', 'nn', lv, 'mis-nn-' + w); q.w = w;
       q.text = nm + ' says ' + fs(w, w) + ' = ' + w + '. Is ' + nm + ' right?';
       choiceQ(q, [{ t: 'No: ' + fs(w, w) + ' = 1, but ' + fs(w, 1) + ' = ' + w, ok: true }, { t: 'Yes: the top number is ' + w, tag: 'n-over-n' }, { t: 'No: ' + fs(w, w) + ' = ' + fs(1, w), tag: 'n-over-n' }], R);
