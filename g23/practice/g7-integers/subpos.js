@@ -28,7 +28,7 @@
   function audit(q) {
     if (q.ans !== q.a - q.b || q.b <= 0) return 'answer';
     if (q.ans >= 0) return 'should cross or stay below zero';
-    if (q.kind === 'story-temp' && (q.text.match(/−?\d+/g) || []).length !== 2) return 'story numbers';
+    if (q.kind === 'story-temp' && (q.text.replace(/\d+ (am|pm)/g, '').match(/−?\d+/g) || []).length !== 2) return 'story numbers';
     return '';
   }
   G23Practice.register({ id: 'g7int-subpos', make: make, board: board, boardAudit: K.boardAudit, audit: audit });

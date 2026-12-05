@@ -68,7 +68,7 @@
 .wb-skip{text-align:right;margin-top:2px}
 .wb-ink{font-family:"Patrick Hand","Comic Sans MS","Nunito Sans",cursive}
 .wb-text{fill:#22313F;font-size:30px;opacity:0;animation:wbfade .45s ease forwards}
-.wb-text.big{font-size:46px}.wb-text.lab{font-size:28px;fill:#5A6573}.wb-text.small{font-size:22px;fill:#1D4E80}.wb-text.small.red{fill:#C0392B}.wb-text.tick{font-size:20px;fill:#5A6573}
+.wb-text.big{font-size:46px}.wb-text.lab{font-size:28px;fill:#5A6573}.wb-text.small{font-size:22px;fill:#1D4E80}.wb-text.small.red,.wb-text.lab.red,.wb-text.big.red{fill:#C0392B}.wb-text.tick{font-size:20px;fill:#5A6573}
 .wb-text.good,.wb-text.lab.good{fill:#2E7D4F}
 .wb-dot{fill:#2F6FB5;opacity:0;transform-box:fill-box;transform-origin:center;animation:wbpop .3s ease forwards}
 .wb-dot.new{fill:#E08A1E}.wb-dot.dotmark{fill:#1D4E80}.wb-dot.dotmark.good{fill:#2E7D4F}
@@ -98,8 +98,8 @@
 /* module skill list */
 .pr-listcard{padding:14px 18px}
 .pr-listhint{margin:0 0 8px;font-weight:700;color:var(--muted)}
-.pr-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
-.pr-item{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;min-height:56px}
+.pr-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.pr-item{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:5px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;min-height:50px}
 .pr-item:hover,.pr-item:focus-visible{border-color:var(--support)}
 .pr-item.done{border-color:#E3B341;background:#FFF9E8}
 .pr-inum{width:30px;height:30px;border-radius:50%;background:#EEE8DC;display:grid;place-items:center;font-weight:900;color:var(--nav)}

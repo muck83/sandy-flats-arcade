@@ -89,7 +89,7 @@
     // a locked number line showing jumps: { start, to } (tens then ones) or { start, hops: [...] }
     function figLine(f) {
       var L = G23Line({ start: f.start, max: f.max || K.lineMax || 100, jumps: K.jumps || [10, 1], zoom: true, hideValue: !!f.hideEnd, noMerge: !!f.hideEnd }), hops = f.hops;
-      if (!hops) { var diff = f.to - f.start, sg = diff < 0 ? -1 : 1, n = Math.abs(diff); hops = []; for (var t = Math.floor(n / 10); t > 0; t--) hops.push(10 * sg); for (var o = n % 10; o > 0; o--) hops.push(sg); }
+      if (!hops) { var diff = f.to - f.start, sg = diff < 0 ? -1 : 1, n = Math.abs(diff), big = (f.max || K.lineMax || 100) > 200; hops = []; if (big) { for (var hh = Math.floor(n / 100); hh > 0; hh--) hops.push(100 * sg); n %= 100; } for (var t = Math.floor(n / 10); t > 0; t--) hops.push(10 * sg); for (var o = n % 10; o > 0; o--) hops.push(sg); }
       L.show(hops); L.lock(); L.node.classList.add('pr-static'); if (f.hideEnd) L.node.classList.add('pr-hideend');
       return L.node;
     }

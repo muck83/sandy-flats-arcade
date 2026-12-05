@@ -113,6 +113,15 @@ window.G23_PRACTICE = [
   /* practice: g4 (keep this line; add this grade's skills directly above it) */
   /* practice: g5 (keep this line; add this grade's skills directly above it) */
   /* practice: g6 (keep this line; add this grade's skills directly above it) */
+  { id: 'g7int-order', module: 'g7-integers', file: 'order', order: 1, title: 'Place and order integers', blurb: 'Thermometers, −8 < −2', grade: '7', icon: '🌡️', ixl: '', claims: ['order'], tags: ['order-by-digit'] },
+  { id: 'g7int-zero', module: 'g7-integers', file: 'zero', order: 2, title: 'Opposites and zero pairs', blurb: '−7 + 7 = 0', grade: '7', icon: '0️⃣', ixl: '', claims: ['zero-pair'], tags: ['count-all', 'same-not-opposite'] },
+  { id: 'g7int-same', module: 'g7-integers', file: 'same', order: 3, title: 'Add with the same sign', blurb: '−3 + (−4)', grade: '7', icon: '➕', ixl: '', claims: ['add-same'], tags: ['two-negs-positive'] },
+  { id: 'g7int-diff', module: 'g7-integers', file: 'diff', order: 4, title: 'Add with different signs', blurb: '−7 + 3', grade: '7', icon: '⚖️', ixl: '', claims: ['add-diff'], tags: ['sign-of-first', 'wrong-sign-of-larger'] },
+  { id: 'g7int-subpos', module: 'g7-integers', file: 'subpos', order: 5, title: 'Subtract a positive', blurb: '3 − 7, −2 − 5', grade: '7', icon: '➖', ixl: '', claims: ['sub-pos'], tags: ['bigger-minus-smaller', 'neg-minus-pos'] },
+  { id: 'g7int-subneg', module: 'g7-integers', file: 'subneg', order: 6, title: 'Subtract a negative', blurb: '5 − (−3)', grade: '7', icon: '🔄', ixl: '', claims: ['sub-neg'], tags: ['ignore-double-sign'] },
+  { id: 'g7int-opposite', module: 'g7-integers', file: 'opposite', order: 7, title: 'Subtracting is adding the opposite', blurb: '4 − (−6) = 4 + 6', grade: '7', icon: '🔁', ixl: '', claims: ['opposite'], tags: ['ignore-double-sign', 'neg-minus-pos', 'changed-first'] },
+  { id: 'g7int-distance', module: 'g7-integers', file: 'distance', order: 8, title: 'Distance and change', blurb: 'From −3 to 5 is 8', grade: '7', icon: '📏', ixl: '', claims: ['distance'], tags: ['distance-drop-sign', 'negative-distance'] },
+  { id: 'g7-integers', module: 'g7-integers', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, then decimals and fractions', grade: '7', icon: '🎯', ixl: '', claims: ['add-same', 'add-diff', 'sub-pos', 'sub-neg', 'apply'], tags: [] },
   /* practice: g7 (keep this line; add this grade's skills directly above it) */
   /* practice: g8 (keep this line; add this grade's skills directly above it) */
   /* practice: g9 (keep this line; add this grade's skills directly above it) */
