@@ -1,0 +1,3 @@
+/* Practice to 100, g6-ratios: Double number lines. L1: every batch labelled, the ? under one tick; L2: only the first batch and the ? tick; L3: just 0, one batch and the ? (top or bottom); L4: a half batch (non-whole multiplier). Dial answers. Tags: additive-scaling, scale-one-side. Whiteboard: two lines, one batch, then whole batches only, then the multiplier arrow and the equation; L1-L2 open with the critique.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
+(function () { window.G23Ratio.skill('g6r-dnl', 'dnl'); })();

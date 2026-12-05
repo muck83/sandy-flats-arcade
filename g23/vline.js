@@ -89,7 +89,7 @@
     var units = cfg.units ? cfg.units.map(Number) : (cfg.mode === 'benchmarks' && !numUnit(cfg) && !(cfg.lo != null && cfg.hi != null) ? [10, 100] : null);
     var snap = +cfg.snap || 1;
     var SUF = sufOf(cfg), hint = cfg.stepHint !== false, every = Math.max(0, Math.round(+cfg.labelEvery || 0));
-    function N(v) { return String(v) + SUF; } // a number as shown or said, with the unit suffix (if any)
+    function N(v) { return (v < 0 ? '−' + (-v) : String(v)) + SUF; } // a number as shown or said, with the unit suffix (if any)
     var S = model(cfg, {}), note = '', rolled = false, rollTo = null, wobble = false, drag = null, panelFor = null, tickKey = '';
 
     /* ---------- helpers ---------- */

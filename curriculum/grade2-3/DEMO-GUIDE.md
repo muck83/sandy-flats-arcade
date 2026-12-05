@@ -83,6 +83,11 @@ Endless practice on one skill, with a score from 0 to 100. Students find it on t
 - **Fresh numbers every time.** The generator (`g23/practice/sub-2d.js`) gets harder as the score rises: no breaking a ten (0–29), breaking a ten (30–59), zeros and story problems (60–89), then missing numbers in the gold zone (90–100).
 - **Scoring (our own design).** A right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone. A wrong one takes off 3, 5, 7 or 9. About 17 right answers in a row reach 100.
 - **After a wrong answer:** the worked steps, a number line showing the jumps, and a tip chosen from the answer (the same misconception tags as the sub-2d lesson). Then a new question.
-- **Teacher panel:** score, best, questions, accuracy, time and each student's most frequent slip. A practice score never changes the understanding matrix.
+- **Whiteboard for struggling students:** after two wrong answers in a row, a worked example plays by itself before the next question, drawn step by step like a teacher at the board (tens as sticks, ones as dots, breaking a ten, crossing out; number-line jumps for missing numbers). It uses similar numbers, never the child's own, and is read aloud. Any question also has "📋 Show me an example". Watching never costs points.
+- **Teacher panel:** score, best, questions, whiteboard views, accuracy, time and each student's most frequent slip. A practice score never changes the understanding matrix.
 - **Checked:** `node g23/tools/validate-practice.js` makes 48,000 questions and re-derives every answer, level and tip.
 - Mechanics only: no IXL questions, wording, look or names are used.
+
+## Grades 4–10 and all of Practice to 100
+
+There is now one flagship lesson per grade from 2 to 10. Every Grade 2–3 practice module is complete: two-digit subtraction, two-digit addition, place value and subtracting within 1,000. In total there are 117 practice skills, each with a whiteboard worked example. Class codes `DEMO4` to `DEMO10` sign in to each grade. See `curriculum/k10/README.md` for the full list, the new manipulatives and what is not done yet.

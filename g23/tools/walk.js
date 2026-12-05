@@ -15,7 +15,7 @@ require('fs').mkdirSync(out, { recursive: true });
   await p.addInitScript(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); });
   await p.goto((process.env.G23_URL || 'http://localhost:8765/') + 'g23-teach.html'); await p.waitForTimeout(400);
   if (!keep) await p.evaluate(() => { G23Store.resetDemo(); G23Store.seed(); });
-  const asg = await p.evaluate(([mod, mode, min, sid]) => { G23Store.signIn(sid); return G23Store.assign({ cls: 'DEMO2', module: mod, mode: mode, minutes: +min, sids: null, title: mod }).id; }, [mod, mode, minutes, sid]);
+  const asg = await p.evaluate(([mod, mode, min, sid]) => { G23Store.signIn(sid); return G23Store.assign({ cls: (G23Store.student(sid) || {}).cls || 'DEMO2', module: mod, mode: mode, minutes: +min, sids: null, title: mod }).id; }, [mod, mode, minutes, sid]);
   await p.goto((process.env.G23_URL || 'http://localhost:8765/') + 'g23.html'); await p.waitForTimeout(800);
   console.log('landing:', (await p.locator('.g23-land').innerText()).split('\n').slice(0, 6).join(' | '));
   await p.goto((process.env.G23_URL || 'http://localhost:8765/') + 'g23.html?m=' + mod + '&asg=' + asg); await p.waitForTimeout(700);
@@ -81,7 +81,7 @@ require('fs').mkdirSync(out, { recursive: true });
       for (const w of [{ h, t: te, o }, { h: h - 1, t: te + 10, o }, { h, t: te - 1, o: o + 10 }]) { await p.evaluate((w) => G23.cur().bt.reset(w), w); await p.click('.g23-check'); await p.waitForTimeout(150); if (!(await p.locator('.g23-check').count())) break; }
     } else if (sc.kind === 'dial' || sc.kind === 'solve') {
       let v = sc.ans;
-      if (wrongNow && tagV !== null) v = tagV; else if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; for (const x of c) { if (x >= 0 && x < 1000 && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
+      if (wrongNow && tagV !== null) v = tagV; else if (wrongNow) v = await p.evaluate(() => { const s = G23.cur().sc, a = s.ans; const c = [a - 100, a - 10, a + 1, a % 100, a + 100, Math.abs((s.a || 0) - (s.b || 0)), (Math.floor((s.a || 0) / 10) + Math.floor((s.b || 0) / 10)) * 10 + ((s.a || 0) % 10 + (s.b || 0) % 10) % 10]; c.push(-a, a + 2, a - 2); for (const x of c) { if (Math.abs(x) < 1000 && (x >= 0 || (s.dial && s.dial.signed)) && x !== a && s.detect && s.detect(x)[0] && s.detect(x)[0] !== 'slip') return x; } return (a + 100) % 1000; });
       // use the number line like a student who jumps tens then ones (observed strategy), unless missing on purpose
       if (sc.kind === 'solve' && !wrongNow && (sc.tools == null || sc.tools.indexOf('line') >= 0) && (sc.sw || n % 2)) {
         await p.locator('.g23-toolbtn', { hasText: 'number line' }).click();
@@ -92,11 +92,12 @@ require('fs').mkdirSync(out, { recursive: true });
         for (; rest >= 1; rest -= 1) await p.locator('.gl-btn', { hasText: new RegExp('^' + (sc.op === '-' ? '−' : '\\+') + '1$') }).click();
       }
       if (sc.ev === 'guided' && !wrongNow) { await p.click('.g23-check'); await p.waitForTimeout(80); }
-      const places = await p.locator('.dl-col').count(), digits = String(sc.sw ? sc.ans : v).padStart(places, '0').split('').map(Number);
+      const places = await p.locator('.dl-col:not(.dl-signcol)').count(), vv = sc.sw ? sc.ans : v, digits = String(Math.abs(vv)).padStart(places, '0').split('').map(Number);
+      if (await p.locator('.dl-sign').count()) { const neg = (await p.locator('.dl-sign').innerText()).trim() !== '+'; if (neg !== (vv < 0)) await p.locator('.dl-sign').click(); }
       if (sc.sw) { // answer mentally first, then a different way: blocks traded
         await p.evaluate(() => { [].forEach.call(document.querySelectorAll('.g23-toolarea'), (x) => x.innerHTML = ''); });
       }
-      for (let i = 0; i < places; i++) { await p.locator('.dl-col').nth(i).locator('.dl-num').click(); await p.locator('.dl-col').nth(i).locator('.dl-pad button').nth(digits[i]).click(); }
+      for (let i = 0; i < places; i++) { await p.locator('.dl-col:not(.dl-signcol)').nth(i).locator('.dl-num').click(); await p.locator('.dl-col:not(.dl-signcol)').nth(i).locator('.dl-pad button').nth(digits[i]).click(); }
       await p.click('.g23-check'); await p.waitForTimeout(250);
       if (sc.sw && await p.locator('.g23-check').count()) { await p.locator('.g23-toolbtn', { hasText: 'blocks' }).click(); await p.waitForTimeout(100); await p.evaluate((ans) => G23.cur().bt.reset({ h: Math.floor(ans / 100), t: Math.floor(ans / 10) % 10, o: ans % 10 }), sc.ans); await p.click('.g23-check'); await p.waitForTimeout(250); }
       if (await p.locator('.g23-choices .g23-choice:not([disabled])').count() && sc.kind === 'solve') await p.locator('.g23-choices .g23-choice').first().click();

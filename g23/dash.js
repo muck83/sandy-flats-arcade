@@ -288,22 +288,30 @@
     h += '<p><a class="td-linkbtn" href="#reports">All assignments and reports →</a></p>';
     main.innerHTML = h;
   };
-  // Practice to 100 (g23-practice.html): each student's score, best, questions, accuracy, time and most frequent slip.
-  // A score is practice, not mastery: it never changes the understanding matrix above.
+  // Practice to 100 (g23-practice.html): one grid per module, students x skills, each cell the current score (best and
+  // counts in its tooltip), then whiteboard views and the most frequent slip across the module's skills.
+  // A practice score is practice, not mastery: it never changes the understanding matrix above.
   function practicePanel(C) {
-    var ids = (window.G23_PRACTICE || []).filter(function (p) { return !p.grade || p.grade === C.grade || C.grade === undefined; });
-    if (!ids.length) return '';
-    return ids.map(function (P) {
-      var MOD = mod(P.id), rows = C.students.map(function (st) { return { st: st, r: S.practice && S.practice(st.sid, P.id) }; }), any = rows.some(function (x) { return x.r; });
-      var body = rows.map(function (x) {
-        var r = x.r; if (!r) return '<tr><th scope="row">' + x.st.pic + ' ' + esc(x.st.name) + '</th><td colspan="6" class="td-sub">Not started</td></tr>';
-        var top = Object.keys(r.tags || {}).filter(function (t) { return t !== 'slip'; }).sort(function (a, b) { return r.tags[b] - r.tags[a]; })[0];
-        var lab = top ? ((MOD && MOD.misconceptions && MOD.misconceptions[top] && MOD.misconceptions[top].label) || top) + ' (' + r.tags[top] + ')' : '–';
-        return '<tr><th scope="row">' + x.st.pic + ' ' + esc(x.st.name) + '</th><td><span class="td-prbar" aria-hidden="true"><i style="width:' + r.score + '%"></i></span> <b>' + r.score + '</b></td><td>' + r.best + '</td><td>' + r.answered + '</td><td>' + (r.answered ? Math.round(100 * r.right / r.answered) + '%' : '–') + '</td><td>' + Math.max(1, Math.round((r.ms || 0) / 60000)) + ' min</td><td>' + esc(lab) + (r.last ? '<small class="td-sub"> · ' + ago(r.last) + '</small>' : '') + '</td></tr>';
+    var all = (window.G23_PRACTICE || []).filter(function (p) { return !p.grade || p.grade === C.grade; }), mods = [];
+    all.forEach(function (p) { if (mods.indexOf(p.module) < 0) mods.push(p.module); });
+    return mods.map(function (m) {
+      var MOD = mod(m), info = binfo(m), skills = all.filter(function (p) { return p.module === m; }).sort(function (x, y) { return (x.order || 0) - (y.order || 0); });
+      var any = false;
+      var body = C.students.map(function (st) {
+        var tags = {}, boards = 0, cells = skills.map(function (p) {
+          var r = S.practice && S.practice(st.sid, p.id); if (!r) return '<td class="td-prc none" title="' + esc(p.title) + ': not started">–</td>';
+          any = true; boards += r.boards || 0; Object.keys(r.tags || {}).forEach(function (t) { if (t !== 'slip') tags[t] = (tags[t] || 0) + r.tags[t]; });
+          var k = r.score >= 100 ? 'gold' : r.score >= 70 ? 'hi' : r.score >= 40 ? 'mid' : 'lo';
+          return '<td class="td-prc ' + k + '" title="' + esc(p.title + ': score ' + r.score + ', best ' + r.best + ', ' + r.answered + ' questions, ' + (r.answered ? Math.round(100 * r.right / r.answered) : 0) + '% right, ' + Math.max(1, Math.round((r.ms || 0) / 60000)) + ' min') + '">' + (r.score >= 100 ? '🏅' : r.score) + '</td>';
+        }).join('');
+        var top = Object.keys(tags).sort(function (x, y) { return tags[y] - tags[x]; })[0];
+        var lab = top ? ((MOD && MOD.misconceptions && MOD.misconceptions[top] && MOD.misconceptions[top].label) || top.replace(/-/g, ' ')) + ' (' + tags[top] + ')' : '';
+        return '<tr><th scope="row">' + st.pic + ' ' + esc(st.name) + '</th>' + cells + '<td class="td-prn">' + (boards || '') + '</td><td class="td-prslip">' + esc(lab) + '</td></tr>';
       }).join('');
-      return '<section class="td-panel"><div class="td-panel-h"><h2>🎯 Practice to 100: ' + esc(P.title) + '</h2><a class="td-linkbtn" href="g23-practice.html?s=' + P.id + '" target="_blank" rel="noopener">Try it ↗</a></div>' +
-        '<p class="td-sub">Endless questions; the score rises with right answers and drops after mistakes. It shows practice, not mastery, and never changes the matrix above.' + (any ? '' : ' Nobody has started yet: students find it on their home page.') + '</p>' +
-        '<div class="td-matrix-wrap"><table class="td-prtable"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Best</th><th scope="col">Questions</th><th scope="col">Right</th><th scope="col">Time</th><th scope="col">Most frequent slip</th></tr></thead><tbody>' + body + '</tbody></table></div></section>';
+      return '<section class="td-panel"><div class="td-panel-h"><h2>🎯 Practice to 100: ' + esc(info.title) + '</h2><a class="td-linkbtn" href="g23-practice.html?mod=' + m + '" target="_blank" rel="noopener">See the skills ↗</a></div>' +
+        '<p class="td-sub">' + skills.length + ' skills, each with endless questions. A score rises with right answers and drops after mistakes; after two misses in a row a whiteboard example plays. Scores show practice, not mastery, and never change the matrix above. Hover a score for details.' + (any ? '' : ' Nobody has started yet: students find it on their home page.') + '</p>' +
+        '<div class="td-matrix-wrap"><table class="td-prgrid"><thead><tr><th scope="col">Student</th>' + skills.map(function (p, i) { return '<th scope="col" title="' + esc(p.title + (p.blurb ? ': ' + p.blurb : '')) + '"><span class="td-prsk">' + (i + 1) + '</span><small>' + esc(p.title) + '</small></th>'; }).join('') + '<th scope="col" title="Whiteboard examples watched">📋</th><th scope="col">Most frequent slip</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<p class="td-sub td-prkey"><span class="td-prc lo">0–39</span> <span class="td-prc mid">40–69</span> <span class="td-prc hi">70–99</span> <span class="td-prc gold">🏅 100</span></p></section>';
     }).join('');
   }
   routes['class'] = function (code) {
@@ -594,6 +602,6 @@
   var left = BUILT.length;
   function ready() { loadWarmups(); window.addEventListener('hashchange', go); go(); }
   if (!left) ready();
-  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205d'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
+  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205f'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
   window.G23Dash = { go: go, evid: evid, cellOf: cellOf, recommendations: recommendations };
 })();

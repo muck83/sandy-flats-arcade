@@ -601,3 +601,12 @@ body.g23-lesson .g23-checkrow:empty{display:none}
 }
 /* phones: when blocks show the expanded form, it already gives the total, so drop the repeated "= 144" line */
 @media (max-width:699px){.g23bt:has(.bt-exp) .bt-total{display:none}.g23bt .bt-links{gap:6px;margin-top:6px}.g23bt .bt-exp{font-size:20px;padding:3px 10px}.g23bt:has(.bt-links) .bt-tools{margin-top:4px}}
+/* signed dials (negative answers) */
+.dl-signcol{justify-content:center}.dl-sign{font-size:34px!important;color:var(--nav)}
+/* Grade 6 and up: calmer type and colours, no bouncy feel (body.g23-older, set by the engine and practice page) */
+.g23-older{--accent:#2F6F9F}
+.g23-older .g23-say{font-size:20px;font-weight:700}
+.g23-older .g23-eq{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:800}
+.g23-older .g23-choice,.g23-older .g23-toolbtn,.g23-older .g23-check,.g23-older .g23-next{border-radius:10px}
+.g23-older .g23-replay{border-radius:10px}
+.g23-older .gj-ico{filter:grayscale(.6)}

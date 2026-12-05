@@ -310,3 +310,8 @@ body.td .tl-studs label{font-size:14px;border-width:1.5px}
 /* Practice to 100 panel */
 .td-prtable{width:100%;border-collapse:collapse;font-size:14px}.td-prtable th,.td-prtable td{text-align:left;padding:6px 8px;border-bottom:1px solid #EEE8DC;white-space:nowrap}.td-prtable thead th{font-size:12px;color:#555B66;text-transform:uppercase}
 .td-prbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:#EEE8DC;vertical-align:middle;overflow:hidden}.td-prbar i{display:block;height:100%;background:#1D4E80}
+.td-prgrid{border-collapse:collapse;font-size:13px}.td-prgrid th,.td-prgrid td{padding:4px 5px;border-bottom:1px solid #EEE8DC;text-align:center;white-space:nowrap}
+.td-prgrid thead th{vertical-align:bottom;font-weight:700;color:#555B66}.td-prgrid thead th small{display:block;max-width:78px;white-space:normal;font-size:11px;line-height:1.15;font-weight:600}
+.td-prgrid tbody th{text-align:left}.td-prsk{display:inline-block;width:20px;height:20px;border-radius:50%;background:#EEE8DC;line-height:20px;font-weight:800;color:#1D4E80;font-size:11px}
+.td-prc{min-width:34px;border-radius:6px;font-weight:800}.td-prc.none{color:#9AA0A8}.td-prc.lo{background:#FDECEA;color:#8E2B20}.td-prc.mid{background:#FFF3D6;color:#7A5300}.td-prc.hi{background:#E3F1E8;color:#1F6A3E}.td-prc.gold{background:#FBE6B0;color:#6B4A00}
+.td-prkey .td-prc{display:inline-block;padding:2px 8px;margin-right:4px}.td-prslip{text-align:left!important;max-width:260px;overflow:hidden;text-overflow:ellipsis}.td-prn{color:#555B66}

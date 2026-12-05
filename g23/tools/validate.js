@@ -107,7 +107,7 @@ def.parts.forEach((part) => {
       if (sc.ans !== want) bad(label, 'answer key says ' + sc.ans + ' but the problem makes ' + want);
       if (sc.fig && sc.fig.bt && data.h !== undefined && val(sc.fig.bt) !== want) bad(label, 'the picture shows ' + val(sc.fig.bt) + ', not ' + want);
       const places = (sc.dial && sc.dial.places || ['h', 't', 'o']).length;
-      if (String(sc.ans).length > places) bad(label, 'answer does not fit on ' + places + ' dials');
+      if (String(Math.abs(sc.ans)).length > places) bad(label, 'answer does not fit on ' + places + ' dials');
       if (sc.peek && sc.peek.bt && val(sc.peek.bt) !== sc.ans) bad(label, 'the help picture shows ' + val(sc.peek.bt));
     }
 
