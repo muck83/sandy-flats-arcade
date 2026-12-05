@@ -172,7 +172,7 @@
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       // story and comparison questions don't show the equation: choosing the operation is part of the work
-      if (cur.eq && !/story|compare/.test(cur.kind || '') && cur.showEq !== false) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return x === '?' ? '<span class="g23-qm">?</span>' : x; }).join(' ') }));
+      if (cur.eq && !/story|compare/.test(cur.kind || '') && cur.showEq !== false) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return String(x).replace('?', '<span class="g23-qm">?</span>'); }).join(' ') }));
       // a picture the question is about: number-line jumps to read (fig.line), or a node the skill builds (fig.node())
       if (cur.fig) { var fg = cur.fig.line ? figLine(cur.fig.line) : cur.fig.node ? cur.fig.node() : null; if (fg) { left.appendChild(fg); card.classList.add('has-fig'); } }
       // tools
