@@ -11,6 +11,9 @@
    paths: [{ p: [[x, y], ...], col, dash }], vx: [3] (vertical lines), x: 'x', y: 'y' } (a graph), figs: [{ cap, ...fig }] (a row of
    small graphs, e.g. to compare), learn (lines shown above the task), hint (after a wrong try), why (after it is right).
    Coins: 3 for right first time, 2 after one slip, 1 after more; three wrong checks show the answer for 0.
+   Anti-guessing: a wrong try locks the question for a few seconds (read the hint); a choice gets one more try only when it
+   has 4+ options (worth 1 coin), otherwise the answer is shown for 0; a question shown for 0 comes back once at the end of
+   the level (re-mixed, worth 1 coin at most); a level only counts as done with PASS (half) of its coins.
    Stars per level from coins. Progress is saved in this browser and (signed in) to the results sheet under the game's id
    (g31-g45 Unit 3, g61-g75 Unit 4: the results script accepts any g1-g99). */
 (function () {
@@ -18,7 +21,7 @@
   var SFA = window.SFA, el = SFA.el, IQ = window.SFA_INEQ, FX = function () { return window.SFA_FX; };
   var app = document.getElementById('hwApp');
   var key = (location.search.match(/[?&]g=([a-z0-9-]+)/) || [])[1] || '';
-  var G = null, P = null, cur = null;
+  var G = null, P = null, cur = null, PASS = 0.5, COOL = [3, 5, 8];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fmt(s) { return esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/_([^_]+)_/g, '<i>$1</i>'); }
   function H(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -136,8 +139,13 @@
       var b = el('button', { type: 'button', 'class': 'hwopt' }); b.innerHTML = fmt(t);
       b.onclick = function () {
         if (done || wrong[i]) return;
-        if (i === T.ans) { done = true; b.classList.add('yes'); o.done(1 + Object.keys(wrong).length); }
-        else { wrong[i] = 1; b.classList.add('no'); b.disabled = true; o.miss((T.no && T.no[i]) || T.hint || 'Not that one. Read the question again and test the option.'); }
+        if (i === T.ans) { done = true; b.classList.add('yes'); o.done(Object.keys(wrong).length ? 3 : 1); }
+        else {
+          wrong[i] = 1; b.classList.add('no'); b.disabled = true;
+          var msg = (T.no && T.no[i]) || T.hint || 'Not that one. Read the question again and test the option.';
+          if (Object.keys(wrong).length > (T.opts.length >= 4 ? 1 : 0)) { done = true; o.giveUp(msg); }
+          else o.miss(msg + ' *One more try.*');
+        }
       };
       list.appendChild(b);
     });
@@ -205,7 +213,7 @@
     var tx = H('div', ''); tx.appendChild(H('div', 'who', esc((G.who || 'gus').toUpperCase()))); (Array.isArray(G.intro) ? G.intro : [G.intro]).forEach(function (p) { tx.appendChild(H('p', '', fmt(p))); }); st.appendChild(tx);
     c.appendChild(st);
     var pct = Math.round(100 * Object.keys(P.done).filter(function (k) { return P.done[k]; }).length / G.levels.length), bar = H('div', 'hwbar'), bi = H('i'); bi.style.width = pct + '%'; bar.appendChild(bi); c.appendChild(bar);
-    c.appendChild(H('p', 'hwtiny', pct + '% done · Each level is a few questions. Right first time earns 3 coins. Get stuck? A wrong try gives you a hint.'));
+    c.appendChild(H('p', 'hwtiny', pct + '% done · Each level is a few questions. Right first time earns 3 coins. A wrong try gives you a hint, and guessing won\'t pass a level: you need half the coins.'));
     app.appendChild(c);
     var map = H('div', 'hwmap');
     G.levels.forEach(function (L, i) {
@@ -221,38 +229,54 @@
   }
   function play(li) {
     var L = G.levels[li];
-    cur = { li: li, ti: 0, coins: 0, results: [], streak: cur ? cur.streak : 0 };
+    cur = { li: li, p: 0, order: G.levels[li].tasks.map(function (t, i) { return i; }), coins: 0, results: [], streak: cur ? cur.streak : 0 };
     task();
   }
   function task() {
-    var L = G.levels[cur.li], T = L.tasks[cur.ti];
+    var L = G.levels[cur.li]; cur.ti = cur.order[cur.p]; var T = L.tasks[cur.ti], redo = cur.p >= L.tasks.length;
     app.innerHTML = ''; window.scrollTo(0, 0);
     app.appendChild(hero());
     var c = H('div', 'hwcard'), top = H('div', 'hwtop');
     top.appendChild(H('h2', '', (L.boss ? 'Boss · ' : 'Level ' + (cur.li + 1) + ' · ') + esc(L.name)));
-    var dots = H('div', 'hwdots'); L.tasks.forEach(function (t, i) { var d = H('i'); if (i < cur.results.length) d.className = cur.results[i] >= 3 ? 'ok' : 'meh'; else if (i === cur.ti) d.className = 'now'; dots.appendChild(d); }); top.appendChild(dots);
+    var dots = H('div', 'hwdots'); cur.order.forEach(function (t, i) { var d = H('i'); if (i < cur.results.length) d.className = cur.results[i] >= 3 ? 'ok' : 'meh'; else if (i === cur.p) d.className = 'now'; dots.appendChild(d); }); top.appendChild(dots);
     c.appendChild(top);
-    if (cur.ti === 0 && L.learn) { var lb = H('div', 'hwlearn'); lb.innerHTML = '<h3>Remember from the lesson</h3><ul>' + L.learn.map(function (l) { return '<li>' + fmt(l) + '</li>'; }).join('') + '</ul>'; c.appendChild(lb); }
+    if (redo) c.appendChild(H('div', 'hwfb show', '<b>Second chance.</b> You saw the answer to this one earlier. Show you can do it now (1 coin).'));
+    if (cur.p === 0 && L.learn) { var lb = H('div', 'hwlearn'); lb.innerHTML = '<h3>Remember from the lesson</h3><ul>' + L.learn.map(function (l) { return '<li>' + fmt(l) + '</li>'; }).join('') + '</ul>'; c.appendChild(lb); }
     var q = H('p', 'hwq', fmt(T.q || (T.k === 'solve' ? 'Solve it one move at a time.' : '')));
     c.appendChild(q);
     var box = H('div', 'hwtask'); extras(T, box); c.appendChild(box);
-    var fb = H('div', ''), slips = 0, finished = false, w;
+    var fb = H('div', ''), slips = 0, finished = false, w, coolT = null;
     var o = {
-      id: G.id + 'L' + cur.li + 't' + cur.ti, show: false,
+      id: G.id + 'L' + cur.li + 't' + cur.ti + (redo ? 'b' : ''), show: false,
       done: function (tries) { if (finished) return; var s = typeof tries === 'number' ? tries - 1 : slipsOf(tries); award(Math.max(1, 3 - Math.max(s, slips)), true); },
-      miss: function (msg) { slips++; cur.streak = 0; upd(); fb.className = 'hwfb try'; fb.innerHTML = fmt(msg); sfx('wrong'); },
+      miss: function (msg) { slips++; cur.streak = 0; upd(); fb.className = 'hwfb try'; fb.innerHTML = fmt(msg); sfx('wrong'); cool(); },
+      giveUp: function (msg) { slips++; cur.streak = 0; sfx('wrong'); reveal(fmt(msg) + ' '); },
       check: function () { doCheck(); }
     };
+    /* a wrong try locks the question for a few seconds, so clicking through the options is slow and pointless */
+    function cool() {
+      var n = COOL[Math.min(slips, COOL.length) - 1] || 3; box.classList.add('hwcool'); if (chk) chk.disabled = true;
+      if (!fb.textContent.trim()) fb.className = 'hwtiny'; var tag = H('span', 'hwcoolt'); fb.appendChild(tag);
+      clearInterval(coolT);
+      (function tick() { tag.textContent = ' Read the hint · ' + n + ' s'; })();
+      coolT = setInterval(function () { n--; if (n > 0) { tag.textContent = ' Read the hint · ' + n + ' s'; return; } clearInterval(coolT); tag.remove(); if (!fb.textContent.trim()) fb.className = ''; box.classList.remove('hwcool'); if (chk) chk.disabled = false; }, 1000);
+    }
+    function reveal(pre) {
+      clearInterval(coolT); box.classList.remove('hwcool');
+      w.showAnswer(); w.freeze(false); fb.className = 'hwfb show';
+      fb.innerHTML = (pre || '') + '<b>Here is the answer.</b> ' + fmt(T.why || '') + ' Look at it, then carry on. (0 coins this time.' + (redo ? ')' : ' This one comes back at the end of the level.)');
+      award(0, false);
+    }
     function slipsOf(ans) { var m = String(ans || '').match(/\((\d+) slip/); return m ? +m[1] : 0; }
     function upd() { var s = document.getElementById('hwStreak'); if (s) s.textContent = cur.streak; var cn = document.getElementById('hwCoins'); if (cn) cn.textContent = totalCoins() + cur.coins; }
     T = mixed(T, o.id);
     if (IQK[T.k]) {
       var spec = Object.assign({}, T); delete spec.q;
-      w = IQ.W[T.k](spec, { id: o.id, show: false, done: function (ans, ok) { o.done(ans); } });
+      w = IQ.W[T.k](spec, { id: o.id, show: false, done: function (ans, ok) { o.done(ans); }, miss: function () { slips++; cur.streak = 0; upd(); cool(); } });
     } else w = K[T.k](T, o);
     box.appendChild(w.root);
     var ctl = H('div', 'hwrow');
-    var chk = btn('Check', 'primary', doCheck);
+    var chk = null; chk = btn('Check', 'primary', doCheck);
     if (!w.self) ctl.appendChild(chk);
     c.appendChild(ctl); c.appendChild(fb);
     app.appendChild(c);
@@ -262,25 +286,27 @@
       if (r.ok) { w.freeze(true); award(Math.max(1, 3 - slips), true); }
       else {
         slips++; cur.streak = 0; upd(); sfx('wrong');
-        if (slips >= 3) { w.showAnswer(); w.freeze(false); fb.className = 'hwfb show'; fb.innerHTML = '<b>Here is the answer.</b> ' + fmt(T.why || '') + ' Look at it, then carry on. (0 coins this time.)'; award(0, false); }
-        else { fb.className = 'hwfb try'; fb.innerHTML = fmt(r.msg || T.hint || 'Not yet.') + (slips === 2 ? ' <b>Last try before the answer.</b>' : ''); }
+        if (slips >= 3) reveal();
+        else { fb.className = 'hwfb try'; fb.innerHTML = fmt(r.msg || T.hint || 'Not yet.') + (slips === 2 ? ' <b>Last try before the answer.</b>' : ''); cool(); }
       }
     }
     function award(n, ok) {
-      if (finished) return; finished = true; chk.remove();
+      if (finished) return; finished = true; clearInterval(coolT); box.classList.remove('hwcool'); chk.remove();
+      if (redo) n = Math.min(n, 1); else if (n === 0) cur.order.push(cur.ti);
       cur.coins += n; cur.results.push(n); if (n >= 3) cur.streak++; else if (n === 0) cur.streak = 0; upd();
       if (ok) {
         fb.className = 'hwfb good'; fb.innerHTML = '<b>' + (n >= 3 ? ['Nailed it!', 'Spot on!', 'Clean!', 'Yes!'][cur.ti % 4] : 'Got it.') + '</b> +' + n + ' coin' + (n === 1 ? '' : 's') + (cur.streak >= 3 ? ' · 🔥 ' + cur.streak + ' in a row' : '') + (T.why ? '<br>' + fmt(T.why) : '');
         sfx(n >= 3 ? 'coin' : 'tick'); if (n >= 3) fx('pop', fb);
       }
-      var last = cur.ti === L.tasks.length - 1;
-      var nb = btn(last ? 'Finish the level ▶' : 'Next question ▶', 'primary hwnext', function () { if (last) levelDone(); else { cur.ti++; task(); } });
+      var last = cur.p === cur.order.length - 1;
+      var nb = btn(last ? 'Finish the level ▶' : 'Next question ▶', 'primary hwnext', function () { if (last) levelDone(); else { cur.p++; task(); } });
       c.appendChild(nb); setTimeout(function () { try { nb.focus({ preventScroll: true }); nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 80);
     }
   }
   function levelDone() {
     var L = G.levels[cur.li], id = 'L' + (cur.li + 1), max = 3 * L.tasks.length, pct = cur.coins / max;
     var stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+    if (pct < PASS) return notPassed(L, max);
     P.done[id] = true; P.stars[id] = Math.max(P.stars[id] || 0, stars); P.coins[id] = Math.max(P.coins[id] || 0, cur.coins); save();
     app.innerHTML = ''; window.scrollTo(0, 0); app.appendChild(hero());
     var c = H('div', 'hwcard hwend');
@@ -293,6 +319,19 @@
     if (nextI < G.levels.length) row.appendChild(btn('Next level ▶', 'primary', function () { play(nextI); }));
     else row.appendChild(btn('🏅 Get my certificate', 'primary', finish));
     row.appendChild(btn('Replay this level', '', function () { play(cur.li); }));
+    row.appendChild(btn('All levels', '', home));
+    c.appendChild(row); app.appendChild(c);
+  }
+  function notPassed(L, max) {
+    var need = Math.ceil(PASS * max);
+    app.innerHTML = ''; window.scrollTo(0, 0); app.appendChild(hero());
+    var c = H('div', 'hwcard hwend');
+    c.appendChild(H('p', 'hwkick', (L.boss ? 'Boss level' : 'Level ' + (cur.li + 1)) + ' · not passed yet'));
+    c.appendChild(H('div', 'big', cur.coins + ' / ' + max));
+    c.appendChild(H('p', '', 'You need <b>' + need + '</b> coins to pass this level. Guessing does not pay: work each one out on paper, then pick. Read the hint when you slip.'));
+    sfx('wrong');
+    var row = H('div', 'hwrow'); row.style.justifyContent = 'center';
+    row.appendChild(btn('Try the level again', 'primary', function () { play(cur.li); }));
     row.appendChild(btn('All levels', '', home));
     c.appendChild(row); app.appendChild(c);
   }
@@ -315,7 +354,7 @@
   }
 
   // for the checker (hw-check.js): open any task directly
-  window.SFA_HW_JUMP = function (li, ti) { cur = { li: li, ti: ti, coins: 0, results: [], streak: 0 }; task(); };
+  window.SFA_HW_JUMP = function (li, ti) { cur = { li: li, p: 0, order: [ti], coins: 0, results: [], streak: 0 }; task(); };
   window.SFA_HW = function (def) {
     G = def; load();
     document.title = G.title + ' · Homework · Sandy Flats';
