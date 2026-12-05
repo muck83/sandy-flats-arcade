@@ -667,7 +667,8 @@
       if (type === 'start-take' && s.x < s.y) { var t1 = s.x; s.x = s.y; s.y = t1; }
       var B = barInk(type, s.x, s.y, s.names), f = twoForms(type, s.x, s.y), steps = [];
       steps.push({ say: 'Here is a bar for a story. Our first equation is ' + f[0].replace('?', 'what number') + '.', ink: B.draw.concat(B.q, [T(300, 40, f[0], 'lab')]) });
-      steps.push({ say: TYPES[type].unk === 'whole' ? 'The ? is the whole. The whole is the parts together.' : 'The ? is a part. A part is the whole take away the other part.', ink: [T(300, 236, TYPES[type].unk === 'whole' ? 'whole = part + part' : 'part = whole − part', 'small')] });
+      var u2 = TYPES[type].unk;
+      steps.push({ say: u2 === 'whole' ? 'The ? is the whole. The whole is the parts together.' : u2 === 'diff' ? 'The ? is the gap. The shorter bar and the gap together make the longer bar.' : 'The ? is a part. A part is the whole take away the other part.', ink: [T(300, 236, u2 === 'whole' ? 'whole = part + part' : u2 === 'diff' ? 'short bar + gap = long bar' : 'part = whole − part', 'small')] });
       steps.push({ say: 'So another equation is ' + f[1].replace('?', 'what number') + '.', ink: [T(300, 280, f[1], 'lab')] });
       steps.push({ say: 'Both find the same number: ' + s.ans + '. Check: the parts make the whole.', ink: [final('? = ' + s.ans)] });
       return { title: 'Two ways to show it', steps: steps };
