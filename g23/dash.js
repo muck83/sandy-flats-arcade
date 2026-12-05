@@ -288,6 +288,24 @@
     h += '<p><a class="td-linkbtn" href="#reports">All assignments and reports →</a></p>';
     main.innerHTML = h;
   };
+  // Practice to 100 (g23-practice.html): each student's score, best, questions, accuracy, time and most frequent slip.
+  // A score is practice, not mastery: it never changes the understanding matrix above.
+  function practicePanel(C) {
+    var ids = (window.G23_PRACTICE || []).filter(function (p) { return !p.grade || p.grade === C.grade || C.grade === undefined; });
+    if (!ids.length) return '';
+    return ids.map(function (P) {
+      var MOD = mod(P.id), rows = C.students.map(function (st) { return { st: st, r: S.practice && S.practice(st.sid, P.id) }; }), any = rows.some(function (x) { return x.r; });
+      var body = rows.map(function (x) {
+        var r = x.r; if (!r) return '<tr><th scope="row">' + x.st.pic + ' ' + esc(x.st.name) + '</th><td colspan="6" class="td-sub">Not started</td></tr>';
+        var top = Object.keys(r.tags || {}).filter(function (t) { return t !== 'slip'; }).sort(function (a, b) { return r.tags[b] - r.tags[a]; })[0];
+        var lab = top ? ((MOD && MOD.misconceptions && MOD.misconceptions[top] && MOD.misconceptions[top].label) || top) + ' (' + r.tags[top] + ')' : '–';
+        return '<tr><th scope="row">' + x.st.pic + ' ' + esc(x.st.name) + '</th><td><span class="td-prbar" aria-hidden="true"><i style="width:' + r.score + '%"></i></span> <b>' + r.score + '</b></td><td>' + r.best + '</td><td>' + r.answered + '</td><td>' + (r.answered ? Math.round(100 * r.right / r.answered) + '%' : '–') + '</td><td>' + Math.max(1, Math.round((r.ms || 0) / 60000)) + ' min</td><td>' + esc(lab) + (r.last ? '<small class="td-sub"> · ' + ago(r.last) + '</small>' : '') + '</td></tr>';
+      }).join('');
+      return '<section class="td-panel"><div class="td-panel-h"><h2>🎯 Practice to 100: ' + esc(P.title) + '</h2><a class="td-linkbtn" href="g23-practice.html?s=' + P.id + '" target="_blank" rel="noopener">Try it ↗</a></div>' +
+        '<p class="td-sub">Endless questions; the score rises with right answers and drops after mistakes. It shows practice, not mastery, and never changes the matrix above.' + (any ? '' : ' Nobody has started yet: students find it on their home page.') + '</p>' +
+        '<div class="td-matrix-wrap"><table class="td-prtable"><thead><tr><th scope="col">Student</th><th scope="col">Score</th><th scope="col">Best</th><th scope="col">Questions</th><th scope="col">Right</th><th scope="col">Time</th><th scope="col">Most frequent slip</th></tr></thead><tbody>' + body + '</tbody></table></div></section>';
+    }).join('');
+  }
   routes['class'] = function (code) {
     var C = S.cls(code); if (!C) { location.hash = '#classes'; return; }
     S.pref('cls', C.code);
@@ -312,6 +330,7 @@
     // assignments and the teacher audit trail
     h += '<div class="td-cols"><section class="td-panel"><div class="td-panel-h"><h2>Assignments</h2></div>' + (as.length ? as.map(function (a) { return asgRow(a); }).join('') : '<p class="td-empty">Nothing assigned yet.</p>') + '</section>' +
       '<section class="td-panel td-narrow"><div class="td-panel-h"><h2>Teacher decisions</h2></div>' + auditList(S.classOverrides(C.code).slice(0, 8), true) + '</section></div>';
+    h += practicePanel(C);
     main.innerHTML = h;
     $('#clsSel').onchange = function () { location.hash = '#class/' + this.value; };
     $('#mf').onchange = function () { S.pref('mf.' + C.code, this.value); go(); };
@@ -575,6 +594,6 @@
   var left = BUILT.length;
   function ready() { loadWarmups(); window.addEventListener('hashchange', go); go(); }
   if (!left) ready();
-  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205b'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
+  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205d'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
   window.G23Dash = { go: go, evid: evid, cellOf: cellOf, recommendations: recommendations };
 })();

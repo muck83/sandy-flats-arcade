@@ -307,3 +307,6 @@ body.td .tl-studs label{font-size:14px;border-width:1.5px}
 
 /* evidence carried from earlier skills */
 .td-carry{margin:0;padding-left:18px}.td-carry>li{margin:6px 0}.td-carry ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+/* Practice to 100 panel */
+.td-prtable{width:100%;border-collapse:collapse;font-size:14px}.td-prtable th,.td-prtable td{text-align:left;padding:6px 8px;border-bottom:1px solid #EEE8DC;white-space:nowrap}.td-prtable thead th{font-size:12px;color:#555B66;text-transform:uppercase}
+.td-prbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:#EEE8DC;vertical-align:middle;overflow:hidden}.td-prbar i{display:block;height:100%;background:#1D4E80}

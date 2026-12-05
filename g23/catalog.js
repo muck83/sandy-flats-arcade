@@ -49,3 +49,5 @@ window.G23_BUILT = [
   { id: 'ge-perimeter', after: ['ge-area-multiply', 'me-length'], title: 'Perimeter: the distance around', strand: 'Geometry', grade: '3', standard: '3.MD.8', icon: '🔳', next: 'ge-lines-angles' },
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' }];
+/* Practice to 100 skills (g23-practice.html?s=<id>; generators in g23/practice/<id>.js) */
+window.G23_PRACTICE = [{ id: 'sub-2d', title: 'Subtracting two-digit numbers', grade: '2', icon: '➖' }];
