@@ -53,9 +53,9 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2â€
 | A: place value and facts | pv-forms, pv-compare, pv-skip, pv-plus10, pv-odd-even, pv-round, as-facts20 | done |
 | B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | done |
 | C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | done |
-| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | md-twostep, md-patterns and md-area-model done; the fraction modules running |
-| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | first five running; me-time and me-elapsed queued |
-| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | queued |
+| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
+| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | fr-compare, mass-volume, me-temperature and me-length-stories done; the rest running |
+| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | first five running; ge-area-multiply and ge-perimeter queued |
 | G: new modules if time is left | Grade 4 multi-digit multiplication (area model with place-value disks), then Grade 5 decimals, each with practice | queued |
 
 Between batches the lead also does:
