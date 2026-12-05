@@ -1,0 +1,122 @@
+/* Practice to 100: endless practice on one skill with a score from 0 to 100.
+   g23-practice.html?s=<skill> runs it for the signed-in student; skills register in g23/practice/<skill>.js
+   (G23Practice.skills[id] = { make(score, rand, recent) -> question, ... }).
+   Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
+   a wrong one takes off 3 below 30, 5 below 60, 7 below 90 and 9 in the gold zone. About 17 right answers in a row reach
+   100. One try per question; a wrong answer shows the worked steps and a tip read from the answer, then a new question.
+   The score is kept per student and skill (G23Store.practice), with counts, time and the last 40 questions. */
+(function () {
+  var S = window.G23Store, P = window.G23Practice;
+  function el(tag, a, kids) {
+    var n = document.createElement(tag); a = a || {};
+    Object.keys(a).forEach(function (k) { if (k === 'text') n.textContent = a[k]; else if (k === 'html') n.innerHTML = a[k]; else if (k.slice(0, 2) === 'on') n[k] = a[k]; else if (a[k] != null && a[k] !== false) n.setAttribute(k, a[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function gain(s) { return s < 50 ? 10 : s < 70 ? 7 : s < 90 ? 5 : 2; }
+  function loss(s) { return s < 30 ? 3 : s < 60 ? 5 : s < 90 ? 7 : 9; }
+  P.gain = gain; P.loss = loss;
+  P.score = function (s, ok) { return ok ? Math.min(100, s + gain(s)) : Math.max(0, s - loss(s)); };
+
+  var muted = false; try { muted = localStorage.getItem('g23.mute') === '1'; } catch (e) { }
+  function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/−/g, ' minus ')); u.rate = 0.92; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) { } }
+
+  P.run = function (app) {
+    var q0 = new URLSearchParams(location.search), id = q0.get('s') || 'sub-2d', K = P.skills[id], me = S.me();
+    if (!K) { app.appendChild(el('p', { text: 'That practice skill is not ready yet.' })); return; }
+    if (!me) { location.href = 'g23.html'; return; }
+    var rec = S.practice(me.sid, id) || { score: 0, best: 0, answered: 0, right: 0, ms: 0, tags: {}, recent: [], started: Date.now() };
+    var R = Math.random, cur = null, shownAt = 0, sessionStart = Date.now(), sessionQ = 0;
+    document.title = 'Practice: ' + K.title;
+
+    // header
+    var scoreNum = el('b', { 'class': 'pr-num' }), fill = el('i', { 'class': 'pr-fill' }), stats = el('small', { 'class': 'pr-stats' });
+    var sndBtn = el('button', { type: 'button', 'class': 'g23-tool', 'aria-label': 'Sound on or off', text: muted ? '🔇' : '🔊', onclick: function () { muted = !muted; try { localStorage.setItem('g23.mute', muted ? '1' : '0'); } catch (e) { } this.textContent = muted ? '🔇' : '🔊'; if (muted && window.speechSynthesis) speechSynthesis.cancel(); } });
+    app.appendChild(el('header', { 'class': 'pr-head' }, [
+      el('div', { 'class': 'pr-title' }, [el('a', { href: 'g23.html', 'class': 'g23-link', text: '← My work' }), el('h1', { text: K.icon + ' ' + K.title }), el('span', { 'class': 'pr-kicker', text: me.pic + ' ' + me.name + ' · Practice to 100' })]),
+      sndBtn]));
+    var meter = el('section', { 'class': 'pr-meter', 'aria-label': 'Practice score' }, [
+      el('div', { 'class': 'pr-scorebox' }, [el('span', { text: 'Score' }), scoreNum]),
+      el('div', { 'class': 'pr-barwrap' }, [el('div', { 'class': 'pr-bar' }, [fill, el('span', { 'class': 'pr-gold', title: 'Gold zone: 90 to 100' })]), el('div', { 'class': 'pr-ticks', html: '<span>0</span><span>50</span><span class="g">🏅 90</span><span>100</span>' }), stats])]);
+    app.appendChild(meter);
+    var card = el('section', { 'class': 'g23-card pr-card' }); app.appendChild(card);
+
+    function paintMeter(bump) {
+      scoreNum.textContent = rec.score; fill.style.width = rec.score + '%';
+      meter.classList.toggle('gold', rec.score >= 90);
+      var mins = Math.round((Date.now() - sessionStart) / 60000);
+      stats.textContent = sessionQ + (sessionQ === 1 ? ' question' : ' questions') + ' today · ' + mins + ' min';
+      if (bump) { scoreNum.classList.remove('up', 'down'); void scoreNum.offsetWidth; scoreNum.classList.add(bump); }
+    }
+    function save() { S.savePractice(me.sid, id, rec); }
+
+    function next() {
+      if (rec.score >= 100) return finished();
+      cur = K.make(rec.score, R, rec.recent.slice(0, 12).map(function (r) { return r.key; }));
+      shownAt = Date.now(); card.innerHTML = '';
+      var sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { speak(cur.say); } });
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: cur.text })]));
+      var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
+      card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
+      right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return x === '?' ? '<span class="g23-qm">?</span>' : x; }).join(' ') }));
+      // tools
+      var area = el('div', { 'class': 'g23-toolarea pr-area' }), bt = null, line = null, used = [];
+      function show(node, name) { area.innerHTML = ''; area.appendChild(node); if (used.indexOf(name) < 0) used.push(name); card.classList.add('has-tool'); }
+      var row = el('div', { 'class': 'g23-toolrow' });
+      if (cur.tools.indexOf('blocks') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: function () { if (!bt) bt = G23BT({ skin: 'blocks', t: Math.floor(cur.a / 10), o: cur.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } }); show(bt.node, 'blocks'); } }));
+      if (cur.tools.indexOf('line') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: function () { if (!line) line = G23Line({ start: cur.kind === 'missing' && cur.eq[0] === '?' ? cur.eq[4] : cur.a, max: K.lineMax, jumps: K.jumps }); show(line.node, 'line'); } }));
+      right.appendChild(row); left.appendChild(area);
+      var d = G23Dial({ places: cur.places }), chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }), fb = el('div', { 'class': 'g23-fb', role: 'status' });
+      right.appendChild(d.node); right.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk])); right.appendChild(fb);
+      chk.onclick = function () {
+        var v = d.get(), ok = cur.check(v), tag = ok ? null : cur.detect(v), before = rec.score;
+        chk.disabled = true; d.lock(); if (bt) bt.lock && bt.lock(); if (line) line.lock();
+        rec.score = P.score(rec.score, ok); rec.best = Math.max(rec.best, rec.score); rec.answered++; sessionQ++; if (ok) rec.right++;
+        var ms = Date.now() - shownAt; rec.ms += Math.min(ms, 180000);
+        if (tag) rec.tags[tag] = (rec.tags[tag] || 0) + 1;
+        rec.recent.unshift({ key: cur.key, kind: cur.kind, level: cur.level, v: v, ans: cur.ans, ok: ok, tag: tag, tools: used.slice(), ms: ms, at: Date.now(), from: before, to: rec.score });
+        rec.recent = rec.recent.slice(0, 40); rec.last = Date.now(); save(); paintMeter(ok ? 'up' : 'down');
+        if (ok) {
+          fb.className = 'g23-fb yes'; fb.textContent = ['Yes! That’s it.', 'Great work!', 'Correct!', 'Well done!'][rec.answered % 4] + ' +' + (rec.score - before);
+          speak('Yes!'); setTimeout(next, 1100);
+        } else explain(v, tag, before);
+      };
+      paintMeter(); speak(cur.say);
+    }
+
+    function explain(v, tag, before) {
+      var q = cur; card.innerHTML = ''; card.classList.remove('has-tool');
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + v + '. The answer is ' + q.ans + '.' })]));
+      var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
+      card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
+      var L = G23Line({ start: q.explain.line.start, max: K.lineMax, jumps: K.jumps, zoom: true });
+      var diff = q.explain.line.to - q.explain.line.start, hops = [], sg = diff < 0 ? -1 : 1, n = Math.abs(diff);
+      for (var t = Math.floor(n / 10); t > 0; t--) hops.push(10 * sg);
+      for (var o = n % 10; o > 0; o--) hops.push(sg);
+      L.show(hops); L.lock(); L.node.classList.add('pr-static');
+      left.appendChild(L.node);
+      right.appendChild(el('h2', { text: 'Here is one way' }));
+      right.appendChild(el('ol', { 'class': 'pr-steps' }, q.explain.steps.map(function (s) { return el('li', { text: s }); })));
+      var tipText = tag ? q.tip(tag) : '';
+      if (tipText) right.appendChild(el('p', { 'class': 'pr-tip', text: '💡 ' + tipText }));
+      right.appendChild(el('p', { 'class': 'pr-lost', text: (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
+      var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
+      right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
+      speak('Not quite. The answer is ' + q.ans + '. ' + (tipText || ''));
+    }
+
+    function finished() {
+      card.innerHTML = ''; paintMeter();
+      var mins = Math.max(1, Math.round(rec.ms / 60000));
+      card.appendChild(el('div', { 'class': 'pr-done' }, [
+        el('div', { 'class': 'pr-medal', text: '🏅' }),
+        el('h2', { text: 'You reached 100!' }),
+        el('p', { text: 'You answered ' + rec.answered + ' questions on ' + K.title.toLowerCase() + ' in about ' + mins + (mins === 1 ? ' minute.' : ' minutes.') }),
+        el('div', { 'class': 'g23-nextrow' }, [el('a', { 'class': 'g23-go', href: 'g23.html', text: 'Back to my work' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Practise again from 0', onclick: function () { rec.score = 0; rec.recent = rec.recent.slice(0, 12); save(); next(); } })])]));
+      speak('You reached 100! Amazing work.');
+    }
+
+    P.cur = function () { return cur; }; // for the test robot (g23/tools/walk-practice.js)
+    next();
+  };
+})();

@@ -48,9 +48,9 @@
     /* demo data */
     resetDemo: function () { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(NS) === 0 && k !== NS + 'ar' && k !== NS + 'mute') ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); },
     seeded: function () { return !!get('seeded'); },
-    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); put('seeded3', Date.now()); },
+    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); put('seeded3', Date.now()); put('seededPr', Date.now()); },
     /* seed what is missing: a browser seeded before DEMO3 existed gets the Grade 3 demo class added, nothing else changes */
-    ensureSeed: function () { if (!S.seeded()) return S.seed(); if (!get('seeded3') && window.G23SeedDemo3) { window.G23SeedDemo3(S); put('seeded3', Date.now()); } },
+    ensureSeed: function () { if (!S.seeded()) return S.seed(); if (!get('seeded3') && window.G23SeedDemo3) { window.G23SeedDemo3(S); put('seeded3', Date.now()); } if (!get('seededPr') && window.G23SeedPractice) { window.G23SeedPractice(S); put('seededPr', Date.now()); } },
 
     /* ---------- teacher dashboard (additive) ---------- */
     teacher: function () { return 'Demo Teacher'; },
@@ -71,6 +71,9 @@
     actionStates: function () { return get('acts') || {}; },
     setActionState: function (key, st) { var a = get('acts') || {}; if (st) a[key] = st; else delete a[key]; put('acts', a); },
     /* a small teacher log for things that must never touch evidence: nudges, lessons marked as taught */
+    /* Practice to 100: one record per student and skill (current score, best, counts, recent questions) */
+    practice: function (sid, skill) { return get('pr.' + sid + '.' + skill) || null; },
+    savePractice: function (sid, skill, rec) { put('pr.' + sid + '.' + skill, rec); return rec; },
     log: function (kind, data) { var l = get('tlog') || []; var r = Object.assign({ kind: kind, by: S.teacher(), at: Date.now() }, data || {}); l.unshift(r); put('tlog', l.slice(0, 500)); return r; },
     logs: function (kind) { return (get('tlog') || []).filter(function (r) { return !kind || r.kind === kind; }); },
     nudge: function (asg, sid, note) { return S.log('nudge', { asg: asg, sid: sid, note: note || '' }); },

@@ -68,6 +68,7 @@
     // Mateo: started, two answers so far: not enough evidence for any claim
     S.saveP('d08', 'pv-bundle', 'adaptive', withAsg(session({ 'own.0.0.0': copy(good['own.0.0.0']), 'own.5.0.1': copy(good['own.5.0.1']) }, {}, { done: 0, pi: 0, si: 2, active: 4 * 60000 })));
     if (window.G23SeedDemo3) window.G23SeedDemo3(S);
+    if (window.G23SeedPractice) window.G23SeedPractice(S);
   };
 
   /* ---------- second demo class: DEMO3 "Grade 3 Demo" ----------
@@ -188,5 +189,14 @@
       S.saveP(st.sid, asg.module, asg.mode, p); n++;
     });
     return n;
+  };
+  // Practice to 100 for four simulated DEMO2 students (sub-2d): scores, counts and their most frequent slips
+  window.G23SeedPractice = function (S) {
+    if (!S.savePractice) return;
+    var now = Date.now(), H = 36e5;
+    [['d03', 100, 100, 24, 21, 11, { 'count-start': 2 }, 2], ['d04', 64, 71, 31, 22, 14, { 'smaller-from-larger': 5, 'slip': 2 }, 5],
+     ['d05', 38, 52, 27, 17, 12, { 'no-break': 3, 'count-error': 2 }, 26], ['d06', 92, 92, 22, 19, 9, { 'slip': 2 }, 3]].forEach(function (r) {
+      S.savePractice(r[0], 'sub-2d', { score: r[1], best: r[2], answered: r[3], right: r[4], ms: r[5] * 6e4, tags: r[6], recent: [], started: now - 3 * 24 * H, last: now - r[7] * H, sim: true });
+    });
   };
 })();

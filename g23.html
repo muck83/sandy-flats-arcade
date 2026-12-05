@@ -4,39 +4,42 @@
 <title>Grade 2–3 Maths · Sandy Flats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261205b">
-<link rel="stylesheet" href="g23/arrays.css?v=20261205b">
-<link rel="stylesheet" href="g23/bar.css?v=20261205b">
-<link rel="stylesheet" href="g23/shapes.css?v=20261205b">
-<link rel="stylesheet" href="g23/graphs.css?v=20261205b">
-<link rel="stylesheet" href="g23/clock.css?v=20261205b">
-<link rel="stylesheet" href="g23/money.css?v=20261205b">
-<link rel="stylesheet" href="g23/ruler.css?v=20261205b">
-<link rel="stylesheet" href="g23/eqbalance.css?v=20261205b">
-<link rel="stylesheet" href="g23/fractions.css?v=20261205b">
-<link rel="stylesheet" href="g23/vline.css?v=20261205b">
+<link rel="stylesheet" href="g23/g23.css?v=20261205d">
+<link rel="stylesheet" href="g23/arrays.css?v=20261205d">
+<link rel="stylesheet" href="g23/bar.css?v=20261205d">
+<link rel="stylesheet" href="g23/shapes.css?v=20261205d">
+<link rel="stylesheet" href="g23/graphs.css?v=20261205d">
+<link rel="stylesheet" href="g23/clock.css?v=20261205d">
+<link rel="stylesheet" href="g23/money.css?v=20261205d">
+<link rel="stylesheet" href="g23/ruler.css?v=20261205d">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261205d">
+<link rel="stylesheet" href="g23/fractions.css?v=20261205d">
+<link rel="stylesheet" href="g23/vline.css?v=20261205d">
 </head><body>
 <main class="g23-wrap">
   <nav class="g23-page-top" aria-label="Page"><a href="index.html">← Sandy Flats</a><a href="g23-teach.html">Teacher view →</a></nav>
   <div id="app"></div>
 </main>
-<script src="g23/catalog.js?v=20261205b"></script>
-<script src="g23/store.js?v=20261205b"></script>
-<script src="g23/seed.js?v=20261205b"></script>
-<script src="g23/evidence.js?v=20261205b"></script>
-<script src="g23/base-ten.js?v=20261205b"></script>
-<script src="g23/measure.js?v=20261205b"></script>
-<script src="g23/arrays.js?v=20261205b"></script>
-<script src="g23/bar.js?v=20261205b"></script>
-<script src="g23/shapes.js?v=20261205b"></script>
-<script src="g23/graphs.js?v=20261205b"></script>
-<script src="g23/clock.js?v=20261205b"></script>
-<script src="g23/money.js?v=20261205b"></script>
-<script src="g23/ruler.js?v=20261205b"></script>
-<script src="g23/eqbalance.js?v=20261205b"></script>
-<script src="g23/fractions.js?v=20261205b"></script>
-<script src="g23/vline.js?v=20261205b"></script>
-<script src="g23/engine.js?v=20261205b"></script>
+<script src="g23/catalog.js?v=20261205d"></script>
+<script src="g23/store.js?v=20261205d"></script>
+<script src="g23/seed.js?v=20261205d"></script>
+<script src="g23/evidence.js?v=20261205d"></script>
+<script src="g23/base-ten.js?v=20261205d"></script>
+<script src="g23/measure.js?v=20261205d"></script>
+<script src="g23/arrays.js?v=20261205d"></script>
+<script src="g23/bar.js?v=20261205d"></script>
+<script src="g23/shapes.js?v=20261205d"></script>
+<script src="g23/graphs.js?v=20261205d"></script>
+<script src="g23/clock.js?v=20261205d"></script>
+<script src="g23/money.js?v=20261205d"></script>
+<script src="g23/ruler.js?v=20261205d"></script>
+<script src="g23/eqbalance.js?v=20261205d"></script>
+<script src="g23/fractions.js?v=20261205d"></script>
+<script src="g23/vline.js?v=20261205d"></script>
+<!-- helpers shared by several lesson modules: load before any module -->
+<script src="g23/modules/_geo-common.js?v=20261205d"></script>
+<script src="g23/modules/_frac-common.js?v=20261205d"></script>
+<script src="g23/engine.js?v=20261205d"></script>
 <script>
 /* With ?m=<id> this page runs that module for the signed-in student; otherwise it is the student's sign-in and landing page.
    Demo class: code DEMO2 (data stays in this browser; see g23/store.js). */
@@ -50,8 +53,8 @@
   if (m) return run(m);
   loadAll(landing);
 
-  function loadAll(done) { var n = built.length; built.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205b'; s.onload = s.onerror = function () { if (!--n) done(); }; document.body.appendChild(s); }); }
-  function run(id) { var s = document.createElement('script'); s.src = 'g23/modules/' + id + '.js?v=20261205b'; s.onload = function () { G23.start(app, id); }; s.onerror = function () { app.textContent = 'That module is not built yet.'; }; document.body.appendChild(s); }
+  function loadAll(done) { var n = built.length; built.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205d'; s.onload = s.onerror = function () { if (!--n) done(); }; document.body.appendChild(s); }); }
+  function run(id) { var s = document.createElement('script'); s.src = 'g23/modules/' + id + '.js?v=20261205d'; s.onload = function () { G23.start(app, id); }; s.onerror = function () { app.textContent = 'That module is not built yet.'; }; document.body.appendChild(s); }
 
   // sign in: class code, then tap your picture (no typing a password for 7-year-olds)
   function signIn() {
@@ -94,6 +97,14 @@
           el('a', { 'class': 'g23-go', href: 'g23.html?m=' + a.module + '&asg=' + a.id, text: st.k === 'new' ? 'Start ➜' : st.k === 'done' ? 'See my work' : 'Continue learning ➜' })]));
       });
     } else wrap.appendChild(el('section', { 'class': 'g23-today' }, [el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Today' }), el('h2', { text: 'No assignment yet' }), el('p', { text: 'Explore a skill below while you wait.' })])]));
+    // Practice to 100: endless practice with a score, for this child's grade
+    var prCls = S.cls(me.cls), prs = (window.G23_PRACTICE || []).filter(function (p) { return !prCls || !p.grade || p.grade === prCls.grade; });
+    prs.forEach(function (p) {
+      var r = S.practice(me.sid, p.id), sc = r ? r.score : 0;
+      wrap.appendChild(el('section', { 'class': 'g23-today g23-practice-card' }, [
+        el('div', {}, [el('div', { 'class': 'g23-kicker', text: '🎯 Practice to 100' }), el('h2', { text: p.icon + ' ' + p.title }), el('p', { text: r ? (sc >= 100 ? '🏅 You reached 100! Practise again any time.' : 'Your score: ' + sc + '. Keep going to 100.') : 'Answer questions to grow your score to 100.' })]),
+        el('a', { 'class': 'g23-go', href: 'g23-practice.html?s=' + p.id, text: r ? 'Keep practising ➜' : 'Start practising ➜' })]));
+    });
     var due = built.filter(function (b) { var r = S.retain(me.sid, b.id); return r.due && !r.done && Date.now() >= r.due; });
     var first = built[0].id;
     wrap.appendChild(el('div', { 'class': 'g23-tiles' }, [

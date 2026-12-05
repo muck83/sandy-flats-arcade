@@ -10,22 +10,18 @@
    Nairobi, a bike path in Amsterdam and a frog in Brazil for transfer. Answers are computed by the helpers below. */
 (function () {
   var S = G23.S;
-  var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-  var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  // shared fraction helpers (numbers in words, choice rotation, pictures, tool-state readers): g23/modules/_frac-common.js
+  var words = G23FracKit.words, cyc = G23FracKit.cyc, DEN = G23FracKit.DEN, F = G23FracKit.F,
+    guard = G23FracKit.guard;
   var ORD = { 1: ['whole', 'wholes'], 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'] };
-  var DEN = [2, 3, 4, 6, 8];
-  function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
   function fw(n, d) { return d === 1 ? words(n) + ' over one' : words(n) + ' ' + ORD[d][n === 1 ? 0 : 1]; }
   function spoken(cap) {
     return cap.replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); }).replace(/ma'amoul/g, 'ma-MOOL').replace(/\bkm\b/g, 'kilometres')
       .replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').replace(/ ([.,?!])/g, '$1').trim().replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
   }
   function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
-  function F(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }
-  function cyc(list, k) { var n = list.length, out = []; for (var i = 0; i < n; i++) out.push(list[(i - k + n * 3) % n]); return { choices: out, ans: k % n, at: function (j) { return (k + j) % n; } }; }
   function line(cfg) { return { tool: 'fline', cfg: cfg }; }
   function ptA(num, den) { return [{ num: num, den: den, label: 'A' }]; }
-  function guard(st) { return !st || st.parts == null; }
   function at(st) { return st && st.point ? st.point.num : null; }
 
   /* ---------- on my own ---------- */

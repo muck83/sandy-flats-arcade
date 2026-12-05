@@ -11,10 +11,10 @@
    Every answer is computed from its numbers and re-derived by g23/tools/validate.js. */
 (function () {
   var S = G23.S;
-  var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-  var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  // shared fraction helpers (numbers in words, choice rotation, pictures, tool-state readers): g23/modules/_frac-common.js
+  var words = G23FracKit.words, cyc = G23FracKit.cyc, FF = G23FracKit.FF, lineFig = G23FracKit.lineFig,
+    strip2 = G23FracKit.strip2, pt = G23FracKit.pt, shop = G23FracKit.shop, flexScr = G23FracKit.flexScr;
   var ORD = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 12: ['twelfth', 'twelfths'] };
-  function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
   function fw(n, d) { if (d === 1) return words(n) + ' over one'; var o = ORD[d]; return words(n) + ' ' + (n === 1 ? o[0] : o[1]); }
   function ords(d) { return ORD[d][1]; }
   // the spoken form of a caption: fractions, symbols and numbers in words (American spelling), names respelled
@@ -32,11 +32,9 @@
   function same(a, b) { return a[0] * b[1] === b[0] * a[1]; }
   // the right choice is computed: exactly one listed fraction must equal the target
   function eqIndex(list, t) { var hit = []; list.forEach(function (f, i) { if (same(f, t)) hit.push(i); }); if (hit.length !== 1) throw new Error('fr-equiv: ' + hit.length + ' choices equal ' + t.join('/')); return hit[0]; }
-  function cyc(list, k) { var n = list.length, out = []; for (var i = 0; i < n; i++) out.push(list[(i - k + n * 3) % n]); return { choices: out, ans: k % n, at: function (j) { return (k + j) % n; } }; }
   function mult(d) { var o = []; for (var m = d; m <= 12; m += d) o.push(m); return o; }
   function scale(n, d, to) { var x = n * to / d; if (x % 1) throw new Error('fr-equiv: ' + n + '/' + d + ' has no ' + ords(to) + ' name'); return x; }
   // still pictures (fractions.js loads before the module in the browser; the validator has no DOM, so guard)
-  function FF(o) { return window.G23Fig && G23Fig.fraction ? G23Fig.fraction(o) : ''; }
   function side(list) { // shapes side by side, each with a short label under it
     return '<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap">' + list.map(function (x) {
       return '<div style="text-align:center;width:' + (x.w || 190) + 'px">' + FF(Object.assign({ width: x.w || 190 }, x.f)) + (x.lab ? '<div style="font-weight:900;font-size:18px;margin-top:4px">' + x.lab + '</div>' : '') + '</div>';
@@ -44,9 +42,6 @@
   }
   function eqFig(a, b) { return '<div class="g23-eq">' + a + ' = ' + b + '</div>'; }
   function stack(rows, guide) { return { tool: 'fraction', cfg: { stack: rows, guide: guide !== false, partLabels: true } }; }
-  function lineFig(o) { return { tool: 'fline', cfg: Object.assign({ max: 1 }, o) }; }
-  function strip2(st) { return st && st.strips && st.strips[1] ? st.strips[1] : null; }
-  function pt(st) { return st && st.point && typeof st.point.num === 'number' ? st.point.num : null; }
 
   /* ---------- on my own ---------- */
   // name: which fraction equals n/d? (right, add-the-same, same top only)
@@ -184,13 +179,10 @@
     return { group: 'race', claim: 'apply', kind: 'choose', choices: [nameA, nameB, 'The same distance'], ans: same(a, b) ? 2 : a[0] / a[1] > b[0] / b[1] ? 0 : 1, data: { aVal: a[0] / a[1], bVal: b[0] / b[1] }, fig: { html: fig }, say: T(say),
       detect: function (i) { var big = a[0] > b[0] ? 0 : 1; return i === big ? ['bigger-numbers'] : ['slip']; } };
   }
-  function shop(a, b) { return '<div class="pv-shop"><div>' + a + '</div><div>' + b + '</div></div>'; }
 
   var WHOLE1 = { stack: [{ parts: 1, shaded: 1 }, { parts: 4, shaded: 4 }], guide: false, partLabels: true };
 
   /* ---------- more than one way (the Flexible dimension): the same amount on a strip, on a line and in symbols ---------- */
-  // a task from the helpers above used as a screen inside a twoways item (it takes the item's group, dim and claim)
-  function flexScr(it, say) { delete it.group; delete it.dim; delete it.claim; delete it.support; if (say) it.say = say; return it; }
   // two screens, both scored: n/d made with smaller parts on the strip, then put on a line cut the same way
   function flexStripLine(n, d, to) {
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [

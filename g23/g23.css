@@ -212,27 +212,26 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .bt-linkrow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}
 .bt-linklab{font-weight:800;color:var(--muted);font-size:15px}
 .bt-exp{font:800 24px/1.2 "Nunito Sans",system-ui,sans-serif;background:#fff;border:2px solid #CDBF9F;border-radius:10px;padding:6px 12px}
-.bt-line{position:relative;height:58px;background:#fff;border:2px solid #CDBF9F;border-radius:10px;cursor:pointer;margin-right:18px}
-.bt-ticks span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:12px;color:var(--muted)}
-.bt-ticks span::before{content:'';position:absolute;left:50%;bottom:16px;width:2px;height:10px;background:#B9AF98}
+.bt-line{position:relative;height:58px;background:#fff;border:2px solid #CDBF9F;border-radius:10px;cursor:pointer}
+.bt-rail{position:absolute;left:26px;right:26px;top:0;bottom:0}
+.bt-rail::before{content:'';position:absolute;left:-8px;right:-8px;bottom:22px;height:3px;border-radius:2px;background:#8C8270}
+.bt-ticks span{position:absolute;bottom:18px;width:2px;height:11px;margin-left:-1px;background:#8C8270}.bt-ticks span.mn{height:7px;bottom:20px;background:#B9AF98}
+.bt-ticks em{position:absolute;top:13px;left:1px;transform:translateX(-50%);font:600 12px/1 'Nunito Sans',system-ui,sans-serif;font-style:normal;color:var(--muted)}
 .bt-mark{position:absolute;top:2px;transform:translateX(-50%);min-width:48px;height:32px;border-radius:16px;border:2px solid var(--nav);background:var(--support);color:#fff;font-weight:900;cursor:grab;touch-action:none}
 .bt-mark:focus-visible{outline:4px solid var(--nav);outline-offset:2px}
-.g23line{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 26px}
-.gl-track{position:relative;height:96px;border-bottom:3px solid #8C8270;margin-bottom:22px}
-.gl-ticks span{position:absolute;bottom:-22px;transform:translateX(-50%);font-size:12px;color:var(--muted)}
-.gl-ticks span::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:8px;background:#8C8270}
-.gl-start{position:absolute;bottom:-6px;width:10px;height:10px;border-radius:50%;background:var(--nav);transform:translateX(-50%)}
-.gl-pt{position:absolute;bottom:4px;transform:translateX(-50%);background:var(--mastery);color:#fff;font-weight:900;border-radius:12px;padding:2px 8px;font-size:15px}
-.gl-arcs{position:absolute;inset:0}
-.gl-arc{position:absolute;bottom:0;height:22px;border:2px solid var(--support);border-bottom:0;border-radius:50% 50% 0 0}
-.gl-arc.big{height:44px;border-color:var(--nav)}
-.gl-arc.back{border-color:var(--red);height:16px}
-.gl-arc b{position:absolute;left:50%;top:-18px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
-.gl-arc:not(.big) b{display:none}
-/* hop labels that would overlap: placed at another height, or left out (see G23Line labels()) */
-.gl-arc b.off{display:none}
-.gl-arc b{line-height:14px}
-.gl-runlab{position:absolute;transform:translateX(-50%);font-size:12px;line-height:14px;white-space:nowrap}
+.g23line{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.gl-track{position:relative;height:118px}
+.gl-svg{display:block;overflow:visible}
+.gl-axis{stroke:#8C8270;stroke-width:3;stroke-linecap:round}
+.gl-tick{stroke:#8C8270;stroke-width:2}
+.gl-num{font:600 12px 'Nunito Sans',system-ui,sans-serif;fill:var(--muted);text-anchor:middle}
+.gl-startdot{fill:var(--nav)}.gl-startlab{font:800 14px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}
+.gl-valdot{fill:var(--mastery);stroke:#fff;stroke-width:2}.gl-valpill{fill:var(--mastery)}.gl-vallab{font:900 14px 'Nunito Sans',system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.gl-hop{fill:none;stroke:var(--support);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.gl-hop.big{stroke:var(--nav)}.gl-hop.back{stroke:var(--red)}
+.gl-tick.mn{stroke:#B9AF98;stroke-width:1.5}.gl-tip{fill:none;stroke:#8C8270;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gl-ov{stroke:#CFC6B3;stroke-width:3;stroke-linecap:round}.gl-ovwin{fill:rgba(46,107,170,.18);stroke:var(--support);stroke-width:1.5}.gl-ovnum{font:600 10px "Nunito Sans",system-ui,sans-serif;fill:var(--muted)}
+.gl-step{fill:var(--support)}.gl-step.back{fill:var(--red)}
+.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}.gl-lab.back{fill:var(--red)}
 .gl-path{text-align:center;font-weight:800;margin:4px 0}
 .gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}
@@ -431,7 +430,7 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-visual{display:flex;flex-direction:column;gap:6px}
   /* number line tool: six jump buttons fit one row */
   body.g23-lesson .g23line{padding:6px 16px 8px;border-radius:14px}
-  body.g23-lesson .gl-track{height:70px;margin-bottom:20px}
+  body.g23-lesson .gl-track{height:92px}
   body.g23-lesson .gl-path{font-size:15px;line-height:1.3;margin:2px 0}
   /* module figures */
   body.g23-lesson .pv-shop{gap:8px}
@@ -462,7 +461,8 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23line .bt-tool{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:1}
   body.g23-lesson .g23line .bt-tool::before{font-size:22px}
   body.g23-lesson .g23line .bt-tools>.bt-tool:first-child::before{content:'↶'}
-  body.g23-lesson .g23line .bt-tools>.bt-tool:last-child::before{content:'⟲'}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:nth-child(2)::before{content:'⟲'}
+  body.g23-lesson .g23line .bt-tools>.gl-zoom::before{content:'🔍';font-size:19px}
   /* once a tool is open, the question and the tool choices are a little more compact */
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-eq{font-size:34px}
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolbtn{min-height:44px}
@@ -470,7 +470,7 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolhint{display:none}
   /* feedback and Next share one row: the words wrap to the left of the button */
   /* (only while Next is showing: before that the empty feedback line is short and nothing is pulled up over it) */
-  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:132px;display:flex;align-items:center;line-height:1.25}
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:124px;display:flex;align-items:center;line-height:1.2;font-size:17px}
   body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-58px;pointer-events:none}
   body.g23-lesson .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
   body.g23-lesson .g23-body>.g23-nextrow:has(> .g23-next[hidden]){margin-top:0}
@@ -501,8 +501,8 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .bt-linkrow{grid-template-columns:80px minmax(0,1fr);gap:6px}
   body.g23-lesson .bt-linklab{font-size:14px}
   body.g23-lesson .bt-exp{font-size:20px;padding:4px 8px}
-  body.g23-lesson .bt-line{height:52px;margin-right:12px}
-  body.g23-lesson .bt-ticks span:nth-child(even){color:transparent}
+  body.g23-lesson .bt-line{height:52px}
+  body.g23-lesson .bt-ticks span:nth-child(4n+3) em{display:none}
   /* notes to fill in and the "ways" table */
   body.g23-lesson .g23-note-fill{font-size:18px;line-height:1.5;padding-left:22px}
   body.g23-lesson .g23-note-fill li{margin:4px 0}
@@ -535,7 +535,7 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>.bt-chartwrap{grid-column:1;grid-row:2}
   body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>.bt-links{grid-column:2;grid-row:1/3;margin-top:0;align-self:center}
   body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links) .bt-linkrow{grid-template-columns:1fr;gap:4px}
-  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links) .bt-line{margin-right:14px}
+  
 }
 
 /* student skill picker grouped by topic */
@@ -596,6 +596,8 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
   body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
   body.g23-lesson .pv-shop>div>small{grid-column:2}
-  body.g23-lesson .gl-track{height:70px;margin-bottom:20px}
+  body.g23-lesson .gl-track{height:92px}
   body.g23-lesson .g23line{padding:6px 16px 8px}
 }
+/* phones: when blocks show the expanded form, it already gives the total, so drop the repeated "= 144" line */
+@media (max-width:699px){.g23bt:has(.bt-exp) .bt-total{display:none}.g23bt .bt-links{gap:6px;margin-top:6px}.g23bt .bt-exp{font-size:20px;padding:3px 10px}.g23bt:has(.bt-links) .bt-tools{margin-top:4px}}
