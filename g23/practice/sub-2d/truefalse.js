@@ -51,7 +51,7 @@
     var level = score < 40 ? 1 : score < 80 ? 2 : 3;
     var e = pick(function (R) { var r = R(); return gen(level === 1 ? 'plain' : level === 2 ? (r < 0.5 ? 'sub' : 'add') : (r < 0.5 ? 'flipped' : 'near'), R); }, R, recent);
     var a = e.a, b = e.b, ans = a - b, ov = val(e.other), two = e.other.length === 3;
-    var q = { key: e.key, a: a, b: b, kind: 'tf-' + e.kind, level: level, input: 'choice', choices: ['True', 'False'], ans: e.truth ? 0 : 1, eq: e.eq, sides: e, tools: ['line', 'blocks'] };
+    var q = { key: e.key, a: a, b: b, kind: 'tf-' + e.kind, level: level, input: 'choice', choices: ['True', 'False'], ans: e.truth ? 0 : 1, eq: e.eq, sides: e, tools: e.other.length === 3 ? [] : ['line', 'blocks'] };
     q.text = 'Is this true or false?'; q.say = say(e.eq) + '. True or false?';
     q.check = function (i) { return i === q.ans; };
     q.detect = function (i) { return i === q.ans ? null : e.truth ? (e.kind === 'flipped' ? 'equal-sign-direction' : 'doubted-true') : e.tag; };
@@ -83,7 +83,7 @@
       steps.push({ say: s[0].length === 1 ? 'This side is just ' + v + '.' : 'Work out this side: ' + say(s[0]) + ' is ' + v + '.', ink: [T(s[1], 150, s[0].length === 1 ? 'is just ' + v : 'is ' + v, 'lab'), { t: 'line', x1: s[1] - 70, y1: 106, x2: s[1] + 70, y2: 106, cls: 'axis' }] });
     });
     steps.push({ say: same ? lv + ' and ' + rv + ' are the same, so it is true.' : lv + ' and ' + rv + ' are not the same, so it is false.',
-      ink: [T(300, 236, lv + ' and ' + rv, 'lab ' + (same ? 'good' : 'red')), T(300, 296, same ? '✓ true' : '✗ false', same ? 'big good' : 'big'), { t: 'rect', x: 200, y: 254, width: 200, height: 58, rx: 14, cls: 'ring' }] });
+      ink: [T(300, 236, lv + ' and ' + rv, 'lab ' + (same ? 'good' : 'red')), T(300, 296, same ? '✓ true' : '✗ false', same ? 'big good' : 'big')].concat(same ? [{ t: 'rect', x: 200, y: 254, width: 200, height: 58, rx: 14, cls: 'ring' }] : []) });
     return { title: 'True or false?', steps: steps };
   }
 

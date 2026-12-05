@@ -109,7 +109,7 @@
     var calc = type === 'start' ? c + ' + ' + b + ' = ' + a : type === 'change' ? a + ' − ' + c + ' = ' + b : a + ' − ' + b + ' = ' + c;
     steps.push({ say: type === 'start' ? 'Put the parts together to find the whole: ' + c + ' plus ' + b + ' is ' + a + '.' : 'To find a part, take the other part away from the whole: ' + calc.replace('−', 'minus').replace('=', 'is') + '.', ink: [T(300, 272, calc, 'big')] });
     var fin = type === 'start' ? 'There were ' + a + ' at first.' : type === 'change' ? b + ' went away.' : c + ' are left.';
-    steps.push({ say: 'So the missing number is ' + answer(type, a, b) + '. ' + fin, ink: [T(300, 322, fin, 'lab good'), { t: 'rect', x: 150, y: 232, width: 300, height: 54, rx: 14, cls: 'ring' }] });
+    steps.push({ say: 'The answer is ' + answer(type, a, b) + '. ' + fin, ink: [T(300, 322, fin, 'lab good'), { t: 'rect', x: 150, y: 232, width: 300, height: 54, rx: 14, cls: 'ring' }] });
     return steps;
   }
   function compareBoard(a, b, R) {
@@ -125,8 +125,8 @@
   function board(q, R) {
     var base = needsBreak(q.whole, q.gone) ? 'break' : 'nobreak', p;
     for (var g = 0; g < 60; g++) { p = K.pair(base, R); if (p.a !== q.whole || p.b !== q.gone) break; }
-    var title = { take: 'Take-away story', compare: 'How many more?', change: 'How many went?', start: 'How many at first?' }[q.type];
-    return { title: title + ': draw a bar', steps: q.type === 'compare' ? compareBoard(p.a, p.b, R) : partsBoard(q.type, p.a, p.b) };
+    var title = { take: 'a take-away story', compare: 'how many more?', change: 'how many went?', start: 'how many at first?' }[q.type];
+    return { title: 'Bar model: ' + title, steps: q.type === 'compare' ? compareBoard(p.a, p.b, R) : partsBoard(q.type, p.a, p.b) };
   }
   function audit(q) {
     var a = q.whole, b = q.gone, c = q.left;

@@ -41,6 +41,7 @@
 @media (max-width:820px){
   .pr-body{grid-template-columns:1fr;gap:8px}
   .pr-left{order:2}.pr-right{order:1}
+  .has-fig .pr-left{order:0}
   .pr-left .pr-area:empty{display:none}
   .pr-why{order:1}
 }

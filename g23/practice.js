@@ -86,7 +86,7 @@
     function save() { S.savePractice(me.sid, id, rec); }
     // a locked number line showing jumps: { start, to } (tens then ones) or { start, hops: [...] }
     function figLine(f) {
-      var L = G23Line({ start: f.start, max: f.max || K.lineMax || 100, jumps: K.jumps || [10, 1], zoom: true }), hops = f.hops;
+      var L = G23Line({ start: f.start, max: f.max || K.lineMax || 100, jumps: K.jumps || [10, 1], zoom: true, hideValue: !!f.hideEnd, noMerge: !!f.hideEnd }), hops = f.hops;
       if (!hops) { var diff = f.to - f.start, sg = diff < 0 ? -1 : 1, n = Math.abs(diff); hops = []; for (var t = Math.floor(n / 10); t > 0; t--) hops.push(10 * sg); for (var o = n % 10; o > 0; o--) hops.push(sg); }
       L.show(hops); L.lock(); L.node.classList.add('pr-static'); if (f.hideEnd) L.node.classList.add('pr-hideend');
       return L.node;
@@ -171,7 +171,7 @@
       right.appendChild(el('p', { 'class': 'pr-lost', text: (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
       var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
       right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
-      speak('Not quite. The answer is ' + q.ans + '. ' + (tipText || ''));
+      speak('Not quite. The answer is ' + (q.input === 'choice' ? q.choices[q.ans] : q.ans) + '. ' + (tipText || ''));
     }
 
     function finished() {

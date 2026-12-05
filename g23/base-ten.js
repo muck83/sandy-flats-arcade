@@ -163,7 +163,7 @@
     var UNIT = { 1: ['one', 'ones'], 10: ['ten', 'tens'], 100: ['hundred', 'hundreds'] };
     function sign(d) { return d > 0 ? '+' : '−'; }
     function paint() {
-      path.textContent = hops.length ? start + ' ' + runs().map(function (r) {
+      path.hidden = !!cfg.hideValue; path.textContent = hops.length ? start + ' ' + runs().map(function (r) {
         var w = Math.abs(r.d), u = UNIT[w];
         return sign(r.d) + ' ' + (w * r.n) + (r.n > 1 ? ' (' + (u ? r.n + ' ' + u[1] : r.n + ' jumps of ' + w) + ')' : '');
       }).join(' ') + ' = ' + v : 'Start at ' + start + '. ' + (cfg.hint || 'Make your jumps.');
@@ -213,7 +213,7 @@
       }
       // tick numbers step aside for the start and value labels (estimated widths, 3 px gap)
       var vx = Math.max(PAD + 4, Math.min(W - PAD - 4, X(v))), vw = String(v).length * 10 + 16;
-      var marks = [{ c: vx, w: vw }]; if (hops.length && v !== start) marks.push({ c: X(start), w: String(start).length * 9 });
+      var marks = cfg.hideValue ? [] : [{ c: vx, w: vw }]; if (hops.length && v !== start) marks.push({ c: X(start), w: String(start).length * 9 });
       for (k = Math.ceil(Z.lo / step) * step; k <= Z.hi; k += step) {
         var tw = String(k).length * 7.2;
         if (!marks.some(function (m) { return Math.abs(m.c - X(k)) < m.w / 2 + tw / 2 + 3; })) g.appendChild(sv('text', { x: X(k), y: LY + 21, 'class': 'gl-num' }, String(k)));
@@ -223,7 +223,7 @@
       runs().forEach(function (r) {
         var w = Math.abs(r.d), px = w * unit, H2 = function (p) { return Math.max(9, Math.min(LY - top - 14, p * 0.5 + (w >= 100 ? 14 : w >= 10 ? 8 : 2))); }, h = H2(px);
         var cls = 'gl-hop' + (r.d < 0 ? ' back' : w >= 10 ? ' big' : '');
-        if (px < 12 && r.n > 1) {
+        if (px < (cfg.noMerge ? 4 : 12) && r.n > 1) {
           // jumps too small to draw one by one: one arc over the whole run, with a small dot where each jump lands
           var a0 = X(x), b0 = X(x + r.d * r.n), pr = Math.abs(b0 - a0); h = H2(pr) * 0.8;
           g.appendChild(sv('path', { d: 'M' + a0 + ' ' + LY + ' Q' + (a0 + b0) / 2 + ' ' + (LY - 2 * h) + ' ' + b0 + ' ' + LY, 'class': cls }));
@@ -250,9 +250,11 @@
       // start and current value under the line
       g.appendChild(sv('circle', { cx: X(start), cy: LY, r: 5, 'class': 'gl-startdot' }));
       if (hops.length) g.appendChild(sv('text', { x: X(start), y: LY + 21, 'class': 'gl-startlab' }, String(start)));
+      if (!cfg.hideValue) {
       g.appendChild(sv('circle', { cx: X(v), cy: LY, r: 6, 'class': 'gl-valdot' }));
       g.appendChild(sv('rect', { x: vx - vw / 2, y: LY + 8, width: vw, height: 20, rx: 10, 'class': 'gl-valpill' }));
       g.appendChild(sv('text', { x: vx, y: LY + 23, 'class': 'gl-vallab' }, String(v)));
+      }
       track.appendChild(g);
     }
     var labels = draw;
