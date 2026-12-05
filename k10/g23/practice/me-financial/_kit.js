@@ -81,7 +81,7 @@
   function figRule(q) { var want = q.lv === 1 ? 'shown' : q.lv === 2 ? 'reveal' : 'none'; if (q.figKind !== want) return 'level ' + q.lv + ' picture should be ' + want; if ((want === 'none') !== !q.fig) return 'picture rule'; if (!q.explain.fig) return 'no model after a miss'; return ''; }
   // the savings jar: one group of notes and coins per week (and the money already in it)
   function jarNode(per, weeks, start) {
-    var s = narrow() ? 0.5 : 0.6, cells = [], cols = Math.min(5, weeks + (start ? 1 : 0));
+    var s = narrow() ? 0.5 : 0.8, cells = [], cols = Math.min(5, weeks + (start ? 1 : 0));
     if (start) cells.push('<div style="display:grid;justify-items:center;gap:2px;background:#FCE9CF;border-radius:10px;padding:3px">' + moneyHtml(pieces(start), s) + '<small style="font-weight:800">at the start</small></div>');
     for (var w = 1; w <= weeks; w++) cells.push('<div style="display:grid;justify-items:center;gap:2px;background:#E3EEF8;border-radius:10px;padding:3px">' + moneyHtml(WEEK_PIECES[per] || pieces(per), s) + '<small style="font-weight:800">week ' + w + '</small></div>');
     return div(FRAME + 'width:max-content;max-width:100%', '<div style="text-align:center;font-weight:900;margin-bottom:4px">🫙 The savings jar</div><div style="display:grid;grid-template-columns:repeat(' + cols + ',auto);gap:5px;justify-content:center">' + cells.join('') + '</div>');
@@ -406,12 +406,12 @@
     var its, m, s, g;
     for (g = 0; g < 50; g++) { its = priced(R, q.lv === 4 ? 3 : 2, 3, 9); s = sumOf(its); m = s + pick([-2, -1, 1, 2], R); if (m !== q.m) break; }
     var fits = s <= m, k = 440 / Math.max(m, s), x0 = 80, bx = [], x = x0, cols = ['#1D4E80', '#2E7D4F', '#8264AE'];
-    its.forEach(function (it, i) { var w = it.p * k; bx.push(box(x, 196, w, 44, 'ring', 'stroke:' + cols[i])); bx.push(T(x + w / 2, 226, it.p, 'small')); if (w > it.n.length * 10 + 6) bx.push(T(x + w / 2, 268, it.n, 'tick')); x += w; });
+    its.forEach(function (it, i) { var w = it.p * k; bx.push(box(x, 140, w, 40, 'ring', 'stroke:' + cols[i])); bx.push(T(x + w / 2, 168, it.p, 'small')); if (w > it.n.length * 10 + 6) bx.push(T(x + w / 2, 206, it.n, 'tick')); x += w; });
     var who = q.lv === 4 ? pick(NAMES, R) : null, steps = [];
     steps.push({ say: 'Someone has ' + rs(m) + ' and wants ' + itemLabel(its) + '. Does it fit?' + (who ? ' ' + who + ' says yes, without adding.' : ''), ink: [title(m + ' riyals: ' + its.map(function (x) { return x.p; }).join(' + ') + '?')] });
-    steps.push({ say: 'Draw a bar for the money: ' + rs(m) + '.', ink: [box(x0, 112, m * k, 44, 'ring', 'stroke:#B9770E'), T(x0 + m * k / 2, 142, 'has ' + m, 'small')] });
+    steps.push({ say: 'Draw a bar for the money: ' + rs(m) + '.', ink: [box(x0, 80, m * k, 40, 'ring', 'stroke:#B9770E'), T(x0 + m * k / 2, 108, 'has ' + m, 'small')] });
     steps.push({ say: 'Draw the prices end to end under it.', ink: bx });
-    steps.push({ say: 'Add them: ' + its.map(function (x) { return x.p; }).join(' + ') + ' = ' + s + '. The red line shows where the money ends.', ink: [L(x0 + m * k, 100, x0 + m * k, 252, 'cross'), T(300, 302, its.map(function (x) { return x.p; }).join(' + ') + ' = ' + s, 'lab')] });
+    steps.push({ say: 'Add them: ' + its.map(function (x) { return x.p; }).join(' + ') + ' = ' + s + '. The red line shows where the money ends.', ink: [L(x0 + m * k, 70, x0 + m * k, 190, 'cross'), T(300, 252, its.map(function (x) { return x.p; }).join(' + ') + ' = ' + s, 'lab')] });
     steps.push({ say: fits ? s + ' is not more than ' + m + ', so it fits.' + (who ? ' ' + who + ' is right this time, but adding first is how we know.' : '') : s + ' is more than ' + m + ', so it does not fit.' + (who ? ' ' + who + ' should have added first.' : ''), ink: [final(fits ? 'It fits: ' + s + ' ≤ ' + m : 'Too much: ' + s + ' > ' + m)] });
     return { title: 'Will it fit?', steps: steps };
   }

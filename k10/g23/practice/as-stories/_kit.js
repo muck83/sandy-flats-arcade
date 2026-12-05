@@ -276,7 +276,7 @@
     return box;
   }
   // bar names fit a 76 px label: days as three letters, other names to their first word
-  function shortName(n) { n = String(n); if (/day$/.test(n)) return n.slice(0, 3); var w = n.split(' ')[0]; return w.length > 7 ? w.slice(0, 6) + '.' : w; }
+  function shortName(n) { n = String(n); if (/day$/.test(n)) return n.slice(0, 3); if (/^Week /.test(n)) return 'Wk ' + n.slice(5); var w = n.split(' ')[0]; return w.length > 7 ? w.slice(0, 6) + '.' : w; }
   function shown(m) { return { model: 'shown', m: m, node: function () { return barNode(m); } }; }
   function hidden(m) {
     return { model: 'reveal', m: m, reveal: true, node: function () {
@@ -722,7 +722,7 @@
       var q = { key: 'tb:' + v.join('-') + ':' + how, fam: 'tables', kind: 'table-' + how, lv: lv, level: lv, type: type, how: how, x: p.x, y: p.y, op: op, ans: ans2, rows: rows, ri: i, rj: j, world: !!tb.w, text: text, say: sayOf(text), places: ['h', 't', 'o'], names: names };
       var bar = barOf(type, p.x, p.y, names), m = { table: rows, bar: bar, names: names };
       q.fig = lv === 1 ? shown(m) : lv === 2 ? hidden(m) : bare({ table: rows });
-      q.explain = { steps: [how === 'both' ? 'Find ' + tb.rows[i] + ' and ' + tb.rows[j] + ' in the table: ' + p.x + ' and ' + p.y + '. Together means add.' : 'Find ' + tb.rows[i] + ' and ' + tb.rows[j] + ' in the table: ' + p.x + ' and ' + p.y + '. Compare them: find the difference.'].concat(calcSteps(p.x, op, p.y)), fig: bare({ table: rows, bar: bar, names: names }) };
+      q.explain = { steps: [how === 'both' ? tb.rows[i] + ': ' + p.x + '. ' + tb.rows[j] + ': ' + p.y + '. Together means add.' : tb.rows[i] + ': ' + p.x + '. ' + tb.rows[j] + ': ' + p.y + '. Compare: find the difference.'].concat(calcSteps(p.x, op, p.y)), fig: bare({ bar: bar, names: names }) };
       var base = detectStory({ type: type, x: p.x, y: p.y, op: op, ans: ans2 }), tips = tipsStory({ type: type, x: p.x, y: p.y, op: op, ans: ans2 });
       var rowVals = [v[i] + v[k], Math.abs(v[i] - v[k]), v[j] + v[k], Math.abs(v[j] - v[k])];
       tips['wrong-row'] = 'Check the rows. The question is about ' + tb.rows[i] + ' and ' + tb.rows[j] + '.';

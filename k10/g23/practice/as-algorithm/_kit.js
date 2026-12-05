@@ -179,7 +179,7 @@
   function colHtml(a, b, op, o) {
     o = o || {};
     var sh = o.shift || 0, ansS = o.ans != null ? String(o.ans) : '', n = Math.max(len(a), len(b) + sh, ansS.length), P = ['th', 'h', 't', 'o'].slice(4 - n);
-    var cell = o.small ? 25 : narrow() ? 36 : 44, fs = o.small ? 21 : narrow() ? 28 : 36, NAMESH = { th: 'Th', h: 'H', t: 'T', o: 'O' };
+    var cell = o.small ? 25 : narrow() ? 30 : 44, fs = o.small ? 21 : narrow() ? 24 : 36, NAMESH = { th: 'Th', h: 'H', t: 'T', o: 'O' };
     function digs(x, s) { var str = String(x), out = {}; P.forEach(function (p, i) { var k = i - (n - s - str.length); out[p] = k >= 0 && k < str.length ? str[k] : ''; }); return out; }
     var A = digs(a, 0), B = digs(b, sh), Rr = ansS ? digs(ansS, 0) : {};
     function c(txt, p, extra) { return '<span style="text-align:center;' + (o.hi === p ? 'background:#FCEFD3;border-radius:6px;' : '') + (extra || '') + '">' + txt + '</span>'; }
@@ -194,7 +194,8 @@
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
   function blocksNode(h, t, o, cap) {
     var box = document.createElement('div'); box.style.cssText = 'display:grid;gap:4px;justify-items:center;width:100%';
-    if (cap) { var p = document.createElement('p'); p.style.cssText = 'margin:0;font-weight:800;color:var(--muted);font-size:15px;text-align:center'; p.textContent = cap; box.appendChild(p); }
+    if (cap) { var p = document.createElement('p'); p.style.cssText = 'margin:0;font-weight:800;color:var(--muted);font-size:' + (narrow() ? 13 : 15) + 'px;text-align:center'; p.textContent = cap; box.appendChild(p); }
+    if (narrow()) { box.style.width = 'auto'; box.style.maxWidth = '190px'; box.appendChild(miniBlocks(h, t, o)); return box; }
     if (typeof G23BT === 'function') {
       var n = G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: h, t: t, o: o }).node, small = narrow() || window.innerHeight < 800;
       n.style.setProperty('--c', narrow() ? '3.4px' : small ? '4px' : '5px'); n.style.width = '100%'; n.style.maxWidth = '440px'; n.style.padding = '6px';
@@ -202,7 +203,26 @@
     }
     return box;
   }
-  function stack(nodes) { var d = document.createElement('div'); d.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%'; nodes.forEach(function (x) { if (x) d.appendChild(x); }); return d; }
+  // on a phone: the same blocks drawn small in one strip (hundreds 3 to a row, tens as sticks, ones 5 to a row)
+  function miniBlocks(h, t, o) {
+    var NS = 'http://www.w3.org/2000/svg', parts = [], x = 0, i, H = Math.ceil(h / 3), lab = [];
+    function r(x, y, w, hh, fill, st) { parts.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="' + fill + '" stroke="' + st + '" stroke-width="1"/>'); }
+    var top = 18, hw = Math.max(1, Math.min(h, 3)) * 17;
+    for (i = 0; i < h; i++) r(x + (i % 3) * 17, top + Math.floor(i / 3) * 17, 15, 15, '#E8A33D', '#9A5B00');
+    lab.push([x + hw / 2, 'H']); x += hw + 16;
+    var tw = Math.max(1, t) * 7;
+    for (i = 0; i < t; i++) r(x + i * 7, top, 5, 49, '#2E9E5B', '#1D6B3E');
+    lab.push([x + tw / 2, 'T']); x += tw + 16;
+    var ow = Math.max(1, Math.min(o, 5)) * 9;
+    for (i = 0; i < o; i++) r(x + (i % 5) * 9, top + Math.floor(i / 5) * 9, 7, 7, '#3B82C4', '#1D4E80');
+    lab.push([x + ow / 2, 'O']); x += ow;
+    var ht = Math.max(top + 49, top + H * 17, top + Math.ceil(o / 5) * 9) + 2;
+    lab.forEach(function (l) { parts.push('<text x="' + l[0] + '" y="12" text-anchor="middle" font-size="12" font-weight="800" fill="#56606E">' + l[1] + '</text>'); });
+    var d = document.createElement('div'); d.innerHTML = '<svg xmlns="' + NS + '" role="img" aria-label="base-ten blocks: ' + h + ' hundreds, ' + t + ' tens and ' + o + ' ones" viewBox="-2 0 ' + (x + 4) + ' ' + ht + '" width="' + (x + 4) + '" height="' + ht + '" style="max-width:180px;height:auto;background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:4px">' + parts.join('') + '</svg>';
+    return d.firstElementChild;
+  }
+  // on a phone the column and the blocks sit side by side so the card does not scroll
+  function stack(nodes) { var d = document.createElement('div'); d.style.cssText = narrow() ? 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%' : 'display:grid;gap:8px;justify-items:center;width:100%'; nodes.forEach(function (x) { if (x) d.appendChild(x); }); return d; }
   // the model for a sum or difference: addition shows both numbers as one pile of blocks; subtraction shows the breaks
   // written in the column and the top number's blocks after breaking
   function modelNodes(a, op, b, cap) {

@@ -563,7 +563,8 @@
     }
     delete tags[ans]; q.ans = ans; q.tagAt = tags; q.key = 'st-' + form + '-' + a + '-' + b;
     q.eqTxt = { add: a + ' + ' + b + ' = ' + ans, riyals: a + ' + ' + b + ' = ' + ans, left: paid + ' − ' + a + ' = ' + ans, compare: a + ' − ' + b + ' = ' + ans, two: paid + ' − ' + a + ' − ' + b + ' = ' + ans }[form];
-    setFig(q, function () { return '<div style="font-size:30px">' + A[0] + ' ' + B[0] + '</div>'; }, bar, 'Show me a bar model');
+    var emo = form === 'riyals' ? '📚 🧩' : form === 'left' ? A[0] : A[0] + ' ' + B[0];
+    setFig(q, function () { return '<div style="font-size:30px">' + emo + '</div>'; }, bar, 'Show me a bar model');
     if (q.model === 'none') q.fig = null;
     q.explain = { steps: [{ add: 'Both prices together: add.', riyals: 'Both prices together: add.', left: 'Spending takes money away: subtract.', compare: 'How much more: find the difference.', two: 'Two things bought: take both prices away from what ' + who + ' had.' }[form], (form === 'riyals' ? q.eqTxt : q.eqTxt) + '.', 'So the answer is ' + f(ans) + '.'], fig: html(bar) };
     return finish(q, function (v) {
@@ -588,7 +589,7 @@
   }
 
   /* ================= WHITEBOARD: 600 x 340 ================= */
-  var FACE = { c1: '#C9824F', c5: '#D3D6D9', c10: '#DADDE0', c25: '#D3D6D9', h5: '#E2C36B', h10: '#E2C36B', h25: '#E2C36B', h50: '#E2C36B', r1: '#D8CFA8', r2: '#D8CFA8' };
+  var FACE = { c1: '#C9824F', c5: '#D3D6D9', c10: '#DADDE0', c25: '#D3D6D9', h5: '#D9DCDF', h10: '#D9DCDF', h25: '#D9DCDF', h50: '#D9DCDF', r1: '#E8C766', r2: '#D4D8DC' };
   var NOTE = { n1: '#6E9B57', n5: '#8264AE', n10: '#9A7452', n50: '#3E8B76', b1: '#5E8C4E', b5: '#5E8C4E', b10: '#5E8C4E' };
   function T(x, y, s, cls, style) { var o = { t: 'text', x: x, y: y, 'text-anchor': 'middle', cls: cls || 'lab', txt: String(s) }; if (style) o.style = style; return o; }
   function lab(d) { return d.charAt(0) === 'c' ? V[d] + '¢' : d.charAt(0) === 'h' ? V[d] + 'h' : d.charAt(0) === 'b' ? '$' + V[d] / 100 : V[d] / 100 + ' SAR'; }
@@ -607,14 +608,14 @@
   function title(s) { return T(300, 44, s, s.length <= 18 ? 'big' : 'lab'); }
   function final(s, y) { return T(300, y || 318, s, s.length <= 20 ? 'big good' : 'lab good'); }
   // count a collection on the board: as it is, sorted, counted on, total
-  function countBoard(items, us, ttl, end) {
+  function countBoard(items, us, ttl, end, big) {
     var sorted = desc(items), r1 = rowInk(items, 110), r2 = rowInk(sorted, 200), rs = runs(items);
     var tot = rs.map(function (v, i) { return T(r2.xs[i], 258, us ? (v < 100 ? v + '¢' : v % 100 ? '$' + point(v) : '$' + v / 100) : (v < 100 ? v : v % 100 ? point(v) : v / 100), 'tick', 'fill:#1D4E80;font-weight:700'); });
     return [
       { say: ttl + (us ? '' : ' (h means halalas.)'), ink: [title(ttl.replace(/\.$/, ''))].concat(r1.ink) },
       { say: 'Sort them, biggest first.', ink: r2.ink },
       { say: 'Count on: ' + rs.map(function (v) { return amt(us, v); }).join(', ') + '.', ink: tot },
-      { say: end, ink: [final(end.replace(/^So /, '').replace(/\.$/, ''))] }];
+      { say: end, ink: [final(big || amt(us, sum(items)))] }];
   }
   function otherItems(q, gen, R) { for (var g = 0; g < 40; g++) { var it = gen(R); if (key(it) !== key(q.items || [])) return it; } return gen(R); }
   var boards = {
