@@ -69,6 +69,7 @@
           a = ha * 100 + ta * 10 + oa; hb = ri(1, ha - 1, R); tb = ri(0, 9, R); ob = ri(oa + 1, 9, R); b = hb * 100 + tb * 10 + ob;
         }
       }
+      if ((kind === 'breakhundred' || kind === 'both') && level < 3 && ha - hb < 2) continue; // answers under 100 only in gold
       if (!a) a = ha * 100 + ta * 10 + oa;
       if (!b) b = hb * 100 + tb * 10 + ob;
       if (a <= 999 && b >= 1 && a - b >= 1 && kindOf(a, b) === want) return { a: a, b: b };
