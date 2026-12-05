@@ -153,8 +153,8 @@
     o = o || {};
     var y = digits(b), x = digits(a), steps = [], ans = a - b, sq = [], st = [], dt = [], i;
     function sqP(k) { return { x: 26 + (k % 5) * 42, y: 76 + Math.floor(k / 5) * 42 }; }
-    function stP(k) { return { x: 256 + (k % 10) * 16, y: 78 + Math.floor(k / 10) * 66 }; }
-    function dtP(k) { return { x: 438 + (k % 5) * 26, y: 92 + Math.floor(k / 5) * 28 }; }
+    function stP(k) { return { x: 252 + (k % 10) * 18, y: 78 + Math.floor(k / 10) * 66 }; }
+    function dtP(k) { return { x: 450 + (k % 5) * 26, y: 92 + Math.floor(k / 5) * 28 }; }
     function square(k, nw) { var p = sqP(k), s = 34, u = s / 3; return { t: 'path', d: 'M' + p.x + ' ' + p.y + ' h' + s + ' v' + s + ' h-' + s + ' Z M' + (p.x + u) + ' ' + p.y + ' v' + s + ' M' + (p.x + 2 * u) + ' ' + p.y + ' v' + s + ' M' + p.x + ' ' + (p.y + u) + ' h' + s + ' M' + p.x + ' ' + (p.y + 2 * u) + ' h' + s, cls: '', style: 'stroke:' + (nw ? '#E08A1E' : '#2F6FB5') + ';stroke-width:3' }; }
     function stick(k, nw) { var p = stP(k), s = { t: 'line', x1: p.x, y1: p.y, x2: p.x, y2: p.y + 52, cls: 'ten' }; if (nw) s.style = 'stroke:#E08A1E'; return s; }
     function dot(k, nw) { var p = dtP(k); return { t: 'circle', cx: p.x, cy: p.y, r: 9, cls: 'one' + (nw ? ' new' : '') }; }
@@ -196,7 +196,7 @@
     }
     var rh = alive(sq), rt = alive(st), ro = alive(dt);
     steps.push({ say: 'What is left? ' + hun(rh) + ', ' + ten(rt) + ' and ' + one(ro) + '. So ' + a + ' − ' + b + ' = ' + ans + '.' + (o.outro ? ' ' + o.outro : ''),
-      ink: [Tx(122, 238, hun(rh), 'lab good'), Tx(328, 238, ten(rt), 'lab good'), Tx(490, 238, one(ro), 'lab good'), rect(150, 258, 300, 58, 'ring'), Tx(300, 302, a + ' − ' + b + ' = ' + ans, 'big good')] });
+      ink: [Tx(122, 238, hun(rh), 'lab good'), Tx(333, 238, ten(rt), 'lab good'), Tx(502, 238, one(ro), 'lab good'), rect(150, 258, 300, 58, 'ring'), Tx(300, 302, a + ' − ' + b + ' = ' + ans, 'big good')] });
     return steps;
   }
 

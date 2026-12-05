@@ -5,7 +5,7 @@
    after the module's shared kit (g23/practice/<module>/_kit.js).
    A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index), fig?, check(v),
    detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools, signed? (a sign wheel for negative
-   answers), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
+   answers), op? ('+' gives addition blocks: both numbers, ready to trade), blocks? (a G23BT config of its own), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
    starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
    Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
    a wrong one takes off 3 below 30, 5 below 60, 7 below 90 and 9 in the gold zone. About 17 right answers in a row reach
@@ -126,7 +126,7 @@
       var area = el('div', { 'class': 'g23-toolarea pr-area' }), bt = null, line = null, used = [];
       function show(node, name) { area.innerHTML = ''; area.appendChild(node); if (used.indexOf(name) < 0) used.push(name); card.classList.add('has-tool'); }
       var row = el('div', { 'class': 'g23-toolrow' }); cur.tools = cur.tools || [];
-      if (cur.tools.indexOf('blocks') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: function () { if (!bt) bt = G23BT({ skin: 'blocks', t: Math.floor(cur.a / 10), o: cur.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } }); show(bt.node, 'blocks'); } }));
+      if (cur.tools.indexOf('blocks') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '🧱 Use blocks', onclick: function () { if (!bt) bt = G23BT(cur.blocks || (cur.op === '+' ? { skin: 'blocks', h: Math.floor((cur.a % 1000) / 100) + Math.floor((cur.b % 1000) / 100), t: Math.floor(cur.a / 10) % 10 + Math.floor(cur.b / 10) % 10, o: cur.a % 10 + cur.b % 10, readout: 'digits', allow: { add: false, remove: false, pack: true, unpack: true } } : { skin: 'blocks', h: Math.floor(cur.a / 100), t: Math.floor(cur.a / 10) % 10, o: cur.a % 10, readout: 'digits', allow: { add: false, remove: true, pack: false, unpack: true } })); show(bt.node, 'blocks'); } }));
       if (cur.tools.indexOf('line') >= 0) row.appendChild(el('button', { type: 'button', 'class': 'g23-toolbtn', text: '📏 Use a number line', onclick: function () { if (!line) line = G23Line({ start: cur.lineStart != null ? cur.lineStart : cur.kind === 'missing' && cur.eq && cur.eq[0] === '?' ? cur.eq[4] : cur.a, max: K.lineMax, jumps: K.jumps }); show(line.node, 'line'); } }));
       if (row.children.length) right.appendChild(row); if (cur.tools.length) left.appendChild(area);
       if (!cur.fig && !cur.tools.length) card.classList.add('no-left');

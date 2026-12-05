@@ -33,9 +33,11 @@
       el('div', { 'class': 'wb-foot' }, [hear, cap, el('div', { 'class': 'wb-btns' }, [replay, nextB])])]);
     function paintDots() { dots.textContent = 'Step ' + (i + 1) + ' of ' + o.steps.length; }
     function draw(k, animate) {
-      var st = o.steps[k], d = 0;
-      (st.ink || []).forEach(function (sh) {
-        var n = shape(sh, animate ? d : 0); if (!animate) n.classList.add('now');
+      var st = o.steps[k], d = 0, ink = st.ink || [];
+      // pace: text 260 ms apart, dots 70, pen strokes 180, squeezed so a whole step draws in about 1.5 s
+      var full = ink.reduce(function (t, sh) { return t + (sh.t === 'text' ? 260 : sh.t === 'circle' ? 70 : 180); }, 0), squeeze = Math.min(1, 1500 / Math.max(1, full));
+      ink.forEach(function (sh) {
+        var n = shape(sh, animate ? Math.round(d * squeeze) : 0); if (!animate) n.classList.add('now');
         svg.appendChild(n);
         if (animate && /wb-pen/.test(n.getAttribute('class')) && n.getTotalLength) { try { var L = Math.ceil(n.getTotalLength()) + 2; n.style.strokeDasharray = L; n.style.strokeDashoffset = L; n.style.setProperty('--len', L); } catch (e) { } }
         d += sh.t === 'text' ? 260 : sh.t === 'circle' ? 70 : 180;

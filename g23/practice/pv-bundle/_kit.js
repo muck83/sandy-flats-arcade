@@ -433,7 +433,7 @@
         { say: 'What number is ' + words(k) + ' tens?', ink: [title(k + ' tens = ?')] },
         { say: 'Draw ' + words(k) + ' sticks of ten.', ink: ink2 },
         { say: 'Ten tens make one hundred. Circle each group of ten tens and draw a hundred for it.', ink: ringI.concat(newI) },
-        { say: 'That is ' + cntW(kh, 'h') + (kt ? ' and ' + cntW(kt, 't') + ' more' : '') + '. So ' + words(k) + ' tens is ' + words(k * 10) + '.', ink: [T(CX.h, LY, cnt(kh, 'h'), 'lab good')].concat(kt ? [T(CX.t, LY, '+ ' + cnt(kt, 't'), 'lab good')] : [], [final(k + ' tens = ' + k * 10)]) }] };
+        { say: 'That is ' + cntW(kh, 'h') + (kt ? ' and ' + cntW(kt, 't') + ' more' : '') + '. So ' + words(k) + ' tens is ' + words(k * 10) + '.', ink: [T(CX.h, 290, cnt(kh, 'h'), 'lab good')].concat(kt ? [T(CX.t, 290, '+ ' + cnt(kt, 't'), 'lab good')] : [], [T(300, 336, k + ' tens = ' + k * 10, 'big good')]) }] };
     }
     var e = other(tensMake, q, R, q.lv === 3 ? 2 : q.lv), N = q.kind === 'tens-hun' ? e.N : e.N, h = Math.floor(N / 100), t = (N / 10) % 10, ans = N / 10;
     if (q.kind === 'tens-hun' && N % 100) { N = h * 100; t = 0; ans = h * 10; }
