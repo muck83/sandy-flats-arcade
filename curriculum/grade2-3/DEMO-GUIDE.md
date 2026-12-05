@@ -75,3 +75,14 @@ Every module on the Grade 2–3 curriculum map is built: place value, addition a
   - adding instead of subtracting
 - **Two ways:** strategy-switch questions accept counting back, counting up or take-too-much-and-give-back.
 - **Problems:** estimating with rounding to the nearest hundred, desert word problems (a rally, a camel market) and two-step problems. If a student stops after the first step of a two-step problem, that is recorded.
+
+## Practice to 100 (pilot: subtracting two-digit numbers)
+
+Endless practice on one skill, with a score from 0 to 100. Students find it on their home page (Grade 2 classes); teachers see it on the class page, under the understanding matrix.
+
+- **Fresh numbers every time.** The generator (`g23/practice/sub-2d.js`) gets harder as the score rises: no breaking a ten (0–29), breaking a ten (30–59), zeros and story problems (60–89), then missing numbers in the gold zone (90–100).
+- **Scoring (our own design).** A right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone. A wrong one takes off 3, 5, 7 or 9. About 17 right answers in a row reach 100.
+- **After a wrong answer:** the worked steps, a number line showing the jumps, and a tip chosen from the answer (the same misconception tags as the sub-2d lesson). Then a new question.
+- **Teacher panel:** score, best, questions, accuracy, time and each student's most frequent slip. A practice score never changes the understanding matrix.
+- **Checked:** `node g23/tools/validate-practice.js` makes 48,000 questions and re-derives every answer, level and tip.
+- Mechanics only: no IXL questions, wording, look or names are used.

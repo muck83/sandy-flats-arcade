@@ -166,7 +166,7 @@
       path.textContent = hops.length ? start + ' ' + runs().map(function (r) {
         var w = Math.abs(r.d), u = UNIT[w];
         return sign(r.d) + ' ' + (w * r.n) + (r.n > 1 ? ' (' + (u ? r.n + ' ' + u[1] : r.n + ' jumps of ' + w) + ')' : '');
-      }).join(' ') + ' = ' + v : 'Start at ' + start + '. Jump to ' + (cfg.verb || 'add') + '.';
+      }).join(' ') + ' = ' + v : 'Start at ' + start + '. ' + (cfg.hint || 'Make your jumps.');
       undo.disabled = locked || !hops.length;
       draw();
     }
@@ -261,7 +261,8 @@
     root.appendChild(track); root.appendChild(path); root.appendChild(btns); root.appendChild(el('div', { 'class': 'bt-tools' }, cfg.zoom === false ? [undo, reset] : [undo, reset, zoomB]));
     zoomB.textContent = '🔍 Whole line';
     paint();
-    return { node: root, get: get, onChange: function (f) { subs.push(f); }, lock: function () { locked = true; [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); } };
+    // show(hops): draw a given set of jumps (worked examples); the log is not touched
+    return { node: root, get: get, onChange: function (f) { subs.push(f); }, show: function (h) { hops = h.slice(); v = start + hops.reduce(function (s2, d) { return s2 + d; }, 0); win = null; paint(); }, lock: function () { locked = true; [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); } };
   };
   // what a line of jumps shows about method (observed, not inferred from a single click)
   window.G23Line.strategy = function (hops, b) { // b is the signed change: +15 when adding 15, -127 when taking away 127
