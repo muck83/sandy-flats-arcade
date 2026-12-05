@@ -209,6 +209,16 @@ window.G23_PRACTICE = [
   { id: 'many-stories', module: 'as-many', file: 'stories', order: 9, title: 'Lists in stories', blurb: 'Books, rolls and the way around a garden', grade: '2', icon: '📖', ixl: 'G2 N', claims: ['apply'], tags: ['lose-ten', 'lose-addend'] },
   { id: 'as-many', module: 'as-many', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 N', claims: ['add', 'regroup', 'friendly', 'order', 'apply'], tags: [] },
   /* practice: as-many (keep this line; add this module's skills directly above it) */
+  { id: 'asm-ones', module: 'as-models1000', file: 'ones', order: 1, title: 'Trade ones for a ten', blurb: '245 + 137: 12 ones make a new ten', grade: '2', icon: '🔵', ixl: 'G2 S', claims: ['add-trade'], tags: ['forgot-regroup', 'wrong-place'] },
+  { id: 'asm-tens', module: 'as-models1000', file: 'tens', order: 2, title: 'Trade tens for a hundred', blurb: '362 + 185: 14 tens make a new hundred', grade: '2', icon: '🟩', ixl: 'G2 S', claims: ['add-trade'], tags: ['forgot-regroup', 'wrong-place'] },
+  { id: 'asm-both', module: 'as-models1000', file: 'both', order: 3, title: 'Two trades', blurb: '278 + 145: trade the ones, then the tens', grade: '2', icon: '🔁', ixl: 'G2 T', claims: ['add-trade'], tags: ['forgot-regroup', 'wrong-place'] },
+  { id: 'asm-breakten', module: 'as-models1000', file: 'breakten', order: 4, title: 'Break a ten', blurb: '463 − 128', grade: '2', icon: '✂️', ixl: 'G2 U', claims: ['sub-break'], tags: ['smaller-from-larger'] },
+  { id: 'asm-breakhun', module: 'as-models1000', file: 'breakhun', order: 5, title: 'Break a hundred', blurb: '527 − 184, then 642 − 375', grade: '2', icon: '🟧', ixl: 'G2 V', claims: ['sub-break'], tags: ['smaller-from-larger'] },
+  { id: 'asm-zero', module: 'as-models1000', file: 'zero', order: 6, title: 'Subtract across zeros', blurb: '500 − 236, 605 − 287', grade: '2', icon: '0️⃣', ixl: 'G2 V', claims: ['zero'], tags: ['across-zero'] },
+  { id: 'asm-place', module: 'as-models1000', file: 'place', order: 7, title: 'Tens and hundreds in place', blurb: '325 + 40, 452 + 300, 680 − 20', grade: '2', icon: '🎯', ixl: 'G2 T', claims: ['place'], tags: ['mix-places'] },
+  { id: 'asm-explain', module: 'as-models1000', file: 'explain', order: 8, title: 'Explain the trade', blurb: 'What do 10 tens become? Who is right?', grade: '2', icon: '💬', ixl: 'G2 S', claims: ['explain'], tags: ['wrong-place', 'forgot-regroup', 'smaller-from-larger', 'across-zero'] },
+  { id: 'asm-stories', module: 'as-models1000', file: 'stories', order: 9, title: 'Story problems', blurb: 'Visitors, bottles and train seats', grade: '2', icon: '📖', ixl: 'G2 W', claims: ['apply'], tags: ['forgot-regroup', 'smaller-from-larger', 'across-zero'] },
+  { id: 'as-models1000', module: 'as-models1000', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🧱', ixl: 'G2 S, G2 T, G2 U, G2 V, G2 W', claims: ['add-trade', 'sub-break', 'zero', 'place', 'explain', 'apply'], tags: [] },
   /* practice: as-models1000 (keep this line; add this module's skills directly above it) */
   /* practice: as-algorithm (keep this line; add this module's skills directly above it) */
   /* practice: as-equal (keep this line; add this module's skills directly above it) */
