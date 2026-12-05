@@ -366,7 +366,7 @@
       });
     }
     q.ans = ans; q.key = 'af-e-' + a + '-' + d + '-' + warm + '-' + lv;
-    q.text = 'It was ' + deg(a) + ' ' + t[0] + '. ' + cap(t[1]) + ' it was ' + d + ' degrees ' + (warm ? 'warmer' : 'colder') + '. What was the temperature ' + t[1] + '?';
+    q.text = 'It was ' + deg(a) + ' ' + t[0] + '. ' + cap(t[1]) + ' it was ' + d + ' degrees ' + (warm ? 'warmer' : 'colder') + '. What was the temperature ' + t[1].replace('by ', 'at ') + '?';
     if (lv === 4) q.text = 'Riyadh ' + t[0] + ': ' + deg(a) + '. ' + cap(t[1]) + ' it ' + (warm ? 'warmed up' : 'cooled down') + ' by ' + d + ' degrees. What was the temperature then?';
     if (lv < 3) setFig(q, function () { return lineH(deg(a) + ' then ' + (warm ? '⬆️ ' : '⬇️ ') + d + ' degrees ' + (warm ? 'warmer' : 'colder')); }, function () { return jumpSVG(a, warm ? d : -d, false); }, 'Show me a number line');
     var mid = warm ? Math.ceil((a + 1) / 10) * 10 : Math.floor((a - 1) / 10) * 10, h1 = Math.abs(mid - a), useMid = h1 < d && h1 > 0;

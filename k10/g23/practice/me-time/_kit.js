@@ -355,8 +355,8 @@
       if (m === 45) o1.push({ t: 'quarter to ' + h, tag: 'hour-next' }, { t: 'quarter past ' + h, tag: 'past-to' });
       if (m === 0) o1.push({ t: 'half past ' + h, tag: 'slip' }, { t: '12 o\'clock', tag: 'hands-swap' });
       det = choiceQ(q, o1, R);
-      var clk = function () { return face(h, m); };
-      if (lv === 1) q.fig = html(function () { return side(clk(), quarterClock()); }); else q.fig = reveal(clk, function () { return quarterClock(); }, 'Show me the quarter clock');
+      var clk = function () { return face(h, m, { phone: 130 }); };
+      if (lv === 1) q.fig = html(function () { return side(clk(), quarterClock(phone() ? 190 : 230)); }); else q.fig = reveal(clk, function () { return quarterClock(phone() ? 190 : 230); }, 'Show me the quarter clock');
     } else if (lv === 3) { // symbols only: digital to words, or words to digital
       if (R() < 0.5) {
         q.kind = 'words-from'; q.key = 'wd-f-' + h + '-' + m; q.text = 'Which words tell the same time as ' + T(h, m) + '?';
