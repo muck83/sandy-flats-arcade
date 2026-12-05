@@ -35,6 +35,7 @@
   function nums(L, R) { return L.concat(R).filter(function (x) { return typeof x === 'number'; }); }
   function rel(a, b) { return a === b ? '=' : a < b ? '<' : '>'; }
   // spoken form: "8 + ? = 13" -> "8 plus what number equals 13"
+  function spkB(s) { return spk(String(s).replace(/(^|\s)\?(?=\s|$)/g, '$1□')); }
   function spk(s) { return String(s).replace(/ \+ /g, ' plus ').replace(/ − /g, ' minus ').replace(/ = /g, ' equals ').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/(^|\s)\?(?=\s|$)/g, '$1what number').replace(/□/g, 'a box'); }
 
   /* ---------- arithmetic checks (the lesson's detectors) ---------- */
@@ -232,9 +233,9 @@
     board: function (q, R) {
       var e; for (var g = 0; g < 40; g++) { e = tfGen(q.lv, R, q.form); if (eqStr(e.L, e.R) !== eqStr(q.L, q.R)) break; }
       var L = e.L, Rt = e.R, a = val(L, 0), b = val(Rt, 0), same = a === b, sc = wbScale(L, Rt, 0), steps = [];
-      steps.push({ say: 'Is ' + spk(eqStr(L, Rt)) + ' true? The = sign means both sides are the same amount.', ink: [T(300, 58, eqStr(L, Rt), 'big')] });
-      steps.push({ say: L.length === 1 ? 'The left side is just ' + a + '.' : 'Work out the left side: ' + spk(fmt(L)) + ' is ' + a + '.', ink: wbSide(L, 0, 90, sc, 'left').concat([T(560, 124, a, 'small')]) });
-      steps.push({ say: Rt.length === 1 ? 'The right side is just ' + b + '.' : 'Work out the right side: ' + spk(fmt(Rt)) + ' is ' + b + '.', ink: wbSide(Rt, 0, 176, sc, 'right').concat([T(560, 210, b, 'small')]) });
+      steps.push({ say: 'Is ' + spkB(eqStr(L, Rt)) + ' true? The = sign means both sides are the same amount.', ink: [T(300, 58, eqStr(L, Rt), 'big')] });
+      steps.push({ say: L.length === 1 ? 'The left side is just ' + a + '.' : 'Work out the left side: ' + spkB(fmt(L)) + ' is ' + a + '.', ink: wbSide(L, 0, 90, sc, 'left').concat([T(560, 124, a, 'small')]) });
+      steps.push({ say: Rt.length === 1 ? 'The right side is just ' + b + '.' : 'Work out the right side: ' + spkB(fmt(Rt)) + ' is ' + b + '.', ink: wbSide(Rt, 0, 176, sc, 'right').concat([T(560, 210, b, 'small')]) });
       if (e.form === 'next') steps.push({ say: a + ' comes right after the = sign, but that does not make it true. The whole right side is ' + b + '.', ink: [T(300, 280, 'not "the answer comes next"', 'small red')] });
       steps.push({ say: same ? a + ' and ' + b + ' are the same, so it is true.' : a + ' and ' + b + ' are not the same, so it is false.', ink: [T(300, 322, same ? '✓ true' : '✗ false', same ? 'lab good' : 'lab red')] });
       return { title: 'True or false?', steps: steps };
@@ -301,10 +302,10 @@
       var wrongV = T0, wrongTot = val(p.bs, wrongV);
       var calc = p.op === '+' ? T0 + ' − ' + p.c + ' = ' + x : p.first ? T0 + ' + ' + p.c + ' = ' + x : p.c + ' − ' + T0 + ' = ' + x;
       return { title: 'Make both sides the same', ans: x, steps: [
-        { say: 'What number makes ' + spk(eqStr(L, Rt)) + ' balance? Let us draw each side as a bar.', ink: [T(300, 58, eqStr(L, Rt), 'big')].concat(wbSide(L, x, 90, sc, 'left'), wbSide(Rt, x, 176, sc, 'right')) },
-        { say: (p.ks.length === 1 ? 'One side is ' : spk(fmt(p.ks)) + ' is ') + T0 + '.', ink: [T(560, (bl ? 176 : 90) + 34, T0, 'small')] },
+        { say: 'What number makes ' + spkB(eqStr(L, Rt)) + ' balance? Let us draw each side as a bar.', ink: [T(300, 58, eqStr(L, Rt), 'big')].concat(wbSide(L, x, 90, sc, 'left'), wbSide(Rt, x, 176, sc, 'right')) },
+        { say: (p.ks.length === 1 ? 'One side is ' : spkB(fmt(p.ks)) + ' is ') + T0 + '.', ink: [T(560, (bl ? 176 : 90) + 34, T0, 'small')] },
         { say: 'Some people put ' + wrongV + ' in the box. But then the other side is ' + wrongTot + ', not ' + T0 + '. The beam would tip!', ink: [T(300, 290, fmt(p.bs).replace('?', wrongV) + ' = ' + wrongTot + '  ✗', 'small red')] },
-        { say: 'So ' + spk(fmt(p.bs)) + ' must make ' + T0 + '. ' + spk(calc) + '.', ink: [T(300, 326, calc, 'lab good')] },
+        { say: 'So ' + spkB(fmt(p.bs)) + ' must make ' + T0 + '. ' + spkB(calc) + '.', ink: [T(300, 326, calc, 'lab good')] },
         { say: 'The box is ' + x + '. Both sides are ' + T0 + '.', ink: [T(560, (bl ? 90 : 176) + 34, T0, 'small good')] }] };
     },
     audit: function (q) {
@@ -366,11 +367,11 @@
       if (q.lv > 1 && e.form === 'sums' && q.form === 'opleft') e.form = 'sums';
       var L = e.L, Rt = e.R, a = val(L, 0), b = val(Rt, 0), sc = wbScale(L, Rt, 0);
       return { title: 'Which sign?', steps: [
-        { say: 'Which sign goes in the middle of ' + spk(eqStr(L, Rt, '?')).replace('what number', 'what sign') + '? Work out each side first.', ink: [T(300, 58, eqStr(L, Rt, '?'), 'big')] },
-        { say: (L.length === 1 ? 'The left side is ' : spk(fmt(L)) + ' is ') + a + '.', ink: wbSide(L, 0, 90, sc, 'left').concat([T(560, 124, a, 'small')]) },
-        { say: (Rt.length === 1 ? 'The right side is ' : spk(fmt(Rt)) + ' is ') + b + '.', ink: wbSide(Rt, 0, 176, sc, 'right').concat([T(560, 210, b, 'small')]) },
+        { say: 'Which sign goes in the middle of ' + spkB(eqStr(L, Rt, '?')).replace('a box', 'what sign') + '? Work out each side first.', ink: [T(300, 58, eqStr(L, Rt, '?'), 'big')] },
+        { say: (L.length === 1 ? 'The left side is ' : spkB(fmt(L)) + ' is ') + a + '.', ink: wbSide(L, 0, 90, sc, 'left').concat([T(560, 124, a, 'small')]) },
+        { say: (Rt.length === 1 ? 'The right side is ' : spkB(fmt(Rt)) + ' is ') + b + '.', ink: wbSide(Rt, 0, 176, sc, 'right').concat([T(560, 210, b, 'small')]) },
         { say: (a > b ? 'The left side is more, so the beam tips down on the left.' : 'The right side is more, so the beam tips down on the right.') + ' The open side of the sign faces the bigger amount.', ink: [T(300, 290, a + ' ' + e.r + ' ' + b, 'lab good')] },
-        { say: 'So the sign is ' + (e.r === '<' ? 'less than' : 'greater than') + ': ' + spk(eqStr(L, Rt, e.r)) + '.', ink: [T(300, 330, eqStr(L, Rt, e.r), 'small good')] }] };
+        { say: 'So the sign is ' + (e.r === '<' ? 'less than' : 'greater than') + ': ' + spkB(eqStr(L, Rt, e.r)) + '.', ink: [T(300, 330, eqStr(L, Rt, e.r), 'small good')] }] };
     },
     audit: function (q) {
       var r = rel(val(q.L, 0), val(q.R, 0));
@@ -415,11 +416,11 @@
       var e; for (var g = 0; g < 40; g++) { e = partGen(q.lv, R, q.form); if (eqStr(e.L, e.R) !== eqStr(q.L, q.R)) break; }
       var c = e.whole, k = e.known, x = e.x, sub = /sub/.test(e.form), bar = wbPw(c, k, '?', k, c);
       return { title: 'Find the missing part', ans: x, steps: [
-        { say: 'What number is missing in ' + spk(eqStr(e.L, e.R)) + '?', ink: [T(300, 60, eqStr(e.L, e.R), 'big')] },
+        { say: 'What number is missing in ' + spkB(eqStr(e.L, e.R)) + '?', ink: [T(300, 60, eqStr(e.L, e.R), 'big')] },
         { say: 'Which number is the whole? ' + c + '. Draw it as one long bar.', ink: bar.whole },
         { say: k + ' is one part. The box is the other part.', ink: bar.parts },
-        { say: 'To find a part, take the other part from the whole: ' + spk(c + ' − ' + k) + ' is ' + x + '.', ink: [T(300, 262, c + ' − ' + k + ' = ' + x, 'lab')] },
-        { say: 'Check: ' + spk(sub ? c + ' − ' + x + ' = ' + k : k + ' + ' + x + ' = ' + c) + '. The missing number is ' + x + '.', ink: [T(300, 318, sub ? c + ' − ' + x + ' = ' + k + ' ✓' : k + ' + ' + x + ' = ' + c + ' ✓', 'lab good')] }] };
+        { say: 'To find a part, take the other part from the whole: ' + spkB(c + ' − ' + k) + ' is ' + x + '.', ink: [T(300, 262, c + ' − ' + k + ' = ' + x, 'lab')] },
+        { say: 'Check: ' + spkB(sub ? c + ' − ' + x + ' = ' + k : k + ' + ' + x + ' = ' + c) + '. The missing number is ' + x + '.', ink: [T(300, 318, sub ? c + ' − ' + x + ' = ' + k + ' ✓' : k + ' + ' + x + ' = ' + c + ' ✓', 'lab good')] }] };
     },
     audit: function (q) {
       var x = solve(q.L, q.R); if (q.ans !== x || val(q.L, x) !== val(q.R, x)) return 'answer';
@@ -469,11 +470,11 @@
       var e; for (var g = 0; g < 40; g++) { e = startGen(q.lv, R, q.form); if (eqStr(e.L, e.R) !== eqStr(q.L, q.R)) break; }
       var x = e.x, b = e.b, c = e.c, bar = e.add ? wbPw(c, '?', b, x, c) : wbPw('?', b, c, b, x);
       return { title: 'When the start is missing', ans: x, steps: [
-        { say: 'What number is missing in ' + spk(eqStr(e.L, e.R)) + '? Is the box more or less than ' + c + '?', ink: [T(300, 60, eqStr(e.L, e.R), 'big')] },
+        { say: 'What number is missing in ' + spkB(eqStr(e.L, e.R)) + '? Is the box more or less than ' + c + '?', ink: [T(300, 60, eqStr(e.L, e.R), 'big')] },
         { say: e.add ? c + ' is the whole, so draw it as the long bar.' : 'The box is the start. It is the whole, so it goes on the long bar.', ink: bar.whole },
         { say: e.add ? 'The box and ' + b + ' are the parts. So the box is less than ' + c + '.' : b + ' were taken and ' + c + ' are left. They are the parts, so the box is more than ' + c + '.', ink: bar.parts },
         { say: e.add ? 'Not ' + (b + c) + '! Adding the numbers we see makes the box bigger than the whole.' : 'Not ' + Math.abs(c - b) + '! Taking away would make the start smaller than what is left.', ink: [T(300, 256, (e.add ? b + c : Math.abs(c - b)) + ' ✗', 'small red')] },
-        { say: (e.add ? spk(c + ' − ' + b) : spk(c + ' + ' + b)) + ' is ' + x + '. The missing number is ' + x + '.', ink: [T(300, 314, e.add ? c + ' − ' + b + ' = ' + x : c + ' + ' + b + ' = ' + x, 'lab good')] }] };
+        { say: (e.add ? spkB(c + ' − ' + b) : spkB(c + ' + ' + b)) + ' is ' + x + '. The missing number is ' + x + '.', ink: [T(300, 314, e.add ? c + ' − ' + b + ' = ' + x : c + ' + ' + b + ' = ' + x, 'lab good')] }] };
     },
     audit: function (q) {
       var x = solve(q.L, q.R); if (q.ans !== x || val(q.L, x) !== val(q.R, x)) return 'answer';
@@ -597,7 +598,7 @@
         fewer: [{ t: B + ' − ' + d + ' = ' + c, ok: true }, { t: c + ' − ' + d + ' = ' + B, tag: 'keyword' }, { t: B + ' + ' + d + ' = ' + c, tag: 'whole-part' }]
       }[s.type];
       choiceQ(q, opts, R);
-      var kwWord = { join: '"more"', sep: '"left"', more: '"more"', fewer: '"fewer"', off: '' }[s.type];
+      var kwWord = { join: '"More"', sep: '"Left"', more: '"More"', fewer: '"Fewer"', off: '' }[s.type];
       var tips = {
         'keyword': kwWord + ' can trick us. Picture the story first. Which number is the whole? The box goes where the unknown amount is.',
         'whole-part': s.whole === s.ans ? 'The amount we do not know is the whole here. In ' + stEq(s) + ', the box is the start.' : s.whole + ' is the whole here. The other two amounts are its parts: ' + stEq(s) + '.'
@@ -653,8 +654,9 @@
   }
   fam.mistake = {
     make: function (lv, R) {
-      var p = mkProb(lv, R), nm = names(R), neither = lv === 4 && R() < 0.3, v1, v2, t1, t2, rightFirst = R() < 0.5;
-      if (neither) { v1 = p.wrong; t1 = p.tag; v2 = p.x + pick([10, -10, 1, 100], R); t2 = 'slip'; if (v2 === v1 || v2 < 1) { v2 = p.x + 100; } }
+      var p; for (var gg = 0; gg < 30; gg++) { p = mkProb(lv, R); var pb = hasBox(p.L) ? p.L : p.R; if (p.wrong !== p.x && p.wrong > 0 && val(pb, p.wrong) <= 999 && val(pb, p.wrong) >= 0) break; }
+      var nm = names(R), neither = lv === 4 && R() < 0.3, v1, v2, t1, t2, rightFirst = R() < 0.5;
+      if (neither) { v1 = p.wrong; t1 = p.tag; v2 = p.x + pick([10, -10, 1, 100], R); t2 = 'slip'; if (v2 === v1 || v2 < 1) v2 = p.x + 100; if (v2 === v1) v2 = p.x + 200; }
       else if (rightFirst) { v1 = p.x; v2 = p.wrong; t2 = p.tag; } else { v1 = p.wrong; t1 = p.tag; v2 = p.x; }
       var q = { fam: 'mistake', lv: lv, level: lv, L: p.L, R: p.R, ptype: p.type, x: p.x, vals: [v1, v2], neither: neither, kind: 'mistake-' + p.type + (neither ? '-neither' : ''), key: 'm' + eqStr(p.L, p.R) + v1 + ',' + v2, eq: eqArr(p.L, p.R), big: true,
         text: nm[0] + ' says the box is ' + v1 + '. ' + nm[1] + ' says it is ' + v2 + '. Who is right?', say: spk(eqStr(p.L, p.R)) + '. ' + nm[0] + ' says the box is ' + v1 + '. ' + nm[1] + ' says it is ' + v2 + '. Who is right?' };
@@ -681,10 +683,10 @@
       var bs = hasBox(p.L) ? p.L : p.R, ks = hasBox(p.L) ? p.R : p.L, T0 = val(ks, 0), w = p.wrong, x = p.x;
       var why = { 'answer-next': 'That is the total of one side, not the box.', 'start-unknown': 'That came from adding the numbers we can see.', 'smaller-from-larger': 'That came from taking the smaller digit from the larger.', 'slip': 'That is a small slip.' }[p.tag];
       return { title: 'Who is right?', ans: x, steps: [
-        { say: spk(eqStr(p.L, p.R)) + '. Sam says the box is ' + w + '. Ali says it is ' + x + '. Let us check both.', ink: [T(300, 58, eqStr(p.L, p.R), 'big'), T(170, 118, 'Sam: ' + w, 'lab'), T(430, 118, 'Ali: ' + x, 'lab')] },
-        { say: (ks.length === 1 ? 'One side is ' : spk(fmt(ks)) + ' is ') + T0 + '. The box side must make ' + T0 + ' too.', ink: [T(300, 170, 'must make ' + T0, 'small')] },
-        { say: 'Try Sam\'s number: ' + spk(fmt(bs).replace('?', w)) + ' is ' + val(bs, w) + '. Not ' + T0 + '. ' + why, ink: [T(300, 226, fmt(bs).replace('?', w) + ' = ' + val(bs, w) + ' ✗', 'lab red')] },
-        { say: 'Try Ali\'s number: ' + spk(fmt(bs).replace('?', x)) + ' is ' + T0 + '. It balances! The box is ' + x + '.', ink: [T(300, 290, fmt(bs).replace('?', x) + ' = ' + T0 + ' ✓', 'lab good')] }] };
+        { say: spkB(eqStr(p.L, p.R)) + '. Sam says the box is ' + w + '. Ali says it is ' + x + '. Let us check both.', ink: [T(300, 58, eqStr(p.L, p.R), 'big'), T(170, 118, 'Sam: ' + w, 'lab'), T(430, 118, 'Ali: ' + x, 'lab')] },
+        { say: (ks.length === 1 ? 'One side is ' : spkB(fmt(ks)) + ' is ') + T0 + '. The box side must make ' + T0 + ' too.', ink: [T(300, 170, 'must make ' + T0, 'small')] },
+        { say: 'Try Sam\'s number: ' + spkB(fmt(bs).replace('?', w)) + ' is ' + val(bs, w) + '. Not ' + T0 + '. ' + why, ink: [T(300, 226, fmt(bs).replace('?', w) + ' = ' + val(bs, w) + ' ✗', 'lab red')] },
+        { say: 'Try Ali\'s number: ' + spkB(fmt(bs).replace('?', x)) + ' is ' + T0 + '. It balances! The box is ' + x + '.', ink: [T(300, 290, fmt(bs).replace('?', x) + ' = ' + T0 + ' ✓', 'lab good')] }] };
     },
     audit: function (q) {
       var x = solve(q.L, q.R); if (x !== q.x) return 'answer';
@@ -744,10 +746,10 @@
       var L = e.L, Rt = e.R, x = e.x, sub = e.form === 'sub', bf = e.form === 'boxfirst', mv = bf ? [L[2], Rt[2]] : [L[0], Rt[0]], d = mv[1] - mv[0], other = bf ? L[0] : L[2];
       var X1 = bf ? 430 : 190, X2 = bf ? 190 : 430, sg = function (n) { return (n > 0 ? '+' : '−') + Math.abs(n); };
       return { title: 'Balance without adding', ans: x, steps: [
-        { say: 'Find the box in ' + spk(eqStr(L, Rt)) + ' without working out the big total.', ink: [T(300, 70, fmt(L), 'big'), T(300, 190, fmt(Rt), 'big'), T(300, 130, '=', 'big')] },
+        { say: 'Find the box in ' + spkB(eqStr(L, Rt)) + ' without working out the big total.', ink: [T(300, 70, fmt(L), 'big'), T(300, 190, fmt(Rt), 'big'), T(300, 130, '=', 'big')] },
         { say: 'Compare the numbers that line up: ' + mv[0] + ' and ' + mv[1] + '. ' + mv[1] + ' is ' + Math.abs(d) + ' ' + (d > 0 ? 'more' : 'less') + '.', ink: [{ t: 'line', x1: X1, y1: 82, x2: X1, y2: 146, cls: 'hop' }, T(X1 + (bf ? 44 : -44), 124, sg(d), 'small')] },
         { say: sub ? 'In a take away, both numbers move the same way, so the gap stays the same.' : 'To keep both sides the same, the other number moves ' + Math.abs(d) + ' the other way.', ink: [{ t: 'line', x1: X2, y1: 82, x2: X2, y2: 146, cls: 'hop' }, T(X2 + (bf ? -44 : 44), 124, sg(sub ? d : -d), 'small red')] },
-        { say: spk(other + (sub ? (d > 0 ? ' + ' : ' − ') : (d > 0 ? ' − ' : ' + ')) + Math.abs(d)) + ' is ' + x + '. The box is ' + x + '.', ink: [T(300, 280, other + (sub ? (d > 0 ? ' + ' : ' − ') : (d > 0 ? ' − ' : ' + ')) + Math.abs(d) + ' = ' + x, 'lab good')] }] };
+        { say: spkB(other + (sub ? (d > 0 ? ' + ' : ' − ') : (d > 0 ? ' − ' : ' + ')) + Math.abs(d)) + ' is ' + x + '. The box is ' + x + '.', ink: [T(300, 280, other + (sub ? (d > 0 ? ' + ' : ' − ') : (d > 0 ? ' − ' : ' + ')) + Math.abs(d) + ' = ' + x, 'lab good')] }] };
     },
     audit: function (q) {
       var x = solve(q.L, q.R); if (q.ans !== x || val(q.L, x) !== val(q.R, x)) return 'answer';

@@ -37,9 +37,9 @@
   /* ---------- the arithmetic, place by place (the worked steps) ---------- */
   function addSteps(a, b) {
     var A = D(a), B = D(b), O = A.o + B.o, c1 = O > 9 ? 1 : 0, Tn = A.t + B.t + c1, c2 = Tn > 9 ? 1 : 0, H = A.h + B.h + c2, s = [];
-    s.push('Ones: ' + A.o + ' + ' + B.o + ' = ' + O + (c1 ? '. Trade 10 ones for 1 ten: ' + cnt(O - 10, 'o') + ' left.' : '.'));
-    s.push('Tens: ' + A.t + ' + ' + B.t + (c1 ? ' + 1 new ten' : '') + ' = ' + Tn + (c2 ? '. Trade 10 tens for 1 hundred: ' + cnt(Tn - 10, 't') + ' left.' : '.'));
-    s.push('Hundreds: ' + A.h + ' + ' + B.h + (c2 ? ' + 1 new hundred' : '') + ' = ' + H + '.');
+    s.push('Ones: ' + A.o + ' + ' + B.o + ' = ' + O + (c1 ? '. Trade for 1 ten and ' + cnt(O - 10, 'o') + '.' : '.'));
+    s.push('Tens: ' + A.t + ' + ' + B.t + (c1 ? ' + 1' : '') + ' = ' + Tn + (c2 ? '. Trade for 1 hundred and ' + cnt(Tn - 10, 't') + '.' : '.'));
+    s.push('Hundreds: ' + A.h + ' + ' + B.h + (c2 ? ' + 1' : '') + ' = ' + H + '.');
     s.push('So ' + a + ' + ' + b + ' = ' + (a + b) + '.');
     return s;
   }
@@ -53,10 +53,10 @@
   function subSteps(a, b) {
     var A = D(a), B = D(b), h = A.h, t = A.t, o = A.o, s = [];
     if (o < B.o) {
-      if (t === 0) { s.push('There are no tens in ' + a + '. Break 1 hundred into 10 tens.'); h--; t = 10; }
-      s.push('Ones: ' + o + ' is less than ' + B.o + '. Break 1 ten into 10 ones: ' + (o + 10) + ' ones. ' + (o + 10) + ' − ' + B.o + ' = ' + (o + 10 - B.o) + '.'); t--; o += 10;
+      if (t === 0) { s.push('No tens in ' + a + ': break a hundred into 10 tens.'); h--; t = 10; }
+      s.push('Ones: ' + o + ' is less than ' + B.o + ', so break a ten: ' + (o + 10) + ' − ' + B.o + ' = ' + (o + 10 - B.o) + '.'); t--; o += 10;
     } else s.push('Ones: ' + o + ' − ' + B.o + ' = ' + (o - B.o) + '.');
-    if (t < B.t) { s.push('Tens: ' + t + ' is less than ' + B.t + '. Break 1 hundred into 10 tens: ' + (t + 10) + ' tens. ' + (t + 10) + ' − ' + B.t + ' = ' + (t + 10 - B.t) + '.'); h--; t += 10; }
+    if (t < B.t) { s.push('Tens: ' + t + ' is less than ' + B.t + ', so break a hundred: ' + (t + 10) + ' − ' + B.t + ' = ' + (t + 10 - B.t) + '.'); h--; t += 10; }
     else s.push('Tens: ' + t + ' − ' + B.t + ' = ' + (t - B.t) + '.');
     s.push('Hundreds: ' + h + ' − ' + B.h + ' = ' + (h - B.h) + '.');
     s.push('So ' + a + ' − ' + b + ' = ' + (a - b) + '.');
@@ -108,7 +108,7 @@
       t['mix-places'] = B.h === 0 ? b + ' is ' + partsOf(0, B.t, B.o) + '. Add the tens to the tens. The hundreds stay ' + A.h + '.'
         : B.t === 0 && B.o === 0 ? b + ' is ' + cnt(B.h, 'h') + '. Add them to the hundreds. The tens and ones stay the same.' : 'Line up the places: hundreds with hundreds, tens with tens, ones with ones.';
       t['op-confusion'] = opTip || 'The sign is +, so put the two numbers together.';
-      t['slip'] = 'So close! Check each place again: ones, then tens, then hundreds. ' + a + ' + ' + b + ' = ' + (a + b) + '.';
+      t['slip'] = 'So close! Check each place again.';
       t['count-error'] = 'Go place by place: ones, then tens, then hundreds. When a place makes 10 or more, trade 10 for 1 in the next place.';
     } else {
       var ab = afterBreaks(a, b);
@@ -123,7 +123,7 @@
       t['mix-places'] = B.h === 0 ? b + ' is ' + partsOf(0, B.t, B.o) + '. Take the tens from the tens. The hundreds stay ' + A.h + '.'
         : B.t === 0 && B.o === 0 ? b + ' is ' + cnt(B.h, 'h') + '. Take them from the hundreds. The tens and ones stay the same.' : 'Line up the places: hundreds with hundreds, tens with tens, ones with ones.';
       t['op-confusion'] = opTip || 'The sign is −, so take away. The answer is smaller than ' + a + '.';
-      t['slip'] = 'So close! Check each place again: ones, then tens, then hundreds. ' + a + ' − ' + b + ' = ' + (a - b) + '.';
+      t['slip'] = 'So close! Check each place again.';
       t['count-error'] = 'Go place by place: ones, then tens, then hundreds. When a place does not have enough, break one from the next place.';
     }
     return t;
@@ -138,23 +138,26 @@
   }
 
   /* ---------- pictures: still base-ten blocks and bar models (built only when shown) ---------- */
-  function capP(txt) { var p = document.createElement('p'); p.className = 'asm-cap'; p.style.cssText = 'margin:0 0 4px;font-weight:800;font-size:18px;color:#1D4E80;text-align:center'; p.textContent = txt; return p; }
-  function blocksNode(m) {
+  function capP(txt) { var p = document.createElement('p'), ph = window.innerWidth < 520; p.className = 'asm-cap'; p.style.cssText = 'margin:0 0 ' + (ph ? 2 : 4) + 'px;font-weight:800;font-size:' + (ph ? 15 : 18) + 'px;color:#1D4E80;text-align:center'; p.textContent = txt; return p; }
+  // compact (after a miss): on a phone the picture sits under the worked steps, so it is drawn smaller and without its caption
+  function blocksNode(m, compact) {
+    var ph = window.innerWidth < 520;
     var box = document.createElement('div'); box.className = 'asm-fig'; box.style.cssText = 'width:100%;display:flex;flex-direction:column;align-items:center';
-    if (m.cap) box.appendChild(capP(m.cap));
+    if (m.cap && !(compact && ph)) box.appendChild(capP(m.cap));
     var n = G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: m.h, t: m.t, o: m.o }).node;
     // keep the card from scrolling: many flats stack, so the block size (--c) shrinks with the number of hundreds
-    var w = window.innerWidth, hh = window.innerHeight, c = w < 520 ? (m.h > 4 ? 4 : 5) : (hh < 820 ? (m.h > 6 ? 5 : m.h > 3 ? 6 : 7) : (m.h > 6 ? 6 : 8));
+    var w = window.innerWidth, hh = window.innerHeight, c = w < 520 ? (compact ? 3 : m.h > 4 || m.t > 9 ? 4 : 5) : (hh < 820 ? (m.h > 6 ? 5 : m.h > 3 ? 6 : 7) : (m.h > 6 ? 6 : 8));
     n.style.setProperty('--c', c + 'px');
     box.appendChild(n); return box;
   }
-  function barNode(m) {
+  function barNode(m, compact) {
     var box = document.createElement('div'); box.className = 'asm-fig asm-bar'; box.style.cssText = 'width:100%;max-width:520px;margin:0 auto';
-    if (m.cap) box.appendChild(capP(m.cap));
+    if (m.cap && !compact) box.appendChild(capP(m.cap));
     var d = document.createElement('div'); d.innerHTML = window.G23Fig && G23Fig.bar ? G23Fig.bar(m.bar, m.opts || {}) : '';
     box.appendChild(d); return box;
   }
-  function shown(m) { return { model: m.kind, m: m, node: function () { return m.kind === 'bar' ? barNode(m) : blocksNode(m); } }; }
+  function shown(m, compact) { return { model: m.kind, m: m, node: function () { return m.kind === 'bar' ? barNode(m, compact) : blocksNode(m, compact); } }; }
+  function after(m) { return shown(m, true); } // the model after a miss
   function hidden(m) {
     return { model: m.kind, m: m, reveal: true, node: function () {
       var box = document.createElement('div'), b = document.createElement('button');
@@ -351,7 +354,7 @@
     if (ctx) { var nm = two(R); q.text = pick(plus ? ADDCTX : SUBCTX, R)(a, b, nm[0], nm[1]); q.say = q.text.replace(/−/g, ' minus '); q.showEq = false; q.ctx = true; }
     else { q.text = 'What is ' + a + ' ' + (plus ? '+' : '−') + ' ' + b + '?'; q.say = 'What is ' + a + (plus ? ' plus ' : ' minus ') + b + '?'; }
     q.fig = figFor(lv, plus ? addModel(a, b) : subModel(a, b));
-    q.explain = { steps: plus ? addSteps(a, b) : subSteps(a, b), fig: shown(plus ? addModel(a, b) : subAfter(a, b)) };
+    q.explain = { steps: plus ? addSteps(a, b) : subSteps(a, b), fig: after(plus ? addModel(a, b) : subAfter(a, b)) };
     return finish(q, plus ? detectAdd(a, b) : detectSub(a, b), tipsFor(a, b, op));
   }
   function auditNum(q) {
@@ -431,7 +434,7 @@
         q.text = 'What number is missing? ' + p.a + ' ' + (plus ? '+' : '−') + ' ? = ' + s; q.say = p.a + (plus ? ' plus' : ' minus') + ' what number equals ' + s + '?';
         q.fig = null;
         var Bm = D(p.b), unit = Bm.h ? 'h' : 't', k = Bm.h || Bm.t;
-        q.explain = { steps: ['Start at ' + p.a + ' and count ' + (plus ? 'on' : 'back') + ' in ' + PN[unit] + ' to ' + s + '.', 'That is ' + k + (k === 1 ? ' jump of ' : ' jumps of ') + (unit === 'h' ? 100 : 10) + '.', cnt(k, unit) + ' is ' + p.b + '. So ' + p.a + ' ' + (plus ? '+' : '−') + ' ' + p.b + ' = ' + s + '.'], fig: shown(plus ? addModel(p.a, p.b) : subAfter(p.a, p.b)) };
+        q.explain = { steps: ['Start at ' + p.a + ' and count ' + (plus ? 'on' : 'back') + ' in ' + PN[unit] + ' to ' + s + '.', 'That is ' + k + (k === 1 ? ' jump of ' : ' jumps of ') + (unit === 'h' ? 100 : 10) + '.', cnt(k, unit) + ' is ' + p.b + '. So ' + p.a + ' ' + (plus ? '+' : '−') + ' ' + p.b + ' = ' + s + '.'], fig: after(plus ? addModel(p.a, p.b) : subAfter(p.a, p.b)) };
         var tips = { 'mix-places': 'The missing number is a number of ' + PN[unit] + ': ' + cnt(k, unit) + ' is ' + p.b + ', not ' + k + '.', 'op-confusion': 'The missing number is how much was ' + (plus ? 'added' : 'taken away') + ', not the total.', 'count-error': 'Count on (or back) from ' + p.a + ' to ' + s + ' in ' + PN[unit] + '. How many ' + PN[unit] + ' is that?' };
         return finish(q, function (v) { return v === k || v === p.b * 10 || (unit === 'h' && v === p.b / 10) ? 'mix-places' : v === p.a + s ? 'op-confusion' : 'count-error'; }, tips);
       }
@@ -482,7 +485,7 @@
           'forgot-regroup': 'A place can show only 9. With ' + n + ' ' + PN[p] + ', trade 10 of them for 1 ' + (p === 'o' ? 'ten' : 'hundred') + '.',
           'count-error': p === 'o' ? '10 ones are worth 10, the same as 1 ten. 10 tens would be 100.' : '10 tens are worth 100, the same as 1 hundred.' };
         q.fig = figFor(lv, BM(h, t, o, partsOf(h, t, o, false, true)));
-        q.explain = { steps: ['10 ' + PN[p] + ' make 1 ' + (p === 'o' ? 'ten' : 'hundred') + '.', 'A place can show only 9, so we trade.', 'After the trade: ' + partsOf(nh, nt, no, false, true) + '. The total does not change.'], fig: shown(BM(h, t, o, partsOf(h, t, o, false, true))) };
+        q.explain = { steps: ['10 ' + PN[p] + ' make 1 ' + (p === 'o' ? 'ten' : 'hundred') + '.', 'A place can show only 9, so we trade.', 'After the trade: ' + partsOf(nh, nt, no, false, true) + '. The total does not change.'], fig: after(BM(h, t, o, partsOf(h, t, o, false, true))) };
         return finish(q, det, tips);
       }
       if (form === 'breakwhat') {
@@ -504,7 +507,7 @@
           'across-zero': 'There are no tens in ' + a + ', so a ten cannot be broken yet. Break a hundred into 10 tens first, then a ten into 10 ones.',
           'count-error': 'Break the place next door: a hundred makes 10 tens, a ten makes 10 ones.' };
         q.fig = figFor(lv, subModel(a, b));
-        q.explain = { steps: subSteps(a, b), fig: shown(subAfter(a, b)) };
+        q.explain = { steps: subSteps(a, b), fig: after(subAfter(a, b)) };
         return finish(q, det, tips);
       }
       if (form === 'sameas') {
@@ -520,7 +523,7 @@
           'break-kept': useH ? 'When a hundred breaks into 10 tens, there is one hundred fewer. Check that the total is still ' + nn + '.' : 'When a ten breaks into 10 ones, there is one ten fewer. Check that the total is still ' + nn + '.',
           'count-error': useH ? 'A hundred is 10 tens, not 1 ten.' : 'A ten is 10 ones, not 1 one.' };
         q.fig = figFor(lv, BM(hh, tt, oo, String(nn)));
-        q.explain = { steps: [nn + ' is ' + partsOf(hh, tt, oo, false, true) + '.', useH ? 'Break 1 hundred into 10 tens: ' + (hh - 1) + ' hundreds and ' + (tt + 10) + ' tens.' : 'Break 1 ten into 10 ones: ' + (tt - 1) + ' tens and ' + (oo + 10) + ' ones.', 'Breaking does not change the total: ' + fmt(right) + ' is still ' + nn + '.'], fig: shown(BM(right[0], right[1], right[2], fmt(right))) };
+        q.explain = { steps: [nn + ' is ' + partsOf(hh, tt, oo, false, true) + '.', useH ? 'Break 1 hundred into 10 tens: ' + (hh - 1) + ' hundreds and ' + (tt + 10) + ' tens.' : 'Break 1 ten into 10 ones: ' + (tt - 1) + ' tens and ' + (oo + 10) + ' ones.', 'Breaking does not change the total: ' + fmt(right) + ' is still ' + nn + '.'], fig: after(BM(right[0], right[1], right[2], fmt(right))) };
         return finish(q, det, tips);
       }
       if (form === 'needtrade') {
@@ -534,7 +537,7 @@
         var A2 = D(pa.a), B2 = D(pa.b);
         tips = { 'forgot-regroup': 'The ones make ' + tr.O + ' and the tens make ' + tr.Tn + '. Any place that makes 10 or more needs a trade.', 'count-error': 'Trade only when a place makes 10 or more. Here the ones make ' + tr.O + ' and the tens make ' + tr.Tn + '.' };
         q.fig = null;
-        q.explain = { steps: ['Ones: ' + A2.o + ' + ' + B2.o + ' = ' + tr.O + (tr.ones ? ': 10 or more, so trade.' : ': 9 or less, no trade.'), 'Tens: ' + A2.t + ' + ' + B2.t + (tr.ones ? ' + 1' : '') + ' = ' + tr.Tn + (tr.tens ? ': 10 or more, so trade.' : ': 9 or less, no trade.'), 'So: ' + NEED[ai].toLowerCase() + '. ' + pa.a + ' + ' + pa.b + ' = ' + (pa.a + pa.b) + '.'], fig: shown(addModel(pa.a, pa.b)) };
+        q.explain = { steps: ['Ones: ' + A2.o + ' + ' + B2.o + ' = ' + tr.O + (tr.ones ? ': 10 or more, so trade.' : ': 9 or less, no trade.'), 'Tens: ' + A2.t + ' + ' + B2.t + (tr.ones ? ' + 1' : '') + ' = ' + tr.Tn + (tr.tens ? ': 10 or more, so trade.' : ': 9 or less, no trade.'), 'So: ' + NEED[ai].toLowerCase() + '. ' + pa.a + ' + ' + pa.b + ' = ' + (pa.a + pa.b) + '.'], fig: after(addModel(pa.a, pa.b)) };
         return finish(q, det, tips);
       }
       // who is right? one child traded or broke correctly, the other made a lesson mistake (or both slipped)
@@ -551,7 +554,7 @@
       tips['slip'] = 'That answer is close, but check it place by place: ' + x + sym + y + ' = ' + rightV + '.';
       tips['count-error'] = neither ? 'Check both answers place by place. ' + x + sym + y + ' = ' + rightV + '.' : 'One of them is right: ' + x + sym + y + ' = ' + rightV + '.';
       q.fig = null;
-      q.explain = { steps: (isAdd ? addSteps(x, y) : subSteps(x, y)).concat([neither ? 'Neither answer is ' + rightV + '.' : (firstRight ? nm[0] : nm[1]) + ' is right.']), fig: shown(isAdd ? addModel(x, y) : subAfter(x, y)) };
+      q.explain = { steps: (isAdd ? addSteps(x, y) : subSteps(x, y)).concat([neither ? 'Neither answer is ' + rightV + '.' : (firstRight ? nm[0] : nm[1]) + ' is right.']), fig: after(isAdd ? addModel(x, y) : subAfter(x, y)) };
       return finish(q, det, tips);
     },
     board: function (q, R) {
@@ -648,7 +651,7 @@
       var opTip = op === '+' ? (kind === 'start' ? 'We want the amount at the start, before some went. Put back what went: add ' + b + ' + ' + c + '.' : 'The story puts two amounts together, so add.')
         : kind === 'compare' ? 'To find how many more (or fewer), find the difference: subtract the smaller number from the larger.' : kind === 'more' ? 'We know the goal and how many so far. The part still needed is the difference: subtract.' : 'Some go away, so the amount gets smaller: subtract.';
       var tips = tipsFor(x, y, op, opTip), arith = op === '+' ? addSteps(x, y) : subSteps(x, y);
-      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Two amounts go together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'We know the start and what is left: subtract to find how many went.' : kind === 'more' ? 'We know the goal and how many so far: subtract to find the part still needed.' : 'We take some away from the whole: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: shown(model) };
+      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Two amounts go together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'We know the start and what is left: subtract to find how many went.' : kind === 'more' ? 'We know the goal and how many so far: subtract to find the part still needed.' : 'We take some away from the whole: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: after(model) };
       var det = op === '+' ? detectAdd(x, y) : detectSub(x, y);
       return finish(q, function (v) { if (v === (op === '+' ? Math.abs(x - y) : x + y)) return 'op-confusion'; var t = det(v); return t === 'op-confusion' ? 'count-error' : t; }, tips);
     },

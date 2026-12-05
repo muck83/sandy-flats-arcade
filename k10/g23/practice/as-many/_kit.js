@@ -127,19 +127,20 @@
   function cval() { return window.innerWidth < 520 ? 3.6 : 6; }
   function html(h) { return { node: function () { var d = document.createElement('div'); d.className = 'asm-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;--c:' + cval() + 'px'; d.innerHTML = h; return d; } }; }
   // the model on request: main stays, the model appears under it when the button is tapped
-  function reveal(main, model, label) {
+  function reveal(main, model, label, replace) {
     return { node: function () {
       var box = document.createElement('div'), top = document.createElement('div'), b = document.createElement('button');
       box.className = 'asm-fig asm-reveal'; box.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center;--c:' + cval() + 'px';
       top.innerHTML = main || ''; b.type = 'button'; b.className = 'g23-toolbtn'; b.style.marginTop = '8px'; b.textContent = '👀 ' + label;
-      b.onclick = function () { b.remove(); var m = document.createElement('div'); m.style.marginTop = '6px'; m.innerHTML = model; box.appendChild(m); };
+      b.onclick = function () { b.remove(); var m = document.createElement('div'); m.style.marginTop = '6px'; m.innerHTML = model; if (replace) top.innerHTML = ''; box.appendChild(m); };
       box.appendChild(top); box.appendChild(b); return box;
     } };
   }
   // q.model: 'shown' (level 1), 'reveal' (level 2), 'none' (levels 3 and 4); the worked answer always shows the model
-  function setFig(q, main, model, label) {
-    q.fig = q.model === 'shown' ? html((main || '') + model) : q.model === 'reveal' ? reveal(main, model, label) : main ? html(main) : null;
-    q.explain.fig = html((main ? main + '<div style="height:6px"></div>' : '') + model);
+  // (replace: the model takes the place of the main picture when revealed; after a miss only the model comes back)
+  function setFig(q, main, model, label, replace) {
+    q.fig = q.model === 'shown' ? html((main || '') + model) : q.model === 'reveal' ? reveal(main, model, label, replace) : main ? html(main) : null;
+    q.explain.fig = html(model);
   }
   function rods(t) { return new Array(t + 1).join('<i class="bt-ten">' + new Array(11).join('<b></b>') + '</i>'); }
   function cubes(o, cols) { return o ? '<span style="display:inline-grid;grid-template-columns:repeat(' + cols + ',auto);gap:2px;align-content:end">' + new Array(o + 1).join('<i class="bt-one"></i>') + '</span>' : ''; }
@@ -169,10 +170,10 @@
   // two lists as rows of cards; the same number has the same colour in both rows, a changed number is grey
   function matchPic(a, b) {
     function row(lst, lab) {
-      return '<div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0"><b style="width:28px;color:var(--nav)">' + lab + '</b>' + lst.map(function (x) {
+      return '<div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0"><b style="width:20px;color:var(--nav)">' + lab + '</b>' + lst.map(function (x) {
         var k = a.indexOf(x), ok = k >= 0 && b.indexOf(x) >= 0;
-        return '<span style="background:' + (ok ? TINT[k] : '#EEE') + ';border:3px ' + (ok ? 'solid var(--line)' : 'dashed #B3261E') + ';border-radius:12px;padding:2px 12px;font-size:30px;font-weight:900">' + x + '</span>';
-      }).join('<b style="font-size:22px">+</b>') + '</div>';
+        return '<span style="background:' + (ok ? TINT[k] : '#EEE') + ';border:3px ' + (ok ? 'solid var(--line)' : 'dashed #B3261E') + ';border-radius:12px;padding:2px clamp(6px,1.8vw,12px);font-size:clamp(20px,5vw,30px);font-weight:900">' + x + '</span>';
+      }).join('<b style="font-size:18px">+</b>') + '</div>';
     }
     return '<div role="img" aria-label="The two lists of numbers, matched by colour" style="background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px">' + row(a, 'A') + row(b, 'B') + '</div>' + note('Same colour, same number.');
   }
@@ -203,15 +204,15 @@
     var steps = [], ink = [], x = 34, k = Math.floor(O / 10), all = groups.reduce(function (a, b) { return a + b; }, 0) + k, gap = all <= 15 ? 17 : 13;
     groups.forEach(function (t) { for (var i = 0; i < t; i++) { ink.push(L(x, 110, x, 196, 'ten')); x += gap; } if (t) x += 10; });
     ink.push(T(178, 232, tensLab, 'small'));
-    steps.push({ say: tensSay, ink: [T(178, 90, 'tens', 'tick')].concat(ink) });
-    ink = [T(462, 90, 'ones', 'tick')];
+    steps.push({ say: tensSay, ink: [T(178, 80, 'tens', 'tick')].concat(ink) });
+    ink = [T(462, 80, 'ones', 'tick')];
     for (var i = 0; i < O; i++) { var p = dotXY(i); ink.push({ t: 'circle', cx: p.x, cy: p.y, r: 8, cls: 'one' }); }
     ink.push(T(462, 232, onesLab, 'small'));
     steps.push({ say: onesSay, ink: ink });
     if (k) {
       ink = [];
       for (var r = 0; r < k; r++) { ink.push({ t: 'rect', x: 360, y: 104 + r * 26, width: 204, height: 28, rx: 12, cls: 'ring' }); ink.push(L(x + r * gap, 110, x + r * gap, 196, 'ten')); }
-      ink.push(T(x + (k - 1) * gap / 2, 104, 'new', 'small red'));
+      ink.push(T(x + (k - 1) * gap / 2, 105, 'new', 'small red'));
       ink.push(T(300, 268, O + ' ones = ' + tn(k) + ' and ' + on(O % 10), 'small red'));
       steps.push({ say: 'Ring each 10 ones and trade them for a new ten. ' + O + ' ones make ' + (k === 1 ? '1 new ten' : k + ' new tens') + ' and ' + on(O % 10) + '.', ink: ink });
     }
@@ -635,8 +636,8 @@
       var s0 = c.f(l);
       q.kind = 'story-total'; q.key = 'story-' + l.join('+');
       sumQ(q, l);
-      q.text = s0.text; q.say = sp(q.text);
-      setFig(q, s0.pic, listPic(l), 'Show the blocks');
+      q.text = s0.text; q.say = sp(q.text); q.tools = [];
+      setFig(q, s0.pic, listPic(l), 'Show the blocks', true);
     } else {
       var M = pick(MISSING, R), l2;
       for (var h = 0; h < 600; h++) { l2 = list(R, { n: 3, max: 39, ones: [10, 19] }); if (M.T - sum(l2) >= 11 && M.T - sum(l2) <= 39 && (M.T - sum(l2)) % 10) break; }
@@ -654,7 +655,7 @@
       var tips = { 'lose-ten': 'The ones in ' + andList(l2) + ' make ' + onesOf(l2) + ', a new ten. The three parts make ' + s2 + ', so the last part is ' + M.T + ' − ' + s2 + '.', 'lose-addend': 'Use all three parts: ' + plus(l2) + ' = ' + s2 + '. Then ' + M.T + ' − ' + s2 + '.', 'slip': 'So close! Check ' + M.T + ' − ' + s2 + ' again.', 'count-error': 'First add the three parts: ' + s2 + '. The last part is what is left: ' + M.T + ' − ' + s2 + '.' };
       q.tip = function (tag) { return tips[tag] || ''; };
       q.explain = { steps: ['Add the three parts: ' + plus(l2) + ' = ' + s2 + '.', 'The whole is ' + M.T + '. The last part is what is left.', M.T + ' − ' + s2 + ' = ' + ans + '.'] };
-      q.fig = html(barPic(M.T, l2, M.w)); q.model = 'none'; q.explain.fig = html(barPic(M.T, l2, M.w) + '<div style="height:6px"></div>' + listPic(l2));
+      q.fig = html(barPic(M.T, l2, M.w)); q.model = 'none'; q.explain.fig = html(barPic(M.T, l2, M.w));
     }
     return q;
   }

@@ -132,7 +132,7 @@
     var th = 'padding:3px 10px;font-size:15px;font-weight:800;color:#fff', td = 'padding:0 12px;font-size:30px;line-height:1.25;font-weight:900;text-align:center;border-top:2px solid var(--line)';
     var out = '<table role="img" aria-label="The numbers in a place-value chart" style="margin:0 auto;border-collapse:collapse;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden">' +
       '<tr>' + PLACES.map(function (p) { return '<th style="' + th + ';background:' + PC[p] + '">' + PL[p] + '</th>'; }).join('') + '</tr>';
-    nums.forEach(function (n) { var s = String(n); while (s.length < 3) s = ' ' + s; out += '<tr>' + s.split('').map(function (x, i) { return '<td style="' + td + ';color:' + PC[PLACES[i]] + (hl === PLACES[i] ? ';background:#FFF3D6' : '') + '">' + (x === ' ' ? '&nbsp;' : x) + '</td>'; }).join('') + '</tr>'; });
+    nums.forEach(function (n) { var s = String(n); while (s.length < 3) s = ' ' + s; out += '<tr>' + s.split('').map(function (x, i) { return '<td style="' + td + ';color:' + PC[PLACES[i]] + (hl === PLACES[i] ? ';background:#FFF3D6' : '') + '">' + (x === ' ' ? '&nbsp;' : x === '_' ? '<span style="color:#B8BEC7">?</span>' : x) + '</td>'; }).join('') + '</tr>'; });
     return out + '</table>';
   }
   function cards(nums) { return '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' + nums.map(function (n) { return '<span style="background:#fff;border:3px solid var(--nav);border-radius:14px;padding:4px 16px;font-size:34px;font-weight:900">' + n + '</span>'; }).join('') + '</div>'; }
@@ -626,7 +626,7 @@
     var four = ds.length === 4, wd = greatest ? 'greatest' : 'least';
     q.text = (four ? 'Use three of the digits ' + ds.slice(0, 3).join(', ') + ' and ' + ds[3] + '.' : 'Use the digits ' + ds[0] + ', ' + ds[1] + ' and ' + ds[2] + ' once each.') + ' Make the ' + wd + ' number you can.';
     q.say = q.text;
-    var hint = note(greatest ? 'Biggest digit in the hundreds, then the next biggest in the tens.' : 'Smallest digit in the hundreds' + (ds.indexOf(0) >= 0 ? ' (but not 0)' : '') + ', then the next smallest in the tens.') + cols(['   ']);
+    var hint = note(greatest ? 'Biggest digit in the hundreds, then the next biggest in the tens.' : 'Smallest digit in the hundreds' + (ds.indexOf(0) >= 0 ? ' (but not 0)' : '') + ', then the next smallest in the tens.') + cols(['___']);
     var A = dg(ans);
     q.explain = { steps: (four ? [greatest ? 'Leave out the smallest digit.' : 'Leave out the biggest digit.'] : []).concat([
       'The hundreds place is worth the most, so it gets the ' + (greatest ? 'biggest' : 'smallest') + ' digit' + (!greatest && ds.indexOf(0) >= 0 ? ' that is not 0 (a number cannot start with 0)' : '') + ': ' + A.h + '.',

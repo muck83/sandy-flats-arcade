@@ -25,6 +25,7 @@
   function lev(score) { return score < 40 ? 1 : score < 70 ? 2 : score < 90 ? 3 : 4; }
   function dialFor(n) { return n >= 1000 ? ['th', 'h', 't', 'o'] : ['h', 't', 'o']; }
   var PN = ['ones', 'tens', 'hundreds', 'thousands'], PS = ['one', 'ten', 'hundred', 'thousand'], PK = ['o', 't', 'h', 'th'];
+  function pl(n, p) { return n + ' ' + (n === 1 ? PS[p] : PN[p]); }
   function Cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function opS(op) { return op === '-' ? '−' : '+'; }
   var NAMES = ['Layla', 'Omar', 'Mei', 'Yusuf', 'Amara', 'Arjun', 'Noor', 'Leo', 'Aisha', 'Kenji', 'Zara', 'Mateo', 'Fatima', 'Ivan', 'Priya', 'Sami', 'Hana', 'Diego', 'Kofi', 'Elena', 'Tariq', 'Ji-woo', 'Sofia', 'Daniel'];
@@ -205,8 +206,8 @@
   // the model for a sum or difference: addition shows both numbers as one pile of blocks; subtraction shows the breaks
   // written in the column and the top number's blocks after breaking
   function modelNodes(a, op, b, cap) {
-    if (a + b >= 1000 || a >= 1000) return [el(colHtml(a, b, op, op === '-' ? subMarks(a, b) : {}))];
-    if (op === '-') { var W = subWork(a, b), t = W.top; return [el(colHtml(a, b, op, subMarks(a, b))), blocksNode(t[2] || 0, t[1] || 0, t[0], cap || (W.ev.length ? 'The breaks are done: ' + (t[2] || 0) + ' hundreds, ' + (t[1] || 0) + ' tens and ' + t[0] + ' ones' : a + ' in blocks'))]; }
+    if (a >= 1000 || op !== '-' && a + b >= 1000) return [el(colHtml(a, b, op, op === '-' ? subMarks(a, b) : {}))];
+    if (op === '-') { var W = subWork(a, b), t = W.top; return [el(colHtml(a, b, op, subMarks(a, b))), blocksNode(t[2] || 0, t[1] || 0, t[0], cap || (W.ev.length ? 'The breaks are done: ' + pl(t[2] || 0, 2) + ', ' + pl(t[1] || 0, 1) + ' and ' + pl(t[0], 0) : a + ' in blocks'))]; }
     return [el(colHtml(a, b, op)), blocksNode(dig(a, 2) + dig(b, 2), dig(a, 1) + dig(b, 1), dig(a, 0) + dig(b, 0), cap || 'Both numbers in blocks: trade 10 for 1')];
   }
   // level 1: shown; level 2: the plain figure and a button that swaps in the model; 3 and 4: plain or nothing
@@ -230,7 +231,7 @@
   function explainFig(a, op, b) {
     return { node: function () {
       var marks = op === '-' ? subMarks(a, b) : addMarks(a, b), r = op === '-' ? a - b : a + b, nodes = [el(colHtml(a, b, op, Object.assign({ ans: r }, marks)))];
-      if (a < 1000 && a + b < 1000) { var m = modelNodes(a, op, b); nodes.push(m[1]); }
+      if (a < 1000 && (op === '-' || a + b < 1000)) { var m = modelNodes(a, op, b); nodes.push(m[1]); }
       return stack(nodes);
     } };
   }
@@ -416,7 +417,7 @@
             steps.push({ say: zs, ink: zi });
             ink3 = ink3.concat(C.rewrite(p + 1, 9), C.rewrite(p, cur + 10));
             if (B && p === 0) { ink3.push(B.cross('st')); for (k = 0; k < 10; k++) ink3.push(B.add('dt', true)); if (notes < 2) ink3.push(note(notes++, '1 ten → 10 ones')); }
-            say3 = 'Now break a ' + PS[p + 1] + ': 10 ' + PN[p + 1] + ' become 9, and ' + cur + ' ' + PN[p] + ' become ' + (cur + 10) + '. ';
+            say3 = 'Now break a ' + PS[p + 1] + ': 10 ' + PN[p + 1] + ' become 9, and ' + pl(cur, p) + ' become ' + (cur + 10) + '. ';
           } else {
             var from = S.hist[p + 1][(lv[p + 1] || 0)];
             ink3 = ink3.concat(C.rewrite(p + 1, from - 1), C.rewrite(p, cur + 10));
@@ -508,11 +509,11 @@
         var mk3 = q.kind === 'worth' ? addMarks(a, b) : {};
         q.fig = { model: null, node: function () { return el(colHtml(a, b, '+', mk3)); } };
       } else {
-        p = addPair('two', R); a = p.a; b = p.b;
-        var s = a + b, nc2 = addSim(a, b, { drop: [0, 1] }), wp = addSim(a, b, { jump: 0 });
+        for (var g = 0; g < 50; g++) { p = addPair('ones', R); if (p.a + p.b + 90 <= 999) break; }
+        a = p.a; b = p.b;
+        var s = a + b, nc2 = addSim(a, b, { drop: [0] }), wp = addSim(a, b, { jump: 0 });
         q.kind = 'which-right'; q.key = 'l4:' + a + '+' + b;
         q.text = 'Which one is worked out correctly?';
-        var wpMarks = { carry: { h: '1' } }; if (addWork(a, b).rows[1].s + 0 >= 10) wpMarks.carry.h = '2';
         opts = [{ t: a + ' + ' + b + ' = ' + s, ok: true, html: colHtml(a, b, '+', Object.assign({ small: true, ans: s }, addMarks(a, b))) },
           { t: a + ' + ' + b + ' = ' + nc2, tag: 'carry-not-added', html: colHtml(a, b, '+', Object.assign({ small: true, ans: nc2 }, addMarks(a, b))) },
           { t: a + ' + ' + b + ' = ' + wp, tag: 'carry-wrong-place', html: colHtml(a, b, '+', { small: true, ans: wp, carry: { h: '1' } }) }];
@@ -610,7 +611,7 @@
       var p = other(function (R) { return alignPair(Math.min(q.lv, 3) === 1 ? 2 : Math.min(q.lv, 3), R); }, q, R), a = p.a, b = p.b < 10 ? p.b + 40 : p.b, s = a + b, wrong = a + b * 10 * (len(a) - len(b) >= 1 ? 1 : 0);
       if (a + b > 999) { a = 345; b = 52; s = 397; wrong = 865; }
       wrong = a + b * 10;
-      var nL = Math.max(3, len(wrong)), L = painter(a, b, '+', { n: nL, XS: xsFor(nL, 200, 50), sx: 200 - nL * 50, shift: 1, noHead: true }), Rt = painter(a, b, '+', { n: 3, XS: [420, 470, 520], sx: 370, noHead: true });
+      var nL = Math.max(3, len(wrong)), L = painter(a, b, '+', { n: nL, XS: xsFor(nL, 230, 50), sx: 230 - (nL - 1) * 50 - 44, shift: 1, noHead: true }), Rt = painter(a, b, '+', { n: 3, XS: [420, 470, 520], sx: 370, noHead: true });
       return { title: 'Ones under ones', steps: [
         { say: 'Let’s add ' + a + ' + ' + b + '. ' + b + ' has no hundreds. Where does it go?', ink: [Tx(300, 50, a + ' + ' + b)] },
         { say: 'Here it is lined up from the left. That gives ' + wrong + '. But ' + a + ' + ' + b + ' is about ' + r100(a) + ' + ' + Math.round(b / 10) * 10 + ', so ' + wrong + ' is far too big.', ink: L.base().concat(L.ansAll(wrong, 'big red'), [Tx(130, 316, '✗ from the left', 'lab red')]) },
