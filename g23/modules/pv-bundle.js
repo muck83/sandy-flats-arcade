@@ -22,9 +22,16 @@
 
   /* ---------- the misconception detective: what a wrong answer might mean (a hypothesis, tested by a follow-up) ---------- */
   function near(a, b) { var d = Math.abs(a - b); return d === 1 || d === 10 || d === 100; }
+  // a digit-value answer uses the right digits in the wrong places (472 -> 274, 427), or counts every block as one (4 + 7 + 2 = 13);
+  // any other wrong number is not evidence of one misconception, so it is left untagged (the group's lesson, then a fresh question)
+  function digitMix(h, t, o, v) {
+    var n = val(h, t, o), ds = [h, t, o], perm = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    if (v === h + t + o) return true;
+    return t < 10 && perm.some(function (p) { var x = ds[p[0]] * 100 + ds[p[1]] * 10 + ds[p[2]]; return x === v && x !== n; });
+  }
   function detectUnusual(h, t, o) { // e.g. 2 hundreds, 14 tens, 3 ones
     var ans = val(h, t, o);
-    return function (v) { if (v === h * 100 + (t % 10) * 10 + o) return ['regroup-tens']; if (near(v, ans)) return ['slip']; return ['digit-value']; };
+    return function (v) { if (v === h * 100 + (t % 10) * 10 + o) return ['regroup-tens']; if (near(v, ans)) return ['slip']; return digitMix(h, t, o, v) ? ['digit-value'] : []; };
   }
   function detectBuild(n) {
     var d = { h: Math.floor(n / 100), t: Math.floor(n / 10) % 10, o: n % 10 };
@@ -34,12 +41,12 @@
       if (d.t === 0 && st.h === 0 && st.t === d.h && st.o === d.o) return ['zero-place'];
       if (st.h === d.o && st.o === d.h) return ['digit-value'];
       if (near(st.total, n)) return ['slip'];
-      return ['digit-value'];
+      return digitMix(d.h, d.t, d.o, st.total) ? ['digit-value'] : [];
     };
   }
   function detectRead(h, t, o) {
     var ans = val(h, t, o);
-    return function (v) { if ((t === 0 && v === h * 10 + o) || (o === 0 && v === h * 10 + t)) return ['zero-place']; if (v === o * 100 + t * 10 + h) return ['digit-value']; if (near(v, ans)) return ['slip']; return ['digit-value']; };
+    return function (v) { if ((t === 0 && v === h * 10 + o) || (o === 0 && v === h * 10 + t)) return ['zero-place']; if (near(v, ans)) return ['slip']; return digitMix(h, t, o, v) ? ['digit-value'] : []; };
   }
 
   /* ---------- guided: decide what to do ---------- */
@@ -99,7 +106,7 @@
   }
   // Activity 3: build a number without any hundreds (many right answers)
   function ownOpen(n, support) {
-    return { group: 'open', dim: 'flexible', claim: 'decompose', detect: function (st) { return st && st.h > 0 ? ['decompose'] : st && Math.abs(st.total - n) <= 10 ? ['slip'] : ['digit-value']; }, support: !!support, kind: 'build', bt: blocks({ readout: support ? 'live' : 'toggle', allow: { add: ['t', 'o'], remove: true, pack: ['o'], unpack: true } }),
+    return { group: 'open', dim: 'flexible', claim: 'decompose', detect: function (st) { return st && st.h > 0 ? ['decompose'] : st && Math.abs(st.total - n) <= 10 ? ['slip'] : []; }, support: !!support, kind: 'build', bt: blocks({ readout: support ? 'live' : 'toggle', allow: { add: ['t', 'o'], remove: true, pack: ['o'], unpack: true } }),
       check: function (st) { return st.total === n && st.h === 0; }, example: { h: 0, t: Math.floor(n / 10), o: n % 10 }, data: { n: n },
       diag: function (st) { return st.h > 0 ? S('No hundreds this time. ~ Can you break the hundred into tens?') : S('Look at the total. ~ Use only tens and ones.'); },
       say: support ? S('Let\'s try one with the total showing. ~ Make ' + n + ' with no hundreds.', 'Let\'s try one with the total showing. ~ Make ' + words(n) + ' with no hundreds.') : S('Make ' + n + ' using no hundreds at all. ~ Only tens and ones.', 'Make ' + words(n) + ' using no hundreds at all. ~ Only tens and ones.') };
@@ -167,7 +174,7 @@
   }
   function transferDecompose(total, item, pack, place) {
     var full = Math.floor(total / 10), left = total % 10;
-    return { group: 'decompose', claim: 'decompose', detect: function (v) { return v === Math.floor(total / 10) % 10 ? ['decompose'] : Math.abs(v - full) === 1 ? ['slip'] : ['digit-value']; }, kind: 'dial', ans: full, data: { total: total, per: 10 }, dial: { places: ['t', 'o'] },
+    return { group: 'decompose', claim: 'decompose', detect: function (v) { return v === Math.floor(total / 10) % 10 ? ['decompose'] : Math.abs(v - full) === 1 ? ['slip'] : []; }, kind: 'dial', ans: full, data: { total: total, per: 10 }, dial: { places: ['t', 'o'] },
       fig: { html: '<p class="pv-words">' + total + ' ' + item + ' &nbsp;→&nbsp; ' + pack + ' of 10</p>' },
       say: S(place + ' has ' + total + ' ' + item + '. ~ They go in ' + pack + ' of 10, ~ with no big boxes. ~~ How many full ' + pack + ' can they make?', place + ' has ' + words(total) + ' ' + item + '. ~ They go in ' + pack + ' of ten, ~ with no big boxes. ~~ How many full ' + pack + ' can they make?'),
       done: S('Yes! ~ ' + total + ' is ' + full + ' tens and ' + left + ' ones. ~ So ' + full + ' full ' + pack + ', ~ and ' + left + ' left over.', 'Yes! ~ ' + words(total) + ' is ' + words(full) + ' tens and ' + words(left) + ' ones. ~ So ' + words(full) + ' full ' + pack + ', ~ and ' + words(left) + ' left over.'),

@@ -9,7 +9,11 @@
             readout, still }
      get() -> { plates, groups, size, leftover, total, equal, peeks, log }
    Both return { node, get(), set(state), lock(), onChange(fn) } like the base-ten builder, and log what the student did.
-   G23Fig.array(rows, cols, opts) and G23Fig.groups(groups, size, opts): still pictures (HTML strings, no answers printed). */
+   G23Fig.array(rows, cols, opts) and G23Fig.groups(groups, size, opts): still pictures (HTML strings, no answers printed).
+     G23Fig.array opts (opt-in, for the area model): topLabels: [20, 3] (a label over each part, left to right; numbers get
+       the unit; with no cut, two numbers that add up to cols put the cut after the first), leftLabel: '4' (the label at
+       the left side; shown whenever it is given), inside: [80, 12] (written inside each part; '' or null leaves a part
+       blank). The author writes these numbers: the picture prints nothing else. */
 (function () {
   'use strict';
   function el(tag, a, kids) {
@@ -18,6 +22,7 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
   // re-measure when the box changes size (ResizeObserver where available, window resize otherwise)
@@ -36,15 +41,35 @@
       opts = opts || {}; rows = rows || 0; cols = cols || 0;
       var mode = opts.mode || 'counters', area = mode === 'area', unit = opts.unit || (area ? 'cm' : '');
       var cell = opts.cell || Math.round(clamp(Math.min(300 / Math.max(cols, 1), 230 / Math.max(rows, 1)), 14, 36));
-      var cut = opts.cut != null && opts.cut > 0 && opts.cut < cols ? opts.cut : null;
+      var tl = Array.isArray(opts.topLabels) ? opts.topLabels : null, cut0 = opts.cut;
+      if (cut0 == null && tl && tl.length === 2 && typeof tl[0] === 'number' && typeof tl[1] === 'number' && tl[0] + tl[1] === cols) cut0 = tl[0];
+      var cut = cut0 != null && cut0 > 0 && cut0 < cols ? cut0 : null;
       var alt = opts.alt || (mode === 'counters' ? 'An array of counters in rows and columns' : area ? 'A rectangle covered with unit squares' : 'A grid of unit squares');
       var out = '<div class="ar-fig ar-' + mode + '" role="img" aria-label="' + alt + '" style="--cell:' + cell + 'px">';
-      var labels = area && opts.labels !== false;
-      out += '<div class="ar-fig-grid' + (labels ? ' lab' : '') + '">';
-      if (labels) out += '<span class="ar-fig-top">' + cols + ' ' + unit + '</span><span class="ar-fig-left">' + rows + ' ' + unit + '</span>';
+      var labels = area && opts.labels !== false, extra = !!tl || opts.leftLabel != null || Array.isArray(opts.inside);
+      if (!extra) {
+        out += '<div class="ar-fig-grid' + (labels ? ' lab' : '') + '">';
+        if (labels) out += '<span class="ar-fig-top">' + cols + ' ' + unit + '</span><span class="ar-fig-left">' + rows + ' ' + unit + '</span>';
+      } else {
+        // the area-model labels: one over each part, the left side, and numbers inside the parts
+        var widths = cut != null ? [cut * cell, (cols - cut) * cell] : [cols * cell];
+        var lab = function (t) { return t == null ? '' : esc(String(t) + (typeof t === 'number' && unit ? ' ' + unit : '')); };
+        var showTop = !!tl || labels, showLeft = opts.leftLabel != null || labels;
+        out += '<div class="ar-fig-grid' + (showTop || showLeft ? ' lab' : '') + '" style="align-content:center">';
+        if (showTop) out += '<span class="ar-fig-top" style="display:flex;width:' + (cols * cell) + 'px">' + (tl ? widths.map(function (w, i) { return '<span style="width:' + w + 'px;text-align:center;white-space:nowrap">' + lab(tl[i]) + '</span>'; }).join('') : '<span style="flex:1">' + cols + ' ' + unit + '</span>') + '</span>';
+        if (showLeft) out += '<span class="ar-fig-left">' + (opts.leftLabel != null ? lab(opts.leftLabel) : rows + ' ' + unit) + '</span>';
+      }
       out += '<div class="ar-cells" style="grid-template-columns:repeat(' + cols + ',var(--cell));width:' + (cols * cell) + 'px;height:' + (rows * cell) + 'px">';
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) out += '<i class="ar-c' + (cut != null && c >= cut ? ' b' : '') + '"></i>';
       if (cut != null) out += '<b class="ar-cutline" style="left:' + (cut * cell) + 'px"></b>';
+      if (extra && Array.isArray(opts.inside)) {
+        var x = 0, H = rows * cell, fs = Math.max(13, Math.min(20, Math.floor(H * 0.45)));
+        widths.forEach(function (w, k) {
+          var t = opts.inside[k];
+          if (t !== '' && t != null) out += '<b class="ar-in" style="position:absolute;top:0;left:' + x + 'px;width:' + w + 'px;height:' + H + 'px;display:flex;align-items:center;justify-content:center;font:900 ' + fs + 'px/1 Nunito,system-ui,sans-serif;color:var(--ink,#1F2A37);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none">' + esc(String(t)) + '</b>';
+          x += w;
+        });
+      }
       return out + '</div></div></div>';
     },
     // opts: { leftover: n, plates: true (draw plates instead of rings), alt }

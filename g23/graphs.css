@@ -162,6 +162,14 @@ span.gr-card{min-height:34px;min-width:34px;font-size:16px;cursor:default}
   .gr-reset{padding:0 10px}
 }
 @container (max-width:400px){
+  /* a tally table on a phone: one line per category (name, then smaller tally groups that may wrap) */
+  .gr-table:has(.gr-tg){width:100%}
+  .gr-table:has(.gr-tg) tbody{flex-direction:column;flex-wrap:nowrap}
+  .gr-table:has(.gr-tg) tr{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid #EFEBE1}
+  .gr-table:has(.gr-tg) tr:last-child{border-bottom:0}
+  .gr-table:has(.gr-tg) th{flex:0 0 auto;min-width:48px;max-width:90px;padding:2px 6px}
+  .gr-table:has(.gr-tg) td{white-space:normal;padding:2px 6px;line-height:1}
+  .g23gr .gr-table .gr-tg{width:22px;height:16px;margin-right:2px}
   .gr-nt.gr-hf span{font-size:13px}
   .gr-plotwrap{padding:6px 6px 4px}
   .gr-cols,.gr-labs{gap:3px}
@@ -170,4 +178,8 @@ span.gr-card{min-height:34px;min-width:34px;font-size:16px;cursor:default}
   .gr-fill{transition:none}
   .g23gr.gr-bump .gr-sel{animation:none}
   .gr-ghost{transform:translate(-50%,-70%)}
+}
+/* lessons on a phone: line plot X marks a little smaller so the plot, its cards and buttons fit the screen */
+@media (max-width:520px){
+  .g23-lesson .gr-lp{--xh:min(26px,calc(150px / var(--m)))}
 }

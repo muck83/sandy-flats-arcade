@@ -70,7 +70,20 @@
    Still pictures (HTML strings; they never print a name, a length, a perimeter or an area):
      G23Fig.geoboard(pts, opts) or G23Fig.geoboard({ pts, closed, size, given, items, grid, caption, alt })
      G23Fig.shape(pts, opts) or G23Fig.shape({ pts, open, round, px (default 120), labels: ['4 cm', '?', …] (the
-       author's own side labels, in order), marks: true (right-angle squares), grid: true, caption, alt }) */
+       author's own side labels, in order), marks: true (right-angle squares), grid: true, caption, alt,
+       split: [[x1, y1], [x2, y2]] or a list of such cuts (dashed lines inside the shape, in the shape's own units, e.g.
+         the cut that makes an L shape two rectangles), centerLabel: '24 sq m' (written at the shape's centre) or
+         { text, at: [x, y] } or a list of those (one label inside each part; at is in the shape's own units) })
+     G23Fig.angle(opts): two arms from a vertex. opts: { open: degrees between the arms (default 60; 90 with right),
+       rotate: direction of the first arm in degrees, anticlockwise from pointing right (default 0), arms: [a, b] arm
+       lengths (relative; default [1, 1]), right: true (a right angle with its square mark), mark: true (the square
+       mark on any 90° opening) | false, arc: true (a small arc between the arms), rays: true (arrowheads: the arms
+       are rays), dot: true (a dot at the vertex), labels: { a, vertex, b } or [a, vertex, b] (letters at the first
+       arm's end, the vertex and the second arm's end), px (default 140), caption, alt }. It never prints a measure.
+     G23Fig.solid(kind, opts): a line drawing of a solid. kind: 'cube' | 'prism' ('rectangular prism', 'box') |
+       'cylinder' | 'cone' | 'sphere' | 'pyramid' ('square pyramid') | 'triangular prism'. opts: { px (default 120),
+       hidden: false (leave out the dashed back edges; default drawn), fill: false (outline only), caption, alt }.
+       The default alt is "A solid shape": naming the solid is often the question. */
 (function () {
   'use strict';
 
@@ -406,6 +419,13 @@
     }
     return out;
   }
+  // the centre of a polygon's area (the mean of its points for a flat or open one)
+  function centroid(pts) {
+    var A = 0, X = 0, Y = 0, n = pts.length;
+    for (var i = 0; i < n; i++) { var a = pts[i], b = pts[(i + 1) % n], c = a[0] * b[1] - b[0] * a[1]; A += c; X += (a[0] + b[0]) * c; Y += (a[1] + b[1]) * c; }
+    if (Math.abs(A) < 1e-9) { X = 0; Y = 0; pts.forEach(function (p) { X += p[0]; Y += p[1]; }); return [X / n, Y / n]; }
+    return [X / (3 * A), Y / (3 * A)];
+  }
   // a shape card / still shape: pts fitted into a px × px square
   function shapeSVG(s, px, o) {
     o = o || {};
@@ -430,6 +450,18 @@
         var V = C[i], pa = C[(i - 1 + C.length) % C.length], pb = C[(i + 1) % C.length], u = sub(pa, V), v = sub(pb, V);
         if (perp(u, v)) out += rightMark(V, u, v, 7, 'ss-ra');
       }
+    }
+    if (o.split && !s.round) {
+      var cuts = Array.isArray(o.split[0]) && Array.isArray(o.split[0][0]) ? o.split : [o.split];
+      cuts.forEach(function (c) { var a = P(c[0]), b = P(c[1]); if (!a || !b) return; a = T(a); b = T(b); out += '<line class="ss-split" x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) + '" style="stroke:#254761;stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round"/>'; });
+    }
+    if (o.center != null && o.center !== '') {
+      [].concat(o.center).forEach(function (c) {
+        if (c == null || c === '') return;
+        var txt = typeof c === 'object' ? c.text : c, at = typeof c === 'object' && c.at ? T(P(c.at)) : s.round ? [ox + w * k / 2, oy + h * k / 2] : T(centroid(pts));
+        if (txt == null || txt === '') return;
+        out += '<text class="ss-lab ss-clab" text-anchor="middle" x="' + f1(at[0]) + '" y="' + f1(at[1] + 4) + '" style="font-size:11px">' + esc(txt) + '</text>';
+      });
     }
     if (o.labels && !s.round) {
       var turn = 0, n = Q.length; for (var j = 0; j < n; j++) turn += cross(Q[j], Q[(j + 1) % n]);
@@ -897,11 +929,84 @@
       for (k in src) o[k] = src[k];
       if (Array.isArray(pts)) o.pts = pts;
       var px = o.px || (o.labels ? 170 : 120), alt = o.alt || (o.round ? 'A curved shape' : o.open ? 'A figure that is not closed' : 'A shape');
-      return '<figure class="ss-fig" role="img" aria-label="' + esc(alt) + '">' + shapeSVG({ pts: o.pts || [], open: !!o.open, round: !!o.round }, px, { labels: o.labels, marks: o.marks, grid: o.grid, fit: true }) + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
-    }
+      return '<figure class="ss-fig" role="img" aria-label="' + esc(alt) + '">' + shapeSVG({ pts: o.pts || [], open: !!o.open, round: !!o.round }, px, { labels: o.labels, marks: o.marks, grid: o.grid, fit: true, split: o.split, center: o.centerLabel != null ? o.centerLabel : null }) + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
+    },
+    angle: angleFig,
+    solid: solidFig
   };
+
+  /* an angle: two arms from a vertex (never a measure) */
+  var INKC = '#254761', FILLC = 'rgba(108,155,198,.28)';
+  function angleFig(opts) {
+    var o = opts || {}, right = !!o.right, open = right ? 90 : isNum(+o.open) && o.open != null ? +o.open : 60, rot = +o.rotate || 0;
+    var arms = Array.isArray(o.arms) ? o.arms : [1, 1], la = Math.max(0.2, +arms[0] || 1), lb = Math.max(0.2, +(arms[1] != null ? arms[1] : arms[0]) || 1);
+    var lab = Array.isArray(o.labels) ? { a: o.labels[0], vertex: o.labels[1], b: o.labels[2] } : o.labels || {};
+    var rad = Math.PI / 180, d1 = rot * rad, d2 = (rot + open) * rad, L = 100;
+    var V = [0, 0], A = [Math.cos(d1) * la * L, -Math.sin(d1) * la * L], B = [Math.cos(d2) * lb * L, -Math.sin(d2) * lb * L];
+    // sizes below are in screen px (divided by the scale sc), so marks and letters look the same at any px
+    var xs = [V[0], A[0], B[0]], ys = [V[1], A[1], B[1]], px = o.px || 140, padPx = 24;
+    var rw = Math.max.apply(null, xs) - Math.min.apply(null, xs), rh = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+    var sc = (px - 2 * padPx) / Math.max(rw, rh, 1), pad = padPx / sc;
+    var x0 = Math.min.apply(null, xs) - pad, x1 = Math.max.apply(null, xs) + pad, y0 = Math.min.apply(null, ys) - pad, y1 = Math.max.apply(null, ys) + pad;
+    var W = x1 - x0, H = y1 - y0, sw = 2.8 / sc, gap = 14 / sc;
+    var stroke = 'stroke:' + INKC + ';stroke-width:' + f1(sw) + ';stroke-linecap:round;stroke-linejoin:round;fill:none';
+    var out = '<svg class="ss-svg" viewBox="' + f1(x0) + ' ' + f1(y0) + ' ' + f1(W) + ' ' + f1(H) + '" width="' + Math.round(W * sc) + '" height="' + Math.round(H * sc) + '" aria-hidden="true" focusable="false">';
+    var mk = o.mark === false ? false : right || (!!o.mark && Math.abs(open - 90) < 1e-6);
+    if (o.arc && !mk) { var r = 24 / sc, p1 = [Math.cos(d1) * r, -Math.sin(d1) * r], p2 = [Math.cos(d2) * r, -Math.sin(d2) * r], big = ((open % 360) + 360) % 360 > 180 ? 1 : 0; out += '<path d="M' + f1(p1[0]) + ' ' + f1(p1[1]) + ' A' + f1(r) + ' ' + f1(r) + ' 0 ' + big + ' 0 ' + f1(p2[0]) + ' ' + f1(p2[1]) + '" style="stroke:#1F7A52;stroke-width:' + f1(sw * 0.7) + ';fill:none"/>'; }
+    if (mk) { var q = 15 / sc, u = [Math.cos(d1), -Math.sin(d1)], v = [Math.cos(d2), -Math.sin(d2)]; out += '<polyline points="' + f1(u[0] * q) + ',' + f1(u[1] * q) + ' ' + f1((u[0] + v[0]) * q) + ',' + f1((u[1] + v[1]) * q) + ' ' + f1(v[0] * q) + ',' + f1(v[1] * q) + '" style="stroke:#1F7A52;stroke-width:' + f1(sw * 0.7) + ';fill:rgba(31,122,82,.12)"/>'; }
+    out += '<polyline points="' + f1(A[0]) + ',' + f1(A[1]) + ' 0,0 ' + f1(B[0]) + ',' + f1(B[1]) + '" style="' + stroke + '"/>';
+    if (o.rays) [[A, d1], [B, d2]].forEach(function (e) { var P0 = e[0], dd = e[1], h = 12 / sc, s1 = dd + Math.PI - 0.45, s2 = dd + Math.PI + 0.45; out += '<polyline points="' + f1(P0[0] + Math.cos(s1) * h) + ',' + f1(P0[1] - Math.sin(s1) * h) + ' ' + f1(P0[0]) + ',' + f1(P0[1]) + ' ' + f1(P0[0] + Math.cos(s2) * h) + ',' + f1(P0[1] - Math.sin(s2) * h) + '" style="' + stroke + '"/>'; });
+    if (o.dot) out += '<circle cx="0" cy="0" r="' + f1(sw * 1.4) + '" style="fill:' + INKC + '"/>';
+    var fs = 15 / sc, txt = function (t, x, y) { return t == null || t === '' ? '' : '<text text-anchor="middle" x="' + f1(x) + '" y="' + f1(y + fs * 0.35) + '" style="font:900 ' + f1(fs) + 'px Nunito Sans,system-ui,sans-serif;fill:#1F2A37">' + esc(t) + '</text>'; };
+    var bis = (rot + open / 2) * rad + Math.PI; // the vertex letter sits outside the opening
+    out += txt(lab.vertex, Math.cos(bis) * gap, -Math.sin(bis) * gap);
+    out += txt(lab.a, A[0] + Math.cos(d1) * gap, A[1] - Math.sin(d1) * gap) + txt(lab.b, B[0] + Math.cos(d2) * gap, B[1] - Math.sin(d2) * gap);
+    out += '</svg>';
+    return '<figure class="ss-fig" role="img" aria-label="' + esc(o.alt || (mk ? 'An angle with a right-angle mark' : 'An angle')) + '">' + out + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
+  }
+
+  /* a solid: an oblique line drawing in a 100 × 100 box; dashed back edges */
+  var SOLID = { cube: 'cube', prism: 'prism', 'rectangular prism': 'prism', box: 'prism', cuboid: 'prism', cylinder: 'cylinder', cone: 'cone', sphere: 'sphere', ball: 'sphere',
+    pyramid: 'pyramid', 'square pyramid': 'pyramid', 'triangular prism': 'tprism', tprism: 'tprism' };
+  function solidFig(kind, opts) {
+    if (kind && typeof kind === 'object') { opts = kind; kind = opts.kind; }
+    var o = opts || {}, k = SOLID[String(kind || '').toLowerCase()] || 'cube', px = o.px || 120, hid = o.hidden !== false, fill = o.fill !== false;
+    var E = 'stroke:' + INKC + ';stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;fill:none', D = 'stroke:' + INKC + ';stroke-width:1.6;stroke-dasharray:4 3.5;stroke-linecap:round;fill:none;opacity:.75';
+    function pts(a) { return a.map(function (p) { return p[0] + ',' + p[1]; }).join(' '); }
+    function face(a, shade) { return fill ? '<polygon points="' + pts(a) + '" style="fill:rgba(108,155,198,' + shade + ');stroke:none"/>' : ''; }
+    function seg(a, dashed) { return dashed && !hid ? '' : '<polyline points="' + pts(a) + '" style="' + (dashed ? D : E) + '"/>'; }
+    function shade(d, s) { return fill ? '<path d="' + d + '" style="fill:rgba(108,155,198,' + s + ');stroke:none"/>' : ''; }
+    function boxOf(x, y, w, h, dx, dy) {
+      var f = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], b = f.map(function (p) { return [p[0] + dx, p[1] - dy]; });
+      return face(f, 0.3) + face([f[0], b[0], b[1], f[1]], 0.16) + face([f[1], b[1], b[2], f[2]], 0.42) +
+        seg([b[0], b[3]], true) + seg([b[3], b[2]], true) + seg([f[3], b[3]], true) +
+        seg(f.concat([f[0]])) + seg([f[0], b[0], b[1], f[1]]) + seg([b[1], b[2], f[2]]);
+    }
+    var g = '';
+    if (k === 'cube') g = boxOf(16, 36, 48, 48, 20, 20);
+    else if (k === 'prism') g = boxOf(8, 44, 62, 38, 22, 20);
+    else if (k === 'tprism') {
+      var f = [[10, 82], [52, 82], [31, 46]], b = f.map(function (p) { return [p[0] + 36, p[1] - 22]; });
+      g = face(f, 0.3) + face([f[1], b[1], b[2], f[2]], 0.42) + seg([f[0], b[0]], true) + seg([b[0], b[1]], true) + seg([b[0], b[2]], true) +
+        seg(f.concat([f[0]])) + seg([f[2], b[2], b[1], f[1]]);
+    } else if (k === 'pyramid') {
+      var q = [[12, 80], [64, 80], [88, 62], [36, 62]], t = [50, 10];
+      g = face([q[0], q[1], t], 0.3) + face([q[1], q[2], t], 0.42) + seg([q[2], q[3], q[0]], true) + seg([q[3], t], true) +
+        seg([q[0], q[1], q[2]]) + seg([q[0], t, q[1]]) + seg([q[2], t]);
+    } else if (k === 'cylinder') {
+      g = shade('M22 22 V78 A28 9 0 0 0 78 78 V22 Z', 0.34) + (fill ? '<ellipse cx="50" cy="22" rx="28" ry="9" style="fill:rgba(108,155,198,.16);stroke:none"/>' : '') +
+        '<ellipse cx="50" cy="22" rx="28" ry="9" style="' + E + '"/>' + '<path d="M22 22 V78 M78 22 V78 M22 78 A28 9 0 0 0 78 78" style="' + E + '"/>' + (hid ? '<path d="M22 78 A28 9 0 0 1 78 78" style="' + D + '"/>' : '');
+    } else if (k === 'cone') {
+      g = shade('M50 10 L20 78 A30 9 0 0 0 80 78 Z', 0.32) + '<path d="M20 78 L50 10 L80 78 A30 9 0 0 1 20 78" style="' + E + '"/>' + (hid ? '<path d="M20 78 A30 9 0 0 1 80 78" style="' + D + '"/>' : '');
+    } else if (k === 'sphere') {
+      g = (fill ? '<circle cx="50" cy="50" r="36" style="fill:rgba(108,155,198,.3);stroke:none"/><ellipse cx="38" cy="36" rx="10" ry="7" style="fill:rgba(255,255,255,.55);stroke:none"/>' : '') +
+        '<circle cx="50" cy="50" r="36" style="' + E + '"/><path d="M14 50 A36 10 0 0 0 86 50" style="' + E.replace('2.6', '1.6') + '"/>' + (hid ? '<path d="M14 50 A36 10 0 0 1 86 50" style="' + D + '"/>' : '');
+    }
+    var svg = '<svg class="ss-svg" viewBox="0 0 100 92" width="' + px + '" height="' + Math.round(px * 0.92) + '" aria-hidden="true" focusable="false">' + g + '</svg>';
+    return '<figure class="ss-fig" role="img" aria-label="' + esc(o.alt || 'A solid shape') + '">' + svg + (o.caption ? '<figcaption>' + esc(o.caption) + '</figcaption>' : '') + '</figure>';
+  }
   // added to whatever G23Fig already holds (and again once every script has run)
-  function mergeFig() { var F = window.G23Fig = window.G23Fig || {}; F.geoboard = FIG.geoboard; F.shape = FIG.shape; }
+  function mergeFig() { var F = window.G23Fig = window.G23Fig || {}; F.geoboard = FIG.geoboard; F.shape = FIG.shape; F.angle = FIG.angle; F.solid = FIG.solid; }
   mergeFig();
   if (typeof document !== 'undefined' && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mergeFig);
 })();

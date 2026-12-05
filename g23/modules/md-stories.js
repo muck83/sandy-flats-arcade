@@ -66,7 +66,8 @@
   }
   // a total split into k: the size of each group (sharing) or the number of groups (how many groups) is unknown
   function divide(group, total, k, cap, fig, extra) {
-    return Object.assign({ group: group, dim: 'procedure', claim: claimOf[group], kind: 'dial', ans: total / k, data: { total: total, per: k }, dial: { places: ['t', 'o'] }, fig: fig || null, say: T(cap), detect: detDiv(total, k) }, extra || {});
+    // a hundreds column when multiplying the numbers would pass 99, so the unknown-place answer (total × k) can be entered and seen
+    return Object.assign({ group: group, dim: 'procedure', claim: claimOf[group], kind: 'dial', ans: total / k, data: { total: total, per: k }, dial: { places: total * k > 99 ? ['h', 't', 'o'] : ['t', 'o'] }, fig: fig || null, say: T(cap), detect: detDiv(total, k) }, extra || {});
   }
   function support(item, fig) { item.support = true; item.fig = fig; return item; }
   // a two-step story: first = [g, s] for g × s, then op and c (the second step); after: 'then' (product then ±c), 'from' (c − product), 'plus' (c + product), 'share' (product ÷ c)

@@ -16,7 +16,8 @@
           marks: 1 | 0.5 | 0.25 (line: the number line is marked in wholes, halves or quarters), lo, hi (line: its ends),
           unit: 'inches' (line: words under the number line), axis: 'Number of votes' (bar: words on the scale),
           allow: true (default) | false (nothing can be changed) | [categories (or line values) that can change],
-          labels: { cat: 'shown name' }, icon: 'smile'|'star'|'apple'|'date'|'leaf'|'book'|'ball'|'car'|'bus'|'fish'|'heart'|'square'
+          labels: { cat: 'shown name' } (picture and bar) | 'wholes' (line: number only the whole-number marks; the half
+               and quarter marks keep their ticks, unnumbered; meant for still line plots), icon: 'smile'|'star'|'apple'|'date'|'leaf'|'book'|'ball'|'car'|'bus'|'fish'|'heart'|'square'
                or icons: { cat: icon } (picture), title: 'Favourite fruit',
           horizontal: picture default true (rows), bar default false (columns),
           table: 'tally' | 'number' (picture and bar: a table of data beside the graph) | 'cards' (line: data cards to drag
@@ -128,7 +129,7 @@
   function frac(v) { v = r6(v); var w = Math.floor(v + 1e-9), f = r6(v - w); return (w || !f ? String(w) : '') + (FR[f] != null ? FR[f] : String(f).slice(1)); }
   function fracWords(v) { v = r6(v); var w = Math.floor(v + 1e-9), f = r6(v - w); if (!f) return String(w); return (w ? w + ' and ' : '') + (FRW[f] || String(f)); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function labOf(cfg, c, st) { if (st.type === 'line') return frac(+c); return cfg.labels && cfg.labels[c] != null ? String(cfg.labels[c]) : c; }
+  function labOf(cfg, c, st) { if (st.type === 'line') return frac(+c); return cfg.labels && typeof cfg.labels === 'object' && cfg.labels[c] != null ? String(cfg.labels[c]) : c; }
   function picWords(p) { return fracWords(p) + (p === 1 ? ' picture' : ' pictures'); }
   // where a bar's top is, read against the grid lines (the number itself only when numbers are shown)
   function barWords(v, scale) {
@@ -208,9 +209,11 @@
       return out + '</div>';
     }
     if (st.type === 'bar') {
-      var top = st.max, lines = Math.round(top / st.scale), every = Math.max(1, Math.ceil(lines / 12)), grid = '';
+      // grid lines stop at the last one that fits under max (max need not be a multiple of the scale); the top line is
+      // numbered only when it is far enough above the last numbered line not to overlap it (e.g. no "41" over "40")
+      var top = st.max, lines = Math.floor(top / st.scale + 1e-9), every = Math.max(1, Math.ceil(lines / 12)), grid = '';
       for (var n = 0; n <= lines; n++) {
-        var val = r6(n * st.scale), at = pct(val / top), lab = n % every === 0 || n === lines;
+        var val = r6(n * st.scale), at = pct(val / top), lab = n % every === 0 || (n === lines && n % every >= every * 0.75);
         grid += '<div class="gr-gl' + (n === 0 ? ' gr-base' : '') + '" style="' + (h ? 'left:' : 'bottom:') + at + '">' + (lab ? '<span class="gr-tick">' + val + '</span>' : '') + '</div>';
       }
       out += '<div class="gr-bar ' + (h ? 'gr-h' : 'gr-v') + '" style="--k:' + cats.length + '">' + (cfg.axis ? '<div class="gr-axis">' + esc(cfg.axis) + '</div>' : '');
@@ -231,7 +234,8 @@
     out += '<div class="gr-lp" style="--t:' + cats.length + ';--m:' + st.max + '"><div class="gr-lcols">';
     cats.forEach(function (c, i) { var xs = ''; for (var j = 0; j < st.values[c]; j++) xs += '<span class="gr-x">' + XSVG + '</span>'; out += '<div class="' + cls(i, c) + '" data-i="' + i + '"' + trackAttrs(st, cfg, v, i, c) + '>' + xs + '</div>'; });
     out += '</div><div class="gr-nl"><div class="gr-nlbar"></div>';
-    cats.forEach(function (c) { var x = +c, f = r6(x - Math.floor(x + 1e-9)), kind = f === 0 ? 'w' : f === 0.5 ? 'hf' : 'q'; out += '<div class="gr-nt gr-' + kind + '"><i></i><span>' + frac(x) + '</span></div>'; });
+    var wholes = cfg.labels === 'wholes'; // only the whole numbers are numbered (the other labels keep their space, hidden)
+    cats.forEach(function (c) { var x = +c, f = r6(x - Math.floor(x + 1e-9)), kind = f === 0 ? 'w' : f === 0.5 ? 'hf' : 'q'; out += '<div class="gr-nt gr-' + kind + '"><i></i><span' + (wholes && f !== 0 ? ' style="visibility:hidden"' : '') + '>' + frac(x) + '</span></div>'; });
     out += '</div>' + (cfg.unit ? '<div class="gr-unit">' + esc(cfg.unit) + '</div>' : '') + '</div>';
     return out;
   }

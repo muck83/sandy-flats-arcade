@@ -104,9 +104,12 @@
   }
 
   /* ---------- setting a temperature (the vertical line as a thermometer) ---------- */
+  // the line as a thermometer: numbered every 10 degrees, °C on every number, no step size on the arrow buttons (it
+  // would tell what a mark is worth) and no Done button of its own (the engine's Check is the only confirmation)
+  function TH(c) { var e = 10 / c.step; return Object.assign({ suffix: '°C', stepHint: false, confirm: false }, e % 1 === 0 && c.lo % 10 === 0 ? { labelEvery: e } : {}, c); }
   function setItem(lo, hi, step, v, ctx, support) {
     var L = { up: T('Too low. ~ Each mark is ' + step + ' degrees here.'), down: T('Too high. ~ Count the marks from ' + lo + ' again.') };
-    var it = { group: 'set', dim: 'procedure', claim: 'set-temp', kind: 'tool', tool: 'vline', cfg: { mode: 'place', value: v, lo: lo, hi: hi, step: step, steps: ['place'], showHalf: false, readout: support ? 'live' : 'hidden' },
+    var it = { group: 'set', dim: 'procedure', claim: 'set-temp', kind: 'tool', tool: 'vline', cfg: TH({ mode: 'place', value: v, lo: lo, hi: hi, step: step, steps: ['place'], showHalf: false, readout: support ? 'live' : 'hidden' }),
       check: function (st) { return st.placed === v; }, example: { placed: v },
       detect: function (st) {
         if (!st || st.placed == null) return ['slip'];
@@ -252,13 +255,13 @@
   function microSet() {
     return { group: 'set', dim: 'procedure', support: true, micro: true, microFor: [], screens: [
       { kind: 'talk', fig: { html: th(10, 30, 10, 1, 22) }, say: T('This thermometer counts by 1s. ~ 22 °C is 2 marks above 20: ~ a comfy classroom.') },
-      { kind: 'tool', tool: 'vline', cfg: { mode: 'place', value: 18, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live' }, check: function (st) { return st.placed === 18; }, example: { placed: 18 },
+      { kind: 'tool', tool: 'vline', cfg: TH({ mode: 'place', value: 18, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live' }), check: function (st) { return st.placed === 18; }, example: { placed: 18 },
         diag: function (st) { return st.placed == null ? S('Drag the card onto the thermometer.') : st.placed < 18 ? S('A little higher.') : S('A little lower.'); },
         say: T('Now show 18 °C. ~ Count up from 10.'), done: T('18 °C. ~ 8 marks above 10.') }
     ] };
   }
   function microChange() {
-    return { group: 'change', dim: 'concept', support: true, micro: true, microFor: ['change-as-end', 'op-confusion', 'count-error'], screens: [
+    return { group: 'change', dim: 'concept', support: true, micro: true, microFor: ['change-as-end', 'op-confusion'], screens: [
       { kind: 'talk', fig: { html: box([[thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 21 }), 'Start: 21 °C'], [thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 28 }), 'End: 28 °C']]) },
         say: T('The end temperature is 28 °C. ~ The change is how far the red line moved: ~ from 21 up to 28. ~ That is 7 degrees warmer.') },
       { kind: 'dial', fig: { html: box([[thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 23 }), 'Start: 23 °C'], [thermoSVG({ lo: 20, hi: 30, major: 10, minor: 1, v: 29 }), 'End: 29 °C']]) },
@@ -388,7 +391,7 @@
 
       /* 2. explore: set the classroom temperature on the thermometer */
       { key: 'explore', screens: [
-        { kind: 'tool', tool: 'vline', cfg: { mode: 'place', value: 22, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live' }, example: { placed: 22 },
+        { kind: 'tool', tool: 'vline', cfg: TH({ mode: 'place', value: 22, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live' }), example: { placed: 22 },
           say: T('This thermometer counts by 1s. ~ Drag the card ~ or use the arrows. ~ Show 22 °C: ~ a comfy classroom at AISR.', 'This thermometer counts by ones. ~ Drag the card ~ or use the arrows. ~ Show twenty-two degrees Celsius: ~ a comfy classroom at A-I-S-R.'),
           goal: function (st) { return st.placed === 22; }, goalSay: T('22 °C! ~ 8 marks below 30.') }
       ] },
@@ -398,7 +401,7 @@
         { kind: 'choose', predict: true, fig: { html: th(20, 40, 10, 2, 26) }, say: T('Omar counted 3 marks up from 20. ~ He says it is 23 °C. ~~ What do you think?'),
           choices: ['23 °C', '26 °C', '30 °C'], after: T('Let\'s find what each mark is worth.') },
         { kind: 'talk', fig: { html: th(20, 40, 10, 2, 26) }, say: T('From 20 to 30 there are 5 small steps. ~ 10 split into 5 steps is 2 each. ~ Count by 2s: ~ 22, 24, 26. ~ It is 26 °C, not 23.') },
-        { kind: 'tool', tool: 'vline', cfg: { mode: 'place', value: 34, lo: 20, hi: 40, step: 2, steps: ['place'], showHalf: false, readout: 'live' }, check: function (st) { return st.placed === 34; }, example: { placed: 34 },
+        { kind: 'tool', tool: 'vline', cfg: TH({ mode: 'place', value: 34, lo: 20, hi: 40, step: 2, steps: ['place'], showHalf: false, readout: 'live' }), check: function (st) { return st.placed === 34; }, example: { placed: 34 },
           diag: function (st) { return st.placed == null ? S('Drag the card onto the thermometer.') : st.placed < 34 ? T('Too low. ~ Count by 2s from 20.') : T('Too high. ~ Count back by 2s from 40.'); },
           say: T('These marks count by 2s too. ~ Show 34 °C.'), done: T('34 °C. ~ 3 steps below 40.') },
         { kind: 'choose', ev: 'visual', claim: 'read-temp', say: T('Always, sometimes, or never? ~ Each small mark on a thermometer is 1 degree.'), choices: ['Always', 'Sometimes', 'Never'], ans: 1,

@@ -162,7 +162,38 @@
       hops.forEach(function (d) { var a = Math.min(x, x + d), w = Math.abs(d); arcs.appendChild(el('i', { 'class': 'gl-arc' + (d < 0 ? ' back' : '') + (w >= 10 ? ' big' : ''), style: 'left:' + (a / max * 100) + '%;width:' + (w / max * 100) + '%' }, [el('b', { text: (d > 0 ? '+' : '−') + w })])); x += d; });
       path.textContent = hops.length ? start + ' ' + hops.map(function (d) { return (d > 0 ? '+ ' : '− ') + Math.abs(d); }).join(' ') + ' → ' + v : 'Start at ' + start + '. Jump to add.';
       undo.disabled = locked || !hops.length;
+      labels();
     }
+    // hop labels never overlap: a run of equal hops too narrow for their own labels gets one label ("−10 ×5"); otherwise
+    // each label goes on the first of two heights where it fits beside its neighbours, or is left out (the path line
+    // under the track always lists every hop). Display only: the hops, value and log are not touched.
+    function labels() {
+      var W = track.clientWidth; [].forEach.call(arcs.querySelectorAll('.gl-runlab'), function (r) { r.remove(); });
+      if (!W) return;
+      var arcEls = arcs.querySelectorAll('.gl-arc'), x = start, items = [], i = 0;
+      function est(t) { return t.length * 7 + 6; }
+      while (i < hops.length) {
+        var d = hops[i], j = i; while (j + 1 < hops.length && hops[j + 1] === d) j++;
+        var w = Math.abs(d) / max * W, txt = (d > 0 ? '+' : '−') + Math.abs(d), lo = Math.min(x, x + d * (j - i + 1)) / max * W;
+        for (var k = i; k <= j; k++) { var b = arcEls[k] && arcEls[k].querySelector('b'); if (b) b.className = ''; }
+        if (Math.abs(d) >= 10) {
+          if (j === i || w >= est(txt) + 4) for (k = i; k <= j; k++) items.push({ c: (Math.min(x + d * (k - i), x + d * (k - i + 1)) / max * W) + w / 2, lw: est(txt), b: arcEls[k] && arcEls[k].querySelector('b'), back: d < 0 });
+          else { for (k = i; k <= j; k++) if (arcEls[k]) arcEls[k].querySelector('b').className = 'off'; items.push({ c: lo + w * (j - i + 1) / 2, lw: est(txt + ' ×' + (j - i + 1)), run: txt + ' ×' + (j - i + 1), back: d < 0 }); }
+        }
+        x += d * (j - i + 1); i = j + 1;
+      }
+      // each label takes the lowest free height over its own hop (rectangles in px from the line); the value marker counts as taken
+      var vx = v / max * W, used = [{ l: vx - 26, r: vx + 26, y0: 0, y1: 29 }], H = 14;
+      items.sort(function (p, q) { return p.c - q.c; });
+      items.forEach(function (it) {
+        var l = it.c - it.lw / 2 - 2, r = it.c + it.lw / 2 + 2, ys = it.back ? [30, 44, 58] : [47, 61], y = null;
+        for (var n = 0; n < ys.length && y === null; n++) if (!used.some(function (u) { return l < u.r && r > u.l && ys[n] < u.y1 && ys[n] + H > u.y0; })) y = ys[n];
+        if (y !== null) used.push({ l: l, r: r, y0: y, y1: y + H });
+        if (it.run) { if (y !== null) arcs.appendChild(el('b', { 'class': 'gl-runlab', style: 'left:' + (it.c / W * 100) + '%;bottom:' + y + 'px', text: it.run })); }
+        else if (it.b) { it.b.className = y === null ? 'off' : ''; it.b.style.top = 'auto'; it.b.style.bottom = (y || 0) + 'px'; }
+      });
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { labels(); }).observe(track);
     function get() { return { value: v, hops: hops.slice(), log: log.slice(), start: start }; }
     root.appendChild(track); root.appendChild(path); root.appendChild(btns); root.appendChild(el('div', { 'class': 'bt-tools' }, [undo, reset]));
     paint();

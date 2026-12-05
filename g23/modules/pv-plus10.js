@@ -137,7 +137,7 @@
 
   /* ---------- micro-lessons ---------- */
   function microTen() {
-    return { group: 'more10', dim: 'concept', support: true, micro: true, microFor: ['wrong-digit'], screens: [
+    return { group: 'more10', dim: 'concept', support: true, micro: true, microFor: ['wrong-digit', 'count-error'], screens: [
       { kind: 'talk', fig: { bt: bt(237, { chart: true, readout: 'live' }) }, say: Q('Here is 237. ~ 10 more is one more rod. ~ Only the tens digit changes: ~ 237, ~ 247.') },
       { kind: 'build', bt: bt(237, { readout: 'digits', allow: { add: ['t', 'o'], remove: ['t', 'o'], pack: false, unpack: false } }), target: 247, say: Q('Show 10 more than 237.'),
         done: Q('Yes! ~ The tens went from 3 to 4. ~ The ones stayed 7.') }
@@ -175,7 +175,7 @@
     var first = list[1] === '+' ? list[0] + list[2] : list[0] - list[2], ans = list[3] === '+' ? first + list[4] : first - list[4];
     var flip = list[3] === '+' ? first - list[4] : first + list[4];
     return { group: 'twostep', claim: 'apply', kind: 'dial', ans: ans, data: { calc: list }, fig: { html: fig }, say: Q(say),
-      detect: function (v) { return v === first ? ['count-error'] : v === flip ? ['more-less'] : Math.abs(v - ans) === 100 || Math.abs(v - ans) === 90 ? ['nine-stuck'] : ['wrong-digit']; }, reveal: Q('It is ' + ans + '.') };
+      detect: function (v) { return v === first ? ['count-error'] : v === flip ? ['more-less'] : Math.abs(v - ans) === 100 || Math.abs(v - ans) === 90 ? ['nine-stuck'] : Math.abs(v - ans) === 1 ? ['slip'] : ['count-error']; }, reveal: Q('It is ' + ans + '.') };
   }
   function transferBack(say, total, d, fig) {
     var ans = total - d, det = detectPlus(total, -d);

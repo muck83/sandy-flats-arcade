@@ -4,18 +4,18 @@
 <title>Teacher · Grade 2–3 Maths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
-<link rel="stylesheet" href="g23/g23.css?v=20261204d">
-<link rel="stylesheet" href="g23/arrays.css?v=20261205a">
-<link rel="stylesheet" href="g23/bar.css?v=20261205a">
-<link rel="stylesheet" href="g23/shapes.css?v=20261205a">
-<link rel="stylesheet" href="g23/graphs.css?v=20261205a">
-<link rel="stylesheet" href="g23/clock.css?v=20261205a">
-<link rel="stylesheet" href="g23/money.css?v=20261205a">
-<link rel="stylesheet" href="g23/ruler.css?v=20261205a">
-<link rel="stylesheet" href="g23/eqbalance.css?v=20261205a">
-<link rel="stylesheet" href="g23/fractions.css?v=20261205a">
-<link rel="stylesheet" href="g23/vline.css?v=20261205a">
-<link rel="stylesheet" href="g23/teach.css?v=20261205a">
+<link rel="stylesheet" href="g23/g23.css?v=20261205b">
+<link rel="stylesheet" href="g23/arrays.css?v=20261205b">
+<link rel="stylesheet" href="g23/bar.css?v=20261205b">
+<link rel="stylesheet" href="g23/shapes.css?v=20261205b">
+<link rel="stylesheet" href="g23/graphs.css?v=20261205b">
+<link rel="stylesheet" href="g23/clock.css?v=20261205b">
+<link rel="stylesheet" href="g23/money.css?v=20261205b">
+<link rel="stylesheet" href="g23/ruler.css?v=20261205b">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261205b">
+<link rel="stylesheet" href="g23/fractions.css?v=20261205b">
+<link rel="stylesheet" href="g23/vline.css?v=20261205b">
+<link rel="stylesheet" href="g23/teach.css?v=20261205b">
 </head><body class="td">
 <a class="td-skip" href="#main">Skip to content</a>
 <div class="td-shell">
@@ -52,25 +52,25 @@
     </section>
   </main>
 </div>
-<script src="g23/catalog.js?v=20261204d"></script>
-<script src="g23/store.js?v=20261205a"></script>
-<script src="g23/seed.js?v=20261205a"></script>
-<script src="g23/evidence.js?v=20261205a"></script>
-<script src="g23/warmups.js?v=20261204d"></script>
-<script src="g23/base-ten.js?v=20261204d"></script>
-<script src="g23/measure.js?v=20261204d"></script>
-<script src="g23/arrays.js?v=20261205a"></script>
-<script src="g23/bar.js?v=20261205a"></script>
-<script src="g23/shapes.js?v=20261205a"></script>
-<script src="g23/graphs.js?v=20261205a"></script>
-<script src="g23/clock.js?v=20261205a"></script>
-<script src="g23/money.js?v=20261205a"></script>
-<script src="g23/ruler.js?v=20261205a"></script>
-<script src="g23/eqbalance.js?v=20261205a"></script>
-<script src="g23/fractions.js?v=20261205a"></script>
-<script src="g23/vline.js?v=20261205a"></script>
-<script src="g23/engine.js?v=20261204d"></script>
-<script src="g23/replay.js?v=20261205a"></script>
+<script src="g23/catalog.js?v=20261205b"></script>
+<script src="g23/store.js?v=20261205b"></script>
+<script src="g23/seed.js?v=20261205b"></script>
+<script src="g23/evidence.js?v=20261205b"></script>
+<script src="g23/warmups.js?v=20261205b"></script>
+<script src="g23/base-ten.js?v=20261205b"></script>
+<script src="g23/measure.js?v=20261205b"></script>
+<script src="g23/arrays.js?v=20261205b"></script>
+<script src="g23/bar.js?v=20261205b"></script>
+<script src="g23/shapes.js?v=20261205b"></script>
+<script src="g23/graphs.js?v=20261205b"></script>
+<script src="g23/clock.js?v=20261205b"></script>
+<script src="g23/money.js?v=20261205b"></script>
+<script src="g23/ruler.js?v=20261205b"></script>
+<script src="g23/eqbalance.js?v=20261205b"></script>
+<script src="g23/fractions.js?v=20261205b"></script>
+<script src="g23/vline.js?v=20261205b"></script>
+<script src="g23/engine.js?v=20261205b"></script>
+<script src="g23/replay.js?v=20261205b"></script>
 <script>
 /* Curriculum: the skill library and the assign panel. G23Lib.openAssign({ module, cls, sids, mode, minutes, title }) opens
    the panel pre-filled (used by the class matrix, the assessments repair and the recommended actions). */
@@ -85,8 +85,18 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   fetch('curriculum/grade2-3/curriculum-map.json').then(function (r) { return r.json(); }).then(function (d) {
     all = d.modules.map(function (m) { m.strandName = d.strands[m.strand] || ''; return m; });
-    if (!all.some(function (m) { return m.id === 'add-2d'; })) all.unshift({ id: 'add-2d', title: 'Adding two-digit numbers', grade: '2', standards: ['2.NBT.5', '2.NBT.9'], strandName: 'Addition and subtraction', objective: 'Add within 100 using place value and strategies' });
-    (window.G23_BUILT || []).forEach(function (b) { if (!all.some(function (m) { return m.id === b.id; })) all.unshift({ id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand, objective: b.objective || '' }); });
+    // built modules that split a map entry take that entry's place (in the map's order); any other built module goes
+    // after the last skill of its strand, so the library reads in curriculum order
+    var COVERS = { 'as-within100': ['add-2d', 'sub-2d'], 'me-mass-volume': ['mass-volume', 'me-temperature'], 'as-within1000': ['sub-1000'] };
+    function row(b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand, objective: b.objective || '' }; }
+    var out = [];
+    all.forEach(function (m) { var c = COVERS[m.id]; if (c && c.some(function (id) { return built[id]; })) c.forEach(function (id) { if (built[id]) out.push(row(built[id])); }); else out.push(m); });
+    (window.G23_BUILT || []).forEach(function (b) {
+      if (out.some(function (m) { return m.id === b.id; })) return;
+      var at = -1; out.forEach(function (m, i) { if ((m.strandName || '').split(' ')[0] === (b.strand || '').split(' ')[0]) at = i; });
+      out.splice(at + 1, 0, row(b));
+    });
+    all = out;
     paint(); flush();
   }).catch(function () { all = (window.G23_BUILT || []).map(function (b) { return { id: b.id, title: b.title, grade: b.grade, standards: [b.standard], strandName: b.strand }; }); paint(); flush(); });
   // AISR Grade 3 calendar: which skills match this week (and next)
@@ -167,5 +177,5 @@
   document.getElementById('reset').onclick = function () { if (confirm('Reset all demo data (assignments, student work, teacher notes, sign-ins) and reload the simulated classes?')) { S.resetDemo(); S.seed(); location.hash = '#today'; location.reload(); } };
 })();
 </script>
-<script src="g23/dash.js?v=20261205a"></script>
+<script src="g23/dash.js?v=20261205b"></script>
 </body></html>

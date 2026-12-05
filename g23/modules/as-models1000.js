@@ -176,7 +176,7 @@
       'forgot-regroup': { confirm: [0],
         screen: { kind: 'choose', fig: { bt: blocks(3, 7, 13, { chart: true, readout: 'digits' }) }, say: T('Quick question. ~ Can the ones place show 13?'), choices: ['Yes', 'No: trade 10 ones for a ten'], ans: 1 } },
       // no clear pattern yet: does the student know what a trade is? a wrong pick points to regrouping, not a slip
-      'count-error': { confirm: [1, 2], alt: { 2: 'forgot-regroup' },
+      'count-error': { confirm: [1], alt: { 2: 'forgot-regroup' },
         screen: { kind: 'choose', fig: { bt: blocks(3, 7, 13, { chart: true, readout: 'digits' }) }, say: T('Quick question. ~ There are 13 ones. ~ What should we do?'), choices: ['Trade 10 ones for a ten', 'Trade 10 ones for a hundred', 'Nothing'], ans: 0 } },
       'mix-places': { confirm: [1, 2],
         screen: { kind: 'choose', fig: { html: words2('325 + 40') }, say: T('Quick question. ~ In 325 + 40, ~ the 4 means 4…'), choices: ['tens', 'hundreds', 'ones'], ans: 0 } },

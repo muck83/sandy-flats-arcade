@@ -49,7 +49,12 @@
   sec('stillG', 'Groups: still (tool with still: true, set to 4,4,4)', 'No controls.', function () { var g = G23Tools.groups({ mode: 'share', total: 12, plates: 3, still: true }); g.set({ plates: [4, 4, 4] }); return g; });
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
   f.innerHTML = '<h2>Still figures (G23Fig)</h2><p>array(3,4), array(4,6,{mode:"area"}), array(3,6,{cut:4}), groups(3,4), groups(4,3,{leftover:2}), groups(3,4,{plates:true})</p><div class="t-figs">' +
-    G23Fig.array(3, 4) + G23Fig.array(4, 6, { mode: 'area', unit: 'm' }) + G23Fig.array(3, 6, { cut: 4 }) + G23Fig.groups(3, 4) + G23Fig.groups(4, 3, { leftover: 2 }) + G23Fig.groups(3, 4, { plates: true }) + '</div>';
+    G23Fig.array(3, 4) + G23Fig.array(4, 6, { mode: 'area', unit: 'm' }) + G23Fig.array(3, 6, { cut: 4 }) + G23Fig.groups(3, 4) + G23Fig.groups(4, 3, { leftover: 2 }) + G23Fig.groups(3, 4, { plates: true }) + '</div>' +
+    '<h3>Area-model labels (topLabels, leftLabel, inside)</h3><div class="t-figs" id="figs-am">' +
+    G23Fig.array(4, 23, { mode: 'grid', topLabels: [20, 3], leftLabel: 4 }) +
+    G23Fig.array(4, 23, { mode: 'grid', topLabels: [20, 3], leftLabel: 4, inside: [80, 12] }) +
+    G23Fig.array(3, 14, { mode: 'area', unit: 'm', topLabels: [10, 4], inside: ['30 sq m', ''] }) +
+    G23Fig.array(6, 8, { mode: 'area', cut: 5, topLabels: ['5', '?'], leftLabel: '6 cm', inside: ['', '?'] }) + '</div>';
   out.appendChild(f);
 })();
 </script>

@@ -83,12 +83,18 @@ window.EXAMPLES = [
     [['set(example)', function (w) { w.set(E[2].example); }]]);
   sec('units', 'Tens or hundreds?', 'mode benchmarks with no unit: a tens/hundreds choice; readout live.', { value: 682, mode: 'benchmarks', readout: 'live' });
   sec('tie', 'Exactly halfway', '345 given on the line with the flag shown: only the round step; readout live, labels all.', { value: 345, lo: 340, hi: 350, placed: 345, showHalf: true, readout: 'live', labels: 'all' });
+  sec('thermo', 'Thermometer (opt-in options)', 'place only, step 1, labelEvery 5, suffix °C, stepHint false, confirm false: no step size on the buttons and no Done button.',
+    { mode: 'place', value: 18, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live', labelEvery: 5, suffix: '°C', stepHint: false, confirm: false },
+    [['set({placed:18})', function (w) { w.set({ placed: 18 }); }], ['set({}) reset', function (w) { w.set({}); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('thermo2', 'Thermometer counting by 2s (unit given as a string)', "unit: '°C' read as the suffix; step 2, labelEvery 5 (every 10); stepHint false on both the fine and the big buttons (snap 1), readout hidden.",
+    { mode: 'place', value: 34, lo: 20, hi: 40, step: 2, steps: ['place'], showHalf: false, readout: 'hidden', labelEvery: 5, unit: '°C', stepHint: false, confirm: false });
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
   f.innerHTML = '<h2>Still pictures (G23Fig.vline and still: true)</h2><p>No controls and never a rounding.</p><div class="t-figs">' +
     G23Fig.vline({ lo: 340, hi: 350, value: 347 }) + G23Fig.vline({ lo: 300, hi: 400, value: 350, showHalf: true, label: false }) + '</div>';
   out.appendChild(f);
   var st = G23Tools.vline({ still: true, lo: 0, hi: 100, value: 70, placed: 70, labels: 'all' }); W.still = st;
   f.querySelector('.t-figs').appendChild(st.node);
+  f.querySelector('.t-figs').insertAdjacentHTML('beforeend', G23Fig.vline({ lo: 0, hi: 40, step: 2, value: 26, labelEvery: 5, suffix: '°C' }));
 })();
 </script>
 <script>

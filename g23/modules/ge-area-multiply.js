@@ -300,7 +300,7 @@
       { key: 'own', ev: 'independent', adaptive: true, groups: ['multiply', 'missing', 'split', 'composite', 'between'], bank: [
         mulQ(4, 3, 'majlis rug', 0), mulQ(6, 5, 'classroom carpet', 1), mulQ(8, 4, 'garden plot', 2), mulQ(7, 6, 'courtyard', 1), mulQ(9, 3, 'path', 0),
         Object.assign(mulQ(5, 3, 'rug', 2), { support: true, fig: { html: rectFig(5, 3, { grid: true }) }, say: Q('Let\'s look at the squares. ~ 3 rows of 5. ~ What is the area of the 5 m by 3 m rug?') }),
-        { group: 'multiply', dim: 'procedure', support: true, micro: true, microFor: ['adds-sides', 'count-error'], screens: [
+        { group: 'multiply', dim: 'procedure', support: true, micro: true, microFor: ['adds-sides'], screens: [
           { kind: 'talk', fig: { html: rectFig(5, 3, { grid: true }) }, say: Q('A 5 m by 3 m rug has 3 rows of 5 squares. ~ 3 × 5 = ' + 3 * 5 + ', ~ not 5 + 3 = ' + (5 + 3) + '.') },
           scr(mulDial(6, 4, 'Picture the rows. ~ What is the area of a 6 m by 4 m rug?'))
         ] },
@@ -310,7 +310,7 @@
         ] },
         missQ(24, 6, 'carpet'), missQ(35, 5, 'garden'), missQ(42, 7, 'courtyard'), missQ(32, 8, 'date-farm plot'),
         Object.assign(missQ(18, 6, 'rug'), { support: true, fig: { html: box(F({ w: 6, h: 3, poly: rectPts(0, 0, 6, 3), cells: cellsOf(rectPts(0, 0, 6, 1)), labels: ['6 m', '?', '', ''], mat: 'm' })) }, say: Q('Let\'s fill it with rows of 6. ~ How many rows make 18 squares? ~ That is the missing side.') }),
-        { group: 'missing', dim: 'procedure', support: true, micro: true, microFor: ['missing-subtract', 'count-error'], screens: [
+        { group: 'missing', dim: 'procedure', support: true, micro: true, microFor: ['missing-subtract'], screens: [
           { kind: 'talk', fig: { html: rectFig(4, 5, { grid: true, qh: true }) }, say: Q('Area = side × side. ~ 4 × ? = 20. ~ Count by fours: ~ 4, 8, 12, 16, 20. ~ 5 fours, ~ so the side is 5 m.') },
           scr(missQ(24, 4, 'mat'))
         ] },
@@ -322,7 +322,7 @@
         ] },
         compQ(LS.o1, 'courtyard'), compQ(LS.o2, 'garden'), compQ(LS.o3, 'classroom'), compQ(LS.o4, 'majlis'),
         Object.assign(compQ(LS.g1, 'room'), { support: true, fig: { html: lFig(LS.g1, { split: true, grid: true, show: [0, 1, 2, 3, 4, 5] }) }, say: Q('Let\'s use the cut. ~ Find each rectangle, ~ then add. ~ What is the area?') }),
-        { group: 'composite', dim: 'procedure', support: true, micro: true, microFor: ['double-overlap', 'count-error', 'adds-sides'], screens: [
+        { group: 'composite', dim: 'procedure', support: true, micro: true, microFor: ['double-overlap', 'adds-sides'], screens: [
           { kind: 'talk', fig: { html: lFig(sn, { overlap: true, show: [0, 1, 2, 3, 4, 5] }) }, say: Q('These rectangles overlap, ~ so the corner is counted twice. ~ Use one cut, ~ so each square is counted once.') },
           Object.assign(scr(compQ(sn, 'shape')), { fig: { html: lFig(sn, { split: true, show: [0, 1, 2, 3, 4, 5] }) }, say: Q('One cut, two rectangles. ~ What is the area?') })
         ] },
