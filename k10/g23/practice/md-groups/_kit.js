@@ -18,6 +18,9 @@
   function fresh(gen, R, recent) { for (var g = 0; g < 200; g++) { var q = gen(R); if (q && recent.indexOf(q.key) < 0) return q; } return gen(R); }
   function rep(n, k) { var a = []; for (var i = 0; i < k; i++) a.push(n); return a.join(' + '); }
   function seq(n, k) { var a = []; for (var i = 1; i <= k; i++) a.push(i * n); return a; }
+  // short forms for the worked steps (they must fit a phone): 7, 14, 21, …, 63 and 7 + 7 + … + 7 (9 sevens)
+  function seqT(n, k) { var a = seq(n, k); return k <= 5 ? a.join(', ') : a.slice(0, 3).join(', ') + ', …, ' + a[k - 1]; }
+  function repT(n, k) { return k <= 5 ? rep(n, k) : n + ' + ' + n + ' + … + ' + n + ' (' + k + ' times)'; }
   function pl(k, one, many) { return k + ' ' + (k === 1 ? one : many); }
   // the spoken form: signs read aloud, a lone ? read as "what number", ma'amoul said the right way
   function sp(s) { return String(s).replace(/ma'amoul/g, 'ma-MOOL').replace(/×/g, ' times ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ').replace(/(^|\s)\?(?=\s*[.,]?\s*$)/g, '$1what number?').replace(/(^|\s)\?/g, '$1what number').replace(/ {2,}/g, ' ').trim(); }
@@ -95,7 +98,7 @@
     return '';
   }
   // the picture after a miss: plates while small, an array (rows = groups) when there are many
-  function groupsPic(g, n) { return g <= 6 && n <= 6 ? function () { return grpEl(g, n); } : function () { return stack([arrEl(g, n), cap(g + ' rows of ' + n + ': a row for each group')]); }; }
+  function groupsPic(g, n) { return g <= 6 && n <= 6 ? function () { return grpEl(g, n); } : function () { return phone() ? arrEl(g, n, { cell: Math.min(22, Math.floor(130 / g)) }) : stack([arrEl(g, n), cap(g + ' rows of ' + n + ': a row for each group')]); }; }
 
   /* ---------- tags and tips ---------- */
   function detectTotal(g, n, v) {
@@ -280,7 +283,7 @@
       }
       q.say = sp(q.text);
       q.fig = lv <= 2 ? figModel(lv, function () { return grpEl(g, n); }) : null;
-      q.explain = { steps: ['There are ' + g + ' groups with ' + n + ' in each.', 'Count by ' + n + 's: ' + seq(n, g).join(', ') + '.', 'So ' + g + ' groups of ' + n + ' is ' + ans + ': ' + g + ' × ' + n + ' = ' + ans + '.'], fig: { node: groupsPic(g, n) } };
+      q.explain = { steps: ['There are ' + g + ' groups with ' + n + ' in each.', 'Count by ' + n + 's: ' + seqT(n, g) + '.', 'So ' + g + ' groups of ' + n + ' is ' + ans + ': ' + g + ' × ' + n + ' = ' + ans + '.'], fig: { node: groupsPic(g, n) } };
       return finish(q, function (v) { return detectTotal(g, n, v); }, totalTips(g, n, lv <= 2 ? box : 'groups'));
     },
     audit: function (q) {
@@ -319,7 +322,7 @@
         };
         q.fig = null;
       }
-      q.explain = { steps: [g + ' groups of ' + n + ': one ' + n + ' for every group, so ' + rep(n, g) + ' = ' + g * n + '.', 'That is the same as ' + g + ' × ' + n + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
+      q.explain = { steps: [g + ' groups of ' + n + ': one ' + n + ' for every group, so ' + repT(n, g) + ' = ' + g * n + '.', 'That is the same as ' + g + ' × ' + n + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
       return finishChoice(q, det, tips);
     },
     audit: function (q) {
@@ -378,7 +381,7 @@
         q.fig = null;
       }
       tips['count-error'] = tips['count-error'] || gn + ' means ' + g + ' groups of ' + n + '. Count by ' + n + 's: ' + seq(n, Math.min(g, 3)).join(', ') + (g > 3 ? ', …' : '') + '.';
-      q.explain = { steps: ['In ' + gn + ', the ' + g + ' tells how many groups.', 'The ' + n + ' tells how many in each group.', 'So ' + gn + ' means ' + g + ' groups of ' + n + ': ' + rep(n, g) + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
+      q.explain = { steps: ['In ' + gn + ', the ' + g + ' tells how many groups.', 'The ' + n + ' tells how many in each group.', 'So ' + gn + ' means ' + g + ' groups of ' + n + ': ' + repT(n, g) + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
       return finishChoice(q, det, tips);
     },
     audit: function (q) {
@@ -410,7 +413,7 @@
       else if (lv === 3) { q.kind = 'array-plain'; q.text = 'How many ' + ctx[0] + ' are in this array?'; q.fig = { model: 'plain', node: function () { return rowArr(r, c); } }; }
       else { q.kind = 'array-columns'; q.text = 'These ' + ctx[0] + ' are ' + ctx[1] + '. Count them by columns. How many ' + ctx[0] + '?'; q.fig = { model: 'plain', node: function () { return rowArr(r, c, { grid: grid }); } }; }
       q.say = sp(q.text);
-      q.explain = { steps: lv === 4 ? ['Each column has ' + r + '. There are ' + c + ' columns.', 'Count by ' + r + 's: ' + seq(r, c).join(', ') + '.', 'So there are ' + q.ans + ': ' + c + ' × ' + r + ' = ' + q.ans + '.'] : ['Each row has ' + c + '. There are ' + r + ' rows.', 'Count by ' + c + 's: ' + seq(c, r).join(', ') + '.', 'So there are ' + q.ans + ': ' + r + ' × ' + c + ' = ' + q.ans + '.'], fig: { node: function () { return rowArr(r, c, { rowLab: true }); } } };
+      q.explain = { steps: lv === 4 ? ['Each column has ' + r + '. There are ' + c + ' columns.', 'Count by ' + r + 's: ' + seqT(r, c) + '.', 'So there are ' + q.ans + ': ' + c + ' × ' + r + ' = ' + q.ans + '.'] : ['Each row has ' + c + '. There are ' + r + ' rows.', 'Count by ' + c + 's: ' + seqT(c, r) + '.', 'So there are ' + q.ans + ': ' + r + ' × ' + c + ' = ' + q.ans + '.'], fig: { node: function () { return rowArr(r, c, { rowLab: true }); } } };
       return lv === 4 ? finish(q, function (v) { return detectTotal(c, r, v); }, totalTips(c, r, 'columns')) : finish(q, function (v) { return detectTotal(r, c, v); }, totalTips(r, c, 'rows'));
     },
     audit: function (q) {
@@ -580,7 +583,7 @@
         q.fig = null;
       }
       tips['count-error'] = tips['count-error'] || 'Rows or columns, it is the same counters: ' + r + ' rows of ' + c + ' or ' + c + ' columns of ' + r + ', ' + t + ' in all.';
-      q.explain = { steps: ['By rows: ' + rep(c, Math.min(r, 4)) + (r > 4 ? ' + …' : '') + ' = ' + t + '.', 'By columns: ' + rep(r, Math.min(c, 4)) + (c > 4 ? ' + …' : '') + ' = ' + t + '.', 'Same counters, so ' + r + ' × ' + c + ' = ' + c + ' × ' + r + ' = ' + t + '.'], fig: { node: function () { return rowArr(r, c, { key: true }); } } };
+      q.explain = { steps: ['By rows: ' + repT(c, r) + ' = ' + t + '.', 'By columns: ' + repT(r, c) + ' = ' + t + '.', 'Same counters, so ' + r + ' × ' + c + ' = ' + c + ' × ' + r + ' = ' + t + '.'], fig: { node: function () { return rowArr(r, c, { key: true }); } } };
       return finishChoice(q, det, tips);
     },
     audit: function (q) {
@@ -614,7 +617,7 @@
         if (lv === 3) { q.text = 'A ' + thing[0] + ' has ' + r + ' rows. The top row has ' + c + ' ' + thing[1] + '. ' + thing[2] + ' How many ' + thing[1] + ' were there at the start?'; q.fig = null; }
         else { q.text = 'A ' + thing[0] + '. ' + thing[2] + ' How many ' + thing[1] + ' were there at the start?'; q.fig = lv === 1 ? { model: 'shown', node: function () { return barEl(r, c, true); } } : { model: 'reveal', reveal: true, node: function () { var box = document.createElement('div'), b = document.createElement('button'), pic = barEl(r, c, false); box.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%'; b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = '👀 Show me the missing ' + thing[1]; b.onclick = function () { box.replaceChild(barEl(r, c, true), pic); b.remove(); }; box.appendChild(pic); box.appendChild(b); return box; } }; }
         q.say = sp(q.text.replace(/ka’ak/g, 'kaak'));
-        q.explain = { steps: ['The top row shows ' + c + ' in each row. The side shows ' + r + ' rows.', 'Count by ' + c + 's: ' + seq(c, r).join(', ') + '.', 'So the whole had ' + q.ans + ': ' + r + ' × ' + c + ' = ' + q.ans + '.'], fig: { node: function () { return barEl(r, c, false, true); } } };
+        q.explain = { steps: ['The top row shows ' + c + ' in each row. The side shows ' + r + ' rows.', 'Count by ' + c + 's: ' + seqT(c, r) + '.', 'So the whole had ' + q.ans + ': ' + r + ' × ' + c + ' = ' + q.ans + '.'], fig: { node: function () { return barEl(r, c, false, true); } } };
         var seen = r + c - 1;
         return finish(q, function (v) { if (v === seen) return 'counts-all'; if (v === r + c) return 'times-as-plus'; if (Math.abs(v - q.ans) <= 2) return 'counts-all'; if (Math.abs(v - q.ans) === c || Math.abs(v - q.ans) === r) return 'slip'; return 'count-error'; }, {
           'counts-all': lv === 3 ? 'The rows are all full at the start. Count by ' + c + 's, one count for each of the ' + r + ' rows.' : 'Count the whole ' + thing[0] + ', not just what is left: ' + r + ' full rows of ' + c + '. Count by ' + c + 's.',
@@ -632,7 +635,7 @@
       for (var i = 0; i < r; i++) uneven.push(c + (i === 0 ? 1 : i === r - 1 ? -1 : 0));
       var det = choiceQ(q, [{ t: r + ' rows of ' + c, ok: true }, { t: near[0] + ' rows of ' + near[1], tag: 'count-error' }, { t: r + ' rows: ' + uneven.join(', '), tag: 'unequal-groups' }], R);
       q.fig = null;
-      q.explain = { steps: [r + ' rows of ' + c + ' is ' + seq(c, r).join(', ') + ': ' + n + ' children.', near[0] + ' rows of ' + near[1] + ' needs ' + near[0] * near[1] + ' children, not ' + n + '.', 'Rows of ' + uneven.join(', ') + ' are not equal rows.'], fig: { node: function () { return rowArr(r, c); } } };
+      q.explain = { steps: [r + ' rows of ' + c + ' is ' + seqT(c, r) + ': ' + n + ' children.', near[0] + ' rows of ' + near[1] + ' needs ' + near[0] * near[1] + ' children, not ' + n + '.', 'Rows of ' + uneven.join(', ') + ' are not equal rows.'], fig: { node: function () { return rowArr(r, c); } } };
       return finishChoice(q, det, {
         'count-error': near[0] + ' rows of ' + near[1] + ' needs ' + near[0] * near[1] + ' children. Count by ' + near[1] + 's to check. We have ' + n + '.',
         'unequal-groups': 'That uses ' + n + ' children, but the rows are not equal: ' + uneven.join(', ') + '. Every row needs the same number.'
