@@ -2,3 +2,6 @@ __pycache__/
 
 # stray screenshots from test runs
 /*.png
+
+# Kokoro model and voice for g23/tools/narrate.py (downloaded, not committed)
+/g23/tools/kokoro/
