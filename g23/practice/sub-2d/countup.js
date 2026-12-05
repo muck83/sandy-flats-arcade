@@ -16,7 +16,7 @@
       if (kind === 'within') a = ones(b) === 0 ? 0 : R() < 0.3 ? tens(b) * 10 + 10 : tens(b) * 10 + ri(ones(b) + 1, 9, R);
       else if (kind === 'across') a = b + ri(2, 9, R);
       else a = b + ri(10, 15, R);
-      if (!a || a > 99 || a - b < 1) continue;
+      if (!a || a > 99 || a - b < 2) continue;
       var crossed = tens(a) > tens(b) && ones(a) > 0;
       if (kind === 'within' && crossed) continue;
       if (kind === 'across' && (!crossed || ones(b) === 0)) continue;

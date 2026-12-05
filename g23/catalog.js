@@ -66,5 +66,17 @@ window.G23_PRACTICE = [
   { id: 'sub2d-truefalse', module: 'sub-2d', file: 'truefalse', order: 10, title: 'True or false?', blurb: '60 − 25 = 50 − 15', grade: '2', icon: '⚖️', ixl: 'G2 Q', claims: ['check'], tags: [] },
   { id: 'sub2d-missing', module: 'sub-2d', file: 'missing', order: 11, title: 'Missing numbers', blurb: '52 − ? = 25', grade: '2', icon: '❓', ixl: 'G2 P', claims: ['apply'], tags: [] },
   { id: 'sub2d-stories', module: 'sub-2d', file: 'stories', order: 12, title: 'Story problems', blurb: 'Take away, compare, how many more', grade: '2', icon: '📖', ixl: 'G2 P', claims: ['apply'], tags: ['op-confusion'] },
-  { id: 'sub-2d', module: 'sub-2d', file: 'mixed', order: 13, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 O, G2 P', claims: ['nobreak', 'break', 'zero', 'line', 'check', 'apply'], tags: [] }];
+  { id: 'sub-2d', module: 'sub-2d', file: 'mixed', order: 13, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 O, G2 P', claims: ['nobreak', 'break', 'zero', 'line', 'check', 'apply'], tags: [] },
+  { id: 'add2d-tens', module: 'add-2d', file: 'tens', order: 1, title: 'Add tens', blurb: '40 + 30, 46 + 20', grade: '2', icon: '🔟', ixl: 'G2 M', claims: ['add-noregroup'], tags: [] },
+  { id: 'add2d-ones', module: 'add-2d', file: 'ones', order: 2, title: 'Count on ones', blurb: '42 + 5, 47 + 6', grade: '2', icon: '➡️', ixl: 'G2 M', claims: ['strategy'], tags: [] },
+  { id: 'add2d-noregroup', module: 'add-2d', file: 'noregroup', order: 3, title: 'Add tens and ones', blurb: '43 + 25', grade: '2', icon: '➕', ixl: 'G2 N', claims: ['add-noregroup'], tags: [] },
+  { id: 'add2d-regroup', module: 'add-2d', file: 'regroup', order: 4, title: 'Make a new ten', blurb: '47 + 35', grade: '2', icon: '🔁', ixl: 'G2 N', claims: ['add-regroup'], tags: ['forgot-regroup', 'concat-ones'] },
+  { id: 'add2d-maketen', module: 'add-2d', file: 'maketen', order: 5, title: 'Make a ten first', blurb: '38 + 7 = 38 + 2 + 5', grade: '2', icon: '🔟', ixl: 'G2 M', claims: ['strategy', 'explain'], tags: [] },
+  { id: 'add2d-line', module: 'add-2d', file: 'line', order: 6, title: 'Number line jumps', blurb: 'Read and choose the jumps', grade: '2', icon: '📏', ixl: 'G2 M', claims: ['strategy'], tags: [] },
+  { id: 'add2d-near', module: 'add-2d', file: 'near', order: 7, title: 'Add 9, 19 or 29', blurb: '46 + 19: add 20, take 1 back', grade: '2', icon: '🔄', ixl: 'G2 M', claims: ['strategy'], tags: [] },
+  { id: 'add2d-three', module: 'add-2d', file: 'three', order: 8, title: 'Add three numbers', blurb: '23 + 15 + 7', grade: '2', icon: '3️⃣', ixl: 'G2 N', claims: ['add-regroup'], tags: [] },
+  { id: 'add2d-missing', module: 'add-2d', file: 'missing', order: 9, title: 'Missing numbers', blurb: '35 + ? = 62', grade: '2', icon: '❓', ixl: 'G2 N', claims: ['apply'], tags: [] },
+  { id: 'add2d-truefalse', module: 'add-2d', file: 'truefalse', order: 10, title: 'True or false?', blurb: '35 + 27 = 30 + 32', grade: '2', icon: '⚖️', ixl: 'G2 Q', claims: ['explain'], tags: [] },
+  { id: 'add2d-stories', module: 'add-2d', file: 'stories', order: 11, title: 'Story problems', blurb: 'Put together, add to, how many more', grade: '2', icon: '📖', ixl: 'G2 N', claims: ['apply'], tags: ['op-confusion'] },
+  { id: 'add-2d', module: 'add-2d', file: 'mixed', order: 12, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 M, G2 N', claims: ['add-noregroup', 'add-regroup', 'strategy', 'apply'], tags: [] }];
 window.G23_PV = '20261205f';
