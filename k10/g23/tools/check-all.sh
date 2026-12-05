@@ -15,6 +15,7 @@ for f in g23/modules/*.js; do
 done
 echo "lessons checked: $n"
 lim 900 node g23/tools/validate-practice.js "" 200 > /tmp/g23-practice.txt 2>&1; tail -1 /tmp/g23-practice.txt; grep -q "PRACTICE CHECK OK" /tmp/g23-practice.txt || { grep FAIL /tmp/g23-practice.txt | head -20; fail=1; }
+lim 60 node g23/tools/validate-review.js | tail -1 | tee /tmp/g23-review.txt; grep -q "REVIEW CHECK OK" /tmp/g23-review.txt || fail=1
 if [ "$1" = "walk" ]; then
   out=${TMPDIR:-/tmp}/g23-walks; mkdir -p "$out"
   # module and a student in that grade's demo class (sids in g23/store.js)

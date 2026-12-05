@@ -18,6 +18,12 @@
   - equations (`g10-rat-eq`, rateq): LCD solver with a pinned excluded-values banner, intersection graph, rate bars.
 - **Separation:** the platform lives in `k10/`, apart from the Grade 8 arcade and warm-ups. Old `g23*.html` links at the repository root redirect here.
 - **Teacher dashboard:** a practice grid per module, demo classes DEMO2 to DEMO10, and help on request ("Show me a picture").
+- **Spaced review in Practice to 100** (`g23/review.js`), from the Grade 8 warm-up's design:
+  - a skill joins review at 70; it comes back after 1, 3, 7, 14 and 30 days, and a miss brings it back tomorrow;
+  - a daily quick review of up to 2 questions (`g23-practice.html?review=1`), shown on the home card and skill lists;
+  - credit for prerequisites;
+  - the stuck rule: 8 answers without a new high under 70 offers the weakest earlier skill and puts ⚠ on the teacher grid.
+  - Tested by `g23/tools/validate-review.js`.
 - **Double-click guard,** so a double-click can't answer the next question.
 - **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
@@ -25,11 +31,7 @@
 - Nothing is being built. The open pull request carries the rational functions modules, the move into `k10/`, the double-click guard and these docs. It waits for the teacher's OK to merge.
 
 ## Backlog, in order
-1. **Spaced review in Practice to 100,** borrowing the Grade 8 warm-up's design (see the root `CLAUDE.md`):
-   - Add a daily "quick review" of up to 2 questions from skills already at 70 or more, on gaps of 1, 3, 7, 14 and 30 days. A miss brings the skill back the next day.
-   - Count a right answer as review for the skills it builds on (prerequisites from `G23_BUILT.after` and the practice `claims`).
-   - Stuck rule: after 8 tries with the score not rising, offer the weakest prerequisite skill and flag it on the teacher grid.
-   - All of this changes `g23/practice.js`, `g23/store.js` and `g23/dash.js`, so the lead does it, not a helper.
+1. **The rest of the warm-up's ideas** (spaced review is done): check assumed skills (one question confirms a prerequisite the first time it comes up); a growth view per strand; looking back at earlier notes; stretch problems right after 100.
 2. **Lesson ↔ practice links:** the four decisions in `curriculum/grade2-3/PRACTICE-LINKS.md` are waiting on the teacher. My suggestions:
    - practice counts as *retained* evidence only;
    - practice can be assigned with a target score;

@@ -12,7 +12,10 @@
    100. One try per question; a wrong answer shows the worked steps and a tip read from the answer, then a new question.
    Whiteboard (g23/whiteboard.js): a worked example on similar numbers, drawn step by step. It opens by itself after two
    wrong answers in a row (once per run of misses) and from "Show me an example" on any question; watching costs nothing.
-   The score is kept per student and skill (G23Store.practice), with counts, time, whiteboard views and the last 40 questions. */
+   The score is kept per student and skill (G23Store.practice), with counts, time, whiteboard views and the last 40 questions.
+   Spaced review (g23/review.js): ?review=1 runs today's quick review (up to 2 due skills; answers move only the review
+   schedule); every practice answer may join a skill to review, credit an overdue prerequisite, or offer an earlier skill
+   when the student is stuck. */
 (function () {
   var S = window.G23Store, P = window.G23Practice = window.G23Practice || {};
   function el(tag, a, kids) {
@@ -38,11 +41,27 @@
   P.run = function (app) {
     var q0 = new URLSearchParams(location.search), me = S.me();
     if (!me) { location.href = 'g23.html'; return; }
+    if (q0.get('review')) return reviewPage(app, me);
     if (q0.get('mod') && !q0.get('s')) return listPage(app, q0.get('mod'), me);
     var id = q0.get('s') || 'sub-2d', meta = P.list().filter(function (x) { return x.id === id; })[0];
     if (!meta) { app.appendChild(el('p', { text: 'That practice skill is not ready yet.' })); return; }
     P.load(['g23/practice/' + meta.module + '/_kit.js', 'g23/practice/' + meta.module + '/' + meta.file + '.js'], function () { runSkill(app, id, me); });
   };
+  // spaced review (g23/review.js): this student's practice skills for their grade, and the ones due today
+  function myIds(me) { var c = S.cls(me.cls) || {}; return P.list().filter(function (x) { return !c.grade || !x.grade || x.grade === c.grade; }).map(function (x) { return x.id; }); }
+  function getter(me) { return function (sid) { return S.practice(me.sid, sid); }; }
+  P.dueToday = function (me) { return window.G23Review ? G23Review.today(myIds(me), getter(me), Date.now()) : []; };
+  function reviewBanner(me) {
+    var due = P.dueToday(me); if (!due.length) return null;
+    return el('a', { 'class': 'pr-review', href: 'g23-practice.html?review=1' }, [el('b', { text: '🔁 Quick review' }), el('span', { text: due.length + (due.length === 1 ? ' question' : ' questions') + ' on skills you learned earlier. Keeps them fresh.' }), el('span', { 'class': 'pr-review-go', text: 'Start ➜' })]);
+  }
+  function reviewPage(app, me) {
+    var due = P.dueToday(me);
+    if (!due.length) { app.appendChild(el('section', { 'class': 'g23-card pr-done' }, [el('div', { 'class': 'pr-medal', text: '✅' }), el('h2', { text: 'Nothing to review today' }), el('p', { text: 'Skills you have learned come back for a quick check after 1, 3, 7, 14 and 30 days.' }), el('a', { 'class': 'g23-go', href: 'g23.html', text: 'Back to my work' })])); return; }
+    var files = [], seen = {};
+    due.forEach(function (sid) { var m = P.list().filter(function (x) { return x.id === sid; })[0]; if (!m) return; var kit = 'g23/practice/' + m.module + '/_kit.js'; if (!seen[kit]) { seen[kit] = 1; files.push(kit); } files.push('g23/practice/' + m.module + '/' + m.file + '.js'); });
+    P.load(files, function () { runSkill(app, due[0], me, { queue: due.slice() }); });
+  }
   // the module's skills, with this student's score on each
   function listPage(app, mod, me) {
     var items = P.list(mod), info = (window.G23_BUILT || []).filter(function (b) { return b.id === mod; })[0] || { title: mod, icon: '🎯' };
@@ -53,24 +72,28 @@
       var r = S.practice(me.sid, x.id), sc = r ? r.score : 0;
       list.appendChild(el('li', {}, [el('a', { 'class': 'pr-item' + (sc >= 100 ? ' done' : r ? ' going' : ''), href: 'g23-practice.html?s=' + x.id }, [
         el('span', { 'class': 'pr-inum', text: String(i + 1) }),
-        el('span', { 'class': 'pr-iname' }, [el('b', { text: x.title }), x.blurb ? el('small', { text: x.blurb }) : null]),
+        el('span', { 'class': 'pr-iname' }, [el('b', { text: x.title + (r && r.rv && r.rv.due <= Date.now() ? ' 🔁' : '') }), x.blurb ? el('small', { text: x.blurb }) : null]),
         el('span', { 'class': 'pr-iscore' }, [el('span', { 'class': 'pr-ibar' }, [el('i', { style: 'width:' + sc + '%' })]), el('b', { text: sc >= 100 ? '🏅 100' : r ? String(sc) : '–' })])])]));
     });
+    var rb = reviewBanner(me); if (rb) app.appendChild(rb);
     app.appendChild(el('section', { 'class': 'g23-card pr-listcard' }, [el('p', { 'class': 'pr-listhint', text: 'Pick a skill. Answer questions to grow your score to 100.' }), list]));
   }
-  function runSkill(app, id, me) {
+  function runSkill(app, id, me, opts) {
+    opts = opts || {}; var queue = opts.queue || null, reviewing = !!queue, revTotal = queue ? queue.length : 0, revDone = 0, revRight = 0, pendingStuck = null;
     var K = P.skills[id];
     if (!K) { app.appendChild(el('p', { text: 'That practice skill is not ready yet.' })); return; }
-    var rec = S.practice(me.sid, id) || { score: 0, best: 0, answered: 0, right: 0, ms: 0, tags: {}, recent: [], started: Date.now() };
+    function load(sid) { return S.practice(me.sid, sid) || { score: 0, best: 0, answered: 0, right: 0, ms: 0, tags: {}, recent: [], started: Date.now() }; }
+    var rec = load(id);
     var R = Math.random, cur = null, shownAt = 0, sessionStart = Date.now(), sessionQ = 0, screenId = 0;
-    document.title = 'Practice: ' + K.title;
+    document.title = reviewing ? 'Quick review' : 'Practice: ' + K.title;
     if (+K.grade >= 6) document.body.classList.add('g23-older');
 
     // header
     var scoreNum = el('b', { 'class': 'pr-num' }), fill = el('i', { 'class': 'pr-fill' }), stats = el('small', { 'class': 'pr-stats' });
     var sndBtn = el('button', { type: 'button', 'class': 'g23-tool', 'aria-label': 'Sound on or off', text: muted ? '🔇' : '🔊', onclick: function () { muted = !muted; try { localStorage.setItem('g23.mute', muted ? '1' : '0'); } catch (e) { } this.textContent = muted ? '🔇' : '🔊'; if (muted && window.speechSynthesis) speechSynthesis.cancel(); } });
     app.appendChild(el('header', { 'class': 'pr-head' }, [
-      el('div', { 'class': 'pr-title' }, [el('a', { href: 'g23-practice.html?mod=' + K.module, 'class': 'g23-link', text: '← All ' + ((window.G23_BUILT || []).filter(function (b) { return b.id === K.module; })[0] || { title: 'skills' }).title.toLowerCase() + ' skills' }), el('h1', { text: (K.icon || '🎯') + ' ' + K.title }), el('span', { 'class': 'pr-kicker', text: me.pic + ' ' + me.name + ' · Practice to 100' })]),
+      reviewing ? el('div', { 'class': 'pr-title' }, [el('a', { href: 'g23.html', 'class': 'g23-link', text: '← My work' }), el('h1', { text: '🔁 Quick review' }), el('span', { 'class': 'pr-kicker', text: me.pic + ' ' + me.name + ' · skills you learned earlier' })])
+      : el('div', { 'class': 'pr-title' }, [el('a', { href: 'g23-practice.html?mod=' + K.module, 'class': 'g23-link', text: '← All ' + ((window.G23_BUILT || []).filter(function (b) { return b.id === K.module; })[0] || { title: 'skills' }).title.toLowerCase() + ' skills' }), el('h1', { text: (K.icon || '🎯') + ' ' + K.title }), el('span', { 'class': 'pr-kicker', text: me.pic + ' ' + me.name + ' · Practice to 100' })]),
       sndBtn]));
     var meter = el('section', { 'class': 'pr-meter', 'aria-label': 'Practice score' }, [
       el('div', { 'class': 'pr-scorebox' }, [el('span', { text: 'Score' }), scoreNum]),
@@ -81,7 +104,9 @@
     var drawnAt = 0;
     ['click', 'pointerup', 'dblclick'].forEach(function (ev) { card.addEventListener(ev, function (e) { if (Date.now() - drawnAt < 700 && (e.type === 'dblclick' || e.detail > 1)) { e.stopPropagation(); e.preventDefault(); } }, true); });
 
+    if (reviewing) meter.classList.add('pr-revmeter');
     function paintMeter(bump) {
+      if (reviewing) { scoreNum.textContent = Math.min(revDone + 1, revTotal) + '/' + revTotal; fill.style.width = (100 * revDone / revTotal) + '%'; stats.textContent = (K.title || '') + ' · review answers never change your scores'; return; }
       scoreNum.textContent = rec.score; fill.style.width = rec.score + '%';
       meter.classList.toggle('gold', rec.score >= 90);
       var mins = Math.round((Date.now() - sessionStart) / 60000);
@@ -99,11 +124,36 @@
 
     // two wrong answers in a row: the whiteboard opens by itself before the next question (once per run of misses)
     function next() {
+      if (reviewing) {
+        if (!queue.length) return reviewDone();
+        id = queue.shift(); K = P.skills[id]; rec = load(id);
+        if (!K) return next();
+        cur = K.make(G23Review.reviewScore(rec), R, rec.recent.slice(0, 12).map(function (r) { return r.key; }));
+        shownAt = Date.now(); cur.boarded = false; return render();
+      }
+      if (pendingStuck) return stuckOffer();
       if (rec.score >= 100) return finished();
       cur = K.make(rec.score, R, rec.recent.slice(0, 12).map(function (r) { return r.key; }));
       shownAt = Date.now(); cur.boarded = false;
       if (K.board && (rec.wrongRun || 0) >= 2 && !rec.boardedRun) { rec.boardedRun = true; save(); return openBoard(true); }
       render();
+    }
+    // stuck: 8 answers without a new high under 70 (g23/review.js) offers an earlier skill once
+    function stuckOffer() {
+      var off = pendingStuck; pendingStuck = null; var m = P.list().filter(function (x) { return x.id === off; })[0];
+      if (!m) return next();
+      screenId++; drawnAt = Date.now(); card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
+      card.appendChild(el('div', { 'class': 'pr-stuck' }, [el('h2', { text: 'This one is tricky right now' }), el('p', { text: 'A few questions on an earlier skill often help: ' + m.title + '. Then come back here.' }),
+        el('div', { 'class': 'g23-nextrow' }, [el('a', { 'class': 'g23-go', href: 'g23-practice.html?s=' + m.id, text: 'Try ' + m.title + ' ➜' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Keep going here', onclick: next })])]));
+      speak('This one is tricky right now. A few questions on ' + m.title + ' often help.');
+    }
+    function reviewDone() {
+      card.innerHTML = ''; revDone = revTotal; paintMeter();
+      var dueNow = P.dueToday(me);
+      card.appendChild(el('div', { 'class': 'pr-done' }, [el('div', { 'class': 'pr-medal', text: revRight === revTotal ? '🌟' : '✅' }), el('h2', { text: 'Review done' }),
+        el('p', { text: revRight + ' of ' + revTotal + ' right. ' + (revRight === revTotal ? 'These skills will come back later, after a longer gap.' : 'The ones you missed come back tomorrow.') }),
+        el('div', { 'class': 'g23-nextrow' }, [el('a', { 'class': 'g23-go', href: 'g23.html', text: 'Back to my work' }), dueNow.length ? el('a', { 'class': 'g23-link', href: 'g23-practice.html?review=1', text: 'Review more' }) : null])]));
+      speak('Review done.');
     }
     function openBoard(auto) {
       screenId++; drawnAt = Date.now(); var B = K.board(cur, R); cur.boarded = true; rec.boards = (rec.boards || 0) + 1; save();
@@ -144,14 +194,24 @@
       right.appendChild(d.node); right.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk])); right.appendChild(fb);
       chk.onclick = function () {
         var v = d.get(); if (v === null) return;
-        var ok = cur.check(v), tag = ok ? null : cur.detect(v), before = rec.score;
+        var ok = cur.check(v), tag = ok ? null : cur.detect(v), before = rec.score, now = Date.now();
         chk.disabled = true; d.lock(); if (wbBtn) wbBtn.disabled = true; if (bt) bt.lock && bt.lock(); if (line) line.lock();
+        if (reviewing) { // review answers move the review schedule only, never the score
+          G23Review.reviewed(rec, ok, now); G23Review.markReviewedToday(rec, now); if (tag) rec.tags[tag] = (rec.tags[tag] || 0) + 1;
+          rec.recent.unshift({ key: cur.key, kind: cur.kind, level: cur.level, v: v, ans: cur.ans, ok: ok, tag: tag, review: true, at: now, from: before, to: before });
+          rec.recent = rec.recent.slice(0, 40); save(); revDone++; if (ok) revRight++; paintMeter();
+          if (ok) { fb.className = 'g23-fb yes'; fb.textContent = 'Yes! Still remembered.'; speak('Yes!'); var tk = ++screenId; setTimeout(function () { if (tk === screenId) next(); }, 1100); }
+          else explain(v, tag, before);
+          return;
+        }
         rec.score = P.score(rec.score, ok); rec.best = Math.max(rec.best, rec.score); rec.answered++; sessionQ++; if (ok) rec.right++;
         var ms = Date.now() - shownAt; rec.ms += Math.min(ms, 180000);
         if (tag) rec.tags[tag] = (rec.tags[tag] || 0) + 1;
         if (ok) { rec.wrongRun = 0; rec.boardedRun = false; } else rec.wrongRun = (rec.wrongRun || 0) + 1;
         rec.recent.unshift({ key: cur.key, kind: cur.kind, level: cur.level, v: v, ans: cur.ans, ok: ok, tag: tag, tools: used.slice(), board: !!cur.boarded, ms: ms, at: Date.now(), from: before, to: rec.score });
-        rec.recent = rec.recent.slice(0, 40); rec.last = Date.now(); save(); paintMeter(ok ? 'up' : 'down');
+        rec.recent = rec.recent.slice(0, 40); rec.last = Date.now();
+        if (window.G23Review) { var rv = G23Review.afterAnswer(rec, id, ok, now, function (sid) { return S.practice(me.sid, sid); }, function (sid, r) { S.savePractice(me.sid, sid, r); }); if (rv.stuck && rv.stuck.offer) pendingStuck = rv.stuck.offer; }
+        save(); paintMeter(ok ? 'up' : 'down');
         if (ok) {
           fb.className = 'g23-fb yes'; fb.textContent = ['Yes! That’s it.', 'Great work!', 'Correct!', 'Well done!'][rec.answered % 4] + ' +' + (rec.score - before);
           speak('Yes!'); var token = ++screenId; setTimeout(function () { if (token === screenId) next(); }, 1100);
@@ -174,7 +234,7 @@
       right.appendChild(el('ol', { 'class': 'pr-steps' }, q.explain.steps.map(function (s) { return el('li', { text: s }); })));
       var tipText = tag ? q.tip(tag) : '';
       if (tipText) right.appendChild(el('p', { 'class': 'pr-tip', text: '💡 ' + tipText }));
-      right.appendChild(el('p', { 'class': 'pr-lost', text: (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
+      right.appendChild(el('p', { 'class': 'pr-lost', text: reviewing ? 'This skill comes back for review tomorrow. Your score is not changed.' : (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
       var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
       right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
       speak('Not quite. The answer is ' + (q.input === 'choice' ? q.choices[q.ans] : q.ans) + '. ' + (tipText || ''));
