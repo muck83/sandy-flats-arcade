@@ -1,0 +1,118 @@
+/* Rational expressions (g23/ratexpr.js): stacked fractions of factor chips, the excluded-values box, the number twin,
+   the cancel and common-denominator controls. .rx-f (a stacked fraction) is also used on its own in choices, pictures
+   and practice questions. Sized for the lesson's left column; compact on phones so a screen does not scroll. */
+.rx-f{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15;font-variant-numeric:tabular-nums}
+.rx-n,.rx-d{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;padding:2px 6px}
+.rx-n{border-bottom:3px solid currentColor;padding-bottom:4px}
+.rx-d{padding-top:4px}
+.rx-f.rx-sm{font-size:.82em}.rx-f.rx-sm .rx-n{border-bottom-width:2px;padding:0 3px 2px}.rx-f.rx-sm .rx-d{padding:2px 3px 0}
+.g23-choice .rx-f,.rx-inline .rx-f{font-size:1em}
+.g23-choice .rx-f .rx-n{border-bottom-width:2px}
+.rx{position:relative;width:100%;max-width:640px;margin:0 auto;padding:10px;box-sizing:border-box;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:16px;color:var(--ink,#1F2A37);text-align:left;font-family:inherit;-webkit-user-select:none;user-select:none}
+.rx *{box-sizing:border-box}
+.rx[hidden],.rx [hidden]{display:none !important}
+.rx button{font-family:inherit;margin:0;cursor:pointer;color:inherit}
+.rx button:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:2px}
+.rx-area{display:grid;gap:8px;justify-items:center}
+.rx-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:22px;font-weight:800;color:var(--nav,#254761)}
+.rx-f.rx-big .rx-n,.rx-f.rx-big .rx-d{padding:4px 8px;gap:4px;min-height:52px}
+.rx-op,.rx-eq{font-size:28px;font-weight:900;color:var(--nav,#254761);padding:0 2px}
+.rx-res{font-size:22px;font-weight:900;color:#24613F}.rx-f.rx-res{color:#24613F}
+.rx-dot{display:inline-block;width:0}
+/* a factor chip: one bracket, one x or one number */
+.rx-chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:40px;padding:2px 8px;border:2px solid #9DB7CF;border-radius:10px;background:#EEF4FA;font-weight:900;font-size:21px;line-height:1;white-space:nowrap;color:var(--nav,#254761)}
+.rx-chip.rx-num{background:#FFF6DA;border-color:#D9B44A;color:#6B4E07}
+.rx-chip .rx-br{font-weight:700;color:#5D7A96;font-size:1.05em;padding:0 1px}
+.rx-chip .rx-term{padding:4px 1px;border-radius:5px;white-space:pre}
+button.rx-chip:hover:not(:disabled){background:#DDEAF6}
+.rx-chip.rx-sel{background:#FFE7A8;border-color:#C98A00;box-shadow:0 0 0 3px rgba(201,138,0,.25)}
+.rx-chip.rx-added{border-style:dashed}
+.rx-chip.rx-gone{position:relative;opacity:.55;background:#fff;text-decoration:line-through;text-decoration-thickness:3px}
+.rx-p0{border-color:#2E8B57 !important;text-decoration-color:#2E8B57}.rx-p1{border-color:#B3261E !important;text-decoration-color:#B3261E}.rx-p2{border-color:#7B3FA0 !important;text-decoration-color:#7B3FA0}
+.rx-p3{border-color:#C26A00 !important;text-decoration-color:#C26A00}.rx-p4{border-color:#1F6FB2 !important;text-decoration-color:#1F6FB2}.rx-p5{border-color:#6B7A1F !important;text-decoration-color:#6B7A1F}
+.rx-one{font-size:22px;font-weight:900;padding:0 10px}
+/* an expanded polynomial: its terms are tappable (and refused) until it is factored */
+.rx-exp{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;font-weight:900;font-size:21px}
+.rx-exp .rx-term{border:0;background:transparent;padding:0;min-height:44px;font-weight:900;font-size:21px;white-space:pre;color:var(--nav,#254761);border-radius:6px}
+.rx-exp button.rx-term:hover:not(:disabled){background:#F1F4F8}
+/* excluded values: on screen from the first step to the last */
+.rx-excl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:4px 10px;border:2px solid #E5C77A;background:#FFF8E6;border-radius:10px;font-size:16px;color:#5C4306}
+.rx-excl b{font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.rx-ex{font-weight:900;padding:0 4px}.rx-ex.rx-new{background:#FFE08A;border-radius:6px}
+/* the number twin */
+.rx-twin{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:4px 10px;background:#F2F6F3;border:1px solid #D5DDD8;border-radius:10px;font-size:16px;font-weight:700;color:#33424F}
+.rx-tw-lab{font-size:13px;font-weight:800;color:#56606E}
+.rx-ok{color:#24613F;font-weight:900}
+/* controls */
+.rx-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.rx-acts:empty{display:none}
+.rx-act{min-height:44px;padding:4px 12px;border-radius:10px;border:2px solid #C9D3DD;background:#F7FAFC;color:var(--nav,#254761) !important;font-weight:900;font-size:16px}
+.rx-act.rx-flip{border-color:#8FB3D6;background:#EAF2FA}
+.rx-act.rx-undo{border-style:dashed;background:#fff}
+.rx-act:disabled{opacity:.45;cursor:default}
+.rx-note{margin:6px 2px 0;font-size:15px;font-weight:700;color:#3C4754;min-height:1.3em;text-align:center}
+.rx-note.rx-warn{color:#8A3B12}
+.rx-done{border-color:#7FBF9A}
+.rx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* common-denominator builder */
+.rx-mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rx-mcol{display:grid;gap:4px;justify-items:center;text-align:center}
+.rx-mcol small{font-size:12.5px;font-weight:700;color:#56606E}
+.rx-mcol>span{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.rx-mbtn{min-height:44px;min-width:56px;padding:2px 8px;border-radius:10px;border:2px solid #9DB7CF;background:#EEF4FA;font-weight:900;font-size:16px;color:var(--nav,#254761) !important;white-space:nowrap}
+.rx-mult .rx-chip{background:#FDECEC;border-color:#D98A84;color:#8A2A22}
+.rx-lcd{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:800;color:#33424F}
+.rx-lcd b{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#56606E}
+.rx-lf{padding:3px 8px;border:2px dashed #AEB8C2;border-radius:8px;background:#fff;color:#7A8794}
+.rx-lf.rx-lfok{border-style:solid;border-color:#7FBF9A;background:#EDF8F1;color:#24613F}
+.rx-lines{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%}
+.rx-lines li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:2px 8px;border-radius:8px;font-size:18px;font-weight:800;color:#56606E}
+.rx-lines li.rx-cur{background:#EEF4FA;color:var(--ink,#1F2A37)}
+.rx-lines .rx-eq{font-size:20px}
+.rx-why{font-size:13.5px;font-style:italic;font-weight:600;color:#2F5D86}
+/* still pictures (questions, choices, notes) */
+.rx-still{padding:6px;border:0;background:transparent}
+.rx-still .rx-chip{min-height:0;min-width:0;padding:3px 7px}
+.rx-still .rx-exp .rx-term{min-height:0}
+.rx-still .rx-f.rx-big .rx-n,.rx-still .rx-f.rx-big .rx-d{min-height:40px}
+/* module pictures: a big expression, a card of two worked solutions */
+.rx-big1{margin:4px auto;padding:8px 16px;font-size:clamp(22px,3.6vw,30px);font-weight:900;color:var(--nav,#254761);text-align:center;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;max-width:640px}
+.rx-big1 .rx-cap{flex-basis:100%;font-size:15px;font-weight:700;color:#56606E}
+.rx-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:660px;margin:0 auto}
+.rx-cmpcol{background:#fff;border:2px solid #CFE3D6;border-radius:12px;padding:8px 10px}
+.rx-cmpcol>b{display:block;font-size:16px;color:#24613F;margin-bottom:4px}
+.rx-cmpcol ol{margin:0;padding-left:22px;font-size:17px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}
+.rx-cmpcol li{margin:2px 0}
+.rx-cmpbad{border-color:#E9B8B3}.rx-cmpbad>b{color:#8A2A22}
+.rx-cmpx{color:#B3261E;text-decoration:underline wavy #B3261E;text-underline-offset:4px}
+/* practice: the question's expression */
+.rx-q{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;font-size:26px;font-weight:900;color:var(--nav,#254761);padding:6px}
+.rx-q .rx-cap{flex-basis:100%;text-align:center;font-size:15px;font-weight:700;color:#56606E}
+.pr-choices .rx-f{font-size:1.05em}
+/* whiteboard ink (practice whiteboards) */
+.wb-text.rx-wb{font-size:27px}
+.wb-text.rx-wbs{font-size:22px}
+.wb-text.rx-wbw{font-size:18px;fill:#2F5D86;font-style:italic}
+.wb-text.rx-wbx{font-size:20px;fill:#8A5A00}
+.wb-text.rx-wbbad{fill:#B3261E}
+.wb-pen.rx-wbbar{stroke:#22313F;stroke-width:3}
+.wb-pen.rx-wbbox{stroke:#C9A23A;stroke-width:3;fill:#FFF8E6}
+.wb-pen.rx-wbc0{stroke:#2E8B57;stroke-width:4}.wb-pen.rx-wbc1{stroke:#B3261E;stroke-width:4}.wb-pen.rx-wbc2{stroke:#7B3FA0;stroke-width:4}
+.wb-pen.rx-wbring{stroke:#B3261E;stroke-width:3}
+.wb-pen.rx-wbdiv{stroke:#C9CED6;stroke-width:3}
+@media (max-width:520px){
+  .rx{padding:6px}
+  .rx-row{font-size:18px;gap:4px 6px}
+  .rx-chip{font-size:17px;padding:2px 5px;min-width:36px}
+  .rx-exp,.rx-exp .rx-term{font-size:17px}
+  .rx-f.rx-big .rx-n,.rx-f.rx-big .rx-d{padding:3px 4px;min-height:48px}
+  .rx-op,.rx-eq{font-size:22px}
+  .rx-twin,.rx-excl{font-size:14px}
+  .rx-act{font-size:14px;padding:4px 8px}
+  .rx-mbtn{font-size:14px;min-width:48px}
+  .rx-lines li{font-size:15px}
+  .rx-cmpcol ol{font-size:14px;padding-left:18px}.rx-cmpcol{padding:6px}
+  .rx-q{font-size:21px}
+}
+.rx-q.rx-qsm{font-size:20px;padding:2px}
+@media (max-width:520px){.rx-q.rx-qsm{font-size:17px}}

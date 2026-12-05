@@ -202,13 +202,13 @@
       F.va.forEach(function (v) { if (v < X[0] || v > X[1]) return; s += '<line x1="' + n1(px(v)) + '" y1="' + padT + '" x2="' + n1(px(v)) + '" y2="' + (H - padB) + '" stroke="' + COL.h + '" stroke-width="2.2" stroke-dasharray="7 5"/>';
         if (at !== 'none') { var tx = px(v) + (px(v) > W - 110 ? -5 : 5), an = px(v) > W - 110 ? 'end' : 'start'; s += '<text x="' + n1(tx) + '" y="' + (padT + 14) + '" text-anchor="' + an + '" font-size="13" font-weight="800" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">x = ' + esc(num(v)) + '</text>' + (at === 'full' ? '<text x="' + n1(tx) + '" y="' + (padT + 28) + '" text-anchor="' + an + '" font-size="11" font-weight="700" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3">not in domain</text>' : ''); } });
       if (F.ha != null && F.ha >= Y[0] && F.ha <= Y[1]) { s += '<line x1="' + padL + '" y1="' + n1(py(F.ha)) + '" x2="' + (W - padR) + '" y2="' + n1(py(F.ha)) + '" stroke="' + COL.k + '" stroke-width="2.2" stroke-dasharray="7 5"/>';
-        if (at !== 'none') { var hy = py(F.ha) + (py(F.ha) < padT + 30 ? 16 : -6); s += '<text x="' + (W - padR - 3) + '" y="' + n1(hy) + '" text-anchor="end" font-size="13" font-weight="800" fill="' + COL.k + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">y = ' + esc(num(F.ha)) + (at === 'full' ? ': end behaviour' : '') + '</text>'; } }
+        if (at !== 'none') { var yr = F.red(X[1] - (X[1] - X[0]) * 0.03), below = isFinite(yr) && yr > F.ha, hy = py(F.ha) + (below ? 16 : -6); if (hy < padT + 12) hy = py(F.ha) + 16; if (hy > H - padB - 4) hy = py(F.ha) - 6; s += '<text x="' + (W - padR - 3) + '" y="' + n1(hy) + '" text-anchor="end" font-size="13" font-weight="800" fill="' + COL.k + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">y = ' + esc(num(F.ha)) + (at === 'full' ? ': end behaviour' : '') + '</text>'; } }
     }
     // the target graph to match (dashed, grey)
     if (cfg.target) { var T = spec({ f: { type: 'recip', a: cfg.target.a, h: cfg.target.h, k: cfg.target.k } }, {}); s += branches(feat(T), X, Y, px, py, id, COL.target, 4, '8 6'); }
     // the curve, one branch per interval between excluded values; or whole-number dots for a context
     if (cfg.graph !== false && cfg.curve !== false && !cfg.dots) s += branches(F, X, Y, px, py, id, opt.col || COL.curve, 3.4, '');
-    if (cfg.dots) for (var d = Math.max(1, Math.ceil(X[0])); d <= X[1]; d += cfg.dotStep || 1) { var yv = F.ev(d); if (isFinite(yv) && yv >= Y[0] && yv <= Y[1]) s += '<circle cx="' + n1(px(d)) + '" cy="' + n1(py(yv)) + '" r="3.2" fill="' + COL.dot + '"/>'; }
+    if (cfg.dots) for (var d = cfg.dotStep > 1 ? cfg.dotStep : Math.max(1, Math.ceil(X[0])); d <= X[1]; d += cfg.dotStep || 1) { var yv = F.ev(d); if (isFinite(yv) && yv >= Y[0] && yv <= Y[1]) s += '<circle cx="' + n1(px(d)) + '" cy="' + n1(py(yv)) + '" r="3.2" fill="' + COL.dot + '"/>'; }
     // holes: an open circle where the cancelled factor was
     if (cfg.graph !== false && cfg.curve !== false) F.holes.forEach(function (hx, i) { var hy = F.holeY[i]; if (hx < X[0] || hx > X[1] || !isFinite(hy) || hy < Y[0] || hy > Y[1]) return; s += '<circle cx="' + n1(px(hx)) + '" cy="' + n1(py(hy)) + '" r="6" fill="#fff" stroke="' + COL.hole + '" stroke-width="3"/>'; });
     (cfg.marks || []).forEach(function (m) { if (m[0] < X[0] || m[0] > X[1] || m[1] < Y[0] || m[1] > Y[1]) return; s += '<circle cx="' + n1(px(m[0])) + '" cy="' + n1(py(m[1])) + '" r="5" fill="' + (m[3] || COL.a) + '"/>' + (m[2] ? '<text x="' + n1(px(m[0]) + 8) + '" y="' + n1(py(m[1]) - 7) + '" font-size="13" font-weight="800" fill="' + (m[3] || COL.a) + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(m[2]) + '</text>' : ''); });
@@ -250,19 +250,20 @@
     cfg = Object.assign({}, cfg || {});
     var still = !!cfg.still, locked = still, subs = [], log = [], t0 = Date.now(), ex = { views: [], ws: [] };
     function get() { var st = model(cfg, ex); st.log = log.slice(); return st; }
-    var root = el('div', { 'class': 'rg' + (still ? ' rg-still' : ''), role: 'group', 'aria-label': 'Graph of a rational function' });
+    var root = el('div', { 'class': 'rg' + (still ? ' rg-still' : ' rg-live') + ((cfg.sliders || []).length || cfg.rect ? ' rg-sl' : ''), role: 'group', 'aria-label': 'Graph of a rational function' });
     var eqBox = cfg.eq ? el('div', { 'class': 'rg-eq', 'aria-live': 'polite' }) : null, draw = el('div', { 'class': 'rg-draw' }), side = el('div', { 'class': 'rg-side' });
     if (cfg.graph === false) draw.hidden = true;
     root.appendChild(el('div', { 'class': 'rg-main' }, [draw, side]));
     if (eqBox) side.appendChild(eqBox);
     var sliders = {}, tbl = null, vbtns = null, sayP = null, wIn = null, wLab = null;
     if (!still) {
+      var slBox = (cfg.sliders || []).length ? el('div', { 'class': 'rg-sliders' }) : null; if (slBox) side.appendChild(slBox);
       (cfg.sliders || []).forEach(function (p) {
         var list = p === 'a' ? as(cfg) : p === 'h' ? hs(cfg) : ks(cfg), lab = el('b', { 'class': 'rg-sv rg-c-' + p });
         var inp = el('input', { type: 'range', 'class': 'rg-range rg-r-' + p, min: 0, max: list.length - 1, step: 1, 'aria-label': 'Slider for ' + p });
         inp.addEventListener('input', function () { if (locked) return; ex[p] = list[+inp.value]; logIt({ a: p, v: ex[p] }); changed(); });
         sliders[p] = { inp: inp, lab: lab, list: list };
-        side.appendChild(el('label', { 'class': 'rg-slider' }, [el('span', { 'class': 'rg-sname rg-c-' + p, text: p }), inp, lab]));
+        slBox.appendChild(el('label', { 'class': 'rg-slider' }, [el('span', { 'class': 'rg-sname rg-c-' + p, text: p }), inp, lab]));
       });
       if (cfg.rect) {
         var wl = cfg.rect.ws || [1, 2, 3, 4, 6, 12]; wLab = el('b', { 'class': 'rg-sv rg-c-a' });

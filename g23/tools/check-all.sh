@@ -1,0 +1,28 @@
+#!/bin/sh
+# One command to check the whole Grades 2-10 platform.
+#   sh g23/tools/check-all.sh          answers: every lesson (validate.js) and every practice skill (validate-practice.js)
+#   sh g23/tools/check-all.sh walk     also plays every Grade 4-10 module and four Grade 2-3 modules in a browser
+# Exit code is non-zero if anything fails.
+cd "$(dirname "$0")/../.." || exit 1
+fail=0; n=0
+for f in g23/modules/*.js; do
+  m=$(basename "$f" .js); case $m in _*) continue;; esac; n=$((n+1))
+  node g23/tools/validate.js "$m" > /tmp/g23-check.txt 2>&1 || true
+  grep -q "VALIDATION OK" /tmp/g23-check.txt || { echo "LESSON FAIL: $m"; tail -3 /tmp/g23-check.txt; fail=1; }
+done
+echo "lessons checked: $n"
+node g23/tools/validate-practice.js "" 200 | tail -1 || fail=1
+if [ "$1" = "walk" ]; then
+  out=${TMPDIR:-/tmp}/g23-walks; mkdir -p "$out"
+  # module and a student in that grade's demo class (sids in g23/store.js)
+  for pair in "pv-bundle d01" "sub-2d d01" "sub-1000 e01" "fr-compare e01" "g4-frac-equiv g401" "g5-frac-add g501" "g6-ratios g601" "g7-integers g701" "g8-slope g801" "g9-equations g901" "g10-trig g1001"; do
+    set -- $pair; [ -f "g23/modules/$1.js" ] || continue
+    for vp in 1366x768 390x844; do
+      r=$(G23_VP=$vp node g23/tools/serve.js 8799 node g23/tools/walk.js "$1" adaptive "$out/$1-$vp" "$2" 2>&1 | grep -E "STUCK|scrolling screens|errors:" | tr '\n' ' ')
+      echo "$1 $vp: $r"; echo "$r" | grep -qE "STUCK|errors: \[[^]]" && fail=1
+      echo "$r" | grep -qE "scrolling screens \([0-9x]+\): [1-9]" && fail=1
+    done
+  done
+fi
+[ $fail = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
+exit $fail

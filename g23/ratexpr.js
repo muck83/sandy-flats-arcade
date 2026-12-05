@@ -7,8 +7,9 @@
    'cancel' (default): simplify, multiply or divide. Tap a factor on top, then the same factor underneath: the pair
      divides to 1 (struck through in matching colours; when every factor on top has gone, the top reads 1, never 0).
      Opposite factors, (2 − x) and (x − 2), divide to −1 (a −1 chip appears). Two numbers divide by their common factor
-     (6 and 9 become 2 and 3). A TERM is never cancelled: each chip's terms can be tapped, and the tool refuses with a
-     number check ("That is a term, not a factor. Try x = 2: (2 + 3)/(2 + 5) = 5/7, but crossing out x gives 3/5").
+     (6 and 9 become 2 and 3). A TERM is never cancelled: pairing two factors that only share a term ((x + 3) with (x + 5), or
+     (x + 3) with 3) is refused with a number check ("Try x = 2: the expression is 5/7, but crossing out x gives 3/5"),
+     and so is tapping a term of an expanded polynomial.
      Different factors are refused, and a number times a factor (2x + 6 against x + 3) is refused with "factor it first".
      A part given expanded (cfg frac.expand 'n', 'd' or 'nd') shows its polynomial (terms tappable, refused the same
      way) and a Factor button that rewrites it as its chips. With two fractions and op '×', factors cancel across them;
@@ -28,7 +29,8 @@
      excluded-values box; cfg.still: a picture, no controls.
    Moves (codes in get().moves and in an example { moves: [...] }):
      cancel mode: 'f:0n' factor frac 0's top (0d: bottom); 'flip' (÷ only); 'c:0n1:1d0' cancel chip 1 of frac 0's top
-       with chip 0 of frac 1's bottom; 't:0n1:0' tap term 0 of that chip; 't:0n:2' tap term 2 of an expanded top
+       with chip 0 of frac 1's bottom; 't:0n1:0' term 0 of that chip (model only: on screen a chip is
+       always one factor); 't:0n:2' tap term 2 of an expanded top
        (term taps are always refused, with a number check).
      lcd mode: 'm0:x + 1' multiply frac 0 (top and bottom) by the factor x + 1; 'm1:3' multiply frac 1 by 3.
    get() -> cancel: { mode, fracs, op, flipped, excluded: [values], moves, refused, note, check ({ t, right, wrong })
@@ -68,7 +70,7 @@
   function isConst(f) { return !f.a; }
   function twoTerms(f) { return !!(f.a && f.b); }
   // polynomials: coefficient arrays, lowest power first
-  function pOf(f) { return [f.b, f.a]; }
+  function pOf(f) { return f.a ? [f.b, f.a] : [f.b]; }
   function pMul(p, q) { var r = []; for (var i = 0; i < p.length; i++) for (var j = 0; j < q.length; j++) r[i + j] = (r[i + j] || 0) + p[i] * q[j]; return trim(r); }
   function pAdd(p, q, s) { var r = []; for (var i = 0; i < Math.max(p.length, q.length); i++) r[i] = (p[i] || 0) + (s || 1) * (q[i] || 0); return trim(r); }
   function trim(p) { p = p.slice(); while (p.length > 1 && !p[p.length - 1]) p.pop(); for (var i = 0; i < p.length; i++) p[i] = p[i] || 0; return p.length ? p : [0]; }
@@ -81,21 +83,27 @@
   }
   function pTerms(p) { p = trim(p); var out = []; for (var i = p.length - 1; i >= 0; i--) if (p[i]) out.push({ deg: i, c: p[i] }); return out; }
   function prodPoly(fs) { return fs.reduce(function (acc, f) { return pMul(acc, pOf(f)); }, [1]); }
-  function zeroOf(f) { return f.a ? -f.b / f.a : null; }
+  function zeroOf(f) { return f.a ? -f.b / f.a + 0 : null; }
   function fracText(n, d) { if (!d) return 'undefined'; var g = gcd(n, d) || 1; n /= g; d /= g; if (d < 0) { n = -n; d = -d; } return d === 1 ? sx(n) : sx(n) + '/' + d; }
   function numText(v) { if (Number.isInteger(v)) return sx(v); for (var d = 2; d <= 12; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return fracText(Math.round(v * d), d); return String(+v.toFixed(3)); }
   // a factor list written as a product: '2(x + 3)', '(x + 1)(x − 2)', 'x(x + 1)', '−(x + 4)', '1'
   function prodText(k, fs) {
+    fs.forEach(function (f) { if (isConst(f)) k *= f.b; });
     var lins = fs.filter(function (f) { return !isConst(f); }), many = lins.length + (k !== 1 && k !== -1 ? 1 : 0) > 1 || k === -1;
     if (!lins.length) return sx(k);
     var xs = lins.filter(function (f) { return f.a === 1 && !f.b; }), rest = lins.filter(function (f) { return !(f.a === 1 && !f.b); });
     var body = (xs.length ? 'x' + SUP[xs.length > 1 ? xs.length : 0] : '') + rest.map(function (f) { return many || twoTerms(f) && (xs.length || rest.length > 1) ? '(' + linText(f) + ')' : linText(f); }).join('');
     return (k === 1 ? '' : k === -1 ? M : sx(k)) + body;
   }
-  function wrap(s) { return /[ +]/.test(s.replace(/^−/, '')) && !/^[^()]*\([^()]*\)$/.test(s) ? '(' + s + ')' : s; }
-  function testAt(dens, want) {
-    var cands = want != null ? [want] : [2, 3, 4, 5, 1, 6, -1, -2, 7];
-    for (var i = 0; i < cands.length; i++) { var t = cands[i]; if (dens.every(function (f) { return f.a * t + f.b !== 0; })) return t; }
+  // brackets round an expression only when it has a + or − outside any brackets: 'x + 3' → '(x + 3)', 'x(x + 1)' stays
+  function wrap(s) { s = String(s); var d = 0; for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(') d++; else if (ch === ')') d--; else if (!d && (ch === '+' || ch === M) && s[i - 1] === ' ') return '(' + s + ')'; } return s; }
+  // a denominator written after '/' needs brackets for a product too: 2/(3x), 1/(x(x + 1))
+  function wrapDen(d) { return /^−?\d+$/.test(d) || /^x$/.test(d) || /^\([^()]*\)$/.test(wrap(d)) && wrap(d) !== d ? wrap(d) : /^[^()]*$/.test(d) && !/\d.*x|x.*x/.test(d) ? d : '(' + d + ')'; }
+  // the x for the number twin: keeps every denominator nonzero, and (if it can) every numerator factor too
+  function testAt(dens, want, nums) {
+    var cands = want != null ? [want] : [2, 3, 4, 5, 1, 6, -1, -2, 7], nz = function (f) { return f.a * t + f.b !== 0; }, t, i;
+    if (want == null && nums) for (i = 0; i < cands.length; i++) { t = cands[i]; if (dens.every(nz) && nums.every(nz)) return t; }
+    for (i = 0; i < cands.length; i++) { t = cands[i]; if (dens.every(nz)) return t; }
     return want != null ? want : 2;
   }
   function parts(list, id) {
@@ -187,7 +195,7 @@
     if (/^t:/.test(code)) {
       var chk = termCheck(S, code, cfg);
       var msg = 'That is a term, not a factor: it is added, not multiplied, so it cannot be divided out on its own.';
-      if (chk && chk.right) msg += ' Try x = ' + chk.t + ': the expression is ' + chk.right + ', but ' + (chk.how === 'cross out' ? 'crossing out that term' : 'if you ' + chk.how + ', you') + ' gives ' + chk.wrong + '.';
+      if (chk && chk.right) msg += ' Try x = ' + chk.t + ': the expression is ' + chk.right + ', but ' + (chk.how === 'cross out' ? 'crossing out that term gives ' : 'if you ' + chk.how + ' you get ') + chk.wrong + '.';
       return { ok: false, note: msg, check: chk };
     }
     var cm = /^c:(\w+):(\w+)$/.exec(code);
@@ -200,6 +208,16 @@
     var N = A.p === 'n' ? A : B, D = A.p === 'n' ? B : A, how = canPair(N.c, D.c);
     if (!how) {
       var a = N.c, b = D.c;
+      // pairing two different factors that share a TERM is the "cancel the x" error: refuse with a number check
+      var shared = -1, onN = true;
+      if (!isConst(a) && !isConst(b)) a.terms.forEach(function (t, i) { if (shared < 0 && b.terms.some(function (u) { return u.a === t.a && u.b === t.b; })) shared = i; });
+      else if (isConst(b) && !isConst(a)) a.terms.forEach(function (t, i) { if (shared < 0 && !t.a && t.b === b.b) shared = i; });
+      else if (isConst(a) && !isConst(b)) { onN = false; b.terms.forEach(function (t, i) { if (shared < 0 && !t.a && t.b === a.b) shared = i; }); }
+      if (shared >= 0 && a.a * b.b !== a.b * b.a) {
+        var tc = termCheck(S, 't:' + (onN ? a.id : b.id) + ':' + shared, cfg), tt = (onN ? a : b).terms[shared], tw = termText(tt, true);
+        var why = (isConst(a) || isConst(b) ? sx(isConst(a) ? a.b : b.b) + ' matches only a term of ' : wrap(linText(a)) + ' and ' + wrap(linText(b)) + ' share the term ' + tw + ', but a term is not a factor. ') + (isConst(a) || isConst(b) ? wrap(linText(isConst(a) ? b : a)) + ', not a factor of it. ' : '');
+        return { ok: false, note: why + (tc && tc.right ? 'Try x = ' + tc.t + ': the expression is ' + tc.right + ', but ' + (tc.how === 'cross out' ? 'crossing out ' + tw + ' gives ' : 'if you ' + tc.how + ' you get ') + tc.wrong + '. ' : '') + 'Only whole factors divide out.', check: tc };
+      }
       if (!isConst(a) && !isConst(b) && a.a * b.b === a.b * b.a) { var big = Math.abs(a.a) > Math.abs(b.a) ? a : b, k = big.a / (big === a ? b.a : a.a); return { ok: false, note: wrap(linText(big)) + ' is ' + k + ' × ' + wrap(linText(big === a ? b : a)) + '. Take out the number first, so the brackets match.' }; }
       if (isConst(a) !== isConst(b)) { var L = isConst(a) ? b : a, C = isConst(a) ? a : b; if (L.terms && L.terms.some(function (t) { return !t.a && t.b === C.b; })) return { ok: false, note: sx(C.b) + ' is a factor of nothing in ' + wrap(linText(L)) + ': it only matches a term. Terms do not divide out.' }; return { ok: false, note: wrap(linText(L)) + ' and ' + sx(C.b) + ' share no factor.' }; }
       if (isConst(a)) return { ok: false, note: sx(a.b) + ' and ' + sx(b.b) + ' share no factor bigger than 1.' };
@@ -211,6 +229,7 @@
       var g = gcd(N.c.b, D.c.b), nn = N.c.b / g, dd = D.c.b / g;
       if (nn !== 1) N.list.push({ id: N.f + 'n' + N.list.length, a: 0, b: nn, s: sx(nn), terms: [{ a: 0, b: nn }], gone: false, pair: null, added: true, from: pid });
       if (dd !== 1) D.list.push({ id: D.f + 'd' + D.list.length, a: 0, b: dd, s: sx(dd), terms: [{ a: 0, b: dd }], gone: false, pair: null, added: true, from: pid });
+      if (nn === 1 && dd === 1) return { ok: true, note: sx(N.c.b) + ' ÷ ' + sx(D.c.b) + ' = 1.' };
       return { ok: true, note: 'Both are divisible by ' + g + ': ' + sx(N.c.b) + ' ÷ ' + g + ' = ' + sx(nn) + ' and ' + sx(D.c.b) + ' ÷ ' + g + ' = ' + sx(dd) + '.' };
     }
     if (how === 'opp') {
@@ -231,7 +250,7 @@
     var g = gcd(kn, kd) || 1; kn /= g; kd /= g; if (kd < 0) { kn = -kn; kd = -kd; }
     var n = prodText(kn, nf), d = df.length || kd !== 1 ? prodText(kd, df) : null;
     if (d && !df.length && kn === -1 && nf.length) { /* −(x + 1)/2 */ }
-    return { n: n, d: d, text: d ? wrap(n) + '/' + wrap(d) : n, nf: nf, df: df, kn: kn, kd: kd };
+    return { n: n, d: d, text: d ? wrap(n) + '/' + wrapDen(d) : n, nf: nf, df: df, kn: kn, kd: kd };
   }
   function cancelRun(cfg, ex) {
     cfg = cfg || {}; ex = ex || {};
@@ -249,7 +268,8 @@
       tops.forEach(function (a) { bots.forEach(function (b) { if (canPair(a, b)) pairLeft = true; }); });
     }
     var dens = []; S0.fracs.forEach(function (F, i) { F.den.forEach(function (c) { dens.push(c); }); if (S0.op === '÷' && i === 1) F.num.forEach(function (c) { dens.push(c); }); });
-    var at = testAt(dens, cfg.at), v0 = valueAt(S0, at), v1 = valueAt(S, at), res = cancelResult(S);
+    var nums = []; S0.fracs.forEach(function (F) { F.num.forEach(function (c) { nums.push(c); }); F.den.forEach(function (c) { nums.push(c); }); });
+    var at = testAt(dens, cfg.at, nums), v0 = valueAt(S0, at), v1 = valueAt(S, at), res = cancelResult(S);
     return { mode: 'cancel', fracs: S.fracs, op: S.op, flipped: S.flipped, excluded: excludedOf(cfg), moves: moves, refused: refused, note: note, check: check,
       simplified: S.op !== '÷' && !pairLeft, pairs: S.pairs, opposites: S.opp, result: res, at: at, value: [fracText(v0[0], v0[1]), fracText(v1[0], v1[1])], start: S0, peeks: 0, log: [] };
   }
@@ -288,22 +308,24 @@
     (ex.moves || []).forEach(function (code) { var r = lcdMove(Fs, code, LCD); if (!r.ok) { refused++; note = r.note; return; } moves.push(code); note = r.note || null; });
     var same = Fs.every(function (F) { return sameDen(F, LCD); }), lines = [], numer = null, result = null;
     var dens = []; Fs.forEach(function (F) { F.den.forEach(function (c) { dens.push(c); }); });
-    var excl = uniq(dens.map(zeroOf).filter(function (v) { return v != null; })), at = testAt(dens, cfg.at);
+    var excl = uniq(dens.map(zeroOf).filter(function (v) { return v != null; })), nums = []; Fs.forEach(function (F) { F.num.forEach(function (c) { nums.push(c); }); });
+    var at = testAt(dens, cfg.at, nums);
     if (same) {
       var p0 = numPoly(Fs[0]), p1 = numPoly(Fs[1]), t0 = prodText(Fs[0].k, Fs[0].num.concat(Fs[0].mult)), t1 = prodText(Fs[1].k, Fs[1].num.concat(Fs[1].mult));
       numer = pAdd(p0, p1, op === M ? -1 : 1);
-      lines.push({ n: wrapProd(t0) + ' ' + op + ' ' + (op === M ? '(' + t1 + ')' : wrapProd(t1)), d: LCD.text, why: op === M ? 'one fraction; the whole second top is subtracted, so it goes in brackets' : 'one fraction over the common denominator' });
-      lines.push({ n: pText(p0) + ' ' + op + ' ' + (op === M ? '(' + pText(p1) + ')' : pText(p1)), d: LCD.text, why: 'multiply out each top' });
+      var br1 = op === M && pTerms(p1).length > 1;
+      lines.push({ n: t0 + ' ' + op + ' ' + (op === M ? wrap(t1) : t1), d: LCD.text, why: op === M ? 'one fraction; the whole second top is subtracted' : 'one fraction over the common denominator' });
+      var l2 = pText(p0) + ' ' + op + ' ' + (br1 ? '(' + pText(p1) + ')' : pText(p1));
+      if (l2 !== lines[0].n) lines.push({ n: l2, d: LCD.text, why: br1 ? 'multiply out each top; the second stays in brackets' : 'multiply out each top' });
       lines.push({ n: pText(numer), d: LCD.text, why: op === M ? 'subtract every term of the second top, then collect' : 'collect like terms' });
       var share = LCD.order.filter(function (k) { var f = LCD.fs[k]; return Math.abs(pEval(numer, -f.b / f.a)) < 1e-9; });
-      result = { n: pText(numer), d: LCD.text, text: wrap(pText(numer)) + '/' + wrap(LCD.text), shares: share.map(function (k) { return linText(LCD.fs[k]); }) };
+      result = { n: pText(numer), d: LCD.text, text: wrap(pText(numer)) + '/' + wrapDen(LCD.text), shares: share.map(function (k) { return linText(LCD.fs[k]); }) };
     }
     // the number twin: the same sum on numbers at x = at
     var vals = Fs.map(function (F) { return [pEval(prodPoly(F.num), at), pEval(prodPoly(F.den), at)]; }), scaled = Fs.map(function (F) { return [pEval(numPoly(F), at), pEval(prodPoly(F.den.concat(F.mult)), at) * F.k]; });
     var sgn = op === M ? -1 : 1, tot = [vals[0][0] * vals[1][1] + sgn * vals[1][0] * vals[0][1], vals[0][1] * vals[1][1]];
     return { mode: 'lcd', op: op, fracs: Fs, lcd: LCD, same: same, done: same, numer: numer, result: result, lines: lines, excluded: excl, at: at, twin: { vals: vals, scaled: scaled, total: fracText(tot[0], tot[1]) }, moves: moves, refused: refused, note: note, peeks: 0, log: [] };
   }
-  function wrapProd(t) { return t; }
 
   function model(cfg, ex) { return (cfg && cfg.mode === 'lcd' ? lcdRun : cancelRun)(cfg || {}, ex); }
   model.lin = lin; model.linText = linText; model.prodText = prodText; model.pText = pText; model.pMul = pMul; model.pAdd = pAdd; model.pEval = pEval; model.prodPoly = prodPoly;
@@ -312,7 +334,7 @@
   /* ================= drawing (HTML strings, no DOM needed) ================= */
   function rfrac(n, d, cls) { return '<span class="rx-f' + (cls ? ' ' + cls : '') + '"><span class="rx-n">' + n + '</span><span class="rx-d">' + d + '</span></span>'; }
   function chipHTML(c, still, sel, many) {
-    var br = c.terms.length > 1, inner = c.terms.map(function (t, i) { return '<span class="rx-term"' + (still || c.gone ? '' : ' data-t="' + i + '"') + '>' + termText(t, i === 0) + '</span>'; }).join('');
+    var br = c.terms.length > 1, inner = c.terms.map(function (t, i) { return '<span class="rx-term">' + termText(t, i === 0) + '</span>'; }).join('');
     inner = br ? '<span class="rx-br">(</span>' + inner + '<span class="rx-br">)</span>' : inner;
     var cls = 'rx-chip' + (c.gone ? ' rx-gone rx-p' + ((c.pair - 1) % 6) : '') + (c.added ? ' rx-added' : '') + (sel ? ' rx-sel' : '') + (isConst(c) ? ' rx-num' : '');
     if (still || c.gone) return '<span class="' + cls + '">' + inner + '</span>';
@@ -377,7 +399,7 @@
   var T = window.G23Tools = window.G23Tools || {};
   T.ratexpr = function (cfg) {
     cfg = cfg || {};
-    var still = !!cfg.still, locked = still, subs = [], log = [], t0 = Date.now(), moves = (cfg.moves || []).slice(), sel = null, note = '', check = null, lcd = cfg.mode === 'lcd';
+    var still = !!cfg.still, locked = still, subs = [], log = [], t0 = Date.now(), moves = (cfg.moves || []).slice(), sel = null, note = '', warn = false, check = null, lcd = cfg.mode === 'lcd';
     var root = document.createElement('div'); root.className = 'rx' + (still ? ' rx-still' : '') + (lcd ? ' rx-lcdmode' : ''); root.setAttribute('role', still ? 'img' : 'group');
     var area = document.createElement('div'); area.className = 'rx-area'; root.appendChild(area);
     var acts = null, noteN = null, live2 = null;
@@ -392,8 +414,8 @@
     function act(code) {
       if (locked) return;
       var st = model(cfg, { moves: moves.concat([code]) });
-      if (st.moves.length === moves.length + 1) { moves.push(code); note = st.note || ''; check = null; logIt({ a: 'move', m: code }); sel = null; changed(); }
-      else { note = st.note || ''; check = st.check || null; logIt({ a: 'refused', m: code }); sel = null; paint(); subs.forEach(function (f) { f(get()); }); }
+      if (st.moves.length === moves.length + 1) { moves.push(code); note = st.note || ''; warn = false; check = null; logIt({ a: 'move', m: code }); sel = null; changed(); }
+      else { note = st.note || ''; warn = true; check = st.check || null; logIt({ a: 'refused', m: code }); sel = null; paint(); subs.forEach(function (f) { f(get()); }); }
     }
     function changed() { paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
     function paint() {
@@ -406,14 +428,14 @@
         st.fracs.forEach(function (F, i) { ['n', 'd'].forEach(function (p) { if (F.exp[p]) btn('Factor the ' + (p === 'n' ? 'top' : 'bottom') + (st.fracs.length > 1 ? ' of ' + (i ? 'the second' : 'the first') : ''), 'f:' + i + p); }); });
         if (st.op === '÷') btn('Flip the second and multiply', 'flip', 'rx-flip');
       }
-      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'rx-act rx-undo'; b1.textContent = '↶ Undo'; b1.disabled = locked || !moves.length; b1.onclick = function () { if (locked || !moves.length) return; moves.pop(); note = ''; check = null; sel = null; logIt({ a: 'undo' }); changed(); }; acts.appendChild(b1);
+      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'rx-act rx-undo'; b1.textContent = '↶ Undo'; b1.disabled = locked || !moves.length; b1.onclick = function () { if (locked || !moves.length) return; moves.pop(); note = ''; warn = false; check = null; sel = null; logIt({ a: 'undo' }); changed(); }; acts.appendChild(b1);
       acts.hidden = locked;
       var msg = note;
       if (!msg) {
         if (lcd) msg = st.same ? (st.result.shares.length ? 'The top also has the factor ' + st.result.shares.map(wrap).join(', ') + ': it can be simplified further.' : 'One fraction over the LCD. The excluded values stay.') : 'Multiply each fraction, top and bottom, by the factors its denominator is missing.';
         else msg = st.simplified ? 'Simplest form: no factor is shared by the top and the bottom. The excluded values still apply.' : sel ? 'Now tap the same factor on the other side.' : 'Tap a factor on the top, then the same factor on the bottom.';
       }
-      noteN.textContent = msg; noteN.classList.toggle('rx-warn', !!note && !/^(Top and|Both|Factored|Dividing|\(|.*= 1\.)/.test(note));
+      noteN.textContent = msg; noteN.classList.toggle('rx-warn', !!note && warn);
       live2.textContent = describe(st) + ' ' + msg;
       [].forEach.call(area.querySelectorAll('button'), function (b) { b.disabled = locked; });
       root.classList.toggle('rx-done', lcd ? st.same : st.simplified);
@@ -424,7 +446,7 @@
       var t = e.target.closest ? e.target.closest('[data-t],[data-c],[data-m]') : null; if (!t) return;
       if (t.hasAttribute('data-m')) return act(t.getAttribute('data-m'));
       if (t.hasAttribute('data-p')) return act('t:' + t.getAttribute('data-p') + ':' + t.getAttribute('data-t'));
-      if (t.hasAttribute('data-t')) { var chip = t.closest('[data-c]'); if (chip && chip.querySelectorAll('[data-t]').length > 1) return act('t:' + chip.getAttribute('data-c') + ':' + t.getAttribute('data-t')); t = chip; }
+      if (t.hasAttribute('data-t')) t = t.closest('[data-c]');  // inside a chip, the whole chip is the factor
       if (!t || !t.hasAttribute('data-c')) return;
       var id = t.getAttribute('data-c');
       if (!sel) { sel = id; note = ''; paint(); return; }
@@ -434,7 +456,7 @@
     paint();
     return {
       node: root, get: get, onChange: function (f) { subs.push(f); },
-      set: function (s) { s = s || {}; moves = model(cfg, { moves: s.moves || [] }).moves.slice(); note = ''; check = null; sel = null; if (!still) logIt({ a: 'set' }); changed(); },
+      set: function (s) { s = s || {}; moves = model(cfg, { moves: s.moves || [] }).moves.slice(); note = ''; warn = false; check = null; sel = null; if (!still) logIt({ a: 'set' }); changed(); },
       lock: function () { locked = true; paint(); }
     };
   };
