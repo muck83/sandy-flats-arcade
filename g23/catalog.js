@@ -49,5 +49,22 @@ window.G23_BUILT = [
   { id: 'ge-perimeter', after: ['ge-area-multiply', 'me-length'], title: 'Perimeter: the distance around', strand: 'Geometry', grade: '3', standard: '3.MD.8', icon: '🔳', next: 'ge-lines-angles' },
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' }];
-/* Practice to 100 skills (g23-practice.html?s=<id>; generators in g23/practice/<id>.js) */
-window.G23_PRACTICE = [{ id: 'sub-2d', title: 'Subtracting two-digit numbers', grade: '2', icon: '➖' }];
+/* Practice to 100 skills (g23-practice.html?s=<id>; ?mod=<module> lists a module's skills). Each skill's generator is in
+   g23/practice/<module>/<file>.js, after the module kit g23/practice/<module>/_kit.js. Our own skill list: the IXL
+   crosswalk (curriculum/grade2-3/ixl_sections.py) is kept at section level in ixl. claims and tags link a skill to the
+   module's lesson claims and misconception tags (see curriculum/grade2-3/PRACTICE-LINKS.md). */
+window.G23_PRACTICE = [
+  { id: 'sub2d-tens', module: 'sub-2d', file: 'tens', order: 1, title: 'Take away tens', blurb: '90 − 40, 64 − 20', grade: '2', icon: '🔟', ixl: 'G2 O', claims: [], tags: ['tens-as-ones'] },
+  { id: 'sub2d-ones', module: 'sub-2d', file: 'ones', order: 2, title: 'Count back ones', blurb: '47 − 5, 43 − 6', grade: '2', icon: '⬅️', ixl: 'G2 O', claims: ['line'], tags: ['count-start'] },
+  { id: 'sub2d-nobreak', module: 'sub-2d', file: 'nobreak', order: 3, title: 'Subtract tens and ones', blurb: '58 − 23', grade: '2', icon: '➖', ixl: 'G2 P', claims: ['nobreak'], tags: [] },
+  { id: 'sub2d-break', module: 'sub-2d', file: 'break', order: 4, title: 'Break a ten to subtract', blurb: '52 − 27', grade: '2', icon: '✂️', ixl: 'G2 P', claims: ['break'], tags: ['smaller-from-larger', 'no-break'] },
+  { id: 'sub2d-zero', module: 'sub-2d', file: 'zero', order: 5, title: 'Subtract from a tens number', blurb: '70 − 26', grade: '2', icon: '0️⃣', ixl: 'G2 P', claims: ['zero'], tags: ['across-zero'] },
+  { id: 'sub2d-line', module: 'sub-2d', file: 'line', order: 6, title: 'Number line jumps', blurb: 'Read and choose the jumps', grade: '2', icon: '📏', ixl: 'G2 O', claims: ['line'], tags: ['wrong-way'] },
+  { id: 'sub2d-countup', module: 'sub-2d', file: 'countup', order: 7, title: 'Count up to subtract', blurb: '61 − 58', grade: '2', icon: '🔼', ixl: 'G2 O', claims: ['flexible', 'explain'], tags: [] },
+  { id: 'sub2d-comp', module: 'sub-2d', file: 'comp', order: 8, title: 'Take away 9, 19 or 29', blurb: '64 − 29: take 30, give 1 back', grade: '2', icon: '🔄', ixl: 'G2 O', claims: ['flexible'], tags: [] },
+  { id: 'sub2d-check', module: 'sub-2d', file: 'check', order: 9, title: 'Check with addition', blurb: '52 − 27 = 25, because 25 + 27 = 52', grade: '2', icon: '✅', ixl: 'G2 P', claims: ['check'], tags: ['no-check'] },
+  { id: 'sub2d-truefalse', module: 'sub-2d', file: 'truefalse', order: 10, title: 'True or false?', blurb: '60 − 25 = 50 − 15', grade: '2', icon: '⚖️', ixl: 'G2 Q', claims: ['check'], tags: [] },
+  { id: 'sub2d-missing', module: 'sub-2d', file: 'missing', order: 11, title: 'Missing numbers', blurb: '52 − ? = 25', grade: '2', icon: '❓', ixl: 'G2 P', claims: ['apply'], tags: [] },
+  { id: 'sub2d-stories', module: 'sub-2d', file: 'stories', order: 12, title: 'Story problems', blurb: 'Take away, compare, how many more', grade: '2', icon: '📖', ixl: 'G2 P', claims: ['apply'], tags: ['op-confusion'] },
+  { id: 'sub-2d', module: 'sub-2d', file: 'mixed', order: 13, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 O, G2 P', claims: ['nobreak', 'break', 'zero', 'line', 'check', 'apply'], tags: [] }];
+window.G23_PV = '20261205f';

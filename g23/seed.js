@@ -194,9 +194,12 @@
   window.G23SeedPractice = function (S) {
     if (!S.savePractice) return;
     var now = Date.now(), H = 36e5;
-    [['d03', 100, 100, 24, 21, 11, { 'count-start': 2 }, 2], ['d04', 64, 71, 31, 22, 14, { 'smaller-from-larger': 5, 'slip': 2 }, 5],
-     ['d05', 38, 52, 27, 17, 12, { 'no-break': 3, 'count-error': 2 }, 26], ['d06', 92, 92, 22, 19, 9, { 'slip': 2 }, 3]].forEach(function (r) {
-      S.savePractice(r[0], 'sub-2d', { score: r[1], best: r[2], answered: r[3], right: r[4], ms: r[5] * 6e4, tags: r[6], recent: [], boards: r[0] === 'd05' ? 3 : r[0] === 'd04' ? 1 : 0, started: now - 3 * 24 * H, last: now - r[7] * H, sim: true });
+    // [student, skill, score, best, answered, right, minutes, slips, hours ago, whiteboards]
+    [['d03', 'sub-2d', 100, 100, 24, 21, 11, { 'count-start': 2 }, 2, 0], ['d03', 'sub2d-tens', 100, 100, 18, 17, 6, {}, 30, 0], ['d03', 'sub2d-break', 100, 100, 21, 19, 9, {}, 26, 0],
+     ['d04', 'sub-2d', 64, 71, 31, 22, 14, { 'smaller-from-larger': 5, 'slip': 2 }, 5, 1], ['d04', 'sub2d-tens', 100, 100, 19, 17, 7, {}, 28, 0], ['d04', 'sub2d-break', 47, 58, 26, 16, 12, { 'smaller-from-larger': 6 }, 6, 2],
+     ['d05', 'sub-2d', 38, 52, 27, 17, 12, { 'no-break': 3, 'count-error': 2 }, 26, 3], ['d05', 'sub2d-tens', 81, 81, 15, 12, 6, { 'tens-as-ones': 2 }, 27, 1], ['d05', 'sub2d-ones', 33, 40, 20, 12, 9, { 'count-start': 5 }, 25, 2],
+     ['d06', 'sub-2d', 92, 92, 22, 19, 9, { 'slip': 2 }, 3, 0], ['d06', 'sub2d-check', 74, 74, 14, 12, 5, { 'check-wrong-part': 1 }, 4, 0]].forEach(function (r) {
+      S.savePractice(r[0], r[1], { score: r[2], best: r[3], answered: r[4], right: r[5], ms: r[6] * 6e4, tags: r[7], recent: [], boards: r[9], started: now - 3 * 24 * H, last: now - r[8] * H, sim: true });
     });
   };
 })();

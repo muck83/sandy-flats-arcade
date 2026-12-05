@@ -48,9 +48,9 @@
     /* demo data */
     resetDemo: function () { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(NS) === 0 && k !== NS + 'ar' && k !== NS + 'mute') ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); },
     seeded: function () { return !!get('seeded'); },
-    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); put('seeded3', Date.now()); put('seededPr', Date.now()); },
+    seed: function () { if (window.G23Seed) window.G23Seed(S, put); put('seeded', Date.now()); put('seeded3', Date.now()); put('seededPr', 2); },
     /* seed what is missing: a browser seeded before DEMO3 existed gets the Grade 3 demo class added, nothing else changes */
-    ensureSeed: function () { if (!S.seeded()) return S.seed(); if (!get('seeded3') && window.G23SeedDemo3) { window.G23SeedDemo3(S); put('seeded3', Date.now()); } if (!get('seededPr') && window.G23SeedPractice) { window.G23SeedPractice(S); put('seededPr', Date.now()); } },
+    ensureSeed: function () { if (!S.seeded()) return S.seed(); if (!get('seeded3') && window.G23SeedDemo3) { window.G23SeedDemo3(S); put('seeded3', Date.now()); } if (get('seededPr') !== 2 && window.G23SeedPractice) { window.G23SeedPractice(S); put('seededPr', 2); } },
 
     /* ---------- teacher dashboard (additive) ---------- */
     teacher: function () { return 'Demo Teacher'; },

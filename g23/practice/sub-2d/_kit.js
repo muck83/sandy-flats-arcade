@@ -1,8 +1,6 @@
-/* Practice to 100: Subtracting two-digit numbers (sub-2d, Grade 2, 2.NBT.5). Endless questions with fresh numbers.
-   Levels follow the score: no breaking a ten (0-29), breaking a ten (30-59), a zero in the ones and story problems
-   (60-89), then missing numbers and mixed problems in the gold zone (90-100). Every answer is computed from its numbers;
-   g23/tools/validate-practice.js generates thousands per level and re-checks them. Wrong answers are read with the same
-   misconception tags as the sub-2d lesson, so the explanation fits the slip. Our own questions: no IXL wording. */
+/* Shared kit for the sub-2d Practice to 100 skills (g23/practice/sub-2d/*.js): numbers, story contexts, the misconception
+   tags of the sub-2d lesson (so practice slips and lesson evidence speak the same language), tips, worked steps and the
+   whiteboard sketches (sticks and dots, number-line jumps). Exposed as window.G23Sub2d. Our own questions: no IXL wording. */
 (function () {
   function tens(n) { return Math.floor(n / 10); }
   function ones(n) { return n % 10; }
@@ -30,14 +28,6 @@
     function (a, b) { return 'A juice stall had ' + a + ' cups. It used ' + b + ' cups this morning. How many cups does it have now?'; },
     function (a, b) { return 'Lina read ' + a + ' pages of her book. Omar read ' + b + ' pages. How many more pages did Lina read?'; }
   ];
-
-  function kindFor(score, R) {
-    var r = R();
-    if (score < 30) return r < 0.3 ? 'tens' : 'nobreak';
-    if (score < 60) return r < 0.75 ? 'break' : 'nobreak';
-    if (score < 90) return r < 0.35 ? 'zero' : r < 0.65 ? 'story' : 'break';
-    return r < 0.35 ? 'missing' : r < 0.6 ? 'story' : r < 0.8 ? 'zero' : 'break';
-  }
 
   // the misconception a wrong answer points to (same tags as the sub-2d lesson)
   function detect(a, b, v) {
@@ -123,50 +113,23 @@
       ink: [{ t: 'text', x: 300, y: 312, 'text-anchor': 'middle', cls: 'big good', txt: '? = ' + ans }] });
     return steps;
   }
-  // an example like q: the same kind (breaking a ten, a zero, missing number...) with different numbers
-  function board(q, R) {
-    var base = q.kind === 'missing' ? (needsBreak(q.a, q.b) ? 'break' : 'nobreak') : q.base;
-    for (var g = 0; g < 60; g++) { var p = pair(base, R); if (p.a !== q.a || p.b !== q.b) break; }
-    if (q.kind === 'missing') return { title: 'Finding a missing number', steps: lineSketch(p.a, p.b, q.eq[0] === '?' ? 'a' : 'b') };
-    return { title: needsBreak(p.a, p.b) ? 'Breaking a ten to subtract' : 'Taking away tens and ones', steps: sketch(p.a, p.b) };
-  }
 
-  function make(score, R, recent) {
-    for (var g = 0; g < 50; g++) {
-      var kind = kindFor(score, R), base = kind === 'story' || kind === 'missing' ? (score >= 75 && R() < 0.7 ? 'break' : 'nobreak') : kind;
-      var p = pair(base, R), key = p.a + '-' + p.b;
-      if (recent.indexOf(key) >= 0) continue;
-      var q = { key: key, a: p.a, b: p.b, kind: kind, base: base, level: score < 30 ? 1 : score < 60 ? 2 : score < 90 ? 3 : 4 };
-      if (kind === 'missing') {
-        var c = p.a - p.b, which = R() < 0.5 ? 'b' : 'a';
-        q.ans = which === 'b' ? p.b : p.a;
-        q.eq = which === 'b' ? [p.a, '−', '?', '=', c] : ['?', '−', p.b, '=', c];
-        q.text = which === 'b' ? 'What number is missing?' : 'What number is missing?';
-        q.say = which === 'b' ? p.a + ' minus what number equals ' + c + '?' : 'What number minus ' + p.b + ' equals ' + c + '?';
-        q.check = function (v) { return v === q.ans; };
-        q.detect = function () { return null; };
-        q.explain = which === 'b'
-          ? { steps: ['Start at ' + p.a + ' and jump back to ' + c + '.', 'The jumps add up to ' + p.b + ', so ' + p.a + ' − ' + p.b + ' = ' + c + '.'], line: { start: p.a, to: c } }
-          : { steps: ['Undo the subtraction: add ' + p.b + ' back on to ' + c + '.', c + ' + ' + p.b + ' = ' + p.a + ', so ' + p.a + ' − ' + p.b + ' = ' + c + '.'], line: { start: c, to: p.a } };
-      } else {
-        q.ans = p.a - p.b;
-        q.eq = [p.a, '−', p.b, '=', '?'];
-        q.text = kind === 'story' ? STORIES[Math.floor(R() * STORIES.length)](p.a, p.b) : 'What is ' + p.a + ' − ' + p.b + '?';
-        q.say = kind === 'story' ? q.text : 'What is ' + p.a + ' minus ' + p.b + '?';
-        q.check = function (v) { return v === q.ans; };
-        q.detect = function (v) { return detect(q.a, q.b, v); };
-        var tb = tens(p.b) * 10, ob = ones(p.b), mid = p.a - tb;
-        q.explain = { steps: [p.a + ' − ' + tb + ' = ' + mid + '  (take away ' + tens(p.b) + (tens(p.b) === 1 ? ' ten' : ' tens') + ')'].concat(ob ? [mid + ' − ' + ob + ' = ' + q.ans + '  (take away ' + ob + (ob === 1 ? ' one' : ' ones') + ')'] : []).concat(['So ' + p.a + ' − ' + p.b + ' = ' + q.ans + '.']), line: { start: p.a, to: q.ans } };
-      }
-      q.tip = function (tag) { return tip(tag, q.a, q.b); };
-      q.places = q.ans >= 10 ? ['t', 'o'] : ['t', 'o'];
-      q.tools = kind === 'missing' ? ['line'] : ['blocks', 'line'];
-      return q;
-    }
-    return null;
+  // a standard "a − b" question: answer, misconception reading, tip, worked steps and a whiteboard example on similar numbers
+  function subQ(a, b, o) {
+    o = o || {};
+    var q = { key: o.key || a + '-' + b, a: a, b: b, ans: a - b, kind: o.kind || 'sub', base: o.base || (needsBreak(a, b) ? 'break' : 'nobreak'), level: o.level || 1 };
+    q.eq = [a, '−', b, '=', '?'];
+    q.text = o.text || 'What is ' + a + ' − ' + b + '?';
+    q.say = o.say || (o.text || 'What is ' + a + ' minus ' + b + '?');
+    q.check = function (v) { return v === q.ans; };
+    q.detect = function (v) { return detect(a, b, v); };
+    q.tip = function (tag) { return tip(tag, a, b); };
+    var tb = tens(b) * 10, ob = ones(b), mid = a - tb;
+    q.explain = o.explain || { steps: [a + ' − ' + tb + ' = ' + mid + '  (take away ' + tens(b) + (tens(b) === 1 ? ' ten' : ' tens') + ')'].concat(ob ? [mid + ' − ' + ob + ' = ' + q.ans + '  (take away ' + ob + (ob === 1 ? ' one' : ' ones') + ')'] : []).concat(['So ' + a + ' − ' + b + ' = ' + q.ans + '.']), line: { start: a, to: q.ans } };
+    q.places = ['t', 'o']; q.tools = o.tools || ['blocks', 'line'];
+    return q;
   }
-
-  (window.G23Practice = window.G23Practice || {}).skills = window.G23Practice.skills || {};
-  window.G23Practice.skills['sub-2d'] = { id: 'sub-2d', title: 'Subtracting two-digit numbers', grade: '2', icon: '➖', lineMax: 100, jumps: [10, 1], make: make, detect: detect, board: board,
-    levels: ['Take away tens and ones', 'Break a ten', 'Zeros and stories', 'Missing numbers'] };
+  // pick a fresh pair: gen(R) -> {a, b}; tries until the key is not among the recent ones
+  function fresh(gen, R, recent) { for (var g = 0; g < 80; g++) { var p = gen(R); if (p && recent.indexOf(p.a + '-' + p.b) < 0) return p; } return gen(R); }
+  window.G23Sub2d = { tens: tens, ones: ones, ri: ri, needsBreak: needsBreak, pair: pair, STORIES: STORIES, detect: detect, tip: tip, onePos: onePos, sketch: sketch, jumps: jumps, lineSketch: lineSketch, subQ: subQ, fresh: fresh };
 })();
