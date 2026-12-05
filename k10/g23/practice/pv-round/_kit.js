@@ -66,33 +66,35 @@
   }
 
   /* ---------- pictures: the vertical number line, still (built only when shown) ---------- */
-  function lineNode(cfgs) {
+  function lineNode(cfgs, tall) {
     var d = document.createElement('div'), two = cfgs.length > 1, phone = window.innerWidth < 520, h = window.innerHeight;
     d.className = 'rnd-fig'; d.style.cssText = 'display:flex;justify-content:center;align-items:flex-start;gap:12px;width:100%';
     cfgs.forEach(function (c) {
       var w = document.createElement('div'); w.innerHTML = window.G23Fig && G23Fig.vline ? G23Fig.vline(c) : '';
       var v = w.firstElementChild; if (!v) return;
-      var col = v.querySelector('.vl-col'); if (col) col.style.height = (two ? (phone ? 150 : 200) : phone ? 170 : h < 800 ? 230 : 270) + 'px';
+      var col = v.querySelector('.vl-col'); if (col) col.style.height = (two ? (phone ? 150 : 200) : tall ? (phone ? 270 : h < 800 ? 250 : 290) : phone ? 170 : h < 800 ? 230 : 270) + 'px';
       if (two) v.style.width = phone ? '150px' : '180px';
       d.appendChild(v);
     });
     return d;
   }
-  function lineFig(cfgs) { return { model: 'line', cfgs: cfgs, node: function () { return lineNode(cfgs); } }; }
+  function lineFig(cfgs, tall) { return { model: 'line', cfgs: cfgs, node: function () { return lineNode(cfgs, tall); } }; }
   // the model on request: the line sits behind a button (level 2)
-  function revealFig(cfgs) {
+  function revealFig(cfgs, tall) {
     return { model: 'line', cfgs: cfgs, reveal: true, node: function () {
       var box = document.createElement('div'), b = document.createElement('button');
       box.className = 'rnd-reveal'; box.style.cssText = 'width:100%;text-align:center';
       b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = '👀 Show the number line';
-      b.onclick = function () { b.remove(); box.appendChild(lineNode(cfgs)); };
+      b.onclick = function () { b.remove(); box.appendChild(lineNode(cfgs, tall)); };
       box.appendChild(b); return box;
     } };
   }
-  function figFor(lv, cfgs) { return lv === 1 ? lineFig(cfgs) : lv === 2 ? revealFig(cfgs) : null; }
+  function figFor(lv, cfgs, tall) { return lv === 1 ? lineFig(cfgs, tall) : lv === 2 ? revealFig(cfgs, tall) : null; }
   function roundCfg(n, u) { var L = low(n, u); return { lo: L, hi: L + u, value: n, showHalf: true }; }
   function betweenCfg(n, u) { var L = low(n, u), lo = Math.max(0, L - u); return { lo: lo, hi: L + 2 * u, step: u, labelEvery: 1, value: n }; }
   function halfCfg(L, u) { return { lo: L, hi: L + u, value: L, mark: false }; }
+  // the numbers that round to T: from one halfway mark to the other (the worked answer)
+  function zoneCfg(T, u) { return { lo: T - u / 2, hi: T + u / 2, step: u / 10, labelEvery: 5, value: T, mark: false }; }
   function whichCfg(T, u) { return { lo: T - u, hi: T + u, step: u / 10, labelEvery: 5, value: T, mark: false }; }
   // the level rule every family shares: 1 shown, 2 behind a button, 3 and 4 none; the worked answer always has it
   function figAudit(q) {
@@ -382,7 +384,7 @@
         var q = { fam: 'which', kind: 'which-range', form: 'range', lv: lv, u: u, target: T0, most: most, ans: ans, places: dial(T0 + u), key: 'rng-' + u + '-' + T0 + (most ? 'g' : 's') };
         q.text = pick(CTXR, R)(T0, u, most); q.say = sp(q.text);
         c.n = ans; c.A = T0; c.L = low(ans, u); c.H = c.L + u; c.M = c.L + u / 2;
-        q.explain = { steps: ['Numbers from ' + (T0 - u / 2) + ' up to ' + (T0 + u / 2 - 1) + ' round to ' + T0 + '.', most ? (T0 + u / 2) + ' is halfway, and halfway rounds up to ' + (T0 + u) + '.' : (T0 - u / 2 - 1) + ' is below halfway, so it rounds down to ' + (T0 - u) + '.', 'So the ' + (most ? 'greatest' : 'smallest') + ' is ' + ans + '.'], fig: lineFig([whichCfg(T0, u)]) };
+        q.explain = { steps: ['Numbers from ' + (T0 - u / 2) + ' up to ' + (T0 + u / 2 - 1) + ' round to ' + T0 + '.', most ? (T0 + u / 2) + ' is halfway, and halfway rounds up to ' + (T0 + u) + '.' : (T0 - u / 2 - 1) + ' is below halfway, so it rounds down to ' + (T0 - u) + '.', 'So the ' + (most ? 'greatest' : 'smallest') + ' is ' + ans + '.'], fig: lineFig([zoneCfg(T0, u)]) };
         finish(q, function (v) {
           if (most ? v === T0 + u / 2 : v === T0 - u / 2 - 1) return 'halfway';
           if (most ? v === T0 + u - 1 || v === T0 + u : v === T0) return 'truncates';
@@ -401,9 +403,9 @@
       var set = shuffle(whichSet(T0, u, R), R);
       var q2 = { fam: 'which', kind: 'which', form: 'pick', lv: lv, u: u, target: T0, input: 'choice', opts: set, choices: set.map(function (o) { return String(o.v); }), ans: set.map(function (o) { return !!o.ok; }).indexOf(true), key: 'which-' + u + '-' + T0 };
       q2.text = 'Which number rounds to ' + T0 + ', to the nearest ' + UN(u) + '?'; q2.say = sp(q2.text);
-      q2.fig = figFor(lv, [whichCfg(T0, u)]);
+      q2.fig = figFor(lv, [whichCfg(T0, u)], true);
       var right = set[q2.ans].v;
-      q2.explain = { steps: ['Numbers from ' + (T0 - u / 2) + ' up to ' + (T0 + u / 2 - 1) + ' round to ' + T0 + '.'].concat(set.filter(function (o) { return !o.ok; }).map(function (o) { return o.v + ' → ' + rnd(o.v, u) + (o.v === T0 + u / 2 ? ' (halfway rounds up)' : '') + '.'; })).concat([right + ' → ' + T0 + '.']), fig: lineFig([whichCfg(T0, u)]) };
+      q2.explain = { steps: ['Numbers from ' + (T0 - u / 2) + ' up to ' + (T0 + u / 2 - 1) + ' round to ' + T0 + '.'].concat(set.filter(function (o) { return !o.ok; }).map(function (o) { return o.v + ' → ' + rnd(o.v, u) + (o.v === T0 + u / 2 ? ' (halfway rounds up)' : '') + '.'; })).concat([right + ' → ' + T0 + '.']), fig: lineFig([zoneCfg(T0, u)]) };
       var ctxs = set.map(function (o) { var k = ctxOf(o.v, u); return k; });
       q2.check = function (i) { return i === q2.ans; };
       q2.detect = function (i) { return i === q2.ans ? null : set[i] ? set[i].tag : 'slip'; };
