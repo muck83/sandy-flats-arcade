@@ -9,6 +9,9 @@ This folder holds a conceptual maths course for Grades 2 and 3. Teachers can ass
 | `build_map.py` | Builds both files above. It checks that every prerequisite exists, that there are no loops, and that every IXL skill maps to exactly one module. Run `python3 curriculum/grade2-3/build_map.py`. |
 | `ixl_sections.py` | Maps each IXL catalog section and skill (by code only) to a module. |
 | `MANIPULATIVES.md` | **Step 2.** The 14 shared manipulative components and what each must do. |
+| `BUILD-PLAN.md` | How to build the remaining units with several agents: waves by the AISR calendar, the shared components still needed, dependencies and ready-to-use prompts. |
+| `MODULE-BRIEF.md` | The contract every module agent follows, and the checks it must pass (validator, narration, walk tool in all four modes). |
+| `DEMO-GUIDE.md` | A five-minute tour of the working prototype with the dummy class. |
 | `CONTEXT-AISR.md` | How the course is set in our context at the American International School of Riyadh: our learners, language support (including Arabic maths words), local contexts, the money, units and calendar decisions, and a review checklist. |
 
 ## Where we are in the development process

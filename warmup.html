@@ -17,11 +17,11 @@
 <script src="sfa-kit.js"></script>
 <script src="sfa-sync.js?v=20261130b"></script>
 <script src="sfa-account.js"></script>
-<script src="skills/catalog.js?v=20261201a"></script>
+<script src="skills/catalog.js?v=20261204c"></script>
 <script>
 /* the skills, in the order students most often start them; each file registers itself in window.SFA_SKILLS */
 (function () {
-  var V = '20261201b', IDS = ['sp-area-perimeter', 'oa-order-ops', 'ns-compare', 'ns-ratio', 'sp-angle-measure', 'ns-decimals', 'sp-displays', 'oa-patterns',
+  var V = '20261204b', IDS = ['sp-area-perimeter', 'oa-order-ops', 'ns-compare', 'ns-ratio', 'sp-angle-measure', 'ns-decimals', 'sp-displays', 'oa-patterns',
     'ns-gcf-lcm', 'oa-one-step', 'ns-frac-mult', 'g-scale', 'oa-qual-graphs', 'oa-exponents', 'ns-coord',
     'oa-ineq-write', 'oa-slope', 'oa-factor', 'oa-word-problems', 'g-area-polygons', 'g-cross-sections', 'g-angle-facts', 'sp-two-way', 'sp-shape-spread',
     'g-surface-area', 'oa-sci-estimate', 'oa-sci-ops', 'oa-sequences', 'oa-prop-graphs', 'oa-poly-ops', 'ns-approx', 'sp-compare-dist', 'ns-percent-multistep', 'ns-irrational',
@@ -30,11 +30,14 @@
     'g-volume-prisms', 'g-volume-ccs', 'sp-volume-additive', 'ns-int-add', 'ns-frac-add', 'sp-correlation', 'sp-sampling', 'sp-center-spread', 'sp-scatter',
     'oa-ineq-solve', 'oa-equivalent', 'ns-proportional', 'ns-radicals', 'ns-rational-exp', 'g-circles', 'g-pythagorean', 'g-rigid-motions', 'g-solid-problems', 'sp-line-of-fit', 'sp-study-design', 'sp-compound',
     'oa-linear-eq', 'oa-fn-notation', 'oa-linear-fn', 'ns-complex', 'ns-percent', 'ns-unit-rate', 'ns-frac-div', 'ns-int-mult', 'ns-absval', 'g-trig', 'sp-conditional',
-    'oa-systems', 'oa-create-eq', 'oa-model-linear', 'oa-rearrange', 'oa-key-features', 'oa-lin-vs-exp', 'oa-compare-fn', 'oa-transform-fn', 'oa-quadratics', 'g-parallel-perp', 'ns-frac-dec', 'ns-rational-problems'];
+    'oa-systems', 'oa-create-eq', 'oa-model-linear', 'oa-rearrange', 'oa-key-features', 'oa-lin-vs-exp', 'oa-compare-fn', 'oa-transform-fn', 'oa-quadratics', 'g-parallel-perp', 'ns-frac-dec', 'ns-rational-problems',
+    /* Algebra 1 extension skills, past the top of the MAP map (x-plot is their shared graph helper, not a skill) */
+    'x-plot', 'oa-point-slope', 'oa-avg-rate', 'oa-exp-fn', 'oa-sys-ineq',
+    'oa-quad-graph', 'oa-piecewise', 'oa-inverse-fn', 'oa-complete-square'];
   IDS.forEach(function (id) { document.write('<script src="skills/' + id + '.js?v=' + V + '" onerror="void 0"><\/script>'); });
 })();
 </script>
-<script src="warmup-engine.js?v=20261202b"></script>
+<script src="warmup-engine.js?v=20261204a"></script>
 <script>
 /* full screen: a button toggles it (browsers only allow it after a click); Exit saves first (the engine saves on pagehide too) */
 (function () {

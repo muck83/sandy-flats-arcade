@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C9 Graph Builder Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../graphs.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:700px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+  .t-figs{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">C9: graph builder (test page)</h1>
+  <div id="out"></div>
+</div>
+<script src="../graphs.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {}; window.CFG = {}; window.EX = {};
+  function brief(st) { var s = {}; ['type', 'values', 'pics', 'key', 'scale', 'snap', 'max', 'marks', 'xs', 'total', 'matches', 'peeks'].forEach(function (k) { if (st[k] != null) s[k] = st[k]; }); s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, example) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.graph(cfg); W[id] = w; CFG[id] = cfg; EX[id] = example; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    var row = document.createElement('div'); row.className = 't-row';
+    [['set(example)', function () { w.set(example); }], ['lock()', function () { w.lock(); }]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 't-' + x[0].replace(/\W/g, ''); b.textContent = x[0]; b.onclick = function () { x[1](); pre.textContent = brief(w.get()); }; row.appendChild(b); });
+    s.appendChild(row); s.appendChild(pre); out.appendChild(s);
+  }
+  var fruit = ['Apples', 'Dates', 'Bananas', 'Oranges'];
+  sec('pic1', 'Picture graph, Grade 2 (each picture = 1), from a tally', 'Tap a space to fill the row up to it; drag along a row; − / + for the chosen row.',
+    { type: 'picture', title: 'Our favourite fruit', categories: fruit, data: { Apples: 5, Dates: 7, Bananas: 3, Oranges: 4 }, key: 1, table: 'tally', readout: 'toggle', icons: { Apples: 'apple', Dates: 'date', Bananas: 'star', Oranges: 'smile' } },
+    { values: { Apples: 5, Dates: 7, Bananas: 3, Oranges: 4 } });
+  sec('pic3', 'Picture graph, Grade 3: choose the key; half pictures', 'Key choice 1, 2, 5, 10 (starts at 2); ½ adds or takes off a half picture.',
+    { type: 'picture', title: 'How we come to school', categories: ['Bus', 'Car', 'Walk', 'Bike', 'Metro', 'Taxi'], data: { Bus: 12, Car: 9, Walk: 4, Bike: 3, Metro: 6, Taxi: 2 }, key: 2, keyChoice: [1, 2, 5, 10], icon: 'smile', table: 'number' },
+    { key: 2, values: { Bus: 12, Car: 9, Walk: 4, Bike: 3, Metro: 6, Taxi: 2 } });
+  sec('bar2', 'Bar graph, scale counts by 2 (bars stop on lines or halfway)', 'Drag a bar top or tap in a column; ▲ ▼ for the chosen bar; numbers toggle.',
+    { type: 'bar', title: 'Home languages in our class', categories: ['Arabic', 'English', 'Urdu', 'Tagalog', 'French'], data: { Arabic: 14, English: 9, Urdu: 6, Tagalog: 3, French: 4 }, scale: 2, table: 'tally', readout: 'toggle', axis: 'Number of students' },
+    { values: { Arabic: 14, English: 9, Urdu: 6, Tagalog: 3, French: 4 } });
+  sec('barch', 'Bar graph: the student sets the scale', 'Count by 1, 2, 5 or 10; data up to 40.',
+    { type: 'bar', title: 'Books read this term', categories: ['Class 3A', 'Class 3B', 'Class 3C', 'Class 3D'], data: { 'Class 3A': 35, 'Class 3B': 20, 'Class 3C': 40, 'Class 3D': 25 }, scaleChoice: true, scale: 1, table: 'number' },
+    { scale: 5, values: { 'Class 3A': 35, 'Class 3B': 20, 'Class 3C': 40, 'Class 3D': 25 } });
+  sec('barh', 'Horizontal bar graph, two bars already drawn', 'Only Leaves and Shells can change (allow).',
+    { type: 'bar', horizontal: true, title: 'Things we found on the beach', categories: ['Shells', 'Leaves', 'Stones', 'Feathers'], data: { Shells: 15, Leaves: 10, Stones: 20, Feathers: 5 }, given: { Stones: 20, Feathers: 5 }, allow: ['Shells', 'Leaves'], scale: 5 },
+    { values: { Shells: 15, Leaves: 10 } });
+  sec('line1', 'Line plot, whole inches, from data cards (Grade 2)', 'Drag a card onto the line, or tap a card then a column; tap a column to add an X.',
+    { type: 'line', title: 'Lengths of our pencils', data: [3, 4, 4, 5, 5, 5, 6, 7, 7, 4], lo: 2, hi: 8, marks: 1, unit: 'inches' },
+    { xs: [3, 4, 4, 5, 5, 5, 6, 7, 7, 4] });
+  sec('lineq', 'Line plot to the nearest quarter inch (Grade 3)', 'Marks every ¼ inch from 1 to 4; no cards (table: false).',
+    { type: 'line', title: 'Leaf lengths', data: [1.5, 1.75, 2, 2, 2.25, 2.5, 2.5, 2.5, 3, 3.25], lo: 1, hi: 4, marks: 0.25, unit: 'inches', table: false },
+    { xs: [1.5, 1.75, 2, 2, 2.25, 2.5, 2.5, 2.5, 3, 3.25] });
+  sec('lineh', 'Line plot in halves, already drawn (read it)', 'given: true, allow: false.',
+    { type: 'line', title: 'Ribbon pieces', data: [2, 2.5, 2.5, 3, 3, 3, 4.5], lo: 2, hi: 5, marks: 0.5, unit: 'inches', given: true, allow: false },
+    { xs: [2, 2.5, 2.5, 3, 3, 3, 4.5] });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still pictures (G23Fig.graph and still: true)</h2><p>Values drawn; no totals or differences printed.</p><div class="t-figs">' +
+    G23Fig.graph({ type: 'picture', title: 'Pets at home', categories: ['Cats', 'Fish', 'Birds'], given: { Cats: 10, Fish: 5, Birds: 15 }, key: 10, icons: { Cats: 'heart', Fish: 'fish', Birds: 'star' } }) +
+    G23Fig.graph({ type: 'bar', title: 'Steps we walked (hundreds)', categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], given: { Mon: 30, Tue: 45, Wed: 20, Thu: 50, Fri: 35 }, scale: 10, axis: 'Hundreds of steps' }) +
+    G23Fig.graph({ type: 'line', title: 'Shoe lengths', given: [6, 6.5, 6.5, 7, 7, 7, 7.5, 8], lo: 5, hi: 9, marks: 0.5, unit: 'inches' }) +
+    G23Fig.graph({ type: 'bar', horizontal: true, title: 'Rainy days', categories: ['Nov', 'Dec', 'Jan'], given: { Nov: 3, Dec: 6, Jan: 5 }, scale: 2, readout: 'live' }) +
+    G23Fig.graph({ type: 'bar', title: 'max 41, scale 1 (no "41" over "40")', categories: ['A', 'B', 'C'], given: { A: 12, B: 41, C: 27 }, scale: 1, max: 41 }) +
+    G23Fig.graph({ type: 'bar', title: 'max 43, scale 5 (lines stop at 40)', categories: ['A', 'B', 'C'], given: { A: 15, B: 43, C: 30 }, scale: 5, max: 43 }) +
+    G23Fig.graph({ type: 'line', title: "labels: 'wholes' (quarters)", given: [1, 1.25, 1.5, 1.5, 2.75, 3], lo: 1, hi: 4, marks: 0.25, unit: 'inches', labels: 'wholes' }) +
+    '</div>';
+  out.appendChild(f);
+  var st = G23Tools.graph({ type: 'picture', still: true, title: 'Still tool (still: true)', categories: ['Red', 'Blue'], given: { Red: 4, Blue: 7 }, key: 2, icon: 'square' });
+  W.still = st; f.querySelector('.t-figs').appendChild(st.node);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Lines Test</title>
+<link rel="stylesheet" href="../g23.css">
+<style>body{background:#fff;padding:12px}.t{max-width:700px;margin:0 0 24px}.t h2{font-size:16px;margin:0 0 6px}</style>
+</head><body>
+<div id="out"></div>
+<script src="../base-ten.js"></script>
+<script>
+var out = document.getElementById('out');
+function sec(title, node) { var d = document.createElement('div'); d.className = 't'; d.innerHTML = '<h2>' + title + '</h2>'; d.appendChild(node); out.appendChild(d); return d; }
+function line(title, cfg, hops) { var L = G23Line(cfg); sec(title, L.node); var bs = L.node.querySelectorAll('.gl-btn'); hops.forEach(function (h) { [].some.call(bs, function (b) { if (b.getAttribute('aria-label') === (h > 0 ? 'Jump forward ' : 'Jump back ') + Math.abs(h)) { b.click(); return true; } }); }); }
+line('47 + 36 (split tens, then ones)', { start: 47, max: 100, jumps: [10, 1] }, [10, 10, 10, 1, 1, 1, 1, 1, 1]);
+line('47 + 36 (make a ten)', { start: 47, max: 100, jumps: [10, 1] }, [1, 1, 1, 10, 10, 10, 1, 1, 1]);
+line('523 − 178', { start: 523, max: 1000, jumps: [100, 10, 1] }, [-100, -10, -10, -10, -10, -10, -10, -10, -1, -1, -1, -1, -1, -1, -1, -1]);
+line('Fresh line, start 35', { start: 35, max: 100, jumps: [10, 1] }, []);
+sec('Blocks with linked number line', G23BT({ h: 1, t: 4, o: 4, links: ['expanded', 'line'], readout: 'live' }).node);
+</script></body></html>

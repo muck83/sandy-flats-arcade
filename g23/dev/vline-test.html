@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C3 Vertical Number Line Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../vline.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:flex;gap:12px;flex-wrap:wrap}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="g23-wrap" id="wrap">
+  <div class="g23-page-top"></div>
+  <h1 id="h" style="color:var(--nav);font-size:26px">C3: vertical number line (test page)</h1>
+  <p id="lessonlink" style="font-size:15px"><a href="?lesson=1&amp;mode=introduce">Run the three example screens in the real engine</a></p>
+  <div id="out"></div>
+</div>
+<script src="../vline.js"></script>
+<script>
+/* The three example screens (also used by ?lesson=1 to run them inside the real engine). */
+window.EXAMPLES = [
+  { kind: 'tool', tool: 'vline', say: 'Round 347 to the nearest ten. Mark halfway, put 347 on the line, then choose.',
+    cfg: { value: 347, lo: 340, hi: 350, mode: 'round', readout: 'toggle' },
+    check: function (st) { return st.half === 345 && st.placed != null && Math.abs(st.placed - 347) <= 1 && st.roundedTo === 350; },
+    example: { half: 345, placed: 347, roundedTo: 350 },
+    diag: function (st) {
+      if (st.half !== 345) return 'Halfway is the same number of jumps from 340 and from 350. Count the jumps to the flag.';
+      if (st.placed == null || Math.abs(st.placed - 347) > 1) return '347 is 7 jumps up from 340. Count the marks from the bottom.';
+      if (st.roundedTo === 340) return '347 is above the halfway flag at 345, so it is nearer 350.';
+      return null;
+    } },
+  { kind: 'tool', tool: 'vline', say: 'Round 347 to the nearest hundred. First find the two hundreds it is between.',
+    cfg: { value: 347, mode: 'benchmarks', unit: 100, lo: 200, readout: 'toggle' },
+    check: function (st) { return st.benchmarksSet && st.lo === 300 && st.hi === 400 && st.roundedTo === 300; },
+    example: { lo: 300, hi: 400, half: 350, placed: 347, roundedTo: 300 },
+    diag: function (st) {
+      if (!st.benchmarksSet || st.lo !== 300) return '347 has 3 hundreds. It is between 300 and 400.';
+      if (st.roundedTo === 400) return 'Halfway between 300 and 400 is 350. 347 is below 350, so it is nearer 300.';
+      return null;
+    } },
+  { kind: 'tool', tool: 'vline', say: 'Where does 365 go on this line? Drag it there.',
+    cfg: { value: 365, lo: 300, hi: 400, mode: 'place', showHalf: true, readout: 'hidden' },
+    check: function (st) { return st.placed != null && Math.abs(st.placed - 365) <= 5; },
+    example: { placed: 365 },
+    diag: function (st) {
+      if (st.placed == null) return 'Drag the card onto the line.';
+      if (st.placed < 350) return '365 is more than 350, so it goes above the halfway flag.';
+      return 'Each mark is 10 more. 365 is between 360 and 370.';
+    } }
+];
+</script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('lesson')) return; // the engine run is set up by the next script
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log' && k !== 'steps') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, extra) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.vline(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    if (extra) { var row = document.createElement('div'); row.className = 't-row'; extra.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { x[1](w); pre.textContent = brief(w.get()); }; row.appendChild(b); }); s.appendChild(row); }
+    s.appendChild(pre); out.appendChild(s);
+  }
+  var E = window.EXAMPLES;
+  sec('ten', 'Round 347 to the nearest ten', 'mode round, readout toggle (rolling is a counted peek).', E[0].cfg,
+    [['set(example)', function (w) { w.set(E[0].example); }], ['set({}) reset', function (w) { w.set({}); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('bench', 'Round 347 to the nearest hundred (choose the benchmarks)', 'mode benchmarks, unit 100, starts at 200–300.', E[1].cfg,
+    [['set(example)', function (w) { w.set(E[1].example); }]]);
+  sec('place', 'Place 365 between 300 and 400', 'mode place, showHalf, readout hidden.', E[2].cfg,
+    [['set(example)', function (w) { w.set(E[2].example); }]]);
+  sec('units', 'Tens or hundreds?', 'mode benchmarks with no unit: a tens/hundreds choice; readout live.', { value: 682, mode: 'benchmarks', readout: 'live' });
+  sec('tie', 'Exactly halfway', '345 given on the line with the flag shown: only the round step; readout live, labels all.', { value: 345, lo: 340, hi: 350, placed: 345, showHalf: true, readout: 'live', labels: 'all' });
+  sec('thermo', 'Thermometer (opt-in options)', 'place only, step 1, labelEvery 5, suffix °C, stepHint false, confirm false: no step size on the buttons and no Done button.',
+    { mode: 'place', value: 18, lo: 10, hi: 30, step: 1, steps: ['place'], showHalf: false, readout: 'live', labelEvery: 5, suffix: '°C', stepHint: false, confirm: false },
+    [['set({placed:18})', function (w) { w.set({ placed: 18 }); }], ['set({}) reset', function (w) { w.set({}); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('thermo2', 'Thermometer counting by 2s (unit given as a string)', "unit: '°C' read as the suffix; step 2, labelEvery 5 (every 10); stepHint false on both the fine and the big buttons (snap 1), readout hidden.",
+    { mode: 'place', value: 34, lo: 20, hi: 40, step: 2, steps: ['place'], showHalf: false, readout: 'hidden', labelEvery: 5, unit: '°C', stepHint: false, confirm: false });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still pictures (G23Fig.vline and still: true)</h2><p>No controls and never a rounding.</p><div class="t-figs">' +
+    G23Fig.vline({ lo: 340, hi: 350, value: 347 }) + G23Fig.vline({ lo: 300, hi: 400, value: 350, showHalf: true, label: false }) + '</div>';
+  out.appendChild(f);
+  var st = G23Tools.vline({ still: true, lo: 0, hi: 100, value: 70, placed: 70, labels: 'all' }); W.still = st;
+  f.querySelector('.t-figs').appendChild(st.node);
+  f.querySelector('.t-figs').insertAdjacentHTML('beforeend', G23Fig.vline({ lo: 0, hi: 40, step: 2, value: 26, labelEvery: 5, suffix: '°C' }));
+})();
+</script>
+<script>
+/* ?lesson=1: load the engine stack and run the three example screens as a tiny module, at the real lesson size. */
+(function () {
+  var q = new URLSearchParams(location.search); if (!q.get('lesson')) return;
+  document.getElementById('h').remove(); document.getElementById('lessonlink').remove();
+  var files = ['../store.js', '../evidence.js', '../engine.js'], i = 0;
+  (function next() {
+    if (i >= files.length) return go();
+    var s = document.createElement('script'); s.src = files[i++]; s.onload = next; document.body.appendChild(s);
+  })();
+  function go() {
+    G23.module({ id: 'vline-dev', grade: 3, strand: 'Place value', title: 'Rounding on a vertical line', icon: '📍',
+      parts: [{ key: 'guided', ev: 'guided', screens: EXAMPLES }],
+      fb: { right: ['Yes!'], tryAgain: 'Try again.', showMe: 'Here is one way.', reveal: 'Here is the answer.', finished: 'Done!' } });
+    G23.start(document.getElementById('out'), 'vline-dev');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* Fraction tools (g23/fractions.js): the fraction builder, fraction strips and the fraction number line.
+   Uses the tokens in g23.css. Sized for the lesson's left column (about 700 px wide, at most about 460 px tall). */
+.g23fr,.g23fl{container-type:inline-size;background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;padding:10px 12px;text-align:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.g23fr.still{background:none;border:0;padding:0;container-type:normal}
+.g23fr button,.g23fl button{font:inherit;color:var(--ink,#1F2A37);cursor:pointer;touch-action:manipulation}
+.g23fr button:disabled,.g23fl button:disabled{cursor:default}
+.g23fr button:focus-visible,.g23fl button:focus-visible{outline:4px solid var(--ink,#1F2A37);outline-offset:2px}
+.g23fr [hidden],.g23fl [hidden]{display:none!important}
+
+/* ---------- the shape ---------- */
+.frx-stage{background:#fff;border:2px solid var(--line,#E2DED3);border-radius:12px;padding:8px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.frx-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.frx-row svg{display:block;flex:1 1 auto;min-width:0;overflow:visible;touch-action:none}
+.frx-one svg{flex:none}
+.frx-p{cursor:pointer;touch-action:none;transition:fill .15s}
+.frx-p:focus{outline:none}
+.g23fr.locked .frx-p,.frx-fixed .frx-p{cursor:default}
+.frx-ul,.fr-sf{color:var(--ink,#1F2A37);fill:var(--ink,#1F2A37);font-weight:900;pointer-events:none}
+.frx-guide{pointer-events:none}
+/* stack: the strip being worked on is marked; fixed reference strips are calmer */
+.frx-stack .frx-row{border-radius:10px;padding:2px 4px;outline:3px solid transparent}
+.frx-stack .frx-row.frx-act{outline-color:var(--discovery,#D5A24D);background:#FFF9EC}
+.frx-fixed .frx-p:not(.on){fill:#F6F4EE}
+.frx-rlab{flex:none;width:56px;display:flex;align-items:center;justify-content:center}
+.frx-whole{font:900 26px/1 "Nunito",system-ui,sans-serif;color:var(--nav,#254761)}
+.shown-me .frx-stage,.shown-me .fl-stage{outline:3px dashed var(--accent,#D5A24D);outline-offset:-3px}
+
+/* a written fraction, one number over the other */
+.fr-frac{display:inline-flex;flex-direction:column;align-items:center;font:900 24px/1.05 "Nunito",system-ui,sans-serif;color:var(--nav,#254761);vertical-align:middle}
+.fr-frac b{font-weight:900;padding:0 4px}
+.fr-frac i{font-style:normal;border-top:3px solid currentColor;padding:0 4px;min-width:1.2em}
+
+/* ---------- controls ---------- */
+.frx-ctrl{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 22px;margin-top:8px}
+.frx-pm{display:flex;align-items:center;gap:6px}
+.frx-lab{font-weight:800;font-size:17px;color:var(--muted,#56606E);text-align:right}
+.frx-btn{width:52px;height:52px;border-radius:50%;border:2px solid #C9B88F;background:#fff;font-size:28px!important;font-weight:900;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.frx-btn.plus{background:#EAF3FF;border-color:#8DB4E2}
+.frx-btn:disabled{opacity:.35}
+.frx-n{display:inline-block;min-width:34px;font:900 26px/1 "Nunito",system-ui,sans-serif;color:var(--ink,#1F2A37)}
+.frx-n.blank{height:26px;border-bottom:3px dashed #C9C1AE}
+.frx-sw{display:inline-block;width:26px;height:26px;border-radius:6px;background:var(--support,#6C9BC6);border:2.5px solid var(--ink,#1F2A37)}
+.frx-tool{min-height:52px;border-radius:12px;border:2px solid var(--support,#6C9BC6);background:#fff;font-weight:800;font-size:17px;padding:0 14px;white-space:nowrap}
+.frx-tool:disabled{opacity:.4}
+.g23fr.locked .frx-btn,.g23fl.locked .frx-btn{opacity:.35}
+
+/* ---------- readout: keeps its height when blank, so nothing jumps ---------- */
+.frx-read{margin-top:6px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:16px}
+.frx-read.frx-noread{display:none}
+.frx-words{display:flex;flex-direction:column;align-items:center;gap:2px}
+.frx-line1{min-height:26px;font-weight:900;font-size:19px;color:var(--nav,#254761)}
+.frx-line1.frx-msg{color:var(--accent-d,#8A5A10)}
+.frx-big{display:flex;align-items:center;gap:8px}
+.frx-big .fr-frac{font-size:28px;color:var(--mastery,#398266)}
+.frx-at,.frx-eq{font-weight:900;font-size:20px;color:var(--mastery,#398266)}
+.frx-read-stack{min-height:34px}
+.frx-peek{min-height:48px;border-radius:24px;border:2px dashed #9AA6B5;background:#fff;padding:0 18px;font-weight:800;font-size:16px}
+
+/* ---------- number line ---------- */
+.fl-stage{position:relative;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:12px;touch-action:none;cursor:pointer;height:174px}
+.fl-stage.fl-hasstrip{height:230px}
+.fl-pic svg{display:block}
+.g23fl.locked .fl-stage{cursor:default}
+.fl-pt{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border:0;border-radius:50%;background:transparent;padding:0;touch-action:none;cursor:grab;z-index:2;transition:left .12s}
+.fl-pt i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--red,#B3261E);border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.fl-pt:focus-visible{outline:4px solid var(--ink,#1F2A37);outline-offset:-2px}
+.fl-pt.fl-still{cursor:default}
+.fl-dragging .fl-pt{cursor:grabbing;transition:none}
+.fl-dragging .fl-pt i{transform:scale(1.15)}
+
+/* ---------- still pictures ---------- */
+.frx-fig,.fl-fig{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;padding:14px}
+.frx-fig svg,.fl-fig svg{display:block;width:100%;height:auto}
+
+/* ---------- narrow (a phone, or a narrow column) ---------- */
+@container (max-width:520px){
+  .frx-ctrl{gap:8px 12px}
+  .frx-lab{font-size:15px}
+  .frx-btn{width:50px;height:50px}
+  .frx-n{min-width:26px;font-size:22px}
+  .frx-tool{font-size:15px;padding:0 10px}
+  .frx-line1{font-size:16px}
+  .frx-rlab{width:46px}
+  .frx-rlab .fr-frac{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.frx-p,.fl-pt{transition:none}.fl-dragging .fl-pt i{transform:none}}

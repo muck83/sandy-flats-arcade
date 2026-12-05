@@ -1,8 +1,8 @@
 /* Grade 2–3 modules: light, calm, big touch targets, minimal reading */
-:root{--bg:#FBF8F1;--card:#fff;--ink:#1F2A37;--muted:#5B6472;--line:#E4DCCB;--accent:#E8A33D;--accent-d:#9A5B00;--blue:#2F6FB5;--green:#1E7B46;--red:#B3261E;--paper:#FFF9EC;--c:9px}
+:root{--nav:#254761;--mastery:#398266;--discovery:#D5A24D;--support:#6C9BC6;--bg:#FCFBF7;--card:#fff;--ink:#1F2A37;--muted:#56606E;--line:#E2DED3;--accent:#D5A24D;--accent-d:#8A5A10;--blue:#254761;--green:#2F6F55;--red:#B3261E;--paper:#FFF9EC;--c:9px}
 @media (max-width:720px){:root{--c:6px}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 "Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.45 "Nunito Sans","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
 .g23-wrap{max-width:980px;margin:0 auto;padding:12px 16px 40px}
 button{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -10,21 +10,24 @@ button{font:inherit;color:inherit}
 .g23-page-top a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
 .g23-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .g23-kicker{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-d)}
-.g23-top h1{margin:2px 0 8px;font-size:clamp(22px,3.4vw,30px);line-height:1.15}
+.g23-top h1{margin:2px 0 8px;font-size:clamp(22px,3.4vw,30px);line-height:1.15;color:var(--nav)}
 .g23-tools{display:flex;gap:8px}
 .g23-tool{min-width:48px;height:44px;border-radius:22px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;padding:0 12px}
 .g23-tool[aria-pressed="true"]{border-color:var(--accent);background:#FFF4D6}
 /* journey: seven parts */
-.g23-journey{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 12px}
+.g23-journey{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
 .gj-part{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;opacity:.75}
 .gj-part.cur{border-color:var(--accent);opacity:1;box-shadow:0 2px 0 var(--accent)}
 .gj-part.done{opacity:1;border-color:#9CCFB0;background:#F2FAF5}
 .gj-ico{display:block;font-size:20px;line-height:1.1}
-.gj-name{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.gj-name{display:block;font-size:15px;font-weight:800;color:var(--nav)}
+.gj-bar{display:block;height:8px;border-radius:4px;background:#ECE7DC;margin:6px 8px 2px;overflow:hidden}
+.gj-bar i{display:block;height:100%;background:var(--mastery)}
+.gj-explore.cur{border-color:var(--discovery);box-shadow:0 2px 0 var(--discovery)}.gj-understand.cur{border-color:var(--support);box-shadow:0 2px 0 var(--support)}.gj-master.cur,.gj-review.cur{border-color:var(--mastery);box-shadow:0 2px 0 var(--mastery)}
 .gj-dots{display:flex;justify-content:center;gap:3px;margin-top:4px;flex-wrap:wrap}
 .gj-dots i{width:7px;height:7px;border-radius:50%;background:#E7E1D3}
 .gj-dots i.d{background:var(--green)}.gj-dots i.c{background:var(--accent)}
-@media (max-width:620px){.gj-name{display:none}.g23-journey{gap:4px}}
+@media (max-width:620px){.gj-name{font-size:13px}.g23-journey{gap:4px}}
 /* card */
 .g23-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px clamp(12px,2.4vw,24px) 20px;box-shadow:0 2px 0 var(--line)}
 .g23-sayrow{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
@@ -35,8 +38,8 @@ button{font:inherit;color:inherit}
 .g23-fb.yes{color:var(--green)}.g23-fb.no{color:var(--red)}
 .g23-nextrow,.g23-checkrow{display:flex;justify-content:flex-end;margin-top:8px}
 .g23-checkrow{justify-content:center}
-.g23-next,.g23-go,.g23-check{min-height:56px;padding:0 28px;border-radius:28px;border:0;background:var(--accent);color:#2A1A00;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 var(--accent-d)}
-.g23-check{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1C4A7E}
+.g23-next,.g23-go,.g23-check{min-height:56px;padding:0 28px;border-radius:14px;border:0;background:var(--nav);color:#fff;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #13283A}
+.g23-check,.g23-go{background:var(--mastery);box-shadow:0 3px 0 #22513F}
 .g23-next:focus-visible,.g23-check:focus-visible,.g23-choice:focus-visible,.bt-btn:focus-visible,.bt-pack:focus-visible,.bt-open:focus-visible,.dl-btn:focus-visible,.g23-replay:focus-visible{outline:4px solid #1F2A37;outline-offset:2px}
 .g23-welcome,.g23-summary{text-align:center}
 .g23-big{font-size:64px;line-height:1}
@@ -133,3 +136,477 @@ button{font:inherit;color:inherit}
 .pv-shop small{color:var(--muted)}
 .pv-ico{font-size:34px}
 .g23-peekfig:empty{display:none}
+.bt-note{min-height:0;text-align:center;font-weight:800;color:var(--red);margin-top:4px}
+.bt-note:empty{display:none}
+.g23bt.shake{animation:btshake .35s}
+@keyframes btshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.g23bt.shake{animation:none}}
+.bt-pack.calm{animation:none;background:#fff}
+button.dl-num{cursor:pointer;color:var(--ink)}
+.dl-pad{display:grid;grid-template-columns:repeat(5,40px);gap:4px;margin-top:4px}
+.dl-pad[hidden]{display:none}
+.dl-pad button{height:40px;border-radius:10px;border:2px solid #C9B88F;background:#fff;font-weight:900;font-size:18px;cursor:pointer}
+.g23-ways{width:100%;border-collapse:collapse;font-size:20px;text-align:center;max-width:520px;margin:0 auto}
+.g23-ways th,.g23-ways td{border:2px solid var(--line);padding:6px}
+.g23-ways th{background:var(--paper);font-size:15px}
+.g23-ways td.empty{color:#B9B2A3}
+.g23-note-fill{font-size:20px;line-height:1.9;margin:0;padding-left:26px}
+.g23-note-fill li{margin:6px 0}
+.g23-chip{min-height:44px;min-width:70px;margin:0 4px;border-radius:22px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:18px;cursor:pointer;padding:0 12px}
+.g23-chip.wrong{border-color:var(--red);background:#FDECEA}
+.g23-filled{display:inline-block;min-width:60px;border-bottom:3px solid var(--green);color:var(--green);font-weight:900;padding:0 6px}
+.g23-blank{display:inline-block;min-width:60px;border-bottom:3px dashed #B9B2A3}
+.g23-notestep{display:none}
+.g23-dims{list-style:none;padding:0;margin:12px auto;max-width:620px;text-align:left;display:grid;gap:10px}
+.g23-dims li{border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.g23-dimtop{display:flex;justify-content:space-between;font-size:19px}
+.g23-bar{height:12px;border-radius:6px;background:#EEE7D8;margin:6px 0;overflow:hidden}
+.g23-bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.g23-dims small{color:var(--muted)}
+.g23-summary>h3{text-align:left;max-width:620px;margin:16px auto 4px}
+.g23-refnotes{margin-bottom:12px}
+.bt-tools{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.bt-tools[hidden]{display:none}
+.bt-tool{min-height:48px;border-radius:12px;border:2px solid #CFC6B3;background:#fff;font-weight:800;padding:0 14px;cursor:pointer}
+.bt-tool:disabled{opacity:.4;cursor:default}
+.bt-btn{width:56px;height:56px}
+.g23-status{display:grid;gap:2px;max-width:620px;margin:10px auto;border-radius:14px;padding:10px 14px;text-align:left;border:2px solid var(--line)}
+.g23-status span{color:var(--muted);font-weight:700;font-size:15px}
+.g23-status b{font-size:22px;color:var(--nav)}
+.g23-status.s-yes{border-color:#9CCFB0;background:#F2FAF5}.g23-status.s-dev,.g23-status.s-review{border-color:#E8C987;background:#FFF8EA}
+.g23-land h1{color:var(--nav);font-size:clamp(28px,4vw,40px);margin:6px 0 14px}
+.g23-today{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#E3F1EA;border:2px solid #B9DCC8;border-radius:20px;padding:18px 22px}
+.g23-today h2{margin:2px 0;color:var(--nav)}.g23-today p{margin:0;color:var(--muted)}
+.g23-today .g23-go{text-decoration:none;display:inline-flex;align-items:center}
+.g23-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.g23-tile{display:grid;gap:2px;padding:16px 18px;border-radius:16px;background:#fff;border:2px solid var(--line);text-decoration:none;color:var(--ink);min-height:84px}
+.g23-tile b{font-size:21px;color:var(--nav)}.g23-tile span{color:var(--muted)}
+.g23-tile:focus-visible{outline:4px solid var(--nav);outline-offset:2px}
+.g23-tile.t-explore{border-color:#EBD3A6}.g23-tile.t-practice{border-color:#B9DCC8}.g23-tile.t-review{border-color:#BCD3EA}
+.g23-tile[aria-disabled="true"]{opacity:.6;pointer-events:none}
+.g23-journeylist ul{list-style:none;margin:0;padding:0}.g23-journeylist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+@media (max-width:560px){.g23-tiles{grid-template-columns:1fr}}
+/* short screens (tablet landscape, Chromebooks): keep the model and its controls on screen without scrolling */
+@media (max-height:860px) and (min-width:700px){
+  .g23-wrap{padding-top:6px}
+  .g23-page-top{margin-bottom:0}
+  .g23-top h1{font-size:22px;margin:0 0 4px}
+  .g23-kicker{font-size:12px}
+  .g23-journey{margin:2px 0 8px}
+  .gj-part{padding:3px 4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  .gj-ico{font-size:16px;display:inline}.gj-name{display:inline}.gj-bar{flex-basis:100%;margin:3px 6px 1px;height:6px}
+  .g23-card{padding:10px 16px 12px}
+  .g23-sayrow{margin-bottom:6px}.g23-replay{width:44px;height:44px;font-size:19px}
+  .g23-say{font-size:21px}
+  .g23-body{gap:8px}
+  .bt-area{height:calc(var(--c)*17.5)}
+  .bt-ctrl{margin-top:2px;min-height:48px}
+  .bt-cell{font-size:28px}
+  .bt-chartwrap{margin-top:4px}.bt-total{font-size:22px;margin-top:0}
+  .bt-tools{margin-top:4px}.bt-tool{min-height:44px}
+  .g23-fb{margin-top:4px;min-height:24px}
+  .g23-checkrow,.g23-nextrow{margin-top:4px}
+  .g23-next,.g23-go,.g23-check{min-height:50px}
+}
+.bt-links{display:grid;gap:8px;margin-top:8px}
+.bt-linkrow{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}
+.bt-linklab{font-weight:800;color:var(--muted);font-size:15px}
+.bt-exp{font:800 24px/1.2 "Nunito Sans",system-ui,sans-serif;background:#fff;border:2px solid #CDBF9F;border-radius:10px;padding:6px 12px}
+.bt-line{position:relative;height:58px;background:#fff;border:2px solid #CDBF9F;border-radius:10px;cursor:pointer}
+.bt-rail{position:absolute;left:26px;right:26px;top:0;bottom:0}
+.bt-rail::before{content:'';position:absolute;left:-8px;right:-8px;bottom:22px;height:3px;border-radius:2px;background:#8C8270}
+.bt-ticks span{position:absolute;bottom:18px;width:2px;height:11px;margin-left:-1px;background:#8C8270}.bt-ticks span.mn{height:7px;bottom:20px;background:#B9AF98}
+.bt-ticks em{position:absolute;top:13px;left:1px;transform:translateX(-50%);font:600 12px/1 'Nunito Sans',system-ui,sans-serif;font-style:normal;color:var(--muted)}
+.bt-mark{position:absolute;top:2px;transform:translateX(-50%);min-width:48px;height:32px;border-radius:16px;border:2px solid var(--nav);background:var(--support);color:#fff;font-weight:900;cursor:grab;touch-action:none}
+.bt-mark:focus-visible{outline:4px solid var(--nav);outline-offset:2px}
+.g23line{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.gl-track{position:relative;height:118px}
+.gl-svg{display:block;overflow:visible}
+.gl-axis{stroke:#8C8270;stroke-width:3;stroke-linecap:round}
+.gl-tick{stroke:#8C8270;stroke-width:2}
+.gl-num{font:600 12px 'Nunito Sans',system-ui,sans-serif;fill:var(--muted);text-anchor:middle}
+.gl-startdot{fill:var(--nav)}.gl-startlab{font:800 14px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}
+.gl-valdot{fill:var(--mastery);stroke:#fff;stroke-width:2}.gl-valpill{fill:var(--mastery)}.gl-vallab{font:900 14px 'Nunito Sans',system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.gl-hop{fill:none;stroke:var(--support);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.gl-hop.big{stroke:var(--nav)}.gl-hop.back{stroke:var(--red)}
+.gl-tick.mn{stroke:#B9AF98;stroke-width:1.5}.gl-tip{fill:none;stroke:#8C8270;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gl-ov{stroke:#CFC6B3;stroke-width:3;stroke-linecap:round}.gl-ovwin{fill:rgba(46,107,170,.18);stroke:var(--support);stroke-width:1.5}.gl-ovnum{font:600 10px "Nunito Sans",system-ui,sans-serif;fill:var(--muted)}
+.gl-step{fill:var(--support)}.gl-step.back{fill:var(--red)}
+.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}.gl-lab.back{fill:var(--red)}
+.gl-path{text-align:center;font-weight:800;margin:4px 0}
+.gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}
+.gl-btn.back{border-color:#D9A5A0;background:#FFF1EF}
+.g23-signin{text-align:center;max-width:720px;margin:20px auto}
+.g23-signin h1{color:var(--nav);font-size:clamp(24px,3.4vw,32px)}
+.g23-coderow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.g23-code{min-height:56px;width:220px;border-radius:14px;border:3px solid var(--line);font:900 26px/1 "Nunito Sans",system-ui;text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.g23-code:focus{outline:3px solid var(--nav)}
+.g23-demo{color:var(--muted);font-size:15px}
+.g23-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0}
+.g23-pic{display:grid;justify-items:center;gap:2px;padding:12px;border-radius:18px;border:3px solid var(--line);background:#fff;cursor:pointer;min-height:130px}
+.g23-pic:hover,.g23-pic:focus-visible{border-color:var(--mastery);outline:none}
+.g23-picface{font-size:52px;line-height:1.1}
+.g23-pic b{font-size:20px;color:var(--nav)}.g23-pic small{color:var(--muted)}
+.g23-landtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.g23-today.more{background:#F2F6FA;border-color:#C9D7E6;margin-top:10px}
+.g23-skillrow{display:flex;justify-content:space-between;padding:12px 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--nav);font-weight:800;font-size:19px}
+.g23-jrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.g23-jrow small{display:block;color:var(--muted)}
+.g23-chip-st{border-radius:16px;padding:4px 12px;font-weight:800;font-size:14px;background:#EEE9DE;color:var(--nav)}
+.g23-chip-st.s-secure{background:#DDF0E5}.g23-chip-st.s-dev{background:#FFF1D6}.g23-chip-st.s-gaps{background:#FBE3E0}
+.g23-me{background:#fff;border:2px solid var(--line);border-radius:12px;padding:1px 8px;margin-right:6px;color:var(--nav);text-transform:none;letter-spacing:0}
+.g23-clock{text-transform:none;letter-spacing:0;color:var(--nav)}
+.g23-hi{font-size:22px;font-weight:800;color:var(--nav)}
+.g23-probetag{display:inline-block;background:#EAF3FF;border:2px solid var(--support);color:var(--nav);font-weight:800;border-radius:12px;padding:2px 10px;margin-bottom:6px;font-size:15px}
+.g23-eq{font:900 clamp(40px,7vw,64px)/1.1 "Nunito Sans",system-ui;text-align:center;color:var(--nav);margin:4px 0}
+.g23-qm{color:var(--mastery)}
+.g23-toolhint{text-align:center;color:var(--muted);margin:0}
+.g23-toolrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.g23-toolbtn{min-height:52px;border-radius:14px;border:2px solid var(--support);background:#fff;font-weight:900;font-size:18px;padding:0 18px;cursor:pointer}
+.g23-toolrow.g23-pulse .g23-toolbtn{animation:btglow 1.6s ease-in-out infinite}
+.g23-toolarea:empty{display:none}
+.ad-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ad-ways>div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:18px;line-height:1.5}
+.ad-ways b{display:block;color:var(--nav)}.ad-ways small{display:block;color:var(--muted)}
+@media (max-width:640px){.ad-ways{grid-template-columns:1fr}}
+.g23-claims{list-style:none;padding:0;margin:4px auto;max-width:620px;text-align:left}
+.g23-claims li{padding:6px 0;border-top:1px solid var(--line)}
+.g23-dims li.d-demonstrated{border-color:#9CCFB0;background:#F2FAF5}.g23-dims li.d-developing,.g23-dims li.d-notyet{border-color:#E8C987;background:#FFF8EA}.g23-dims li.d-insufficient{border-color:#BCD3EA;background:#F3F8FD}
+.g23-status.s-secure{border-color:#9CCFB0;background:#F2FAF5}.g23-status.s-gaps{border-color:#E7B2AA;background:#FDF1EF}
+a.g23-next{text-decoration:none;display:inline-flex;align-items:center}
+/* measurement tools */
+.g23bal,.g23jug{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.bal-stand{position:relative;height:210px;max-width:520px;margin:0 auto}
+.bal-beam{position:absolute;left:8%;right:8%;top:40px;height:10px;background:#7A5A2E;border-radius:5px;transform-origin:50% 50%;transition:transform .5s ease}
+.bal-pan{position:absolute;top:8px;width:150px;min-height:96px;transform-origin:50% 0;transition:transform .5s ease;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:3px;padding:6px 6px 14px;background:linear-gradient(transparent 70%,#C7B48F 70%,#C7B48F 78%,transparent 78%)}
+.bal-pan::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:12px;background:#7A5A2E}
+.bal-pan.l{left:-60px}.bal-pan.r{right:-60px}
+.bal-post{position:absolute;left:50%;top:44px;width:12px;height:140px;margin-left:-6px;background:#7A5A2E;border-radius:4px}
+.bal-base{position:absolute;left:50%;bottom:0;width:160px;height:16px;margin-left:-80px;background:#7A5A2E;border-radius:8px}
+.bal-item{display:grid;justify-items:center}.bal-ico{font-size:44px;line-height:1}.bal-item small{font-weight:800;color:var(--muted)}
+.bal-w{min-width:46px;padding:4px 6px;border-radius:6px 6px 3px 3px;background:#5B6472;color:#fff;font-weight:900;font-size:13px}
+.bal-w.w2{background:#3F4A58;min-width:56px}.bal-w.w5{background:#1F2A37;min-width:68px;padding:8px 6px}
+.bal-read,.jug-read{font-weight:900;font-size:20px;color:var(--nav);margin-top:6px;min-height:28px}
+.g23bal.balanced .bal-read{color:var(--mastery)}
+.bal-ctrl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bal-btn{min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:18px;padding:0 16px;cursor:pointer}
+.bal-btn.back{border-color:#D9A5A0;background:#FFF1EF}.bal-btn:disabled{opacity:.4;cursor:default}
+.jug-wrap{position:relative;width:150px;height:240px;margin:0 auto}
+.jug-body{position:absolute;inset:0 0 0 0;border:4px solid #8FA7BF;border-top:0;border-radius:0 0 18px 18px;background:rgba(255,255,255,.85);overflow:hidden}
+.jug-water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8EC5F0,#4F96D8);transition:height .5s ease}
+.jug-marks{position:absolute;inset:0}
+.jug-mark{position:absolute;left:0;width:18px;height:2px;background:#1F2A37}
+.jug-mark.lab{width:32px;height:3px}
+.jug-mark span{position:absolute;left:38px;top:-11px;font-weight:900;font-size:15px;color:#1F2A37;white-space:nowrap}
+.jug-handle{position:absolute;right:-30px;top:30px;width:32px;height:110px;border:5px solid #8FA7BF;border-left:0;border-radius:0 40px 40px 0}
+.fig-jug{display:inline-block;padding:12px 50px 12px 12px}
+.fig-wrap{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px}
+.fig-scale{width:min(340px,80vw);height:auto}
+.fig-item{font-size:52px}
+@media (prefers-reduced-motion:reduce){.bal-beam,.bal-pan,.jug-water{transition:none}}
+
+/* ---------- lessons fit the window: no scrolling ---------- */
+body.g23-lesson .g23-wrap{max-width:1240px;padding:4px 16px 6px}
+body.g23-lesson .g23-page-top{margin:0 0 2px;font-size:14px;gap:12px}
+body.g23-lesson .g23-page-top .g23-link{font-size:14px}
+.g23-card.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);column-gap:22px;align-items:start}
+.g23-card.split>.g23-sayrow,.g23-card.split>.g23-probetag{grid-column:1/-1}
+.g23-card.split>.g23-visual{grid-column:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.g23-card.split>.g23-body{grid-column:2;align-self:center}
+.g23-card.split .g23-choices{flex-direction:column;align-items:stretch}
+.g23-card.split .g23-choice{min-width:0;width:100%}
+.g23-card.split .g23-choices.big{flex-direction:row;justify-content:center}
+.g23-card.split .g23-checkrow,.g23-card.split .g23-nextrow{justify-content:center}
+.g23-card.split .g23-eq{font-size:clamp(36px,4.2vw,56px)}
+.g23-card.split .g23-toolrow{flex-wrap:wrap}
+.g23-visual .g23-toolarea:empty{display:none}
+.g23-card.split .g23-visual .g23-toolarea:empty{display:flex;align-items:center;justify-content:center;min-height:240px;border:3px dashed var(--line);border-radius:16px;color:var(--muted);font-weight:800;text-align:center;padding:16px}
+.g23-card.split .g23-visual .g23-toolarea:empty::before{content:'Choose a tool to help, or work it out in your head.'}
+.g23-visual:not(:empty){margin-bottom:8px}
+.g23-card.split .g23-visual{margin-bottom:0}
+@media (max-height:960px) and (min-width:700px),(orientation:portrait) and (min-width:700px){
+  body.g23-lesson .g23-top h1{font-size:21px;margin:0 0 2px}
+  body.g23-lesson .g23-kicker{font-size:11.5px}
+  body.g23-lesson .g23-tool{height:40px;min-width:44px}
+  body.g23-lesson .g23-journey{margin:2px 0 6px}
+  body.g23-lesson .gj-part{padding:2px 4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  body.g23-lesson .gj-ico{font-size:15px;display:inline}
+  body.g23-lesson .gj-name{display:inline;font-size:14px}
+  body.g23-lesson .gj-bar{flex-basis:100%;margin:2px 6px 1px;height:5px}
+  body.g23-lesson .g23-card{padding:10px 18px 12px}
+  body.g23-lesson .g23-sayrow{margin-bottom:6px}
+  body.g23-lesson .g23-replay{width:44px;height:44px;font-size:19px}
+  body.g23-lesson .g23-say{font-size:21px}
+}
+
+/* once Check has been pressed and removed, its empty row takes no space */
+body.g23-lesson .g23-checkrow:empty{display:none}
+
+/* "how did you work it out?" answers: a compact two-column grid so the screen does not grow */
+.g23-choices.g23-how,.g23-card.split .g23-choices.g23-how{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g23-choices.g23-how .g23-choice{min-height:48px;padding:8px 10px;font-size:16px;line-height:1.2}
+
+/* phone width: four answer dials fit the card */
+@media (max-width:420px){.g23dial{gap:6px}.dl-col{padding:6px 4px}.dl-btn,.dl-num{width:52px}}
+
+/* answer dials on phones and short screens: the arrows sit beside the digit (up above down), so a dial is about 120 px
+   tall instead of 190; the digit pad opens over what is below instead of widening the dial */
+@media (max-width:699px),(max-height:960px),(orientation:portrait){
+  body.g23-lesson .g23dial{gap:8px;padding:2px}
+  body.g23-lesson .dl-col{position:relative;display:grid;grid-template-columns:auto auto;grid-template-areas:"lab lab" "num up" "num dn";gap:4px;padding:4px 6px 6px;border-radius:14px}
+  body.g23-lesson .dl-lab{grid-area:lab;font-size:13px;line-height:1.2}
+  body.g23-lesson .dl-col>.dl-btn:first-of-type{grid-area:up}
+  body.g23-lesson .dl-col>.dl-btn:last-of-type{grid-area:dn}
+  body.g23-lesson .dl-num{grid-area:num;align-self:stretch;width:50px;font-size:40px;display:flex;align-items:center;justify-content:center;padding:0}
+  body.g23-lesson .dl-btn{width:46px;height:46px;font-size:19px}
+  body.g23-lesson .dl-pad{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:20;grid-template-columns:repeat(5,44px);gap:4px;margin:0;padding:6px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  body.g23-lesson .dl-col:first-child .dl-pad{left:0;transform:none}
+  body.g23-lesson .dl-col:last-child:not(:first-child) .dl-pad{left:auto;right:0;transform:none}
+  body.g23-lesson .dl-pad button{height:44px;font-size:19px}
+  /* four places do not fit side by side this way: keep the tall dial, a little smaller */
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-col{display:flex;padding:4px}
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-num{width:48px;font-size:36px;padding:4px 0}
+  body.g23-lesson .g23dial:has(.dl-col:nth-child(4)) .dl-btn{width:48px;height:44px}
+}
+@media (max-height:960px) and (min-width:700px),(orientation:portrait) and (min-width:700px){
+  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(34px,3.6vw,48px)}
+  body.g23-lesson .g23-toolhint{font-size:17px;line-height:1.3}
+  body.g23-lesson .g23-toolbtn{min-height:48px}
+  body.g23-lesson .g23-choices.g23-how .g23-choice{font-size:15px;padding:4px 8px}
+  body.g23-lesson .g23-card.split .g23-choices.g23-how{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+}
+/* very short windows (1280 x 720 and less): trim the last spare pixels from the question column */
+@media (max-height:760px) and (min-width:700px){
+  body.g23-lesson .g23-card{padding-top:8px;padding-bottom:8px}
+  body.g23-lesson .g23-card.split .g23-eq{font-size:clamp(32px,3.2vw,42px)}
+  body.g23-lesson .g23-body{gap:6px}
+  body.g23-lesson .g23-toolhint{font-size:16px}
+  body.g23-lesson .g23-fb{min-height:22px;margin-top:2px;font-size:19px}
+  /* feedback and Next share one row in the question column */
+  body.g23-lesson .g23-card.split .g23-body>.g23-fb{min-height:50px;padding-right:150px;display:flex;align-items:center;line-height:1.25}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow{justify-content:flex-end;margin-top:-56px;pointer-events:none}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+}
+
+/* ---------- phones and narrow windows (under 700 px): a compact header, then the card stacks ----------
+   The picture or tool sits above the question; components switch to their compact modes through their own container
+   queries. engine.js fit() never scales a touch target below 44 px, so these rules do the work instead of zoom. */
+@media (max-width:699px){
+  body.g23-lesson .g23-wrap{padding:2px 10px 6px}
+  body.g23-lesson .g23-page-top{margin:0;font-size:13px;min-height:24px}
+  body.g23-lesson .g23-page-top a,body.g23-lesson .g23-page-top .g23-link{font-size:13px}
+  body.g23-lesson .g23-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"kick kick" "title tools";align-items:center;column-gap:8px}
+  body.g23-lesson .g23-top>div:first-child{display:contents}
+  body.g23-lesson .g23-kicker{grid-area:kick;font-size:11px;line-height:1.35;letter-spacing:.04em}
+  body.g23-lesson .g23-me{padding:0 6px;margin-right:4px}
+  /* one line: student, grade and time (the strand and mode are on the landing page) */
+  body.g23-lesson .g23-kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.g23-lesson .g23-k-strand,body.g23-lesson .g23-k-mode,body.g23-lesson .g23-k-long{display:none}
+  body.g23-lesson .g23-top h1{grid-area:title;font-size:18px;line-height:1.15;margin:2px 0 4px}
+  body.g23-lesson .g23-tools{grid-area:tools;gap:6px}
+  body.g23-lesson .g23-tool{height:44px;min-width:44px;padding:0 8px;border-radius:14px}
+  body.g23-lesson .g23-journey{margin:0 0 6px;gap:4px}
+  body.g23-lesson .gj-part{padding:2px 4px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+  body.g23-lesson .gj-ico{font-size:14px;display:inline}
+  body.g23-lesson .gj-name{display:inline;font-size:13px}
+  body.g23-lesson .gj-bar{flex-basis:100%;margin:2px 4px 1px;height:5px}
+  body.g23-lesson .gj-dots{display:none}
+  body.g23-lesson .g23-card{padding:8px 10px 10px;border-radius:16px}
+  body.g23-lesson .g23-sayrow{gap:8px;margin-bottom:6px}
+  body.g23-lesson .g23-replay{width:44px;height:44px;font-size:19px}
+  body.g23-lesson .g23-say{font-size:18px;line-height:1.3;margin-top:2px}
+  body.g23-lesson .g23-body{gap:8px}
+  body.g23-lesson .g23-fb{font-size:18px;margin-top:4px;min-height:24px}
+  body.g23-lesson .g23-checkrow,body.g23-lesson .g23-nextrow{margin-top:4px}
+  body.g23-lesson .g23-next,body.g23-lesson .g23-check,body.g23-lesson .g23-go{min-height:50px;font-size:19px;padding:0 22px}
+  body.g23-lesson .g23-choices{gap:8px}
+  body.g23-lesson .g23-choice{min-height:52px;min-width:0;padding:6px 14px;font-size:19px}
+  body.g23-lesson .g23-choices.big .g23-choice{min-width:72px;font-size:30px}
+  body.g23-lesson .g23-eq{font-size:38px;margin:0}
+  body.g23-lesson .g23-toolhint{font-size:16px;line-height:1.3}
+  body.g23-lesson .g23-toolrow{gap:8px}
+  body.g23-lesson .g23-toolbtn{min-height:48px;font-size:16px;padding:0 12px}
+  body.g23-lesson .g23-visual:not(:empty){margin-bottom:0}
+  body.g23-lesson .g23-visual{display:flex;flex-direction:column;gap:6px}
+  /* number line tool: six jump buttons fit one row */
+  body.g23-lesson .g23line{padding:6px 16px 8px;border-radius:14px}
+  body.g23-lesson .gl-track{height:92px}
+  body.g23-lesson .gl-path{font-size:15px;line-height:1.3;margin:2px 0}
+  /* module figures */
+  body.g23-lesson .pv-shop{gap:8px}
+  body.g23-lesson .pv-shop>div{min-width:0;flex:1 1 120px;padding:4px 10px;font-size:16px}
+  body.g23-lesson .pv-shop b{font-size:28px}
+  body.g23-lesson .pv-ico{font-size:26px;line-height:1.1}
+  body.g23-lesson .pv-legend{gap:16px;padding:8px}
+  body.g23-lesson .pv-words{font-size:22px;padding:8px;margin:2px 0}
+  body.g23-lesson .fig-wrap{padding:6px}
+  body.g23-lesson .fig-item{font-size:40px}
+  /* rows of pictures drawn in fixed 40 px cells (pairs of children: 8 to 14 a row) get smaller cells, the same size in
+     both rows so each pair still lines up as a column */
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8)){padding-left:8px!important;padding-right:8px!important}
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8))>div{gap:2px!important}
+  body.g23-lesson .g23-fig>[role="img"]:has(> div[style*="display:flex"] > span:nth-child(8))>div>span{width:min(40px,5.2vw)!important;height:min(40px,5.2vw)!important;font-size:min(30px,4.6vw)!important}
+  body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
+  body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
+  body.g23-lesson .pv-shop>div>small{grid-column:2}
+  body.g23-lesson .g23gp .ar-line1{min-height:40px}
+  body.g23-lesson .gl-btns{gap:4px}
+  body.g23-lesson .gl-btn{min-width:48px;min-height:48px;padding:0 2px;font-size:17px}
+  /* the path of jumps and icon-only Undo / Start again share one row under the track, the jump buttons below them */
+  body.g23-lesson .g23line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center}
+  body.g23-lesson .g23line>.gl-track{grid-column:1/-1}
+  body.g23-lesson .g23line>.gl-path{grid-column:1;grid-row:2;text-align:left;font-size:14px;line-height:1.25;margin:0}
+  body.g23-lesson .g23line>.bt-tools{grid-column:2;grid-row:2;margin:0;gap:4px}
+  body.g23-lesson .g23line>.gl-btns{grid-column:1/-1;grid-row:3;margin-top:4px}
+  body.g23-lesson .g23line .bt-tool{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:1}
+  body.g23-lesson .g23line .bt-tool::before{font-size:22px}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:first-child::before{content:'↶'}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:nth-child(2)::before{content:'⟲'}
+  body.g23-lesson .g23line .bt-tools>.gl-zoom::before{content:'🔍';font-size:19px}
+  /* once a tool is open, the question and the tool choices are a little more compact */
+  body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-eq{font-size:34px}
+  body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolbtn{min-height:44px}
+  /* once a tool is open the "a tool can help" hint has done its job */
+  body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolhint{display:none}
+  /* feedback and Next share one row: the words wrap to the left of the button */
+  /* (only while Next is showing: before that the empty feedback line is short and nothing is pulled up over it) */
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:50px;padding-right:124px;display:flex;align-items:center;line-height:1.2;font-size:17px}
+  body.g23-lesson .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-58px;pointer-events:none}
+  body.g23-lesson .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+  body.g23-lesson .g23-body>.g23-nextrow:has(> .g23-next[hidden]){margin-top:0}
+  body.g23-lesson .g23-body>.g23-fb:empty{min-height:0;margin-top:-8px}
+  /* the balance: narrower pans so they stay inside the card on a phone */
+  body.g23-lesson .g23bal,body.g23-lesson .g23jug{padding:8px}
+  body.g23-lesson .bal-stand{height:190px}
+  body.g23-lesson .g23bal{overflow-x:clip}
+  body.g23-lesson .bal-pan{width:104px;min-height:84px}
+  body.g23-lesson .bal-pan.l{left:-36px}
+  body.g23-lesson .bal-pan.r{right:-36px}
+  body.g23-lesson .bal-ico{font-size:36px}
+  body.g23-lesson .bal-item small{font-size:14px;line-height:1.1}
+  body.g23-lesson .bal-post{height:120px}
+  body.g23-lesson .bal-btn{min-height:48px;font-size:17px;padding:0 12px}
+  /* base-ten builder: three equal columns so each column's − and + (44 px each) sit side by side without overlapping */
+  body.g23-lesson .g23bt{padding:6px}
+  body.g23-lesson .bt-mat,body.g23-lesson .bt-chart{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body.g23-lesson .bt-col{padding:4px 3px}
+  body.g23-lesson .bt-pm{gap:2px}
+  body.g23-lesson .bt-btn{width:44px;height:44px;font-size:26px}
+  body.g23-lesson .bt-pack,body.g23-lesson .bt-open{font-size:14px;padding:4px 6px}
+  body.g23-lesson .bt-head{font-size:15px}
+  body.g23-lesson .bt-cell{font-size:30px}
+  body.g23-lesson .bt-total{font-size:22px;margin-top:0}
+  /* blocks linked to the expanded form and a number line: a narrower label column, every other number on the line */
+  body.g23-lesson .bt-links{gap:6px;margin-top:6px}
+  body.g23-lesson .bt-linkrow{grid-template-columns:80px minmax(0,1fr);gap:6px}
+  body.g23-lesson .bt-linklab{font-size:14px}
+  body.g23-lesson .bt-exp{font-size:20px;padding:4px 8px}
+  body.g23-lesson .bt-line{height:52px}
+  body.g23-lesson .bt-ticks span:nth-child(4n+3) em{display:none}
+  /* notes to fill in and the "ways" table */
+  body.g23-lesson .g23-note-fill{font-size:18px;line-height:1.5;padding-left:22px}
+  body.g23-lesson .g23-note-fill li{margin:4px 0}
+  body.g23-lesson .g23-chip{min-height:44px;font-size:17px;margin:2px 3px}
+  /* notes to fill in: one note at a time with a small "Note 1 of 5" step (all notes stay in the list) */
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep){list-style:none;padding-left:0}
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li{display:none;margin:0;line-height:1.45;min-height:5.5em}
+  body.g23-lesson .g23-note-fill:has(+ .g23-notestep) li.cur{display:block}
+  body.g23-lesson .g23-note-fill .g23-chiprow{margin-top:6px}
+  body.g23-lesson .g23-notestep{display:flex;align-items:center;justify-content:center;gap:10px}
+  body.g23-lesson .g23-notelab{font-size:15px;font-weight:800;color:var(--muted);min-width:96px;text-align:center}
+  body.g23-lesson .g23-notenav{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:16px;color:var(--nav);line-height:1;cursor:pointer}
+  body.g23-lesson .g23-notenav:disabled{opacity:.35;cursor:default}
+  body.g23-lesson .g23-ways{font-size:16px;line-height:1.2}
+  body.g23-lesson .g23-ways th,body.g23-lesson .g23-ways td{padding:2px 6px}
+  body.g23-lesson .g23-ways th{font-size:13px}
+  /* answer dials: three places fit the card side by side */
+  body.g23-lesson .g23dial{gap:6px}
+  body.g23-lesson .dl-col{gap:3px;padding:4px 4px 5px}
+  body.g23-lesson .dl-num{width:46px;font-size:38px}
+  body.g23-lesson .dl-btn{width:44px;height:44px}
+}
+
+/* wide but short screens (laptops, tablets in landscape): when blocks are linked to the expanded form and the number line
+   and there is no question column, the links sit beside the blocks instead of under them */
+@media (min-width:1000px) and (max-height:960px){
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);column-gap:14px;align-items:center}
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>*{grid-column:1/-1}
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>.bt-mat{grid-column:1;grid-row:1}
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>.bt-chartwrap{grid-column:1;grid-row:2}
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links)>.bt-links{grid-column:2;grid-row:1/3;margin-top:0;align-self:center}
+  body.g23-lesson .g23-card:not(.split) .g23bt:has(> .bt-links) .bt-linkrow{grid-template-columns:1fr;gap:4px}
+  
+}
+
+/* student skill picker grouped by topic */
+.g23-skillhead{margin:14px 0 4px;font-size:15px;color:var(--muted,#5b6170);text-transform:uppercase;letter-spacing:.04em}
+.g23-jmore{margin:10px 0 0;color:var(--muted,#5b6170);font-weight:700}
+
+/* ---------- touch screens (phones and tablets, either way up): every target at least 44 px ----------
+   Detected by the pointer, not the width, so an iPad in landscape (1180 x 820) is treated as touch and a laptop is not.
+   engine.js fit() uses the same test and does not zoom a touch target below 44 px. */
+@media (pointer:coarse),(hover:none){
+  body.g23-lesson .g23-tool{height:44px;min-width:44px}
+  body.g23-lesson .dl-pad{grid-template-columns:repeat(5,44px)}
+  body.g23-lesson .dl-pad button{height:44px}
+  /* the number-line point keeps its 32 px pill but is a 44 px tall target */
+  body.g23-lesson .bt-mark{top:-4px;height:44px;min-width:52px;border:0;background:transparent;z-index:1}
+  body.g23-lesson .bt-mark::before{content:'';position:absolute;left:0;right:0;top:6px;bottom:6px;border-radius:16px;border:2px solid var(--nav);background:var(--support);z-index:-1}
+  /* the small text buttons above the header get a 44 px hit area without taking more room */
+  body.g23-lesson .g23-page-top .g23-link,body.g23-lesson .g23-page-top a{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-10px 0}
+}
+
+/* ---------- landscape phones (very short, wide windows such as 844 x 390): the question sits beside the picture
+   (engine.js layout()), the header is one tight block, and some vertical scrolling is accepted ---------- */
+@media (max-height:500px) and (min-width:700px){
+  :root{--c:6px}
+  body.g23-lesson .g23-wrap{padding:2px 12px 4px}
+  /* feedback gets the whole question column, Next sits under it */
+  body.g23-lesson .g23-card.split .g23-body>.g23-fb{padding-right:0;min-height:24px}
+  body.g23-lesson .g23-card.split .g23-body>.g23-nextrow{margin-top:4px}
+  body.g23-lesson .g23-card.split .g23-toolrow{flex-direction:row;gap:6px}
+  body.g23-lesson .g23-card.split .g23-toolbtn{min-height:44px;font-size:15px;padding:0 10px}
+  /* without a picture column, feedback and Next share one row as on phones */
+  body.g23-lesson .g23-card:not(.split) .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-fb{min-height:48px;padding-right:150px;display:flex;align-items:center;line-height:1.25;margin-top:2px}
+  body.g23-lesson .g23-card:not(.split) .g23-body:has(> .g23-nextrow > .g23-next:not([hidden]))>.g23-nextrow{margin-top:-52px;pointer-events:none}
+  body.g23-lesson .g23-card:not(.split) .g23-body>.g23-nextrow>.g23-next{pointer-events:auto}
+  /* the journey is one slim line: icon, name and progress bar side by side */
+  body.g23-lesson .gj-part{flex-wrap:nowrap}
+  body.g23-lesson .gj-bar{flex:1 1 40px;max-width:160px;margin:0 4px}
+  /* the header line is short: student, grade, time */
+  body.g23-lesson .g23-k-strand,body.g23-lesson .g23-k-mode,body.g23-lesson .g23-k-long{display:none}
+  body.g23-lesson .g23-page-top{min-height:22px}
+  body.g23-lesson .g23-top h1{font-size:18px}
+  body.g23-lesson .g23-kicker{font-size:11px}
+  body.g23-lesson .g23-journey{margin:0 0 4px;gap:4px}
+  body.g23-lesson .gj-part{padding:1px 4px}
+  body.g23-lesson .gj-dots{display:none}
+  body.g23-lesson .g23-card{padding:6px 12px 8px;border-radius:16px}
+  body.g23-lesson .g23-say{font-size:18px;line-height:1.3;margin-top:2px}
+  body.g23-lesson .g23-sayrow{margin-bottom:4px}
+  body.g23-lesson .g23-card.split{column-gap:14px}
+  body.g23-lesson .g23-card.split .g23-eq{font-size:32px}
+  body.g23-lesson .g23-toolhint{display:none}
+  body.g23-lesson .g23-card.split .g23-visual .g23-toolarea:empty{min-height:120px}
+  body.g23-lesson .g23-next,body.g23-lesson .g23-check,body.g23-lesson .g23-go{min-height:48px;font-size:19px}
+  body.g23-lesson .g23-choice{min-height:48px;padding:4px 12px;font-size:18px}
+  body.g23-lesson .pv-shop>div{padding:4px 10px;font-size:16px;min-width:120px}
+  body.g23-lesson .pv-shop b{font-size:28px}
+  body.g23-lesson .pv-ico{font-size:26px;line-height:1.1}
+  body.g23-lesson .pv-shop>div{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;line-height:1.15}
+  body.g23-lesson .pv-shop>div>.pv-ico{grid-row:span 2}
+  body.g23-lesson .pv-shop>div>small{grid-column:2}
+  body.g23-lesson .gl-track{height:92px}
+  body.g23-lesson .g23line{padding:6px 16px 8px}
+}
+/* phones: when blocks show the expanded form, it already gives the total, so drop the repeated "= 144" line */
+@media (max-width:699px){.g23bt:has(.bt-exp) .bt-total{display:none}.g23bt .bt-links{gap:6px;margin-top:6px}.g23bt .bt-exp{font-size:20px;padding:3px 10px}.g23bt:has(.bt-links) .bt-tools{margin-top:4px}}
+/* signed dials (negative answers) */
+.dl-signcol{justify-content:center}.dl-sign{font-size:34px!important;color:var(--nav)}
+/* Grade 6 and up: calmer type and colours, no bouncy feel (body.g23-older, set by the engine and practice page) */
+.g23-older{--accent:#2F6F9F}
+.g23-older .g23-say{font-size:20px;font-weight:700}
+.g23-older .g23-eq{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:800}
+.g23-older .g23-choice,.g23-older .g23-toolbtn,.g23-older .g23-check,.g23-older .g23-next{border-radius:10px}
+.g23-older .g23-replay{border-radius:10px}
+.g23-older .gj-ico{filter:grayscale(.6)}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C8 Coins and Notes Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../money.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:700px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+  .t-figs{display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">C8: coins and notes (test page)</h1>
+  <div id="out"></div>
+</div>
+<script src="../money.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, example) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.money(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    var row = document.createElement('div'); row.className = 't-row';
+    [['set(example)', function () { w.set(example); }], ['lock()', function () { w.lock(); }]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 't-' + x[0].replace(/\W/g, ''); b.textContent = x[0]; b.onclick = function () { x[1](); pre.textContent = brief(w.get()); }; row.appendChild(b); });
+    s.appendChild(row); s.appendChild(pre); out.appendChild(s);
+  }
+  sec('make', 'Make 3 riyals 75 halalas (every SAR piece, total toggle, exchange on)', 'Tap or drag into the tray; tap a tray piece to change it or put it back.',
+    { currency: 'SAR', target: 375, total: 'toggle', exchange: true }, { items: ['r2', 'r1', 'h50', 'h25'] });
+  sec('swap', 'Exchange: ten 10-halala coins for 1 riyal', 'Start: ten 10-halala coins. Allow 10 h, 1-riyal coin and note.',
+    { currency: 'SAR', allow: ['h10', 'r1', 'n1'], start: { h10: 10 }, exchange: true, total: 'show' }, { items: ['r1'], exchanges: 1 });
+  sec('change', 'Make change: price 3 riyals 50 halalas, paid 5 riyals', 'Total hidden.',
+    { currency: 'SAR', allow: ['h25', 'h50', 'r1', 'r2', 'n1', 'n5'], price: 350, paid: 500, total: 'hide' }, { items: ['r1', 'h50'] });
+  sec('count', 'Count a collection (SAR)', 'Tap pieces as you count; type the amount.',
+    { currency: 'SAR', mode: 'count', start: ['h25', 'n10', 'h50', 'r1', 'n5', 'h25', 'h10'] }, { answer: 1710 });
+  sec('fewest', 'Fewest coins: 41¢', 'US coins only; total toggle.',
+    { currency: 'USD', allow: ['c1', 'c5', 'c10', 'c25'], target: 41, total: 'toggle' }, { total: 41 });
+  sec('usx', 'Exchange: 4 quarters for $1', 'Start with 4 quarters.',
+    { currency: 'USD', allow: ['c25', 'c10', 'c5', 'b1'], start: ['c25', 'c25', 'c25', 'c25'], exchange: true }, { items: ['b1'], exchanges: 1 });
+  sec('uscount', 'Count US money (coins without numbers, cents notation)', 'labels: false; notation: cents.',
+    { currency: 'USD', mode: 'count', labels: false, notation: 'cents', start: ['c25', 'c10', 'c10', 'c5', 'c1', 'c1'] }, { answer: 52 });
+  sec('bills', 'Make $27.50 with bills and coins', 'Every USD piece; total shown.',
+    { currency: 'USD', target: 2750 }, { total: 2750 });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still pictures (G23Fig.money and still: true)</h2><p>Pieces only; no total.</p><div class="t-figs">' +
+    G23Fig.money(['n50', 'n10', 'r2', 'r1', 'h50', 'h25', 'h5']) +
+    G23Fig.money({ c25: 3, c10: 2, c5: 1, c1: 4 }) +
+    G23Fig.money(['b20', 'b10', 'b5', 'b1', 'c25'], { labels: false }) +
+    G23Fig.money(['n500', 'n100', 'n1'], { alt: 'Three notes from a money box' }) + '</div>';
+  out.appendChild(f);
+  var st = G23Tools.money({ still: true, currency: 'SAR', start: ['n5', 'h50', 'h50', 'h10'] }); W.still = st;
+  f.querySelector('.t-figs').appendChild(st.node);
+})();
+</script>
+</body>
+</html>

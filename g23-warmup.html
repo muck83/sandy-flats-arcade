@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Warm-up · Grade 2–3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261205f">
+<link rel="stylesheet" href="g23/teach.css?v=20261205f">
+<link rel="stylesheet" href="g23/arrays.css?v=20261205f">
+<link rel="stylesheet" href="g23/bar.css?v=20261205f">
+<link rel="stylesheet" href="g23/shapes.css?v=20261205f">
+<link rel="stylesheet" href="g23/graphs.css?v=20261205f">
+<link rel="stylesheet" href="g23/clock.css?v=20261205f">
+<link rel="stylesheet" href="g23/money.css?v=20261205f">
+<link rel="stylesheet" href="g23/ruler.css?v=20261205f">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261205f">
+<link rel="stylesheet" href="g23/algtiles.css?v=20261205f">
+<link rel="stylesheet" href="g23/rtri.css?v=20261205f">
+<link rel="stylesheet" href="g23/fractions.css?v=20261205f">
+<link rel="stylesheet" href="g23/fsplit.css?v=20261205f">
+<link rel="stylesheet" href="g23/funit.css?v=20261205f">
+<link rel="stylesheet" href="g23/vline.css?v=20261205f">
+<link rel="stylesheet" href="g23/cgrid.css?v=20261205f">
+<link rel="stylesheet" href="g23/counters.css?v=20261205f">
+<link rel="stylesheet" href="g23/dnl.css?v=20261205f">
+<style>
+  .wu-q{font:900 clamp(30px,5vw,52px)/1.15 "Nunito Sans",system-ui;color:var(--nav);margin:6px 0 12px}
+  .wu-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+  @media (max-width:860px){.wu-grid{grid-template-columns:1fr}}
+  .wu-side ol,.wu-side ul{padding-left:22px;margin:4px 0 10px}.wu-side li{margin:4px 0}
+  .wu-side h3{margin:8px 0 2px;color:var(--nav)}
+  .wu-teacher{background:#FFF8EA;border:2px solid #E8C987;border-radius:14px;padding:10px 14px}
+  body.projector .wu-teacher,body.projector .wu-side .t-only{display:none}
+</style>
+</head><body>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="javascript:history.back()">← Back to the report</a><button type="button" class="tl-small" id="proj">🖥 Projector view</button></nav>
+  <div id="app"></div>
+</main>
+<script src="g23/warmups.js?v=20261205f"></script>
+<script src="g23/base-ten.js?v=20261205f"></script>
+<script src="g23/arrays.js?v=20261205f"></script>
+<script src="g23/bar.js?v=20261205f"></script>
+<script src="g23/shapes.js?v=20261205f"></script>
+<script src="g23/graphs.js?v=20261205f"></script>
+<script src="g23/clock.js?v=20261205f"></script>
+<script src="g23/money.js?v=20261205f"></script>
+<script src="g23/ruler.js?v=20261205f"></script>
+<script src="g23/eqbalance.js?v=20261205f"></script>
+<script src="g23/algtiles.js?v=20261205f"></script>
+<script src="g23/rtri.js?v=20261205f"></script>
+<script src="g23/fractions.js?v=20261205f"></script>
+<script src="g23/fsplit.js?v=20261205f"></script>
+<script src="g23/funit.js?v=20261205f"></script>
+<script src="g23/vline.js?v=20261205f"></script>
+<script src="g23/cgrid.js?v=20261205f"></script>
+<script src="g23/counters.js?v=20261205f"></script>
+<script src="g23/dnl.js?v=20261205f"></script>
+<!-- helpers shared by several lesson modules: load before any module -->
+<script src="g23/modules/_geo-common.js?v=20261205f"></script>
+<script src="g23/modules/_frac-common.js?v=20261205f"></script>
+<script>
+// a module can carry its own warm-ups (module.warmups); load it when the report passes ?m=
+window.G23 = { mods: {}, S: function (c, s) { return s ? c + '¦' + s : c; }, module: function (d) { G23.mods[d.id] = d; } };
+(function () {
+  var q = new URLSearchParams(location.search), m = (q.get('m') || '').replace(/[^a-z0-9-]/g, '');
+  if (m) { var s = document.createElement('script'); s.src = 'g23/modules/' + m + '.js'; s.onload = s.onerror = function () { var d = G23.mods[m]; if (d && d.warmups) Object.keys(d.warmups).forEach(function (k) { if (!G23Warmups[k]) G23Warmups[k] = d.warmups[k]; }); show(); }; document.body.appendChild(s); } else show();
+})();
+function show() {
+(function () {
+  var q = new URLSearchParams(location.search), W = G23Warmups[q.get('w')] || G23Warmups.conservation, n = q.get('n');
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var app = document.getElementById('app');
+  app.innerHTML = '<div class="g23-kicker">5-minute warm-up' + (n ? ' · prepared because ' + esc(n) + ' student' + (n > 1 ? 's' : '') + ' showed this need' : '') + '</div>' +
+    '<h1 class="wu-q">' + esc(W.title) + '</h1>' +
+    '<div class="wu-teacher"><b>Teacher review:</b> this warm-up was chosen from the class evidence. Read it through and adjust before you run it. ' + esc(W.listen) + '</div>' +
+    '<div class="wu-grid" style="margin-top:12px"><div id="demo"></div><div class="wu-side g23-card">' +
+    '<h3>Launch</h3><p>' + esc(W.launch) + '</p><div class="t-only"><h3>Moves</h3><ol>' + W.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+    '<h3>Talk</h3><ul>' + W.talk.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div></div>';
+  document.getElementById('demo').appendChild(W.demo && W.demo.tool && window.G23Tools && G23Tools[W.demo.tool] ? G23Tools[W.demo.tool](Object.assign({}, W.demo.cfg)).node : G23BT(Object.assign({ chart: true }, W.demo)).node);
+  if (q.get('proj')) { document.body.classList.add('projector'); document.getElementById('proj').textContent = '👩‍🏫 Teacher view'; }
+  document.getElementById('proj').onclick = function () { document.body.classList.toggle('projector'); this.textContent = document.body.classList.contains('projector') ? '👩‍🏫 Teacher view' : '🖥 Projector view'; };
+})();
+}
+</script>
+</body></html>
