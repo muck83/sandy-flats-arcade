@@ -162,6 +162,7 @@
      skill until it is Developed; the next one comes from a different goal area when possible (weakest area first), then
      the lowest RIT band. */
   var CAT = {}; ((window.SFA_CATALOG || {}).skills || []).forEach(function (r) { CAT[r[0]] = { id: r[0], area: r[1], band: r[2], pre: r[3], name: r[4] }; });
+  ((window.SFA_CATALOG || {}).ext || []).forEach(function (id) { if (CAT[id]) CAT[id].ext = true; });   // extension skills: not in the RIT estimate
   var PLACE = SFA.store.get('wu.place', null);   // { placement, overallRIT, period, at }
   function assumed() { var a = {}, un = P.unassumed || {}; var pl = PLACE && PLACE.placement; if (pl && pl.areas) Object.keys(pl.areas).forEach(function (k) { (pl.areas[k].assumed || []).forEach(function (id) { if (!un[id]) a[id] = 1; }); }); return a; }
 
@@ -172,12 +173,13 @@
   var AREAS = { NS: 'Numbers', OA: 'Algebra', G: 'Geometry', SP: 'Statistics and measurement' };
   function knownSet() { var k = assumed(); ids.forEach(function (id) { if (lvl(id) >= 3) k[id] = 1; }); return k; }
   function estimate(area) {
-    var base = rit(area); if (!(base < 999)) return null;
-    var k = knownSet(), est = base;
-    Object.keys(CAT).forEach(function (id) { var c = CAT[id]; if (c.area === area && lvl(id) >= 3 && c.pre.every(function (q) { return k[q]; })) est = Math.max(est, c.band); });
+    var now = rit(area); if (!(now < 999)) return null;
+    var pa = PLACE.placement.areas[area], base = pa.fall != null ? pa.fall : now;   // growth since Fall MAP (kept when Winter MAP is uploaded)
+    var k = knownSet(), est = now;
+    Object.keys(CAT).forEach(function (id) { var c = CAT[id]; if (c.area === area && !c.ext && lvl(id) >= 3 && c.pre.every(function (q) { return k[q]; })) est = Math.max(est, c.band); });
     return { base: base, est: est, grow: est - base };
   }
-  function gainIf(id) { var c = CAT[id]; if (!c) return 0; var e = estimate(c.area); return e ? Math.max(0, c.band - e.est) : 0; }
+  function gainIf(id) { var c = CAT[id]; if (!c || c.ext) return 0; var e = estimate(c.area); return e ? Math.max(0, c.band - e.est) : 0; }
   function ready() {
     var as = assumed(), known = function (id) { return as[id] || lvl(id) >= 3; };
     return ids.filter(function (id) { var c = CAT[id] || { pre: [] }; return !as[id] && lvl(id) < 3 && c.pre.every(known); });
@@ -680,7 +682,7 @@
         grid.appendChild(el('button', { type: 'button', 'class': 'wu-offer' + (rec ? ' rec' : ''), onclick: function () { choose(id, o); } }, [
           el('span', { 'class': 'wu-area', text: (AREAN[SK[id].area] || SK[id].area) + (rec ? ' · ⭐ Recommended' : '') }),
           el('b', { text: SK[id].full || SK[id].name }), el('span', { 'class': 'muted', text: lvl(id) ? LV[lvl(id)] + ': carry on' : 'New skill: starts with notes' }),
-          gainIf(id) ? el('span', { 'class': 'wu-gain', text: '📈 Learn this and your ' + AREAS[CAT[id].area] + ' estimate rises to ' + CAT[id].band + ' (+' + gainIf(id) + ')' }) : el('span', { 'class': 'wu-gain soft', text: 'Builds your ' + (AREAS[(CAT[id] || SK[id]).area] || '') + ' foundation' })]));
+          gainIf(id) ? el('span', { 'class': 'wu-gain', text: '📈 Learn this and your ' + AREAS[CAT[id].area] + ' estimate rises to ' + CAT[id].band + ' (+' + gainIf(id) + ')' }) : el('span', { 'class': 'wu-gain soft', text: (CAT[id] || {}).ext ? '🚀 Algebra 1: past the top of the MAP map' : 'Builds your ' + (AREAS[(CAT[id] || SK[id]).area] || '') + ' foundation' })]));
       });
       top.appendChild(grid);
     } else top.appendChild(html('p', 'qwin', dev.length ? '🏆 You have reached Developed on every skill that is ready for you. Great work! New skills are on the way.' : 'No skills are ready yet. Ask Mr. Crowell.'));
