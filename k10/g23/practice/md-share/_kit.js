@@ -62,10 +62,13 @@
 
   /* ---------- pictures (browser only) ---------- */
   function F() { return window.G23Fig || {}; }
-  function node(html) { var d = document.createElement('div'); d.className = 'mds-fig'; d.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%'; d.innerHTML = html; return d; }
+  // compact pictures (after a miss, and two pictures at once) so the screen fits a phone without scrolling
+  var MINI = '.mds-fig.mini .gp-fig{--gd:11px!important;padding:6px;gap:6px;border-radius:12px}.mds-fig.mini .gp-fig-g{padding:4px;border-width:2px}.mds-fig.mini .gp-fig.plates .gp-fig-g{min-width:0;padding:7px}.mds-fig.mini .gp-in{gap:2px}.mds-fig.mini .pv-words{font-size:20px;padding:8px}';
+  function node(html, mini) { if (mini && !document.getElementById('mds-style')) { var st = document.createElement('style'); st.id = 'mds-style'; st.textContent = MINI; document.head.appendChild(st); }
+    var d = document.createElement('div'); d.className = 'mds-fig' + (mini ? ' mini' : ''); d.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%'; d.innerHTML = html; return d; }
   function plates(b, n, lo) { return F().groups ? F().groups(b, n, { plates: true, leftover: lo || 0 }) : ''; }
   function rings(g, s) { return F().groups ? F().groups(g, s) : ''; }
-  function array(r, c, grid) { return F().array ? F().array(r, c, grid ? { mode: 'grid' } : {}) : ''; }
+  function array(r, c, grid, cell) { var o = grid ? { mode: 'grid' } : {}; if (cell) o.cell = cell; return F().array ? F().array(r, c, o) : ''; }
   function card(items) { return '<div class="pv-shop">' + items.map(function (it) { return '<div><span class="pv-ico">' + it[0] + '</span><b>' + it[1] + '</b>' + it[2] + '</div>'; }).join('') + '</div>'; }
   function words(t) { return '<p class="pv-words">' + t + '</p>'; }
   function uneqHtml(sizes) {
@@ -84,21 +87,21 @@
     return '<div style="background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;width:100%;max-width:480px;box-sizing:border-box">' + out + '</div>';
   }
   // level 1: the model shown; level 2: a plain picture (or none) and a button that swaps in the model; 3 and 4: plain or nothing
-  function revealNode(plain, model, label) {
+  function revealNode(plain, model, label, mini) {
     var box = document.createElement('div'), b = document.createElement('button');
     box.className = 'mds-reveal'; box.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%';
     b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = label || '👀 Show me a picture';
     if (plain) box.appendChild(node(plain()));
-    b.onclick = function () { box.innerHTML = ''; box.appendChild(node(model())); };
+    b.onclick = function () { box.innerHTML = ''; box.appendChild(node(model(), mini)); };
     box.appendChild(b); return box;
   }
-  function figModel(lv, plain, model, label) {
-    if (lv === 1) return { model: 'shown', node: function () { return node(model()); } };
-    if (lv === 2) return { model: 'reveal', reveal: true, node: function () { return revealNode(plain, model, label); } };
+  function figModel(lv, plain, model, label, mini) {
+    if (lv === 1) return { model: 'shown', node: function () { return node(model(), mini); } };
+    if (lv === 2) return { model: 'reveal', reveal: true, node: function () { return revealNode(plain, model, label, mini); } };
     return plain ? { model: null, node: function () { return node(plain()); } } : null;
   }
   function figPlain(html) { return { model: null, node: function () { return node(html()); } }; }
-  function exFig(html) { return { node: function () { return node(html()); } }; }
+  function exFig(html) { return { node: function () { return node(html(), true); } }; }
 
   /* ---------- tags and tips ---------- */
   // a dial answer to T ÷ b: 'share' asks how many in each (b groups); 'group' asks how many groups (b in each)
@@ -115,7 +118,7 @@
       'div-as-minus': 'Dividing is not taking away. ' + T + ' ÷ ' + b + ' splits ' + T + ' into equal groups. ' + (q.type === 'group' ? 'Count how many groups of ' + b + ' make ' + T + '.' : 'Deal ' + T + ' onto ' + b + ' ' + gs + ' and count one ' + g + '.'),
       'share-only': 'Here we know the size of each ' + g + ': ' + b + '. The question asks how many ' + gs + ' of ' + b + ' make ' + T + '.',
       'slip': 'That is the number of ' + gs + '. The question asks how many go to each ' + g + '.',
-      'count-error': (q.type === 'group' ? 'Make groups of ' + b + ' until none are left, then count the groups.' : 'Deal one to each ' + g + ', again and again, then count one ' + g + '.') + ' Check by multiplying: ' + n + ' × ' + b + ' = ' + T + '.',
+      'count-error': q.type === 'group' ? 'Make groups of ' + b + ' until none are left, then count the groups.' : 'Deal one to each ' + g + ', again and again, then count one ' + g + '.',
       'order-swap': 'The whole comes first. ' + T + ' is the whole, so the division starts with ' + T + ' ÷.',
       'unequal-share': 'A fair share means every ' + g + ' gets the same. Count every ' + g + ', not just the first one.',
       'op-confusion': 'There are ' + q.groups + ' groups with ' + q.each + ' in each. Adding ' + q.groups + ' and ' + q.each + ' does not count them all: count ' + q.each + ' for every group.'
@@ -255,7 +258,7 @@
       q.c = c; q.say = sp(q.text);
       q.fig = figModel(lv, function () { return card([['🍽️', b, c.gs], [c.icon, T, c.thing]]); }, function () { return plates(b, n); }, '👀 Show me the ' + c.gs);
       dialQ(q); q.tip = tipFn(q);
-      q.explain = { steps: ['We know there are ' + b + ' ' + c.gs + '. Deal the ' + T + ' ' + c.thing + ' one at a time onto them.', 'Each round uses ' + b + '. After ' + n + ' rounds all ' + T + ' are dealt.', n + ' for each ' + c.g + ': ' + n + ' × ' + b + ' = ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'], fig: exFig(function () { return plates(b, n); }) };
+      q.explain = { steps: ['Deal the ' + T + ' ' + c.thing + ' one at a time onto the ' + b + ' ' + c.gs + '.', n + ' for each ' + c.g + ': ' + n + ' × ' + b + ' = ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'], fig: exFig(function () { return plates(b, n); }) };
       return q;
     },
     board: function (q, R) { var d = boardDiv(q, R, { n1: 4 }); return { title: 'Sharing equally', steps: shareBoard(d.T, d.b, d.n, q.lv < 4 ? q.c : SH[0]) }; },
@@ -271,7 +274,7 @@
       q.c = c; q.say = sp(q.text);
       q.fig = figModel(lv, function () { return card([[c.icon, T, c.thing], ['⭕', s, 'in each ' + c.g]]); }, function () { return rings(g, s); }, '👀 Show me the ' + c.gs);
       dialQ(q); q.tip = tipFn(q);
-      q.explain = { steps: ['We know each ' + c.g + ' has ' + s + '. Make ' + c.gs + ' of ' + s + ' until none are left.', 'Count the ' + c.gs + ': ' + g + '.', g + ' ' + c.gs + ' of ' + s + ': ' + g + ' × ' + s + ' = ' + T + ', so ' + T + ' ÷ ' + s + ' = ' + g + '.'], fig: exFig(function () { return rings(g, s); }) };
+      q.explain = { steps: ['Make ' + c.gs + ' of ' + s + ' until none are left.', g + ' ' + c.gs + ' of ' + s + ': ' + g + ' × ' + s + ' = ' + T + ', so ' + T + ' ÷ ' + s + ' = ' + g + '.'], fig: exFig(function () { return rings(g, s); }) };
       return q;
     },
     board: function (q, R) { var d = boardDiv(q, R, { b1: 6, n1: 5 }); return { title: 'Making equal groups', steps: groupBoard(d.T, d.b, d.n, q.lv < 4 ? q.c : GR[0]) }; },
@@ -377,7 +380,7 @@
       dialQ(q);
       q.tip = tipFn(q, { 'slip': 'That is the number of rows. The question asks how many are in each row.', 'share-only': 'Each row has ' + b + '. The question asks how many rows of ' + b + ' make ' + T + '.',
         'count-error': (ask === 'rows' ? 'The ' + b + ' rows share the ' + T + ' equally. Count one row.' : 'Each row is a group of ' + b + '. Count the rows.') + ' Check: ' + n + ' × ' + b + ' = ' + T + '.' });
-      q.explain = { steps: ask === 'rows' ? [T + ' in ' + b + ' equal rows: the rows are the groups.', 'Count one row: ' + n + '.', n + ' × ' + b + ' = ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'] : ['Each row is a group of ' + b + '.', 'Count the rows: ' + n + '.', n + ' rows of ' + b + ' make ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'], fig: exFig(model) };
+      q.explain = { steps: ask === 'rows' ? [T + ' in ' + b + ' equal rows: the rows are the groups.', 'Count one row: ' + n + '.', n + ' × ' + b + ' = ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'] : ['Each row is a group of ' + b + '.', 'Count the rows: ' + n + '.', n + ' rows of ' + b + ' make ' + T + ', so ' + T + ' ÷ ' + b + ' = ' + n + '.'], fig: exFig(function () { return array(r, cc, grid, 14); }) };
       return q;
     },
     board: function (q, R) {
@@ -487,11 +490,11 @@
         q.text = T + ' ÷ ' + b + ' = ' + n + '. Read it as ' + (g ? 'grouping' : 'sharing') + '. Which question does it answer?';
         opts = g ? [{ t: 'How many groups of ' + b + ' are in ' + T + '?', ok: true }, { t: 'How many are left when ' + b + ' are taken away?', tag: 'div-as-minus' }, { t: 'How many groups of ' + T + ' are in ' + b + '?', tag: 'order-swap' }]
           : [{ t: T + ' shared onto ' + b + ' plates: how many on each?', ok: true }, { t: T + ' take away ' + b + ': how many are left?', tag: 'div-as-minus' }, { t: b + ' shared onto ' + T + ' plates: how many on each?', tag: 'order-swap' }];
-        choiceQ(q, opts, R); q.fig = figModel(lv, null, both, '👀 Show me both ways');
+        choiceQ(q, opts, R); q.fig = lv === 1 ? figModel(1, null, both) : lv === 2 ? { model: 'reveal', reveal: true, node: function () { return revealNode(null, both, '👀 Show me both ways', true); } } : null;
         q.tip = tipFn(q, { 'div-as-minus': 'Dividing never takes away. ' + T + ' ÷ ' + b + ' splits ' + T + ' into equal groups: ' + (g ? 'groups of ' + b : b + ' equal groups') + '.' });
       }
       q.say = sp(q.text);
-      q.explain = { steps: ['Sharing: ' + T + ' onto ' + b + ' plates gives ' + n + ' on each.', 'Grouping: ' + T + ' in groups of ' + b + ' makes ' + n + ' groups.', 'One division, two readings, the same answer: ' + T + ' ÷ ' + b + ' = ' + n + '.'], fig: exFig(both) };
+      q.explain = { steps: ['Sharing: ' + T + ' onto ' + b + ' plates gives ' + n + ' on each.', 'Grouping: ' + T + ' in groups of ' + b + ' makes ' + n + ' groups. The same answer: ' + n + '.'], fig: exFig(function () { return rings(n, b); }) };
       return q;
     },
     board: function (q, R) {
@@ -548,12 +551,12 @@
   ];
   fam.whole = {
     make: function (lv, R) {
-      var r = { 1: [2, 5, 2, 5], 2: [2, 6, 2, 7], 3: [2, 9, 2, 9], 4: [3, 9, 3, 9] }[lv], d = div(lv, R, { range: r, max: 90 }), g = d.b, e = d.n, T = d.T, c = pick(SH, R);
+      var r = { 1: [2, 4, 2, 6], 2: [2, 6, 2, 7], 3: [2, 9, 2, 9], 4: [3, 9, 3, 9] }[lv], d = div(lv, R, { range: r, max: 90 }), g = d.b, e = d.n, T = d.T, c = pick(SH, R);
       var q = { fam: 'whole', lv: lv, type: 'share', T: T, b: g, n: e, groups: g, each: e, ans: T, key: 'whole' + g + 'x' + e };
       if (lv === 4) { var st = pick(WHOLE_STORY, R)(g, e, pick(NAMES, R)); c = st.c; q.text = st.text; q.kind = 'whole-story'; q.gold = true; }
       else { q.text = 'Some ' + c.thing + ' are shared equally ' + c.on + ' ' + g + ' ' + c.gs + '. Each ' + c.g + ' gets ' + e + '. How many ' + c.thing + ' were there?'; q.kind = 'whole'; q.eq = ['?', '÷', g, '=', e]; }
       q.c = c; q.say = sp(q.text);
-      q.fig = figModel(lv, function () { return card([['🍽️', g, c.gs], [c.icon, e, 'for each']]); }, function () { return plates(g, e); }, '👀 Show me the ' + c.gs);
+      q.fig = figModel(lv, function () { return card([['🍽️', g, c.gs], [c.icon, e, 'for each']]); }, function () { return plates(g, e); }, '👀 Show me the ' + c.gs, lv === 2);
       q.check = function (v) { return v === T; };
       q.detect = function (v) { if (v === T) return null; if (v === g + e || v === g || v === e) return 'op-confusion'; return 'count-error'; };
       q.places = ['t', 'o']; q.tools = [];

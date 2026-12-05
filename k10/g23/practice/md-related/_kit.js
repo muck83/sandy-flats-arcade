@@ -56,7 +56,7 @@
 
   /* ---------- pictures (HTML; built only when shown) ---------- */
   function narrow() { return typeof window !== 'undefined' && window.innerWidth < 520; }
-  function cellFor(r, c, small) { var W = narrow() ? 200 : 260, H = narrow() ? 140 : 180; if (small) { W = narrow() ? 120 : 170; H = narrow() ? 120 : 160; } return Math.max(11, Math.min(28, Math.floor(Math.min(W / c, H / r)))); }
+  function cellFor(r, c, small) { var W = narrow() ? 190 : 260, H = narrow() ? 112 : 180; if (small) { W = narrow() ? 110 : 170; H = narrow() ? 100 : 160; } return Math.max(11, Math.min(28, Math.floor(Math.min(W / c, H / r)))); }
   function S(x) { return typeof x === 'function' ? x() : x || ''; }
   function box(h) { var d = document.createElement('div'); d.className = 'mdr-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center'; d.innerHTML = h; return d; }
   function html(h) { return { node: function () { return box(S(h)); } }; }
@@ -81,8 +81,9 @@
   // count by a: chips a, 2a, ..., p (the answer is how many chips, never printed)
   function skipPic(a, n) {
     return function () {
-      return '<div role="img" aria-label="Counting by ' + a + 's" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px">' +
-        skipList(a, n).map(function (x) { return '<span style="background:#fff;border:2px solid #1D5FA0;border-radius:12px;min-width:44px;padding:4px 8px;font-size:22px;font-weight:900">' + x + '</span>'; }).join('') + '</div>' + cap('Count by ' + a + 's. How many jumps?');
+      var nw = narrow();
+      return '<div role="img" aria-label="Counting by ' + a + 's" style="display:flex;flex-wrap:wrap;gap:' + (nw ? 4 : 6) + 'px;justify-content:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:' + (nw ? 6 : 10) + 'px">' +
+        skipList(a, n).map(function (x) { return '<span style="background:#fff;border:2px solid #1D5FA0;border-radius:10px;min-width:' + (nw ? 32 : 44) + 'px;padding:' + (nw ? '1px 5px' : '4px 8px') + ';font-size:' + (nw ? 18 : 22) + 'px;font-weight:900">' + x + '</span>'; }).join('') + '</div>' + cap('Count by ' + a + 's. How many jumps?');
     };
   }
   function card(t) { return '<div style="display:inline-block;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 18px;font-size:clamp(22px,5vw,30px);font-weight:900">' + t + '</div>'; }
@@ -92,8 +93,8 @@
     return '<div role="img" aria-label="A fact triangle" style="display:inline-grid;grid-template-columns:auto auto;gap:6px 30px;justify-items:center;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:10px 18px"><div style="grid-column:1/3">' + c(top) + '</div>' + c(l) + c(r) + '<small style="grid-column:1/3;font-weight:800;color:var(--muted)">× down, ÷ from the top</small></div>';
   }
   function tablePic(per, rows, target, head) {
-    var td = 'border:2px solid var(--line);padding:4px 14px;text-align:center';
-    return '<table style="margin:0 auto;border-collapse:collapse;font-size:22px;font-weight:800;background:#fff" aria-label="A table of ' + head[0] + ' and ' + head[1] + '">' +
+    var td = 'border:2px solid var(--line);padding:' + (narrow() ? '1px 12px' : '4px 14px') + ';text-align:center';
+    return '<table style="margin:0 auto;border-collapse:collapse;font-size:' + (narrow() ? 18 : 22) + 'px;font-weight:800;background:#fff" aria-label="A table of ' + head[0] + ' and ' + head[1] + '">' +
       '<tr>' + head.map(function (h) { return '<th style="' + td + ';background:var(--paper);font-size:17px">' + h + '</th>'; }).join('') + '</tr>' +
       rows.map(function (r) { return '<tr><td style="' + td + '">' + r + '</td><td style="' + td + '">' + r * per + '</td></tr>'; }).join('') +
       '<tr><td style="' + td + ';color:#B3261E">?</td><td style="' + td + '">' + target + '</td></tr></table>';
@@ -355,24 +356,24 @@
   /* ================= POSITION: the unknown in any place ================= */
   function posMake(lv, R, want) {
     var f = pair(lv, R), a = f.a, n = f.b, p = f.p, form = want ? want.slice(4) : lv === 4 ? pick(['both', 'whole', 'divisor'], R) : pick(['first', 'divisor', 'whole'], R);
-    var q = { fam: 'position', kind: 'pos-' + form, lv: lv, a: a, b: n, p: p, model: modelFor(lv), key: 'pos-' + form + '-' + a + 'x' + n, tools: [] }, tips, tri, partner, pic;
+    var q = { fam: 'position', kind: 'pos-' + form, lv: lv, a: a, b: n, p: p, model: modelFor(lv), key: 'pos-' + form + '-' + a + 'x' + n, tools: [] }, tips, tri, partner;
     // first: ? × n = p (ans a); divisor: p ÷ ? = n (ans a); whole: ? ÷ a = n (ans p); both: ? × n = p and p ÷ ? = n (ans a)
     if (form === 'whole') {
       q.eq = ['?', '÷', a, '=', n]; q.say = 'What number divided by ' + a + ' equals ' + n + '?';
-      dialQ(q, p, detWhole(a, n)); tri = triangle('?', a, n); partner = 'Think: ' + a + ' × ' + n + ' = ?'; pic = arr(a, n);
+      dialQ(q, p, detWhole(a, n)); tri = triangle('?', a, n); partner = 'Think: ' + a + ' × ' + n + ' = ?';
       tips = { 'missing-factor': 'The missing number is the whole, the biggest number in the family. ' + a + ' groups of ' + n + ' make it: ' + a + ' × ' + n + '.', 'slip': 'So close! Check: your number ÷ ' + a + ' should be ' + n + '.', 'count-error': 'Multiply to find the whole: ' + a + ' × ' + n + '. Count by ' + n + 's ' + a + ' times.' };
       q.explain = { steps: ['The missing number is the whole, so multiply.', a + ' × ' + n + ' = ' + p + '.', 'Check: ' + p + ' ÷ ' + a + ' = ' + n + '. The missing number is ' + p + '.'] };
     } else {
       q.eq = form === 'divisor' ? [p, '÷', '?', '=', n] : ['?', '×', n, '=', p];
       q.say = form === 'divisor' ? p + ' divided by what number equals ' + n + '?' : 'What number times ' + n + ' equals ' + p + '?';
       if (form === 'both') { q.eq = null; q.text = 'The same number is missing in both: ? × ' + n + ' = ' + p + ' and ' + p + ' ÷ ? = ' + n + '. What is it?'; q.say = sp(q.text); }
-      dialQ(q, a, detMissing(n, p)); tri = triangle(p, '?', n); partner = 'Think: ? × ' + n + ' = ' + p; pic = arr(a, n);
+      dialQ(q, a, detMissing(n, p)); tri = triangle(p, '?', n); partner = 'Think: ? × ' + n + ' = ' + p;
       tips = { 'missing-factor': 'The missing number is a factor, not the product. How many ' + n + 's make ' + p + '?', 'slip': 'So close! Check: your number × ' + n + ' should make ' + p + '.', 'count-error': 'Use the family of ' + n + ' and ' + p + ': count by ' + n + 's to ' + p + ' and count the jumps.' };
       q.explain = { steps: ['The family has ' + n + ' and ' + p + '. Think: ? × ' + n + ' = ' + p + '.', 'Count by ' + n + 's: ' + skipList(n, a).join(', ') + '. That is ' + a + ' jumps.', form === 'divisor' ? 'So ' + p + ' ÷ ' + a + ' = ' + n + '. The missing number is ' + a + '.' : 'So ' + a + ' × ' + n + ' = ' + p + '. The missing number is ' + a + '.'] };
     }
     if (!q.text) q.text = 'What number is missing?';
     q.tip = function (tag) { return tips[tag] || ''; };
-    setFig(q, null, function () { return tri + '<div style="height:6px"></div>' + card(partner) + '<div style="height:6px"></div>' + S(pic); }, 'Show the family');
+    setFig(q, null, function () { return '<div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap">' + tri + card(partner) + '</div>'; }, 'Show the family');
     return q;
   }
   function posBoard(q, R) {
@@ -420,7 +421,7 @@
     };
     q.tip = function (tag) { return tips[tag] || ''; };
     q.explain = { steps: [p + ' ' + st.pl + ' in ' + a + ' equal rows: ' + a + ' rows of ? make ' + p + '.', 'As a multiplication: ' + a + ' × ? = ' + p + '.', 'As a division: ' + p + ' ÷ ' + a + ' = ?.', 'Both give ' + b + '. One story, two equations.'] };
-    setFig(q, function () { return card(p + ' ' + st.pl + ' · ' + a + ' equal rows'); }, withCap(arr(a, b), a + ' rows · ' + p + ' in all'), 'Show the array');
+    setFig(q, null, withCap(arr(a, b), a + ' rows · ' + p + ' in all'), 'Show the array');
     q.explain.fig = html(withCap(arr(a, b), a + ' × ' + b + ' = ' + p + ' and ' + p + ' ÷ ' + a + ' = ' + b));
     return q;
   }

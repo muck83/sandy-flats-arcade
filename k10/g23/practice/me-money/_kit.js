@@ -324,7 +324,7 @@
     var keyIds = allow.slice();
     if (form === 'twoways') q.fig = html(function () { return pic(given); });
     else setFig(q, '', function () { return keyH(keyIds); }, 'Show me what the coins are worth');
-    q.explain = { steps: ['Count on, biggest first: ' + runs(right).map(function (v) { return amt(us, v); }).join(', ') + '.', cap(wordsOf(right)) + ' make' + (right.length === 1 ? 's ' : ' ') + T + '.', 'Check the others: they make a different amount.'], fig: html(function () { return pic(right) + keyH(keyIds); }) };
+    q.explain = { steps: ['Count on, biggest first: ' + runs(right).map(function (v) { return amt(us, v); }).join(', ') + '.', 'So those coins make ' + T + '. The other sets make a different amount.'], fig: html(function () { return pic(right) + (lv <= 2 ? keyH(keyIds) : ''); }) };
     return finish(q, det, {
       'bigger-more': 'A dime is worth 10¢ and a nickel 5¢, even though the nickel is bigger. Check the dimes and nickels again.',
       'mixes-units': '1 riyal is 100 halalas, not 10. A set with a riyal coin makes much more than ' + T + '.',
