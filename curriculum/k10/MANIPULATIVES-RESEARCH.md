@@ -406,6 +406,163 @@ Start each example by marking the reference angle, then highlighting opposite, a
 
 ---
 
+## Grade 10 Integrated Math: rational functions
+
+Three linked modules: **A. Graphs of rational functions** (F-IF.7d, F-BF.3, A-CED.2, F-IF.5), **B. Rational expressions** (A-APR.6, A-APR.7) and **C. Solving rational equations** (A-REI.2, A-REI.11, A-CED.1). The thread through all three: a rational expression is to polynomials what a fraction is to integers (Progressions, HS Algebra), and *the denominator can never be zero*. Excluded values first appear as gaps in the graph (A), are carried through every simplification (B), and come back to reject extraneous solutions (C). Teach A first so that "excluded value" has a picture before it becomes a rule.
+
+**Shared design notes.** The research base here is thinner than for earlier grades. There is strong evidence on worked examples, comparing examples and structure (IES algebra guide; Booth et al., 2013) and on algebra errors in general (Booth et al., 2014). There is little classroom research on asymptotes at school level, and most of it is small-scale. Studies that exist (e.g. Čižmešija, Katalenić & Milin Šipuš, 2020) report that students and even prospective teachers carry a geometric "tangent at infinity / line the graph never meets" image of the asymptote. They seldom treat it as a description of *behaviour* (what y does as x approaches a value or grows large). The design below therefore treats asymptotes as behaviour shown in tables, not as lines drawn first. Linked, dynamic representations (Kaput's "linked representations"; Heid's computer-as-tool studies) are the main VM idea: every slider move updates the equation, graph and table together.
+
+### Module A: Graphs of rational functions
+
+**1. Key ideas**
+- Inverse variation y = k/x: the product xy stays constant (sharing a £60 cost between x people; speed × time = distance). Doubling x halves y. This is the parent function, not an exotic curve.
+- y = a/(x − h) + k is the parent graph transformed (F-BF.3): h shifts it horizontally, k vertically, and a stretches it and reflects it if negative. The asymptotes x = h and y = k move with the shifts.
+- A **vertical asymptote** describes behaviour: as x gets close to h, |y| grows without bound. A **horizontal asymptote** describes end behaviour: as |x| grows, y settles towards k. A graph *can* cross a horizontal asymptote (e.g. y = x/(x² + 1) crosses y = 0 at the origin). It cannot cross a vertical asymptote, because that x is not in the domain.
+- A **hole** comes from a factor that cancels: y = (x − 2)(x + 1)/(x − 2) is the line y = x + 1 with x = 2 missing. An asymptote comes from a factor of the denominator that does not cancel.
+- Domain: all reals except excluded values. Range: read off the graph (y = a/(x − h) + k never equals k). Intercepts: set x = 0, then y = 0 (numerator = 0, provided the denominator is not also 0).
+- Contexts: average cost C(n) = (500 + 2n)/n approaches £2 per item but never reaches it; time t = d/s. The context sets the sensible domain (F-IF.5): n is a whole number and n > 0.
+
+**2. Representations and order**
+1. **Table first ("zoom table").** For y = 12/x, a table with x = 1, 2, 3, 4, 6, 12, and then a "zoom" button that inserts x = 0.1, 0.01, 0.001 and x = 100, 1000, 10000. Students see y blow up near 0 and shrink towards 0 far out. A covariation prompt each time: "As x gets closer to 0, y ...".
+2. **Context strip** for inverse variation: a rectangle of fixed area 12 whose width is dragged, with the height updating (xy = 12). The graph traces out as the corner moves. This makes "constant product" visible.
+3. **Graph explorer with sliders for a, h and k**, linked to the equation and the table. The asymptotes are drawn as dashed lines that move with h and k and are labelled "x = h: not in domain" and "y = k: end behaviour". Tapping near an asymptote opens the zoom table at that location.
+4. **Hole vs asymptote viewer:** type a factored rational function and the denominator's factors are colour-coded. Factors that cancel become an open circle (hole); factors that remain become a dashed vertical line. Tapping either shows the table near that x (a finite value vs values that blow up).
+5. **Symbols:** state the asymptotes, domain, range and intercepts from the equation, then sketch.
+
+**Avoid:** drawing asymptotes before any table work (this builds the "fence" image); calculator-style plots that join the two branches across x = h with a vertical line; only ever showing graphs of the form a/(x − h) + k, which makes "never crosses the horizontal asymptote" look like a law. Include at least one cross-the-horizontal-asymptote example in the explorer. Also avoid saying "the graph gets closer and closer but never touches". Say "y gets as close to k as we like as x grows".
+
+**3. Misconception tags**
+- `asymptote-never-touches`: claims y = x/(x² + 1) "can't" equal 0 because y = 0 is an asymptote.
+- `asymptote-as-wall`: thinks the asymptote is part of the graph, or draws the graph stopping at it.
+- `h-sign-flip`: y = 3/(x + 2) gives a vertical asymptote at x = 2.
+- `k-as-h`: puts the vertical asymptote at x = k.
+- `hole-as-asymptote`: puts a vertical asymptote at x = 2 for (x − 2)(x + 1)/(x − 2).
+- `asymptote-as-hole`: draws an open circle where the function blows up.
+- `range-all-reals`: gives the range of 4/(x − 1) + 3 as all reals.
+- `inverse-as-linear-decrease`: treats y = k/x as "goes down by the same amount each time"; predicts that doubling x subtracts a fixed amount.
+- `context-domain`: allows negative or fractional people in a cost-sharing model.
+
+**4. Practice sequence**
+1. Inverse variation from tables and contexts: find k, predict y (constant product).
+2. Read behaviour from a zoom table: near the gap and at the ends (complete "as x → ..., y → ...").
+3. Identify the asymptotes of y = a/(x − h) + k from the equation (h sign trap included).
+4. Match the sliders: describe the transformation from y = 1/x; write the equation from a graph.
+5. Domain and range of y = a/(x − h) + k.
+6. Intercepts.
+7. Hole or asymptote? (factored forms; then forms needing factoring, linking to B).
+8. Sketch from the equation: asymptotes, intercepts, one point per branch.
+9. Contexts: average cost, speed-time, cost sharing; interpret the horizontal asymptote and a sensible domain.
+10. Mixed: horizontal asymptote crossed or not? (true/false with a table check).
+
+Levels: L1 sliders and linked table visible; L2 graph only, table on request; L3 equation only; L4 contexts and non-standard forms (e.g. (2x + 1)/(x − 3), rewritten as 2 + 7/(x − 3)); L5 interleaved with linear and quadratic transformations from earlier modules.
+
+**5. Whiteboard guidance**
+Each example starts from the parent y = 1/x, and each transformation is a separate written line with the asymptote update beside it ("shift right 3: x = 0 becomes x = 3"). Before sketching, write a three-row mini-table near the vertical asymptote (e.g. x = 2.9, 2.99, 2.999) to *justify* the direction of each branch. Incorrect examples to critique: `h-sign-flip` ("Ana says y = 5/(x + 4) has an asymptote at x = 4. Test x = 4 in the denominator: what happens?") and `hole-as-asymptote` beside the correct hole graph, with tables for both. Include a "Who's right?" item on y = x/(x² + 1) and the asymptote y = 0.
+
+### Module B: Rational expressions
+
+**1. Key ideas**
+- A rational expression is a fraction of polynomials and follows exactly the same rules as numerical fractions (A-APR.7: closed under the four operations, nonzero divisor). Excluded values are stated *before* simplifying and carried through.
+- **Simplifying = dividing out common factors.** Only factors (things multiplied) cancel, because a·b / (a·c) = (a/a)·(b/c) = 1·(b/c). Terms (things added) do not: (x + 3)/(x + 5) is already simplest. Number check: (2 + 3)/(2 + 5) = 5/7, not 3/5.
+- Opposite factors: (2 − x)/(x − 2) = −1.
+- Multiply: factor everything, then cancel and multiply. Divide: multiply by the reciprocal; the divisor's numerator also becomes an excluded value.
+- Add/subtract: same as fractions, **same-sized units**. 2/x + 5/x = 7/x for the same reason that 2 sevenths + 5 sevenths = 7 sevenths. Unlike denominators need a common denominator (ideally the LCD from factored forms). Subtracting a numerator subtracts *every* term in it.
+- Complex fractions, briefly: multiply the top and bottom by the LCD, or rewrite as a division.
+- A-APR.6: rewrite a(x)/b(x) as q(x) + r(x)/b(x) by inspection or long division (links back to the graph forms in A).
+
+**2. Representations and order**
+1. **Number-first parallel:** every new rule is shown beside its numerical twin (12/18 = (6·2)/(6·3); 2/7 + 3/7). Fractions are the concrete stage (Progressions, HS Algebra: "analogous to the system of rational numbers").
+2. **Factor tiles / area model:** the numerator and denominator are built as algebra-tile rectangles (x² + 5x + 6 as an (x + 2) by (x + 3) rectangle). A shared dimension can be "divided out" only when both rectangles share a whole side length. This makes "factor, not term" a physical constraint: the VM refuses to cancel a single tile. Fade to the factored strip, then to symbols.
+3. **Cancel tool with constraint:** students tap matching *factors* (each bracket is one coloured chip). Tapping a term inside a bracket gives a "That's a term, not a factor. Try x = 2 in both versions" prompt and evaluates both expressions to show they differ.
+4. **Substitution checker:** a slider for x shows the original and simplified expressions' values side by side. They agree everywhere except the excluded value (displayed as "undefined" vs a number). This is also the link to holes in A.
+5. **Common-denominator builder:** fraction bars from earlier grades, with the denominators written as factored labels. Students choose which missing factor to multiply each fraction by; the LCD is assembled as a factor list (union, not product). Subtraction auto-brackets the second numerator.
+
+**Avoid:** "cross out what's the same" as the rule; teaching LCD as "multiply the denominators" (it works but gives large expressions and hides structure); area models with negative or high-degree terms, where tiles become clumsy; fade to the factored strip once students are factoring quadratics fluently.
+
+**3. Misconception tags**
+- `cancel-terms`: (x + 3)/(x + 5) gives 3/5; (x² + 4)/x gives x + 4 (Kirshner & Awtry, 2004: visually salient "cancellation").
+- `cancel-partial`: (2x + 6)/2 gives x + 6.
+- `cancel-to-zero`: (x − 2)/(x − 2) gives 0.
+- `excluded-dropped`: simplified result stated with no excluded values, or only those visible in the final form.
+- `opposite-not-seen`: (2 − x)/(x − 2) left unsimplified, or given as 1.
+- `add-across`: 1/x + 1/y = 2/(x + y).
+- `subtract-sign`: (3x)/(x + 1) − (x − 2)/(x + 1) = (2x − 2)/(x + 1).
+- `divide-no-reciprocal`: multiplies by the divisor, or inverts the first fraction.
+- `lcd-product-only`: not wrong, but flagged as "inefficient" when the denominators share a factor.
+
+**4. Practice sequence**
+1. Excluded values (factor the denominator first).
+2. Factor-or-term? Classify parts of an expression (quick-fire, with number checks).
+3. Simplify by factoring (monomial factors, then binomials, then opposites).
+4. Multiply rational expressions.
+5. Divide rational expressions (including new excluded values).
+6. Add and subtract with the same denominator (sign of the second numerator).
+7. Find the LCD from factored denominators.
+8. Add and subtract with unlike denominators.
+9. Simplify a complex fraction (brief).
+10. Rewrite a(x)/b(x) as q(x) + r(x)/b(x), and find the error in a simplification (mixed).
+
+Levels: L1 numeric twin and tiles shown; L2 factored strip only; L3 symbols; L4 opposites, trinomials, three-term LCDs; L5 interleaved with factoring review and Module A.
+
+**5. Whiteboard guidance**
+Booth et al. (2013) and the IES guide favour pairing correct and incorrect examples. Each worked example: (i) factor numerator and denominator in colour; (ii) write the excluded values in a box at the top that stays on screen to the end; (iii) cancel factor pairs with matching colours; (iv) multiply out; (v) check one x-value in both forms. Incorrect examples: `cancel-terms` with a number check that exposes it; `subtract-sign` with the missing brackets highlighted; `add-across` beside 1/2 + 1/3 ≠ 2/5. Compare two correct methods for addition (product of denominators vs LCD) and ask which is more efficient and why (IES Rec. 3).
+
+### Module C: Solving rational equations
+
+**1. Key ideas**
+- Multiplying both sides by the LCD clears the denominators, but it is only valid for x not equal to the excluded values. The new polynomial equation may have solutions the original does not (A-REI.2: "give examples showing how extraneous solutions may arise"). Excluded values are found *first* and every candidate is checked against them.
+- Extraneous solutions are not "mistakes". They come from a step that is not reversible for every x (multiplying by an expression that can be zero).
+- Proportions a/b = c/d are a special case (cross-multiplying is multiplying by bd).
+- Work/rate: rates add, times do not. If A takes 3 h and B takes 6 h, then 1/3 + 1/6 = 1/t.
+- Graphically, the solutions of f(x) = g(x) are the x-coordinates of intersections (A-REI.11). An extraneous "solution" shows up as an intersection *at a hole* or no intersection at all.
+
+**2. Representations and order**
+1. **Guess-and-check table:** evaluate both sides for several x, look for where they match. This builds the meaning of "solution" before the algorithm.
+2. **Graph intersection view:** y = left side and y = right side are plotted together, with the intersections highlighted and linked to the algebraic candidates. Candidates at excluded values are shown sitting on a hole or an asymptote, labelled "not a solution".
+3. **LCD multiplier tool:** the student chooses the LCD (the factored denominators from B), and the VM distributes it over every term and cancels visibly. An excluded-values banner stays pinned above the work.
+4. **Rate-bar model** for work problems: each worker's bar fills at 1/t per hour; the combined bar shows rates adding.
+5. **Symbols** with the check step required (the VM does not accept a final answer until each candidate is tested against the banner).
+
+**Avoid:** teaching "cross-multiply" as a general method (it is used on equations with more than one term per side, where it is invalid); hiding the check step; graphs that do not show holes (most graphing tools draw straight through them, so the VM should mark them).
+
+**3. Misconception tags**
+- `extraneous-kept`: x/(x − 2) = 2/(x − 2) + 1 gives x = 2, accepted.
+- `valid-rejected`: rejects a valid negative solution, thinking negatives are extraneous.
+- `lcd-partial`: multiplies only the fractional terms by the LCD (the "+ 1" stays 1).
+- `cross-multiply-misuse`: cross-multiplies in a/x + 1 = b/(x + 1).
+- `work-times-add`: 3 h and 6 h gives 9 h (or the average, 4.5 h).
+- `expression-vs-equation`: "multiplies through by the LCD" while simplifying an *expression* in Module B and loses the denominator.
+- `intersection-y`: reports the y-coordinate of the intersection as the solution.
+
+**4. Practice sequence**
+1. Is x = ... a solution? Substitute (including excluded values).
+2. Excluded values of an equation (both sides).
+3. Solve proportions (cross-multiplying justified as multiplying by bd).
+4. Solve by multiplying by the LCD (linear result).
+5. Solve with a quadratic result; check both candidates.
+6. Identify and explain an extraneous solution (with the graph).
+7. Solve graphically / with a table and interpret intersections (A-REI.11).
+8. Work/rate and shared-cost problems (A-CED.1).
+9. Distance-speed-time with rational models (e.g. upstream/downstream).
+10. Mixed: expression or equation? Simplify or solve; find the error.
+
+Levels: L1 graph view and excluded-values banner shown; L2 banner only; L3 symbols, check required; L4 contexts and quadratic results; L5 interleaved with Module B (the `expression-vs-equation` contrast) and with linear and quadratic equations.
+
+**5. Whiteboard guidance**
+Order every example as: excluded values in a box; LCD found from the factored denominators; multiply *every* term (draw an arrow to each term); solve; check each candidate against the box; state the solution set; optionally confirm on the intersection graph. Incorrect examples: `extraneous-kept` (the student's answer x = 2, shown beside the graph with a hole at x = 2: "Why does the graph disagree?"); `lcd-partial`; and `work-times-add` with a reasonableness prompt (together they should be faster than the faster worker). A useful comparison pair (IES Rec. 3): solve 3/x = 6/(x + 2) by cross-multiplying and by the LCD, then a three-term equation where only the LCD method works.
+
+### Citations for this section
+- Common Core Standards Writing Team. *Progressions for the Common Core State Standards: High School Algebra* and *High School Functions*. https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2015). *Teaching Strategies for Improving Algebra Knowledge in Middle and High School Students* (Rec. 1 solved problems, Rec. 2 structure, Rec. 3 compare strategies). https://ies.ed.gov/ncee/wwc/PracticeGuide/20
+- Kirshner, D. & Awtry, T. (2004). Visual salience of algebraic transformations. *Journal for Research in Mathematics Education*, 35(4), 224-257. https://doi.org/10.2307/30034809
+- Booth, J. L., Barbieri, C., Eyer, F. & Paré-Blagoev, E. J. (2014). Persistent and pernicious errors in algebraic problem solving. *Journal of Problem Solving*, 7(1). https://docs.lib.purdue.edu/jps/vol7/iss1/3 (and Booth et al., 2013, cited under Grade 9).
+- Čižmešija, A., Katalenić, A. & Milin Šipuš, Ž. (2020). Asymptotes and asymptotic behaviour in graphing functions and curves: an analysis of the Croatian upper secondary education within the Anthropological Theory of the Didactic. *International Journal of Science and Mathematics Education*, 18, 1185-1205. Record: https://www.bib.irb.hr/1042501
+- Kaput, J. (1989). Linking representations in the symbol systems of algebra. In Wagner & Kieran (Eds.), *Research Issues in the Learning and Teaching of Algebra*. NCTM.
+
+**Confirmation notes.** The Kirshner & Awtry, Booth et al. (2014) and Čižmešija et al. (2020) records were confirmed by web search, but the full texts could not be opened from this environment, so their summaries above rest on abstracts and repository records. Kaput (1989) and Heid's computer-as-tool work (e.g. Heid, 1988, *JRME* 19(1)) are cited from general knowledge and were not checked online. No peer-reviewed study measuring the "never touches the asymptote" belief or extraneous-solution reasoning at Grade 10 was found. The relevant tags and guidance are based on documented curriculum warnings (e.g. Ohio State Ximera calculus materials on crossing horizontal asymptotes; Illustrative Mathematics Algebra 2, Unit 2, on non-equivalent steps) and on the general error research, not on direct experimental evidence.
+
+---
+
 ## Cross-cutting references
 
 - Moyer-Packenham & Westenskow (2013). Effects of virtual manipulatives on student achievement and mathematics learning. *IJVPLE*, 4(3). https://blogs.sd38.bc.ca/sd38mathandscience/wp-content/uploads/sites/14/2020/06/VMMetaAnalysisPaper.MoyerPackenhamWestenskow.pdf
