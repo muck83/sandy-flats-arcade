@@ -36,7 +36,13 @@
   P.load = function (srcs, done) { var i = 0; (function nx() { if (i >= srcs.length) return done(); var sc = document.createElement('script'); sc.src = srcs[i++] + '?v=' + (window.G23_PV || '1'); sc.onload = nx; sc.onerror = nx; document.head.appendChild(sc); })(); };
 
   var muted = false; try { muted = localStorage.getItem('g23.mute') === '1'; } catch (e) { }
-  function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/−/g, ' minus ')); u.rate = 0.92; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) { } }
+  // symbols the browser voice would read literally: −, ×, ÷, = and a lone ? standing for a number
+  function sayable(t) {
+    return String(t).replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ')
+      .replace(/(^|\s)\?(?=\s|$|[.,])/g, '$1what number').replace(/\s=\s/g, ' equals ');
+  }
+  P.sayable = sayable;
+  function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(sayable(t)); u.rate = 0.92; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) { } }
 
   P.run = function (app) {
     var q0 = new URLSearchParams(location.search), me = S.me();
