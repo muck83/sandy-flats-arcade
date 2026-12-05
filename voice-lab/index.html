@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Lab</title>
+<style>
+  :root { --bg:#fff; --ink:#1d2330; --mute:#5b6475; --line:#e3e6ec; --card:#f7f8fa; --accent:#2f6fde; --eleven:#7a3fd1; --kok:#0f8a6a; --web:#b45f06; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#14171d; --ink:#e7eaf0; --mute:#9aa3b2; --line:#2a2f39; --card:#1b1f27; --accent:#6b9cff; --eleven:#b48cff; --kok:#3fcfa6; --web:#f0a24a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p.lead { color:var(--mute); margin:0 0 16px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--card); margin-bottom:18px; }
+  .bar label { display:flex; gap:6px; align-items:center; color:var(--mute); font-size:14px; }
+  select, textarea, input[type=text] { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 6px; max-width:100%; }
+  .line { border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .line h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); margin:0 0 4px; font-weight:600; }
+  .text { font-size:17px; margin:0 0 8px; }
+  textarea { width:100%; min-height:44px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; align-items:center; }
+  .row .tag { font-size:12px; color:var(--mute); min-width:74px; }
+  button { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:4px 12px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.web { border-color:color-mix(in srgb, var(--web) 45%, transparent); }
+  button.eleven { border-color:color-mix(in srgb, var(--eleven) 45%, transparent); }
+  button.kok { border-color:color-mix(in srgb, var(--kok) 45%, transparent); }
+  button.playing { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .plan { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; font-size:13px; }
+  .ph { border-radius:6px; padding:2px 6px; background:var(--card); border:1px solid var(--line); }
+  .ph b { font-weight:700; text-decoration:underline; text-decoration-thickness:2px; }
+  .ph small { color:var(--mute); margin-right:4px; }
+  .gap { color:var(--mute); font-size:12px; align-self:center; }
+  .ph.cur { outline:2px solid var(--accent); }
+  .note { color:var(--mute); font-size:13px; }
+  details { margin-top:18px; } summary { cursor:pointer; font-weight:600; }
+  code { font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice lab</h1>
+  <p class="lead">The same narrated lines played by today's flat browser fallback, the prosody director (browser voice, phrase by phrase), Kokoro-82M rendered offline, and the existing ElevenLabs clip. Edit a direction and press Director to hear the change.</p>
+
+  <div class="bar">
+    <label>Browser voice <select id="voice"><option>loading...</option></select></label>
+    <label><input type="checkbox" id="emph" checked> split for emphasis</label>
+    <button id="stop">Stop</button>
+    <span class="note" id="vnote"></span>
+  </div>
+
+  <div id="lines"></div>
+
+  <div class="line">
+    <h2>Try any line</h2>
+    <textarea id="free">Welcome back! ~ Let's see what you remember. ~ Just a few questions.</textarea>
+    <div class="row"><span class="tag">Browser</span>
+      <button class="web" data-free="flat">Flat (today)</button>
+      <button class="web" data-free="auto">Director, auto</button>
+    </div>
+    <div class="plan" id="freeplan"></div>
+  </div>
+
+  <details>
+    <summary>Direction markup</summary>
+    <p class="note"><code>[warm] [curious] [excited] [gentle] [thinking] [calm]</code> set the mood for what follows. <code>~</code> or <code>[pause]</code> is a 0.6 s pause, <code>~~</code> or <code>[long pause]</code> 1.1 s, <code>[beat]</code> 0.25 s. <code>*word*</code> stresses a word. Plain lines with no markup are directed automatically by rule ("Director, auto"). See <code>llm-direction-prompt.md</code> for the prompt that has Claude write directions.</p>
+  </details>
+</main>
+<script src="director.js"></script>
+<script src="lines.js"></script>
+<script>
+(function () {
+  var D = window.VoiceDirector, LINES = [], audio = new Audio(), stopFn = null, voices = [], playingBtn = null;
+  var vsel = document.getElementById('voice'), emph = document.getElementById('emph');
+
+  function loadVoices() {
+    if (!window.speechSynthesis) { vsel.innerHTML = '<option>none (no speechSynthesis)</option>'; return; }
+    voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    if (!voices.length) { vsel.innerHTML = '<option>no English voices yet</option>'; return; }
+    var best = D.bestVoice(voices);
+    vsel.innerHTML = voices.map(function (v, i) { return '<option value="' + i + '"' + (v === best ? ' selected' : '') + '>' + v.name + ' (' + v.lang + ')</option>'; }).join('');
+    document.getElementById('vnote').textContent = voices.length + ' English voices. Names with Natural, Neural or Online sound best.';
+  }
+  if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function voice() { return voices[+vsel.value] || null; }
+
+  function stop() {
+    if (stopFn) { stopFn(); stopFn = null; }
+    audio.onended = null; audio.pause();
+    if (playingBtn) playingBtn.classList.remove('playing'); playingBtn = null;
+    document.querySelectorAll('.ph.cur').forEach(function (e) { e.classList.remove('cur'); });
+  }
+  document.getElementById('stop').onclick = stop;
+  function done() { if (playingBtn) playingBtn.classList.remove('playing'); playingBtn = null; }
+  function start(btn) { stop(); playingBtn = btn; btn.classList.add('playing'); }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function drawPlan(el, src) {
+    var p = D.plan(src), h = '';
+    p.phrases.forEach(function (ph, i) {
+      h += '<span class="ph" data-i="' + i + '"><small>' + ph.mood + (ph.question ? ' ?' : '') + '</small>' +
+        ph.segs.map(function (s) { return s.emph ? '<b>' + esc(s.text) + '</b>' : esc(s.text); }).join(' ') + '</span>';
+      if (ph.gapAfter) h += '<span class="gap">' + ph.gapAfter + 's</span>';
+    });
+    el.innerHTML = h;
+  }
+  function speakDirected(btn, src, planEl) {
+    start(btn);
+    var list = D.utterances(D.plan(src), { emphasis: emph.checked }), map = [], pi = 0;
+    list.forEach(function (u, i) { map.push(pi); if (u.gapAfter || i === list.length - 1) pi++; });
+    stopFn = D.speak(src, { voice: voice(), emphasis: emph.checked, onend: done, onseg: function (u, i) {
+      if (!planEl) return;
+      planEl.querySelectorAll('.ph').forEach(function (e) { e.classList.toggle('cur', +e.dataset.i === map[i]); });
+    } });
+  }
+  function playFile(btn, url) {
+    start(btn); audio.src = url; audio.onended = done;
+    var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { btn.textContent += ' (missing)'; done(); });
+  }
+
+  function card(l) {
+    var div = document.createElement('div'); div.className = 'line';
+    div.innerHTML = '<h2>' + esc(l.id) + ' &middot; ' + esc(l.mod) + '/' + esc(l.key) + '</h2>' +
+      '<p class="text">' + esc(l.text) + '</p>' +
+      '<textarea spellcheck="false">' + esc(l.direction) + '</textarea>' +
+      '<div class="plan"></div>' +
+      '<div class="row"><span class="tag">Browser</span>' +
+        '<button class="web" data-k="flat">Flat (today)</button>' +
+        '<button class="web" data-k="auto">Director, auto</button>' +
+        '<button class="web" data-k="dir">Director, authored</button></div>' +
+      '<div class="row"><span class="tag">Kokoro</span>' +
+        '<button class="kok" data-k="k-plain">plain</button>' +
+        '<button class="kok" data-k="k-heart">directed, Heart</button>' +
+        '<button class="kok" data-k="k-bella">directed, Bella</button></div>' +
+      '<div class="row"><span class="tag">ElevenLabs</span><button class="eleven" data-k="eleven">Bella (current clip)</button></div>';
+    var ta = div.querySelector('textarea'), planEl = div.querySelector('.plan');
+    drawPlan(planEl, ta.value);
+    ta.addEventListener('input', function () { drawPlan(planEl, ta.value); });
+    div.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k;
+        if (k === 'flat') { start(b); stopFn = D.speakFlat(l.text, { voice: voice(), onend: done }); }
+        else if (k === 'auto') { drawPlan(planEl, D.autoDirect(l.text)); speakDirected(b, l.text, planEl); }
+        else if (k === 'dir') { drawPlan(planEl, ta.value); speakDirected(b, ta.value, planEl); }
+        else if (k === 'eleven') playFile(b, '../g23/audio/' + l.mod + '/' + l.key + '.mp3');
+        else playFile(b, 'kokoro/' + l.id + '.' + k.slice(2) + '.mp3');
+      };
+    });
+    return div;
+  }
+
+  var free = document.getElementById('free'), freeplan = document.getElementById('freeplan');
+  drawPlan(freeplan, free.value);
+  free.addEventListener('input', function () { drawPlan(freeplan, free.value); });
+  document.querySelectorAll('[data-free]').forEach(function (b) {
+    b.onclick = function () {
+      if (b.dataset.free === 'flat') { start(b); stopFn = D.speakFlat(free.value, { voice: voice(), onend: done }); }
+      else speakDirected(b, free.value, freeplan);
+    };
+  });
+
+  (window.VOICE_LAB_LINES ? Promise.resolve(window.VOICE_LAB_LINES) : fetch('lines.json').then(function (r) { return r.json(); })).then(function (L) {
+    LINES = L; var box = document.getElementById('lines');
+    L.forEach(function (l) { box.appendChild(card(l)); });
+  }).catch(function () {
+    document.getElementById('lines').innerHTML = '<p class="note">Could not load lines.json. Serve the repo over http (python3 -m http.server) rather than opening the file directly.</p>';
+  });
+})();
+</script>
+</body>
+</html>
