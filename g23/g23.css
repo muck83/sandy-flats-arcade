@@ -228,6 +228,8 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .gl-startdot{fill:var(--nav)}.gl-startlab{font:800 14px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}
 .gl-valdot{fill:var(--mastery);stroke:#fff;stroke-width:2}.gl-valpill{fill:var(--mastery)}.gl-vallab{font:900 14px 'Nunito Sans',system-ui,sans-serif;fill:#fff;text-anchor:middle}
 .gl-hop{fill:none;stroke:var(--support);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.gl-hop.big{stroke:var(--nav)}.gl-hop.back{stroke:var(--red)}
+.gl-tick.mn{stroke:#B9AF98;stroke-width:1.5}.gl-tip{fill:none;stroke:#8C8270;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gl-ov{stroke:#CFC6B3;stroke-width:3;stroke-linecap:round}.gl-ovwin{fill:rgba(46,107,170,.18);stroke:var(--support);stroke-width:1.5}.gl-ovnum{font:600 10px "Nunito Sans",system-ui,sans-serif;fill:var(--muted)}
 .gl-step{fill:var(--support)}.gl-step.back{fill:var(--red)}
 .gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}.gl-lab.back{fill:var(--red)}
 .gl-path{text-align:center;font-weight:800;margin:4px 0}
@@ -459,7 +461,8 @@ body.g23-lesson .g23-checkrow:empty{display:none}
   body.g23-lesson .g23line .bt-tool{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:1}
   body.g23-lesson .g23line .bt-tool::before{font-size:22px}
   body.g23-lesson .g23line .bt-tools>.bt-tool:first-child::before{content:'↶'}
-  body.g23-lesson .g23line .bt-tools>.bt-tool:last-child::before{content:'⟲'}
+  body.g23-lesson .g23line .bt-tools>.bt-tool:nth-child(2)::before{content:'⟲'}
+  body.g23-lesson .g23line .bt-tools>.gl-zoom::before{content:'🔍';font-size:19px}
   /* once a tool is open, the question and the tool choices are a little more compact */
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-eq{font-size:34px}
   body.g23-lesson .g23-card:has(.g23-toolarea:not(:empty)) .g23-toolbtn{min-height:44px}

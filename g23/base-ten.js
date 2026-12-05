@@ -153,7 +153,8 @@
       return el('button', { type: 'button', 'class': 'gl-btn' + (d < 0 ? ' back' : ''), text: (d > 0 ? '+' : '−') + Math.abs(d), 'aria-label': (d > 0 ? 'Jump forward ' : 'Jump back ') + Math.abs(d), onclick: function () { hop(d); } });
     }));
     var undo = el('button', { type: 'button', 'class': 'bt-tool', text: '↶ Undo', onclick: function () { if (locked || !hops.length) return; v -= hops.pop(); log.push({ a: 'undo', v: v, ms: Date.now() - t0 }); paint(); } });
-    var reset = el('button', { type: 'button', 'class': 'bt-tool', text: '⟲ Start again', onclick: function () { if (locked) return; hops = []; v = start; log.push({ a: 'reset', v: v, ms: Date.now() - t0 }); paint(); } });
+    var reset = el('button', { type: 'button', 'class': 'bt-tool', text: '⟲ Start again', onclick: function () { if (locked) return; hops = []; v = start; win = null; log.push({ a: 'reset', v: v, ms: Date.now() - t0 }); paint(); } });
+    var zoomB = el('button', { type: 'button', 'class': 'bt-tool gl-zoom', 'aria-pressed': 'false', 'aria-label': 'Zoom: whole line or close up', onclick: function () { zoomed = !zoomed; if (zoomed) win = null; zoomB.textContent = zoomed ? '🔍 Whole line' : '🔍 Zoom in'; zoomB.setAttribute('aria-pressed', zoomed ? 'false' : 'true'); draw(); } });
     // drawn as one SVG sized to the track: smooth arcs with arrowheads above the line, start and current value written
     // under the line, and one label per run of equal jumps when the jumps are too narrow for their own (display only)
     var NS = 'http://www.w3.org/2000/svg';
@@ -169,27 +170,58 @@
       undo.disabled = locked || !hops.length;
       draw();
     }
+    // zoom: the line shows the stretch the jumps use (with whole numbers either side), widening when a jump goes past
+    // the edge and never narrowing mid-problem; a thin strip above shows where that stretch sits on the whole line
+    var zoomed = cfg.zoom !== false, win = null;
+    var NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500];
+    function niceStep(span, W) { var want = Math.max(4, Math.min(10, Math.floor(W / 56))); for (var i = 0; i < NICE.length; i++) if (span / NICE[i] <= want) return NICE[i]; return NICE[NICE.length - 1]; }
+    function fit(W) {
+      var pts = [start], x = start; hops.forEach(function (d) { x += d; pts.push(x); });
+      var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts);
+      if (win && lo >= win.lo && hi <= win.hi) return win;
+      if (win) { lo = Math.min(lo, win.lo); hi = Math.max(hi, win.hi); }
+      var minSpan = max <= 100 ? 30 : max <= 200 ? 50 : 150, span = Math.max(hi - lo, minSpan), mid = (lo + hi) / 2;
+      lo = Math.min(lo, mid - span / 2); hi = Math.max(hi, mid + span / 2);
+      var st = niceStep((hi - lo) * 1.15, W); lo = Math.floor((lo - st * 0.4) / st) * st; hi = Math.ceil((hi + st * 0.4) / st) * st;
+      if (lo < 0) { hi -= lo; lo = 0; } if (hi > max) { lo = Math.max(0, lo - (hi - max)); hi = max; }
+      if (hi - lo >= max * 0.8) { lo = 0; hi = max; }
+      win = { lo: lo, hi: hi }; return win;
+    }
     function draw() {
       var W = track.clientWidth, H = track.clientHeight; track.innerHTML = ''; if (!W || !H) return;
-      var PAD = 20, LY = H - 30, X = function (n) { return PAD + n / max * (W - 2 * PAD); };
+      var Z = zoomed ? fit(W) : { lo: 0, hi: max }, part = Z.lo > 0 || Z.hi < max, span = Z.hi - Z.lo;
+      var PAD = 20, LY = H - 30, X = function (n) { return PAD + (n - Z.lo) / span * (W - 2 * PAD); }, unit = (W - 2 * PAD) / span;
       var g = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', 'class': 'gl-svg' });
-      g.appendChild(sv('line', { x1: X(0) - 8, y1: LY, x2: X(max) + 8, y2: LY, 'class': 'gl-axis' }));
-      // ticks: labelled every step; small ticks between when there is room
-      var minor = step / 2, room = (W - 2 * PAD) / (max / minor) >= 10;
-      for (var k = 0; k <= max; k += room ? minor : step) {
-        var major = k % step === 0; g.appendChild(sv('line', { x1: X(k), y1: LY - (major ? 7 : 4), x2: X(k), y2: LY + (major ? 7 : 4), 'class': 'gl-tick' }));
+      // overview strip: the whole line, with the shown stretch highlighted
+      if (part) {
+        var o0 = PAD + 18, o1 = W - PAD - 30, OX = function (n) { return o0 + n / max * (o1 - o0); };
+        g.appendChild(sv('line', { x1: o0, y1: 8, x2: o1, y2: 8, 'class': 'gl-ov' }));
+        g.appendChild(sv('rect', { x: OX(Z.lo), y: 3, width: Math.max(4, OX(Z.hi) - OX(Z.lo)), height: 10, rx: 3, 'class': 'gl-ovwin' }));
+        g.appendChild(sv('circle', { cx: OX(v), cy: 8, r: 3, 'class': 'gl-valdot' }));
+        g.appendChild(sv('text', { x: o0 - 5, y: 12, 'class': 'gl-ovnum', 'text-anchor': 'end' }, '0'));
+        g.appendChild(sv('text', { x: o1 + 5, y: 12, 'class': 'gl-ovnum', 'text-anchor': 'start' }, String(max)));
       }
-      // tick numbers step aside for the start and value labels (estimated widths, 2 px gap)
+      // the line runs on past a cut-off end (an arrow) so it reads as part of a longer line
+      g.appendChild(sv('line', { x1: X(Z.lo) - (Z.lo > 0 ? 16 : 8), y1: LY, x2: X(Z.hi) + (Z.hi < max ? 16 : 8), y2: LY, 'class': 'gl-axis' }));
+      if (Z.lo > 0) g.appendChild(sv('path', { d: 'M' + (X(Z.lo) - 10) + ' ' + (LY - 6) + ' L' + (X(Z.lo) - 18) + ' ' + LY + ' L' + (X(Z.lo) - 10) + ' ' + (LY + 6), 'class': 'gl-tip' }));
+      if (Z.hi < max) g.appendChild(sv('path', { d: 'M' + (X(Z.hi) + 10) + ' ' + (LY - 6) + ' L' + (X(Z.hi) + 18) + ' ' + LY + ' L' + (X(Z.hi) + 10) + ' ' + (LY + 6), 'class': 'gl-tip' }));
+      // ticks: labelled every step; small ticks between (every one when there is room to count ones)
+      var step = niceStep(span, W), minor = unit >= 9 ? 1 : unit * step / 5 >= 9 ? step / 5 : unit * step / 2 >= 9 ? step / 2 : step;
+      for (var k = Math.ceil(Z.lo / minor) * minor; k <= Z.hi + 1e-9; k += minor) {
+        var major = Math.abs(k / step - Math.round(k / step)) < 1e-9, mid5 = !major && step >= 10 && k % (step / 2) === 0;
+        var tl = major ? 7 : mid5 ? 5.5 : 3.5; g.appendChild(sv('line', { x1: X(k), y1: LY - tl, x2: X(k), y2: LY + tl, 'class': 'gl-tick' + (major ? '' : ' mn') }));
+      }
+      // tick numbers step aside for the start and value labels (estimated widths, 3 px gap)
       var vx = Math.max(PAD + 4, Math.min(W - PAD - 4, X(v))), vw = String(v).length * 10 + 16;
       var marks = [{ c: vx, w: vw }]; if (hops.length && v !== start) marks.push({ c: X(start), w: String(start).length * 9 });
-      for (k = 0; k <= max; k += step) {
+      for (k = Math.ceil(Z.lo / step) * step; k <= Z.hi; k += step) {
         var tw = String(k).length * 7.2;
         if (!marks.some(function (m) { return Math.abs(m.c - X(k)) < m.w / 2 + tw / 2 + 3; })) g.appendChild(sv('text', { x: X(k), y: LY + 21, 'class': 'gl-num' }, String(k)));
       }
       // arcs
       var x = start, small = [], labs = [], top = 16;
       runs().forEach(function (r) {
-        var w = Math.abs(r.d), px = w / max * (W - 2 * PAD), H2 = function (p) { return Math.max(9, Math.min(LY - top - 14, p * 0.5 + (w >= 100 ? 14 : w >= 10 ? 8 : 2))); }, h = H2(px);
+        var w = Math.abs(r.d), px = w * unit, H2 = function (p) { return Math.max(9, Math.min(LY - top - 14, p * 0.5 + (w >= 100 ? 14 : w >= 10 ? 8 : 2))); }, h = H2(px);
         var cls = 'gl-hop' + (r.d < 0 ? ' back' : w >= 10 ? ' big' : '');
         if (px < 12 && r.n > 1) {
           // jumps too small to draw one by one: one arc over the whole run, with a small dot where each jump lands
@@ -226,7 +258,8 @@
     var labels = draw;
     if (window.ResizeObserver) new ResizeObserver(function () { labels(); }).observe(track);
     function get() { return { value: v, hops: hops.slice(), log: log.slice(), start: start }; }
-    root.appendChild(track); root.appendChild(path); root.appendChild(btns); root.appendChild(el('div', { 'class': 'bt-tools' }, [undo, reset]));
+    root.appendChild(track); root.appendChild(path); root.appendChild(btns); root.appendChild(el('div', { 'class': 'bt-tools' }, cfg.zoom === false ? [undo, reset] : [undo, reset, zoomB]));
+    zoomB.textContent = '🔍 Whole line';
     paint();
     return { node: root, get: get, onChange: function (f) { subs.push(f); }, lock: function () { locked = true; [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); } };
   };
