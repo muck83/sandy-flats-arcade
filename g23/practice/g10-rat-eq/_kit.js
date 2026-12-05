@@ -425,7 +425,9 @@
     return q;
   }
   function dialQ(q, ans, det) { q.input = 'dial'; q.ans = ans; q.places = ['t', 'o']; q.signed = true; q.check = function (v) { return v === ans; }; q.detect = function (v) { return v === ans ? null : det(v); }; return q; }
-  function choiceQ(q, list, tags, R) { var c = K.choose(list, R); q.input = 'choice'; q.choices = c.choices; q.ans = c.ans; q.check = function (i) { return i === c.ans; }; q.detect = function (i) { return i === c.ans ? null : tags[c.orig(i)] || 'calc-error'; }; return q; }
+  // choicesHtml: the same text, escaped (g23/practice.js currently blanks a choice button's text when choicesHtml is absent)
+  function escH(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function choiceQ(q, list, tags, R) { var c = K.choose(list, R); q.input = 'choice'; q.choices = c.choices; q.choicesHtml = c.choices.map(escH); q.ans = c.ans; q.check = function (i) { return i === c.ans; }; q.detect = function (i) { return i === c.ans ? null : tags[c.orig(i)] || 'calc-error'; }; return q; }
   function uniq(list) { var o = []; list.forEach(function (s) { if (o.indexOf(s) < 0) o.push(s); }); return o; }
   function partialRoots(eq, v) {
     var E = RQ.parseEq(eq, v), L = RQ.lcdOf(E), side = function (ts) { return ts.reduce(function (s, t) { return RQ.padd(s, t.frac ? RQ.piece(t, L, E.v).poly : RQ.pscale(t.num, t.sg)); }, [0]); };
@@ -713,7 +715,8 @@
     dialQ(q, ans, function (x) { return neg !== null && (x === -neg || x === neg) ? 'context-reject' : Math.abs(x - ans) === 1 ? 'slip' : 'calc-error'; });
     q.eqs = eq; q.v = v; q.neg = neg;
     if (L <= 2) q.fig = K.figCard([['Equation', K.D(eq, v)], ['Unknown', v]]);
-    var steps = K.stepsOf(eq, v); if (neg !== null) steps.push('The negative root, ' + v + ' = ' + sx(neg) + ', is not excluded, but the context rejects it: ' + (kind === 'cost' ? 'a number of people' : 'a speed') + ' cannot be negative.');
+    var steps = K.stepsOf(eq, v).filter(function (l) { return !/[✓✗]$/.test(l) && !/^Solution/.test(l); });
+    steps.push(neg !== null ? v + ' = ' + sx(neg) + ' is not excluded, but ' + (kind === 'cost' ? 'a number of people' : 'a speed') + ' cannot be negative: ' + v + ' = ' + ans + '.' : 'Not excluded, and both sides match: ' + v + ' = ' + ans + '.');
     q.explain = { steps: ['Equation: ' + K.D(eq, v)].concat(steps) };
     return q;
   };
