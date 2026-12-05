@@ -193,7 +193,7 @@
       q.text = nm + ' has ' + rs(m) + ' at the souq. Prices: ' + need[1] + ', ' + rs(a) + '; ' + want[1] + ', ' + rs(b) + '. That is not enough for both. Which should ' + nm + ' buy first?';
       det = choiceQ(q, [{ t: need[1], ok: true }, { t: want[1], tag: 'needs-wants' }], R);
       q.explain = { steps: [a + ' + ' + b + ' = ' + (a + b) + ', which is more than ' + m + ', so only one fits.', 'We must have ' + need[1] + ': a need. ' + cap(want[1]) + ' is only nice to have: a want.', 'Needs come first: buy ' + need[1] + '. ' + rs(m - a) + ' is left.'], fig: fig(function () { return sortNode([need[1], want[1]]); }) };
-      return finish(q, det, { 'needs-wants': 'We can manage without ' + want[1] + ', but ' + nm + ' must have ' + need[1] + '.' Pay for needs first, then save for wants.' });
+      return finish(q, det, { 'needs-wants': 'We can manage without ' + want[1] + ', but ' + nm + ' must have ' + need[1] + '. Pay for needs first, then save for wants.' });
     }
     var askWant = lv >= 2 && R() < 0.35, one = pick(askWant ? WANTS : NEEDS, R), others = shuffle(askWant ? NEEDS : WANTS, R).slice(0, 2), items = shuffle([one].concat(others), R), words = items.map(function (x) { return x[1]; });
     q = { fam: 'needs', kind: 'needs-' + (askWant ? 'want' : 'need'), form: askWant ? 'want' : 'need', lv: lv, right: one[1], words: words, key: 'needs-' + words.slice().sort().join('.') };
