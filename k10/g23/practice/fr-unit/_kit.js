@@ -524,12 +524,13 @@
     levels: { 'tw-pic': [1], 'tw-sumpic': [2], 'tw-odd': [3], 'tw-who': [4] },
     make: function (lv, R) {
       var q = { fam: 'twoways', lv: lv }, b, a, det, tips;
-      do { b = pick(lv <= 2 ? [3, 4, 5, 6] : [4, 6, 8], R); a = ri(2, Math.min(b - 1, 5), R); } while (b - a === a);
+      do { b = pick(lv <= 2 ? [3, 4, 5, 6, 8] : [4, 6, 8], R); a = ri(2, Math.min(b - 1, 5), R); } while (b - a === a);
       q.a = a; q.b = b;
       tips = tipsFor({ a: a, b: b, slip: 'Look again: ' + fs(a, b) + ' is ' + a + ' of ' + b + ' equal parts.' });
       if (lv <= 2) {
-        q.kind = lv === 1 ? 'tw-pic' : 'tw-sumpic'; q.key = 't' + lv + '-' + a + '/' + b;
-        q.text = lv === 1 ? 'Which strip shows ' + fs(a, b) + '?' : 'Which strip shows ' + plus(a, b) + '?';
+        var sth = pick(['date cake', 'chocolate bar', 'ribbon', 'garden path'], R);
+        q.kind = lv === 1 ? 'tw-pic' : 'tw-sumpic'; q.key = 't' + lv + '-' + a + '/' + b + sth;
+        q.text = 'Each strip is one ' + sth + '. Which strip shows ' + (lv === 1 ? fs(a, b) : plus(a, b)) + '?';
         q.eq = lv === 1 ? [fr(a, b)] : [plusH(a, b)];
         var lab = lv === 1;
         det = choiceQ(q, [
@@ -539,8 +540,8 @@
         tips['shaded-unshaded'] = 'The bottom number ' + b + ' counts all the equal parts in the strip. The top number ' + a + ' counts the shaded parts.';
         q.fig = null;
       } else if (lv === 3) {
-        q.kind = 'tw-odd'; q.key = 'to-' + a + '/' + b;
-        var oddT = pick(['ss', 'flip', 'add'], R); q.odd = oddT;
+        var oddT = pick(['ss', 'flip', 'add'], R); q.odd = oddT; q.kind = 'tw-odd'; q.key = 'to-' + a + '/' + b + '-' + q.odd;
+        
         var odd = oddT === 'ss' ? { t: fs(a, b - a), h: fr(a, b - a) } : oddT === 'flip' ? { t: fs(b, a), h: fr(b, a) } : { t: a + ' + ' + b };
         var tagOdd = oddT === 'ss' ? 'shaded-unshaded' : 'two-numbers';
         q.text = 'Kenji wrote ' + fs(a, b) + ' in different ways. Which one does NOT belong?';

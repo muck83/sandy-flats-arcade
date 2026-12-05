@@ -399,7 +399,7 @@
   function boardRows(rows, dy) {
     var X0 = 60, W = 480, H = 40, maxT = Math.max(rowTotal(rows[0]), rowTotal(rows[1]));
     return rows.map(function (r, i) {
-      var y = (i ? 196 : 80) + dy, ws = segWidths(r, W, maxT, 80), x = X0, rw = sum(ws), ink = [];
+      var y = (i ? 204 : 80) + dy, ws = segWidths(r, W, maxT, 80), x = X0, rw = sum(ws), ink = [];
       r.segs.forEach(function (g, j) {
         var f = FILL[g.k], lab = String(g.lab == null ? '' : g.lab);
         ink.push({ t: 'rect', x: Math.round(x), y: y, width: Math.round(ws[j]), height: H, rx: 6, cls: 'bar', style: 'fill:' + f[0] + ';stroke:' + f[1] + ';stroke-width:3' + (g.k === 'u' || g.k === 'e' ? ';stroke-dasharray:8 6' : '') });
@@ -411,7 +411,7 @@
     });
   }
   function head(s) { return T(300, 26, s, s.length <= 50 ? 'small' : 'tick'); }
-  function final(s) { return T(300, 330, s, 'lab good'); }
+  function final(s) { return T(300, 333, s, 'lab good'); }
   function boardAudit(B) {
     if (!B || B.steps.length < 3 || B.steps.length > 6) return (B ? B.steps.length : 0) + ' steps';
     var size = { big: 46, lab: 28, small: 22, tick: 20 };
@@ -461,8 +461,8 @@
     var e1 = 'Step 1: ' + st.a + ' ' + SG[SHAPES[st.shape].op] + ' ' + st.b + ' = ' + st.first;
     steps.push({ say: 'Step 1. ' + w[0] + ' ' + e1.slice(8).replace('=', 'is') + '.', ink: rows[0].concat([T(300, 150 + dy, e1, 'small')]) });
     var e2 = 'Step 2: ' + (o.letter ? o.letter + ' = ' : '') + s2Of(st) + ' = ' + st.ans;
-    steps.push({ say: 'Step 2 uses the answer to step 1. ' + w[1] + ' ' + s2Of(st) + ' is ' + st.ans + '.', ink: rows[1].concat([T(300, 268 + dy, e2, 'small')]) });
-    if (o.crit && !dy) steps.push({ say: o.crit.say, ink: [T(300, 298, o.crit.txt, 'small red')] });
+    steps.push({ say: 'Step 2 uses the answer to step 1. ' + w[1] + ' ' + s2Of(st) + ' is ' + st.ans + '.', ink: rows[1].concat([T(300, 276 + dy, e2, 'small')]) });
+    if (o.crit && !dy) steps.push({ say: o.crit.say, ink: [T(300, 303, o.crit.txt, 'small red')] });
     steps.push({ say: o.finalSay || 'The answer is ' + st.ans + '. Check: does it make sense in the story?', ink: [final(o.finalTxt || L + ' = ' + st.ans)] });
     return steps;
   }
@@ -545,9 +545,10 @@
       var rows = boardRows(rowsOf(st, { s1: '?', s2: st.first, u: '?' }), 0), hd = SHORT[st.shape](st.a, st.b, st.c), steps = [];
       steps.push({ say: 'Here is a story. What happens first, and what happens next? ' + hd, ink: [head(hd)] });
       steps.push({ say: 'First: ' + stepWords(st)[0] + ' That is ' + st.a + ' ' + SG[SHAPES[st.shape].op] + ' ' + st.b + '.', ink: rows[0].concat([T(300, 150, 'First: ' + st.a + ' ' + SG[SHAPES[st.shape].op] + ' ' + st.b, 'small')]) });
-      steps.push({ say: 'Then: ' + stepWords(st)[1], ink: rows[1].concat([T(300, 268, 'Then: ' + s2Of(st).replace(String(st.first), 'step 1'), 'small')]) });
-      if (q.lv >= 2) steps.push({ say: 'Sam wants to add every number: ' + allOf(st) + '. That does not fit the story.', ink: [T(300, 298, 'Not ' + allOf(st) + ': that adds every number', 'small red')] });
-      steps.push({ say: 'So the plan is: ' + (st.shape === 'fm' ? st.a + ' + ' + st.b + ' first, then take it from ' + st.c : st.a + ' ' + SG[SHAPES[st.shape].op] + ' ' + st.b + ', then step 2') + '. The answer is ' + st.ans + '.', ink: [final('Two steps: the answer is ' + st.ans)] });
+      steps.push({ say: 'Then: ' + stepWords(st)[1], ink: rows[1].concat([T(300, 276, 'Then: ' + s2Of(st).replace(String(st.first), 'step 1'), 'small')]) });
+      if (q.lv >= 2) steps.push({ say: 'Sam wants to add every number: ' + allOf(st) + '. That does not fit the story.', ink: [T(300, 303, 'Not ' + allOf(st) + ': that adds every number', 'small red')] });
+      var pl = st.shape === 'fm' ? st.a + ' + ' + st.b + ', then take it from ' + st.c : planOf(st);
+      steps.push({ say: 'So the plan is: ' + pl + '. The answer is ' + st.ans + '.', ink: [final(pl.length <= 40 ? pl : 'Two steps: the answer is ' + st.ans)] });
       return { title: 'Which plan works?', steps: steps };
     },
     audit: function (q) {
@@ -612,11 +613,11 @@
     board: function (q, R) {
       var lvB = Math.min(q.lv, 3), sh = q.shape, st = null; while (!st) st = genStory(sh, lvB, R, { avoid: q, world: false });
       var L = st.L, rows = boardRows(rowsOf(st, { s1: 'step 1', s2: 'step 1', u: L }), 0), hd = SHORT[sh](st.a, st.b, st.c), right = eqRight(st) + ' = ' + L, steps = [];
-      steps.push({ say: 'Here is a story. Let ' + L + ' be the answer. ' + hd, ink: [head(hd)] });
-      steps.push({ say: 'Draw the two steps as a bar model. ' + L + ' goes where the question is.', ink: rows[0].concat(rows[1]) });
-      steps.push({ say: 'Step 1 is ' + s1Bar(st) + '. ' + stepWords(st)[1], ink: [T(300, 150, 'Step 1: ' + s1Bar(st), 'small'), T(300, 268, 'Step 2: ' + stepWords(st)[1].replace(/\.$/, ''), 'small')] });
-      if (q.lv >= 2) steps.push({ say: 'Sam wrote ' + s1Of(st) + ' = ' + L + '. That is only step 1.', ink: [T(300, 298, 'Not ' + s1Of(st) + ' = ' + L + ': only step 1', 'small red')] });
-      steps.push({ say: 'One equation shows both steps: ' + right + '. So ' + L + ' is ' + st.ans + '.', ink: [final(right)] });
+      steps.push({ say: 'Here is a story. The letter ' + L + ' stands for the answer. ' + hd, ink: [head(hd)] });
+      steps.push({ say: 'Draw the two steps as a bar model. The letter ' + L + ' goes where the question is.', ink: rows[0].concat(rows[1]) });
+      steps.push({ say: 'Step 1 is ' + s1Bar(st) + '. ' + stepWords(st)[1], ink: [T(300, 150, 'Step 1: ' + s1Bar(st), 'small'), T(300, 276, 'Step 2: ' + stepWords(st)[1].replace(/\.$/, ''), 'small')] });
+      if (q.lv >= 2) steps.push({ say: 'Sam wrote ' + s1Of(st) + ' = ' + L + '. That is only step 1.', ink: [T(300, 303, 'Not ' + s1Of(st) + ' = ' + L + ': only step 1', 'small red')] });
+      steps.push({ say: 'One equation shows both steps: ' + right + '. The answer is ' + st.ans + '.', ink: [final(right)] });
       return { title: 'Story to equation', steps: steps };
     },
     audit: function (q) {
@@ -653,7 +654,7 @@
     board: function (q, R) {
       var lvB = q.lv === 4 ? 4 : Math.min(q.lv, 3), st = null; while (!st) st = genStory(q.shape, lvB, R, { avoid: q, world: false, letter: q.L });
       var L = q.L, eq = eqLetter(q.shape, st.a, st.b, st.c, L), S = SHAPES[q.shape];
-      return { title: 'Find the ' + (L === '□' ? '□' : 'letter'), steps: storyBoard(st, { letter: L, head: eq, headSay: L + ' stands for the number we do not know. The equation is ' + sp(eq) + '.',
+      return { title: 'Find the ' + (L === '□' ? '□' : 'letter'), steps: storyBoard(st, { letter: L, head: eq, headSay: (L === '□' ? 'The box' : 'The letter ' + L) + ' stands for the number we do not know. The equation is ' + sp(eq) + '.',
         finalTxt: L + ' = ' + st.ans, finalSay: L + ' is ' + st.ans + '. Check: put ' + st.ans + ' back in the equation and it balances.' }) };
     },
     audit: function (q) {
@@ -757,7 +758,7 @@
         var q = { key: 'rsn:' + st.shape + ':' + st.a + '-' + st.b + '-' + st.c + ':' + claimed, fam: 'reasonable', kind: 'reasonable-' + st.shape, lv: lv, level: lv, st: st, shape: st.shape, a: st.a, b: st.b, c: st.c, world: st.world, expr: expr, claimed: claimed, ok: ok, ansN: st.ans };
         q.text = lv === 4 ? st.text + ' ' + who + ' says the answer is ' + claimed + '. Is that reasonable?' : who + ' worked out ' + expr + ' = ' + claimed + '. Is that reasonable?';
         q.say = sp(q.text);
-        var opts = ok ? [{ t: 'Yes: it is close to about ' + P.E, ok: true }, { t: 'No: it should be about ' + P.all, tag: 'estimate-off' }, { t: 'No: it must be exactly ' + P.E, tag: 'estimate-off' }]
+        var opts = ok ? [{ t: 'Yes: it is close to ' + P.E, ok: true }, { t: 'No: it should be about ' + P.all, tag: 'estimate-off' }, { t: 'No: it must be exactly ' + P.E, tag: 'estimate-off' }]
           : [{ t: 'No: it should be about ' + P.E, ok: true }, { t: 'Yes: it is a big number', tag: 'estimate-off' }, { t: 'Yes: it is close enough', tag: 'estimate-off' }];
         choiceQ(q, shuffle(opts, R), { 'estimate-off': ok ? 'An estimate only needs to be close. ' + roundExpr(st) + ' = ' + P.E + ', and ' + claimed + ' is close to that.' : 'Round each number to the nearest hundred, then do the same steps: about ' + P.E + '. ' + claimed + ' is far from that.' });
         q.fig = figOf(lv, roundFig(st, false), '👀 Show the rounding');
@@ -897,8 +898,8 @@
     },
     board: function (q, R) {
       var e = enoughOf(Math.min(q.lv, 3), R, false, q.e), stock = e.k === 'stock', X0 = 130, W = 420, sc = W / Math.max(e.T, e.N), x = X0, gw = e.p * sc, ink = [], steps = [];
-      var hd = e.g + ' groups of ' + e.p + (e.c ? ' and ' + e.c + ' more' : '') + (stock ? '. We need ' + e.N + '. Enough?' : '. We have ' + e.N + '. Enough?');
-      steps.push({ say: (stock ? 'We need ' + e.N + '. We have ' : 'We have ' + e.N + '. It costs ') + e.g + ' groups of ' + e.p + (e.c ? ' and ' + e.c + ' more' : '') + '. Is there enough?', ink: [head(hd)] });
+      var hd = stock ? e.g + ' groups of ' + e.p + (e.c ? ' and ' + e.c + ' more' : '') + '. We need ' + e.N + '. Enough?' : e.g + ' at ' + e.p + ' each' + (e.c ? ' and ' + e.c + ' more' : '') + '. We have ' + e.N + '. Enough?';
+      steps.push({ say: (stock ? 'We need ' + e.N + '. We have ' + e.g + ' groups of ' + e.p : 'We have ' + e.N + '. We buy ' + e.g + ' things at ' + e.p + ' each') + (e.c ? ' and ' + e.c + ' more' : '') + '. Is there enough?', ink: [head(hd)] });
       for (var i = 0; i < e.g; i++) { ink.push({ t: 'rect', x: Math.round(x), y: 80, width: Math.round(gw), height: 40, rx: 6, cls: 'bar', style: 'fill:#DCEAF6;stroke:#4F7FAE;stroke-width:3' }); if (gw >= 34) ink.push(T(x + gw / 2, 109, e.p, gw >= 44 ? 'lab' : 'small')); x += gw; }
       if (e.c) { var cw = Math.max(30, e.c * sc); ink.push({ t: 'rect', x: Math.round(x), y: 80, width: Math.round(cw), height: 40, rx: 6, cls: 'bar', style: 'fill:#F7E7C4;stroke:#B8862E;stroke-width:3' }); ink.push(T(x + cw / 2, 108, e.c, 'small')); x += cw; }
       ink.push(T(118, 108, stock ? 'Have' : 'Cost', 'small', 'end'));

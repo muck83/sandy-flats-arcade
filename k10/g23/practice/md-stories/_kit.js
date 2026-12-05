@@ -324,24 +324,25 @@
     return steps;
   }
   // an array of r rows and c columns: find the total, the number in each row, or the number of rows
+  var AY = 102;
   function arrayDots(r, c, y0) { var spc = Math.min(34, 120 / Math.max(1, r - 1), 300 / c), x0 = 300 - (c - 1) * spc / 2, out = []; for (var i = 0; i < r; i++) for (var j = 0; j < c; j++) out.push({ x: Math.round(x0 + j * spc), y: Math.round(y0 + i * spc) }); return { pts: out, sp: spc, x0: x0 }; }
   function arrayBoard(ask, r, c, thing) {
-    var T = r * c, A = arrayDots(r, c, 92), spc = A.sp, steps = [], story, ink = [];
+    var T = r * c, A = arrayDots(r, c, AY), spc = A.sp, steps = [], story, ink = [];
     story = ask === 'total' ? r + ' rows of ' + c + ' ' + thing + '. How many ' + thing + '?' : ask === 'rows' ? T + ' ' + thing + ' in ' + r + ' equal rows. How many in each row?' : T + ' ' + thing + ' in rows of ' + c + '. How many rows?';
     steps.push({ say: 'Here is a story. ' + story, ink: lines2(story, 34) });
     steps.push({ say: 'Draw the array: ' + r + ' rows of ' + c + '.', ink: A.pts.map(function (p) { return dot(p.x, p.y); }) });
     var right = A.x0 + (c - 1) * spc + 22;
     if (ask === 'total') {
-      for (var i = 0; i < r; i++) ink.push(tx(right, 92 + i * spc + 7, (i + 1) * c, 'small', 'start'));
+      for (var i = 0; i < r; i++) ink.push(tx(right, AY + i * spc + 7, (i + 1) * c, 'small', 'start'));
       steps.push({ say: 'Count by ' + c + ', one row at a time: ' + skip(c, r) + '.', ink: ink });
       steps.push({ say: r + ' rows of ' + c + ' is ' + r + ' × ' + c + '. Not ' + r + ' + ' + c + ': that adds just two numbers.', ink: [tx(300, 256, '✗ not ' + r + ' + ' + c + ' = ' + (r + c), 'small red')] });
       steps.push({ say: 'So ' + r + ' × ' + c + ' = ' + T + ' ' + thing + '.', ink: answerInk(r + ' × ' + c + ' = ' + T, 326) });
     } else if (ask === 'rows') {
-      steps.push({ say: 'The ' + r + ' rows share the ' + T + ' equally. Ring one row and count it: ' + c + '.', ink: [box(Math.round(A.x0 - spc / 2 - 4), Math.round(92 - spc / 2 - 4), Math.round((c - 1) * spc + spc + 8), Math.round(spc + 8), 'ring', 12)] });
+      steps.push({ say: 'The ' + r + ' rows share the ' + T + ' equally. Ring one row and count it: ' + c + '.', ink: [box(Math.round(A.x0 - spc / 2 - 4), Math.round(AY - spc / 2 - 4), Math.round((c - 1) * spc + spc + 8), Math.round(spc + 8), 'ring', 12)] });
       steps.push({ say: r + ' × ? = ' + T + '. Check: ' + r + ' × ' + c + ' = ' + T + '. Not ' + T + ' × ' + r + ': we already know the total.', ink: [tx(300, 256, r + ' × ? = ' + T, 'lab')] });
       steps.push({ say: 'So ' + T + ' ÷ ' + r + ' = ' + c + ' in each row.', ink: answerInk(T + ' ÷ ' + r + ' = ' + c, 326) });
     } else {
-      for (i = 0; i < r; i++) { ink.push(box(Math.round(A.x0 - spc / 2 - 4), Math.round(92 + i * spc - spc / 2 + 2), Math.round((c - 1) * spc + spc + 8), Math.round(spc - 4), 'ring', 12)); ink.push(tx(right, 92 + i * spc + 7, i + 1, 'small', 'start')); }
+      for (i = 0; i < r; i++) { ink.push(box(Math.round(A.x0 - spc / 2 - 4), Math.round(AY + i * spc - spc / 2 + 2), Math.round((c - 1) * spc + spc + 8), Math.round(spc - 4), 'ring', 12)); ink.push(tx(right, AY + i * spc + 7, i + 1, 'small', 'start')); }
       steps.push({ say: 'Each row is a group of ' + c + '. Ring the rows and count them: ' + r + '.', ink: ink });
       steps.push({ say: '? × ' + c + ' = ' + T + '. ' + r + ' rows of ' + c + ' make ' + T + '. Not ' + T + ' × ' + c + ': far too many rows.', ink: [tx(300, 256, '? × ' + c + ' = ' + T, 'lab')] });
       steps.push({ say: 'So ' + T + ' ÷ ' + c + ' = ' + r + ' rows.', ink: answerInk(T + ' ÷ ' + c + ' = ' + r, 326) });
@@ -535,7 +536,7 @@
         { t: 'A bar of ' + k + ' equal parts of ' + T + ', with ? for the total', h: miniBar(equalParts(k, T), '?'), tag: 'unknown-place' },
         { t: 'A bar of two parts, ' + T + ' and ' + k + ', with ? for the total', h: miniBar([{ f: 3, lab: T }, { f: 1, lab: k }], '?'), tag: 'keyword' }];
       else opts = [
-        { t: 'A bar of ' + T + ' cut into parts of ' + k + ': how many parts?', h: miniBar([{ f: 1, lab: k }, { f: 1, lab: k }, { f: 1, lab: k }, { f: 1.6, lab: '… ?', dash: true }], T), ok: true },
+        { t: 'A bar of ' + T + ' cut into parts of ' + k + ': how many parts?', h: miniBar([{ f: 1, lab: k }, { f: st.n - 1, lab: '… ?', dash: true }], T), ok: true },
         { t: 'A bar of ' + k + ' equal parts of ' + T + ', with ? for the total', h: miniBar(equalParts(Math.min(k, 8), T), '?'), tag: 'unknown-place' },
         { t: 'A bar of two parts, ' + T + ' and ' + k + ', with ? for the total', h: miniBar([{ f: 3, lab: T }, { f: 1, lab: k }], '?'), tag: 'keyword' }];
       choiceQ(q, opts, R); q.fig = null;
@@ -681,7 +682,7 @@
     share: function (t) { return t.g + ' bags of ' + t.s + ' oranges shared by ' + t.c + ' friends. How many each?'; }
   };
   function twostepBoard(how, t) {
-    var B = barInk(t.g, t.s, '?', 128), steps = [], story = TS_SHORT[how](t);
+    var B = barInk(t.g, t.s, '?', 140), steps = [], story = TS_SHORT[how](t);
     steps.push({ say: 'Here is a two-step story. ' + story, ink: lines2(story, 30) });
     steps.push({ say: 'Step 1 first. Draw ' + t.g + ' equal parts of ' + t.s + '. The total is ?.', ink: B.bar.concat(B.parts, B.whole) });
     steps.push({ say: 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p + '. Count by ' + t.s + ': ' + skip(t.s, t.g) + '.', ink: [tx(300, 222, 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p, 'lab')] });
@@ -731,9 +732,9 @@
 
   // 10. is there a seat for everyone? (multiply, then compare)
   var E_CTX = [
-    { t: 'The AISR hall has {r} rows of {p} chairs. {n} parents come to a show. Is there a chair for everyone?', icon: '🪑', seat: 'chairs' },
-    { t: 'A Riyadh Metro train has {r} cars with {p} seats in each. {n} people get on. Can everyone sit down?', icon: '🚇', seat: 'seats' },
-    { t: 'The family takes {r} tents to the kashta. Each tent sleeps {p}. {n} people come. Is there room for everyone?', icon: '⛺', seat: 'places' }
+    { t: 'The AISR hall has {r} rows of {p} chairs. {n} parents come to a show. Is there a chair for everyone?', icon: '🪑', seat: 'chairs', rw: 'rows' },
+    { t: 'A Riyadh Metro train has {r} cars with {p} seats in each. {n} people get on. Can everyone sit down?', icon: '🚇', seat: 'seats', rw: 'cars' },
+    { t: 'The family takes {r} tents to the kashta. Each tent sleeps {p}. {n} people come. Is there room for everyone?', icon: '⛺', seat: 'places', rw: 'tents' }
   ];
   var E_WORLD = [
     { t: 'A theatre in London has {r} rows of {p} seats. {n} children come to a show. Is there a seat for everyone?', icon: '🎭', seat: 'seats' },
@@ -741,12 +742,12 @@
     { t: 'A bus in Nairobi has {r} rows of {p} seats. {n} football fans get on. Can everyone sit down?', icon: '🚌', seat: 'seats' }
   ];
   function enoughBoard(r, p, n) {
-    var S = r * p, ok = S >= n, D = Math.abs(S - n), A = arrayDots(r, p, 92), spc = A.sp, steps = [], story = r + ' rows of ' + p + ' seats. ' + n + ' people. Is there a seat for everyone?', ink = [];
+    var S = r * p, ok = S >= n, D = Math.abs(S - n), A = arrayDots(r, p, AY), spc = A.sp, steps = [], story = r + ' rows of ' + p + ' seats. ' + n + ' people. Is there a seat for everyone?', ink = [];
     steps.push({ say: 'Here is a story. ' + story, ink: lines2(story, 34) });
     steps.push({ say: 'Draw the seats: ' + r + ' rows of ' + p + '.', ink: A.pts.map(function (pt) { return dot(pt.x, pt.y); }) });
-    for (var i = 0; i < r; i++) ink.push(tx(A.x0 + (p - 1) * spc + 22, 92 + i * spc + 7, (i + 1) * p, 'small', 'start'));
+    for (var i = 0; i < r; i++) ink.push(tx(A.x0 + (p - 1) * spc + 22, AY + i * spc + 7, (i + 1) * p, 'small', 'start'));
     steps.push({ say: 'Count by ' + p + ', one row at a time: ' + skip(p, r) + '.', ink: ink });
-    steps.push({ say: r + ' × ' + p + ' = ' + S + ' seats for ' + n + ' people. ' + S + (ok ? ' is more than ' : ' is less than ') + n + '. Not ' + r + ' + ' + p + ': that adds just two numbers.', ink: [tx(300, 250, r + ' × ' + p + ' = ' + S + ' seats', 'lab'), tx(510, 250, '✗ ' + r + ' + ' + p, 'tick red')] });
+    steps.push({ say: r + ' × ' + p + ' = ' + S + ' seats for ' + n + ' people. ' + S + (ok ? ' is more than ' : ' is less than ') + n + '. Not ' + r + ' + ' + p + ': that adds just two numbers.', ink: [tx(240, 250, r + ' × ' + p + ' = ' + S + ' seats', 'lab'), tx(480, 250, '✗ not ' + r + ' + ' + p + ' = ' + (r + p), 'tick red')] });
     steps.push({ say: ok ? 'Yes, there is a seat for everyone, with ' + D + ' spare.' : 'No, there are ' + D + ' seats too few.', ink: answerInk(ok ? 'Yes: ' + D + ' spare' : 'No: ' + D + ' too few', 326) });
     return steps;
   }
@@ -763,7 +764,8 @@
         { t: (X >= n ? 'Yes: ' : 'No: ') + r + ' + ' + p + ' = ' + X + ' ' + C.seat, tag: 'times-as-plus' },
         { t: (S2 >= n ? 'Yes: ' : 'No: ') + (r - 1) + ' × ' + p + ' = ' + S2 + ' ' + C.seat, tag: 'slip' }];
       choiceQ(q, opts, R);
-      q.tip = tipFn(q, { 'slip': 'Count every row: there are ' + r + ' rows, not ' + (r - 1) + '. ' + r + ' × ' + p + ' = ' + S + '.', 'times-as-plus': r + ' rows of ' + p + ' is ' + r + ' × ' + p + ', not ' + r + ' + ' + p + '. Count by ' + p + ': ' + skip(p, r) + '.' });
+      var rw = C.rw || 'rows';
+      q.tip = tipFn(q, { 'slip': 'Count every one: there are ' + r + ' ' + rw + ', not ' + (r - 1) + '. ' + r + ' × ' + p + ' = ' + S + '.', 'times-as-plus': r + ' ' + rw + ' of ' + p + ' is ' + r + ' × ' + p + ', not ' + r + ' + ' + p + '. Count by ' + p + ': ' + skip(p, r) + '.' });
       q.fig = figModel(lv, function () { return card([[C.icon, r, 'rows'], ['💺', p, 'in each'], ['🧍', n, 'people']]); }, function () { return arrayH(r, p); }, '👀 Show me the seats', true);
       q.explain = { steps: [r + ' rows of ' + p + ': ' + r + ' × ' + p + ' = ' + S + ' ' + C.seat + '.', S + (ok ? ' is more than ' : ' is less than ') + n + ', so ' + (ok ? 'yes, with ' + D + ' spare.' : 'no, ' + D + ' too few.')], fig: exFig(function () { return arrayH(r, p, false, 14); }) };
       return q;
