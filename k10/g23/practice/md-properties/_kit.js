@@ -38,19 +38,19 @@
   function dom(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
   function stack(nodes, gap) { var d = document.createElement('div'); d.style.cssText = 'display:grid;gap:' + (gap == null ? 8 : gap) + 'px;justify-items:center;width:100%'; nodes.forEach(function (x) { if (x) d.appendChild(x); }); return d; }
   function side(nodes) { var d = document.createElement('div'); d.style.cssText = 'display:flex;gap:12px;justify-content:center;align-items:flex-end;flex-wrap:wrap;width:100%'; nodes.forEach(function (x) { if (x) d.appendChild(x); }); return d; }
-  function cap(txt) { var p = document.createElement('p'); p.style.cssText = 'margin:0;font:800 17px/1.25 Nunito,system-ui,sans-serif;color:var(--nav);text-align:center'; p.textContent = txt; return p; }
+  function cap(txt) { var p = document.createElement('p'); p.style.cssText = 'margin:0;font:800 ' + (phone() ? 15 : 17) + 'px/1.2 Nunito,system-ui,sans-serif;color:var(--nav);text-align:center'; p.textContent = txt; return p; }
   // cell size: a whole array fits the card (smaller when two pictures share it, and on a phone)
   function cellFor(r, c, small) {
     var ph = phone();
-    var top = small ? (ph ? 18 : 22) : (ph ? 26 : 30), w = small ? (ph ? 120 : 180) : (ph ? 220 : 280), h = small ? (ph ? 100 : 110) : (ph ? 140 : 170);
-    return Math.max(9, Math.min(top, Math.floor(w / c), Math.floor(h / r)));
+    var top = small ? (ph ? 16 : 22) : (ph ? 26 : 30), w = small ? (ph ? 110 : 180) : (ph ? 220 : 280), h = small ? (ph ? 70 : 110) : (ph ? 140 : 170);
+    return Math.max(small ? 6 : 9, Math.min(top, Math.floor(w / c), Math.floor(h / r)));
   }
   function arrEl(r, c, o) {
     o = o || {}; var opts = { cell: o.cell || cellFor(r, c, o.small) };
     if (o.cut != null) opts.cut = o.cut;
     if (o.labels) { opts.topLabels = [o.cut, c - o.cut]; opts.leftLabel = String(r); }
     if (o.inside) opts.inside = o.inside;
-    var n = dom(G23Fig.array(r, c, opts)); if (o.small || phone()) n.style.padding = '10px';
+    var n = dom(G23Fig.array(r, c, opts)); if (o.small || phone()) n.style.padding = o.small && phone() ? '6px' : '10px';
     return n;
   }
   function cutPic(a, b, p, labels, inside) { return function () { return arrEl(a, b, { cut: p, labels: labels, inside: inside ? [a * p, a * (b - p)] : null }); }; }
@@ -623,7 +623,7 @@
     if (c.t === 'split') return cutPic(c.a, c.b, c.p, true);
     if (c.t === 'zero') return platesPic(Math.min(c.n, 6), 0, 'Every plate is empty');
     if (c.t === 'one') return platesPic(Math.min(c.n, 8), 1, '1 on every plate');
-    if (c.t === 'turn') return pairPic(c.a, Math.min(c.b, 10), c.a + ' rows of ' + Math.min(c.b, 10), Math.min(c.b, 10) + ' rows of ' + c.a);
+    if (c.t === 'turn') return pairPic(c.a, c.b, c.a + ' rows of ' + c.b, c.b + ' rows of ' + c.a);
     return function () { return stack([arrEl(c.a, c.b), cap(c.a + ' rows of ' + c.b)], 4); };
   }
   // always, sometimes or never (gold)
@@ -644,7 +644,7 @@
         det = choiceQ(q, ['Always', 'Sometimes', 'Never'].map(function (w) { return { t: w, ok: w === s.ans, tag: s.tag }; }), R, true);
         tips = {}; tips[s.tag] = s.tip; tips['count-error'] = s.tip;
         q.fig = null;
-        var pic = s.t === 'turn' ? pairPic(Math.min(s.a, 9), Math.min(s.b, 9), Math.min(s.a, 9) + ' rows of ' + Math.min(s.b, 9), Math.min(s.b, 9) + ' rows of ' + Math.min(s.a, 9)) : s.t === 'split' ? cutPic(s.a, s.b, 5, true) : s.t === 'zero' ? platesPic(5, 0, 'Every plate is empty: 0') : platesPic(5, 1, '1 on every plate: 5');
+        var pic = s.t === 'turn' ? pairPic(s.a, s.b, s.a + ' rows of ' + s.b, s.b + ' rows of ' + s.a) : s.t === 'split' ? cutPic(s.a, s.b, 5, true) : s.t === 'zero' ? platesPic(5, 0, 'Every plate is empty: 0') : platesPic(5, 1, '1 on every plate: 5');
         q.explain = { steps: [s.txt, s.tip, 'So the answer is ' + s.ans.toLowerCase() + '.'], fig: { node: pic } };
         return finishChoice(q, det, tips);
       }

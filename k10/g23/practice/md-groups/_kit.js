@@ -95,7 +95,7 @@
     return '';
   }
   // the picture after a miss: plates while small, an array (rows = groups) when there are many
-  function groupsPic(g, n) { return g <= 6 && n <= 6 ? function () { return grpEl(g, n); } : function () { return stack([arrEl(g, n), cap(g + ' rows of ' + n + ': one row for each group')]); }; }
+  function groupsPic(g, n) { return g <= 6 && n <= 6 ? function () { return grpEl(g, n); } : function () { return stack([arrEl(g, n), cap(g + ' rows of ' + n + ': a row for each group')]); }; }
 
   /* ---------- tags and tips ---------- */
   function detectTotal(g, n, v) {
@@ -319,7 +319,7 @@
         };
         q.fig = null;
       }
-      q.explain = { steps: [g + ' groups of ' + n + ': one ' + n + ' for every group.', 'So the addition is ' + rep(n, g) + ' = ' + g * n + '.', 'That is the same as ' + g + ' × ' + n + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
+      q.explain = { steps: [g + ' groups of ' + n + ': one ' + n + ' for every group, so ' + rep(n, g) + ' = ' + g * n + '.', 'That is the same as ' + g + ' × ' + n + ' = ' + g * n + '.'], fig: { node: groupsPic(g, n) } };
       return finishChoice(q, det, tips);
     },
     audit: function (q) {

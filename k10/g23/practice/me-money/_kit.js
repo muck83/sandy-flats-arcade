@@ -412,7 +412,8 @@
       'slip': 'So close! Count up again from the price, ' + f(price) + ', to ' + f(paid) + '.',
       'count-error': 'Start at the price, ' + f(price) + ', and count up to ' + f(paid) + '. The jumps you make are the change.'
     };
-    q.explain = { steps: ['Start at the price: ' + f(price) + '.', 'Count up: ' + [f(price)].concat(hopsOf(price, paid, allow).map(function (h) { return f(h.to); })).join(' → ') + '.', 'The jumps make ' + f(ch) + '. That is the change.'], fig: html(function () { return stripH(us, price, paid, allow, unit); }) };
+    var stops = [f(price)].concat(hopsOf(price, paid, allow).map(function (h) { return f(h.to); }));
+    q.explain = { steps: form === 'mixed' ? ['Count up from the price: ' + stops[0] + ' → ' + f(Math.ceil(price / 100) * 100) + ' → ' + f(paid) + '.', 'The jumps make ' + f(ch) + '. That is the change.'] : ['Start at the price: ' + f(price) + '.', 'Count up: ' + stops.join(' → ') + '.', 'The jumps make ' + f(ch) + '. That is the change.'], fig: html(function () { return stripH(us, price, paid, allow, unit); }) };
     if (form === 'mixed') {
       var M = Math.floor(price / 100), m = price % 100, keepH = (paid / 100 - M) * 100 + m;
       q.text = who + ' is ' + where + '. ' + thing + ' costs ' + f(price) + '. ' + who + ' pays with ' + (us ? 'a $' + paid / 100 + ' bill' : 'a ' + paid / 100 + '-riyal note') + '. How much change?';

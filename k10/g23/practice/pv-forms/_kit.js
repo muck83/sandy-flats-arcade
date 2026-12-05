@@ -115,6 +115,7 @@
   // a still picture of base-ten blocks (no numbers unless chart); blocks shrink on a phone so the card does not scroll
   function blocksFig(h, t, o, chart) {
     return { node: function () {
+      if (phone()) chart = false; // the chart row costs height a phone does not have; the steps give the digits
       var n = G23BT({ skin: 'blocks', still: true, readout: chart ? 'digits' : 'hidden', chart: !!chart, h: h, t: t, o: o }).node;
       if (phone()) n.style.setProperty('--c', h > 2 || t > 12 ? '4px' : '5px');
       return n;
@@ -303,7 +304,7 @@
   function partsMake(lv, R) {
     var n = num3(R, [0, 0, 0.5, 0.6, 0.6][lv], { dist: lv === 1 || lv === 4 }), d = dig(n), places = ['h', 't', 'o'].filter(function (p) { return d[p]; });
     var q = { fam: 'parts', lv: lv, n: n };
-    q.explain = { steps: [n + ' is ' + andList([cnt(d.h, 'h'), cnt(d.t, 't'), cnt(d.o, 'o')]) + '.', 'Each digit is worth its place: ' + andList(places.map(function (p) { return d[p] + ' ' + PN[p] + ' = ' + d[p] * PV[p]; })) + '.'].concat(zeroNote(n) ? ['A zero adds nothing, so it needs no part.'] : [], ['So ' + n + ' = ' + exp(n) + '.']), fig: blocksFig(d.h, d.t, d.o, true) };
+    q.explain = { steps: [n + ' is ' + andList([cnt(d.h, 'h'), cnt(d.t, 't'), cnt(d.o, 'o')]) + '.', 'Each digit is worth its place' + (zeroNote(n) ? ', and a zero needs no part' : '') + '.', 'So ' + n + ' = ' + exp(n) + '.'], fig: blocksFig(d.h, d.t, d.o, true) };
     var tips = baseTips(n);
     if (lv === 4) {
       var c = pick(CTX, R)(n); q.kind = 'parts-choice'; q.key = 'pa-c-' + n; q.model = 'context';
@@ -507,7 +508,7 @@
       'zero-drop': 'Leaving out the 0 makes a much smaller number. There are no ' + zp + ', so a 0 holds that place: ' + n + '.',
       'place-mix': 'The ' + b + ' is ' + (tz ? 'ones, so it goes in the ones place' : 'tens, so it goes in the tens place') + '. ' + a + ' + ' + b + ' = ' + n + '.'
     });
-    q.explain = { steps: [a + ' + ' + b + ' is ' + cnt(h, 'h') + ' and ' + (tz ? cnt(x, 'o') : cnt(x, 't')) + '.', 'There are no ' + zp + ', so the ' + zp + ' place shows 0: ' + n + '.', 'Expanded form can leave out + 0, but the 0 stays in the number.'], fig: blocksFig(h, ht, ho, true) };
+    q.explain = { steps: [a + ' + ' + b + ' is ' + cnt(h, 'h') + ' and ' + (tz ? cnt(x, 'o') : cnt(x, 't')) + '.', 'No ' + zp + ', so a 0 holds that place: ' + n + '.', 'We can leave out + 0, but not the 0 in ' + n + '.'], fig: blocksFig(h, ht, ho, true) };
     if (lv === 4) {
       q.kind = 'zero-true'; q.key = 'z4-' + n; q.model = 'context';
       q.text = who + ' saw ' + n + ' on a building sign in Riyadh. Which is true?'; q.say = who + ' saw ' + words(n) + ' on a building sign in Riyadh. Which is true?';

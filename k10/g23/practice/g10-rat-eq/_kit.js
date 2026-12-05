@@ -604,8 +604,8 @@
       q.explain = { steps: K.stepsOf(eq).concat(['The algebra is right. The step "multiply by ' + RQ.fmtFactor(r, 'x', true) + '" is not reversible when ' + RQ.fmtFactor(r, 'x', true) + ' = 0, so it let in x = ' + r + '.']) };
     } else {
       eq = tpl(['none', 'xr'], R); st = K.solved(eq); var r2 = st.extraneous[0];
-      q = base({ key: 'xg:' + eq, kind: 'extra-graph', level: L, eq: eq, text: 'Solving gives the candidate x = ' + r2 + '. Look at the graphs of both sides at x = ' + r2 + '. What do you see?' });
-      choiceQ(q, ['The graphs do not meet there: x = ' + r2 + ' is not in the domain', 'The graphs cross at x = ' + r2 + ', so it is a solution', 'The graphs meet at height ' + r2], ['', 'extraneous-kept', 'intersection-y'], R);
+      q = base({ key: 'xg:' + eq, kind: 'extra-graph', level: L, eq: eq, text: 'The candidate is x = ' + r2 + '. What do the graphs show there?' });
+      choiceQ(q, ['They do not meet: x = ' + r2 + ' is not allowed', 'They cross there: a solution', 'They meet at height ' + r2], ['', 'extraneous-kept', 'intersection-y'], R);
       q.fig = K.figGraph(eq, 'x');
       q.explain = { steps: ['At x = ' + r2 + ' a denominator is 0: the graph has an asymptote or a hole there.', 'Solutions are where the graphs meet. They do not meet at x = ' + r2 + '.', 'So x = ' + r2 + ' is extraneous.'] };
     }

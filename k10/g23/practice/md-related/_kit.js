@@ -188,7 +188,7 @@
   }
   function turnBoard(q, R) {
     var e = bpair(q, R, 2, 6), a = e.a, b = e.b, p = e.p, steps = [];
-    steps.push({ say: 'We know ' + a + ' × ' + b + ' = ' + p + '. What is ' + b + ' × ' + a + '?', ink: [title(a + ' × ' + b + ' = ' + p + '    ' + b + ' × ' + a + ' = ?')] });
+    steps.push({ say: 'We know ' + a + ' × ' + b + ' = ' + p + '. What is ' + b + ' × ' + a + '?', ink: [title(a + ' × ' + b + ' = ' + p + ',  ' + b + ' × ' + a + ' = ?')] });
     var A = dots(a, b, 160, 170, 220, 160);
     steps.push({ say: 'Draw ' + a + ' rows of ' + b + '. That is ' + p + ' dots.', ink: A.ink.concat([T(160, 278, a + ' rows of ' + b, 'small')]) });
     var B = dots(b, a, 440, 170, 220, 160, 'one new');
@@ -244,7 +244,7 @@
     steps.push({ say: 'Draw ' + a + ' rows of ' + b + '. There are ' + p + ' dots.', ink: A.ink.concat([T(140, 282, a + ' rows of ' + b, 'small')]) });
     steps.push({ say: 'Two multiplications: ' + a + ' times ' + b + ' and, turned round, ' + b + ' times ' + a + '. Both make ' + p + '.', ink: [T(430, 112, F[0], 'lab'), T(430, 152, F[1], 'lab')] });
     steps.push({ say: 'Two divisions: ' + p + ' in ' + a + ' rows is ' + b + ' in each, and ' + p + ' in ' + b + ' rows is ' + a + ' in each. The product comes first.', ink: [T(430, 204, F[2], 'lab'), T(430, 244, F[3], 'lab')] });
-    steps.push({ say: 'Be careful: ' + a + ' + ' + b + ' = ' + (a + b) + ' is not in the family. It does not use × or ÷.', ink: [T(300, 300, a + ' + ' + b + ' = ' + (a + b) + '  ✗ not in the family', 'small red')] });
+    steps.push({ say: 'Be careful: ' + a + ' + ' + b + ' = ' + (a + b) + ' is not in the family. It does not use × or ÷.', ink: [T(300, 322, a + ' + ' + b + ' = ' + (a + b) + '  ✗ not in the family', 'small red')] });
     steps.push({ say: 'One array, four facts. That is the fact family.', ink: [{ t: 'rect', x: 312, y: 82, width: 236, height: 176, rx: 14, cls: 'ring' }, T(430, 76, 'the family', 'small')] });
     return { title: 'One array, four facts', steps: steps };
   }
@@ -294,7 +294,7 @@
     ink = []; for (j = half; j < n; j++) ink = ink.concat(col(j));
     ink.push({ t: 'rect', x: Math.round(x0 - s / 2), y: y0 - 16, width: Math.round(n * s), height: (a - 1) * rs + 58, rx: 12, cls: 'ring' });
     steps.push({ say: '… ' + skipList(a, n).slice(half).join(', ') + '. We reached ' + p + ' with ' + n + ' columns.', ink: ink });
-    steps.push({ say: 'So the missing number is ' + n + ': ' + a + ' × ' + n + ' = ' + p + '. It is not ' + p + ', and it is not ' + (p - a) + '.', ink: [finRing(), fin('? = ' + n + '    ' + a + ' × ' + n + ' = ' + p)] });
+    steps.push({ say: 'So the missing number is ' + n + ': ' + a + ' × ' + n + ' = ' + p + '. It is not ' + p + ', and it is not ' + (p - a) + '.', ink: [finRing(), fin('? = ' + n + ',  ' + a + ' × ' + n + ' = ' + p)] });
     return { title: 'Find the missing factor', steps: steps };
   }
   function missAudit(q) {
@@ -343,7 +343,7 @@
     ink = [];
     for (k = 0; k < n; k++) { var x1 = X(a * k), x2 = X(a * (k + 1)), h = Math.max(14, (x2 - x1) * 0.4); ink.push({ t: 'path', d: 'M' + Math.round(x1) + ' ' + Y + ' Q' + Math.round((x1 + x2) / 2) + ' ' + Math.round(Y - 2 * h) + ' ' + Math.round(x2) + ' ' + Y, cls: 'hop' }); ink.push(T((x1 + x2) / 2, Y - h - 6, k + 1, 'small')); }
     steps.push({ say: 'Jump by ' + a + 's from 0 to ' + p + ' and count the jumps: ' + n + ' jumps.', ink: ink });
-    steps.push({ say: a + ' × ' + n + ' = ' + p + ', so ' + p + ' ÷ ' + a + ' = ' + n + '.', ink: [finRing(), fin(a + ' × ' + n + ' = ' + p + '   so   ' + p + ' ÷ ' + a + ' = ' + n)] });
+    steps.push({ say: a + ' × ' + n + ' = ' + p + ', so ' + p + ' ÷ ' + a + ' = ' + n + '.', ink: [finRing(), fin(a + ' × ' + n + ' = ' + p + ', so ' + p + ' ÷ ' + a + ' = ' + n)] });
     return { title: 'Divide by thinking multiply', steps: steps };
   }
   function divAudit(q) {
@@ -384,7 +384,7 @@
     steps.push({ say: 'Put it in a fact triangle. The product goes on top, the two factors at the bottom.', ink: [{ t: 'path', d: 'M150 92 L60 250 L240 250 Z', cls: '' }, T(150, 140, top, top === '?' ? 'lab red' : 'lab'), T(100, 236, bl, bl === '?' ? 'lab red' : 'lab'), T(200, 236, br, 'lab')] });
     steps.push({ say: whole ? 'The missing number is on top, so multiply the two factors.' : 'The missing number is a factor. Think of the multiplication: what number times ' + n + ' is ' + p + '?', ink: [T(420, 130, whole ? a + ' × ' + n + ' = ?' : '? × ' + n + ' = ' + p, 'lab')] });
     steps.push({ say: whole ? a + ' × ' + n + ' = ' + p + '.' : 'Count by ' + n + 's: ' + skipList(n, a).join(', ') + '. That is ' + a + '.', ink: [T(420, 190, whole ? a + ' × ' + n + ' = ' + p : a + ' × ' + n + ' = ' + p, 'lab good')] });
-    steps.push({ say: 'So the missing number is ' + ans + '. Check: ' + (whole ? p + ' ÷ ' + a + ' = ' + n : p + ' ÷ ' + a + ' = ' + n) + '.', ink: [finRing(), fin('? = ' + ans + '    ' + p + ' ÷ ' + a + ' = ' + n)] });
+    steps.push({ say: 'So the missing number is ' + ans + '. Check: ' + (whole ? p + ' ÷ ' + a + ' = ' + n : p + ' ÷ ' + a + ' = ' + n) + '.', ink: [finRing(), fin('? = ' + ans + ',  ' + p + ' ÷ ' + a + ' = ' + n)] });
     return { title: 'The unknown in any place', steps: steps };
   }
   function posAudit(q) {
@@ -551,7 +551,7 @@
       steps.push({ say: 'So ' + a + ' × ' + b + ' = ' + c + ' × ' + m + '. Both make ' + p + '.', ink: [finRing(), fin(a + ' × ' + b + ' = ' + c + ' × ' + m)] });
       return { title: 'Two equal products', steps: steps };
     }
-    var per, n; do { per = ri(3, 6, R); n = ri(5, 8, R); } while (per === q.per && n === q.n);
+    var per, n; do { per = ri(3, 6, R); n = ri(5, 8, R); } while ((per === q.per && n === q.n) || per === n);
     var t = per * n, rowH = Math.min(30, Math.floor(210 / (n + 1))), y0 = 80, X1 = 150, X2 = 270;
     steps.push({ say: 'Each pack has ' + per + ' pencils. How many packs make ' + t + ' pencils?', ink: [title(per + ' in each pack, ' + t + ' in all')] });
     var ink = [T(X1, y0 + rowH * 0.7, 'Packs', 'small'), T(X2, y0 + rowH * 0.7, 'Pencils', 'small'), L(90, y0 + rowH, 330, y0 + rowH)];

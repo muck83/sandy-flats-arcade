@@ -71,7 +71,8 @@
 
   /* ---------- pictures (HTML; built only when shown) ---------- */
   function narrow() { return typeof window !== 'undefined' && window.innerWidth < 520; }
-  function cellFor(r, c, small) { var W = narrow() ? 220 : 280, H = narrow() ? 150 : 190; if (small) { W = narrow() ? 150 : 200; H = narrow() ? 90 : 110; } return Math.max(11, Math.min(28, Math.floor(Math.min(W / c, H / r)))); }
+  var EXPL = false; // drawing the model on the worked-answer screen: smaller on a phone
+  function cellFor(r, c, small) { var W = narrow() ? 220 : 280, H = narrow() ? (EXPL ? 100 : 150) : 190; if (small) { W = narrow() ? 150 : 200; H = narrow() ? (EXPL ? 56 : 90) : 110; } return Math.max(11, Math.min(28, Math.floor(Math.min(W / c, H / r)))); }
   function S(x) { return typeof x === 'function' ? x() : x || ''; }
   function box(h) { var d = document.createElement('div'); d.className = 'mdf-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center'; d.innerHTML = h; return d; }
   function html(h) { return { node: function () { return box(S(h)); } }; }
@@ -86,7 +87,7 @@
   // q.model: 'shown' (level 1), 'reveal' (level 2), 'none' (levels 3 and 4); the worked answer always shows the model
   function setFig(q, main, model, label) {
     q.fig = q.model === 'shown' ? html(function () { return S(main) + (main ? '<div style="height:8px"></div>' : '') + S(model); }) : q.model === 'reveal' ? reveal(main, model, label) : main ? html(main) : null;
-    q.explain.fig = html(function () { return S(main) + (main ? '<div style="height:8px"></div>' : '') + S(model); });
+    q.explain.fig = html(function () { EXPL = true; try { return S(model); } finally { EXPL = false; } });
   }
   function AF(r, c, o) { return window.G23Fig && G23Fig.array ? G23Fig.array(r, c, o) : ''; }
   function cap(t) { return '<p style="margin:6px 0 0;font-weight:800;font-size:18px;color:var(--nav)">' + t + '</p>'; }
@@ -697,7 +698,7 @@
       tipFn(q, factTips(a === 9 || b === 9 ? 'nines' : 'plain', a, b));
       q.explain = { steps: [a + ' ' + ctx[1] + ' with ' + b + ' in each is ' + a + ' groups of ' + b + ': ' + X(a, b) + '.'].concat(stepsFor(b >= 11 ? 'break' : a === 9 ? 'nines' : [4, 8].indexOf(a) >= 0 ? 'doubles' : [6, 7].indexOf(a) >= 0 ? 'fives' : 'plain', a, b).slice(-2)) };
       main = function () { return shop([[ctx[0], a, ctx[1]], [ctx[0], b, ctx[2]]]); };
-      model = function () { return (window.G23Fig && G23Fig.groups ? G23Fig.groups(a, b) : '') + cap(a + ' groups of ' + b); };
+      model = function () { return arr(a, b)() + cap(a + ' rows of ' + b + ': ' + a + ' equal groups'); };
     } else {
       var si = Math.floor(R() * SHARE_STORY.length); ctx = SHARE_STORY[si]; var n = b, p = a * n;
       q.a = a; q.b = n; q.p = p; q.key = 'story-share-' + si + '-' + p + '/' + a;

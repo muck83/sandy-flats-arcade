@@ -122,7 +122,7 @@
   function explainSteps(q, N, R) {
     var a = q.a, b = q.b, D = q.D, op = q.op, fa = a.n * D / a.d, fb = b.n * D / b.d, s = [];
     if (q.ask === 'regroup') return ['Cut 1 of the ' + a.w + ' wholes into ' + D + ' ' + ords(D) + ' (' + D + '/' + D + ').', str(a) + ' = ' + (a.w - 1) + ' + ' + D + '/' + D + ' + ' + fa + '/' + D + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'];
-    if (q.ask === 'den') s.push(a.d === b.d ? 'The parts are the same size, so the unit stays ' + ords(D) + '.' : 'Only same-sized units can be added. A common unit is ' + ords(D) + ': ' + D + ' is the smallest number both ' + a.d + ' and ' + b.d + ' go into.');
+    if (q.ask === 'den') s.push(a.d === b.d ? 'Same-sized parts: the unit stays ' + ords(D) + '.' : 'Common unit: ' + ords(D) + ' (' + D + ' is a multiple of ' + a.d + ' and ' + b.d + ').');
     var ra = (a.w ? a.w + ' ' : '') + fa + '/' + D, rb = (b.w ? b.w + ' ' : '') + fb + '/' + D, ren = renames(a, b, D);
     if (ren) s.push('Rename in ' + ords(D) + ': ' + ren + '.');
     if (op === '-' && a.w && fa < fb) s.push('Not enough ' + ords(D) + ': cut 1 whole, so ' + ra + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.');

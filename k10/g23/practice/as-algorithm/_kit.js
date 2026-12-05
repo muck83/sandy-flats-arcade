@@ -622,7 +622,8 @@
       dialQ(q, a, '+', b);
       q.text = 'Write ' + fmt(a) + ' + ' + fmt(b) + ' in columns in your head. What is the total?'; q.say = q.text.replace('+', 'plus');
       q.fig = lv === 2 ? { model: 'reveal', reveal: true, node: function () { return revealNode(null, function () { return [bh()]; }, '🧱 Show me ' + b + ' in blocks'); } } : null;
-      q.explain.steps = ['Line up the ones: the ' + dig(b, 0) + ' goes under the ' + dig(a, 0) + '.'].concat(addSteps(a, b));
+      var st = addSteps(a, b); st[0] = 'Line up the ones (the ' + dig(b, 0) + ' under the ' + dig(a, 0) + '). ' + st[0];
+      q.explain.steps = st;
       if (a >= 1000) q.explain.fig = { node: function () { return el(colHtml(a, b, '+', Object.assign({ ans: a + b }, addMarks(a, b)))); } };
       else q.explain.fig = { node: function () { return stack([el(colHtml(a, b, '+', Object.assign({ ans: a + b }, addMarks(a, b)))), bh()]); } };
       return q;
@@ -701,7 +702,7 @@
   function roundStrip(n) {
     var L = Math.floor(n / 100) * 100, H = L + 100, f = (n - L) / 100, near = r100(n);
     return '<div style="width:100%;max-width:360px;margin:0 auto 4px;font-weight:800">' +
-      '<div style="position:relative;height:46px;margin:0 22px"><div style="position:absolute;left:0;right:0;top:22px;border-top:4px solid var(--ink)"></div>' +
+      '<div style="position:relative;height:' + (narrow() ? 40 : 46) + 'px;margin:0 22px"><div style="position:absolute;left:0;right:0;top:22px;border-top:4px solid var(--ink)"></div>' +
       '<div style="position:absolute;left:0;top:14px;height:20px;border-left:4px solid var(--ink)"></div><div style="position:absolute;right:0;top:14px;height:20px;border-left:4px solid var(--ink)"></div>' +
       '<div style="position:absolute;left:50%;top:16px;height:16px;border-left:3px dashed var(--red)"></div>' +
       '<div style="position:absolute;left:calc(' + (f * 100) + '% - 9px);top:15px;width:18px;height:18px;border-radius:50%;background:#1D4E80"></div>' +
@@ -900,7 +901,7 @@
         if (tag === 'count-error' && !c.tag) return 'Check it: ' + (op === '-' ? r + ' + ' + b + ' = ' + a : 'estimate, about ' + (r100(a) + r100(b))) + '. The work is right, so nothing went wrong.';
         return tip(tag, a, op, b) || 'Check it: estimate, or add back to see if it lands on the start.';
       };
-      q.explain = { steps: (c.tag ? [c.w + ' is not right. ' + WHY[type] + '.'] : ['The work is right.']).concat(opSteps(a, op, b)), fig: explainFig(a, op, b) };
+      q.explain = { steps: (c.tag ? [eqT + ' = ' + r + ', not ' + c.w + '. ' + WHY[type] + '.'] : ['The work is right: ' + eqT + ' = ' + r + '.']).concat(opSteps(a, op, b).slice(0, -1)), fig: explainFig(a, op, b) };
       return q;
     },
     board: function (q, R) {
