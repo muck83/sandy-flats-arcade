@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unit 3 review, Part 2 · Deep</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap"><style>
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+.pg{gap:8px;padding-top:32px}
+.tbl th,.tbl td{padding:3px 7px;height:21px;line-height:1.25}
+.box{padding:8px 12px;gap:4px}
+.learn{border:1.5px solid #0e6b70;background:#eef6f6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.learn .lab{color:#0e6b70}
+.sk{display:flex;align-items:center;gap:8px;font:800 19px/1.1 'Bricolage Grotesque','Arial Black',sans-serif;margin-top:2px}
+.sk .tag{font:700 11px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a64b08;border:1.5px solid #a64b08;border-radius:999px;padding:2px 9px}
+.prac{display:grid;gap:6px 12px}
+.q{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.q .lv{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.q .lv.deep{color:#a64b08}
+.mv{border-collapse:collapse;width:100%;font-size:13.5px}
+.mv td,.mv th{border:1.2px solid #59626b;padding:2px 6px;text-align:left}
+.mv th{background:#fff;font-size:12px}
+.sol{font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.sol b.k{color:#0e6b70}
+.tier{display:inline-flex;align-items:center;gap:6px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1.5px solid}
+.tier.em{color:#2b5b8f;border-color:#2b5b8f;background:#eef3fa}.tier.dv{color:#0e6b70;border-color:#0e6b70;background:#eef6f6}.tier.dp{color:#a64b08;border-color:#a64b08;background:#fbf1e8}
+.qq{border:1.2px solid #8a939b;border-radius:8px;padding:7px 11px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.qq .qh{font:800 15px/1.2 'Bricolage Grotesque','Arial Black',sans-serif;display:flex;gap:8px;align-items:baseline}
+.qq .qh .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px Arial;align-items:center;justify-content:center;flex:none}
+.qq .qh .sk{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#59626b;margin-left:auto}
+.rem{border:1.5px solid #2b5b8f;background:#f3f7fc;border-radius:10px;padding:7px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.rem .lab{color:#2b5b8f}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px}
+.side{display:flex;gap:12px;align-items:flex-start}
+.side>.tbl{width:auto;flex:none}
+.side>div,.side>p{flex:1;min-width:0}
+.qq .bl{max-width:100%}
+.mv td{height:22px}
+.ans{font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:1.12em}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+
+.qq{break-inside:avoid}
+.qh{display:flex;align-items:center;gap:8px;font:800 15.5px/1.2 'Bricolage Grotesque','Arial Black',sans-serif}
+.qh .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.qh .sk{margin-left:auto;font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.side{display:flex;gap:14px;align-items:flex-start}
+.side>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ans{color:#0e6b70;font-weight:700}
+.kq{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.38;break-inside:avoid}
+.kq .kh{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0e6b70;margin-bottom:2px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;font:600 14px Arial,sans-serif;background:#f2f4f5}
+.bar button,.bar a{font:600 14px Arial,sans-serif;padding:6px 12px;border-radius:8px;border:1.5px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.sys{display:inline-block;border-left:2.5px solid #1b1f23;padding:1px 0 1px 8px;margin:2px 0 4px;font:700 14.5px/1.55 'Atkinson Hyperlegible',Arial,sans-serif}
+.sheet{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0}
+@media print{.bar{display:none}.sheet{padding:0;gap:0}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}}
+@page{size:letter;margin:0}
+</style></head><body>
+<div class="bar"><span>Unit 3 review, Part 2 · Deep</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u3b-review-key.html">Answer key</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd"><div><div class="kick">Grade 8 Math · Unit 3 Functions and Graphing review, Part 2 · Deep</div><div class="h1">Unit 3 Review, Part 2: Deep</div></div><div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div></div>
+  <div class="row"><span class="tier dp">Deep</span><span class="target">Unfamiliar problems. Explain your thinking.</span></div>
+  <div class="qq"><div class="qh"><span class="n">1</span><span>Ana says the table is not linear because the changes are 3, 6, 3 and 9. Is she right?</span><span class="sk">Linear or not</span></div><table class="tbl" style="font-size:14px;width:auto"><tr><th>x</th><td>0</td><td>1</td><td>3</td><td>4</td><td>7</td></tr><tr><th>y</th><td>5</td><td>8</td><td>14</td><td>17</td><td>26</td></tr></table><p>Explain, and write the rule if it is linear.</p><div class="work" style="height:70px"></div></div><div class="qq"><div class="qh"><span class="n">2</span><span>A phone plan costs 54 riyals for 3 GB and 86 riyals for 7 GB.</span><span class="sk">Build a model</span></div><div class="g2"><div><p>a) Write a model C = mg + b and say what m and b mean.</p><div class="work" style="height:70px"></div></div><div><p>b) Malak has 150 riyals a month. How many GB can she use?</p><div class="work" style="height:70px"></div></div></div></div><div class="qq"><div class="qh"><span class="n">3</span><span>Tank A: W = 400 − 15t litres after t minutes. Tank B is in the table.</span><span class="sk">Compare</span></div><div class="side"><table class="tbl" style="font-size:14px;width:auto"><tr><th>t</th><td>0</td><td>10</td><td>20</td></tr><tr><th>W (L)</th><td>250</td><td>200</td><td>150</td></tr></table><div style="flex:1"><p>a) Which tank drains faster? How do you know?</p><div class="work" style="height:34px"></div><p>b) When do they hold the same amount, and how much is it?</p><div class="work" style="height:46px"></div><p>c) Which tank empties first? Show it.</p><div class="work" style="height:34px"></div></div></div></div><div class="qq"><div class="qh"><span class="n">4</span><span>Marcus cycles from home to the beach quickly, stays there for a while, then walks home slowly.</span><span class="sk">Story of a graph</span></div><div class="side"><svg width="230" height="150" viewBox="0 0 230 150" role="img" aria-label="blank axes" style="flex:none"><rect x="30" y="8" width="190" height="112" fill="#fff" stroke="#d5dade"/><path d="M30 8V120H220" fill="none" stroke="#1b1f23" stroke-width="1.6"/><text x="125" y="140" font-size="11" font-family="Arial" text-anchor="middle">time</text><text x="14" y="66" font-size="11" font-family="Arial" text-anchor="middle" transform="rotate(-90 14 66)">distance from home</text></svg><div style="flex:1"><p>a) Sketch the graph of his distance from home.</p><p>b) How would the graph change if he walked home faster? Explain.</p><div class="work" style="height:56px"></div></div></div></div>
+  <div class="ft"><span>Unit 3 review, Part 2 · Deep</span><span>Page 1 of 2</span></div></div>
+<div class="pg">
+  <div class="hd"><div><div class="kick">Grade 8 Math · Unit 3 Functions and Graphing review, Part 2 · Deep</div><div class="h1">Unit 3 Review, Part 2: Deep</div></div><div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div></div>
+  
+  <div class="qq"><div class="qh"><span class="n">5</span><span>f(x) = 2x + 3 and g(x) = f(x − 2) + 5.</span><span class="sk">Combine shifts</span></div><div class="g2"><div><p>a) Write g(x) as mx + b.</p><div class="work" style="height:56px"></div></div><div><p>b) Show that g(x) = f(x) + 1. Explain why moving right 2 and up 5 is the same as moving up 1 for this line.</p><div class="work" style="height:56px"></div></div></div></div><div class="qq"><div class="qh"><span class="n">6</span><span>f(x) = 6x − 9 and g(x) = a · f(x) = −4x + 6.</span><span class="sk">Find a</span></div><p>a) Find a. b) Describe what a does to the graph. c) (2, 3) is on f. Where is it on g?</p><div class="work" style="height:56px"></div></div><div class="qq"><div class="qh"><span class="n">7</span><span>A sunflower is h(t) = 3t + 12 cm tall after t days. On day 8 the clock restarts: day 8 becomes the new day 0.</span><span class="sk">Restart the clock</span></div><p>a) Write the new rule H(t) as mt + b.   b) After how many new days is it 60 cm tall? Check with h.</p><div class="work" style="height:56px"></div></div><div class="g2"><div class="qq"><div class="qh"><span class="n">8</span><span>f(x) = x/2 − 4, with domain {0, 2, 4, 6}.</span><span class="sk">Inverse</span></div><p>a) Range of f: <span class="bl" style="min-width:110px"></span></p><p>b) Write the inverse as a rule.</p><div class="work" style="height:40px"></div><p>c) Check with a round trip from 6.  d) Domain of the inverse?</p><div class="work" style="height:40px"></div></div><div class="qq"><div class="qh"><span class="n">9</span><span>Ada solved f(x) = 19 for f(x) = 3 − 4x.</span><span class="sk">Error detective</span></div><p>Step 1: 3 − 4x = 19</p><p>Step 2: −4x = 22</p><p>Step 3: x = −5.5</p><p>Which step is wrong? Is Step 3 wrong too? Fix it and check.</p><div class="work" style="height:62px"></div></div></div><div class="qq"><div class="qh"><span class="n">10</span><span>Battery model: B = 100 − 8t (% after t hours).</span><span class="sk">Is the model good enough?</span></div><div class="side"><table class="tbl" style="font-size:14px;width:auto"><tr><th>t</th><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr><tr><th>actual B</th><td>85</td><td>66</td><td>53</td><td>38</td><td>18</td></tr></table><div style="flex:1"><p>a) Find every error. Is the model good enough if every error must be within 3%?</p><div class="work" style="height:40px"></div><p>b) Marcus says the battery will be at −20% after 15 hours. What is wrong? Give a sensible domain.</p><div class="work" style="height:40px"></div></div></div></div>
+  <div class="ft"><span>Unit 3 review, Part 2 · Deep</span><span>Page 2 of 2</span></div></div></div>
+</body></html>

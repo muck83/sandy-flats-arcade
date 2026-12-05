@@ -971,7 +971,7 @@
   /* Mastery Quest: the same 10 skills, levels and rules as the rest of the review, laid out as a trail of three stages
      (one per success criterion). Each skill shows its next step and opens straight at it. Nothing is tracked separately:
      every level comes from lvl(), so practice anywhere in the review moves the quest. */
-  var PAPER = {};   // no paper practice sheets for Part 2 yet
+  var PAPER = { l1: 'Em Q1 · Dv Q1 · Dp Q1', l2: 'Em Q2 · Dv Q2–3 · Dp Q2', l3: 'Em Q3 · Dv Q4 · Dp Q3', t1: 'Em Q4 · Dv Q5 · Dp Q4', t2: 'Em Q5 · Dv Q6 · Dp Q5', t3: 'Em Q6 · Dv Q7 · Dp Q6', t4: 'Em Q7 · Dv Q8 · Dp Q5, Q7', m1: 'Em Q8 · Dv Q9–10 · Dp Q8', m2: 'Em Q9 · Dv Q11 · Dp Q9', m3: 'Em Q10 · Dv Q12 · Dp Q10' };   // print/build-u3b-review.js
   var STAGE = { lin: ['📈', 'Linear Lagoon'], tr: ['🔀', 'Transform Tides'], mod: ['🔍', 'Model Test Lab'] };
   function nextStep(id) {
     var L = lvl(id), t = P.t[id] || { h: [], s: 0, g: 0 }, last = (t.h || []).slice(-4), right = last.reduce(function (a, b) { return a + b; }, 0);
