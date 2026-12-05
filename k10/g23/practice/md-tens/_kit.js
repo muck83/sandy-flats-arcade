@@ -18,6 +18,7 @@
     return String(t).replace(/simit/g, 'SIM-it').replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/=/g, ' equals ').replace(/(^|\s)\?(?=\s|$)/g, '$1what number').replace(/ {2,}/g, ' ').trim();
   }
   function X(a, b) { return a + ' × ' + b; }
+  function tn(k) { return k === 1 ? '1 ten' : k + ' tens'; }
   var NAMES = ['Noura', 'Arjun', 'Sofia', 'Omar', 'Lina', 'Mateo', 'Aisha', 'Kenji', 'Priya', 'Yusuf', 'Amara', 'Chen', 'Reem', 'Kai', 'Zara', 'Tomás', 'Leila', 'Faisal'];
   function two(R) { var a = pick(NAMES, R), b; do { b = pick(NAMES, R); } while (b === a); return [a, b]; }
   function fmt(n) { return n >= 1000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(n); }
@@ -59,7 +60,7 @@
   // g groups of k ten-rods; mini for the screen after a miss
   function rodsHtml(g, k, mini) {
     var n = g * k, c = narrow() ? (n > 24 || mini ? 2.4 : 3) : (mini ? (n > 24 ? 2.8 : 3.4) : (n > 30 ? 3.6 : 4.6)), gap = Math.max(2, Math.round(c * 0.7));
-    var out = '<div role="img" aria-label="' + g + ' groups of ' + k + ' tens" style="--c:' + c + 'px;display:flex;flex-wrap:wrap;gap:' + (narrow() ? 6 : 8) + 'px;justify-content:center">';
+    var out = '<div role="img" aria-label="' + g + ' groups of ' + tn(k) + '" style="--c:' + c + 'px;display:flex;flex-wrap:wrap;gap:' + (narrow() ? 6 : 8) + 'px;justify-content:center">';
     for (var i = 0; i < g; i++) out += '<div style="display:flex;gap:' + gap + 'px;padding:' + (narrow() || mini ? 4 : 7) + 'px;border:' + (narrow() || mini ? 2 : 3) + 'px solid #D9A441;border-radius:12px;background:#FFF8E7">' + new Array(k + 1).join(ROD) + '</div>';
     return out + '</div>';
   }
@@ -102,7 +103,7 @@
   function figPlain(html) { return { model: null, node: function () { return node(html()); } }; }
   function exFig(html) { return { node: function () { return node(html(), true); } }; }
   // the model for a × (10k): the groups of rods while they fit, else the traded blocks
-  function prodModel(a, k, mini) { return a * k <= 40 ? rodsHtml(a, k, mini) : blocksHtml(a * k, mini, a + ' groups of ' + k + ' tens = ' + a * k + ' tens'); }
+  function prodModel(a, k, mini) { return a * k <= 40 ? rodsHtml(a, k, mini) : blocksHtml(a * k, mini, a + ' groups of ' + tn(k) + ' = ' + a * k + ' tens'); }
   function prodExplain(a, k) { return exFig(function () { return prodModel(a, k, true) + words(X(a, 10 * k) + ' = ' + a * k + ' tens = ' + a * k * 10, true); }); }
 
   /* ---------- tags and tips ---------- */
@@ -122,12 +123,12 @@
   function tips(a, b) {
     var k = b / 10, ak = a * k, ab = a * b;
     return {
-      'tens-place': 'Each rod is a ten. ' + X(a, b) + ' is ' + a + ' groups of ' + k + ' tens, which is ' + ak + ' tens. Writing ' + a + ' and ' + b + ' side by side does not multiply them.',
+      'tens-place': 'Each rod is a ten. ' + X(a, b) + ' is ' + a + ' groups of ' + tn(k) + ', which is ' + ak + ' tens. Writing ' + a + ' and ' + b + ' side by side does not multiply them.',
       'drop-ten': X(a, k) + ' = ' + ak + ', but each one is a ten. So ' + X(a, b) + ' is ' + ak + ' tens, which is ' + ab + '.',
       'zero-rule': 'Think in tens, not zeros. ' + X(a, k) + ' tens is ' + ak + ' tens, and ' + ak + ' tens is ' + ab + '.' + (ak % 10 === 0 ? ' The fact ' + X(a, k) + ' = ' + ak + ' already ends in 0, so the answer has two zeros.' : ''),
       'adds': 'Times means groups of. ' + X(a, b) + ' is ' + a + ' groups of ' + b + ', not ' + a + ' + ' + b + '.',
       'skip-count': 'Check how many groups. There are ' + a + ' groups of ' + b + '. Count them again: ' + ak + ' tens.',
-      'count-error': 'Count the tens first: ' + a + ' groups of ' + k + ' tens is ' + ak + ' tens. Then write ' + ak + ' tens as a number: ' + ab + '.'
+      'count-error': 'Count the tens first: ' + a + ' groups of ' + tn(k) + ' is ' + ak + ' tens. Then write ' + ak + ' tens as a number: ' + ab + '.'
     };
   }
   function tipFn(a, b, extra) { return function (tag) { var m = tips(a, b); if (extra) Object.keys(extra).forEach(function (t) { m[t] = extra[t]; }); return m[tag] || ''; }; }
@@ -140,7 +141,7 @@
   }
   function dialQ(q, detect) { q.check = function (v) { return v === q.ans; }; q.detect = detect; q.places = ['h', 't', 'o']; q.tools = []; return q; }
   function prodSteps(a, k) {
-    var ak = a * k, s = [X(a, 10 * k) + ' is ' + a + ' groups of ' + k + ' tens.', X(a, k) + ' = ' + ak + ', so that is ' + ak + ' tens.'];
+    var ak = a * k, s = [X(a, 10 * k) + ' is ' + a + ' groups of ' + tn(k) + '.', X(a, k) + ' = ' + ak + ', so that is ' + ak + ' tens.'];
     s.push(ak >= 10 ? '10 tens make a hundred, so ' + ak + ' tens is ' + hundredsText(ak) + ': ' + ak * 10 + '.' : ak + ' tens is ' + ak * 10 + '.');
     return s;
   }
@@ -167,11 +168,12 @@
     return ink;
   }
   // a worked a × (10k): the groups of rods, the count of tens, a trade if needed, the answer
-  function tensBoard(a, k, intro) {
+  // compact: the rods and the count sit higher, leaving room for one more line (y about 270) above the answer
+  function tensBoard(a, k, intro, compact) {
     var b = 10 * k, ak = a * k, steps = [];
-    steps.push({ say: intro || 'Let’s work out ' + X(a, b) + '. That means ' + a + ' groups of ' + b + '.', ink: title(X(a, b), a + ' groups of ' + k + ' tens') });
-    steps.push({ say: 'Each rod is a ten, so ' + b + ' is ' + k + ' rods. Draw ' + a + ' groups of ' + k + ' rods.', ink: rodGroups(a, k, 116, 116) });
-    steps.push({ say: 'Count the rods: ' + X(a, k) + ' = ' + ak + '. That is ' + ak + ' tens.' + (ak >= 10 ? ' 10 tens make a hundred, so ' + ak + ' tens is ' + hundredsText(ak) + '.' : ''), ink: [tx(300, 266, ak + ' tens' + (ak >= 10 ? ' = ' + hundredsText(ak) : ''), 'lab')] });
+    steps.push({ say: intro || 'Let’s work out ' + X(a, b) + '. That means ' + a + ' groups of ' + b + '.', ink: title(X(a, b), a + ' groups of ' + tn(k) + '') });
+    steps.push({ say: 'Each rod is a ten, so ' + b + ' is ' + k + ' rods. Draw ' + a + ' groups of ' + k + ' rods.', ink: compact ? rodGroups(a, k, 106, 96) : rodGroups(a, k, 116, 116) });
+    steps.push({ say: 'Count the rods: ' + X(a, k) + ' = ' + ak + '. That is ' + ak + ' tens.' + (ak >= 10 ? ' 10 tens make a hundred, so ' + ak + ' tens is ' + hundredsText(ak) + '.' : ''), ink: [tx(300, compact ? 238 : 266, ak + ' tens' + (ak >= 10 ? ' = ' + hundredsText(ak) : ''), 'lab')] });
     steps.push({ say: ak + ' tens is ' + ak * 10 + '. So ' + X(a, b) + ' = ' + ak * 10 + '.', ink: answerInk(X(a, b) + ' = ' + ak * 10, 326) });
     return steps;
   }
@@ -227,9 +229,10 @@
 
   // the shared maker for "what is a × b?" (small, big, zeros): level 1 rods shown; 2 behind a button; 3 symbols, the turned
   // form b × a sometimes; 4 stories
-  function productMake(name, pairFn) {
+  // turnAll: the turned form at every level (a skill with few number pairs needs it for variety)
+  function productMake(name, pairFn, turnAll) {
     return function (lv, R) {
-      var p = pairFn(lv, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, turn = lv >= 3 && R() < 0.35;
+      var p = pairFn(lv, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, turn = (lv >= 3 || turnAll) && R() < (turnAll ? 0.5 : 0.35);
       var q = { fam: name, lv: lv, a: a, k: k, b: b, ans: ab, turn: turn, key: name + (turn ? 't' : '') + a + 'x' + b };
       if (lv === 4 && R() < 0.75) {
         var st = pick(STORY, R)(a, b, pick(NAMES, R)); q.text = st.text; q.kind = 'story'; q.gold = true; q.key = name + 's' + a + 'x' + b; q.cardItems = st.card;
@@ -238,7 +241,7 @@
         if (lv === 4) { q.gold = true; turn = q.turn = true; q.key = name + 't' + a + 'x' + b; }
         q.text = turn ? 'What is ' + X(b, a) + '?' : lv === 1 ? 'Count the tens. What is ' + X(a, b) + '?' : 'What is ' + X(a, b) + '?';
         q.eq = turn ? [b, '×', a, '=', '?'] : [a, '×', b, '=', '?']; q.kind = turn ? 'turned' : 'times';
-        q.fig = figModel(lv, null, function () { return prodModel(a, k) + words(a + ' groups of ' + k + ' tens'); });
+        q.fig = figModel(lv, null, function () { return prodModel(a, k) + words(a + ' groups of ' + tn(k) + ''); });
       }
       q.say = sp(q.text);
       dialQ(q, prodDetect(a, b)); q.tip = tipFn(a, b, turn ? { 'skip-count': X(b, a) + ' is the same as ' + X(a, b) + ': ' + a + ' groups of ' + b + '. Count the groups again.' } : null);
@@ -253,7 +256,7 @@
       var p = boardPair(q, R, kind), a = p[0], k = p[1];
       var intro = q.kind === 'story' ? 'A school bus carries ' + 10 * k + ' children. ' + a + ' buses go on a trip. That is ' + X(a, 10 * k) + '.' : null;
       var steps = tensBoard(a, k, intro);
-      if (q.turn) steps[0] = { say: 'Let’s work out ' + X(10 * k, a) + '. It is the same as ' + X(a, 10 * k) + ': ' + a + ' groups of ' + 10 * k + '.', ink: title(X(10 * k, a) + ' = ' + X(a, 10 * k), a + ' groups of ' + k + ' tens') };
+      if (q.turn) steps[0] = { say: 'Let’s work out ' + X(10 * k, a) + '. It is the same as ' + X(a, 10 * k) + ': ' + a + ' groups of ' + 10 * k + '.', ink: title(X(10 * k, a) + ' = ' + X(a, 10 * k), a + ' groups of ' + tn(k) + '') };
       return { title: kind === 'zeros' ? 'When the fact ends in 0' : 'Multiplying by tens', steps: steps };
     };
   }
@@ -272,7 +275,7 @@
       var p = pairAny(lv, R), a = p[0], k = p[1], b = 10 * k, ak = a * k;
       var q = { fam: 'count', lv: lv, a: a, k: k, b: b, ans: ak, key: 'count' + a + 'x' + b, kind: 'count' };
       if (lv === 4) { q.gold = true; q.kind = 'count-story'; var nm = pick(NAMES, R); q.text = nm + ' packs ' + a + ' bags with ' + b + ' dates in each bag. The dates come in boxes of 10. How many boxes of 10 is that?'; q.fig = figPlain(function () { return card([['🛍️', a, 'bags'], ['🌴', b, 'in each bag']]); }); }
-      else { q.text = X(a, b) + ' is ' + a + ' groups of ' + k + ' tens. How many tens is that?'; q.eq = [a, '×', k, 'tens', '=', '?', 'tens']; q.fig = figModel(lv, null, function () { return rodsHtml(a, k); }, '👀 Show me the rods'); }
+      else { q.text = X(a, b) + ' is ' + a + ' groups of ' + tn(k) + '. How many tens is that?'; q.eq = [a, '×', k, 'tens', '=', '?', 'tens']; q.fig = figModel(lv, null, function () { return rodsHtml(a, k); }, '👀 Show me the rods'); }
       q.say = sp(q.text);
       dialQ(q, function (v) {
         if (v === ak) return null;
@@ -284,11 +287,11 @@
       });
       q.tip = tipFn(a, b, {
         'zero-rule': X(a, b) + ' is ' + a * b + '. But the question asks how many tens: ' + a * b + ' is ' + ak + ' tens.',
-        'adds': 'Times means groups of. ' + a + ' groups of ' + k + ' tens is ' + X(a, k) + ' tens, not ' + a + ' + ' + k + '.',
+        'adds': 'Times means groups of. ' + a + ' groups of ' + tn(k) + ' is ' + X(a, k) + ' tens, not ' + a + ' + ' + k + '.',
         'tens-place': 'Writing ' + a + ' and ' + k + ' side by side does not multiply them. ' + X(a, k) + ' = ' + ak + ', so it is ' + ak + ' tens.',
-        'count-error': 'Count ' + k + ' tens for every group: ' + X(a, k) + ' = ' + ak + ' tens.'
+        'count-error': 'Count ' + tn(k) + ' for every group: ' + X(a, k) + ' = ' + ak + ' tens.'
       });
-      q.explain = { steps: [b + ' is ' + k + ' tens.', a + ' groups of ' + k + ' tens is ' + X(a, k) + ' tens.', X(a, k) + ' = ' + ak + ', so ' + X(a, b) + ' is ' + ak + ' tens.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(X(a, k) + ' = ' + ak + ' tens', true); }) };
+      q.explain = { steps: [b + ' is ' + tn(k) + '.', a + ' groups of ' + tn(k) + ' is ' + X(a, k) + ' tens.', X(a, k) + ' = ' + ak + ', so ' + X(a, b) + ' is ' + ak + ' tens.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(X(a, k) + ' = ' + ak + ' tens', true); }) };
       return q;
     },
     board: function (q, R) {
@@ -322,10 +325,10 @@
       q.say = sp(q.text); choiceQ(q, opts, R);
       q.tip = tipFn(a, b, {
         'drop-ten': lv === 4 ? X(a, k) + ' is only ' + ak + '. ' + X(a, b) + ' is ' + ak + ' tens: ' + ak * 10 + '.' : ak + ' ones is just ' + ak + '. Each rod is a ten, so ' + X(a, b) + ' is ' + ak + ' tens.',
-        'tens-place': lv === 4 ? 'Writing the digits side by side makes a much bigger number. ' + X(a, b) + ' is ' + ak + ' tens: ' + ak * 10 + '.' : a + ' and ' + k + ' side by side is not ' + X(a, k) + '. ' + a + ' groups of ' + k + ' tens is ' + ak + ' tens.',
+        'tens-place': lv === 4 ? 'Writing the digits side by side makes a much bigger number. ' + X(a, b) + ' is ' + ak + ' tens: ' + ak * 10 + '.' : a + ' and ' + k + ' side by side is not ' + X(a, k) + '. ' + a + ' groups of ' + tn(k) + ' is ' + ak + ' tens.',
         'zero-rule': X(a, b) + ' is ' + ak + ' tens, which is ' + ak * 10 + '. ' + ak * 10 + ' tens would be ten times too big.'
       });
-      q.explain = { steps: lv === 4 ? [X(a, b) + ' is ' + X(a, k) + ' tens = ' + ak + ' tens.', X(k, 10 * a) + ' is ' + X(k, a) + ' tens = ' + ak + ' tens too.', 'Both are ' + ak * 10 + '.'] : [b + ' is ' + k + ' tens.', 'So ' + X(a, b) + ' is ' + a + ' groups of ' + k + ' tens: ' + X(a, k) + ' tens.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(X(a, b) + ' = ' + X(a, k) + ' tens', true); }) };
+      q.explain = { steps: lv === 4 ? [X(a, b) + ' is ' + X(a, k) + ' tens = ' + ak + ' tens.', X(k, 10 * a) + ' is ' + X(k, a) + ' tens = ' + ak + ' tens too.', 'Both are ' + ak * 10 + '.'] : [b + ' is ' + tn(k) + '.', 'So ' + X(a, b) + ' is ' + a + ' groups of ' + tn(k) + ': ' + X(a, k) + ' tens.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(X(a, b) + ' = ' + X(a, k) + ' tens', true); }) };
       return q;
     },
     board: function (q, R) {
@@ -334,7 +337,7 @@
         s.push({ say: 'Count the rods: ' + X(a, k) + ' = ' + a * k + ' tens. Now turn the groups: ' + k + ' groups of ' + a + ' tens is ' + X(k, 10 * a) + '.', ink: [tx(300, 266, X(a, k) + ' tens = ' + X(k, a) + ' tens', 'lab')] });
         s.push({ say: 'Both are ' + a * k + ' tens, so ' + X(a, b) + ' and ' + X(k, 10 * a) + ' have the same product: ' + a * b + '.', ink: answerInk(X(a, b) + ' = ' + X(k, 10 * a), 326) });
       } else {
-        s.push({ say: 'Each group has ' + k + ' tens, and there are ' + a + ' groups. That is ' + X(a, k) + ' tens. Not ' + a + ' + ' + b + ', and not ' + a * k + ' ones.', ink: [tx(300, 266, '✗ ' + a + ' + ' + b + '   ✗ ' + a * k + ' ones', 'lab red')] });
+        s.push({ say: 'Each group has ' + tn(k) + ', and there are ' + a + ' groups. That is ' + X(a, k) + ' tens. Not ' + a + ' + ' + b + ', and not ' + a * k + ' ones.', ink: [tx(300, 266, '✗ ' + a + ' + ' + b + '   ✗ ' + a * k + ' ones', 'lab red')] });
         s.push({ say: 'So ' + X(a, b) + ' is the same as ' + X(a, k) + ' tens.', ink: answerInk(X(a, b) + ' = ' + X(a, k) + ' tens', 326) });
       }
       return { title: 'Thinking in tens', steps: s };
@@ -348,7 +351,7 @@
   };
 
   // 3. times tens, fewer than 10 tens (2 × 30 = 60)
-  fam.small = { make: productMake('small', function (lv, R) { return pick(SMALL, R); }), board: productBoard('small'), audit: productAudit(function (q) { return q.a * q.k < 10; }) };
+  fam.small = { make: productMake('small', function (lv, R) { var tens = SMALL.filter(function (p) { return p[1] > 1; }), ones = SMALL.filter(function (p) { return p[1] === 1; }); return pick(R() < 0.7 ? tens : ones, R); }, true), board: productBoard('small'), audit: productAudit(function (q) { return q.a * q.k < 10; }) };
 
   // 4. trade 10 tens for a hundred: 18 tens is 180
   var TRADE_R = { 1: [10, 25], 2: [10, 40], 3: [10, 81], 4: [12, 81] };
@@ -362,7 +365,7 @@
       } else {
         q.text = lv === 1 ? 'Here are ' + n + ' tens. Trade 10 tens for a hundred in your head. How much is ' + n + ' tens?' : 'How much is ' + n + ' tens?';
         q.eq = [n, 'tens', '=', '?'];
-        q.fig = figModel(lv, null, function () { return lv === 1 ? pileHtml(n) : blocksHtml(n, false, n + ' tens = ' + hundredsText(n)); }, '👀 Show me the blocks');
+        q.fig = figModel(lv, null, function () { return pileHtml(n); }, '👀 Show me the tens');
       }
       q.say = sp(q.text);
       dialQ(q, function (v) {
@@ -407,12 +410,11 @@
 
   // 6. when the fact ends in 0 (5 × 60 = 30 tens = 300: two zeros, not three)
   fam.zeros = {
-    make: (function () { var base = productMake('zeros', function (lv, R) { return pick(ZEROS, R); }); return function (lv, R) { var q = base(lv, R); if (q.kind !== 'story') q.explain.steps.push('The fact ' + X(q.a, q.k) + ' = ' + q.a * q.k + ' already ends in 0, so ' + q.ans + ' has two zeros.'); return q; }; })(),
+    make: (function () { var base = productMake('zeros', function (lv, R) { return pick(ZEROS, R); }, true); return function (lv, R) { var q = base(lv, R); if (q.kind !== 'story') q.explain.steps.push('The fact ' + X(q.a, q.k) + ' = ' + q.a * q.k + ' already ends in 0, so ' + q.ans + ' has two zeros.'); return q; }; })(),
     board: function (q, R) {
-      var p = boardPair(q, R, 'zeros'), a = p[0], k = p[1], b = 10 * k, ak = a * k, s = tensBoard(a, k).slice(0, 3);
-      s.push({ say: 'Faisal says just add a zero to ' + ak + ' and gets ' + ak * 10 + '. But ' + ak + ' tens is ' + ak * 10 + '. The fact already had a zero: two zeros, not three.', ink: [tx(300, 300, '✗ ' + fmt(ak * 100) + '    ✓ ' + ak * 10, 'lab red')] });
-      s[3].ink = [tx(170, 304, '✗ ' + fmt(ak * 100), 'lab red'), tx(430, 304, '✓ ' + ak + ' tens = ' + ak * 10, 'lab good')];
-      s[3].say = 'Faisal just adds a zero to ' + ak * 10 + ' and gets ' + fmt(ak * 100) + '. Think in tens instead: ' + ak + ' tens is ' + ak * 10 + '. So ' + X(a, b) + ' = ' + ak * 10 + '.';
+      var p = boardPair(q, R, 'zeros'), a = p[0], k = p[1], b = 10 * k, ak = a * k, s = tensBoard(a, k, null, true).slice(0, 3);
+      s.push({ say: 'Faisal says ' + X(a, k) + ' = ' + ak + ', then adds a zero twice and gets ' + fmt(ak * 100) + '. But ' + ak + ' tens is ' + ak * 10 + '. The fact already ends in 0: two zeros, not three.', ink: [tx(300, 272, '✗ ' + fmt(ak * 100) + ' has one zero too many', 'small red')] });
+      s.push({ say: 'So ' + X(a, b) + ' = ' + ak * 10 + '.', ink: answerInk(X(a, b) + ' = ' + ak * 10, 326) });
       return { title: 'When the fact ends in 0', steps: s };
     },
     audit: productAudit(function (q) { return q.a * q.k % 10 === 0; })
@@ -436,13 +438,13 @@
         });
         q.tip = function (tag) {
           return {
-            'zero-rule': T + ' is ' + a * k + ' tens, and ' + b + ' is ' + k + ' tens. How many groups of ' + k + ' tens make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + ', so ' + a + '.',
+            'zero-rule': T + ' is ' + a * k + ' tens, and ' + b + ' is ' + tn(k) + '. How many groups of ' + tn(k) + ' make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + ', so ' + a + '.',
             'adds': 'This is groups of ' + b + ', not taking away. How many ' + b + 's make ' + T + '? ' + X(a, b) + ' = ' + T + '.',
             'skip-count': 'Check by multiplying: ' + X(a, b) + ' = ' + T + '. So it is ' + a + ' groups.',
-            'count-error': 'Think in tens: ' + T + ' is ' + a * k + ' tens and ' + b + ' is ' + k + ' tens. ' + X(a, k) + ' = ' + a * k + ', so ' + a + ' groups.'
+            'count-error': 'Think in tens: ' + T + ' is ' + a * k + ' tens and ' + b + ' is ' + tn(k) + '. ' + X(a, k) + ' = ' + a * k + ', so ' + a + ' groups.'
           }[tag] || '';
         };
-        q.explain = { steps: [T + ' is ' + a * k + ' tens. ' + b + ' is ' + k + ' tens.', 'How many groups of ' + k + ' tens make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + '.', 'So ' + X(a, b) + ' = ' + T + '. The missing number is ' + a + '.'], fig: prodExplain(a, k) };
+        q.explain = { steps: [T + ' is ' + a * k + ' tens. ' + b + ' is ' + tn(k) + '.', 'How many groups of ' + tn(k) + ' make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + '.', 'So ' + X(a, b) + ' = ' + T + '. The missing number is ' + a + '.'], fig: prodExplain(a, k) };
       } else {
         q.text = lv === 1 ? X(a, '?') + ' = ' + T + '. ' + T + ' is ' + a * k + ' tens in ' + a + ' equal groups. What is the missing number?' : X(a, '?') + ' = ' + T + '. What is the missing number?';
         q.eq = [a, '×', '?', '=', T]; q.kind = 'missing';
@@ -457,14 +459,14 @@
         });
         q.tip = function (tag) {
           return {
-            'drop-ten': X(a, k) + ' is only ' + a * k + '. To make ' + T + ' each group needs ' + k + ' tens, which is ' + b + '.',
-            'zero-rule': X(a, b * 10) + ' would be ' + fmt(a * b * 10) + '. ' + T + ' is ' + a * k + ' tens, so each group is ' + k + ' tens: ' + b + '.',
+            'drop-ten': X(a, k) + ' is only ' + a * k + '. To make ' + T + ' each group needs ' + tn(k) + ', which is ' + b + '.',
+            'zero-rule': X(a, b * 10) + ' would be ' + fmt(a * b * 10) + '. ' + T + ' is ' + a * k + ' tens, so each group is ' + tn(k) + ': ' + b + '.',
             'adds': 'This is a times question, not take away. ' + a + ' groups of what make ' + T + '? ' + X(a, b) + ' = ' + T + '.',
             'skip-count': 'Check by multiplying: ' + X(a, b) + ' = ' + T + '. One ten more or less in each group changes the total by ' + a * 10 + '.',
-            'count-error': 'Think in tens: ' + T + ' is ' + a * k + ' tens. ' + a + ' groups of ' + k + ' tens make ' + a * k + ' tens, so the missing number is ' + b + '.'
+            'count-error': 'Think in tens: ' + T + ' is ' + a * k + ' tens. ' + a + ' groups of ' + tn(k) + ' make ' + a * k + ' tens, so the missing number is ' + b + '.'
           }[tag] || '';
         };
-        q.explain = { steps: [T + ' is ' + a * k + ' tens.', a + ' groups of how many tens make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + '.', 'So each group is ' + k + ' tens: ' + b + '. ' + X(a, b) + ' = ' + T + '.'], fig: prodExplain(a, k) };
+        q.explain = { steps: [T + ' is ' + a * k + ' tens.', a + ' groups of how many tens make ' + a * k + ' tens? ' + X(a, k) + ' = ' + a * k + '.', 'So each group is ' + tn(k) + ': ' + b + '. ' + X(a, b) + ' = ' + T + '.'], fig: prodExplain(a, k) };
       }
       q.say = sp(q.text);
       return q;
@@ -473,7 +475,7 @@
       var p = boardPair(q, R), a = p[0], k = p[1], b = 10 * k, T = a * b, steps = [];
       steps.push({ say: X(a, '?') + ' = ' + T + '. What number goes in the box? Think in tens.', ink: title(X(a, '?') + ' = ' + T, a + ' equal groups make ' + T) });
       steps.push({ say: T + ' is ' + a * k + ' tens. Share the ' + a * k + ' tens into ' + a + ' equal groups.', ink: [tx(300, 140, T + ' = ' + a * k + ' tens', 'lab')] });
-      steps.push({ say: 'Each group gets ' + k + ' tens, because ' + X(a, k) + ' = ' + a * k + '.', ink: rodGroups(a, k, 160, 104) });
+      steps.push({ say: 'Each group gets ' + tn(k) + ', because ' + X(a, k) + ' = ' + a * k + '.', ink: rodGroups(a, k, 160, 104) });
       steps.push({ say: k + ' tens is ' + b + '. So ' + X(a, b) + ' = ' + T + ', and the missing number is ' + b + '.', ink: answerInk('? = ' + b, 326) });
       return { title: 'Finding the missing factor', steps: steps };
     },
@@ -487,7 +489,7 @@
   function repText(n, k) { var a = []; for (var i = 0; i < k; i++) a.push(n); return a.join(' + '); }
   fam.twoways = {
     make: function (lv, R) {
-      var p = lv <= 2 ? [ri(2, 5, R), ri(2, 6, R)] : [ri(2, 6, R), ri(2, 9, R)], a = p[0], k = p[1], b = 10 * k, ab = a * b, ak = a * k, nm = two(R), opts, form;
+      var p = lv <= 2 ? [ri(2, 5, R), ri(2, 6, R)] : [ri(lv === 4 ? 3 : 2, 6, R), ri(2, 9, R)], a = p[0], k = p[1], b = 10 * k, ab = a * b, ak = a * k, nm = two(R), opts, form;
       if (a === 2 && k === 2) k = 3, b = 30, ab = 60, ak = 6;
       if (lv === 4) {
         form = pick(['both', 'onlyA', 'onlyB'], R);
@@ -499,12 +501,12 @@
         choiceQ(q, opts, R, true);
         q.tip = function (tag) {
           return {
-            'adds': (a + k) + ' tens comes from adding ' + a + ' and ' + k + '. ' + a + ' groups of ' + k + ' tens is ' + ak + ' tens: ' + ab + '.',
+            'adds': (a + k) + ' tens comes from adding ' + a + ' and ' + k + '. ' + a + ' groups of ' + tn(k) + ' is ' + ak + ' tens: ' + ab + '.',
             'skip-count': repText(b, a - 1) + ' has only ' + (a - 1) + ' groups of ' + b + '. ' + X(a, b) + ' needs ' + a + ' of them.',
             'count-error': 'Work out both ways. ' + ak + ' tens is ' + ab + ', and ' + repText(b, a) + ' is ' + ab + ' too: they match.'
           }[tag] || '';
         };
-        q.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + k + ' tens: ' + ak + ' tens = ' + ab + '.', 'As an addition, ' + X(a, b) + ' is ' + repText(b, a) + ' = ' + ab + '.', form === 'both' ? 'Both ways give ' + ab + ', so both are right.' : form === 'onlyA' ? nm[1] + ' added only ' + (a - 1) + ' lots of ' + b + '. Only ' + nm[0] + ' is right.' : nm[0] + ' added ' + a + ' and ' + k + ' instead of multiplying. Only ' + nm[1] + ' is right.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(ak + ' tens = ' + repText(b, a) + ' = ' + ab, true); }) };
+        q.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + tn(k) + ': ' + ak + ' tens = ' + ab + '.', 'As an addition, ' + X(a, b) + ' is ' + repText(b, a) + ' = ' + ab + '.', form === 'both' ? 'Both ways give ' + ab + ', so both are right.' : form === 'onlyA' ? nm[1] + ' added only ' + (a - 1) + ' lots of ' + b + '. Only ' + nm[0] + ' is right.' : nm[0] + ' added ' + a + ' and ' + k + ' instead of multiplying. Only ' + nm[1] + ' is right.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(ak + ' tens = ' + repText(b, a) + ' = ' + ab, true); }) };
         q.say = sp(q.text); return q;
       }
       form = lv === 1 ? 'add' : pick(lv === 2 ? ['add', 'tens'] : ['add', 'turn', 'tens'], R);
@@ -522,15 +524,15 @@
         'skip-count': repText(b, a - 1) + ' has only ' + (a - 1) + ' groups of ' + b + '. ' + X(a, b) + ' needs ' + a + ' of them.',
         'zero-rule': ab + ' tens would be ' + fmt(ab * 10) + '. ' + X(a, b) + ' is ' + ak + ' tens.'
       });
-      q2.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + b + '.', form === 'add' ? 'Add ' + a + ' lots of ' + b + ': ' + repText(b, a) + ' = ' + ab + '.' : form === 'turn' ? X(b, a) + ' turns the groups round. It is ' + ab + ' too.' : a + ' groups of ' + k + ' tens is ' + ak + ' tens = ' + ab + '.', 'The same product, shown a second way.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(repText(b, a) + ' = ' + ab, true); }) };
+      q2.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + b + '.', form === 'add' ? 'Add ' + a + ' lots of ' + b + ': ' + repText(b, a) + ' = ' + ab + '.' : form === 'turn' ? X(b, a) + ' turns the groups round. It is ' + ab + ' too.' : a + ' groups of ' + tn(k) + ' is ' + ak + ' tens = ' + ab + '.', 'The same product, shown a second way.'], fig: exFig(function () { return rodsHtml(a, k, true) + words(repText(b, a) + ' = ' + ab, true); }) };
       return q2;
     },
     board: function (q, R) {
-      var p = boardPair(q, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, s = tensBoard(a, k).slice(0, 3);
+      var p = boardPair(q, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, s = tensBoard(a, k, null, true).slice(0, 3);
       s[0] = { say: 'Two ways to see ' + X(a, b) + '. First, with tens.', ink: title(X(a, b), 'two ways') };
-      s.push({ say: 'Second way: add ' + a + ' lots of ' + b + '. ' + repText(b, a) + ' = ' + ab + '.', ink: [tx(300, 300, repText(b, a) + ' = ' + ab, 'lab good')] });
-      s.push({ say: 'Both ways give ' + ab + '. The same product! ' + (q.lv === 4 ? 'If two ways do not match, one has a mistake.' : ''), ink: [tx(300, 334, '✓ the same product', 'small')] });
-      s[2].ink = [tx(300, 262, a * k + ' tens = ' + ab, 'lab good')];
+      s[2].ink = [tx(300, 238, 'tens: ' + a * k + ' tens = ' + ab, 'lab')];
+      s.push({ say: 'Second way: add ' + a + ' lots of ' + b + '. ' + repText(b, a) + ' = ' + ab + '.', ink: [tx(300, 272, 'adding: ' + repText(b, a) + ' = ' + ab, 'small')] });
+      s.push({ say: 'Both ways give ' + ab + '. The same product!' + (q.lv === 4 ? ' If two ways do not match, one has a mistake.' : ''), ink: answerInk('both give ' + ab, 326) });
       return { title: 'Two ways, one product', steps: s };
     },
     audit: function (q) {
@@ -570,23 +572,23 @@
         q.text = first[0] + ' says ' + X(a, b) + ' = ' + fmt(first[1]) + '. ' + second[0] + ' says ' + X(a, b) + ' = ' + fmt(second[1]) + '. Who is right?';
         opts = [{ t: nm[0], tag: tag }, { t: nm[1], ok: !neither, tag: tag2 }, { t: 'Neither', ok: neither, tag: 'count-error' }];
         if (flip) opts = [opts[1], opts[0], opts[2]];
-        q.fig = figModel(lv, function () { return words(X(a, b) + ' = ?'); }, function () { return rodsHtml(a, k) + words(a + ' groups of ' + k + ' tens'); }, '👀 Show me the tens');
+        q.fig = figModel(lv, function () { return words(X(a, b) + ' = ?'); }, function () { return rodsHtml(a, k) + words(a + ' groups of ' + tn(k) + ''); }, '👀 Show me the tens');
         choiceQ(q, opts, R, true);
         var ex = {}; ex[tag] = nm[0] + ' ' + MISTAKES[tag].why + '. ' + tips(a, b)[tag];
         if (tag2) ex[tag2] = nm[1] + ' ' + MISTAKES[tag2].why + '. ' + tips(a, b)[tag2];
-        ex['count-error'] = nm[1] + '’s answer checks out: ' + a + ' groups of ' + k + ' tens is ' + a * k + ' tens, which is ' + ab + '.';
+        ex['count-error'] = nm[1] + '’s answer checks out: ' + a + ' groups of ' + tn(k) + ' is ' + a * k + ' tens, which is ' + ab + '.';
         q.tip = tipFn(a, b, ex);
-        q.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + k + ' tens: ' + a * k + ' tens = ' + ab + '.', nm[0] + ' wrote ' + fmt(wrong) + ': ' + nm[0] + ' ' + MISTAKES[tag].why + '.', neither ? nm[1] + ' wrote ' + fmt(sayB) + ': ' + nm[1] + ' ' + MISTAKES[tag2].why + '. Neither is right.' : nm[1] + ' is right.'], fig: prodExplain(a, k) };
+        q.explain = { steps: [X(a, b) + ' is ' + a + ' groups of ' + tn(k) + ': ' + a * k + ' tens = ' + ab + '.', nm[0] + ' wrote ' + fmt(wrong) + ': ' + nm[0] + ' ' + MISTAKES[tag].why + '.', neither ? nm[1] + ' wrote ' + fmt(sayB) + ': ' + nm[1] + ' ' + MISTAKES[tag2].why + '. Neither is right.' : nm[1] + ' is right.'], fig: prodExplain(a, k) };
       }
       q.say = sp(q.text);
       return q;
     },
     board: function (q, R) {
-      var p = boardPair(q, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, tag = q.mtag, wrong = MISTAKES[tag].wrong(a, b), s = tensBoard(a, k).slice(1, 3);
+      var p = boardPair(q, R), a = p[0], k = p[1], b = 10 * k, ab = a * b, tag = q.mtag, wrong = MISTAKES[tag].wrong(a, b), s = tensBoard(a, k, null, true).slice(1, 3);
       s.unshift({ say: 'Sam says ' + X(a, b) + ' = ' + fmt(wrong) + '. Is Sam right? Let’s check with tens.', ink: title('Sam: ' + X(a, b) + ' = ' + fmt(wrong), 'is Sam right?') });
-      s.push({ say: a * k + ' tens is ' + ab + ', not ' + fmt(wrong) + '. Sam ' + MISTAKES[tag].why + '.', ink: [tx(300, 300, '✗ ' + fmt(wrong) + ': Sam ' + MISTAKES[tag].why, 'small red')] });
-      s.push({ say: 'So ' + X(a, b) + ' = ' + ab + '.', ink: answerInk(X(a, b) + ' = ' + ab, 336) });
-      s[2].ink = [tx(300, 262, a * k + ' tens = ' + ab, 'lab good')];
+      s[2].ink = [tx(300, 238, a * k + ' tens = ' + ab, 'lab')];
+      s.push({ say: a * k + ' tens is ' + ab + ', not ' + fmt(wrong) + '. Sam ' + MISTAKES[tag].why + '.', ink: [tx(300, 272, '✗ ' + fmt(wrong) + ': Sam ' + MISTAKES[tag].why, 'small red')] });
+      s.push({ say: 'So ' + X(a, b) + ' = ' + ab + '.', ink: answerInk(X(a, b) + ' = ' + ab, 326) });
       return { title: 'Who is right?', steps: s };
     },
     audit: function (q) {
@@ -605,9 +607,11 @@
     make: function (lv, R) {
       var q;
       if (lv === 4 && R() < 0.5) {
-        var c = pick(COMPARE, R), p1 = pairBig(3, R), a1 = p1[0], k1 = p1[1], a2, k2, same = R() < 0.3;
-        for (var g = 0; g < 60; g++) { a2 = ri(2, 9, R); k2 = ri(2, 9, R); if (a2 === a1 || k2 === k1) continue; if (same ? a2 * k2 === a1 * k1 : a2 * k2 !== a1 * k1 && Math.abs(a2 * k2 - a1 * k1) <= 12) break; }
-        if (same && a2 * k2 !== a1 * k1) { a2 = k1; k2 = a1; if (a2 === a1) same = false; }
+        var c = pick(COMPARE, R), p1, a1, k1, a2 = 0, k2 = 0, same = R() < 0.3;
+        do { p1 = pairBig(3, R); a1 = p1[0]; k1 = p1[1]; } while (a1 === k1);
+        if (same) { a2 = k1; k2 = a1; }
+        else for (var g = 0; g < 200 && !(a2 && a2 !== a1 && a2 * k2 !== a1 * k1 && Math.abs(a2 * k2 - a1 * k1) <= 12); g++) { a2 = ri(2, 9, R); k2 = ri(2, 9, R); }
+        if (!same && (a2 === a1 || a2 * k2 === a1 * k1)) { a2 = a1 === 9 ? 8 : a1 + 1; k2 = k1; }
         var A = a1 * k1 * 10, B = a2 * k2 * 10, n1 = a1 + ' ' + c.unit + ' of ' + 10 * k1, n2 = a2 + ' ' + c.unit + ' of ' + 10 * k2;
         q = { fam: 'stories', lv: lv, a: a1, k: k1, b: 10 * k1, a2: a2, k2: k2, A: A, B: B, gold: true, kind: 'compare', key: 'compare' + a1 + 'x' + k1 + '/' + a2 + 'x' + k2 };
         q.text = c.place + ' Which ' + c.ask + ': ' + n1 + ', or ' + n2 + '?';
@@ -632,7 +636,7 @@
       if (q.kind === 'compare') {
         var a2 = k, k2 = a, A = a * b, steps = [];
         steps.push({ say: 'Which is more dates: ' + a + ' crates of ' + b + ', or ' + a2 + ' crates of ' + 10 * k2 + '? Work out each one in tens.', ink: title('Which is more?', a + ' crates of ' + b + ' or ' + a2 + ' crates of ' + 10 * k2) });
-        steps.push({ say: X(a, b) + ' is ' + a + ' groups of ' + k + ' tens: ' + a * k + ' tens, ' + A + '.', ink: [tx(300, 160, X(a, b) + ' = ' + a * k + ' tens = ' + A, 'lab')] });
+        steps.push({ say: X(a, b) + ' is ' + a + ' groups of ' + tn(k) + ': ' + a * k + ' tens, ' + A + '.', ink: [tx(300, 160, X(a, b) + ' = ' + a * k + ' tens = ' + A, 'lab')] });
         steps.push({ say: X(a2, 10 * k2) + ' is ' + a2 + ' groups of ' + k2 + ' tens: ' + a2 * k2 + ' tens, ' + A + '.', ink: [tx(300, 222, X(a2, 10 * k2) + ' = ' + a2 * k2 + ' tens = ' + A, 'lab')] });
         steps.push({ say: 'Both are ' + A + '. They are the same, even though the numbers look different.', ink: answerInk('The same: ' + A, 316) });
         return { title: 'Comparing in tens', steps: steps };
