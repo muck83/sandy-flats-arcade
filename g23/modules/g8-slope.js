@@ -385,8 +385,8 @@
       /* 2. explore: a ratio table becomes a graph; the unit rate is the slope */
       { key: 'explore', screens: [
         { kind: 'tool', tool: 'cgrid', cfg: { mode: 'line', x: [0, 6], y: [0, 18], sy: 2, ms: [0, 1, 2, 3, 4, 5], m0: 1, b0: 0, lockB: true, eq: 'live', xLabel: 'time (min)', yLabel: 'water (L)', points: [[1, 3], [2, 6], [4, 12]], table: { xs: [0, 1, 2, 3, 4], xName: 'min', yName: 'L' } },
-          say: T('A tank fills 6 litres every 2 minutes. ~ The dots show the ratio table. ~ Move the slope slider until the line goes through every dot.'),
-          goal: function (st) { return st.m === 3; }, example: { m: 3 }, goalSay: T('3 litres per minute. ~ Look: ~ +3 in the table for each +1 minute, ~ and the line rises 3 for each 1 across. ~ The unit rate is the slope.') }
+          say: T('A tank fills 6 litres every 2 minutes. ~ Move the slider until the line goes through every dot.'),
+          goal: function (st) { return st.m === 3; }, example: { m: 3 }, goalSay: T('3 litres per minute: ~ +3 for each +1 minute. ~ The unit rate is the slope.') }
       ] },
       /* 3. discover: similar slope triangles, a starting value, a falling line */
       { key: 'discover', screens: [

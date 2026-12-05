@@ -1,0 +1,3 @@
+/* Practice to 100, g6-ratios: Ratio language. L1: part to part from counts with a one-box-per-item tape (boys to girls, girls to boys); L2: also part to whole and 'what fraction'; L3: no picture, 'for every' sentences and whole-to-part; L4: from a ratio and a total. Choice answers. Tags: order-reversed, part-whole-mix. Whiteboard: marbles as boxes, part to part, then part to whole; from L3 it names the a/b trap.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
+(function () { window.G23Ratio.skill('g6r-language', 'language'); })();

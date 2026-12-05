@@ -25,7 +25,8 @@
     else cands = [{ k: parts - x, tag: 'half-benchmark' }, { k: x < parts / 2 ? x + Math.round(parts * 0.4) : x - Math.round(parts * 0.4), tag: 'half-benchmark' }, { k: x < parts / 2 ? Math.round(parts * 0.9) : Math.round(parts * 0.1), tag: 'half-benchmark' }];
     var sp = level === 4 ? Math.ceil(parts / 7) : 1, ks = [{ k: x, ok: true }];
     cands.forEach(function (c) { if (c.k > 0 && c.k < N && (level !== 4 || c.k * 2 !== N) && ks.length < 3 && ks.every(function (y) { return Math.abs(y.k - c.k) >= sp; })) ks.push(c); });
-    for (var extra = 1; ks.length < 3 && extra < N; extra++) if ((level !== 4 || extra * 2 !== N) && ks.every(function (y) { return Math.abs(y.k - extra) >= sp; })) ks.push({ k: extra, tag: level === 4 ? 'half-benchmark' : 'count-ticks' });
+    var pool = []; for (var e0 = 1; e0 < N; e0++) pool.push(e0); if (level === 4) pool.sort(function (a, b) { return Math.abs(b - x) - Math.abs(a - x); });
+    for (var ei = 0, extra = pool[0]; ks.length < 3 && ei < pool.length; extra = pool[++ei]) if ((level !== 4 || extra * 2 !== N) && ks.every(function (y) { return Math.abs(y.k - extra) >= sp; })) ks.push({ k: extra, tag: level === 4 ? 'half-benchmark' : 'count-ticks' });
     ks.sort(function (a, b) { return a.k - b.k; });
     var q = { key: p.key, kind: 'place-' + level, level: level, n: n, d: d, parts: parts, max: max, input: 'choice', tools: [], ks: ks.map(function (y) { return y.k; }) };
     q.choices = ks.map(function (y, i) { return L3[i]; }); q.ans = ks.map(function (y) { return !!y.ok; }).indexOf(true);
@@ -66,6 +67,7 @@
     if (new Set(q.ks).size !== 3) return 'points';
     if (q.level === 3 && q.n <= q.d) return 'level 3 needs a fraction past 1';
     if (q.level === 2 && q.parts === q.d) return 'level 2 needs a finer line';
+    if (q.level === 4) for (var i = 0; i < 3; i++) { var k = q.ks[i]; if (i !== q.ans && (k * 2 - q.parts) * (x * 2 - q.parts) > 0 && Math.abs(k - x) < q.parts / 4) return 'estimate: a second point too close on the same side'; }
     return '';
   }
   G23Practice.register({ id: 'g4f-place', make: make, board: board, boardAudit: K.boardAudit, audit: audit });

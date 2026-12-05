@@ -4,7 +4,7 @@
    g23/practice/<module>/<file>.js with G23Practice.register({ id, make(score, rand, recent) -> question, board(q, rand) }),
    after the module's shared kit (g23/practice/<module>/_kit.js).
    A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index), fig?, check(v),
-   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools, signed? (a sign wheel for negative
+   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to }, fig?: like q.fig, shown after a miss }, tools, signed? (a sign wheel for negative
    answers), op? ('+' gives addition blocks: both numbers, ready to trade), blocks? (a G23BT config of its own), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
    starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
    Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
@@ -159,11 +159,12 @@
 
     function explain(v, tag, before) {
       var q = cur; card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
-      var shown = function (x) { return q.input === 'choice' ? '“' + q.choices[x] + '”' : String(x); };
+      var shown = function (x) { return q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + (-x) : String(x); };
       card.appendChild(el('div', { 'class': 'g23-sayrow' }, [el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
-      if (q.explain.line) left.appendChild(figLine(q.explain.line));
+      if (q.explain.fig) left.appendChild(q.explain.fig.line ? figLine(q.explain.fig.line) : q.explain.fig.node());
+      else if (q.explain.line) left.appendChild(figLine(q.explain.line));
       else if (q.fig) left.appendChild(q.fig.line ? figLine(q.fig.line) : q.fig.node());
       else card.classList.add('no-left');
       right.appendChild(el('h2', { text: 'Here is one way' }));

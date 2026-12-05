@@ -23,8 +23,8 @@
       } else {
         q.kind = 'mistake'; var who = NAMES[Math.floor(R() * NAMES.length)], good = R() < 0.4, wrote = good ? f(a) + ' + ' + p(-b) : f(a) + ' + ' + p(b);
         q.text = who + ' rewrote ' + K.eqs(a, '-', b) + ' as ' + wrote + '. Is ' + who + ' right?'; q.good = good;
-        opts = good ? [{ t: 'Yes, both are ' + f(a - b), ok: true }, { t: 'No, it should be ' + f(a) + ' + ' + p(b), tag: wrongTag }]
-          : [{ t: 'No, it should be ' + f(a) + ' + ' + p(-b), ok: true }, { t: 'Yes, both are ' + f(a + b), tag: 'check-rewrite' }];
+        opts = good ? [{ t: 'Yes', ok: true }, { t: 'No: ' + f(a) + ' + ' + p(b), tag: wrongTag }]
+          : [{ t: 'No: ' + f(a) + ' + ' + p(-b), ok: true }, { t: 'Yes', tag: 'check-rewrite' }];
         q.value = a - b;
       }
       q.say = K.say(q.text);

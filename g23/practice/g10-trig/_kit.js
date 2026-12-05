@@ -190,3 +190,69 @@
     TIPS: TIPS, tip: tip, sideGen: sideGen, detectSide: detectSide, valFor: valFor, sidesOf: sidesOf, angleGen: angleGen, detectAngle: detectAngle, angleSides: angleSides,
     orient: orient, triCfg: triCfg, figHTML: figHTML, figPair: figPair, figText: figText, rowsAround: rowsAround, TX: TX, LN: LN, wbTri: wbTri, W: W, lineAt: lineAt, sideBoard: sideBoard, angleBoard: angleBoard };
 })();
+
+/* ---------- a side-finding skill (x on top: 'mul'; x underneath: 'div'), shared by side.js and sideb.js ---------- */
+(function () {
+  var K = window.G23Trig10, ri = K.ri, pick = K.pick, TX = K.TX, W = K.W, COL = K.COL, ROLE = K.ROLE, USES = K.USES;
+  var SCENES = [
+    { intro: 'A ladder leans against a wall in Dubai. It makes {d}° with the ground.', hyp: 'the ladder', opp: 'the height it reaches up the wall', adj: 'the distance from its foot to the wall' },
+    { intro: 'From a point on the ground in Riyadh, the angle of elevation to the top of a tower is {d}°.', hyp: 'the straight line from the point to the top', opp: 'the height of the tower', adj: 'the distance from the point to the foot of the tower' },
+    { intro: 'A kite string on the Jeddah Corniche is pulled tight and makes {d}° with the ground.', hyp: 'the string', opp: 'the height of the kite', adj: 'the distance along the ground to the point under the kite' },
+    { intro: 'A zip line at a desert camp makes {d}° with the flat ground below it.', hyp: 'the cable', opp: 'the drop from start to finish', adj: 'the distance it covers along the ground' }
+  ];
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  K.sideSkill = function (how, id) {
+    function make(score, R, recent) {
+      var level = score < 40 ? 1 : score < 70 ? 2 : score < 90 ? 3 : 4, ctx = level === 4 && R() < 0.6;
+      var p = K.fresh(function (r) { return K.sideGen(how, r, ctx ? { dmin: 20, dmax: 70, kmin: 8, kmax: 60 } : {}); }, R, recent);
+      var sd = K.sidesOf(p), or = level <= 2 ? { rot: pick([0, 0, 180], R), flip: R() < 0.5 } : ctx ? { rot: 0, flip: R() < 0.5 } : K.orient(R), lab = {}, unit = ctx ? ' m' : '';
+      lab[p.have] = p.known + unit; lab[p.want] = 'x';
+      var cfg = K.triCfg(sd, p.d, lab, or, { roles: level <= 2 }), rows = K.rowsAround(p.d, R), sym = p.fn + ' ' + p.d + '°';
+      var eq = sym + ' = ' + (how === 'mul' ? 'x ÷ ' + p.known : p.known + ' ÷ x');
+      var q = { key: p.key, kind: ctx ? 'side-story' : 'side', level: level, p: p, ans: p.ans, places: K.places(p.ans), tools: [], rows: rows };
+      if (ctx) {
+        var sc = pick(SCENES, R);
+        q.key = p.key + 's' + SCENES.indexOf(sc);
+        q.text = sc.intro.replace('{d}', p.d) + ' ' + cap(sc[p.have]) + ' is ' + p.known + ' m. How long is ' + sc[p.want] + ', to the nearest metre?';
+      } else if (level === 1) q.text = eq + '. Find x to the nearest whole number.';
+      else q.text = 'Find x to the nearest whole number.';
+      q.say = q.text.replace(/°/g, ' degrees').replace(/÷/g, 'divided by');
+      q.fig = { node: K.figHTML(cfg, rows, [p.fn], 'Use the table. A calculator is fine for the arithmetic.') };
+      q.check = function (v) { return v === q.ans; };
+      q.detect = K.detectSide(p);
+      q.tip = function (tag) {
+        if (tag === 'solve-algebra-flip') return how === 'mul' ? 'x is on top in ' + eq + ', so multiply: x = ' + p.known + ' × ' + sym + '.' : 'x is underneath in ' + eq + '. Multiply both sides by x, then divide: x = ' + p.known + ' ÷ ' + sym + '.';
+        if (tag === 'opp-adj-swap') return 'Stand at ' + p.d + '°: the ' + ROLE[p.want === 'hyp' ? p.have : p.want] + ' side is the one you need, so use ' + p.fn + ', not ' + (K.OTHER[p.fn] || 'the other ratio') + '.';
+        return K.tip(tag);
+      };
+      var raw = how === 'mul' ? p.known * p.tval : p.known / p.tval;
+      q.explain = { steps: ['From ' + p.d + '°: ' + p.known + ' is the ' + ROLE[p.have] + ' and x is the ' + ROLE[p.want] + ', so use ' + p.fn + '.', eq + (how === 'div' ? ', so x × ' + sym + ' = ' + p.known : ''), (how === 'mul' ? 'x = ' + p.known + ' × ' : 'x = ' + p.known + ' ÷ ') + p.tval.toFixed(4) + ' ≈ ' + raw.toFixed(2) + ' ≈ ' + p.ans + '.'] };
+      return q;
+    }
+    function board(q, R) {
+      var p; do { p = K.sideGen(how, R); } while (p.key === q.p.key);
+      var or = q.level <= 2 ? { rot: 0, flip: R() < 0.5 } : K.orient(R);
+      if (how === 'div' && q.level >= 2 && R() < 0.4) return mistakeBoard(p, or);
+      return { title: how === 'mul' ? 'Finding a side: x on top' : 'Finding a side: x underneath', steps: K.sideBoard(p, or, q.level) };
+    }
+    // a worked mistake to critique: multiplying when x is underneath
+    function mistakeBoard(p, or) {
+      var t = K.wbTri({ d: p.d, rot: or.rot, flip: or.flip }), sym = p.fn + ' ' + p.d + '°', bad = Math.round(p.known * p.tval), lab = {}; lab[p.have] = String(p.known); lab[p.want] = 'x';
+      return { title: 'Find the mistake', steps: [
+        { say: 'Sam found x in this triangle. Let\'s check his work.', ink: t.outline().concat(t.arc(p.d + '°'), [t.label(p.have, lab[p.have], COL[p.have]), t.label(p.want, 'x', COL[p.want])]) },
+        { say: 'Sam wrote ' + sym + ' equals ' + p.known + ' over x. That is right: x is the ' + ROLE[p.want] + '.', ink: [W(0, sym + ' = ' + p.known + ' ÷ x')] },
+        { say: 'Then he wrote x equals ' + p.known + ' times ' + sym + ', which is about ' + bad + '.', ink: [W(1, 'x = ' + p.known + ' × ' + sym + ' ≈ ' + bad, '#C0392B'), TX(560, K.lineAt(1), '✗', 'small', '#C0392B')] },
+        { say: (p.want === 'hyp' ? 'That cannot be right: the hypotenuse must be longer than ' + p.known + '. ' : 'Check it: put ' + bad + ' back into the ratio and it does not work. ') + 'x was underneath, so he should multiply both sides by x first.', ink: [W(2, 'x × ' + sym + ' = ' + p.known, '#2E7D4F')] },
+        { say: 'Then divide by ' + sym + ': x equals ' + p.known + ' divided by ' + p.tval.toFixed(4) + ', about ' + p.ans + '.', ink: [W(3, 'x = ' + p.known + ' ÷ ' + sym), W(4, '≈ ' + p.ans + ' ✓', '#2E7D4F')] }] };
+    }
+    function audit(q) {
+      var p = q.p, e = how === 'mul' ? p.known * Math[p.fn](p.d * K.D) : p.known / Math[p.fn](p.d * K.D), t = how === 'mul' ? p.known * K.tv(p.fn, p.d) : p.known / K.tv(p.fn, p.d);
+      if (Math.round(e) !== q.ans || Math.round(t) !== q.ans) return 'answer ' + q.ans + ' vs exact ' + e;
+      if (Math.abs(e - q.ans) > 0.4) return 'too close to a half';
+      var u = USES[p.fn]; if ((how === 'mul' ? u[0] : u[1]) !== p.want || (how === 'mul' ? u[1] : u[0]) !== p.have) return 'ratio does not use the sides';
+      if (q.rows.indexOf(p.d) < 0) return 'table misses the angle';
+      return '';
+    }
+    G23Practice.register({ id: id, make: make, board: board, audit: audit });
+  };
+})();

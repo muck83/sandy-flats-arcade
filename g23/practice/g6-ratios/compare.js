@@ -1,0 +1,3 @@
+/* Practice to 100, g6-ratios: Better buy and stronger mix. L1: better buy with two ratio tables to the 1 row; L2: better buy, no picture; L3: which mix is stronger (chosen so the jug with more juice is the weaker one); L4: unit prices that differ by less than a riyal. Choice answers. Tags: additive-scaling (compares amounts, not ratios), slip (with a compare-the-price-of-one tip). Whiteboard: two tables to the 1 row and the cheaper unit price.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
+(function () { window.G23Ratio.skill('g6r-compare', 'compare'); })();

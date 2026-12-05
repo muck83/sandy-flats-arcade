@@ -99,7 +99,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = 'Show the tiles';
       b.onclick = function () { b.remove(); box.appendChild(n); };
       box.appendChild(b);
-      setTimeout(function () { var body = box.closest && box.closest('.pr-body'); if (body && body.querySelector('.pr-why') && b.parentNode) { b.remove(); box.appendChild(n); } }, 0);
+      setTimeout(function () { var body = box.closest && box.closest('.pr-body'); if (body && body.querySelector('.pr-why') && b.parentNode && window.innerWidth >= 700) { b.remove(); box.appendChild(n); } }, 0);
       return box;
     } };
   }
@@ -154,17 +154,17 @@
   };
   // a solved problem, line by line with a "why" prompt for each step, then a substitution check.
   // lines: [{ eq, why }]; tiles: draw small tiles beside each line when it can (the first examples); check: string
-  function boardLines(title, lines, check, tiles) {
+  function boardLines(title, lines, check, tiles, checkSay) {
     var steps = [], n = lines.length, gap = tiles ? 58 : 52, y0 = 44;
     if (n + 1 > 6) gap = Math.floor(280 / (n + 1));
     lines.forEach(function (l, i) {
       var y = y0 + i * gap, ink = [TX(30, y, l.eq, i === n - 1 ? 'at-mid good' : 'at-mid')];
       if (l.why) ink.push(TX(tiles ? 34 : 330, tiles ? y + 20 : y, l.why, 'at-why'));
       if (tiles) { var sides = l.eq.split(' = '), P = parseSide(sides[0]), Q = parseSide(sides[1]); if (P && Q && Math.abs(P[0]) + Math.abs(Q[0]) <= 10 && Math.abs(P[1]) <= 15 && Math.abs(Q[1]) <= 15) [].push.apply(ink, tileInk(P[0], P[1], Q[0], Q[1], 340, y + 6)); }
-      var first = l.why.split(/[ :]/)[0], say = i === 0 ? 'Let’s solve ' + l.eq + '.' : 'Next: ' + l.why + '. ' + (WHYQ[first] || '');
+      var first = l.why.split(/[ :]/)[0], say = l.say ? l.say : i === 0 ? 'Let’s solve ' + l.eq + '.' : 'Next: ' + l.why + '. ' + (WHYQ[first] || '');
       steps.push({ say: say, ink: ink });
     });
-    if (check) { var yc = Math.min(330, y0 + n * gap + (tiles ? 6 : 0)); steps.push({ say: 'Always check: substitute into the first line. Both sides match, so it is right.', ink: [TX(30, yc, check + ' ✓', 'at-sm good')] }); }
+    if (check) { var yc = Math.min(330, y0 + n * gap + (tiles ? 6 : 0)); steps.push({ say: checkSay || 'Always check: substitute into the first line. Both sides match, so it is right.', ink: [TX(30, yc, check + ' ✓', 'at-sm good')] }); }
     return { title: title, steps: steps };
   }
   // a correct and an incorrect worked solution side by side; bad: index of the wrong line; why: what went wrong
@@ -175,7 +175,7 @@
     steps.push({ say: 'And here is ' + right.name + '’s working.', ink: right.lines.map(function (l, i) { return TX(Rx, y0 + 40 + i * gap, l, 'at-sm'); }) });
     var by = y0 + 40 + wrong.bad * gap;
     steps.push({ say: 'Substitute to see who is right. ' + checks[0] + ' ' + checks[1], ink: [TX(L, 300, checks[0], 'at-why at-bad'), TX(Rx, 300, checks[1], 'at-why')] });
-    steps.push({ say: 'What did ' + wrong.name + ' do wrong, and why does it matter? ' + why, ink: [{ t: 'rect', x: L - 8, y: by - 28, width: 278, height: 38, rx: 10, cls: 'at-x' }, TX(270, by, '✗', 'at-sm at-bad', 'end'), TX(Rx + 270, y0 + 40 + (right.lines.length - 1) * gap, '✓', 'at-sm good', 'end')] });
+    steps.push({ say: 'What did ' + wrong.name + ' do wrong, and why does it matter? ' + why, ink: [{ t: 'rect', x: L - 8, y: by - 28, width: 278, height: 38, rx: 10, cls: 'at-wbbad' }, TX(270, by, '✗', 'at-sm at-bad', 'end'), TX(Rx + 270, y0 + 40 + (right.lines.length - 1) * gap, '✓', 'at-sm good', 'end')] });
     return { title: title, steps: steps };
   }
   // a solve-for-x example on other numbers: tiles beside the lines at levels 1-2, symbols only after
@@ -271,11 +271,11 @@
   function boardTrue(q, R) {
     if (q.kind === 'true-box' || q.kind === 'true-tf') {
       var a, b, c, lv, ans; do { a = ri(6, 14, R); b = ri(2, 9, R); lv = a + b; c = ri(1, lv - 2, R); ans = lv - c; } while (q.eq && (a + ' + ' + b) === q.eq[0]);
-      return K.boardLines('What = means', [{ eq: a + ' + ' + b + ' = □ + ' + c, why: '' }, { eq: a + ' + ' + b + ' = ' + lv, why: 'find the value of the left side' }, { eq: '□ + ' + c + ' = ' + lv, why: 'the right side must have the same value' }, { eq: '□ = ' + ans, why: 'not ' + lv + ': = is not "the answer next"' }], null, false);
+      return K.boardLines('What = means', [{ eq: a + ' + ' + b + ' = □ + ' + c, why: '', say: 'What number goes in the box? Remember: = means both sides have the same value.' }, { eq: a + ' + ' + b + ' = ' + lv, why: 'find the value of the left side' }, { eq: '□ + ' + c + ' = ' + lv, why: 'the right side must have the same value' }, { eq: '□ = ' + ans, why: 'not ' + lv + ': = is not "the answer next"' }], null, false);
     }
     var A, C, X, B, D; do { A = ri(2, 6, R); C = ri(1, A - 1, R); X = ri(1, 8, R); B = ri(-5, 9, R); D = (A - C) * X + B; } while (side(A, B) === q.eq[0]);
     var Ls = side(A, B), Rs = side(C, D);
-    return K.boardLines('Checking a solution', [{ eq: Ls + ' = ' + Rs, why: '' }, { eq: K.subst(Ls, X) + ' = ' + sx(A * X + B), why: 'substitute x = ' + X + ' into the left side' }, { eq: K.subst(Rs, X) + ' = ' + sx(C * X + D), why: 'substitute x = ' + X + ' into the right side' }, { eq: 'x = ' + X + ' is a solution', why: 'both sides have the same value' }], null, false);
+    return K.boardLines('Checking a solution', [{ eq: Ls + ' = ' + Rs, why: '', say: 'Is x = ' + X + ' a solution of ' + Ls + ' = ' + Rs + '? Substitute and compare the two sides.' }, { eq: K.subst(Ls, X) + ' = ' + sx(A * X + B), why: 'substitute x = ' + X + ' into the left side' }, { eq: K.subst(Rs, X) + ' = ' + sx(C * X + D), why: 'substitute x = ' + X + ' into the right side' }, { eq: 'x = ' + X + ' is a solution', why: 'both sides have the same value' }], null, false);
   }
 
   /* ===== One-step equations ===== */
@@ -425,7 +425,8 @@
     if (!p || p.sol !== q.sol) p = q;
     var last = p.lines[p.lines.length - 1].eq;
     return K.boardLines(p.sol === 'none' ? 'When x disappears: no solution' : p.sol === 'all' ? 'When x disappears: every number' : 'One solution', p.lines,
-      p.sol === 'one' ? 'One solution: x = ' + sx(p.v) : p.sol === 'none' ? last + ' is false for every x: no solution' : last + ' is true for every x: every number works', false);
+      p.sol === 'one' ? 'One solution: x = ' + sx(p.v) : p.sol === 'none' ? last + ' is false for every x: no solution' : last + ' is true for every x: every number works', false,
+      p.sol === 'one' ? 'x is left on its own, so there is exactly one solution.' : p.sol === 'none' ? 'The x terms are gone and ' + last + ' is false. No value of x can make it true, so there is no solution. It is not x = 0.' : 'The x terms are gone and ' + last + ' is true whatever x is, so every number is a solution.');
   }
 
   /* ===== Write and solve from a situation ===== */
@@ -473,7 +474,7 @@
   }
   function boardContext(q, R) {
     var f, r, n, T; do { f = ri(5, 40, R); r = ri(2, 8, R); n = ri(2, 12, R); T = f + r * n; } while (q.eq && q.eq[0] === f + ' + ' + r + 'k = ' + T);
-    return K.boardLines('From words to an equation', [{ eq: 'Taxi: ' + f + ' SAR start, ' + r + ' SAR per km, total ' + T + ' SAR', why: '' }, { eq: f + ' + ' + r + 'k = ' + T, why: 'fixed amount once, the rate times k' }, { eq: r + 'k = ' + (T - f), why: 'subtract ' + f + ' from both sides' }, { eq: 'k = ' + n, why: 'divide both sides by ' + r }], 'Check: ' + f + ' + ' + r + ' × ' + n + ' = ' + T, false);
+    return K.boardLines('From words to an equation', [{ eq: 'Taxi: ' + f + ' SAR start, ' + r + ' SAR per km, total ' + T + ' SAR', why: '', say: 'A taxi charges ' + f + ' SAR to start and ' + r + ' SAR per kilometre. A ride cost ' + T + ' SAR. How far was it?' }, { eq: f + ' + ' + r + 'k = ' + T, why: 'fixed amount once, the rate times k' }, { eq: r + 'k = ' + (T - f), why: 'subtract ' + f + ' from both sides' }, { eq: 'k = ' + n, why: 'divide both sides by ' + r }], 'Check: ' + f + ' + ' + r + ' × ' + n + ' = ' + T, false);
   }
 
   /* ===== Find and fix the error (Booth et al.) ===== */

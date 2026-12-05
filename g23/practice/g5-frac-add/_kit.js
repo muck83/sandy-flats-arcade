@@ -103,9 +103,9 @@
     if (o.ask === 'den') { q.ans = D; q.eq = [mx(a), sym(op), mx(b), '=', fr(N, '?')]; q.cap = cap + ' = ' + N + '/?';
       wrongs[op === '-' ? Math.abs(a.d - b.d) : a.d + b.d] = op === '-' ? 'subtract-across' : 'add-across'; }
     else if (o.ask === 'mixnum') { q.ans = R.n; q.eq = [mx(a), sym(op), mx(b), '=', mxq(R.w, D)]; q.cap = cap + ' = ' + R.w + ' ?/' + D;
-      if (op === '-') { wrongs[fb - fa] = 'mixed-flip'; wrongs[fa + 10 - fb] = 'borrow-ten'; } else { wrongs[a.n + b.n] = 'rename-denominator-only'; if (fa + fb >= D) q.slipTip = (fa + fb) + '/' + D + ' is more than a whole: ' + (fa + fb) + '/' + D + ' = 1 ' + (fa + fb - D) + '/' + D + ', so carry 1 to the wholes.'; } }
+      if (op === '-') { if (fb > fa) { wrongs[fb - fa] = 'mixed-flip'; wrongs[fa + 10 - fb] = 'borrow-ten'; } } else { if (a.d !== b.d) wrongs[a.n + b.n] = 'rename-denominator-only'; if (fa + fb >= D) q.slipTip = (fa + fb) + '/' + D + ' is more than a whole: ' + (fa + fb) + '/' + D + ' = 1 ' + (fa + fb - D) + '/' + D + ', so carry 1 to the wholes.'; } }
     else if (o.ask === 'regroup') { q.ans = fa + D; q.eq = [mx(a), '=', mxq(a.w - 1, D)]; q.cap = str(a) + ' = ' + (a.w - 1) + ' ?/' + D; wrongs[fa + 10] = 'borrow-ten'; wrongs[fa] = 'slip'; q.slipTip = 'Cutting 1 whole gives ' + D + ' more ' + ords(D) + ': ' + fa + ' + ' + D + ' = ' + (fa + D) + '.'; }
-    else { q.ans = N; q.eq = [mx(a), sym(op), mx(b), '=', a.w || b.w ? fr('?', D) : fr('?', D)]; q.cap = cap + ' = ?/' + D; wrongs[op === '-' ? a.n - b.n : a.n + b.n] = 'rename-denominator-only'; }
+    else { q.ans = N; q.eq = [mx(a), sym(op), mx(b), '=', a.w || b.w ? fr('?', D) : fr('?', D)]; q.cap = cap + ' = ?/' + D; if (a.d !== b.d) wrongs[op === '-' ? a.n - b.n : a.n + b.n] = 'rename-denominator-only'; }
     delete wrongs[q.ans];
     q.text = o.text || 'Find the missing number: ' + q.cap;
     q.say = spk(o.say || q.text);
@@ -120,13 +120,19 @@
   function explainSteps(q, N, R) {
     var a = q.a, b = q.b, D = q.D, op = q.op, fa = a.n * D / a.d, fb = b.n * D / b.d, s = [];
     if (q.ask === 'regroup') return ['Cut 1 of the ' + a.w + ' wholes into ' + D + ' ' + ords(D) + ' (' + D + '/' + D + ').', str(a) + ' = ' + (a.w - 1) + ' + ' + D + '/' + D + ' + ' + fa + '/' + D + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'];
-    if (q.ask === 'den') s.push('Halves, thirds and so on are different-sized units. A common unit is ' + ords(D) + ': ' + D + ' is the smallest number both ' + a.d + ' and ' + b.d + ' go into.');
-    var ra = (a.w ? a.w + ' ' : '') + fa + '/' + D, rb = (b.w ? b.w + ' ' : '') + fb + '/' + D;
-    if (fa !== a.n || fb !== b.n || a.d !== D || b.d !== D) s.push('Rename in ' + ords(D) + ': ' + str(a) + ' = ' + ra + ' and ' + str(b) + ' = ' + rb + '.');
+    if (q.ask === 'den') s.push(a.d === b.d ? 'The parts are the same size, so the unit stays ' + ords(D) + '.' : 'Only same-sized units can be added. A common unit is ' + ords(D) + ': ' + D + ' is the smallest number both ' + a.d + ' and ' + b.d + ' go into.');
+    var ra = (a.w ? a.w + ' ' : '') + fa + '/' + D, rb = (b.w ? b.w + ' ' : '') + fb + '/' + D, ren = renames(a, b, D);
+    if (ren) s.push('Rename in ' + ords(D) + ': ' + ren + '.');
     if (op === '-' && a.w && fa < fb) s.push('Not enough ' + ords(D) + ': cut 1 whole, so ' + ra + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.');
     s.push((op === '-' ? 'Take away: ' : 'Add: ') + (a.w || b.w ? 'wholes, then ' + ords(D) + '. ' : '') + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + (R.w ? R.w + (R.n ? ' ' + R.n + '/' + D : '') : N + '/' + D) + '.');
     if (!a.w && !b.w && N >= D) s.push(N + '/' + D + ' = ' + str(R) + '.');
     return s;
+  }
+  // "1/2 = 3/6 and 1/3 = 2/6", leaving out a fraction that keeps its name
+  function renames(a, b, D) {
+    var out = [];
+    [a, b].forEach(function (p) { if (p.d !== D) out.push(str(p) + ' = ' + (p.w ? p.w + ' ' : '') + (p.n * D / p.d) + '/' + D); });
+    return out.join(' and ');
   }
   // choices are plain text ("5/6", "2 1/4"); opts: [{ t, ok, tag }]
   function choiceQ(q, opts, R, keepOrder) {
@@ -139,7 +145,7 @@
   }
   var BANDS = ['Less than 1/2', 'Between 1/2 and 1', 'Between 1 and 1 1/2', 'More than 1 1/2'];
   function band(v) { return v < 0.5 ? 0 : v < 1 ? 1 : v < 1.5 ? 2 : 3; }
-  function onBench(v) { return [0.5, 1, 1.5].some(function (x) { return Math.abs(v - x) < 0.04; }); }
+  function onBench(v) { return [0.5, 1, 1.5].some(function (x) { return Math.abs(v - x) < 0.06; }); }
 
   /* ---------- whiteboard ---------- */
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls || '', txt: txt }; }
@@ -153,7 +159,7 @@
     // (a) estimate on a number line with benchmarks
     var ink = [T(300, 36, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), 'big'), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
     for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 30, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
-    var est = Math.round(v * 2) / 2, estTxt = est === 0.5 ? '1/2' : est % 1 ? Math.floor(est) + ' 1/2' : String(est);
+    var est = Math.round(v * 2) / 2, estTxt = halfTxt(est);
     steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(X(est), yL - 18, 'about ' + estTxt, 'small')]) });
     // (b) both pieces on one scale
     ink = pieces(a, X(0), yA, h, X, 'hop').concat(pieces(b, op === '-' ? X(va - vb) : X(va), yB, h, X, 'hop back'));
@@ -162,28 +168,31 @@
     var uink = [], cells = max * D, cw = 480 / cells;
     for (k = 0; k <= cells; k++) uink.push({ t: 'line', x1: X(k / D), y1: yU, x2: X(k / D), y2: yU + (cw >= 8 ? 16 : 10), cls: 'axis' });
     uink.push({ t: 'line', x1: X(0), y1: yU + 8, x2: X(max), y2: yU + 8, cls: 'axis' });
-    uink.push(T(560, yU + 14, ords(D), 'small', 'end'));
-    if (o.fade >= 1) steps.push({ say: spk('Your turn to think: which unit fits both ' + ords(a.d) + ' and ' + ords(b.d) + '? Then press Next.'), ink: [T(300, yU + 10, '? fits both', 'small')] });
+    uink.push(T(560, yU - 8, ords(D), 'small', 'end'));
+    if (o.fade >= 1) steps.push({ say: spk('Your turn to think: which unit fits both ' + ords(a.d) + ' and ' + ords(b.d) + '? Then press Next.'), ink: [] });
     steps.push({ say: spk(cap(ords(D)) + ' fit both: ' + D + ' is a multiple of ' + a.d + (b.d !== a.d ? ' and of ' + b.d : '') + '. Every cut lands on a mark.'), ink: uink });
     // (d) rename next to the picture
-    var ren = (a.w ? a.w + ' ' : '') + fa + '/' + D + '  ' + sym(op) + '  ' + (b.w ? b.w + ' ' : '') + fb + '/' + D;
-    if (o.fade >= 2) steps.push({ say: spk('Your turn: how many ' + ords(D) + ' is ' + str(a) + '? And ' + str(b) + '? Then press Next.'), ink: [T(150, 236, '?/' + D + '  ' + sym(op) + '  ?/' + D, 'lab')] });
-    steps.push({ say: spk('Rename: ' + str(a) + ' = ' + (a.w ? a.w + ' ' : '') + fa + '/' + D + ' and ' + str(b) + ' = ' + (b.w ? b.w + ' ' : '') + fb + '/' + D + '.'), ink: [T(o.fade >= 2 ? 420 : 300, 236, ren, '')] });
+    var ren = (a.w ? a.w + ' ' : '') + fa + '/' + D + '  ' + sym(op) + '  ' + (b.w ? b.w + ' ' : '') + fb + '/' + D, regroup = op === '-' && a.w && fa < fb;
+    if (o.fade >= 2) steps.push({ say: spk('Your turn: how many ' + ords(D) + ' is ' + str(a) + '? And ' + str(b) + '? Think, then press Next.'), ink: [] });
+    var rn = renames(a, b, D);
+    steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(210, 230, ren, '')] });
     // regroup when a take-away needs it
-    if (op === '-' && a.w && fa < fb) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [T(300, 266, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), 'small')] });
+    if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [T(210, 264, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] });
     // (e) add or subtract
-    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + (!R.w && N >= D ? '' : '') + '.'), ink: [T(300, 192 + (op === '-' ? 26 : 0), '= ' + ans, 'big good')] });
+    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(475, regroup ? 264 : 232, '= ' + ans, 'big good')] });
     // (f) check against the estimate
-    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: X(v), cy: yL, r: 8, cls: 'dotmark good' }, T(X(v), yL - 40, '✓ ' + ans, 'small')] });
+    var cx = X(v), lx = Math.abs(X(v) - X(est)) < 90 ? X(est) + (X(v) >= X(est) ? 90 : -90) : cx;
+    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(Math.max(60, Math.min(540, lx)), yL - 18, '✓ ' + ans, 'small')] });
     // an incorrect example to critique (add-across)
     if (o.wrong && op === '+' && !a.w && !b.w) {
       var wv = (a.n + b.n) / (a.d + b.d);
-      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 20, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
+      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 44, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
     }
     return steps;
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function benchWord(v) { return Math.abs(v - 0.5) < 0.06 ? 'about 1/2' : v < 0.25 ? 'close to 0' : v < 0.5 ? 'a bit less than 1/2' : v < 0.85 ? 'more than 1/2' : v < 1.15 ? 'close to 1' : 'about ' + Math.round(v * 2) / 2; }
+  function halfTxt(x) { return x === 0.5 ? '1/2' : x % 1 ? Math.floor(x) + ' 1/2' : String(x); }
+  function benchWord(v) { return Math.abs(v - 0.5) < 0.06 ? 'about 1/2' : v < 0.25 ? 'close to 0' : v < 0.5 ? 'a bit less than 1/2' : v < 0.85 ? 'more than 1/2' : v < 1.15 ? 'close to 1' : 'about ' + halfTxt(Math.round(v * 2) / 2); }
   function pieces(p, x0, y, h, X, cls) {
     var out = [], x = x0, unit = X(1) - X(0), i;
     for (i = 0; i < p.w; i++) { out.push({ t: 'rect', x: x, y: y, width: unit, height: h, cls: cls }); out.push(T(x + unit / 2, y + h - 9, '1', 'small')); x += unit; }
@@ -191,9 +200,20 @@
     for (i = 0; i < p.n; i++) { out.push({ t: 'rect', x: x, y: y, width: w, height: h, cls: cls }); if (w >= 30) out.push(T(x + w / 2, y + h - 9, '1/' + p.d, 'small')); x += w; }
     return out;
   }
+  // re-derives a dial answer from the question's own numbers (used by every skill's audit)
+  function auditQ(q) {
+    if (q.input === 'choice') return '';
+    var v = q.op === '-' ? val(q.a) - val(q.b) : val(q.a) + val(q.b), N = Math.round(v * q.D);
+    if (Math.abs(v * q.D - N) > 1e-9) return 'denominator does not fit';
+    if (q.ask === 'num' || !q.ask) return q.ans === N ? '' : 'numerator ' + q.ans + ' should be ' + N;
+    if (q.ask === 'den') return q.ans === lcm(q.a.d, q.b.d) && Math.abs(N / q.ans - v) < 1e-9 ? '' : 'denominator';
+    if (q.ask === 'mixnum') return q.ans === N % q.D && Math.floor(N / q.D) >= 1 ? '' : 'mixed numerator';
+    if (q.ask === 'regroup') return Math.abs((q.a.w - 1) + q.ans / q.D - val(q.a)) < 1e-9 ? '' : 'regroup';
+    return 'unknown ask';
+  }
   // checks every whiteboard: it must end with the example's own answer and never print the student's
   function boardAudit(B) { return B.steps.length >= 4 ? '' : 'too few steps'; }
 
   window.G23G5FA = { ri: ri, pick: pick, gcd: gcd, lcm: lcm, P: P, M: M, val: val, imp: imp, inU: inU, mixedOf: mixedOf, str: str, words: words, ords: ords, spk: spk, fr: fr, mx: mx, mxq: mxq, sym: sym,
-    figU: figU, fresh: fresh, coprime: coprime, proper: proper, pair: pair, mixedPair: mixedPair, tip: tip, dialQ: dialQ, choiceQ: choiceQ, BANDS: BANDS, band: band, onBench: onBench, sketch: sketch, boardAudit: boardAudit, T: T };
+    figU: figU, fresh: fresh, coprime: coprime, proper: proper, pair: pair, mixedPair: mixedPair, tip: tip, dialQ: dialQ, choiceQ: choiceQ, BANDS: BANDS, band: band, onBench: onBench, sketch: sketch, boardAudit: boardAudit, auditQ: auditQ, T: T };
 })();

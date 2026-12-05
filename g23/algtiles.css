@@ -53,6 +53,7 @@
   .at{padding:6px}
   .at-x{width:18px;height:42px;font-size:13px}.at-u{width:17px;height:17px;font-size:12px}
   .at-us{max-width:110px}
+  .at-grp{padding:2px 3px;gap:2px}.at-grp .at-xs,.at-grp .at-us{gap:2px}
   .at-mat{min-height:64px;padding:6px 4px}
   .at-mid{font-size:26px}
   .at-eqn{font-size:16px}.at-why{font-size:12.5px}
@@ -68,7 +69,7 @@
 .wb-text.at-sm{font-size:24px}
 .wb-text.at-bad{fill:#B3261E}
 .wb-text.at-head{font-size:22px;fill:#56606E;font-weight:700}
-.wb-pen.at-x{stroke:#B3261E;stroke-width:4}
+.wb-pen.at-wbbad{fill:none;stroke:#B3261E;stroke-width:4}
 .wb-pen.at-div{stroke:#C9CED6;stroke-width:3}
 /* module pictures (g9-equations): a big equation, two worked solutions side by side, a small facts card */
 .at-eqbig{margin:4px auto;padding:10px 16px;font-size:clamp(24px,4vw,34px);font-weight:900;color:var(--nav,#254761);text-align:center;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
