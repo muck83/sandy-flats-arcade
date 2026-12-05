@@ -25,6 +25,12 @@
 
   /* ---------- pictures (nodes built when shown) ---------- */
   function html(h) { return { node: function () { var d = document.createElement('div'); d.className = 'g4f-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;background:#fff;border:2px solid #E2DED3;border-radius:14px;padding:8px;box-sizing:border-box'; d.innerHTML = h; return d; } }; }
+  // model on request: the picture sits behind a "Show the strips" button; the worked answer (explain.fig) shows it at once
+  function reveal(q, h, label) {
+    q.fig = { node: function () { var box = document.createElement('div'), pic = html(h).node(), b = document.createElement('button'); box.className = 'g4f-reveal'; box.style.cssText = 'width:100%;text-align:center'; b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = '👀 ' + (label || 'Show the strips'); b.onclick = function () { b.remove(); box.appendChild(pic); }; box.appendChild(b); return box; } };
+    if (q.explain) q.explain.fig = html(h);
+    return q;
+  }
   function FS(o) { return window.G23Fig && G23Fig.fsplit ? G23Fig.fsplit(o) : ''; }
   function FR(o) { return window.G23Fig && G23Fig.fraction ? G23Fig.fraction(o) : ''; }
   function lines(list, o) { return html(FS(Object.assign({ compare: list.map(function (f) { return { num: f[0], den: f[1], hide: !!(o && o.hide) }; }) }, o || {}))); }
@@ -213,6 +219,6 @@
   }
 
   window.G23G4F = { ri: ri, shuffle: shuffle, pickOne: pickOne, gcd: gcd, lcm: lcm, fs: fs, val: val, same: same, simp: simp, pick: pick, fr: fr, ords: ords, say: say,
-    html: html, FS: FS, FR: FR, lines: lines, strips: strips, tip: tip, tagFor: tagFor, SYM: SYM, symAns: symAns, rel: rel, cmpWhy: cmpWhy, cmpQ: cmpQ, missQ: missQ, orderQ: orderQ,
+    html: html, reveal: reveal, FS: FS, FR: FR, lines: lines, strips: strips, tip: tip, tagFor: tagFor, SYM: SYM, symAns: symAns, rel: rel, cmpWhy: cmpWhy, cmpQ: cmpQ, missQ: missQ, orderQ: orderQ,
     T: T, F: F, strip: strip, cuts: cuts, nline: nline, dot: dot, hops: hops, ring: ring, cross: cross, flat: flat, boardAudit: boardAudit, splitBoard: splitBoard, addMistakeBoard: addMistakeBoard, cmpBoard: cmpBoard };
 })();

@@ -27,6 +27,7 @@
     if (level === 4) { var c = CTX[p.c](n, d, D); o.text = c.text; o.kind = 'missing-word'; }
     var q = K.missQ(n, d, m, which, o);
     if (level === 4) q.eq = null;
+    if (level === 2 && D <= 24) K.reveal(q, K.FS({ num: n, den: d, split: m, models: ['strip'], compact: true }));
     if (level === 1) { q.fig = K.html(K.FS({ num: n, den: d, split: m, models: ['strip', 'line'], eq: 'hide', hideNew: true, compact: true })); q.text = 'Each part is split into ' + m + '. ' + fs([n, d]) + ' = how many ' + K.ords(D) + '?'; q.say = K.say(q.text); }
     return q;
   }

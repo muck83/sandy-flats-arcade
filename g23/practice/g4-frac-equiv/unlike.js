@@ -24,7 +24,7 @@
       o.key = fs(o.pr[0]) + '?' + fs(o.pr[1]) + o.form; return o;
     }, R, recent);
     var a = p.pr[0], b = p.pr[1], q;
-    if (p.form === 'sym') q = K.cmpQ(a, b, { key: p.key, kind: 'cmp-unlike', level: level, model: level === 1 ? 'lines' : null });
+    if (p.form === 'sym') { q = K.cmpQ(a, b, { key: p.key, kind: 'cmp-unlike', level: level, model: level === 1 ? 'lines' : null }); if (level === 2) K.reveal(q, K.FS({ compare: [{ num: a[0], den: a[1], hide: true }, { num: b[0], den: b[1], hide: true }] }), 'Show the number lines'); }
     else {
       var opts, L = K.lcm(a[1], b[1]);
       q = { key: p.key, kind: 'cmp-' + p.form, level: 4, a: a, b: b, input: 'choice', tools: [] };

@@ -29,6 +29,7 @@
       };
       q.tip = function (tag) { return tag === 'additive-equivalence' ? 'Taking the same number away from the top and the bottom changes the amount. Divide both by the same number instead.' : tag === 'one-part-scaled' ? 'Joining every ' + m + ' pieces makes ' + m + ' times fewer pieces in all and ' + m + ' times fewer shaded. Divide both numbers by ' + m + '.' : K.tip(tag, { m: m }); };
       q.explain = { steps: [(which === 'n' ? D + ' ÷ ' + d + ' = ' + m : N + ' ÷ ' + n + ' = ' + m) + ': join every ' + m + ' pieces into one part.', 'Divide the ' + (which === 'n' ? 'top' : 'bottom') + ' by ' + m + ' too: ' + (which === 'n' ? N + ' ÷ ' + m + ' = ' + n : D + ' ÷ ' + m + ' = ' + d) + '.', 'So ' + fs([N, D]) + ' = ' + fs([n, d]) + '.'] };
+      if (level === 2) K.reveal(q, K.FS({ num: n, den: d, split: m, models: ['strip'], compact: true }));
     } else {
       q = { key: p.key, kind: 'simplify-simplest', level: 4, n: n, d: d, m: m, N: N, D: D, input: 'choice', tools: [] };
       q.text = 'Which is ' + fs([N, D]) + ' in simplest form?'; q.say = K.say(q.text); q.eq = [K.fr(N, D), '=', '?'];

@@ -43,6 +43,7 @@
       q.detect = function (i) { if (i === q.ans) return null; if (p.ref === 1) return 'past-one'; if (i === 1) return 'half-benchmark'; return i === 2 && f[0] > 1 ? 'numerators-only' : i === 2 ? 'half-benchmark' : 'reverse-rule'; };
       q.tip = function (tag) { return tag === 'past-one' ? d + '/' + d + ' = 1. Compare the top number with ' + d + '.' : tag === 'reverse-rule' ? 'Half of ' + d + ' is ' + d / 2 + '. ' + f[0] + ' is more than that, so ' + fs(f) + ' is more than 1/2.' : K.tip(tag, { d: d }); };
       q.explain = { steps: p.ref === 1 ? [d + '/' + d + ' = 1.', f[0] + ' is ' + (f[0] < d ? 'less than' : f[0] === d ? 'equal to' : 'more than') + ' ' + d + '.', 'So ' + fs(f) + ' is ' + list[ans].toLowerCase() + '.'] : ['Half of ' + d + ' is ' + d / 2 + ', so 1/2 = ' + (d % 2 ? d / 2 + ' out of ' + d : fs([d / 2, d])) + '.', f[0] + ' is ' + (ans === 0 ? 'less than' : ans === 1 ? 'equal to' : 'more than') + ' ' + d / 2 + '.', 'So ' + fs(f) + ' is ' + list[ans].toLowerCase() + '.'] };
+      if (level === 2 && p.ref === 0.5) K.reveal(q, K.FS({ compare: [{ num: f[0], den: f[1], hide: true }, { num: 1, den: 2, hide: true }] }), 'Show the number lines');
     } else if (level === 3 || p.form === 'sym') {
       q = K.cmpQ(p.pr[0], p.pr[1], { key: p.key, kind: level === 3 ? 'cmp-half' : 'cmp-gap', level: level });
     } else {

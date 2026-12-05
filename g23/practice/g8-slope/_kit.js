@@ -406,7 +406,7 @@
     steps.push({ say: 'Pick two grid points on the line and draw a slope triangle. The run goes across: ' + run + '.', ink: [dot(g, x0, m * x0 + b), dot(g, x0 + run, m * (x0 + run) + b)].concat(triInk(g, m, b, x0, run).slice(0, 1)).concat([triInk(g, m, b, x0, run)[2]]) });
     steps.push({ say: 'The rise goes ' + (m > 0 ? 'up: +' : 'down: −') + f(Math.abs(m * run)) + '.' + (m < 0 ? ' Down means negative.' : ''), ink: [triInk(g, m, b, x0, run)[1], triInk(g, m, b, x0, run)[3]] });
     steps.push({ say: 'Slope = rise ÷ run = ' + f(m * run) + ' ÷ ' + run + ' = ' + f(m) + '.', ink: [Tx(460, 80, 'rise ÷ run', 'sl-s'), Tx(460, 120, f(m * run) + ' ÷ ' + run + ' = ' + f(m), 'sl-mid sl-m')] });
-    steps.push({ say: 'Now a bigger triangle on the same line: rise ' + f(m * big) + ', run ' + big + '. ' + f(m * big) + ' ÷ ' + big + ' = ' + f(m) + ' again. The triangles are similar, so the ratio is the same.', ink: triInk(g, m, b, x2, big).concat([Tx(460, 190, f(m * big) + ' ÷ ' + big + ' = ' + f(m), 'sl-mid sl-m')]) });
+    steps.push({ say: 'Now ' + (big > run ? 'a bigger triangle' : 'a triangle somewhere else') + ' on the same line: rise ' + f(m * big) + ', run ' + big + '. ' + f(m * big) + ' ÷ ' + big + ' = ' + f(m) + ' again. The triangles are similar, so the ratio is the same.', ink: triInk(g, m, b, x2, big).concat([Tx(460, 190, f(m * big) + ' ÷ ' + big + ' = ' + f(m), 'sl-mid sl-m')]) });
     steps.push({ say: 'Any slope triangle on this line gives ' + f(m) + '. The slope is ' + f(m) + '.', ink: [Tx(460, 270, 'm = ' + f(m), 'big good'), { t: 'rect', x: 370, y: 228, width: 180, height: 60, rx: 14, cls: 'ring' }] });
     return { title: 'Slope from a graph', steps: steps };
   }
