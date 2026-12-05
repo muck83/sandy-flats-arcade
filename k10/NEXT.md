@@ -45,6 +45,23 @@
    - real-device and VoiceOver passes;
    - a shared-storage pilot.
 
+## Ten-hour autonomous run (started 5 December 2026)
+The teacher asked for about ten hours of work without them. **Order:** Grade 2–3 practice first, strand by strand, so each batch shares manipulatives. Then new modules if there is time. Each batch is 7 helpers working from `curriculum/k10/PRACTICE-BRIEF.md`. The lead reviews each report (validator, browser spot check, screenshots), commits, and keeps this list current.
+
+| Batch | Modules | Status |
+|---|---|---|
+| A: place value and facts | pv-forms, pv-compare, pv-skip, pv-plus10, pv-odd-even, pv-round, as-facts20 | running |
+| B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | queued |
+| C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | queued |
+| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | queued |
+| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | queued |
+| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | queued |
+| G: new modules if time is left | Grade 4 multi-digit multiplication (area model with place-value disks), then Grade 5 decimals, each with practice | queued |
+
+Between batches the lead also does:
+- one pull request per two batches, left open for the teacher to merge;
+- a full `check-all.sh walk` before each pull request.
+
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?
 - Strand-by-strand or grade-by-grade build order (strand-by-strand recommended)?

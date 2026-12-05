@@ -124,6 +124,48 @@ window.G23_PRACTICE = [
   { id: 'g4f-unlike', module: 'g4-frac-equiv', file: 'unlike', order: 8, title: 'Compare by renaming', blurb: '2/3 = 8/12 < 9/12 = 3/4', grade: '4', icon: '🔁', ixl: '', claims: ['compare-unlike', 'flexible'], tags: ['numerators-only', 'bigger-denominator-bigger'] },
   { id: 'g4f-order', module: 'g4-frac-equiv', file: 'order', order: 9, title: 'Order three fractions', blurb: '3/8 < 1/2 < 3/4', grade: '4', icon: '📶', ixl: '', claims: ['compare-unlike', 'compare-bench'], tags: ['numerators-only', 'bigger-denominator-bigger'] },
   { id: 'g4-frac-equiv', module: 'g4-frac-equiv', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['equiv-split', 'equiv-missing', 'compare-same', 'compare-bench', 'compare-unlike'], tags: [] },
+  /* practice: pv-forms (keep this line; add this module's skills directly above it) */
+  /* practice: pv-compare (keep this line; add this module's skills directly above it) */
+  /* practice: pv-skip (keep this line; add this module's skills directly above it) */
+  /* practice: pv-plus10 (keep this line; add this module's skills directly above it) */
+  /* practice: pv-odd-even (keep this line; add this module's skills directly above it) */
+  /* practice: pv-round (keep this line; add this module's skills directly above it) */
+  /* practice: as-facts20 (keep this line; add this module's skills directly above it) */
+  /* practice: as-many (keep this line; add this module's skills directly above it) */
+  /* practice: as-models1000 (keep this line; add this module's skills directly above it) */
+  /* practice: as-algorithm (keep this line; add this module's skills directly above it) */
+  /* practice: as-equal (keep this line; add this module's skills directly above it) */
+  /* practice: as-stories (keep this line; add this module's skills directly above it) */
+  /* practice: md-groups (keep this line; add this module's skills directly above it) */
+  /* practice: md-share (keep this line; add this module's skills directly above it) */
+  /* practice: md-related (keep this line; add this module's skills directly above it) */
+  /* practice: md-properties (keep this line; add this module's skills directly above it) */
+  /* practice: md-facts (keep this line; add this module's skills directly above it) */
+  /* practice: md-tens (keep this line; add this module's skills directly above it) */
+  /* practice: md-stories (keep this line; add this module's skills directly above it) */
+  /* practice: md-twostep (keep this line; add this module's skills directly above it) */
+  /* practice: md-patterns (keep this line; add this module's skills directly above it) */
+  /* practice: md-area-model (keep this line; add this module's skills directly above it) */
+  /* practice: fr-shares (keep this line; add this module's skills directly above it) */
+  /* practice: fr-unit (keep this line; add this module's skills directly above it) */
+  /* practice: fr-line (keep this line; add this module's skills directly above it) */
+  /* practice: fr-equiv (keep this line; add this module's skills directly above it) */
+  /* practice: fr-compare (keep this line; add this module's skills directly above it) */
+  /* practice: mass-volume (keep this line; add this module's skills directly above it) */
+  /* practice: me-temperature (keep this line; add this module's skills directly above it) */
+  /* practice: me-length (keep this line; add this module's skills directly above it) */
+  /* practice: me-length-stories (keep this line; add this module's skills directly above it) */
+  /* practice: me-time (keep this line; add this module's skills directly above it) */
+  /* practice: me-elapsed (keep this line; add this module's skills directly above it) */
+  /* practice: me-money (keep this line; add this module's skills directly above it) */
+  /* practice: me-financial (keep this line; add this module's skills directly above it) */
+  /* practice: da-graphs (keep this line; add this module's skills directly above it) */
+  /* practice: da-lineplots (keep this line; add this module's skills directly above it) */
+  /* practice: ge-shapes (keep this line; add this module's skills directly above it) */
+  /* practice: ge-lines-angles (keep this line; add this module's skills directly above it) */
+  /* practice: ge-area-tiles (keep this line; add this module's skills directly above it) */
+  /* practice: ge-area-multiply (keep this line; add this module's skills directly above it) */
+  /* practice: ge-perimeter (keep this line; add this module's skills directly above it) */
   /* practice: g4 (keep this line; add this grade's skills directly above it) */
   { id: 'g5fa-like', module: 'g5-frac-add', file: 'like', order: 1, title: 'Same denominators', blurb: '5/8 + 7/8 = 1 4/8', grade: '5', icon: '🟦', ixl: '', claims: ['add-unlike', 'sub-unlike'], tags: ['add-across'] },
   { id: 'g5fa-estimate', module: 'g5-frac-add', file: 'estimate', order: 2, title: 'Estimate with 1/2 and 1', blurb: 'Is 2/5 + 1/2 more or less than 1?', grade: '5', icon: '🎯', ixl: '', claims: ['estimate', 'reasonable'], tags: ['no-estimate', 'add-across', 'subtract-across'] },
