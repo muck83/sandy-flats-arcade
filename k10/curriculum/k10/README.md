@@ -13,8 +13,11 @@ Each grade from 2 to 10 has one **flagship** adaptive lesson, a set of **Practic
 | 8 | Slope and linear equations (`g8-slope`) | 8.EE.5–6, 8.F.3–4 | **coordinate grid** (`cgrid.js`): m and b sliders, slope triangles that stay similar, plotting points | 10 |
 | 9 | Solving linear equations (`g9-equations`) | A.REI.1, A.REI.3 | balance (meaning of =), **algebra tiles** (`algtiles.js`) where every move writes a justified line | 10 |
 | 10 | Right-triangle trigonometry (`g10-trig`) | G.SRT.6–8 | **right triangle** (`rtri.js`): dilation slider, angle relabelling, a built-in trig table | 9 |
+| 10 (Integrated Math) | Graphs of rational functions (`g10-rat-graphs`) | F-IF.7d, F-BF.3 | **graph explorer** (`ratgraph.js`): zoom table, a/h/k sliders, hole viewer | 10 |
+| 10 (Integrated Math) | Rational expressions (`g10-rat-expr`) | A-APR.6–7 | **factor chips and common-denominator builder** (`ratexpr.js`) | 11 |
+| 10 (Integrated Math) | Solving rational equations (`g10-rat-eq`) | A-REI.2 | **LCD solver, intersection graph and rate bars** (`rateq.js`) | 11 |
 
-In total there are **117 practice skills** across 11 modules.
+In total there are **149 practice skills** across 14 modules.
 
 ## How it was built
 - **The research:** `MANIPULATIVES-RESEARCH.md`. It covers, for each grade, the representations and the order to introduce them, the misconceptions to detect, the practice sequence and the whiteboard approach. *Spot-check its What Works Clearinghouse URLs and journal DOIs before sharing it: web access to those sites was blocked while it was written.*
@@ -32,7 +35,8 @@ In total there are **117 practice skills** across 11 modules.
 - Grade 6 and up get a calmer look automatically.
 
 ## Checks
-- `node g23/tools/validate.js <module>` re-derives every lesson answer. All 53 modules pass.
+- Run `sh g23/tools/check-all.sh` from `k10/` for everything at once.
+- `node g23/tools/validate.js <module>` re-derives every lesson answer. All 56 modules pass.
 - `node g23/tools/validate-practice.js` generates questions for every practice skill at every level. It checks answers, misconception tags and tips, choices, dial fit, repeats, and the whiteboard examples. All 117 skills pass.
 - `node g23/tools/walk.js <module> <mode> <out> <student id>` plays a lesson in a real browser, including signed answers. It was run for every flagship in adaptive and introduce at 1366x768, and adaptive at 390x844. Every run had no errors, no stuck screens and no scrolling.
 
@@ -43,5 +47,6 @@ In total there are **117 practice skills** across 11 modules.
   - Grade 4: gap-thinking and different-wholes
   - Grade 6: divide-wrong-way and unit-rate-unit-missing
   - Grade 9: neg-coefficient
+  - Grade 10 rational graphs: hole-as-asymptote
 - **Grade 8:** the slope triangle's drag handles. The tests used the buttons.
 - **The lesson-to-practice links** in `PRACTICE-LINKS.md`, waiting on decisions.

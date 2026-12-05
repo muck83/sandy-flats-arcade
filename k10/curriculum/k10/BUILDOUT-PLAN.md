@@ -8,9 +8,9 @@
 |---|---|---|
 | Grade 2–3 | 46 (the whole continuum) | 4 modules, 48 skills |
 | Grades 4–10 | 1 flagship each | 1 module each, 69 skills |
-| Grade 10 rational functions | 3 in progress | in progress |
+| Grade 10 rational functions | 3 | 3 modules, 32 skills |
 
-There are **19 manipulatives** so far:
+There are **22 manipulatives** so far (the three rational functions tools are the graph explorer, factor chips and the LCD solver):
 - base-ten blocks, open number line and vertical number line
 - bar model, arrays, fraction strips and fraction number line
 - balance, clock, money, ruler, geoboard and graphs

@@ -12,13 +12,17 @@
   - G8: slope (cgrid)
   - G9: linear equations (algtiles)
   - G10: right-triangle trigonometry (rtri)
-- **Grade 10 Integrated Math, rational functions:** module 1, graphs (`g10-rat-graphs`, ratgraph).
+- **Grade 10 Integrated Math, rational functions:** all three modules, each with practice and whiteboards:
+  - graphs (`g10-rat-graphs`, ratgraph): zoom table, a/h/k sliders, holes;
+  - expressions (`g10-rat-expr`, ratexpr): factor chips that refuse to cancel terms, common-denominator builder;
+  - equations (`g10-rat-eq`, rateq): LCD solver with a pinned excluded-values banner, intersection graph, rate bars.
+- **Separation:** the platform lives in `k10/`, apart from the Grade 8 arcade and warm-ups. Old `g23*.html` links at the repository root redirect here.
 - **Teacher dashboard:** a practice grid per module, demo classes DEMO2 to DEMO10, and help on request ("Show me a picture").
 - **Double-click guard,** so a double-click can't answer the next question.
-- **Checks:** `g23/tools/check-all.sh`.
+- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
 ## In progress
-- **Rational functions, modules 2 and 3:** `g10-rat-expr` (rational expressions) and `g10-rat-eq` (solving rational equations). Their builders are working; review and commit their reports, then open a pull request.
+- Nothing is being built. The open pull request carries the rational functions modules, the move into `k10/`, the double-click guard and these docs. It waits for the teacher's OK to merge.
 
 ## Backlog, in order
 1. **Spaced review in Practice to 100,** borrowing the Grade 8 warm-up's design (see the root `CLAUDE.md`):
