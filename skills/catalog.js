@@ -7,7 +7,8 @@ window.SFA_CATALOG = {
   /* Algebra 1 extension skills: past the top of the MAP map. Their bands only order them; they are left out of the
      estimated RIT (growth view), which stays on MAP bands. */
   ext: ["oa-point-slope", "oa-avg-rate", "oa-exp-fn", "oa-sys-ineq", "oa-quad-graph", "oa-piecewise", "oa-inverse-fn", "oa-complete-square",
-    "sp-residuals", "ns-radical-ops", "g-circle-eq", "g-trig-angles"],
+    "sp-residuals", "ns-radical-ops", "g-circle-eq", "g-trig-angles",
+    "oa-domain-range", "oa-quad-model", "oa-exp-eq", "sp-normal", "g-coord-proof", "oa-lin-quad-sys", "sp-expected-value"],
   areas: {"NS": "The Real and Complex Number Systems", "OA": "Operations and Algebraic Thinking", "G": "Geometry", "SP": "Statistics and Probability"},
   skills: [
     ["ns-compare", "NS", 218, [], "Compare and order fractions and decimals"],
@@ -78,6 +79,10 @@ window.SFA_CATALOG = {
     ["oa-piecewise", "OA", 264, ["oa-fn-notation", "oa-key-features"], "Piecewise functions"],
     ["oa-inverse-fn", "OA", 265, ["oa-fn-notation", "oa-rearrange"], "Inverse functions"],
     ["oa-complete-square", "OA", 266, ["oa-quad-graph"], "Complete the square"],
+    ["oa-domain-range", "OA", 264, ["oa-key-features", "oa-piecewise"], "Domain and range"],
+    ["oa-quad-model", "OA", 266, ["oa-quad-graph"], "Quadratic models: height and area"],
+    ["oa-exp-eq", "OA", 266, ["oa-exp-fn"], "Exponential equations with the same base"],
+    ["oa-lin-quad-sys", "OA", 267, ["oa-quad-graph", "oa-systems"], "Linear–quadratic systems"],
     ["g-scale", "G", 231, ["ns-ratio"], "Scale drawings"],
     ["g-volume-prisms", "G", 232, ["ns-frac-mult"], "Volume of rectangular prisms with fractional edges"],
     ["g-coord-polygons", "G", 233, ["ns-coord", "sp-area-perimeter"], "Polygons on the coordinate plane"],
@@ -101,6 +106,7 @@ window.SFA_CATALOG = {
     ["g-parallel-perp", "G", 261, ["oa-model-linear", "g-distance"], "Slopes of parallel and perpendicular lines"],
     ["g-circle-eq", "G", 265, ["g-distance", "oa-complete-square"], "Equation of a circle"],   /* Algebra 1 extension */
     ["g-trig-angles", "G", 265, ["g-trig"], "Missing angles with inverse trig"],   /* Algebra 1 extension */
+    ["g-coord-proof", "G", 266, ["g-parallel-perp"], "Coordinate proofs with slope and distance"],   /* Algebra 1 extension */
     ["sp-displays", "SP", 220, [], "Read data displays: bar, line and dot plots, histograms and box plots"],
     ["sp-scatter", "SP", 222, ["sp-displays"], "Scatter plots: association, clusters and outliers"],
     ["sp-angle-measure", "SP", 224, [], "Angle measure is additive"],
@@ -120,6 +126,8 @@ window.SFA_CATALOG = {
     ["sp-two-way", "SP", 247, ["ns-percent"], "Two-way tables and relative frequency"],
     ["sp-conditional", "SP", 250, ["sp-two-way", "sp-events"], "Conditional probability and independence"],
     ["sp-shape-spread", "SP", 258, ["sp-compare-dist"], "Shape, center, spread and outliers"],
-    ["sp-residuals", "SP", 262, ["sp-line-of-fit"], "Residuals and how good a line of fit is"]   /* Algebra 1 extension */
+    ["sp-residuals", "SP", 262, ["sp-line-of-fit"], "Residuals and how good a line of fit is"],   /* Algebra 1 extension */
+    ["sp-normal", "SP", 266, ["sp-shape-spread"], "The normal distribution and the 68–95–99.7 rule"],   /* Algebra 1 extension */
+    ["sp-expected-value", "SP", 267, ["sp-compound", "sp-prob-models"], "Expected value of a game or decision"]   /* Algebra 1 extension */
   ]
 };
