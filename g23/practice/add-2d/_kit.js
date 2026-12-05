@@ -35,7 +35,7 @@
 
   /* ---------- story contexts (our own wording) ---------- */
   // join: put together / add to (a + b); more: the bigger amount is unknown (a, then b more); start: the start is
-  // unknown or "fewer than", phrased so the answer is a + b (a is what is left or the smaller amount, b the change)
+  // unknown (b went away, a are left); fewer: "a is b fewer than ?". start and fewer are phrased so the answer is a + b
   var STORIES = {
     join: [
       function (a, b) { return 'A Riyadh Metro train has ' + a + ' people on it. At the next station ' + b + ' more people get on. How many people are on the train now?'; },
@@ -57,13 +57,17 @@
     start: [
       function (a, b) { return 'Faisal had some stickers. He gave ' + b + ' stickers to his friends. Now he has ' + a + ' stickers. How many stickers did he have at the start?'; },
       function (a, b) { return 'Some people were on the Riyadh Metro train. At the station ' + b + ' people got off. Now ' + a + ' people are on the train. How many people were on the train before the station?'; },
-      function (a, b) { return 'Lina has ' + b + ' fewer shells than Omar. Lina has ' + a + ' shells. How many shells does Omar have?'; },
       function (a, b) { return 'A fruit stall at the souq sold ' + b + ' oranges this morning. It has ' + a + ' oranges left. How many oranges did it have before?'; },
-      function (a, b) { return 'Ali’s block tower is ' + b + ' blocks shorter than Huda’s tower. Ali’s tower has ' + a + ' blocks. How many blocks are in Huda’s tower?'; }
+      function (a, b) { return 'The AISR art room had some paint pots. The Grade 2 classes used up ' + b + ' of them. Now there are ' + a + ' pots. How many paint pots were there before?'; }
+    ],
+    fewer: [
+      function (a, b) { return 'Lina has ' + b + ' fewer shells than Omar. Lina has ' + a + ' shells. How many shells does Omar have?'; },
+      function (a, b) { return 'Ali’s block tower is ' + b + ' blocks shorter than Huda’s tower. Ali’s tower has ' + a + ' blocks. How many blocks are in Huda’s tower?'; },
+      function (a, b) { return 'A school in Oslo has ' + b + ' fewer bikes than a school in Riyadh. The Oslo school has ' + a + ' bikes. How many bikes does the Riyadh school have?'; }
     ]
   };
   // a short summary of a story for the whiteboard heading
-  var SUMMARY = { join: function (a, b) { return a + ', then ' + b + ' more'; }, more: function (a, b) { return a + ', and ' + b + ' more than that'; }, start: function (a, b) { return b + ' went away, ' + a + ' are left'; } };
+  var SUMMARY = { join: function (a, b) { return a + ', then ' + b + ' more'; }, more: function (a, b) { return a + ', and ' + b + ' more than that'; }, start: function (a, b) { return b + ' went away, ' + a + ' are left'; }, fewer: function (a, b) { return a + ' is ' + b + ' fewer than ?'; } };
 
   /* ---------- misconceptions (the add-2d lesson's tags) ---------- */
   function detect(a, b, v, mode) {
@@ -123,6 +127,8 @@
 
   /* ---------- whiteboard: worked examples on similar numbers (never the student's own) ---------- */
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls || 'big', txt: String(txt) }; }
+  // a centred label kept inside the board (for labels under points near the ends of a line)
+  function TC(x, y, txt, cls) { var w = String(txt).length * (CH[cls] || 15) / 2 + 6; return T(Math.max(w, Math.min(600 - w, x)), y, txt, cls); }
 
   // sticks (tens) and dots (ones): draw a, draw b, put the ones together, trade ten ones for a new ten, count
   function sketch(a, b) {
@@ -144,7 +150,7 @@
     if (o) steps.push({ say: 'Put the ones together: ' + oa + ' + ' + ob + ' = ' + o + '.' + (o > 9 ? ' That is 10 or more!' : ' That is less than 10, so there is no new ten.'), ink: [T(454, 222, oa + ' + ' + ob + ' = ' + o, 'lab')] });
     var tt = t, ro = o;
     if (o > 9) {
-      steps.push({ say: 'Circle 10 ones. 10 ones make 1 ten, so trade them for a new ten stick.', ink: [{ t: 'rect', x: 372, y: 66, width: 164, height: 62, rx: 12, cls: 'ring' }, { t: 'path', d: 'M372 90 Q' + (372 + NX) / 2 + ' 30 ' + NX + ' 64', cls: 'hop' }, stick(NX), T(NX, 216, 'new ten', 'small')] });
+      steps.push({ say: 'Circle 10 ones. 10 ones make 1 ten, so trade them for a new ten stick.', ink: [{ t: 'rect', x: 372, y: 66, width: 164, height: 62, rx: 12, cls: 'ring' }, { t: 'path', d: 'M372 97 Q' + (372 + NX) / 2 + ' 66 ' + (NX + 12) + ' 100', cls: 'hop' }, stick(NX), T(NX, 216, 'new ten', 'small')] });
       tt = t + 1; ro = o - 10;
     }
     steps.push({ say: 'Count: ' + pl(tt, 'ten') + ' and ' + pl(ro, 'one') + '. So ' + a + ' + ' + b + ' = ' + ans + '.',
@@ -165,9 +171,12 @@
     var X = function (n) { return 50 + (n - lo) / (hi - lo) * 500; };
     steps.push({ say: o.intro, ink: [T(300, 46, o.title)].concat(o.note ? [T(300, 96, o.note, 'lab')] : []) });
     ink = [{ t: 'line', x1: 40, y1: Y, x2: 560, y2: Y, cls: 'axis' }];
-    for (k = lo; k <= hi; k += step) { var big = k % 10 === 0; ink.push({ t: 'line', x1: X(k), y1: Y - (big ? 9 : 5), x2: X(k), y2: Y + (big ? 9 : 5), cls: 'axis' }); if (big) ink.push(T(X(k), Y + 26, k, 'tick')); }
-    ink.push({ t: 'circle', cx: X(o.start), cy: Y, r: 7, cls: 'dotmark' }, T(X(o.start), 254, 'start ' + o.start, 'small'));
-    if (o.target != null) ink.push({ t: 'circle', cx: X(o.target), cy: Y, r: 7, cls: 'dotmark' }, T(X(o.target), 278, 'land on ' + o.target, 'small'));
+    var d = '';  // all the ticks as one pen stroke, so the line is drawn quickly
+    for (k = lo; k <= hi; k += step) { var big = k % 10 === 0; d += 'M' + X(k) + ' ' + (Y - (big ? 9 : 5)) + ' L' + X(k) + ' ' + (Y + (big ? 9 : 5)) + ' '; }
+    ink.push({ t: 'path', d: d.trim(), cls: 'axis' });
+    for (k = lo; k <= hi; k += step) if (k % 10 === 0) ink.push(T(X(k), Y + 26, k, 'tick'));
+    ink.push({ t: 'circle', cx: X(o.start), cy: Y, r: 7, cls: 'dotmark' }, TC(X(o.start), 254, 'start ' + o.start, 'small'));
+    if (o.target != null) ink.push({ t: 'circle', cx: X(o.target), cy: Y, r: 7, cls: 'dotmark' }, TC(X(o.target), 278, 'land on ' + o.target, 'small'));
     steps.push({ say: o.lineSay || 'Draw a number line. Start at ' + o.start + '.', ink: ink });
     var pos = o.start;
     o.groups.forEach(function (g) {
@@ -182,7 +191,7 @@
       steps.push({ say: g.say, ink: ink });
     });
     ink = [{ t: 'circle', cx: X(end), cy: Y, r: 8, cls: 'dotmark good' }];
-    if (o.target == null) ink.push(T(X(end), 278, 'land ' + end, 'small'));
+    if (o.target == null) ink.push(TC(X(end), 278, 'land ' + end, 'small'));
     ink.push({ t: 'rect', x: 140, y: 286, width: 320, height: 50, rx: 14, cls: 'ring' }, T(300, 326, o.finalTxt, 'big good'));
     steps.push({ say: o.finalSay, ink: ink });
     return steps;
@@ -226,20 +235,20 @@
     var parts = tensHops(gap).concat(ones(gap) ? [ones(gap)] : []);
     return lineBoard({ title: eqTxt, intro: 'Let’s find the missing number in ' + eqTxt.replace('?', 'what') + '.', start: from, target: c,
       lineSay: which === 'a' ? 'Adding works in any order, so think ' + b + ' + ? = ' + c + '. Start at ' + b + ' and count up to ' + c + '.' : 'Start at ' + a + ' and count up to ' + c + '.',
-      groups: groups, finalSay: 'The jumps make ' + parts.join(' + ') + ' = ' + gap + '. So the missing number is ' + gap + '.', finalTxt: '? = ' + gap });
+      groups: groups, finalSay: (parts.length > 1 ? 'The jumps make ' + parts.join(' + ') + ' = ' + gap : 'That is a jump of ' + gap) + '. So the missing number is ' + gap + '.', finalTxt: '? = ' + gap });
   }
   // a bar model for a story type: join (two parts, whole unknown), more (two bars, the longer unknown), start (whole unknown)
   function barSketch(type, a, b, story) {
     var ans = a + b, steps = [], L = 70, W = 440, wa = Math.round(W * Math.max(0.28, Math.min(0.72, a / ans))), wb = W - wa;
     steps.push({ say: story, ink: [T(300, 46, SUMMARY[type](a, b), 'lab')] });
-    if (type === 'more') {
-      steps.push({ say: 'Draw a bar for the smaller amount, ' + a + '. The other bar is the same, and ' + b + ' longer.', ink: [{ t: 'rect', x: L, y: 70, width: wa, height: 44, rx: 4, cls: '' }, T(L + wa / 2, 102, a, 'lab'), { t: 'rect', x: L, y: 128, width: wa, height: 44, rx: 4, cls: '' }, T(L + wa / 2, 160, a, 'lab'), { t: 'rect', x: L + wa, y: 128, width: wb, height: 44, rx: 4, cls: '' }, T(L + wa + wb / 2, 160, b + ' more', 'lab')] });
+    if (type === 'more' || type === 'fewer') {
+      steps.push({ say: type === 'more' ? 'Draw a bar for the smaller amount, ' + a + '. The other bar is the same, and ' + b + ' longer.' : 'Draw a bar for ' + a + '. It is ' + b + ' fewer, so the other bar is ' + b + ' longer.', ink: [{ t: 'rect', x: L, y: 70, width: wa, height: 44, rx: 4, cls: '' }, T(L + wa / 2, 102, a, 'lab'), { t: 'rect', x: L, y: 128, width: wa, height: 44, rx: 4, cls: '' }, T(L + wa / 2, 160, a, 'lab'), { t: 'rect', x: L + wa, y: 128, width: wb, height: 44, rx: 4, cls: '' }, T(L + wa + wb / 2, 160, type === 'more' ? b + ' more' : b, 'lab')] });
       steps.push({ say: 'The longer bar is ' + a + ' and ' + b + ' together, so we add.', ink: [{ t: 'path', d: 'M' + L + ' 182 L' + L + ' 192 L' + (L + W) + ' 192 L' + (L + W) + ' 182', cls: 'hop' }, T(300, 218, '?', 'lab')] });
     } else {
-      steps.push({ say: type === 'join' ? 'Draw a bar with two parts: ' + a + ' and ' + b + '.' : 'Draw a bar for the start. It has two parts: the ' + a + ' left and the ' + b + ' that went away.', ink: [{ t: 'rect', x: L, y: 100, width: wa, height: 60, rx: 4, cls: '' }, T(L + wa / 2, 140, a + (type === 'start' ? ' left' : ''), 'lab'), { t: 'rect', x: L + wa, y: 100, width: wb, height: 60, rx: 4, cls: '' }, T(L + wa + wb / 2, 140, b + (type === 'start' ? ' gone' : ''), 'lab')] });
-      steps.push({ say: 'We want the whole bar, so we add the parts.', ink: [{ t: 'path', d: 'M' + L + ' 90 L' + L + ' 80 L' + (L + W) + ' 80 L' + (L + W) + ' 90', cls: 'hop' }, T(300, 72, '? in all', 'small')] });
+      steps.push({ say: type === 'join' ? 'Draw a bar with two parts: ' + a + ' and ' + b + '.' : 'Draw a bar for the start. It has two parts: the ' + a + ' left and the ' + b + ' that went away.', ink: [{ t: 'rect', x: L, y: 116, width: wa, height: 60, rx: 4, cls: '' }, T(L + wa / 2, 156, a + (type === 'start' ? ' left' : ''), 'lab'), { t: 'rect', x: L + wa, y: 116, width: wb, height: 60, rx: 4, cls: '' }, T(L + wa + wb / 2, 156, b + (type === 'start' ? ' gone' : ''), 'lab')] });
+      steps.push({ say: 'We want the whole bar, so we add the parts.', ink: [{ t: 'path', d: 'M' + L + ' 106 L' + L + ' 96 L' + (L + W) + ' 96 L' + (L + W) + ' 106', cls: 'hop' }, T(300, 88, '? in all', 'small')] });
     }
-    steps.push({ say: a + ' + ' + b + ': ' + jumpSteps(a, b).slice(0, -1).join(', then ').replace(/\s+\(.*?\)/g, '') + '.', ink: [T(300, 252, a + ' + ' + b + ' = ?', 'lab')] });
+    steps.push({ say: a + ' + ' + b + ': ' + jumpSteps(a, b).slice(0, -1).join(', then ').replace(/\s+\(.*?\)/g, '') + '.', ink: [T(300, 240, a + ' + ' + b + ' = ?', 'lab')] });
     steps.push({ say: 'So the answer is ' + ans + '.', ink: [{ t: 'rect', x: 140, y: 278, width: 320, height: 52, rx: 14, cls: 'ring' }, T(300, 320, a + ' + ' + b + ' = ' + ans, 'big good')] });
     return steps;
   }

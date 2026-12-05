@@ -63,6 +63,7 @@
     var rec = S.practice(me.sid, id) || { score: 0, best: 0, answered: 0, right: 0, ms: 0, tags: {}, recent: [], started: Date.now() };
     var R = Math.random, cur = null, shownAt = 0, sessionStart = Date.now(), sessionQ = 0, screenId = 0;
     document.title = 'Practice: ' + K.title;
+    if (+K.grade >= 6) document.body.classList.add('g23-older');
 
     // header
     var scoreNum = el('b', { 'class': 'pr-num' }), fill = el('i', { 'class': 'pr-fill' }), stats = el('small', { 'class': 'pr-stats' });

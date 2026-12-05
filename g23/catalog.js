@@ -48,7 +48,15 @@ window.G23_BUILT = [
   { id: 'ge-area-multiply', after: ['ge-area-tiles', 'md-properties'], title: 'Area by multiplying', strand: 'Geometry', grade: '3', standard: '3.MD.7', icon: '🏠', next: 'ge-perimeter' },
   { id: 'ge-perimeter', after: ['ge-area-multiply', 'me-length'], title: 'Perimeter: the distance around', strand: 'Geometry', grade: '3', standard: '3.MD.8', icon: '🔳', next: 'ge-lines-angles' },
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
-  { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' }];
+  { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' },
+  /* Grade 4-10 flagships (one per grade; see curriculum/k10/) */
+  { id: 'g4-frac-equiv', after: ['fr-equiv', 'fr-compare'], title: 'Equivalent and comparing fractions', strand: 'Fractions', grade: '4', standard: '4.NF.1', icon: '🟰', next: 'g5-frac-add' },
+  { id: 'g5-frac-add', after: ['g4-frac-equiv'], title: 'Adding and subtracting fractions', strand: 'Fractions', grade: '5', standard: '5.NF.1', icon: '➕', next: 'g6-ratios' },
+  { id: 'g6-ratios', after: ['md-facts', 'g5-frac-add'], title: 'Ratios and rates', strand: 'Ratios and proportional relationships', grade: '6', standard: '6.RP.3', icon: '⚖️', next: 'g7-integers' },
+  { id: 'g7-integers', after: ['g6-ratios'], title: 'Adding and subtracting integers', strand: 'The number system', grade: '7', standard: '7.NS.1', icon: '±', next: 'g8-slope' },
+  { id: 'g8-slope', after: ['g6-ratios', 'g7-integers'], title: 'Slope and linear equations', strand: 'Functions', grade: '8', standard: '8.EE.6', icon: '📈', next: 'g9-equations' },
+  { id: 'g9-equations', after: ['g7-integers', 'g8-slope'], title: 'Solving linear equations', strand: 'Algebra', grade: '9', standard: 'A.REI.3', icon: '⚖️', next: 'g10-trig' },
+  { id: 'g10-trig', after: ['g9-equations', 'g8-slope'], title: 'Right-triangle trigonometry', strand: 'Geometry', grade: '10', standard: 'G.SRT.8', icon: '📐', next: '' }];
 /* Practice to 100 skills (g23-practice.html?s=<id>; ?mod=<module> lists a module's skills). Each skill's generator is in
    g23/practice/<module>/<file>.js, after the module kit g23/practice/<module>/_kit.js. Our own skill list: the IXL
    crosswalk (curriculum/grade2-3/ixl_sections.py) is kept at section level in ixl. claims and tags link a skill to the
@@ -101,5 +109,13 @@ window.G23_PRACTICE = [
   { id: 's1k-missing', module: 'sub-1000', file: 'missing', order: 12, title: 'Missing numbers', blurb: '612 − ? = 345', grade: '3', icon: '❓', ixl: 'G3 H', claims: ['apply'], tags: [] },
   { id: 's1k-stories', module: 'sub-1000', file: 'stories', order: 13, title: 'Story problems', blurb: 'One step, take away and compare', grade: '3', icon: '📖', ixl: 'G3 H', claims: ['apply'], tags: ['op-confusion'] },
   { id: 's1k-twostep', module: 'sub-1000', file: 'twostep', order: 14, title: 'Two-step problems', blurb: 'Two steps to the answer', grade: '3', icon: '🪜', ixl: 'G3 H', claims: ['twostep'], tags: ['one-step-only'] },
-  { id: 'sub-1000', module: 'sub-1000', file: 'mixed', order: 15, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '3', icon: '🎯', ixl: 'G3 H', claims: ['nobreak', 'break', 'zero', 'strategy', 'apply'], tags: [] }];
+  { id: 'sub-1000', module: 'sub-1000', file: 'mixed', order: 15, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '3', icon: '🎯', ixl: 'G3 H', claims: ['nobreak', 'break', 'zero', 'strategy', 'apply'], tags: [] },
+  /* practice: g4 (keep this line; add this grade's skills directly above it) */
+  /* practice: g5 (keep this line; add this grade's skills directly above it) */
+  /* practice: g6 (keep this line; add this grade's skills directly above it) */
+  /* practice: g7 (keep this line; add this grade's skills directly above it) */
+  /* practice: g8 (keep this line; add this grade's skills directly above it) */
+  /* practice: g9 (keep this line; add this grade's skills directly above it) */
+  /* practice: g10 (keep this line; add this grade's skills directly above it) */
+];
 window.G23_PV = '20261205f';

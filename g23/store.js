@@ -17,7 +17,15 @@
       { sid: 'e01', name: 'Layla', pic: '🦒' }, { sid: 'e02', name: 'Ethan', pic: '🐧' }, { sid: 'e03', name: 'Priya', pic: '🦋', sim: 1 },
       { sid: 'e04', name: 'Kofi', pic: '🐨', sim: 1 }, { sid: 'e05', name: 'Hana', pic: '🐳', sim: 1 }, { sid: 'e06', name: 'Lucas', pic: '🦜', sim: 1 },
       { sid: 'e07', name: 'Elena', pic: '🐞', sim: 1 }, { sid: 'e08', name: 'Yusuf', pic: '🦔', sim: 1 }
-    ] }
+    ] },
+    // demo classes for the Grade 4-10 flagships: three empty students each, yours to try (no simulated history)
+    DEMO4: { code: 'DEMO4', name: 'Grade 4 Demo', teacher: 'Demo Teacher', grade: '4', students: [{ sid: 'g401', name: 'Maya', pic: '🦊' }, { sid: 'g402', name: 'Idris', pic: '🐢' }, { sid: 'g403', name: 'Chloe', pic: '🐼' }] },
+    DEMO5: { code: 'DEMO5', name: 'Grade 5 Demo', teacher: 'Demo Teacher', grade: '5', students: [{ sid: 'g501', name: 'Tariq', pic: '🦁' }, { sid: 'g502', name: 'Aiko', pic: '🐬' }, { sid: 'g503', name: 'Ben', pic: '🦉' }] },
+    DEMO6: { code: 'DEMO6', name: 'Grade 6 Demo', teacher: 'Demo Teacher', grade: '6', students: [{ sid: 'g601', name: 'Zara', pic: '🐝' }, { sid: 'g602', name: 'Diego', pic: '🐙' }, { sid: 'g603', name: 'Amina', pic: '🦒' }] },
+    DEMO7: { code: 'DEMO7', name: 'Grade 7 Demo', teacher: 'Demo Teacher', grade: '7', students: [{ sid: 'g701', name: 'Leo', pic: '🐧' }, { sid: 'g702', name: 'Nadia', pic: '🦋' }, { sid: 'g703', name: 'Sami', pic: '🐨' }] },
+    DEMO8: { code: 'DEMO8', name: 'Grade 8 Demo', teacher: 'Demo Teacher', grade: '8', students: [{ sid: 'g801', name: 'Ines', pic: '🐳' }, { sid: 'g802', name: 'Karim', pic: '🦜' }, { sid: 'g803', name: 'Grace', pic: '🐞' }] },
+    DEMO9: { code: 'DEMO9', name: 'Grade 9 Demo', teacher: 'Demo Teacher', grade: '9', students: [{ sid: 'g901', name: 'Rami', pic: '🦔' }, { sid: 'g902', name: 'Mei', pic: '🦊' }, { sid: 'g903', name: 'Jonas', pic: '🐢' }] },
+    DEMO10: { code: 'DEMO10', name: 'Grade 10 Demo', teacher: 'Demo Teacher', grade: '10', students: [{ sid: 'g1001', name: 'Salma', pic: '🐼' }, { sid: 'g1002', name: 'Theo', pic: '🦁' }, { sid: 'g1003', name: 'Rania', pic: '🐬' }] }
   };
   function get(k) { try { return JSON.parse(localStorage.getItem(NS + k)); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { } }

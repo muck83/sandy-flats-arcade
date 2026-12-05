@@ -100,6 +100,8 @@
   G.start = function (h, id) {
     MOD = G.mods[id]; if (!MOD) { h.textContent = 'Module not found.'; return; }
     host = h; ME = ST.me();
+    // Grade 6 and up get a calmer, less playful look (g23.css .g23-older)
+    var gi = (window.G23_BUILT || []).filter(function (b) { return b.id === id; })[0]; if (gi && +gi.grade >= 6) document.body.classList.add('g23-older');
     var q = new URLSearchParams(location.search), want = q.get('mode'); if (want === 'learn') want = 'introduce';
     ASG = q.get('asg') ? ST.assignment(q.get('asg')) : null; if (ASG && ASG.module !== id) ASG = null;
     MODE = ASG ? ASG.mode : MODES[want] && want !== 'retain' ? want : 'adaptive';

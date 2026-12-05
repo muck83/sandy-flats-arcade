@@ -279,7 +279,7 @@
   /* digit dials: one ▲/▼ wheel per place, so Grade 2 can answer with a number without typing */
   window.G23Dial = function (cfg) {
     cfg = cfg || {}; var places = cfg.places || ['h', 't', 'o'], v = {}, locked = false, nodes = {};
-    var NAMES = Object.assign({ h: 'Hundreds', t: 'Tens', o: 'Ones' }, cfg.labels || {});
+    var NAMES = Object.assign({ th: 'Thousands', h: 'Hundreds', t: 'Tens', o: 'Ones' }, cfg.labels || {});
     var root = el('div', { 'class': 'g23dial', role: 'group', 'aria-label': 'Number dials' });
     places.forEach(function (p) {
       v[p] = 0; var num = el('button', { type: 'button', 'class': 'dl-num', text: '0', 'aria-label': NAMES[p] + ': choose a digit', onclick: function () { if (!locked) pad.hidden = !pad.hidden; } });
@@ -290,10 +290,16 @@
       nodes[p] = num;
       root.appendChild(el('div', { 'class': 'dl-col' }, [el('span', { 'class': 'dl-lab', text: NAMES[p] }, cfg.ar && !cfg.labels ? [el('span', { 'class': 'bt-ar', lang: 'ar', dir: 'rtl', text: AR[p] })] : null), up, num, dn, pad]));
     });
+    // signed: a sign wheel in front (+ or −) for answers that can be negative (Grade 7 integers and up)
+    var neg = false, signB = null;
+    if (cfg.signed) {
+      signB = el('button', { type: 'button', 'class': 'dl-num dl-sign', text: '+', 'aria-label': 'Sign: positive. Tap to change', onclick: function () { if (locked) return; neg = !neg; signB.textContent = neg ? '−' : '+'; signB.setAttribute('aria-label', 'Sign: ' + (neg ? 'negative' : 'positive') + '. Tap to change'); } });
+      root.insertBefore(el('div', { 'class': 'dl-col dl-signcol' }, [el('span', { 'class': 'dl-lab', text: 'Sign' }), signB]), root.firstChild);
+    }
     return {
       node: root,
-      get: function () { return places.reduce(function (s, p) { return s * 10 + v[p]; }, 0); },
-      set: function (n) { places.slice().reverse().forEach(function (p) { v[p] = n % 10; n = Math.floor(n / 10); nodes[p].textContent = v[p]; }); },
+      get: function () { var m = places.reduce(function (s, p) { return s * 10 + v[p]; }, 0); return neg && m ? -m : m; },
+      set: function (n) { neg = n < 0; if (signB) signB.textContent = neg ? '−' : '+'; n = Math.abs(n); places.slice().reverse().forEach(function (p) { v[p] = n % 10; n = Math.floor(n / 10); nodes[p].textContent = v[p]; }); },
       lock: function () { locked = true; root.classList.add('locked'); [].forEach.call(root.querySelectorAll('button'), function (b) { b.disabled = true; }); [].forEach.call(root.querySelectorAll('.dl-pad'), function (x) { x.hidden = true; }); }
     };
   };
