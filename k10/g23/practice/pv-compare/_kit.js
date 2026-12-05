@@ -62,9 +62,10 @@
     return t;
   }
   function cmpSteps(a, b) {
-    var p = firstDiff(a, b), A = dg(a), B = dg(b), hi = Math.max(a, b), lo = Math.min(a, b), H = dg(hi), L = dg(lo), out = ['Line up the places: ' + a + ' is ' + cnt(A.h, 'h') + ', ' + cnt(A.t, 't') + ', ' + cnt(A.o, 'o') + '. ' + b + ' is ' + cnt(B.h, 'h') + ', ' + cnt(B.t, 't') + ', ' + cnt(B.o, 'o') + '.'];
+    var p = firstDiff(a, b), hi = Math.max(a, b), lo = Math.min(a, b), H = dg(hi), L = dg(lo), out = ['Line up the places: hundreds, tens, ones.'];
     if (!p) return out.concat(['Every place is the same, so ' + a + ' = ' + b + '.']);
-    PLACES.slice(0, PLACES.indexOf(p)).forEach(function (x) { out.push('The ' + PN[x] + ' are the same (' + A[x] + '), so look at the next place.'); });
+    var same = PLACES.slice(0, PLACES.indexOf(p)).map(function (x) { return PN[x]; });
+    if (same.length) out.push('The ' + same.join(' and the ') + ' are the same, so look at the ' + PN[p] + '.');
     out.push('The ' + PN[p] + ' decide: ' + beat(H[p], L[p], p) + '. So ' + hi + ' > ' + lo + '.');
     return out;
   }
@@ -108,9 +109,9 @@
     } };
   }
   // q.model: 'shown' (level 1), 'reveal' (level 2), 'none' (levels 3 and 4); the worked answer always shows the model
-  function setFig(q, main, model, label, replace) {
+  function setFig(q, main, model, label, replace, ex) {
     q.fig = q.model === 'shown' ? html((replace ? '' : main || '') + model) : q.model === 'reveal' ? reveal(main, model, label, replace) : main ? html(main) : null;
-    q.explain.fig = html((replace ? '' : main || '') + model);
+    q.explain.fig = html(ex != null ? ex : (replace ? '' : main || '') + model);
   }
   function pic(B, label, num) {
     var flats = new Array(B.h + 1).join('<i class="bt-hun"></i>'), rods = new Array(B.t + 1).join('<i class="bt-ten">' + new Array(11).join('<b></b>') + '</i>');
@@ -295,7 +296,7 @@
     if (kind === 'place-which') {
       q.choices = ['Hundreds', 'Tens', 'Ones']; q.ans = ai;
       q.text = 'Compare ' + a + ' and ' + b + '. Which place decides which number is greater?'; q.say = sp(q.text);
-      setFig(q, q.model === 'none' ? cards([a, b]) : '', cols([a, b]), 'Show the chart', false);
+      setFig(q, q.model === 'none' ? cards([a, b]) : '', cols([a, b]), 'Show the chart', false, cols([a, b]));
       return finish(q, function (i) {
         if (i < ai) return 'same-place';
         return L[PLACES[i]] > H[PLACES[i]] ? 'biggest-digit' : 'skip-place';
@@ -368,7 +369,7 @@
     var less = kind === 'greater-less';
     q.choices = [String(a), String(b), 'They are equal']; q.ans = a === b ? 2 : less ? (a < b ? 0 : 1) : cmpIdx(a, b);
     q.text = less ? 'Which is less?' : 'Which is greater?'; q.say = (less ? 'Which is less: ' : 'Which is greater: ') + words(a) + ' or ' + words(b) + '?';
-    setFig(q, q.model === 'none' ? cards([a, b]) : '', cols([a, b]), 'Show the chart', false);
+    setFig(q, q.model === 'none' ? cards([a, b]) : '', cols([a, b]), 'Show the chart', false, cols([a, b]));
     return finish(q, function (i) {
       if (i === 2) return 'not-same';
       return whyWrong(lo, hi);
@@ -434,7 +435,7 @@
     }
     q.choices = SIGNS.slice(); q.ans = cmpIdx(a, b);
     q.text = 'Which sign goes in the box?' + (kind === 'sign-blocks' ? ' A is ' + a + ' and B is ' + b + '.' : ''); q.say = (kind === 'sign-blocks' ? 'A is ' + words(a) + ' and B is ' + words(b) + '. ' : '') + 'Which sign goes between ' + words(a) + ' and ' + words(b) + '?';
-    if (kind === 'sign-blocks') { q.fig = html(pair(dg(a), dg(b), true) + box(a, b) + note('The open side faces the greater number.')); q.explain.fig = q.fig; }
+    if (kind === 'sign-blocks') { q.fig = html(pair(dg(a), dg(b), true) + box(a, b) + note('The open side faces the greater number.')); q.explain.fig = html(cols([a, b])); }
     else setFig(q, box(a, b), cols([a, b]), 'Show the chart', false);
     return finish(q, function (i) { return i === 2 || a === b ? 'slip' : 'symbol'; }, tips);
   }
@@ -557,7 +558,7 @@
     if (S) { q.story = S.k; q.text = S.text(nums) + ' Which shows them from fewest to most?'; q.say = sp(q.text); }
     else { q.text = 'Which shows these numbers from ' + (desc ? 'greatest to least?' : 'least to greatest?'); q.say = q.text + ' The numbers are ' + nums.map(words).join(', ') + '.'; }
     q.explain = { steps: ['Line up the places and compare the hundreds first.', 'Least: ' + up[0] + '. Then ' + up[1] + '. Greatest: ' + up[2] + '.', (desc ? 'From greatest to least: ' : 'From least to greatest: ') + right + '.'] };
-    setFig(q, q.model === 'none' && !S ? cards(nums) : S ? '' : '', cols(nums), 'Show the chart', false);
+    setFig(q, q.model === 'none' && !S ? cards(nums) : '', cols(nums), 'Show the chart', false, cols(nums));
     if (S) q.fig = null;
     var lo = up[0];
     return finish(q, function (i) { return tags[ch[i]] || 'slip'; }, {

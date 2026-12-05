@@ -44,7 +44,7 @@
   // a jump strip: boxes with hops between; o: { jumps (labels), hl (colour the changing digit), fill (index shown as the answer) }
   function stripHtml(seq, step, o) {
     o = o || {}; var n = seq.length, ph = narrow(), W = ph ? Math.min(window.innerWidth - 56, 360) : 600;
-    var wide = Math.abs(step) === 100, gap = ph ? (wide ? 34 : 26) : (wide ? 46 : 36), bw = Math.max(50, Math.min(86, Math.floor((W - (n - 1) * gap) / n) - 4)), fs = bw < 62 ? 21 : bw < 74 ? 25 : 30;
+    var wide = Math.abs(step) === 100, gap = ph ? (wide ? 34 : n > 4 ? 22 : 26) : (wide ? 46 : 36), bw = Math.max(40, Math.min(86, Math.floor((W - 16 - (n - 1) * gap) / n))), fs = bw < 50 ? 17 : bw < 62 ? 21 : bw < 74 ? 25 : 30;
     var col = step < 0 ? '#B3261E' : '#1F7A45';
     var box = 'display:inline-flex;align-items:center;justify-content:center;width:' + bw + 'px;height:' + (ph ? 50 : 60) + 'px;border:3px solid var(--nav);border-radius:12px;background:#fff;font-weight:900;font-size:' + fs + 'px;line-height:1;box-sizing:border-box';
     var out = '<div role="img" aria-label="Counting ' + (step < 0 ? 'back' : 'on') + ' by ' + jname(step) + ': ' + list(seq) + '" style="display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;padding:8px 4px;background:var(--paper);border:2px solid var(--line);border-radius:16px">';
@@ -286,8 +286,8 @@
   /* ================= jumps: n jumps of a size, and the same count as one addition ================= */
   function jumpsNums(lv, R, form) {
     for (var g = 0; g < 200; g++) {
-      var s = lv <= 2 ? (lv === 1 ? 10 : pick([10, 10, 100], R)) : lv === 3 ? pick([10, 100], R) : pick([5, 10, 100], R), n = ri(2, lv === 1 ? 4 : 5, R), a;
-      if (form === 'many') n = ri(2, 9, R);
+      var s = lv <= 2 ? (lv === 1 ? 10 : pick([10, 10, 100], R)) : lv === 3 ? pick([10, 100], R) : pick([5, 10, 100], R), n = ri(2, 4, R), a;
+      if (form === 'many') n = ri(3, 7, R);
       a = lv === 1 ? ri(1, 9, R) * 10 + ri(0, 9, R) + (R() < 0.5 ? 100 * ri(1, 4, R) : 0) : ri(0, 8, R) * 100 + (s === 5 ? ri(0, 19, R) * 5 : ri(1, 99, R));
       var b = n * s, end = a + b;
       if (end > 999 || a < 10) continue;
@@ -323,7 +323,7 @@
       det = function (v) { if (v === b || v * s === b * 10 || v * s * 10 === b) return 'jump-size'; if (Math.abs(v - n) === 1) return 'count-jumps'; return 'count-error'; };
       tips['count-jumps'] = 'Count the jumps again: ' + seq.join(', ') + '. That is ' + n + ' jumps.';
       tips['count-error'] = 'Count on in jumps of ' + s + ' from ' + a + ' and count your jumps until you reach ' + end + '.';
-      q.explain = { steps: ['Count on in jumps of ' + s + ': ' + seq.slice(1).join(', ') + '.', 'That is ' + n + ' jumps.', n + ' jumps of ' + s + ' = ' + b + ', and ' + a + ' + ' + b + ' = ' + end + '.'], fig: { node: model(full) } };
+      q.explain = { steps: ['Count on in jumps of ' + s + ': ' + seq.slice(1).join(', ') + '.', 'That is ' + n + ' jumps.', n + ' jumps of ' + s + ' = ' + b + ', and ' + a + ' + ' + b + ' = ' + end + '.'] };
     }
     return finish(q, det, tips);
   }
@@ -485,7 +485,7 @@
     B.title = 'Find the missing number'; return B;
   }
   function jumpsBoard(q, R) {
-    var x; for (var g = 0; g < 200; g++) { x = jumpsNums(q.lv, R, q.form); if ((x.a !== q.a || x.n !== q.n) && x.n <= 5) break; }
+    var x; for (var g = 0; g < 200; g++) { x = jumpsNums(q.lv, R, q.form); if ((x.a !== q.a || x.n !== q.n) && x.n <= 4) break; }
     var seq = [x.a]; for (var i = 1; i <= x.n; i++) seq.push(x.a + i * x.s);
     var shown = seq.map(function (v, i) { return i === 0 ? v : null; }), Y = 140, steps = [];
     steps.push({ say: q.form === 'many' ? 'How many jumps of ' + x.s + ' take us from ' + x.a + ' to ' + x.end + '?' : 'Start at ' + x.a + ' and make ' + x.n + ' jumps of ' + x.s + '.', ink: [T(300, 44, q.form === 'many' ? x.a + ' to ' + x.end + ' in jumps of ' + x.s : 'Start at ' + x.a + ', ' + x.n + ' jumps of ' + x.s, 'lab')].concat(boxes(shown, Y)) });
