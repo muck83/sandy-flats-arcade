@@ -71,3 +71,7 @@
 .hwtiny{font-size:13px;color:var(--muted)}
 .hwkey{display:inline-block;padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);font:600 13px var(--mono)}
 @media (max-width:560px){.hwhero{grid-template-columns:1fr}.hwmeter{justify-content:flex-start}.hwq{font-size:17px}}
+
+/* anti-guessing lock after a wrong try */
+.hwcool{pointer-events:none;opacity:.55;transition:opacity .2s}
+.hwcoolt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px;font-weight:700;white-space:nowrap}
