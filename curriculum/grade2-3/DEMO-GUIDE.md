@@ -87,3 +87,7 @@ Endless practice on one skill, with a score from 0 to 100. Students find it on t
 - **Teacher panel:** score, best, questions, whiteboard views, accuracy, time and each student's most frequent slip. A practice score never changes the understanding matrix.
 - **Checked:** `node g23/tools/validate-practice.js` makes 48,000 questions and re-derives every answer, level and tip.
 - Mechanics only: no IXL questions, wording, look or names are used.
+
+## Grades 4–10 and all of Practice to 100
+
+There is now one flagship lesson per grade from 2 to 10. Every Grade 2–3 practice module is complete: two-digit subtraction, two-digit addition, place value and subtracting within 1,000. In total there are 117 practice skills, each with a whiteboard worked example. Class codes `DEMO4` to `DEMO10` sign in to each grade. See `curriculum/k10/README.md` for the full list, the new manipulatives and what is not done yet.

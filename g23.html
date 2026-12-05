@@ -63,6 +63,7 @@
   if (!S.seeded()) S.seed();
   var built = window.G23_BUILT || [], byId = {}; built.forEach(function (b) { byId[b.id] = b; });
   var me = S.me();
+  if (me && +((S.cls(me.cls) || {}).grade) >= 6) document.body.classList.add('g23-older'); // Grade 6 and up: calmer look
   if (!me && !q.get('guest')) return signIn();
   if (m) return run(m);
   loadAll(landing);
@@ -77,7 +78,7 @@
     var go = el('button', { type: 'button', 'class': 'g23-go', text: 'Find my class ➜' }), msg = el('p', { 'class': 'g23-fb no', 'aria-live': 'polite' });
     card.appendChild(el('div', { 'class': 'g23-big', text: '👋' })); card.appendChild(el('h1', { text: 'Hello! Let\'s find your class.' }));
     card.appendChild(el('div', { 'class': 'g23-coderow' }, [code, go])); card.appendChild(msg);
-    card.appendChild(el('p', { 'class': 'g23-demo', html: 'Demo class codes: <b>DEMO2</b> (Grade 2) or <b>DEMO3</b> (Grade 3) (invented students; nothing leaves this device)' }));
+    card.appendChild(el('p', { 'class': 'g23-demo', html: 'Demo class codes: <b>DEMO2</b> to <b>DEMO10</b>, one for each grade from 2 to 10 (invented students; nothing leaves this device)' }));
     app.appendChild(card); code.focus();
     function find() { var c = S.cls(code.value); if (!c) { msg.textContent = 'I can\'t find that class. Check the code with your teacher.'; return; } pickYou(c); }
     go.onclick = find; code.onkeydown = function (e) { if (e.key === 'Enter') find(); };
@@ -102,7 +103,7 @@
   function landing() {
     app.innerHTML = '';
     var asg = S.forStudent(me.sid), wrap = el('div', { 'class': 'g23-land' });
-    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: me.pic + ' Hi ' + me.name + '! Ready to explore?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
+    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: +((S.cls(me.cls) || {}).grade) >= 6 ? 'Hi ' + me.name : me.pic + ' Hi ' + me.name + '! Ready to explore?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
     if (asg.length) {
       asg.forEach(function (a, i) {
         var b = byId[a.module] || { title: a.module, icon: '🧮' }, st = status(me.sid, a.module, a.id);
