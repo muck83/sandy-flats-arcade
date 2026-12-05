@@ -388,7 +388,7 @@
       make: function (lv, R) { var k = pick(kinds(lv), R), p = subPair(k, lv, R); return numQ(name, lv, 'sub-' + k, p.a, '-', p.b, R, lv === 4); },
       board: function (q, R) {
         var k = subKind(q.a, q.b), p = otherPair(function () { return subPair(k, Math.min(q.lv, 2), R); }, q), crit = null, A = D(p.a), B = D(p.b);
-        if (name === 'breakten') crit = { txt: 'not ' + smallerFromLarger(p.a, p.b) + ': ' + A.o + ' − ' + B.o + ' is not ' + B.o + ' − ' + A.o, say: 'Not ' + words(smallerFromLarger(p.a, p.b)) + '. We cannot take ' + B.o + ' from ' + A.o + ' by swapping them.' };
+        if (name === 'breakten') crit = { txt: 'not ' + smallerFromLarger(p.a, p.b) + ': the ones were swapped', say: 'Not ' + words(smallerFromLarger(p.a, p.b)) + '. That answer takes ' + A.o + ' from ' + B.o + ' instead of breaking a ten.' };
         return { title: titleTxt, steps: subSketch(p.a, p.b, crit) };
       },
       audit: function (q) {
@@ -541,7 +541,7 @@
       var isAdd = R() < 0.5, nm = two(R), pp, x, y, rightV, wrongV, wtag;
       if (isAdd) { pp = addPair(pick(['ones', 'both', 'tens'], R), 2, R); x = pp.a; y = pp.b; rightV = x + y; var tr2 = trades(x, y); if (tr2.ones && R() < 0.5 && rightV + 90 <= 999) { wrongV = rightV + 90; wtag = 'wrong-place'; } else { wrongV = tr2.ones && tr2.tens ? rightV - 110 : tr2.ones ? rightV - 10 : rightV - 100; wtag = 'forgot-regroup'; } }
       else { pp = subPair(pick(['ten', 'hun', 'both', 'zerotens'], R), 2, R); x = pp.a; y = pp.b; rightV = x - y; wrongV = smallerFromLarger(x, y); wtag = hasZero(x) ? 'across-zero' : 'smaller-from-larger'; }
-      var neither = R() < 0.2, firstRight = R() < 0.5, other = neither ? rightV + (rightV + 10 <= 999 ? 10 : -10) : rightV;
+      var neither = R() < 0.2, firstRight = R() < 0.5, other = neither ? [rightV + 10, rightV - 10, rightV + 100, rightV - 100].filter(function (v) { return v !== wrongV && v >= 0 && v <= 999; })[0] : rightV;
       var says = firstRight ? [other, wrongV] : [wrongV, other], sym = isAdd ? ' + ' : ' − ';
       q = { fam: 'explain', kind: 'explain-who', form: 'who', lv: lv, a: x, b: y, op: isAdd ? '+' : '-', says: says, neither: neither, key: 'exp-who-' + x + sym.trim() + y };
       q.text = nm[0] + ' says ' + x + sym + y + ' = ' + says[0] + '. ' + nm[1] + ' says ' + says[1] + '. Who is right?'; q.say = q.text.replace(/−/g, ' minus ').replace(/\+/g, ' plus ');
@@ -567,7 +567,7 @@
       }
       if (q.form === 'breakwhat' || (q.form === 'who' && q.op === '-')) {
         var k = q.form === 'who' ? subKind(q.a, q.b) : q.zero ? 'zerotens' : subKind(q.a, q.b), p = otherPair(function () { return subPair(k, 2, R); }, q), w = smallerFromLarger(p.a, p.b);
-        return { title: q.form === 'who' ? 'Who is right?' : 'What do we break?', steps: subSketch(p.a, p.b, { txt: 'not ' + w + ': we cannot swap the digits', say: 'Not ' + words(w) + '. Swapping the digits gives a different question.' }) };
+        return { title: q.form === 'who' ? 'Who is right?' : 'What do we break?', steps: subSketch(p.a, p.b, { txt: 'not ' + w + ': the digits were swapped', say: 'Not ' + words(w) + '. That answer swaps the digits instead of breaking.' }) };
       }
       var kind = q.form === 'who' ? (trades(q.a, q.b).tens && trades(q.a, q.b).ones ? 'both' : trades(q.a, q.b).ones ? 'ones' : 'tens') : 'both', pa = otherPair(function () { return addPair(kind, 2, R); }, q), tr = trades(pa.a, pa.b);
       var crit = tr.ones && pa.a + pa.b + 90 <= 999 ? { txt: 'not ' + (pa.a + pa.b + 90) + ': the new ten joins the tens', say: 'Not ' + words(pa.a + pa.b + 90) + ': 10 ones make a ten, not a hundred.' } : null;
@@ -582,7 +582,7 @@
       else if (q.form === 'breakwhat') { var A = D(q.a), B = D(q.b), need = A.o < B.o ? (A.t === 0 ? 'A hundred' : 'A ten') : A.t < B.t ? 'A hundred' : null; if (!need || c !== need) return 'breakwhat key'; }
       else if (q.form === 'sameas') { var m = c.match(/\d+/g).map(Number); if (m[0] * 100 + m[1] * 10 + m[2] !== q.n) return 'sameas key'; if (q.choices.filter(function (x) { var y = x.match(/\d+/g).map(Number); return y[0] * 100 + y[1] * 10 + y[2] === q.n; }).length !== 1) return 'two choices make ' + q.n; }
       else if (q.form === 'needtrade') { var s = q.a + q.b, po = (q.a % 10) + (q.b % 10) >= 10, pt = (Math.floor(q.a / 10) % 10) + (Math.floor(q.b / 10) % 10) + (po ? 1 : 0) >= 10; if (c !== NEED[(po ? 1 : 0) + (pt ? 2 : 0)] || s > 999) return 'needtrade key'; }
-      else if (q.form === 'who') { var r = q.op === '+' ? q.a + q.b : q.a - q.b, hits = q.says.filter(function (v) { return v === r; }).length; if (hits > 1 || (q.neither ? c !== 'Neither' || hits : hits !== 1 || c === 'Neither')) return 'who key'; }
+      else if (q.form === 'who') { var r = q.op === '+' ? q.a + q.b : q.a - q.b, hits = q.says.filter(function (v) { return v === r; }).length; if (q.says[0] === q.says[1]) return 'both say the same'; if (hits > 1 || (q.neither ? c !== 'Neither' || hits : hits !== 1 || c === 'Neither')) return 'who key'; }
       return figAudit(q);
     }
   };
@@ -648,7 +648,7 @@
       var opTip = op === '+' ? (kind === 'start' ? 'We want the amount at the start, before some went. Put back what went: add ' + b + ' + ' + c + '.' : 'The story puts two amounts together, so add.')
         : kind === 'compare' ? 'To find how many more (or fewer), find the difference: subtract the smaller number from the larger.' : kind === 'more' ? 'We know the goal and how many so far. The part still needed is the difference: subtract.' : 'Some go away, so the amount gets smaller: subtract.';
       var tips = tipsFor(x, y, op, opTip), arith = op === '+' ? addSteps(x, y) : subSteps(x, y);
-      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Two amounts go together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'We know the start and what is left: subtract to find how many went.' : 'We take some away from the whole: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: shown(model) };
+      q.explain = { steps: [op === '+' ? (kind === 'start' ? 'Put back the ' + b + ' that went: add.' : 'Two amounts go together: add.') : kind === 'compare' ? 'Find the difference: subtract.' : kind === 'change' ? 'We know the start and what is left: subtract to find how many went.' : kind === 'more' ? 'We know the goal and how many so far: subtract to find the part still needed.' : 'We take some away from the whole: subtract.'].concat(arith.slice(0, -1), [x + (op === '+' ? ' + ' : ' − ') + y + ' = ' + ans + '.']), fig: shown(model) };
       var det = op === '+' ? detectAdd(x, y) : detectSub(x, y);
       return finish(q, function (v) { if (v === (op === '+' ? Math.abs(x - y) : x + y)) return 'op-confusion'; var t = det(v); return t === 'op-confusion' ? 'count-error' : t; }, tips);
     },
