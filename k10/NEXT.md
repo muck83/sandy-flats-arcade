@@ -62,6 +62,13 @@ Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;
 - a full `check-all.sh walk` before each pull request.
 
+## Small fixes noted by helpers (lead's files)
+- `G23Fig.jug`: the top label ("10 L") is clipped by `.jug-body{overflow:hidden}` in `g23.css`. mass-volume practice works around it inline; check the lesson's jug before changing the CSS.
+- `G23Fig.scale` has no unit option (it always says kilograms); mass-volume swaps the caption for grams.
+- Whiteboard text is small on phones (worst in "Who is right?" boards).
+- `G23Fig.fline` draws its own cream panel, which looks like a double frame inside practice figures.
+- The `slip` tag (an answer one or ten away) is used by many practice kits but is not in the lessons' misconception lists.
+
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?
 - Strand-by-strand or grade-by-grade build order (strand-by-strand recommended)?
