@@ -3,7 +3,7 @@
    Skills are listed in G23_PRACTICE (g23/catalog.js: id, module, file, title, order) and register from
    g23/practice/<module>/<file>.js with G23Practice.register({ id, make(score, rand, recent) -> question, board(q, rand) }),
    after the module's shared kit (g23/practice/<module>/_kit.js).
-   A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index), fig?, check(v),
+   A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index; choicesHtml? for rich choices such as stacked fractions, with choices kept as their spoken/aria text), fig?, check(v),
    detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to }, fig?: like q.fig, shown after a miss }, tools, signed? (a sign wheel for negative
    answers), op? ('+' gives addition blocks: both numbers, ready to trade), blocks? (a G23BT config of its own), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
    starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
@@ -137,7 +137,7 @@
       var d, picked = null, done = false, chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }), fb = el('div', { 'class': 'g23-fb', role: 'status' });
       if (cur.input === 'choice') {
         var ch = el('div', { 'class': 'g23-choices pr-choices' + (cur.choices.some(function (c) { return String(c).length > 14; }) ? ' long' : ''), role: 'group', 'aria-label': 'Choices' });
-        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: String(c), onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
+        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : String(c), html: cur.choicesHtml ? cur.choicesHtml[i] : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
         d = { node: ch, get: function () { return picked; }, lock: function () { done = true; btns.forEach(function (b) { b.disabled = true; }); } };
         chk.disabled = true;
       } else d = G23Dial({ places: cur.places || ['t', 'o'], signed: !!cur.signed, labels: cur.dialLabels });
