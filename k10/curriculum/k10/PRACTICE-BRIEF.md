@@ -43,6 +43,8 @@ Use this when a lesson module already exists and needs its practice skills and w
   
   Do this at 1366x768 and 390x844. There should be no page errors and no vertical scroll (`document.documentElement.scrollHeight - innerHeight <= 0`). Read the screenshots: drawings clear and inside the board, and the answer never given away.
 
+- **Smoke test:** before reporting, run `node g23/tools/serve.js <port> node g23/tools/smoke-practice.js <module> <sid>`. It must print SMOKE OK (every skill at three levels and both sizes, with a miss and the whiteboard).
+
 ## Report
 - Each skill: its levels, tags and whiteboard idea.
 - The validator output line and the browser results.
