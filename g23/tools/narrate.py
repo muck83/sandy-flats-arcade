@@ -110,7 +110,7 @@ def main():
         for l in lines: print(fnv(l), l)
         return
     out = os.path.join(ROOT, 'audio', mod); os.makedirs(out, exist_ok=True)
-    want = {fnv(l): l for l in lines}
+    want = {fnv(l): l for l in lines if l.replace("~", "").strip(" ,")}
     eleven = '--eleven' in sys.argv or VOICE.get('engine') != 'kokoro'
     speak = voice if eleven else voice_kokoro
     made = chars = 0
