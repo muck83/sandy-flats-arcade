@@ -24,14 +24,14 @@ The figures are counts only; no student names are in this file.
 
 ## Still to do
 
-- **The other 11 extension skills** in the map below. The 8 built so far are all algebra (OA). The rest spread into Geometry, Statistics and Numbers, so a student who finishes the map still gets a different area most days.
-- **Re-run the simulation** once the Winter placement file is ready. The simulation needs the placement file, and that stays off the repo because it holds student names. Rough estimate until then: a student who finishes the map gets about 3 more weeks from the 8 built extension skills at 3 a week, and about 6 more weeks from all 19. Even with all 19, the earliest finisher (week 11) would run out around week 17 to 18 and keep going with stretch problems after that. Winter MAP will move some of these students anyway.
+- **The other 7 extension skills** in the map below. 12 of 19 are built: the 8 algebra (OA) skills, plus residuals (SP), operations with radicals (NS), the equation of a circle (G) and missing angles with inverse trig (G). So a student who finishes the map already gets a different area most days.
+- **Re-run the simulation** once the Winter placement file is ready. The simulation needs the placement file, and that stays off the repo because it holds student names. Rough estimate until then: a student who finishes the map gets about 4 more weeks from the 12 built extension skills at 3 a week, and about 6 more weeks from all 19. Even with all 19, the earliest finisher (week 11) would run out around week 17 to 18 and keep going with stretch problems after that. Winter MAP will move some of these students anyway.
 - **Winter MAP (January):** see "January: Winter MAP steps".
 - **Test-out (optional):** add it only if Winter MAP shows students whose Fall MAP undersold them are moving too slowly.
 
 ## Algebra 1 extension map
 
-Past the top of the MAP map (RIT 261). The bands only put the skills in order: they are estimates, not MAP bands. That is why `skills/catalog.js` lists them under `ext`, and why the growth view (estimated RIT) leaves them out: mastering an extension skill never raises a student's estimated RIT. When a student picks a skill, extension skills are labelled "Algebra 1: past the top of the MAP map". All 8 built skills use the shared graph helper `skills/x-plot.js`.
+Past the top of the MAP map (RIT 261). The bands only put the skills in order: they are estimates, not MAP bands. That is why `skills/catalog.js` lists them under `ext`, and why the growth view (estimated RIT) leaves them out: mastering an extension skill never raises a student's estimated RIT. When a student picks a skill, extension skills are labelled "Algebra 1: past the top of the MAP map". All 12 built skills use the shared helper `skills/x-plot.js`. The inverse-trig skill prints a short trig table with each problem, so no calculator is needed.
 
 | Skill | Area | Band | Builds on | Status |
 |---|---|---|---|---|
@@ -43,11 +43,11 @@ Past the top of the MAP map (RIT 261). The bands only put the skills in order: t
 | Piecewise functions (`oa-piecewise`) | OA | 264 | oa-fn-notation, oa-key-features | Built |
 | Inverse functions (`oa-inverse-fn`) | OA | 265 | oa-fn-notation, oa-rearrange | Built |
 | Complete the square (`oa-complete-square`) | OA | 266 | oa-quad-graph | Built |
-| Residuals and how good a line of fit is (`sp-residuals`) | SP | 262 | sp-line-of-fit | To build |
-| Operations with radicals (`ns-radical-ops`) | NS | 262 | ns-radicals | To build |
+| Residuals and how good a line of fit is (`sp-residuals`) | SP | 262 | sp-line-of-fit | Built |
+| Operations with radicals (`ns-radical-ops`) | NS | 262 | ns-radicals | Built |
 | Domain and range (`oa-domain-range`) | OA | 264 | oa-key-features, oa-piecewise | To build |
-| Equation of a circle (`g-circle-eq`) | G | 265 | g-distance, oa-complete-square | To build |
-| Missing angles with inverse trig (`g-trig-angles`) | G | 265 | g-trig | To build |
+| Equation of a circle (`g-circle-eq`) | G | 265 | g-distance, oa-complete-square | Built |
+| Missing angles with inverse trig (`g-trig-angles`) | G | 265 | g-trig | Built |
 | Quadratic models: height and area (`oa-quad-model`) | OA | 266 | oa-quad-graph | To build |
 | Exponential equations with the same base (`oa-exp-eq`) | OA | 266 | oa-exp-fn | To build |
 | The normal distribution and the 68–95–99.7 rule (`sp-normal`) | SP | 266 | sp-shape-spread | To build |
