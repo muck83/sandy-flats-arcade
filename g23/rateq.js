@@ -190,7 +190,7 @@
         for (var q = 1; q <= Math.abs(A) && roots.length < 2; q++) for (var n = -60 * q; n <= 60 * q && roots.length < 2; n++) { var f = F(n, q); if (pvalF(P, f).n === 0 && !roots.some(function (r) { return feq(r, f); })) roots.push(f); }
         if (roots.length === 1) { var other = fsub(F(-P[1], A), roots[0]); if (!feq(other, roots[0])) roots.push(other); }
         if (!roots.length) { lines.push({ eq: 'no real ' + v, why: 'the quadratic has no real roots' }); return { lines: lines, cands: [], kind: 'none' }; }
-        roots.sort(function (r, s) { return s.n / s.d - r.n / r.d; });
+        roots.sort(function (r, s) { return (r.n === 0 ? -1e9 : -r.n / r.d) - (s.n === 0 ? -1e9 : -s.n / s.d); });
         var ints = roots.every(function (r) { return r.d === 1; });
         if (ints) lines.push({ eq: (A !== 1 ? sx(A) : '') + (roots.length === 1 ? fmtFactor(roots[0].n, v) + '²' : fmtFactor(roots[0].n, v) + fmtFactor(roots[1].n, v)) + ' = 0', why: 'factor' });
         lines.push({ eq: roots.map(function (r) { return v + ' = ' + fstr(r); }).join(' or '), why: roots.length === 1 ? 'the repeated factor must be 0' : ints ? 'zero product: one of the factors must be 0' : 'solve the quadratic' });

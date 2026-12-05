@@ -159,7 +159,7 @@
         for (var q = 1; q <= Math.abs(A) && roots.length < 2; q++) for (var n = -60 * q; n <= 60 * q && roots.length < 2; n++) { var f = F(n, q); if (pvalF(P, f).n === 0 && !roots.some(function (r) { return feq(r, f); })) roots.push(f); }
         if (roots.length === 1) { var other = fsub(F(-P[1], A), roots[0]); if (!feq(other, roots[0])) roots.push(other); }
         if (!roots.length) { lines.push({ eq: 'no real ' + v, why: 'the quadratic has no real roots' }); return { lines: lines, cands: [], kind: 'none' }; }
-        roots.sort(function (r, s) { return s.n / s.d - r.n / r.d; });
+        roots.sort(function (r, s) { return (r.n === 0 ? -1e9 : -r.n / r.d) - (s.n === 0 ? -1e9 : -s.n / s.d); });
         var ints = roots.every(function (r) { return r.d === 1; });
         if (ints) lines.push({ eq: (A !== 1 ? sx(A) : '') + (roots.length === 1 ? fmtFactor(roots[0].n, v) + '²' : fmtFactor(roots[0].n, v) + fmtFactor(roots[1].n, v)) + ' = 0', why: 'factor' });
         lines.push({ eq: roots.map(function (r) { return v + ' = ' + fstr(r); }).join(' or '), why: roots.length === 1 ? 'the repeated factor must be 0' : ints ? 'zero product: one of the factors must be 0' : 'solve the quadratic' });
@@ -263,7 +263,7 @@
   /* ---------- tags and tips (the lesson's tags, plus two practice-only ones) ---------- */
   var TIP = {
     'extraneous-kept': 'That value is an excluded value: it makes a denominator 0, so the original equation has no value there. Reject it.',
-    'valid-rejected': 'Only excluded values are rejected. A negative candidate that is not excluded, and makes both sides equal, is a solution.',
+    'valid-rejected': 'Only excluded values are rejected. A candidate that is not excluded and makes both sides equal is a solution, even if it is negative or 0.',
     'lcd-partial': 'Multiply EVERY term by the LCD, the whole-number terms too. Otherwise the two sides are no longer equal.',
     'cross-multiply-misuse': 'Cross-multiplying is multiplying both sides by both denominators. It only works when each side is one single fraction; otherwise multiply every term by the LCD.',
     'work-times-add': 'Add the rates, not the times: each hour A does 1/a of the job and B does 1/b. Together they must be faster than the faster one alone.',
@@ -285,7 +285,7 @@
     st.keys.forEach(function (k, i) { if (st.valid.indexOf(st.candidates[i]) < 0) return; var y = RQ.valueF(E.L, knum(k)); if (isFinite(y)) ys.push(y); });
     return [Math.floor(Math.min.apply(null, xs)) - 3, Math.ceil(Math.max.apply(null, xs)) + 3, Math.floor(Math.min.apply(null, ys)) - 5, Math.ceil(Math.max.apply(null, ys)) + 5];
   }
-  function figGraph(eq, v, extra) { return { node: function () { var w = window4(eq, v), c = { eq: eq, v: v, lo: w[0], hi: w[1], ylo: w[2], yhi: w[3], mark: 'none', labels: 'none' }; for (var k in extra || {}) c[k] = extra[k]; return htmlNode(G23Fig.rqgraph(c)); } }; }
+  function figGraph(eq, v, extra) { return { graph: true, node: function () { var w = window4(eq, v), c = { eq: eq, v: v, lo: w[0], hi: w[1], ylo: w[2], yhi: w[3], mark: 'none', labels: 'none' }; for (var k in extra || {}) c[k] = extra[k]; return htmlNode(G23Fig.rqgraph(c)); } }; }
   function banHtml(eq, v) { var st = solved(eq, v); return '<div class="rq-ban rq-banon"><span class="rq-banlab">Excluded</span><span class="rq-banval">' + (st.excluded.length ? st.excludedText : 'none') + '</span></div>'; }
   function figBanner(eq, v) { return { node: function () { return htmlNode('<div class="rq-figeq">' + banHtml(eq, v) + RQ.eqHtml(RQ.parseEq(eq, v)) + '</div>'); } }; }
   function figBars(a, b, names, unit, job, at) { return { node: function () { return htmlNode(G23Fig.ratebar({ workers: [{ name: names[0], t: a }, { name: names[1], t: b }], unit: unit, job: job, at: at })); } }; }
@@ -631,7 +631,7 @@
       var right = sth.valid.length ? 'One: x = ' + sth.valid[0] : 'None: the meeting point is a hole';
       var others = sth.valid.length ? ['None: the meeting point is a hole', 'One: x = ' + mm] : ['One: x = ' + k, 'One: x = ' + mm];
       choiceQ(qh, [right].concat(others), ['', sth.valid.length ? 'valid-rejected' : 'extraneous-kept', 'intersection-y'], R);
-      qh.fig = K.figGraph(eqh, 'x'); qh.explain = { steps: K.stepsOf(eqh).concat(['On the graph the left side is the line y = x + ' + k + ' with a hole at x = ' + k + '.']) };
+      qh.fig = K.figGraph(eqh, 'x'); qh.explain = { steps: ['The left side is (x − ' + k + ')(x + ' + k + ')/(x − ' + k + '): the line y = x + ' + k + ' with a hole at x = ' + k + ' (excluded).', 'It meets y = ' + mm + ' where x + ' + k + ' = ' + mm + ', so at x = ' + (mm - k) + '.', sth.valid.length ? 'x = ' + (mm - k) + ' is not excluded: one solution.' : 'But x = ' + k + ' is the hole: no solution.'] };
       return qh;
     }
     for (var g = 0; g < 60; g++) {
@@ -673,7 +673,7 @@
     q.a = a; q.b = b; q.t = t;
     if (L === 1) q.fig = K.figBars(a, b, [j[0], j[1]], u, j[3], 1); else if (L === 2) q.fig = K.figCard([[j[0], a + ' ' + u + ' alone'], [j[1], b + ' ' + u + ' alone'], ['Together', '? ' + u]]);
     var lc = RQ.lcm(RQ.lcm(a, b), 1);
-    q.explain = { steps: ['Each ' + (u === 'h' ? 'hour' : 'minute') + ': ' + j[0] + ' does 1/' + a + ' of the ' + j[3] + ', ' + j[1] + ' does 1/' + b + '.', 'Rates add: 1/' + a + ' + 1/' + b + ' = 1/t.', 'Multiply every term by the LCD, ' + lc + 't: ' + lc / a + 't + ' + lc / b + 't = ' + lc + '.', (lc / a + lc / b) + 't = ' + lc + ', so t = ' + t + '.', 'Reasonable: ' + t + ' is less than ' + Math.min(a, b) + ', the faster one alone.'] };
+    q.explain = { steps: ['Each ' + (u === 'h' ? 'hour' : 'minute') + ': ' + j[0] + ' does 1/' + a + ' of the ' + j[3] + ', ' + j[1] + ' does 1/' + b + '.', 'Rates add: 1/' + a + ' + 1/' + b + ' = 1/t.', 'Multiply every term by the LCD, ' + lc + 't: ' + (lc / a === 1 ? '' : lc / a) + 't + ' + (lc / b === 1 ? '' : lc / b) + 't = ' + lc + '.', (lc / a + lc / b) + 't = ' + lc + ', so t = ' + t + '.', 'Reasonable: ' + t + ' is less than ' + Math.min(a, b) + ', the faster one alone.'] };
     return q;
   };
   B.work = function (q, R, cmp) {
@@ -783,7 +783,13 @@
 
   // make(score, R, recent) for one skill: a fresh question tagged with its skill
   K.gen = G; K.board = B; K.partialRoots = partialRoots;
-  K.maker = function (name) { return function (score, R, recent) { var q = K.fresh(function (R2) { return G[name](score, R2); }, R, recent); if (q) q.skill = name; return q; }; };
+  K.maker = function (name) { return function (score, R, recent) {
+    var q = K.fresh(function (R2) { return G[name](score, R2); }, R, recent); if (!q) return q; q.skill = name;
+    // a question about a graph: the legend names both sides, so the equation line is not repeated; on a phone the
+    // worked answer leaves the graph out so it fits the screen
+    if (q.fig && q.fig.graph) q.showEq = false;
+    if (q.fig && !q.explain.fig) { var gf = q.fig; q.explain.fig = { node: function () { return window.innerWidth < 700 ? document.createElement('div') : gf.node(); } }; }
+    return q; }; };
   K.boarder = function (name) { return function (q, R) { return B[name](q, R); }; };
   // audit: re-derive the answer from the question's own equation
   K.audit = function (q) {
