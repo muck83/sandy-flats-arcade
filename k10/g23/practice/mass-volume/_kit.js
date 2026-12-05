@@ -286,8 +286,8 @@
   var G_ITEMS = [['apple', '🍎'], ['bunch of grapes', '🍇'], ['loaf of bread', '🍞'], ['block of cheese', '🧀'], ['bag of carrots', '🥕']];
   var CONF = {
     scale1: [null, [{ max: 10, tick: 1, label: 2 }, { max: 10, tick: 1, label: 5 }], [{ max: 20, tick: 1, label: 5 }, { max: 10, tick: 1, label: 2 }], [{ max: 20, tick: 1, label: 5 }, { max: 20, tick: 1, label: 10 }], [{ max: 20, tick: 1, label: 10 }, { max: 30, tick: 1, label: 10 }]],
-    scale2: [null, [{ max: 20, tick: 2, label: 10 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }, { max: 100, tick: 10, label: 50 }, { max: 40, tick: 2, label: 10 }], [{ max: 50, tick: 5, label: 25 }, { max: 100, tick: 10, label: 50 }, { max: 1000, tick: 100, label: 500, g: true }, { max: 100, tick: 5, label: 50 }]],
-    jug: [null, [{ max: 5, tick: 1, label: 1 }, { max: 10, tick: 1, label: 2 }], [{ max: 10, tick: 1, label: 2 }, { max: 10, tick: 1, label: 5 }], [{ max: 10, tick: 1, label: 2 }, { max: 20, tick: 2, label: 10 }, { max: 10, tick: 1, label: 5 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }, { max: 20, tick: 2, label: 4 }]]
+    scale2: [null, [{ max: 20, tick: 2, label: 10 }, { max: 40, tick: 2, label: 10 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }, { max: 100, tick: 10, label: 50 }, { max: 40, tick: 2, label: 10 }], [{ max: 50, tick: 5, label: 25 }, { max: 100, tick: 10, label: 50 }, { max: 1000, tick: 100, label: 500, g: true }, { max: 100, tick: 5, label: 50 }]],
+    jug: [null, [{ max: 5, tick: 1, label: 1 }, { max: 10, tick: 1, label: 2 }, { max: 8, tick: 1, label: 2 }, { max: 10, tick: 1, label: 1 }], [{ max: 10, tick: 1, label: 2 }, { max: 10, tick: 1, label: 5 }, { max: 8, tick: 1, label: 2 }, { max: 12, tick: 1, label: 4 }], [{ max: 10, tick: 1, label: 2 }, { max: 20, tick: 2, label: 10 }, { max: 10, tick: 1, label: 5 }], [{ max: 20, tick: 2, label: 10 }, { max: 50, tick: 5, label: 10 }, { max: 20, tick: 2, label: 4 }]]
   };
   var JUG_CTX = ['water for a desert camping trip', 'lemonade for the class party', 'water for the school garden', 'water to fill the fish tank', 'juice for a picnic in Wadi Hanifa'];
   function unitW(c, jug) { return jug ? 'L' : c.g ? 'g' : 'kg'; }
@@ -301,7 +301,7 @@
     var jug = fam === 'jug', c = pick(CONF[fam][lv], R), u = unitW(c, jug), v, n = c.max / c.tick;
     for (var g = 0; g < 50; g++) { v = ri(1, n - 1, R) * c.tick; if (lv === 1 || v % c.label !== 0) break; }
     var it = jug ? null : pick(c.g ? G_ITEMS : c.max >= 100 ? HEAVY_ITEMS : KG_ITEMS, R);
-    var q = { fam: fam, lv: lv, claim: jug ? 'read-volume' : 'read-mass', model: modelFor(lv), kind: fam + '-read', c: c, v: v, ans: v, places: v >= 100 ? ['h', 't', 'o'] : ['t', 'o'], key: fam + '-' + v + '-' + c.max + c.tick + c.label + lv };
+    var q = { fam: fam, lv: lv, claim: jug ? 'read-volume' : 'read-mass', model: modelFor(lv), kind: fam + '-read', c: c, v: v, ans: v, places: v >= 100 ? ['h', 't', 'o'] : ['t', 'o'], key: fam + '-' + v + '-' + c.max + '-' + c.tick + '-' + c.label + '-' + lv + (it ? it[0] : '') };
     var omar = !jug && lv === 4 && c.tick > 1 && !c.g && R() < 0.35 && v / c.tick !== v - c.tick && v / c.tick !== v + c.tick, nm = pick(NAMES, R);
     if (jug) q.text = lv === 4 ? 'This jug holds ' + pick(JUG_CTX, R) + '. How many litres are in it?' : 'How many litres of water are in the jug?';
     else q.text = omar ? nm + ' says the ' + it[0] + ' weighs ' + v / c.tick + ' kg. What does the scale really say?' : (lv === 4 ? 'At the market, the ' + it[0] + ' is on the scale. ' : '') + 'How many ' + (c.g ? 'grams' : 'kilograms') + ' does the ' + it[0] + ' weigh?';
@@ -481,7 +481,7 @@
     },
     weights: function (q, R) {
       if (q.kind === 'weights-twoways') {
-        var cs = q.cs, v; do { v = ri(2, cs.max / cs.tick - 1, R) * cs.tick; } while (v === q.v || v % cs.label === 0 || v > 20);
+        var cs = q.cs, v; do { v = ri(1, cs.max / cs.tick - 1, R) * cs.tick; } while (v === q.v || v % cs.label === 0 || v > 20);
         var S = scaleInk(v, cs), ws = fewest(v);
         return { title: 'Read it, then balance it', steps: [
           { say: 'The scale has marks worth ' + cs.tick + ' kg. What does it say?', ink: S.dial },

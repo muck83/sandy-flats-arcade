@@ -95,9 +95,8 @@
     { t: "In Tokyo, {n1}'s kite string is {a} m. {n2}'s is {b} m. How much longer is {n1}'s string?", u: 'm', ic: ['🪁', '🪁'] },
     { t: 'In Lima, a sunflower is {a} cm tall. A bean plant is {b} cm tall. How much taller is the sunflower?', u: 'cm', ic: ['🌻', '🌱'], nm: ['sunflower', 'bean'] },
     { t: 'In Nairobi, {n1} runs {a} m and {n2} runs {b} m. How much farther does {n1} run?', u: 'm', ic: ['🏃', '🏃'] },
-    { t: 'A bus in London is {a} m... ', skip: true },
     { t: 'In Cairo, a blue boat is {a} m long. A red boat is {b} m long. How much longer is the blue boat?', u: 'm', ic: ['⛵', '⛵'], nm: ['blue', 'red'] }
-  ].filter(function (c) { return !c.skip; });
+  ];
 
   // a story: type join | left | longer, at a level -> { type, a, b, ans, u, text, chips, names, key }
   function storyOf(type, lv, R, avoid) {
@@ -306,7 +305,7 @@
   }
   function storyExplain(s) {
     var a = s.a, b = s.b, u = s.u, ans = s.ans;
-    var first = s.type === 'join' ? 'End to end makes one longer length, so add.' : s.type === 'left' ? 'Some is taken away, so subtract.' : 'How much longer is the difference, so subtract.';
+    var first = s.type === 'join' ? 'End to end makes one longer length, so add.' : s.type === 'left' ? 'Some is taken away, so subtract.' : 'Comparing two lengths: find the difference, so subtract.';
     return { steps: [first, (s.type === 'join' ? U(a, u) + ' + ' + U(b, u) : U(a, u) + ' − ' + U(b, u)) + ' = ' + U(ans, u) + '.'], fig: exFig(function () { return barH(barOf(s, true), s.names); }) };
   }
   function levelAudit(q) {
@@ -437,9 +436,9 @@
   function rulerHint() { return '<div style="background:#FFF9EC;border:2px solid #E2DED3;border-radius:16px;padding:6px;width:100%;box-sizing:border-box">' + nl({ lo: 0, hi: 10, step: 1, w: 320, h: 56, ruler: true, aria: 'A ruler' }) + note('A ruler: every centimetre is the same size.') + '</div>'; }
   fam.spacing = {
     make: function (lv, R) {
-      var c = lv === 1 ? { lo: 0, st: 10 } : lv === 2 ? pick([{ lo: 0, st: 5 }, { lo: 20, st: 10 }, { lo: 0, st: 2 }], R) : lv === 3 ? pick([{ lo: 30, st: 10 }, { lo: 40, st: 10 }, { lo: 10, st: 5 }, { lo: 50, st: 5 }], R)
+      var c = lv === 1 ? { lo: pick([0, 10, 20, 30], R), st: 10 } : lv === 2 ? pick([{ lo: 0, st: 5 }, { lo: 20, st: 10 }, { lo: 0, st: 2 }, { lo: 10, st: 5 }], R) : lv === 3 ? pick([{ lo: 30, st: 10 }, { lo: 40, st: 10 }, { lo: 10, st: 5 }, { lo: 50, st: 5 }], R)
         : pick([{ lo: 35, st: 5 }, { lo: 12, st: 2 }, { lo: 60, st: 10 }, { lo: 23, st: 1 }, { lo: 0, st: 1, ruler: true }, { lo: 4, st: 1, ruler: true }], R);
-      var set = lineSet(c.lo, c.st, !!c.ruler), wrong = shuffle(lv >= 3 ? ['squash', 'squash2', 'skip'] : ['squash', 'skip'], R).slice(0, 2);
+      var set = lineSet(c.lo, c.st, !!c.ruler), wrong = shuffle(['squash', 'squash2', 'skip'], R).slice(0, 2);
       var q = { fam: 'spacing', lv: lv, kind: 'spacing', lo: c.lo, st: c.st, ruler: !!c.ruler, gold: lv === 4, needsModel: true, wrong: wrong };
       var vals = range(c.lo, c.lo + 4 * c.st, c.st);
       q.text = c.ruler ? 'Which ruler is made the right way?' : 'Which number line shows ' + vals.join(', ') + ' the right way?';
@@ -468,7 +467,7 @@
     },
     audit: function (q) {
       if (q.order.split(',')[q.ans] !== 'good') return 'right line';
-      if (q.lv === 1 && (q.lo !== 0 || q.st !== 10)) return 'level 1 counts by 10 from 0';
+      if (q.lv === 1 && q.st !== 10) return 'level 1 counts by 10';
       if (q.lv < 4 && q.ruler) return 'ruler only in gold';
       return levelAudit(q);
     }
@@ -654,13 +653,13 @@
     make: function (lv, R) {
       var kinds = lv <= 2 ? ['op', 'points', 'unit', 'spacing'] : ['op', 'points', 'unit'], k = pick(kinds, R), nm = pick(NAMES, R), q = { fam: 'mistake', lv: lv, mk: k, kind: 'mistake', gold: lv === 4 }, opts, m = {}, model, steps;
       if (k === 'op') {
-        var s = storyOf('longer', Math.min(lv, 3), R), a = s.a, b = s.b, u = s.u; copyStory(q, s);
+        var s = storyOf('longer', Math.min(lv, 3), R); if (lv === 4) s.u = 'm'; var a = s.a, b = s.b, u = s.u; copyStory(q, s);
         if (lv === 4) { s.names = ['Nairobi', 'Lima']; s.text = 'A runner in Nairobi runs ' + U(a, u) + '. A runner in Lima runs ' + U(b, u) + '.'; }
         q.text = s.text.replace(/ How much.*$/, '') + ' ' + nm + ' says the difference is ' + U(a + b, u) + '. What went wrong?';
-        opts = [{ t: 'Added. How much longer means subtract: ' + a + ' − ' + b + ' = ' + U(a - b, u), ok: true }, { t: 'Nothing. ' + U(a + b, u) + ' is right', tag: 'op-confusion' }, { t: 'The answer should be ' + U(b, u), tag: 'slip' }];
+        opts = [{ t: 'Added. The difference means subtract: ' + a + ' − ' + b + ' = ' + U(a - b, u), ok: true }, { t: 'Nothing. ' + U(a + b, u) + ' is right', tag: 'op-confusion' }, { t: 'The answer should be ' + U(b, u), tag: 'slip' }];
         m['op-confusion'] = 'The difference cannot be longer than both lengths! Find the piece that sticks out: ' + a + ' − ' + b + ' = ' + U(a - b, u) + '.';
         m['slip'] = U(b, u) + ' is the shorter length. The difference is ' + a + ' − ' + b + ' = ' + U(a - b, u) + '.';
-        model = function () { return barH(barOf(s), s.names); }; steps = ['How much longer is the difference.', a + ' − ' + b + ' = ' + U(a - b, u) + ', not ' + U(a + b, u) + '.']; q.key = 'mkop' + a + '-' + b; q.nums = [a, b]; q.right = U(a - b, u);
+        model = function () { return barH(barOf(s), s.names); }; steps = ['The difference is the piece that sticks out.', a + ' − ' + b + ' = ' + U(a - b, u) + ', not ' + U(a + b, u) + '.']; q.key = 'mkop' + a + '-' + b; q.nums = [a, b]; q.right = U(a - b, u);
         q.exHtml = function () { return barH(barOf(s, true), s.names); };
       } else if (k === 'points') {
         var a2 = lv <= 2 ? ri(10, 80, R) : ri(11, 60, R), d = lv <= 2 ? ri(4, 8, R) : ri(5, 9, R), b2 = a2 + d, w = lv === 4 ? 'A bamboo shoot in Seoul' : 'A plant';
@@ -694,7 +693,7 @@
       }
       q.say = sp(q.text); choiceQ(q, opts, R); q.tip = tipFn(m);
       // the spacing mistake is about the picture, so it is always shown; others: the picture at level 1, behind a button at 2
-      q.fig = k === 'spacing' ? { model: lv === 1 ? 'shown' : 'reveal', reveal: lv === 2, node: function () { return node(model()); } } : figModel(lv, null, model, '👀 Show me a picture');
+      q.fig = k === 'spacing' ? { model: 'question', node: function () { return node(model()); } } : figModel(lv, null, model, '👀 Show me a picture');
       q.explain = { steps: steps, fig: exFig(q.exHtml) };
       return q;
     },
@@ -709,7 +708,7 @@
       if (q.mk !== 'spacing' && right.indexOf(q.right) < 0) return 'right choice ' + right + ' should give ' + q.right;
       if (q.lv >= 3 && q.mk === 'spacing') return 'spacing mistakes need the picture (levels 1 and 2)';
       var N = nums(q.text); if (q.nums.some(function (n) { return N.indexOf(n) < 0; })) return 'numbers missing';
-      if (q.mk === 'spacing') { if (!q.fig) return 'spacing needs its picture'; if (q.lv === 2 && q.fig.model !== 'reveal') return 'level 2'; return ''; }
+      if (q.mk === 'spacing') return q.fig && q.fig.model === 'question' ? '' : 'spacing needs its picture';
       return levelAudit(q);
     }
   };

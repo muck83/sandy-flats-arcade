@@ -431,7 +431,7 @@
       var at1 = q.kind === 'zero-at1', L = otherNum(4, 9, q.L, R), s = at1 ? 1 : 0, M = Math.max(10, s + L + 1), name = pick(OBJ, R)[0], nm = pick(NAMES, R), P = rulerBoard(name, s, L, M);
       var steps = [{ say: 'How long is the ' + name + '?' + (at1 ? ' It is lined up with 1.' : ''), ink: [title('How long is it?')].concat(P.obj, P.ruler) }];
       if (at1) steps.push({ say: 'It starts at 1, not 0. So the end number, ' + (L + 1) + ', is 1 too many.', ink: [T(300, 270, 'Not ' + (L + 1) + ' cm!', 'lab red')] });
-      else steps.push({ say: 'It starts at 0. A centimetre is a space between two marks.', ink: [T(XS(M)(0), 106, '0', 'small good')] });
+      else steps.push({ say: 'It starts at 0. A centimetre is a space between two marks.', ink: [{ t: 'circle', cx: XS(M)(0), cy: 128, r: 14, cls: 'ring' }] });
       steps.push({ say: 'Count the spaces under it: ' + marksList(1, L) + '.', ink: P.hops });
       if (!at1) steps.push({ say: nm + ' counted the marks and got ' + (L + 1) + '. That counts the 0 mark too.', ink: [T(300, 270, nm + ': ' + (L + 1) + ' marks ✗', 'lab red')] });
       steps.push({ say: 'There are ' + L + ' spaces, so the ' + name + ' is ' + L + ' cm long.', ink: [final(L + ' cm')] });
@@ -441,10 +441,10 @@
       var s = otherNum(2, 5, q.s, R), L = otherNum(3, 8, q.L, R), e = s + L, M = Math.max(10, e + 1), name = pick(OBJ, R)[0], P = rulerBoard(name, s, L, M);
       return { title: 'Not starting at 0', steps: [
         { say: 'The ruler cannot slide. How long is the ' + name + '?', ink: [title('How long is it?')].concat(P.obj, P.ruler) },
-        { say: 'It starts at ' + s + ', not 0. So the end number, ' + e + ', is not its length.', ink: [T(300, 270, 'Not ' + e + ' cm!', 'lab red')] },
+        { say: 'It starts at ' + s + ', not 0. So the end number, ' + e + ', is not its length.', ink: [T(170, 270, 'Not ' + e + ' cm!', 'lab red')] },
         { say: 'Count the spaces from ' + s + ' to ' + e + ': ' + marksList(1, L) + '.', ink: P.hops },
-        { say: 'Or take away the start: ' + e + ' − ' + s + ' = ' + L + '.', ink: [T(300, 300, e + ' − ' + s + ' = ' + L, 'lab')] },
-        { say: 'The ' + name + ' is ' + L + ' cm long.', ink: [T(540, 40, L + ' cm', 'big good')] }] };
+        { say: 'Or take away the start: ' + e + ' − ' + s + ' = ' + L + '.', ink: [T(430, 270, e + ' − ' + s + ' = ' + L, 'lab')] },
+        { say: 'The ' + name + ' is ' + L + ' cm long.', ink: [final(L + ' cm')] }] };
     },
     spaces: function (q, R) { return q.kind === 'spaces-offset' ? boards.offset(q, R) : boards.zero(q, R); },
     units: function (q, R) {
