@@ -62,10 +62,10 @@
     return t;
   }
   function cmpSteps(a, b) {
-    var p = firstDiff(a, b), hi = Math.max(a, b), lo = Math.min(a, b), H = dg(hi), L = dg(lo), out = ['Line up the places: hundreds, tens, ones.'];
-    if (!p) return out.concat(['Every place is the same, so ' + a + ' = ' + b + '.']);
+    var p = firstDiff(a, b), hi = Math.max(a, b), lo = Math.min(a, b), H = dg(hi), L = dg(lo), out = [];
+    if (!p) return ['Line up the places. Every place is the same, so ' + a + ' = ' + b + '.'];
     var same = PLACES.slice(0, PLACES.indexOf(p)).map(function (x) { return PN[x]; });
-    if (same.length) out.push('The ' + same.join(' and the ') + ' are the same, so look at the ' + PN[p] + '.');
+    out.push('Line up the places.' + (same.length ? ' The ' + same.join(' and the ') + ' are the same, so look at the ' + PN[p] + '.' : ' Start with the hundreds.'));
     out.push('The ' + PN[p] + ' decide: ' + beat(H[p], L[p], p) + '. So ' + hi + ' > ' + lo + '.');
     return out;
   }
@@ -97,15 +97,17 @@
 
   /* ---------- pictures (HTML strings; nodes are built only when shown) ---------- */
   var PC = { h: '#B86E00', t: '#1F7A45', o: '#1D5FA0' };
-  function html(h) { return { node: function () { var d = document.createElement('div'); d.className = 'pvc-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto'; d.innerHTML = h; return d; } }; }
+  // on a phone the block pictures shrink (--c) so the card does not scroll
+  function fit(d) { if (window.innerWidth < 520) [].forEach.call(d.querySelectorAll('.pvc-pair'), function (n) { n.style.setProperty('--c', '3.4px'); }); return d; }
+  function html(h) { return { node: function () { var d = document.createElement('div'); d.className = 'pvc-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto'; d.innerHTML = h; return fit(d); } }; }
   // the model on request: main stays, the model appears under it (or replaces it) when the button is tapped
   function reveal(main, model, label, replace) {
     return { node: function () {
       var box = document.createElement('div'), top = document.createElement('div'), b = document.createElement('button');
       box.className = 'pvc-fig pvc-reveal'; box.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center';
       top.innerHTML = main || ''; b.type = 'button'; b.className = 'g23-toolbtn'; b.style.marginTop = '8px'; b.textContent = '👀 ' + label;
-      b.onclick = function () { b.remove(); var m = document.createElement('div'); m.style.marginTop = '6px'; m.innerHTML = model; if (replace) top.innerHTML = ''; box.appendChild(m); };
-      box.appendChild(top); box.appendChild(b); return box;
+      b.onclick = function () { b.remove(); var m = document.createElement('div'); m.style.marginTop = '6px'; m.innerHTML = model; if (replace) top.innerHTML = ''; box.appendChild(m); fit(box); };
+      box.appendChild(top); box.appendChild(b); return fit(box);
     } };
   }
   // q.model: 'shown' (level 1), 'reveal' (level 2), 'none' (levels 3 and 4); the worked answer always shows the model
@@ -122,7 +124,7 @@
   }
   function pair(A, B, nums) {
     var c = Math.max(A.h, B.h) >= 4 || Math.max(A.t, B.t) >= 10 ? 4 : 5;
-    return '<div role="img" aria-label="Two sets of base-ten blocks, A and B" style="--c:' + c + 'px;display:flex;gap:8px">' + pic(A, 'A', nums ? val(A) : null) + pic(B, 'B', nums ? val(B) : null) + '</div>';
+    return '<div role="img" aria-label="Two sets of base-ten blocks, A and B" class="pvc-pair" style="--c:' + c + 'px;display:flex;gap:8px">' + pic(A, 'A', nums ? val(A) : null) + pic(B, 'B', nums ? val(B) : null) + '</div>';
   }
   function key() { return '<p style="margin:6px 0 0;text-align:center;font-weight:800;font-size:17px;--c:2px">Flat <i class="bt-hun"></i> = 100 &nbsp;·&nbsp; Rod = 10 &nbsp;·&nbsp; Cube = 1</p>'; }
   // the numbers lined up in a place-value chart; hl = a place to highlight
@@ -313,7 +315,7 @@
     var opts = [{ t: hi + ' > ' + lo + ': the ' + PN[p] + ' decide', ok: true }, { t: lo + ' > ' + hi + ': the ' + PN[later] + ' decide', tag: 'biggest-digit' }, { t: hi + ' > ' + lo + ': the ' + PN[wrongPlace] + ' decide', tag: p === 'h' ? 'skip-place' : 'same-place' }];
     opts = shuffle(opts, R); q.choices = opts.map(function (o) { return o.t; }); q.ans = opts.map(function (o) { return !!o.ok; }).indexOf(true); q.opts = opts;
     q.text = 'Which is right?'; q.say = 'Which is right? Compare ' + words(a) + ' and ' + words(b) + '.';
-    setFig(q, cards([a, b]), cols([a, b]), '', false); q.fig = html(cards([a, b]));
+    setFig(q, cards([a, b]), cols([a, b]), '', false, cols([a, b])); q.fig = html(cards([a, b]));
     return finish(q, function (i) { return opts[i].tag; }, {
       'biggest-digit': lo + ' has more ' + PN[later] + ', but the ' + PN[later] + ' do not decide. Start with the hundreds: the ' + PN[p] + ' are the first place that is different, and ' + beat(H[p], L[p], p) + '.',
       'skip-place': hi + ' is greater, but not because of the ' + PN[wrongPlace] + ': ' + lo + ' has more ' + PN[wrongPlace] + '. The hundreds come first, and they decide.',
@@ -417,7 +419,7 @@
     var a = P.a, b = P.b, hi = P.hi, lo = P.lo;
     var q = { fam: 'sign', kind: kind, lv: lv, a: a, b: b, p: P.p, lure: !!P.lure, input: 'choice', key: kind + '-' + a + '-' + b };
     q.model = lv === 1 ? 'shown' : lv === 2 ? 'reveal' : 'none';
-    q.explain = { steps: cmpSteps(a, b).concat(a === b ? [] : ['The open side of the sign faces the greater number: ' + a + ' ' + SIGNS[cmpIdx(a, b)] + ' ' + b + '.']) };
+    q.explain = { steps: cmpSteps(a, b).concat(a === b ? [] : ['The open side faces the greater number: ' + a + ' ' + SIGNS[cmpIdx(a, b)] + ' ' + b + '.']) };
     var tips = {
       'symbol': hi + ' is greater, so the open side of the sign faces ' + hi + ': ' + (a === hi ? a + ' > ' + b : a + ' < ' + b) + '. Read it from the left: ' + (a === hi ? a + ' is greater than ' + b : a + ' is less than ' + b) + '.',
       'slip': a === b ? 'Every place is the same, so the numbers are equal: ' + a + ' = ' + b + '.' : 'The numbers are not equal. ' + hi + ' is greater, so use > or <, with the open side facing ' + hi + '.'
@@ -436,7 +438,7 @@
     q.choices = SIGNS.slice(); q.ans = cmpIdx(a, b);
     q.text = 'Which sign goes in the box?' + (kind === 'sign-blocks' ? ' A is ' + a + ' and B is ' + b + '.' : ''); q.say = (kind === 'sign-blocks' ? 'A is ' + words(a) + ' and B is ' + words(b) + '. ' : '') + 'Which sign goes between ' + words(a) + ' and ' + words(b) + '?';
     if (kind === 'sign-blocks') { q.fig = html(pair(dg(a), dg(b), true) + box(a, b) + note('The open side faces the greater number.')); q.explain.fig = html(cols([a, b])); }
-    else setFig(q, box(a, b), cols([a, b]), 'Show the chart', false);
+    else setFig(q, box(a, b), cols([a, b]), 'Show the chart', false, cols([a, b]));
     return finish(q, function (i) { return i === 2 || a === b ? 'slip' : 'symbol'; }, tips);
   }
   function signAudit(q) {

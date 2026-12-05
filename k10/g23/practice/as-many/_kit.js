@@ -124,7 +124,7 @@
   }
 
   /* ---------- pictures (HTML strings; nodes are built only when shown) ---------- */
-  function cval() { return window.innerWidth < 520 ? 3.6 : 5; }
+  function cval() { return window.innerWidth < 520 ? 3.6 : 6; }
   function html(h) { return { node: function () { var d = document.createElement('div'); d.className = 'asm-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;--c:' + cval() + 'px'; d.innerHTML = h; return d; } }; }
   // the model on request: main stays, the model appears under it when the button is tapped
   function reveal(main, model, label) {
@@ -200,19 +200,18 @@
   function dotXY(i) { return { x: 372 + (i % 10) * 20, y: 118 + Math.floor(i / 10) * 26 }; }
   // tens as sticks (one group per number, or one group), ones as dots in rows of ten, then the trades: 2-3 steps
   function tensOnesSteps(groups, O, tensSay, onesSay, tensLab, onesLab) {
-    var steps = [], ink = [], x = 34;
-    groups.forEach(function (t) { for (var i = 0; i < t; i++) { ink.push(L(x, 104, x, 194, 'ten')); x += 12; } if (t) x += 8; });
+    var steps = [], ink = [], x = 34, k = Math.floor(O / 10), all = groups.reduce(function (a, b) { return a + b; }, 0) + k, gap = all <= 15 ? 17 : 13;
+    groups.forEach(function (t) { for (var i = 0; i < t; i++) { ink.push(L(x, 110, x, 196, 'ten')); x += gap; } if (t) x += 10; });
     ink.push(T(178, 232, tensLab, 'small'));
     steps.push({ say: tensSay, ink: [T(178, 90, 'tens', 'tick')].concat(ink) });
     ink = [T(462, 90, 'ones', 'tick')];
     for (var i = 0; i < O; i++) { var p = dotXY(i); ink.push({ t: 'circle', cx: p.x, cy: p.y, r: 8, cls: 'one' }); }
     ink.push(T(462, 232, onesLab, 'small'));
     steps.push({ say: onesSay, ink: ink });
-    var k = Math.floor(O / 10);
     if (k) {
       ink = [];
-      for (var r = 0; r < k; r++) { ink.push({ t: 'rect', x: 360, y: 104 + r * 26, width: 204, height: 28, rx: 12, cls: 'ring' }); ink.push(L(x + r * 12, 104, x + r * 12, 194, 'ten')); }
-      ink.push(T(x + (k - 1) * 6, 214, 'new', 'small red'));
+      for (var r = 0; r < k; r++) { ink.push({ t: 'rect', x: 360, y: 104 + r * 26, width: 204, height: 28, rx: 12, cls: 'ring' }); ink.push(L(x + r * gap, 110, x + r * gap, 196, 'ten')); }
+      ink.push(T(x + (k - 1) * gap / 2, 104, 'new', 'small red'));
       ink.push(T(300, 268, O + ' ones = ' + tn(k) + ' and ' + on(O % 10), 'small red'));
       steps.push({ say: 'Ring each 10 ones and trade them for a new ten. ' + O + ' ones make ' + (k === 1 ? '1 new ten' : k + ' new tens') + ' and ' + on(O % 10) + '.', ink: ink });
     }
