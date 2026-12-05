@@ -1,0 +1,29 @@
+/* Two-colour counters and number-line arrows (g23/counters.js). Uses the tokens in g23.css. Compact enough that a lesson
+   screen with the mat, the line and four buttons fits 1366x768 beside the question, and stacks on a phone. */
+.cn{width:100%;max-width:600px;margin:0 auto;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:14px;color:var(--ink,#1F2A37);-webkit-user-select:none;user-select:none}
+.cn *{box-sizing:border-box}
+.cn [hidden]{display:none!important}
+.cn-mat{background:#F3F0E6;border:2px dashed #CFC6AE;border-radius:12px;padding:4px;display:flex;justify-content:center}
+.cn-matsvg{display:block;width:100%;max-width:420px;height:auto}
+.cn-line svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.cn-c{transition:opacity .4s}
+.cn-c[data-s]{cursor:pointer}
+.cn-x{opacity:.38}
+.cn-going{opacity:0;transition:opacity .4s}
+.cn-strip{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 6px;min-height:36px;padding:4px 10px;border-radius:10px;background:#EEF3F8;font-size:22px;font-weight:900;color:var(--nav,#254761);text-align:center}
+.cn-pairs{flex-basis:100%;font-size:13px;font-weight:700;color:#2F6F55}
+.cn-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cn-btn{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#E2DED3);background:#fff;font:inherit;font-size:15px;font-weight:800;color:var(--ink,#1F2A37);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.cn-btn:hover:not(:disabled){border-color:var(--nav,#254761)}
+.cn-btn:disabled{opacity:.5;cursor:default}
+.cn-btn.cn-pair{border-color:#398266;background:#EEF7F1}
+.cn-btn.cn-take.cn-empty{border-style:dashed}
+.cn-btn.cn-reset,.cn-btn.cn-peek{font-weight:700;color:var(--muted,#56606E)}
+.cn-ico{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-weight:900;font-size:16px;line-height:1}
+.cn-ip{background:#F4C430;color:#3B2F00;border:2px solid #9A7400}
+.cn-in{background:#D64541;color:#fff;border:2px solid #8E2B28}
+.cn-note{font-size:15px;font-weight:700;color:#8A3A10;background:#FFF4E5;border-radius:10px;padding:6px 10px;text-align:center}
+.cn.cn-still{display:inline-flex;width:100%;max-width:560px;padding:6px;gap:4px;vertical-align:middle}
+.cn-still .cn-strip{font-size:20px;min-height:0}
+.cn-locked .cn-c[data-s]{cursor:default}
+@media (max-width:520px){.cn{padding:6px;gap:5px}.cn-btn{padding:0 9px;font-size:14px}.cn-strip{font-size:19px}}

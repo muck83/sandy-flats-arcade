@@ -7,7 +7,7 @@
   var K = window.G23Sub1000, H = K.H, T = K.T, O = K.O;
   function tipFor(tag, a, b) {
     if (tag === 'count-error') return b + ' is ' + K.hun(H(b)) + (T(b) ? ' and ' + K.ten(T(b)) : '') + '. Take away ' + (T(b) ? 'the hundreds, then the tens' : 'the hundreds') + '. The ones stay ' + O(a) + '.';
-    if (tag === 'slip') return 'So close! Count the ' + (T(b) ? 'hundreds and tens' : 'hundreds') + ' again: ' + K.hun(H(a)) + ' take away ' + K.hun(H(b)) + '.';
+    if (tag === 'slip') return 'So close! Count the ' + (T(b) ? 'hundreds and tens' : 'hundreds') + ' again: ' + K.hun(H(a)) + ' take away ' + K.hun(H(b)) + (T(b) ? ', and ' + K.ten(T(a)) + ' take away ' + K.ten(T(b)) : '') + '.';
     return K.tip(tag, a, b);
   }
   function make(score, R, recent) {
@@ -37,7 +37,7 @@
   }
   function board(q, R) {
     var kind = q.b % 100 ? 'hundredstens' : 'hundreds', p;
-    for (var g = 0; g < 60; g++) { p = K.pair(kind, R, q.level); if (p.a !== q.a || p.b !== q.b) break; }
+    for (var g = 0; g < 60; g++) { p = K.pair(kind, R, q.level); if ((p.a !== q.a || p.b !== q.b) && T(p.a) && O(p.a)) break; }
     return { title: kind === 'hundreds' ? 'Taking away hundreds' : 'Taking away hundreds and tens', steps: K.blocksSketch(p.a, p.b) };
   }
   function audit(q) {

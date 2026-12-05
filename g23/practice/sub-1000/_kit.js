@@ -252,13 +252,16 @@
     var pos = start;
     groups.forEach(function (g, gi) {
       var from = pos, to = pos + g.d * g.n, x1 = X(from), x2 = X(to), each = (x2 - x1) / g.n, ink = [], back = g.d < 0, sg = back ? '−' : '+';
-      var labelEach = Math.abs(each) >= 50 && g.n > 1, hEach = Math.min(64, Math.max(20, Math.abs(each) * 0.42));
+      // a jump forward after jumps back (take away 300, give 1 back) is drawn under the line so the arcs don't cross
+      var under = !back && groups.some(function (q) { return q.d < 0; });
+      var labelEach = !under && Math.abs(each) >= 50 && g.n > 1, hEach = Math.min(64, Math.max(20, Math.abs(each) * 0.42));
       for (var j = 0; j < g.n; j++) {
         var u1 = x1 + each * j, u2 = u1 + each, h = g.n === 1 ? Math.min(66, Math.max(24, Math.abs(each) * 0.42)) : hEach;
-        ink.push({ t: 'path', d: 'M' + u1 + ' ' + Y + ' Q' + (u1 + u2) / 2 + ' ' + (Y - 2 * h) + ' ' + u2 + ' ' + Y, cls: back ? 'hop back' : 'hop' });
+        ink.push({ t: 'path', d: 'M' + u1 + ' ' + Y + ' Q' + (u1 + u2) / 2 + ' ' + (under ? Y + 2 * h : Y - 2 * h) + ' ' + u2 + ' ' + Y, cls: back ? 'hop back' : 'hop' });
         if (labelEach) ink.push(Tx((u1 + u2) / 2, Y - h - 10, sg + Math.abs(g.d), back ? 'small red' : 'small'));
       }
-      if (!labelEach) { var hh = g.n === 1 ? Math.min(66, Math.max(24, Math.abs(each) * 0.42)) : hEach, lift = Math.abs(x2 - x1) < 70 && gi % 2 ? 26 : 0; ink.push(Tx((x1 + x2) / 2, Y - hh - 10 - lift, sg + Math.abs(g.d * g.n), back ? 'small red' : 'small')); }
+      if (!labelEach && under) ink.push(Tx((x1 + x2) / 2, Y + Math.min(66, Math.max(24, Math.abs(each) * 0.42)) + 38, sg + Math.abs(g.d * g.n), 'small'));
+      else if (!labelEach) { var hh = g.n === 1 ? Math.min(66, Math.max(24, Math.abs(each) * 0.42)) : hEach, lift = Math.abs(x2 - x1) < 70 && gi % 2 ? 26 : 0; ink.push(Tx((x1 + x2) / 2, Y - hh - 10 - lift, sg + Math.abs(g.d * g.n), back ? 'small red' : 'small')); }
       if (gi < groups.length - 1) ink = ink.concat(lab(to));
       var say = o.jumpSay ? o.jumpSay(gi, from, to, g) : (back ? 'Jump back ' : 'Jump forward ') + Math.abs(g.d * g.n) + '. We land on ' + to + '.';
       steps.push({ say: say, ink: ink });

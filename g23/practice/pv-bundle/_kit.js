@@ -47,19 +47,26 @@
     return function (i) { return opts[i] && !opts[i].ok ? opts[i].tag : null; };
   }
   // a still picture of base-ten blocks (no numbers shown, nothing read aloud)
-  function blocksFig(h, t, o) { return { node: function () { return G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: h, t: t, o: o }).node; } }; }
+  // on a phone the flats would stack one per row, so the block size (--c) shrinks to keep the card from scrolling
+  function blocksFig(h, t, o) {
+    return { node: function () {
+      var n = G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: h, t: t, o: o }).node;
+      if (window.innerWidth < 520) n.style.setProperty('--c', h > 2 ? '4px' : '5px');
+      return n;
+    } };
+  }
 
   /* ---------- whiteboard sketch: 600 x 340; hundreds left, tens middle, ones right ---------- */
-  var CX = { h: 107, t: 313, o: 504 }, LY = 284, FY = 328;
+  var CX = { h: 107, t: 313, o: 504 }, LY = 278, FY = 330;
   function T(x, y, s, cls) { return { t: 'text', x: x, y: y, 'text-anchor': 'middle', cls: cls || 'lab', txt: String(s) }; }
-  function hunXY(i) { return { x: 24 + (i % 3) * 58, y: 88 + Math.floor(i / 3) * 58 }; }
+  function hunXY(i) { return { x: 24 + (i % 3) * 58, y: 86 + Math.floor(i / 3) * 56 }; }
   function flat(i, isNew) { // a hundred: a square with a light 10 x 10 grid
     var p = hunXY(i), x = p.x, y = p.y, d = 'M' + x + ' ' + y + ' h50 v50 h-50 Z';
     for (var k = 10; k < 50; k += 10) d += ' M' + (x + k) + ' ' + y + ' v50 M' + x + ' ' + (y + k) + ' h50';
     return { t: 'path', d: d, cls: isNew ? 'ring' : 'flat', style: 'stroke-width:2.5' };
   }
   function flatX(i) { var p = hunXY(i); return { t: 'line', x1: p.x - 4, y1: p.y + 54, x2: p.x + 54, y2: p.y - 4, cls: 'cross' }; }
-  function flatTxt(i, s) { var p = hunXY(i); return T(p.x + 25, p.y + 33, s, 'small'); }
+  function flatTxt(i, s) { var p = hunXY(i); return [{ t: 'rect', x: p.x + 7, y: p.y + 12, width: 36, height: 26, rx: 6, cls: 'badge', style: 'fill:#FDFDFB;stroke:#1D4E80;stroke-width:2' }, T(p.x + 25, p.y + 33, s, 'small')]; }
   function tenXY(i) { return { x: 236 + (i % 10) * 17, y: 92 + Math.floor(i / 10) * 58 }; }
   function stick(i) { var p = tenXY(i); return { t: 'line', x1: p.x, y1: p.y, x2: p.x, y2: p.y + 48, cls: 'ten' }; }
   function stickX(i) { var p = tenXY(i); return { t: 'line', x1: p.x - 8, y1: p.y + 44, x2: p.x + 8, y2: p.y + 4, cls: 'cross' }; }
@@ -70,7 +77,7 @@
   function ringDots(r0) { return { t: 'rect', x: 438, y: 90 + r0 * 26, width: 132, height: 54, rx: 12, cls: 'ring' }; }
   function heads() { return [T(CX.h, 74, 'hundreds', 'tick'), T(CX.t, 74, 'tens', 'tick'), T(CX.o, 74, 'ones', 'tick')]; }
   function range(a, b, f) { var out = []; for (var i = a; i < b; i++) out.push(f(i)); return out; }
-  function title(s) { return T(300, 42, s, s.length <= 12 ? 'big' : 'lab'); }
+  function title(s) { return T(300, 44, s, s.length <= 12 ? 'big' : 'lab'); }
   function final(s) { return T(300, FY, s, s.length <= 18 ? 'big good' : 'lab good'); }
   function labels(h, t, o, good) { var c = good ? 'lab good' : 'lab'; return [T(CX.h, LY, cnt(h, 'h'), c), T(CX.t, LY, cnt(t, 't'), c), T(CX.o, LY, cnt(o, 'o'), c)]; }
   // draw a number as blocks (t, o up to 19), one step per place
@@ -184,7 +191,7 @@
       ds[0].ink.push(T(CX.h, LY, cnt(d.h, 'h'))); ds[1].ink.push(T(CX.t, LY, cnt(d.t, 't'))); ds[2].ink.push(T(CX.o, LY, cnt(d.o, 'o')));
       if (two) { ds[1].ink = ds[0].ink.slice(0, 3).concat(ds[1].ink); ds.shift(); }
       steps = steps.concat(ds);
-      steps.push({ say: 'The ' + PS[p] + 's place shows ' + d[p] + '. So the answer is ' + d[p] + '.', ink: [{ t: 'rect', x: CX[p] - 92, y: 256, width: 184, height: 38, rx: 12, cls: 'ring' }, final(PS[p] + 's place: ' + d[p])] });
+      steps.push({ say: 'The ' + PS[p] + 's place shows ' + d[p] + '. So the answer is ' + d[p] + '.', ink: [{ t: 'rect', x: CX[p] - 92, y: 252, width: 184, height: 36, rx: 12, cls: 'ring' }, final(PS[p] + 's place: ' + d[p])] });
       return { title: 'Reading the places', steps: steps };
     }
     var said = e.order.map(function (i) { return [cnt(e.h, 'h'), cnt(e.t, 't'), cnt(e.o, 'o')][i]; }).join(', ');
@@ -258,7 +265,7 @@
     if (!d[p]) p = e.place;
     var dig = d[p], v = dig * PV[p], steps = [{ say: 'What is the ' + NUM[dig] + ' in ' + words(n) + ' worth?', ink: [title(String(n))] }].concat(drawSteps(d.h, d.t, d.o));
     steps[1].ink.push(T(CX.h, LY, cnt(d.h, 'h'))); steps[2].ink.push(T(CX.t, LY, cnt(d.t, 't'))); steps[3].ink.push(T(CX.o, LY, cnt(d.o, 'o')));
-    steps.push({ say: 'The ' + dig + ' is in the ' + PS[p] + 's place. ' + cntW(dig, p) + ' ' + (p === 'o' ? 'is just ' : 'are worth ') + words(v) + '.', ink: [{ t: 'rect', x: CX[p] - 92, y: 256, width: 184, height: 38, rx: 12, cls: 'ring' }, final('the ' + dig + ' is worth ' + v)] });
+    steps.push({ say: 'The ' + dig + ' is in the ' + PS[p] + 's place. ' + cntW(dig, p) + ' ' + (p === 'o' ? 'is just ' : 'are worth ') + words(v) + '.', ink: [{ t: 'rect', x: CX[p] - 92, y: 252, width: 184, height: 36, rx: 12, cls: 'ring' }, final('the ' + dig + ' is worth ' + v)] });
     return { title: 'What a digit is worth', steps: steps };
   }
 
@@ -268,14 +275,14 @@
     var h, t, o;
     if (kind === 'blocks-neat') { h = ri(1, lv === 1 ? 4 : 7, R); t = ri(1, 9, R); o = ri(1, 9, R); }
     else if (kind === 'blocks-zero') { h = ri(1, 7, R); t = ri(1, 9, R); o = ri(1, 9, R); if (R() < 0.55) t = 0; else o = 0; }
-    else { h = ri(1, 6, R); var w = R(); t = ri(1, 9, R); o = ri(1, 9, R); if (w < 0.45) t = ri(10, 15, R); else if (w < 0.85) o = ri(10, 15, R); else { t = ri(10, 14, R); o = ri(10, 14, R); } }
+    else { h = ri(1, 5, R); var w = R(); t = ri(1, 9, R); o = ri(1, 9, R); if (w < 0.45) t = ri(10, 15, R); else if (w < 0.85) o = ri(10, 15, R); else { t = ri(10, 14, R); o = ri(10, 14, R); } }
     var n = val(h, t, o), q = { fam: 'blocks', kind: kind, lv: lv, h: h, t: t, o: o, n: n, ans: n, key: 'blocks-' + h + '.' + t + '.' + o };
     q.text = 'What number do these blocks show?'; q.say = 'What number do these blocks show? Squares are hundreds, rods are tens and cubes are ones.';
     q.fig = blocksFig(h, t, o);
-    var nt = t + Math.floor(o / 10), nh = h + Math.floor(nt / 10), ex = ['Count the flats: ' + cnt(h, 'h') + '.', 'Count the rods: ' + cnt(t, 't') + '.', 'Count the cubes: ' + cnt(o, 'o') + '.'];
-    if (o > 9) ex.push(o + ' ones = 1 ten and ' + cnt(o - 10, 'o') + '. Now there are ' + cnt(nt, 't') + '.');
-    if (nt > 9) ex.push(nt + ' tens = 1 hundred and ' + cnt(nt - 10, 't') + '. Now there are ' + cnt(nh, 'h') + '.');
-    ex.push('So the number is ' + n + '.');
+    var nt = t + Math.floor(o / 10), nh = h + Math.floor(nt / 10), ex = [h + (h === 1 ? ' flat, ' : ' flats, ') + t + (t === 1 ? ' rod, ' : ' rods, ') + o + (o === 1 ? ' cube.' : ' cubes.')];
+    if (o > 9) ex.push(o + ' ones = 1 ten and ' + cnt(o - 10, 'o') + '.');
+    if (nt > 9) ex.push(nt + ' tens = 1 hundred and ' + cnt(nt - 10, 't') + '.');
+    ex.push('So ' + parts(nh, nt % 10, o % 10, false, false) + ' = ' + n + '.');
     q.explain = { steps: ex };
     var forgot = [];
     if (t > 9) forgot.push(h * 100 + (t - 10) * 10 + o);
@@ -291,7 +298,7 @@
       'regroup-tens': (o > 9 ? o + ' ones is more than 9: trade 10 ones for 1 ten. ' : '') + (t > 9 || nt > 9 ? 'Ten tens make a hundred, so trade 10 rods for 1 more flat. ' : '') + 'Every place must show 9 or less.',
       'zero-place': 'There are no ' + (t === 0 ? 'rods, so write 0 in the tens place.' : 'cubes, so write 0 in the ones place.'),
       'digit-value': 'Write the flats first (hundreds), then the rods (tens), then the cubes (ones).',
-      'count-error': 'Count each kind slowly: flats are hundreds, rods are tens, cubes are ones.' + (t > 9 || o > 9 ? ' Trade when you have 10.' : '')
+      'count-error': 'Flats are hundreds, rods are tens, cubes are ones.' + (t > 9 || o > 9 ? ' Trade 10 for 1.' : ' Count each kind.')
     });
   }
   function blocksAudit(q) {
@@ -364,7 +371,7 @@
     var steps = [{ say: 'Let’s write ' + (wd ? words(n) : top) + ' as a number.', ink: [title(top)] }].concat(drawSteps(d.h, d.t, d.o));
     var empty = d.t ? 'o' : 't';
     steps[empty === 't' ? 2 : 3].ink.push(T(CX[empty], 170, 'none', 'lab'));
-    steps.push({ say: 'There are no ' + PN[empty] + ', so we write a 0 to hold that place. The number is ' + words(n) + '.', ink: labels(d.h, d.t, d.o).concat([{ t: 'rect', x: CX[empty] - 80, y: 256, width: 160, height: 38, rx: 12, cls: 'ring' }, final('= ' + n)]) });
+    steps.push({ say: 'There are no ' + PN[empty] + ', so we write a 0 to hold that place. The number is ' + words(n) + '.', ink: labels(d.h, d.t, d.o).concat([{ t: 'rect', x: CX[empty] - 80, y: 252, width: 160, height: 36, rx: 12, cls: 'ring' }, final('= ' + n)]) });
     return { title: 'Zero holds a place', steps: steps };
   }
 
@@ -431,7 +438,7 @@
     var e = other(tensMake, q, R, q.lv === 3 ? 2 : q.lv), N = q.kind === 'tens-hun' ? e.N : e.N, h = Math.floor(N / 100), t = (N / 10) % 10, ans = N / 10;
     if (q.kind === 'tens-hun' && N % 100) { N = h * 100; t = 0; ans = h * 10; }
     var steps = [{ say: 'How many tens are in ' + words(N) + '?', ink: [title(N + ' = ? tens')] }, drawAll(h, t, 0, 'Draw ' + words(N) + ': ' + cntW(h, 'h') + (t ? ' and ' + cntW(t, 't') : '') + '.')];
-    steps.push({ say: 'Each hundred is ten tens. Write 10 on each square.', ink: range(0, h, function (i) { return flatTxt(i, '10'); }) });
+    steps.push({ say: 'Each hundred is ten tens. Write 10 on each square.', ink: [].concat.apply([], range(0, h, function (i) { return flatTxt(i, '10'); })) });
     steps.push({ say: cntW(h, 'h') + ' make ' + words(h * 10) + ' tens' + (t ? ', and ' + words(t) + ' more tens makes ' + words(ans) + ' tens.' : '.'), ink: [T(CX.h, LY, h * 10 + ' tens', 'lab good')].concat(t ? [T(CX.t, LY, '+ ' + cnt(t, 't'), 'lab good')] : []).concat([final(N + ' = ' + ans + ' tens')]) });
     return { title: 'Tens in hundreds', steps: steps };
   }
@@ -551,7 +558,7 @@
       return { title: 'Breaking a ten', steps: steps };
     }
     if (kind === 'trade-all') {
-      steps.push({ say: 'Each hundred is ten tens. Write 10 on each square.', ink: range(0, h, function (i) { return flatTxt(i, '10'); }) });
+      steps.push({ say: 'Each hundred is ten tens. Write 10 on each square.', ink: [].concat.apply([], range(0, h, function (i) { return flatTxt(i, '10'); })) });
       steps.push({ say: cntW(h, 'h') + ' are ' + words(h * 10) + ' tens. Add the ' + cntW(t, 't') + ': ' + words(h * 10 + t) + ' tens.', ink: [T(CX.h, LY, h * 10 + ' tens', 'lab good'), T(CX.t, LY, '+ ' + cnt(t, 't'), 'lab good'), final('? = ' + (h * 10 + t))] });
       return { title: 'All in tens', steps: steps };
     }
@@ -561,6 +568,8 @@
     return { title: 'Breaking a hundred', steps: steps };
   }
 
+  // capital letter at the start of each sentence a step says
+  function tidy(B) { B.steps.forEach(function (st) { st.say = st.say.replace(/(^|[.!?] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }); return B; }
   var fam = {
     read: { make: readMake, audit: readAudit, board: readBoard },
     value: { make: valueMake, audit: valueAudit, board: valueBoard },
@@ -570,6 +579,7 @@
     regroup: { make: regroupMake, audit: regroupAudit, board: regroupBoard },
     trade: { make: tradeMake, audit: tradeAudit, board: tradeBoard }
   };
+  Object.keys(fam).forEach(function (k) { var b = fam[k].board; fam[k].board = function (q, R) { return tidy(b(q, R)); }; });
   // one skill = one family with the level read from the score
   function skill(id, f) {
     var F = fam[f];
