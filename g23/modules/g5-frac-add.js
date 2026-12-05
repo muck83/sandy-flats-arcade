@@ -58,6 +58,11 @@
   // the ruler tool as a still picture: { unit: null } draws no ruler
   function uf(a, b, op, unit, eq, more) { return { tool: 'funit', cfg: Object.assign({ a: a, b: b, op: op, unit: unit == null ? undefined : unit, eq: eq || false }, more || {}) }; }
   function stripFig(rows) { return { tool: 'fraction', cfg: { stack: rows, guide: true, partLabels: true } }; }
+  // help on request (engine sc.peek): the pieces over a ruler in the common unit, or with the 1/2 and 1 marks for an estimate
+  function pk(it, a, b, op, unit, more, label) {
+    if (!it.support) { it.peek = uf(a, b, op, unit, false, more); it.peekLabel = label || (unit == null ? 'Show me the pieces' : 'Show me the pieces on a ruler'); }
+    return it;
+  }
   var UNITS = []; for (var u0 = 1; u0 <= 24; u0++) UNITS.push(u0);
   // the right choice is found by value: exactly one listed answer must equal the target
   function only(list, target) { var hit = []; list.forEach(function (p, i) { if (Math.abs(val(p) - target) < 1e-9) hit.push(i); }); if (hit.length !== 1) throw new Error('g5-frac-add: ' + hit.length + ' choices equal ' + target); return hit[0]; }
@@ -73,7 +78,7 @@
       say: T('Estimate, ~ do not work it out. ~ About how much is ' + str(a) + sym(op) + str(b) + '?'),
       detect: function (i) { if (i === acr && acr !== ans) return [op === '-' ? 'subtract-across' : 'add-across']; return i > ans ? ['no-estimate'] : ['slip']; } };
     if (support) { it.support = true; it.fig = uf(a, b, op, null, 'plain', { halves: true }); it.say = T('Look at the pieces and the marks for 1/2 and 1. ~ About how much is ' + str(a) + sym(op) + str(b) + '?'); }
-    return it;
+    return pk(it, a, b, op, null, { halves: true });
   }
   function near(v) { var k = Math.round(v * 2); if (Math.abs(v * 2 - k) > 0.4) throw new Error('g5-frac-add: no clear benchmark for ' + v); return k; }
   function estLine(a, b, op, support) {
@@ -106,9 +111,9 @@
   function unitChoice(a, b, k) { // which denominator could you use? (right, add the denominators, one of the denominators)
     var common = lcm(a.d, b.d), one = a.d > b.d ? a.d : b.d, list = [common, a.d + b.d, one], c = cyc(list, k);
     if (one === common || a.d + b.d === common) throw new Error('g5-frac-add: unit choices clash');
-    return { group: 'unit', dim: 'concept', claim: 'common-unit', kind: 'choose', big: true, choices: c.choices.map(function (u) { return ords(u); }), ans: c.ans, fig: eqFig(mx(a) + ' + ' + mx(b)),
+    return pk({ group: 'unit', dim: 'concept', claim: 'common-unit', kind: 'choose', big: true, choices: c.choices.map(function (u) { return ords(u); }), ans: c.ans, fig: eqFig(mx(a) + ' + ' + mx(b)),
       say: T('Which unit could you use to add ' + str(a) + ' and ' + str(b) + '?'),
-      detect: function (i) { return i === c.at(1) ? ['add-across'] : i === c.at(2) ? ['rename-denominator-only'] : []; } };
+      detect: function (i) { return i === c.at(1) ? ['add-across'] : i === c.at(2) ? ['rename-denominator-only'] : []; } }, a, b, '+', null);
   }
 
   /* ---------- add and subtract: a missing numerator or denominator, or choose the sum ---------- */
@@ -119,7 +124,7 @@
       fig: eqFig(mx(a) + sym(op) + mx(b) + ' = ' + fr('?', D)), say: T(str(a) + sym(op) + str(b) + ' = ?/' + D),
       detect: function (v) { if (v === naive && naive !== N) return ['rename-denominator-only']; return ['slip']; } };
     if (support) { it.support = true; it.fig = uf(a, b, op, D, 'hide'); it.say = T('The ruler is in ' + ords(D) + '. ~ Count them. ~ ' + str(a) + sym(op) + str(b) + ' = ?/' + D); }
-    return it;
+    return pk(it, a, b, op, D);
   }
   function missDen(a, b, op) {
     var D = lcm(a.d, b.d), N = sum(a, b, op, D), wrong = op === '-' ? Math.abs(a.d - b.d) : a.d + b.d;
@@ -127,7 +132,7 @@
     return { group: op === '-' ? 'sub' : 'add', dim: 'procedure', claim: op === '-' ? 'sub-unlike' : 'add-unlike', kind: 'dial', ans: D,
       data: { calc: [a.d, '×', b.d, '÷', gcd(a.d, b.d)] }, dial: { places: ['t', 'o'] },
       fig: eqFig(mx(a) + sym(op) + mx(b) + ' = ' + fr(N, '?')), say: T(str(a) + sym(op) + str(b) + ' = ' + N + '/?'),
-      detect: function (v) { if (v === wrong && wrong !== D) return [op === '-' ? 'subtract-across' : 'add-across']; if (v === a.d * b.d && v !== D) return ['slip']; return ['slip']; } };
+      detect: function (v) { if (v === wrong && wrong !== D) return [op === '-' ? 'subtract-across' : 'add-across']; return ['slip']; }, peek: uf(a, b, op, null, false), peekLabel: 'Show me the pieces' };
   }
   function sumChoice(a, b, op, k) {
     var D = lcm(a.d, b.d), N = sum(a, b, op, D), tags, list;
@@ -138,7 +143,7 @@
     if (ans !== c.ans) throw new Error('g5-frac-add: sum key');
     return { group: op === '-' ? 'sub' : 'add', dim: 'procedure', claim: op === '-' ? 'sub-unlike' : 'add-unlike', kind: 'choose', big: true, choices: c.choices.map(mx), ans: ans,
       fig: eqFig(mx(a) + sym(op) + mx(b) + ' = ' + fr('?', '?')), say: T(str(a) + sym(op) + str(b) + ' = ?'),
-      detect: function (i) { return i === c.at(1) ? [tags[0]] : i === c.at(2) ? [tags[1]] : []; } };
+      detect: function (i) { return i === c.at(1) ? [tags[0]] : i === c.at(2) ? [tags[1]] : []; }, peek: uf(a, b, op, D, false), peekLabel: 'Show me the pieces on a ruler' };
   }
 
   /* ---------- mixed numbers ---------- */
@@ -149,14 +154,14 @@
       fig: eqFig(mx(A) + ' + ' + mx(B) + ' = ' + mxq(W, D)), say: T(str(A) + ' + ' + str(B) + ' = ' + W + ' ?/' + D),
       detect: function (v) { return v === A.n + B.n && v !== fa + fb ? ['rename-denominator-only'] : ['slip']; } };
     if (support) { it.support = true; it.fig = uf(A, B, '+', D, 'hide'); it.say = T('Add the wholes, ~ then the ' + ords(D) + '. ~ ' + str(A) + ' + ' + str(B) + ' = ' + W + ' ?/' + D); }
-    return it;
+    return pk(it, A, B, '+', D);
   }
   function wholeChoice(A, B, k) { // keep the wholes (right, dropped the wholes, added across)
     var D = lcm(A.d, B.d), N = A.n * D / A.d + B.n * D / B.d; if (N >= D) throw new Error('g5-frac-add: carries');
     var list = [M(A.w + B.w, N, D), P(N, D), M(A.w + B.w, A.n + B.n, A.d + B.d)]; distinct(list);
     var c = cyc(list, k), ans = only(c.choices, val(A) + val(B)); if (ans !== c.ans) throw new Error('g5-frac-add: whole key');
     return { group: 'mixed', dim: 'procedure', claim: 'mixed', kind: 'choose', big: true, choices: c.choices.map(mx), ans: ans, fig: eqFig(mx(A) + ' + ' + mx(B) + ' = ?'),
-      say: T(str(A) + ' + ' + str(B) + ' = ?'), detect: function (i) { return i === c.at(1) ? ['whole-part-dropped'] : i === c.at(2) ? ['add-across'] : []; } };
+      say: T(str(A) + ' + ' + str(B) + ' = ?'), detect: function (i) { return i === c.at(1) ? ['whole-part-dropped'] : i === c.at(2) ? ['add-across'] : []; }, peek: uf(A, B, '+', D, false), peekLabel: 'Show me the pieces on a ruler' };
   }
   function regroupDial(A, B, support) { // A − B, same denominator, not enough parts: first A = (w − 1) ?/d
     if (A.d !== B.d || A.n >= B.n) throw new Error('g5-frac-add: no regroup');
@@ -164,21 +169,21 @@
       fig: eqFig(mx(A) + ' = ' + mxq(A.w - 1, A.d)), say: T('To work out ' + str(A) + ' − ' + str(B) + ', ~ first regroup: ~ ' + str(A) + ' = ' + (A.w - 1) + ' ?/' + A.d),
       detect: function (v) { if (v === A.n + 10) return ['borrow-ten']; if (v === B.n - A.n) return ['mixed-flip']; return ['slip']; } };
     if (support) { it.support = true; it.fig = uf(A, B, '-', A.d, false, { regrouped: 1 }); it.say = T('One whole is cut into ' + ords(A.d) + '. ~ ' + str(A) + ' = ' + (A.w - 1) + ' ?/' + A.d); }
-    return it;
+    return pk(it, A, B, '-', A.d);
   }
   function mixSubDial(A, B) { // A − B with regrouping: the whole is shown, the numerator is asked
     var D = lcm(A.d, B.d), N = inU(A, D) - inU(B, D), R = asMixed(N, D), fa = A.n * D / A.d, fb = B.n * D / B.d;
     if (fa >= fb) throw new Error('g5-frac-add: no regroup');
     return { group: 'mixed', dim: 'procedure', claim: 'regroup', kind: 'dial', ans: R.n, data: { calc: [fa, '+', D, '-', fb] }, dial: { places: ['t', 'o'] },
       fig: eqFig(mx(A) + ' − ' + mx(B) + ' = ' + mxq(R.w, D)), say: T(str(A) + ' − ' + str(B) + ' = ' + R.w + ' ?/' + D),
-      detect: function (v) { if (v === fb - fa) return ['mixed-flip']; if (v === fa + 10 - fb) return ['borrow-ten']; return ['slip']; } };
+      detect: function (v) { if (v === fb - fa) return ['mixed-flip']; if (v === fa + 10 - fb) return ['borrow-ten']; return ['slip']; }, peek: uf(A, B, '-', D, false), peekLabel: 'Show me the pieces on a ruler' };
   }
   function mixSubChoice(A, B, k) {
     var D = lcm(A.d, B.d), fa = A.n * D / A.d, fb = B.n * D / B.d, N = inU(A, D) - inU(B, D);
     var list = [asMixed(N, D), M(A.w - B.w, fb - fa, D), M(A.w - 1 - B.w, fa + 10 - fb, D)]; distinct(list);
     var c = cyc(list, k), ans = only(c.choices, val(A) - val(B)); if (ans !== c.ans) throw new Error('g5-frac-add: sub key');
     return { group: 'mixed', dim: 'procedure', claim: 'regroup', kind: 'choose', big: true, choices: c.choices.map(mx), ans: ans, fig: eqFig(mx(A) + ' − ' + mx(B) + ' = ?'),
-      say: T(str(A) + ' − ' + str(B) + ' = ?'), detect: function (i) { return i === c.at(1) ? ['mixed-flip'] : i === c.at(2) ? ['borrow-ten'] : []; } };
+      say: T(str(A) + ' − ' + str(B) + ' = ?'), detect: function (i) { return i === c.at(1) ? ['mixed-flip'] : i === c.at(2) ? ['borrow-ten'] : []; }, peek: uf(A, B, '-', D, false), peekLabel: 'Show me the pieces on a ruler' };
   }
   function regroupTool(A, B, support) {
     var D = lcm(A.d, B.d);
@@ -271,14 +276,14 @@
     var whole = ask === 'mixed', ans = whole ? R.n : N;
     if (whole && R.w < 1) throw new Error('g5-frac-add: not a mixed answer');
     return { group: 'story', claim: claim || 'apply', kind: 'dial', ans: ans, data: { calc: whole ? [N, '-', R.w * D] : [N, '+', 0] }, dial: { places: ['t', 'o'] }, fig: { html: fig }, say: T(say + ' ~~ ' + (whole ? R.w + ' ?/' + D : '?/' + D)),
-      detect: function (v) { if (v === naive && naive !== ans) return ['rename-denominator-only']; if (op === '-' && v === (b.n * D / b.d) - (a.n * D / a.d)) return ['mixed-flip']; return ['slip']; } };
+      detect: function (v) { if (v === naive && naive !== ans) return ['rename-denominator-only']; if (op === '-' && v === (b.n * D / b.d) - (a.n * D / a.d)) return ['mixed-flip']; return ['slip']; }, peek: uf(a, b, op, D, false), peekLabel: 'Show me the pieces on a ruler' };
   }
   function reasonable(a, b, op, shown, name, k, say, fig) {
     var v = op === '-' ? val(a) - val(b) : val(a) + val(b), sv = val(shown), right = Math.abs(sv - v) < 1e-9;
     var no = 'No: ' + (op === '+' && sv < val(a) ? str(shown) + ' is less than ' + str(a) : op === '+' && sv < val(b) ? str(shown) + ' is less than ' + str(b) : op === '-' && sv > val(a) ? str(shown) + ' is more than ' + str(a) : 'it is not close to the estimate');
     var c = cyc([right ? 'Yes: it is close to the estimate' : no, right ? 'No: it is too big' : 'Yes: it looks about right'], k);
     return { group: 'reasonable', claim: 'reasonable', kind: 'choose', choices: c.choices, ans: c.ans, fig: { html: fig }, say: T(say + ' ~ ' + name + ' says the answer is ' + str(shown) + '. ~~ Is that reasonable?'),
-      detect: function (i) { return i === c.ans ? [] : right ? ['slip'] : ['no-estimate']; } };
+      detect: function (i) { return i === c.ans ? [] : right ? ['slip'] : ['no-estimate']; }, peek: uf(a, b, op, null, false, { halves: true }), peekLabel: 'Show me the pieces' };
   }
 
   G23.module({

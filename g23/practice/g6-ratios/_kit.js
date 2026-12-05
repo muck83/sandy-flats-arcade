@@ -23,6 +23,7 @@
   function sp(t) { return String(t).replace(/(\d+(?:\.\d+)?) : (\d+(?:\.\d+)?|\?)/g, '$1 to $2').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/(\d)%/g, '$1 percent').replace(/(\d+)\/(\d+)/g, '$1 over $2').replace(/\?/g, 'what'); }
   function fresh(gen, R, recent) { for (var g = 0; g < 80; g++) { var p = gen(R); if (p && recent.indexOf(p.key) < 0) return p; } return gen(R); }
   var F = function (name, o) { var G = (typeof window !== 'undefined' && window.G23Fig) || {}; return G[name] ? G[name](o) : ''; };
+  function two(a, b) { return a || b ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + a + b + '</div>' : ''; }
   function box(html) { var d = document.createElement('div'); d.className = 'pr-ratiofig'; d.innerHTML = html; return d; }
   // a picture for the question, and its completed version shown after a miss (explain.fig)
   function figs(q, ask, done) { if (ask) q.fig = { node: function () { return box(ask); } }; if (done) q.explain.fig = { node: function () { return box(done); } }; }
@@ -101,6 +102,9 @@
 
   /* ---------- whiteboard ink (600 x 340 board) ---------- */
   function T(x, y, txt, cls) { return { t: 'text', x: x, y: y, 'text-anchor': 'middle', cls: cls || 'lab', txt: String(txt) }; }
+  // an answer written over a ? mark: a halo in the board colour hides the mark underneath
+  function A(x, y, txt) { return { t: 'text', x: x, y: y, 'text-anchor': 'middle', cls: 'lab good', style: 'paint-order:stroke;stroke:#FDFDFB;stroke-width:14px;stroke-linejoin:round', txt: String(txt) }; }
+  function wipe() { return { t: 'rect', x: 0, y: 0, width: 600, height: 340, cls: 'ring', style: 'stroke:none;fill:#FDFDFB' }; }
   function TL(x, y, txt, cls) { return { t: 'text', x: x, y: y, 'text-anchor': 'start', cls: cls || 'lab', txt: String(txt) }; }
   function L(x1, y1, x2, y2, cls) { return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, cls: cls || 'axis' }; }
   function rect(x, y, w, h, cls) { return { t: 'rect', x: x, y: y, width: w, height: h, rx: 4, cls: cls || '' }; }
@@ -206,9 +210,9 @@
     var x = 180, y = 120, rows = [[a, b], [a * k, '?']], steps = [];
     if (q.level <= 2) steps.push(ali());
     steps.push({ say: 'A recipe uses ' + a + ' cups of flour for ' + b + ' cups of milk. How much milk for ' + a * k + ' cups of flour? Put it in a ratio table: the first row is one batch.', ink: [T(300, q.level <= 2 ? 160 : 60, R_(a, b) + ' = ' + R_(a * k, '?'), q.level <= 2 ? 'lab' : 'big')].concat(q.level <= 2 ? [] : tableInk(x, y, ['flour', 'milk'], rows), q.level <= 2 ? [] : tableVals(x, y, rows)) });
-    if (q.level <= 2) steps.push({ say: 'In the table, one batch is ' + a + ' and ' + b + '. The next row has ' + a * k + ' cups of flour.', ink: [{ t: 'rect', x: 0, y: 0, width: 600, height: 340, cls: 'ring', style: 'stroke:none;fill:#FDFDFB' }].concat(tableInk(x, y, ['flour', 'milk'], rows), tableVals(x, y, rows)) });
+    if (q.level <= 2) steps.push({ say: 'In the table, one batch is ' + a + ' and ' + b + '. The next row has ' + a * k + ' cups of flour.', ink: [wipe()].concat(tableInk(x, y, ['flour', 'milk'], rows), tableVals(x, y, rows)) });
     steps.push({ say: a + ' times ' + k + ' is ' + a * k + '. The flour went times ' + k + '.', ink: sideArrow(x, y, 0, 1, '×' + k, false) });
-    steps.push({ say: 'Do the same to the milk: ' + b + ' times ' + k + ' is ' + b * k + '. So ' + a + ' : ' + b + ' = ' + a * k + ' : ' + b * k + '.', ink: sideArrow(x, y, 0, 1, '×' + k, true).concat([T(x + 180, y + 104, b * k, 'lab good'), T(300, 320, R_(a, b) + ' = ' + R_(a * k, b * k), 'lab good')]) });
+    steps.push({ say: 'Do the same to the milk: ' + b + ' times ' + k + ' is ' + b * k + '. So ' + a + ' : ' + b + ' = ' + a * k + ' : ' + b * k + '.', ink: sideArrow(x, y, 0, 1, '×' + k, true).concat([A(x + 180, y + 104, b * k), T(300, 320, R_(a, b) + ' = ' + R_(a * k, b * k), 'lab good')]) });
     return { title: 'Scaling both columns', steps: steps };
   }
 
@@ -242,11 +246,11 @@
     var a, b, k; do { a = ri(2, 5, R); b = ri(2, 7, R); k = ri(3, 5, R); } while (a === b || (q.data.a === a && q.data.b === b));
     var yT = 130, yB = 200, X = function (v) { return 60 + v / (a * (k + 0.4)) * 490; }, steps = [];
     if (q.level <= 2) steps.push(ali());
-    steps.push({ say: 'Lemonade: ' + a + ' cups lemon to ' + b + ' cups water. How much water for ' + a * k + ' cups of lemon? Draw two lines, lemon on top, water below.', ink: dnlFrame(yT, yB, 'lemon', 'water').concat(dnlTick(X(0), yT, yB, 0, 0)) });
+    steps.push({ say: 'Lemonade: ' + a + ' cups lemon to ' + b + ' cups water. How much water for ' + a * k + ' cups of lemon? Draw two lines, lemon on top, water below.', ink: (q.level <= 2 ? [wipe()] : []).concat(dnlFrame(yT, yB, 'lemon', 'water'), dnlTick(X(0), yT, yB, 0, 0)) });
     steps.push({ say: 'One batch: ' + a + ' on top, ' + b + ' straight below it.', ink: dnlTick(X(a), yT, yB, a, b) });
     var more = []; for (var i = 2; i <= k; i++) more = more.concat(dnlTick(X(a * i), yT, yB, a * i, i === k ? '?' : b * i, i === k ? 'small red' : 'tick'));
     steps.push({ say: q.level >= 3 ? 'Add whole batches until the top says ' + a * k + '.' : 'Add whole batches: every step adds ' + a + ' lemon and ' + b + ' water together, never one without the other.', ink: more });
-    steps.push({ say: a * k + ' is ' + k + ' batches: ' + a + ' × ' + k + '. So the water is ' + b + ' × ' + k + ' = ' + b * k + ' cups.', ink: arrow(X(a), X(a * k), yT - 34, '×' + k, true).concat([T(X(a * k), yB + 30, b * k, 'lab good'), T(300, 320, R_(a, b) + ' × ' + k + ' = ' + R_(a * k, b * k), 'lab good')]) });
+    steps.push({ say: a * k + ' is ' + k + ' batches: ' + a + ' × ' + k + '. So the water is ' + b + ' × ' + k + ' = ' + b * k + ' cups.', ink: arrow(X(a), X(a * k), yT - 44, '×' + k, true).concat([A(X(a * k), yB + 30, b * k), T(300, 320, R_(a, b) + ' × ' + k + ' = ' + R_(a * k, b * k), 'lab good')]) });
     return { title: 'Double number line', steps: steps };
   }
 
@@ -271,7 +275,7 @@
     for (var i = 1; i < n; i++) ticks = ticks.concat(dnlTick(X(i), yT, yB, i, i === 1 ? '?' : '', i === 1 ? 'small red' : 'tick'));
     var steps = [{ say: n + ' kg of dates cost ' + c + ' riyals. What is the price of 1 kg? Draw the batch on a double number line.', ink: dnlFrame(yT, yB, 'dates (kg)', 'riyals').concat(dnlTick(X(0), yT, yB, 0, 0), dnlTick(X(n), yT, yB, n, c)) },
       { say: 'Split the batch into ' + n + ' equal pieces, so a tick lands on 1 kg.', ink: ticks },
-      { say: 'Split the riyals the same way: ' + c + ' ÷ ' + n + ' = ' + u + '. That is ' + u + ' riyals per kg.', ink: [T(X(1), yB + 30, u, 'lab good'), T(300, 300, c + ' ÷ ' + n + ' = ' + u + ' riyals per kg', 'lab good')] }];
+      { say: 'Split the riyals the same way: ' + c + ' ÷ ' + n + ' = ' + u + '. That is ' + u + ' riyals per kg.', ink: [A(X(1), yB + 30, u), T(300, 300, c + ' ÷ ' + n + ' = ' + u + ' riyals per kg', 'lab good')] }];
     if (q.level >= 3) steps.push({ say: 'The other unit rate goes the other way: ' + n + ' ÷ ' + c + ' kg per riyal. Always name the units.', ink: [T(300, 60, n + ' ÷ ' + c + ' = ' + r2(n / c) + ' kg per riyal', 'small')] });
     return { title: 'Finding the 1 mark', steps: steps };
   }
@@ -297,8 +301,8 @@
     var c = n1 * u, x = 180, y = 90, rows = [[n1, c], [1, '?'], [n2, '?']];
     return { title: 'Through the unit rate', steps: [
       { say: n1 + ' notebooks cost ' + c + ' riyals. How much do ' + n2 + ' cost? ' + n2 + ' is not a whole number of ' + n1 + 's, so go through 1.', ink: tableInk(x, y, ['notebooks', 'riyals'], rows).concat(tableVals(x, y, rows)) },
-      { say: 'Divide both by ' + n1 + ': 1 notebook costs ' + c + ' ÷ ' + n1 + ' = ' + u + ' riyals.', ink: sideArrow(x, y, 0, 1, '÷' + n1, false).concat(sideArrow(x, y, 0, 1, '÷' + n1, true), [T(x + 180, y + 104, u, 'lab good')]) },
-      { say: 'Then multiply both by ' + n2 + ': ' + u + ' × ' + n2 + ' = ' + u * n2 + ' riyals.', ink: sideArrow(x, y, 1, 2, '×' + n2, false).concat(sideArrow(x, y, 1, 2, '×' + n2, true), [T(x + 180, y + 144, u * n2, 'lab good'), T(300, 300, n2 + ' notebooks cost ' + u * n2 + ' riyals', 'lab good')]) }] };
+      { say: 'Divide both by ' + n1 + ': 1 notebook costs ' + c + ' ÷ ' + n1 + ' = ' + u + ' riyals.', ink: sideArrow(x, y, 0, 1, '÷' + n1, false).concat(sideArrow(x, y, 0, 1, '÷' + n1, true), [A(x + 180, y + 104, u)]) },
+      { say: 'Then multiply both by ' + n2 + ': ' + u + ' × ' + n2 + ' = ' + u * n2 + ' riyals.', ink: sideArrow(x, y, 1, 2, '×' + n2, false).concat(sideArrow(x, y, 1, 2, '×' + n2, true), [A(x + 180, y + 144, u * n2), T(300, 300, n2 + ' notebooks cost ' + u * n2 + ' riyals', 'lab good')]) }] };
   }
 
   // 6. tape diagrams
@@ -355,7 +359,8 @@
       return choiceQ({ key: p.key, kind: 'compare-buy', level: lv, keep: true, text: 'Which is the better buy?', data: { u1: p.u1, u2: p.u2, slipTip: 'More items or a lower total does not decide it. Compare the price of ONE item: divide each price by its number of items.' },
         opts: [{ t: o1, ok: better === 0, tag: 'slip' }, { t: o2, ok: better === 1, tag: 'slip' }, { t: 'They cost the same per item', tag: 'slip' }],
         steps: ['Price of one: ' + p.c1 + ' ÷ ' + p.n1 + ' = ' + p.u1 + ' riyals, and ' + p.c2 + ' ÷ ' + p.n2 + ' = ' + p.u2 + ' riyals.', 'The lower price per item is the better buy: ' + (better ? o2 : o1) + '.'],
-        fig: lv === 1 ? F('dnlTable', { names: [item, 'riyals'], rows: [[p.n1, p.c1], [1, '?']] }) + F('dnlTable', { names: [item, 'riyals'], rows: [[p.n2, p.c2], [1, '?']] }) : '' }, R);
+        fig: lv === 1 ? two(F('dnlTable', { names: [item, 'riyals'], rows: [[p.n1, p.c1], [1, '?']] }), F('dnlTable', { names: [item, 'riyals'], rows: [[p.n2, p.c2], [1, '?']] })) : '',
+        figDone: two(F('dnlTable', { names: [item, 'riyals'], rows: [[p.n1, p.c1], [1, p.u1]] }), F('dnlTable', { names: [item, 'riyals'], rows: [[p.n2, p.c2], [1, p.u2]] })) }, R);
     }
     var A = 'Jug A: ' + p.a1 + ' cups mango to ' + p.b1 + ' cups water', B = 'Jug B: ' + p.a2 + ' cups mango to ' + p.b2 + ' cups water', strong = p.a1 / p.b1 > p.a2 / p.b2 ? 0 : 1;
     var L_ = p.b1 * p.b2 / gcd(p.b1, p.b2);
@@ -368,8 +373,8 @@
     var u1 = c1 / n1, u2 = c2 / n2, x1 = 40, x2 = 330, y = 80;
     return { title: 'Compare unit rates', steps: [
       { say: 'Shop A sells ' + n1 + ' mangoes for ' + c1 + ' riyals. Shop B sells ' + n2 + ' for ' + c2 + '. More mangoes does not mean cheaper: compare the price of one.', ink: tableInk(x1, y, ['A mangoes', 'riyals'], [[n1, c1], [1, '?']]).concat(tableVals(x1, y, [[n1, c1], [1, '?']]), tableInk(x2, y, ['B mangoes', 'riyals'], [[n2, c2], [1, '?']]), tableVals(x2, y, [[n2, c2], [1, '?']])) },
-      { say: 'Shop A: ' + c1 + ' ÷ ' + n1 + ' = ' + u1 + ' riyals each.', ink: [T(x1 + 180, y + 104, u1, 'lab good')] },
-      { say: 'Shop B: ' + c2 + ' ÷ ' + n2 + ' = ' + u2 + ' riyals each.', ink: [T(x2 + 180, y + 104, u2, 'lab good')] },
+      { say: 'Shop A: ' + c1 + ' ÷ ' + n1 + ' = ' + u1 + ' riyals each.', ink: [A(x1 + 180, y + 104, u1)] },
+      { say: 'Shop B: ' + c2 + ' ÷ ' + n2 + ' = ' + u2 + ' riyals each.', ink: [A(x2 + 180, y + 104, u2)] },
       { say: (u1 < u2 ? 'Shop A' : 'Shop B') + ' is cheaper per mango, so it is the better buy.', ink: [T(300, 290, 'better buy: ' + (u1 < u2 ? 'A' : 'B') + ' (' + Math.min(u1, u2) + ' riyals each)', 'lab good')] }] };
   }
 
@@ -433,7 +438,7 @@
     for (var t = 10; t < 100; t += 10) ticks = ticks.concat(dnlTick(X(t), yT, yB, t === pc ? '?' : '', t + '%', t === pc ? 'small red' : 'tick'));
     var steps = [{ say: pc + '% of ' + w + ' students walk to school. How many? Draw a double number line: students on top, percent below. 100% is all ' + w + '.', ink: dnlFrame(yT, yB, 'students', 'percent').concat(dnlTick(X(0), yT, yB, 0, '0%'), dnlTick(X(100), yT, yB, w, '100%')) },
       { say: 'Split it into ten equal pieces: each is 10%, which is ' + w + ' ÷ 10 = ' + w / 10 + ' students.', ink: ticks.concat([T(X(10), yT - 16, w / 10, 'small')]) },
-      { say: pc + '% is ' + pc / 10 + ' pieces: ' + pc / 10 + ' × ' + w / 10 + ' = ' + part + ' students.', ink: [T(X(pc), yT - 16, part, 'lab good'), T(300, 310, pc + '% of ' + w + ' = ' + w + ' × ' + pc + ' ÷ 100 = ' + part, 'small')] }];
+      { say: pc + '% is ' + pc / 10 + ' pieces: ' + pc / 10 + ' × ' + w / 10 + ' = ' + part + ' students.', ink: [A(X(pc), yT - 16, part), T(300, 310, pc + '% of ' + w + ' = ' + w + ' × ' + pc + ' ÷ 100 = ' + part, 'small')] }];
     if (q.level >= 3) steps.push({ say: 'Not ' + pc + ' students: percent means per 100, and the whole here is ' + w + '.', ink: [T(500, 60, pc + ' ✗', 'small red')] });
     return { title: 'Percent on a double number line', steps: steps };
   }
@@ -463,7 +468,7 @@
     return { title: 'Converting units with a rate', steps: [
       { say: 'How many ' + c.small + ' are in ' + n + ' ' + c.big + '? The rate is ' + f + ' ' + c.small + ' for every 1 ' + c.big.replace(/s$/, '') + '.', ink: dnlFrame(yT, yB, c.big, c.small).concat(dnlTick(X(0), yT, yB, 0, 0), dnlTick(X(1), yT, yB, 1, f)) },
       { say: 'Each extra ' + c.big.replace(/s$/, '') + ' adds another ' + f + ' ' + c.small + '.', ink: ticks.concat(dnlTick(X(n), yT, yB, n, '?', 'small red')) },
-      { say: n + ' ' + c.big + ' is ' + n + ' × ' + f + ' = ' + n * f + ' ' + c.small + '. Big unit to small unit: the number gets bigger.', ink: [T(X(n), yB + 30, n * f, 'lab good'), T(300, 310, n + ' × ' + f + ' = ' + n * f + ' ' + c.small, 'lab good')] },
+      { say: n + ' ' + c.big + ' is ' + n + ' × ' + f + ' = ' + n * f + ' ' + c.small + '. Big unit to small unit: the number gets bigger.', ink: [A(X(n), yB + 30, n * f), T(300, 310, n + ' × ' + f + ' = ' + n * f + ' ' + c.small, 'lab good')] },
       { say: 'Going back, divide: ' + n * f + ' ' + c.small + ' ÷ ' + f + ' = ' + n + ' ' + c.big + '.', ink: [T(300, 60, n * f + ' ÷ ' + f + ' = ' + n + ' ' + c.big, 'small')] }] };
   }
 

@@ -97,20 +97,21 @@
     var it = { group: 'missing', dim: 'procedure', claim: 'equiv-missing', kind: 'dial', ans: x, data: { calc: [n, '×', to, '÷', d] }, dial: { places: ['t', 'o'] }, fig: { html: eqFig(fr(n, d), fr('?', to)) },
       say: T(fs([n, d]) + ' = ?/' + to),
       detect: function (v) { if (v === n + to - d) return ['additive-equivalence']; if (v === n) return ['one-part-scaled']; return ['slip']; } };
+    if (!support) { it.peek = { html: FS({ num: n, den: d, split: to / d, models: ['strip'], compact: true }) }; it.peekLabel = 'Show me with a strip'; }
     if (support) { it.support = true; it.fig = { html: FS({ num: n, den: d, split: to / d, models: ['strip', 'line'], eq: 'hide', hideNew: true, compact: true }) }; it.say = T('Each part is split into ' + (to / d) + '. ~ Count the shaded pieces. ~ ' + fs([n, d]) + ' = ?/' + to); }
     return it;
   }
   function missDen(n, d, nn) {
     var x = scale(d, n, nn);
     return { group: 'missing', dim: 'procedure', claim: 'equiv-missing', kind: 'dial', ans: x, data: { calc: [d, '×', nn, '÷', n] }, dial: { places: ['t', 'o'] }, fig: { html: eqFig(fr(n, d), fr(nn, '?')) },
-      say: T(fs([n, d]) + ' = ' + nn + '/?'),
+      say: T(fs([n, d]) + ' = ' + nn + '/?'), peek: { html: FS({ num: n, den: d, split: x / d, models: ['strip'], compact: true }) }, peekLabel: 'Show me with a strip',
       detect: function (v) { if (v === d + nn - n) return ['additive-equivalence']; if (v === d) return ['one-part-scaled']; return ['slip']; } };
   }
   // simplify by joining pieces: n/d = ?/to with to < d
   function simpNum(n, d, to) {
     var x = scale(n, d, to);
     return { group: 'missing', dim: 'procedure', claim: 'equiv-missing', kind: 'dial', ans: x, data: { calc: [n, '×', to, '÷', d] }, dial: { places: ['t', 'o'] }, fig: { html: eqFig(fr(n, d), fr('?', to)) },
-      say: T('Join the pieces into bigger parts. ~ ' + fs([n, d]) + ' = ?/' + to),
+      say: T('Join the pieces into bigger parts. ~ ' + fs([n, d]) + ' = ?/' + to), peek: { html: FS({ num: x, den: to, split: d / to, models: ['strip'], compact: true }) }, peekLabel: 'Show me with a strip',
       detect: function (v) { if (v === n - (d - to)) return ['additive-equivalence']; if (v === n) return ['one-part-scaled']; return ['slip']; } };
   }
   function microMissing() {
@@ -148,6 +149,7 @@
   function sym(group, claim, a, b, support, sayOver) {
     var it = { group: group, dim: 'procedure', claim: claim, kind: 'choose', big: true, choices: SYM.slice(), ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: cmpFig(a, b) },
       say: sayOver || T('Compare ' + fs(a) + ' and ' + fs(b) + '. ~~ Choose the symbol.'), detect: function (i) { return [tagFor(a, b, i)]; } };
+    if (!support) { it.peek = lines([a, b]); it.peekLabel = 'Show me on number lines'; }
     if (support) { it.support = true; it.fig = lines([a, b]); it.say = T('Both lines go from 0 to 1. ~ The point farther right is greater. ~ Compare ' + fs(a) + ' and ' + fs(b) + '.'); }
     return it;
   }
@@ -172,6 +174,7 @@
       say: T('Is ' + fs(f) + ' less than, ~ more than, ~ or equal to 1/2?'),
       detect: function (i) { var j = list.indexOf(c.choices[i]); return j === 1 ? ['numerators-only'] : j === 0 ? ['reverse-rule'] : ['numerators-only']; } };
     if (c.choices[it.ans] !== list[ans]) throw new Error('g4-frac-equiv: half key');
+    if (!support) { it.peek = lines([f, [1, 2]]); it.peekLabel = 'Show me on number lines'; }
     if (support) { it.support = true; it.fig = { html: FS({ num: f[0], den: f[1], models: ['line'], labels: 'ends', hideNew: true }) + FS({ num: 1, den: 2, models: ['line'], labels: 'none', hideNew: true }) }; it.say = T('Half of ' + f[1] + ' is ' + (f[1] / 2) + '. ~ Is ' + fs(f) + ' less than, ~ more than, ~ or equal to 1/2?'); }
     return it;
   }
@@ -228,7 +231,7 @@
   function flexBench(a, b) {
     var L = a[1] * b[1] / gcd(a[1], b[1]), c = cyc(['Rename both with ' + L + ' as the bottom number', 'Compare the top numbers only', 'Add to make the bottom numbers the same'], 1);
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
-      { kind: 'choose', big: true, choices: SYM.slice(), ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: cmpFig(a, b) }, say: T('Use 1/2 to help. ~ Compare ' + fs(a) + ' and ' + fs(b) + '.'), detect: function (i) { return [tagFor(a, b, i)]; } },
+      { kind: 'choose', big: true, choices: SYM.slice(), ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: cmpFig(a, b) }, peek: lines([a, b]), peekLabel: 'Show me on number lines', say: T('Use 1/2 to help. ~ Compare ' + fs(a) + ' and ' + fs(b) + '.'), detect: function (i) { return [tagFor(a, b, i)]; } },
       { kind: 'choose', choices: c.choices, ans: c.ans, fig: { html: cmpFig(a, b) }, say: T('A second way: ~ how else could we compare ' + fs(a) + ' and ' + fs(b) + '?'), detect: function (i) { return i === c.at(1) ? ['numerators-only'] : ['additive-equivalence']; } }
     ] };
   }
@@ -255,11 +258,11 @@
   /* ---------- transfer ---------- */
   function scoop(n, d, u, say, fig) {
     var x = scale(n, d, u);
-    return { group: 'recipe', claim: 'apply', kind: 'dial', ans: x, data: { calc: [n, '×', u, '÷', d] }, dial: { places: ['t', 'o'] }, fig: { html: fig }, say: T(say),
+    return { group: 'recipe', claim: 'apply', kind: 'dial', peek: { html: FS({ num: n, den: d, split: u / d, models: ['strip'], compact: true }) }, peekLabel: 'Show me with a strip', ans: x, data: { calc: [n, '×', u, '÷', d] }, dial: { places: ['t', 'o'] }, fig: { html: fig }, say: T(say),
       detect: function (v) { if (v === n + u - d) return ['additive-equivalence']; if (v === n) return ['one-part-scaled']; return ['slip']; } };
   }
   function race(a, b, nameA, nameB, say, fig) {
-    return { group: 'race', claim: 'apply', kind: 'choose', choices: [nameA, nameB, 'The same distance'], ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: fig }, say: T(say),
+    return { group: 'race', claim: 'apply', kind: 'choose', peek: lines([a, b]), peekLabel: 'Show me on number lines', choices: [nameA, nameB, 'The same distance'], ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: fig }, say: T(say),
       detect: function (i) { return [tagFor(a, b, i)]; } };
   }
 
