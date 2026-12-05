@@ -196,7 +196,7 @@
     var now = Date.now(), H = 36e5;
     [['d03', 100, 100, 24, 21, 11, { 'count-start': 2 }, 2], ['d04', 64, 71, 31, 22, 14, { 'smaller-from-larger': 5, 'slip': 2 }, 5],
      ['d05', 38, 52, 27, 17, 12, { 'no-break': 3, 'count-error': 2 }, 26], ['d06', 92, 92, 22, 19, 9, { 'slip': 2 }, 3]].forEach(function (r) {
-      S.savePractice(r[0], 'sub-2d', { score: r[1], best: r[2], answered: r[3], right: r[4], ms: r[5] * 6e4, tags: r[6], recent: [], started: now - 3 * 24 * H, last: now - r[7] * H, sim: true });
+      S.savePractice(r[0], 'sub-2d', { score: r[1], best: r[2], answered: r[3], right: r[4], ms: r[5] * 6e4, tags: r[6], recent: [], boards: r[0] === 'd05' ? 3 : r[0] === 'd04' ? 1 : 0, started: now - 3 * 24 * H, last: now - r[7] * H, sim: true });
     });
   };
 })();

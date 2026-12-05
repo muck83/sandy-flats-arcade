@@ -4,7 +4,9 @@
    Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
    a wrong one takes off 3 below 30, 5 below 60, 7 below 90 and 9 in the gold zone. About 17 right answers in a row reach
    100. One try per question; a wrong answer shows the worked steps and a tip read from the answer, then a new question.
-   The score is kept per student and skill (G23Store.practice), with counts, time and the last 40 questions. */
+   Whiteboard (g23/whiteboard.js): a worked example on similar numbers, drawn step by step. It opens by itself after two
+   wrong answers in a row (once per run of misses) and from "Show me an example" on any question; watching costs nothing.
+   The score is kept per student and skill (G23Store.practice), with counts, time, whiteboard views and the last 40 questions. */
 (function () {
   var S = window.G23Store, P = window.G23Practice;
   function el(tag, a, kids) {
@@ -50,12 +52,28 @@
     }
     function save() { S.savePractice(me.sid, id, rec); }
 
+    // two wrong answers in a row: the whiteboard opens by itself before the next question (once per run of misses)
     function next() {
       if (rec.score >= 100) return finished();
       cur = K.make(rec.score, R, rec.recent.slice(0, 12).map(function (r) { return r.key; }));
-      shownAt = Date.now(); card.innerHTML = '';
+      shownAt = Date.now(); cur.boarded = false;
+      if (K.board && (rec.wrongRun || 0) >= 2 && !rec.boardedRun) { rec.boardedRun = true; save(); return openBoard(true); }
+      render();
+    }
+    function openBoard(auto) {
+      var B = K.board(cur, R); cur.boarded = true; rec.boards = (rec.boards || 0) + 1; save();
+      card.innerHTML = ''; card.classList.remove('has-tool');
+      if (auto) card.appendChild(el('p', { 'class': 'wb-intro', text: 'Those were tricky. Let’s watch one together first.' }));
+      var W = G23Board({ title: B.title, steps: B.steps, speak: speak, onDone: render });
+      card.appendChild(W.node);
+      card.appendChild(el('div', { 'class': 'wb-skip' }, [el('button', { type: 'button', 'class': 'g23-link', text: 'Skip to my question', onclick: render })]));
+      W.start();
+    }
+    function render() {
+      card.innerHTML = ''; card.classList.remove('has-tool');
       var sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { speak(cur.say); } });
-      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: cur.text })]));
+      var wbBtn = K.board ? el('button', { type: 'button', 'class': 'pr-wbbtn', text: '📋 Show me an example', onclick: function () { openBoard(false); } }) : null;
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: cur.text }), wbBtn]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return x === '?' ? '<span class="g23-qm">?</span>' : x; }).join(' ') }));
@@ -74,7 +92,8 @@
         rec.score = P.score(rec.score, ok); rec.best = Math.max(rec.best, rec.score); rec.answered++; sessionQ++; if (ok) rec.right++;
         var ms = Date.now() - shownAt; rec.ms += Math.min(ms, 180000);
         if (tag) rec.tags[tag] = (rec.tags[tag] || 0) + 1;
-        rec.recent.unshift({ key: cur.key, kind: cur.kind, level: cur.level, v: v, ans: cur.ans, ok: ok, tag: tag, tools: used.slice(), ms: ms, at: Date.now(), from: before, to: rec.score });
+        if (ok) { rec.wrongRun = 0; rec.boardedRun = false; } else rec.wrongRun = (rec.wrongRun || 0) + 1;
+        rec.recent.unshift({ key: cur.key, kind: cur.kind, level: cur.level, v: v, ans: cur.ans, ok: ok, tag: tag, tools: used.slice(), board: !!cur.boarded, ms: ms, at: Date.now(), from: before, to: rec.score });
         rec.recent = rec.recent.slice(0, 40); rec.last = Date.now(); save(); paintMeter(ok ? 'up' : 'down');
         if (ok) {
           fb.className = 'g23-fb yes'; fb.textContent = ['Yes! That’s it.', 'Great work!', 'Correct!', 'Well done!'][rec.answered % 4] + ' +' + (rec.score - before);
