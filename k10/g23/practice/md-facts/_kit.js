@@ -156,7 +156,7 @@
       st.push({ say: a + ' times ' + b + ' is ' + a + ' rows of ' + b + '. ' + a + ' is double ' + h + ', so cut the rows in half.', ink: dotsOf(G, 0, a, 0, b).concat([rowCut(G, h)]) });
       st.push({ say: 'The top half is ' + h + ' rows of ' + b + ': ' + X(h, b) + ' = ' + h * b + '.', ink: [T(470, rowMid(G, 0, h), X(h, b) + ' = ' + h * b, 'small')] });
       st.push({ say: 'The bottom half is the same: ' + X(h, b) + ' = ' + h * b + '.', ink: dotsOf(G, h, a, 0, b, 'one new').concat([T(470, rowMid(G, h, a), X(h, b) + ' = ' + h * b, 'small')]) });
-      st.push({ say: 'Double it: ' + h * b + ' + ' + h * b + ' = ' + a * b + '.', ink: [T(470, 262, h * b + ' + ' + h * b + ' = ' + a * b, 'lab')] });
+      st.push({ say: 'Double it: ' + h * b + ' + ' + h * b + ' = ' + a * b + '.', ink: [T(470, 274, h * b + ' + ' + h * b + ' = ' + a * b, 'lab')] });
     } else if (strat === 'fives') {
       var top = a === 4 ? 5 : 5, rows = a === 4 ? 5 : a; G = grid(rows, b, 200, 165, 300, 190);
       if (a === 4) {
@@ -169,14 +169,14 @@
         st.push({ say: a + ' times ' + b + ' is ' + a + ' rows of ' + b + '. Cut it after 5 rows.', ink: dotsOf(G, 0, top, 0, b).concat(dotsOf(G, top, rows, 0, b, 'one new'), [rowCut(G, 5)]) });
         st.push({ say: 'The fives fact: 5 × ' + b + ' = ' + 5 * b + '.', ink: [T(470, rowMid(G, 0, 5), '5 × ' + b + ' = ' + 5 * b, 'small')] });
         st.push({ say: 'Then ' + k + ' more ' + (k === 1 ? 'group' : 'groups') + ' of ' + b + ': ' + X(k, b) + ' = ' + k * b + '.', ink: [T(470, rowMid(G, 5, a), X(k, b) + ' = ' + k * b, 'small')] });
-        st.push({ say: 'Add the parts: ' + 5 * b + ' + ' + k * b + ' = ' + a * b + '.', ink: [T(470, 262, 5 * b + ' + ' + k * b + ' = ' + a * b, 'lab')] });
+        st.push({ say: 'Add the parts: ' + 5 * b + ' + ' + k * b + ' = ' + a * b + '.', ink: [T(470, 274, 5 * b + ' + ' + k * b + ' = ' + a * b, 'lab')] });
       }
     } else if (strat === 'nines') {
       var n = a === 9 ? b : a; G = grid(10, n, 200, 160, 300, 196);
       st.push({ say: '9 times ' + n + ' is one group less than 10 times ' + n + '. Draw 10 rows of ' + n + '.', ink: dotsOf(G, 0, 10, 0, n) });
       st.push({ say: '10 rows of ' + n + ' is ' + 10 * n + '.', ink: [T(470, rowMid(G, 0, 9), '10 × ' + n + ' = ' + 10 * n, 'small')] });
       st.push({ say: 'Cross out one row. That takes away one group of ' + n + ', not just 1.', ink: [L(G.x0 - G.s / 2, G.y0 + 9 * G.s, G.x0 + (n - 0.5) * G.s, G.y0 + 9 * G.s, 'cross'), T(470, rowMid(G, 9, 10), '− 1 × ' + n, 'small red')] });
-      st.push({ say: 10 * n + ' − ' + n + ' = ' + 9 * n + '. Not ' + (10 * n - 1) + '. Check: the digits ' + String(9 * n).split('').join(' and ') + ' make ' + String(9 * n).split('').reduce(function (s, d) { return s + +d; }, 0) + '.', ink: [T(470, 268, 10 * n + ' − ' + n + ' = ' + 9 * n, 'lab'), T(470, 228, 'not ' + (10 * n - 1) + ' ✗', 'small red')] });
+      st.push({ say: 10 * n + ' − ' + n + ' = ' + 9 * n + '. Not ' + (10 * n - 1) + '. Check: the digits ' + String(9 * n).split('').join(' and ') + ' make ' + String(9 * n).split('').reduce(function (s, d) { return s + +d; }, 0) + '.', ink: [T(470, 200, 10 * n + ' − ' + n + ' = ' + 9 * n, 'lab'), T(470, 230, 'not ' + (10 * n - 1) + ' ✗', 'small red')] });
     } else {
       var kk = b - 10; G = grid(a, b, 200, 160, 320, 170);
       st.push({ say: a + ' times ' + b + ' is ' + a + ' rows of ' + b + '. Cut after 10 columns.', ink: dotsOf(G, 0, a, 0, 10).concat(dotsOf(G, 0, a, 10, b, 'one new'), [colCut(G, 10)]) });
@@ -447,7 +447,7 @@
     var e = bfact(q.strat, q, R), a = q.strat === 'nines' ? 9 : e.a, b = e.b, P = partOf(q.strat, a, b), steps = [];
     steps.push({ say: 'Let’s finish ' + a + ' times ' + b + ' equals ' + P.known + (P.op === '+' ? ' plus' : ' minus') + ' something.', ink: [title(X(a, b) + ' = ' + P.known + ' ' + P.op + ' ?')] });
     steps = steps.concat(stratSteps(q.strat, a, b));
-    steps.push({ say: 'The missing part is ' + P.part + '. ' + X(a, b) + ' = ' + P.known + ' ' + P.op + ' ' + P.part + ' = ' + a * b + '.', ink: [finRing(), fin('? = ' + P.part + '   ' + X(a, b) + ' = ' + a * b)] });
+    steps.push({ say: 'The missing part is ' + P.part + '. ' + X(a, b) + ' = ' + P.known + ' ' + P.op + ' ' + P.part + ' = ' + a * b + '.', ink: [finRing(), fin('? = ' + P.part + ', so ' + X(a, b) + ' = ' + a * b)] });
     return { title: 'Finish the strategy', steps: steps };
   }
   function partAudit(q) {
@@ -648,11 +648,12 @@
     var badLine = B.lines[0] + ' ' + B.lines[1];
     steps.push({ say: nm + ' worked out ' + a + ' times ' + b + ' like this. Is it right?', ink: [title('Check: ' + X(a, b)), T(300, 100, badLine, badLine.length > 26 ? 'small' : 'lab')] });
     var ink = [], G, say;
-    if (strat === 'break') { G = grid(a, b, 220, 200, 300, 130); ink = dotsOf(G, 0, a, 0, 10).concat(dotsOf(G, 0, a, 10, b, 'one new'), [colCut(G, 10)]); say = 'Draw ' + a + ' rows of ' + b + ' and cut after 10. The small part has ' + a + ' rows of ' + (b - 10) + ', so it is ' + a * (b - 10) + '.'; ink.push(T(480, 180, X(a, b - 10) + ' = ' + a * (b - 10), 'small')); }
-    else if (strat === 'nines') { G = grid(10, b, 220, 196, 300, 150); ink = dotsOf(G, 0, 10, 0, b).concat([L(G.x0 - G.s / 2, G.y0 + 9 * G.s, G.x0 + (b - 0.5) * G.s, G.y0 + 9 * G.s, 'cross')]); say = 'Draw 10 rows of ' + b + '. 9 rows means crossing out a whole row of ' + b + ', not 1 dot.'; ink.push(T(480, 180, '− 1 × ' + b, 'small red')); }
-    else { G = grid(a, b, 220, 196, 300, 150); ink = dotsOf(G, 0, 5, 0, b).concat(dotsOf(G, 5, a, 0, b, 'one new'), [rowCut(G, 5)]); say = 'Draw ' + a + ' rows of ' + b + '. After 5 rows there ' + (a - 5 === 1 ? 'is only 1 more row' : 'are only ' + (a - 5) + ' more rows') + ', not ' + (a - 4) + '.'; ink.push(T(480, 180, X(a - 5, b) + ' = ' + (a - 5) * b, 'small')); }
+    if (strat === 'break') { G = grid(a, b, 220, 184, 300, 120); ink = dotsOf(G, 0, a, 0, 10).concat(dotsOf(G, 0, a, 10, b, 'one new'), [colCut(G, 10)]); say = 'Draw ' + a + ' rows of ' + b + ' and cut after 10. The small part has ' + a + ' rows of ' + (b - 10) + ', so it is ' + a * (b - 10) + '.'; ink.push(T(480, 180, X(a, b - 10) + ' = ' + a * (b - 10), 'small')); }
+    else if (strat === 'nines') { G = grid(10, b, 220, 184, 300, 136); ink = dotsOf(G, 0, 10, 0, b).concat([L(G.x0 - G.s / 2, G.y0 + 9 * G.s, G.x0 + (b - 0.5) * G.s, G.y0 + 9 * G.s, 'cross')]); say = 'Draw 10 rows of ' + b + '. 9 rows means crossing out a whole row of ' + b + ', not 1 dot.'; ink.push(T(480, 180, '− 1 × ' + b, 'small red')); }
+    else if (err === 'adds') { G = grid(a, b, 220, 184, 300, 130); ink = dotsOf(G, 0, a, 0, b); say = X(a, b) + ' means ' + a + ' rows of ' + b + '. Adding ' + a + ' + ' + b + ' counts each number only once.'; ink.push(T(480, 180, a + ' rows of ' + b, 'small')); }
+    else { G = grid(a, b, 220, 184, 300, 130); ink = dotsOf(G, 0, 5, 0, b).concat(dotsOf(G, 5, a, 0, b, 'one new'), [rowCut(G, 5)]); say = 'Draw ' + a + ' rows of ' + b + '. After 5 rows there ' + (a - 5 === 1 ? 'is only 1 more row' : 'are only ' + (a - 5) + ' more rows') + ', not ' + (a - 4) + '.'; ink.push(T(480, 180, X(a - 5, b) + ' = ' + (a - 5) * b, 'small')); }
     steps.push({ say: say, ink: ink });
-    steps.push({ say: 'So ' + nm + '’s answer, ' + B.v + ', is not right.', ink: [T(300, 100, '✗', 'big red'), L(300 - badLine.length * 6, 108, 300 + badLine.length * 6, 92, 'cross')] });
+    steps.push({ say: 'So ' + nm + '’s answer, ' + B.v + ', is not right.', ink: [T(Math.min(574, Math.round(300 + badLine.length * 6.5 + 22)), 112, '✗', 'big red'), L(300 - badLine.length * 6, 108, 300 + badLine.length * 6, 92, 'cross')] });
     var G2 = goodWork(a, b), good = G2.lines[0] + ' ' + G2.lines[1];
     steps.push({ say: 'The right way: ' + G2.lines.join(' ') + '.', ink: [T(300, 274, good, good.length > 30 ? 'small good' : 'lab good')] });
     steps.push({ say: a + ' times ' + b + ' is ' + ab + '.', ink: [{ t: 'rect', x: 40, y: 290, width: 520, height: 46, rx: 14, cls: 'ring' }, T(300, 326, X(a, b) + ' = ' + ab, 'lab good')] });
@@ -721,7 +722,7 @@
       var r0 = Math.min(40, Math.floor(540 / bags / 2) - 4), ink = [];
       for (var i = 0; i < bags; i++) { ink.push({ t: 'circle', cx: cx(i), cy: 150, r: r0, cls: 'ring' }); for (var j = 0; j < a; j++) ink.push({ t: 'circle', cx: cx(i) + Math.round((j % 2 - 0.5) * r0 * 0.8), cy: 150 + Math.round((Math.floor(j / 2) - (Math.ceil(a / 2) - 1) / 2) * r0 * 0.55), r: Math.max(4, Math.round(r0 * 0.18)), cls: 'one' }); ink.push(T(cx(i), 150 + r0 + 26, a * (i + 1), 'tick')); }
       steps.push({ say: 'Fill bags of ' + a + ' and count by ' + a + 's: ' + skipList(a, bags).join(', ') + '.', ink: ink });
-      steps.push({ say: 'We reached ' + p + ' with ' + bags + ' bags. That is the times fact ' + a + ' times ' + bags + ' equals ' + p + '.', ink: [T(300, 262, X(a, bags) + ' = ' + p + '   so   ' + p + ' ÷ ' + a + ' = ' + bags, 'lab')] });
+      steps.push({ say: 'We reached ' + p + ' with ' + bags + ' bags. That is the times fact ' + a + ' times ' + bags + ' equals ' + p + '.', ink: [T(300, 262, X(a, bags) + ' = ' + p + ', so ' + p + ' ÷ ' + a + ' = ' + bags, 'lab')] });
       steps.push({ say: 'So ' + nm + ' fills ' + bags + ' bags.', ink: [finRing(), fin(bags + ' bags')] });
       return { title: 'How many groups?', steps: steps };
     }
