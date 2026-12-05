@@ -171,7 +171,7 @@
     var L = rowsInk(n, 300, 132, n > 16 ? 40 : 46), h = Math.floor(n / 2), steps = [first];
     steps.push({ say: 'Draw ' + n + ' dots in two rows, so each dot can have a partner under it.', ink: L.dots });
     steps.push({ say: 'Ring each pair. That makes ' + pl(h, 'pair', 'pairs') + '.', ink: L.rings.concat([T(300, 236, pl(h, 'pair', 'pairs'), 'small')]) });
-    if (L.left) steps.push({ say: 'One dot is left with no partner.', ink: [dot(L.left.x, L.left.y, 'one new'), T(Math.min(520, L.left.x + 10), L.y2 + 6, 'no partner', 'small red')] });
+    if (L.left) steps.push({ say: 'One dot is left with no partner.', ink: [dot(L.left.x, L.left.y, 'one new'), T(L.left.x + 76, L.y1 + 8, 'no partner', 'small red')] });
     else steps.push({ say: 'Every dot has a partner. None is left over.', ink: [T(300, 268, 'none left over', 'small')] });
     steps.push({ say: (L.left ? 'One left over, so ' : 'None left over, so ') + n + ' is ' + oe(n) + '.', ink: [final(n + ' is ' + oe(n))] });
     return steps;
@@ -338,11 +338,11 @@
     var e; do { e = findMake(q.lv, R); } while (e.right === q.right);
     var nums = shuffle(e.nums.slice(0, 3), R), xs = nums.length === 3 ? [120, 300, 480] : [190, 410], ink = [], rings = [], labs = [], fin = [];
     nums.forEach(function (x, i) {
-      var s = String(x), cx = xs[i] + (s.length - 1) * 12;
+      var s = String(x), cx = xs[i] + (s.length - 1) * 9.5;
       ink.push(T(xs[i], 150, s, 'big'));
-      rings.push(ring(cx - 19, 108, 38, 56, 'ring'));
+      rings.push(ring(cx - 17, 108, 34, 56, 'ring'));
       labs.push(T(xs[i], 214, oe(x), 'lab ' + (isOdd(x) === (e.want === 'odd') ? 'good' : 'red')));
-      if (x === e.right) fin.push(ring(xs[i] - 22 - s.length * 12, 96, 44 + s.length * 24, 136));
+      if (x === e.right) fin.push(ring(xs[i] - 24 - s.length * 10, 96, 48 + s.length * 20, 136));
     });
     return { title: 'Find the ' + e.want + ' number', steps: [
       { say: 'Which number is ' + e.want + '? Here are ' + nums.join(', ') + '.', ink: [title('Which is ' + e.want + '?')].concat(ink) },

@@ -52,7 +52,7 @@
       'nine-stuck': d === -10 ? 'There are no tens to take away. Break 1 hundred into 10 tens, then take 1 ten away: 9 tens are left and the hundreds go down by 1.' : '9 tens and 1 more ten make 10 tens. Trade them for a hundred: the hundreds go up by 1 and the tens digit becomes 0.',
       'more-less': 'More means the number gets bigger. Less means it gets smaller. Check which way to go.',
       'one-step': 'There are two changes. Do the first one, then do the second one to that answer.',
-      'slip': 'So close! Only the ' + place + ' digit should change. Check each digit again.',
+      'slip': d && n != null && isFull(n, d) ? 'So close! The ones digit stays the same. Check the tens and hundreds again.' : 'So close! Only the ' + place + ' digit should change. Check each digit again.',
       'count-error': 'Picture the blocks: one rod is 10 and one flat is 100. Change that one place and keep the others.'
     }[tag] || '';
   }
@@ -83,9 +83,9 @@
   function blocksFig(n, chip, good) {
     return { node: function () {
       var d = dg(n), wrap = box('pvp-blocks', 'width:100%;display:grid;gap:4px;justify-items:center'), small = window.innerWidth < 520;
-      if (chip) { var c = box('', 'font-weight:900;font-size:' + (small ? 18 : 22) + 'px;border-radius:12px;padding:2px 12px;background:' + (good ? '#DDF0E4;color:#1F7A45;border:2px solid #1F7A45' : '#FFF4E0;color:#8A4B00;border:2px solid #E0A040')); c.textContent = chip; wrap.appendChild(c); }
+      if (chip && !(good && small)) { var c = box('', 'font-weight:900;font-size:' + (small ? 18 : 22) + 'px;border-radius:12px;padding:2px 12px;background:' + (good ? '#DDF0E4;color:#1F7A45;border:2px solid #1F7A45' : '#FFF4E0;color:#8A4B00;border:2px solid #E0A040')); c.textContent = chip; wrap.appendChild(c); }
       var b = G23BT({ skin: 'blocks', still: true, readout: 'hidden', h: d.h, t: d.t, o: d.o }).node;
-      if (small) b.style.setProperty('--c', d.h > 4 ? '3.5px' : d.h > 2 ? '4px' : '5px'); else if (window.innerHeight < 800 && d.h > 4) b.style.setProperty('--c', '6px');
+      if (small) b.style.setProperty('--c', d.h > 4 || d.t > 7 ? '3.5px' : d.h > 2 ? '4px' : '5px'); else if (window.innerHeight < 800 && d.h > 4) b.style.setProperty('--c', '6px');
       wrap.appendChild(b); return wrap;
     } };
   }
