@@ -312,7 +312,7 @@
         a = p[0]; k = p[1]; b = 10 * k; ak = a * k;
         q = { fam: 'same', lv: lv, a: a, k: k, b: b, key: 'same4' + a + 'x' + b, kind: 'same-product', gold: true };
         q.text = 'Which has the same product as ' + X(a, b) + '?';
-        opts = [{ t: X(k, 10 * a), ok: true }, { t: X(a, k), tag: 'drop-ten' }, { t: a + ' + ' + b, tag: 'adds' }, { t: X(+(String(a) + String(k)), 100), tag: 'tens-place' }];
+        opts = [{ t: X(k, 10 * a), ok: true }, { t: X(a, k), tag: 'drop-ten' }, { t: a + ' + ' + b, tag: 'adds' }, { t: X(+(String(a) + String(k)), 10), tag: 'tens-place' }];
         q.fig = null;
       } else {
         p = pairAny(lv, R); a = p[0]; k = p[1]; b = 10 * k; ak = a * k;
