@@ -563,7 +563,7 @@
     make: function (lv, R) {
       var nm2 = two(R), nm = nm2[0], q, kind;
       if (lv === 4 && R() < 0.6) {
-        var bS = pick(DEN, R), si = ri(0, ASN.length), S = si < ASN.length ? ASN[si] : { s: fs(bS, bS) + ' is at 1 on the number line.', ans: 0, tags: [null, 'whole-not-fraction', 'whole-not-fraction'], board: 'whole', why: [bS + ' jumps of 1/' + bS + ' from 0 reach 1.', 'That is true for any line cut into ' + ords(bS) + '.', 'So it is always true: Always.'] };
+        var bS = pick(DEN, R), si = ri(0, ASN.length, R), S = si < ASN.length ? ASN[si] : { s: fs(bS, bS) + ' is at 1 on the number line.', ans: 0, tags: [null, 'whole-not-fraction', 'whole-not-fraction'], board: 'whole', why: [bS + ' jumps of 1/' + bS + ' from 0 reach 1.', 'That is true for any line cut into ' + ords(bS) + '.', 'So it is always true: Always.'] };
         q = { fam: 'mistake', lv: lv, kind: 'asn', si: si, b: bS, a: 1, key: 'mk4asn' + si + (si === ASN.length ? bS : '') };
         q.text = 'Always, sometimes or never? ' + S.s; q.say = sp(q.text); q.S = S;
         choiceQ(q, ['Always', 'Sometimes', 'Never'].map(function (t, i) { return i === S.ans ? { t: t, ok: true } : { t: t, tag: S.tags[i] }; }), R, true);
