@@ -554,7 +554,7 @@
       var r = { 1: [2, 4, 2, 6], 2: [2, 6, 2, 7], 3: [2, 9, 2, 9], 4: [3, 9, 3, 9] }[lv], d = div(lv, R, { range: r, max: 90 }), g = d.b, e = d.n, T = d.T, c = pick(SH, R);
       var q = { fam: 'whole', lv: lv, type: 'share', T: T, b: g, n: e, groups: g, each: e, ans: T, key: 'whole' + g + 'x' + e };
       if (lv === 4) { var st = pick(WHOLE_STORY, R)(g, e, pick(NAMES, R)); c = st.c; q.text = st.text; q.kind = 'whole-story'; q.gold = true; }
-      else { q.text = 'Some ' + c.thing + ' are shared equally ' + c.on + ' ' + g + ' ' + c.gs + '. Each ' + c.g + ' gets ' + e + '. How many ' + c.thing + ' were there?'; q.kind = 'whole'; q.eq = ['?', '÷', g, '=', e]; }
+      else { q.text = 'Some ' + c.thing + ' are shared ' + c.on + ' ' + g + ' ' + c.gs + ', ' + e + ' each. How many ' + c.thing + ' in all?'; q.kind = 'whole'; q.eq = ['?', '÷', g, '=', e]; }
       q.c = c; q.say = sp(q.text);
       q.fig = figModel(lv, function () { return card([['🍽️', g, c.gs], [c.icon, e, 'for each']]); }, function () { return plates(g, e); }, '👀 Show me the ' + c.gs, lv === 2);
       q.check = function (v) { return v === T; };

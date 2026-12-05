@@ -465,10 +465,10 @@
     }
     q.v = v; q.us = us; q.key = 'wr-' + form + '-' + v;
     var det = choiceQ(q, opts, R);
-    var coins = us ? fewestSet(v, ['b5', 'b1', 'c25', 'c10', 'c5', 'c1']) : fewestSet(v, ['n5', 'r2', 'r1', 'h50', 'h25', 'h10', 'h5']);
+    var coins = us ? fewestSet(v, ['b10', 'b5', 'b1', 'c25', 'c10', 'c5', 'c1']) : fewestSet(v, ['n10', 'n5', 'r2', 'r1', 'h50', 'h25', 'h10', 'h5']);
     var writing = /^w/.test(form);
     if (lv <= 2) setFig(q, writing ? function () { return pic(coins); } : '', rule, 'Show me a hint'); else q.fig = null;
-    q.explain = { steps: [us ? '100 cents make $1, so cents take two places after the point.' : '100 halalas make 1 riyal, so halalas take two places after the point.', (us ? (v < 100 ? v + '¢ is no dollars and ' + v + ' cents: $0.' + (v < 10 ? '0' : '') + v + '.' : '$' + point(v) + ' is ' + longUS(v) + '.') : sar(v) + ' is written ' + point(v) + ' riyals.'), form === 'compare' ? q.bigT + ' is ' + (us ? longUS(v) : sar(v)) + ', but ' + (us ? '$' + point(q.other) : point(q.other) + ' riyals') + ' is only ' + (us ? longUS(q.other) : sar(q.other)) + '.' : 'So the answer is ' + q.choices[q.ans] + '.'], fig: html(function () { return pic(coins) + rule(); }) };
+    q.explain = { steps: [us ? '100 cents make $1, so cents take two places after the point.' : '100 halalas make 1 riyal, so halalas take two places after the point.', (us ? (v < 100 ? v + '¢ is no dollars and ' + v + ' cents: $0.' + (v < 10 ? '0' : '') + v + '.' : '$' + point(v) + ' is ' + longUS(v) + '.') : sar(v) + ' is written ' + point(v) + ' riyals.'), form === 'compare' ? q.bigT + ' is ' + (us ? longUS(v) : sar(v)) + ', but ' + (us ? '$' + point(q.other) : point(q.other) + ' riyals') + ' is only ' + (us ? longUS(q.other) : sar(q.other)) + '.' : null].filter(Boolean), fig: html(function () { return (writing && lv <= 2 ? pic(coins) : '') + rule(); }) };
     return finish(q, det, {
       'mixes-units': us ? '100 cents make $1, so cents take two places after the point: ' + (v < 100 ? v + '¢ is $0.' + (v < 10 ? '0' : '') + v : usd(v) + ' is ' + longUS(v)) + '.' : '100 halalas make 1 riyal, so halalas take two places after the point: ' + sar(v) + ' is ' + point(v) + ' riyals.',
       'count-error': us ? 'Cents take two places after the point.' : 'Halalas take two places after the point.'
