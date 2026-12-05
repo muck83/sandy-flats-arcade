@@ -11,10 +11,10 @@
    Every answer is computed from its numbers and re-derived by g23/tools/validate.js. */
 (function () {
   var S = G23.S;
-  var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-  var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  // shared fraction helpers (numbers in words, choice rotation, pictures, tool-state readers): g23/modules/_frac-common.js
+  var words = G23FracKit.words, cyc = G23FracKit.cyc, FF = G23FracKit.FF, lineFig = G23FracKit.lineFig,
+    strip2 = G23FracKit.strip2, pt = G23FracKit.pt, shop = G23FracKit.shop, flexScr = G23FracKit.flexScr;
   var ORD = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 12: ['twelfth', 'twelfths'] };
-  function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
   function fw(n, d) { if (d === 1) return words(n) + ' over one'; var o = ORD[d]; return words(n) + ' ' + (n === 1 ? o[0] : o[1]); }
   function ords(d) { return ORD[d][1]; }
   function spoken(cap) {
@@ -29,8 +29,6 @@
   function val(f) { return f[0] / f[1]; }
   var SYM = ['&gt;', '&lt;', '='];
   function symAns(a, b) { return val(a) === val(b) ? 2 : val(a) > val(b) ? 0 : 1; }
-  function cyc(list, k) { var n = list.length, out = []; for (var i = 0; i < n; i++) out.push(list[(i - k + n * 3) % n]); return { choices: out, ans: k % n, at: function (j) { return (k + j) % n; } }; }
-  function FF(o) { return window.G23Fig && G23Fig.fraction ? G23Fig.fraction(o) : ''; }
   function side(list) {
     return '<div style="display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap">' + list.map(function (x) {
       return '<div style="text-align:center;width:' + (x.w || 190) + 'px">' + FF(Object.assign({ width: x.w || 190 }, x.f)) + (x.lab ? '<div style="font-weight:900;font-size:18px;margin-top:4px">' + x.lab + '</div>' : '') + '</div>';
@@ -38,10 +36,6 @@
   }
   function cmpFig(a, b) { return '<div class="g23-eq">' + fr(a[0], a[1]) + ' <span style="display:inline-block;width:1.1em;border:3px dashed #9AA6B5;border-radius:12px;color:#9AA6B5">?</span> ' + fr(b[0], b[1]) + '</div>'; }
   function stack(rows, guide) { return { tool: 'fraction', cfg: { stack: rows, guide: !!guide, partLabels: true } }; }
-  function lineFig(o) { return { tool: 'fline', cfg: Object.assign({ max: 1 }, o) }; }
-  function strip2(st) { return st && st.strips && st.strips[1] ? st.strips[1] : null; }
-  function pt(st) { return st && st.point && typeof st.point.num === 'number' ? st.point.num : null; }
-  function shop(a, b) { return '<div class="pv-shop"><div>' + a + '</div><div>' + b + '</div></div>'; }
   // what a wrong comparison suggests: same top → bigger-bottom thinking or tops only; same bottom → reversed rule or bottoms only
   function tagFor(a, b, pickedA, pickedB, pickedEq) {
     var sameTop = a[0] === b[0], aBig = val(a) > val(b);
@@ -170,8 +164,6 @@
   }
 
   /* ---------- more than one way (the Flexible dimension): compare by the numbers, then check on the number line ---------- */
-  // a task from the helpers above used as a screen inside a twoways item (it takes the item's group, dim and claim)
-  function flexScr(it, say) { delete it.group; delete it.dim; delete it.claim; delete it.support; if (say) it.say = say; return it; }
   // two screens, both scored: the symbol first (same top or same bottom), then the same comparison on the line
   function flexSymLine(a, b, parts) {
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
