@@ -73,7 +73,8 @@
     var M = gmap(o), s = '', st = o.step || 1, X = M.x, Y = M.y, dark = o.dark, ink = dark ? '#cfd5ff' : '#1b1f23';
     s += '<svg class="gr" width="' + M.w + '" height="' + M.h + '" viewBox="0 0 ' + M.w + ' ' + M.h + '">';
     s += '<defs><clipPath id="c' + (G.n = (G.n || 0) + 1) + '"><rect x="0" y="0" width="' + M.w + '" height="' + M.h + '"/></clipPath></defs>';
-    if (o.grid !== false) { s += '<g class="grid">'; for (var gx = Math.ceil(X[0] / st) * st; gx <= X[1]; gx += st) s += '<line x1="' + M.sx(gx) + '" x2="' + M.sx(gx) + '" y1="' + M.sy(Y[0]) + '" y2="' + M.sy(Y[1]) + '"/>'; for (var gy = Math.ceil(Y[0] / st) * st; gy <= Y[1]; gy += st) s += '<line y1="' + M.sy(gy) + '" y2="' + M.sy(gy) + '" x1="' + M.sx(X[0]) + '" x2="' + M.sx(X[1]) + '"/>'; s += '</g>'; }
+    var sx = o.stepX || st, sy = o.stepY || st;
+    if (o.grid !== false) { s += '<g class="grid">'; for (var gx = Math.ceil(X[0] / sx) * sx; gx <= X[1]; gx += sx) s += '<line x1="' + M.sx(gx) + '" x2="' + M.sx(gx) + '" y1="' + M.sy(Y[0]) + '" y2="' + M.sy(Y[1]) + '"/>'; for (var gy = Math.ceil(Y[0] / sy) * sy; gy <= Y[1]; gy += sy) s += '<line y1="' + M.sy(gy) + '" y2="' + M.sy(gy) + '" x1="' + M.sx(X[0]) + '" x2="' + M.sx(X[1]) + '"/>'; s += '</g>'; }
     if (X[0] <= 0 && X[1] >= 0) s += '<line class="axis" x1="' + M.sx(0) + '" x2="' + M.sx(0) + '" y1="' + M.sy(Y[0]) + '" y2="' + M.sy(Y[1]) + '"/>';
     if (Y[0] <= 0 && Y[1] >= 0) s += '<line class="axis" y1="' + M.sy(0) + '" y2="' + M.sy(0) + '" x1="' + M.sx(X[0]) + '" x2="' + M.sx(X[1]) + '"/>';
     if (o.ticks) {
@@ -337,6 +338,157 @@
     reveal: function (root, sl) { T.temple.open(root, sl.ans, true, sl); setTimeout(function () { SND.win(); confetti(); addWhy(root, sl, 'Safe!'); }, 1000); }
   };
 
+  function svgEl(n, a) { var e = document.createElementNS('http://www.w3.org/2000/svg', n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function cardHTML(o, g) { if (o == null) return ''; if (typeof o !== 'object') return String(o); return (o.g ? G(Object.assign({}, g || {}, o.g)) : '') + (o.t != null ? '<div class="mt">' + o.t + '</div>' : ''); }
+
+  /* Zombie Checkpoint: four travellers at the gate; stop the one that does not belong (flip: let in the only one that does) */
+  var HUMAN = ['Very offended. Wants to see a manager.', 'Was just tired from the bus.', 'Is a dentist. Has very normal teeth.', 'Asks for a refund on your gate.', 'Is Gus’s cousin. Gus will hear about this.', 'Only wanted a karak tea.'];
+  T.zombie = {
+    render: function (sl) {
+      return '<div class="rq">' + (sl.q || 'One traveller is a zombie: it is <b>not linear</b>. Who do you stop at the gate?') + '</div><div class="gate">' + sl.opts.map(function (o, i) {
+        return '<div class="trav" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span><div class="pp"><div class="pph">Passport · traveller ' + (i + 1) + '</div><div class="ppc">' + cardHTML(o, { w: 250, h: 190, pad: 6 }) + '</div></div><div class="face">🧍</div></div>';
+      }).join('') + '</div>';
+    },
+    mark: function (root, i, zed) {
+      var t = $$('.trav', root)[i]; if (!t || t.dataset.done) return null; t.dataset.done = 1;
+      t.classList.add(zed ? 'zed' : 'human'); $('.face', t).textContent = zed ? '🧟' : '🙋';
+      t.insertAdjacentHTML('beforeend', '<div class="badge ' + (zed ? 'bad">ZOMBIE!' : 'ok">HUMAN') + '</div>'); return t;
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var t = T.zombie.mark(root, i, !!sl.flip); if (!t) return;
+      if (sl.flip) { SND.buzz(); shake(); setTimeout(function () { boomWord('AAARGH!', 'You let a zombie in. It wants your lunch.'); }, 300); }
+      else { SND.buzz(); t.insertAdjacentHTML('beforeend', '<div class="tline">' + HUMAN[(idx + i) % HUMAN.length] + '</div>'); setTimeout(function () { boomWord('🧟', 'The zombie got one step closer…'); }, 700); }
+    },
+    reveal: function (root, sl) {
+      var t = T.zombie.mark(root, sl.ans, !sl.flip) || $$('.trav', root)[sl.ans];
+      if (sl.flip) { t.classList.add('good'); SND.win(); confetti(); t.insertAdjacentHTML('beforeend', '<div class="tline">The only human. Welcome!</div>'); }
+      else { SND.siren(); siren(); t.insertAdjacentHTML('beforeend', '<div class="net"></div>'); setTimeout(function () { SND.win(); confetti(70); }, 1100); }
+      setTimeout(function () { addWhy(root, sl, sl.flip ? 'Let in!' : 'Caught!'); }, 900);
+    }
+  };
+
+  /* Roller Coaster Engineer: the stations are fixed points; only the right equation's track goes through all of them */
+  T.coaster = {
+    go: function (sl) { return Object.assign({ w: 560, h: 430, dark: true }, sl.g, { items: [{ pts: sl.pts, color: '#ffc94a', r: 12 }] }); },
+    render: function (sl) {
+      return '<div class="rq">' + sl.q + '</div><div class="coast"><div class="cg">' + G(T.coaster.go(sl)) + '</div><div class="plans">' + sl.opts.map(function (o, i) {
+        return '<div class="tplan" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span><div class="bp">Track plan ' + (i + 1) + '</div><div class="pe">' + o.t + '</div></div>';
+      }).join('') + '</div></div>';
+    },
+    ride: function (root, sl, i, cb) {
+      var o = sl.opts[i], go = T.coaster.go(sl), M = gmap(go), svg = $('.cg svg.gr', root); if (!svg || svg.dataset.busy) return; svg.dataset.busy = 1;
+      var clip = $('g[clip-path]', svg), fx = $('.fx', svg), f = function (x) { return o.m * x + o.b; }, x0 = M.x[0], x1 = M.x[1], pts = [];
+      $$('.trk,.cart', svg).forEach(function (e) { e.remove(); });
+      for (var j = 0; j <= 80; j++) { var xx = x0 + (x1 - x0) * j / 80; pts.push(M.sx(xx).toFixed(1) + ',' + M.sy(f(xx)).toFixed(1)); }
+      clip.appendChild(svgEl('polyline', { points: pts.join(' '), 'class': 'trk' + (i === sl.ans ? ' ok' : '') }));
+      var cart = svgEl('text', { 'class': 'cart', 'text-anchor': 'middle' }); cart.textContent = '🚋'; fx.appendChild(cart);
+      var lo = M.y[0], hi = M.y[1], t0 = null, dur = 2600; SND.whoosh();
+      function fr(t) {
+        if (t0 == null) t0 = t; var k = Math.min(1, (t - t0) / dur), x = x0 + (x1 - x0) * k, y = Math.max(lo, Math.min(hi, f(x)));
+        cart.setAttribute('x', M.sx(x)); cart.setAttribute('y', M.sy(y) - 8);
+        if (k < 1) return requestAnimationFrame(fr);
+        svg.dataset.busy = ''; var miss = sl.pts.filter(function (p) { return Math.abs(f(p[0]) - p[1]) > (sl.tol || 1e-6); }).length; cb(miss, cart, svg, M);
+      }
+      requestAnimationFrame(fr);
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var c = $$('.tplan', root)[i]; if (!c || c.dataset.done) return; c.dataset.done = 1;
+      T.coaster.ride(root, sl, i, function (miss, cart) {
+        cart.classList.add('fly'); SND.boom(); shake(); c.classList.add('bad'); c.insertAdjacentHTML('beforeend', '<div class="badge bad">Missed ' + miss + ' station' + (miss === 1 ? '' : 's') + '</div>');
+        boomWord('AAAAH!', (sl.boom && sl.boom[i]) || ['The riders landed in the fountain.', 'The cart is now in orbit.', 'Gus wants his money back.', 'The riders are fine. Their hats are not.'][(idx + i) % 4]);
+      });
+    },
+    reveal: function (root, sl) {
+      var c = $$('.tplan', root)[sl.ans]; c.classList.add('good');
+      T.coaster.ride(root, sl, sl.ans, function (miss, cart, svg, M) {
+        sl.pts.forEach(function (p) { $('.fx', svg).appendChild(svgEl('circle', { 'class': 'hit ok', cx: M.sx(p[0]), cy: M.sy(p[1]), r: 18 })); });
+        SND.win(); confetti(); addWhy(root, sl, 'Smooth ride!');
+      });
+    }
+  };
+
+  /* Ridiculous Race: two racers (functions in any form); bet on the answer, then watch the race */
+  var RC = ['#ffc94a', '#5cc8ff'], EXCUSE = ['Gus stopped for shawarma.', 'One racer took a selfie with a camel.', 'Somebody went the wrong way. Very confidently.', 'A cat walked onto the track. Everyone stopped to pet it.', 'The referee was asleep.', 'Doctor Undefined moved the finish line.'];
+  T.race = {
+    pos: function (sl, v) { var r = sl.range || [0, 100]; return Math.max(0, Math.min(100, (v - r[0]) / (r[1] - r[0]) * 100)); },
+    render: function (sl) {
+      var marks = (sl.marks || []).map(function (v) { return '<span class="mk" style="left:' + T.race.pos(sl, v) + '%">' + v + '</span>'; }).join('');
+      return '<div class="rq">' + sl.q + '</div><div class="racers">' + sl.racers.map(function (r, j) { return '<div class="rc" style="--rc:' + RC[j] + '"><div class="rn">' + r.icon + ' ' + r.name + '</div><div class="rs">' + r.show + '</div></div>'; }).join('') + '</div>' +
+        '<div class="track"><div class="lanes">' + sl.racers.map(function (r, j) { return '<div class="lane" style="--rc:' + RC[j] + '"><span class="ln">' + r.name + '</span><div class="runner" style="left:' + T.race.pos(sl, r.f(0)) + '%">' + r.icon + '</div></div>'; }).join('') +
+        (sl.finish != null ? '<div class="fin" style="left:' + T.race.pos(sl, sl.finish) + '%"></div>' : '') + '<div class="marks">' + marks + '</div></div><div class="clock">' + (sl.tl || 't') + ' = 0</div></div>' +
+        '<div class="bets">' + sl.opts.map(function (o, i) { return '<div class="bet" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span>' + o + '</div>'; }).join('') + '</div>';
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var b = $$('.bet', root)[i]; if (!b || b.dataset.done) return; b.dataset.done = 1; b.classList.add('lost'); SND.buzz();
+      b.insertAdjacentHTML('beforeend', '<div class="badge bad">LOST BET</div>'); boomWord('NOPE!', EXCUSE[(idx + i) % EXCUSE.length]);
+    },
+    reveal: function (root, sl) {
+      var rs = $$('.runner', root), ck = $('.clock', root), b = $$('.bet', root)[sl.ans], T1 = sl.T, t0 = null, dur = sl.dur || 4500, met = false;
+      root.classList.add('racing'); SND.drum();
+      function fr(t) {
+        if (t0 == null) t0 = t; var k = Math.min(1, (t - t0) / dur), tt = T1 * k;
+        sl.racers.forEach(function (r, j) { rs[j].style.left = T.race.pos(sl, r.f(tt)) + '%'; });
+        ck.textContent = (sl.tl || 't') + ' = ' + (Math.round(tt * 10) / 10) + (sl.tu ? ' ' + sl.tu : '');
+        if (sl.meet != null && !met && tt >= sl.meet) { met = true; SND.pop(); var m = mk('div', 'meet', sl.meetText || 'CAUGHT UP!'); $('.track', root).appendChild(m); }
+        if (k < 1) return requestAnimationFrame(fr);
+        ck.textContent = (sl.tl || 't') + ' = ' + T1 + (sl.tu ? ' ' + sl.tu : ''); b.classList.add('won'); SND.win(); confetti(); addWhy(root, sl, sl.vd || 'Winner!');
+      }
+      setTimeout(function () { requestAnimationFrame(fr); }, 900);
+    }
+  };
+
+  /* Terrible Magician: "Is THIS your graph?" Only the right card makes the rabbit appear */
+  var FLOP = [['🐔', 'A chicken. That is not a rabbit.'], ['🧦', 'One old sock. Ew.'], ['🐸', 'A frog. It looks annoyed.'], ['💨', 'Smoke. The magician has run away.'], ['🥔', 'A potato. Again.'], ['🕊️', 'A pigeon. It flew into the lights.']];
+  T.magic = {
+    render: function (sl) {
+      return '<div class="rq">' + sl.q + '</div><div class="magic"><div class="mag' + (sl.qg ? ' wg' : '') + '">' + (sl.qg ? '<div class="qg">' + G(Object.assign({ w: 300, h: 210, pad: 8, grid: false }, sl.qg)) + '</div>' : '<div class="mfig">' + fig(sl.who || 'zero') + '</div>') + '<div class="hat">🎩<div class="out"></div></div><div class="ml">' + (sl.mag || 'The Great Zero') + '</div></div><div class="cards4">' + sl.opts.map(function (o, i) {
+        return '<div class="mcard" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span>' + cardHTML(o, { w: 300, h: 190, pad: 8, grid: false }) + '</div>';
+      }).join('') + '</div></div>';
+    },
+    pull: function (root, html, cls) { var o = $('.hat .out', root); o.className = 'out ' + (cls || ''); o.innerHTML = html; void o.offsetWidth; o.classList.add('up'); },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var c = $$('.mcard', root)[i]; if (!c || c.dataset.done) return; c.dataset.done = 1; c.classList.add('flop');
+      var f = FLOP[(idx + i) % FLOP.length]; SND.creak(); T.magic.pull(root, '<b>' + f[0] + '</b>');
+      setTimeout(function () { SND.buzz(); boomWord('Ta… da?', f[1]); }, 700);
+    },
+    reveal: function (root, sl) {
+      var c = $$('.mcard', root)[sl.ans]; c.classList.add('ta'); SND.drum();
+      setTimeout(function () { T.magic.pull(root, '<b>🐇</b>', 'win'); SND.win(); confetti(); boomWord('TA-DA!'); }, 1200);
+      setTimeout(function () { addWhy(root, sl, 'The trick!'); }, 2000);
+    }
+  };
+
+  /* Monster Mutation: g(x) = f(x) + k. Pick the mutant; the reveal slides the monster up or down by k */
+  var MUT = [['🦆', 'It turned into a rubber duck.'], ['👀', 'It grew six extra eyes. Still wrong.'], ['🦄', 'A unicorn?! That is not a translation.'], ['🍮', 'It melted into a pudding.'], ['🌵', 'It is a cactus now. Ouch.'], ['🐙', 'Tentacles. So many tentacles.']];
+  T.mutate = {
+    go: function (sl) { return Object.assign({ w: 440, h: 400, dark: true }, sl.g, { items: [{ fn: sl.f, color: '#3bff8a', w: 6, label: sl.fl || 'f', at: sl.fat }] }); },
+    render: function (sl) {
+      var small = Object.assign({}, sl.g, { w: 250, h: 160, dark: true, pad: 4, ticks: null, xl: null, yl: null });
+      return '<div class="rq">' + sl.q + '</div><div class="mlab"><div class="tank"><div class="tl">🧪 The lab · <span style="color:#3bff8a">' + (sl.ft || 'f(x)') + '</span></div>' + G(T.mutate.go(sl)) + '</div><div class="muts">' + sl.opts.map(function (o, i) {
+        return '<div class="mut" data-o="' + i + '"><span class="optn">' + (i + 1) + '</span>' + cardHTML(o, small) + '</div>';
+      }).join('') + '</div></div>';
+    },
+    pick: function (root, sl, i) {
+      if (i === sl.ans) return reveal(root);
+      var c = $$('.mut', root)[i]; if (!c || c.dataset.done) return; c.dataset.done = 1; c.classList.add('bad');
+      var f = MUT[(idx + i) % MUT.length]; c.insertAdjacentHTML('beforeend', '<div class="blob">' + f[0] + '</div>'); SND.zap(); shake();
+      setTimeout(function () { SND.buzz(); boomWord('MUTATION FAILED', f[1]); }, 500);
+    },
+    reveal: function (root, sl) {
+      var go = T.mutate.go(sl), M = gmap(go), svg = $('.tank svg.gr', root), clip = $('g[clip-path]', svg), c = $$('.mut', root)[sl.ans], pts = [];
+      c.classList.add('good'); var gf = sl.gf || function (x) { return sl.f(x) + sl.k; }, src = sl.k != null ? sl.f : gf;
+      for (var j = 0; j <= 120; j++) { var xx = M.x[0] + (M.x[1] - M.x[0]) * j / 120; pts.push(M.sx(xx).toFixed(1) + ',' + M.sy(src(xx)).toFixed(1)); }
+      var pl = svgEl('polyline', { points: pts.join(' '), 'class': 'mutl' }); clip.appendChild(pl); SND.zap();
+      if (sl.k != null) { var px = sl.k * (M.h - 2 * (go.pad == null ? 8 : go.pad)) / (M.y[1] - M.y[0]); setTimeout(function () { SND.whoosh(); pl.style.transform = 'translateY(' + (-px) + 'px)'; }, 400); }
+      else pl.classList.add('grow');
+      setTimeout(function () { SND.win(); confetti(); addWhy(root, sl, 'Mutated!'); }, 2200);
+    }
+  };
+
   // the four steps of a round
   function roundStep(root, sl, k) {
     var rt = $('.rt', root); if (rt) rt.innerHTML = routeBar(Math.min(k, 3));
@@ -449,7 +601,9 @@
   /* ---------- the list of decks (slides.html with no ?l=) ---------- */
   var LIST = [
     ['u3-01', 'Transformation Mystery', 'Spot the Liar'], ['u3-02', 'Function Machines', 'Cut the Wire'], ['u3-03', 'Graphs That Are Functions', 'Museum Heist'],
-    ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom']
+    ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom'],
+    ['u3-06', 'Linear or Not?', 'Zombie Checkpoint'], ['u3-07', 'Build a Linear Model', 'Roller Coaster Engineer'], ['u3-08', 'Compare Two Functions', 'Ridiculous Race'],
+    ['u3-09', 'Tell the Story of a Graph', 'The Terrible Magician'], ['u3-10', 'Shift It Up or Down', 'Monster Mutation']
   ];
   function index() {
     document.title = 'Lesson Slides · Sandy Flats';
@@ -463,7 +617,7 @@
   function boot() {
     var l = (location.search.match(/[?&]l=([\w-]+)/) || [])[1];
     if (!l) return index();
-    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261201a';
+    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261205b';
     s.onload = function () { if (D) start(); else document.body.textContent = 'This deck did not load.'; };
     s.onerror = function () { document.body.innerHTML = '<p style="color:#fff;font:20px sans-serif;padding:40px">No slides for "' + l + '". <a style="color:#5cc8ff" href="slides.html">All decks</a></p>'; };
     document.head.appendChild(s);
