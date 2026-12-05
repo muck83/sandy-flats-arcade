@@ -116,3 +116,6 @@ button.rx-chip:hover:not(:disabled){background:#DDEAF6}
 }
 .rx-q.rx-qsm{font-size:20px;padding:2px}
 @media (max-width:520px){.rx-q.rx-qsm{font-size:17px}}
+.rx-work{margin:0;padding-left:30px;font-size:21px;line-height:1.3;text-align:left}
+.rx-work li{margin:3px 0}
+@media (max-width:520px){.rx-work{font-size:16px;padding-left:24px}.rx-work li{margin:1px 0}}

@@ -614,10 +614,10 @@
     var Dt = prod(1, [P, Q]), t1 = K.pText([a * pq[1], a]), t2 = K.pText([b * pq[0], b]), res = K.pText(K.pAdd([a * pq[1], a], [b * pq[0], b], sg));
     var t = K.safeT([P, Q]), v1 = K.fracAt(a, t + pq[0]), v2 = K.fracAt(b, t + pq[1]).replace(/^−.*/, function (m) { return '(' + m + ')'; }), vr = K.fracAt(K.pEval(K.pAdd([a * pq[1], a], [b * pq[0], b], sg), t), (t + pq[0]) * (t + pq[1]));
     return K.boardRows('Unlike denominators: build the LCD', [
-      { segs: [{ n: String(a), d: lt(P) }, op, { n: String(b), d: lt(Q) }], say: (sub ? 'Subtract ' : 'Add ') + E(String(a), lt(P)).t + op.trim() + ' ' + E(String(b), lt(Q)).t + '. The denominators are different, so the pieces are different sizes.', small: true, extra: function () { return K.exclBox(roots([P, Q])); } },
+      { segs: [{ n: String(a), d: lt(P) }, op, { n: String(b), d: lt(Q) }], say: (sub ? 'Subtract ' : 'Add ') + E(String(a), lt(P)).t + ' ' + op.trim() + ' ' + E(String(b), lt(Q)).t + '. The denominators are different, so the pieces are different sizes.', small: true, extra: function () { return K.exclBox(roots([P, Q])); } },
       { segs: ['= ', { n: [{ t: a + '(' + lt(Q) + ')' }], d: [{ t: '(' + lt(P) + ')' }, { t: '(' + lt(Q) + ')', c: 0 }] }, op, { n: [{ t: b + '(' + lt(P) + ')' }], d: [{ t: '(' + lt(P) + ')', c: 1 }, { t: '(' + lt(Q) + ')' }] }], say: 'LCD ' + Dt + '. Multiply the first fraction by ' + lt(Q) + ' over itself, and the second by ' + lt(P) + ' over itself: each is multiplying by 1.', small: true },
       { segs: ['= ', { n: t1 + op + (sub ? '(' + t2 + ')' : t2), d: Dt }, ' = ', { n: res, d: Dt }], say: (sub ? 'One fraction. The second top goes in brackets, because all of it is subtracted. ' : 'One fraction over the LCD: add the tops. ') + 'Collect like terms: ' + res + '. The excluded values are still in the box.', small: true },
-      { segs: ['check x = ' + t + ':  ' + v1 + op + v2 + ' = ' + vr + '  ✓'], say: 'Check with x = ' + t + ': ' + v1 + op.trim() + ' ' + v2 + ' is ' + vr + ', and the answer gives ' + vr + ' too.', small: true }
+      { segs: ['check x = ' + t + ':  ' + v1 + op + v2 + ' = ' + vr + '  ✓'], say: 'Check with x = ' + t + ': ' + v1 + ' ' + op.trim() + ' ' + v2 + ' is ' + vr + ', and the answer gives ' + vr + ' too.', small: true }
     ], { y0: 66 });
   }
 
@@ -670,7 +670,7 @@
   }
 
   /* ===== 10. Find the error, and the quotient form a(x)/b(x) = q(x) + r/b(x) ===== */
-  var ERR = { 'cancel-terms': 'crossed out a term, not a factor', 'cancel-partial': 'divided only one term by the number', 'subtract-sign': 'subtracted only the first term of the second top', 'add-across': 'added the tops and the bottoms', 'opposite-not-seen': 'treated opposite factors as equal (they divide to −1)', 'divide-no-reciprocal': 'multiplied without flipping the second fraction' };
+  var ERR = { 'cancel-terms': 'crossed out a term, not a factor', 'cancel-partial': 'divided only one term by the number', 'subtract-sign': 'subtracted only the first term of the second top', 'add-across': 'added the tops and the bottoms', 'opposite-not-seen': 'treated opposite factors as equal', 'divide-no-reciprocal': 'did not flip the second fraction' };
   // a line made of expressions and plain text: { t, h }
   function J() { var t = '', h = ''; [].forEach.call(arguments, function (x) { if (typeof x === 'string') { t += x; h += x; } else { t += x.t; h += x.h; } }); return { t: t, h: h }; }
   function faulty(type, R) {
@@ -701,16 +701,16 @@
     q = K.base('fx:' + form + ':' + Fz.wrong.join('|'), 'fix-' + form, L, '');
     q.err = type; q.wrongLines = Fz.wrong; q.errDesc = name + ' ' + ERR[type] + '.';
     if (form === 'where' && Fz.wrong.length >= 3) {
-      q.text = name + ' worked on ' + Fz.eq0 + '. Which line has the first mistake?'; q.say = K.spoken(q.text);
+      q.text = 'Which line of ' + name + '’s working has the first mistake?'; q.say = K.spoken(q.text);
       K.choiceQ(q, Fz.wrong.slice(1).map(function (_, i) { return { t: 'Line ' + (i + 2), ok: i + 1 === Fz.bad, tag: 'missed-error' }; }).concat([{ t: 'There is no mistake', tag: 'missed-error' }]), R, true);
     } else {
       q.kind = 'fix-what';
-      q.text = name + ' worked on ' + Fz.eq0 + '. What went wrong?'; q.say = K.spoken(q.text);
+      q.text = 'What went wrong in ' + name + '’s working?'; q.say = K.spoken(q.text);
       var others = K.shuffle(Object.keys(ERR).filter(function (k) { return k !== type; }), R).slice(0, 2);
       K.choiceQ(q, [{ t: 'They ' + ERR[type], ok: true }].concat(others.map(function (k) { return { t: 'They ' + ERR[k], tag: 'missed-error' }; })), R);
     }
     q.bad = Fz.bad;
-    K.figQ(q, '<ol style="margin:0;padding-left:30px;font-size:21px;line-height:1.5;text-align:left">' + Fz.wrongH.map(function (l) { return '<li style="margin:4px 0">' + l + '</li>'; }).join('') + '</ol>', null, name + '’s working');
+    K.figQ(q, '<ol class="rx-work">' + Fz.wrongH.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol>', null, name + '’s working');
     q.explain = { steps: ['The mistake is in line ' + (Fz.bad + 1) + ': ' + name + ' ' + ERR[type] + '.', 'Correct result: ' + Fz.right + '.'] };
     return q;
   }
