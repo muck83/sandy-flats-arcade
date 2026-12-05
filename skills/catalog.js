@@ -1,8 +1,12 @@
 /* The skill map for the warm-up: every Grade 8 skill with its MAP goal area, its RIT band (where a student is ready to
    learn it), its prerequisites and its name. Built from the MAP Learning Continuum (test: MAP Growth: Math 6+ AERO 2015 1.1 (AISR Middle School)); no student data and no
    NWEA statement text. A skill unlocks when every prerequisite is Developed or assumed from the student's placement.
-   Rows: [id, area, band, prerequisites, name]. */
+   Rows: [id, area, band, prerequisites, name]. The Algebra 1 extension rows (band 262 and up) are not from the
+   Learning Continuum: their bands are estimates that place them past the top of the map. */
 window.SFA_CATALOG = {
+  /* Algebra 1 extension skills: past the top of the MAP map. Their bands only order them; they are left out of the
+     estimated RIT (growth view), which stays on MAP bands. */
+  ext: ["oa-point-slope", "oa-avg-rate", "oa-exp-fn", "oa-sys-ineq", "oa-quad-graph", "oa-piecewise", "oa-inverse-fn", "oa-complete-square"],
   areas: {"NS": "The Real and Complex Number Systems", "OA": "Operations and Algebraic Thinking", "G": "Geometry", "SP": "Statistics and Probability"},
   skills: [
     ["ns-compare", "NS", 218, [], "Compare and order fractions and decimals"],
@@ -63,6 +67,15 @@ window.SFA_CATALOG = {
     ["oa-transform-fn", "OA", 255, ["oa-key-features"], "Transformations of functions"],
     ["oa-compare-fn", "OA", 257, ["oa-model-linear"], "Compare functions in different representations"],
     ["oa-rearrange", "OA", 257, ["oa-linear-eq"], "Rearrange formulas"],
+    /* Algebra 1 extension skills, past the top of the MAP map (bands 262 and up are estimates, not MAP bands) */
+    ["oa-point-slope", "OA", 262, ["oa-model-linear"], "Point-slope form and the line through two points"],
+    ["oa-avg-rate", "OA", 262, ["oa-key-features"], "Average rate of change over an interval"],
+    ["oa-exp-fn", "OA", 263, ["oa-lin-vs-exp"], "Exponential growth and decay"],
+    ["oa-sys-ineq", "OA", 263, ["oa-systems", "oa-ineq-solve"], "Systems of linear inequalities"],
+    ["oa-quad-graph", "OA", 264, ["oa-key-features", "oa-quadratics"], "Graph quadratics: zeros, axis and vertex"],
+    ["oa-piecewise", "OA", 264, ["oa-fn-notation", "oa-key-features"], "Piecewise functions"],
+    ["oa-inverse-fn", "OA", 265, ["oa-fn-notation", "oa-rearrange"], "Inverse functions"],
+    ["oa-complete-square", "OA", 266, ["oa-quad-graph"], "Complete the square"],
     ["g-scale", "G", 231, ["ns-ratio"], "Scale drawings"],
     ["g-volume-prisms", "G", 232, ["ns-frac-mult"], "Volume of rectangular prisms with fractional edges"],
     ["g-coord-polygons", "G", 233, ["ns-coord", "sp-area-perimeter"], "Polygons on the coordinate plane"],

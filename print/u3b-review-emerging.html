@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Unit 3 review, Part 2 · Emerging</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap"><style>
+body{margin:0;background:#fff}
+.pg{width:816px;height:1056px;box-sizing:border-box;padding:40px 52px 34px;background:#fff;color:#1b1f23;font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-size:15.5px;line-height:1.42;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.pg p{margin:0}
+.pg>*{flex-shrink:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2.5px solid #1b1f23;padding-bottom:8px}
+.kick{font:700 11.5px/1.2 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.h1{font:800 30px/1.05 'Bricolage Grotesque','Arial Black',sans-serif;letter-spacing:-.01em;margin:4px 0 0}
+.who{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:230px}
+.who span{display:flex;gap:6px;align-items:flex-end}
+.who i{flex:1;border-bottom:1.2px solid #1b1f23;height:15px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1b1f23;border-radius:999px;padding:3px 11px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chip.t{border-color:#0e6b70;color:#0e6b70}
+.chip.a{border-color:#a64b08;color:#a64b08}
+.target{font-size:15px}
+.target b{color:#0e6b70}
+.h2{font:800 18px/1.15 'Bricolage Grotesque','Arial Black',sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1b1f23;color:#fff;font:700 13px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.box{border:1.5px solid #1b1f23;border-radius:10px;padding:11px 14px;display:flex;flex-direction:column;gap:7px}
+.lab{font:700 11px/1 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0e6b70}
+.vocab{background:#eef6f6;border-color:#0e6b70}
+.bl{display:inline-block;border-bottom:1.5px solid #1b1f23;min-width:96px;height:1.05em;vertical-align:baseline;margin:0 2px}
+.hint{border:1.5px dashed #0e6b70;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.35;color:#1b1f23}
+.hint b:first-child{color:#0e6b70;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-right:6px}
+.starter{font-style:italic;color:#3b434b}
+.work{border:1.2px solid #8a939b;border-radius:8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#d5dade 27px,#d5dade 28px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl th,.tbl td{border:1.2px solid #59626b;padding:5px 8px;text-align:center;height:26px}
+.tbl th{background:#eef6f6;font-weight:700}
+.check{border:1.5px solid #1b1f23;border-radius:10px;padding:9px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.check span{display:flex;gap:8px;align-items:flex-start}
+.check span:before{content:'';flex:none;width:12px;height:12px;border:1.5px solid #1b1f23;border-radius:2px;margin-top:3px}
+.further{border:1.5px solid #a64b08;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.further .lab{color:#a64b08}
+.m{font-family:'Atkinson Hyperlegible',Arial,sans-serif;font-style:italic;white-space:nowrap}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#59626b;border-top:1px solid #c3c9ce;padding-top:6px}
+.key{color:#0e6b70;font-weight:700}
+.pg{gap:8px;padding-top:32px}
+.tbl th,.tbl td{padding:3px 7px;height:21px;line-height:1.25}
+.box{padding:8px 12px;gap:4px}
+.learn{border:1.5px solid #0e6b70;background:#eef6f6;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.learn .lab{color:#0e6b70}
+.sk{display:flex;align-items:center;gap:8px;font:800 19px/1.1 'Bricolage Grotesque','Arial Black',sans-serif;margin-top:2px}
+.sk .tag{font:700 11px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a64b08;border:1.5px solid #a64b08;border-radius:999px;padding:2px 9px}
+.prac{display:grid;gap:6px 12px}
+.q{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
+.q .lv{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.q .lv.deep{color:#a64b08}
+.mv{border-collapse:collapse;width:100%;font-size:13.5px}
+.mv td,.mv th{border:1.2px solid #59626b;padding:2px 6px;text-align:left}
+.mv th{background:#fff;font-size:12px}
+.sol{font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:3px}
+.sol b.k{color:#0e6b70}
+.tier{display:inline-flex;align-items:center;gap:6px;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 12px;border:1.5px solid}
+.tier.em{color:#2b5b8f;border-color:#2b5b8f;background:#eef3fa}.tier.dv{color:#0e6b70;border-color:#0e6b70;background:#eef6f6}.tier.dp{color:#a64b08;border-color:#a64b08;background:#fbf1e8}
+.qq{border:1.2px solid #8a939b;border-radius:8px;padding:7px 11px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.qq .qh{font:800 15px/1.2 'Bricolage Grotesque','Arial Black',sans-serif;display:flex;gap:8px;align-items:baseline}
+.qq .qh .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px Arial;align-items:center;justify-content:center;flex:none}
+.qq .qh .sk{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#59626b;margin-left:auto}
+.rem{border:1.5px solid #2b5b8f;background:#f3f7fc;border-radius:10px;padding:7px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.rem .lab{color:#2b5b8f}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px}
+.side{display:flex;gap:12px;align-items:flex-start}
+.side>.tbl{width:auto;flex:none}
+.side>div,.side>p{flex:1;min-width:0}
+.qq .bl{max-width:100%}
+.mv td{height:22px}
+.ans{font-family:'Patrick Hand',cursive;color:#0e6b70;font-size:1.12em}
+
+html,body{background:#e9ecef;margin:0}
+.bar{max-width:816px;margin:0 auto;padding:14px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:600 15px 'Atkinson Hyperlegible',Arial,sans-serif;color:#1b1f23}
+.bar a,.bar button{font:inherit;padding:8px 14px;border-radius:999px;border:2px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.bar .go{background:#0e6b70;border-color:#0e6b70;color:#fff}
+.sheet{width:816px;margin:0 auto 18px;box-shadow:0 2px 10px rgba(0,0,0,.18);background:#fff}
+.wrap{overflow-x:auto}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+
+.qq{break-inside:avoid}
+.qh{display:flex;align-items:center;gap:8px;font:800 15.5px/1.2 'Bricolage Grotesque','Arial Black',sans-serif}
+.qh .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1b1f23;color:#fff;font:700 12px 'Atkinson Hyperlegible',Arial,sans-serif;flex:none}
+.qh .sk{margin-left:auto;font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#59626b}
+.side{display:flex;gap:14px;align-items:flex-start}
+.side>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ans{color:#0e6b70;font-weight:700}
+.kq{border:1.2px solid #8a939b;border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.38;break-inside:avoid}
+.kq .kh{font:700 10.5px 'Atkinson Hyperlegible',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0e6b70;margin-bottom:2px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;font:600 14px Arial,sans-serif;background:#f2f4f5}
+.bar button,.bar a{font:600 14px Arial,sans-serif;padding:6px 12px;border-radius:8px;border:1.5px solid #1b1f23;background:#fff;color:#1b1f23;text-decoration:none;cursor:pointer}
+.sys{display:inline-block;border-left:2.5px solid #1b1f23;padding:1px 0 1px 8px;margin:2px 0 4px;font:700 14.5px/1.55 'Atkinson Hyperlegible',Arial,sans-serif}
+.sheet{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0}
+@media print{.bar{display:none}.sheet{padding:0;gap:0}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}}
+@page{size:letter;margin:0}
+</style></head><body>
+<div class="bar"><span>Unit 3 review, Part 2 · Emerging</span><button type="button" onclick="window.print()">Print or save as PDF</button><a class="go" href="u3b-review-key.html">Answer key</a></div>
+<div class="sheet"><div class="pg">
+  <div class="hd"><div><div class="kick">Grade 8 Math · Unit 3 Functions and Graphing review, Part 2 · Emerging</div><div class="h1">Unit 3 Review, Part 2: Emerging</div></div><div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div></div>
+  <div class="row"><span class="tier em">Emerging</span><span class="target">Follow the moves. Fill every blank.</span></div>
+  <div class="learn"><span class="lab">Remember</span><p><b>Linear</b> means the same change for each equal step: find the changes from each y to the next. Rate <b>m</b> = change in y ÷ change in x. Start <b>b</b> = y when x = 0. Then write y = mx + b.</p></div><div class="qq"><div class="qh"><span class="n">1</span><span>Linear or not? Find the changes first.</span><span class="sk">Linear or not</span></div><div class="g2"><div><table class="tbl" style="font-size:14px;width:auto"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>4</td><td>7</td><td>10</td><td>13</td></tr></table><p>Changes: <span class="bl" style="min-width:30px"></span> , <span class="bl" style="min-width:30px"></span> , <span class="bl" style="min-width:30px"></span></p><p>Linear? <b>YES / NO</b>   If yes, y = <span class="bl" style="min-width:30px"></span>x + <span class="bl" style="min-width:30px"></span></p></div><div><table class="tbl" style="font-size:14px;width:auto"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>1</td><td>2</td><td>4</td><td>8</td></tr></table><p>Changes: <span class="bl" style="min-width:30px"></span> , <span class="bl" style="min-width:30px"></span> , <span class="bl" style="min-width:30px"></span></p><p>Linear? <b>YES / NO</b></p></div></div></div><div class="qq"><div class="qh"><span class="n">2</span><span>A taxi ride of 2 km costs 11 riyals. A ride of 5 km costs 20 riyals.</span><span class="sk">Build a model</span></div><p>Rate: m = (20 − 11) ÷ (5 − 2) = <span class="bl" style="min-width:30px"></span> ÷ <span class="bl" style="min-width:30px"></span> = <span class="bl" style="min-width:30px"></span> riyals per km</p><p>Start: b = 11 − <span class="bl" style="min-width:30px"></span> × 2 = <span class="bl" style="min-width:30px"></span>     Model: C = <span class="bl" style="min-width:30px"></span>d + <span class="bl" style="min-width:30px"></span></p><p>What does b mean? <span class="bl" style="min-width:300px"></span></p></div><div class="qq"><div class="qh"><span class="n">3</span><span>Compare f(x) = 2x + 6 and the function g in the table.</span><span class="sk">Compare</span></div><div class="side"><table class="tbl" style="font-size:14px;width:auto"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>g(x)</th><td>0</td><td>4</td><td>8</td><td>12</td></tr></table><div><p>Fill in f:  f(0) = <span class="bl" style="min-width:26px"></span>  f(1) = <span class="bl" style="min-width:26px"></span>  f(2) = <span class="bl" style="min-width:26px"></span>  f(3) = <span class="bl" style="min-width:26px"></span></p><p>Rates: f <span class="bl" style="min-width:26px"></span>  g <span class="bl" style="min-width:26px"></span>     Starts: f <span class="bl" style="min-width:26px"></span>  g <span class="bl" style="min-width:26px"></span></p><p>Which grows faster? <b>f / g</b>    They are equal when x = <span class="bl" style="min-width:30px"></span></p></div></div></div><div class="learn"><span class="lab">Remember</span><p>Read a graph <b>left to right</b>: up, down or flat, and steep (fast) or gentle (slow). <b>f(x) + k</b> moves the graph up k (down if k is negative).</p></div><div class="qq"><div class="qh"><span class="n">4</span><span>Tell the story of the graph, piece by piece.</span><span class="sk">Story of a graph</span></div><div class="side"><svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="a graph made of 4 straight pieces" style="flex:none"><defs><clipPath id="u3bg1"><rect x="14" y="14" width="140" height="140"/></clipPath></defs><rect x="14" y="14" width="140" height="140" fill="#fff" stroke="#59626b"/><path d="M24 14V154M14 144H154" stroke="#d5dade" stroke-width="1"/><path d="M34 14V154M14 134H154" stroke="#d5dade" stroke-width="1"/><path d="M44 14V154M14 124H154" stroke="#d5dade" stroke-width="1"/><path d="M54 14V154M14 114H154" stroke="#d5dade" stroke-width="1"/><path d="M64 14V154M14 104H154" stroke="#d5dade" stroke-width="1"/><path d="M74 14V154M14 94H154" stroke="#d5dade" stroke-width="1"/><path d="M84 14V154M14 84H154" stroke="#d5dade" stroke-width="1"/><path d="M94 14V154M14 74H154" stroke="#d5dade" stroke-width="1"/><path d="M104 14V154M14 64H154" stroke="#d5dade" stroke-width="1"/><path d="M114 14V154M14 54H154" stroke="#d5dade" stroke-width="1"/><path d="M124 14V154M14 44H154" stroke="#d5dade" stroke-width="1"/><path d="M134 14V154M14 34H154" stroke="#d5dade" stroke-width="1"/><path d="M144 14V154M14 24H154" stroke="#d5dade" stroke-width="1"/><path d="M14 84H154M84 154V14" stroke="#1b1f23" stroke-width="1.5"/><text x="24" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">−6</text><text x="81" y="147" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">−6</text><text x="44" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">−4</text><text x="81" y="127" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">−4</text><text x="64" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">−2</text><text x="81" y="107" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">−2</text><text x="104" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">2</text><text x="81" y="67" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">2</text><text x="124" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">4</text><text x="81" y="47" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">4</text><text x="144" y="94" font-size="8" font-family="Arial" text-anchor="middle" fill="#1b1f23">6</text><text x="81" y="27" font-size="8" font-family="Arial" text-anchor="end" fill="#1b1f23">6</text><text x="152" y="80" font-size="10" font-family="Arial" font-weight="700" text-anchor="end">x</text><text x="88" y="23" font-size="10" font-family="Arial" font-weight="700">y</text><g clip-path="url(#u3bg1)"><polyline points="24.0,124.0 54.0,84.0 84.0,84.0 114.0,94.0 144.0,54.0" fill="none" stroke="#1d4fb8" stroke-width="2.4" stroke-linejoin="round"/></g><circle cx="24" cy="124" r="4" fill="#1d4fb8"/><circle cx="54" cy="84" r="4" fill="#1d4fb8"/><circle cx="84" cy="84" r="4" fill="#1d4fb8"/><circle cx="114" cy="94" r="4" fill="#1d4fb8"/><circle cx="144" cy="54" r="4" fill="#1d4fb8"/><path d="M24 14V154" stroke="#8a939b" stroke-width="1" stroke-dasharray="3 3"/><path d="M54 14V154" stroke="#8a939b" stroke-width="1" stroke-dasharray="3 3"/><path d="M84 14V154" stroke="#8a939b" stroke-width="1" stroke-dasharray="3 3"/><path d="M114 14V154" stroke="#8a939b" stroke-width="1" stroke-dasharray="3 3"/><path d="M144 14V154" stroke="#8a939b" stroke-width="1" stroke-dasharray="3 3"/><text x="39" y="151" font-size="13" font-family="Arial" font-weight="700" text-anchor="middle" fill="#1d4fb8">①</text><text x="69" y="151" font-size="13" font-family="Arial" font-weight="700" text-anchor="middle" fill="#1d4fb8">②</text><text x="99" y="151" font-size="13" font-family="Arial" font-weight="700" text-anchor="middle" fill="#1d4fb8">③</text><text x="129" y="151" font-size="13" font-family="Arial" font-weight="700" text-anchor="middle" fill="#1d4fb8">④</text></svg><div><p>① <b>UP / DOWN / FLAT</b>  ·  <b>FAST / SLOW</b></p><p>② <b>UP / DOWN / FLAT</b>  ·  <b>FAST / SLOW</b></p><p>③ <b>UP / DOWN / FLAT</b>  ·  <b>FAST / SLOW</b></p><p>④ <b>UP / DOWN / FLAT</b>  ·  <b>FAST / SLOW</b></p></div></div></div><div class="qq"><div class="qh"><span class="n">5</span><span>f(x) = 2x + 1 and g(x) = f(x) + 4.</span><span class="sk">Shift up or down</span></div><p>The graph of g moves <b>UP / DOWN</b> <span class="bl" style="min-width:30px"></span>.     g(x) = 2x + 1 + 4 = <span class="bl" style="min-width:80px"></span></p><p>The point (1, 3) is on f. On g it moves to ( <span class="bl" style="min-width:30px"></span> , <span class="bl" style="min-width:30px"></span> ).</p></div>
+  <div class="ft"><span>Unit 3 review, Part 2 · Emerging</span><span>Page 1 of 2</span></div></div>
+<div class="pg">
+  <div class="hd"><div><div class="kick">Grade 8 Math · Unit 3 Functions and Graphing review, Part 2 · Emerging</div><div class="h1">Unit 3 Review, Part 2: Emerging</div></div><div class="who"><span>Name <i></i></span><span>Class <i></i> Date <i></i></span></div></div>
+  
+  <div class="learn"><span class="lab">Remember</span><p><b>a · f(x)</b> multiplies every output by a: a > 1 steeper, 0 < a < 1 flatter, a < 0 flipped over the x-axis. <b>f(x − h)</b> moves the graph right h; f(x + h) moves it left h.</p></div><div class="qq"><div class="qh"><span class="n">6</span><span>f(x) = 2x + 4. Multiply every term by a.</span><span class="sk">Stretch · flip</span></div><div class="g3"><div><p>g(x) = 3 · f(x)</p><p>= <span class="bl" style="min-width:90px"></span></p><p><b>STEEPER / FLATTER / FLIPPED</b></p></div><div><p>h(x) = ½ · f(x)</p><p>= <span class="bl" style="min-width:90px"></span></p><p><b>STEEPER / FLATTER / FLIPPED</b></p></div><div><p>k(x) = −f(x)</p><p>= <span class="bl" style="min-width:90px"></span></p><p><b>STEEPER / FLATTER / FLIPPED</b></p></div></div></div><div class="qq"><div class="qh"><span class="n">7</span><span>f(x) = 2x + 1 and g(x) = f(x − 3).</span><span class="sk">Shift left or right</span></div><p>The graph of g moves <b>LEFT / RIGHT</b> <span class="bl" style="min-width:30px"></span>.</p><p>g(5) = f(5 − 3) = f( <span class="bl" style="min-width:30px"></span> ) = <span class="bl" style="min-width:40px"></span></p><p>Put (x − 3) in place of x:  g(x) = 2( <span class="bl" style="min-width:60px"></span> ) + 1 = <span class="bl" style="min-width:40px"></span> x <span class="bl" style="min-width:50px"></span></p></div><div class="learn"><span class="lab">Remember</span><p>An <b>inverse</b> undoes a function: opposite operations, last step first. It swaps inputs and outputs. <b>Error = actual − predicted.</b></p></div><div class="qq"><div class="qh"><span class="n">8</span><span>f(x) = 3x + 2: multiply by 3, then add 2.</span><span class="sk">Inverse</span></div><div class="side"><div><p>Undo it:  first <span class="bl" style="min-width:110px"></span> , then <span class="bl" style="min-width:110px"></span></p><p>The inverse takes 17 back to <span class="bl" style="min-width:30px"></span>.   Check: f( <span class="bl" style="min-width:26px"></span> ) = 17 ✓</p></div><div><table class="tbl" style="font-size:14px;width:auto"><tr><th>x</th><td>1</td><td>2</td><td>4</td></tr><tr><th>f(x)</th><td>5</td><td>8</td><td>14</td></tr></table><p>Inverse pairs: ( <span class="bl" style="min-width:24px"></span> , 1 ) ( <span class="bl" style="min-width:24px"></span> , 2 ) ( <span class="bl" style="min-width:24px"></span> , 4 )</p></div></div></div><div class="qq"><div class="qh"><span class="n">9</span><span>Kai found the slope through (1, 2) and (4, 11). Find his mistake.</span><span class="sk">Error detective</span></div><p>Step 1: change in y = 11 − 2 = 9<br>Step 2: change in x = 1 − 4 = −3<br>Step 3: slope = 9 ÷ (−3) = −3</p><p>The first wrong step is Step <span class="bl" style="min-width:30px"></span> because <span class="bl" style="min-width:300px"></span></p><p>Correct slope = <span class="bl" style="min-width:30px"></span> ÷ <span class="bl" style="min-width:30px"></span> = <span class="bl" style="min-width:30px"></span></p></div><div class="qq"><div class="qh"><span class="n">10</span><span>A battery model: B = 100 − 5t (% after t hours).</span><span class="sk">Is the model good enough?</span></div><p>Predicted at t = 4: B = 100 − 5( <span class="bl" style="min-width:26px"></span> ) = <span class="bl" style="min-width:40px"></span>     The actual value was 83.</p><p>Error = actual − predicted = <span class="bl" style="min-width:30px"></span> − <span class="bl" style="min-width:30px"></span> = <span class="bl" style="min-width:30px"></span>   The model was <b>TOO HIGH / TOO LOW</b></p><p>When does the model reach 0%? t = <span class="bl" style="min-width:30px"></span>     Sensible domain: [ <span class="bl" style="min-width:26px"></span> , <span class="bl" style="min-width:26px"></span> ]</p></div>
+  <div class="ft"><span>Unit 3 review, Part 2 · Emerging</span><span>Page 2 of 2</span></div></div></div>
+</body></html>
