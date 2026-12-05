@@ -198,6 +198,16 @@ window.G23_PRACTICE = [
   { id: 'f20-stories', module: 'as-facts20', file: 'stories', order: 9, title: 'Facts in stories', blurb: 'Buses, trams and number machines', grade: '2', icon: '📖', ixl: 'G2 J', claims: ['apply'], tags: ['fact-family', 'count-start'] },
   { id: 'as-facts20', module: 'as-facts20', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 J', claims: ['maketen', 'doubles', 'subtract', 'three', 'family', 'twoways', 'apply'], tags: [] },
   /* practice: as-facts20 (keep this line; add this module's skills directly above it) */
+  { id: 'many-ones', module: 'as-many', file: 'ones', order: 1, title: 'All the ones together', blurb: '24 + 36 + 15 has 15 ones', grade: '2', icon: '🔵', ixl: 'G2 N', claims: ['regroup'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'many-trade', module: 'as-many', file: 'trade', order: 2, title: 'Trade for a new ten', blurb: '6 tens and 15 ones is 75', grade: '2', icon: '🔁', ixl: 'G2 N', claims: ['regroup'], tags: ['lose-ten'] },
+  { id: 'many-three', module: 'as-many', file: 'three', order: 3, title: 'Add three numbers', blurb: '24 + 36 + 15', grade: '2', icon: '➕', ixl: 'G2 N', claims: ['add', 'regroup'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'many-friendly', module: 'as-many', file: 'friendly', order: 4, title: 'Find the friendly ten', blurb: 'In 17 + 25 + 3, add 17 and 3 first', grade: '2', icon: '🤝', ixl: 'G2 N', claims: ['friendly'], tags: ['order-only'] },
+  { id: 'many-tenfirst', module: 'as-many', file: 'tenfirst', order: 5, title: 'Friendly ten first', blurb: '23 + 18 + 7 + 12 = 30 + 30', grade: '2', icon: '🔟', ixl: 'G2 N', claims: ['friendly', 'add'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'many-order', module: 'as-many', file: 'order', order: 6, title: 'Any order, same total', blurb: '25 + 17 + 5 = 25 + 5 + 17', grade: '2', icon: '🔀', ixl: 'G3 L', claims: ['order'], tags: ['order-only', 'lose-addend'] },
+  { id: 'many-four', module: 'as-many', file: 'four', order: 7, title: 'Add four numbers', blurb: '12 + 25 + 18 + 35', grade: '2', icon: '📚', ixl: 'G2 N', claims: ['add', 'regroup'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'many-mistake', module: 'as-many', file: 'mistake', order: 8, title: 'Is it right?', blurb: 'Find the lost ten or the missing number', grade: '2', icon: '🕵️', ixl: 'G2 N', claims: ['regroup', 'add'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'many-stories', module: 'as-many', file: 'stories', order: 9, title: 'Lists in stories', blurb: 'Books, rolls and the way around a garden', grade: '2', icon: '📖', ixl: 'G2 N', claims: ['apply'], tags: ['lose-ten', 'lose-addend'] },
+  { id: 'as-many', module: 'as-many', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '2', icon: '🎯', ixl: 'G2 N', claims: ['add', 'regroup', 'friendly', 'order', 'apply'], tags: [] },
   /* practice: as-many (keep this line; add this module's skills directly above it) */
   /* practice: as-models1000 (keep this line; add this module's skills directly above it) */
   /* practice: as-algorithm (keep this line; add this module's skills directly above it) */
