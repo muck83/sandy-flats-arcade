@@ -276,7 +276,7 @@
     return box;
   }
   // bar names fit a 76 px label: days as three letters, other names to their first word
-  function shortName(n) { n = String(n); if (/day$/.test(n)) return n.slice(0, 3); if (/^Week /.test(n)) return 'Wk ' + n.slice(5); var w = n.split(' ')[0]; return w.length > 7 ? w.slice(0, 6) + '.' : w; }
+  function shortName(n) { n = String(n); if (/day$/.test(n)) return n.slice(0, 3); if (/^Week /.test(n)) return 'Wk ' + ({ one: 1, two: 2, three: 3 }[n.slice(5)] || n.slice(5)); var w = n.split(' ')[0]; return w.length > 7 ? w.slice(0, 6) + '.' : w; }
   function shown(m) { return { model: 'shown', m: m, node: function () { return barNode(m); } }; }
   function hidden(m) {
     return { model: 'reveal', m: m, reveal: true, node: function () {

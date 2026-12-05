@@ -266,7 +266,7 @@
   function missTips(a, p) {
     var n = p / a;
     return {
-      'missing-factor': 'The ? is one of the factors, not the product. ' + a + ' rows of how many make ' + p + '? Count by ' + a + 's.',
+      'missing-factor': 'The missing number is one of the factors, not the product. ' + a + ' rows of how many make ' + p + '? Count by ' + a + 's.',
       'slip': 'So close! Check it: ' + a + ' × your number should make ' + p + '.',
       'count-error': 'Count by ' + a + 's to ' + p + ' and keep track of the jumps.'
     };
@@ -360,14 +360,14 @@
     if (form === 'whole') {
       q.eq = ['?', '÷', a, '=', n]; q.say = 'What number divided by ' + a + ' equals ' + n + '?';
       dialQ(q, p, detWhole(a, n)); tri = triangle('?', a, n); partner = 'Think: ' + a + ' × ' + n + ' = ?'; pic = arr(a, n);
-      tips = { 'missing-factor': 'The ? is the whole, the biggest number in the family. ' + a + ' groups of ' + n + ' make it: ' + a + ' × ' + n + '.', 'slip': 'So close! Check: your number ÷ ' + a + ' should be ' + n + '.', 'count-error': 'Multiply to find the whole: ' + a + ' × ' + n + '. Count by ' + n + 's ' + a + ' times.' };
-      q.explain = { steps: ['The ? is the whole, so multiply.', a + ' × ' + n + ' = ' + p + '.', 'Check: ' + p + ' ÷ ' + a + ' = ' + n + '. The missing number is ' + p + '.'] };
+      tips = { 'missing-factor': 'The missing number is the whole, the biggest number in the family. ' + a + ' groups of ' + n + ' make it: ' + a + ' × ' + n + '.', 'slip': 'So close! Check: your number ÷ ' + a + ' should be ' + n + '.', 'count-error': 'Multiply to find the whole: ' + a + ' × ' + n + '. Count by ' + n + 's ' + a + ' times.' };
+      q.explain = { steps: ['The missing number is the whole, so multiply.', a + ' × ' + n + ' = ' + p + '.', 'Check: ' + p + ' ÷ ' + a + ' = ' + n + '. The missing number is ' + p + '.'] };
     } else {
       q.eq = form === 'divisor' ? [p, '÷', '?', '=', n] : ['?', '×', n, '=', p];
       q.say = form === 'divisor' ? p + ' divided by what number equals ' + n + '?' : 'What number times ' + n + ' equals ' + p + '?';
       if (form === 'both') { q.eq = null; q.text = 'The same number is missing in both: ? × ' + n + ' = ' + p + ' and ' + p + ' ÷ ? = ' + n + '. What is it?'; q.say = sp(q.text); }
       dialQ(q, a, detMissing(n, p)); tri = triangle(p, '?', n); partner = 'Think: ? × ' + n + ' = ' + p; pic = arr(a, n);
-      tips = { 'missing-factor': 'The ? is a factor, not the product. How many ' + n + 's make ' + p + '?', 'slip': 'So close! Check: your number × ' + n + ' should make ' + p + '.', 'count-error': 'Use the family of ' + n + ' and ' + p + ': count by ' + n + 's to ' + p + ' and count the jumps.' };
+      tips = { 'missing-factor': 'The missing number is a factor, not the product. How many ' + n + 's make ' + p + '?', 'slip': 'So close! Check: your number × ' + n + ' should make ' + p + '.', 'count-error': 'Use the family of ' + n + ' and ' + p + ': count by ' + n + 's to ' + p + ' and count the jumps.' };
       q.explain = { steps: ['The family has ' + n + ' and ' + p + '. Think: ? × ' + n + ' = ' + p + '.', 'Count by ' + n + 's: ' + skipList(n, a).join(', ') + '. That is ' + a + ' jumps.', form === 'divisor' ? 'So ' + p + ' ÷ ' + a + ' = ' + n + '. The missing number is ' + a + '.' : 'So ' + a + ' × ' + n + ' = ' + p + '. The missing number is ' + a + '.'] };
     }
     if (!q.text) q.text = 'What number is missing?';
@@ -381,7 +381,7 @@
     steps.push({ say: 'Let’s find the missing number in ' + eq.replace('?', 'what number') + '.', ink: [title(eq)] });
     var top = whole ? '?' : String(p), bl = whole ? String(a) : '?', br = String(n);
     steps.push({ say: 'Put it in a fact triangle. The product goes on top, the two factors at the bottom.', ink: [{ t: 'path', d: 'M150 92 L60 250 L240 250 Z', cls: '' }, T(150, 140, top, top === '?' ? 'lab red' : 'lab'), T(100, 236, bl, bl === '?' ? 'lab red' : 'lab'), T(200, 236, br, 'lab')] });
-    steps.push({ say: whole ? 'The ? is on top, so multiply the two factors.' : 'The ? is a factor. Think of the multiplication: what number times ' + n + ' is ' + p + '?', ink: [T(420, 130, whole ? a + ' × ' + n + ' = ?' : '? × ' + n + ' = ' + p, 'lab')] });
+    steps.push({ say: whole ? 'The missing number is on top, so multiply the two factors.' : 'The missing number is a factor. Think of the multiplication: what number times ' + n + ' is ' + p + '?', ink: [T(420, 130, whole ? a + ' × ' + n + ' = ?' : '? × ' + n + ' = ' + p, 'lab')] });
     steps.push({ say: whole ? a + ' × ' + n + ' = ' + p + '.' : 'Count by ' + n + 's: ' + skipList(n, a).join(', ') + '. That is ' + a + '.', ink: [T(420, 190, whole ? a + ' × ' + n + ' = ' + p : a + ' × ' + n + ' = ' + p, 'lab good')] });
     steps.push({ say: 'So the missing number is ' + ans + '. Check: ' + (whole ? p + ' ÷ ' + a + ' = ' + n : p + ' ÷ ' + a + ' = ' + n) + '.', ink: [finRing(), fin('? = ' + ans + '    ' + p + ' ÷ ' + a + ' = ' + n)] });
     return { title: 'The unknown in any place', steps: steps };
@@ -457,12 +457,12 @@
         : r + ' says the missing number in ' + a + ' × ? = ' + p + ' is ' + n + '. ' + w + ' says it is ' + wrongV + ', because ' + a + ' + ' + wrongV + ' = ' + p + '. Who is right?';
       opts = first ? [{ t: w, tag: 'missing-factor' }, { t: r, ok: true }, { t: 'Neither of them', tag: 'count-error' }] : [{ t: r, ok: true }, { t: w, tag: 'missing-factor' }, { t: 'Neither of them', tag: 'count-error' }];
       tips = { 'missing-factor': 'It says ' + a + ' times, not ' + a + ' plus. ' + a + ' × ' + wrongV + ' is far more than ' + p + '.', 'count-error': 'Check ' + n + ': ' + a + ' × ' + n + ' = ' + p + '. So one of them is right.' };
-      q.explain = { steps: ['Put each number in place of the ?.', a + ' × ' + wrongV + ' is far more than ' + p + ', so ' + wrongV + ' is wrong.', a + ' × ' + n + ' = ' + p + ', so ' + r + ' is right.'] };
+      q.explain = { steps: ['Put each answer in place of the missing number.', a + ' × ' + wrongV + ' is far more than ' + p + ', so ' + wrongV + ' is wrong.', a + ' × ' + n + ' = ' + p + ', so ' + r + ' is right.'] };
     } else if (form === 'check') {
       q.text = nm[0] + ' says the missing number in ' + a + ' × ? = ' + p + ' is ' + wrongV + '. How can ' + nm[0] + ' check?';
       opts = [{ t: 'Work out ' + a + ' × ' + wrongV, ok: true }, { t: 'Work out ' + a + ' + ' + wrongV, tag: 'missing-factor' }, { t: 'Count to ' + p, tag: 'count-error' }];
-      tips = { 'missing-factor': a + ' + ' + wrongV + ' = ' + p + ' checks an addition. The question is ' + a + ' times, so check with ×.', 'count-error': 'Put the answer in place of the ?: work out ' + a + ' × ' + wrongV + '. Does it make ' + p + '?' };
-      q.explain = { steps: ['To check, put the answer in place of the ?.', a + ' × ' + wrongV + ' is far more than ' + p + ', so ' + wrongV + ' cannot be right.', 'The right number is ' + n + ': ' + a + ' × ' + n + ' = ' + p + '.'] };
+      tips = { 'missing-factor': a + ' + ' + wrongV + ' = ' + p + ' checks an addition. The question is ' + a + ' times, so check with ×.', 'count-error': 'Put the answer in place of the missing number: work out ' + a + ' × ' + wrongV + '. Does it make ' + p + '?' };
+      q.explain = { steps: ['To check, put the answer in place of the missing number.', a + ' × ' + wrongV + ' is far more than ' + p + ', so ' + wrongV + ' cannot be right.', 'The right number is ' + n + ': ' + a + ' × ' + n + ' = ' + p + '.'] };
     } else if (form === 'recount') {
       q.text = nm[0] + ' knows ' + a + ' × ' + n + ' = ' + p + '. To find ' + n + ' × ' + a + ', ' + nm[0] + ' starts counting again from 1. What could ' + nm[0] + ' do instead?';
       opts = [{ t: 'Use ' + a + ' × ' + n + ' = ' + p + ': the order does not matter', ok: true }, { t: 'Add ' + n + ' and ' + a, tag: 'times-as-plus' }, { t: 'Count again, more carefully', tag: 'no-commute' }];
@@ -483,7 +483,7 @@
   function mistakeBoard(q, R) {
     var e = bpair(q, R, 3, 6), a = e.a, n = e.b, p = e.p, w = p - a, steps = [];
     steps.push({ say: 'Sam says the missing number in ' + a + ' × ? = ' + p + ' is ' + w + ', because ' + a + ' + ' + w + ' = ' + p + '. Is Sam right?', ink: [title(a + ' × ? = ' + p), T(300, 100, 'Sam: ? = ' + w, 'lab')] });
-    steps.push({ say: 'Check by putting ' + w + ' in place of the ?: ' + a + ' × ' + w + '. That is far more than ' + p + '.', ink: [T(300, 152, a + ' × ' + w + ' = ' + a * w + '  ✗', 'lab red')] });
+    steps.push({ say: 'Check by putting ' + w + ' in place of the missing number: ' + a + ' × ' + w + '. That is far more than ' + p + '.', ink: [T(300, 152, a + ' × ' + w + ' = ' + a * w + '  ✗', 'lab red')] });
     steps.push({ say: 'Sam added. But × means rows of. We need ' + a + ' rows of how many to make ' + p + '?', ink: [T(300, 198, a + ' rows of ? = ' + p, 'small')] });
     steps.push({ say: 'Count by ' + a + 's: ' + skipList(a, n).join(', ') + '. That is ' + n + '. Check: ' + a + ' × ' + n + ' = ' + p + '.', ink: [T(300, 246, a + ' × ' + n + ' = ' + p + '  ✓', 'lab good')] });
     steps.push({ say: 'So the missing number is ' + n + ', not ' + w + '.', ink: [finRing(), fin('? = ' + n)] });
@@ -532,7 +532,7 @@
     q = { fam: 'tables', kind: 'tab-table', lv: lv, per: per, n: n, p: t, a: per, b: n, rows: rows, model: modelFor(lv), key: 'tab-table-' + TABLES.indexOf(T0) + '-' + per + '-' + n, tools: [], head: T0.head };
     q.text = T0.f(per, t); q.say = q.text;
     dialQ(q, n, function (v) { if (v === n) return null; if (v === t || v === t - per) return 'missing-factor'; if (v === rows[rows.length - 1] + 1) return 'slip'; if (Math.abs(v - n) === 1) return 'slip'; return 'count-error'; });
-    var tt = { 'missing-factor': 'The ? is the number of ' + T0.head[0].toLowerCase() + ', not the total. ' + per + ' × ? = ' + t + '.', 'slip': 'Keep the table going: add ' + per + ' each time until you reach ' + t + '.', 'count-error': 'Each row adds ' + per + '. Count by ' + per + 's to ' + t + ' and count the rows.' };
+    var tt = { 'missing-factor': 'The missing number is the number of ' + T0.head[0].toLowerCase() + ', not the total. ' + per + ' × ? = ' + t + '.', 'slip': 'Keep the table going: add ' + per + ' each time until you reach ' + t + '.', 'count-error': 'Each row adds ' + per + '. Count by ' + per + 's to ' + t + ' and count the rows.' };
     q.tip = function (tag) { return tt[tag] || ''; };
     q.explain = { steps: ['Each ' + T0.head[0].toLowerCase().replace(/s$/, '') + ' adds ' + per + '.', 'Count by ' + per + 's: ' + skipList(per, n).join(', ') + '.', 'That is ' + n + ', so ' + per + ' × ' + n + ' = ' + t + ' and the answer is ' + n + '.'] };
     setFig(q, function () { return tablePic(per, rows, t, T0.head); }, skipPic(per, n), 'Show the counting');

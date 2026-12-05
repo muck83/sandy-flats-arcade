@@ -177,7 +177,7 @@
       { say: g + ' plates, with ' + n + ' ' + thing + ' on each. How many ' + thing + ' in all?', ink: [title(g + ' groups of ' + n)].concat(plates(g)) },
       { say: 'Draw ' + n + ' on every plate. Every group has the same number.', ink: plateDots(g, same(g, n)) },
       { say: 'Count by ' + n + 's, one plate at a time: ' + seq(n, g).join(', ') + '.', ink: plateLabs(g, seq(n, g)) },
-      { say: 'Not ' + g + ' + ' + n + ' = ' + (g + n) + '. That would be one group of ' + g + ' and one group of ' + n + '.', ink: [T(470, 300, g + ' + ' + n + ' = ' + (g + n), 'lab red'), { t: 'line', x1: 380, y1: 302, x2: 560, y2: 282, cls: 'cross' }] },
+      { say: 'Not ' + g + ' + ' + n + ' = ' + (g + n) + '. That would be one group of ' + g + ' and one group of ' + n + '.', ink: [T(470, 300, '✗ ' + g + ' + ' + n + ' = ' + (g + n), 'lab red')] },
       { say: g + ' groups of ' + n + ' is ' + (g * n) + '. We write ' + g + ' × ' + n + ' = ' + (g * n) + '.', ink: [T(170, 312, g + ' × ' + n + ' = ' + g * n, 'big good')] }] };
   }
 
@@ -334,7 +334,7 @@
         { say: g + ' plates with ' + n + ' on each. Which addition matches?', ink: [title(g + ' groups of ' + n)].concat(plates(g), plateDots(g, same(g, n))) },
         { say: 'Write one ' + n + ' under every plate.', ink: plateLabs(g, same(g, n)) },
         { say: 'Join them with plus signs: ' + rep(n, g) + ' = ' + g * n + '.', ink: [T(300, 280, rep(n, g) + ' = ' + g * n, g > 4 ? 'lab' : 'big')] },
-        { say: 'Not ' + g + ' + ' + n + ': that adds the number of plates to one plate.', ink: [T(120, 330, g + ' + ' + n, 'lab red'), { t: 'line', x1: 70, y1: 332, x2: 170, y2: 312, cls: 'cross' }] },
+        { say: 'Not ' + g + ' + ' + n + ': that adds the number of plates to one plate.', ink: [T(120, 330, '✗ ' + g + ' + ' + n, 'lab red')] },
         { say: 'Adding ' + n + ', ' + g + ' times is the same as ' + g + ' × ' + n + '.', ink: [T(390, 330, g + ' × ' + n + ' = ' + g * n, 'lab good')] }] };
     }
   };
@@ -395,7 +395,7 @@
         { say: 'The first number, ' + g + ', is how many groups. Draw ' + g + ' plates.', ink: plates(g).concat([T(110, 46, g + ' groups', 'small')]) },
         { say: 'The second number, ' + n + ', is how many in each group.', ink: plateDots(g, same(g, n)).concat([T(490, 46, n + ' in each', 'small')]) },
         { say: 'Count by ' + n + 's: ' + seq(n, g).join(', ') + '.', ink: plateLabs(g, seq(n, g)) },
-        { say: 'So ' + g + ' × ' + n + ' = ' + g * n + '. It is not ' + g + ' + ' + n + ' = ' + (g + n) + '.', ink: [final(g + ' × ' + n + ' = ' + g * n), T(510, 322, g + ' + ' + n, 'lab red'), { t: 'line', x1: 460, y1: 324, x2: 560, y2: 304, cls: 'cross' }] }] };
+        { say: 'So ' + g + ' × ' + n + ' = ' + g * n + '. It is not ' + g + ' + ' + n + ' = ' + (g + n) + '.', ink: [final(g + ' × ' + n + ' = ' + g * n), T(510, 322, '✗ ' + g + ' + ' + n, 'lab red')] }] };
     }
   };
 
@@ -408,7 +408,7 @@
       if (lv === 1) { q.kind = 'array-help'; q.text = 'How many ' + ctx[0] + ' are in this array? Each row has ' + c + '.'; q.fig = { model: 'shown', node: function () { return rowArr(r, c, { rowLab: true }); } }; }
       else if (lv === 2) { q.kind = 'array-reveal'; q.text = 'How many ' + ctx[0] + ' are in this array?'; q.fig = { model: 'reveal', reveal: true, node: function () { var box = document.createElement('div'), b = document.createElement('button'), pic = rowArr(r, c); box.style.cssText = 'display:grid;gap:8px;justify-items:center;width:100%'; b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = '👀 Show me the rows'; b.onclick = function () { box.replaceChild(rowArr(r, c, { rowLab: true }), pic); b.remove(); }; box.appendChild(pic); box.appendChild(b); return box; } }; }
       else if (lv === 3) { q.kind = 'array-plain'; q.text = 'How many ' + ctx[0] + ' are in this array?'; q.fig = { model: 'plain', node: function () { return rowArr(r, c); } }; }
-      else { q.kind = 'array-columns'; q.text = 'There are ' + ctx[0] + ' ' + ctx[1] + '. Count them by columns. How many ' + ctx[0] + '?'; q.fig = { model: 'plain', node: function () { return rowArr(r, c, { grid: grid }); } }; }
+      else { q.kind = 'array-columns'; q.text = 'These ' + ctx[0] + ' are ' + ctx[1] + '. Count them by columns. How many ' + ctx[0] + '?'; q.fig = { model: 'plain', node: function () { return rowArr(r, c, { grid: grid }); } }; }
       q.say = sp(q.text);
       q.explain = { steps: lv === 4 ? ['Each column has ' + r + '. There are ' + c + ' columns.', 'Count by ' + r + 's: ' + seq(r, c).join(', ') + '.', 'So there are ' + q.ans + ': ' + c + ' × ' + r + ' = ' + q.ans + '.'] : ['Each row has ' + c + '. There are ' + r + ' rows.', 'Count by ' + c + 's: ' + seq(c, r).join(', ') + '.', 'So there are ' + q.ans + ': ' + r + ' × ' + c + ' = ' + q.ans + '.'], fig: { node: function () { return rowArr(r, c, { rowLab: true }); } } };
       return lv === 4 ? finish(q, function (v) { return detectTotal(c, r, v); }, totalTips(c, r, 'columns')) : finish(q, function (v) { return detectTotal(r, c, v); }, totalTips(r, c, 'rows'));
@@ -428,7 +428,7 @@
         { say: 'How many counters in this array?', ink: [title('How many?')].concat(arrDots(r, c)) },
         { say: 'Ring the first row. Each row has ' + c + '.', ink: [rowRing(r, c, 0)] },
         { say: 'There are ' + r + ' rows. Count by ' + c + 's, a row at a time: ' + seq(c, r).join(', ') + '.', ink: rowLabs(r, c) },
-        { say: 'Counting one by one is slow and easy to slip on. Count by the rows.', ink: [T(120, 300, '1, 2, 3, 4…', 'small red'), { t: 'line', x1: 50, y1: 302, x2: 190, y2: 286, cls: 'cross' }] },
+        { say: 'Counting one by one is slow and easy to slip on. Count by the rows.', ink: [T(120, 300, '✗ ' + '1, 2, 3, 4…', 'small red')] },
         { say: r + ' rows of ' + c + ' is ' + r * c + '. ' + r + ' × ' + c + ' = ' + r * c + '.', ink: [T(390, 316, r + ' × ' + c + ' = ' + r * c, 'big good')] }] };
     }
   };
@@ -478,7 +478,7 @@
         { say: 'Here is an array. Which way is a row?', ink: [title('Rows and columns')].concat(arrDots(r, c)) },
         { say: 'A row goes across. Ring the top row: it has ' + c + ' counters.', ink: [rowRing(r, c, 0), T(A.x(c - 1) + 70, A.y(0) + 8, c + ' in a row', 'small')] },
         { say: 'A column goes down. Count the rows down the side: there are ' + r + '.', ink: [{ t: 'line', x1: xl, y1: A.y(0) - 10, x2: xl, y2: A.y(r - 1) + 10, cls: 'hop' }, T(xl - 48, A.y(0) + (r - 1) * A.s / 2 + 8, r + ' rows', 'small')] },
-        { say: 'It is not ' + c + ' rows of ' + r + ': that array would be turned on its side.', ink: [T(150, yb + 46, c + ' rows of ' + r, 'lab red'), { t: 'line', x1: 70, y1: yb + 48, x2: 230, y2: yb + 28, cls: 'cross' }] },
+        { say: 'It is not ' + c + ' rows of ' + r + ': that array would be turned on its side.', ink: [T(150, yb + 46, '✗ ' + c + ' rows of ' + r, 'lab red')] },
         { say: 'So it is ' + r + ' rows of ' + c + ': ' + r + ' × ' + c + ' = ' + r * c + '.', ink: [T(420, yb + 50, r + ' rows of ' + c, 'lab good')] }] };
     }
   };
@@ -530,7 +530,7 @@
       return { title: 'Counting by groups', steps: [
         { say: g + ' bags with ' + n + ' in each. Count by ' + n + 's.', ink: [title('Count by ' + n + 's')].concat(plates(g), plateDots(g, same(g, n))) },
         { say: 'One group at a time: ' + seq(n, g - 1).join(', ') + '.', ink: plateLabs(g, seq(n, g - 1).concat([''])) },
-        { say: 'Not ' + (last + 1) + '. That counts on by one, not by a group.', ink: [T(120, 312, String(last + 1), 'big red'), { t: 'line', x1: 80, y1: 316, x2: 160, y2: 280, cls: 'cross' }] },
+        { say: 'Not ' + (last + 1) + '. That counts on by one, not by a group.', ink: [T(120, 312, '✗ ' + String(last + 1), 'big red')] },
         { say: 'Add one more group of ' + n + ': ' + last + ' + ' + n + ' = ' + g * n + '.', ink: plateLabs(g, seq(n, g).map(function (x, i) { return i === g - 1 ? x : ''; }), 'small good') },
         { say: g + ' groups of ' + n + ' is ' + g * n + ': ' + g + ' × ' + n + ' = ' + g * n + '.', ink: [T(380, 322, g + ' × ' + n + ' = ' + g * n, 'big good')] }] };
     }
@@ -650,7 +650,7 @@
       for (var i = 0; i < r; i++) for (var j = 0; j < c; j++) { var box = { t: 'rect', x: x0 + j * s + 3, y: y0 + i * s + 3, width: s - 6, height: s - 6, rx: 5, cls: (i === 0 || j === 0) ? 'ten' : 'axis' }; if (i === 0 || j === 0) ink.push(box); else ghost.push(box); }
       return { title: 'A bar with bites out', steps: [
         { say: 'Some pieces of this bar were eaten. How many pieces were in the whole bar?', ink: [title('The whole bar?')].concat(ink) },
-        { say: 'Do not just count what is left: that is only ' + (r + c - 1) + '.', ink: [T(520, 120, String(r + c - 1), 'big red'), { t: 'line', x1: 490, y1: 124, x2: 550, y2: 86, cls: 'cross' }] },
+        { say: 'Do not just count what is left: that is only ' + (r + c - 1) + '.', ink: [T(520, 120, '✗ ' + String(r + c - 1), 'big red')] },
         { say: 'The top row shows ' + c + ' in each row. The side shows ' + r + ' rows. Draw the missing pieces.', ink: ghost },
         { say: 'Count by ' + c + 's: ' + seq(c, r).join(', ') + '. ' + r + ' × ' + c + ' = ' + r * c + '.', ink: [final(r + ' × ' + c + ' = ' + r * c, 330)] }] };
     }

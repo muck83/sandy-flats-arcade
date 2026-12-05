@@ -75,11 +75,11 @@
   }
   // a number line from 0 to T, a tick at every whole number, labels on the multiples of step, optional hops
   function lineHtml(T, step, hops, icon) {
-    var W = 460, x0 = 26, x1 = 434, Y = 74, X = function (v) { return x0 + (x1 - x0) * v / T; };
+    var W = 460, x0 = 52, x1 = 440, Y = 74, X = function (v) { return x0 + (x1 - x0) * v / T; };
     var out = '<svg viewBox="0 0 ' + W + ' 104" width="100%" style="max-width:460px" role="img" aria-label="A number line from 0 to ' + T + (hops ? ' with equal jumps' : '') + '"><line x1="' + x0 + '" y1="' + Y + '" x2="' + x1 + '" y2="' + Y + '" stroke="#24476B" stroke-width="3"/>';
     for (var i = 0; i <= T; i++) { var x = X(i), lab = i % step === 0; out += '<line x1="' + x + '" y1="' + (Y - (lab ? 8 : 5)) + '" x2="' + x + '" y2="' + (Y + (lab ? 8 : 5)) + '" stroke="#24476B" stroke-width="' + (lab ? 2.5 : 1.5) + '"/>'; if (lab) out += '<text x="' + x + '" y="' + (Y + 26) + '" font-size="15" font-weight="800" text-anchor="middle" fill="#1F2933">' + i + '</text>'; }
     if (hops) for (var k = 0; k < T / step; k++) { var a = X(k * step), c = X((k + 1) * step), h = Math.min(44, (c - a) * 0.7); out += '<path d="M' + a + ' ' + Y + ' Q' + (a + c) / 2 + ' ' + (Y - 2 * h) + ' ' + c + ' ' + Y + '" fill="none" stroke="#C0392B" stroke-width="3"/>'; }
-    if (icon) out += '<text x="' + x0 + '" y="' + (Y - 14) + '" font-size="24" text-anchor="middle">' + icon + '</text>';
+    if (icon) out += '<text x="20" y="' + (Y + 9) + '" font-size="26" text-anchor="middle">' + icon + '</text>';
     out += '</svg>';
     return '<div style="background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;width:100%;max-width:480px;box-sizing:border-box">' + out + '</div>';
   }
@@ -135,7 +135,6 @@
   function tx(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls || 'lab', txt: String(txt) }; }
   function dot(x, y, cls) { return { t: 'circle', cx: x, cy: y, r: 8, cls: cls || 'one' }; }
   function box(x, y, w, h, cls, rx) { return { t: 'rect', x: x, y: y, width: w, height: h, rx: rx == null ? 14 : rx, cls: cls || '' }; }
-  function cross(x1, y1, x2, y2) { return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, cls: 'cross' }; }
   // b boxes across [xa, xb], each w wide, from y to y + h
   function slots(b, xa, xb, y, h, maxW) {
     var gap = 14, w = Math.min(maxW || 110, (xb - xa - gap * (b - 1)) / b), tot = b * w + gap * (b - 1), x = xa + (xb - xa - tot) / 2, out = [];
@@ -144,7 +143,7 @@
   }
   // the k-th dot inside a slot: a small grid, cols across, centred
   function dotAt(s, k, count, sp) {
-    sp = sp || 22; var cols = count <= 4 ? 2 : 3, rows = Math.ceil(count / cols), c = k % cols, r = Math.floor(k / cols);
+    sp = sp || 22; var cols = count <= 3 ? count : count === 4 ? 2 : 3, rows = Math.ceil(count / cols), c = k % cols, r = Math.floor(k / cols);
     return { x: Math.round(s.x + s.w / 2 + (c - (cols - 1) / 2) * sp), y: Math.round(s.y + s.h / 2 + (r - (rows - 1) / 2) * sp) };
   }
   function title(a, sub) { var ink = [tx(300, 58, a, 'big')]; if (sub) ink.push(tx(300, 94, sub, 'small')); return ink; }
@@ -306,8 +305,8 @@
       var share = q.type === 'share', d = boardDiv(q, R, { n1: 4, diff: true }), c = share ? SH[0] : GR[1];
       var steps = share ? shareBoard(d.T, d.b, d.n, c).slice(0, 4) : groupBoard(d.T, d.b, d.n, c).slice(0, 3);
       steps.push(share
-        ? { say: 'What does the ' + d.n + ' tell us? We knew there were ' + d.b + ' plates, so ' + d.n + ' is how many on each plate, not ' + d.n + ' plates.', ink: [tx(150, 290, '✗ ' + d.n + ' plates', 'lab red'), cross(70, 280, 230, 280), tx(430, 290, '✓ ' + d.n + ' on each', 'lab good')] }
-        : { say: 'What does the ' + d.n + ' tell us? We knew each team has ' + d.b + ', so ' + d.n + ' is how many teams, not ' + d.n + ' in each team.', ink: [tx(160, 300, '✗ ' + d.n + ' in each', 'lab red'), cross(70, 290, 250, 290), tx(440, 300, '✓ ' + d.n + ' teams', 'lab good')] });
+        ? { say: 'What does the ' + d.n + ' tell us? We knew there were ' + d.b + ' plates, so ' + d.n + ' is how many on each plate, not ' + d.n + ' plates.', ink: [tx(150, 290, '✗ ' + d.n + ' plates', 'lab red'), tx(430, 290, '✓ ' + d.n + ' on each', 'lab good')] }
+        : { say: 'What does the ' + d.n + ' tell us? We knew each team has ' + d.b + ', so ' + d.n + ' is how many teams, not ' + d.n + ' in each team.', ink: [tx(160, 300, '✗ ' + d.n + ' in each', 'lab red'), tx(440, 300, '✓ ' + d.n + ' teams', 'lab good')] });
       return { title: 'What the answer means', steps: steps };
     },
     audit: function (q) {
@@ -320,7 +319,7 @@
   // 4. which division sentence matches? the whole comes first
   fam.sentence = {
     make: function (lv, R) {
-      var d = div(Math.min(lv, 3), R), T = d.T, b = d.b, n = d.n, share = R() < 0.5, c = share ? pick(SH, R) : pick(GR, R);
+      var d = div(Math.min(lv, 3), R, { diff: true }), T = d.T, b = d.b, n = d.n, share = R() < 0.5, c = share ? pick(SH, R) : pick(GR, R);
       var q = { fam: 'sentence', lv: lv, type: share ? 'share' : 'group', T: T, b: b, n: n, c: c, key: 'sentence' + T + '/' + b, kind: 'sentence' };
       var model = function () { return share ? plates(b, n) : rings(n, b); }, opts;
       if (lv === 4) {
@@ -345,7 +344,7 @@
         { say: T + ' dates are shared equally onto ' + b + ' plates. Which division matches?', ink: [tx(300, 60, T + ' dates, ' + b + ' plates', 'lab')] },
         { say: 'Here is the picture: ' + b + ' plates with ' + n + ' on each.', ink: ink },
         { say: 'The whole, ' + T + ', comes first. Then the number of plates. ' + T + ' ÷ ' + b + ' = ' + n + '.', ink: [tx(160, 270, T + ' ÷ ' + b + ' = ' + n, 'lab good'), box(60, 240, 200, 44, 'ring', 12)] },
-        { say: b + ' ÷ ' + T + ' would mean ' + b + ' shared by ' + T + ' plates: a different story. ' + T + ' − ' + b + ' takes away. Neither matches.', ink: [tx(440, 270, b + ' ÷ ' + T, 'lab red'), cross(380, 262, 500, 262), tx(440, 322, T + ' − ' + b, 'lab red'), cross(380, 314, 500, 314)] }] };
+        { say: b + ' ÷ ' + T + ' would mean ' + b + ' shared by ' + T + ' plates: a different story. ' + T + ' − ' + b + ' takes away. Neither matches.', ink: [tx(440, 270, '✗ ' + b + ' ÷ ' + T, 'lab red'), tx(440, 322, '✗ ' + T + ' − ' + b, 'lab red')] }] };
     },
     audit: function (q) {
       var right = q.choices[q.ans];
@@ -382,7 +381,7 @@
       return q;
     },
     board: function (q, R) {
-      var d; do { d = boardDiv(q, R, { b1: 5, n1: 7 }); } while (d.b > 4 && d.n > 6);
+      var d = q.ask === 'rows' ? boardDiv(q, R, { b0: 2, b1: 4, n0: 3, n1: 7 }) : boardDiv(q, R, { b0: 3, b1: 6, n0: 2, n1: 4 });
       return q.ask === 'rows' ? { title: 'Dividing with an array', steps: arrayBoard(d.b, d.n, 'rows', 'chairs') } : { title: 'Dividing with an array', steps: arrayBoard(d.n, d.b, 'cols', 'tiles') };
     },
     audit: function (q) { return divAudit(q) || (q.ans !== q.T / q.b ? 'answer' : '') || levelAudit(q); }
@@ -448,7 +447,7 @@
       L.S.forEach(function (sl) { ink3.push(box(sl.x, sl.y, sl.w, sl.h, 'ring', 20)); });
       return { title: 'Divide, not take away', steps: [
         { say: 'Sam says ' + e.T + ' ÷ ' + e.b + ' = ' + (e.T - e.b) + '. Is that right?', ink: [tx(300, 60, 'Sam: ' + e.T + ' ÷ ' + e.b + ' = ' + (e.T - e.b), 'lab')] },
-        { say: e.T + ' − ' + e.b + ' = ' + (e.T - e.b) + '. Sam took away ' + e.b + '. Dividing is not taking away.', ink: [cross(150, 50, 450, 50), tx(300, 110, e.T + ' − ' + e.b + ' = ' + (e.T - e.b) + '  (take away)', 'small red')] },
+        { say: e.T + ' − ' + e.b + ' = ' + (e.T - e.b) + '. Sam took away ' + e.b + '. Dividing is not taking away.', ink: [tx(300, 110, '✗ ' + e.T + ' − ' + e.b + ' = ' + (e.T - e.b) + ': that takes away', 'small red')] },
         { say: 'Divide means split into equal groups. Make groups of ' + e.b + ' from ' + e.T + '.', ink: L.dots.map(function (p) { return dot(p.x, p.y); }).concat(ink3) },
         { say: e.n + ' groups of ' + e.b + '. So ' + e.T + ' ÷ ' + e.b + ' = ' + e.n + '.', ink: answerInk(e.T + ' ÷ ' + e.b + ' = ' + e.n, 326) }] };
     },
