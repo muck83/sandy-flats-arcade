@@ -379,8 +379,8 @@
   function asnBoard(q, R) {
     var C = claimsFor(3).filter(function (c) { return c.id !== q.claim.id && c.cases; }), cl = pick(C, R), steps = [];
     steps.push({ say: 'Always, sometimes or never? ' + cl.t, ink: lines(300, 48, cl.t, 40, 'lab', 34) });
-    steps.push({ say: 'Test some cases first.', ink: cl.cases.map(function (c, i) { return T(300, 118 + i * 36, c[0] + (c[1] ? '  ✓' : '  ✗'), c[1] ? 'small good' : 'small red'); }) });
-    steps.push({ say: 'Cases help, but a reason tells us for sure. ' + cl.why, ink: lines(300, 236, cl.why, 50, 'small', 26) });
+    steps.push({ say: 'Test some cases first.', ink: cl.cases.map(function (c, i) { return T(300, 122 + i * 38, c[0] + (c[1] ? '  ✓' : '  ✗'), c[1] ? 'lab good' : 'lab red'); }) });
+    steps.push({ say: 'Cases help, but a reason tells us for sure. ' + cl.why, ink: lines(300, 236, cl.why, 50, 'small', 24) });
     steps.push({ say: 'So the answer is ' + ASN[cl.ans].toLowerCase() + '.', ink: [finRing(), fin(ASN[cl.ans])] });
     return tidy({ title: 'Always, sometimes or never?', steps: steps });
   }
@@ -479,7 +479,7 @@
     if (type === 'turn') {
       for (;;) { a = ri(2, 9, R); b = ri(2, 9, R); if (a !== b && a * b <= 40) break; }
       var ow = a === 2 || b === 5 ? '3 × 4' : '2 × 5';
-      return { key: 'turn-' + a + '-' + b, q: 'Why is ' + a + ' × ' + b + ' the same as ' + b + ' × ' + a + '?', ok: 'Turn ' + a + ' rows of ' + b + ' into ' + b + ' rows of ' + a, nj: 'Both have an ' + a + ' and a ' + b, og: 'It worked for ' + ow + ' too', desc: 'Both make ' + a * b, hint: 'Think of an array, turned.',
+      return { key: 'turn-' + a + '-' + b, q: 'Why is ' + a + ' × ' + b + ' the same as ' + b + ' × ' + a + '?', ok: 'Turn ' + a + ' rows of ' + b + ' into ' + b + ' rows of ' + a, nj: 'Both use the numbers ' + a + ' and ' + b, og: 'It worked for ' + ow + ' too', desc: 'both make ' + a * b, hint: 'Think of an array, turned.',
         model: twoArr(a, b), steps: [a + ' × ' + b + ' is ' + a + ' rows of ' + b + '.', 'Turn the array: ' + b + ' rows of ' + a + '.', 'No counters move away, so both are ' + a * b + '.'] };
     }
     if (type === 'step') {
@@ -511,7 +511,7 @@
   function whyMake(lv, R, want) {
     var type = pick(WHY_TYPES, R), p = whyPattern(type, R), name = pick(NAMES, R), form = want ? want.slice(4) : lv === 4 ? 'notice' : 'plain';
     var q = base('why', 'why-' + form, lv, 'why-' + p.key); q.pat = p; q.ptype = type;
-    q.text = form === 'notice' ? name + ' notices: ' + p.desc + '. ' + p.q.replace(/^Why/, 'Which reason explains why') : p.q;
+    q.text = form === 'notice' ? name + ' notices: ' + p.desc + '. ' + p.q : p.q;
     q.say = sp(q.text);
     var opts = [{ t: p.ok, ok: true }, { t: p.nj, tag: 'no-justify' }, { t: p.og, tag: 'overgeneralise' }];
     if (lv >= 3) opts.push({ t: 'I saw it in the table', tag: 'no-justify' });
@@ -816,11 +816,11 @@
       steps.push({ say: 'The pattern has a reason: ' + C.ok.toLowerCase() + '.', ink: [T(300, 330, C.ok, 'small good')] });
       return tidy({ title: 'Patterns on a hundred chart', steps: steps });
     }
-    var per, n; for (var g = 0; g < 100; g++) { per = ri(2, 5, R); n = ri(6, 9, R); if (per !== q.per && per * n <= 90) break; }
-    var t = 16, ink2 = [], xs = [110, 230, 370];
+    var per, n; for (var g = 0; g < 100; g++) { per = ri(2, 4, R); n = ri(6, 9, R); if (per !== q.per && per * n <= 90) break; }
+    var t = 24, ink2 = [], xs = [100, 250, 400];
     [1, 2, 3].forEach(function (k2, i) { for (var rr = 0; rr < k2; rr++) for (var cc = 0; cc < per; cc++) ink2.push(rect(xs[i] - per * (t + 2) / 2 + cc * (t + 2), 200 - (k2 - rr) * (t + 2), t, t, rr === k2 - 1 && i ? 'ring' : 'axis')); ink2.push(T(xs[i], 230, 'step ' + k2, 'small')); });
     steps.push({ say: 'A tile design grows like this. How many tiles at step ' + n + '?', ink: [title('Step ' + n + '?')].concat(ink2) });
-    steps.push({ say: 'Each step adds one more row of ' + per + '. Step 1 has ' + per + ', step 2 has ' + 2 * per + ', step 3 has ' + 3 * per + '.', ink: [T(500, 120, per + ', ' + 2 * per + ', ' + 3 * per, 'lab'), T(500, 156, '+' + per + ' each step', 'small')] });
+    steps.push({ say: 'Each step adds one more row of ' + per + '. Step 1 has ' + per + ', step 2 has ' + 2 * per + ', step 3 has ' + 3 * per + '.', ink: [T(520, 120, per + ', ' + 2 * per + ', ' + 3 * per, 'lab'), T(520, 156, '+' + per + ' each step', 'small')] });
     steps.push({ say: 'So step ' + n + ' has ' + n + ' rows of ' + per + ': ' + n + ' × ' + per + ' = ' + per * n + '.', ink: [T(300, 270, 'step ' + n + ': ' + n + ' × ' + per + ' = ' + per * n, 'lab good')] });
     steps.push({ say: 'Not ' + per * 4 + '. That is only step 4, the next one.', ink: [T(300, 318, 'not ' + per * 4 + ' (that is step 4) ✗', 'small red')] });
     return tidy({ title: 'A growing pattern', steps: steps });

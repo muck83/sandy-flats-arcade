@@ -454,7 +454,7 @@
   // a worked two-step story: o { head, headSay, crit: { say, txt }, letter, finalTxt, finalSay }
   function storyBoard(st, o) {
     o = o || {};
-    var dy = st.x != null ? 14 : 0, L = o.letter || '?', rows = boardRows(rowsOf(st, { s1: '?', s2: st.first, u: L }), dy), steps = [], w = stepWords(st);
+    var dy = st.x != null ? 22 : 0, L = o.letter || '?', rows = boardRows(rowsOf(st, { s1: '?', s2: st.first, u: L }), dy), steps = [], w = stepWords(st);
     var hd = o.head || SHORT[st.shape](st.a, st.b, st.c);
     steps.push({ say: (o.headSay || 'Here is a story with two steps.') + ' ' + hd, ink: [head(hd)] });
     if (st.x != null) { var nt = st.exText, half = Math.round(nt.length * 5.5) + 6; steps.push({ say: 'Does every number help? ' + nt + ' The ' + st.x + ' does not change the answer, so cross it out.', ink: [T(300, 52, nt, 'small'), { t: 'path', d: 'M' + (300 - half) + ' 45 L' + (300 + half) + ' 45', cls: 'cross' }] }); }
@@ -906,7 +906,7 @@
       steps.push({ say: 'Draw ' + e.g + ' equal parts of ' + e.p + (e.c ? ', and ' + e.c + ' more' : '') + '.', ink: ink });
       steps.push({ say: 'Equal groups mean multiply. ' + e.g + ' times ' + e.p + ' is ' + e.g * e.p + (e.c ? '. Add ' + e.c + ' to get ' + e.T : '') + '.', ink: [T(300, 160, e.g + ' × ' + e.p + ' = ' + e.g * e.p + (e.c ? ', + ' + e.c + ' = ' + e.T : ''), 'small')] });
       var nw = Math.round(e.N * sc);
-      steps.push({ say: 'Now compare with ' + e.N + '. ' + (e.ok ? 'There is enough.' : 'There is not enough.'), ink: [{ t: 'rect', x: X0, y: 196, width: nw, height: 40, rx: 6, cls: 'bar', style: 'fill:#F4F1EA;stroke:#56606E;stroke-width:3' }, T(X0 + nw / 2, 225, e.N, 'lab'), T(118, 224, stock ? 'Need' : 'Money', 'small', 'end'), T(300, 280, e.T + (stock ? ' and ' + e.N + ' needed' : ' to pay, ' + e.N + ' to spend'), 'small')] });
+      steps.push({ say: 'Now compare with ' + e.N + '. ' + (e.ok ? 'There is enough.' : 'There is not enough.'), ink: [{ t: 'rect', x: X0, y: 196, width: nw, height: 40, rx: 6, cls: 'bar', style: 'fill:#F4F1EA;stroke:#56606E;stroke-width:3' }, T(X0 + nw / 2, 225, e.N, 'lab'), T(118, 224, stock ? 'Need' : 'Money', 'small', 'end'), T(300, 280, e.T + (e.T >= e.N ? ' is more than ' : ' is less than ') + e.N, 'small')] });
       steps.push({ say: (e.ok ? 'Yes, there is enough, with ' + e.diff + ' spare.' : 'No, it is ' + e.diff + ' short.') + ' Close is not the same as enough.', ink: [final(e.ok ? 'Yes: ' + e.diff + ' spare' : 'No: ' + e.diff + ' short')] });
       return { title: 'Is there enough?', steps: steps };
     },

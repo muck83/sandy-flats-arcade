@@ -685,8 +685,8 @@
     var B = barInk(t.g, t.s, '?', 140), steps = [], story = TS_SHORT[how](t);
     steps.push({ say: 'Here is a two-step story. ' + story, ink: lines2(story, 30) });
     steps.push({ say: 'Step 1 first. Draw ' + t.g + ' equal parts of ' + t.s + '. The total is ?.', ink: B.bar.concat(B.parts, B.whole) });
-    steps.push({ say: 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p + '. Count by ' + t.s + ': ' + skip(t.s, t.g) + '.', ink: [tx(300, 222, 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p, 'lab')] });
-    steps.push({ say: 'Am I finished? No. ' + t.p + ' is only step 1. Step 2: ' + step2Words(how, t.c) + '.', ink: [tx(300, 256, '✗ not ' + t.p + ': that is only step 1', 'small red')] });
+    steps.push({ say: 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p + '. Count by ' + t.s + ': ' + skip(t.s, t.g) + '.', ink: [tx(300, 230, 'Step 1: ' + t.g + ' × ' + t.s + ' = ' + t.p, 'lab')] });
+    steps.push({ say: 'Am I finished? No. ' + t.p + ' is only step 1. Step 2: ' + step2Words(how, t.c) + '.', ink: [tx(300, 262, '✗ not ' + t.p + ': that is only step 1', 'small red')] });
     steps.push({ say: 'Step 2: ' + step2(how, t).replace('−', 'minus').replace('+', 'plus').replace('÷', 'divided by').replace('=', 'is') + '. The answer is ' + t.ans + '.', ink: answerInk(step2(how, t)) });
     return steps;
   }

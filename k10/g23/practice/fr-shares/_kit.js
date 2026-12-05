@@ -183,8 +183,8 @@
   function numsInk(shape, n, o, X, Y, W, H, cls) { return geo(shape, n, o, X, Y, W, H).map(function (q, i) { return tx(q.cx, q.cy + 8, i + 1, cls || 'small'); }); }
   function fineInk(cols, rows, X, Y, W, H) {
     var out = [], k;
-    for (k = 1; k < cols; k++) out.push({ t: 'line', x1: Math.round(X + k * W / cols), y1: Y, x2: Math.round(X + k * W / cols), y2: Y + H, cls: 'hop back', style: 'stroke-width:2;stroke-dasharray:6 4' });
-    for (k = 1; k < rows; k++) out.push({ t: 'line', x1: X, y1: Math.round(Y + k * H / rows), x2: X + W, y2: Math.round(Y + k * H / rows), cls: 'hop back', style: 'stroke-width:2;stroke-dasharray:6 4' });
+    for (k = 1; k < cols; k++) out.push({ t: 'line', x1: Math.round(X + k * W / cols), y1: Y, x2: Math.round(X + k * W / cols), y2: Y + H, cls: 'hop back', style: 'stroke-width:1.5;opacity:.55' });
+    for (k = 1; k < rows; k++) out.push({ t: 'line', x1: X, y1: Math.round(Y + k * H / rows), x2: X + W, y2: Math.round(Y + k * H / rows), cls: 'hop back', style: 'stroke-width:1.5;opacity:.55' });
     return out;
   }
   // a box for a shape on the board, centred at (cx, cy), at most w x h, keeping the shape's own proportions
@@ -247,13 +247,13 @@
         choiceQ(q, [{ t: 'Yes: ' + n + ' equal parts', ok: equal, tag: 'unequal-halves' }, { t: 'No: the parts are not equal', ok: !equal, tag: c.cut === 'cols' || c.shape === 'circle' ? 'slip' : 'same-shape' }], R, true);
         q.fig = figModel(lv, function () { return mainPic(Q); }, function () { return rowPics([{ o: Q, l: c.thing === "ma'amoul tray" ? 'This tray' : 'This one' }, { o: fair, l: n + ' equal parts' }]); }, '👀 Show me equal parts');
         q.explain = { steps: equal ? ['Every part is the same size.', n + ' equal parts are ' + pl(n) + '.'] : ['Some parts are bigger than others.', n + ' parts, but not ' + n + ' equal parts. So not ' + pl(n) + '.'],
-          fig: exFig(function () { return rowPics([{ o: Q, l: equal ? 'Equal' : 'Not equal' }, { o: fair, l: pl(n) }], true); }) };
+          fig: exFig(function () { return rowPics([{ o: Q, l: equal ? 'Equal' : 'Not equal' }, { o: fair, l: cap(pl(n)) }], true); }) };
       } else {
         var m = n === 8 ? 6 : n + (R() < 0.5 ? 1 : -1), right = { shape: c.shape, n: n, cut: c.cut }, bad = { shape: c.shape, n: n, cut: 'cols', sizes: uneq(n, R) }, wrongN = { shape: c.shape, n: m, cut: 'cols' };
         if (c.shape === 'square' && m > 4) wrongN.n = m = 3;
         q.key = 'fairpick' + c.shape + n + c.cut + m; q.m = m;
         q.text = 'Which ' + c.thing + ' is cut into ' + pl(n) + '?';
-        choiceQ(q, [{ t: n + ' equal parts', ok: true, h: chPic(right) }, { t: n + ' parts, not equal', tag: 'unequal-halves', h: chPic(bad) }, { t: m + ' equal parts', tag: 'slip', h: chPic(wrongN) }], R);
+        choiceQ(q, [{ t: n + ' equal parts', ok: true, h: chPic(right) }, { t: n + ' not equal', tag: 'unequal-halves', h: chPic(bad) }, { t: m + ' equal parts', tag: 'slip', h: chPic(wrongN) }], R);
         q.fig = null;
         q.explain = { steps: ['Count the parts in each one, then check the sizes.', 'Only one has ' + n + ' equal parts: ' + pl(n) + '.'], fig: exFig(function () { return rowPics([{ o: Object.assign({ nums: true }, right), l: pl(n) }], true); }) };
       }
@@ -292,7 +292,7 @@
       q.text = 'Which picture shows the ' + c.thing + ' cut into ' + pl(n) + '?';
       if (lv === 4) { q.gold = true; q.kind = 'pick-story'; q.text = pick(['Chefs in a Riyadh kitchen cut a ' + c.thing + ' into ' + pl(n) + '.', 'A class at AISR cuts a ' + c.thing + ' into ' + pl(n) + '.', 'A baker in Naples cuts a ' + c.thing + ' into ' + pl(n) + '.'], R) + ' Which picture shows it?'; }
       q.say = sp(q.text);
-      choiceQ(q, [{ t: n + ' equal parts', ok: true, h: h(right) }, { t: n + ' parts, not equal', tag: 'unequal-halves', h: h(bad) }, { t: m + ' equal parts', tag: 'slip', h: h(wrongN) }], R);
+      choiceQ(q, [{ t: n + ' equal parts', ok: true, h: h(right) }, { t: n + ' not equal', tag: 'unequal-halves', h: h(bad) }, { t: m + ' equal parts', tag: 'slip', h: h(wrongN) }], R);
       var card = function () { return '<div class="pv-shop"><div><b>' + n + '</b>equal parts</div><div><b>' + pl(n) + '</b>' + (n === 2 ? 'every part the same size' : 'every part the same size') + '</div></div>'; };
       q.fig = figModel(lv, null, card, '👀 What does ' + pl(n) + ' mean?');
       tipsQ(q, { 'unequal-halves': 'That one has ' + n + ' parts, but they are not the same size. ' + cap(pl(n)) + ' must be equal.', 'slip': 'Count the parts: that one has ' + m + '. ' + cap(pl(n)) + ' means ' + n + ' equal parts.' });
@@ -330,7 +330,7 @@
         q.fig = figModel(Math.min(lv, 3), null, function () { return people(nm, k) + mainPic(Object.assign({ nums: true }, fair)); }, '👀 Show me the people');
         if (lv === 4) q.fig = null;
         tipsQ(q, { 'slip': 'Count ' + nm + ' too! ' + nm + ' and ' + k + ' more ' + (k === 1 ? 'person' : 'people') + ' make ' + q.n + ' people, so ' + q.n + ' equal shares.' });
-        q.explain = { steps: [nm + ' gets a share too: 1 + ' + k + ' = ' + q.n + '.', q.n + ' people need ' + q.n + ' equal shares.'], fig: exFig(function () { return people(nm, k) + mainPic(Object.assign({ nums: true }, fair)); }) };
+        q.explain = { steps: [nm + ' gets a share too: 1 + ' + k + ' = ' + q.n + '.', q.n + ' people need ' + q.n + ' equal shares.'], fig: exFig(function () { return mainPic(Object.assign({ nums: true, mh: '17vh' }, fair)) + note(q.n + ' people, ' + q.n + ' equal shares'); }) };
       } else {
         var c = choose(lv, R, { ns: lv === 1 ? [2, 3, 4] : form === 'story' ? [3, 4, 6, 8] : [2, 3, 4, 6, 8] }), n = c.n, alt = n === 2 ? 3 : n - 1, alt2 = n === 8 ? 4 : n === 6 ? 3 : n === 2 ? 4 : n + 1, opts;
         if (alt2 === alt || alt2 === n) alt2 = n === 4 ? 2 : 8;
@@ -348,7 +348,7 @@
           opts = [{ t: pl(n), ok: true }, { t: pl(alt), tag: 'slip' }, { t: pl(alt2), tag: 'slip' }];
           var Q = { shape: c.shape, n: n, cut: c.cut };
           q.fig = figModel(lv, null, function () { return mainPic(Object.assign({ nums: true }, Q)); }, '👀 Show me the ' + c.thing);
-          tipsQ(q, { 'slip': 'Count the parts, not the cut lines: ' + n + ' equal parts are ' + pl(n) + '.' });
+          tipsQ(q, { 'slip': 'The name tells how many equal parts: halves 2, thirds 3, fourths 4, sixths 6, eighths 8. Count the parts, not the cut lines.' });
           q.explain = { steps: ['Count the equal parts: ' + n + '.', n + ' equal parts are called ' + pl(n) + '.'], fig: exFig(function () { return mainPic(Object.assign({ nums: true }, Q)); }) };
         }
         choiceQ(q, opts, R);
@@ -391,7 +391,7 @@
         if (c.shape === 'square') { a.shape = u.shape = 'rect'; }
         q.gold = true; q.key = 'namepick' + c.shape + n + c.cut;
         q.text = 'Which picture shows ' + one(n) + ' shaded?';
-        choiceQ(q, [{ t: '1 of ' + n + ' equal parts', ok: true, h: chPic(a) }, { t: '1 of ' + m + ' equal parts', tag: 'shaded-unshaded', h: chPic(b) }, { t: '1 of ' + n + ' parts, not equal', tag: 'unequal-halves', h: chPic(u) }], R);
+        choiceQ(q, [{ t: '1 of ' + n + ' equal', ok: true, h: chPic(a) }, { t: '1 of ' + m + ' equal', tag: 'shaded-unshaded', h: chPic(b) }, { t: '1 of ' + n + ' unequal', tag: 'unequal-halves', h: chPic(u) }], R);
         q.fig = null; Q = a;
       }
       q.say = sp(q.text);
@@ -410,7 +410,7 @@
         { say: 'The shaded part is 1 of ' + n + ' equal parts. It is ' + one(n) + '.', ink: answerInk(cap(one(n))) }] };
     },
     audit: function (q) {
-      var want = q.form === 'pick' ? '1 of ' + q.n + ' equal parts' : one(q.n);
+      var want = q.form === 'pick' ? '1 of ' + q.n + ' equal' : one(q.n);
       if (q.choices[q.ans] !== want) return 'name answer';
       if (q.form === 'pick') q.needsModel = false;
       return levelAudit(q);
@@ -553,11 +553,11 @@
       return q;
     },
     board: function (q, R) {
-      var n = q.n === 4 ? 2 : 4, nm = pick(NAMES, R), sh = 'rect', cA = n === 4 ? 'cols' : 'cols', cB = n === 4 ? 'grid' : 'rows', A = slot(sh, 160, 180, 240, 150), B = slot(sh, 440, 180, 240, 150), gA = cutGrid(n, cA), gB = cutGrid(n, cB), fc = lcm(gA[0], gB[0]), fr = lcm(gA[1], gB[1]), per = fc * fr / n;
+      var n = q.n === 4 ? 2 : 4, nm = pick(NAMES, R), sh = 'rect', cA = n === 4 ? 'cols' : 'cols', cB = n === 4 ? 'grid' : 'rows', A = slot(sh, 160, 172, 240, 140), B = slot(sh, 440, 172, 240, 140), gA = cutGrid(n, cA), gB = cutGrid(n, cB), fc = lcm(gA[0], gB[0]), fr = lcm(gA[1], gB[1]), per = fc * fr / n;
       return { title: 'Same share, different shape', steps: [
         { say: 'Two trays of the same size, each cut into ' + n + ' equal parts. ' + nm + ' says the ' + (n === 4 ? 'square' : 'wide') + ' part is bigger.', ink: title('Which shaded part is bigger?').concat(shapeInk(sh, n, { cut: cA, shaded: [0] }, A.X, A.Y, A.W, A.H), shapeInk(sh, n, { cut: cB, shaded: [0] }, B.X, B.Y, B.W, B.H)) },
         { say: 'Cut both trays into the same small pieces.', ink: fineInk(fc, fr, A.X, A.Y, A.W, A.H).concat(fineInk(fc, fr, B.X, B.Y, B.W, B.H)) },
-        { say: 'Count the small pieces in each shaded part: ' + per + ' and ' + per + '. The same amount of tray.', ink: [tx(160, 290, per + ' pieces', 'lab'), tx(440, 290, per + ' pieces', 'lab')] },
+        { say: 'Count the small pieces in each shaded part: ' + per + ' and ' + per + '. The same amount of tray.', ink: [tx(160, 276, per + ' small pieces', 'small'), tx(440, 276, per + ' small pieces', 'small')] },
         { say: 'So ' + nm + ' is not right. Each shaded part is ' + one(n) + ', just a different shape.', ink: answerInk('Both are ' + one(n)) }] };
     },
     audit: function (q) {

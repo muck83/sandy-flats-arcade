@@ -121,7 +121,7 @@
     c = c || {};
     var a = c.a, b = c.b;
     return {
-      'shaded-unshaded': b ? 'The bottom number counts all the equal parts, shaded and white. There are ' + b + ' parts in the whole, so the bottom number is ' + b + '.' : 'The bottom number counts all the equal parts in the whole, not only the white ones.',
+      'shaded-unshaded': b ? 'The bottom number counts all the equal parts, shaded and white: ' + b + '. The top number counts the parts we are talking about: ' + a + '.' : 'The bottom number counts all the equal parts in the whole, not only the white ones.',
       'two-numbers': b ? fs(a, b) + ' is one number, not ' + art(String(a)) + a + ' and ' + art(String(b)) + b + '. It means ' + a + (a === 1 ? ' part' : ' parts') + ', and each part is ' + fs(1, b) + ' of the whole.' : 'A fraction is one number. The bottom tells the size of each part, the top tells how many parts.',
       'bigger-denom': 'More equal parts means smaller parts. When the same whole is cut into more parts, each part is smaller.',
       'unequal-count': 'Check the parts first. Parts that are not the same size are not ' + (c.n ? ords(c.n, 2) : 'equal parts') + ', so one of them is not ' + (c.n ? fs(1, c.n) : 'a unit fraction') + '.',
@@ -193,7 +193,7 @@
     var X = 70, W = 460, Y = 70, H = 60;
     return { title: a === 1 ? 'One equal part' : 'Name the fraction', steps: [
       { say: 'The ' + thing + ' is cut into equal parts. What fraction is shaded?', ink: [title('What fraction?')].concat(bStrip(X, Y, W, H, b, first(a))) },
-      { say: 'Count all the equal parts, shaded and white: ' + b + '. That is the bottom number.', ink: partLabs(X, Y + H + 28, W, b, first(b), '').concat(first(b).map(function (i) { return T(X + (i + 0.5) * W / b, Y + H + 28, i + 1, 'small'); })) },
+      { say: 'Count all the equal parts, shaded and white: ' + b + '. That is the bottom number.', ink: first(b).map(function (i) { return T(X + (i + 0.5) * W / b, Y + H + 28, i + 1, 'small'); }) },
       { say: 'Count the shaded parts: ' + a + '. That is the top number.', ink: WF(300, 214, a, b, '') },
       { say: 'Not ' + fs(a, b - a) + '. The bottom number counts all ' + b + ' parts, not only the white ones.', ink: wrong(470, 236, fs(a, b - a)) },
       { say: a + ' of ' + b + ' equal parts: ' + fs(a, b) + '.', ink: [final(a + ' of ' + b + ' equal parts = ' + fs(a, b))] }] };
@@ -314,7 +314,7 @@
       tips = tipsFor({ a: a, b: b, slip: 'So close! ' + fs(a, b) + ' is ' + a + ' parts of size ' + fs(1, b) + '. Count the copies again.' });
       if (lv <= 2) {
         q.kind = 'build-pic'; q.key = 'b' + lv + '-' + a + '/' + b + th.n;
-        q.text = 'Which is the same as ' + fs(a, b) + '?'; q.eq = [fr(a, b), '=', '?'];
+        q.text = 'Which is the same as ' + fs(a, b) + '?';
         det = choiceQ(q, [{ t: plus(a, b), h: plusH(a, b), ok: true }, { t: a + ' + ' + b, tag: 'two-numbers' }, { t: plus(a, a), h: plusH(a, a), tag: 'two-numbers' }, { t: plus(a - 1, b), h: plusH(a - 1, b), tag: 'slip' }], R);
         q.fig = figModel(lv, shapePic({ shape: th.shape, parts: b, shaded: a, cut: th.cut, partLabels: true }));
         tips['two-numbers'] = fs(a, b) + ' is ' + a + ' parts, and each part is ' + fs(1, b) + '. So it is ' + fs(1, b) + ' added ' + a + ' times.';
@@ -390,7 +390,7 @@
         q.kind = 'size-pic'; q.key = 's' + lv + '-' + lo + '-' + hi + (small ? 's' : 'b') + th;
         var A = R() < 0.5 ? lo : hi, B = A === lo ? hi : lo;
         q.text = 'Which is ' + (small ? 'smaller' : 'bigger') + ': ' + fs(1, A) + ' or ' + fs(1, B) + ' of the same ' + th + '?';
-        det = choiceQ(q, [F(1, small ? hi : lo, null, true), F(1, small ? lo : hi, 'bigger-denom'), { t: 'The same', tag: 'slip' }], R, true);
+        det = choiceQ(q, [F(1, small ? hi : lo, null, true), F(1, small ? lo : hi, 'bigger-denom'), { t: 'The same', tag: 'slip' }], R);
         q.fig = figModel(lv, stackPic(figList, true), '👀 Show me the strips');
       } else if (lv === 3 && f < 0.5) {
         q.kind = 'size-cmp'; q.key = 'sc-' + lo + '-' + hi + (f < 0.25 ? 'a' : 'b');
@@ -531,7 +531,6 @@
         var sth = pick(['date cake', 'chocolate bar', 'ribbon', 'garden path'], R);
         q.kind = lv === 1 ? 'tw-pic' : 'tw-sumpic'; q.key = 't' + lv + '-' + a + '/' + b + sth;
         q.text = 'Each strip is one ' + sth + '. Which strip shows ' + (lv === 1 ? fs(a, b) : plus(a, b)) + '?';
-        q.eq = lv === 1 ? [fr(a, b)] : [plusH(a, b)];
         var lab = lv === 1;
         det = choiceQ(q, [
           { t: a + ' of ' + b + ' equal parts shaded', h: chipH({ parts: b, shaded: a, partLabels: lab }), ok: true },
@@ -617,7 +616,7 @@
         w = ri(2, lv === 3 ? 3 : 4, R); q.w = w; q.kind = 'apply-wholes'; q.key = 'aw-' + w + 'x' + b + ctx.thing; q.ans = w * b; q.input = 'dial';
         q.text = ctx.who + ' cuts each ' + ctx.thing + ' into ' + ords(b, 2) + '. How many ' + ords(b, 2) + ' are in ' + w + ' whole ' + ctx.things + '?';
         det = function (v) { if (v === w + b) return 'two-numbers'; if (v === b || v === w) return 'slip'; return 'slip'; };
-        tips = tipsFor({ slip: 'Each whole ' + ctx.thing + ' has ' + b + ' ' + ords(b, 2) + '. Count them for all ' + w + ': ' + w + ' × ' + b + ' = ' + w * b + '.' });
+        tips = tipsFor({ slip: 'Each whole ' + ctx.thing + ' has ' + b + ' ' + ords(b, 2) + '. Count them for all ' + w + ': ' + new Array(w + 1).join(b + ' + ').replace(/ \+ $/, '') + ' = ' + w * b + '.' });
         tips['two-numbers'] = 'Not ' + w + ' + ' + b + '. Each of the ' + w + ' ' + ctx.things + ' has ' + b + ' ' + ords(b, 2) + ', so count ' + b + ' for every ' + ctx.thing + '.';
         q.explain = { steps: ['One whole ' + ctx.thing + ' is ' + b + ' ' + ords(b, 2) + ': ' + fs(b, b) + ' = 1.', w + ' wholes: ' + new Array(w + 1).join(b + ' + ').replace(/ \+ $/, '') + '.', 'So there are ' + w * b + ' ' + ords(b, 2) + '.'],
           fig: { node: stackPic(new Array(w + 1).join('x').split('').map(function () { return { parts: b, shaded: b }; }), true, true) } };

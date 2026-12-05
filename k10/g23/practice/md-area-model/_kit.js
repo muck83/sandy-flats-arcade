@@ -244,14 +244,14 @@
     var T0 = Math.floor(b / 10), t = T0 * 10, o = b % 10, steps = [], ink = [];
     steps.push({ say: 'Let’s split ' + b + ' into tens and ones.', ink: [title('Split ' + b)] });
     for (var i = 0; i < T0; i++) ink.push({ t: 'line', x1: 120 + i * 34, y1: 92, x2: 120 + i * 34, y2: 212, cls: 'ten' });
-    ink.push(T(120 + (T0 - 1) * 17, 248, T0 + ' tens = ' + t, 'small'));
+    ink.push(T(120 + (T0 - 1) * 17, 240, T0 + ' tens = ' + t, 'small'));
     steps.push({ say: 'Draw the tens: ' + T0 + ' rods of ten. ' + T0 + ' tens is ' + t + '.', ink: ink });
     ink = [];
     for (var k = 0; k < o; k++) ink.push({ t: 'circle', cx: 400 + (k % 3) * 34, cy: 200 - Math.floor(k / 3) * 34, r: 12, cls: 'one' });
-    ink.push(T(434, 248, o + (o === 1 ? ' one' : ' ones') + ' = ' + o, 'small'));
+    ink.push(T(434, 240, o + (o === 1 ? ' one' : ' ones') + ' = ' + o, 'small'));
     steps.push({ say: 'Draw the ones: ' + o + '.', ink: ink });
-    if (q.kind === 'split-other') steps.push({ say: 'Another split works too: 10 and ' + (b - 10) + ', because 10 plus ' + (b - 10) + ' is ' + b + '. But not ' + T0 + ' and ' + o + ': that is only ' + (T0 + o) + '.', ink: [T(300, 290, '10 + ' + (b - 10) + ' = ' + b + ' too', 'lab good')] });
-    else steps.push({ say: 'Not ' + T0 + ' and ' + o + '. The ' + T0 + ' means ' + T0 + ' tens, so it is worth ' + t + '.', ink: wrong(300, 290, T0 + ' + ' + o) });
+    if (q.kind === 'split-other') steps.push({ say: 'Another split works too: 10 and ' + (b - 10) + ', because 10 plus ' + (b - 10) + ' is ' + b + '. But not ' + T0 + ' and ' + o + ': that is only ' + (T0 + o) + '.', ink: [T(300, 280, '10 + ' + (b - 10) + ' = ' + b + ' too', 'lab good')] });
+    else steps.push({ say: 'Not ' + T0 + ' and ' + o + '. The ' + T0 + ' means ' + T0 + ' tens, so it is worth ' + t + '.', ink: wrong(300, 280, T0 + ' + ' + o) });
     steps.push({ say: 'So ' + b + ' is ' + t + ' plus ' + o + '. The parts add back to ' + b + '.', ink: [fin(b + ' = ' + t + ' + ' + o, 330)] });
     return tidy({ title: 'Tens and ones', steps: steps });
   }
@@ -336,8 +336,8 @@
     steps.push({ say: 'Split ' + X(n.a, n.b) + ' into tens and ones. What is the ' + (tens ? 'tens' : 'ones') + ' part?', ink: [title('The ' + (tens ? 'tens' : 'ones') + ' part of ' + X(n.a, n.b))] });
     steps.push({ say: 'Draw a rectangle ' + n.a + ' by ' + n.b + ' and cut ' + n.b + ' into ' + n.t + ' and ' + n.o + '.', ink: amDraw(g) });
     steps.push({ say: 'Ring the ' + (tens ? 'tens' : 'ones') + ' part. It has all ' + n.a + ' rows, with ' + (tens ? n.t : n.o) + ' in each row.', ink: [ringPart(g, k), amUnder(g, k, X(n.a, tens ? n.t : n.o))] });
-    if (tens) steps.push({ say: X(n.a, n.t) + ' is ' + n.a + ' times ' + n.T + (n.T === 1 ? ' ten' : ' tens') + ': ' + n.a * n.T + ' tens. Not ' + n.a * n.T + ': the tens stay tens.', ink: [amIn(g, 1, n.A)].concat(wrong(300, 280, String(n.a * n.T))) });
-    else steps.push({ say: X(n.a, n.o) + ' is ' + n.B + '. Not just ' + n.o + ': every row has ' + n.o + '.', ink: [amIn(g, 2, n.B)].concat(wrong(300, 280, String(n.o))) });
+    if (tens) steps.push({ say: X(n.a, n.t) + ' is ' + n.a + ' times ' + n.T + (n.T === 1 ? ' ten' : ' tens') + ': ' + n.a * n.T + ' tens. Not ' + n.a * n.T + ': the tens stay tens.', ink: [amIn(g, 1, n.A)].concat(wrong(300, 266, String(n.a * n.T))) });
+    else steps.push({ say: X(n.a, n.o) + ' is ' + n.B + '. Not just ' + n.o + ': every row has ' + n.o + '.', ink: [amIn(g, 2, n.B)].concat(wrong(300, 266, String(n.o))) });
     steps.push({ say: 'The ' + (tens ? 'tens' : 'ones') + ' part is ' + (tens ? n.A : n.B) + '.', ink: [fin(X(n.a, tens ? n.t : n.o) + ' = ' + (tens ? n.A : n.B), 330)] });
     return tidy({ title: tens ? 'The tens part' : 'The ones part', steps: steps });
   }
@@ -352,7 +352,7 @@
 
   /* ================= ADD: add the partial products ================= */
   function addMake(lv, R) {
-    var n = lv === 4 ? pairIn(R, 3, 9, 21, 69, function (m) { return m.A >= 100 && m.B >= 10; }) : pair(lv, R, lv >= 2 ? function (m) { return m.B >= 10; } : null);
+    var n = lv === 4 ? pairIn(R, 3, 9, 21, 69, function (m) { return m.A >= 100 && m.B >= 10 && m.B % 10 !== 0; }) : pair(lv, R, function (m) { return m.B % 10 !== 0 && (lv < 2 || m.B >= 10); });
     var a = n.a, b = n.b, A = n.A, B = n.B, P = n.P, Bt = B - B % 10, Bo = B % 10, q = base('add', 'add-parts', lv, n);
     q.text = 'The parts of ' + X(a, b) + ' are ' + A + ' and ' + B + '. What is ' + X(a, b) + '?';
     q.eq = [A, '+', B, '=', '?']; q.say = sp(q.text);
@@ -368,7 +368,7 @@
     return q;
   }
   function addBoard(q, R) {
-    var n = bpair(q, R, function (m) { return m.B >= 10; }), A = n.A, B = n.B, P = n.P, Bt = B - B % 10, Bo = B % 10, g = geo(n.a, n.t, n.o, { y0: 76, H: 64 }), steps = [];
+    var n = bpair(q, R, function (m) { return m.B >= 10 && m.B % 10 !== 0; }), A = n.A, B = n.B, P = n.P, Bt = B - B % 10, Bo = B % 10, g = geo(n.a, n.t, n.o, { y0: 76, H: 64 }), steps = [];
     steps.push({ say: X(n.a, n.b) + ' splits into ' + A + ' and ' + B + '. Let’s add them.', ink: [title(X(n.a, n.b) + ' = ' + A + ' + ' + B)].concat([{ t: 'rect', x: Math.round(g.x0), y: g.y0, width: g.W, height: g.H, rx: 4, cls: '' }, { t: 'line', x1: Math.round(g.xc), y1: g.y0, x2: Math.round(g.xc), y2: g.y0 + g.H, cls: 'cross' }, amIn(g, 1, A), amIn(g, 2, B)]) });
     steps.push({ say: B + ' has ' + (Bt === 10 ? 'a ten' : Bt / 10 + ' tens') + ' inside: ' + B + ' is ' + Bt + ' plus ' + Bo + '.', ink: [T(300, 184, B + ' = ' + Bt + ' + ' + Bo, 'lab')] });
     steps.push({ say: 'Add the tens first: ' + A + ' plus ' + Bt + ' is ' + (A + Bt) + '. Then the ones: ' + (A + Bt) + ' plus ' + Bo + ' is ' + P + '.', ink: [T(300, 228, A + ' + ' + Bt + ' = ' + (A + Bt) + ',  ' + (A + Bt) + ' + ' + Bo + ' = ' + P, 'lab')] });
@@ -379,6 +379,7 @@
   function addAudit(q) {
     if (q.ans !== q.A + q.B || q.ans !== rep(q.a, q.b)) return 'answer ' + q.ans;
     if (q.lv >= 2 && q.B < 10) return 'level ' + q.lv + ' should trade ones';
+    if (q.B % 10 === 0) return 'ones part ends in 0';
     if (q.lv === 4 && q.A < 100) return 'gold should pass 100';
     if (q.B >= 10 && q.detect(q.ans - 10) !== 'add-parts') return 'a dropped ten not read as add-parts';
     if (q.lv < 4) { var e = rangeAudit(q); if (e) return e; }
