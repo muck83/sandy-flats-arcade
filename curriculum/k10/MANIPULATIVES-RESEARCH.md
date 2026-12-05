@@ -526,7 +526,7 @@ Booth et al. (2013) and the IES guide favour pairing correct and incorrect examp
 **Avoid:** teaching "cross-multiply" as a general method (it is used on equations with more than one term per side, where it is invalid); hiding the check step; graphs that do not show holes (most graphing tools draw straight through them, so the VM should mark them).
 
 **3. Misconception tags**
-- `extraneous-kept`: x/(x − 2) = 2/(x − 2) + 1 gives x = 2, accepted.
+- `extraneous-kept`: x/(x − 3) = 3/(x − 3) + 2 gives x = 3, accepted (x = 3 is excluded, so there is no solution). (An earlier draft used x/(x − 2) = 2/(x − 2) + 1, which is true for every allowed x, so it was not an example.)
 - `valid-rejected`: rejects a valid negative solution, thinking negatives are extraneous.
 - `lcd-partial`: multiplies only the fractional terms by the LCD (the "+ 1" stays 1).
 - `cross-multiply-misuse`: cross-multiplies in a/x + 1 = b/(x + 1).

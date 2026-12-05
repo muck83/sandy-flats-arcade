@@ -17,7 +17,7 @@
   var S = window.G23Store, P = window.G23Practice = window.G23Practice || {};
   function el(tag, a, kids) {
     var n = document.createElement(tag); a = a || {};
-    Object.keys(a).forEach(function (k) { if (k === 'text') n.textContent = a[k]; else if (k === 'html') n.innerHTML = a[k]; else if (k.slice(0, 2) === 'on') n[k] = a[k]; else if (a[k] != null && a[k] !== false) n.setAttribute(k, a[k]); });
+    Object.keys(a).forEach(function (k) { if (k === 'text') { if (a[k] != null) n.textContent = a[k]; } else if (k === 'html') { if (a[k] != null) n.innerHTML = a[k]; } else if (k.slice(0, 2) === 'on') n[k] = a[k]; else if (a[k] != null && a[k] !== false) n.setAttribute(k, a[k]); });
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
