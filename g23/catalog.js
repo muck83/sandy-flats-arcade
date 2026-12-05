@@ -194,4 +194,4 @@ window.G23_PRACTICE = [
   /* practice: g10-rat-expr (keep this line; add this module's skills directly above it) */
   /* practice: g10-rat-eq (keep this line; add this module's skills directly above it) */
 ];
-window.G23_PV = '20261205f';
+window.G23_PV = '20261205g';

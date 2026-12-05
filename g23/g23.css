@@ -610,3 +610,5 @@ body.g23-lesson .g23-checkrow:empty{display:none}
 .g23-older .g23-choice,.g23-older .g23-toolbtn,.g23-older .g23-check,.g23-older .g23-next{border-radius:10px}
 .g23-older .g23-replay{border-radius:10px}
 .g23-older .gj-ico{filter:grayscale(.6)}
+/* no double-tap zoom on touch screens (a double-tap on Next zoomed the page and the next question went out of view); pinch zoom still works */
+html,body,button,a,.g23-choice,.dl-num,.dl-btn{touch-action:manipulation}

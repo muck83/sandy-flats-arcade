@@ -124,6 +124,8 @@
     host.appendChild(notesPanel);
     journey = el('nav', { 'class': 'g23-journey', 'aria-label': 'Where I am' }); host.appendChild(journey);
     stage = el('section', { 'class': 'g23-stage', 'aria-label': 'Lesson' }); host.appendChild(stage);
+    // a double-click on Next must not answer the next question: for a moment after a new screen appears, the second click of a double-click (e.detail > 1) is ignored
+    ['click', 'pointerup', 'dblclick'].forEach(function (ev) { stage.addEventListener(ev, function (e) { if (Date.now() - screenT < 700 && (e.type === 'dblclick' || e.detail > 1)) { e.stopPropagation(); e.preventDefault(); } }, true); });
     var bar = document.querySelector('.g23-page-top'), links = [el('a', { 'class': 'g23-link', href: 'g23.html', text: '← My work' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Start this again', onclick: function () { if (confirm('Start this skill again from the beginning?')) { P = fresh(); save(); G.start(host, id); } } })];
     if (bar) { bar.innerHTML = ''; links.forEach(function (x) { bar.appendChild(x); }); } else host.appendChild(el('footer', { 'class': 'g23-foot' }, links));
     document.body.classList.add('g23-lesson');

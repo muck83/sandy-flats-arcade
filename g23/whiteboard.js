@@ -49,7 +49,10 @@
       nextB.textContent = i === o.steps.length - 1 ? 'My turn ➜' : 'Next step ➜';
       nextB.focus();
     }
-    nextB.onclick = function () { if (i >= o.steps.length - 1) { if (o.onDone) o.onDone(); return; } step(); };
+    // the second click of a double-click must not skip a step (or start the student's question): ignore it for a moment
+    var stepAt = 0;
+    nextB.addEventListener('click', function (e) { if (Date.now() - stepAt < 700 && e.detail > 1) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    nextB.onclick = function () { if (i >= o.steps.length - 1) { if (o.onDone) o.onDone(); return; } step(); stepAt = Date.now(); };
     hear.onclick = function () { if (o.speak && i >= 0) o.speak(o.steps[i].say); };
     replay.onclick = function () { svg.innerHTML = ''; i = -1; step(); };
     return { node: node, start: function () { svg.innerHTML = ''; i = -1; step(); } };
