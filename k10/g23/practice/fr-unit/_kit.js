@@ -368,7 +368,7 @@
       return { title: 'Copies of one part', steps: [
         { say: 'Let’s build ' + fs(a, b) + ' from parts of size ' + fs(1, b) + '.', ink: [title('Build ' + fs(a, b))].concat(bStrip(X, Y, W, H, b, [])) },
         { say: 'The bottom number is ' + b + ': cut the whole into ' + b + ' equal parts. Each part is ' + fs(1, b) + '.', ink: partLabs(X, Y + 40, W, b, first(b)) },
-        { say: 'The top number is ' + a + ': shade ' + a + ' parts, one at a time.', ink: shadeParts(X, Y, W, H, b, first(a)) },
+        { say: 'The top number is ' + a + ': shade ' + a + ' parts, one at a time.', ink: shadeParts(X, Y, W, H, b, first(a)).concat(partLabs(X, Y + 40, W, b, first(a))) },
         { say: 'So ' + fs(a, b) + ' is ' + fs(1, b) + ' added ' + a + ' times.', ink: [T(300, 200, plus(a, b) + ' = ' + fs(a, b), 'lab')] },
         { say: 'Not ' + a + ' + ' + b + '. A fraction is one number: ' + a + ' parts of size ' + fs(1, b) + '.', ink: wrong(300, 256, a + ' + ' + b) },
         { say: a + ' copies of ' + fs(1, b) + ' make ' + fs(a, b) + '.', ink: [final(a + ' copies of ' + fs(1, b) + ' = ' + fs(a, b))] }] };
