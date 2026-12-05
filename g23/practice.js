@@ -4,7 +4,8 @@
    g23/practice/<module>/<file>.js with G23Practice.register({ id, make(score, rand, recent) -> question, board(q, rand) }),
    after the module's shared kit (g23/practice/<module>/_kit.js).
    A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index), fig?, check(v),
-   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools, lineStart? (where the number line tool
+   detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to } }, tools, signed? (a sign wheel for negative
+   answers), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
    starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
    Scoring (our own design): a right answer adds 10 below 50, 7 below 70, 5 below 90 and 2 in the gold zone (90-100);
    a wrong one takes off 3 below 30, 5 below 60, 7 below 90 and 9 in the gold zone. About 17 right answers in a row reach
@@ -136,7 +137,7 @@
         var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: String(c), onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
         d = { node: ch, get: function () { return picked; }, lock: function () { done = true; btns.forEach(function (b) { b.disabled = true; }); } };
         chk.disabled = true;
-      } else d = G23Dial({ places: cur.places || ['t', 'o'] });
+      } else d = G23Dial({ places: cur.places || ['t', 'o'], signed: !!cur.signed, labels: cur.dialLabels });
       right.appendChild(d.node); right.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk])); right.appendChild(fb);
       chk.onclick = function () {
         var v = d.get(); if (v === null) return;

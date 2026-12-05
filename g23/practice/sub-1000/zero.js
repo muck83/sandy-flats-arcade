@@ -22,7 +22,7 @@
     if (q.level === 2 && (b < 100 || T(a) !== 0)) return 'level 2 has a zero in the tens';
     if (q.level < 3 && O(a) === 0 && T(a) > 0) return 'zero in the ones only in gold';
     if (q.ans !== a - b) return 'answer';
-    if (q.detect(K.sfl(a, b)) !== 'across-zero' && K.sfl(a, b) !== a - b) return 'smaller-from-larger not read as across-zero';
+    if (q.detect(K.sfl(a, b)) !== 'across-zero' && K.sfl(a, b) !== a + b) return 'smaller-from-larger not read as across-zero';
     return '';
   }
   G23Practice.register({ id: 's1k-zero', make: make, board: board, boardAudit: K.boardAudit, audit: audit, lineMax: 1000, jumps: [100, 10, 1] });

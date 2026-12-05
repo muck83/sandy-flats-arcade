@@ -38,8 +38,8 @@ for (const meta of list) {
           q.choices.forEach((c, j) => { if (j !== q.ans) { if (q.check(j)) fail(meta.id, 'two right choices ' + q.text); const t = q.detect(j); if (!t || !q.tip(t)) fail(meta.id, 'no tag/tip for choice ' + c); } }); }
       } else {
         const pl = (q.places || ['t', 'o']).length;
-        if (!(Number.isInteger(q.ans) && q.ans >= 0 && String(q.ans).length <= pl)) fail(meta.id, 'answer ' + q.ans + ' does not fit a ' + pl + '-digit dial: ' + q.text);
-        [q.ans + 1, q.ans - 1, q.ans + 10, q.ans + 7].filter((v) => v >= 0 && v !== q.ans).forEach((v) => { if (q.check(v)) fail(meta.id, 'wrong answer accepted ' + v + ': ' + q.text); const t = q.detect(v); if (!t || !q.tip(t)) fail(meta.id, 'no tag/tip for ' + v + ': ' + q.text); });
+        if (!(Number.isInteger(q.ans) && (q.signed || q.ans >= 0) && String(Math.abs(q.ans)).length <= pl)) fail(meta.id, 'answer ' + q.ans + ' does not fit a ' + pl + '-digit dial' + (q.signed ? '' : ' (no sign wheel)') + ': ' + q.text);
+        [q.ans + 1, q.ans - 1, q.ans + 10, q.ans + 7].concat(q.signed ? [-q.ans] : []).filter((v) => (q.signed || v >= 0) && v !== q.ans && String(Math.abs(v)).length <= pl).forEach((v) => { if (q.check(v)) fail(meta.id, 'wrong answer accepted ' + v + ': ' + q.text); const t = q.detect(v); if (!t || !q.tip(t)) fail(meta.id, 'no tag/tip for ' + v + ': ' + q.text); });
       }
       if (!q.explain || !q.explain.steps || !q.explain.steps.length) fail(meta.id, 'no worked steps');
       if (q.explain && q.explain.line && (q.explain.line.to < 0 || q.explain.line.to > (K.lineMax || 100))) fail(meta.id, 'explain line out of range');
