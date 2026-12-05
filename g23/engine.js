@@ -322,6 +322,12 @@
 
     choose: function (c) {
       var sc = c.sc, f = fig(sc.fig); if (f) c.body.appendChild(f);
+      // "Show me a picture": help on request; a right answer after it is recorded with peeks, so it is not independent
+      var peeked = 0;
+      if (sc.peek) {
+        var holder = el('div', { 'class': 'g23-peekfig' }), pb = el('button', { type: 'button', 'class': 'bt-peek', text: '👀 ' + (sc.peekLabel || 'Show me a picture'), onclick: function () { peeked = 1; pb.remove(); holder.appendChild(fig(sc.peek)); } });
+        c.body.appendChild(pb); c.body.appendChild(holder);
+      }
       var row = el('div', { 'class': 'g23-choices' + (sc.big ? ' big' : '') }), btns = [];
       sc.choices.forEach(function (ch, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', onclick: function () { pick(i); } }, [el('span', { html: typeof ch === 'string' ? ch : ch.t })]); btns.push(b); row.appendChild(b); });
       c.body.appendChild(row);
@@ -332,9 +338,9 @@
         if (sc.probe) { lock(); c.tries = 1; record(c, i === sc.ans, { answer: i }); probeDone(c, i); return ready(c, (ch && ch.say) || MOD.fb.probeThanks); }
         if (sc.predict) { lock(); record(c, true, { pick: i }); return ready(c, (ch && ch.say) || sc.after); }
         var ok = i === sc.ans; c.tries++;
-        if (ok) { lock(); btns[i].classList.add('right'); record(c, c.tries === 1, { answer: i }); return ready(c, (ch && ch.say) || sc.right || pickRight(), 'yes'); }
+        if (ok) { lock(); btns[i].classList.add('right'); record(c, c.tries === 1, { answer: i, peeks: peeked }); return ready(c, (ch && ch.say) || sc.right || pickRight(), 'yes'); }
         btns[i].classList.add('wrong');
-        if (strict(sc) || c.tries >= 2) { lock(); btns[sc.ans].classList.add('right'); c.revealed = true; record(c, false, { answer: i }); return ready(c, (ch && ch.say) || sc.wrong || wrongLine(c), 'no'); }
+        if (strict(sc) || c.tries >= 2) { lock(); btns[sc.ans].classList.add('right'); c.revealed = true; record(c, false, { answer: i, peeks: peeked }); return ready(c, (ch && ch.say) || sc.wrong || wrongLine(c), 'no'); }
         c.hints++; btns[i].disabled = true; feedback(c, (ch && ch.say) || sc.hint || MOD.fb.tryAgain, 'no');
       }
     },
@@ -386,7 +392,7 @@
       c.body.appendChild(d.node); c.body.appendChild(el('div', { 'class': 'g23-checkrow' }, [chk]));
       chk.onclick = function () {
         var v = d.get(); c.tries++;
-        if (v === sc.ans) { chk.remove(); d.lock(); record(c, c.tries === 1 && !peeked, { peeks: peeked, answer: v }); return ready(c, sc.done || pickRight(), 'yes'); }
+        if (v === sc.ans) { chk.remove(); d.lock(); record(c, c.tries === 1, { peeks: peeked, answer: v }); /* right with the picture: ok, but evidence.js does not count it as independent (peeks) */ return ready(c, sc.done || pickRight(), 'yes'); }
         if (strict(sc) || c.tries >= 3) { chk.remove(); c.shown = sc.ev === 'guided' ? 1 : 0; c.revealed = true; record(c, false, { peeks: peeked, answer: v }); d.set(sc.ans); d.lock(); return ready(c, sc.reveal && !(c.part.remedy && sc.ev === 'independent') ? sc.reveal : wrongLine(c), 'no'); }
         c.hints++; feedback(c, (sc.diag && sc.diag(v)) || MOD.fb.dialHint, 'no');
       };

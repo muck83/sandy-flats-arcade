@@ -53,6 +53,8 @@
     var it = { group: group, dim: 'procedure', claim: claim, kind: 'choose', big: true, choices: SYM.slice(), ans: symAns(a, b), data: { aVal: val(a), bVal: val(b) }, fig: { html: cmpFig(a, b) },
       say: T('Compare ' + fs(a) + ' ? ' + fs(b) + '. ~~ Choose the symbol.'),
       detect: function (i) { if (group === 'wholes') return ['whole-not-one']; return [tagFor(a, b, i === 0, i === 1, i === 2)]; } };
+    // help on request: the two fractions as strips (a right answer after it is not counted as independent; assess hides it)
+    if (group !== 'wholes') { it.peek = stack([{ parts: a[1], shaded: a[0] }, { parts: b[1], shaded: b[0] }], false); it.peekLabel = 'Show me with strips'; }
     if (support) {
       it.support = true; it.fig = stack([{ parts: a[1], shaded: a[0] }, { parts: b[1], shaded: b[0] }], false);
       it.say = T('The strips show ' + fs(a) + ' and ' + fs(b) + '. ~ Which shading is longer? ~ Choose the symbol.');

@@ -112,7 +112,7 @@
   function figPair(c1, c2, cap) {
     return function () {
       var n = document.createElement('div'); n.className = 'rt-fig';
-      n.innerHTML = (window.G23Fig && G23Fig.rtri ? G23Fig.rtri(c1) + G23Fig.rtri(c2) : '') + (cap ? '<p class="rt-cap">' + cap + '</p>' : '');
+      n.innerHTML = (window.G23Fig && G23Fig.rtri ? G23Fig.rtri(Object.assign({}, c1, { W: 230, H: 190 })) + G23Fig.rtri(Object.assign({}, c2, { W: 230, H: 190 })) : '') + (cap ? '<p class="rt-cap">' + cap + '</p>' : '');
       return n;
     };
   }

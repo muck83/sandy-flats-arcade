@@ -38,7 +38,7 @@
   // two relationships side by side: panels [{ title, html | grid }]
   function pairFig(panels) {
     return { node: function () {
-      var d = document.createElement('div'); d.className = 'cg cg-still'; d.style.cssText = 'flex-direction:row;flex-wrap:wrap;max-width:640px;align-items:stretch';
+      var d = document.createElement('div'); d.className = 'cg cg-still cg-pair'; d.style.cssText = 'flex-direction:row;flex-wrap:wrap;max-width:640px;align-items:stretch';
       panels.forEach(function (p) { var c = document.createElement('div'); c.style.cssText = 'flex:1 1 220px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px'; c.innerHTML = '<b style="color:var(--nav);font-size:18px">' + p.title + '</b>' + (p.grid ? window.G23Fig.cgrid(Object.assign({ cell: 22 }, p.grid)) : '<div class="cg-strip" style="font-size:20px;flex:1;width:100%">' + p.html + '</div>'); d.appendChild(c); });
       return d; } };
   }
@@ -122,7 +122,7 @@
       var c = pick(RATES, R), q = { kind: 'rate', level: L };
       if (L === 1 || L === 2) {
         var d = L === 1 ? 1 : pick([2, 3, 4, 5], R), r = ri(2, L === 1 ? 25 : 20, R), xs = [0, d, 2 * d, 3 * d], ys = xs.map(function (x) { return x * r; });
-        q.key = 'rate' + L + c.x + c.y + d + '-' + r; q.text = c.story + ' ' + c.ask; q.say = q.text; q.fig = tblFig(c.x, c.y, xs, ys, { diffs: L === 1 });
+        q.key = 'rate' + L + c.x + c.y + d + '-' + r; q.text = c.story + ' ' + c.ask; q.say = q.text; q.fig = tblFig(c.x, c.y, xs, ys);
         dialQ(q, r, function (v) { return d > 1 && v === r * d ? 'ignores-run' : Math.abs(v - r) === 1 ? 'slip' : 'slope-error'; });
         q.explain = { steps: ['Each step: x goes up ' + d + ', y goes up ' + r * d + '.', 'For each 1 in x: ' + r * d + ' ÷ ' + d + ' = ' + r + '.', 'The rate is ' + r + ' ' + c.yw + ' per ' + c.xw + ': the slope of the graph.'] };
         q.board = 'rate'; return q;
@@ -156,7 +156,7 @@
     if (form === 'words') { var x = ri(2, 5, R); return { html: r * x + ' ' + c.y + ' for ' + x + ' ' + c.x, desc: r * x + ' per ' + x }; }
     if (form === 'table') { var d = form.d || 1, xs = [d, 2 * d, 3 * d]; return { html: tblHTML(c.x, c.y, xs, xs.map(function (v) { return v * r; })) }; }
     if (form === 'table2') { var d2 = pick([2, 3], R), xs2 = [0, d2, 2 * d2]; return { html: tblHTML(c.x, c.y, xs2, xs2.map(function (v) { return v * r; })), perRow: r * d2 }; }
-    var sy = form === 'graphS' ? pick([2, 5], R) : 1, top = Math.max(sy * 8, r * 4);
+    var sy = form === 'graphS' ? pick([2, 5], R) : 1, top = Math.max(sy * 6, r * 4);
     top = Math.ceil(top / sy) * sy; if (top / sy > 12) { sy = Math.ceil(top / 10 / 5) * 5; top = sy * 10; }
     return { grid: { x: [0, 4], y: [0, top], sy: sy, xLabel: c.x, yLabel: c.y, line: { m: r, b: 0 }, points: [[2, 2 * r, pt([2, 2 * r])]] }, squares: r / sy, sy: sy };
   }
@@ -174,6 +174,7 @@
       q.fig = pairFig([Object.assign({ title: c.a }, A), Object.assign({ title: c.b }, B)]);
       choiceQ(q, [[win === 'A' ? c.a : c.b, null], [lose === 'A' ? c.a : c.b, trap], [c.same, 'slope-error']], R);
       q.explain = { steps: [c.a + ': ' + ra + ' ' + c.y + ' per ' + c.x + '.', c.b + ': ' + rb + ' ' + c.y + ' per ' + c.x + '.', 'Compare the rates for 1 ' + c.x + ': ' + (win === 'A' ? c.a : c.b) + ' (' + winR + ' against ' + loseR + ').'] };
+      q.explain.fig = textFig(c.a + ': ' + ra + ' ' + c.y + ' per ' + c.x + '<br>' + c.b + ': ' + rb + ' ' + c.y + ' per ' + c.x);
       q.ra = ra; q.rb = rb; q.board = 'compare'; q.cmp = c; return q;
     }, R, recent);
   }
@@ -364,8 +365,11 @@
   // a small grid at (gx, gy), size w x h, x range xr, y range yr
   function G(gx, gy, w, h, xr, yr) {
     var X = function (v) { return gx + (v - xr[0]) / (xr[1] - xr[0]) * w; }, Y = function (v) { return gy + (yr[1] - v) / (yr[1] - yr[0]) * h; }, ink = [], step = (xr[1] - xr[0]) > 14 ? 2 : 1, ys = (yr[1] - yr[0]) > 14 ? Math.ceil((yr[1] - yr[0]) / 12) : 1;
-    for (var v = xr[0]; v <= xr[1]; v += step) ink.push({ t: 'line', x1: X(v), y1: gy, x2: X(v), y2: gy + h, cls: 'sl-grid' });
-    for (v = yr[0]; v <= yr[1]; v += ys) ink.push({ t: 'line', x1: gx, y1: Y(v), x2: gx + w, y2: Y(v), cls: 'sl-grid' });
+    // the grid is one path, so it draws in one pen stroke instead of holding up the steps that follow
+    var d = '';
+    for (var v = xr[0]; v <= xr[1]; v += step) d += 'M' + X(v).toFixed(1) + ' ' + gy + 'V' + (gy + h) + ' ';
+    for (v = yr[0]; v <= yr[1]; v += ys) d += 'M' + gx + ' ' + Y(v).toFixed(1) + 'H' + (gx + w) + ' ';
+    ink.push({ t: 'path', d: d, cls: 'sl-grid' });
     var ax = yr[0] <= 0 && yr[1] >= 0 ? 0 : yr[0], ay = xr[0] <= 0 && xr[1] >= 0 ? 0 : xr[0];
     ink.push({ t: 'line', x1: gx, y1: Y(ax), x2: gx + w, y2: Y(ax), cls: 'axis sl-thin' }, { t: 'line', x1: X(ay), y1: gy, x2: X(ay), y2: gy + h, cls: 'axis sl-thin' });
     return { X: X, Y: Y, ink: ink, xr: xr, yr: yr };
@@ -396,7 +400,7 @@
     do { m = q.m != null && Math.abs(q.m) <= 5 && Number.isInteger(q.m) ? pick([1, 2, 3, -1, -2, -3], R) : pick([2, -2, 1 / 2, -1 / 2, 3, -3], R); g0++; } while (m === q.m && g0 < 20);
     run = frac(Math.abs(m)).d; var b = m > 0 ? -2 : 2, g = G(30, 20, 290, 290, [-5, 5], [-5, 5]), x0 = -2 * run > -5 ? -2 : -1;
     if (Math.abs(m * x0 + b) > 5) x0 = 0;
-    var x2 = x0 + run, big = 2 * run; if (x2 + big > 5 || Math.abs(m * (x2 + big) + b) > 5) big = run;
+    var x2 = x0 + 2 * run, big = 2 * run; if (x2 + big > 5 || Math.abs(m * (x2 + big) + b) > 5) big = run; if (x2 + big > 5 || Math.abs(m * (x2 + big) + b) > 5) x2 = x0 + run;
     var steps = [];
     steps.push({ say: 'Here is a line. Let’s find its slope.', ink: g.ink.concat([lineInk(g, m, b)]) });
     steps.push({ say: 'Pick two grid points on the line and draw a slope triangle. The run goes across: ' + run + '.', ink: [dot(g, x0, m * x0 + b), dot(g, x0 + run, m * (x0 + run) + b)].concat(triInk(g, m, b, x0, run).slice(0, 1)).concat([triInk(g, m, b, x0, run)[2]]) });
@@ -438,8 +442,8 @@
     return { title: 'Slope and start from a table', steps: [
       { say: 'This table is linear. Find m and b.', ink: tableInk(150, 50, xs, ys, { cw: 60 }) },
       { say: 'For each +1 in x, y changes by ' + f(m) + '. So m = ' + f(m) + '.', ink: diffInk(150, 50, xs, ys, 60).concat([Tx(300, 190, 'm = ' + f(m), 'sl-mid sl-m')]) },
-      { say: 'b is y when x = 0, but the table starts at x = ' + s + '. Work back: take away ' + f(m) + ' twice.', ink: tableInk(90, 210, xs0, ys0, { cw: 60, hide: [0, 1] }) },
-      { say: f(ys[0]) + ' → ' + f(ys0[1]) + ' → ' + f(b). replace(/^/, '') + '. So b = ' + f(b) + ', not ' + f(ys[0]) + ', and y = ' + eq(m, b).slice(4) + '.', ink: [Tx(180, 300, 'b = ' + f(b), 'sl-mid sl-b'), Tx(420, 300, eq(m, b), 'sl-mid good')] }] };
+      { say: 'b is y when x = 0, but the table starts at x = ' + s + '. Work back one step at a time: each step back in x undoes the change of ' + f(m) + '.', ink: tableInk(90, 210, xs0, ys0, { cw: 60, hide: [0, 1] }) },
+      { say: f(ys[0]) + ' → ' + f(ys0[1]) + ' → ' + f(b) + '. So b = ' + f(b) + ', not ' + f(ys[0]) + ', and y = ' + eq(m, b).slice(4) + '.', ink: [Tx(180, 300, 'b = ' + f(b), 'sl-mid sl-b'), Tx(420, 300, eq(m, b), 'sl-mid good')] }] };
   }
   // the 2 × 2: context, table, graph, equation with the colour code; one m-b mistake to critique
   function boardEq(q, R) {

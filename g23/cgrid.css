@@ -39,7 +39,7 @@
 .cg-peek,.cg-clear{font-weight:700;color:var(--muted,#56606E)}
 .cg-note{font-size:14px;font-weight:700;color:#8A3A10;background:#FFF4E5;border-radius:10px;padding:5px 10px;text-align:center}
 .cg-locked .cg-graph{cursor:default}
-@media (max-width:520px){.cg{padding:5px;gap:5px}.cg-svg{max-height:33vh;width:auto;max-width:100%}.cg-strip{min-height:30px;padding:2px 8px}.cg-graph{flex-basis:100%;max-width:340px}.cg-side{flex-basis:100%}.cg-table{font-size:15px}.cg-table th,.cg-table td{padding:2px 6px;min-width:30px}.cg-eqv{font-size:21px}.cg-btn{padding:0 9px;font-size:14px}}
+@media (max-width:520px){.cg{padding:5px;gap:5px}.cg-svg{max-height:33vh;width:auto;max-width:100%}.g23-practice .cg-still .cg-svg{max-height:27vh}.g23-practice .cg-pair .cg-svg{max-height:21vh}.cg-strip{min-height:30px;padding:2px 8px}.cg-graph{flex-basis:100%;max-width:340px}.cg-side{flex-basis:100%}.cg-table{font-size:15px}.cg-table th,.cg-table td{padding:2px 6px;min-width:30px}.cg-eqv{font-size:21px}.cg-btn{padding:0 9px;font-size:14px}}
 /* whiteboard ink for slope examples (g23/whiteboard.js shapes take a cls) */
 .wb-pen.sl-m{stroke:#B4451F}.wb-pen.sl-run{stroke:#2E6DA4}.wb-pen.sl-b{stroke:#2E7D4F}
 .wb-pen.sl-grid{stroke:#DCE1E7;stroke-width:1.5}.wb-pen.sl-line{stroke:#22313F;stroke-width:4}.wb-pen.sl-thin{stroke-width:2.5}

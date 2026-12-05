@@ -170,7 +170,7 @@
     var uink = [], cells = max * D, cw = 480 / cells;
     for (k = 0; k <= cells; k++) uink.push({ t: 'line', x1: X(k / D), y1: yU, x2: X(k / D), y2: yU + (cw >= 8 ? 16 : 10), cls: 'axis' });
     uink.push({ t: 'line', x1: X(0), y1: yU + 8, x2: X(max), y2: yU + 8, cls: 'axis' });
-    uink.push(T(560, yU - 8, ords(D), 'small', 'end'));
+    uink.push(T(560, yU + 36, ords(D), 'small', 'end'));
     if (o.fade >= 1) steps.push({ say: spk('Your turn to think: which unit fits both ' + ords(a.d) + ' and ' + ords(b.d) + '? Then press Next.'), ink: [] });
     steps.push({ say: spk(cap(ords(D)) + ' fit both: ' + D + ' is a multiple of ' + a.d + (b.d !== a.d ? ' and of ' + b.d : '') + '. Every cut lands on a mark.'), ink: uink });
     // (d) rename next to the picture

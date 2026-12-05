@@ -36,7 +36,7 @@
     lab[p.topRole] = p.top + unit; lab[p.botRole] = p.bot + unit;
     var cfg = K.triCfg(sd, p.exact, lab, or, { roles: level <= 2, angleText: 'θ' });
     var q = { key: p.key, kind: ctx ? 'angle-story' : 'angle', level: level, p: p, ans: p.ans, places: ['t', 'o'], tools: [] };
-    if (ctx) q.text = pick(SCENES[p.fn], R).replace('{top}', p.top).replace('{bot}', p.bot);
+    if (ctx) q.text = (p.fn === 'tan' ? SCENES.tan[p.ratio < 0.25 ? 0 : 1] : pick(SCENES[p.fn], R)).replace('{top}', p.top).replace('{bot}', p.bot);
     else if (level === 1) q.text = p.fn + ' θ = ' + p.top + ' ÷ ' + p.bot + '. Find θ to the nearest degree.';
     else q.text = 'Find θ to the nearest degree.';
     q.say = q.text.replace(/θ/g, 'theta').replace(/÷/g, 'divided by');
