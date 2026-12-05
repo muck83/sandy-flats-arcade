@@ -34,7 +34,6 @@
       q.text = 'Which is ' + fs([N, D]) + ' in simplest form?'; q.say = K.say(q.text); q.eq = [K.fr(N, D), '=', '?'];
       var opts = [{ f: [n, d], ok: true }, { f: [N - (D - d), d], tag: 'additive-equivalence' }, { f: [n, D], tag: 'one-part-scaled' }];
       if (m === 4) opts.push({ f: [n * 2, d * 2], tag: 'not-simplest' });
-      if (m % 2 && N % 2 === 0) opts.push({ f: [N / 2, D / 2], tag: 'not-simplest' });
       opts = opts.filter(function (o, i) { return o.f[0] > 0 && (i === 0 || !(K.same(o.f, [n, d]) && o.tag !== 'not-simplest')); });
       opts = opts.filter(function (o, i) { return opts.findIndex(function (x) { return fs(x.f) === fs(o.f); }) === i; });
       opts = K.shuffle(opts.slice(0, 4), R);

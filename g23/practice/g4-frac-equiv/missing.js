@@ -18,7 +18,7 @@
     var p = K.pick(function (R) {
       var f = base(R), m = ri(2, level === 1 ? 4 : 6, R);
       if (level === 2 && R() < 0.25) { f = [ri(1, 9, R), 10]; if (K.gcd(f[0], 10) !== 1) f = [K.pickOne([1, 3, 7, 9], R), 10]; m = 10; }
-      if (level === 1 && f[1] * m > 24) m = 2;
+      if ((level === 1 && f[1] * m > 24) || (level === 4 && (f[1] * m > 16 || m > 4))) m = 2;
       if (f[1] * m > 60 && m !== 10) m = 2;
       var o = { f: f, m: m, c: ri(0, CTX.length - 1, R) }; o.key = fs(f) + 'x' + m + (level === 3 ? 'd' : 'n') + (level === 4 ? o.c : ''); return o;
     }, R, recent);

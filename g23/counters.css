@@ -27,3 +27,5 @@
 .cn-still .cn-strip{font-size:20px;min-height:0}
 .cn-locked .cn-c[data-s]{cursor:default}
 @media (max-width:520px){.cn{padding:6px;gap:5px}.cn-btn{padding:0 9px;font-size:14px}.cn-strip{font-size:19px}}
+/* in a practice explanation on a phone the worked picture stays small, so the steps and "Got it" fit without scrolling */
+@media (max-width:520px){.pr-left .cn.cn-still .cn-matsvg{max-height:84px}.pr-left .cn.cn-still .cn-line svg{max-height:84px}.pr-left .cn.cn-still .cn-strip{font-size:17px}}

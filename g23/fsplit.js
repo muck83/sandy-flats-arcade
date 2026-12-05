@@ -68,7 +68,7 @@
   }
   // an area model: den columns (heavy), k crosswise rows (orange); num columns shaded. grid: a 10 × 10 hundredths grid
   function areaSVG(W, y, o) {
-    var h = o.h || 128, w = Math.min(W - 12, Math.round(h * 2.1)), x0 = (W - w) / 2, out = '', i, j;
+    var h = o.h || 128, w = o.grid ? h : Math.min(W - 12, Math.round(h * 2.1)), x0 = (W - w) / 2, out = '', i, j;
     if (o.grid) {
       var c = w / 10, r = h / 10;
       for (i = 0; i < 100; i++) { var col = Math.floor(i / 10), row = i % 10; out += '<rect x="' + f1(x0 + col * c) + '" y="' + f1(y + row * r) + '" width="' + f1(c) + '" height="' + f1(r) + '" fill="' + (i < o.num ? SHADE : PAPER) + '" stroke="#8A97A8" stroke-width="1"/>'; }
@@ -118,7 +118,7 @@
       if (i) y += gap;
       var r;
       if (m === 'strip') r = stripSVG(W, y, { den: o.den, k: o.k, num: o.num, h: o.compact ? 40 : 46 });
-      else if (m === 'area') r = areaSVG(W, y, { den: o.den, k: o.k, num: o.num, grid: o.grid, h: o.compact ? 104 : 128 });
+      else if (m === 'area') r = areaSVG(W, y, { den: o.den, k: o.k, num: o.num, grid: o.grid, h: o.grid ? 180 : o.compact ? 104 : 128 });
       else {
         var show = o.point !== false, nn = o.num * o.k, dd = o.den * o.k;
         r = lineSVG(W, y, { d: dd, k: o.k, max: o.max || 1, marks: o.marks, labels: o.labels, points: o.points,

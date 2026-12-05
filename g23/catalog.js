@@ -110,6 +110,16 @@ window.G23_PRACTICE = [
   { id: 's1k-stories', module: 'sub-1000', file: 'stories', order: 13, title: 'Story problems', blurb: 'One step, take away and compare', grade: '3', icon: '📖', ixl: 'G3 H', claims: ['apply'], tags: ['op-confusion'] },
   { id: 's1k-twostep', module: 'sub-1000', file: 'twostep', order: 14, title: 'Two-step problems', blurb: 'Two steps to the answer', grade: '3', icon: '🪜', ixl: 'G3 H', claims: ['twostep'], tags: ['one-step-only'] },
   { id: 'sub-1000', module: 'sub-1000', file: 'mixed', order: 15, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '3', icon: '🎯', ixl: 'G3 H', claims: ['nobreak', 'break', 'zero', 'strategy', 'apply'], tags: [] },
+  { id: 'g4f-name', module: 'g4-frac-equiv', file: 'name', order: 1, title: 'Name the fraction', blurb: 'Strips, trays, number lines, hundredths', grade: '4', icon: '🔍', ixl: '', claims: ['line', 'same-whole'], tags: ['count-ticks', 'unequal-parts'] },
+  { id: 'g4f-place', module: 'g4-frac-equiv', file: 'place', order: 2, title: 'Fractions on the number line', blurb: 'Where is 3/4? Where is 5/4?', grade: '4', icon: '📍', ixl: '', claims: ['line'], tags: ['count-ticks', 'numerators-only', 'additive-equivalence'] },
+  { id: 'g4f-split', module: 'g4-frac-equiv', file: 'split', order: 3, title: 'Split to make an equal fraction', blurb: '2/3 = 8/12: split each part into 4', grade: '4', icon: '✂️', ixl: '', claims: ['equiv-split'], tags: ['additive-equivalence', 'one-part-scaled'] },
+  { id: 'g4f-missing', module: 'g4-frac-equiv', file: 'missing', order: 4, title: 'Missing numbers', blurb: '3/4 = ?/12, 2/5 = 6/?', grade: '4', icon: '❓', ixl: '', claims: ['equiv-missing', 'apply'], tags: ['additive-equivalence', 'one-part-scaled'] },
+  { id: 'g4f-simplify', module: 'g4-frac-equiv', file: 'simplify', order: 5, title: 'Join pieces to simplify', blurb: '6/8 = 3/4', grade: '4', icon: '🧩', ixl: '', claims: ['equiv-missing'], tags: ['additive-equivalence', 'one-part-scaled'] },
+  { id: 'g4f-same', module: 'g4-frac-equiv', file: 'same', order: 6, title: 'Same top or same bottom', blurb: '3/8 < 5/8, 3/5 > 3/8', grade: '4', icon: '⚖️', ixl: '', claims: ['compare-same'], tags: ['bigger-denominator-bigger', 'reverse-rule'] },
+  { id: 'g4f-bench', module: 'g4-frac-equiv', file: 'bench', order: 7, title: 'Compare with 1/2 and 1', blurb: '5/12 < 1/2 < 3/5; 5/6 < 7/8', grade: '4', icon: '🎯', ixl: '', claims: ['compare-bench'], tags: ['numerators-only', 'gap-thinking'] },
+  { id: 'g4f-unlike', module: 'g4-frac-equiv', file: 'unlike', order: 8, title: 'Compare by renaming', blurb: '2/3 = 8/12 < 9/12 = 3/4', grade: '4', icon: '🔁', ixl: '', claims: ['compare-unlike', 'flexible'], tags: ['numerators-only', 'bigger-denominator-bigger'] },
+  { id: 'g4f-order', module: 'g4-frac-equiv', file: 'order', order: 9, title: 'Order three fractions', blurb: '3/8 < 1/2 < 3/4', grade: '4', icon: '📶', ixl: '', claims: ['compare-unlike', 'compare-bench'], tags: ['numerators-only', 'bigger-denominator-bigger'] },
+  { id: 'g4-frac-equiv', module: 'g4-frac-equiv', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['equiv-split', 'equiv-missing', 'compare-same', 'compare-bench', 'compare-unlike'], tags: [] },
   /* practice: g4 (keep this line; add this grade's skills directly above it) */
   /* practice: g5 (keep this line; add this grade's skills directly above it) */
   /* practice: g6 (keep this line; add this grade's skills directly above it) */
@@ -124,6 +134,16 @@ window.G23_PRACTICE = [
   { id: 'g7-integers', module: 'g7-integers', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, then decimals and fractions', grade: '7', icon: '🎯', ixl: '', claims: ['add-same', 'add-diff', 'sub-pos', 'sub-neg', 'apply'], tags: [] },
   /* practice: g7 (keep this line; add this grade's skills directly above it) */
   /* practice: g8 (keep this line; add this grade's skills directly above it) */
+  { id: 'g9-true', module: 'g9-equations', file: 'true', order: 1, title: 'Is it true?', blurb: '8 + 4 = □ + 5; is x = 3 a solution?', grade: '9', icon: '⚖️', ixl: '', claims: ['equal', 'justify'], tags: ['equals-as-answer'] },
+  { id: 'g9-onestep', module: 'g9-equations', file: 'onestep', order: 2, title: 'One-step equations', blurb: 'x + 9 = 4, −4x = 20, x/3 = 5', grade: '9', icon: '1️⃣', ixl: '', claims: ['inverse'], tags: ['same-op-not-inverse', 'divide-wrong', 'neg-coefficient'] },
+  { id: 'g9-twostep', module: 'g9-equations', file: 'twostep', order: 3, title: 'Two-step equations', blurb: '3x + 4 = 19, x/4 − 2 = 3', grade: '9', icon: '2️⃣', ixl: '', claims: ['inverse'], tags: ['same-op-not-inverse', 'one-side-only', 'divide-wrong', 'neg-coefficient'] },
+  { id: 'g9-like', module: 'g9-equations', file: 'like', order: 4, title: 'Combine like terms, then solve', blurb: '5x + 3 − 2x = 18', grade: '9', icon: '🧩', ixl: '', claims: ['like'], tags: ['combine-unlike'] },
+  { id: 'g9-dist', module: 'g9-equations', file: 'dist', order: 5, title: 'Distribute, then solve', blurb: '3(x − 2) = 12', grade: '9', icon: '📦', ixl: '', claims: ['distribute', 'flexible'], tags: ['distribute-first-only'] },
+  { id: 'g9-both', module: 'g9-equations', file: 'both', order: 6, title: 'x on both sides', blurb: '7x − 4 = 3x + 12', grade: '9', icon: '↔️', ixl: '', claims: ['both'], tags: ['sign-drop-moving', 'neg-coefficient'] },
+  { id: 'g9-special', module: 'g9-equations', file: 'special', order: 7, title: 'One, none or every number', blurb: '2x + 1 = 2x + 5 has no solution', grade: '9', icon: '♾️', ixl: '', claims: ['special'], tags: ['no-solution-as-zero', 'special-mixup'] },
+  { id: 'g9-context', module: 'g9-equations', file: 'context', order: 8, title: 'Equations from situations', blurb: 'Taxi fares, savings, phone plans', grade: '9', icon: '🚕', ixl: '', claims: ['apply'], tags: ['wrong-model'] },
+  { id: 'g9-fix', module: 'g9-equations', file: 'fix', order: 9, title: 'Find and fix the mistake', blurb: 'Which line is wrong, and why?', grade: '9', icon: '🔍', ixl: '', claims: ['justify'], tags: ['sign-drop-moving', 'distribute-first-only', 'one-side-only', 'neg-coefficient', 'same-op-not-inverse'] },
+  { id: 'g9-equations', module: 'g9-equations', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '9', icon: '🎯', ixl: '', claims: ['inverse', 'like', 'distribute', 'both', 'special', 'apply', 'justify'], tags: [] },
   /* practice: g9 (keep this line; add this grade's skills directly above it) */
   /* practice: g10 (keep this line; add this grade's skills directly above it) */
 ];

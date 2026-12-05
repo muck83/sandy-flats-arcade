@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio Tools Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../dnl.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:700px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;max-width:1100px}
+  .t-figs>div{border:1px dashed var(--line);border-radius:10px;padding:6px}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">Ratio tools (test page)</h1>
+  <p>G23Tools.dnl (double number line), G23Tools.rtable (ratio table with a graph) and the still pictures G23Fig.dnl, dnlTape, dnlTable and dnlGraph. Each tool sits in a box as wide as the lesson's left column (700 px).</p>
+  <div id="out"></div>
+  <h2 style="color:var(--nav)">Still pictures</h2>
+  <div class="t-figs" id="figs"></div>
+</div>
+<script src="../dnl.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out'); window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log' && k !== 'marks') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, tool, cfg) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools[tool](cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get()); w.onChange(function (st) { pre.textContent = brief(st); });
+    s.appendChild(pre); out.appendChild(s);
+  }
+  sec('batch', 'Double number line: whole batches only', '2 cups lemon : 3 cups water. + adds a whole batch; tap a tick to pick it.', 'dnl', { a: 2, b: 3, names: ['lemon (cups)', 'water (cups)'] });
+  sec('split', 'Split to find the unit rate', '12 riyals for 4 kg: split each batch into 4 to find 1 kg.', 'dnl', { a: 4, b: 12, names: ['rice (kg)', 'cost (riyals)'], allow: { batch: false, split: true }, splits: [1, 2, 3, 4, 5, 6] });
+  sec('hidden', 'Hidden bottom numbers', 'Bottom numbers show ? except 0 and the first batch.', 'dnl', { a: 3, b: 5, batches: 4, names: ['red', 'yellow'], readout: 'hidden' });
+  sec('table', 'Ratio table with a linked graph', 'Pick a row, then ×/÷; pick two rows to add them.', 'rtable', { a: 3, b: 4, names: ['tea (spoons)', 'water (cups)'] });
+  var figs = document.getElementById('figs');
+  [
+    ['dnl', { a: 2, b: 3, batches: 5, names: ['lemon', 'water'], hideBot: [8], sel: 8 }],
+    ['dnl', { a: 4, b: 12, batches: 1, split: 4, names: ['kg', 'riyals'], hideBot: [1] }],
+    ['dnl', { pairs: [[0, 0], [6, 10, null, '10%'], [30, 50, '?', '50%'], [60, 100, null, '100%']], names: ['students', 'percent'] }],
+    ['dnlTape', { rows: [{ name: 'red', n: 3 }, { name: 'yellow', n: 5 }], unit: '?', total: 'total 48' }],
+    ['dnlTape', { rows: [{ name: 'boys', n: 2 }, { name: 'girls', n: 3 }], unit: 6, right: [12, 18] }],
+    ['dnlTable', { names: ['tea (spoons)', 'water (cups)'], rows: [[3, 4], [6, 8], [15, '?']], ops: [{ from: 0, to: 2, txt: '×5' }] }],
+    ['dnlGraph', { pts: [[2, 3], [4, 6], [6, 9]], names: ['lemon (cups)', 'water (cups)'], line: true, coords: true }],
+    ['dnlGraph', { pts: [[1, 60], [2, 120], [3, 180]], names: ['hours', 'km'], line: true, guide: [4, '?'] }],
+    ['dnlGraph', { pts: [[2, 5], [4, 10], [6, 13]], letters: ['A', 'B', 'C'], names: ['x', 'y'] }]
+  ].forEach(function (o) { var d = document.createElement('div'); d.innerHTML = G23Fig[o[0]](o[1]) + '<pre class="t-state">' + o[0] + ' ' + JSON.stringify(o[1]) + '</pre>'; figs.appendChild(d); });
+})();
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@
   /* ================= drawing (pure strings, so a still picture needs no DOM) ================= */
   // base coordinates (y up): C at the origin, A on the x axis, B on the y axis; then flip, turn, and fit
   function geometry(cfg, st, kFit) {
-    var W = cfg.W || 360, H = cfg.H || 230, pad = cfg.pad != null ? cfg.pad : 34, rot = (cfg.rot || 0) * D2R, flip = cfg.flip ? -1 : 1;
+    var W = cfg.W || 360, H = cfg.H || 230, pad = cfg.pad != null ? cfg.pad : (cfg.roles !== false && cfg.roles !== 'hide' ? 46 : 32), rot = (cfg.rot || 0) * D2R, flip = cfg.flip ? -1 : 1;
     function pts(ang, kk) {
       var a = cfg.legs ? kk * cfg.legs[0] : kk * Math.sin(ang * D2R), b = cfg.legs ? kk * cfg.legs[1] : kk * Math.cos(ang * D2R);
       // homothety about A: A stays put as the size changes
@@ -96,11 +96,11 @@
     var kFit = cfg.size ? cfg.size.max : st.k, G = geometry(cfg, st, kFit), P = G.place(st.angle, st.k), A = P[0], B = P[1], C = P[2];
     var cen = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3], roles = cfg.roles !== false && cfg.roles !== 'hide';
     var s = '<svg class="rt-svg" viewBox="0 0 ' + G.W + ' ' + G.H + '" role="img" aria-label="' + esc(opt.alt || describe(cfg, st)) + '">';
+    s += '<polygon points="' + [A, B, C].map(function (p) { return n2(p[0]) + ',' + n2(p[1]); }).join(' ') + '" fill="#F3F7FB" stroke="none"/>';
     // earlier sizes: dashed outlines (similar triangles share the angle at A)
     if (cfg.size && cfg.ghosts !== false && !cfg.still) st.sizes.filter(function (v) { return v !== st.k; }).slice(-5).forEach(function (v) {
       var Q = G.place(st.angle, v); s += '<polygon points="' + Q.map(function (p) { return n2(p[0]) + ',' + n2(p[1]); }).join(' ') + '" fill="none" stroke="#B9C2CC" stroke-width="1.6" stroke-dasharray="5 4"/>';
     });
-    s += '<polygon points="' + [A, B, C].map(function (p) { return n2(p[0]) + ',' + n2(p[1]); }).join(' ') + '" fill="#F3F7FB" stroke="none"/>';
     // the sides, coloured by role when roles are shown
     var sideP = { a: [B, C], b: [A, C], c: [A, B] };
     ['a', 'b', 'c'].forEach(function (nm) {
@@ -115,8 +115,9 @@
     function arc(V, P1, P2, on, txt, nm) {
       var a1 = unit([P1[0] - V[0], P1[1] - V[1]]), a2 = unit([P2[0] - V[0], P2[1] - V[1]]), r = on ? 28 : 22, cross = a1[0] * a2[1] - a1[1] * a2[0];
       var out = '<path d="M' + n2(V[0] + a1[0] * r) + ' ' + n2(V[1] + a1[1] * r) + ' A' + r + ' ' + r + ' 0 0 ' + (cross > 0 ? 1 : 0) + ' ' + n2(V[0] + a2[0] * r) + ' ' + n2(V[1] + a2[1] * r) + '" fill="none" stroke="' + (on ? COL.ang : COL.soft) + '" stroke-width="' + (on ? 3 : 2) + '"' + (on ? '' : ' stroke-dasharray="3 3"') + '/>';
-      var bis = unit([a1[0] + a2[0], a1[1] + a2[1]]);
-      if (txt) out += '<text x="' + n2(V[0] + bis[0] * (r + 15)) + '" y="' + n2(V[1] + bis[1] * (r + 15) + 6) + '" text-anchor="middle" font-size="' + (on ? 18 : 15) + '" font-weight="800" fill="' + (on ? COL.ang : '#56606E') + '" font-style="' + (/θ/.test(txt) ? 'italic' : 'normal') + '">' + esc(txt) + '</text>';
+      var bis = unit([a1[0] + a2[0], a1[1] + a2[1]]), half = Math.acos(Math.max(-1, Math.min(1, a1[0] * a2[0] + a1[1] * a2[1]))) / 2, need = (txt ? String(txt).length * 5 + 4 : 0) / Math.max(0.05, Math.sin(half)), dist = Math.max(r + 15, need);
+      if (dist > 74) dist = -20;  // too narrow inside: label just outside the vertex
+      if (txt) out += '<text paint-order="stroke" stroke="#fff" stroke-width="4" x="' + n2(V[0] + bis[0] * dist) + '" y="' + n2(V[1] + bis[1] * dist + 6) + '" text-anchor="middle" font-size="' + (on ? 18 : 15) + '" font-weight="800" fill="' + (on ? COL.ang : '#56606E') + '" font-style="' + (/θ/.test(txt) ? 'italic' : 'normal') + '">' + esc(txt) + '</text>';
       if (cfg.tap && !cfg.still) out += '<circle class="rt-hit rt-ang" data-ang="' + nm + '" role="button" tabindex="0" aria-label="Stand at angle ' + nm + '" cx="' + n2(V[0] + bis[0] * 20) + '" cy="' + n2(V[1] + bis[1] * 20) + '" r="26" fill="transparent"/>';
       return out;
     }
@@ -131,7 +132,7 @@
       if (roles) lines.push({ t: ROLE[r], c: COL[r], sz: 13, w: 800 });
       if (len !== '') lines.push({ t: len, c: len === '?' ? COL.ang : COL.ink, sz: 17, w: 900, it: /^[a-z]$/.test(len) });
       if (!lines.length) return;
-      var off = 14 + Math.abs(nv[0]) * (roles ? 30 : 12) + (lines.length > 1 ? 6 : 0), x = M[0] + nv[0] * off, y = M[1] + nv[1] * off - (lines.length - 1) * 8 + 5;
+      var off = 14 + Math.abs(nv[0]) * (roles ? 30 : 12) + (lines.length > 1 ? 6 : 0), hw = roles ? 40 : 16, x = Math.max(hw, Math.min(G.W - hw, M[0] + nv[0] * off)), y = Math.max(14, Math.min(G.H - 6 - (lines.length - 1) * 17, M[1] + nv[1] * off - (lines.length - 1) * 8 + 5));
       lines.forEach(function (l, i) { s += '<text x="' + n2(x) + '" y="' + n2(y + i * 17) + '" text-anchor="middle" font-size="' + l.sz + '" font-weight="' + l.w + '" fill="' + l.c + '"' + (l.it ? ' font-style="italic"' : '') + ' paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(l.t) + '</text>'; });
     });
     if (cfg.letters) [['A', A], ['B', B], ['C', C]].forEach(function (x) { var nv = unit([x[1][0] - cen[0], x[1][1] - cen[1]]); s += '<text x="' + n2(x[1][0] + nv[0] * 16) + '" y="' + n2(x[1][1] + nv[1] * 16 + 6) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#56606E">' + x[0] + '</text>'; });

@@ -37,11 +37,11 @@
     var A = K.axisInk(a - 1, b + 1, 230), d = b - a;
     function hop(x1, x2, y) { return { t: 'path', d: 'M' + x1 + ' ' + y + ' Q' + (x1 + x2) / 2 + ' ' + (y - 60) + ' ' + x2 + ' ' + y, cls: 'hop' }; }
     return { title: 'Distance across zero', steps: [
-      { say: 'How far is it from ' + K.say(f(a)) + ' to ' + b + '?', ink: [K.Tx(300, 50, 'from ' + f(a) + ' to ' + b)] },
+      { say: 'How far is it from ' + (f(a)) + ' to ' + b + '?', ink: [K.Tx(300, 50, 'from ' + f(a) + ' to ' + b)] },
       { say: 'Mark both numbers on a number line.', ink: A.ink.concat([{ t: 'circle', cx: A.X(a), cy: 230, r: 9, cls: 'dotmark' }, { t: 'circle', cx: A.X(b), cy: 230, r: 9, cls: 'dotmark' }]) },
-      { say: 'From ' + K.say(f(a)) + ' up to 0 is ' + (-a) + '.', ink: [hop(A.X(a), A.X(0), 222), K.Tx((A.X(a) + A.X(0)) / 2, 180, String(-a), 'small')] },
+      { say: 'From ' + (f(a)) + ' up to 0 is ' + (-a) + '.', ink: [hop(A.X(a), A.X(0), 222), K.Tx((A.X(a) + A.X(0)) / 2, 180, String(-a), 'small')] },
       { say: 'From 0 up to ' + b + ' is ' + b + '.', ink: [hop(A.X(0), A.X(b), 222), K.Tx((A.X(0) + A.X(b)) / 2, 180, String(b), 'small')] },
-      { say: 'Altogether ' + (-a) + ' + ' + b + ' = ' + d + '. That is the same as ' + b + ' minus ' + K.say(p(a)) + ': larger minus smaller.', ink: [K.Tx(300, 320, b + ' − ' + p(a) + ' = ' + d, 'big good')] }] };
+      { say: 'Altogether ' + (-a) + ' + ' + b + ' = ' + d + '. That is the same as ' + b + ' minus ' + (p(a)) + ': larger minus smaller.', ink: [K.Tx(300, 320, b + ' − ' + p(a) + ' = ' + d, 'big good')] }] };
   }
   function audit(q) {
     if (q.ans !== Math.abs(q.a - q.b) || q.ans <= 0) return 'distance';

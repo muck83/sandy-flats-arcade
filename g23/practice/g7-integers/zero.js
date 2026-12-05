@@ -56,7 +56,7 @@
       { say: 'What is this mat worth? Yellow is +1, red is −1.', ink: [K.Tx(300, 50, x + ' yellow, ' + y + ' red', 'lab')] },
       { say: 'Here are ' + x + ' yellow and ' + y + ' red counters.', ink: ink },
       { say: 'Each yellow with a red is a zero pair, worth 0. There are ' + pr + ' zero pairs: cross them out.', ink: ring },
-      { say: Math.abs(ans) + ' ' + (ans > 0 ? 'yellow' : 'red') + ' are left, so the mat is worth ' + K.say(f(ans)) + '.', ink: [K.Tx(300, 270, x + ' + ' + p(-y) + ' = ' + f(ans), 'big good')] }] };
+      { say: Math.abs(ans) + ' ' + (ans > 0 ? 'yellow' : 'red') + ' are left, so the mat is worth ' + (f(ans)) + '.', ink: [K.Tx(300, 270, x + ' + ' + p(-y) + ' = ' + f(ans), 'big good')] }] };
   }
   function audit(q) {
     if (q.kind === 'mat') return q.ans === q.x - q.y ? '' : 'mat value';

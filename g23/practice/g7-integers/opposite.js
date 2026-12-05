@@ -34,7 +34,7 @@
       q.detect = function (i) { return i === q.ans ? null : opts[i].tag; };
       var s = level === 3 ? K.eqs(a, '-', -b) : K.eqs(a, '-', b), add = level === 3 ? K.eqs(a, '+', b) : f(a) + ' + ' + p(-b);
       q.tip = function (tag) { return { 'ignore-double-sign': 'Taking away a negative is adding a positive: change the subtraction to addition AND the sign of the number taken away.', 'neg-minus-pos': 'Taking away a positive is adding a negative: change both the operation and the sign of the second number.', 'changed-first': 'Only the number being taken away changes sign. The first number stays ' + f(a) + '.', 'check-rewrite': 'Work out both: ' + K.eqs(a, '-', b) + ' = ' + f(a - b) + ' but ' + f(a) + ' + ' + p(b) + ' = ' + f(a + b) + '. They are not the same.' }[tag] || ''; };
-      q.explain = { steps: [s + ' = ' + add + ': subtracting a number is adding its opposite.', 'Both equal ' + f(q.value) + '.', 'Only the second number changes sign, along with − becoming +.'] };
+      q.explain = { steps: [s + ' = ' + add + ' (both ' + f(q.value) + ').', 'Subtracting a number is adding its opposite: − becomes + and only the second number changes sign.'] };
       var ask = level === 1 ? K.askMat(a, '-', b) : null; if (ask) ask.eq = K.eqs(a, '-', b) + ': take away ' + K.cnt(Math.abs(b), b > 0 ? 'yellow counter' : 'red counter');
       q.fig = K.modelFig(q, ask, level === 3 ? K.workedCfg(a, '-', -b) : K.workedCfg(a, '-', b));
       return q;

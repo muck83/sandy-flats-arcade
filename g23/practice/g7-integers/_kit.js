@@ -87,7 +87,7 @@
   function workedCfg(a, op, b) {
     var m = askMat(a, op, b), c = op === '+' ? b : -b, ans = val(a, op, b);
     if (op === '-') { m.acts.push([b > 0 ? 'takePos' : 'takeNeg', abs(b)]); m.cross = b > 0 ? { pos: b } : { neg: -b }; }
-    var big = abs(a) + abs(b) > 24;
+    var big = abs(a) + abs(b) > 12;
     if (big) return { mat: false, line: lineFor([a, ans]), arrows: [a, c], eq: eqs(a, op, b) + (op === '-' ? ' = ' + f(a) + ' + ' + p(c) : '') + ' = ' + f(ans) };
     m.line = lineFor([a, ans]); m.arrows = [a, c]; m.eq = eqs(a, op, b) + (op === '-' ? ' = ' + f(a) + ' + ' + p(c) : '') + ' = ' + f(ans);
     return m;
@@ -113,6 +113,7 @@
     return q;
   }
 
+  function show(t) { return t; } // whiteboard captions keep the symbols (−3, (−4)); they are read aloud by the page
   /* ---------- whiteboard ---------- */
   function Tx(x, y, txt, cls, anchor, style) { var s = { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls || 'big', txt: txt }; if (style) s.style = style; return s; }
   function chipInk(x, y, s) {
@@ -124,8 +125,10 @@
   // the number line: axis and ticks (one step), then arrows (later steps)
   function axisInk(lo, hi, Y) {
     var X = function (v) { return 40 + (v - lo) / (hi - lo) * 520; }, ink = [{ t: 'line', x1: 24, y1: Y, x2: 576, y2: Y, cls: 'axis' }], lab = hi - lo <= 16 ? 1 : 2;
-    for (var v = lo; v <= hi; v++) { ink.push({ t: 'line', x1: X(v), y1: Y - (v === 0 ? 10 : 6), x2: X(v), y2: Y + (v === 0 ? 10 : 6), cls: 'axis' }); if (v % lab === 0) ink.push(Tx(X(v), Y + 28, f(v), 'tick')); }
-    return { ink: ink, X: X };
+    var d = '', labels = [];
+    for (var v = lo; v <= hi; v++) { d += 'M' + X(v) + ' ' + (Y - (v === 0 ? 11 : 6)) + ' V' + (Y + (v === 0 ? 11 : 6)) + ' '; if (v % lab === 0) labels.push(Tx(X(v), Y + 28, f(v), 'tick')); }
+    ink.push({ t: 'path', d: d.trim(), cls: 'axis' });
+    return { ink: ink.concat(labels), X: X };
   }
   function arrowInk(X, from, m, y) {
     var x1 = X(from), x2 = X(from + m), d = m > 0 ? 1 : -1, cls = m > 0 ? 'hop' : 'hop back';
@@ -135,7 +138,7 @@
   // a op b on the board. mode: 'both' (counters and line), 'line', 'symbols'
   function boardCalc(a, op, b, mode) {
     var ans = val(a, op, b), c = op === '+' ? b : -b, E = eqs(a, op, b), st = [];
-    st.push({ say: 'Let’s work out ' + say(E) + ' together.', ink: [Tx(300, 46, E)] });
+    st.push({ say: 'Let’s work out ' + show(E) + ' together.', ink: [Tx(300, 46, E)] });
     if (mode === 'both') {
       var P = [], N = [], ink = [], i;
       for (i = 0; i < Math.max(a, 0); i++) P.push({ x: COL(i), y: YP });
@@ -167,14 +170,14 @@
     }
     if (mode !== 'symbols') {
       var lo = Math.min(0, a, ans) - 1, hi = Math.max(0, a, ans) + 1, Y = mode === 'both' ? 268 : 236, A = axisInk(lo, hi, Y);
-      if (op === '-' && mode === 'line') st.push({ say: 'Subtracting ' + say(p(b)) + ' is adding its opposite, ' + say(p(c)) + '.', ink: [Tx(300, 100, '= ' + f(a) + ' + ' + p(c))] });
-      st.push({ say: 'On the number line, the first arrow goes from 0 to ' + say(f(a)) + '.', ink: A.ink.concat(arrowInk(A.X, 0, a, Y - 24)) });
-      st.push({ say: op === '+' ? 'Then ' + say(p(b)) + ': ' + abs(b) + (b > 0 ? ' to the right.' : ' to the left.') : 'Taking away ' + say(p(b)) + ' moves the same way as adding ' + say(p(c)) + ': ' + abs(c) + (c > 0 ? ' to the right.' : ' to the left.'), ink: arrowInk(A.X, a, c, Y - 48).concat([{ t: 'circle', cx: A.X(ans), cy: Y, r: 8, cls: 'dotmark good' }]) });
+      if (op === '-' && mode === 'line') st.push({ say: 'Subtracting ' + show(p(b)) + ' is adding its opposite, ' + show(p(c)) + '.', ink: [Tx(300, 100, '= ' + f(a) + ' + ' + p(c))] });
+      st.push({ say: 'On the number line, the first arrow goes from 0 to ' + show(f(a)) + '.', ink: A.ink.concat(arrowInk(A.X, 0, a, Y - 24)) });
+      st.push({ say: op === '+' ? 'Then ' + show(p(b)) + ': ' + abs(b) + (b > 0 ? ' to the right.' : ' to the left.') : 'Taking away ' + show(p(b)) + ' moves the same way as adding ' + show(p(c)) + ': ' + abs(c) + (c > 0 ? ' to the right.' : ' to the left.'), ink: arrowInk(A.X, a, c, Y - 48).concat([{ t: 'circle', cx: A.X(ans), cy: Y, r: 8, cls: 'dotmark good' }]) });
     } else {
       if (op === '-') st.push({ say: 'Subtracting is adding the opposite.', ink: [Tx(300, 120, '= ' + f(a) + ' + ' + p(c))] });
       st.push({ say: sg(a) * sg(c) >= 0 ? 'Same signs: add the sizes and keep the sign.' : 'Different signs: the zero pairs cancel. The sign is the sign of the number further from zero.', ink: [Tx(300, 200, sg(a) * sg(c) >= 0 ? abs(a) + ' + ' + abs(c) + ' = ' + abs(ans) : (abs(a) > abs(c) ? abs(a) + ' − ' + abs(c) : abs(c) + ' − ' + abs(a)) + ' = ' + abs(ans), 'lab')] });
     }
-    st.push({ say: 'So ' + say(E) + ' = ' + say(f(ans)) + '.', ink: [Tx(300, 328, E + ' = ' + f(ans), mode === 'both' ? 'lab good' : 'big good')] });
+    st.push({ say: 'So ' + show(E) + ' = ' + show(f(ans)) + '.', ink: [Tx(300, 328, E + ' = ' + f(ans), mode === 'both' ? 'lab good' : 'big good')] });
     return st;
   }
   // "find the mistake" boards (research: Jo's −3 + (−4) = 7 and friends)
@@ -186,8 +189,8 @@
   };
   function boardMistake(k) {
     var m = MISTAKES[k], E = eqs(m.a, m.op, m.b), ans = val(m.a, m.op, m.b), st = boardCalc(m.a, m.op, m.b, 'both');
-    st[0] = { say: m.who + ' wrote ' + say(E) + ' = ' + say(f(m.wrong)) + ', because ' + m.why + '. Let’s check with counters.', ink: [Tx(300, 46, E + ' = ' + f(m.wrong) + ' ?')] };
-    st[st.length - 1] = { say: 'The counters show ' + say(f(ans)) + ', not ' + say(f(m.wrong)) + '. So ' + m.who + ' made a mistake: ' + say(E) + ' = ' + say(f(ans)) + '.', ink: [Tx(300, 328, '✗ ' + f(m.wrong) + '   ✓ ' + f(ans), 'lab good')] };
+    st[0] = { say: m.who + ' wrote ' + show(E) + ' = ' + show(f(m.wrong)) + ', because ' + m.why + '. Let’s check with counters.', ink: [Tx(300, 46, E + ' = ' + f(m.wrong) + ' ?')] };
+    st[st.length - 1] = { say: 'The counters show ' + show(f(ans)) + ', not ' + show(f(m.wrong)) + '. So ' + m.who + ' made a mistake: ' + show(E) + ' = ' + show(f(ans)) + '.', ink: [Tx(300, 328, '✗ ' + f(m.wrong) + '   ✓ ' + f(ans), 'lab good')] };
     return st;
   }
   function modeFor(level) { return level <= 2 ? 'both' : level === 3 ? 'line' : 'symbols'; }

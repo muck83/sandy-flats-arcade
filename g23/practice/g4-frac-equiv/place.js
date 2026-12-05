@@ -11,10 +11,10 @@
     var level = score < 40 ? 1 : score < 70 ? 2 : score < 90 ? 3 : 4;
     var p = K.pick(function (R) {
       var o = { level: level };
-      if (level === 1) { o.d = K.pickOne([3, 4, 5, 6, 8, 10], R); o.n = ri(1, o.d - 1, R); o.parts = o.d; }
+      if (level === 1) { o.d = K.pickOne([4, 5, 6, 8, 10], R); o.n = ri(1, o.d - 1, R); o.parts = o.d; }
       else if (level === 2) { var b = K.pickOne([[2, 4], [2, 6], [2, 8], [3, 6], [3, 9], [3, 12], [4, 8], [4, 12], [5, 10]], R); o.d = b[0]; o.parts = b[1]; o.n = ri(1, o.d - 1, R); }
       else if (level === 3) { o.d = K.pickOne([2, 3, 4, 5, 6], R); o.n = ri(o.d + 1, 2 * o.d - 1, R); o.parts = o.d; }
-      else { o.d = K.pickOne([3, 4, 5, 6, 8, 10, 12], R); o.n = ri(1, o.d - 1, R); if (o.n * 2 === o.d) o.n = o.n > 1 ? o.n - 1 : o.n + 1; o.parts = o.d; }
+      else { o.d = K.pickOne([5, 6, 8, 10, 12], R); o.n = ri(1, o.d - 1, R); if (o.n * 2 === o.d) o.n = o.n > 1 ? o.n - 1 : o.n + 1; o.parts = o.d * 4; }
       o.key = o.n + '/' + o.d + ':' + o.parts + ':' + level; return o;
     }, R, recent);
     var n = p.n, d = p.d, parts = p.parts, max = level === 3 ? 2 : 1, N = parts * max, x = n * parts / d;
@@ -22,10 +22,10 @@
     if (level === 1) cands = [{ k: x + 1, tag: 'count-ticks' }, { k: x - 1, tag: 'count-ticks' }, { k: parts - x, tag: 'wrong-end' }];
     else if (level === 2) cands = [{ k: n, tag: 'numerators-only' }, { k: n + parts - d, tag: 'additive-equivalence' }, { k: x + 1, tag: 'count-ticks' }, { k: x - 1, tag: 'count-ticks' }];
     else if (level === 3) cands = [{ k: n - d, tag: 'past-one' }, { k: x + 1, tag: 'count-ticks' }, { k: x - 1, tag: 'count-ticks' }];
-    else cands = [{ k: parts - x, tag: 'half-benchmark' }, { k: x < parts / 2 ? parts - 1 : 1, tag: 'half-benchmark' }, { k: Math.min(parts - 1, x + Math.ceil(parts / 4)), tag: 'half-benchmark' }, { k: Math.max(1, x - Math.ceil(parts / 4)), tag: 'half-benchmark' }];
-    var ks = [{ k: x, ok: true }];
-    cands.forEach(function (c) { if (c.k > 0 && c.k < N && ks.length < 3 && ks.every(function (y) { return y.k !== c.k && Math.abs(y.k - c.k) >= (level === 4 ? 2 : 1); }) && (level !== 4 || (c.k * 2 - parts) * (x * 2 - parts) < 0 || Math.abs(c.k - x) >= 2)) ks.push(c); });
-    for (var extra = 1; ks.length < 3 && extra < N; extra++) if (ks.every(function (y) { return y.k !== extra && Math.abs(y.k - extra) >= (level === 4 ? 2 : 1); })) ks.push({ k: extra, tag: level === 4 ? 'half-benchmark' : 'count-ticks' });
+    else cands = [{ k: parts - x, tag: 'half-benchmark' }, { k: x < parts / 2 ? x + Math.round(parts * 0.4) : x - Math.round(parts * 0.4), tag: 'half-benchmark' }, { k: x < parts / 2 ? Math.round(parts * 0.9) : Math.round(parts * 0.1), tag: 'half-benchmark' }];
+    var sp = level === 4 ? Math.ceil(parts / 7) : 1, ks = [{ k: x, ok: true }];
+    cands.forEach(function (c) { if (c.k > 0 && c.k < N && (level !== 4 || c.k * 2 !== N) && ks.length < 3 && ks.every(function (y) { return Math.abs(y.k - c.k) >= sp; })) ks.push(c); });
+    for (var extra = 1; ks.length < 3 && extra < N; extra++) if ((level !== 4 || extra * 2 !== N) && ks.every(function (y) { return Math.abs(y.k - extra) >= sp; })) ks.push({ k: extra, tag: level === 4 ? 'half-benchmark' : 'count-ticks' });
     ks.sort(function (a, b) { return a.k - b.k; });
     var q = { key: p.key, kind: 'place-' + level, level: level, n: n, d: d, parts: parts, max: max, input: 'choice', tools: [], ks: ks.map(function (y) { return y.k; }) };
     q.choices = ks.map(function (y, i) { return L3[i]; }); q.ans = ks.map(function (y) { return !!y.ok; }).indexOf(true);

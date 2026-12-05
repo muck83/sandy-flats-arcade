@@ -64,10 +64,10 @@
     var a, b; do { a = -ri(2, 9, R); b = -ri(1, 8, R); } while (a === b || (a === q.x && b === q.y));
     var s = Math.min(a, b), g = Math.max(a, b), A = K.axisInk(-10, 3, 230);
     return { title: 'Which is smaller?', steps: [
-      { say: 'Which is smaller: ' + K.say(f(a)) + ' or ' + K.say(f(b)) + '?', ink: [K.Tx(300, 60, f(a) + '  or  ' + f(b))] },
+      { say: 'Which is smaller: ' + (f(a)) + ' or ' + (f(b)) + '?', ink: [K.Tx(300, 60, f(a) + '  or  ' + f(b))] },
       { say: 'Draw a number line with 0 on it.', ink: A.ink },
-      { say: 'Mark both numbers. ' + K.say(f(s)) + ' is ' + Math.abs(s) + ' left of 0; ' + K.say(f(g)) + ' is only ' + Math.abs(g) + ' left of 0.', ink: [{ t: 'circle', cx: A.X(s), cy: 230, r: 9, cls: 'dotmark' }, K.Tx(A.X(s), 200, f(s), 'small'), { t: 'circle', cx: A.X(g), cy: 230, r: 9, cls: 'dotmark' }, K.Tx(A.X(g), 200, f(g), 'small')] },
-      { say: 'Further left is smaller, like further down a thermometer is colder. So ' + K.say(f(s)) + ' is less than ' + K.say(f(g)) + '.', ink: [K.Tx(300, 320, f(s) + ' < ' + f(g), 'big good')] }] };
+      { say: 'Mark both numbers. ' + (f(s)) + ' is ' + Math.abs(s) + ' left of 0; ' + (f(g)) + ' is only ' + Math.abs(g) + ' left of 0.', ink: [{ t: 'circle', cx: A.X(s), cy: 230, r: 9, cls: 'dotmark' }, K.Tx(A.X(s), 200, f(s), 'small'), { t: 'circle', cx: A.X(g), cy: 230, r: 9, cls: 'dotmark' }, K.Tx(A.X(g), 200, f(g), 'small')] },
+      { say: 'Further left is smaller, like further down a thermometer is colder. So ' + (f(s)) + ' is less than ' + (f(g)) + '.', ink: [K.Tx(300, 320, f(s) + ' < ' + f(g), 'big good')] }] };
   }
   function audit(q) {
     if (q.kind === 'read') return q.ans === q.v && q.v !== 0 ? '' : 'read';

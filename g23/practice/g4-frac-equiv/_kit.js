@@ -180,7 +180,7 @@
     var D = d * m, N = n * m, X = 70, W = 460, steps = [];
     if (fade === 'symbols') {
       steps.push({ say: 'Let’s rename ' + fs([n, d]) + ' in ' + ords(D) + ' with numbers first.', ink: flat([F(170, 70, n, d, ''), [T(230, 92, '=')], F(290, 70, '?', D, '')]) });
-      steps.push({ say: d + ' times ' + m + ' is ' + D + ', so every part is split into ' + m + '. Multiply the top by ' + m + ' too.', ink: [T(380, 64, '× ' + m, 'small red', 'start'), T(380, 108, '× ' + m, 'small red', 'start'), T(290, 70, N, 'good')] });
+      steps.push({ say: d + ' times ' + m + ' is ' + D + ', so every part is split into ' + m + '. Multiply the top by ' + m + ' too.', ink: [T(335, 64, '× ' + m, 'small red', 'start'), T(335, 108, '× ' + m, 'small red', 'start'), { t: 'rect', x: 268, y: 40, width: 44, height: 36, style: 'fill:#FDFDFB;stroke:none' }, T(290, 70, N, 'good')] });
       steps.push({ say: 'Check with a strip: ' + n + ' of ' + d + ' parts, each split into ' + m + '.', ink: strip(X, 170, W, 44, d, n, 1).concat(cuts(X, 170, W, 44, d, m)) });
       steps.push({ say: 'Count: ' + N + ' of ' + D + ' pieces are shaded. The shaded part did not change, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.', ink: [T(300, 268, fs([n, d]) + ' = ' + fs([N, D]), 'big good'), ring(180, 228, 240, 54)] });
       return steps;
