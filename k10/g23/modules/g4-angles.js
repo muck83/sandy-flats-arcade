@@ -339,7 +339,7 @@
 
       /* 4. notes: words, the protractor, adding parts */
       { key: 'notes', ev: 'visual', screens: [
-        { kind: 'talk', ev: null, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">📐</span><b>angle</b><small>زاوية · a turn</small></div><div><span class="pv-ico">°</span><b>degree</b><small>درجة · 1/360 of a turn</small></div><div><span class="pv-ico">🧭</span><b>protractor</b><small>منقلة</small></div></div>' },
+        { kind: 'talk', ev: null, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">📐</span><b>angle</b><small>زاوية · a turn</small></div><div><span class="pv-ico">°</span><b>degree</b><small>درجة · <span class="fr-frac" style="font-size:15px"><b>1</b><i>360</i></span> of a turn</small></div><div><span class="pv-ico">🧭</span><b>protractor</b><small>منقلة</small></div></div>' },
           say: Q('An angle is a turn about a point, ~ the vertex. ~ We measure it in degrees: ~ 1° is one 360th of a full turn. ~ A protractor measures it.'), note: 'A full turn is [360°|100°|180°].' },
         { kind: 'choose', claim: 'bench', fig: { html: PR({ a: 135, ghost: [90, 180] }) }, choices: ['Obtuse', 'Acute', 'Right'], ans: 0, say: Q('135° is more than a right angle ~ and less than a straight angle. ~~ What kind of angle is it?'),
           hint: Q('Between 90° and 180°.'), right: Q('Obtuse. ~ 45° is half a right angle; ~ 270° is three quarters of a turn.'), note: 'A right angle is [90°|45°|180°], and a straight angle is 180°.' },
