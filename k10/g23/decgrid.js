@@ -29,7 +29,7 @@
    G23Fig.decgrid(cfg): a still picture (HTML). cfg.value, or cfg.values: [a, b] (two grids the same size, side by side,
      for comparing; cfg.names labels them), label (default true; false writes "?"), line (default true; one line holding
      every point), zoom (draw the magnifier when there are thousandths), caption; cfg.mode 'round' draws the rounding line
-     (cfg.to, cfg.showHalf default true, cfg.showPoint default true, cfg.roundedTo marks a choice).
+     (cfg.to, cfg.showHalf default true, cfg.showPoint default true, cfg.pointLabel e.g. '?', cfg.roundedTo marks a choice).
    Colours: ones navy, tenths blue, hundredths orange, thousandths green, in the grid, the readout and the place names,
    so the picture and the symbols read as one thing. */
 (function () {
@@ -284,7 +284,7 @@
       if (o.live) for (var i = 0; i < 10; i++) { var x = 22 + i * (W - 44) / 10; s += R(x, 10, (W - 44) / 10, 64, 'transparent', { cls: 'dg-seg', data: 'data-seg="' + i + '"' }); }
       return { svg: s, W: W, H: 84 };
     }
-    var pts = o.showPoint === false ? null : [{ m: Ri.m, label: fmt(Ri.m) }];
+    var pts = o.showPoint === false ? null : [{ m: Ri.m, label: o.pointLabel != null ? o.pointLabel : fmt(Ri.m) }];
     s += lineSVG(Ri.lo, Ri.hi, Ri.u / 10, pts, { x: 30, y: 74, w: W - 60, labels: 'none', half: o.showHalf !== false, halfLabel: 'halfway ' + fmt(Ri.half) });
     [[Ri.lo, 30], [Ri.hi, W - 30]].forEach(function (b) {
       var chosen = st.roundedM === b[0];
@@ -294,7 +294,7 @@
     return { svg: s, W: W, H: o.dist ? 150 : 126 };
   }
   function roundStill(cfg) {
-    var st = state(Object.assign({}, cfg, { zoom: false }), cfg.roundedTo != null ? { roundedTo: cfg.roundedTo } : {}), r = roundSVG(cfg, st, { showPoint: cfg.showPoint !== false, showHalf: cfg.showHalf !== false, dist: !!cfg.dist });
+    var st = state(Object.assign({}, cfg, { zoom: false }), cfg.roundedTo != null ? { roundedTo: cfg.roundedTo } : {}), r = roundSVG(cfg, st, { showPoint: cfg.showPoint !== false, showHalf: cfg.showHalf !== false, dist: !!cfg.dist, pointLabel: cfg.pointLabel });
     return '<div class="dg dg-still"><svg class="dg-svg dg-rline" viewBox="0 0 ' + r.W + ' ' + r.H + '" role="img" aria-label="' + esc(cfg.alt || 'A number line from ' + st.loText + ' to ' + st.hiText) + '" style="max-width:' + Math.round(r.W * 1.4) + 'px">' + r.svg + '</svg>' + (cfg.caption ? '<div class="dg-cap">' + cfg.caption + '</div>' : '') + '</div>';
   }
 
@@ -362,7 +362,7 @@
       } else {
         var Ri = roundInfo(cfg), r = roundSVG(cfg, st, { live: !locked, showPoint: st.zoomed || cfg.showPoint, dist: shown && st.zoomed && cfg.readout !== 'hidden' });
         pic.innerHTML = '<svg class="dg-svg dg-rline" viewBox="0 0 ' + r.W + ' ' + r.H + '" role="img" aria-label="' + esc(st.zoomed ? 'Number line from ' + st.loText + ' to ' + st.hiText + ' with ' + fmt(Ri.m) : 'Number line from ' + fmt(Ri.cLo, dpU(Ri.U)) + ' to ' + fmt(Ri.cLo + Ri.U, dpU(Ri.U))) + '">' + r.svg + '</svg>';
-        read.innerHTML = !st.zoomed ? '<span class="dg-ask">Where is <b>' + fmt(Ri.m) + '</b>? Choose a piece, then zoom in.</span>' : st.roundedTo == null ? '<span class="dg-ask"><b>' + fmt(Ri.m) + '</b> to the nearest ' + Ri.to + ': which end is nearer?</span>' : '<span class="dg-ask"><b>' + fmt(Ri.m) + '</b> rounds to <b class="dg-ans">' + fmt(st.roundedM, dpU(Ri.u)) + '</b></span>';
+        read.innerHTML = !st.zoomed ? '<span class="dg-ask">Where is <b>' + fmt(Ri.m) + '</b>? Choose a piece, then zoom in.</span>' : st.roundedTo == null ? '<span class="dg-ask"><b>' + fmt(Ri.m) + '</b> to the nearest ' + (Ri.to === 'one' ? 'whole number' : Ri.to) + ': which end is nearer?</span>' : '<span class="dg-ask"><b>' + fmt(Ri.m) + '</b> rounds to <b class="dg-ans">' + fmt(st.roundedM, dpU(Ri.u)) + '</b></span>';
         B.lo.textContent = 'Round to ' + st.loText; B.hi.textContent = 'Round to ' + st.hiText;
         B.lo.hidden = B.hi.hidden = !st.zoomed;
         B.lo.classList.toggle('on', st.roundedM === st.loM); B.hi.classList.toggle('on', st.roundedM === st.hiM);

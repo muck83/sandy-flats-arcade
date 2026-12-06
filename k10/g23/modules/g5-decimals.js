@@ -40,7 +40,8 @@
   function calcOf(m, dp) { var d = dig(m), list = [d.o], ds = [d.t, d.h, d.k]; for (var i = 0; i < dp; i++) list.push('×', 10, '+', ds[i]); return list; }
   var LAB = { t: 'Tens', o: 'Ones', d1: 'Tenths', d2: 'Hundredths', d3: 'Thousandths' };
   function dialOf(dp, m) { var p = ['o', 'd1', 'd2', 'd3'].slice(0, dp + 1); if (m >= 10000) p.unshift('t'); return { places: p, labels: LAB }; }
-  var UNIT = { one: 1000, tenth: 100, hundredth: 10 }, DPT = { one: 0, tenth: 1, hundredth: 2 };
+  var UNIT = { one: 1000, tenth: 100, hundredth: 10 }, DPT = { one: 0, tenth: 1, hundredth: 2 }, TOW = { one: 'whole number', tenth: 'tenth', hundredth: 'hundredth' };
+  function rq(x, to) { return eqFig(x.s + ' → ? <span style="font-size:.5em;font-weight:800">nearest ' + TOW[to] + '</span>'); }
   function roundM(m, to) { var u = UNIT[to], lo = Math.floor(m / u) * u; if (lo === m) throw new Error('g5-decimals: ' + m + ' is already a ' + to); return m - lo >= u / 2 ? lo + u : lo; }
   // the spoken form: decimals in words ("0.45" -> "forty-five hundredths"), symbols and units in words
   function spoken(cap) {
@@ -208,8 +209,8 @@
       check: function (st) { return !!st && st.roundedM === want; }, example: { roundedTo: want / 1000 },
       detect: function (st) { return st && st.roundedM === lo && lo !== want ? ['round-truncate'] : ['slip']; },
       diag: function (st) { return st && st.stage === 'zoom' ? T('Zoom in first: ~ choose the piece of the line where ' + x.s + ' lives.') : T('Look at the halfway mark. ~ Which side is ' + x.s + ' on?'); },
-      say: T('Round ' + x.s + ' to the nearest ' + to + '. ~ Use the number line.') };
-    if (opts.support) { it.support = true; it.say = T('The line goes from one ' + to + ' to the next. ~ Is ' + x.s + ' before or after halfway? ~ Round to the nearer end.'); }
+      say: T('Round ' + x.s + ' to the nearest ' + TOW[to] + '. ~ Use the number line.') };
+    if (opts.support) { it.support = true; it.say = T('The line goes from one ' + TOW[to] + ' to the next. ~ Is ' + x.s + ' before or after halfway? ~ Round to the nearer end.'); }
     return it;
   }
   function roundDial(s, to) {
@@ -220,13 +221,13 @@
     delete others[want];
     var ans = sc(want, dp), map = {}; Object.keys(others).forEach(function (m) { map[sc(+m, dp)] = others[m]; });
     return { group: 'round', dim: 'procedure', claim: 'round', kind: 'dial', ans: ans, data: { calc: [sc(lo, dp), '+', want > lo ? 1 : 0] }, dial: dialOf(dp, want),
-      fig: eqFig(x.s + ' → ? (nearest ' + to + ')'), say: T('Round ' + x.s + ' to the nearest ' + to + '.'),
+      fig: rq(x, to), say: T('Round ' + x.s + ' to the nearest ' + TOW[to] + '.'),
       detect: function (v) { return map[v] ? [map[v]] : ['slip']; }, peek: rfig(x, to), peekLabel: 'Show me the number line' };
   }
   function roundChoice(s, to, wrong, k) {
     var x = N(s), want = roundM(x.m, to), r = rot([{ t: fmt(want, DPT[to]) }].concat(wrong.map(function (w) { return { t: w[0], tag: w[1] }; })), k);
-    return { group: 'round', dim: 'procedure', claim: 'round', kind: 'choose', big: true, choices: r.choices, ans: r.ans, detect: r.detect, fig: eqFig(x.s + ' → ? (nearest ' + to + ')'),
-      say: T('Round ' + x.s + ' to the nearest ' + to + '.'), peek: rfig(x, to), peekLabel: 'Show me the number line' };
+    return { group: 'round', dim: 'procedure', claim: 'round', kind: 'choose', big: true, choices: r.choices, ans: r.ans, detect: r.detect, fig: rq(x, to),
+      say: T('Round ' + x.s + ' to the nearest ' + TOW[to] + '.'), peek: rfig(x, to), peekLabel: 'Show me the number line' };
   }
   function microRound() {
     return { group: 'round', dim: 'concept', support: true, micro: true, microFor: ['round-truncate', 'round-place'], screens: [
