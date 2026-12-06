@@ -124,7 +124,7 @@
       return { ax: c.V[0], ay: c.V[1], dx: -c.bis[0], dy: -c.bis[1], gap: gap + 2, w: w, h: h, nudges: 8, inside: false };
     }
     // a side label's spec: midpoint, outward normal, fixed gap from the line's edge
-    function sideSpec(P, Q, O, w, h, gap) { var o = outward(P, Q, O); return { ax: o.M[0], ay: o.M[1], dx: o.n[0], dy: o.n[1], gap: gap, w: w, h: h, nudges: 8 }; }
+    function sideSpec(P, Q, O, w, h, gap) { var o = outward(P, Q, O); return { ax: o.M[0], ay: o.M[1], dx: o.n[0], dy: o.n[1], gap: gap, w: w, h: h, nudges: 12 }; }
     // does segment s = [x1, y1, x2, y2, margin] touch box b = { x, y (centre), w, h }? (Liang-Barsky against the box grown by the margin)
     function segHit(s, b) {
       var m = s[4] || 0, x0 = b.x - b.w / 2 - m, x1 = b.x + b.w / 2 + m, y0 = b.y - b.h / 2 - m, y1 = b.y + b.h / 2 + m;
@@ -154,7 +154,7 @@
       opt = opt || {};
       var step = opt.step || 3, scales = opt.scales || [1, 0.88, 0.78], pad = opt.pad != null ? opt.pad : 2, placed = (opt.boxes || []).slice(), out = [];
       labels.forEach(function (L) {
-        var best = null, d = [L.dx, L.dy], n = L.nudges != null ? Math.max(0, L.nudges) : 8;
+        var best = null, d = [L.dx, L.dy], n = L.nudges != null ? Math.max(0, L.nudges) : 12;
         for (var si = 0; si < scales.length && !(best && best.cost === 0); si++) {
           var s = scales[si], w = L.w * s, h = L.h * s;
           for (var k = 0; k <= n; k++) {
@@ -406,6 +406,8 @@
     var st = model(cfg, { ref: cfg.ref, pick: cfg.pick });
     return '<div class="rt rt-still">' + '<div class="rt-draw">' + svgString(cfg, st) + '</div></div>';
   };
+  // the placed labels of a still picture (for checks): [{ x, y, w, h, s, ok }]
+  F.rtri.labels = function (cfg) { cfg = Object.assign({}, cfg || {}, { still: true }); return layout(cfg, model(cfg, { ref: cfg.ref, pick: cfg.pick })).res; };
   // a small trig table: rows of angles, columns sin, cos, tan to 4 decimal places
   F.trigtable = function (o) {
     o = o || {}; var fns = o.fns || ['sin', 'cos', 'tan'], angles = o.angles || [30, 45, 60];

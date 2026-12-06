@@ -200,7 +200,7 @@
             pads.t = Math.max(pads.t, ty0 - (cy - sp.h / 2) + 4); pads.b = Math.max(pads.b, noteH + (cy + sp.h / 2) - ty1 + 4);
           });
           var W0 = region[2] - region[0], H0 = region[3] - region[1];
-          V = fitIn(region, { l: Math.min(pads.l, W0 * 0.25), r: Math.min(pads.r, W0 * 0.25), t: Math.min(pads.t, H0 * 0.22), b: Math.min(pads.b, H0 * 0.22 + noteH) });
+          V = fitIn(region, { l: Math.min(pads.l, W0 * 0.4), r: Math.min(pads.r, W0 * 0.4), t: Math.min(pads.t, H0 * 0.25), b: Math.min(pads.b, H0 * 0.25 + noteH) });
         }
       }
       setLN(ink.ab, V[0], V[1]); setLN(ink.bc, V[1], V[2]); setLN(ink.ca, V[2], V[0]);
@@ -269,8 +269,7 @@
     steps.push({ say: 'Name the sides we know: ' + p.top + ' is the ' + ROLE[p.topRole] + ' and ' + p.bot + ' is the ' + ROLE[p.botRole] + '. So use ' + p.fn + '.', ink: [t.colour(p.topRole), t.colour(p.botRole), t.label(p.topRole, lab[p.topRole], COL[p.topRole]), t.label(p.botRole, lab[p.botRole], COL[p.botRole])] });
     steps.push({ say: p.fn + ' θ = ' + p.top + ' ÷ ' + p.bot + ', which is about ' + p.ratio.toFixed(4) + '.', ink: [W(0, p.fn + ' θ = ' + p.top + ' ÷ ' + p.bot), W(1, '≈ ' + p.ratio.toFixed(4))] });
     steps.push({ say: 'To turn a ratio back into an angle, use the inverse: θ = ' + p.fn + ' inverse of ' + p.ratio.toFixed(4) + '. Not ' + p.fn + ' of it.', ink: [W(2, 'θ = ' + p.fn + '⁻¹(' + p.ratio.toFixed(4) + ')')] });
-    var near = p.rows.filter(function (x) { return Math.abs(x - p.ans) <= 1; });
-    steps.push({ say: 'In the table, the closest ' + p.fn + ' value is ' + tv(p.fn, p.ans).toFixed(4) + ', at ' + p.ans + '°. So θ ≈ ' + p.ans + '°.', ink: [W(3, near.map(function (x) { return x + '°: ' + tv(p.fn, x).toFixed(3); }).join('  '), '#5A6573'), W(4, 'θ ≈ ' + p.ans + '°', '#2E7D4F')] });
+    steps.push({ say: 'In the table, the closest ' + p.fn + ' value is ' + tv(p.fn, p.ans).toFixed(4) + ', at ' + p.ans + '°. So θ ≈ ' + p.ans + '°.', ink: [W(3, 'closest: ' + p.ans + '° → ' + tv(p.fn, p.ans).toFixed(4), '#5A6573'), W(4, 'θ ≈ ' + p.ans + '°', '#2E7D4F')] });
     steps.push({ say: 'Check: the other acute angle is ' + (90 - p.ans) + '°, and the two add to 90°.', ink: [TX(450, 318, '✓ ' + p.ans + '° + ' + (90 - p.ans) + '° = 90°', 'small', '#2E7D4F')] });
     return steps;
   }
