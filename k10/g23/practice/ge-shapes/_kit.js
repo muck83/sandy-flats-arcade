@@ -156,6 +156,8 @@
   // opts: [{ t (spoken/aria text), ok, tag, h (html for a picture choice) }]
   function choiceQ(q, opts, R, keep) {
     var o = keep ? opts : shuffle(opts, R);
+    // picture choices are read out by position (Shape A, B, C): a name such as "Rhombus" would give the answer away
+    if (o.some(function (x) { return x.h != null; })) o.forEach(function (x, i) { x.name = x.t; x.t = 'Shape ' + 'ABCD'.charAt(i); });
     q.input = 'choice'; q.choices = o.map(function (x) { return x.t; }); q.ans = o.map(function (x) { return !!x.ok; }).indexOf(true); q.opts = o;
     if (o.some(function (x) { return x.h != null; })) q.choicesHtml = o.map(function (x) { return x.h || x.t; });
     q.check = function (i) { return i === q.ans; };
@@ -415,7 +417,7 @@
         var I = q.shapes.map(function (s) { return info(rot(SH[s[0]].pts, s[1])); }), right = q.opts[q.ans];
         var isIt = function (x) { return q.what === 'square' ? x.kind === 'square' : x.n === 3; };
         if (I.filter(function (x) { return !isIt(x); }).length !== 1) return 'exactly one should not be a ' + q.what;
-        if (right.t !== (q.what === 'square' ? 'Rhombus' : '4-sided shape') || !q.choicesHtml) return 'not answer';
+        if (right.name !== (q.what === 'square' ? 'Rhombus' : '4-sided shape') || !q.choicesHtml) return 'not answer';
         if (!q.shapes.every(function (s) { return isOdd(s[1]); })) q.turned = false;
         return levelAudit(q);
       }
@@ -548,7 +550,7 @@
       audit: function (q) {
         if (q.form === 'not') {
           var I = q.ids.map(function (id, i) { return info(rot(SH[id].pts, q.degs[i])); }), is = function (x) { return x.names.indexOf(rule) >= 0; };
-          if (!is(I[0]) || !is(I[1]) || is(I[2]) || !q.opts[q.ans].ok || q.opts[q.ans].t === 'Square') return 'not answer';
+          if (!is(I[0]) || !is(I[1]) || is(I[2]) || !q.opts[q.ans].ok || q.opts[q.ans].name === 'Square') return 'not answer';
           if (!isOdd(q.degs[0]) || (RECT && !isOdd(q.degs[1]))) q.turned = false;
           return levelAudit(q);
         }
@@ -738,7 +740,7 @@
       var S = SOL[q.sid], tot = 0; S.fs.forEach(function (f) { tot += f[1]; });
       if (tot !== S.faces || S.verts - S.edges + S.faces !== 2) return 'solid facts';
       if (q.form === 'which') {
-        if (!S.fs.some(function (f) { return f[0] === q.ids[0]; }) || q.choices[q.ans] !== q.opts.filter(function (o) { return o.ok; })[0].t) return 'which answer';
+        if (!S.fs.some(function (f) { return f[0] === q.ids[0]; }) || !q.opts[q.ans].ok || q.opts[q.ans].name.indexOf(CDS[q.ids[0]] || cap(info(SH[q.ids[0]].pts).kind)) !== 0) return 'which answer';
         if (q.ids.slice(1).some(function (id) { var m = info(SH[id].pts).n; return S.fs.some(function (f) { return info(SH[f[0]].pts).n === m; }); })) return 'a wrong choice is also a face';
         if (!q.degs.every(isOdd)) q.turned = false;
       } else {

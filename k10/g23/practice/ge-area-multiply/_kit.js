@@ -296,12 +296,12 @@
       var big = A1 * B1 > A2 * B2 ? 0 : 1, names = ['Room A', 'Room B'];
       q.text = 'Room A is ' + A1 + ' m by ' + B1 + ' m. Room B is ' + A2 + ' m by ' + B2 + ' m. Which room needs more carpet?'; q.say = sp(q.text);
       choiceQ(q, [{ t: 'Room A', ok: big === 0, tag: 'area-perimeter' }, { t: 'Room B', ok: big === 1, tag: 'area-perimeter' }, { t: 'They need the same', tag: 'count-error' }], R, true);
-      tips = { 'area-perimeter': names[1 - big] + ' has the longer edge, but carpet covers the floor. Compare the areas: ' + A1 * B1 + ' and ' + A2 * B2 + ' square metres.',
+      tips = { 'area-perimeter': names[1 - big] + ' has the longer edge, but carpet covers the floor. Compare the areas.',
         'count-error': 'Find each area: ' + X(A1, B1) + ' = ' + A1 * B1 + ' and ' + X(A2, B2) + ' = ' + A2 * B2 + '. They are not the same.' };
       q.tip = function (t) { return tips[t] || ''; };
-      q.explain = { steps: ['Carpet covers the floor, so compare the areas.', 'Room A: ' + X(A1, B1) + ' = ' + A1 * B1 + '. Room B: ' + X(A2, B2) + ' = ' + A2 * B2 + '.', names[big] + ' needs more carpet.'] };
+      q.explain = { steps: ['A: ' + X(A1, B1) + ' = ' + A1 * B1 + '. B: ' + X(A2, B2) + ' = ' + A2 * B2 + '.', names[big] + ' needs more carpet.'] };
       q.fig = null;
-      q.explain.fig = small(function () { var gg = G(); if (!gg) return ''; var u = narrow() ? 10 : 18, pd = narrow() ? 26 : 40; return gg.row([[gg.F({ w: A1, h: B1, u: u, pad: pd, poly: rp(0, 0, A1, B1), cells: gg.cellsOf(rp(0, 0, A1, B1)), labels: [A1 + ' m', B1 + ' m', '', ''] }), 'A: ' + sq(A1 * B1)], [gg.F({ w: A2, h: B2, u: u, pad: pd, poly: rp(0, 0, A2, B2), cells: gg.cellsOf(rp(0, 0, A2, B2)), labels: [A2 + ' m', B2 + ' m', '', ''] }), 'B: ' + sq(A2 * B2)]]); });
+      q.explain.fig = small(function () { var gg = G(); if (!gg) return ''; var u = narrow() ? 9 : 18, pd = narrow() ? 24 : 40; return gg.row([[gg.F({ w: A1, h: B1, u: u, pad: pd, poly: rp(0, 0, A1, B1), cells: gg.cellsOf(rp(0, 0, A1, B1)), labels: [A1 + ' m', B1 + ' m', '', ''] }), 'A: ' + sq(A1 * B1)], [gg.F({ w: A2, h: B2, u: u, pad: pd, poly: rp(0, 0, A2, B2), cells: gg.cellsOf(rp(0, 0, A2, B2)), labels: [A2 + ' m', B2 + ' m', '', ''] }), 'B: ' + sq(A2 * B2)]]); });
       return q;
     }
     var d = dims(lv, R), a = d[0], b = d[1], thing = pick(['garden', 'majlis rug', 'classroom floor', 'courtyard', 'stage'], R);

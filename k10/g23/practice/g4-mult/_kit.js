@@ -129,7 +129,7 @@
     var p = pick(function (R) {
       var x, y;
       if (level === 4 || (level === 3 && R() < 0.5)) { x = ri(1, 9, R) * 10; y = ri(1, 9, R) * 10; if (x * y < 100) x = 20; }
-      else { var place = level === 1 ? 10 : pickOne([10, 100, 1000], R); x = ri(1, 9, R) * place; y = ri(2, 9, R); if (x * y > 9999) x = ri(1, 3, R) * place; }
+      else { var place = level === 1 ? 10 : pickOne([10, 100, 1000], R); x = ri(1, 9, R) * place; y = ri(2, 9, R); if (x * y > 9999) x = ri(1, Math.max(1, Math.floor(9999 / (y * place))), R) * place; }
       if (R() < 0.5 && y < 10) { var t = x; x = y; y = t; }
       return { x: x, y: y, key: 'p' + x + 'x' + y };
     }, R, recent);

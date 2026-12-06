@@ -168,7 +168,6 @@
       for (var j = 0; j < xs[i]; j++) out += xPath(x, base - 13 - j * xh, 6);
       if (jumps && i > 0) { var d = r6(l - labels[i - 1]), x0 = x - gap, bad = d !== r6(labels[1] - labels[0]) || (i > 1 && d !== r6(labels[1] - labels[0])); out += '<path d="M' + (x0 + 4) + ' ' + (top + 14) + ' Q' + (x0 + gap / 2) + ' ' + (top - 4) + ' ' + (x - 4) + ' ' + (top + 14) + '" fill="none" stroke="' + (jumps.step && d !== jumps.step ? '#C0392B' : '#1D4E80') + '" stroke-width="2.4"/><text x="' + (x0 + gap / 2) + '" y="' + (top + 4) + '" text-anchor="middle" font-size="14" font-weight="900" fill="' + (jumps.step && d !== jumps.step ? '#C0392B' : '#1D4E80') + '">+' + fr(d) + '</text>'; }
     });
-    if (unit) out += '<text x="' + (W - 4) + '" y="' + (H - 2) + '" text-anchor="end" font-size="13" font-weight="800" fill="#56606E">' + UNITW[unit] + '</text>';
     out += '</svg>';
     return '<div style="background:#fff;border:2px solid #E2DED3;border-radius:12px;padding:4px 8px;box-sizing:border-box">' + (title ? '<div style="font-weight:900;font-size:16px;color:#254761">' + title + '</div>' : '') + out + '</div>';
   }
@@ -388,6 +387,7 @@
       var q = { fam: 'marks', lv: lv, kind: kind, a: a, b: b, m: m, v: v, unit: unit, key: 'mk' + lv + kind + a + ':' + v + ':' + m }, nm = pick(NAMES, R);
       var others = [r6(v - m), r6(v + m), r6(v - 2 * m), r6(v + 2 * m)].filter(function (x) { return x >= a && x <= b; });
       if (m === 0.25 && isWhole(r6(v * 2))) others.unshift(r6(v - 0.25)); // 2½ on the first mark after 2
+      others.sort(function (p, s) { return (isWhole(p) ? 1 : 0) - (isWhole(s) ? 1 : 0); });
       var wrong = []; others.forEach(function (x) { if (wrong.length < 2 && wrong.indexOf(x) < 0 && x !== v) wrong.push(x); });
       var pts;
       if (kind === 'where') {
@@ -723,7 +723,7 @@
         { say: 'Let’s write this line plot as a table.', ink: [head(D.c.t)].concat(bAxis(lo, hi, 1), bXs(D.data, lo, hi)) },
         { say: 'Each X is one ' + D.c.one + '. The table counts how many at each length.', ink: [T(40, 296, 'How many', 'small', 'start')].map(function (t) { t.x = 8; return t; }) },
         { say: 'Count the Xs above each length and write the number under it.', ink: nums },
-        { say: 'The table shows the same data: ' + distinct(D.data).map(function (v) { return v + ', ' + count(D.data, v); }).join('; ') + '.', ink: [ring(60, 266, 480, 44)] }
+        { say: 'The table shows the same data: ' + distinct(D.data).map(function (v) { return v + ', ' + count(D.data, v); }).join('; ') + '.', ink: [ring(104, 266, 450, 44)] }
       ] };
     },
     audit: function (q) {
