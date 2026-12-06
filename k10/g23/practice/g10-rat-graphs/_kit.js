@@ -149,7 +149,9 @@
 
   /* ---------- question builders ---------- */
   var Q = {};
-  function base(key, kind, level, text) { return { key: key, kind: kind, level: level, text: text, say: say(text), tools: [] }; }
+  // autoFrac: g23/practice.js draws plain fractions (2/(x + 3), 360/s) stacked in everything the student reads, the
+  // whiteboard included; q.choices and q.say stay plain text
+  function base(key, kind, level, text) { return { key: key, kind: kind, level: level, text: text, say: say(text), tools: [], autoFrac: true }; }
   function choice(q, list, R) {
     var opts = shuffle(list, R); q.input = 'choice'; q.choices = opts.map(function (o) { return o[0]; }); q.ans = opts.map(function (o) { return o[1] === null; }).indexOf(true);
     q.tags = opts.map(function (o) { return o[1]; }); q.check = function (i) { return i === q.ans; }; q.detect = function (i) { return i === q.ans ? null : q.tags[i] || 'calc-error'; };

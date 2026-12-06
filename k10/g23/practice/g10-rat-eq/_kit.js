@@ -791,24 +791,11 @@
     // worked answer leaves the graph out so it fits the screen
     if (q.fig && q.fig.graph) q.showEq = false;
     if (q.fig && !q.explain.fig) { var gf = q.fig; q.explain.fig = { node: function () { return window.innerWidth < 700 ? document.createElement('div') : gf.node(); } }; }
-    return stack(q); }; };
-  K.boarder = function (name) { return function (q, R) { return stackBoard(B[name](q, R)); }; };
-  // display text shows fractions stacked: plain 3/4 or 2/(x + 1) become {{frac}} tokens (G23Frac.auto, g23/practice.js)
-  // in the question, the worked steps, the tips, the drawn choices and the whiteboard; choices and say stay plain text
-  function A(s) { var Fr = window.G23Frac; return Fr && Fr.auto ? Fr.auto(s) : s; }
-  function stack(q) {
-    q.text = A(q.text);
-    if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(A);
-    if (q.choicesHtml) q.choicesHtml = q.choicesHtml.map(A);
-    var tp = q.tip; if (tp) q.tip = function (t) { return A(tp(t)); };
-    return q;
-  }
-  function stackBoard(b) {
-    if (!b || !b.steps) return b;
-    b.title = A(b.title);
-    b.steps.forEach(function (s) { s.say = A(s.say); (s.ink || []).forEach(function (k) { if (k.t === 'text' && k.txt != null) k.txt = A(k.txt); }); });
-    return b;
-  }
+    // autoFrac: g23/practice.js draws plain fractions (3/4, 2/(x + 1)) stacked in the question, worked steps, tips, drawn
+    // choices and the whiteboard; q.choices and q.say stay plain text
+    q.autoFrac = true;
+    return q; }; };
+  K.boarder = function (name) { return function (q, R) { return B[name](q, R); }; };
   // audit: re-derive the answer from the question's own equation
   K.audit = function (q) {
     if (q.input === 'choice') {

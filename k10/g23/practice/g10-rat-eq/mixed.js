@@ -15,6 +15,6 @@
     for (var g = 0; g < 20; g++) { var q = K.maker(K.pick(pool(score), R))(score, R, recent); if (q && recent.indexOf(q.key) < 0) return q; }
     return K.maker('lcd')(score, R, recent);
   }
-  function board(q, R) { return K.boarder(q.skill || 'lcd')(q, R); }
+  function board(q, R) { return K.board[q.skill || 'lcd'](q, R); }
   G23Practice.register({ id: 'g10-rat-eq', make: make, board: board, audit: function (q) { return K.audit(q); } });
 })();

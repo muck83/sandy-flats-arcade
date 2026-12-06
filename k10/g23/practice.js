@@ -98,6 +98,8 @@
   // a question with autoFrac: true also has its plain slash fractions (3/4, 2/(x + 1)) drawn stacked in the question,
   // choices, miss message, worked steps, tip and whiteboard (G23Frac.auto); q.choices and q.say stay plain
   function AF(q, s) { return q && q.autoFrac && typeof s === 'string' ? FR.auto(s) : s; }
+  // the same for an HTML string (choicesHtml, eq): only the text between tags is changed
+  function AFH(q, h) { return q && q.autoFrac && typeof h === 'string' ? h.split(/(<[^>]*>)/).map(function (p, i) { return i % 2 ? p : FR.auto(p); }).join('') : h; }
   P.autoFrac = AF;
   // whole numbers of 5 digits or more get thousands separators in the miss message (43,225); 4 digits stay plain (2026)
   function grp(n) { var s = String(n); return /^\d{5,}$/.test(s) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
@@ -238,7 +240,7 @@
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       // story and comparison questions don't show the equation: choosing the operation is part of the work
-      if (cur.eq && !/story|compare/.test(cur.kind || '') && cur.showEq !== false) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return String(x).replace('?', '<span class="g23-qm">?</span>'); }).join(' ') }));
+      if (cur.eq && !/story|compare/.test(cur.kind || '') && cur.showEq !== false) right.appendChild(el('div', { 'class': 'g23-eq', html: cur.eq.map(function (x) { return AFH(cur, String(x)).replace('?', '<span class="g23-qm">?</span>'); }).join(' ') }));
       // a picture the question is about: number-line jumps to read (fig.line), or a node the skill builds (fig.node())
       if (cur.fig) { var fg = cur.fig.line ? figLine(cur.fig.line) : cur.fig.node ? cur.fig.node() : null; if (fg) { left.appendChild(fg); card.classList.add('has-fig'); } }
       // tools
@@ -253,7 +255,7 @@
       var d, picked = null, done = false, chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }), fb = el('div', { 'class': 'g23-fb', role: 'status' });
       if (cur.input === 'choice') {
         var ch = el('div', { 'class': 'g23-choices pr-choices' + (cur.choices.some(function (c) { return String(FR.plain(c)).length > 14; }) ? ' long' : ''), role: 'group', 'aria-label': 'Choices' });
-        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : AF(cur, String(c)), html: cur.choicesHtml ? AF(cur, cur.choicesHtml[i]) : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
+        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : AF(cur, String(c)), html: cur.choicesHtml ? AFH(cur, cur.choicesHtml[i]) : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
         d = { node: ch, get: function () { return picked; }, lock: function () { done = true; btns.forEach(function (b) { b.disabled = true; }); } };
         chk.disabled = true;
       } else d = G23Dial({ places: cur.places || ['t', 'o'], signed: !!cur.signed, labels: cur.dialLabels });
@@ -292,9 +294,9 @@
       var shown = function (x) { return q.show ? q.show(x) : q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + grp(-x) : grp(x); };
       // when choicesHtml draws fractions (the choices are kept as spoken text), the message shows them as drawn; otherwise plain text as before
       var fracH = function (h) { return h != null && !/<(svg|img|canvas)/i.test(h) && /\{\{frac:|g23-fr|rx-f|fr-frac/.test(h); };
-      var drawn = q.input === 'choice' && q.choicesHtml && !q.show && fracH(q.choicesHtml[v]) && fracH(q.choicesHtml[q.ans]);
-      var shownH = function (x) { return '“<span class="pr-inchoice">' + FR.html(q.choicesHtml[x]) + '</span>”'; };
-      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [drawn ? el('p', { 'class': 'g23-say pr-no', html: 'Not quite. You answered ' + shownH(v) + '. The answer is ' + shownH(q.ans) + '.' }) : el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
+      var drawn = q.input === 'choice' && q.choicesHtml && !q.show && fracH(AFH(q, q.choicesHtml[v])) && fracH(AFH(q, q.choicesHtml[q.ans]));
+      var shownH = function (x) { return '“<span class="pr-inchoice">' + FR.html(AFH(q, q.choicesHtml[x])) + '</span>”'; };
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [drawn ? el('p', { 'class': 'g23-say pr-no', html: 'Not quite. You answered ' + shownH(v) + '. The answer is ' + shownH(q.ans) + '.' }) : el('p', { 'class': 'g23-say pr-no', text: AF(q, 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.') })]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       if (q.explain.fig) left.appendChild(q.explain.fig.line ? figLine(q.explain.fig.line) : q.explain.fig.node());
@@ -302,13 +304,13 @@
       else if (q.fig) left.appendChild(q.fig.line ? figLine(q.fig.line) : q.fig.node());
       else card.classList.add('no-left');
       right.appendChild(el('h2', { text: 'Here is one way' }));
-      right.appendChild(el('ol', { 'class': 'pr-steps' }, q.explain.steps.map(function (s) { return el('li', { text: s }); })));
-      var tipText = tag ? q.tip(tag) : '';
+      right.appendChild(el('ol', { 'class': 'pr-steps' }, q.explain.steps.map(function (s) { return el('li', { text: AF(q, s) }); })));
+      var tipText = AF(q, tag ? q.tip(tag) : '');
       if (tipText) right.appendChild(el('p', { 'class': 'pr-tip', text: '💡 ' + tipText }));
       right.appendChild(el('p', { 'class': 'pr-lost', text: reviewing ? 'This skill comes back for review tomorrow. Your score is not changed.' : (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
       var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
       right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
-      speak('Not quite. The answer is ' + (q.show ? q.show(q.ans) : q.input === 'choice' ? q.choices[q.ans] : grp(q.ans)) + '. ' + (tipText || ''));
+      speak(AF(q, 'Not quite. The answer is ' + (q.show ? q.show(q.ans) : q.input === 'choice' ? q.choices[q.ans] : grp(q.ans)) + '. ') + (tipText || ''));
     }
 
     function finished() {

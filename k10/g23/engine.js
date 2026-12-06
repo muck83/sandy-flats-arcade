@@ -84,6 +84,8 @@
   // a module with autoFrac: true also has its plain slash fractions (3/4, 2/(x + 1)) drawn stacked in captions, feedback,
   // choices and notes (G23Frac.auto); without it, only {{frac}} tokens are, and plain text shows exactly as before
   function AF(s) { return MOD && MOD.autoFrac && typeof s === 'string' ? FR.auto(s) : s; }
+  // the same for an HTML string: only the text between tags is changed, never a tag or its attributes
+  function AFH(h) { return MOD && MOD.autoFrac && typeof h === 'string' ? h.split(/(<[^>]*>)/).map(function (p, i) { return i % 2 ? p : FR.auto(p); }).join('') : h; }
   G.caption = function (s) { return FR.plain(AF(caption(s))); }; // for the teacher's plain-text views: a {{frac}} token reads as 3/4
 
   /* ---------- narration ---------- */
@@ -192,7 +194,7 @@
   };
   function refNotes() {
     var ol = el('ol', { 'class': 'g23-notes' });
-    MOD.parts.forEach(function (p) { (p.screens || []).forEach(function (sc) { if (sc.note) ol.appendChild(el('li', { html: AF(sc.note.replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>')) })); }); });
+    MOD.parts.forEach(function (p) { (p.screens || []).forEach(function (sc) { if (sc.note) ol.appendChild(el('li', { html: AFH(sc.note.replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>')) })); }); });
     return ol;
   }
   // children see a few stages; the parts stay inside
@@ -357,7 +359,7 @@
     if (!f) return null;
     if (f.nodeType) return f;
     if (f.bt) { var b = G23BT(Object.assign({ still: true, ar: arOn }, f.bt)); return b.node; }
-    if (f.html) return el('div', { 'class': 'g23-fig', html: f.html });
+    if (f.html) return el('div', { 'class': 'g23-fig', html: AFH(f.html) });
     if (f.scatter) return scatter(f.scatter, f.seed || 7);
     if (f.scale) return el('div', { 'class': 'g23-fig', html: G23Fig.scale.apply(null, f.scale) });
     if (f.jug) return el('div', { 'class': 'g23-fig', style: 'text-align:center', html: G23Fig.jug.apply(null, f.jug) });
@@ -388,7 +390,7 @@
         c.body.appendChild(pb); c.body.appendChild(holder);
       }
       var row = el('div', { 'class': 'g23-choices' + (sc.big ? ' big' : '') }), btns = [];
-      sc.choices.forEach(function (ch, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', onclick: function () { pick(i); } }, [el('span', { html: AF(typeof ch === 'string' ? ch : ch.t) })]); btns.push(b); row.appendChild(b); });
+      sc.choices.forEach(function (ch, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', onclick: function () { pick(i); } }, [el('span', { html: AFH(typeof ch === 'string' ? ch : ch.t) })]); btns.push(b); row.appendChild(b); });
       c.body.appendChild(row);
       function lock() { btns.forEach(function (b) { b.disabled = true; }); }
       function pick(i) {
@@ -549,10 +551,10 @@
       function firstOpen(from) { for (var j = from; j < lis.length; j++) if (!done(lis[j])) return j; return -1; }
       Object.keys(P.notes).forEach(function (k) {
         var tpl = P.notes[k], m = tpl.match(/\[([^\]]+)\]/), li = el('li', { value: lis.length + 1 }), idx = lis.length; lis.push(li);
-        if (!m) { li.innerHTML = FR.html(AF(tpl)); ol.appendChild(li); return; }
+        if (!m) { li.innerHTML = FR.html(AFH(tpl)); ol.appendChild(li); return; }
         var opts = m[1].split('|'), right = opts[0], shuffled = opts.slice().sort(function (a, b) { return (G.key(a + k) > G.key(b + k)) ? 1 : -1; });
         var parts = tpl.split(m[0]); left++;
-        li.appendChild(el('span', { html: AF(parts[0]) })); var slot = el('span', { 'class': 'g23-blank', html: '&nbsp;' }); li.appendChild(slot); li.appendChild(el('span', { html: AF(parts[1]) }));
+        li.appendChild(el('span', { html: AFH(parts[0]) })); var slot = el('span', { 'class': 'g23-blank', html: '&nbsp;' }); li.appendChild(slot); li.appendChild(el('span', { html: AFH(parts[1]) }));
         var chips = el('span', { 'class': 'g23-chips' }, shuffled.map(function (o) {
           return el('button', { type: 'button', 'class': 'g23-chip', text: AF(o), onclick: function () {
             if (o !== right) { this.classList.add('wrong'); this.disabled = true; c.hints++; return feedback(c, MOD.fb.noteTry, 'no'); }
@@ -606,7 +608,7 @@
     card.appendChild(dl);
     var cl = E.claims.filter(function (x) { return x.status !== 'unassessed'; });
     if (cl.length) { card.appendChild(el('h3', { text: 'What I showed' })); card.appendChild(el('ul', { 'class': 'g23-claims' }, cl.map(function (x) { return el('li', { 'class': 'c-' + x.status }, [el('span', { text: { demonstrated: '✅', developing: '🌱', notyet: '🌱' }[x.status] }), ' ' + x.text]); }))); }
-    if (Object.keys(P.notes).length) { card.appendChild(el('h3', { text: '📝 My notes' })); card.appendChild(el('ol', { 'class': 'g23-notes' }, Object.keys(P.notes).map(function (k) { return el('li', { html: AF(P.notes[k].replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>')) }); }))); }
+    if (Object.keys(P.notes).length) { card.appendChild(el('h3', { text: '📝 My notes' })); card.appendChild(el('ol', { 'class': 'g23-notes' }, Object.keys(P.notes).map(function (k) { return el('li', { html: AFH(P.notes[k].replace(/\[([^|\]]+)[^\]]*\]/, '<b>$1</b>')) }); }))); }
     card.appendChild(el('div', { 'class': 'g23-nextrow' }, [el('a', { 'class': 'g23-next', href: 'g23.html', text: 'Back to my work' })]));
     stage.appendChild(card);
     say(P.timeUp ? (MOD.fb.timeUp || MOD.fb.finished) : MOD.fb.finished);
