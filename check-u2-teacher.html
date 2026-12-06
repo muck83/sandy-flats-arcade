@@ -162,7 +162,7 @@ body.hide .nmv{filter:blur(6px)}
 <div id="sheets" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Student detail"></aside>
 <script src="config.js"></script>
-<script>if (/[?&]try\b/.test(location.search)) { window.CU2_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261123h"><\/script>'); }</script>
+<script>if (/[?&]try\b/.test(location.search)) { window.CU2_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261206a"><\/script>'); }</script>
 <script src="sfa-kit.js"></script>
 <script src="review-u2.js?v=20261130b"></script>
 <script src="check-u2.js?v=20261130a"></script>
@@ -426,19 +426,20 @@ body.hide .nmv{filter:blur(6px)}
   /* ---------- open / closed: students start only while their teacher has the Check open ----------
      Opening it saves the session with it: which Check (chosen above), the length and the topics. Students press Start;
      there are no start codes. Each teacher has their own switch, so both can run a Check at the same time. */
-  function sessText(x) { return label(x.check) + ' · ' + (CU.LENS[x.len] || 35) + ' min · ' + (x.top & 1 ? 'inequalities in' : 'inequalities left out'); }
+  function sessText(x) { return (x.unit === 3 ? 'the Unit 3 Check (check-u3.html), not this one · ' : '') + label(x.check) + ' · ' + (CU.LENS[x.len] || 35) + ' min' + (x.unit === 3 ? '' : ' · ' + (x.top & 1 ? 'inequalities in' : 'inequalities left out')); }
   function codePanel() {
     var g = DEMO ? { open: false } : S.gate || {};
     if (g.session && g.session.code === 'OLDCK') g = Object.assign({}, g, { open: false, session: null });   // opened before sessions: no settings, so it counts as closed
     var msg = el('span', { 'class': 'muted', role: 'status' }), old = /unknown op/.test(g.err || '') || (g.open && !g.session);
     function set(on, co) {
       msg.textContent = ' Saving…';
-      api('checkGate', on ? { open: true, check: S.chk, len: S.len, top: S.top } : { open: false, co: !!co }).then(function (j) { S.gate = j; render(); if (S.raw) load(false); }, function (e) { msg.textContent = ' ' + e.message; });
+      api('checkGate', on ? { open: true, check: S.chk, len: S.len, top: S.top, unit: 2 } : { open: false, co: !!co }).then(function (j) { S.gate = j; render(); if (S.raw) load(false); }, function (e) { msg.textContent = ' ' + e.message; });
     }
     var box = el('section', { 'class': 'panel noprint' }, [el('h2', { text: 'Run the check' }), el('ol', { 'class': 'sub', style: 'margin:0 0 10px;padding-left:20px' }, [
       el('li', {}, ['Students need scrap paper and a pencil. They open ', el('a', { href: STU, target: '_blank', rel: 'noopener', style: 'color:var(--marquee);font-weight:700', text: STU.replace(/^https?:\/\//, '') }), ' and sign in with their own code. ', el('button', { type: 'button', 'class': 'btn small', text: 'Copy student link', onclick: function () { copyTxt(STU, 'Student link'); } }),
         ' Practice any time (no switch needed): ', el('a', { href: PRAC, target: '_blank', rel: 'noopener', style: 'color:var(--marquee);font-weight:700', text: PRAC.replace(/^https?:\/\//, '') }), ' ', el('button', { type: 'button', 'class': 'btn small', text: 'Copy practice link', onclick: function () { copyTxt(PRAC, 'Practice link'); } })]),
       el('li', { text: 'Choose the Check above, the test length and the topics below, then press Open the Check. Students see a Start button (a page that is already open shows it within 20 seconds). Each student\'s clock starts when they press Start.' }),
+      el('li', { text: 'The switch is shared with the Unit 3 Check (check-u3-teacher.html): opening one closes the other if it is open.' }),
       el('li', { text: 'Latecomers can start any time while it is open. Close it when everyone has started: students already working keep going. It closes itself after 12 hours, so one opening can cover a whole school day.' }),
       el('li', { text: 'A student ran out of time? Click their name and press "Give 10 more minutes": their page carries on by itself. Extra time for a student is set there too, before they start.' }),
       el('li', { text: 'Up to three questions per student (one in a 20-minute Check) ask them to work it out on paper first. Nothing is handed in: the worked-out questions list below has each student\'s problem and its full solution.' })])]);
@@ -446,7 +447,7 @@ body.hide .nmv{filter:blur(6px)}
     var seg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Test length' }, CU.LEN_ORDER.map(function (i) { return el('button', { type: 'button', 'aria-pressed': S.len === i ? 'true' : 'false', text: CU.LENS[i] + ' min', onclick: function () { S.len = i; setPref('len', i); render(); } }); }));
     var ti = el('input', { type: 'checkbox', id: 'ckTop' }); ti.checked = !!(S.top & 1);
     ti.onchange = function () { S.top = ti.checked ? 1 : 0; setPref('top', S.top); render(); };
-    var btns0 = null, cur = g.session, differs = cur && (cur.check !== S.chk || cur.len !== S.len || cur.top !== S.top);
+    var btns0 = null, cur = g.session, differs = cur && (cur.unit === 3 || cur.check !== S.chk || cur.len !== S.len || cur.top !== S.top);   // a Unit 3 session counts as different
     box.appendChild(el('div', { 'class': 'codebox', style: 'flex-wrap:wrap;gap:12px 22px' }, [
       el('div', {}, [el('div', { 'class': 'muted', style: 'font-size:13px;margin-bottom:4px', text: 'Check' }), el('b', { text: S.chk === CU.PRACTICE ? 'Choose Check 1 to 10 above' : label(S.chk) + ' (choose above)' })]),
       el('div', {}, [el('div', { 'class': 'muted', style: 'font-size:13px;margin-bottom:4px', text: 'Test length' }), seg]),

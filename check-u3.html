@@ -6,23 +6,27 @@
 <link rel="stylesheet" href="sfa-kit.css?v=20261118">
 <link rel="stylesheet" href="review-u2.css?v=20261130a">
 <link rel="stylesheet" href="review-u3.css?v=20261202a">
-<link rel="stylesheet" href="check-u3.css?v=20261202a">
+<link rel="stylesheet" href="check-u2.css?v=20261130a">
+<link rel="stylesheet" href="check-u3o.css?v=20261206a">
 </head><body>
-<div class="wrap ck3">
+<div class="wrap ck ck3o">
   <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Unit 3 Check</h1><div class="chips" id="ckChips"></div></header>
   <div id="sfaAccount"></div>
   <main id="ck"><p class="muted">Loading…</p></main>
   <!-- the Unit 3 Review's script is loaded only for its skills, problem generators and answer boxes -->
   <div id="app" hidden aria-hidden="true"></div>
 </div>
-<!-- check-u3.html?demo: a teacher tries the Check; nothing is saved -->
-<script>window.SFA_R3_LIB = 1;</script>
 <script src="config.js"></script>
+<!-- check-u3.html?try runs against a pretend class kept in this browser (codes AAAAAA, BBBBBB, CCCCCC), for trying the check without the Sheet -->
+<!-- check-u3.html?demo: a teacher tries the check as a pretend student: practice backend, choose 5, 10 or 35 minutes -->
+<!-- check-u3.html?practice: the practice check link (students start it themselves, any time) -->
+<script>window.SFA_R3_LIB = 1;
+if (/[?&]demo\b/.test(location.search)) window.CU3_DEMO = 1;
+if (/[?&](try|demo)\b/.test(location.search)) { window.CU3_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261206a"><\/script>'); }</script>
 <script src="sfa-kit.js"></script>
 <script src="sfa-sync.js?v=20261130b"></script>
 <script src="sfa-account.js"></script>
-<script src="review-u3.js?v=20261202a"></script>
-<script src="check-u3.js?v=20261202a"></script>
-<script src="check-u3-app.js?v=20261202a"></script>
-<script src="sfa-nav.js"></script>
+<script src="review-u3.js?v=20261206a"></script>
+<script src="check-u3.js?v=20261206a"></script>
+<script src="check-u3-app.js?v=20261206a"></script>
 </body></html>
