@@ -52,7 +52,7 @@ select.xt.saved{border-color:var(--green)}
 <div id="cards" aria-hidden="true"></div>
 <script src="config.js"></script>
 <script>if (/[?&]demo\b/.test(location.search)) { window.CU2_COTRY_DEMO = 1; try { sessionStorage.setItem('sfa.cokey', 'co'); } catch (e) { } }
-if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261123h"><\/script>'); }</script>
+if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261206a"><\/script>'); }</script>
 <script src="sfa-kit.js"></script>
 <script>
 (function () {
@@ -215,8 +215,9 @@ if (/[?&](try|demo)\b/.test(location.search)) { window.CU2_TRY = 1; document.wri
         el('li', { text: 'The test takes the length you chose (20, 35 or 45 minutes). The dashboard updates every 30 seconds while they work. Each Check (1 to 10) keeps its own results, and practice checks show under Practice, so a later Check never replaces an earlier one.' }),
         el('li', { text: 'Nothing is handed in. The dashboard shows each student\'s worked-out questions with full solutions, for talking through their thinking.' })
       ]),
-      el('div', { 'class': 'bar' }, [el('a', { 'class': 'btn primary big', href: 'check-u2-teacher.html?co' + (TRY ? '&try' : ''), text: '🎯 Open the Unit 2 Check dashboard' })]),
-      el('p', { 'class': 'muted', style: 'font-size:13px', text: 'The dashboard opens with the same key. It shows only your classes.' })
+      el('div', { 'class': 'bar' }, [el('a', { 'class': 'btn primary big', href: 'check-u2-teacher.html?co' + (TRY ? '&try' : ''), text: '🎯 Open the Unit 2 Check dashboard' }),
+        el('a', { 'class': 'btn big', href: 'check-u3-teacher.html?co' + (TRY ? '&try' : ''), text: '🎯 Open the Unit 3 Check dashboard' })]),
+      el('p', { 'class': 'muted', style: 'font-size:13px', text: 'The dashboards open with the same key and show only your classes. The Unit 3 Check works the same way: students open ' + SITE.replace(/^https?:\/\//, '') + 'check-u3.html' + Q + ' instead. Your one switch opens either the Unit 2 or the Unit 3 Check, not both at once.' })
     ]));
 
     // 4. the Learning Pathway (Units 3 and 4): share it, then see who has done what

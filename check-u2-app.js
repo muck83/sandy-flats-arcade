@@ -292,7 +292,7 @@
   var GATE = { open: DEMO, known: DEMO, at: 0, session: null, more: 0 };
   function gateCheck() {
     if (DEMO) return Promise.resolve(true);
-    return S.call('checkState', {}).then(function (j) { GATE.open = !!j.open && !!j.session && j.session.code !== 'OLDCK';   /* OLDCK: a switch opened before sessions, with no settings: closed until reopened */ GATE.session = j.session || null; GATE.more = j.more || 0; GATE.known = true; GATE.at = Date.now(); return GATE.open; },
+    return S.call('checkState', {}).then(function (j) { GATE.open = !!j.open && !!j.session && j.session.code !== 'OLDCK' && (j.session.unit || 2) === 2;   /* a Unit 3 Check open (check-u3.html) does not open this one */   /* OLDCK: a switch opened before sessions, with no settings: closed until reopened */ GATE.session = j.session || null; GATE.more = j.more || 0; GATE.known = true; GATE.at = Date.now(); return GATE.open; },
       function (e) { if (e.server) { GATE.open = false; GATE.known = true; } return GATE.open; });   // offline: keep the last answer
   }
   function sessionR() { var s = GATE.session; return s ? { ok: true, code: s.code, len: CU.LENS[s.len] || 35, lenIdx: s.len, top: s.top, check: s.check } : null; }
