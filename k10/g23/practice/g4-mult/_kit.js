@@ -211,8 +211,7 @@
       q.text = level === 1 ? fmt(a) + ' is about ' + fmt(ra) + ' and ' + fmt(b) + ' is about ' + fmt(rb) + '. Which is the best estimate for ' + X(a, b) + '?' : 'Round each number. Which is the best estimate for ' + X(a, b) + '?'; q.say = say(q.text);
       choiceQ(q, [{ t: fmt(e), ok: true }, { t: fmt(e / 10), tag: 'no-estimate' }, { t: fmt(e * 10), tag: 'no-estimate' }], R);
     } else {
-      var claimed = p.right ? a * b : p.wrongBig ? a * b * 10 : (wrongs(a, b)[Object.keys(wrongs(a, b))[0]] ? +Object.keys(wrongs(a, b)).filter(function (v) { return Math.abs(v - a * b) > a * b / 2; })[0] || a * b * 10 : a * b * 10);
-      if (!(claimed > 0)) claimed = a * b * 10;
+      var claimed = p.right ? a * b : p.wrongBig ? a * b * 10 : Math.round(a * b / 10);
       q.claimed = claimed; q.kind = level === 4 ? 'estimate-story' : 'estimate'; q.eq = [X(a, b), '=', fmt(claimed), '?'];
       q.text = (level === 4 ? 'Maya counts ' + fmt(a) + ' boxes of ' + b + ' pencils and says that is ' + fmt(claimed) + ' pencils.' : 'Faisal says ' + X(a, b) + ' = ' + fmt(claimed) + '.') + ' Is that reasonable?'; q.say = say(q.text);
       var ok = claimed === a * b;
@@ -233,12 +232,12 @@
       var w = chosen[0], tag = wm[w], reasons = { 'missing-cross': 'Left out two partial products', 'place-value': 'Lost the place value of a part', 'trade-error': 'Forgot a trade', 'one-part': 'Multiplied only one part', 'added-parts': 'Added parts instead of multiplying', 'digits': 'Wrote digit products side by side' };
       q.text = pickOne(NAMES, R) + ' says ' + X(a, b) + ' = ' + fmt(w) + '. What went wrong?'; q.say = say(q.text); q.eq = [X(a, b), '=', fmt(w), '?']; q.wrong = w; q.why = tag;
       var others = prefer.filter(function (t) { return t !== tag; }).slice(0, 2);
-      choiceQ(q, [{ t: reasons[tag], ok: true }].concat(others.map(function (t) { return { t: reasons[t], tag: tag }; })), R);
+      choiceQ(q, [{ t: reasons[tag], ok: true }].concat(others.map(function (t) { return { t: reasons[t], tag: 'slip' }; })), R);
       q.explain = { steps: ['The right product is ' + fmt(T) + ': ' + cellsOf(a, b).map(function (c) { return fmt(c.p); }).join(' + ') + '.', reasons[tag] + ': that gives ' + fmt(w) + '.'], fig: html(PV({ a: a, b: b, full: true, strip: true })) };
       return q;
     }
     var nm = shuffle(NAMES, R).slice(0, 3), list = [{ t: nm[0] + ': ' + fmt(T), ok: true }].concat(chosen.map(function (v, i) { return { t: nm[i + 1] + ': ' + fmt(v), tag: wm[v] }; }));
-    if (list.length < 3) list.push({ t: nm[2] + ': ' + fmt(T + 10), tag: 'slip' });
+    if (list.length < 3) list.push({ t: nm[2] + ': ' + fmt(chosen.indexOf(T + 10) < 0 ? T + 10 : T + 20), tag: 'slip' });
     q.text = 'Three students worked out ' + X(a, b) + '. Who is right?'; q.say = say(q.text); q.eq = [X(a, b), '=', '?'];
     choiceQ(q, list, R);
     if (level === 1) q.fig = html(PV({ a: a, b: b, full: true, cells: 'facts', total: 'hide' }));

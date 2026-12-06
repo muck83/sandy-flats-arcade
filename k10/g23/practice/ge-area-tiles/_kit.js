@@ -414,7 +414,7 @@
       return q;
     }
     // pictures: one mat of big squares (2 by 2 small units each), one of small squares; the count often misleads
-    var trap = R() < 0.75, bw, bh, sw, sh, nBig, nSmall, aBig, aSmall, g = 0;
+    var trap = R() < 0.5, bw, bh, sw, sh, nBig, nSmall, aBig, aSmall, g = 0;
     var maxB = lv === 1 ? 4 : 6;
     do {
       bw = 2 * ri(1, maxB / 2, R); bh = 2 * ri(1, 2, R); sw = ri(2, lv === 1 ? 4 : 6, R); sh = ri(1, 4, R);
