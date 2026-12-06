@@ -42,6 +42,8 @@
       .replace(/(^|\s)\?(?=\s|$|[.,])/g, '$1what number').replace(/\s=\s/g, ' equals ');
   }
   P.sayable = sayable;
+  // whole numbers of 5 digits or more get thousands separators in the miss message (43,225); 4 digits stay plain (2026)
+  function grp(n) { var s = String(n); return /^\d{5,}$/.test(s) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
   function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(sayable(t)); u.rate = 0.92; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) { } }
 
   P.run = function (app) {
@@ -229,7 +231,7 @@
     function explain(v, tag, before) {
       var q = cur; drawnAt = Date.now(); card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
       // q.show(x), if a skill gives one, formats its own answers (e.g. a decimal entered on the dial as 45 shows as 0.45)
-      var shown = function (x) { return q.show ? q.show(x) : q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + (-x) : String(x); };
+      var shown = function (x) { return q.show ? q.show(x) : q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + grp(-x) : grp(x); };
       card.appendChild(el('div', { 'class': 'g23-sayrow' }, [el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
@@ -244,7 +246,7 @@
       right.appendChild(el('p', { 'class': 'pr-lost', text: reviewing ? 'This skill comes back for review tomorrow. Your score is not changed.' : (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
       var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
       right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
-      speak('Not quite. The answer is ' + (q.show ? q.show(q.ans) : q.input === 'choice' ? q.choices[q.ans] : q.ans) + '. ' + (tipText || ''));
+      speak('Not quite. The answer is ' + (q.show ? q.show(q.ans) : q.input === 'choice' ? q.choices[q.ans] : grp(q.ans)) + '. ' + (tipText || ''));
     }
 
     function finished() {

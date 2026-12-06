@@ -448,6 +448,64 @@ Draw the box as cubes: first the bottom layer as a grid (rows × columns, with t
 
 ---
 
+## Grade 5: Multiplying fractions (5.NF.4-6)
+
+Scope: a whole number times a fraction (3 × 2/5), a fraction of a whole number (2/3 of 12, 2/5 of 3), a fraction times a fraction (2/3 × 3/4) with an area model, multiplication as scaling (5.NF.5) and word problems (5.NF.6). Mixed-number factors (2 1/2 × 3) are touched only in stories, and division with unit fractions (5.NF.7) comes next. Students already know equal groups and arrays (Grade 3), the area model for whole numbers (Grade 3 and 4.NBT.5), equivalent fractions (4.NF.1) and whole × unit fraction (4.NF.4: 3 × 1/4 = 3/4).
+
+**1. Key ideas**
+- n × a/b means n groups of a/b. The unit stays the same (fifths stay fifths), only the count of units changes: 3 × 2/5 = 6 fifths = 6/5. This is the Grade 4 idea extended (4.NF.4).
+- a/b × q means a parts of a partition of q into b equal parts: 2/3 of 12 is 12 cut into 3 equal parts, 2 of them taken (8). "Of" means times. Because multiplication is commutative, 3 × 2/5 = 2/5 of 3: three groups of 2/5 and 2/5 of three wholes are the same amount (Progressions NF 3-5, 5.NF.4a).
+- a/b × c/d = ac/bd. In an area model, folding a unit square into b columns and then into d rows cuts every column into d pieces, so the square has b × d equal small parts: that is why the denominators multiply. The overlap of a columns and c rows is a × c of those parts: that is why the numerators multiply. Nothing is renamed, and nothing crosses.
+- Scaling (5.NF.5): multiplying by a fraction less than 1 gives a product smaller than the other factor, by 1 gives the same, and by more than 1 gives a bigger product. Students should be able to say "3/4 × 12 is less than 12" before computing, by comparing the factor with 1.
+
+**2. Representations and order**
+1. **Equal groups on a number line** (whole × fraction): 3 copies of a 2/5 piece laid end to end, ticks in fifths underneath; the equation reads 2/5 + 2/5 + 2/5 = 3 × 2/5 = 6/5. This links straight back to repeated addition and to Grade 4.
+2. **Bar (tape) model** (fraction of a whole number): a bar labelled with the whole number is cut into b equal parts; each part is labelled with its size (12 ÷ 3 = 4, or 3/5 when the whole does not share evenly) and a parts are shaded. The bar model is the Singapore "model method" representation (Ng & Lee, 2009) and handles the case where the whole is not a multiple of b, which counters (sets of objects) cannot.
+3. **Area model by paper folding** (fraction × fraction): fold a unit square up and down into b equal columns and shade a; fold across into d rows and shade c; the double-shaded overlap is the product. Concrete paper folding first, then the virtual square, then a quick sketch. Izsák (2008) and the Progressions both use this model; it shows the product of the denominators as the number of small parts.
+4. **Scaling picture**: two bars, the whole number and the product, on one scale, with the factor compared with 1 on its own number line.
+5. **Symbols**: a/b × c/d = ac/bd, and n × a/b = na/b.
+
+**Interactions that matter:** steppers that fold the square into equal columns or rows only (no unequal parts) and shade from one edge, with the equation a/b × c/d = ac/bd rewritten live as each fold and shade changes; tapping a column or row to shade up to it; adding one more group of the fraction at a time and watching the sum grow; cutting a bar of n wholes into equal parts, where each part's size is shown; a factor stepper that slides a/b past 1 while the product bar grows or shrinks against the whole. **Avoid:** using the same area model for adding fractions (Vig, Murray & Star, 2014 give this as a breaking point: in addition the two fractions sit side by side in one whole; in multiplication one fraction is taken of the other); circles for multiplication (folding a circle both ways does not give equal parts); a model where the two folds are drawn on different-sized squares.
+
+**3. Misconception tags**
+- `mult-makes-bigger`: "multiplication always makes bigger", so 3/4 × 12 is more than 12, or 2/3 of 12 = 18. This belief comes from whole-number multiplication and is very persistent; Fischbein et al. (1985) called it an implicit "repeated addition" model, and it is still common in middle school and among adults (Graeber & Tirosh, 1990; Siegler & Lortie-Forgues, 2015).
+- `whole-times-both`: multiplies the whole number by both the numerator and the denominator, 3 × 2/5 = 6/15 (which is just 2/5 renamed). The student treats 3 as 3/3 or applies the equivalent-fraction rule.
+- `whole-times-denominator`: multiplies the denominator only, 3 × 2/5 = 2/15 (the pieces get smaller instead of more numerous).
+- `cross-multiply`: 2/3 × 4/5 = (2 × 5)/(3 × 4) = 10/12, a procedure borrowed from comparing fractions or from proportions (Lortie-Forgues, Tian & Siegler, 2015 describe interference between the fraction procedures).
+- `common-denominator-first`: renames to a common denominator before multiplying and keeps it, 2/3 × 3/4 = 8/12 × 9/12 = 72/12, carrying the addition procedure over (Siegler & Lortie-Forgues, 2015).
+- `of-as-add`: reads "of" as "and" or "plus": 2/3 of 6 = 6 2/3, or 2/3 of 3/4 = 2/3 + 3/4.
+
+**4. Practice sequence**
+1. A whole number times a fraction as groups (3 × 2/5 = ?/5), with products above 1 written as mixed numbers.
+2. A fraction of a whole number with a bar model (2/3 of 12), then wholes that do not share evenly (2/5 of 3 = 6/5).
+3. Read an area model: how many small parts in all (the product of the denominators), how many in the overlap.
+4. A fraction times a fraction with symbols (multiply the numerators, multiply the denominators).
+5. Scaling: is the product less than, equal to or more than the factor? Compare without computing.
+6. Find the mistake: incorrect worked examples with each misconception.
+7. Word problems (5.NF.6), including choosing between multiplying and adding.
+8. Mixed review interleaved with Grade 5 addition of fractions, so students must choose the operation.
+
+Levels in each skill: L1 model shown and linked; L2 model on request (after a miss); L3 symbols only; L4 justify (choose a reason) or a context; L5 interleaved.
+
+**5. Whiteboard guidance**
+Draw the model and write the symbols beside it, step by step: for area, the square, the first fold and shade (write a/b), the second fold and shade (write c/d), then "b × d small parts" and "a × c in the overlap", then the equation. For groups, lay the pieces end to end and count the units; for "of", cut the bar and label one part first. Each scaling example compares the factor with 1 before any computing. Include one incorrect example per skill (Booth et al., 2013): Sam's 3 × 2/5 = 6/15 placed next to the groups picture (6/15 is the same amount as 2/5, so it cannot be three groups of 2/5), or 2/3 × 4/5 = 10/12, which is bigger than 2/3. Fade: first the model is drawn, then the student says how many parts before the next step, then symbols only.
+
+**6. Citations**
+- Common Core Standards Writing Team. *Progressions: Number and Operations - Fractions, 3-5* (5.NF.4-6). https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for K-8* (Rec 3: help students understand why procedures for computations with fractions make sense). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Fischbein, E., Deri, M., Nello, M. S. & Marino, M. S. (1985). The role of implicit models in solving verbal problems in multiplication and division. *Journal for Research in Mathematics Education*, 16(1), 3-17.
+- Graeber, A. O. & Tirosh, D. (1990). Insights fourth and fifth graders bring to multiplication and division with decimals. *Educational Studies in Mathematics*, 21(6), 565-588.
+- Siegler, R. S. & Lortie-Forgues, H. (2015). Conceptual knowledge of fraction arithmetic. *Journal of Educational Psychology*, 107(3), 909-918.
+- Lortie-Forgues, H., Tian, J. & Siegler, R. S. (2015). Why is learning fraction and decimal arithmetic so difficult? *Developmental Review*, 38, 201-221.
+- Izsák, A. (2008). Mathematical knowledge for teaching fraction multiplication. *Cognition and Instruction*, 26(1), 95-143.
+- Ng, S. F. & Lee, K. (2009). The model method: Singapore children's tool for representing and solving algebraic word problems. *Journal for Research in Mathematics Education*, 40(3), 282-313.
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 addition).
+- Booth et al. (2013), on incorrect examples (see Grade 9).
+
+**Confirmation notes.** This section was written without opening the sources in this session, so the citations are from general knowledge of the fraction-arithmetic literature; titles, volumes and pages should be checked before they are quoted. The tags `whole-times-both`, `whole-times-denominator` and `of-as-add` rest on the Progressions document and common classroom error lists rather than on one dedicated study.
+
+---
+
 ## Grade 6: Ratios and rates (6.RP.1-3)
 
 **1. Key ideas**
