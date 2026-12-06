@@ -66,7 +66,7 @@
       ask: function (c) { return 'A class from Jeddah went snorkelling. How many ' + lc(c) + ' did they see?'; },
       more: function (a, b, f) { return 'A class from Jeddah went snorkelling. How many ' + (f ? 'fewer' : 'more') + ' ' + lc(a) + ' than ' + lc(b) + ' did they see?'; },
       tot: function (l) { return 'A class from Jeddah went snorkelling. How many ' + join(l.map(lc)) + ' did they see altogether?'; } },
-    seoul: { t: 'Rainy days in Seoul', c: ['Jun', 'Jul', 'Aug', 'Sep'], icon: 'star', unit: 'rainy days', gold: 1, bar: 1,
+    seoul: { t: 'Rainy days in Seoul', c: ['Jun', 'Jul', 'Aug', 'Sep'], icon: 'star', unit: 'rainy days', gold: 1, bar: 1, lo: 2, hi: 30,
       ask: function (c) { return 'How many rainy days did Seoul have in ' + MON[c] + '?'; },
       more: function (a, b, f) { return 'How many ' + (f ? 'fewer' : 'more') + ' rainy days were there in ' + MON[a] + ' than in ' + MON[b] + '?'; },
       tot: function (l) { return 'How many rainy days did Seoul have in ' + join(l.map(function (c) { return MON[c]; })) + ' altogether?'; } },
@@ -105,9 +105,9 @@
       cats.forEach(function (c) {
         var v = 0; for (var t = 0; t < 60; t++) {
           var p = ri(2, maxL, R) - (scale % 2 === 0 && o.half !== 'no' && R() < 0.5 ? 0.5 : 0); v = r6(p * scale);
-          if (!used[v] && (!ctx.temp || (v >= ctx.lo && v <= ctx.hi))) break;
+          if (!used[v] && (!ctx.hi || (v >= ctx.lo && v <= ctx.hi))) break;
         }
-        if (used[v] || (ctx.temp && (v < ctx.lo || v > ctx.hi))) ok = false; used[v] = 1; given[c] = v;
+        if (used[v] || (ctx.hi && (v < ctx.lo || v > ctx.hi))) ok = false; used[v] = 1; given[c] = v;
       });
       if (!ok) continue;
       var top = scale * (Math.ceil(Math.max.apply(null, cats.map(function (c) { return given[c]; })) / scale) + 1);
@@ -347,7 +347,7 @@
     var bar = R() < 0.5, ctx = C[pick(lv === 4 ? (bar ? BAR_GOLD : PIC_GOLD) : (bar ? BAR : PIC), R)], c = pick(ctx.c, R), q = { fam: 'make', lv: lv, claim: 'make', bar: bar };
     var u = bar ? (ctx.temp ? pick([5, 10], R) : pick(lv === 1 ? [2] : lv === 2 ? [2, 5] : lv === 3 ? [2, 5, 10] : [4, 10], R)) : pick(lv === 1 ? [2] : lv === 2 ? [2, 4] : lv === 3 ? [4, 5, 10] : [4, 10], R);
     var p, n, wantHalf = u % 2 === 0 && R() < (lv === 1 ? 0.5 : 0.7);
-    for (var g = 0; g < 50; g++) { p = ri(2, bar ? 7 : 6, R) - (wantHalf ? 0.5 : 0); n = r6(p * u); if (!ctx.temp || (n >= ctx.lo && n <= ctx.hi)) break; }
+    for (var g = 0; g < 50; g++) { p = ri(2, bar ? 7 : 6, R) - (wantHalf ? 0.5 : 0); n = r6(p * u); if (!ctx.hi || (n >= ctx.lo && n <= ctx.hi)) break; }
     q.u = u; q.n = n; q.c = c; q.ctx = ctx; q.key = 'mk-' + (bar ? 'b' : 'p') + u + '-' + n + '-' + c + '-' + lv;
     var label = ctx.temp ? DAY[c] + ' was ' + n + ' °C' : (DAY[c] || MON[c] || c) + ': ' + n + ' ' + (ctx.unit === '°C' ? '' : ctx.unit);
     var opts, steps, det;
@@ -607,9 +607,9 @@
   /* ================= SCALE: choose a key or scale that fits the data (choice) ================= */
   // a scale fits when the biggest number needs about 4 to 12 lines or pictures; too small needs more than 20; too big less than 2
   var SC_SETS = [
-    { opts: [1, 5, 100], lo: 20, hi: 55, step: 5 },
+    { opts: [1, 5, 100], lo: 30, hi: 55, step: 5 },
     { opts: [1, 10, 100], lo: 60, hi: 120, step: 10 },
-    { opts: [1, 2, 50], lo: 12, hi: 20, step: 1 },
+    { opts: [1, 2, 50], lo: 16, hi: 20, step: 1 },
     { opts: [2, 10, 100], lo: 50, hi: 99, step: 5 },
     { opts: [1, 100, 1000], lo: 300, hi: 900, step: 50 }
   ];
@@ -624,11 +624,13 @@
     var set = lv === 1 ? pick(SC_SETS.slice(0, 3), R) : lv === 4 ? pick(SC_SETS.slice(1), R) : pick(SC_SETS.slice(0, 4), R), ctx = pick(lv === 4 ? SC_CTX.slice(1) : SC_CTX, R);
     if (set.lo >= 300) ctx = pick([SC_CTX[1], SC_CTX[3]], R);
     var vals = [], best = set.opts[1];
-    for (var g = 0; g < 100; g++) {
-      vals = [0, 1, 2].map(function () { return ri(Math.ceil(set.lo / 2 / set.step), Math.floor(set.hi / set.step), R) * set.step; });
-      var mx = Math.max.apply(null, vals);
-      if (mx >= set.lo && new Set(vals).size === 3 && vals.every(function (x) { return x > 0 && x % (best % 2 === 0 ? best / 2 : best) === 0; })) break;
+    var unit = best % 2 === 0 ? best / 2 : best, st = Math.max(set.step, unit);
+    for (var g = 0; g < 200; g++) {
+      var top0 = ri(Math.ceil(set.lo / st), Math.floor(set.hi / st), R) * st;
+      vals = [top0, ri(Math.ceil(set.lo / 2 / st), top0 / st - 1, R) * st, ri(Math.ceil(set.lo / 2 / st), top0 / st - 1, R) * st];
+      if (new Set(vals).size === 3) break;
     }
+    vals = shuffle(vals, R);
     var mxv = Math.max.apply(null, vals), picture = R() < 0.4 && best <= 10, q = { fam: 'scale', lv: lv, claim: 'scale', kind: picture ? 'scale-key' : 'scale-bar', vals: vals, set: set, ctx: ctx };
     q.key = 'sc-' + vals.join('.') + '-' + (picture ? 'k' : 'b') + lv;
     var nm = pick(NAMES, R), lab = function (s) { return picture ? 'Each picture = ' + s : 'Count by ' + s; };

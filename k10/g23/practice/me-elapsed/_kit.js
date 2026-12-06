@@ -452,9 +452,10 @@
     var det = choiceQ(q, rows.map(function (r, i) { return { t: r[0], ok: i === best, tag: i === byNum ? 'base-ten-time' : 'slip' }; }), R, true);
     var table = function (strips, totals) { return function () { return '<div class="el-rows">' + rows.map(function (r) { return '<div class="el-row">' + r[3] + ' ' + r[0] + ': ' + TT(r[1]) + ' to ' + TT(r[2]) + (strips ? '<small>' + stripT(r[1], r[2]) + (totals ? ' = ' + dur(r[2] - r[1]) : '') + '</small>' : '') + '</div>'; }).join('') + '</div>'; }; };
     q.fig = lv === 1 ? html(table(true)) : lv === 2 ? reveal(table(false), function () { return capH('The jumps:') + rows.map(function (r) { return '<div style="font-weight:700;font-size:14px;color:#6B4608">' + r[0] + ': ' + stripT(r[1], r[2]) + '</div>'; }).join(''); }, 'Show me the jumps') : html(table(false));
-    q.explain = { steps: ['Find each one with jumps, not by taking away the numbers.', rows.map(function (r) { return r[0] + ' ' + (r[2] - r[1]) + ' min'; }).join(', ') + '.', rows[best][0] + ' is the ' + most + '.'], fig: html(table(true, true)) };
+    var sums = function () { return '<div class="el-rows">' + rows.map(function (r) { return '<div class="el-row" style="padding:1px 8px">' + r[3] + ' ' + r[0] + ': ' + TT(r[1]) + ' to ' + TT(r[2]) + ' = <b style="color:#2E7D4F">' + (r[2] - r[1]) + ' min</b></div>'; }).join('') + '</div>'; };
+    q.explain = { steps: ['Use jumps to the o\'clock for each row.', rows[best][0] + ' is ' + (rows[best][2] - rows[best][1]) + ' minutes, the ' + most + '.'], fig: html(sums) };
     return finish(q, det, {
-      'base-ten-time': 'Taking away the times like ordinary numbers makes the ones that cross an o\'clock look 40 minutes too long. Jump to the o\'clock instead.',
+      'base-ten-time': 'Taking away the times like numbers adds 40 minutes when you cross an o\'clock. Jump instead.',
       slip: 'Work out each one with jumps, then compare the minutes.'
     });
   }

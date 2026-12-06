@@ -375,7 +375,7 @@
       var D = q.D;
       if (q.kind === 'howmany') { if (q.ans !== count(D.data, q.at)) return 'howmany answer'; }
       else { var o = q.opts[q.ans], tl = tallest(D.data); if (count(D.data, o.v) !== tl || distinct(D.data).filter(function (v) { return count(D.data, v) === tl; }).length !== 1) return 'most answer'; if (q.lv < 3) return 'most is level 3 up'; }
-      if ((q.lv < 4) !== (D.kind === 'w')) return 'data kind for the level';
+      if (q.lv < 4 && D.kind !== 'w') return 'data kind for the level';
       return levelAudit(q, true, true);
     }
   };
@@ -533,10 +533,10 @@
       function line(L, y, cls) { var out = [{ t: 'line', x1: 60, y1: y, x2: 540, y2: y, cls: 'axis' }], g = 460 / (L.length - 1); L.forEach(function (v, i) { var x = r1(70 + i * g); out.push({ t: 'line', x1: x, y1: y - 10, x2: x, y2: y + 10, cls: 'axis' }, T(x, y + 32, v, cls || 'tick')); }); return out; }
       function jumps(L, y) { var out = [], g = 460 / (L.length - 1); for (var i = 1; i < L.length; i++) { var a = 70 + (i - 1) * g, b = 70 + i * g, d = L[i] - L[i - 1]; out.push({ t: 'path', d: 'M' + r1(a + 4) + ' ' + (y - 6) + ' Q' + r1((a + b) / 2) + ' ' + (y - 40) + ' ' + r1(b - 4) + ' ' + (y - 6), cls: 'hop' + (d !== 1 ? ' back' : '') }, T((a + b) / 2, y - 34, '+' + d, d !== 1 ? 'small red' : 'small')); } return out; }
       return { title: 'Equal steps', steps: [
-        { say: nm + ' drew a line plot with the numbers ' + labs.join(', ') + ', the same space apart.', ink: [head(nm + '’s line')].concat(line(labs, 110)) },
-        { say: 'Check each jump. Most jumps are plus 1, but one jump is plus 2. The steps are not equal.', ink: jumps(labs, 110).concat(cross(r1(70 + 2.5 * 115), 150)) },
-        { say: 'A line plot is a number line, like a ruler. Every number gets its own place, even ' + (lo + 3) + ' with no X.', ink: line(full, 240).concat(jumps(full, 240)) },
-        { say: 'Now every jump is plus 1. ' + (lo + 3) + ' needs its own place.', ink: answerInk((lo + 3) + ' needs a place', 330) }
+        { say: nm + ' drew a line plot with the numbers ' + labs.join(', ') + ', the same space apart.', ink: [head(nm + '’s line')].concat(line(labs, 100)) },
+        { say: 'Check each jump. Most jumps are plus 1, but one jump is plus 2. The steps are not equal.', ink: jumps(labs, 100).concat(cross(r1(70 + 2.5 * 115), 150)) },
+        { say: 'A line plot is a number line, like a ruler. Every number gets its own place, even ' + (lo + 3) + ' with no X.', ink: line(full, 216).concat(jumps(full, 216)) },
+        { say: 'Now every jump is plus 1. ' + (lo + 3) + ' needs its own place.', ink: answerInk((lo + 3) + ' needs a place') }
       ] };
     },
     audit: function (q) {

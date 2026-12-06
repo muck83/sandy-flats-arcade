@@ -54,7 +54,7 @@
     quad1R: { pts: [[0, 0], [3, 0], [2.2, 1.8], [0, 1.2]], ds: 'quadrilateral' },
     dart: { pts: [[0, 0], [1.5, 1], [3, 0], [1.5, 3]], ds: 'arrowhead', concave: true },
     pentReg: { pts: ngon(5, 1, -90), ds: 'pentagon' },
-    house: { pts: [[0, 1], [1, 0], [2, 1], [2, 2.4], [0, 2.4]], ds: 'pentagon' },
+    house: { pts: [[0, 1.2], [1, 0], [2, 1.2], [2, 2.6], [0, 2.6]], ds: 'pentagon' },
     pentIrr: { pts: [[0, 0], [2, 0], [3, 1.2], [1.6, 2.4], [0, 1.6]], ds: 'pentagon' },
     pentCave: { pts: [[0, 0], [3, 0], [3, 2], [1.5, 1], [0, 2]], ds: 'pentagon', concave: true },
     hexReg: { pts: ngon(6, 1, 0), ds: 'hexagon' },
@@ -101,13 +101,6 @@
   var TAUGHT = [3, 4, 5, 6, 8];
   function aName(n) { var w = NG[n]; return (/^[aeiou]/.test(w) ? 'An ' : 'A ') + w; }
   // equal-side ticks: sides of the same length get the same mark
-  function ticks(pts) {
-    var L = info(pts).lens, P = corners(pts), groups = [], out = [];
-    if (P.length !== pts.length) return null;
-    L.forEach(function (l) { var g = -1; groups.forEach(function (x, j) { if (Math.abs(x - l) <= 2e-3 * l) g = j; }); if (g < 0) { groups.push(l); g = groups.length - 1; } out.push(['|', '||', '|||', '||||'][Math.min(g, 3)]); });
-    // the side from corner i to corner i+1 is lens[i] measured from corner i: shift to match G23Fig labels (side i = pts[i] to pts[i+1])
-    return out.slice(1).concat(out.slice(0, 1)).map(function (x, i) { return out[(i + 0) % out.length] === undefined ? '' : x; });
-  }
   function sideTicks(pts) {
     // side i joins pts[i] and pts[i+1]
     var n = pts.length, L = [], groups = [], out = [];
@@ -182,7 +175,7 @@
   /* ---------- whiteboard drawing (600 x 340) ---------- */
   function tx(x, y, txt, cls, anchor) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': anchor || 'middle', cls: cls || 'lab', txt: String(txt) }; }
   function title(a) { return [tx(300, 44, a, 'lab')]; }
-  function answerInk(txt, y) { y = y || 326; var w = Math.max(200, txt.length * 14 + 40); return [tx(300, y, txt, 'lab good'), { t: 'rect', x: Math.round(300 - w / 2), y: y - 32, width: Math.round(w), height: 44, rx: 12, cls: 'ring' }]; }
+  function answerInk(txt, y) { y = Math.min(y || 326, 326); var w = Math.max(200, txt.length * 14 + 40); return [tx(300, y, txt, 'lab good'), { t: 'rect', x: Math.round(300 - w / 2), y: y - 32, width: Math.round(w), height: 44, rx: 12, cls: 'ring' }]; }
   // fit a corner list into a box centred at (cx, cy) of at most w x h; returns the board corners Q and a mapper
   function fit(pts, cx, cy, w, h) {
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -297,7 +290,7 @@
         { say: 'What is this shape called? It is turned, but that does not matter. We count its sides.', ink: title('What is this shape?').concat([polyInk(F)]) },
         { say: 'Put a finger on one side and call it 1. Then 2, then 3.', ink: sideNums(F, 0, Math.min(3, n)) },
         { say: 'Keep going around once, and stop when you are back at side 1. ' + n + ' sides.', ink: sideNums(F, Math.min(3, n), n).concat([tx(450, 150, n + ' sides', 'big')]) },
-        { say: n + ' sides make ' + aName(n).toLowerCase() + '. Turning it does not change its name.', ink: [tx(450, 210, '3 triangle  4 quadrilateral', 'tick'), tx(450, 236, '5 pentagon  6 hexagon  8 octagon', 'tick')].concat(answerInk(aName(n))) }] };
+        { say: n + ' sides make ' + aName(n).toLowerCase() + '. Turning it does not change its name.', ink: [tx(430, 200, '3 triangle, 4 quadrilateral', 'tick'), tx(430, 226, '5 pentagon, 6 hexagon', 'tick'), tx(430, 252, '8 octagon', 'tick')].concat(answerInk(aName(n))) }] };
     },
     audit: function (q) {
       var I = info(place(q.id, q.deg).pts);
@@ -444,10 +437,10 @@
     { c: '5 sides and 2 right angles', t: function (I) { return I.n === 5 && I.ra === 2; }, ans: 'house', bad: [['pentReg', 'slip'], ['trapR', 'count-sides'], ['hex2R', 'count-sides']], lv: 2 },
     { c: '4 equal sides and 4 right angles', t: function (I) { return I.n === 4 && I.eq && I.ra === 4; }, ans: 'sq', bad: [['rect', 'slip'], ['rh', 'slip'], ['kite', 'slip']], lv: 2 },
     { c: '4 equal sides and no right angles', t: function (I) { return I.n === 4 && I.eq && I.ra === 0; }, ans: 'rh2', bad: [['sq', 'slip'], ['kite', 'slip'], ['par', 'slip']], lv: 3 },
-    { c: '6 sides and 2 right angles', t: function (I) { return I.n === 6 && I.ra === 2; }, ans: 'hex2R', bad: [['hexReg', 'slip'], ['house', 'count-sides'], ['hexLong', 'slip']], lv: 3 },
+    { c: '6 sides and 2 right angles', t: function (I) { return I.n === 6 && I.ra === 2; }, ans: 'hex2R', bad: [['hexReg', 'slip'], ['house', 'count-sides'], ['hexIrr', 'slip']], lv: 3 },
     { c: '3 sides and no equal sides', t: function (I) { return I.n === 3 && !I.eq && I.lens.every(function (a, i) { return I.lens.every(function (b, j) { return i === j || Math.abs(a - b) > 1e-2; }); }); }, ans: 'triThin', bad: [['triEq', 'prototype-triangle'], ['triTall', 'slip'], ['quadIrr', 'count-sides']], lv: 3 }
   ];
-  var CDS = { triRight: 'Right triangle', triEq: 'Even triangle', triThin: 'Thin triangle', triTall: 'Tall triangle', quad1R: 'Quadrilateral', rect: 'Rectangle', par: 'Slanted shape', trapR: 'Quadrilateral', house: 'Pentagon', pentReg: 'Pentagon', hex2R: 'Hexagon', hexReg: 'Hexagon', hexLong: 'Hexagon', sq: 'Square', rh: 'Rhombus', rh2: 'Rhombus', kite: 'Kite', quadIrr: 'Quadrilateral' };
+  var CDS = { triRight: 'Right triangle', triEq: 'Even triangle', triThin: 'Thin triangle', triTall: 'Tall triangle', quad1R: 'Quadrilateral', rect: 'Rectangle', par: 'Slanted shape', trapR: 'Quadrilateral', house: 'Pentagon', pentReg: 'Pentagon', hex2R: 'Hexagon', hexReg: 'Hexagon', hexLong: 'Hexagon', hexIrr: 'Hexagon', sq: 'Square', rh: 'Rhombus', rh2: 'Rhombus', kite: 'Kite', quadIrr: 'Quadrilateral' };
   fam.clues = {
     make: function (lv, R) {
       var pool = CLUES.filter(function (c) { return lv === 4 ? c.lv >= 2 : c.lv <= Math.max(lv, 1) + (lv === 3 ? 0 : 0) && (lv < 3 || c.lv >= 1); });
@@ -673,10 +666,10 @@
 
   // 9. faces, edges and corners of solids. The faces are shown laid flat (and turned) as the model
   var SOL = {
-    cube: { fig: 'cube', name: 'cube', faces: 6, edges: 12, verts: 8, fs: [['sq', 6]], ctx: 'a gift box from a shop in Tokyo' },
-    box: { fig: 'box', name: 'box', faces: 6, edges: 12, verts: 8, fs: [['rect', 6]], ctx: 'a box of dates from the souq' },
-    pyr: { fig: 'pyramid', name: 'pyramid', faces: 5, edges: 8, verts: 5, fs: [['sq', 1], ['triTall', 4]], ctx: 'a model of a pyramid in Giza' },
-    tent: { fig: 'triangular prism', name: 'tent shape', faces: 5, edges: 9, verts: 6, fs: [['triEq', 2], ['rectLong', 3]], ctx: 'a tent for kashta in the desert' }
+    cube: { fig: 'cube', name: 'cube', faces: 6, edges: 12, verts: 8, fs: [['sq', 6]], ctx: 'a gift box from a shop in Tokyo', objs: ['dice', 'toy block', 'ice cube', 'paper lantern'] },
+    box: { fig: 'box', name: 'box', faces: 6, edges: 12, verts: 8, fs: [['rect', 6]], ctx: 'a box of dates from the souq', objs: ['cereal box', 'brick', 'shoe box', 'juice carton'] },
+    pyr: { fig: 'pyramid', name: 'pyramid', faces: 5, edges: 8, verts: 5, fs: [['sq', 1], ['triTall', 4]], ctx: 'a model of a pyramid in Giza', objs: ['paper model', 'roof model', 'gift box lid', 'clay model'] },
+    tent: { fig: 'triangular prism', name: 'tent shape', faces: 5, edges: 9, verts: 6, fs: [['triEq', 2], ['rectLong', 3]], ctx: 'a tent for kashta in the desert', objs: ['toy tent', 'cheese wedge box', 'chocolate box', 'roof model'] }
   };
   function facesRow(S, size) {
     var items = [], k = 0;
@@ -689,11 +682,11 @@
       var forms = lv <= 2 ? ['faces', 'faceshape'] : lv === 3 ? ['faces', 'which'] : ['edges', 'verts', 'which', 'faces'], form = pick(forms, R);
       if (form === 'faceshape' && sid === 'box') form = 'faces';
       q.form = form; if (gold) { q.gold = true; q.kind = 'solid-story'; }
-      var lead = gold ? 'Here is ' + S.ctx + '. ' : '', solidH = function () { return sol(S.fig, px(150)); };
+      var oi = ri(0, S.objs.length - 1, R), lead = gold ? 'Here is ' + S.ctx + '. ' : nm + ' has a ' + S.objs[oi] + ' shaped like a ' + S.name + '. ', solidH = function () { return sol(S.fig, px(150)); };
       if (form === 'which') {
         var fshape = S.fs[S.fs.length - 1][0], fn = info(SH[fshape].pts).n, others = ['pentReg', 'hexReg', 'triEq', 'sq', 'octReg'].filter(function (x) { var m = info(SH[x].pts).n; return S.fs.every(function (f) { return info(SH[f[0]].pts).n !== m; }); });
         var o2 = shuffle(others, R).slice(0, 2), d = [oddTurn(R), oddTurn(R), oddTurn(R)], ids = [fshape].concat(o2);
-        q.ids = ids; q.degs = d; q.key = 'solw' + sid + ids.join('') + d.join('.'); q.needsModel = false;
+        q.ids = ids; q.degs = d; q.key = 'solw' + sid + ids.join('') + d.join('.') + oi; q.needsModel = false;
         q.text = lead + 'Which flat shape is a face of this ' + S.name + '?';
         var used = {};
         choiceQ(q, ids.map(function (id, i) { var t = CDS[id] || cap(info(SH[id].pts).kind); if (used[t]) t += ' ' + (i + 1); used[t] = 1; return { t: t, ok: i === 0, tag: 'slip', h: chPic(rot(SH[id].pts, d[i])) }; }), R);
@@ -706,7 +699,7 @@
         else if (form === 'edges') { n = S.edges; word = 'edges'; q.text = lead + 'How many edges does it have? An edge is where two faces meet.'; }
         else if (form === 'verts') { n = S.verts; word = 'corners'; q.text = lead + 'How many corners (vertices) does it have?'; }
         else { n = ask[1]; word = info(SH[ask[0]].pts).n === 3 ? 'triangles' : ask[0] === 'sq' ? 'squares' : 'rectangles'; q.text = lead + 'How many faces of this ' + S.name + ' are ' + word + '?'; }
-        q.ans = n; q.word = word; q.key = 'sol' + sid + form;
+        q.ans = n; q.word = word; q.key = 'sol' + sid + form + (gold ? 'g' : oi);
         var vis = form === 'faces' ? 3 : form === 'edges' ? (sid === 'pyr' ? 5 : sid === 'tent' ? 6 : 9) : form === 'verts' ? (sid === 'pyr' ? 4 : sid === 'tent' ? 5 : 7) : -1;
         q.vis = vis;
         dialQ(q, function (v) { return v === vis || Math.abs(v - n) <= 2 ? 'count-sides' : 'slip'; });

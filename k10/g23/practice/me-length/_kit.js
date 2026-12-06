@@ -495,8 +495,8 @@
         { say: 'How much longer is the ' + ob[0][0] + ' than the ' + ob[1][0] + '?', ink: [title('How much longer?')].concat(objInk(0, A, M, 60, ob[0][0]), objInk(0, B, M, 104, ob[1][0]), rulerInk(M, 150)) },
         { say: 'Both start at 0. The ' + ob[0][0] + ' is ' + A + ' cm and the ' + ob[1][0] + ' is ' + B + ' cm.', ink: [{ t: 'line', x1: X(B), y1: 60, x2: X(B), y2: 150, cls: 'axis' }] },
         { say: 'How much longer is the part that sticks out past the ' + ob[1][0] + '.', ink: hopInk(B, A - B, M, 212) },
-        { say: nm + ' added: ' + A + ' + ' + B + ' = ' + (A + B) + '. That is both together, not the difference.', ink: [T(300, 290, nm + ': ' + A + ' + ' + B + ' ✗', 'lab red')] },
-        { say: A + ' − ' + B + ' = ' + (A - B) + '. The ' + ob[0][0] + ' is ' + (A - B) + ' cm longer.', ink: [final(A + ' − ' + B + ' = ' + (A - B) + ' cm')] }] };
+        { say: nm + ' added: ' + A + ' + ' + B + ' = ' + (A + B) + '. That is both together, not the difference.', ink: [T(300, 286, nm + ': ' + A + ' + ' + B + ' ✗', 'lab red')] },
+        { say: A + ' − ' + B + ' = ' + (A - B) + '. The ' + ob[0][0] + ' is ' + (A - B) + ' cm longer.', ink: [final(A + ' − ' + B + ' = ' + (A - B) + ' cm', 334)] }] };
     },
     end: function (q, R) {
       var s = otherNum(2, 5, q.s, R), L = otherNum(3, 8, q.L, R), e = s + L, M = Math.max(10, e + 1), X = XS(M), name = pick(OBJ, R)[0];
