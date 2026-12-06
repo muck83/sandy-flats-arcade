@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment Report · Grade 2–3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261205g">
+<link rel="stylesheet" href="g23/arrays.css?v=20261205g">
+<link rel="stylesheet" href="g23/bar.css?v=20261205g">
+<link rel="stylesheet" href="g23/shapes.css?v=20261205g">
+<link rel="stylesheet" href="g23/graphs.css?v=20261205g">
+<link rel="stylesheet" href="g23/clock.css?v=20261205g">
+<link rel="stylesheet" href="g23/money.css?v=20261205g">
+<link rel="stylesheet" href="g23/ruler.css?v=20261205g">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261205g">
+<link rel="stylesheet" href="g23/algtiles.css?v=20261205g">
+<link rel="stylesheet" href="g23/rtri.css?v=20261205g">
+<link rel="stylesheet" href="g23/ratgraph.css?v=20261205g">
+<link rel="stylesheet" href="g23/ratexpr.css?v=20261205g">
+<link rel="stylesheet" href="g23/rateq.css?v=20261205g">
+<link rel="stylesheet" href="g23/fractions.css?v=20261205g">
+<link rel="stylesheet" href="g23/fsplit.css?v=20261205g">
+<link rel="stylesheet" href="g23/funit.css?v=20261205g">
+<link rel="stylesheet" href="g23/vline.css?v=20261205g">
+<link rel="stylesheet" href="g23/cgrid.css?v=20261205g">
+<link rel="stylesheet" href="g23/counters.css?v=20261205g">
+<link rel="stylesheet" href="g23/dnl.css?v=20261205g">
+<link rel="stylesheet" href="g23/teach.css?v=20261205g">
+<style>.g23-wrap{max-width:1280px}.rp-table td:nth-child(9){min-width:170px}</style>
+</head><body>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="g23-teach.html#reports">← All assignments</a><a href="g23.html">Student view →</a></nav>
+  <div id="app"></div>
+</main>
+<script src="g23/catalog.js?v=20261205g"></script>
+<script src="g23/store.js?v=20261205g"></script>
+<script src="g23/seed.js?v=20261205g"></script>
+<script src="g23/evidence.js?v=20261205g"></script>
+<script src="g23/warmups.js?v=20261205g"></script>
+<script src="g23/base-ten.js?v=20261205g"></script>
+<script src="g23/measure.js?v=20261205g"></script>
+<script src="g23/arrays.js?v=20261205g"></script>
+<script src="g23/bar.js?v=20261205g"></script>
+<script src="g23/shapes.js?v=20261205g"></script>
+<script src="g23/graphs.js?v=20261205g"></script>
+<script src="g23/clock.js?v=20261205g"></script>
+<script src="g23/money.js?v=20261205g"></script>
+<script src="g23/ruler.js?v=20261205g"></script>
+<script src="g23/eqbalance.js?v=20261205g"></script>
+<script src="g23/algtiles.js?v=20261205g"></script>
+<script src="g23/rtri.js?v=20261205g"></script>
+<script src="g23/ratgraph.js?v=20261205g"></script>
+<script src="g23/ratexpr.js?v=20261205g"></script>
+<script src="g23/rateq.js?v=20261205g"></script>
+<script src="g23/fractions.js?v=20261205g"></script>
+<script src="g23/fsplit.js?v=20261205g"></script>
+<script src="g23/funit.js?v=20261205g"></script>
+<script src="g23/vline.js?v=20261205g"></script>
+<script src="g23/cgrid.js?v=20261205g"></script>
+<script src="g23/counters.js?v=20261205g"></script>
+<script src="g23/dnl.js?v=20261205g"></script>
+<!-- helpers shared by several lesson modules: load before any module -->
+<script src="g23/modules/_geo-common.js?v=20261205g"></script>
+<script src="g23/modules/_frac-common.js?v=20261205g"></script>
+<script src="g23/engine.js?v=20261205g"></script>
+<script src="g23/replay.js?v=20261205g"></script>
+<script>
+/* The teacher report: decisions before data. Leads with the next teaching move (a warm-up for a shared need, a follow-up
+   for the students who need it, an extension for secure students), then the learning needs with their evidence,
+   contrasting strategies, and each student's evidence with a replay of what they built. Unknowns stay "not yet assessed". */
+(function () {
+  var S = G23Store; if (!S.seeded()) S.seed();
+  var app = document.getElementById('app'), el = G23.el, q = new URLSearchParams(location.search);
+  var A = S.assignment(q.get('a')) || S.assignments('DEMO2')[0];
+  if (!A) { app.textContent = 'No assignment yet. Assign a skill first.'; return; }
+  var s = document.createElement('script'); s.src = 'g23/modules/' + A.module + '.js?v=20261205g'; s.onload = render; document.body.appendChild(s);
+  var describe = G23Replay.describe, replay = G23Replay.open, NEXT = {}; (window.G23_BUILT || []).forEach(function (b) { if (b.next) NEXT[b.id] = b.next; });
+  var MODEN = { adaptive: 'Adaptive learning', introduce: 'Introduce', practice: 'Practice', assess: 'Assess' };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var MOD = G23.mods[A.module]; Object.keys(MOD.warmups || {}).forEach(function (k) { if (!G23Warmups[k]) G23Warmups[k] = MOD.warmups[k]; });
+    var C = S.cls(A.cls), studs = C.students.filter(function (st) { return !A.sids || A.sids.indexOf(st.sid) >= 0; });
+    var rows = studs.map(function (st) {
+      var ses = S.sessions(st.sid, A.module).filter(function (p) { return p.asg === A.id || p.mode === 'checkback'; });
+      var E = G23Evidence.compute(MOD, ses, S.retain(st.sid, A.module), S.overrides(st.sid, A.module));
+      if (!E.started) E.category = { key: 'none', label: 'Not started' };
+      return { st: st, E: E, ses: ses };
+    });
+    var count = { secure: 0, dev: 0, gaps: 0, none: 0 }; rows.forEach(function (r) { count[r.E.category.key]++; });
+    // shared needs: open misconceptions (likely or possible), grouped
+    var needs = {};
+    rows.forEach(function (r) { r.E.mis.forEach(function (m) { if (m.status === 'unconfirmed' || m.status === 'rejected') return; (needs[m.tag] = needs[m.tag] || { m: m, who: [] }).who.push({ r: r, status: m.status, confirmed: m.confirmed, evidence: m.evidence }); }); });
+    var needList = Object.keys(needs).map(function (k) { var n = needs[k]; n.open = n.who.filter(function (w) { return w.status !== 'improving'; }); return n; }).sort(function (a, b) { return b.open.length - a.open.length || b.who.length - a.who.length; });
+    app.innerHTML = '';
+    app.appendChild(el('div', { 'class': 'rp-head' }, [el('div', { 'class': 'g23-kicker', text: 'Assignment report · ' + C.name + (A.sim ? ' · includes simulated students' : '') }), el('h1', { text: A.title || MOD.title }),
+      el('p', { 'class': 'tl-note', text: MODEN[A.mode] + ' · ' + A.minutes + ' min · ' + studs.length + ' students · assigned ' + new Date(A.at).toLocaleDateString() })]));
+    app.appendChild(el('div', { 'class': 'rp-cards' }, [['secure', 'Secure'], ['dev', 'Developing'], ['gaps', 'Foundational gaps'], ['none', 'Not yet assessed']].map(function (k) { return el('div', { 'class': 'rp-card k-' + k[0] }, [el('b', { text: String(count[k[0]]) }), el('span', { text: k[1] })]); })));
+
+    // 1. the decision
+    // only real misconceptions with a prepared warm-up are recommended; counting errors with no pattern are listed but not acted on
+    var top = needList.filter(function (n) { return n.open.length && n.m.warmup && G23Warmups[n.m.warmup]; })[0];
+    if (top) {
+      var w = G23Warmups[top.m.warmup], names = top.open.map(function (x) { return x.r.st.name; });
+      var d = el('section', { 'class': 'rp-decide' }, [el('div', { 'class': 'g23-kicker', text: 'Recommended 5-minute warm-up' }), el('h2', { text: w ? w.title : top.m.label }),
+        el('p', { text: names.length + ' student' + (names.length > 1 ? 's' : '') + ' showed ' + (top.open.some(function (x) { return x.status === 'likely'; }) ? 'likely' : 'possible') + ' confusion: ' + top.m.label.toLowerCase() + ' (' + names.join(', ') + '). Preview it, check the evidence below, and decide whether to run it.' })]);
+      var acts = el('div', { 'class': 'rp-actions' });
+      if (w) acts.appendChild(el('a', { 'class': 'rp-btn primary', href: 'g23-warmup.html?w=' + top.m.warmup + '&n=' + names.length + '&m=' + A.module, text: '▶ Preview the warm-up' }));
+      acts.appendChild(el('button', { type: 'button', 'class': 'rp-btn', text: 'Assign an 8-minute follow-up to ' + names.join(', '), onclick: function () { S.assign({ cls: A.cls, module: A.module, mode: 'adaptive', minutes: 8, sids: top.open.map(function (x) { return x.r.st.sid; }), title: (A.title || MOD.title) + ' (follow-up)' }); this.textContent = '✓ Follow-up assigned'; this.disabled = true; } }));
+      acts.appendChild(el('a', { 'class': 'rp-btn', href: '#needs', text: 'Review the evidence' }));
+      d.appendChild(acts); app.appendChild(d);
+    } else app.appendChild(el('section', { 'class': 'rp-decide' }, [el('div', { 'class': 'g23-kicker', text: 'Next teaching decision' }), el('h2', { text: count.none === studs.length ? 'Not enough evidence yet' : 'No shared misconception found' }), el('p', { text: count.none === studs.length ? 'Students have not started. Check back after they work on it.' : 'No common need stands out from the evidence collected so far.' })]));
+    var secure = rows.filter(function (r) { return r.E.category.key === 'secure'; });
+    if (secure.length && NEXT[A.module] && G23_BUILT.some(function (b) { return b.id === NEXT[A.module]; })) {
+      var nb = G23_BUILT.filter(function (b) { return b.id === NEXT[A.module]; })[0];
+      app.appendChild(el('section', { 'class': 'rp-decide', style: 'background:#EEF4FA;border-color:#C9D7E6' }, [el('div', { 'class': 'g23-kicker', text: 'Extend understanding' }), el('h2', { text: secure.length + ' secure: ' + secure.map(function (r) { return r.st.name; }).join(', ') }),
+        el('p', { text: 'They showed it on their own and in new kinds of problems. Next in the continuum: ' + nb.title + '.' }),
+        el('div', { 'class': 'rp-actions' }, [el('button', { type: 'button', 'class': 'rp-btn', text: 'Assign ' + nb.title + ' to these ' + secure.length, onclick: function () { S.assign({ cls: A.cls, module: nb.id, mode: 'adaptive', minutes: 15, sids: secure.map(function (r) { return r.st.sid; }), title: nb.title }); this.textContent = '✓ Assigned'; this.disabled = true; } })])]));
+    }
+
+    // 2. observed learning needs, with the evidence behind each
+    var nb2 = el('section', { 'class': 'g23-card', id: 'needs' }, [el('h3', { text: 'Observed learning needs' })]);
+    if (!needList.length) nb2.appendChild(el('p', { 'class': 'tl-note', text: 'None observed yet.' }));
+    else {
+      var t = el('table', { 'class': 'rp-table' }); t.appendChild(el('tr', {}, ['Need', 'Students', 'Evidence'].map(function (h) { return el('th', { text: h }); })));
+      needList.forEach(function (n) {
+        t.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: n.m.label }), n.m.foundational ? el('div', { 'class': 'rp-ev', text: 'foundational' }) : null]),
+          el('td', {}, n.who.map(function (x) { return el('span', { 'class': 'rp-mis ' + x.status, text: x.r.st.name + ' · ' + (x.confirmed ? 'confirmed by teacher' : x.status) }); })),
+          el('td', {}, [el('details', {}, [el('summary', { text: 'What they did' }), el('ul', { 'class': 'rp-claims' }, n.who.map(function (x) { return el('li', { html: '<b>' + esc(x.r.st.name) + ':</b> ' + x.evidence.map(esc).join(' · ') }); }))])])]));
+      });
+      nb2.appendChild(t); nb2.appendChild(el('p', { 'class': 'tl-note', text: 'Likely = a follow-up question supported it. Possible = one wrong answer, not yet investigated. Improving = right on a fresh question after support. Counts may overlap.' }));
+    }
+    app.appendChild(nb2);
+
+    // 3. contrasting strategies (from observed tool use, kept apart from what students said)
+    var strat = {};
+    rows.forEach(function (r) { r.E.records.forEach(function (e) { if (!e.method && !e.strategy) return; var k = describe(e); (strat[k] = strat[k] || []).indexOf(r.st.name) < 0 && strat[k].push(r.st.name); }); });
+    if (Object.keys(strat).length) {
+      app.appendChild(el('section', { 'class': 'g23-card' }, [el('h3', { text: 'Strategies seen (for class discussion)' }), el('ul', { 'class': 'rp-strats' }, Object.keys(strat).map(function (k) { return el('li', { html: '<b>' + esc(k) + '</b>: ' + esc(strat[k].join(', ')) }); })),
+        el('p', { 'class': 'tl-note', text: 'Observed = what their tool use shows. Said = what a student reported when they used no tool. One click is not taken as a strategy.' })]));
+    }
+
+    // 4. each student: evidence, kept independent vs supported, with replay
+    var sb = el('section', { 'class': 'g23-card' }, [el('h3', { text: 'Students' })]);
+    var tb = el('table', { 'class': 'rp-table' }); tb.appendChild(el('tr', {}, ['Student', 'Status', 'On my own', 'With support', 'More than one way', 'Somewhere new', 'Remembered', 'Time', 'Needs', ''].map(function (h) { return h ? el('th', { text: h }) : el('th', {}, [el('span', { 'class': 'sr-only', text: 'Details' })]); })));
+    rows.forEach(function (r) {
+      var E = r.E, D = E.dims, used = Math.round(E.minutes);
+      function cell(d) { if (d.status === 'unassessed') return el('td', { 'class': 'rp-ev', text: '—' }); if (d.status === 'due') return el('td', { 'class': 'rp-ev', text: '📅 due ' + new Date(d.due).toLocaleDateString() }); return el('td', {}, [el('b', { text: G23Evidence.label(d.status) }), el('div', { 'class': 'rp-ev', text: d.right + ' of ' + d.n })]); }
+      var det = el('tr', { 'class': 'rp-detail', hidden: true }, [el('td', { colspan: '10' }, [detail(r, MOD)])]);
+      tb.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: r.st.pic + ' ' + r.st.name }), r.st.sim ? el('span', { 'class': 'rp-sim', text: 'simulated' }) : null]),
+        el('td', {}, [el('span', { 'class': 'rp-st k-' + E.category.key, text: E.category.label })]), cell(D.independent), cell(D.supported), cell(D.flexible), cell(D.transferable), cell(D.retained),
+        el('td', { 'class': 'rp-ev', text: E.started ? used + ' of ' + A.minutes + ' min' + (E.timeUp ? ' ⏱' : '') : '—' }),
+        el('td', {}, E.mis.filter(function (m) { return m.status !== 'unconfirmed' && m.status !== 'rejected'; }).map(function (m) { return el('span', { 'class': 'rp-mis ' + m.status, text: m.label }); })),
+        el('td', {}, [E.started ? el('button', { type: 'button', 'class': 'rp-link', text: 'Evidence', onclick: function () { det.hidden = !det.hidden; } }) : null])]));
+      tb.appendChild(det);
+    });
+    sb.appendChild(el('div', { style: 'overflow-x:auto' }, [tb]));
+    sb.appendChild(el('p', { 'class': 'tl-note', text: 'Independent evidence (on my own, somewhere new, remembered) is reported apart from supported work. Revealed answers and finishing within the time never count. "Insufficient evidence" means too few tasks to say.' }));
+    app.appendChild(sb);
+  }
+  function detail(r, MOD) {
+    var box = el('div', {}), E = r.E;
+    var cl = E.claims.filter(function (c) { return c.status !== 'unassessed'; });
+    box.appendChild(el('b', { text: 'Claims (observed)' }));
+    box.appendChild(el('ul', { 'class': 'rp-claims' }, cl.length ? cl.map(function (c) { return el('li', { text: { demonstrated: '✅ ', developing: '🌱 ', notyet: '· ' }[c.status] + c.text + ' · ' + G23Evidence.label(c.status) + ' (' + c.independent + ' independent of ' + c.observed + ' tasks)' }); }) : [el('li', { text: 'Not enough evidence yet.' })]));
+    box.appendChild(el('p', {}, [el('a', { href: 'g23-teach.html#evidence/' + r.st.sid + '/' + MOD.id, text: 'Open in the teacher dashboard (probe question, confirm or reject, notes) →' })]));
+    box.appendChild(el('b', { text: 'Work, in order' }));
+    var ul = el('ul', { 'class': 'rp-claims' });
+    E.records.forEach(function (e) {
+      if (!e.ev || e.ev === 'probe' && !e.q) return;
+      var tag = { independent: 'On my own', guided: 'Guided', visual: 'With support', transfer: 'New problem', retention: 'Check-back', probe: '🔎 Follow-up' }[e.ev] || e.ev;
+      var li = el('li', {}, [el('span', { text: (e.ev === 'probe' ? '' : (e.ok ? '✓ ' : e.solved ? '◐ ' : '✗ ')) + tag + ': ' + e.q + (e.answer != null && typeof e.answer !== 'object' && e.kind !== 'choose' ? ' → ' + e.answer : e.answer && e.answer.total != null ? ' → built ' + e.answer.total : '') + (e.method ? ' · ' + describe(e) : '') + (e.peeks ? ' · asked for the picture' : '') + (e.hints ? ' · ' + e.hints + ' hint' + (e.hints > 1 ? 's' : '') : '') })]);
+      if (e.log && e.log.length) li.appendChild(el('button', { type: 'button', 'class': 'rp-link', style: 'margin-left:8px', text: '▶ Replay', onclick: function () { replay(r.st, e); } }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+})();
+</script>
+</body></html>
