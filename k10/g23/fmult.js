@@ -194,7 +194,7 @@
     out += '<rect x="' + f1(x2(0)) + '" y="' + yB + '" width="' + f1(L) + '" height="' + h + '" fill="none" stroke="' + INK + '" stroke-width="3" pointer-events="none"/>';
     if (st.parts > 1 && o.sizes !== false) for (i = 0; i < st.parts; i++) {
       var cx = x2(0) + (i + 0.5) * pw;
-      if (st.n % st.parts === 0) { if (pw >= 22) out += '<text x="' + f1(cx) + '" y="' + (yB + h / 2 + 7) + '" text-anchor="middle" font-size="' + (pw >= 34 ? 19 : 15) + '" font-weight="900" fill="' + INK + '" pointer-events="none">' + st.n / st.parts + '</text>'; }
+      if (st.n % st.parts === 0) { if (pw >= 22) out += '<text x="' + f1(cx) + '" y="' + (yB + h / 2 + 7) + '" text-anchor="middle" font-size="' + (pw >= 34 ? 19 : 15) + '" font-weight="900" fill="' + INK + '" paint-order="stroke" stroke="' + (i < st.shaded ? COLB : '#fff') + '" stroke-width="5" stroke-linejoin="round" pointer-events="none">' + st.n / st.parts + '</text>'; } // the halo, in the part's own colour, hides the unit line behind the number
       else if (pw >= 30) out += svgFrac(cx, yB + h / 2 - 2, st.n, st.parts, pw >= 40 ? 15 : 12);
     }
     out += axis(x2, yL2, st.n, 1, L);

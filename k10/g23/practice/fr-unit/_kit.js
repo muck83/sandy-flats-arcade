@@ -157,7 +157,8 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   var SH = 'fill:#6C9BC6', PAPER = 'fill:#fff';
   function T(x, y, s, cls) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': 'middle', cls: cls || 'lab', txt: String(s) }; }
   function title(s) { return T(300, 46, s, s.length <= 16 ? 'big' : 'lab'); }
-  function final(s, y) { return T(300, y || 326, s, s.length <= 18 ? 'big good' : 'lab good'); }
+  // a fraction in the answer is drawn stacked (about 1.5 lines tall): 28 px and a little higher, so it stays on the board
+  function final(s, y) { var fr = /\d\/\d/.test(s); return T(300, fr ? Math.min(y || 326, 318) : y || 326, s, !fr && s.length <= 18 ? 'big good' : 'lab good'); }
   function wrong(x, y, s) { var w = String(s).length * 28 * 0.48; return [T(x, y, s, 'lab red'), { t: 'line', x1: Math.round(x - w / 2 - 4), y1: y + 2, x2: Math.round(x + w / 2 + 4), y2: y - 20, cls: 'cross' }]; }
   function ring(x, y, w, h) { return { t: 'rect', x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h), rx: 12, cls: 'ring' }; }
   // a written fraction, one number over the other (centre x, top number baseline y)

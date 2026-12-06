@@ -500,7 +500,14 @@
     var base = [{ t: 'line', x1: 40, y1: Y, x2: 560, y2: Y, cls: 'axis' }];
     for (var t = lo; t <= hi; t += 60) base.push({ t: 'line', x1: X(t), y1: Y - 10, x2: X(t), y2: Y + 10, cls: 'axis' }, T(X(t), Y + 36, TT(t), 'tick'));
     var dot = function (t, good) { return { t: 'circle', cx: X(t), cy: Y, r: 7, cls: 'dotmark' + (good ? ' good' : '') }; };
-    var hop = function (a, b, red) { var x1 = X(a), x2 = X(b), h = Math.min(56, Math.max(18, Math.abs(x2 - x1) * 0.35)); return [{ t: 'path', d: 'M' + x1 + ' ' + Y + ' Q' + Math.round((x1 + x2) / 2) + ' ' + Math.round(Y - 2 * h) + ' ' + x2 + ' ' + Y, cls: 'hop' + (red ? ' back' : '') }, T((x1 + x2) / 2, Math.round(Y - h - 10), hopLab([a, b]), 'small' + (red ? ' red' : ''))]; };
+    // a hop's label sits over its arc; when it would run into an earlier hop's label (short hops side by side), it goes up a row
+    var labs = [];
+    var hop = function (a, b, red) {
+      var x1 = X(a), x2 = X(b), h = Math.min(56, Math.max(18, Math.abs(x2 - x1) * 0.35)), txt = hopLab([a, b]), w = txt.length * 11 + 8, cx = (x1 + x2) / 2, ly = Math.round(Y - h - 10);
+      while (labs.some(function (l) { return Math.abs(l.x - cx) < (l.w + w) / 2 && Math.abs(l.y - ly) < 26; })) ly -= 28;
+      labs.push({ x: cx, y: ly, w: w });
+      return [{ t: 'path', d: 'M' + x1 + ' ' + Y + ' Q' + Math.round(cx) + ' ' + Math.round(Y - 2 * h) + ' ' + x2 + ' ' + Y, cls: 'hop' + (red ? ' back' : '') }, T(cx, ly, txt, 'small' + (red ? ' red' : ''))];
+    };
     return { base: base, dot: dot, hop: hop, X: X, Y: Y };
   }
   function otherSE(q, gen, R) { for (var g = 0; g < 40; g++) { var se = gen(R); if (se[0] !== q.s && se[1] !== q.e) return se; } return gen(R); }

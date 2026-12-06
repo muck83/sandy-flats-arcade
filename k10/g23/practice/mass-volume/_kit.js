@@ -570,7 +570,7 @@
       run.push(y); var ay = Math.PI * (1 - y / c.max);
       if (count.length < 9) count.push(T(Math.round(cx + (r + 22) * Math.cos(ay)), Math.round(cy - (r + 22) * Math.sin(ay) + 4), y, 'tick', 'fill:#C0392B;font-weight:700'));
     }
-    var key = [T(300, 318, 'each mark = ' + c.tick + ' ' + (c.g ? 'g' : 'kg'), 'small')];
+    var key = [T(110, 46, 'each mark = ' + c.tick + ' ' + (c.g ? 'g' : 'kg'), 'small')];
     return { dial: dial, key: key, count: count, run: run };
   }
   function jugInk(l, c) {

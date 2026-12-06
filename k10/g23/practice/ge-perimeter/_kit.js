@@ -313,7 +313,7 @@
       if (A === P || Math.abs(A - P) === 1 || P > 99) continue; break;
     }
     var p = S.p, hid = sd.map(function (v, i) { return i; }).filter(function (i) { return S.show.indexOf(i) < 0; });
-    q.kind = 'hidden-' + S.t; q.pts = p; q.show = S.show; q.u = u; q.key = 'hd-' + JSON.stringify(p) + lv;
+    q.kind = 'hidden-' + S.t; q.pts = p; q.labelled = S.show; /* not q.show: the runner calls q.show(x) to format answers */ q.u = u; q.key = 'hd-' + JSON.stringify(p) + lv;
     q.text = 'What is the perimeter of this shape? Find the missing sides first.';
     var labs = sd.map(function (v, i) { return S.show.indexOf(i) >= 0 ? v + M : ''; }), full = sd.map(function (v, i) { return S.show.indexOf(i) >= 0 ? v + M : red(v + M); });
     var hl = hid.map(function (i) { var a = p[i], b = p[(i + 1) % p.length]; return [a[0], a[1], b[0], b[1]]; });

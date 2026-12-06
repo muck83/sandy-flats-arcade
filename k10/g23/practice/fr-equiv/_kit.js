@@ -166,7 +166,8 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   function dot(x, y, good) { return { t: 'circle', cx: Math.round(x), cy: Math.round(y), r: 8, cls: 'dotmark' + (good ? ' good' : '') }; }
   function hops(x, y, w, d, k) { var out = []; for (var j = 0; j < k; j++) { var a = x + j * w / d, b = x + (j + 1) * w / d, h = Math.min(22, (b - a) * 0.45); out.push({ t: 'path', d: 'M' + Math.round(a) + ' ' + (y - 3) + ' Q' + Math.round((a + b) / 2) + ' ' + Math.round(y - 3 - 2 * h) + ' ' + Math.round(b) + ' ' + (y - 3), cls: 'hop' }); } return out; }
   function finRing() { return { t: 'rect', x: 60, y: 286, width: 480, height: 50, rx: 14, cls: 'ring' }; }
-  function fin(s) { return T(300, 323, s, s.length <= 20 ? 'big good' : 'lab good'); }
+  // a fraction in the answer is drawn stacked (about 1.5 lines tall), so it is written at 28 px to stay inside the ring
+  function fin(s) { var fr = /\d\/\d/.test(s); return T(300, fr ? 318 : 323, s, !fr && s.length <= 20 ? 'big good' : 'lab good'); }
   function cross(x1, y1, x2, y2) { return Ln(x1, y1, x2, y2, 'cross'); }
   function flat(a) { return [].concat.apply([], a); }
   function counting(N) { var a = []; for (var i = 1; i <= N; i++) a.push(i); return a.join(', '); }

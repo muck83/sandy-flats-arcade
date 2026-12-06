@@ -6,6 +6,7 @@
      --wb-only        check only the whiteboards
      --skip=a,b       modules to leave out (with "all")
      --max=N          exit non-zero when there are more than N findings (default 0)
+     --rules=ABCE     report only these rules (default ABCDE; D is mostly figures squeezed small on phone miss screens)
      --par=N          pages checked at once (default 3)
      --scores=0,50,92 --sizes=1366x768,390x844 --skill=<id>   narrow a run
      --no-shots       no screenshots
@@ -16,9 +17,15 @@
      B stroke    a label sits on a line, polygon or path stroke (sampled along the outline; skips text with a halo or
                  paint-order stroke, light grid lines, and strokes hidden behind a filled backing)
      C outside   text or a shape lies outside its SVG viewBox, or text lies outside the card or the window
-     D small     text under 10 px rendered size (checked at 390 wide only)
-     E floating  a label's centre is more than 25% of the figure's diagonal from every shape in the figure
-   HTML figure text (in the figure area and the whiteboard) is checked for A, C and D. */
+     D small     text under 10 px rendered size (checked at 390 wide only; under 9.5 counts, so a 16 px whiteboard
+                 label drawn at 9.8 px passes)
+     E floating  a label's centre is more than 25% of the figure's diagonal from every shape in the figure (on a
+                 whiteboard only short labels inside the drawing's own area: notes written beside it are fine)
+   Not flagged on purpose: a label covered by a later opaque shape or a later label's thick halo (an answer written over
+   "?"), the two numbers of one stacked fraction, a strike-through or cross-out drawn over text, clock hands passing
+   numerals, a sign written into an empty box (☐), curves clipped at the edge of a graph.
+   HTML figure text (in the figure area and the whiteboard) is checked for A, C and D.
+   Repeats of one problem (other scores, later whiteboard steps, other random numbers) fold into one line with xN. */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const argv = process.argv.slice(2), opt = {}, pos = [];
@@ -27,7 +34,7 @@ const target = pos[0] || 'all', sidArg = pos[1] || 'auto', out = pos[2] || path.
 const U = process.env.G23_URL || 'http://localhost:8766/';
 const scores = (opt.scores || '0,50,92').split(',').map(Number), sizes = (opt.sizes || '1366x768,390x844').split(',').map(s => s.split('x').map(Number));
 const MAX = opt.max != null ? +opt.max : 0, PAR = +(opt.par || 3), WB_ONLY = !!opt['wb-only'], SHOTS = !opt['no-shots'];
-const SKIP = (opt.skip || '').split(',').filter(Boolean);
+const SKIP = (opt.skip || '').split(',').filter(Boolean), RULES = opt.rules || 'ABCDE';
 const SID = { 2: 'd01', 3: 'e01', 4: 'g401', 5: 'g501', 6: 'g601', 7: 'g701', 8: 'g801', 9: 'g901', 10: 'g1001' };
 if (SHOTS) fs.mkdirSync(out, { recursive: true });
 
@@ -103,6 +110,7 @@ function inspect(o) {
     const a = texts[i], b = texts[j]; if (a.el === b.el) continue;
     if (a.txt === b.txt && Math.abs(a.box.l - b.box.l) < 2 && Math.abs(a.box.t - b.box.t) < 2) continue;
     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    if ((/☐/.test(a.txt) && b.txt.trim().length <= 2) || (/☐/.test(b.txt) && a.txt.trim().length <= 2)) continue; // a sign written into an empty box
     if (!a.html && a.el.parentNode === b.el.parentNode && a.el.parentNode.classList && a.el.parentNode.classList.contains('wb-frac')) continue; // the parts of one stacked fraction
     const d = ov(trim(a.box, 0.2, 0.15, 1), trim(b.box, 0.2, 0.15, 1));
     if (d > 2) add('A overlap', a.txt + ' | ' + b.txt, { l: Math.min(a.box.l, b.box.l), t: Math.min(a.box.t, b.box.t), r: Math.max(a.box.r, b.box.r), b: Math.max(a.box.b, b.box.b) }, Math.round(d) + 'px');
@@ -112,8 +120,8 @@ function inspect(o) {
     if (T.html || T.halo) return; const box = trim(T.box, 0.27, 0.2, 1.5), list = shapeInfo.get(T.svg) || [];
     for (const s of list) {
       if (s.so < 0.3 || s.sw < 0.8 || s.light) continue;
-      // a clock hand: a line from the centre of a dial (a circle round the text) may pass over the numerals
-      if (s.g.tagName === 'line' && list.some(c => /circle/.test(c.g.tagName) && (c.box.r - c.box.l) > 60 && T.box.l > c.box.l && T.box.r < c.box.r && T.box.t > c.box.t && T.box.b < c.box.b && s.pts.length && [s.pts[0], s.pts[s.pts.length - 1]].some(([x, y]) => Math.hypot(x - (c.box.l + c.box.r) / 2, y - (c.box.t + c.box.b) / 2) < 5))) continue;
+      // a clock hand: a line through the centre of a dial (a circle round the text) may pass over the numerals
+      if (s.g.tagName === 'line' && list.some(c => /circle/.test(c.g.tagName) && (c.box.r - c.box.l) > 60 && T.box.l > c.box.l && T.box.r < c.box.r && T.box.t > c.box.t && T.box.b < c.box.b && s.pts.some(([x, y]) => Math.hypot(x - (c.box.l + c.box.r) / 2, y - (c.box.t + c.box.b) / 2) < 6))) continue; // the hand passes through the dial's centre
       // a strike-through: a line painted after the text, about as wide as the text, through its middle
       const tw = T.box.r - T.box.l, th = T.box.b - T.box.t;
       if ((T.el.compareDocumentPosition(s.g) & 4) && /^(line|path)$/.test(s.g.tagName) && (s.box.b - s.box.t) < th * 1.5 && s.box.l <= T.box.l + tw * 0.2 && s.box.r >= T.box.r - tw * 0.2 && (s.box.r - s.box.l) <= tw * 2.5 + 20 && s.box.t <= T.box.b - th * 0.2 && s.box.b >= T.box.t + th * 0.2) continue;
@@ -186,7 +194,7 @@ function inspect(o) {
     const settle = async () => { await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { } })); await page.waitForTimeout(60); };
     const look = async (screen) => {
       await settle();
-      const f = await page.evaluate(inspect, { phone: t.w < 600 });
+      const f = (await page.evaluate(inspect, { phone: t.w < 600 })).filter(x => RULES.indexOf(x.rule[0]) >= 0);
       const fresh = f.filter(x => { const k = [id, t.sc, t.w, screen, x.rule, x.text].join('|'); if (seen.has(k)) return false; seen.add(k); return true; });
       if (!fresh.length) return;
       const newKinds = fresh.filter(x => { const k = gkey(t.m, id, t.w + 'x' + t.h, screen, x.rule, x.text); if (shotFor.has(k)) return false; shotFor.add(k); return true; });

@@ -129,9 +129,11 @@
     o = o || {}; var X = function (m) { return x + (m - lo) / (hi - lo) * w; }, n = Math.round((hi - lo) / tick), ink = [{ t: 'line', x1: x - 8, y1: y, x2: x + w + 8, y2: y, cls: 'axis' }];
     for (var i = 0; i <= n; i++) { var m = lo + i * tick, end = i === 0 || i === n; ink.push({ t: 'line', x1: X(m), y1: y - (end ? 12 : 7), x2: X(m), y2: y + (end ? 12 : 7), cls: 'axis' }); if ((end && o.ends !== false) || (o.all && n <= 10 && (n * (dpOf(tick) + 2) * 11 < w || i % 2 === 0))) ink.push(T(X(m), y + 34, m % 1000 === 0 ? String(m / 1000) : fmt(m, Math.max(dpOf(tick), o.dp || 0)), 'tick')); }
     if (o.half) { var hx = X((lo + hi) / 2); ink.push({ t: 'line', x1: hx, y1: y - 24, x2: hx, y2: y + 14, cls: 'dg-half' }); ink.push(T(hx, y + 34, 'halfway ' + fmt((lo + hi) / 2), 'dg-xs')); }
-    (pts || []).forEach(function (p) { ink.push({ t: 'circle', cx: X(p.m), cy: y, r: 8, cls: p.cls || 'dg-pt' }); if (p.txt) ink.push(T(X(p.m), p.below ? y + 62 : y - 20, p.txt, 'small' + (p.red ? ' red' : ''))); });
+    (pts || []).forEach(function (p) { ink.push({ t: 'circle', cx: X(p.m), cy: y, r: 8, cls: p.cls || 'dg-pt' }); if (p.txt) ink.push(halo(T(X(p.m), p.below ? y + 62 : y - 20, p.txt, 'small' + (p.red ? ' red' : '')))); });
     return ink;
   }
+  // a point's label gets a board-coloured halo: the dashed zoom lines may pass behind it
+  function halo(t) { t.style = (t.style ? t.style + ';' : '') + 'paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round'; return t; }
   function X01(lo, hi, x, w) { return function (m) { return x + (m - lo) / (hi - lo) * w; }; }
   // the steps for reading a decimal off the grid (0.45: 4 columns, 5 cells), then its place on the line
   function readSteps(x, o) {
@@ -165,7 +167,7 @@
     steps.push({ say: spk('Zoom in: ' + x.s + ' is between ' + fmt(lo, dpt) + ' and ' + fmt(hi, dpt) + '.'), ink: [{ t: 'line', x1: X01(cLo, cLo + U, 50, 500)(lo), y1: 134, x2: 70, y2: 192, cls: 'dg-zoom' }, { t: 'line', x1: X01(cLo, cLo + U, 50, 500)(hi), y1: 134, x2: 530, y2: 192, cls: 'dg-zoom' }].concat(lineInk(lo, hi, u / 10, null, 70, 214, 460, { ends: false })).concat([T(70, 262, fmt(lo, dpt), 'dg-s'), T(530, 262, fmt(hi, dpt), 'dg-s')]) });
     if (o.fade) steps.push({ say: spk('Your turn: where is halfway? Is ' + x.s + ' before it or after it? Then press Next.'), ink: [] });
     var X = X01(lo, hi, 70, 460), hm = (lo + hi) / 2;
-    steps.push({ say: spk('Halfway is ' + fmt(hm) + '. ' + x.s + ' is ' + (x.m >= hm ? (x.m === hm ? 'exactly halfway, and halfway rounds up' : 'past halfway') : 'before halfway') + '.'), ink: [{ t: 'line', x1: X(hm), y1: 190, x2: X(hm), y2: 228, cls: 'dg-half' }, T(X(hm), 300, 'halfway ' + fmt(hm), 'dg-xs'), { t: 'circle', cx: X(x.m), cy: 214, r: 8, cls: 'dg-pt' }, T(X(x.m), 182, x.s, 'small red')] });
+    steps.push({ say: spk('Halfway is ' + fmt(hm) + '. ' + x.s + ' is ' + (x.m >= hm ? (x.m === hm ? 'exactly halfway, and halfway rounds up' : 'past halfway') : 'before halfway') + '.'), ink: [{ t: 'line', x1: X(hm), y1: 190, x2: X(hm), y2: 228, cls: 'dg-half' }, T(X(hm), 300, 'halfway ' + fmt(hm), 'dg-xs'), { t: 'circle', cx: X(x.m), cy: 214, r: 8, cls: 'dg-pt' }, halo(T(X(x.m), 182, x.s, 'small red'))] });
     steps.push({ say: spk('So ' + x.s + ' is nearer ' + fmt(want, dpt) + '. It rounds to ' + fmt(want, dpt) + '.'), ink: [{ t: 'circle', cx: want === lo ? 70 : 530, cy: 214, r: 22, cls: 'ring' }, T(want === lo ? 150 : 450, 330, '→ ' + fmt(want, dpt), 'big good')] });
     if (o.wrong && want !== lo) steps.push({ say: spk('Sam cut off the digits and wrote ' + fmt(lo, dpt) + '. But the point is nearer ' + fmt(hi, dpt) + ', so that is not rounding.'), ink: [T(150, 330, '✗ ' + fmt(lo, dpt), 'lab red')] });
     return steps;

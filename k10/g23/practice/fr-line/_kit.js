@@ -167,7 +167,7 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   function ring(x, y, w, h) { return { t: 'rect', x: x, y: y, width: w, height: h, rx: 14, cls: 'ring' }; }
   function cross(x, y) { return [{ t: 'line', x1: x - 14, y1: y - 14, x2: x + 14, y2: y + 14, cls: 'cross' }, { t: 'line', x1: x + 14, y1: y - 14, x2: x - 14, y2: y + 14, cls: 'cross' }]; }
   function head(txt) { return T(300, 36, txt, 'lab'); }
-  function answerInk(txt, y) { y = y || 322; var w = Math.min(560, Math.max(200, txt.length * 24 + 40)); return [T(300, y, txt, 'big good'), ring(300 - w / 2, y - 44, w, 58)]; }
+  function answerInk(txt, y) { y = y || 322; var fr = /\d\/\d/.test(txt), w = Math.min(560, Math.max(200, txt.length * 24 + 40)); return [T(300, y, txt, fr ? 'lab good' : 'big good'), ring(300 - w / 2, y - 44, w, 58)]; } // a stacked fraction at 28 px fits the ring
   function boardAudit(B) {
     var bad = '', size = { big: 46, lab: 28, small: 22, tick: 20 };
     if (!B || !B.steps || B.steps.length < 3 || B.steps.length > 6) return 'a board needs 3 to 6 steps';

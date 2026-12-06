@@ -466,7 +466,7 @@
     var gold = lv === 4, s = lGen(lv, R, R() < 0.5), side = gold ? pick([4, 5], R) : pick([1, 2], R);
     var show = side === 4 ? [0, 2, 3, 5] : side === 5 ? [0, 1, 3, 4] : [0, 3, 4, 5], ans = s.sides[side];
     var q = base('lsides', gold ? 'lsides-sum' : 'lsides', lv, s.pts.join('|') + '-' + side), tips;
-    q.s = s; q.side = side; q.show = show; q.main = lv >= 3;
+    q.s = s; q.side = side; q.labelled = show; /* not q.show: the runner calls q.show(x) to format answers */ q.main = lv >= 3;
     q.text = gold ? pick(['This majlis floor', 'A courtyard in Riyadh', 'This classroom', 'A garden in Nairobi'], R) + ' is an L shape. How long is the side with the question mark, in metres?' : 'How long is the side with the question mark, in metres?';
     q.say = sp(q.text);
     var parts = { 1: [s.d, s.d - s.b], 2: [s.c, s.a], 4: [s.a, s.c - s.a], 5: [s.b, s.d - s.b] }[side];
@@ -509,7 +509,7 @@
     var xs = s.pts.map(function (p) { return p[0]; }), ys = s.pts.map(function (p) { return p[1]; });
     if (Math.max.apply(null, xs) !== s.c || Math.max.apply(null, ys) !== s.d) return 'shape size';
     if (q.ans !== want) return 'answer ' + q.ans;
-    if (q.show.indexOf(q.side) >= 0) return 'the asked side is labelled';
+    if (q.labelled.indexOf(q.side) >= 0) return 'the asked side is labelled';
     if ((q.lv === 4) !== (q.side > 2)) return 'side ' + q.side + ' at level ' + q.lv;
     var r = LR[q.lv]; if (s.c < r[0] || s.c > r[1] || s.d < r[2] || s.d > r[3]) return 'shape out of range';
     return modelAudit(q);

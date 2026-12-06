@@ -700,7 +700,7 @@
     steps = [
       { say: 'How many does the ' + name + ' bar show? The lines count by ' + scale + '.', ink: [T(300, 40, name + ' bar: how many?', 'lab')].concat(grid) },
       { say: 'Here is the bar.', ink: [{ t: 'rect', x: 260, y: Y(v), width: 90, height: Yb - Y(v), style: 'fill:#6C9BC6;stroke:#3E6F9C;stroke-width:3' }] },
-      { say: half ? 'Slide across from the top. It stops halfway between ' + lo + ' and ' + (lo + scale) + '.' : 'Slide across from the top. It stops right on the ' + v + ' line.', ink: [{ t: 'line', x1: 255, y1: Y(v), x2: X0 + 4, y2: Y(v), cls: 'hop', style: 'stroke-dasharray:8 6' }, T(410, Y(v) + 8, half ? 'halfway' : 'on a line', 'small')] }
+      { say: half ? 'Slide across from the top. It stops halfway between ' + lo + ' and ' + (lo + scale) + '.' : 'Slide across from the top. It stops right on the ' + v + ' line.', ink: [{ t: 'line', x1: 255, y1: Y(v), x2: X0 + 4, y2: Y(v), cls: 'hop', style: 'stroke-dasharray:8 6' }, Object.assign(T(410, Y(v) - 10, half ? 'halfway' : 'on a line', 'small'), { style: 'paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round' })] } // just above the grid line, with a halo
     ];
     if (mistake && half) steps.push({ say: mistake + ' read the line below and said ' + lo + '. The bar goes higher than that line.', ink: [T(300, 330, mistake + ': ' + lo + ' ✗', 'small red')] });
     steps.push({ say: (half ? 'Halfway between ' + lo + ' and ' + (lo + scale) + ' is ' + v + '. ' : '') + 'So the ' + name + ' bar shows ' + v + '.', ink: [T(530, 120, name, 'lab'), T(530, 172, '= ' + v, 'big good')] });

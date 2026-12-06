@@ -737,7 +737,7 @@
     }
     var r = pick([6, 8], R), c; for (var g2 = 0; g2 < 100; g2++) { c = ri(3, 9, R); if (r * c <= 90 && !(r === q.r && c === q.c)) break; }
     var h = r / 2, P = r * c;
-    steps.push({ say: 'Two ways to find ' + r + ' × ' + c + ' from the table.', ink: [title('Two ways to find ' + r + ' × ' + c)].concat(gridInk('×', [h, r - 1, r], [c], 60, 80, 54, { q: r + ',' + c })) });
+    steps.push({ say: 'Two ways to find ' + r + ' × ' + c + ' from the table.', ink: [title('Two ways to find ' + r + ' × ' + c)].concat(gridInk('×', [h, r - 1, r], [c], 60, 76, 46, { q: r + ',' + c }) /* 46 px cells: the four rows end above the final ring */) });
     steps.push({ say: 'Way 1: ' + r + ' is double ' + h + '. So double ' + h + ' × ' + c + ': ' + h * c + ' + ' + h * c + ' = ' + P + '.', ink: [T(390, 130, 'Way 1: ' + h * c + ' + ' + h * c + ' = ' + P, 'lab')] });
     steps.push({ say: 'Way 2: ' + r + ' × ' + c + ' is one more ' + c + ' than ' + (r - 1) + ' × ' + c + ': ' + (r - 1) * c + ' + ' + c + ' = ' + P + '.', ink: [T(390, 190, 'Way 2: ' + (r - 1) * c + ' + ' + c + ' = ' + P, 'lab')] });
     steps.push({ say: 'Adding 1 instead of one more ' + c + ' would give ' + ((r - 1) * c + 1) + '. That loses the step.', ink: [T(390, 246, 'not ' + (r - 1) * c + ' + 1 ✗', 'small red')] });
