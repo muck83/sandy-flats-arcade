@@ -220,8 +220,11 @@
     s += '<path d="M' + (X(x1) - k) + ' ' + Y(y0) + ' v' + (up ? -k : k) + ' h' + k + '" fill="none" stroke="' + COL.axis + '" stroke-width="1.5"/>';
     var runT = lab === 'q' || lab === 'rise' ? 'run ?' : lab === 'none' ? '' : 'run ' + fmt(t.run);
     var riseT = lab === 'q' || lab === 'run' ? 'rise ?' : lab === 'none' ? '' : 'rise ' + (rise > 0 ? '+' : '') + fmt(rise);
-    if (runT) s += T((X(x0) + X(x1)) / 2, Y(y0) + (up ? 18 : -8), runT, { c: uc, s: 14, paint: true });
-    if (riseT) s += T(X(x1) + 6, (Y(y0) + Y(y1)) / 2 + 5, riseT, { c: rc, s: 14, a: 'start', paint: true });
+    // run below the run line (above it for a falling line), rise right of the rise line; each flips side when it would leave the picture
+    var below = up ? Y(y0) + 18 <= G.H - 2 : Y(y0) - 22 < 0;
+    if (runT) s += T((X(x0) + X(x1)) / 2, Y(y0) + (below ? 18 : -8), runT, { c: uc, s: 14, paint: true });
+    var riseR = X(x1) + 6 + 8.4 * riseT.length <= G.W - 2;
+    if (riseT) s += T(X(x1) + (riseR ? 6 : -6), (Y(y0) + Y(y1)) / 2 + 5, riseT, { c: rc, s: 14, a: riseR ? 'start' : 'end', paint: true });
     return s;
   }
   // hop arcs along a horizontal or vertical run from (x0, y0) to (x1, y1), one per grid square
@@ -317,14 +320,14 @@
     (cfg.walks || []).forEach(function (w) { s += walkSVG(G, w[0], w[1], { col: w[2] || null, labels: w[3] }); });
     if (st && st.mode === 'point' && st.act >= 0 && cfg.walk !== false && o.walk !== false) s += walkSVG(G, st.x, st.y, { labels: o.shown !== false });
     // points (fixed, then plotted)
-    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) { var rt = X(q[0]) > G.W - 70; s += T(X(q[0]) + (rt ? -9 : 9), Y(q[1]) - 9, q[2], { a: rt ? 'end' : 'start', s: 14, c: q[3] || COL.pt, paint: true }); } });
+    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) { var rt = X(q[0]) + 9 + 8.4 * String(q[2]).length > G.W - 2, dn = Y(q[1]) - 22 < 0; s += T(X(q[0]) + (rt ? -9 : 9), Y(q[1]) + (dn ? 20 : -9), q[2], { a: rt ? 'end' : 'start', s: 14, c: q[3] || COL.pt, paint: true }); } });
     if (st && st.mode === 'point') st.pts.forEach(function (q, k) {
-      var on = k === st.act, nm = cfg.names && cfg.names[k], rt = X(q[0]) > G.W - 80, lab = nm || (o.shown !== false ? '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')' : '');
+      var on = k === st.act, nm = cfg.names && cfg.names[k], lab = nm || (o.shown !== false ? '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')' : ''), rt = X(q[0]) + 11 + 8.4 * lab.length > G.W - 2;
       if (on && o.handles) s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="13" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="4 3"/>';
       s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + (on ? 8.5 : 7) + '" fill="' + (on ? COL.pt : '#5B7FA6') + '" stroke="#fff" stroke-width="2"/>';
-      if (lab) s += T(X(q[0]) + (rt ? -11 : 11), Y(q[1]) - 11, lab, { a: rt ? 'end' : 'start', s: 14, c: COL.pt, paint: true });
+      if (lab) s += T(X(q[0]) + (rt ? -11 : 11), Y(q[1]) + (Y(q[1]) - 24 < 0 ? 22 : -11), lab, { a: rt ? 'end' : 'start', s: 14, c: COL.pt, paint: true });
     });
-    if (st && st.mode === 'plot') st.pts.forEach(function (q, k) { s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="7.5" fill="' + COL.pt + '" stroke="#fff" stroke-width="2"/>' + T(X(q[0]) + 9, Y(q[1]) - 10, '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')', { a: 'start', s: 13, c: COL.pt, paint: true }); });
+    if (st && st.mode === 'plot') st.pts.forEach(function (q, k) { var pl = '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')', prt = X(q[0]) + 9 + 7.8 * pl.length > G.W - 2; s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="7.5" fill="' + COL.pt + '" stroke="#fff" stroke-width="2"/>' + T(X(q[0]) + (prt ? -9 : 9), Y(q[1]) + (Y(q[1]) - 23 < 0 ? 21 : -10), pl, { a: prt ? 'end' : 'start', s: 13, c: COL.pt, paint: true }); });
     var alt = o.alt || cfg.alt || 'A coordinate grid' + (main ? ' with a line' : '');
     return '<svg class="cg-svg" viewBox="0 0 ' + G.W + ' ' + G.H + '" role="img" aria-label="' + esc(alt) + '" style="max-width:' + Math.max(G.W, 260) + 'px">' + s + '</svg>';
   }

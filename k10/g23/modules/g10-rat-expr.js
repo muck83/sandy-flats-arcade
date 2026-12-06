@@ -87,74 +87,74 @@
   function microTerms() {
     return { group: 'simplify', dim: 'concept', support: true, micro: true, microFor: ['cancel-terms', 'cancel-partial', 'calc-error'], screens: [
       { kind: 'talk', fig: big(fr('12', '18') + ' = ' + fr('6 · 2', '6 · 3') + ' = ' + fr('2', '3') + '&nbsp;&nbsp;but&nbsp;&nbsp;' + fr('2 + 3', '2 + 5') + ' = ' + fr('5', '7') + ' ≠ ' + fr('3', '5'), 'Factors are multiplied. Terms are added.'),
-        say: T('12/18 is 6 times 2 over 6 times 3: the 6 is a factor of both, so it divides out to give 2/3. In (2 + 3)/(2 + 5), the 2 is only a term. It is 5/7, not 3/5. Only factors divide out.') },
-      task('simplify', 'factor', { num: ['x + 4', 'x + 1'], den: ['x + 4', 'x + 6'] }, ['c:0n0:0d0'], 'Try it. Pair (x + 1) with (x + 6) first and read the number check, then divide out the factor that really is shared.', 'Only (x + 4) divides out. (x + 1)/(x + 6) is simplest.'),
-      choose('simplify', 'factor', 'Which is (3x + 9)/3 in simplest form?', big(fr('3x + 9', '3')), [['x + 3', null], ['x + 9', 'cancel-partial'], ['3x + 3', 'cancel-partial']], 1, { right: T('Yes. 3x + 9 = 3(x + 3), and the 3s divide out.') })
+        say: T('{{frac:12|18}} is 6 times 2 over 6 times 3: the 6 is a factor of both, so it divides out to give {{frac:2|3}}. In {{frac:2 + 3|2 + 5}}, the 2 is only a term. It is {{frac:5|7}}, not {{frac:3|5}}. Only factors divide out.') },
+      task('simplify', 'factor', { num: ['x + 4', 'x + 1'], den: ['x + 4', 'x + 6'] }, ['c:0n0:0d0'], 'Try it. Pair (x + 1) with (x + 6) first and read the number check, then divide out the factor that really is shared.', 'Only (x + 4) divides out. {{frac:x + 1|x + 6}} is simplest.'),
+      choose('simplify', 'factor', 'Which is {{frac:3x + 9|3}} in simplest form?', big(fr('3x + 9', '3')), [['x + 3', null], ['x + 9', 'cancel-partial'], ['3x + 3', 'cancel-partial']], 1, { right: T('Yes. 3x + 9 = 3(x + 3), and the 3s divide out.') })
     ] };
   }
   function microOne() {
     return { group: 'simplify', dim: 'concept', support: true, micro: true, microFor: ['cancel-to-zero', 'opposite-not-seen'], screens: [
-      { kind: 'talk', fig: big(fr('7', '7') + ' = 1&nbsp;&nbsp;&nbsp;' + fr('x − 2', 'x − 2') + ' = 1&nbsp;&nbsp;&nbsp;' + fr('2 − x', 'x − 2') + ' = −1', 'At x = 5: 3/3 = 1 and −3/3 = −1'),
-        say: T('Any nonzero amount divided by itself is 1, not 0. And 2 − x is the opposite of x − 2: at x = 5 they are −3 and 3. So (2 − x)/(x − 2) = −1.') },
+      { kind: 'talk', fig: big(fr('7', '7') + ' = 1&nbsp;&nbsp;&nbsp;' + fr('x − 2', 'x − 2') + ' = 1&nbsp;&nbsp;&nbsp;' + fr('2 − x', 'x − 2') + ' = −1', 'At x = 5: {{frac:3|3}} = 1 and {{frac:−3|3}} = −1'),
+        say: T('Any nonzero amount divided by itself is 1, not 0. And 2 − x is the opposite of x − 2: at x = 5 they are −3 and 3. So {{frac:2 − x|x − 2}} = −1.') },
       task('simplify', 'simplify', { num: ['3 - x', 'x + 2'], den: ['x - 3'] }, ['c:0n0:0d0'], 'Divide out the opposite pair and watch what appears on top.', 'A −1 appears: the result is −(x + 2), with x ≠ 3.'),
-      choose('simplify', 'simplify', 'What is (4 − x)/(x − 4), for x ≠ 4?', big(fr('4 − x', 'x − 4')), [['−1', null], ['1', 'opposite-not-seen'], ['0', 'cancel-to-zero']], 2, { right: T('Yes. They are opposites, so they divide to −1.') })
+      choose('simplify', 'simplify', 'What is {{frac:4 − x|x − 4}}, for x ≠ 4?', big(fr('4 − x', 'x − 4')), [['−1', null], ['1', 'opposite-not-seen'], ['0', 'cancel-to-zero']], 2, { right: T('Yes. They are opposites, so they divide to −1.') })
     ] };
   }
   function microExcl() {
     return { group: 'excluded', dim: 'concept', support: true, micro: true, microFor: ['excluded-dropped', 'excluded-numerator', 'calc-error'], screens: [
-      { kind: 'talk', fig: big(fr('(x + 2)(x + 3)', '(x + 2)(x − 1)') + ' = ' + fr('x + 3', 'x − 1') + table([['x', '−3', '−2', '0', '2'], ['start', '0', 'undefined', '−3', '5'], ['simplified', '0', '1/3', '−3', '5']])),
+      { kind: 'talk', fig: big(fr('(x + 2)(x + 3)', '(x + 2)(x − 1)') + ' = ' + fr('x + 3', 'x − 1') + table([['x', '−3', '−2', '0', '2'], ['start', '0', 'undefined', '−3', '5'], ['simplified', '0', '{{frac:1|3}}', '−3', '5']])),
         say: T('Excluded values make the ORIGINAL denominator 0, so find them first: x ≠ −2 and x ≠ 1. The two forms agree everywhere except x = −2, where the start is undefined. That is why −2 stays excluded after (x + 2) divides out. The numerator may be 0: that just makes the value 0.') },
-      task('excluded', 'excluded', { num: ['x - 3'], den: ['x - 3', 'x + 3'], expand: 'd' }, ['f:0d', 'c:0n0:0d0'], 'Factor the bottom and simplify. Keep an eye on the excluded values box.', 'Simplest form 1/(x + 3), and both x ≠ 3 and x ≠ −3 still apply.'),
-      dial('excluded', 'excluded', '(x + 5)/(x² − 4). One excluded value is 2. What is the other?', big(fr('x + 5', 'x² − 4')), -2, [0, '-', 2], function (v) { return v === -5 ? 'excluded-numerator' : v === 4 ? 'calc-error' : null; }, { done: T('−2: x² − 4 = (x − 2)(x + 2).') })
+      task('excluded', 'excluded', { num: ['x - 3'], den: ['x - 3', 'x + 3'], expand: 'd' }, ['f:0d', 'c:0n0:0d0'], 'Factor the bottom and simplify. Keep an eye on the excluded values box.', 'Simplest form {{frac:1|x + 3}}, and both x ≠ 3 and x ≠ −3 still apply.'),
+      dial('excluded', 'excluded', '{{frac:x + 5|x² − 4}}. One excluded value is 2. What is the other?', big(fr('x + 5', 'x² − 4')), -2, [0, '-', 2], function (v) { return v === -5 ? 'excluded-numerator' : v === 4 ? 'calc-error' : null; }, { done: T('−2: x² − 4 = (x − 2)(x + 2).') })
     ] };
   }
   function microDivide() {
     return { group: 'muldiv', dim: 'concept', support: true, micro: true, microFor: ['divide-no-reciprocal', 'calc-error'], screens: [
-      { kind: 'talk', fig: big(fr('2', '3') + ' ÷ ' + fr('4', '5') + ' = ' + fr('2', '3') + ' × ' + fr('5', '4') + ' = ' + fr('10', '12'), 'How many 4/5s fit in 2/3? Multiply by the reciprocal.'),
-        say: T('With numbers, 2/3 divided by 4/5 is 2/3 times 5/4. The same with expressions: flip the SECOND fraction, then multiply. Its top becomes a bottom, so it cannot be 0 either.') },
-      task('muldiv', 'muldiv', { fracs: [{ num: ['x + 3'], den: ['x - 2'] }, { num: ['x + 3'], den: ['x + 4'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide (x + 3)/(x − 2) by (x + 3)/(x + 4): flip the second fraction and multiply, then divide out the shared factor.', '(x + 4)/(x − 2). x ≠ 2, −4 and −3: the −3 comes from the divisor’s top.'),
-      choose('muldiv', 'muldiv', 'Which line correctly starts (x + 3)/x ÷ (x + 3)/(x − 1)?', big(fr('x + 3', 'x') + ' ÷ ' + fr('x + 3', 'x − 1')), [[fr('x + 3', 'x') + ' × ' + fr('x − 1', 'x + 3'), null], [fr('x + 3', 'x') + ' × ' + fr('x + 3', 'x − 1'), 'divide-no-reciprocal'], [fr('x', 'x + 3') + ' × ' + fr('x + 3', 'x − 1'), 'divide-no-reciprocal']], 1, { right: T('Yes. Keep the first, flip the second, then multiply.') })
+      { kind: 'talk', fig: big(fr('2', '3') + ' ÷ ' + fr('4', '5') + ' = ' + fr('2', '3') + ' × ' + fr('5', '4') + ' = ' + fr('10', '12'), 'How many {{frac:4|5}}s fit in {{frac:2|3}}? Multiply by the reciprocal.'),
+        say: T('With numbers, {{frac:2|3}} divided by {{frac:4|5}} is {{frac:2|3}} times {{frac:5|4}}. The same with expressions: flip the SECOND fraction, then multiply. Its top becomes a bottom, so it cannot be 0 either.') },
+      task('muldiv', 'muldiv', { fracs: [{ num: ['x + 3'], den: ['x - 2'] }, { num: ['x + 3'], den: ['x + 4'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide {{frac:x + 3|x − 2}} by {{frac:x + 3|x + 4}}: flip the second fraction and multiply, then divide out the shared factor.', '{{frac:x + 4|x − 2}}. x ≠ 2, −4 and −3: the −3 comes from the divisor’s top.'),
+      choose('muldiv', 'muldiv', 'Which line correctly starts {{frac:x + 3|x}} ÷ {{frac:x + 3|x − 1}}?', big(fr('x + 3', 'x') + ' ÷ ' + fr('x + 3', 'x − 1')), [[fr('x + 3', 'x') + ' × ' + fr('x − 1', 'x + 3'), null], [fr('x + 3', 'x') + ' × ' + fr('x + 3', 'x − 1'), 'divide-no-reciprocal'], [fr('x', 'x + 3') + ' × ' + fr('x + 3', 'x − 1'), 'divide-no-reciprocal']], 1, { right: T('Yes. Keep the first, flip the second, then multiply.') })
     ] };
   }
   function microSame() {
     return { group: 'addsub', dim: 'concept', support: true, micro: true, microFor: ['add-across', 'subtract-sign', 'calc-error'], screens: [
       { kind: 'talk', fig: big(fr('2', '7') + ' + ' + fr('3', '7') + ' = ' + fr('5', '7') + '&nbsp;&nbsp;so&nbsp;&nbsp;' + fr('2', 'x') + ' + ' + fr('3', 'x') + ' = ' + fr('5', 'x'), '2 sevenths + 3 sevenths = 5 sevenths, not 5 fourteenths'),
-        say: T('2 sevenths plus 3 sevenths is 5 sevenths: the pieces stay the same size, so the denominator stays. The same for 2/x + 3/x = 5/x. When you subtract, the whole second numerator is taken away, so put it in brackets.') },
+        say: T('2 sevenths plus 3 sevenths is 5 sevenths: the pieces stay the same size, so the denominator stays. The same for {{frac:2|x}} + {{frac:3|x}} = {{frac:5|x}}. When you subtract, the whole second numerator is taken away, so put it in brackets.') },
       { kind: 'talk', fig: compare({ name: 'Omar', bad: 1, lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − x − 2', 'x + 1'), fr('2x − 2', 'x + 1')] }, { name: 'Lina', lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − (x − 2)', 'x + 1'), fr('2x + 2', 'x + 1')] }),
-        say: T('Omar subtracted only the x. Lina put x − 2 in brackets, so she subtracted the − 2 as well: minus minus 2 is plus 2. Check x = 1: 3/2 − (−1/2) = 2, and Lina’s 4/2 = 2. Omar’s 0/2 is not 2.') },
-      dial('addsub', 'addsub', '5x/(x + 3) − (2x − 4)/(x + 3) = (3x + □)/(x + 3). What number goes in the box?', big(fr('5x', 'x + 3') + ' − ' + fr('2x − 4', 'x + 3')), 4, [0, '+', 4], function (v) { return v === -4 ? 'subtract-sign' : null; }, { done: T('+4: 5x − (2x − 4) = 3x + 4.') })
+        say: T('Omar subtracted only the x. Lina put x − 2 in brackets, so she subtracted the − 2 as well: minus minus 2 is plus 2. Check x = 1: {{frac:3|2}} − ({{frac:−1|2}}) = 2, and Lina’s {{frac:4|2}} = 2. Omar’s {{frac:0|2}} is not 2.') },
+      dial('addsub', 'addsub', '{{frac:5x|x + 3}} − {{frac:2x − 4|x + 3}} = {{frac:3x + □|x + 3}}. What number goes in the box?', big(fr('5x', 'x + 3') + ' − ' + fr('2x − 4', 'x + 3')), 4, [0, '+', 4], function (v) { return v === -4 ? 'subtract-sign' : null; }, { done: T('+4: 5x − (2x − 4) = 3x + 4.') })
     ] };
   }
   function microLcd() {
     return { group: 'lcd', dim: 'concept', support: true, micro: true, microFor: ['lcd-product-only', 'add-across', 'subtract-sign', 'calc-error'], screens: [
       { kind: 'talk', fig: big(fr('1', '4') + ' + ' + fr('1', '6') + ' = ' + fr('3', '12') + ' + ' + fr('2', '12') + ' = ' + fr('5', '12'), '4 = 2·2 and 6 = 2·3, so the LCD is 2·2·3 = 12, not 24'),
-        say: T('For 1/4 + 1/6, write each denominator as factors: 2 times 2, and 2 times 3. The LCD needs each factor as often as it appears in ONE denominator: 2 times 2 times 3 is 12. The product 24 works too, but it is bigger than needed.') },
-      task('lcd', 'lcd', { mode: 'lcd', fracs: [{ num: ['2'], den: ['x', 'x - 1'] }, { num: ['3'], den: ['x - 1'] }], op: '+' }, ['m1:x'], 'Build the LCD of 2/(x(x − 1)) + 3/(x − 1). Which fraction is missing a factor?', 'The LCD is x(x − 1): only the second fraction needed × x. Result (3x + 2)/(x(x − 1)).'),
-      choose('lcd', 'lcd', 'What is the LCD of 1/((x + 2)(x − 3)) and 4/(x + 2)?', big(fr('1', '(x + 2)(x − 3)') + ' , ' + fr('4', 'x + 2')), [['(x + 2)(x − 3)', null], ['(x + 2)²(x − 3)', 'lcd-product-only'], ['x + 2', 'calc-error']], 2, { right: T('Yes. (x + 2) is needed once, (x − 3) once.') })
+        say: T('For {{frac:1|4}} + {{frac:1|6}}, write each denominator as factors: 2 times 2, and 2 times 3. The LCD needs each factor as often as it appears in ONE denominator: 2 times 2 times 3 is 12. The product 24 works too, but it is bigger than needed.') },
+      task('lcd', 'lcd', { mode: 'lcd', fracs: [{ num: ['2'], den: ['x', 'x - 1'] }, { num: ['3'], den: ['x - 1'] }], op: '+' }, ['m1:x'], 'Build the LCD of {{frac:2|x(x − 1)}} + {{frac:3|x − 1}}. Which fraction is missing a factor?', 'The LCD is x(x − 1): only the second fraction needed × x. Result {{frac:3x + 2|x(x − 1)}}.'),
+      choose('lcd', 'lcd', 'What is the LCD of {{frac:1|(x + 2)(x − 3)}} and {{frac:4|x + 2}}?', big(fr('1', '(x + 2)(x − 3)') + ' , ' + fr('4', 'x + 2')), [['(x + 2)(x − 3)', null], ['(x + 2)²(x − 3)', 'lcd-product-only'], ['x + 2', 'calc-error']], 2, { right: T('Yes. (x + 2) is needed once, (x − 3) once.') })
     ] };
   }
   function microTwo() {
     return { group: 'twoways', dim: 'flexible', support: true, micro: true, microFor: [], screens: [
       { kind: 'talk', fig: compare({ name: 'Multiply top and bottom by x', lines: [fr('1 + ' + fr('1', 'x', 'rx-sm'), '1 − ' + fr('1', 'x', 'rx-sm')), fr('x + 1', 'x − 1')] }, { name: 'Rewrite as a division', lines: [fr('x + 1', 'x') + ' ÷ ' + fr('x − 1', 'x'), fr('x + 1', 'x') + ' × ' + fr('x', 'x − 1'), fr('x + 1', 'x − 1')] }),
-        say: T('A complex fraction has fractions inside it. Two correct ways: multiply its top and bottom by the LCD of the small fractions, here x; or write the top and bottom as single fractions and divide. Both give (x + 1)/(x − 1), with x ≠ 0 and x ≠ 1.') },
-      choose('twoways', 'complex', 'Which is (1/x)/(1/x²) simplified, for x ≠ 0?', big(fr(fr('1', 'x', 'rx-sm'), fr('1', 'x²', 'rx-sm'))), [['x', null], [fr('1', 'x'), 'divide-no-reciprocal'], [fr('1', 'x³'), 'divide-no-reciprocal']], 0, { right: T('Yes. Multiply top and bottom by x²: x/1 = x.') })
+        say: T('A complex fraction has fractions inside it. Two correct ways: multiply its top and bottom by the LCD of the small fractions, here x; or write the top and bottom as single fractions and divide. Both give {{frac:x + 1|x − 1}}, with x ≠ 0 and x ≠ 1.') },
+      choose('twoways', 'complex', 'Which is {{frac:{{frac:1|x}}|{{frac:1|x²}}}} simplified, for x ≠ 0?', big(fr(fr('1', 'x', 'rx-sm'), fr('1', 'x²', 'rx-sm'))), [['x', null], [fr('1', 'x'), 'divide-no-reciprocal'], [fr('1', 'x³'), 'divide-no-reciprocal']], 0, { right: T('Yes. Multiply top and bottom by x²: {{frac:x|1}} = x.') })
     ] };
   }
 
   /* ---------- more than one way (the flexible dimension) ---------- */
   function flexComplex(a, k) {
     // (a/x)/(2a/x²) = x/2; at x = 2k the value is k
-    var c = ch([[a + 'x/' + 2 * a + ' = x/2', null], [a + '/' + 2 * a + ' = 1/2', 'cancel-terms'], [2 * a + 'x/' + a + ' = 2x', 'divide-no-reciprocal']], k % 3);
+    var c = ch([['{{frac:' + a + 'x|' + 2 * a + '}} = {{frac:x|2}}', null], ['{{frac:' + a + '|' + 2 * a + '}} = {{frac:1|2}}', 'cancel-terms'], ['{{frac:' + 2 * a + 'x|' + a + '}} = 2x', 'divide-no-reciprocal']], k % 3);
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
       { kind: 'dial', ans: k, data: { calc: [2 * k, '÷', 2] }, dial: SDIAL, fig: big(fr(fr(a, 'x', 'rx-sm'), fr(2 * a, 'x²', 'rx-sm'))), detect: function (v) { return v === k ? [] : v === 4 * k ? ['divide-no-reciprocal'] : ['calc-error']; },
-        say: T('Simplify (' + a + '/x)/(' + 2 * a + '/x²) your way, then find its value at x = ' + 2 * k + '.') },
+        say: T('Simplify {{frac:{{frac:' + a + '|x}}|{{frac:' + 2 * a + '|x²}}}} your way, then find its value at x = ' + 2 * k + '.') },
       { kind: 'choose', fig: big(fr(fr(a, 'x', 'rx-sm'), fr(2 * a, 'x²', 'rx-sm'))), say: T('Now another way: multiply the top and the bottom by x². What do you get?'), choices: c.choices, ans: c.ans, detect: c.detect }
     ] };
   }
   function flexLcd(k) {
     var opts = ch([['The LCD: the product repeats (x + 1), so the result needs simplifying afterwards', null], ['The product: it is always the LCD', 'lcd-product-only'], ['Neither is correct', 'calc-error']], k);
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', kind: 'choose', fig: compare({ name: 'Product of denominators', lines: [fr('1', 'x(x + 1)') + ' + ' + fr('1', 'x + 1'), fr('(x + 1) + x(x + 1)', 'x(x + 1)²'), fr('x² + 2x + 1', 'x(x + 1)²') + ' = ' + fr('x + 1', 'x(x + 1)')] }, { name: 'LCD', lines: [fr('1', 'x(x + 1)') + ' + ' + fr('1', 'x + 1'), fr('1 + x', 'x(x + 1)'), fr('1', 'x')] }),
-      say: T('Both methods add 1/(x(x + 1)) + 1/(x + 1). Which is more efficient, and why?'), choices: opts.choices, ans: opts.ans, detect: opts.detect };
+      say: T('Both methods add {{frac:1|x(x + 1)}} + {{frac:1|x + 1}}. Which is more efficient, and why?'), choices: opts.choices, ans: opts.ans, detect: opts.detect };
   }
 
   /* ---------- transfer ---------- */
@@ -188,23 +188,23 @@
     },
     probes: {
       'cancel-terms': { confirm: [0], alt: { 2: 'cancel-to-zero' },
-        screen: { kind: 'choose', fig: big(fr('x + 3', 'x + 5')), say: T('Quick question. Can the x on top and the x underneath be crossed out in (x + 3)/(x + 5)?'), choices: ['Yes, that gives 3/5', 'No: x is a term here, not a factor', 'Yes, that gives 0'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('x + 3', 'x + 5')), say: T('Quick question. Can the x on top and the x underneath be crossed out in {{frac:x + 3|x + 5}}?'), choices: ['Yes, that gives {{frac:3|5}}', 'No: x is a term here, not a factor', 'Yes, that gives 0'], ans: 1 } },
       'cancel-partial': { confirm: [0],
-        screen: { kind: 'choose', fig: big(fr('2x + 6', '2')), say: T('Quick question. What is (2x + 6)/2?'), choices: ['x + 6', 'x + 3', '2x + 3'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('2x + 6', '2')), say: T('Quick question. What is {{frac:2x + 6|2}}?'), choices: ['x + 6', 'x + 3', '2x + 3'], ans: 1 } },
       'cancel-to-zero': { confirm: [0],
-        screen: { kind: 'choose', fig: big(fr('x − 2', 'x − 2')), say: T('Quick question. For x ≠ 2, what is (x − 2)/(x − 2)?'), choices: ['0', '1', 'x'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('x − 2', 'x − 2')), say: T('Quick question. For x ≠ 2, what is {{frac:x − 2|x − 2}}?'), choices: ['0', '1', 'x'], ans: 1 } },
       'excluded-dropped': { confirm: [1], alt: { 2: 'excluded-numerator' },
         screen: { kind: 'choose', fig: big(fr('(x + 1)(x − 4)', '(x + 1)(x + 2)') + ' = ' + fr('x − 4', 'x + 2')), say: T('Quick question. Which values of x are excluded?'), choices: ['x ≠ −1 and x ≠ −2', 'x ≠ −2 only: (x + 1) cancelled', 'x ≠ 4 and x ≠ −2'], ans: 0 } },
       'excluded-numerator': { confirm: [0],
-        screen: { kind: 'choose', fig: big(fr('x − 6', 'x + 1')), say: T('Quick question. Is x = 6 allowed in (x − 6)/(x + 1)?'), choices: ['No: it makes something 0', 'Yes: the value is 0/7 = 0'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('x − 6', 'x + 1')), say: T('Quick question. Is x = 6 allowed in {{frac:x − 6|x + 1}}?'), choices: ['No: it makes something 0', 'Yes: the value is {{frac:0|7}} = 0'], ans: 1 } },
       'opposite-not-seen': { confirm: [0, 2],
-        screen: { kind: 'choose', fig: big(fr('5 − x', 'x − 5')), say: T('Quick question. Try x = 7 in (5 − x)/(x − 5). What do you get?'), choices: ['1', '−1', 'It cannot be simplified'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('5 − x', 'x − 5')), say: T('Quick question. Try x = 7 in {{frac:5 − x|x − 5}}. What do you get?'), choices: ['1', '−1', 'It cannot be simplified'], ans: 1 } },
       'add-across': { confirm: [0],
-        screen: { kind: 'choose', fig: big(fr('1', '2') + ' + ' + fr('1', '3')), say: T('Quick question. What is 1/2 + 1/3?'), choices: ['2/5', '5/6', '1/6'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('1', '2') + ' + ' + fr('1', '3')), say: T('Quick question. What is {{frac:1|2}} + {{frac:1|3}}?'), choices: ['{{frac:2|5}}', '{{frac:5|6}}', '{{frac:1|6}}'], ans: 1 } },
       'subtract-sign': { confirm: [0],
         screen: { kind: 'choose', fig: big('7x − (2x − 3)'), say: T('Quick question. What is 7x − (2x − 3)?'), choices: ['5x − 3', '5x + 3', '9x − 3'], ans: 1 } },
       'divide-no-reciprocal': { confirm: [0, 2],
-        screen: { kind: 'choose', fig: big(fr('3', '4') + ' ÷ ' + fr('1', '2')), say: T('Quick question. What is 3/4 ÷ 1/2?'), choices: ['3/8', '3/2', '4/6'], ans: 1 } },
+        screen: { kind: 'choose', fig: big(fr('3', '4') + ' ÷ ' + fr('1', '2')), say: T('Quick question. What is {{frac:3|4}} ÷ {{frac:1|2}}?'), choices: ['{{frac:3|8}}', '{{frac:3|2}}', '{{frac:4|6}}'], ans: 1 } },
       'lcd-product-only': { confirm: [0],
         screen: { kind: 'choose', fig: big(fr('1', 'x(x + 1)') + ' + ' + fr('1', 'x')), say: T('Quick question. What is the least common denominator here?'), choices: ['x²(x + 1)', 'x(x + 1)', 'x + 1'], ans: 1 } }
     },
@@ -245,49 +245,49 @@
       /* 1. challenge: before any teaching */
       { key: 'challenge', screens: [
         { kind: 'choose', predict: true, fig: big(fr('x + 3', 'x + 5') + ' = ' + fr('3', '5') + ' ?'),
-          say: T('Rami simplifies (x + 3)/(x + 5) by crossing out both x’s and gets 3/5. What do you think?'), choices: ['He is right', 'He is wrong', 'It depends on x'], after: T('We will test it with numbers soon.') }
+          say: T('Rami simplifies {{frac:x + 3|x + 5}} by crossing out both x’s and gets {{frac:3|5}}. What do you think?'), choices: ['He is right', 'He is wrong', 'It depends on x'], after: T('We will test it with numbers soon.') }
       ] },
       /* 2. explore: the numerical twin, the factor chips, the substitution check */
       { key: 'explore', screens: [
         { kind: 'talk', fig: big(fr('12', '18') + ' = ' + fr('6 · 2', '6 · 3') + ' = ' + fr('2', '3') + '&nbsp;&nbsp;&nbsp;' + fr('(x + 2)(x + 3)', '(x + 2)(x − 1)') + ' = ' + fr('x + 3', 'x − 1'), 'The same rule: a factor shared by the top and the bottom divides to 1'),
-          say: T('A rational expression is a fraction of polynomials, and it follows the rules of number fractions. 12/18 simplifies because 6 is a factor of the top and the bottom. In the same way, (x + 2) is a factor of the top and the bottom, so it divides out.') },
+          say: T('A rational expression is a fraction of polynomials, and it follows the rules of number fractions. {{frac:12|18}} simplifies because 6 is a factor of the top and the bottom. In the same way, (x + 2) is a factor of the top and the bottom, so it divides out.') },
         { kind: 'tool', tool: 'ratexpr', cfg: { num: ['x + 2', 'x + 3'], den: ['x + 2', 'x + 5'] }, example: { moves: ['c:0n0:0d0'] }, goal: function (st) { return !!st.simplified; },
-          say: T('Each chip is one factor. Tap a chip on top, then one underneath. Try Rami’s idea first: pair (x + 3) with (x + 5). Then simplify the expression.'), goalSay: T('Only (x + 2) divides out. The number check shows (x + 3)/(x + 5) is not 3/5: at x = 2 it is 5/7.') },
-        { kind: 'talk', fig: big(fr('(x + 2)(x + 3)', '(x + 2)(x + 5)') + ' and ' + fr('x + 3', 'x + 5') + table([['x', '−3', '−2', '0', '1'], ['start', '0', 'undefined', '3/5', '2/3'], ['simplified', '0', '1/3', '3/5', '2/3']])),
-          say: T('The start and the simplified form give the same value for every x except −2, where the start has 0 on the bottom. So we write (x + 3)/(x + 5) with x ≠ −2 and x ≠ −5. On a graph, x = −2 is a hole.') }
+          say: T('Each chip is one factor. Tap a chip on top, then one underneath. Try Rami’s idea first: pair (x + 3) with (x + 5). Then simplify the expression.'), goalSay: T('Only (x + 2) divides out. The number check shows {{frac:x + 3|x + 5}} is not {{frac:3|5}}: at x = 2 it is {{frac:5|7}}.') },
+        { kind: 'talk', fig: big(fr('(x + 2)(x + 3)', '(x + 2)(x + 5)') + ' and ' + fr('x + 3', 'x + 5') + table([['x', '−3', '−2', '0', '1'], ['start', '0', 'undefined', '{{frac:3|5}}', '{{frac:2|3}}'], ['simplified', '0', '{{frac:1|3}}', '{{frac:3|5}}', '{{frac:2|3}}']])),
+          say: T('The start and the simplified form give the same value for every x except −2, where the start has 0 on the bottom. So we write {{frac:x + 3|x + 5}} with x ≠ −2 and x ≠ −5. On a graph, x = −2 is a hole.') }
       ] },
       /* 3. discover: factor or term, opposites, excluded values */
       { key: 'discover', screens: [
         { kind: 'choose', ev: 'visual', claim: 'factor', fig: big(fr('(x + 4)(x − 1)', '(x + 4)(x + 6)')), say: T('Which can be divided out of this expression?'), choices: ['(x + 4)', 'x', '1 and 6'], ans: 0,
           hint: T('Which bracket is multiplied on the top AND on the bottom?'), right: T('Yes. (x + 4) is a factor of both. x and the numbers are only terms.'), note: 'Only [factors|terms|numbers] divide out: things multiplied, not things added.' },
-        { kind: 'choose', ev: 'visual', claim: 'simplify', fig: pic({ num: ['2 - x'], den: ['x - 2'] }), say: T('Try x = 5 in (2 − x)/(x − 2). What does the expression simplify to?'), choices: ['−1', '1', '0'], ans: 0,
+        { kind: 'choose', ev: 'visual', claim: 'simplify', fig: pic({ num: ['2 - x'], den: ['x - 2'] }), say: T('Try x = 5 in {{frac:2 − x|x − 2}}. What does the expression simplify to?'), choices: ['−1', '1', '0'], ans: 0,
           hint: T('At x = 5: the top is −3 and the bottom is 3.'), right: T('Yes. 2 − x is the opposite of x − 2, so they divide to −1.'), note: 'Opposite factors such as (2 − x) and (x − 2) divide to [−1|1|0].' },
         { kind: 'choose', ev: 'visual', claim: 'excluded', fig: big(fr('(x + 2)(x + 3)', '(x + 2)(x − 1)') + ' = ' + fr('x + 3', 'x − 1')), say: T('After simplifying, is x = −2 allowed?'), choices: ['No: −2 makes the original bottom 0, so it stays excluded', 'Yes: (x + 2) has gone', 'Only if the top is 0'], ans: 0,
           hint: T('Put x = −2 into the first expression.'), right: T('Right. Excluded values come from the original expression.'), note: 'Excluded values come from the [original|simplified|final] denominator, found before anything divides out.' }
       ] },
       /* 4. interactive notes */
       { key: 'notes', ev: 'visual', screens: [
-        task(null, 'muldiv', { fracs: [{ num: ['x + 1'], den: ['x - 3'] }, { num: ['x + 1'], den: ['x + 4'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide (x + 1)/(x − 3) by (x + 1)/(x + 4). The tool will not cancel across ÷ until you flip.', '(x + 4)/(x − 3). The new bottom x + 1 adds x ≠ −1 to x ≠ 3 and x ≠ −4.',
+        task(null, 'muldiv', { fracs: [{ num: ['x + 1'], den: ['x - 3'] }, { num: ['x + 1'], den: ['x + 4'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide {{frac:x + 1|x − 3}} by {{frac:x + 1|x + 4}}. The tool will not cancel across ÷ until you flip.', '{{frac:x + 4|x − 3}}. The new bottom x + 1 adds x ≠ −1 to x ≠ 3 and x ≠ −4.',
           { group: undefined, note: 'To divide, multiply by the [reciprocal of the second fraction|second fraction as it is|reciprocal of the first fraction]; its top becomes an excluded value.' }),
-        { kind: 'choose', claim: 'addsub', fig: big(fr('2', 'x') + ' + ' + fr('5', 'x')), say: T('2/x + 5/x = ?'), choices: [fr('7', 'x'), fr('7', '2x'), fr('10', 'x')], ans: 0,
+        { kind: 'choose', claim: 'addsub', fig: big(fr('2', 'x') + ' + ' + fr('5', 'x')), say: T('{{frac:2|x}} + {{frac:5|x}} = ?'), choices: [fr('7', 'x'), fr('7', '2x'), fr('10', 'x')], ans: 0,
           hint: T('2 sevenths + 5 sevenths = 7 sevenths.'), right: T('Yes. Same-sized pieces: add the tops, keep the bottom.'), note: 'With a common denominator, add the [numerators|denominators|numerators and the denominators] and keep the denominator.' },
-        task(null, 'lcd', { mode: 'lcd', fracs: [{ num: ['3'], den: ['x', 'x + 1'] }, { num: ['x - 2'], den: ['x + 1'] }], op: '-' }, ['m1:x'], 'Subtract: 3/(x(x + 1)) − (x − 2)/(x + 1). Build the LCD from the factors.', 'LCD x(x + 1). The second top is in brackets: 3 − (x² − 2x) = −x² + 2x + 3 = −(x − 3)(x + 1). So it simplifies further to (3 − x)/x, still with x ≠ 0 and x ≠ −1.',
+        task(null, 'lcd', { mode: 'lcd', fracs: [{ num: ['3'], den: ['x', 'x + 1'] }, { num: ['x - 2'], den: ['x + 1'] }], op: '-' }, ['m1:x'], 'Subtract: {{frac:3|x(x + 1)}} − {{frac:x − 2|x + 1}}. Build the LCD from the factors.', 'LCD x(x + 1). The second top is in brackets: 3 − (x² − 2x) = −x² + 2x + 3 = −(x − 3)(x + 1). So it simplifies further to {{frac:3 − x|x}}, still with x ≠ 0 and x ≠ −1.',
           { group: undefined, note: 'The LCD uses each factor [as often as it appears in one denominator|once for every denominator|only if both denominators have it].' }),
         { kind: 'mynotes', ev: null, say: T('Now write your notes. Choose the missing words.') }
       ] },
       /* 5. guided: with the tool, correct and incorrect examples, two ways */
       { key: 'guided', groups: ['model', 'mistake', 'twoways'], bank: [
-        { group: 'model', dim: 'procedure', claim: 'simplify', screens: [task('model', 'simplify', { num: ['x + 2', 'x + 3'], den: ['x + 2', 'x - 4'], expand: 'nd' }, ['f:0n', 'f:0d', 'c:0n0:0d0'], 'Simplify (x² + 5x + 6)/(x² − 2x − 8). Factor the top and the bottom first.', '(x + 3)/(x − 4), with x ≠ −2 and x ≠ 4.', { ev: 'guided' })] },
-        { group: 'model', dim: 'procedure', claim: 'muldiv', screens: [task('model', 'muldiv', { fracs: [{ num: ['x + 3', 'x - 3'], den: ['x', 'x + 1'], expand: 'n' }, { num: ['x', 'x'], den: ['x + 3'] }], op: '×' }, ['f:0n', 'c:0n0:1d0', 'c:1n0:0d0'], 'Multiply (x² − 9)/(x(x + 1)) by x²/(x + 3). Factor, divide out across the fractions, then multiply.', 'x(x − 3)/(x + 1), with x ≠ 0, −1 and −3.', { ev: 'guided' })] },
+        { group: 'model', dim: 'procedure', claim: 'simplify', screens: [task('model', 'simplify', { num: ['x + 2', 'x + 3'], den: ['x + 2', 'x - 4'], expand: 'nd' }, ['f:0n', 'f:0d', 'c:0n0:0d0'], 'Simplify {{frac:x² + 5x + 6|x² − 2x − 8}}. Factor the top and the bottom first.', '{{frac:x + 3|x − 4}}, with x ≠ −2 and x ≠ 4.', { ev: 'guided' })] },
+        { group: 'model', dim: 'procedure', claim: 'muldiv', screens: [task('model', 'muldiv', { fracs: [{ num: ['x + 3', 'x - 3'], den: ['x', 'x + 1'], expand: 'n' }, { num: ['x', 'x'], den: ['x + 3'] }], op: '×' }, ['f:0n', 'c:0n0:1d0', 'c:1n0:0d0'], 'Multiply {{frac:x² − 9|x(x + 1)}} by {{frac:x²|x + 3}}. Factor, divide out across the fractions, then multiply.', '{{frac:x(x − 3)|x + 1}}, with x ≠ 0, −1 and −3.', { ev: 'guided' })] },
         { group: 'mistake', dim: 'concept', claim: 'factor', screens: [
-          { kind: 'choose', ev: 'guided', fig: compare({ name: 'Sam', lines: [fr('x + 3', 'x + 5'), fr('3', '5')] }, { name: 'Noor', lines: [fr('x + 3', 'x + 5'), 'already simplest'] }), say: T('Sam and Noor simplify (x + 3)/(x + 5). Who is right? Check with x = 2.'), choices: ['Sam', 'Noor', 'Both'], ans: 1,
-            hint: T('At x = 2, (x + 3)/(x + 5) is 5/7. Is that 3/5?'), right: T('Noor. At x = 2 the expression is 5/7, not 3/5.') },
+          { kind: 'choose', ev: 'guided', fig: compare({ name: 'Sam', lines: [fr('x + 3', 'x + 5'), fr('3', '5')] }, { name: 'Noor', lines: [fr('x + 3', 'x + 5'), 'already simplest'] }), say: T('Sam and Noor simplify {{frac:x + 3|x + 5}}. Who is right? Check with x = 2.'), choices: ['Sam', 'Noor', 'Both'], ans: 1,
+            hint: T('At x = 2, {{frac:x + 3|x + 5}} is {{frac:5|7}}. Is that {{frac:3|5}}?'), right: T('Noor. At x = 2 the expression is {{frac:5|7}}, not {{frac:3|5}}.') },
           { kind: 'choose', ev: 'guided', fig: compare({ name: 'Sam', bad: 1, lines: [fr('x + 3', 'x + 5'), fr('3', '5')] }, { name: 'Noor', lines: [fr('x + 3', 'x + 5'), 'already simplest'] }), say: T('What did Sam do wrong?'),
-            choices: ['He crossed out x, which is a term, not a factor', 'He should have crossed out the 3 and the 5', 'Nothing: x/x = 1'], ans: 0, hint: T('Is x multiplied by everything on the top, or added?'), right: T('Yes. Only factors divide out.') }
+            choices: ['He crossed out x, which is a term, not a factor', 'He should have crossed out the 3 and the 5', 'Nothing: {{frac:x|x}} = 1'], ans: 0, hint: T('Is x multiplied by everything on the top, or added?'), right: T('Yes. Only factors divide out.') }
         ] },
         { group: 'mistake', dim: 'concept', claim: 'addsub', screens: [
           { kind: 'choose', ev: 'guided', fig: compare({ name: 'Omar', lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − x − 2', 'x + 1'), fr('2x − 2', 'x + 1')] }, { name: 'Lina', lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − (x − 2)', 'x + 1'), fr('2x + 2', 'x + 1')] }), say: T('Omar and Lina subtract. Who is right? Check with x = 1.'), choices: ['Omar', 'Lina', 'Both'], ans: 1,
-            hint: T('At x = 1: 3/2 − (−1)/2 = 4/2 = 2.'), right: T('Lina. Her answer is 4/2 = 2 at x = 1, and so is the start.') },
+            hint: T('At x = 1: {{frac:3|2}} − {{frac:−1|2}} = {{frac:4|2}} = 2.'), right: T('Lina. Her answer is {{frac:4|2}} = 2 at x = 1, and so is the start.') },
           { kind: 'choose', ev: 'guided', fig: compare({ name: 'Omar', bad: 1, lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − x − 2', 'x + 1'), fr('2x − 2', 'x + 1')] }, { name: 'Lina', lines: [fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1'), fr('3x − (x − 2)', 'x + 1'), fr('2x + 2', 'x + 1')] }), say: T('What did Omar do?'),
             choices: ['He subtracted the x but not the − 2: the second top needs brackets', 'He added the denominators', 'He divided out x'], ans: 0, hint: T('What is −(x − 2)?'), right: T('Yes. −(x − 2) = −x + 2.') }
         ] },
@@ -299,46 +299,46 @@
       ] },
       /* 6. on my own: six kinds; a miss brings a follow-up question, a short lesson and a fresh try */
       { key: 'own', ev: 'independent', adaptive: true, groups: ['excluded', 'simplify', 'muldiv', 'addsub', 'lcd', 'twoways'], bank: [
-        dial('excluded', 'excluded', 'What value of x is excluded from (x + 4)/(x − 7)?', big(fr('x + 4', 'x − 7')), 7, [0, '-', -7], function (v) { return v === -4 ? 'excluded-numerator' : v === -7 ? 'calc-error' : null; }),
-        dial('excluded', 'excluded', '(x + 2)/(x² − x − 12). One excluded value is 4. What is the other?', big(fr('x + 2', 'x² − x − 12')), -3, [0, '-', 3], function (v) { return v === -2 ? 'excluded-numerator' : v === 3 ? 'calc-error' : null; }),
-        choose('excluded', 'excluded', 'Which values of x are excluded from (x − 3)/(x² − 9)?', big(fr('x − 3', 'x² − 9')), [['x ≠ 3 and x ≠ −3', null], ['x ≠ −3 only: the 3s cancel', 'excluded-dropped'], ['x ≠ 3 only', 'excluded-numerator']], 1),
-        choose('excluded', 'excluded', 'Which value is excluded from (x − 2)/(x + 6)?', big(fr('x − 2', 'x + 6')), [['x ≠ −6', null], ['x ≠ 2', 'excluded-numerator'], ['x ≠ 6', 'calc-error']], 2),
-        support(task('excluded', 'excluded', { num: ['x - 3'], den: ['x - 3', 'x + 3'], expand: 'd' }, ['f:0d', 'c:0n0:0d0'], 'Factor the bottom of (x − 3)/(x² − 9), then simplify. Watch the excluded values box.', '1/(x + 3), with x ≠ 3 and x ≠ −3.')), microExcl(),
-        choose('simplify', 'factor', 'Simplify (x + 3)/(x + 5).', big(fr('x + 3', 'x + 5')), [['It is already simplest', null], [fr('3', '5'), 'cancel-terms'], ['1 + ' + fr('3', '5'), 'cancel-terms']], 1),
-        choose('simplify', 'factor', 'Simplify (2x + 6)/2.', big(fr('2x + 6', '2')), [['x + 3', null], ['x + 6', 'cancel-partial'], ['2x + 3', 'cancel-partial']], 2),
-        choose('simplify', 'simplify', 'Simplify (x − 6)/(x − 6), for x ≠ 6.', big(fr('x − 6', 'x − 6')), [['1', null], ['0', 'cancel-to-zero'], ['x', 'calc-error']], 0),
-        choose('simplify', 'simplify', 'Simplify (5 − x)/(x − 5), for x ≠ 5.', big(fr('5 − x', 'x − 5')), [['−1', null], ['1', 'opposite-not-seen'], ['It is already simplest', 'opposite-not-seen']], 1),
-        dial('simplify', 'simplify', '(x² + 7x + 12)/(x + 3) simplifies to x + □. What number goes in the box?', big(fr('x² + 7x + 12', 'x + 3')), 4, [12, '÷', 3], function (v) { return v === 7 || v === 9 ? 'cancel-terms' : null; }),
-        dial('simplify', 'simplify', '(3x + 12)/(x + 4) simplifies to a single number. What is it?', big(fr('3x + 12', 'x + 4')), 3, [12, '÷', 4], function (v) { return v === 12 || v === 15 ? 'cancel-terms' : v === 0 ? 'cancel-to-zero' : null; }),
-        support(task('simplify', 'simplify', { num: ['x + 1', 'x + 5'], den: ['x + 1', 'x - 2'], expand: 'nd' }, ['f:0n', 'f:0d', 'c:0n0:0d0'], 'Simplify (x² + 6x + 5)/(x² − x − 2) with the tool: factor first.', '(x + 5)/(x − 2), with x ≠ −1 and x ≠ 2.')), microTerms(), microOne(),
-        choose('muldiv', 'muldiv', 'Divide: (x + 1)/(x − 3) ÷ (x + 4)/(x + 1).', big(fr('x + 1', 'x − 3') + ' ÷ ' + fr('x + 4', 'x + 1')), [[fr('(x + 1)²', '(x − 3)(x + 4)'), null], [fr('x + 4', 'x − 3'), 'divide-no-reciprocal'], [fr('(x − 3)(x + 4)', '(x + 1)²'), 'divide-no-reciprocal']], 2),
-        choose('muldiv', 'muldiv', 'Multiply and simplify: (x² − 9)/(x(x + 1)) × x²/(x + 3).', big(fr('x² − 9', 'x(x + 1)') + ' × ' + fr('x²', 'x + 3')), [[fr('x(x − 3)', 'x + 1'), null], [fr('x − 3', 'x + 1'), 'calc-error'], [fr('x(x − 9)', 'x + 1'), 'cancel-terms']], 0),
-        choose('muldiv', 'excluded', '(x + 2)/(x − 5) ÷ (x + 1)/(x + 2). Which excluded value comes from the division itself?', big(fr('x + 2', 'x − 5') + ' ÷ ' + fr('x + 1', 'x + 2')), [['x ≠ −1', null], ['None: only x ≠ 5 and x ≠ −2', 'excluded-dropped'], ['x ≠ 1', 'calc-error']], 1),
-        dial('muldiv', 'muldiv', '(x² − 4)/(x + 1) ÷ (x − 2)/(x + 1) simplifies to x + □. What number goes in the box?', big(fr('x² − 4', 'x + 1') + ' ÷ ' + fr('x − 2', 'x + 1')), 2, [4, '÷', 2], function (v) { return v === -2 ? 'calc-error' : v === 4 ? 'cancel-terms' : null; }),
-        support(task('muldiv', 'muldiv', { fracs: [{ num: ['x + 2'], den: ['x - 5'] }, { num: ['x + 2'], den: ['x + 1'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide (x + 2)/(x − 5) by (x + 2)/(x + 1) with the tool: flip the second fraction, multiply, and divide out the shared factor.', '(x + 1)/(x − 5), with x ≠ 5, −1 and −2.')), microDivide(),
-        choose('addsub', 'addsub', 'Add: 2/x + 5/x.', big(fr('2', 'x') + ' + ' + fr('5', 'x')), [[fr('7', 'x'), null], [fr('7', '2x'), 'add-across'], [fr('10', 'x'), 'calc-error']], 1),
-        choose('addsub', 'addsub', 'Subtract: 3x/(x + 1) − (x − 2)/(x + 1).', big(fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1')), [[fr('2x + 2', 'x + 1'), null], [fr('2x − 2', 'x + 1'), 'subtract-sign'], [fr('2x + 2', '0'), 'add-across']], 2),
-        dial('addsub', 'addsub', '(x + 4)/(x − 1) + (x − 6)/(x − 1) simplifies to a whole number. What is it?', big(fr('x + 4', 'x − 1') + ' + ' + fr('x − 6', 'x − 1')), 2, [4, '-', 6, '+', 2, '+', 2], function (v) { return v === 1 ? 'add-across' : null; }),
-        dial('addsub', 'addsub', '5x/(x + 2) − (3x − 4)/(x + 2) = (2x + □)/(x + 2). What number goes in the box?', big(fr('5x', 'x + 2') + ' − ' + fr('3x − 4', 'x + 2')), 4, [0, '+', 4], function (v) { return v === -4 ? 'subtract-sign' : null; }),
-        support(choose('addsub', 'addsub', '2/7 + 3/7 = 5/7. So what is 2/x + 3/x?', big(fr('2', '7') + ' + ' + fr('3', '7') + ' = ' + fr('5', '7'), 'Same-sized pieces: sevenths stay sevenths'), [[fr('5', 'x'), null], [fr('5', '2x'), 'add-across'], [fr('6', 'x'), 'calc-error']], 0)), microSame(),
-        choose('lcd', 'lcd', 'What is the LCD of 1/(x(x + 1)) and 1/((x + 1)(x − 2))?', big(fr('1', 'x(x + 1)') + ' , ' + fr('1', '(x + 1)(x − 2)')), [['x(x + 1)(x − 2)', null], ['x(x + 1)²(x − 2)', 'lcd-product-only'], ['x + 1', 'calc-error']], 0),
-        choose('lcd', 'lcd', 'Add: 1/x + 1/y.', big(fr('1', 'x') + ' + ' + fr('1', 'y')), [[fr('x + y', 'xy'), null], [fr('2', 'x + y'), 'add-across'], [fr('2', 'xy'), 'add-across']], 1),
-        dial('lcd', 'lcd', '2/(x − 1) + 3/(x + 2) = (5x + □)/((x − 1)(x + 2)). What number goes in the box?', big(fr('2', 'x − 1') + ' + ' + fr('3', 'x + 2')), 1, [4, '-', 3], function (v) { return v === 5 ? 'add-across' : null; }),
-        dial('lcd', 'lcd', '4/(x + 3) − 1/(x − 2) = (3x − □)/((x + 3)(x − 2)). What number goes in the box?', big(fr('4', 'x + 3') + ' − ' + fr('1', 'x − 2')), 11, [8, '+', 3], function (v) { return v === 5 ? 'subtract-sign' : null; }),
-        support(task('lcd', 'lcd', { mode: 'lcd', fracs: [{ num: ['2'], den: ['x - 1'] }, { num: ['3'], den: ['x + 2'] }], op: '+' }, ['m0:x + 2', 'm1:x - 1'], 'Use the builder: give both fractions the denominator (x − 1)(x + 2).', '(5x + 1)/((x − 1)(x + 2)).')), microLcd(),
+        dial('excluded', 'excluded', 'What value of x is excluded from {{frac:x + 4|x − 7}}?', big(fr('x + 4', 'x − 7')), 7, [0, '-', -7], function (v) { return v === -4 ? 'excluded-numerator' : v === -7 ? 'calc-error' : null; }),
+        dial('excluded', 'excluded', '{{frac:x + 2|x² − x − 12}}. One excluded value is 4. What is the other?', big(fr('x + 2', 'x² − x − 12')), -3, [0, '-', 3], function (v) { return v === -2 ? 'excluded-numerator' : v === 3 ? 'calc-error' : null; }),
+        choose('excluded', 'excluded', 'Which values of x are excluded from {{frac:x − 3|x² − 9}}?', big(fr('x − 3', 'x² − 9')), [['x ≠ 3 and x ≠ −3', null], ['x ≠ −3 only: the 3s cancel', 'excluded-dropped'], ['x ≠ 3 only', 'excluded-numerator']], 1),
+        choose('excluded', 'excluded', 'Which value is excluded from {{frac:x − 2|x + 6}}?', big(fr('x − 2', 'x + 6')), [['x ≠ −6', null], ['x ≠ 2', 'excluded-numerator'], ['x ≠ 6', 'calc-error']], 2),
+        support(task('excluded', 'excluded', { num: ['x - 3'], den: ['x - 3', 'x + 3'], expand: 'd' }, ['f:0d', 'c:0n0:0d0'], 'Factor the bottom of {{frac:x − 3|x² − 9}}, then simplify. Watch the excluded values box.', '{{frac:1|x + 3}}, with x ≠ 3 and x ≠ −3.')), microExcl(),
+        choose('simplify', 'factor', 'Simplify {{frac:x + 3|x + 5}}.', big(fr('x + 3', 'x + 5')), [['It is already simplest', null], [fr('3', '5'), 'cancel-terms'], ['1 + ' + fr('3', '5'), 'cancel-terms']], 1),
+        choose('simplify', 'factor', 'Simplify {{frac:2x + 6|2}}.', big(fr('2x + 6', '2')), [['x + 3', null], ['x + 6', 'cancel-partial'], ['2x + 3', 'cancel-partial']], 2),
+        choose('simplify', 'simplify', 'Simplify {{frac:x − 6|x − 6}}, for x ≠ 6.', big(fr('x − 6', 'x − 6')), [['1', null], ['0', 'cancel-to-zero'], ['x', 'calc-error']], 0),
+        choose('simplify', 'simplify', 'Simplify {{frac:5 − x|x − 5}}, for x ≠ 5.', big(fr('5 − x', 'x − 5')), [['−1', null], ['1', 'opposite-not-seen'], ['It is already simplest', 'opposite-not-seen']], 1),
+        dial('simplify', 'simplify', '{{frac:x² + 7x + 12|x + 3}} simplifies to x + □. What number goes in the box?', big(fr('x² + 7x + 12', 'x + 3')), 4, [12, '÷', 3], function (v) { return v === 7 || v === 9 ? 'cancel-terms' : null; }),
+        dial('simplify', 'simplify', '{{frac:3x + 12|x + 4}} simplifies to a single number. What is it?', big(fr('3x + 12', 'x + 4')), 3, [12, '÷', 4], function (v) { return v === 12 || v === 15 ? 'cancel-terms' : v === 0 ? 'cancel-to-zero' : null; }),
+        support(task('simplify', 'simplify', { num: ['x + 1', 'x + 5'], den: ['x + 1', 'x - 2'], expand: 'nd' }, ['f:0n', 'f:0d', 'c:0n0:0d0'], 'Simplify {{frac:x² + 6x + 5|x² − x − 2}} with the tool: factor first.', '{{frac:x + 5|x − 2}}, with x ≠ −1 and x ≠ 2.')), microTerms(), microOne(),
+        choose('muldiv', 'muldiv', 'Divide: {{frac:x + 1|x − 3}} ÷ {{frac:x + 4|x + 1}}.', big(fr('x + 1', 'x − 3') + ' ÷ ' + fr('x + 4', 'x + 1')), [[fr('(x + 1)²', '(x − 3)(x + 4)'), null], [fr('x + 4', 'x − 3'), 'divide-no-reciprocal'], [fr('(x − 3)(x + 4)', '(x + 1)²'), 'divide-no-reciprocal']], 2),
+        choose('muldiv', 'muldiv', 'Multiply and simplify: {{frac:x² − 9|x(x + 1)}} × {{frac:x²|x + 3}}.', big(fr('x² − 9', 'x(x + 1)') + ' × ' + fr('x²', 'x + 3')), [[fr('x(x − 3)', 'x + 1'), null], [fr('x − 3', 'x + 1'), 'calc-error'], [fr('x(x − 9)', 'x + 1'), 'cancel-terms']], 0),
+        choose('muldiv', 'excluded', '{{frac:x + 2|x − 5}} ÷ {{frac:x + 1|x + 2}}. Which excluded value comes from the division itself?', big(fr('x + 2', 'x − 5') + ' ÷ ' + fr('x + 1', 'x + 2')), [['x ≠ −1', null], ['None: only x ≠ 5 and x ≠ −2', 'excluded-dropped'], ['x ≠ 1', 'calc-error']], 1),
+        dial('muldiv', 'muldiv', '{{frac:x² − 4|x + 1}} ÷ {{frac:x − 2|x + 1}} simplifies to x + □. What number goes in the box?', big(fr('x² − 4', 'x + 1') + ' ÷ ' + fr('x − 2', 'x + 1')), 2, [4, '÷', 2], function (v) { return v === -2 ? 'calc-error' : v === 4 ? 'cancel-terms' : null; }),
+        support(task('muldiv', 'muldiv', { fracs: [{ num: ['x + 2'], den: ['x - 5'] }, { num: ['x + 2'], den: ['x + 1'] }], op: '÷' }, ['flip', 'c:0n0:1d0'], 'Divide {{frac:x + 2|x − 5}} by {{frac:x + 2|x + 1}} with the tool: flip the second fraction, multiply, and divide out the shared factor.', '{{frac:x + 1|x − 5}}, with x ≠ 5, −1 and −2.')), microDivide(),
+        choose('addsub', 'addsub', 'Add: {{frac:2|x}} + {{frac:5|x}}.', big(fr('2', 'x') + ' + ' + fr('5', 'x')), [[fr('7', 'x'), null], [fr('7', '2x'), 'add-across'], [fr('10', 'x'), 'calc-error']], 1),
+        choose('addsub', 'addsub', 'Subtract: {{frac:3x|x + 1}} − {{frac:x − 2|x + 1}}.', big(fr('3x', 'x + 1') + ' − ' + fr('x − 2', 'x + 1')), [[fr('2x + 2', 'x + 1'), null], [fr('2x − 2', 'x + 1'), 'subtract-sign'], [fr('2x + 2', '0'), 'add-across']], 2),
+        dial('addsub', 'addsub', '{{frac:x + 4|x − 1}} + {{frac:x − 6|x − 1}} simplifies to a whole number. What is it?', big(fr('x + 4', 'x − 1') + ' + ' + fr('x − 6', 'x − 1')), 2, [4, '-', 6, '+', 2, '+', 2], function (v) { return v === 1 ? 'add-across' : null; }),
+        dial('addsub', 'addsub', '{{frac:5x|x + 2}} − {{frac:3x − 4|x + 2}} = {{frac:2x + □|x + 2}}. What number goes in the box?', big(fr('5x', 'x + 2') + ' − ' + fr('3x − 4', 'x + 2')), 4, [0, '+', 4], function (v) { return v === -4 ? 'subtract-sign' : null; }),
+        support(choose('addsub', 'addsub', '{{frac:2|7}} + {{frac:3|7}} = {{frac:5|7}}. So what is {{frac:2|x}} + {{frac:3|x}}?', big(fr('2', '7') + ' + ' + fr('3', '7') + ' = ' + fr('5', '7'), 'Same-sized pieces: sevenths stay sevenths'), [[fr('5', 'x'), null], [fr('5', '2x'), 'add-across'], [fr('6', 'x'), 'calc-error']], 0)), microSame(),
+        choose('lcd', 'lcd', 'What is the LCD of {{frac:1|x(x + 1)}} and {{frac:1|(x + 1)(x − 2)}}?', big(fr('1', 'x(x + 1)') + ' , ' + fr('1', '(x + 1)(x − 2)')), [['x(x + 1)(x − 2)', null], ['x(x + 1)²(x − 2)', 'lcd-product-only'], ['x + 1', 'calc-error']], 0),
+        choose('lcd', 'lcd', 'Add: {{frac:1|x}} + {{frac:1|y}}.', big(fr('1', 'x') + ' + ' + fr('1', 'y')), [[fr('x + y', 'xy'), null], [fr('2', 'x + y'), 'add-across'], [fr('2', 'xy'), 'add-across']], 1),
+        dial('lcd', 'lcd', '{{frac:2|x − 1}} + {{frac:3|x + 2}} = {{frac:5x + □|(x − 1)(x + 2)}}. What number goes in the box?', big(fr('2', 'x − 1') + ' + ' + fr('3', 'x + 2')), 1, [4, '-', 3], function (v) { return v === 5 ? 'add-across' : null; }),
+        dial('lcd', 'lcd', '{{frac:4|x + 3}} − {{frac:1|x − 2}} = {{frac:3x − □|(x + 3)(x − 2)}}. What number goes in the box?', big(fr('4', 'x + 3') + ' − ' + fr('1', 'x − 2')), 11, [8, '+', 3], function (v) { return v === 5 ? 'subtract-sign' : null; }),
+        support(task('lcd', 'lcd', { mode: 'lcd', fracs: [{ num: ['2'], den: ['x - 1'] }, { num: ['3'], den: ['x + 2'] }], op: '+' }, ['m0:x + 2', 'm1:x - 1'], 'Use the builder: give both fractions the denominator (x − 1)(x + 2).', '{{frac:5x + 1|(x − 1)(x + 2)}}.')), microLcd(),
         flexComplex(3, 4), flexComplex(2, 5), flexLcd(1),
-        choose('twoways', 'complex', 'Simplify (1 + 1/x)/(1 − 1/x).', big(fr('1 + ' + fr('1', 'x', 'rx-sm'), '1 − ' + fr('1', 'x', 'rx-sm'))), [[fr('x + 1', 'x − 1'), null], [fr('x − 1', 'x + 1'), 'divide-no-reciprocal'], ['−1', 'cancel-terms']], 2, { dim: 'flexible' }),
-        support(task('twoways', 'complex', { fracs: [{ num: ['x + 1'], den: ['x'] }, { num: ['x - 1'], den: ['x'] }], op: '÷' }, ['flip', 'c:0d0:1n0'], '(1 + 1/x)/(1 − 1/x) is (x + 1)/x divided by (x − 1)/x. Flip, multiply and simplify.', '(x + 1)/(x − 1), with x ≠ 0 and x ≠ 1.', { dim: 'flexible' })), microTwo()
+        choose('twoways', 'complex', 'Simplify {{frac:1 + {{frac:1|x}}|1 − {{frac:1|x}}}}.', big(fr('1 + ' + fr('1', 'x', 'rx-sm'), '1 − ' + fr('1', 'x', 'rx-sm'))), [[fr('x + 1', 'x − 1'), null], [fr('x − 1', 'x + 1'), 'divide-no-reciprocal'], ['−1', 'cancel-terms']], 2, { dim: 'flexible' }),
+        support(task('twoways', 'complex', { fracs: [{ num: ['x + 1'], den: ['x'] }, { num: ['x - 1'], den: ['x'] }], op: '÷' }, ['flip', 'c:0d0:1n0'], '{{frac:1 + {{frac:1|x}}|1 − {{frac:1|x}}}} is {{frac:x + 1|x}} divided by {{frac:x − 1|x}}. Flip, multiply and simplify.', '{{frac:x + 1|x − 1}}, with x ≠ 0 and x ≠ 1.', { dim: 'flexible' })), microTwo()
       ] },
       /* 7. transfer: expressions for situations */
       { key: 'transfer', ev: 'transfer', groups: ['cost', 'rate'], bank: [
-        { group: 'cost', claim: 'apply', kind: 'choose', fig: card([['Bus to Diriyah', '600 SAR'], ['Students', 'x, then x + 5']]), say: T('A class shares a 600 SAR bus. Then 5 more students join. Each saves 600/x − 600/(x + 5) SAR. Which is this written as one fraction?'),
+        { group: 'cost', claim: 'apply', kind: 'choose', fig: card([['Bus to Diriyah', '600 SAR'], ['Students', 'x, then x + 5']]), say: T('A class shares a 600 SAR bus. Then 5 more students join. Each saves {{frac:600|x}} − {{frac:600|x + 5}} SAR. Which is this written as one fraction?'),
           choices: [fr('3000', 'x(x + 5)'), fr('600', '5'), fr('600', 'x(x + 5)')], ans: 0, detect: function (i) { return i === 1 ? ['add-across'] : i === 2 ? ['subtract-sign'] : []; } },
-        { group: 'cost', claim: 'apply', kind: 'dial', ans: 10, data: { calc: [40, '-', 30] }, dial: SDIAL, fig: card([['Bus', '600 SAR'], ['Students', '15, then 20']]), say: T('With x = 15, how many SAR does each student save? Use 600/x − 600/(x + 5).'), detect: function (v) { return v === 10 ? [] : v === 120 ? ['add-across'] : ['calc-error']; } },
-        { group: 'cost', claim: 'apply', kind: 'choose', fig: card([['Cost per student', '600/x SAR']]), say: T('Why must x ≠ 0 in 600/x?'), choices: ['0 students would make the denominator 0: there is no cost per student', 'Because 600 is not 0', 'It is allowed: 600/0 = 0'], ans: 0, detect: function (i) { return i === 2 ? ['excluded-numerator'] : i === 1 ? ['excluded-numerator'] : []; } },
-        { group: 'rate', claim: 'apply', kind: 'choose', fig: card([['Pump A', 'fills the tank in x hours'], ['Pump B', 'fills it in 2x hours']]), say: T('Per hour, pump A fills 1/x of the tank and pump B fills 1/(2x). What part do they fill together in one hour?'),
+        { group: 'cost', claim: 'apply', kind: 'dial', ans: 10, data: { calc: [40, '-', 30] }, dial: SDIAL, fig: card([['Bus', '600 SAR'], ['Students', '15, then 20']]), say: T('With x = 15, how many SAR does each student save? Use {{frac:600|x}} − {{frac:600|x + 5}}.'), detect: function (v) { return v === 10 ? [] : v === 120 ? ['add-across'] : ['calc-error']; } },
+        { group: 'cost', claim: 'apply', kind: 'choose', fig: card([['Cost per student', '{{frac:600|x}} SAR']]), say: T('Why must x ≠ 0 in {{frac:600|x}}?'), choices: ['0 students would make the denominator 0: there is no cost per student', 'Because 600 is not 0', 'It is allowed: {{frac:600|0}} = 0'], ans: 0, detect: function (i) { return i === 2 ? ['excluded-numerator'] : i === 1 ? ['excluded-numerator'] : []; } },
+        { group: 'rate', claim: 'apply', kind: 'choose', fig: card([['Pump A', 'fills the tank in x hours'], ['Pump B', 'fills it in 2x hours']]), say: T('Per hour, pump A fills {{frac:1|x}} of the tank and pump B fills {{frac:1|2x}}. What part do they fill together in one hour?'),
           choices: [fr('3', '2x'), fr('2', '3x'), fr('1', '3x')], ans: 0, detect: function (i) { return i === 1 ? ['add-across'] : i === 2 ? ['add-across'] : []; } },
-        { group: 'rate', claim: 'apply', kind: 'dial', ans: 5, data: { calc: [12, '÷', 4, '+', 2] }, dial: SDIAL, fig: card([['Run out', '12 km at x km/h'], ['Run back', '12 km at x + 2 km/h']]), say: T('Total time is 12/x + 12/(x + 2) hours. With x = 4, how many hours is that?'), detect: function (v) { return v === 5 ? [] : v === 2 ? ['add-across'] : ['calc-error']; } }
+        { group: 'rate', claim: 'apply', kind: 'dial', ans: 5, data: { calc: [12, '÷', 4, '+', 2] }, dial: SDIAL, fig: card([['Run out', '12 km at x km/h'], ['Run back', '12 km at x + 2 km/h']]), say: T('Total time is {{frac:12|x}} + {{frac:12|x + 2}} hours. With x = 4, how many hours is that?'), detect: function (v) { return v === 5 ? [] : v === 2 ? ['add-across'] : ['calc-error']; } }
       ] }
     ]
   });

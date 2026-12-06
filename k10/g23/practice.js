@@ -17,10 +17,63 @@
    schedule); every practice answer may join a skill to review, credit an overdue prerequisite, or offer an earlier skill
    when the student is stuck. */
 (function () {
+  /* Stacked fractions (the same code is in engine.js; whichever page loads first defines it): authors write
+     {{frac:N|D}} or, for a mixed number, {{frac:W|N|D}} in any display string. html(s) renders tokens in a string that is
+     already HTML; text(s) escapes a plain string first, so only the fraction becomes markup and its parts stay escaped;
+     say(s) gives the words for speech ("3 quarters", "x plus 2, over x minus 3,"); plain(s) gives "3/4" for logs and
+     labels. One outer pair of brackets around a part is dropped once it is stacked. Strings without a token are unchanged. */
+  window.G23Frac = window.G23Frac || (function () {
+    var RE = /\{\{frac:([^{}]*)\}\}/, REG = /\{\{frac:([^{}]*)\}\}/g;
+    var NM = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'], 100: ['hundredth', 'hundredths'] };
+    function has(s) { return s != null && RE.test(String(s)); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function unwrap(s) { s = String(s).trim(); if (s[0] !== '(' || s[s.length - 1] !== ')') return s; for (var i = 0, d = 0; i < s.length; i++) { if (s[i] === '(') d++; else if (s[i] === ')') { d--; if (!d && i < s.length - 1) return s; } } return s.slice(1, -1).trim(); }
+    function parts(body) { var p = body.split('|'); return p.length >= 3 ? { w: p[0].trim(), n: unwrap(p[1]), d: unwrap(p.slice(2).join('|')) } : { w: '', n: unwrap(p[0]), d: unwrap(p[1] == null ? '' : p[1]) }; }
+    function strip(h) { return String(h).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); }
+    function sym(t) { return String(t).replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/[×·]/g, ' times ').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/√/g, ' root ').replace(/ {2,}/g, ' ').trim(); }
+    function words1(p) {
+      var n = strip(p.n), d = strip(p.d), m = /^([−-]?)(\d+)$/.exec(n), w = p.w ? strip(p.w) + ' and ' : '';
+      if (m && NM[d]) return w + (m[1] ? 'minus ' : '') + m[2] + ' ' + NM[d][+m[2] === 1 ? 0 : 1];
+      var compound = /[\s+−=]/.test(n.replace(/^[−-]/, '')) || /[\s+−=]/.test(d);
+      return w + sym(n) + (compound ? ', over ' + sym(d) + ',' : ' over ' + sym(d));
+    }
+    function inner(s, fn) { s = String(s); var g = 0; while (RE.test(s) && g++ < 20) s = s.replace(REG, function (_, b) { return fn(parts(b)); }); return s; }
+    // innermost tokens first; each becomes a placeholder holding its markup (h) and its words (s), so a fraction inside a
+    // fraction is drawn stacked and read once
+    function boxes(s) {
+      var st = [], g = 0, ph = /\u0001(\d+)\u0002/g;
+      function ex(t, k) { return String(t).replace(ph, function (_, i) { return st[+i][k]; }); }
+      s = String(s);
+      while (RE.test(s) && g++ < 20) s = s.replace(REG, function (_, b) {
+        var p = parts(b), n = ex(p.n, 'h'), d = ex(p.d, 'h'), w = ex(p.w, 'h'), words = words1({ w: ex(p.w, 's'), n: ex(p.n, 's'), d: ex(p.d, 's') });
+        var f = '<span class="g23-fr" aria-hidden="true"><span class="g23-fr-n">' + n + '</span><span class="g23-fr-d">' + d + '</span></span>', sr = '<span class="sr-only">' + esc(words) + '</span>';
+        st.push({ h: w ? '<span class="g23-mixed">' + sr + '<span aria-hidden="true">' + w + '</span>' + f + '</span>' : '<span class="g23-frw">' + sr + f + '</span>', s: words });
+        return '\u0001' + (st.length - 1) + '\u0002';
+      });
+      return ex(s, 'h');
+    }
+    function html(s) { return s == null ? s : has(s) ? boxes(s) : String(s); }
+    function text(s) { return s == null ? s : boxes(esc(s)); }
+    function wrapP(t) { t = strip(t); return /[\s+−=]/.test(t.replace(/^[−-]/, '')) ? '(' + t + ')' : t; }
+    function plain(s) { return s == null ? s : inner(s, function (p) { return (p.w ? strip(p.w) + ' ' : '') + wrapP(p.n) + '/' + wrapP(p.d); }); }
+    function say(s) { return s == null ? s : inner(s, words1); }
+    // set a node's content: plain text as before, or escaped text with stacked fractions
+    function put(node, s) { if (has(s)) node.innerHTML = text(s); else node.textContent = s == null ? '' : s; return node; }
+    function tok(n, d, w) { return '{{frac:' + (w != null && w !== '' ? w + '|' : '') + n + '|' + d + '}}'; }
+    // auto(s): plain-text slash fractions written by generators (3/4, −2/5, x/2, (x + 1)/(x − 3), 2(x + 1)/x) become tokens.
+    // A side is a run of numbers, single letters and bracketed groups; a slash between words (km/h, and/or) or in a date is left alone.
+    var AT = '(?:\\((?:[^()]|\\([^()]*\\))*\\)|[0-9]+(?:\\.[0-9]+)?[a-zθ]?[²³]?|[a-zθ][²³]?)';
+    var AUTO = new RegExp('(^|[^A-Za-z0-9.²³)/])(−?(?:' + AT + ')+)\\s?\\/\\s?((?:' + AT + ')+)(?![A-Za-z0-9(/])', 'g');
+    function word(t) { return /[A-Za-zθ]{2}/.test(String(t).replace(/\([^()]*(\([^()]*\))?[^()]*\)/g, '()')); }
+    function auto(s) { if (s == null) return s; s = String(s); var g = 0, t; while (g++ < 8 && (t = s.replace(AUTO, function (m, pre, n, d) { return word(n) || word(d) ? m : pre + tok(n, d); })) !== s) s = t; return s; }
+    return { has: has, html: html, text: text, plain: plain, say: say, put: put, tok: tok, parts: parts, esc: esc, auto: auto };
+  })();
+  var FR = window.G23Frac;
   var S = window.G23Store, P = window.G23Practice = window.G23Practice || {};
   function el(tag, a, kids) {
     var n = document.createElement(tag); a = a || {};
-    Object.keys(a).forEach(function (k) { if (k === 'text') { if (a[k] != null) n.textContent = a[k]; } else if (k === 'html') { if (a[k] != null) n.innerHTML = a[k]; } else if (k.slice(0, 2) === 'on') n[k] = a[k]; else if (a[k] != null && a[k] !== false) n.setAttribute(k, a[k]); });
+    // text: plain text, except that {{frac:N|D}} tokens become stacked fractions (the rest stays escaped); html: tokens render too
+    Object.keys(a).forEach(function (k) { if (k === 'text') { if (a[k] != null) FR.put(n, a[k]); } else if (k === 'html') { if (a[k] != null) n.innerHTML = FR.html(a[k]); } else if (k.slice(0, 2) === 'on') n[k] = a[k]; else if (a[k] != null && a[k] !== false) n.setAttribute(k, a[k]); });
     (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
@@ -38,7 +91,7 @@
   var muted = false; try { muted = localStorage.getItem('g23.mute') === '1'; } catch (e) { }
   // symbols the browser voice would read literally: −, ×, ÷, = and a lone ? standing for a number
   function sayable(t) {
-    return String(t).replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ')
+    return String(FR.say(t)).replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ')
       .replace(/(^|\s)\?(?=\s|$|[.,])/g, '$1what number').replace(/\s=\s/g, ' equals ');
   }
   P.sayable = sayable;
@@ -194,7 +247,7 @@
       // the answer: a dial for numbers, or choices (tap one, then Check)
       var d, picked = null, done = false, chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }), fb = el('div', { 'class': 'g23-fb', role: 'status' });
       if (cur.input === 'choice') {
-        var ch = el('div', { 'class': 'g23-choices pr-choices' + (cur.choices.some(function (c) { return String(c).length > 14; }) ? ' long' : ''), role: 'group', 'aria-label': 'Choices' });
+        var ch = el('div', { 'class': 'g23-choices pr-choices' + (cur.choices.some(function (c) { return String(FR.plain(c)).length > 14; }) ? ' long' : ''), role: 'group', 'aria-label': 'Choices' });
         var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : String(c), html: cur.choicesHtml ? cur.choicesHtml[i] : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
         d = { node: ch, get: function () { return picked; }, lock: function () { done = true; btns.forEach(function (b) { b.disabled = true; }); } };
         chk.disabled = true;
@@ -232,7 +285,11 @@
       var q = cur; drawnAt = Date.now(); card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
       // q.show(x), if a skill gives one, formats its own answers (e.g. a decimal entered on the dial as 45 shows as 0.45)
       var shown = function (x) { return q.show ? q.show(x) : q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + grp(-x) : grp(x); };
-      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
+      // when choicesHtml draws fractions (the choices are kept as spoken text), the message shows them as drawn; otherwise plain text as before
+      var fracH = function (h) { return h != null && !/<(svg|img|canvas)/i.test(h) && /\{\{frac:|g23-fr|rx-f|fr-frac/.test(h); };
+      var drawn = q.input === 'choice' && q.choicesHtml && !q.show && fracH(q.choicesHtml[v]) && fracH(q.choicesHtml[q.ans]);
+      var shownH = function (x) { return '“<span class="pr-inchoice">' + FR.html(q.choicesHtml[x]) + '</span>”'; };
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [drawn ? el('p', { 'class': 'g23-say pr-no', html: 'Not quite. You answered ' + shownH(v) + '. The answer is ' + shownH(q.ans) + '.' }) : el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       if (q.explain.fig) left.appendChild(q.explain.fig.line ? figLine(q.explain.fig.line) : q.explain.fig.node());

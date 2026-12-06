@@ -361,6 +361,7 @@
   }
 
   /* ---------- whiteboards ---------- */
+  function halo(t) { t.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round'; return t; }
   function Tx(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls || 'sl-s', txt: txt }; }
   // a small grid at (gx, gy), size w x h, x range xr, y range yr
   function G(gx, gy, w, h, xr, yr) {
@@ -381,7 +382,8 @@
   }
   function triInk(g, m, b, x0, run, lab) {
     var y0 = m * x0 + b, x1 = x0 + run, y1 = y0 + m * run, rise = m * run, out = [{ t: 'line', x1: g.X(x0), y1: g.Y(y0), x2: g.X(x1), y2: g.Y(y0), cls: 'sl-run' }, { t: 'line', x1: g.X(x1), y1: g.Y(y0), x2: g.X(x1), y2: g.Y(y1), cls: 'sl-m' }];
-    if (lab !== false) out.push(Tx((g.X(x0) + g.X(x1)) / 2, g.Y(y0) + (rise >= 0 ? 22 : -10), 'run ' + f(run), 'sl-xs sl-run'), Tx(g.X(x1) + 8, (g.Y(y0) + g.Y(y1)) / 2 + 6, 'rise ' + (rise > 0 ? '+' : '') + f(rise), 'sl-xs sl-m', 'start'));
+    // labels sit outside the triangle and carry a board-coloured halo, so the axis or the line never runs through them
+    if (lab !== false) out.push(halo(Tx((g.X(x0) + g.X(x1)) / 2, g.Y(y0) + (rise >= 0 ? 22 : -10), 'run ' + f(run), 'sl-xs sl-run')), halo(Tx(g.X(x1) + 8, (g.Y(y0) + g.Y(y1)) / 2 + 6, 'rise ' + (rise > 0 ? '+' : '') + f(rise), 'sl-xs sl-m', 'start')));
     return out;
   }
   function dot(g, x, y, cls) { return { t: 'circle', cx: g.X(x), cy: g.Y(y), r: 6, cls: cls || 'sl-pt' }; }

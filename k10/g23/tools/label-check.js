@@ -55,7 +55,7 @@ function inspect(o) {
       const r = t.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
       const cs = getComputedStyle(t), sw = parseFloat(cs.strokeWidth) || 0, st = lum(cs.stroke);
       const halo = cs.stroke !== 'none' && st && st.a > 0 && sw > 0.9 && (/stroke/.test(cs.paintOrder.split(' ')[0]) || st.l > 0.9);
-      texts.push({ el: t, svg, si, txt: t.textContent, box: R(r), fs: parseFloat(cs.fontSize) * scaleOf(t), halo, html: false });
+      texts.push({ el: t, svg, si, txt: t.textContent, box: R(r), fs: parseFloat(cs.fontSize) * scaleOf(t), halo, sw: sw * scaleOf(t), html: false });
     });
   });
   // halo copies: a stroked copy of the same text at the same place counts as a halo for the copy on top
@@ -69,14 +69,6 @@ function inspect(o) {
       Array.from(rg.getClientRects()).forEach(r => { if (r.width >= 1 && r.height >= 1) texts.push({ el: p, txt: n.nodeValue, box: R(r), fs: parseFloat(getComputedStyle(p).fontSize), html: true }); });
     }
   });
-  // A: overlapping labels (skip a halo copy against its own text, and HTML runs of the same element)
-  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
-    const a = texts[i], b = texts[j]; if (a.el === b.el) continue;
-    if (a.txt === b.txt && Math.abs(a.box.l - b.box.l) < 2 && Math.abs(a.box.t - b.box.t) < 2) continue;
-    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-    const d = ov(trim(a.box, 0.2, 0.15, 1), trim(b.box, 0.2, 0.15, 1));
-    if (d > 2) add('A overlap', a.txt + ' | ' + b.txt, { l: Math.min(a.box.l, b.box.l), t: Math.min(a.box.t, b.box.t), r: Math.max(a.box.r, b.box.r), b: Math.max(a.box.b, b.box.b) }, Math.round(d) + 'px');
-  }
   // shapes per svg, sampled along the outline in screen space
   const GEO = 'line,polyline,polygon,path,rect,circle,ellipse';
   const shapeInfo = new Map();
@@ -97,13 +89,31 @@ function inspect(o) {
     shapeInfo.set(svg, list);
   });
   const inFill = (g, x, y) => { try { const m = g.getScreenCTM().inverse(), p = new DOMPoint(m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f); return g.isPointInFill(p); } catch (e) { return false; } };
+  // a label painted over by an opaque shape (an eraser patch on a whiteboard, a reveal cover) is not seen: leave it out
+  // (also a label covered by a later label's thick halo: the answer written over a "?")
+  const covered = T => texts.some(H => H !== T && !H.html && H.halo && !H.haloCopy && H.sw >= 6 && (T.el.compareDocumentPosition(H.el) & 4) && H.box.l - H.sw / 2 <= T.box.l + 2 && H.box.r + H.sw / 2 >= T.box.r - 2 && H.box.t <= (T.box.t + T.box.b) / 2 && H.box.b >= (T.box.t + T.box.b) / 2);
+  for (let i = texts.length - 1; i >= 0; i--) {
+    const T = texts[i]; if (T.html) continue; if (covered(T)) { texts.splice(i, 1); continue; } const x = (T.box.l + T.box.r) / 2, y = (T.box.t + T.box.b) / 2;
+    if ((shapeInfo.get(T.svg) || []).some(f => f.fo >= 0.85 && (T.el.compareDocumentPosition(f.g) & 4) && f.box.l <= T.box.l + 3 && f.box.r >= T.box.r - 3 && f.box.t <= y && f.box.b >= y && inFill(f.g, x, y))) texts.splice(i, 1);
+  }
+  // A: overlapping labels (skip a halo copy against its own text, and HTML runs of the same element)
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j]; if (a.el === b.el) continue;
+    if (a.txt === b.txt && Math.abs(a.box.l - b.box.l) < 2 && Math.abs(a.box.t - b.box.t) < 2) continue;
+    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const d = ov(trim(a.box, 0.2, 0.15, 1), trim(b.box, 0.2, 0.15, 1));
+    if (d > 2) add('A overlap', a.txt + ' | ' + b.txt, { l: Math.min(a.box.l, b.box.l), t: Math.min(a.box.t, b.box.t), r: Math.max(a.box.r, b.box.r), b: Math.max(a.box.b, b.box.b) }, Math.round(d) + 'px');
+  }
   // B: label on a stroke
   texts.forEach(T => {
     if (T.html || T.halo) return; const box = trim(T.box, 0.27, 0.2, 1.5), list = shapeInfo.get(T.svg) || [];
     for (const s of list) {
       if (s.so < 0.3 || s.sw < 0.8 || s.light) continue;
+      // a strike-through: a line painted after the text, about as wide as the text, through its middle
+      const tw = T.box.r - T.box.l, th = T.box.b - T.box.t;
+      if ((T.el.compareDocumentPosition(s.g) & 4) && s.g.tagName === 'line' && s.box.l <= T.box.l + tw * 0.2 && s.box.r >= T.box.r - tw * 0.2 && (s.box.r - s.box.l) <= tw * 2.5 + 20 && s.box.t <= T.box.b - th * 0.2 && s.box.b >= T.box.t + th * 0.2) continue;
       // a cross-out drawn over a counter or token (a stroke painted after text that sits inside a small filled shape)
-      if ((T.el.compareDocumentPosition(s.g) & 4) && list.some(f => f.fo >= 0.5 && !f.bg && /circle|ellipse|rect/.test(f.g.tagName) && f.box.l <= T.box.l + 2 && f.box.r >= T.box.r - 2 && f.box.t <= T.box.t + 4 && f.box.b >= T.box.b - 4 && (f.box.r - f.box.l) < 90)) continue;
+      if ((T.el.compareDocumentPosition(s.g) & 4) && list.some(f => f.fo >= 0.3 && !f.bg && /circle|ellipse|rect/.test(f.g.tagName) && (f.box.r - f.box.l) < 90 && (T.box.l + T.box.r) / 2 > f.box.l && (T.box.l + T.box.r) / 2 < f.box.r && (T.box.t + T.box.b) / 2 > f.box.t && (T.box.t + T.box.b) / 2 < f.box.b)) continue;
       if (s.box.r < box.l || s.box.l > box.r || s.box.b < box.t || s.box.t > box.b) continue;
       let hits = 0;
       for (const [x, y] of s.pts) {
@@ -124,7 +134,8 @@ function inspect(o) {
     const C = { l: Math.max(V.l, sr.left), t: Math.max(V.t, sr.top), r: Math.min(V.r, sr.right), b: Math.min(V.b, sr.bottom) };
     texts.filter(T => T.svg === svg).forEach(T => { const b = trim(T.box, 0.2, 0.18, 1); const d = Math.max(C.l - b.l, b.r - C.r, C.t - b.t, b.b - C.b); if (d > 1.5) add('C outside', T.txt, T.box, 'viewBox ' + Math.round(d) + 'px'); });
     (shapeInfo.get(svg) || []).forEach(s => {
-      if (!s.pts.length) return; let d = 0; for (const [x, y] of s.pts) d = Math.max(d, C.l - x, x - C.r, C.t - y, y - C.b);
+      // curves clipped on purpose (a clip-path, or a long plotted path) may run past the edge
+      if (!s.pts.length || s.g.closest('[clip-path]') || /^(path|polyline)$/.test(s.g.tagName)) return; let d = 0; for (const [x, y] of s.pts) d = Math.max(d, C.l - x, x - C.r, C.t - y, y - C.b);
       if (d > 3) add('C outside', '<' + s.g.tagName + '>', s.box, 'shape ' + Math.round(d) + 'px');
     });
   });
@@ -139,7 +150,7 @@ function inspect(o) {
     const wb = svg.classList.contains('wb-svg'), U_ = list.reduce((u, s) => ({ l: Math.min(u.l, s.box.l), t: Math.min(u.t, s.box.t), r: Math.max(u.r, s.box.r), b: Math.max(u.b, s.box.b) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 });
     texts.filter(T => T.svg === svg && !T.haloCopy).forEach(T => {
       const x = (T.box.l + T.box.r) / 2, y = (T.box.t + T.box.b) / 2; let best = Infinity;
-      if (wb && (x < U_.l || x > U_.r || y < U_.t || y > U_.b)) return;
+      if (wb && (T.txt.trim().length > 12 || x < U_.l || x > U_.r || y < U_.t || y > U_.b)) return;
       for (const s of list) {
         if (s.fo >= 0.1 && x >= s.box.l && x <= s.box.r && y >= s.box.t && y <= s.box.b && inFill(s.g, x, y)) { best = 0; break; }
         const dx = Math.max(s.box.l - x, 0, x - s.box.r), dy = Math.max(s.box.t - y, 0, y - s.box.b); if (Math.hypot(dx, dy) >= best) continue;

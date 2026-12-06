@@ -23,7 +23,7 @@
   var NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
   function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
-  var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+  var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth'];
   function ords(d) { return d === 2 ? 'halves' : ORD[d] + 's'; }
   function unitName(n, d) { return n === 1 ? ORD[d] : ords(d); }
   function fw(n, d) { return words(n) + ' ' + unitName(n, d); }
@@ -37,6 +37,17 @@
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); })
       .replace(/\? × /g, 'how many times ').replace(/ × /g, ' times ').replace(/ \+ /g, ' plus ').replace(/ − /g, ' minus ').replace(/ = /g, ' equals ')
       .replace(/ km\b/g, ' kilometres').replace(/ kg\b/g, ' kilograms').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres');
+  }
+  // the teacher's rule: never a slash on screen. q.text, steps, tips and choice text are plain text in the runner
+  // (textContent), so there fractions are written in words; q.eq, choicesHtml and pictures show them stacked.
+  function tx(t) {
+    return String(t).replace(/(\d+) \?\/(\d+)/g, function (m, w, d) { return w + ' and ? ' + ords(+d); })
+      .replace(/\? (\d+)\/(\d+)/g, function (m, n, d) { return '? and ' + n + ' ' + unitName(+n, +d); })
+      .replace(/(\d+) (\d+)\/(\d+)/g, function (m, w, n, d) { return w + ' and ' + n + ' ' + unitName(+n, +d); })
+      .replace(/\?\/(\d+)/g, function (m, d) { return '? ' + ords(+d); })
+      .replace(/(\d+)\/\?/g, function (m, n) { return n + ' over ?'; })
+      .replace(/(\d+)\/(\d+) (km|kg|m|L)\b/g, function (m, n, d, u) { return n + ' ' + unitName(+n, +d) + ' of a ' + { km: 'kilometre', kg: 'kilogram', m: 'metre', L: 'litre' }[u]; })
+      .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return n + ' ' + unitName(+n, +d); });
   }
   function fr(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }
   function mx(p) { return p.w && p.n ? '<span class="fu-mix"><span class="fu-w">' + p.w + '</span>' + fr(p.n, p.d) + '</span>' : p.w ? '<span class="fu-w">' + p.w + '</span>' : fr(p.n, p.d); }
@@ -114,11 +125,22 @@
     if (q.proper && !(q.ans >= 0 && q.ans < q.d)) return 'fraction part ' + q.ans + ' is not less than ' + q.d;
     return '';
   }
+  // plain-text places in words (see tx)
+  function finish(q) {
+    if (q.done) return q; q.done = true;
+    q.text = tx(q.text);
+    if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(tx);
+    if (q.choices) q.choices = q.choices.map(tx);
+    if (q.slipTip) q.slipTip = tx(q.slipTip);
+    var t0 = q.tip; q.tip = function (tag) { return tx(t0(tag)); };
+    return q;
+  }
   // every question gets the pieces picture after a miss when it has a pair to draw
   function withFig(make) {
     return function (score, R, recent) {
       var q = make(score, R, recent);
-      if (q && q.explain && !q.explain.fig && q.pa && q.pb) q.explain.fig = figU({ a: q.pa, b: q.pb, op: q.op || '+', unit: q.d, eq: true, regrouped: q.op === '-' && q.pa.w && q.pa.n < q.pb.n ? 1 : 0 });
+      if (q) finish(q);
+      if (q && q.explain && !q.explain.fig && !q.noFig && q.pa && q.pb) q.explain.fig = figU({ a: q.pa, b: q.pb, op: q.op || '+', unit: q.d, eq: true, regrouped: q.op === '-' && q.pa.w && q.pa.n < q.pb.n ? 1 : 0 });
       return q;
     };
   }
@@ -141,7 +163,7 @@
       var b = N - a, half = d / 2, wrongSlip = a + 1 + b === N ? [P(a + 2, d), P(b, d)] : [P(a + 1, d), P(b, d)];
       choiceQ(q, [sumC([P(a, d), P(b, d)], true), sumC([P(a, half), P(b, half)], false, 'add-denominators'), sumC(wrongSlip, false, 'slip')], R);
       q.slipTip = 'Count the ' + ords(d) + ' in the sum: it must make ' + N + ' ' + ords(d) + '.';
-      q.explain = { steps: [N + '/' + d + ' is ' + N + ' ' + ords(d) + '.', a + ' ' + unitName(a, d) + ' + ' + b + ' ' + unitName(b, d) + ' = ' + N + ' ' + ords(d) + ', so ' + a + '/' + d + ' + ' + b + '/' + d + ' = ' + N + '/' + d + '.', a + '/' + half + ' + ' + b + '/' + half + ' is ' + N + ' ' + ords(half) + ': that is twice as much.'], fig: figD(P(N, d), [a, b], true) };
+      q.explain = { steps: ['Count the ' + ords(d) + ' in each sum: you need ' + N + '.', a + ' + ' + b + ' = ' + N + ', so ' + a + '/' + d + ' + ' + b + '/' + d + ' works. ' + a + '/' + half + ' + ' + b + '/' + half + ' would be ' + N + ' ' + ords(half) + ': twice as much.'], fig: figD(P(N, d), [a, b], true) };
       return q;
     }
     if (level === 4) { // N/d = a/d + ?/d + c/d
@@ -149,7 +171,7 @@
       return dialQ({ key: p.key, kind: 'dec-three', level: 4, d: d, ans: m, target: N / d, solve: function (v) { return (a + v + c) / d; },
         text: 'Find the missing number: ' + N + '/' + d + ' = ' + a + '/' + d + ' + ?/' + d + ' + ' + c + '/' + d, eq: [fr(N, d), '=', fr(a, d), '+', fr('?', d), '+', fr(c, d)],
         wrongs: (function () { var w = {}; w[N - a] = 'slip'; w[N + a + c] = 'slip'; return w; })(), slipTip: 'The three parts together make ' + N + ' ' + ords(d) + '. ' + N + ' − ' + a + ' − ' + c + ' = ' + m + '.',
-        steps: [N + '/' + d + ' is ' + N + ' ' + ords(d) + '.', a + ' + ? + ' + c + ' = ' + N + ', so ? = ' + m + '.', N + '/' + d + ' = ' + a + '/' + d + ' + ' + m + '/' + d + ' + ' + c + '/' + d + '.'], explainFig: figD(P(N, d), [a, m, c], true) });
+        steps: ['The three parts must make ' + N + ' ' + ords(d) + '.', a + ' + ? + ' + c + ' = ' + N + ', so ? = ' + m + '.', N + '/' + d + ' = ' + a + '/' + d + ' + ' + m + '/' + d + ' + ' + c + '/' + d + '.'], explainFig: figD(P(N, d), [a, m, c], true) });
     }
     var b2 = N - a, q2 = dialQ({ key: p.key, kind: 'dec-two', level: level, d: d, ans: b2, target: N / d, solve: function (v) { return (a + v) / d; },
       text: 'Find the missing number: ' + N + '/' + d + ' = ' + a + '/' + d + ' + ?/' + d, eq: [fr(N, d), '=', fr(a, d), '+', fr('?', d)],
@@ -164,7 +186,7 @@
   M2.add = function (score, R, recent) {
     var level = lvl(score);
     var p = fresh(function (R) { var d = pick(DEN, R), a = ri(1, d - 1, R), b = ri(1, d - a, R); if (a + b > d) return null; var form = level === 3 ? pick(['den', 'addend'], R) : level === 4 ? pick(['choice', 'words'], R) : 'num'; return { d: d, a: a, b: b, form: form, key: 'add' + form + ':' + a + '+' + b + '/' + d }; }, R, recent) || { d: 8, a: 3, b: 2, form: 'num', key: 'add' };
-    var d = p.d, a = p.a, b = p.b, s = a + b, q, steps = [a + ' ' + unitName(a, d) + ' + ' + b + ' ' + unitName(b, d) + ' = ' + s + ' ' + unitName(s, d) + '.', 'The pieces are still ' + ords(d) + ': ' + a + '/' + d + ' + ' + b + '/' + d + ' = ' + s + '/' + d + '.'];
+    var d = p.d, a = p.a, b = p.b, s = a + b, q, steps = ['Count the ' + ords(d) + ': ' + a + ' + ' + b + ' = ' + s + '.', 'The pieces are still ' + ords(d) + ', so the answer is ' + s + '/' + d + '.'];
     if (p.form === 'choice') {
       q = { key: p.key, kind: 'add-choice', level: 4, d: d, target: s / d, pa: P(a, d), pb: P(b, d), op: '+' };
       q.text = a + '/' + d + ' + ' + b + '/' + d + ' = ?'; q.say = spk(q.text); q.eq = [fr(a, d), '+', fr(b, d), '=', '?'];
@@ -197,7 +219,7 @@
   M2.sub = function (score, R, recent) {
     var level = lvl(score);
     var p = fresh(function (R) { var d = pick(DEN, R), a = ri(2, d, R), b = ri(1, a - 1, R); var form = level === 3 ? pick(['den', 'missing'], R) : level === 4 ? 'distance' : 'num'; return { d: d, a: a, b: b, form: form, key: 'sub' + form + ':' + a + '-' + b + '/' + d }; }, R, recent) || { d: 8, a: 7, b: 3, form: 'num', key: 'sub' };
-    var d = p.d, a = p.a, b = p.b, r = a - b, steps = [a + ' ' + unitName(a, d) + ' take away ' + b + ' ' + unitName(b, d) + ' leaves ' + r + ' ' + unitName(r, d) + '.', a + '/' + d + ' − ' + b + '/' + d + ' = ' + r + '/' + d + '.'], q;
+    var d = p.d, a = p.a, b = p.b, r = a - b, steps = [a + ' ' + unitName(a, d) + ' take away ' + b + ' ' + unitName(b, d) + ' leaves ' + r + ' ' + unitName(r, d) + '.', 'The pieces are still ' + ords(d) + ': only how many changes.'], q;
     if (p.form === 'den') return dialQ({ key: p.key, kind: 'sub-den', level: 3, d: d, ans: d, target: r / d, solve: function (v) { return r / v; },
       text: 'Find the missing number: ' + a + '/' + d + ' − ' + b + '/' + d + ' = ' + r + '/?', eq: [fr(a, d), '−', fr(b, d), '=', fr(r, '?')], wrongs: { 0: 'add-denominators' }, steps: ['Taking away ' + ords(d) + ' leaves ' + ords(d) + '.', steps[1]] });
     if (p.form === 'missing') return dialQ({ key: p.key, kind: 'sub-missing', level: 3, d: d, ans: b, target: r / d, solve: function (v) { return (a - v) / d; },
@@ -228,7 +250,7 @@
       q = { key: p.key, kind: 'mul-choice', level: 3, d: d };
       q.text = 'Which is the same as ' + N + '/' + d + '?'; q.say = spk(q.text); q.eq = [fr(N, d), '=', '?'];
       choiceQ(q, [{ t: N + ' × 1/' + d, h: N + ' × ' + fr(1, d), ok: true }, { t: d + ' × 1/' + N, h: d + ' × ' + fr(1, N), tag: 'slip' }, { t: 'It is not a real fraction: ' + N + ' is more than ' + d, tag: 'improper-wrong' }], R);
-      q.values = null; q.auditChoice = function () { return q.choices[q.ans] === N + ' × 1/' + d && N > d ? '' : 'multiple key'; };
+      q.values = null; q.auditChoice = function () { return q.choices[q.ans] === tx(N + ' × 1/' + d) && N > d ? '' : 'multiple key'; };
       q.slipTip = N + '/' + d + ' is ' + N + ' pieces of 1/' + d + ', not ' + d + ' pieces of 1/' + N + '.';
       q.explain = { steps: steps.concat([N + ' is more than ' + d + ', so it is more than 1 whole, and that is fine.']), fig: figD(P(N, d), allOnes(N), true) };
       return q;
@@ -247,7 +269,7 @@
     } else {
       q = dialQ({ key: p.key, kind: 'mul-times', level: level, d: d, ans: N, target: N / d, solve: function (v) { return v / d; },
         text: 'Find the missing number: ' + N + ' × 1/' + d + ' = ?/' + d, eq: [N, '×', fr(1, d), '=', fr('?', d)], wrongs: (function () { var w = {}; w[N * d] = 'slip'; if (N > d) w[N - d] = 'improper-wrong'; return w; })(),
-        slipTip: N + ' pieces of 1/' + d + ' make ' + N + ' ' + ords(d) + '. Multiply the top only.', steps: [N + ' × 1/' + d + ' means ' + N + ' pieces of 1/' + d + '.', 'That is ' + N + ' ' + ords(d) + ': ' + N + '/' + d + '.'], explainFig: figD(P(N, d), allOnes(N), true) });
+        slipTip: N + ' pieces of 1/' + d + ' make ' + N + ' ' + ords(d) + '. Multiply the top only.', steps: [N + ' × 1/' + d + ' means ' + N + ' pieces of 1/' + d + '.', 'That is ' + N + ' ' + ords(d) + ': the top is ' + N + ' and the bottom stays ' + d + '.'], explainFig: figD(P(N, d), allOnes(N), true) });
     }
     if (level === 1) q.fig = figD(P(N, d), allOnes(N), false);
     if (level === 2) reveal(q, figD(P(N, d), allOnes(N), false), 'Show me the unit pieces');
@@ -301,7 +323,7 @@
     var steps = [a + ' ' + unitName(a, d) + ' + ' + b + ' ' + unitName(b, d) + (c ? ' + ' + c + ' ' + unitName(c, d) : '') + ' = ' + s + ' ' + ords(d) + '.', d + ' ' + ords(d) + ' make 1 whole, so ' + s + '/' + d + ' = ' + W + ' ' + r + '/' + d + '.'];
     if (p.form === 'ok') {
       var name = pick(['Lina', 'Omar', 'Reem', 'Kofi', 'Mei', 'Tariq'], R);
-      q = { key: p.key + name, kind: 'o1-improper', level: 3, d: d, pa: P(a, d), pb: P(b, d), op: '+' };
+      q = { key: p.key, kind: 'o1-improper', level: 3, d: d, pa: P(a, d), pb: P(b, d), op: '+' };
       q.text = name + ' says ' + a + '/' + d + ' + ' + b + '/' + d + ' = ' + s + '/' + d + '. Is that right?'; q.say = spk(q.text); q.eq = [fr(a, d), '+', fr(b, d), '=', fr(s, d)];
       choiceQ(q, [{ t: 'Yes: ' + s + '/' + d + ' is the same as ' + W + ' ' + r + '/' + d, h: 'Yes: ' + fr(s, d) + ' is the same as ' + mx(M(W, r, d)), ok: true }, { t: 'No: the top cannot be bigger than the bottom', tag: 'improper-wrong' }, { t: 'No: it is ' + s + '/' + (2 * d), h: 'No: it is ' + fr(s, 2 * d), tag: 'add-denominators' }], R, true);
       q.values = null; q.auditChoice = function () { return q.ans === 0 && s > d ? '' : 'improper key'; };
@@ -366,9 +388,8 @@
       return { A: A, B: B, d: d, form: form, key: 'ms' + form + ':' + str(A) + '-' + str(B) };
     }, R, recent) || { A: M(3, 1, 4), B: M(1, 3, 4), d: 4, form: 'part', key: 'ms' };
     var A = p.A, B = p.B, d = p.d, N = imp(A) - imp(B), W = Math.floor(N / d), r = N % d, q;
-    var steps = ['There are not enough ' + ords(d) + ' to take away ' + B.n + '. Cut 1 whole into ' + d + ' ' + ords(d) + ': ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '.',
-      'Take away the wholes and the ' + ords(d) + ': ' + (A.w - 1) + ' − ' + B.w + ' = ' + (A.w - 1 - B.w) + ' and ' + (A.n + d) + '/' + d + ' − ' + B.n + '/' + d + ' = ' + (A.n + d - B.n) + '/' + d + '.',
-      str(A) + ' − ' + str(B) + ' = ' + str(M(W, r, d)) + '.'];
+    var steps = ['Not enough ' + ords(d) + ': cut 1 whole. ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '.',
+      'Take away: ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + ' − ' + str(B) + ' = ' + str(M(W, r, d)) + '.'];
     if (p.form === 'regroup') {
       q = dialQ({ key: p.key, kind: 'ms-regroup', level: 1, d: d, ans: A.n + d, target: val(A), solve: function (v) { return A.w - 1 + v / d; },
         text: 'To work out ' + str(A) + ' − ' + str(B) + ', first cut a whole: ' + str(A) + ' = ' + (A.w - 1) + ' ?/' + d, eq: [mx(A), '=', mxq(A.w - 1, d)],
@@ -381,7 +402,7 @@
       q = { key: p.key, kind: 'ms-choice', level: 3, d: d, target: val(A) - val(B), pa: A, pb: B, op: '-' };
       q.text = str(A) + ' − ' + str(B) + ' = ?'; q.say = spk(q.text); q.eq = [mx(A), '−', mx(B), '=', '?'];
       var opts = [fc(M(W, r, d), true), fc(M(A.w - B.w, B.n - A.n, d), false, 'no-regroup'), fc(M(A.w - 1 - B.w, A.n + 10 - B.n, d), false, 'borrow-ten')];
-      choiceQ(q, opts, R); q.explain = { steps: steps };
+      choiceQ(q, opts, R); q.explain = { steps: steps }; q.noFig = true; // no picture after a miss: the stacked choices already fill a phone screen
       return q;
     }
     if (p.form === 'whole') q = dialQ({ key: p.key, kind: 'ms-whole', level: 4, d: d, ans: W, target: val(A) - val(B), solve: function (v) { return v + r / d; },
@@ -419,7 +440,7 @@
       if (level === 1 || kind === 'reason') { A = P(ri(1, d - 1, R), d); B = P(ri(1, d - 1, R), d); if (kind === 'join' || kind === 'reason') { if (A.n + B.n > d) return null; } else if (A.n <= B.n) return null; }
       else { A = M(ri(kind === 'join' ? 1 : 2, 4, R), ri(1, d - 1, R), d); B = M(ri(1, kind === 'join' ? 3 : A.w - 1, R), ri(1, d - 1, R), d); if (kind !== 'join' && imp(A) <= imp(B)) return null; }
       var N = kind === 'join' || kind === 'reason' ? imp(A) + imp(B) : imp(A) - imp(B); if (N <= 0 || (N >= d && N % d === 0)) return null;
-      if (kind === 'reason' && (A.n + B.n) * 2 === A.n + B.n) return null;
+      if (kind === 'reason' && A.n === B.n) return null;
       return { kind: kind, A: A, B: B, d: d, N: N, t: Math.floor(R() * 5), n: Math.floor(R() * NAMES.length), key: 'st' + kind + ':' + str(A) + '|' + str(B) };
     }, R, recent) || { kind: 'join', A: P(3, 8), B: P(2, 8), d: 8, N: 5, t: 0, n: 0, key: 'st' };
     var A = p.A, B = p.B, d = p.d, N = p.N, name = NAMES[p.n], other = NAMES[(p.n + 5) % NAMES.length], add = p.kind === 'join' || p.kind === 'reason';
@@ -444,6 +465,11 @@
   };
 
   /* ---------- whiteboard ---------- */
+  // a small stacked fraction on the board: numerator, a short line, denominator (yTop is the top of the numerator)
+  function SF(x, yTop, n, d, cls) {
+    var w = Math.max(String(n).length, String(d).length) * 11 + 8, c = cls || 'tick';
+    return [T(x, yTop + 16, n, c), { t: 'line', x1: Math.round(x - w / 2), y1: yTop + 21, x2: Math.round(x + w / 2), y2: yTop + 21, cls: /red/.test(c) ? 'cross' : 'axis' }, T(x, yTop + 38, d, c)];
+  }
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': anchor || 'middle', cls: cls || '', txt: String(txt) }; }
   // a row of stacked fractions and symbols, centred at xc; items: a string (symbol or whole number) or { n, d } or { w, n, d }
   function row(xc, y, items, cls) {
@@ -469,12 +495,12 @@
   function geo(max, d) { var X = function (k) { return 60 + k / (d * max) * 480; }; return { X: X, unit: 480 / (d * max) }; }
   function piecesInk(G, k0, n, d, y, h, cls) {
     var out = [];
-    for (var i = 0; i < n; i++) { var x1 = G.X(k0 + i), w = G.unit; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); if (w >= 40) out.push(T(x1 + w / 2, y + h - 10, '1/' + d, 'small')); }
+    for (var i = 0; i < n; i++) { var x1 = G.X(k0 + i), w = G.unit; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); if (w >= 40) out.push.apply(out, SF(x1 + w / 2, y - 1, 1, d)); }
     return out;
   }
-  function wholesInk(G, k0, W, d, y, h, cls) {
+  function wholesInk(G, k0, W, d, y, h, cls, bare) {
     var out = [];
-    for (var i = 0; i < W; i++) { var x1 = G.X(k0 + i * d), w = G.unit * d; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); out.push(T(x1 + w / 2, y + h - 9, '1', 'small')); }
+    for (var i = 0; i < W; i++) { var x1 = G.X(k0 + i * d), w = G.unit * d; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); if (!bare) out.push(T(x1 + w / 2, y + h - 9, '1', 'small')); }
     return out;
   }
   function scaleInk(G, max, d, y) {
@@ -482,39 +508,37 @@
     for (var k = 0; k <= max * d; k++) { var whole = k % d === 0; out.push({ t: 'line', x1: Math.round(G.X(k)), y1: y - (whole ? 10 : 5), x2: Math.round(G.X(k)), y2: y + (whole ? 10 : 5), cls: 'axis' }); if (whole) out.push(T(G.X(k), y + 32, k / d, 'tick')); }
     return out;
   }
+  // label: a string, or [n, d] for a stacked fraction
   function bracket(G, k0, k1, y, label, cls) {
-    var x1 = G.X(k0) + 3, x2 = G.X(k1) - 3;
-    return [{ t: 'path', d: 'M' + Math.round(x1) + ' ' + (y - 8) + ' V' + y + ' H' + Math.round(x2) + ' V' + (y - 8), cls: cls || 'hop' }, T((x1 + x2) / 2, y + 26, label, 'small' + (cls === 'hop back' ? ' red' : ''))];
+    var x1 = G.X(k0) + 3, x2 = G.X(k1) - 3, out = [{ t: 'path', d: 'M' + Math.round(x1) + ' ' + (y - 8) + ' V' + y + ' H' + Math.round(x2) + ' V' + (y - 8), cls: cls || 'hop' }];
+    if (Array.isArray(label)) return out.concat(SF((x1 + x2) / 2, y + 2, label[0], label[1], 'small' + (cls === 'hop back' ? ' red' : '')));
+    return out.concat(label ? [T((x1 + x2) / 2, y + 26, label, 'small' + (cls === 'hop back' ? ' red' : ''))] : []);
   }
 
   // decompose: one strip, grouped two ways
   function boardDecompose(N, d, g1, g2) {
-    var max = 1, G = geo(max, d), y = 70, h = 40, steps = [];
-    steps.push({ say: spk(N + '/' + d + ' is ' + N + ' pieces of 1/' + d + '. Each piece is a unit fraction.'), ink: [T(300, 40, N + '/' + d + ' as unit pieces', 'lab')].concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, max, d, y + h + 14)) });
-    var k = 0, ink1 = [];
-    g1.forEach(function (n, i) { ink1 = ink1.concat(bracket(G, k, k + n, y - 8 - 0, '', i % 2 ? 'hop back' : 'hop').slice(0, 1)); k += n; });
-    k = 0; var lab1 = [];
-    g1.forEach(function (n, i) { lab1.push(T((G.X(k) + G.X(k + n)) / 2, y - 14, n + '/' + d, 'small' + (i % 2 ? ' red' : ''))); k += n; });
-    steps.push({ say: spk('Cut it one way: ' + N + '/' + d + ' = ' + g1.map(function (n) { return n + '/' + d; }).join(' + ') + '. Nothing was added or taken away.'), ink: lab1.concat(row(300, 182, [F(N, d), '='].concat(join(g1.map(function (n) { return F(n, d); }), '+')))) });
-    k = 0; var lab2 = [];
-    g2.forEach(function (n, i) { lab2.push.apply(lab2, bracket(G, k, k + n, 260, n + '/' + d, i % 2 ? 'hop back' : 'hop').slice(0, 1)); k += n; });
-    steps.push({ say: spk('Another way: ' + N + '/' + d + ' = ' + g2.map(function (n) { return n + '/' + d; }).join(' + ') + '.'), ink: row(300, 262, [F(N, d), '='].concat(join(g2.map(function (n) { return F(n, d); }), '+'))) });
-    steps.push({ say: spk('Same amount, different sums. Every way adds up to ' + N + ' ' + ords(d) + '.'), ink: [T(300, 336, '✓ the same ' + N + ' ' + ords(d), 'small good')] });
+    var G = geo(1, d), y = 74, h = 40, steps = [], k = 0, lab1 = [];
+    function sumTxt(g) { return g.map(function (n) { return n + '/' + d; }).join(' + '); }
+    steps.push({ say: spk(N + '/' + d + ' is ' + N + ' pieces of 1/' + d + '. Each piece is a unit fraction.'), ink: row(300, 24, [F(N, d)]).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, 1, d, y + h + 14)) });
+    g1.forEach(function (n, i) { lab1 = lab1.concat(bracket(G, k, k + n, y + h + 62, [n, d], i % 2 ? 'hop back' : 'hop')); k += n; });
+    steps.push({ say: spk('Cut it one way: ' + N + '/' + d + ' = ' + sumTxt(g1) + '. Nothing was added or taken away.'), ink: lab1.concat(row(300, 228, [F(N, d), '='].concat(join(g1.map(function (n) { return F(n, d); }), '+')))) });
+    steps.push({ say: spk('Another way: ' + N + '/' + d + ' = ' + sumTxt(g2) + '.'), ink: row(300, 284, [F(N, d), '='].concat(join(g2.map(function (n) { return F(n, d); }), '+'))) });
+    steps.push({ say: spk('Same amount, different sums. Every way adds up to ' + N + ' ' + ords(d) + '.'), ink: [T(575, 270, '✓', 'big good', 'end')] });
     return steps;
   }
   function join(list, s) { var out = []; list.forEach(function (x, i) { if (i) out.push(s); out.push(x); }); return out; }
   // a + b or a − b with the same denominator (fractions or mixed numbers), pieces on one scale above the symbols
   function boardSum(A, B, op, o) {
     o = o || {};
-    var d = A.d, NA = imp(A), NB = imp(B), N = op === '-' ? NA - NB : NA + NB, max = Math.max(1, Math.ceil((op === '-' ? NA : N) / d - 1e-9)), G = geo(max, d), y = 66, h = 38, steps = [], W = Math.floor(N / d), r = N % d;
+    var d = A.d, NA = imp(A), NB = imp(B), N = op === '-' ? NA - NB : NA + NB, max = Math.max(1, Math.ceil((op === '-' ? NA : N) / d - 1e-9)), G = geo(max, d), y = 78, h = 38, steps = [], W = Math.floor(N / d), r = N % d;
     var mixedA = A.w > 0 || B.w > 0, regroup = op === '-' && A.w > 0 && A.n < B.n;
-    var title = row(300, 6, [MX(A), op === '-' ? '−' : '+', MX(B)]);
+    var title = row(300, 24, [MX(A), op === '-' ? '−' : '+', MX(B)]);
     function pieceRow(p, k0, cls, cut) { return (mixedA ? wholesInk(G, k0, p.w - (cut || 0), d, y, h, cls).concat(cut ? piecesInk(G, k0 + (p.w - cut) * d, cut * d, d, y, h, cls) : []) : []).concat(piecesInk(G, k0 + p.w * d, p.n, d, y, h, cls)); }
     // draw A (and B end to end for +)
     var ink = title.concat(pieceRow(A, 0, 'hop')).concat(scaleInk(G, max, d, y + h + 14));
     steps.push({ say: spk(op === '-' ? 'Draw ' + str(A) + ': ' + (mixedA ? 'whole bars, then ' : '') + (A.n ? A.n + ' ' + unitName(A.n, d) : '') + '.' : 'Draw ' + str(A) + ', then ' + str(B) + ' end to end on one scale.'), ink: op === '-' ? ink : ink.concat(pieceRow(B, NA, 'hop back')) });
     if (op === '-') {
-      if (regroup) steps.push({ say: spk('There are not enough ' + ords(d) + ' to take away ' + B.n + '. Cut 1 whole into ' + d + ' ' + ords(d) + ': ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '.'), ink: piecesInk(G, (A.w - 1) * d, d, d, y, h, 'hop').concat(row(300, 168, [MX(A), '=', { w: A.w - 1 || '', n: A.n + d, d: d }])) });
+      if (regroup) steps.push({ say: spk('There are not enough ' + ords(d) + ' to take away ' + B.n + '. Cut 1 whole into ' + d + ' ' + ords(d) + ': ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '.'), ink: piecesInk(G, (A.w - 1) * d, d, d, y, h, 'hop').concat(row(300, 182, [MX(A), '=', { w: A.w - 1 || '', n: A.n + d, d: d }])) });
       var cross = []; for (var k = N; k < NA; k++) { var x1 = G.X(k), x2 = G.X(k + 1); cross.push({ t: 'line', x1: Math.round(x1 + 4), y1: y + 4, x2: Math.round(x2 - 4), y2: y + h - 4, cls: 'cross' }); }
       steps.push({ say: spk('Take away ' + str(B) + ' from the end: cross out ' + NB + ' ' + unitName(NB, d) + '.'), ink: cross });
     }
@@ -523,7 +547,8 @@
       var sayU = op === '-' ? A.n + ' ' + unitName(A.n, d) + ' take away ' + B.n + ' ' + unitName(B.n, d) + ' is ' + N + ' ' + unitName(N, d) + '.' : A.n + ' ' + unitName(A.n, d) + ' + ' + B.n + ' ' + unitName(B.n, d) + ' = ' + N + ' ' + unitName(N, d) + '.';
       if (o.fade) steps.push({ say: spk('Your turn: count the ' + ords(d) + '. How many are ' + (op === '-' ? 'left' : 'there') + '? Then press Next.'), ink: [] });
       steps.push({ say: spk('Say the unit: ' + sayU + ' The pieces are still ' + ords(d) + ', so the bottom number stays ' + d + '.'), ink: row(300, 230, [F(A.n, d), op === '-' ? '−' : '+', F(B.n, d), '=', F(N, d)]) });
-      if (N > d && N % d) steps.push({ say: spk(d + ' ' + ords(d) + ' make 1 whole, so ' + N + '/' + d + ' = ' + W + ' ' + r + '/' + d + '.'), ink: bracket(G, 0, d, y + h + 52, '1 whole', 'hop').concat(row(470, 230, ['=', { w: W, n: r, d: d }], 'good')) });
+      if (N > d && N % d) steps.push({ say: spk(d + ' ' + ords(d) + ' make 1 whole, so ' + N + '/' + d + ' = ' + W + ' ' + r + '/' + d + '.'), ink: bracket(G, 0, d, y + h + 60, '1 whole', 'hop').concat(row(470, 230, ['=', { w: W, n: r, d: d }], 'good')) });
+      steps.push({ say: spk(op === '-' ? 'Check: ' + N + '/' + d + ' is less than the ' + A.n + '/' + d + ' we started with. It makes sense.' : 'Check: ' + N + '/' + d + ' is more than each part. It makes sense.'), ink: [T(575, N > d && N % d ? 300 : 270, '✓', 'big good', 'end')] });
     } else {
       var lines = [];
       if (op === '+') {
@@ -532,21 +557,21 @@
         if (s >= d) lines.push({ say: spk(s + '/' + d + ' is more than a whole: ' + s + '/' + d + ' = 1 ' + (s - d) + '/' + d + '. Carry 1 to the wholes.'), ink: row(300, 286, ['=', MX(M(W, r, d))], 'good') });
         else lines.push({ say: spk(str(A) + ' + ' + str(B) + ' = ' + str(M(W, r, d)) + '.'), ink: row(470, 230, ['=', MX(M(W, r, d))], 'good') });
       } else {
-        lines.push({ say: spk('What is left: ' + str(A) + ' − ' + str(B) + ' = ' + str(M(W, r, d)) + '.'), ink: row(300, 236, [MX(A), '−', MX(B), '=', MX(M(W, r, d))]) });
+        lines.push({ say: spk('What is left: ' + str(A) + ' − ' + str(B) + ' = ' + str(M(W, r, d)) + '.'), ink: row(300, 256, [MX(A), '−', MX(B), '=', MX(M(W, r, d))]) });
       }
       steps = steps.concat(lines);
     }
     if (o.wrong && op === '+' && !mixedA) {
-      steps.push({ say: spk('Sam wrote ' + A.n + '/' + d + ' + ' + B.n + '/' + d + ' = ' + N + '/' + (2 * d) + '. That is less than ' + str(A.n >= B.n ? A : B) + ' alone, so it cannot be right: ' + ords(d) + ' do not turn into ' + ords(2 * d) + '.'), ink: [T(300, 330, '✗ Sam: ' + N + '/' + (2 * d) + ' is too small', 'small red')] });
+      steps.push({ say: spk('Sam wrote ' + A.n + '/' + d + ' + ' + B.n + '/' + d + ' = ' + N + '/' + (2 * d) + '. That is less than ' + str(A.n >= B.n ? A : B) + ' alone, so it cannot be right: ' + ords(d) + ' do not turn into ' + ords(2 * d) + '.'), ink: [T(170, 318, '✗ Sam:', 'small red')].concat(SF(230, 290, N, 2 * d, 'small red')).concat([T(262, 318, 'is too small', 'small red', 'start')]) });
     }
     return steps;
   }
   // a mixed number and its improper fraction: whole bars cut into pieces, counted
   function boardConvert(W, n, d, back) {
-    var N = W * d + n, max = W + 1, G = geo(max, d), y = 70, h = 38, steps = [], A = M(W, n, d);
-    var ink = row(300, 8, back ? [F(N, d), '=', '?'] : [MX(A), '=', F('?', d)]);
-    steps.push({ say: spk(back ? N + '/' + d + ' is ' + N + ' ' + ords(d) + '. How many wholes is that?' : str(A) + ' is ' + W + (W === 1 ? ' whole' : ' wholes') + ' and ' + n + ' ' + unitName(n, d) + '.'), ink: ink.concat(back ? piecesInk(G, 0, N, d, y, h, 'hop') : wholesInk(G, 0, W, d, y, h, 'hop').concat(piecesInk(G, W * d, n, d, y, h, 'hop back'))).concat(scaleInk(G, max, d, y + h + 14)) });
-    var br = []; for (var i = 0; i < W; i++) br = br.concat(bracket(G, i * d, (i + 1) * d, y + h + 52, d + '/' + d, 'hop'));
+    var N = W * d + n, max = W + 1, G = geo(max, d), y = 80, h = 38, steps = [], A = M(W, n, d);
+    var ink = row(300, 24, back ? [F(N, d), '=', '?'] : [MX(A), '=', F('?', d)]);
+    steps.push({ say: spk(back ? N + '/' + d + ' is ' + N + ' ' + ords(d) + '. How many wholes is that?' : str(A) + ' is ' + W + (W === 1 ? ' whole' : ' wholes') + ' and ' + n + ' ' + unitName(n, d) + '.'), ink: ink.concat(back ? piecesInk(G, 0, N, d, y, h, 'hop') : wholesInk(G, 0, W, d, y, h, 'hop', true).concat(piecesInk(G, W * d, n, d, y, h, 'hop back'))).concat(scaleInk(G, max, d, y + h + 14)) });
+    var br = []; for (var i = 0; i < W; i++) br = br.concat(bracket(G, i * d, (i + 1) * d, y + h + 64, [d, d], 'hop'));
     if (!back) steps.push({ say: spk('Cut each whole into ' + d + ' ' + ords(d) + '. Each whole is ' + d + '/' + d + '.'), ink: piecesInk(G, 0, W * d, d, y, h, 'hop').concat(br) });
     else steps.push({ say: spk('Make groups of ' + d + ' ' + ords(d) + '. Each group is 1 whole.'), ink: br });
     steps.push({ say: spk(back ? W + ' groups of ' + d + ' make ' + W * d + ', and ' + n + ' ' + unitName(n, d) + ' ' + (n === 1 ? 'is' : 'are') + ' left: ' + N + '/' + d + ' = ' + str(A) + '.' : W + ' × ' + d + ' = ' + W * d + ' ' + ords(d) + ', and ' + n + ' more make ' + N + ': ' + str(A) + ' = ' + N + '/' + d + '.'), ink: row(300, 250, back ? [F(N, d), '=', MX(A)] : [MX(A), '=', F(N, d)], 'good').concat([T(300, 330, W + ' × ' + d + ' + ' + n + ' = ' + N, 'small')]) });
@@ -555,17 +580,30 @@
   }
   // N × 1/d: unit pieces counted, with 1 whole marked
   function boardMultiple(N, d) {
-    var max = Math.max(1, Math.ceil(N / d)), G = geo(max, d), y = 70, h = 38, steps = [];
-    steps.push({ say: spk(N + ' × 1/' + d + ' means ' + N + ' pieces of 1/' + d + '.'), ink: row(300, 8, [String(N), '×', F(1, d)]).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, max, d, y + h + 14)) });
+    var max = Math.max(1, Math.ceil(N / d)), G = geo(max, d), y = 84, h = 38, steps = [];
+    steps.push({ say: spk(N + ' × 1/' + d + ' means ' + N + ' pieces of 1/' + d + '.'), ink: row(300, 22, [String(N), '×', F(1, d)]).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, max, d, y + h + 14)) });
     var nums = []; for (var k = 0; k < N; k++) nums.push(T(G.X(k) + G.unit / 2, y - 8, k + 1, 'tick'));
     steps.push({ say: spk('Count them: ' + N + ' ' + ords(d) + '.'), ink: nums });
     steps.push({ say: spk(N + ' × 1/' + d + ' = ' + N + '/' + d + '.'), ink: row(300, 230, [String(N), '×', F(1, d), '=', F(N, d)], 'good') });
-    if (N > d) steps.push({ say: spk(N + '/' + d + ' is more than 1 whole, and that is fine: ' + d + ' ' + ords(d) + ' make 1 whole.'), ink: bracket(G, 0, d, y + h + 52, '1 whole', 'hop') });
+    if (N > d) steps.push({ say: spk(N + '/' + d + ' is more than 1 whole, and that is fine: ' + d + ' ' + ords(d) + ' make 1 whole.'), ink: bracket(G, 0, d, y + h + 60, '1 whole', 'hop') });
     return steps;
   }
-  function boardAudit(B) { return B.steps.length >= 3 ? '' : 'too few steps'; }
+  // one whiteboard per skill, on its own numbers (the mixed review uses the matching skill's)
+  var B = {
+    decompose: function (q, R) { var d, N; do { d = pick([5, 6, 8], R); N = ri(3, d - 1, R); } while (d === q.d); var a = ri(1, N - 1, R); return { title: 'One fraction, two sums', steps: boardDecompose(N, d, [a, N - a], N > 3 ? [1, N - 2, 1] : [1, 1, 1]) }; },
+    add: function (q, R) { var d, a, b; do { d = pick([4, 5, 6, 8], R); a = ri(1, d - 2, R); b = ri(1, d - 1 - a, R); } while (d === q.d); return { title: 'Counting in unit fractions', steps: boardSum(P(a, d), P(b, d), '+', { fade: q.level >= 3, wrong: q.level >= 2 }) }; },
+    sub: function (q, R) { var d, a, b; do { d = pick([5, 6, 8, 10], R); a = ri(3, d - 1, R); b = ri(1, a - 1, R); } while (d === q.d); return { title: 'Taking away unit fractions', steps: boardSum(P(a, d), P(b, d), '-', { fade: q.level >= 3 }) }; },
+    multiple: function (q, R) { var d; do { d = pick([3, 4, 5, 6], R); } while (d === q.d); return { title: 'How many unit fractions?', steps: boardMultiple(ri(d + 1, d + 3, R), d) }; },
+    convert: function (q, R) { var d; do { d = pick([3, 4, 5], R); } while (d === q.d); var back = /tomix|whole/.test(q.kind || ''); return { title: back ? 'Pieces into wholes' : 'Wholes into pieces', steps: boardConvert(ri(1, 2, R), ri(1, d - 1, R), d, back) }; },
+    over1: function (q, R) { var d, a, b; do { d = pick([4, 5, 6], R); a = ri(2, d - 1, R); b = ri(d - a + 1, d - 1, R); } while (d === q.d || a + b === d || a + b >= 2 * d); return { title: 'More than 1 whole', steps: boardSum(P(a, d), P(b, d), '+', { fade: q.level >= 3 }) }; },
+    mixadd: function (q, R) { var d, a, b; do { d = pick([3, 4, 5, 6], R); a = ri(1, d - 1, R); b = ri(1, d - 1, R); } while (d === q.d || a + b === d); return { title: 'Wholes, then parts', steps: boardSum(M(1, a, d), M(1, b, d), '+', {}) }; },
+    mixsub: function (q, R) { var d, a, b; do { d = pick([3, 4, 5, 6], R); a = ri(1, d - 2, R); b = ri(a + 1, d - 1, R); } while (d === q.d); return { title: 'Cutting a whole to take away', steps: boardSum(M(2, a, d), M(1, b, d), '-', {}) }; },
+    stories: function (q, R) { var d, a, b; do { d = pick([5, 6, 8], R); a = ri(1, d - 2, R); b = ri(1, d - 1 - a, R); } while (d === q.d);
+      var steps = boardSum(P(a, d), P(b, d), '+', { fade: q.level >= 2 }); steps[0].say = spk('Omar walks ' + a + '/' + d + ' of a kilometre, then ' + b + '/' + d + ' more. How far altogether? Put together means add. ') + steps[0].say; return { title: 'A story with fractions', steps: steps }; }
+  };
+  function boardAudit(Bd) { return Bd.steps.length >= 3 ? '' : 'too few steps'; }
 
   window.G23G4FA = { ri: ri, pick: pick, shuffle: shuffle, fresh: fresh, lvl: lvl, P: P, M: M, val: val, imp: imp, str: str, ords: ords, spk: spk, fr: fr, mx: mx, mxq: mxq,
     figU: figU, figD: figD, reveal: reveal, tip: tip, dialQ: dialQ, choiceQ: choiceQ, auditQ: auditQ, withFig: withFig, M2: M2,
-    boardDecompose: boardDecompose, boardSum: boardSum, boardConvert: boardConvert, boardMultiple: boardMultiple, boardAudit: boardAudit };
+    boardDecompose: boardDecompose, boardSum: boardSum, boardConvert: boardConvert, boardMultiple: boardMultiple, boardAudit: boardAudit, B: B };
 })();
