@@ -244,9 +244,9 @@
       K.choiceQ(q, [{ t: w + '.0' + t, ok: true }, { t: x.s + '0', tag: 'trailing-zero' }, { t: x.s + '00', tag: 'trailing-zero' }], R);
     }
     var d = K.dig(x.m);
-    q.explain = { steps: [d.o + ' ones, ' + d.t + ' tenths' + (x.dp >= 2 ? ', ' + d.h + ' hundredths' : '') + (x.dp >= 3 ? ', ' + d.k + ' thousandths' : '') + '.', x.s + ' = ' + (expandedOf(x) || '0') + '.', 'In words: ' + K.words(x.m, x.dp) + '.'], fig: K.gridFig(x, { line: false }) };
+    q.explain = { steps: [d.o + ' ones, ' + d.t + ' tenths' + (x.dp >= 2 ? ', ' + d.h + ' hundredths' : '') + (x.dp >= 3 ? ', ' + d.k + ' thousandths' : '') + ': ' + x.s + ' = ' + (expandedOf(x) || '0') + '.', 'In words: ' + K.words(x.m, x.dp) + '.'] };
     if (level === 4) q.explain.steps = [x.s + ' = ' + x.s + '0 = ' + x.s + '00: zeros after the last digit do not change the value.', Math.floor(x.m / 1000) + '.0' + K.dig(x.m).t + ' has the ' + K.dig(x.m).t + ' in the hundredths: it is much smaller.'];
-    q.slipTip = 'Write the digits in a place-value chart: ones, then tenths, hundredths, thousandths.';
+    q.slipTip = 'Put each digit in a place-value chart.';
     return q;
   }
   function board(q, R) {

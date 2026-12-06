@@ -387,6 +387,67 @@ Draw the grid or the line first and write the symbols beside it, so "4 columns =
 
 ---
 
+## Grade 5: Volume (5.MD.3-5)
+
+Scope: volume as an attribute of solid figures, measured by packing with unit cubes with no gaps or overlaps (5.MD.3); counting unit cubes in cubic centimetres, cubic metres and improvised cubic units (5.MD.4); relating volume to multiplication and addition for right rectangular prisms: packing shows that V = l × w × h and V = B × h, where B is the area of the base, so the volume is the base layer times the number of layers (5.MD.5a-b); and volume as additive: the volume of two non-overlapping boxes joined together is the sum of their volumes (5.MD.5c). Builds on Grade 3 area as tiling with unit squares (3.MD.5-7, ge-area-tiles, ge-area-multiply) and on Grade 4 multi-digit multiplication. Surface area and nets are Grade 6.
+
+**1. Key ideas**
+- Volume is how much space a solid takes up. It is measured by filling the solid with copies of a unit, a cube of side 1, packed with **no gaps and no overlaps**, just as area is measured by tiling with unit squares. A unit cube has a volume of 1 cubic unit; a cube 1 cm on each side is 1 cubic centimetre (1 cm³).
+- The unit tells the kind of measure: length in units (cm), area in square units (cm²), volume in cubic units (cm³). The ³ means three lengths are multiplied, not "cm times 3".
+- A box packed with cubes is made of **layers**. The bottom layer is an array of l rows of w cubes, so it holds l × w cubes, the same number as the area of the base. There are h equal layers, so the box holds (l × w) × h cubes. Seeing the layers is the step between counting one by one and the formula (Battista & Clements, 1996; Progressions K-5 Geometric Measurement).
+- **V = l × w × h** and **V = B × h** say the same thing: B (the base area) is the number of cubes in one layer and h is the number of layers. Any face can be the base, because multiplication is associative and commutative: (4 × 3) × 5 = 4 × (3 × 5).
+- Volume is additive: a solid made of two boxes that touch but do not overlap has the volume of one plus the volume of the other. Each cube must be counted exactly once, so the solid is split into two boxes along one cut, and the lengths of each part are found first.
+- Volume is not the number of faces you can see, not the sum of the edges and not the area of one face.
+
+**2. Representations and order**
+1. **Building with cubes** (concrete): pack a small box (an open box or an outline) with cubes, first one at a time, then in rows. Students who build before they count are far more accurate with drawings later (Battista & Clements, 1996). Packing an empty box, rather than counting a finished stack, makes "no gaps, no overlaps" visible and shows that the inside cubes are there. A virtual builder with a box outline that fills row by row and layer by layer keeps every count honest (a constrained action: a cube can only go into the next empty place).
+2. **Counting layers** (pictorial): the same box seen as a stack of equal layers; "explode" the layers apart so each one is a flat array, count one layer (rows × columns, the area of the base), then count the layers. Moving from one-by-one counting to layer counting is the key structuring step (Battista & Clements, 1996; Battista, 1999; Ben-Haim, Lappan & Houang, 1985).
+3. **The labelled box drawing** (representational): a box drawn in oblique or isometric view with its edge lengths written on it and the cube grid faded out. The layers can be shown on request.
+4. **Symbols:** V = l × w × h, V = B × h, then two boxes joined: V = V₁ + V₂. The model fades in that order: cubes drawn and countable, layers shown, labels only, words only.
+
+**Reading 2D drawings of 3D boxes.** A drawing of a box shows only three faces, so many students count only what they see. Ben-Haim, Lappan & Houang (1985) found that a large share of Grade 5-8 students counted the visible faces, or the visible cubes, of an isometric drawing, and some counted the visible faces twice. Battista & Clements (1996) traced this to students not yet seeing the box as an array of layers: they treat the picture as a set of faces, not as a solid. Three things help: (a) building the same box with real or virtual cubes before working from its picture; (b) a "see the hidden cubes" view that makes the cubes see-through, so the cubes behind and inside appear; (c) exploding the box into layers, which turns one hard 3D picture into h easy flat arrays. Once the layer structure is secure, the labelled drawing can stand alone. Drawings should keep the front face true (oblique), with the depth going up and back at a constant angle, so rows on the top face line up with rows on the front.
+
+**Interactions that matter:** steppers that set the length, width and height of an empty box drawn as a dashed outline; "+ row" and "+ layer" buttons that drop cubes in (a short animation) so the box always fills from the bottom, row by row, with no gaps; a live strip that writes the layer count and the base ("1 layer = 4 × 3 = 12 cubes; 2 of 3 layers full") and, when full, the equation (V = 4 × 3 × 3 = 36 cubic units); a "show hidden cubes" toggle; an "explode layers" toggle with each layer labelled; a volume that can be hidden so the student computes it; a picture of two boxes joined, each in its own colour, with the part a double count would add shown as a red dashed box. **Avoid:** pictures of boxes with no hidden-cube view early on; counting single cubes in boxes too big to count (it hides the structure); the formula as a rule before layers; writing a volume with square units; L-shapes whose lengths can only be read one way.
+
+**3. Misconception tags**
+- `visible-only`: counts only the cubes or the faces that can be seen in a drawing: a 4 × 3 × 2 box read as 26 (the squares on three faces: 12 + 8 + 6) or 18 (the visible cubes), or counts faces all round (Ben-Haim, Lappan & Houang, 1985; Battista & Clements, 1996).
+- `add-dims`: adds the dimensions instead of multiplying them: 4 + 3 + 2 = 9 (a carry-over from perimeter; Battista, 2003).
+- `area-volume`: gives an area as the volume: the area of the base or of one face (4 × 3 = 12 for a 4 × 3 × 2 box), forgetting the layers; or calls the space inside a box its area (Curry & Outhred, 2005; Kamii & Kysh, 2006).
+- `unit-type`: uses square units (cm²) or plain units (cm) for a volume, or cubic units for an area (Progressions; Curry & Outhred, 2005).
+- `double-count`: in two boxes joined, counts the shared part twice, for example by using the whole length for both parts of an L-shape, or by measuring the tall part to the floor after counting the floor layer under it.
+- `b-h-mismatch`: in V = B × h, multiplies the base area by a length of the base instead of the height (B = 4 × 3 = 12, then 12 × 4), or uses a side face as B and then multiplies by its own edge.
+- `gaps`: accepts a count of cubes with gaps or overlaps, or of mixed-size blocks, as the volume (thinks volume is just "how many blocks"), or thinks a box with gaps holds the same volume as one packed tight (Curry & Outhred, 2005).
+
+**4. Practice sequence**
+1. Count the cubes in a box with hidden cubes shown, then with layers exploded, then from a plain cube picture.
+2. Cubic units: choose the unit (cm, cm², cm³, m³); area or volume?; is this packing a fair measure (gaps, overlaps, mixed sizes)?
+3. Layers: cubes in one layer (the base area) and the number of layers; then the volume; then how many layers for a given volume.
+4. V = l × w × h from a labelled drawing, then from words.
+5. V = B × h with the base area given; find a missing base area or height.
+6. Two boxes joined: find each box's lengths, add the volumes, and avoid counting any part twice.
+7. Find the mistake: faces counted, dimensions added, an area given, a part counted twice; who is right?
+8. Real-world stories (boxes, tanks, rooms, shipping containers) including a missing length; mixed review.
+
+Levels in each skill: L1 cubes drawn with the hidden cubes or the layers shown; L2 a plain picture with the layers on request; L3 a labelled drawing or symbols only; L4 a context or a reason (find the mistake, missing length); L5 interleaved with earlier skills, including Grade 4 multiplication.
+
+**5. Whiteboard guidance**
+Draw the box as cubes: first the bottom layer as a grid (rows × columns, with the base area written beside it), then stack the layers one at a time, counting "12, 24, 36"; then write B × h and l × w × h next to the picture, so the formula is visibly the layer count. Finish with the units (cm³) and a short reason ("3 layers of 12"). For two boxes joined, draw the cut, colour each box, write each box's lengths (working out the missing one from the whole), find each volume and add. Include an incorrect example to critique: "Sam counted the squares he could see: 12 + 8 + 6 = 26": draw the three faces, then show the hidden cubes and the 2 layers of 12 = 24. For two boxes, "Lina used the whole length twice": shade the part counted twice in red. Fade: first the cubes and the layers drawn; then the labelled box with the layers on request; then symbols, with the box as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2012). *Progressions for the Common Core State Standards in Mathematics: Geometric Measurement, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Battista, M. T. & Clements, D. H. (1996). Students' understanding of three-dimensional rectangular arrays of cubes. *Journal for Research in Mathematics Education*, 27(3), 258-292.
+- Battista, M. T. (1999). Fifth graders' enumeration of cubes in 3D arrays: conceptual progress in an inquiry-based classroom. *Journal for Research in Mathematics Education*, 30(4), 417-448.
+- Battista, M. T. (2003). Understanding students' thinking about area and volume measurement. In D. H. Clements & G. Bright (Eds.), *Learning and Teaching Measurement* (NCTM Yearbook). NCTM.
+- Ben-Haim, D., Lappan, G. & Houang, R. T. (1985). Visualizing rectangular solids made of small cubes: analyzing and effecting students' performance. *Educational Studies in Mathematics*, 16(4), 389-409.
+- Curry, M. & Outhred, L. (2005). Conceptual understanding of spatial measurement. *Proceedings of MERGA 28*.
+- Kamii, C. & Kysh, J. (2006). The difficulty of "length × width": is a square the unit of measurement? *Journal of Mathematical Behavior*, 25(2), 105-115.
+- Sarama, J. & Clements, D. H. (2009). *Early Childhood Mathematics Education Research: Learning Trajectories for Young Children*. Routledge (the volume trajectory).
+- Moyer-Packenham & Westenskow (2013), on virtual manipulatives (see General principles).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the volume literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `double-count` and `b-h-mismatch` rest on curriculum guidance (Progressions, 5.MD.5c) and common classroom error lists rather than on a dedicated study.
+
+---
+
 ## Grade 6: Ratios and rates (6.RP.1-3)
 
 **1. Key ideas**

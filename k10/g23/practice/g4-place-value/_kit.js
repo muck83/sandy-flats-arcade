@@ -311,7 +311,7 @@
   function cross(x1, y1, x2, y2) { return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, cls: 'cross' }; }
   function flat(a) { return [].concat.apply([], a); }
   // a disk on the board: a filled circle with its worth written on it
-  function bdisk(x, y, p, r) { r = r || 17; var t = fmt(VAL[p]); return [{ t: 'circle', cx: x, cy: y, r: r, style: 'fill:' + COL[p] + ';opacity:1', cls: 'disk' }, T(x, y + 4, t, 'small', 'middle', 'fill:#fff;font-size:' + (t.length >= 7 ? 8 : t.length >= 5 ? 10 : 13) + 'px;font-family:Nunito Sans,sans-serif;font-weight:900')]; }
+  function bdisk(x, y, p, r) { r = r || 17; var t = fmt(VAL[p]), f = Math.min(t.length >= 7 ? 8 : t.length >= 5 ? 10 : 13, Math.floor(2 * r * 1.6 / t.length)); return [{ t: 'circle', cx: x, cy: y, r: r, style: 'fill:' + COL[p] + ';opacity:1', cls: 'disk' }, T(x, y + 3, t, 'small', 'middle', 'fill:#fff;font-size:' + f + 'px;font-family:Nunito Sans,sans-serif;font-weight:900')]; }
   // a column of n disks (2 wide) starting at x, y
   function bdisks(x, y, p, n, r) { r = r || 15; var out = []; for (var i = 0; i < n; i++) out = out.concat(bdisk(x + (i % 2) * (2 * r + 4), y + Math.floor(i / 2) * (2 * r + 4), p, r)); return out; }
   // a place-value chart on the board: places pl, numbers drawn right-aligned; returns ink and the x of each place
@@ -414,7 +414,7 @@
     for (var i = k - 1; i >= 0; i--) { var t = x[i] + y[i] + c; if (t > 9 && first === null) first = { i: i, t: t, c: c }; c = t > 9 ? 1 : 0; }
     if (first) {
       var p = C.pl[first.i], up = C.pl[first.i - 1];
-      steps.push({ say: 'Start at the ones and move left. In the ' + NAME[p] + ': ' + x[first.i] + ' + ' + y[first.i] + (first.c ? ' + 1' : '') + ' = ' + first.t + ' ' + NAME[p] + '. That is 10 or more: trade 10 ' + NAME[p] + ' for 1 ' + ONE[up] + '.', ink: [T(470, 70, first.t + ' ' + NAME[p] + ' =', 'small'), T(470, 104, '1 ' + ONE[up] + ' + ' + (first.t - 10), 'small'), T(C.xs[up], C.yMark, '1', 'small red'), T(C.xs[p], C.yAns, String(first.t - 10), 'good')].concat(bdisks(400, 136, p, 10, 11), [ring(392, 122, 52, 120), { t: 'path', d: 'M446 180 Q480 180 500 180', cls: 'hop' }], bdisk(520, 180, up, 18)) });
+      steps.push({ say: 'Start at the ones and move left. In the ' + NAME[p] + ': ' + x[first.i] + ' + ' + y[first.i] + (first.c ? ' + 1' : '') + ' = ' + first.t + ' ' + NAME[p] + '. That is 10 or more: trade 10 ' + NAME[p] + ' for 1 ' + ONE[up] + '.', ink: [T(470, 70, first.t + ' ' + NAME[p] + ' =', 'small'), T(470, 104, '1 ' + ONE[up] + ' + ' + (first.t - 10), 'small'), T(C.xs[up], C.yMark, '1', 'small red'), T(C.xs[p], C.yAns, String(first.t - 10), 'good')].concat(bdisks(400, 136, p, 10, 11), [ring(390, 122, 56, 134), { t: 'path', d: 'M448 186 Q480 186 500 186', cls: 'hop' }], bdisk(520, 186, up, 18)) });
     }
     var others = C.pl.filter(function (p) { return car[p] && (!first || p !== C.pl[first.i - 1]); });
     var ss = String(s); while (ss.length < k) ss = ' ' + ss;
@@ -422,12 +422,17 @@
     steps.push({ say: fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(s) + '. Check: about ' + fmt(rnd(a, 1000)) + ' + ' + fmt(rnd(b, 1000)) + ' = ' + fmt(rnd(a, 1000) + rnd(b, 1000)) + '.', ink: [T(300, 290, fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(s), 'lab good'), T(300, 326, '≈ ' + fmt(rnd(a, 1000)) + ' + ' + fmt(rnd(b, 1000)) + ' = ' + fmt(rnd(a, 1000) + rnd(b, 1000)), 'small')] });
     return steps;
   }
+  // one break drawn with disks: 1 disk of place p becomes 10 disks of the next place
+  function breakPic(p) {
+    var q = P[P.indexOf(p) + 1]; if (!q) return [];
+    return bdisk(410, 150, p, 18).concat([{ t: 'path', d: 'M432 150 Q450 150 466 150', cls: 'hop' }], bdisks(482, 96, q, 10, 11), [T(450, 70, '1 ' + ONE[p] + ' = 10 ' + NAME[q], 'small'), ring(472, 82, 56, 134)]);
+  }
   // column subtraction with breaks; across zeros the break travels left
   function subBoard(a, b, mistake) {
     var k = len(a), C = bcol(40, 40, a, b, '-', k), br = breaks(a, b), d = a - b, steps = [], z = zeroBorrow(a, b);
     if (mistake) steps.push({ say: 'Lina says ' + fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(sfl(a, b)) + '. She took the smaller digit from the larger in every place. Let’s do it properly.', ink: [T(450, 60, fmt(sfl(a, b)) + ' ?', 'lab red'), cross(380, 70, 520, 40)] });
     steps.push({ say: 'Subtract ' + fmt(a) + ' − ' + fmt(b) + '. Line up the places from the right.', ink: C.ink });
-    steps.push({ say: z ? 'The ones are too small, and the next place is 0: nothing to break there. Go left to the first place that has something, and break it down one place at a time.' : 'Where the top digit is too small, break 1 from the next place into 10. Cross it out and write the new digits.', ink: br.cross.map(function (p) { return cross(C.xs[p] - 12, C.yTop - 10, C.xs[p] + 12, C.yTop - 30); }).concat(br.cross.map(function (p) { return T(C.xs[p], C.yMark, br.marks[p], 'small red'); })) });
+    steps.push({ say: z ? 'The ones are too small, and the next place is 0: nothing to break there. Go left to the first place that has something, and break it down one place at a time.' : 'Where the top digit is too small, break 1 from the next place into 10. Cross it out and write the new digits.', ink: br.cross.map(function (p) { return cross(C.xs[p] - 12, C.yTop - 10, C.xs[p] + 12, C.yTop - 30); }).concat(br.cross.map(function (p) { return T(C.xs[p], C.yMark, br.marks[p], 'small red'); }), breakPic(br.cross[0])) });
     var s = String(d); while (s.length < k) s = ' ' + s;
     steps.push({ say: 'Now take away in every place.', ink: C.pl.map(function (p, i) { return T(C.xs[p], C.yAns, s[i] === ' ' ? '' : s[i], 'good'); }).filter(function (sh) { return sh.txt !== ''; }) });
     steps.push({ say: fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(d) + '. Check by adding back: ' + fmt(d) + ' + ' + fmt(b) + ' = ' + fmt(a) + '.', ink: [T(300, 290, fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(d), 'lab good'), T(300, 326, fmt(d) + ' + ' + fmt(b) + ' = ' + fmt(a) + ' ✓', 'small')] });

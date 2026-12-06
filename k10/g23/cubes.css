@@ -1,0 +1,56 @@
+/* Unit-cube box builder (g23/cubes.js). Uses the tokens in g23.css. A lesson screen with the steppers, the box, the strip
+   and the buttons fits 1366x768 beside the question and stacks on a 390x844 phone. */
+.cu{width:100%;max-width:600px;margin:0 auto;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:14px;color:var(--ink,#1F2A37);-webkit-user-select:none;user-select:none}
+.cu *{box-sizing:border-box}
+.cu [hidden]{display:none!important}
+.cu-dims{display:flex;justify-content:center;gap:8px 14px;flex-wrap:wrap}
+.cu-dim{display:flex;flex-direction:column;align-items:center;gap:1px;background:#F3F0E6;border-radius:12px;padding:2px 6px 4px}
+.cu-dlab{font-size:14px;font-weight:800;color:var(--muted,#56606E);line-height:18px;white-space:nowrap}
+.cu-dlab b{font-size:19px;color:#1D4E80;margin-left:2px}
+.cu-dbtns{display:flex;gap:4px}
+.cu-step{width:44px;height:44px;border-radius:10px;border:2px solid #B9C7D6;background:#fff;font:inherit;font-size:24px;font-weight:900;color:#1D4E80;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.cu-step:hover:not(:disabled){border-color:var(--nav,#254761)}
+.cu-step:disabled{opacity:.4;cursor:default}
+.cu-pic{display:flex;justify-content:center;align-items:center;min-height:0}
+.cu-svg{display:block;max-width:100%;height:auto;max-height:290px}
+.cu-svg .cu-out{stroke:#6B7684;stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.cu-svg .cu-out.cu-back{stroke:#A7AFB8;stroke-width:1.2}
+.cu-svg .cu-xray{stroke:#25323F;stroke-dasharray:none;stroke-width:2}
+.cu-svg .cu-ghost{stroke:#C0392B;stroke-width:2.6;stroke-dasharray:7 5;fill:none}
+.cu-svg .cu-ghost.cu-back{stroke-width:1.6}
+.cu-svg .cu-grid{stroke:#25323F;stroke-width:1.1;opacity:.75}
+.cu-svg .cu-edge{stroke:none}
+.cu-svg .cu-lab{font:800 17px "Nunito Sans",system-ui,sans-serif;fill:#1D4E80}
+.cu-svg .cu-llab{font:800 14px "Nunito Sans",system-ui,sans-serif;fill:#33404F}
+.cu-svg .cu-llab.cu-empty{fill:#9AA3AD}
+.cu-svg .cu-note{font:italic 12px "Nunito Sans",system-ui,sans-serif;fill:#6B7684}
+.cu-svg .cu-drop{animation:cudrop .38s ease-out both}
+@keyframes cudrop{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cu-svg .cu-drop{animation:none}}
+.cu-strip{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 10px;border-radius:10px;background:#EEF3F8;color:var(--nav,#254761);text-align:center;font-weight:900}
+.cu-l1{font-size:15px;font-weight:800;color:#3D5873}
+.cu-l2{font-size:20px}
+.cu-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.cu-btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#E2DED3);background:#fff;font:inherit;font-size:15px;font-weight:800;color:var(--muted,#56606E);cursor:pointer}
+.cu-btn:hover:not(:disabled){border-color:var(--nav,#254761)}
+.cu-btn:disabled{opacity:.45;cursor:default}
+.cu-layer,.cu-row{border-color:#1D4E80;background:#EEF3F8;color:#1D4E80}
+.cu-tog.on{border-color:#E08A1E;background:#FFF4E2;color:#8A4F07}
+.cu-step:focus-visible,.cu-btn:focus-visible{outline:3px solid #E08A1E;outline-offset:2px}
+.cu-cap{text-align:center;font-size:15px;font-weight:700;color:var(--muted,#56606E)}
+.cu.cu-still{display:inline-flex;max-width:600px;padding:6px;gap:4px;vertical-align:middle}
+.cu-still .cu-svg{max-height:240px}
+@media (max-width:520px){
+  .cu{padding:5px;gap:4px}
+  .cu-dims{gap:4px}
+  .cu-dim{padding:1px 4px 3px}
+  .cu-dlab{font-size:13px}
+  .cu-svg{max-height:200px}
+  .cu-strip{padding:3px 6px}.cu-l1{font-size:13px}.cu-l2{font-size:17px}
+  .cu-btn{font-size:14px;padding:0 8px}
+  .cu-tt{display:none}
+  .cu-still .cu-svg{max-height:190px}
+}
+/* in a practice explanation on a phone the worked picture stays small, so the steps and "Got it" fit without scrolling */
+@media (max-width:520px){.pr-left .cu.cu-still .cu-svg{max-height:120px}.pr-left .cu-still .cu-l2{font-size:15px}}
+@media (max-height:700px){.cu-svg{max-height:200px}.cu-still .cu-svg{max-height:180px}}

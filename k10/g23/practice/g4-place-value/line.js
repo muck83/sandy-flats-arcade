@@ -21,6 +21,7 @@
     q.explain = { steps: ['Keep the digits to the left of the ' + UNAME[u] + 's place, and the ' + UNAME[u] + 's digit itself.', 'Make the rest zeros for the lower benchmark: ' + fmt(L) + '. Add one ' + UNAME[u] + ' for the upper: ' + fmt(H) + '.', fmt(n) + ' is between ' + fmt(L) + ' and ' + fmt(H) + '.'] };
     var big = u < 100000 ? K.low(n, u * 10) : 0, fig = K.zoom(u < 100000 ? [{ lo: big, hi: big + u * 10, zoom: [L, H] }, { lo: L, hi: H, mark: n }] : [{ lo: 0, hi: 1000000, mark: n, labels: 'all' }]);
     if (lev === 1) K.show(q, fig); else K.reveal(q, fig, 'Show me the number line');
+    if (lev > 1) q.explain.fig = K.html(K.zoom([{ lo: L, hi: H, mark: n }]));
     return q;
   }
   function nearerQ(n, u, lev, R) {

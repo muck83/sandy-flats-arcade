@@ -25,7 +25,7 @@
     K.choiceQ(q, [{ t: fmt(cands[0]), ok: true }, { t: fmt(cands[1]), tag: 'truncates' }, { t: fmt(cands[2]), tag: K.roundTag(cands[2], u, target) || 'round-wrong-digit' }], R);
     q.tip = function (tag) { return K.tip(tag, { u: u }); };
     q.explain = { steps: ['Numbers that round to ' + fmt(target) + ' are from ' + fmt(target - u / 2) + ' up to just below ' + fmt(target + u / 2) + '.', fmt(cands[0]) + ' is inside that range.', 'The others are nearer another ' + UNAME[u] + '.'] };
-    q.explain.fig = K.html(K.zoom([{ lo: target - u, hi: target + u, labels: 'all' }]));
+    q.explain.fig = K.html(K.zoom([{ lo: target - u, hi: target + u, mark: target }]));
     q.cands = cands;
     return q;
   }

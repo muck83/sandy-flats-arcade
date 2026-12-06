@@ -139,13 +139,13 @@
   }
   // blocks get too big: cube, rod, flat, thousand cube, then a dashed beam of ten thousand that cannot be drawn
   function tooBig() {
-    var s = '<svg viewBox="0 0 600 170" role="img" aria-label="Base-ten blocks grow too big after the thousand cube" style="width:100%;max-width:560px;display:block;margin:0 auto">';
-    s += '<rect x="20" y="96" width="10" height="10" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="25" y="136" text-anchor="middle" font-size="15" font-weight="900">1</text>';
-    s += '<rect x="56" y="56" width="10" height="50" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="61" y="136" text-anchor="middle" font-size="15" font-weight="900">10</text>';
-    s += '<rect x="90" y="56" width="50" height="50" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="115" y="136" text-anchor="middle" font-size="15" font-weight="900">100</text>';
-    s += '<path d="M165 66 h50 v50 h-50 z M165 66 l16 -16 h50 l-16 16 z M215 116 l16 -16 v-50 l-16 16 z" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="195" y="146" text-anchor="middle" font-size="15" font-weight="900">1,000</text>';
-    for (var i = 0; i < 10; i++) s += '<path d="M' + (262 + i * 31) + ' 76 h28 v28 h-28 z M' + (262 + i * 31) + ' 76 l9 -9 h28 l-9 9 z" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="5 4"/>';
-    s += '<text x="420" y="136" text-anchor="middle" font-size="17" font-weight="900" fill="#C0392B">10,000: a beam of 10 big cubes</text><text x="420" y="160" text-anchor="middle" font-size="15" font-weight="900" fill="#C0392B">100,000: a slab of 10 beams. Too big!</text>';
+    var s = '<svg viewBox="0 0 400 230" role="img" aria-label="Base-ten blocks grow too big after the thousand cube" style="width:100%;max-width:520px;display:block;margin:0 auto">';
+    s += '<rect x="30" y="80" width="10" height="10" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="35" y="112" text-anchor="middle" font-size="15" font-weight="900">1</text>';
+    s += '<rect x="80" y="40" width="10" height="50" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="85" y="112" text-anchor="middle" font-size="15" font-weight="900">10</text>';
+    s += '<rect x="130" y="40" width="50" height="50" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="155" y="112" text-anchor="middle" font-size="15" font-weight="900">100</text>';
+    s += '<path d="M230 40 h50 v50 h-50 z M230 40 l16 -16 h50 l-16 16 z M280 90 l16 -16 v-50 l-16 16 z" fill="#6C9BC6" stroke="#22313F" stroke-width="2"/><text x="262" y="112" text-anchor="middle" font-size="15" font-weight="900">1,000</text>';
+    for (var i = 0; i < 10; i++) s += '<path d="M' + (20 + i * 36) + ' 146 h32 v32 h-32 z M' + (20 + i * 36) + ' 146 l10 -10 h32 l-10 10 z" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="5 4"/>';
+    s += '<text x="200" y="202" text-anchor="middle" font-size="16" font-weight="900" fill="#C0392B">10,000: a beam of 10 big cubes</text><text x="200" y="224" text-anchor="middle" font-size="14" font-weight="900" fill="#C0392B">100,000: a slab of 10 beams. Too big!</text>';
     return s + '</svg>';
   }
   // the zooming number line: levels = [{ lo, hi, mark, half, zoom: [a, b] (the part the next line opens up), labels: 'all' }]
@@ -181,6 +181,11 @@
   function carries(a, b) { var k = Math.max(len(a), len(b)) + 1, x = digs(a, k), y = digs(b, k), c = 0, out = {}, pl = placesN(k); for (var i = k - 1; i >= 0; i--) { var s = x[i] + y[i] + c; c = s > 9 ? 1 : 0; if (c && i > 0) out[pl[i - 1]] = '1'; } return out; }
   // the breaks for a − b: new digits above each place that changed, and the places crossed out
   function breaks(a, b) { var k = len(a), x = digs(a, k), y = digs(b, k), pl = placesN(k), now = x.slice(), out = { marks: {}, cross: [] }; for (var i = k - 1; i >= 0; i--) { if (now[i] < y[i]) { var j = i - 1; while (now[j] === 0) j--; now[j]--; for (var m = j + 1; m < i; m++) now[m] = 9; now[i] += 10; } } pl.forEach(function (p, i) { if (now[i] !== x[i]) { out.marks[p] = String(now[i]); out.cross.push(p); } }); return out; }
+  // one number in three forms, one row each (fits a phone)
+  function forms3() {
+    var rows = [['الصيغة القياسية', 'standard form', '<span style="font-size:30px">372,481</span>'], ['الصيغة اللفظية', 'word form', 'three hundred seventy-two thousand, four hundred eighty-one'], ['الصيغة الممتدة', 'expanded form', '300,000 + 70,000 + 2,000 + 400 + 80 + 1']];
+    return '<div style="display:grid;gap:6px;max-width:620px;margin:0 auto">' + rows.map(function (r) { return '<div style="display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px 10px"><small style="color:var(--muted);font-weight:800;line-height:1.2">' + r[1] + '<br><span lang="ar" dir="rtl">' + r[0] + '</span></small><b style="font-size:19px;line-height:1.25">' + r[2] + '</b></div>'; }).join('') + '</div>';
+  }
   function eq(t) { return '<div class="g23-eq">' + t + '</div>'; }
 
   /* ---------- times ten ---------- */
@@ -552,7 +557,7 @@
 
       /* 4. notes: words, zeros, comparing, rounding on the line */
       { key: 'notes', ev: 'visual', screens: [
-        { kind: 'talk', ev: null, fig: { html: '<div class="pv-shop"><div><span class="pv-ico">🔢</span><b>372,481</b><small>الصيغة القياسية · standard form</small></div><div><span class="pv-ico">🗣️</span><b style="font-size:18px">three hundred seventy-two thousand, four hundred eighty-one</b><small>الصيغة اللفظية · word form</small></div><div><span class="pv-ico">➕</span><b style="font-size:17px">300,000 + 70,000 + 2,000 + 400 + 80 + 1</b><small>الصيغة الممتدة · expanded form</small></div></div>' },
+        { kind: 'talk', ev: null, fig: { html: forms3() },
           say: T('One number, ~ three forms. ~ Standard form uses digits. ~ Word form reads it in two periods: ~ thousands, then ones. ~ Expanded form adds up what each digit is worth.'), note: 'In 372,481 the 7 is worth [70,000|7|7,000].' },
         { kind: 'choose', claim: 'forms', big: true, fig: { html: words2('fifty thousand, seven') }, choices: ['50,007', '5,007', '500,007'], ans: 0, say: T('Write fifty thousand, seven as a number.', 'Write fifty thousand seven as a number.'),
           hint: T('The ones period needs three digits: ~ hundreds, tens, ones.'), right: T('50,007. ~ The zeros hold the hundreds and the tens.'), note: 'A zero [holds a place|is worth nothing, so leave it out|means ten].' },

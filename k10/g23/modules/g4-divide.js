@@ -67,10 +67,10 @@
   }
   function disk(x, y, r, k, ring) {
     var c = DISK[k];
-    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + c[0] + '" stroke="' + (ring ? '#E08A1E' : c[1]) + '" stroke-width="' + (ring ? 3 : 1.6) + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="middle" font-size="' + (c[2].length > 3 ? 6.4 : c[2].length > 2 ? 8 : 10) + '" font-weight="900" fill="' + c[1] + '">' + c[2] + '</text>';
+    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + c[0] + '" stroke="' + (ring ? '#E08A1E' : c[1]) + '" stroke-width="' + (ring ? 3 : 1.6) + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="' + (c[2].length > 3 ? 8.4 : c[2].length > 2 ? 10.5 : 13) + '" font-weight="900" fill="' + c[1] + '">' + c[2] + '</text>';
   }
   function shareFig(a, b, upto, note) {
-    var I = shareInfo(a, b, upto), r = 9, step = 21, W = 520, gap = 8, boxW = Math.min(150, (W - gap * (b - 1)) / b), x0 = (W - (boxW * b + gap * (b - 1))) / 2, s = '', y = 4;
+    var I = shareInfo(a, b, upto), r = 12, step = 27, W = 520, gap = 8, boxW = Math.min(150, (W - gap * (b - 1)) / b), x0 = (W - (boxW * b + gap * (b - 1))) / 2, s = '', y = 4;
     var rows = []; for (var k = I.L - 1; k >= 0; k--) if (I.per[k] && I.L - 1 - k < upto) rows.push(k);
     var perRow = Math.max(1, Math.floor((boxW - 8) / step)), rowH = function (k) { return Math.ceil(I.per[k] / perRow) * step; };
     var boxH = Math.max(34, rows.reduce(function (t, k) { return t + rowH(k); }, 0) + 10);
@@ -82,6 +82,7 @@
     y += boxH + 22;
     var bankK = []; for (var k2 = I.L - 1; k2 >= 0; k2--) if (I.bank[k2]) bankK.push(k2);
     s += '<text x="6" y="' + (y - 5) + '" font-size="15" font-weight="800" fill="#56606E">' + (I.done ? (I.bank[0] ? 'Left over:' : 'Nothing left over') : 'Still to share:') + '</text>';
+    if (I.traded.some(function (v) { return v; })) s += '<text x="' + (W - 6) + '" y="' + (y - 5) + '" text-anchor="end" font-size="14" font-weight="800" fill="#B5650D">orange ring: traded</text>';
     var per2 = Math.floor((W - 12) / step);
     bankK.forEach(function (k) {
       var n = I.bank[k], tr = I.traded[k];
@@ -129,7 +130,7 @@
   }
   function firstChoose(a, b, k) {
     var f = firstChunk(a, b), list = [fmt(f.g) + ' groups (' + fmt(f.p) + ')', fmt(f.g * 10) + ' groups (' + fmt(f.p * 10) + ')', fmt(f.d) + ' groups (' + fmt(f.d * b) + ')'], c = cyc(list, k);
-    return { group: 'partial', dim: 'concept', claim: 'partial', kind: 'choose', choices: c.choices, ans: c.ans, fig: { html: eqFig(DV(a, b)) }, peek: { html: PV({ a: a, b: b, q: [f.g], strip: true }) }, peekLabel: 'Show me an area model',
+    return { group: 'partial', dim: 'concept', claim: 'partial', kind: 'choose', choices: c.choices, ans: c.ans, fig: { html: eqFig(DV(a, b)) }, peek: { html: PV({ a: a, b: b, q: [f.g], strip: true, total: 'hide' }) }, peekLabel: 'Show me an area model',
       say: Q('In ' + DV(a, b) + ', ~ what is the biggest place-value chunk you can take first?'), detect: function (i) { return i === c.at(1) ? ['wrong-partial'] : ['slip']; } };
   }
   function pairChoose(g, b, k) {
@@ -178,7 +179,7 @@
   function quotientItem(a, b, support) {
     var f = firstChunk(a, b), it = { group: 'quotient', dim: 'procedure', claim: 'quotient', kind: 'dial', ans: a / b, data: { calc: [a, '÷', b] }, dial: D4, fig: { html: eqFig(DV(a, b) + ' = ?') },
       say: Q(DV(a, b) + ' = ?'), detect: detQ(a, b) };
-    if (!support) { it.peek = { html: PV({ a: a, b: b, q: [f.g], strip: true }) }; it.peekLabel = 'Show me an area model'; }
+    if (!support) { it.peek = { html: PV({ a: a, b: b, q: [f.g], strip: true, total: 'hide' }) }; it.peekLabel = 'Show me an area model'; }
     if (support) { it.support = true; it.fig = { html: PV({ a: a, b: b, full: true, total: 'hide', strip: true }) }; it.say = Q('Here are the partial quotients on top. ~ Add them. ~ ' + DV(a, b) + ' = ?'); }
     return it;
   }
@@ -194,7 +195,7 @@
     var q = Math.floor(a / b), r = a % b, f = firstChunk(a, b);
     var it = { group: 'remainder', dim: 'procedure', claim: 'remainder', kind: 'dial', ans: r, data: { calc: [a, '-', q * b] }, dial: D2, fig: { html: eqFig(DV(a, b) + ' = ' + fmt(q) + ' R ?') },
       say: Q(DV(a, b) + ' = ' + fmt(q) + ' R ?. ~~ What is the remainder?', sp(DV(a, b)) + ' equals ' + words(q) + ' remainder what? What is the remainder?'), detect: detR(a, b) };
-    if (!support) { it.peek = { html: PV({ a: a, b: b, q: [f.g], strip: true }) }; it.peekLabel = 'Show me an area model'; }
+    if (!support) { it.peek = { html: PV({ a: a, b: b, q: [f.g], strip: true, total: 'hide' }) }; it.peekLabel = 'Show me an area model'; }
     if (support) { it.support = true; it.fig = { html: PV({ a: a, b: b, full: true, total: 'hide', strip: true }) }; it.say = Q(b + ' × ' + fmt(q) + ' = ' + fmt(q * b) + '. ~ How much of ' + fmt(a) + ' is left over?'); }
     return it;
   }
@@ -284,7 +285,7 @@
   function flexChunks(a, b, small) { // two students take different chunks: same quotient
     var q = a / b, big = firstChunk(a, b), pv = String(q).split('').map(function (d, i, arr) { return +d * Math.pow(10, arr.length - 1 - i); }).filter(Boolean), list = ['Both: the chunks add to ' + fmt(q), 'Only Lina: her chunks are bigger', 'Neither'], c = cyc(list, 1);
     return { group: 'twoways', dim: 'flexible', claim: 'flexible', screens: [
-      { kind: 'dial', fig: { html: eqFig(DV(a, b) + ' = ?') }, peek: { html: PV({ a: a, b: b, q: [big.g], strip: true }) }, peekLabel: 'Show me an area model', ans: q, data: { calc: [a, '÷', b] }, dial: D4, say: Q(DV(a, b) + ' = ? ~ Use any way you like.'), detect: detQ(a, b) },
+      { kind: 'dial', fig: { html: eqFig(DV(a, b) + ' = ?') }, peek: { html: PV({ a: a, b: b, q: [big.g], strip: true, total: 'hide' }) }, peekLabel: 'Show me an area model', ans: q, data: { calc: [a, '÷', b] }, dial: D4, say: Q(DV(a, b) + ' = ? ~ Use any way you like.'), detect: detQ(a, b) },
       { kind: 'choose', fig: { html: shop([['🧑🏽', 'Omar', small.map(fmt).join(' + ')], ['👩🏻', 'Lina', pv.map(fmt).join(' + ')]]) }, choices: c.choices, ans: c.ans,
         say: Q('Omar took small chunks: ~ ' + small.map(fmt).join(' + ') + ' groups. ~ Lina took place-value chunks. ~~ Who found ' + DV(a, b) + ' correctly?'), detect: function () { return ['slip']; } }
     ] };

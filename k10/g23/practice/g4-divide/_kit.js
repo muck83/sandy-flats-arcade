@@ -68,10 +68,10 @@
   }
   function disk(x, y, r, k, ring) {
     var c = DISK[k];
-    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + c[0] + '" stroke="' + (ring ? '#E08A1E' : c[1]) + '" stroke-width="' + (ring ? 3 : 1.6) + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 3.2).toFixed(1) + '" text-anchor="middle" font-size="' + (c[2].length > 3 ? 6.4 : c[2].length > 2 ? 8 : 10) + '" font-weight="900" fill="' + c[1] + '">' + c[2] + '</text>';
+    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + c[0] + '" stroke="' + (ring ? '#E08A1E' : c[1]) + '" stroke-width="' + (ring ? 3 : 1.6) + '"/><text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle" font-size="' + (c[2].length > 3 ? 8.4 : c[2].length > 2 ? 10.5 : 13) + '" font-weight="900" fill="' + c[1] + '">' + c[2] + '</text>';
   }
   function shareFig(a, b, upto) {
-    var I = shareInfo(a, b, upto), r = 9, step = 21, W = 520, gap = 8, boxW = Math.min(150, (W - gap * (b - 1)) / b), x0 = (W - (boxW * b + gap * (b - 1))) / 2, s = '', y = 4;
+    var I = shareInfo(a, b, upto), r = 12, step = 27, W = 520, gap = 8, boxW = Math.min(150, (W - gap * (b - 1)) / b), x0 = (W - (boxW * b + gap * (b - 1))) / 2, s = '', y = 4;
     var rows = []; for (var k = I.L - 1; k >= 0; k--) if (I.per[k] && I.L - 1 - k < upto) rows.push(k);
     var perRow = Math.max(1, Math.floor((boxW - 8) / step)), rowH = function (k) { return Math.ceil(I.per[k] / perRow) * step; };
     var boxH = Math.max(34, rows.reduce(function (t, k) { return t + rowH(k); }, 0) + 10);
@@ -83,6 +83,7 @@
     y += boxH + 22;
     var bankK = []; for (var k2 = I.L - 1; k2 >= 0; k2--) if (I.bank[k2]) bankK.push(k2);
     s += '<text x="6" y="' + (y - 5) + '" font-size="15" font-weight="800" fill="#56606E">' + (I.done ? (I.bank[0] ? 'Left over:' : 'Nothing left over') : 'Still to share:') + '</text>';
+    if (I.traded.some(function (v) { return v; })) s += '<text x="' + (W - 6) + '" y="' + (y - 5) + '" text-anchor="end" font-size="14" font-weight="800" fill="#B5650D">orange ring: traded</text>';
     var per2 = Math.floor((W - 12) / step);
     bankK.forEach(function (k) { var n = I.bank[k], tr = I.traded[k]; for (var j = 0; j < n; j++) s += disk(6 + r + (j % per2) * step, y + r + Math.floor(j / per2) * step, r, k, j >= n - tr); y += Math.ceil(n / per2) * step; });
     if (!bankK.length) y += 4;
@@ -139,7 +140,7 @@
       var f = firstChunk(p.a, p.b), q = { key: p.key, kind: 'first-chunk', level: 4, a: p.a, b: p.b, mk: 'first', g: f.g };
       q.text = 'In ' + DV(p.a, p.b) + ', what is the biggest place-value chunk of groups you can take first?'; q.say = say(q.text); q.eq = [DV(p.a, p.b)];
       choiceQ(q, [{ t: fmt(f.g) + ' groups (' + fmt(f.p) + ')', ok: true }, { t: fmt(f.g * 10) + ' groups (' + fmt(f.p * 10) + ')', tag: 'wrong-partial' }, { t: fmt(f.d) + ' groups (' + fmt(f.d * p.b) + ')', tag: 'wrong-partial' }], R);
-      q.explain = { steps: [p.b + ' × ' + fmt(f.g) + ' = ' + fmt(f.p) + ', which fits in ' + fmt(p.a) + '.', p.b + ' × ' + fmt(f.g * 10) + ' = ' + fmt(f.p * 10) + ' is too big.'], fig: html(PV({ a: p.a, b: p.b, q: [f.g], strip: true })) };
+      q.explain = { steps: [p.b + ' × ' + fmt(f.g) + ' = ' + fmt(f.p) + ', which fits in ' + fmt(p.a) + '.', p.b + ' × ' + fmt(f.g * 10) + ' = ' + fmt(f.p * 10) + ' is too big.'], fig: html(PV({ a: p.a, b: p.b, q: [f.g], strip: true, total: 'hide' })) };
       return q;
     }
     var pp = pick(function (R) { var place = level === 1 ? 10 : level === 2 ? pickOne([10, 100], R) : pickOne([100, 1000], R), b = ri(2, 9, R), d = ri(1, 9, R); if (b * d * place > 9999) d = Math.max(1, Math.floor(9999 / (b * place))); return { g: d * place, b: b, key: 'g' + d * place + 'x' + b }; }, R, recent);
@@ -163,10 +164,10 @@
       q4.explain = { steps: ['Area = side × side, so ' + b4 + ' × ? = ' + fmt(a4) + '.', 'That is the division ' + DV(a4, b4) + ' = ' + fmt(a4 / b4) + '.'], fig: html(PV({ a: a4, b: b4, full: true, strip: true })) };
       return q4;
     }
-    var p = pick(function (R) { var x = divPair(Math.max(2, level), R, { len: pickOne([2, 3], R) }); return { a: x.a, b: x.b, key: 'm' + x.a + '/' + x.b + level }; }, R, recent);
+    var p = pick(function (R) { var x = divPair(Math.max(2, level), R, { len: pickOne([2, 3], R) }), n = pvParts(x.q).length, h = ri(0, n - 1, R); return { a: x.a, b: x.b, hi: h, key: 'm' + x.a + '/' + x.b + level + (level === 1 && n > 1 ? 'h' + h : '') }; }, R, recent);
     var a = p.a, b = p.b, q = a / b, parts = pvParts(q);
     if (level === 1 && parts.length > 1) {
-      var hi = ri(0, parts.length - 1, R), x = parts[hi], q1 = { key: p.key + 'h' + hi, kind: 'missing-part', level: 1, a: a, b: b, ans: x, places: ['th', 'h', 't', 'o'], tools: [], mk: 'part', x: x, p: x * b };
+      var hi = p.hi, x = parts[hi], q1 = { key: p.key, kind: 'missing-part', level: 1, a: a, b: b, ans: x, places: ['th', 'h', 't', 'o'], tools: [], mk: 'part', x: x, p: x * b };
       q1.text = 'The area model shows ' + DV(a, b) + '. What is the missing part of the side?'; q1.say = say(q1.text); q1.eq = [b + ' × ? = ' + fmt(x * b)];
       q1.check = function (v) { return v === x; }; q1.detect = function (v) { if (v === x) return null; if (v * 10 === x || v === x * 10 || v === x * b) return 'wrong-partial'; return 'slip'; }; q1.tip = tip;
       q1.fig = html(PV({ a: a, b: b, full: true, hideTop: [[0, hi]], mark: [[0, hi]] }));
@@ -206,7 +207,6 @@
       var qz = { key: pz.key, kind: 'share-zero', level: 3, a: pz.a, b: pz.b, mk: 'zero' };
       qz.text = 'Share ' + fmt(pz.a) + ' among ' + pz.b + '. Each group gets 1 hundred. There ' + (pz.t === 1 ? 'is 1 ten' : 'are ' + pz.t + ' tens') + ' to share among ' + pz.b + ' groups. What goes in the tens place of the quotient?'; qz.say = say(qz.text); qz.eq = [DV(pz.a, pz.b)];
       choiceQ(qz, [{ t: '0', ok: true }, { t: 'Nothing: skip it', tag: 'zero-quotient' }, { t: String(pz.t || 1), tag: 'slip' }].filter(function (x, i, arr) { return arr.map(function (y) { return y.t; }).indexOf(x.t) === i; }), R);
-      if (qz.choices.length < 3) { qz.choices = null; choiceQ(qz, [{ t: '0', ok: true }, { t: 'Nothing: skip it', tag: 'zero-quotient' }, { t: '1, borrowed from a hundred', tag: 'slip' }], R); }
       qz.fig = html(shareFig(pz.a, pz.b, 1));
       qz.explain = { steps: ['Too few tens to give each group one: each group gets 0 tens.', 'Write the 0: ' + DV(pz.a, pz.b) + ' = ' + qr(pz.a, pz.b) + '.'], fig: html(PV({ a: pz.a, b: pz.b, full: true, strip: true })) };
       return qz;
@@ -226,9 +226,9 @@
   M.exact = function (score, R, recent) {
     var level = lvl(score), p = pick(function (R) { var x = divPair(level, R, { zero: R() < 0.5, len: level === 1 ? 2 : level === 2 ? pickOne([2, 3], R) : 3 }); return { a: x.a, b: x.b, c: ri(0, SHARE.length - 1, R), key: x.a + '/' + x.b }; }, R, recent);
     var q = quotQ(p.a, p.b, { key: p.key, kind: level === 4 ? 'story-exact' : 'exact', level: level, text: level === 4 ? SHARE[p.c](p.a, p.b) : 'Divide.' });
-    var f = firstChunk(p.a, p.b);
-    if (level === 1) q.fig = html(PV({ a: p.a, b: p.b, q: [f.g], strip: true }));
-    if (level === 2) reveal(q, PV({ a: p.a, b: p.b, q: [f.g], strip: true }));
+    var f = firstChunk(p.a, p.b), fq = f.g === p.a / p.b ? [] : [f.g];
+    if (level === 1) q.fig = html(PV({ a: p.a, b: p.b, q: fq, strip: true, total: 'hide' }));
+    if (level === 2) reveal(q, PV({ a: p.a, b: p.b, q: fq, strip: true, total: 'hide' }));
     return q;
   };
   // 5. remainders: the remainder (L1-L2), the right way to write it (L3), is it finished? (L4)
@@ -241,7 +241,7 @@
       q.text = DV(a, b) + ' = ' + fmt(Qt) + ' R ?. What is the remainder?'; q.say = say(DV(a, b) + ' = ' + fmt(Qt) + ' remainder what? What is the remainder?'); q.eq = [DV(a, b), '=', fmt(Qt) + ' R ?'];
       q.check = function (v) { return v === r; }; q.detect = detR(a, b); q.tip = tip;
       if (level === 1) q.fig = html(words(b + ' × ' + fmt(Qt) + ' = ' + fmt(b * Qt)));
-      else reveal(q, PV({ a: a, b: b, q: pvParts(Qt).slice(0, -1).length ? pvParts(Qt).slice(0, -1) : [pvParts(Qt)[0]], strip: true }));
+      else { var f2 = firstChunk(a, b); reveal(q, PV({ a: a, b: b, q: f2.g === Qt ? [] : [f2.g], strip: true, total: 'hide' })); }
       return q;
     }
     if (level === 3) {
@@ -370,24 +370,24 @@
     var k = W / ws.reduce(function (s, v) { return s + v; }, 0); ws = ws.map(function (w) { return w * k; });
     var xs = [X0]; ws.forEach(function (w) { xs.push(xs[xs.length - 1] + w); });
     var outline = { t: 'rect', x: X0, y: Y0, width: W, height: H, cls: 'axis' }, setup = [outline, T(X0 - 12, Y0 + H / 2 + 8, b, 'small', 'end'), T(X0 + W / 2, Y0 - 34, '? (the missing side)', 'tick')];
-    var rx = 560, ry = 46, dy = 27, rec = [T(rx, ry, fmt(a), 'small', 'end')], left = a, chunkSteps = [];
+    var rx = 505, ry = 46, dy = 27, rec = [T(rx, ry, fmt(a), 'small', 'end')], left = a, chunkSteps = [];
     parts.forEach(function (g, i) {
       left -= g * b; var y1 = ry + (2 * i + 1) * dy, y2 = y1 + dy, cx = (xs[i] + xs[i + 1]) / 2;
-      var ink = [T(cx, Y0 - 10, fmt(g), 'small'), T(cx, Y0 + H / 2 - 4, fmt(g) + ' × ' + b, 'tick'), T(cx, Y0 + H / 2 + 24, fmt(g * b), 'small good'), T(rx - 70, y1, '−', 'small', 'end'), T(rx, y1, fmt(g * b), 'small', 'end'), T(rx + 6, y1, fmt(g) + ' × ' + b, 'tick', 'start'), line(rx - 80, y1 + 6, rx + 2, y1 + 6), T(rx, y2, fmt(left), 'small', 'end')];
-      if (i < parts.length - 1 || r) ink.push(line(xs[i + 1], Y0, xs[i + 1], Y0 + H, 'hop back'));
-      chunkSteps.push({ say: 'How many groups of ' + b + ' can I take? ' + fmt(g) + ' group' + (g > 1 ? 's' : '') + ' use ' + fmt(g * b) + '. ' + fmt(left + g * b) + ' − ' + fmt(g * b) + ' = ' + fmt(left) + ' left.', ink: ink });
+      var area = [T(cx, Y0 - 10, fmt(g), 'small'), T(cx, Y0 + H / 2 - 4, fmt(g) + ' × ' + b, 'tick'), T(cx, Y0 + H / 2 + 24, fmt(g * b), 'small good')], recI = [T(rx - 72, y1, '−', 'small', 'end'), T(rx, y1, fmt(g * b), 'small', 'end'), T(rx + 7, y1, fmt(g) + ' × ' + b, 'tick', 'start'), line(rx - 80, y1 + 6, rx + 2, y1 + 6), T(rx, y2, fmt(left), 'small', 'end')];
+      if (i < parts.length - 1 || r) area.push(line(xs[i + 1], Y0, xs[i + 1], Y0 + H, 'hop back'));
+      chunkSteps.push({ say: 'How many groups of ' + b + ' can I take? ' + fmt(g) + ' group' + (g > 1 ? 's' : '') + ' use ' + fmt(g * b) + '. ' + fmt(left + g * b) + ' − ' + fmt(g * b) + ' = ' + fmt(left) + ' left.', area: area, rec: recI, ink: area.concat(recI) });
     });
     var yEnd = ry + (2 * parts.length + 1) * dy;
-    var remInk = r ? [ring(xs[xs.length - 2] + 3, Y0 + 3, ws[ws.length - 1] - 6, H - 6), T((xs[xs.length - 2] + xs[xs.length - 1]) / 2, Y0 + H / 2 + 8, 'R ' + r, 'small red'), T(rx + 6, ry + 2 * parts.length * dy, 'R', 'tick', 'start')] : [];
+    var remInk = r ? [ring(xs[xs.length - 2] + 3, Y0 + 3, ws[ws.length - 1] - 6, H - 6), T((xs[xs.length - 2] + xs[xs.length - 1]) / 2, Y0 + H / 2 + 8, 'R ' + r, 'small red'), T(rx + 7, ry + 2 * parts.length * dy, 'R', 'tick', 'start')] : [];
     var remSay = r ? 'Only ' + r + ' is left, less than ' + b + ': no more groups fit. That is the remainder.' : 'Nothing is left over.';
     var sum = [T(300, 262, DV(a, b) + ' = ' + (parts.length > 1 ? parts.map(fmt).join(' + ') + ' = ' : '') + qr(a, b), 'lab good')];
     var chk = [T(300, 312, 'Check: ' + fmt(q) + ' × ' + b + (r ? ' + ' + r : '') + ' = ' + fmt(a), 'lab')];
     var out = [];
     if (fade === 'symbols') {
       out.push({ say: 'Let’s work out ' + DV(a, b) + ' with the partial-quotients record first.', ink: [rec[0]] });
-      chunkSteps.forEach(function (st) { out.push({ say: st.say, ink: st.ink.slice(3) }); });
+      chunkSteps.forEach(function (st) { out.push({ say: st.say, ink: st.rec }); });
       out.push({ say: remSay + ' Add the partial quotients: ' + qr(a, b) + '.', ink: sum.concat(r ? [remInk[2]] : []) });
-      out.push({ say: 'The area model shows the same thing: one column for each line of the record.', ink: setup.concat(chunkSteps.reduce(function (acc, st) { return acc.concat(st.ink.slice(0, 3), st.ink.slice(8)); }, []), remInk.slice(0, 2)) });
+      out.push({ say: 'The area model shows the same thing: one column for each line of the record.', ink: setup.concat(chunkSteps.reduce(function (acc, st) { return acc.concat(st.area); }, []), remInk.slice(0, 2)) });
       out.push({ say: 'Check with multiplication: ' + fmt(q) + ' × ' + b + (r ? ' + ' + r : '') + ' = ' + fmt(a) + '.', ink: chk });
       return out;
     }
@@ -406,9 +406,9 @@
     var names = ['ones', 'tens', 'hundreds', 'thousands'], vals = ['1', '10', '100', '1000'];
     for (var i = 0; i < L; i++) {
       var k = L - 1 - i, avail = +s[i] + carry * 10, per = Math.floor(avail / b), left = avail - per * b, y = Y + 32 + i * 34, ink = [];
-      for (var g2 = 0; g2 < b; g2++) { var cx = gx + g2 * (gw + 10) + 26; ink.push({ t: 'circle', cx: cx, cy: y - 7, r: 13, cls: 'dotmark' }); ink.push(T(cx + 20, y, per + ' × ' + vals[k], 'tick', 'start')); }
+      for (var g2 = 0; g2 < b; g2++) ink.push(T(gx + g2 * (gw + 10) + gw / 2, y, per + ' × ' + vals[k], per ? 'tick' : 'small red'));
       var sayT = (carry ? 'With the trade there are ' + avail + ' ' + names[k] + '. ' : avail + ' ' + names[k] + '. ') + 'Each group gets ' + per + (per === 0 ? ': write a 0 in this place.' : '.');
-      if (left && k) { sayT += ' ' + left + ' ' + (left === 1 ? names[k].slice(0, -1) : names[k]) + ' left: trade for ' + left * 10 + ' ' + names[k - 1] + '.'; ink.push(T(300, Y + gh + 24, left + ' ' + names[k] + ' → ' + left * 10 + ' ' + names[k - 1], 'small red')); }
+      if (left && k) { sayT += ' ' + left + ' ' + (left === 1 ? names[k].slice(0, -1) : names[k]) + ' left: trade for ' + left * 10 + ' ' + names[k - 1] + '.'; ink.push(T(300, Y + gh + 26 + i * 26, left + ' ' + names[k] + ' → ' + left * 10 + ' ' + names[k - 1], 'small red')); }
       steps.push({ say: sayT, ink: ink }); carry = left;
     }
     var q = Math.floor(a / b), r = a % b;

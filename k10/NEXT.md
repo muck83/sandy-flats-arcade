@@ -1,9 +1,10 @@
 # What's next (keep this file up to date at the end of every session)
 
-**Last updated:** 5 December 2026.
+**Last updated:** 6 December 2026.
 
 ## Done
-- **Grades 2–3:** all 46 lesson modules on the curriculum map. Practice to 100 for 4 of them: sub-2d (13 skills), add-2d (12), pv-bundle (8) and sub-1000 (15).
+- **Grades 2–3:** all 46 lesson modules on the curriculum map, and Practice to 100 with whiteboards for every one of them (46 modules, about 600 skills in all; batches A–F of the ten-hour run below).
+- **New Grade 4 module:** multi-digit multiplication (`g4-mult`, new area-model tool `pvarea`), with practice.
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -28,7 +29,8 @@
 - **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
 ## In progress
-- Nothing is being built. The open pull request carries the rational functions modules, the move into `k10/`, the double-click guard and these docs. It waits for the teacher's OK to merge.
+- New modules being built by helpers: `g4-place-value`, `g4-divide` (extends `pvarea`), `g5-decimals` (new `decgrid`), `g5-volume` (new `cubes`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
+- No pull request is open for this branch yet. The teacher has not yet asked for one; a draft description is ready.
 
 ## Backlog, in order
 1. **The rest of the warm-up's ideas** (spaced review is done): check assumed skills (one question confirms a prerequisite the first time it comes up); a growth view per strand; looking back at earlier notes; stretch problems right after 100.
@@ -37,7 +39,7 @@
    - practice can be assigned with a target score;
    - students see recommendations;
    - no locks.
-3. **Phase 1 of `curriculum/k10/BUILDOUT-PLAN.md`:** Practice to 100 for the remaining 42 Grade 2–3 lessons, in batches of about 7 helpers. Use the prompt below.
+3. ~~Phase 1 of `curriculum/k10/BUILDOUT-PLAN.md`~~: done (Practice to 100 for every Grade 2–3 lesson).
 4. **Phase 0 for Grades 4–10:** curriculum maps per grade (CCSS plus the AISR pacing guides; ask the teacher which Integrated Math sequence they use), then research sections per strand.
 5. **Phases 2–4:** full Grades 4–5, then 6–8, then Integrated Math I–II, built strand by strand with the new tools listed in the plan.
 6. **Finish:**
@@ -55,8 +57,8 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2�
 | C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | done |
 | D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
 | E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | done |
-| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | ge-area-tiles done; the rest running |
-| G: new modules if time is left | Grade 4 multi-digit multiplication (`g4-mult`, new area-model tool `pvarea`), then Grade 5 decimals (`g5-decimals`, new decimal grid `decgrid`), each with practice | both running (catalog lines added first, so check-all fails until their lesson files exist) |
+| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | done |
+| G: new modules | `g4-mult` (pvarea), `g4-place-value`, `g4-divide`, `g5-decimals` (decgrid), `g5-volume` (cubes), each with practice | g4-mult done; the rest running |
 
 Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;
