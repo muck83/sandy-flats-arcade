@@ -181,7 +181,7 @@
     }
     if (o.capped) s += textAt(W - 4, H - 4, 'not to scale', 'end', 'cu-note', fs * 0.7);
     var px = o.px || Math.round(Math.max(200, Math.min(560, W * 1.6)));
-    return { svg: '<svg class="cu-svg" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" width="' + px + '" height="' + Math.round(px * H / W) + '" role="img" aria-label="' + esc(o.aria || 'A box of unit cubes') + '">' + s + '</svg>', W: W, H: H };
+    return { svg: '<svg class="cu-svg" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" style="max-width:' + px + 'px" role="img" aria-label="' + esc(o.aria || 'A box of unit cubes') + '">' + s + '</svg>', W: W, H: H };
   }
   function boxLabels(b, lab, unit) {
     if (!lab) return [];

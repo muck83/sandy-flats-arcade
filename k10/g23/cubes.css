@@ -12,7 +12,7 @@
 .cu-step:hover:not(:disabled){border-color:var(--nav,#254761)}
 .cu-step:disabled{opacity:.4;cursor:default}
 .cu-pic{display:flex;justify-content:center;align-items:center;min-height:0}
-.cu-svg{display:block;max-width:100%;height:auto;max-height:290px}
+.cu-svg{display:block;width:100%;height:auto;max-height:290px;margin:0 auto}
 .cu-svg .cu-out{stroke:#6B7684;stroke-width:1.6;stroke-dasharray:5 4;fill:none}
 .cu-svg .cu-out.cu-back{stroke:#A7AFB8;stroke-width:1.2}
 .cu-svg .cu-xray{stroke:#25323F;stroke-dasharray:none;stroke-width:2}
@@ -38,7 +38,7 @@
 .cu-tog.on{border-color:#E08A1E;background:#FFF4E2;color:#8A4F07}
 .cu-step:focus-visible,.cu-btn:focus-visible{outline:3px solid #E08A1E;outline-offset:2px}
 .cu-cap{text-align:center;font-size:15px;font-weight:700;color:var(--muted,#56606E)}
-.cu.cu-still{display:inline-flex;max-width:600px;padding:6px;gap:4px;vertical-align:middle}
+.cu.cu-still{display:inline-flex;width:100%;max-width:600px;padding:6px;gap:4px;vertical-align:middle}
 .cu-still .cu-svg{max-height:240px}
 @media (max-width:520px){
   .cu{padding:5px;gap:4px}

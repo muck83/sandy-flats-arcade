@@ -34,7 +34,7 @@
     return {
       'visible-only': 'Count the cubes, not the squares you can see. Some cubes are hidden behind and inside. Count one layer, then the layers.',
       'add-dims': 'Volume multiplies the three lengths: l × w × h. Adding them gives a length, not the space inside.',
-      'area-volume': 'That is one layer, the area of a face. A box has more than one layer: multiply by the number of layers.',
+      'area-volume': 'That is an area: one flat layer or one face, in square units. Volume is the space inside: count every layer of cubes.',
       'unit-type': 'Volume counts unit cubes, so it uses cubic units: cm³ or m³. Square units (cm²) are for area.',
       'double-count': 'Split the solid into two boxes that do not overlap. Find each one’s lengths, then add the two volumes. Count each cube once.',
       'b-h-mismatch': 'In V = B × h, multiply the base area by the height: the edge that goes up from the base, not a side of the base.',
@@ -98,7 +98,7 @@
     return q;
   };
   // 2. cubic units: which unit, area or volume, writing the unit, fair packing
-  var THINGS = ['a juice box', 'a shoe box', 'a fish tank', 'a lunch box', 'a tissue box', 'a box of dates', 'a pencil case', 'a milk carton', 'a cereal box', 'a dice', 'a sugar cube', 'a gift box', 'a jewellery box', 'a brick', 'a tea tin', 'a book'], BIG = ['a shipping container', 'a classroom', 'a swimming pool', 'a lorry'];
+  var THINGS = ['a juice box', 'a shoe box', 'a fish tank', 'a lunch box', 'a tissue box', 'a box of dates', 'a pencil case', 'a milk carton', 'a cereal box', 'a bar of soap', 'a sugar cube', 'a gift box', 'a jewellery box', 'a brick', 'a tea tin', 'a book'], BIG = ['a shipping container', 'a classroom', 'a swimming pool', 'a lorry'];
   var TASKS = [['How much sand fills the school sandpit?', 'v'], ['How much water fills a tank?', 'v'], ['How much space is inside a moving van?', 'v'], ['How much soil fills a planter?', 'v'], ['How much air is inside the school hall?', 'v'], ['How much water fills a swimming pool?', 'v'], ['How much concrete fills a block?', 'v'], ['How much grain fills a lorry?', 'v'], ['How much carpet covers the classroom floor?', 'a'], ['How much paint covers a wall?', 'a'], ['How much grass covers the football pitch?', 'a'], ['How many tiles cover the kitchen floor?', 'a'], ['How much glass is in a window?', 'a'], ['How much paper covers a notice board?', 'a'], ['How much fabric covers a tabletop?', 'a'], ['How much plastic covers a greenhouse roof?', 'a']];
   M.units = function (score, R, recent) {
     var level = lvl(score), q;
@@ -222,7 +222,7 @@
     if (level === 1) q.fig = html(comp(c.l1, c.l2, c.w, c.h1, c.h2));
     else if (level === 2) reveal(q, comp(c.l1, c.l2, c.w, c.h1, c.h2, { labels: 'outer', split: false }), comp(c.l1, c.l2, c.w, c.h1, c.h2), 'Show the two boxes');
     else q.fig = html(comp(c.l1, c.l2, c.w, c.h1, c.h2, { labels: 'outer', split: false, solid: true }));
-    q.explain = { steps: steps };
+    q.explain = { steps: steps, fig: html(comp(c.l1, c.l2, c.w, c.h1, c.h2)) };
     return q;
   };
   // 7. who is right? (find the mistake)
@@ -315,7 +315,7 @@
     for (i = z0 + 1; i < z1; i++) { ink.push(seg(P(0, 0, i), P(l, 0, i), 'axis'), seg(P(l, 0, i), P(l, w, i), 'axis')); }
     return ink;
   }
-  var BLUE = ['rgba(108,155,198,.35)', 'rgba(108,155,198,.18)', 'rgba(108,155,198,.5)'], GREEN = ['rgba(98,165,123,.35)', 'rgba(98,165,123,.18)', 'rgba(98,165,123,.5)'], ORANGE = ['rgba(224,138,30,.45)', 'rgba(224,138,30,.25)', 'rgba(224,138,30,.6)'];
+  var BLUE = ['#CFE1F2', '#E4EEF8', '#B3CDE6'], GREEN = ['#CBE6D4', '#E2F2E7', '#A9D3B7'], ORANGE = ['#F8D3A0', '#FCE6C7', '#F0BA74'];
   // the layer board: the base layer, then the layers stacked, then B × h and l × w × h. fade: 'full' | 'symbols'
   function layerBoard(l, w, h, unit, fade) {
     var F = frame(l, w, h, 40, 300, 260, 250), u = unit || 'cubic units', B = l * w, V = B * h, steps = [];

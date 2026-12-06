@@ -288,7 +288,7 @@
     },
     warmups: {
       'g5v-faces': { title: 'What can you see?', skill: 'g5-volume',
-        demo: { tool: 'cubes', cfg: { l: 4, w: 3, h: 2, start: { full: true } } },
+        demo: { tool: 'cubes', cfg: { l: 4, w: 3, h: 2, start: { full: true }, total: 'toggle' } },
         launch: 'Show a 4 by 3 by 2 box of cubes, solid view. Ask: "How many cubes?" Collect answers without comment: 26, 24, 18 and others.',
         steps: ['Ask a student who said 26 how they counted: the squares on three faces.', 'Turn on "Hidden cubes": point to the cubes behind and inside.', 'Pull the layers apart: 12 and 12. Ask which count is right and why.'],
         talk: ['Why is counting squares on the faces not the same as counting cubes?', 'Which cubes in a box can you never see in a drawing?'],

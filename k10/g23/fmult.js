@@ -178,7 +178,7 @@
       for (i = 0; i < st.copies; i++) {
         var p1 = x(i * st.a / st.b), p2 = x((i + 1) * st.a / st.b);
         out += '<rect x="' + f1(p1) + '" y="' + yP + '" width="' + f1(p2 - p1) + '" height="' + h + '" fill="' + (i % 2 ? '#C4DBF2' : COLA) + '" stroke="' + INK + '" stroke-width="2.5"/>';
-        for (k = 1; k < st.a; k++) out += '<line x1="' + f1(p1 + k * (p2 - p1) / st.a) + '" x2="' + f1(p1 + k * (p2 - p1) / st.a) + '" y1="' + (yP + 4) + '" y2="' + (yP + h - 4) + '" stroke="' + INK + '" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 3"/>';
+        for (k = 1; k < st.a; k++) { var kx = f1(p1 + k * (p2 - p1) / st.a); out += '<line x1="' + kx + '" x2="' + kx + '" y1="' + yP + '" y2="' + (yP + 8) + '" stroke="' + INK + '" stroke-width="1.5"/><line x1="' + kx + '" x2="' + kx + '" y1="' + (yP + h - 8) + '" y2="' + (yP + h) + '" stroke="' + INK + '" stroke-width="1.5"/>'; }
         if (p2 - p1 >= 30) out += svgFrac((p1 + p2) / 2, yP + h / 2 - 2, st.a, st.b, p2 - p1 >= 40 ? 15 : 12);
       }
       out += axis(x, yL, M, st.b, L);
@@ -327,7 +327,7 @@
     var lastMsg = '', Wd = 600;
     function paint() {
       var s = get(), w = stage.clientWidth || Wd; Wd = w;
-      var S = Math.max(140, Math.min(cfg.size || 236, w - 100, Math.round((window.innerHeight || 800) * 0.29)));
+      var S = Math.max(140, Math.min(cfg.size || 236, w - 100, Math.round((window.innerHeight || 800) * (w < 480 ? 0.24 : 0.29))));
       stage.innerHTML = drawSVG(s, Math.max(260, Math.min(w - 4, 680)), { tabs: mode === 'area' && !locked, live: true, S: S, bracket: false });
       steppers.forEach(function (sp) { sp.paint(); });
       if (mode === 'area') {

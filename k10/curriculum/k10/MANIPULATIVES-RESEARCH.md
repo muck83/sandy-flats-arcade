@@ -272,6 +272,69 @@ Draw the rectangle with the divisor as its height and the dividend inside it as 
 
 ---
 
+## Grade 4: Measuring angles (4.MD.5-7)
+
+Scope: angles as geometric shapes formed wherever two rays share an endpoint, measured with reference to a circle centred on that endpoint; a one-degree angle turns through 1/360 of a circle, and an angle that turns through n one-degree angles has a measure of n degrees (4.MD.5); measuring angles in whole-number degrees with a protractor and sketching angles of a given measure (4.MD.6); angle measure as additive, with missing parts found by addition and subtraction in diagrams and real-world problems (4.MD.7). It builds on Grade 3 lines, rays and right angles (ge-lines-angles: an angle compared with a square corner, judged by how wide it opens, not by its arm length). Reflex angles appear only as turns (270°, 360°); measuring them with a protractor is beyond the standard.
+
+**1. Key ideas**
+- **An angle is an amount of turn.** One arm turns about the vertex until it lies on the other; the size of the angle is how far it turned, not how long the arms are or where the picture sits on the page (Mitchelmore & White, 2000; Clements & Burns, 2000). Turning contexts (a door, a clock hand, a tap, a skateboard, a robot) come first because children already know them; the "static" picture of two rays is the trace a turn leaves behind.
+- **A degree is a tiny, equal turn.** Cut a full turn into 360 equal wedges: each wedge is a one-degree turn, and an angle made of n of them measures n degrees (Progressions, Geometric Measurement). The wedge is a unit of angle in the same way a centimetre is a unit of length, so measuring an angle means counting how many unit wedges fill it.
+- **Benchmarks give a sense of size:** a quarter turn is 90° (a right angle), half a right angle is 45°, a half turn is 180° (a straight angle), three quarters of a turn is 270° and a full turn is 360°. An estimate against these catches most protractor errors before they happen (an acute angle cannot be 130°).
+- **A protractor is a ruler bent into a circle.** Its scale counts one-degree wedges from 0, just as a ruler counts centimetres from 0; its centre mark is the vertex and its baseline is the 0 line. Like a ruler, it only works when it starts in the right place: the centre on the vertex and the 0 line along one arm. Reading it is then "start at the 0 on that arm and count up to the other arm".
+- **Two scales, one angle.** Most protractors print two scales running in opposite directions so that an angle can be measured from either arm. The scale to read is the one that starts at 0 on the arm the protractor is lined up with; the other scale shows 180° minus the angle.
+- **Angles add.** When a ray splits an angle into parts that do not overlap, the parts add to the whole: 35° + 55° = 90°. A missing part is the whole take away the known part, which children find hard because the diagram shows the whole and the part side by side (Progressions; Carpenter et al. on part-part-whole problems).
+
+**2. Representations and order**
+1. **Turning in the body and in stories** (concrete): stand and turn a quarter, a half, a full turn; a door opening, a clock's minute hand in 15 minutes (90°). Turns before pictures (Smith, King & Hoyte, 2014; Wilson & Adams, 1992).
+2. **An angle maker that sweeps** (the core tool): one arm fixed, the other turned about the vertex by dragging or stepping. The turn is shaded as a sweep and its degrees are written live, so the picture and the number change together (the general section's "link representations"). Steps of 1° and 5° on buttons and the keyboard; arms that can be lengthened without changing the reading, so arm length is visibly irrelevant.
+3. **Wedges of a circle** (Bishop-style 1/360 turns): the sweep cut into unit wedges (10° wedges first, then one-degree wedges in a small angle), so "n degrees" is literally n wedges. This is the bridge from turning to measuring (Browning, Garza-Kling & Sundling, 2007; Lehrer, Jenkins & Osana, 1998; Van de Walle et al., 2019).
+4. **The protractor as a bent ruler** (measuring tool): a protractor laid over the angle maker that the student must move and turn into place, not one that appears already lined up. The scale whose 0 lies on the lined-up arm is highlighted only once the protractor is aligned. A protractor that drops into place by itself hides exactly the decisions students get wrong.
+5. **Part-whole angle diagrams** (additive): a ray splits an angle into two labelled parts with the whole shown as a bigger arc; the student moves the ray and sees "35° + 55° = 90°" update; then parts or the whole are hidden as "?". A bar model beside the diagram for missing-part stories.
+6. **Symbols**: equations for angle parts (35 + x = 90, 90 − 35 = 55) and story problems.
+
+**Interactions that matter:** dragging or stepping one arm while the sweep and the degrees update together; a full-turn range (0° to 360°) so 180°, 270° and 360° are reachable turns, not just pictures; moving and turning the protractor freely, with gentle snapping only when it is already close (centre within a few pixels, baseline within a few degrees), so the student still has to put it there; highlighting the scale that starts at 0 on the lined-up arm; angles shown in every orientation, with the base arm tilted or pointing left; a ray inside an angle that splits it into labelled parts that always add to the whole. **Avoid:** angles always drawn with a horizontal arm opening to the right (students then think that is what an angle looks like); a protractor that is pre-aligned in every task; reading off the degrees without ever estimating; long and short arms used inconsistently in comparison tasks without discussion.
+
+**3. Misconception tags**
+- `arm-length`: thinks longer arms (or a bigger drawing, or a longer arc) make a bigger angle; compares the distance between the arm tips instead of the turn (Clements & Battista, 1992; Devichi & Munier, 2013). Shared with Grade 3 (ge-lines-angles).
+- `wrong-scale`: reads the scale that does not start at 0 on the lined-up arm, so reports 180° minus the angle (130° for a 50° angle); the most common protractor error (Van de Walle et al., 2019; Wilson & Adams, 1992).
+- `misaligned`: does not line up the protractor: the centre mark is off the vertex, the bottom edge of the protractor is used instead of the 0 line, or the base arm sits on another mark (10°) and the reading is taken without counting from it (Progressions, Geometric Measurement; Van de Walle et al., 2019).
+- `orientation`: thinks an angle's size depends on how it is turned on the page, or that an angle can only be measured when one arm is horizontal (Mitchelmore & White, 2000; Devichi & Munier, 2013). Related to Grade 3 `right-orientation`.
+- `add-not-subtract`: for a missing part, adds the whole and the known part instead of subtracting (90° and 35° → 125°), because both numbers are in the diagram (Carpenter, Hiebert & Moser on missing-part problems; Progressions).
+- `turn-units`: treats a full turn as 100° (or a right angle as 100°), or counts the wedges of a turn wrongly, so fractions of a turn give wrong degrees (a quarter turn = 25°). Observed in classrooms when degrees are first met; reported in Keiser (2004) and in the design notes of Browning et al. (2007).
+
+**4. Practice sequence**
+1. Turns and one-degree turns: how many degrees in a full, half and quarter turn; an angle made of n wedges; fractions of a turn; clock hands.
+2. Benchmark angles: which benchmark is closest, acute, right, obtuse or straight; is this estimate reasonable? (with tilted angles and different arm lengths).
+3. Line up the protractor: which placement is right; what is wrong with this one?
+4. Read the protractor: which scale; the reading; a base arm on another mark (count from it).
+5. Draw an angle: where does the second arm go; which scale's mark to use.
+6. Add the parts: two or three parts to a whole, then stories.
+7. The missing part: subtract from a right angle, a straight angle, a full turn or a given whole; stories.
+8. Find the mistake: wrong scale, arm length, a misplaced protractor, adding a missing part, a tilted angle; mixed review.
+
+Levels in each skill: L1 the model is shown (wedges, a benchmark corner, the protractor already over the angle); L2 the model on request; L3 symbols or a bare picture only; L4 a context or a reason (a story, a mistake to explain); L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the angle first and estimate against a benchmark ("it is a bit more than a right angle"). For measuring: put the centre mark on the vertex, lay the 0 line along one arm, ring the 0 that sits on that arm and trace the scale that starts there, count up to the other arm, write the reading, then compare with the estimate. For drawing: draw the first ray, line up the protractor, find the 0 on the ray, mark a dot at the given number on that scale, join the dot to the vertex. For adding: arc each part, write the parts and the whole as an equation. For a missing part: write the whole, take away the known part, and check by adding back. Include an incorrect example to critique: "Sam says this angle is 130°": the estimate says it is less than a right angle, Sam read the scale that starts at 180 on that arm; the right reading is 50°. Fade: first every step drawn; then the protractor drawn and the student reads it; then the equation alone with the picture as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2019). *Progressions for the Common Core State Standards for Mathematics: Geometric Measurement, K-5*. https://achievethecore.org/page/254/progression-for-geometric-measurement
+- Mitchelmore, M. C. & White, P. (2000). Development of angle concepts by progressive abstraction and generalisation. *Educational Studies in Mathematics*, 41(3), 209-238.
+- Clements, D. H. & Burns, B. A. (2000). Students' development of strategies for turn and angle measure. *Educational Studies in Mathematics*, 41(1), 31-45.
+- Clements, D. H. & Battista, M. T. (1992). Geometry and spatial reasoning. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan.
+- Devichi, C. & Munier, V. (2013). About the concept of angle in elementary school: misconceptions and teaching sequences. *Journal of Mathematical Behavior*, 32(1), 1-19.
+- Smith, C. P., King, B. & Hoyte, J. (2014). Learning angles through movement: critical actions for developing understanding in an embodied activity. *Journal of Mathematical Behavior*, 36, 95-108.
+- Browning, C. A., Garza-Kling, G. & Sundling, E. H. (2007). What's your angle on angles? *Teaching Children Mathematics*, 14(5), 283-287.
+- Lehrer, R., Jenkins, M. & Osana, H. (1998). Longitudinal study of children's reasoning about space and geometry. In R. Lehrer & D. Chazan (Eds.), *Designing Learning Environments for Developing Understanding of Geometry and Space*. Erlbaum.
+- Keiser, J. M. (2004). Struggles with developing the concept of angle: comparing sixth-grade students' discourse to the history of the angle concept. *Mathematical Thinking and Learning*, 6(3), 285-306.
+- Wilson, P. S. & Adams, V. M. (1992). A dynamic way to teach angle and angle measure. *Arithmetic Teacher*, 39(5), 6-13.
+- Carpenter, T. P., Hiebert, J. & Moser, J. M. (1981). Problem structure and first-grade children's initial solution processes for simple addition and subtraction problems. *Journal for Research in Mathematics Education*, 12(1), 27-39.
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson. (Chapter on measurement: angles and the protractor.)
+
+**Confirmation notes.** These sources are cited from general knowledge and were not checked online in this session. "Bishop-style 1/360 turns" is the build brief's name for the unit-wedge model; no specific Bishop source was identified here, so the wedge model rests on the Progressions and the wedge-based classroom studies above. The `turn-units` tag rests on classroom reports rather than a measured error rate.
+
+---
+
 ## Grade 5: Adding and subtracting fractions with unlike denominators (5.NF.1-2)
 
 **1. Key ideas**
@@ -503,6 +566,71 @@ Draw the model and write the symbols beside it, step by step: for area, the squa
 - Booth et al. (2013), on incorrect examples (see Grade 9).
 
 **Confirmation notes.** This section was written without opening the sources in this session, so the citations are from general knowledge of the fraction-arithmetic literature; titles, volumes and pages should be checked before they are quoted. The tags `whole-times-both`, `whole-times-denominator` and `of-as-add` rest on the Progressions document and common classroom error lists rather than on one dedicated study.
+
+---
+
+## Grade 5: The coordinate plane (5.G.1-2)
+
+Scope: the first quadrant only. A coordinate system is made from two perpendicular number lines (the axes) that meet at 0 (the origin); a point is located by an ordered pair of numbers, its coordinates: the first number says how far to travel from the origin along the x-axis, the second how far along the y-axis (5.G.1). Students plot and read points, find the distance between two points on the same horizontal or vertical line by counting units or subtracting, and use the grid for real-world maps and graphs, interpreting the coordinates in the context (5.G.2). Linked to 5.OA.3: two numerical patterns made from two rules ("start at 0, add 3" and "start at 0, add 6") are lined up term by term into ordered pairs, graphed, and the relationship between corresponding terms is described ("each y is twice its x"). Negative numbers and the other quadrants are Grade 6 (6.NS.6, 6.NS.8); slope is Grade 8 (see the Grade 8 section, which uses the same grid component).
+
+**1. Key ideas**
+- **From one number line to two.** Students already know the number line (Grades 2-4): a point on it is a number, measured as a distance from 0. The coordinate plane puts a second number line at right angles to the first, through the same 0. One number fixes a point on a line; two numbers, read in a fixed order, fix a point in the plane. The grid lines are the number lines copied across, so every grid line is "x = 3" or "y = 5" all the way along (Progressions K-6 Geometry, 5.G.1; Clements & Sarama, 2009).
+- **Points live on the lines, not in the boxes.** A coordinate is a position on a number line, so a point sits where a vertical grid line meets a horizontal one. The squares between the lines are the *units* (the space from 0 to 1, from 1 to 2), not places to put points. This is the same idea as the Grade 2-3 number line: numbers are at the tick marks, and the spaces are the distances between them (Sarama, Clements, Swaminathan, McMillen & González Gómez, 2003).
+- **Counting starts at 0.** The origin is (0, 0). Travelling along the x-axis counts units (the spaces crossed), so the first grid line after the origin is 1, not the origin itself.
+- **Order matters: along the corridor, then up the stairs.** The ordered pair (3, 5) means 3 along the x-axis first, then 5 up, parallel to the y-axis. (5, 3) is a different place. The everyday phrase "along the corridor, then up the stairs" (or "walk before you climb") fixes the order and is used in UK and Australian classrooms; it is an aid to memory, not the reason, and it should be linked to the axis names (x first, y second, as in the alphabet).
+- **The scale is part of the grid.** On a map or a graph an axis may count in 2s, 5s or 10s. A grid square is then worth 2, 5 or 10 units, and the coordinate is read from the axis numbers, not from the number of squares.
+- **Distance along a grid line.** Two points with the same y-coordinate are on one horizontal line; the distance between them is the difference of their x-coordinates (count the units between them, or subtract). The same holds vertically with the y-coordinates. Counting the units (the spaces, the "hops") rather than the grid lines avoids an off-by-one error.
+- **Patterns as points (5.OA.3).** Two rules generate two sequences; lining up corresponding terms gives ordered pairs (0, 0), (1, 2), (2, 4), (3, 6). Plotted, they sit on a straight line through the origin. Looking *down* each sequence shows the recursive rule ("add 3", "add 6"); looking *across* each pair shows the relationship between the patterns ("6 is twice 3"). Moving students from the recursive view to the correspondence view is the start of functional thinking (Blanton & Kaput, 2005, 2011; Smith, 2008) and previews the functions and slopes of Grades 6-8. The graph makes the across-relationship visible: every point is twice as high as it is far along.
+
+**2. Representations and order**
+1. **The number line, recalled** (concrete-representational): one number line, 0 to 10, with a point at 3; "how far from 0?" Then a second number line is turned upright and its 0 is placed on the first line's 0, so the two meet at the origin. This step is the bridge from what students know to the plane (Progressions K-6 Geometry).
+2. **A walk on a floor grid or map** (concrete): a large grid (tape on the floor, a playground map, or a city-street map) where a student walks from the origin along the x-axis, then turns and walks up. Body movement grounds the order of the pair and the start at 0 (Clements & Sarama, 2009). On screen this becomes the **walk path**: from the origin, a blue segment along the x-axis, then an orange segment straight up, drawn live as the point moves.
+3. **The virtual first-quadrant grid** (the core): a point that snaps to grid-line crossings, moved with arrow buttons or the arrow keys or by tapping a crossing. Its coordinates are written live beside the grid ("(3, 5): along 3, up 5") and the walk path is drawn. Snapping to crossings is a constrained action: a point cannot be placed in a box. The same grid with axes that count by 2 or 5 shows the scale idea, with the strip saying "along 6: 3 squares of 2".
+4. **Maps and graphs** (contextual): a school campus map, a metro map or a market map on a grid, with places as points; graphs of real data (time and distance, number of boxes and dates). The coordinates now mean something ("3 blocks east, 5 blocks north"; "after 3 minutes, 6 km").
+5. **Two patterns, a table, a graph** (5.OA.3): the two sequences side by side in a table, the pairs written underneath, then plotted. The across-arrows ("× 2") are drawn on the table, and the points are joined by eye to show they lie on a line.
+6. **Symbols:** ordered pairs (x, y), the axis names, distance as a subtraction (7 − 2 = 5).
+
+**Interactions that matter:** moving the point one unit at a time with arrows, with the ordered pair and the walk path rewritten after every step (the move and its symbols together); tapping a crossing to jump there (a tap inside a box snaps to the nearest crossing, and says so); a toggle that hides the numbers so students read the pair themselves; a scale switch (1, 2 or 5 per square) on the same picture; for distance, hops along the grid line counted one by one with a running count; for patterns, adding the next pair to the table plots the next point. **Avoid:** grids with points drawn inside squares (common in "battleships" games and some map grids, where the *squares* are labelled A1, B2: a different system that can teach the box idea); axes that start at 1; labelling only every other line without saying so; teaching "x is a cross, so it lies down" or similar tricks without the meaning of the axes.
+
+**3. Misconception tags**
+- `swap-xy`: reverses the order: plots or reads (3, 5) as (5, 3), going up first. The most common coordinate error in the primary years (Sarama et al., 2003; Ryan & Williams, 2007, report it among the most frequent errors on national test items).
+- `in-boxes`: counts grid squares instead of lines: puts a point in the middle of a square rather than at a crossing, or thinks a square is "the point (3, 2)", as in a battleship or spreadsheet grid where squares are named (Sarama et al., 2003; Somerville & Bryant, 1985, on children's use of two coordinate axes).
+- `start-at-1`: starts the count at 1 rather than 0: counts the origin line as 1, so every coordinate is one too big when read (or one too small when plotted), and a distance is one too many because both end points are counted (the "fencepost" error; the same error appears on the number line: Dickson, Brown & Gibson, 1984; Ryan & Williams, 2007).
+- `scale-ignored`: reads the number of squares as the coordinate when the axis counts by 2s or 5s: a point at 6 on a by-2 axis read as 3 (Bright, Behr, Post & Wachsmuth, 1988; Leinhardt, Zaslavsky & Stein, 1990, on reading graph scales).
+- `end-as-distance`: gives the end point's coordinate as the distance (from (2, 4) to (7, 4) is "7"), measuring from 0 instead of from the first point.
+- `recursive-only`: describes two patterns only by their own rules ("one adds 3, the other adds 6") and not by the relationship between corresponding terms ("each term of the second is twice the matching term of the first"), so cannot predict a pair far along (Blanton & Kaput, 2005; Stacey, 1989).
+- `pair-shift`: lines up the wrong terms (the second term of one pattern with the first of the other), so the ordered pairs and the graph are shifted, usually because one pattern was started at a different term.
+
+**4. Practice sequence**
+1. Axes, origin and ordered pairs: which number goes along, which goes up; where is the origin; which axis is a point on when one coordinate is 0.
+2. Read a point: the coordinates of a marked point, with the walk shown, then on request, then not at all.
+3. Plot a point: which marked point is at (x, y); swapped and off-by-one points as distractors.
+4. Scales of 2 and 5: read and plot points on axes that count by 2s or 5s.
+5. Distance along a grid line: horizontal and vertical, by counting units, then by subtracting.
+6. Maps and graphs: places on a campus, metro or market map; read a value from a real-world graph; interpret a coordinate in context.
+7. Two patterns as points (5.OA.3): next terms, the pairs, the relationship across, which graph matches.
+8. Find the mistake: swapped, boxed and off-by-one points; a distance that counts the lines; a pattern described only recursively; mixed review.
+
+Levels in each skill: L1 the walk path and grid shown and linked; L2 the walk path on request; L3 the plain grid or symbols only; L4 a context or a reason (find the mistake, a map, a graph); L5 interleaved with earlier skills (number lines, Grade 4 patterns, Grade 5 decimals on axes).
+
+**5. Whiteboard guidance**
+Draw the two axes from the origin and number them, saying "0 is the origin, both lines start here". For a point, walk along the x-axis first (blue), counting the units "1, 2, 3", then up (orange) "1, 2, 3, 4, 5", and only then write the pair and ring it. For a scale, count "2, 4, 6" on the axis while pointing at each square. For distance, draw the hops along the grid line and count them, then write the subtraction underneath, so the subtraction is visibly the count of hops. For patterns, write the two sequences in a table, draw the across-arrows ("× 2"), write the pairs, then plot them one by one and note they line up. Include one incorrect example to critique (Booth et al., 2013; Durkin & Rittle-Johnson, 2012): "Sam plotted (3, 5) by going up 3 and along 5": draw both walks, Sam's ending at (5, 3), and show that they land in different places. Fade: first the walk and the numbers together; then the walk drawn and the student writes the pair; then the plain grid with the walk as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2013). *Progressions for the Common Core State Standards in Mathematics: Geometry, K-6* (5.G.1-2), and (2011) *Operations and Algebraic Thinking, K-5* (5.OA.3). https://archive.math.arizona.edu/ime/progressions/
+- Sarama, J., Clements, D. H., Swaminathan, S., McMillen, S. & González Gómez, R. M. (2003). Development of mathematical concepts of two-dimensional space in grid environments: an exploratory study. *Cognition and Instruction*, 21(3), 285-324.
+- Clements, D. H. & Sarama, J. (2009). *Learning and Teaching Early Math: The Learning Trajectories Approach*. Routledge (the spatial-orientation and coordinates trajectory).
+- Somerville, S. C. & Bryant, P. E. (1985). Young children's use of spatial coordinates. *Child Development*, 56(3), 604-613.
+- Ryan, J. & Williams, J. (2007). *Children's Mathematics 4-15: Learning from Errors and Misconceptions*. Open University Press.
+- Dickson, L., Brown, M. & Gibson, O. (1984). *Children Learning Mathematics: A Teacher's Guide to Recent Research*. Holt, Rinehart & Winston.
+- Leinhardt, G., Zaslavsky, O. & Stein, M. K. (1990). Functions, graphs, and graphing: tasks, learning, and teaching. *Review of Educational Research*, 60(1), 1-64.
+- Bright, G. W., Behr, M. J., Post, T. R. & Wachsmuth, I. (1988). Identifying fractions on number lines. *Journal for Research in Mathematics Education*, 19(3), 215-232 (scale and unit errors on lines).
+- Blanton, M. L. & Kaput, J. J. (2005). Characterizing a classroom practice that promotes algebraic reasoning. *Journal for Research in Mathematics Education*, 36(5), 412-446; and Blanton, M. L. (2008). *Algebra and the Elementary Classroom*. Heinemann.
+- Smith, E. (2008). Representational thinking as a framework for introducing functions in the elementary curriculum. In J. Kaput, D. Carraher & M. Blanton (Eds.), *Algebra in the Early Grades*. Erlbaum.
+- Stacey, K. (1989). Finding and using patterns in linear generalising problems. *Educational Studies in Mathematics*, 20(2), 147-164.
+- Booth et al. (2013) and Durkin & Rittle-Johnson (2012), on incorrect examples (see Grade 9 and Grade 5 decimals).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the literature on early coordinates, graphing and functional thinking and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The phrase "along the corridor, then up the stairs" is classroom lore rather than a researched intervention. The tags `swap-xy`, `start-at-1` and `scale-ignored` are well attested in error studies of coordinates, number lines and graphs; `in-boxes` rests on Sarama et al. (2003) and on the mismatch with square-labelled grids; `end-as-distance` and `pair-shift` rest on curriculum guidance and common classroom error lists rather than a dedicated study.
 
 ---
 

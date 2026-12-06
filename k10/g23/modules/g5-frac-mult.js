@@ -355,7 +355,7 @@
       /* 2. explore: fold a square one way, then the other */
       { key: 'explore', screens: [
         { kind: 'tool', tool: 'fmult', cfg: areaCfg(2, 3, 3, 4, true), example: areaEx(2, 3, 3, 4), goal: function (st) { return !!st && st.done; },
-          say: T('Fold the square up and down into 3 parts ~ and shade 2: ~ that is 2/3. ~ Then fold it across into 4 parts ~ and shade 3.'), goalSay: T('The green parts are 3/4 of 2/3. ~ 6 of the 12 small parts: ~ 2/3 × 3/4 = 6/12.') }
+          say: T('Fold the square up and down into 3 parts ~ and shade 2: ~ that is 2/3. ~ Then fold it across into 4 parts ~ and shade 3.'), goalSay: T('The green part is 3/4 of 2/3: ~ 6 of 12 small parts.') }
       ] },
 
       /* 3. discover: why the denominators multiply; groups; always, sometimes or never */
