@@ -145,7 +145,7 @@
     '.dg-model svg{display:block}.dg-chip{display:inline-block;background:#fff;border:2px solid #C9D7E6;border-radius:10px;padding:1px 8px;font-weight:900}' +
     '.dg-reveal{align-self:center}.dg-data{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.dg-data .dg-chip{font-size:20px;padding:4px 12px}' +
     '.dg-mini .gr-bar.gr-v .gr-area{height:130px}.dg-mini .gr-pic.gr-h .gr-track{min-height:32px}.dg-mini .gr-slots{height:30px}.dg-mini .gr-title{font-size:15px}' +
-    '@media (max-width:520px){.dg-fig .gr-bar.gr-v .gr-area{height:132px}.dg-fig .gr-pic.gr-h .gr-track{min-height:30px}.dg-fig .gr-slots{height:28px}' +
+    '@media (max-width:520px){.dg-fig .gr-bar.gr-v .gr-area{height:120px}.dg-fig .gr-pic.gr-h .gr-track{min-height:30px}.dg-fig .gr-slots{height:28px}' +
     '.dg-fig .gr-title{font-size:15px}.dg-fig .gr-key{font-size:14px;padding:2px 6px;margin-top:2px}.dg-fig .gr-kp{width:20px;height:20px}.dg-fig .gr-lab{font-size:14px}' +
     '.dg-fig .gr-bar.gr-h .gr-track{min-height:26px}.dg-model{font-size:14px;padding:2px 6px}' +
     '.dg-fig .gr-bar.gr-h .gr-track,.dg-fig .gr-labcol .gr-lab{height:30px}.dg-mini .gr-bar.gr-h .gr-track,.dg-mini .gr-labcol .gr-lab{height:20px;margin-bottom:1px}.dg-mini .gr-bar.gr-h .gr-bplot{padding-bottom:18px}' +
@@ -191,7 +191,7 @@
     out += '<line x1="40" y1="' + Y(v) + '" x2="160" y2="' + Y(v) + '" stroke="#9AA6B2" stroke-width="' + (half ? 1.5 : 2) + '"' + (half ? ' stroke-dasharray="4 4"' : '') + '/>';
     out += '<rect x="88" y="' + Y(v) + '" width="44" height="' + (108 - Y(v)) + '" fill="#6C9BC6" stroke="#3E6F9C" stroke-width="2"/>';
     out += '<path d="M84 ' + Y(v) + 'H50" stroke="#C0392B" stroke-width="2.5" stroke-dasharray="5 3"/><text x="36" y="' + (Y(v) + 5) + '" text-anchor="end" font-size="16" font-weight="900" fill="#C0392B">?</text>';
-    return modelH('<span>' + (name ? name + ': ' : '') + 'zoom in on the top</span>' + out + '</svg>' + (half ? '<span>halfway between ' + lo + ' and ' + hi + '</span>' : '<span>between ' + lo + ' and ' + hi + '</span>'));
+    return modelH('<span style="max-width:170px;text-align:center">' + (name ? name + ': ' : '') + 'zoom in on the top. It is ' + (half ? 'halfway between ' : 'between ') + lo + ' and ' + hi + '.</span>' + out + '</svg>');
   }
   // the model for "how many more": the two bars lined up, the part that sticks out marked
   function compareModel(a, b, A, B, fewer) {

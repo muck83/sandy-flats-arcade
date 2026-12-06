@@ -80,10 +80,10 @@
   function keyH(t) { return '<p class="per-key" style="margin:6px 0 0;font-weight:800;font-size:18px;line-height:1.25;color:var(--nav,#1D4E80)">' + t + '</p>'; }
   function red(t) { return '<tspan fill="#B3261E">' + t + '</tspan>'; }
   // a unit size that keeps the picture inside the card at both sizes (small: after a miss, beside the steps)
-  function fitU(w, h, small) { var aw = phone() ? (small ? 240 : 290) : (small ? 300 : 380), ah = phone() ? (small ? 120 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(38, Math.floor(aw / w), Math.floor(ah / h))); }
+  function fitU(w, h, small) { var aw = phone() ? (small ? 190 : 230) : (small ? 300 : 380), ah = phone() ? (small ? 120 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(38, Math.floor(aw / w), Math.floor(ah / h))); }
   function boxed(svg) { return G().box(svg); }
   // a shape with labels on its sides (labels[i] belongs to the side from pts[i] to pts[i + 1])
-  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: pts, mat: 'b', labels: labels, hl: o.hl, alt: 'A shape with its side lengths' })); }
+  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), pad: 58, poly: pts, mat: 'b', labels: labels, hl: o.hl, alt: 'A shape with its side lengths' })); }
   // a shape on squared paper (no labels unless given)
   function gridH(p, o) { o = o || {}; var b = bbox(p); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: p, cells: cellsOf(p), labels: o.labels, hl: o.hl, alt: 'A shape on squared paper' })); }
   function twoGardens(r1, r2, caps, small) {
@@ -255,6 +255,8 @@
     var c = ri(4, maxC, R), d = ri(3, maxD, R), a = ri(1, c - 1, R), b = ri(1, d - 1, R), p = Lp(a, b, c, d);
     return { p: R() < 0.5 ? mirror(p) : p, t: 'L', show: LSHOW, dims: [a, b, c, d] };
   }
+  // a roomy L shape for the whiteboard: every side at least 2, so the labels never touch
+  function Lboard(R) { var c = ri(5, 9, R), d = ri(4, 6, R), a = ri(2, c - 2, R), b = ri(2, d - 2, R), p = Lp(a, b, c, d); return { p: R() < 0.5 ? mirror(p) : p, t: 'L', show: LSHOW, dims: [a, b, c, d] }; }
   function Ushape(R, maxW, maxH) {
     var w = ri(5, maxW, R), h = ri(3, maxH, R), x1 = ri(1, w - 3, R), nw = ri(1, w - x1 - 1, R), nd = ri(1, h - 1, R);
     return { p: Up(x1, nw, nd, w, h), t: 'U', show: USHOW, dims: [x1, nw, nd, w, h] };
@@ -591,7 +593,7 @@
     },
     side: function (q, R) {
       var S, sd, nm = pick(NAMES, R);
-      do { S = Lshape(R, 10, 7); sd = sidesOf(S.p); } while (sd[3] === sd[1] || (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts)));
+      do { S = Lboard(R); sd = sidesOf(S.p); } while (sd[3] === sd[1] || (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts)));
       var p = S.p, f = frameL(p), ans = sd[1], big = sd[5], part = sd[3];
       return { title: 'Find a hidden side', steps: [
         { say: 'How long is the side with the question mark?', ink: f.outline().concat(labelsAll(f, sd.map(function (v, i) { return i === 1 ? '?' : v + ' m'; }))) },
@@ -602,7 +604,7 @@
     },
     hidden: function (q, R) {
       var S, sd, P, nm = pick(NAMES, R);
-      do { S = Lshape(R, 10, 7); sd = sidesOf(S.p); P = sum(sd); } while (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts));
+      do { S = Lboard(R); sd = sidesOf(S.p); P = sum(sd); } while (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts));
       var p = S.p, f = frameL(p), lab = sum(LSHOW.map(function (i) { return sd[i]; }));
       return { title: 'The hidden sides', steps: [
         { say: 'What is the perimeter of this shape?', ink: f.outline().concat(labelsAll(f, sd.map(function (v, i) { return LSHOW.indexOf(i) >= 0 ? v + ' m' : ''; }))) },

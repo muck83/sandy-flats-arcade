@@ -205,7 +205,7 @@
   }
   function shapeFig(pts, px) { return window.G23Fig && G23Fig.shape ? G23Fig.shape({ pts: pts, px: px || 170 }) : ''; }
   function chShape(pts) { return '<span style="display:block;width:min(110px,25vw);padding:2px">' + shapeFig(pts, 100).replace(/width="\d+" height="\d+"/, 'width="100%"') + '</span>'; }
-  function chAngle(A) { return '<span style="display:block;width:min(110px,25vw);padding:2px">' + angSVG([A], { sc: 0.6, mh: '15vh', alt: 'An angle' }) + '</span>'; }
+  function chAngle(A) { return '<span style="display:block;width:min(110px,25vw);padding:2px">' + angSVG([A], { sc: 0.5, mh: '15vh', alt: 'An angle' }) + '</span>'; }
 
   /* ---------- street maps (gold) ---------- */
   var CITY = [
@@ -484,8 +484,8 @@
     make: function (lv, R) {
       var form = lv === 4 ? pick(['near', 'story', 'pick'], R) : 'cmp', q = { fam: 'right', lv: lv, form: form, kind: 'right-' + form };
       if (form === 'pick') {
-        var rt = makeAngle(90, lv, R, true), A1 = { a1: rt.a1, a2: rt.a2, L1: 75, L2: 75 }, fo = pick([70, 75, 80, 100, 105, 110], R), fl = makeAngle(fo, lv, R, false), A2 = { a1: fl.a1, a2: fl.a2, L1: 75, L2: 75 };
-        var lo = pick([55, 60, 125, 130], R), lg = makeAngle(lo, lv, R, true), A3 = { a1: lg.a1, a2: lg.a2, L1: 140, L2: 140 };
+        var rt = makeAngle(90, lv, R, true), A1 = { a1: rt.a1, a2: rt.a2, L1: 48, L2: 48 }, fo = pick([70, 75, 80, 100, 105, 110], R), fl = makeAngle(fo, lv, R, false), A2 = { a1: fl.a1, a2: fl.a2, L1: 48, L2: 48 };
+        var lo = pick([55, 60, 125, 130], R), lg = makeAngle(lo, lv, R, true), A3 = { a1: lg.a1, a2: lg.a2, L1: 98, L2: 98 };
         q.gold = true; q.needsModel = false; q.fig = null; q.text = 'Which angle is a right angle?'; q.key = 'rp' + rt.a1 + fl.a1 + fo + lg.a1;
         choiceQ(q, [{ ok: true, A: A1, h: chAngle(A1) }, { tag: 'right-orientation', A: A2, h: chAngle(A2) }, { tag: 'arm-length', A: A3, h: chAngle(A3) }], R, false, 'Angle');
         tipsQ(q, { 'right-orientation': 'That angle sits flat, but it is not a square corner. A right angle can face any way.', 'arm-length': 'Long arms do not make a right angle. Check the opening with a square corner.' });
@@ -688,9 +688,9 @@
       } else {
         var pr = genPair(rel, lv, R, lv === 4), A = pr.A, B = pr.B; q.A = A; q.B = B; tilted = !axis(dir(A)) && !axis(dir(B));
         q.key = 'pb' + A.a + A.b + B.a + B.b;
-        q.text = lv === 4 ? 'Look carefully. What are these two lines?' : pick(['What are these two lines?', 'Two paths in a park are drawn on the peg board. What are these lines?', 'Two roads on a map are drawn on the peg board. What are these lines?'], R);
+        q.text = lv === 4 ? 'Look carefully. What are these two lines?' : pick(['What are these two lines?', 'Two paths in a park. What are these lines?', 'Two roads on a map. What are these lines?'], R);
         if (lv === 4) { q.gold = true; q.fig = figPlain(function () { return gbBox([A, B]); }); }
-        else q.fig = figModel(lv, function () { return gbBox([A, B]); }, function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(150px,17vh)' }) + defCard(); }, '👀 Show me how to check');
+        else q.fig = figModel(lv, function () { return gbBox([A, B], { w: 'min(190px,23vh)' }); }, function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(150px,17vh)' }) + defCard(); }, '👀 Show me how to check');
         q.explain = { steps: [rel === 0 ? 'Check the gap between the lines in two places.' : 'Lay a square corner where the lines meet.', RELSAY[rel]], fig: exFig(function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(130px,15vh)' }); }) };
       }
       q.tilted = tilted;
@@ -803,7 +803,7 @@
     { n: 0, pts: [[1, 0], [2, 1], [1, 3], [0, 1]] }, { n: 0, pts: [[0, 0], [3, 0.6], [2.6, 2.6], [0.4, 2]] }, { n: 0, pts: [[0, 0.4], [2.4, 0], [3, 2.2], [0.8, 2.8]] }
   ];
   var PSAY = ['No pair of opposite sides runs the same way: 0 pairs of parallel sides.', 'One pair of opposite sides runs the same way: 1 pair of parallel sides.', 'Both pairs of opposite sides run the same way: 2 pairs of parallel sides.'];
-  var QCTX = ['A tile on the floor of a Riyadh souq has this shape.', 'A kite at the Janadriyah festival has this shape.', 'A window in the AISR library has this shape.', 'A garden bed at AISR has this shape.'];
+  var QCTX = ['A tile on the floor of a Riyadh souq has this shape.', 'A paper cut-out at the Janadriyah festival has this shape.', 'A window in the AISR library has this shape.', 'A garden bed at AISR has this shape.'];
   function quadOf(n, lv, R) { var base = pick(QUADS.filter(function (s) { return s.n === n; }), R), tl = R() < (lv === 1 ? 0.7 : 0.85), deg = tl ? pick(steps5(5, 355).filter(function (a) { return !flatDeg(a); }), R) : pick([0, 90, 180, 270], R); return { pts: rot(base.pts, deg), deg: deg, tilted: tl, base: base }; }
   fam.quad = {
     make: function (lv, R) {

@@ -194,6 +194,70 @@ Each example: (a) estimate on a number line, (b) show both strips, (c) show the 
 
 ---
 
+## Grade 5: Decimal place value (5.NBT.1, 3, 4)
+
+Scope: decimals to thousandths; reading and writing them in standard, word and expanded form; each place worth ten times the place to its right and one tenth of the place to its left (5.NBT.1); comparing two decimals with >, = and < (5.NBT.3); rounding to any place (5.NBT.4). Decimal arithmetic (5.NBT.7) and powers of ten (5.NBT.2) come later. Grade 4 has already met tenths and hundredths as fractions (4.NF.5-7: 3/10 = 30/100 = 0.30).
+
+**1. Key ideas**
+- A decimal is a number, not two whole numbers either side of a dot. The digits after the point count tenths, hundredths and thousandths of **one whole**, so their worth depends on their place, not on how many digits there are.
+- The same ten-for-one rule runs through every place: 10 thousandths make 1 hundredth, 10 hundredths make 1 tenth, 10 tenths make 1 whole. So each place is worth ten times the place to its right (0.3 is ten times 0.03) and a tenth of the place to its left.
+- The **ones** place is the centre of the place-value system, not the point. Tens and tenths, hundreds and hundredths mirror each other around the ones; there is no "oneths" place. The point only marks where the ones are.
+- The same amount has many names: 0.4 = 4 tenths = 40 hundredths = 0.40 = 0.400. Zeros after the last digit add no value; a zero between digits (3.05) holds a place.
+- Comparing decimals is comparing amounts of the same whole: start from the biggest place and compare place by place, or rename both in the same unit (0.5 = 50 hundredths, and 50 > 45).
+- Rounding is a question about **position**: which of two benchmarks (two tenths, two wholes) is the number nearer to on the line? Halfway is the deciding mark, and a number exactly halfway rounds up by convention.
+
+**2. Representations and order**
+1. **The decimal grid** (concrete-representational, the core): one whole is a 10 × 10 square. A column is a tenth, a cell a hundredth, and a cell split into ten strips a thousandth. Shading 4 columns and 5 cells shows 0.45, and next to it 0.5 is visibly 5 whole columns, so the longer-is-larger idea meets a picture that contradicts it. The same whole is used every time, which is what makes the grid a good comparison tool (Cramer et al., 2009; Wearne & Hiebert, 1988). Its breaking point is the thousandths: a cell is too small to split by eye, so the model must **zoom** into one hundredth and say so.
+2. **Base-ten blocks, re-scaled** (concrete): the flat is called 1, the rod 0.1 and the small cube 0.01. This links to Grade 2–4 trading (10 hundredths make a tenth) and makes regrouping physical. It breaks down when the unit moves: students who learned "the cube is one" must re-name every block, and thousandths need a big cube as the whole. Use it to connect to whole-number trading and say openly that the whole has changed (Progressions K-5 NBT; Vig, Murray & Star, 2014). The grid is a drawn flat, so the two models tell one story.
+3. **The place-value chart** (representational to symbolic): ones, tenths, hundredths, thousandths columns with ×10 arrows pointing left and ÷10 arrows pointing right, extended from the whole-number chart the students know. Put the ones column in the middle and mark it, so the symmetry is around the ones, not the point (the "oneths" error). Used to write and read standard, word and expanded form: 3.405 = 3 × 1 + 4 × 1/10 + 0 × 1/100 + 5 × 1/1000 (5.NBT.3a).
+4. **The decimal number line that zooms** (the core for comparing and rounding): 0 to 1 cut into tenths; zoom into the interval from 0.4 to 0.5 to see hundredths; zoom again to see thousandths. Each zoom is the same ten-for-one cut, so the line shows place value as well as size. Number-line work improves decimal magnitude knowledge, and with it comparison and estimation (Rittle-Johnson, Siegler & Alibali, 2001; IES/WWC, 2010, Rec. 2 recommends number lines for decimals as well as fractions). Rounding becomes: zoom to the interval between the two benchmarks, mark halfway, see which end the point is nearer.
+5. **Symbols:** standard, word and expanded form; comparison with >, =, <; rounding notation. The models fade in that order.
+
+**Interactions that matter:** shading a column writes "0.1" and shading cells adds hundredths, with the decimal, the place names and the expanded form changing at once; filling the tenth column one cell at a time until it **becomes** a tenth (0.09 + 0.01 = 0.10, not 0.010); a magnifier on one hundredth for thousandths, with the cell in the grid outlined so students see where the strips live; a number line under the grid that zooms to the interval of the finest place in use, so the shaded amount and its position are one thing; for rounding, a tap or arrow-key step to choose the interval to zoom into, then a choice of the nearer benchmark, with the halfway mark drawn and the distances on request. Constrain actions: the grid fills in reading order (column by column), so a picture always matches one decimal. **Avoid:** comparing two grids of different sizes; money as the first model (it stops at hundredths and invites "dollars and cents" thinking, so 2.5 becomes "2 riyals 5 halalas"); rules for comparing ("add zeros until they are the same length") before the meaning is secure, and the rounding rule ("5 or more, round up") taught as a digit rule with no line behind it.
+
+**3. Misconception tags**
+- `longer-larger`: treats the digits after the point as a whole number when comparing, so more digits means bigger: 0.45 > 0.5 "because 45 > 5", 0.123 > 0.4 (the "whole number rule"; Resnick et al., 1989; Steinle & Stacey, 1998, 2004). The most common decimal error in Grades 4-6.
+- `shorter-larger`: thinks fewer digits means bigger, often after learning that tenths are bigger than hundredths or that 1/3 > 1/30: 0.3 > 0.35, 0.8 > 0.83 (the "fraction rule"; Resnick et al., 1989; Steinle & Stacey, 2004). It can appear *after* teaching that fixes longer-is-larger, so practice must test both directions.
+- `decimal-as-whole`: treats the part after the point as its own whole number in counting, regrouping and naming: 0.9 + 0.1 = 0.10, the next hundredth after 0.09 is 0.010, 2.96 rounded to the nearest tenth is 2.10, 3.25 is read "three point twenty-five" with 25 thought of as twenty-five ones (Ashlock, 2010; Irwin, 2001).
+- `place-shift`: puts a digit in the wrong place, usually by dropping a zero that holds a place: "six hundredths" written 0.6, 4 + 0.03 written 4.3, 2.07 read as "two and seven tenths" (Ashlock, 2010; Hiebert & Wearne, 1986).
+- `trailing-zero`: believes zeros after the last digit change the value: 0.50 > 0.5, or 0.5 and 0.500 name different amounts (Steinle & Stacey, 2004; the related "zero makes small" idea: 0.05 > 0.5 is rare, so it is folded into `place-shift`).
+- `oneths`: sees the point, not the ones place, as the centre of symmetry, so the first place after the point is "oneths" and 0.1 is "one oneth" or 1/1; usually shows up when naming places or matching 0.3 with 3/10 (Steinle, 2004; Stacey et al., 2001).
+- `round-truncate`: cuts digits off instead of rounding: 4.67 to the nearest tenth becomes 4.6, because the student is following "drop the rest" rather than looking at which tenth is nearer.
+- `round-place`: rounds to the wrong place (to the nearest whole when asked for tenths, or decides by the wrong digit: 3.48 to the nearest tenth by looking at the 3), or rounds twice in a chain (3.448 → 3.45 → 3.5).
+
+**4. Practice sequence**
+1. Read the grid: name the decimal shown in tenths, hundredths, thousandths (zoomed); build a decimal on the grid.
+2. Standard, word and expanded form, both ways, including zeros that hold a place (3.05, 0.007).
+3. Ten times and one tenth: how many hundredths in 0.4? 0.3 is ten times which number? 10 hundredths make 1 tenth.
+4. Place and read decimals on a zooming number line (which tenths is 0.47 between?).
+5. Compare two decimals, including equal ones with trailing zeros and pairs that test both longer-larger and shorter-larger.
+6. Order three decimals.
+7. Round to the nearest whole, tenth or hundredth on the line, then without it.
+8. Contexts: race times, rainfall, prices and lengths; mixed review with Grade 4 tenths and hundredths as fractions.
+
+Levels in each skill: L1 grid or line shown and linked; L2 model on request; L3 symbols only; L4 justify (choose a reason, find the mistake) or a context; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the grid or the line first and write the symbols beside it, so "4 columns = 4 tenths = 0.4" is read off the picture. For comparisons, shade both numbers on two grids of the same size, then write both in the same unit (0.50 and 0.45 as 50 and 45 hundredths) and place both on one line. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012, found that comparing correct and incorrect decimal examples improved magnitude knowledge and reduced misconceptions): "Lina says 0.45 > 0.5 because 45 > 5": show the two grids, five full columns against four and a half. For rounding, zoom the line to the two benchmarks, mark halfway, put the point, and only then write the rounded number; an incorrect example of `round-truncate` (4.67 → 4.6) shows the point sitting past halfway. Fade: first the picture and symbols are drawn together; then the picture is drawn and the student writes the symbols; then symbols alone with the line as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5* (Grade 5 decimals). https://archive.math.arizona.edu/ime/progressions/
+- Resnick, L. B., Nesher, P., Leonard, F., Magone, M., Omanson, S. & Peled, I. (1989). Conceptual bases of arithmetic errors: the case of decimal fractions. *Journal for Research in Mathematics Education*, 20(1), 8-27.
+- Steinle, V. & Stacey, K. (1998). The incidence of misconceptions of decimal notation amongst students in Grades 5 to 10. *Proceedings of MERGA 21*; and Steinle, V. (2004). *Changes with age in students' misconceptions of decimal numbers* (PhD thesis, University of Melbourne).
+- Stacey, K., Helme, S., Steinle, V., Baturo, A., Irwin, K. & Bana, J. (2001). Preservice teachers' knowledge of difficulties in decimal numeration. *Journal of Mathematics Teacher Education*, 4(3), 205-225.
+- Durkin, K. & Rittle-Johnson, B. (2012). The effectiveness of using incorrect examples to support learning about decimal magnitude. *Learning and Instruction*, 22(3), 206-214.
+- Rittle-Johnson, B., Siegler, R. S. & Alibali, M. W. (2001). Developing conceptual understanding and procedural skill in mathematics: an iterative process. *Journal of Educational Psychology*, 93(2), 346-362.
+- Cramer, K., Monson, D., Wyberg, T., Leavitt, S. & Whitney, S. B. (2009). Models for initial decimal ideas. *Teaching Children Mathematics*, 16(2), 106-117.
+- Wearne, D. & Hiebert, J. (1988). A cognitive approach to meaningful mathematics instruction: testing a local theory using decimal numbers. *Journal for Research in Mathematics Education*, 19(5), 371-384; and Hiebert, J. & Wearne, D. (1986). Procedures over concepts: the acquisition of decimal number knowledge. In J. Hiebert (Ed.), *Conceptual and Procedural Knowledge*. Erlbaum.
+- Irwin, K. C. (2001). Using everyday knowledge of decimals to enhance understanding. *Journal for Research in Mathematics Education*, 32(4), 399-420.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- IES/WWC (2010). *Developing Effective Fractions Instruction for K-8* (Rec. 2: number lines, including decimals). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 fractions).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation above is from general knowledge of the decimal literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `round-truncate` and `round-place` rest on curriculum guidance (Progressions, 5.NBT.4) and common classroom error lists rather than on a dedicated study of decimal rounding errors, which was not found.
+
+---
+
 ## Grade 6: Ratios and rates (6.RP.1-3)
 
 **1. Key ideas**

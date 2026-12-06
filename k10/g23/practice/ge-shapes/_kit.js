@@ -186,6 +186,8 @@
     return { Q: pts.map(T), T: T, bb: [Math.floor(ox), Math.floor(oy), Math.ceil(ox + (x1 - x0) * k), Math.ceil(oy + (y1 - y0) * k)] };
   }
   function polyInk(F, fill) { return { t: 'path', d: 'M' + F.Q.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L') + ' Z', cls: '', style: 'fill:' + (fill || '#D7E6F3') + ';stroke:#22313F;stroke-width:3.5;stroke-linejoin:round', bb: F.bb }; }
+  // a dashed line drawn as short pen strokes (the pen animation would draw one dashed line solid)
+  function dashInk(a, b) { var out = [], L = len(sub(b, a)), k = Math.max(2, Math.round(L / 14)); for (var i = 0; i < k; i += 2) { var t0 = i / k, t1 = Math.min(1, (i + 1) / k); out.push(segInk([a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1], false, 'hop back')); } return out; }
   function segInk(a, b, dashed, cls) { return { t: 'line', x1: Math.round(a[0]), y1: Math.round(a[1]), x2: Math.round(b[0]), y2: Math.round(b[1]), cls: cls || 'hop', style: dashed ? 'stroke-dasharray:8 6;stroke-width:3' : 'stroke-width:4' }; }
   function centre(Q) { return mid(Q); }
   // side numbers just outside each side (from..to, 0-based side index)
@@ -490,7 +492,7 @@
 
   // 5 and 6. is it a rectangle (4 right angles)? is it a rhombus (4 equal sides)?
   function familyIs(rule) {
-    var RECT = rule === 'rectangle';
+    var RECT = rule === 'rectangle', plural = RECT ? 'rectangles' : 'rhombuses';
     var YES = RECT ? ['sq', 'rect', 'rectLong', 'sq'] : ['sq', 'rh', 'rh2', 'rh'], NO = RECT ? ['par', 'trap', 'kite', 'rh', 'quadIrr'] : ['rect', 'kite', 'par', 'rectLong', 'trap'];
     var model = function (pts, n) { return shp(pts, { px: px(n || 160), marks: RECT, labels: RECT ? null : sideTicks(pts) }) + note(RECT ? raKey() + 'marks a right angle. A rectangle has 4.' : 'Same tick, same length. A rhombus has 4 equal sides.'); };
     return {
@@ -541,11 +543,11 @@
         var A = SH.sq.pts, B = RECT ? rot(SH.par.pts, 30) : rot(SH.kite.pts, 200), C = RECT ? rot(SH.rect.pts, 135) : SH.rh.pts.slice();
         var FA = fit(A, 105, 175, 130, 130), FB = fit(B, 300, 175, 150, 130), FC = fit(C, 495, 175, 160, 130), mk = function (F, p) { return RECT ? raInk(F) : tickInk(F, p); };
         return { title: RECT ? 'Is it a rectangle?' : 'Is it a rhombus?', steps: [
-          { say: 'Which of these are ' + rule + 's? ' + (RECT ? 'A rectangle has 4 right angles.' : 'A rhombus has 4 equal sides.'), ink: title(RECT ? 'Rectangle: 4 right angles' : 'Rhombus: 4 equal sides').concat([polyInk(FA), polyInk(FB), polyInk(FC)]) },
+          { say: 'Which of these are ' + plural + '? ' + (RECT ? 'A rectangle has 4 right angles.' : 'A rhombus has 4 equal sides.'), ink: title(RECT ? 'Rectangle: 4 right angles' : 'Rhombus: 4 equal sides').concat([polyInk(FA), polyInk(FB), polyInk(FC)]) },
           { say: 'Ali says the square is not a ' + rule + '. Check it: ' + (RECT ? '4 right angles.' : '4 equal sides.') + ' So it is a ' + rule + ' too.', ink: mk(FA, A).concat([tx(105, 272, '✓ ' + rule, 'small good')]) },
           { say: RECT ? 'The slanted shape has no right angles. Not a rectangle.' : 'The kite has two pairs of equal sides, not 4 equal sides. Not a rhombus.', ink: mk(FB, B).concat([tx(300, 272, '✗ not one', 'small red')]) },
           { say: RECT ? 'The turned shape still has 4 right angles. Turning does not change it.' : 'The flat one has 4 equal sides. It does not need to stand on a corner.', ink: mk(FC, C).concat([tx(495, 272, '✓ ' + rule, 'small good')]) },
-          { say: 'So the square and the last shape are both ' + rule + 's.', ink: answerInk('Square and the last one', 334) }] };
+          { say: 'So the square and the last shape are both ' + plural + '.', ink: answerInk('Square and the last one', 334) }] };
       },
       audit: function (q) {
         if (q.form === 'not') {
@@ -651,7 +653,7 @@
       var C = pick(COMP.filter(function (c) { return c.id !== q.cid && (c.id === 'house' || c.id === 'hex2' || c.id === 'rect2'); }), R), pts = rot(C.pts, 30, mid(C.pts)), cuts = C.cuts.map(function (c) { return rot(c, 30, mid(C.pts)); });
       var F = fit(pts, 190, 190, 230, 200), n = info(pts).n, name = C.opts[0][0];
       return { title: 'Put shapes together', steps: [
-        { say: 'Sara joins ' + C.parts + '. What new shape do they make?', ink: title('What new shape is it?').concat([polyInk(F)], cuts.map(function (c) { return segInk(F.T(c[0]), F.T(c[1]), true); })) },
+        { say: 'Sara joins ' + C.parts + '. What new shape do they make?', ink: title('What new shape is it?').concat([polyInk(F)], [].concat.apply([], cuts.map(function (c) { return dashInk(F.T(c[0]), F.T(c[1])); }))) },
         { say: 'The dashed line is where the pieces join. It is inside the new shape, so it is not a side.', ink: [tx(450, 130, 'join: not a side', 'small red')] },
         { say: 'Count the outside sides only, around once.', ink: sideNums(F, 0, n) },
         { say: n + ' outside sides. The new shape is ' + name.toLowerCase() + '.', ink: [tx(450, 200, n + ' sides', 'big')].concat(answerInk(name)) }] };

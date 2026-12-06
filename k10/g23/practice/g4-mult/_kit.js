@@ -198,7 +198,7 @@
     qr.text = 'What is the missing line in the written record of ' + X(pr.a, pr.b) + '?'; qr.say = say(qr.text);
     qr.check = function (v) { return v === L.p; }; qr.detect = function (v) { if (v === L.p) return null; if (v === lead(L.x) * lead(L.y) || v * 10 === L.p || v === L.p * 10) return 'place-value'; if (v === L.x + L.y) return 'added-parts'; return 'slip'; }; qr.tip = tip;
     var idx = lines.length - 1 - hi, np = parts(pr.a).length;
-    qr.fig = html((level === 1 ? PV({ a: pr.a, b: pr.b, full: true, mark: [[Math.floor(idx / np), idx % np]], hide: [[Math.floor(idx / np), idx % np]] }) : '') + recHTML(pr.a, pr.b, hi));
+    qr.fig = html(level === 1 ? '<div style="display:flex;align-items:center;justify-content:center;gap:8px"><div style="flex:1 1 60%;min-width:0">' + PV({ a: pr.a, b: pr.b, full: true, mark: [[Math.floor(idx / np), idx % np]], hide: [[Math.floor(idx / np), idx % np]] }) + '</div><div style="flex:0 0 auto">' + recHTML(pr.a, pr.b, hi).replace('font-size:22px', 'font-size:17px') + '</div></div>' : recHTML(pr.a, pr.b, hi));
     qr.explain = { steps: ['The missing line is the cell ' + X(L.x, L.y) + '.', X(L.x, L.y) + ' = ' + fmt(L.p) + '.'] };
     return qr;
   };

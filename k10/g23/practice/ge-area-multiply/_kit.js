@@ -89,8 +89,8 @@
     var A = a * d + (c - a) * (d - b);
     return { pts: pts, a: a, b: b, c: c, d: d, flip: !!flip, A: A, P: 2 * (c + d), bb: c * d, dbl: a * d + c * (d - b), lab: a + d + c + (d - b), p1: a * d, p2: (c - a) * (d - b), sides: [a, b, c - a, d - b, c, d] };
   }
-  function lOk(s) { var v = [s.A, s.P, s.bb, s.dbl, s.lab]; return s.a >= 2 && s.c - s.a >= 2 && s.b >= 2 && s.d - s.b >= 2 && s.c - s.a !== s.a && s.b !== s.d - s.b && distinct(v) && v.slice(1).every(function (x) { return Math.abs(x - s.A) > 1; }); }
-  var LR = { 1: [4, 7, 4, 6], 2: [5, 7, 4, 6], 3: [5, 9, 4, 7], 4: [6, 9, 5, 7] };
+  function lOk(s) { var v = [s.A, s.P, s.bb, s.dbl, s.lab]; return s.a >= 2 && s.c - s.a >= 3 && s.b >= 2 && s.d - s.b >= 2 && s.c - s.a !== s.a && s.b !== s.d - s.b && distinct(v) && v.slice(1).every(function (x) { return Math.abs(x - s.A) > 1; }); }
+  var LR = { 1: [5, 7, 4, 6], 2: [5, 7, 4, 6], 3: [5, 9, 4, 7], 4: [6, 9, 5, 7] };
   function lGen(lv, R, flip) {
     var r = LR[lv];
     for (var g = 0; g < 400; g++) { var c = ri(r[0], r[1], R), d = ri(r[2], r[3], R), a = ri(1, c - 1, R), b = ri(1, d - 1, R), s = L(a, b, c, d, flip); if (lOk(s)) return s; }
@@ -102,11 +102,15 @@
     return function () {
       var g = G(); if (!g) return '';
       var show = o.show || [0, 3, 4, 5], labels = s.sides.map(function (v, i) { return o.q === i ? '?' : show.indexOf(i) >= 0 ? v + ' m' : ''; });
-      var x = s.flip ? s.c - s.a : s.a, ox = s.flip ? s.c - s.a : 0, tx = [];
-      if (o.parts) { var m1 = s.flip ? s.c - s.a / 2 : s.a / 2, m2 = s.flip ? (s.c - s.a) / 2 : s.a + (s.c - s.a) / 2; tx = [[m1, s.d / 2, String(s.p1), 18], [m2, s.b + (s.d - s.b) / 2, String(s.p2), 18]]; }
+      var x = s.flip ? s.c - s.a : s.a, ox = s.flip ? s.c - s.a : 0, tx = [], u = uFor(s.c, s.d), mx = function (v) { return s.flip ? s.c - v : v; };
+      // the two sides at the notch are labelled apart (side 1 near the top, side 2 near its far end), so their labels never touch
+      if (labels[1]) tx.push([mx(s.a + 22 / u), Math.min(s.b / 2, 0.6), labels[1], 17]);
+      if (labels[2]) tx.push([mx(s.c - 0.6), s.b - 12 / u, labels[2], 17]);
+      labels[1] = ''; labels[2] = '';
+      if (o.parts) { var m1 = s.flip ? s.c - s.a / 2 : s.a / 2, m2 = s.flip ? (s.c - s.a) / 2 : s.a + (s.c - s.a) / 2; tx.push([m1, s.d / 2, String(s.p1), 18], [m2, s.b + (s.d - s.b) / 2, String(s.p2), 18]); }
       var tiles = o.overlap ? [[ox, 0, s.a, s.d, 'a'], [0, s.b, s.c, s.d - s.b, 'b'], [ox, s.b, s.a, s.d - s.b, 'r']] : null;
       var cells = null; if (o.grid) { var x0 = s.flip ? s.c - s.a : 0; cells = g.cellsOf(s.pts).map(function (q) { return [q[0], q[1], o.split && (s.flip ? q[0] >= x0 : q[0] < s.a) ? 'a' : o.split ? 'b' : 'a']; }); }
-      return g.box(g.F({ w: s.c, h: s.d, u: uFor(s.c, s.d), poly: s.pts, mat: o.grid || o.overlap ? null : 'b', cells: cells, tiles: tiles, labels: labels, dash: o.split ? [[x, s.b, x, s.d]] : null, texts: tx, alt: 'A shape made of two rectangles' }) + (o.cap ? cap(o.cap) : ''));
+      return g.box(g.F({ w: s.c, h: s.d, u: u, poly: s.pts, mat: o.grid || o.overlap ? null : 'b', cells: cells, tiles: tiles, labels: labels, dash: o.split ? [[x, s.b, x, s.d]] : null, texts: tx, alt: 'A shape made of two rectangles' }) + (o.cap ? cap(o.cap) : ''));
     };
   }
   // a floor W × H with rugs { x, y, w, h } on it
@@ -524,7 +528,7 @@
   function lDetect(s) { return function (v) { if (v === s.dbl) return 'double-overlap'; if (v === s.bb) return 'missing-sides'; if (v === s.P) return 'area-perimeter'; if (v === s.lab) return 'adds-sides'; if (Math.abs(v - s.A) === 1) return 'slip'; return 'count-error'; }; }
   function lSteps(s) { return [X(s.a, s.d) + ' = ' + s.p1 + '.', X(s.c - s.a, s.d - s.b) + ' = ' + s.p2 + '.', s.p1 + ' + ' + s.p2 + ' = ' + sq(s.A) + '.']; }
   function lshMake(lv, R) {
-    var s = lGen(lv, R, lv >= 2 && R() < 0.5), q = base('lshape', lv === 4 ? 'lshape-gold' : 'lshape', lv, s.pts.join('|')), all = [0, 1, 2, 3, 4, 5];
+    var s = lGen(lv, R, R() < 0.5), q = base('lshape', lv === 4 ? 'lshape-gold' : 'lshape', lv, s.pts.join('|')), all = [0, 1, 2, 3, 4, 5];
     q.s = s; q.main = lv >= 3;
     if (lv < 3) q.text = 'The cut makes two rectangles. What is the area of the whole shape, in square metres?';
     else if (lv === 3) q.text = 'What is the area of this shape, in square metres? Split it into two rectangles.';
@@ -566,7 +570,7 @@
   function ovVal(s, f) { return f === 'double-overlap' ? s.dbl : f === 'missing-sides' ? s.bb : f === 'area-perimeter' ? s.P : s.lab; }
   function ovMake(lv, R) {
     var form = pick(OV_FORMS[lv], R), forms = form === 'neither' ? shuffle(['double-overlap', 'missing-sides', 'area-perimeter'], R).slice(0, 2) : [form];
-    var s = lGen(Math.min(lv, 3), R, lv >= 3 && R() < 0.4), nm = twoNames(R), says, tags;
+    var s = lGen(Math.min(lv, 3), R, R() < 0.5), nm = twoNames(R), says, tags;
     if (form === 'neither') { says = [ovVal(s, forms[0]), ovVal(s, forms[1])]; tags = forms.slice(); }
     else { var first = R() < 0.5; says = first ? [ovVal(s, form), s.A] : [s.A, ovVal(s, form)]; tags = first ? [form, null] : [null, form]; }
     var q = base('overlap', 'ov-' + form, lv, s.pts.join('|') + '-' + says.join('-')), all = [0, 1, 2, 3, 4, 5];
