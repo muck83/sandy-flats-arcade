@@ -119,7 +119,7 @@
 
   /* ---------- pictures (strings; built only when shown) ---------- */
   function phone() { return typeof window !== 'undefined' && window.innerWidth < 600; }
-  function px(base) { if (typeof window === 'undefined' || !window.innerWidth) return base; var p = phone() ? base * 0.78 : base; return Math.round(Math.min(p, window.innerHeight * 0.27)); }
+  function px(base) { if (typeof window === 'undefined' || !window.innerWidth) return base; var p = phone() ? base * 0.9 : base * 1.35; return Math.round(Math.min(p, window.innerHeight * (phone() ? 0.25 : 0.36))); }
   function shp(pts, o) { return window.G23Fig && G23Fig.shape ? G23Fig.shape(Object.assign({ pts: pts, px: 150, alt: 'A shape' }, o || {})) : ''; }
   function sol(kind, size) { return window.G23Fig && G23Fig.solid ? G23Fig.solid(kind, { px: size || 150 }) : ''; }
   function frame(inner) { return '<div style="background:var(--paper,#FFF9EC);border:2px solid var(--line,#E2DED3);border-radius:16px;padding:8px;width:100%;box-sizing:border-box;text-align:center">' + inner + '</div>'; }
@@ -132,7 +132,7 @@
   }
   function raKey() { return '<span style="display:inline-block;vertical-align:-3px;width:16px;height:16px;border-left:3px solid #1F7A52;border-bottom:3px solid #1F7A52;margin-right:4px"></span>'; }
   // a picture choice inside a button (aria text is the choice's short words)
-  function chPic(pts, o) { return '<span style="display:block;padding:2px">' + shp(pts, Object.assign({ px: phone() ? 78 : 104 }, o || {})) + '</span>'; }
+  function chPic(pts, o) { return '<span style="display:block;padding:2px">' + shp(pts, Object.assign({ px: phone() ? 92 : 124 }, o || {})) + '</span>'; }
 
   function node(html) { var d = document.createElement('div'); d.className = 'ges-fig'; d.style.cssText = 'display:grid;gap:6px;justify-items:center;width:100%'; d.innerHTML = html; return d; }
   function revealNode(plain, model, label, after) {
@@ -403,12 +403,12 @@
           { say: '3 straight sides and 3 corners. That is all a triangle needs.', ink: [tx(450, 160, '3 sides', 'lab'), tx(450, 198, '3 corners', 'lab')] },
           { say: 'Its sides do not need to be equal, and it can point any way. ' + nm + ' is not right.', ink: [tx(450, 250, '✗ "points down"', 'small red')].concat(answerInk('Yes, a triangle')) }] };
       }
-      var A = fit(SH.sq.pts, 150, 180, 150, 150), Bp = rot(SH.sq.pts, 45), B = fit(Bp, 430, 180, 190, 190);
+      var A = fit(SH.sq.pts, 130, 175, 150, 150), Bp = rot(SH.sq.pts, 45), B = fit(Bp, 340, 175, 190, 190);
       return { title: 'Is a turned square still a square?', steps: [
         { say: 'Here is a square. Now we turn it. Omar says it is a diamond now, not a square.', ink: title('Square or "diamond"?').concat([polyInk(A), polyInk(B)]) },
         { say: 'Check the sides of the turned one. All 4 are the same length.', ink: tickInk(B, Bp) },
         { say: 'Check the corners. All 4 are still right angles.', ink: raInk(B) },
-        { say: 'Turning did not change any side or corner. "Diamond" is not a maths name. It is still a square.', ink: [tx(430, 300, '✗ "diamond"', 'small red')].concat(answerInk('Still a square', 330)) }] };
+        { say: 'Turning did not change any side or corner. "Diamond" is not a maths name. It is still a square.', ink: [tx(455, 180, '✗ "diamond"', 'small red', 'start')].concat(answerInk('Still a square', 330)) }] };
     },
     audit: function (q) {
       if (q.form === 'not') {
@@ -470,9 +470,9 @@
       var Fs = ids.map(function (id, i) { var p = rot(SH[id].pts, [30, 135, 300][i]); return { F: fit(p, cxs[i], 175, 140, 130), p: p, I: info(p) }; });
       return { title: 'Find the shape from clues', steps: [
         { say: 'Which shape has ' + C.c + '? Check one clue at a time.', ink: title(cap(C.c) + '?').concat(Fs.map(function (f) { return polyInk(f.F); })) },
-        { say: 'First count the sides: ' + Fs.map(function (f) { return f.I.n; }).join(', ') + '.', ink: Fs.map(function (f, i) { return tx(cxs[i], 268, f.I.n + ' sides', 'small'); }) },
+        { say: 'First count the sides: ' + Fs.map(function (f) { return f.I.n; }).join(', ') + '.', ink: Fs.map(function (f, i) { return tx(cxs[i], 256, f.I.n + ' sides', 'small'); }) },
         { say: 'Now look for right angles and equal sides.', ink: [].concat.apply([], Fs.map(function (f) { return raInk(f.F).concat(/equal/.test(C.c) ? tickInk(f.F, f.p) : []); })) },
-        { say: 'Only the last shape has ' + C.c + '. The others miss a clue.', ink: [tx(cxs[0], 296, '✗', 'lab red'), tx(cxs[1], 296, '✗', 'lab red'), tx(cxs[2], 296, '✓', 'lab good')].concat(answerInk('The last shape', 334)) }] };
+        { say: 'Only the last shape has ' + C.c + '. The others miss a clue.', ink: [tx(cxs[0], 286, '✗', 'lab red'), tx(cxs[1], 286, '✗', 'lab red'), tx(cxs[2], 286, '✓', 'lab good')].concat(answerInk('The last shape', 334)) }] };
     },
     audit: function (q) {
       var C = CLUES.filter(function (c) { return c.c === q.clue; })[0], I = q.ids.map(function (id, i) { return info(rot(SH[id].pts, q.degs[i])); });
@@ -540,9 +540,9 @@
         var FA = fit(A, 105, 175, 130, 130), FB = fit(B, 300, 175, 150, 130), FC = fit(C, 495, 175, 160, 130), mk = function (F, p) { return RECT ? raInk(F) : tickInk(F, p); };
         return { title: RECT ? 'Is it a rectangle?' : 'Is it a rhombus?', steps: [
           { say: 'Which of these are ' + rule + 's? ' + (RECT ? 'A rectangle has 4 right angles.' : 'A rhombus has 4 equal sides.'), ink: title(RECT ? 'Rectangle: 4 right angles' : 'Rhombus: 4 equal sides').concat([polyInk(FA), polyInk(FB), polyInk(FC)]) },
-          { say: 'Ali says the square is not a ' + rule + '. Check it: ' + (RECT ? '4 right angles.' : '4 equal sides.') + ' So it is a ' + rule + ' too.', ink: mk(FA, A).concat([tx(105, 280, '✓ ' + rule, 'small good'), tx(105, 312, '✗ Ali', 'small red')]) },
-          { say: RECT ? 'The slanted shape has no right angles. Not a rectangle.' : 'The kite has two pairs of equal sides, not 4 equal sides. Not a rhombus.', ink: mk(FB, B).concat([tx(300, 280, '✗ not one', 'small red')]) },
-          { say: RECT ? 'The turned shape still has 4 right angles. Turning does not change it.' : 'The flat one has 4 equal sides. It does not need to stand on a corner.', ink: mk(FC, C).concat([tx(495, 280, '✓ ' + rule, 'small good')]) },
+          { say: 'Ali says the square is not a ' + rule + '. Check it: ' + (RECT ? '4 right angles.' : '4 equal sides.') + ' So it is a ' + rule + ' too.', ink: mk(FA, A).concat([tx(105, 272, '✓ ' + rule, 'small good')]) },
+          { say: RECT ? 'The slanted shape has no right angles. Not a rectangle.' : 'The kite has two pairs of equal sides, not 4 equal sides. Not a rhombus.', ink: mk(FB, B).concat([tx(300, 272, '✗ not one', 'small red')]) },
+          { say: RECT ? 'The turned shape still has 4 right angles. Turning does not change it.' : 'The flat one has 4 equal sides. It does not need to stand on a corner.', ink: mk(FC, C).concat([tx(495, 272, '✓ ' + rule, 'small good')]) },
           { say: 'So the square and the last shape are both ' + rule + 's.', ink: answerInk('Square and the last one', 334) }] };
       },
       audit: function (q) {

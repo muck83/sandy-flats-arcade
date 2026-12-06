@@ -42,10 +42,12 @@
   function narrow() { return typeof window !== 'undefined' && window.innerWidth < 520; }
   function G() { return typeof window !== 'undefined' && window.G23Geo; }
   function S(x) { return typeof x === 'function' ? x() : x || ''; }
-  function uFor(W, H) { var nw = narrow(), bw = nw ? 230 : 300, bh = nw ? 118 : 150; return Math.max(12, Math.min(34, Math.floor(bw / W), Math.floor(bh / H))); }
+  var SMALL = false; // explain pictures (after a miss) are drawn smaller, so the worked steps and the picture fit a phone
+  function uFor(W, H) { var nw = narrow(), bw = nw ? 230 : 300, bh = nw ? (SMALL ? 80 : 118) : (SMALL ? 130 : 150); return Math.max(12, Math.min(34, Math.floor(bw / W), Math.floor(bh / H))); }
   function cap(t) { return '<p style="margin:6px 0 0;font-weight:800;font-size:' + (narrow() ? 16 : 18) + 'px;color:var(--nav)">' + t + '</p>'; }
   function wrap(h) { var d = document.createElement('div'); d.className = 'gam-fig'; d.style.cssText = 'width:100%;max-width:520px;margin:0 auto;text-align:center'; d.innerHTML = h; return d; }
   function html(h) { return { node: function () { return wrap(S(h)); } }; }
+  function small(h) { return { node: function () { SMALL = true; try { return wrap(S(h)); } finally { SMALL = false; } } }; }
   // the model on request: tapping swaps the plain picture for the one with unit squares (same size, so nothing scrolls)
   function reveal(main, model, label) {
     return { node: function () {
@@ -57,7 +59,7 @@
   }
   function setFig(q, main, model, label, after) {
     q.fig = q.model === 'shown' ? html(model) : q.model === 'reveal' ? reveal(main, model, label) : q.main ? html(main) : null;
-    q.explain.fig = html(after || model);
+    q.explain.fig = small(after || model);
   }
   // a rectangle w × h: grid = unit squares, row = only the first row (rows of w), qh = '?' on the side
   function rectH(w, h, o) {
@@ -87,8 +89,8 @@
     var A = a * d + (c - a) * (d - b);
     return { pts: pts, a: a, b: b, c: c, d: d, flip: !!flip, A: A, P: 2 * (c + d), bb: c * d, dbl: a * d + c * (d - b), lab: a + d + c + (d - b), p1: a * d, p2: (c - a) * (d - b), sides: [a, b, c - a, d - b, c, d] };
   }
-  function lOk(s) { var v = [s.A, s.P, s.bb, s.dbl, s.lab]; return s.a < s.c && s.b < s.d && s.c - s.a !== s.a && s.b !== s.d - s.b && distinct(v) && v.slice(1).every(function (x) { return Math.abs(x - s.A) > 1; }); }
-  var LR = { 1: [4, 6, 3, 5], 2: [5, 7, 4, 6], 3: [5, 9, 4, 7], 4: [6, 9, 5, 7] };
+  function lOk(s) { var v = [s.A, s.P, s.bb, s.dbl, s.lab]; return s.a >= 2 && s.c - s.a >= 2 && s.b >= 2 && s.d - s.b >= 2 && s.c - s.a !== s.a && s.b !== s.d - s.b && distinct(v) && v.slice(1).every(function (x) { return Math.abs(x - s.A) > 1; }); }
+  var LR = { 1: [4, 7, 4, 6], 2: [5, 7, 4, 6], 3: [5, 9, 4, 7], 4: [6, 9, 5, 7] };
   function lGen(lv, R, flip) {
     var r = LR[lv];
     for (var g = 0; g < 400; g++) { var c = ri(r[0], r[1], R), d = ri(r[2], r[3], R), a = ri(1, c - 1, R), b = ri(1, d - 1, R), s = L(a, b, c, d, flip); if (lOk(s)) return s; }
@@ -235,7 +237,7 @@
   var CM_THINGS = ['photo frame', 'notebook cover', 'sticker sheet', 'tile', 'card'];
   function areaMake(lv, R) {
     var gold = lv === 4, square = gold && R() < 0.35, d = dims(lv, R), a = d[0], b = square ? d[0] : d[1], unit = gold && R() < 0.5 ? 'cm' : 'm';
-    if (square) { a = ri(4, 9, R); b = a; }
+    if (square) { a = ri(5, 9, R); b = a; }
     var thing = unit === 'cm' ? pick(CM_THINGS, R) : pick(THINGS, R), q = base('area', gold ? (square ? 'area-square' : 'area-gold') : 'area', lv, a + 'x' + b + unit), ab = a * b, U = ' ' + unit;
     q.a = a; q.b = b; q.unit = unit; q.key += '-' + thing;
     if (square) q.text = 'A square ' + thing + ' has sides of ' + a + U + '. What is its area in square ' + (unit === 'cm' ? 'centimetres' : 'metres') + '?';
@@ -299,28 +301,28 @@
       q.tip = function (t) { return tips[t] || ''; };
       q.explain = { steps: ['Carpet covers the floor, so compare the areas.', 'Room A: ' + X(A1, B1) + ' = ' + A1 * B1 + '. Room B: ' + X(A2, B2) + ' = ' + A2 * B2 + '.', names[big] + ' needs more carpet.'] };
       q.fig = null;
-      q.explain.fig = html(function () { var gg = G(); if (!gg) return ''; var u = narrow() ? 14 : 18; return gg.row([[gg.F({ w: A1, h: B1, u: u, poly: rp(0, 0, A1, B1), cells: gg.cellsOf(rp(0, 0, A1, B1)), labels: [A1 + ' m', B1 + ' m', '', ''] }), 'A: ' + sq(A1 * B1)], [gg.F({ w: A2, h: B2, u: u, poly: rp(0, 0, A2, B2), cells: gg.cellsOf(rp(0, 0, A2, B2)), labels: [A2 + ' m', B2 + ' m', '', ''] }), 'B: ' + sq(A2 * B2)]]); });
+      q.explain.fig = small(function () { var gg = G(); if (!gg) return ''; var u = narrow() ? 10 : 18, pd = narrow() ? 26 : 40; return gg.row([[gg.F({ w: A1, h: B1, u: u, pad: pd, poly: rp(0, 0, A1, B1), cells: gg.cellsOf(rp(0, 0, A1, B1)), labels: [A1 + ' m', B1 + ' m', '', ''] }), 'A: ' + sq(A1 * B1)], [gg.F({ w: A2, h: B2, u: u, pad: pd, poly: rp(0, 0, A2, B2), cells: gg.cellsOf(rp(0, 0, A2, B2)), labels: [A2 + ' m', B2 + ' m', '', ''] }), 'B: ' + sq(A2 * B2)]]); });
       return q;
     }
     var d = dims(lv, R), a = d[0], b = d[1], thing = pick(['garden', 'majlis rug', 'classroom floor', 'courtyard', 'stage'], R);
     q = base('cover', 'cover-value', lv, a + 'x' + b); q.a = a; q.b = b; q.key += '-' + thing;
     q.text = lv < 3 ? 'What is the area of this ' + thing + '?' : 'A ' + thing + ' is ' + a + ' m by ' + b + ' m. What is its area?'; q.say = sp(q.text);
     choiceQ(q, [{ t: sq(a * b), ok: true }, { t: sq(2 * (a + b)), tag: 'area-perimeter' }, { t: sq(a + b), tag: 'adds-sides' }], R);
-    tips = { 'area-perimeter': 2 * (a + b) + ' is the way around the edge, the perimeter. Area counts the squares inside: ' + X(a, b) + '.',
+    tips = { 'area-perimeter': 2 * (a + b) + ' is the way around: the perimeter. Area counts the squares inside.',
       'adds-sides': a + ' + ' + b + ' adds two sides. Area is ' + b + ' rows of ' + a + ' squares: ' + X(a, b) + '.' };
     q.tip = function (t) { return tips[t] || ''; };
-    q.explain = { steps: ['Area covers the inside. It is not the edge.', b + ' rows of ' + a + ' squares: ' + X(a, b) + ' = ' + a * b + '.', 'The area is ' + sq(a * b) + '.'] };
+    q.explain = { steps: [b + ' rows of ' + a + ' squares inside: ' + X(a, b) + ' = ' + a * b + '.', 'The area is ' + sq(a * b) + '.'] };
     setFig(q, rectH(a, b), rectH(a, b, { grid: true }), 'Show the squares', rectH(a, b, { grid: true, cap: 'Inside: ' + X(a, b) + ' = ' + sq(a * b) }));
     return q;
   }
   function coverBoard(q, R) {
     if (q.kind === 'cover-compare') {
-      var u = 20, r = [[6, 2], [4, 4]];
+      var u = 20, r = [[7, 2], [4, 4]];
       if (R() < 0.5) r = [[7, 1], [3, 3]];
       var A = r[0], B = r[1], ax = 70, bx = 360, y0 = 90, steps = [];
       steps.push({ say: 'Room A is ' + A[0] + ' m by ' + A[1] + ' m. Room B is ' + B[0] + ' m by ' + B[1] + ' m. Which needs more carpet?', ink: [title('Which needs more carpet?'), rectInk(ax, y0, A[0] * u, A[1] * u), rectInk(bx, y0, B[0] * u, B[1] * u), T(ax + A[0] * u / 2, y0 - 12, 'A: ' + A[0] + ' m by ' + A[1] + ' m', 'small'), T(bx + B[0] * u / 2, y0 - 12, 'B: ' + B[0] + ' m by ' + B[1] + ' m', 'small')] });
       steps.push({ say: 'Room A has the longer edge: ' + 2 * (A[0] + A[1]) + ' m around. But carpet covers the floor, so we need the areas.', ink: wrong(170, 210, 'around: ' + 2 * (A[0] + A[1]) + ' m') });
-      steps.push({ say: 'Draw the squares. Room A: ' + X(A[0], A[1]) + ' = ' + A[0] * A[1] + '. Room B: ' + X(B[0], B[1]) + ' = ' + B[0] * B[1] + '.', ink: gridInk(ax, y0, A[0], A[1], u).concat(gridInk(bx, y0, B[0], B[1], u), [T(ax + A[0] * u / 2, 262, A[0] * B[1] === 0 ? '' : X(A[0], A[1]) + ' = ' + A[0] * A[1], 'small'), T(bx + B[0] * u / 2, 262, X(B[0], B[1]) + ' = ' + B[0] * B[1], 'small')]) });
+      steps.push({ say: 'Draw the squares. Room A: ' + X(A[0], A[1]) + ' = ' + A[0] * A[1] + '. Room B: ' + X(B[0], B[1]) + ' = ' + B[0] * B[1] + '.', ink: gridInk(ax, y0, A[0], A[1], u).concat(gridInk(bx, y0, B[0], B[1], u), [T(ax + A[0] * u / 2, 262, X(A[0], A[1]) + ' = ' + A[0] * A[1], 'small'), T(bx + B[0] * u / 2, 262, X(B[0], B[1]) + ' = ' + B[0] * B[1], 'small')]) });
       steps.push({ say: 'Room B covers more squares, so Room B needs more carpet.', ink: [fin('Room B needs more carpet', 320)] });
       return tidy({ title: 'Cover, not around', steps: steps });
     }
@@ -349,7 +351,7 @@
   }
 
   /* ================= MISSING: a side from the area, by dividing ================= */
-  var MR = { 1: [2, 5, 2, 5], 2: [2, 6, 2, 7], 3: [3, 9, 3, 9], 4: [4, 9, 3, 9] };
+  var MR = { 1: [2, 5, 2, 6], 2: [2, 6, 2, 7], 3: [3, 9, 3, 9], 4: [4, 9, 3, 9] };
   var MISS_CTX = ['The AISR art room floor', 'A garden in Riyadh', 'A carpet in a Seoul library', 'A stage in Madrid', 'A school garden in Nairobi', 'A courtyard'];
   function missMake(lv, R) {
     var square = lv === 4 && R() < 0.35, r = MR[lv], s, w;
@@ -359,8 +361,9 @@
     q.s = s; q.w = w; q.A = A;
     if (square) q.text = 'A square mat has an area of ' + A + ' square metres. How long is each side, in metres?';
     else if (lv === 4) { var ctx = pick(MISS_CTX, R); q.key += '-' + ctx; q.text = ctx + ' has an area of ' + A + ' square metres. It is ' + s + ' m long. How wide is it, in metres?'; }
-    else if (lv < 3) q.text = 'This carpet has an area of ' + A + ' square metres. One side is ' + s + ' m. How long is the other side?';
-    else q.text = 'A rug has an area of ' + A + ' square metres. One side is ' + s + ' m. How long is the other side, in metres?';
+    else { var th = pick(['carpet', 'rug', 'garden', 'mat', 'tablecloth'], R); q.key += '-' + th; }
+    if (lv < 3) q.text = 'This ' + th + ' has an area of ' + A + ' square metres. One side is ' + s + ' m. How long is the other side?';
+    else if (lv === 3) q.text = 'A ' + th + ' has an area of ' + A + ' square metres. One side is ' + s + ' m. How long is the other side, in metres?';
     q.say = sp(q.text);
     var tips = square ? { 'slip': 'So close! Which number times itself makes ' + A + '?', 'count-error': 'A square has equal sides. Find the number that times itself makes ' + A + ': ' + X(s, s) + ' = ' + A + '.' }
       : { 'missing-subtract': 'Area is rows of ' + s + ' squares, so divide, not subtract. ' + s + ' times what makes ' + A + '?',
@@ -408,8 +411,8 @@
     var q = base('split', 'split-' + form, lv, Rw + 'x' + C + '-' + p), thing = pick(['plot', 'courtyard', 'garden', 'carpet'], R), tips;
     q.R = Rw; q.C = C; q.p = p; q.k = k;
     if (form === 'know') q.text = 'You know ' + X(Rw, 5) + ' = ' + Rw * 5 + '. A ' + thing + ' is ' + Rw + ' m by ' + C + ' m. Cut it into ' + X(Rw, 5) + ' and ' + X(Rw, k) + '. What is its area in square metres?';
-    else if (lv < 3) q.text = form === 'whole' ? 'This ' + thing + ' is cut into two rectangles. What is the area of the whole ' + thing + ', in square metres?' : 'This ' + thing + ' is cut into two rectangles. What is the area of the part with the question mark?';
-    else q.text = 'A ' + Rw + ' m by ' + C + ' m ' + thing + ' is cut into a ' + Rw + ' m by ' + p + ' m part and a ' + Rw + ' m by ' + k + ' m part. ' + (form === 'whole' ? 'What is the area of the whole ' + thing + ', in square metres?' : 'What is the area of the ' + Rw + ' m by ' + k + ' m part?');
+    else if (lv < 3) q.text = form === 'whole' ? 'This ' + thing + ' is cut into two rectangles. What is the area of the whole ' + thing + ', in square metres?' : 'This ' + thing + ' is cut into two rectangles. What is the area of the part with the question mark, in square metres?';
+    else q.text = 'A ' + Rw + ' m by ' + C + ' m ' + thing + ' is cut into a ' + Rw + ' m by ' + p + ' m part and a ' + Rw + ' m by ' + k + ' m part. ' + (form === 'whole' ? 'What is the area of the whole ' + thing + ', in square metres?' : 'What is the area of the ' + Rw + ' m by ' + k + ' m part, in square metres?');
     q.key += '-' + thing; q.say = sp(q.text);
     if (form === 'part') {
       tips = { 'one-part': 'The ' + k + ' m part keeps all ' + Rw + ' rows. Its area is ' + X(Rw, k) + ', not just ' + k + '.',
@@ -456,7 +459,7 @@
 
   /* ================= L SIDES: the unlabelled side of an L shape ================= */
   function lsMake(lv, R) {
-    var gold = lv === 4, s = lGen(lv, R, gold && R() < 0.5), side = gold ? pick([4, 5], R) : pick([1, 2], R);
+    var gold = lv === 4, s = lGen(lv, R, R() < 0.5), side = gold ? pick([4, 5], R) : pick([1, 2], R);
     var show = side === 4 ? [0, 2, 3, 5] : side === 5 ? [0, 1, 3, 4] : [0, 3, 4, 5], ans = s.sides[side];
     var q = base('lsides', gold ? 'lsides-sum' : 'lsides', lv, s.pts.join('|') + '-' + side), tips;
     q.s = s; q.side = side; q.show = show; q.main = lv >= 3;
@@ -476,10 +479,10 @@
   }
   function lPath(x0, y0, u, s) { return { t: 'path', d: 'M ' + s.pts.map(function (p) { return (x0 + p[0] * u) + ' ' + (y0 + p[1] * u); }).join(' L ') + ' Z', cls: '' }; }
   function lLabels(x0, y0, u, s, which, cls) {
-    var pos = [[x0 + s.a * u / 2, y0 - 10], [x0 + s.a * u + 26, y0 + s.b * u / 2 + 8], [x0 + s.a * u + (s.c - s.a) * u / 2, y0 + s.b * u - 10], [x0 + s.c * u + 28, y0 + (s.b + s.d) / 2 * u + 8], [x0 + s.c * u / 2, y0 + s.d * u + 26], [x0 - 30, y0 + s.d * u / 2 + 8]];
+    var pos = [[x0 + s.a * u / 2, y0 - 10], [x0 + s.a * u + 26, y0 + s.b * u / 2 + 8], [x0 + s.c * u - 24, y0 + s.b * u - 10], [x0 + s.c * u + 28, y0 + (s.b + s.d) / 2 * u + 8], [x0 + s.c * u / 2, y0 + s.d * u + 26], [x0 - 30, y0 + s.d * u / 2 + 8]];
     return which.map(function (i) { return T(pos[i][0], pos[i][1], s.sides[i] + ' m', cls || 'small'); });
   }
-  function lBoardShape(q, R) { var s, g = 0; do { s = lGen(2, R, false); g++; } while (g < 50 && (s.c > 7 || s.d > 5 || (q.s && s.A === q.s.A))); if (s.c > 7 || s.d > 5) s = L(3, 2, 7, 5); return s; }
+  function lBoardShape(q, R) { var s, g = 0; do { s = lGen(2, R, false); g++; } while (g < 200 && (s.c > 7 || s.d > 5 || s.c - s.a < 3 || (q.s && s.A === q.s.A))); if (s.c > 7 || s.d > 5 || s.c - s.a < 3) s = L(3, 2, 7, 5); return s; }
   function lsBoard(q, R) {
     var s = lBoardShape(q, R), u = 28, x0 = 300 - s.c * u / 2, y0 = 72, side = q.side > 2 ? 4 : 2, steps = [];
     var show = side === 4 ? [0, 2, 3, 5] : [0, 3, 4, 5];
@@ -521,7 +524,7 @@
   function lDetect(s) { return function (v) { if (v === s.dbl) return 'double-overlap'; if (v === s.bb) return 'missing-sides'; if (v === s.P) return 'area-perimeter'; if (v === s.lab) return 'adds-sides'; if (Math.abs(v - s.A) === 1) return 'slip'; return 'count-error'; }; }
   function lSteps(s) { return [X(s.a, s.d) + ' = ' + s.p1 + '.', X(s.c - s.a, s.d - s.b) + ' = ' + s.p2 + '.', s.p1 + ' + ' + s.p2 + ' = ' + sq(s.A) + '.']; }
   function lshMake(lv, R) {
-    var s = lGen(lv, R, lv === 4 && R() < 0.5), q = base('lshape', lv === 4 ? 'lshape-gold' : 'lshape', lv, s.pts.join('|')), all = [0, 1, 2, 3, 4, 5];
+    var s = lGen(lv, R, lv >= 2 && R() < 0.5), q = base('lshape', lv === 4 ? 'lshape-gold' : 'lshape', lv, s.pts.join('|')), all = [0, 1, 2, 3, 4, 5];
     q.s = s; q.main = lv >= 3;
     if (lv < 3) q.text = 'The cut makes two rectangles. What is the area of the whole shape, in square metres?';
     else if (lv === 3) q.text = 'What is the area of this shape, in square metres? Split it into two rectangles.';
@@ -603,14 +606,14 @@
   }
 
   /* ================= BETWEEN: the floor left around a rug ================= */
-  var BR = { 1: [4, 6, 3, 5], 2: [5, 8, 4, 6], 3: [6, 9, 4, 7], 4: [8, 9, 5, 7] };
+  var BR = { 1: [5, 6, 3, 5], 2: [5, 8, 4, 6], 3: [6, 9, 4, 7], 4: [8, 9, 5, 7] };
   var BET_CTX = [['rug', 'floor', 'floor is not covered'], ['fountain', 'school courtyard', 'courtyard is left for tiles'], ['store', 'date-farm plot', 'land is left for palms'], ['sandpit', 'playground', 'playground is left for grass'], ['stage', 'hall', 'floor is left for chairs']];
   function betNums(lv, R, two) {
     var r = BR[lv];
     for (var g = 0; g < 500; g++) {
       var W = ri(r[0], r[1], R), H = ri(r[2], r[3], R), rugs = [];
-      if (!two) { var w = ri(1, Math.min(3, W - 2), R), h = ri(1, Math.min(3, H - 1), R); rugs.push({ x: ri(0, W - w - 1, R), y: ri(1, H - h, R), w: w, h: h }); }
-      else { var w1 = ri(1, 3, R), h1 = ri(1, 3, R), w2 = ri(1, 3, R), h2 = ri(1, 3, R); if (w1 + w2 + 3 > W || (w1 === w2 && h1 === h2)) continue; rugs.push({ x: 0, y: ri(1, H - h1, R), w: w1, h: h1 }, { x: ri(w1 + 2, W - w2 - 1, R), y: ri(1, H - h2, R), w: w2, h: h2 }); if (rugs[1].x < w1 + 2) continue; }
+      if (!two) { var w = ri(2, Math.min(3, W - 3), R), h = ri(1, Math.min(3, H - 1), R); rugs.push({ x: ri(1, W - w - 1, R), y: ri(1, H - h, R), w: w, h: h }); }
+      else { var w1 = ri(2, 3, R), h1 = ri(1, 3, R), w2 = ri(2, 3, R), h2 = ri(1, 3, R); if (w1 + w2 + 4 > W || (w1 === w2 && h1 === h2)) continue; rugs.push({ x: 1, y: ri(1, H - h1, R), w: w1, h: h1 }, { x: ri(w1 + 3, W - w2 - 1, R), y: ri(1, H - h2, R), w: w2, h: h2 }); if (rugs[1].x < w1 + 3) continue; }
       var cov = rugs.reduce(function (t, x) { return t + x.w * x.h; }, 0), ans = W * H - cov, sumR = rugs.reduce(function (t, x) { return t + x.w + x.h; }, 0);
       var wr = two ? [W * H, W * H - rugs[0].w * rugs[0].h, W * H - rugs[1].w * rugs[1].h, cov, 2 * (W + H), W + H] : [W * H, cov, 2 * (W + H) - 2 * sumR, 2 * (W + H), (W + H) - sumR, W + H];
       if (distinct(wr) && wr.indexOf(ans) < 0 && wr.every(function (v) { return Math.abs(v - ans) !== 1; })) return { W: W, H: H, rugs: rugs, ans: ans, cov: cov, sumR: sumR };
@@ -652,7 +655,7 @@
   function betAudit(q) {
     var n = count(rp(0, 0, q.W, q.H), q.rugs.map(function (r) { return rp(r.x, r.y, r.w, r.h); }));
     if (q.ans !== n) return 'answer ' + q.ans + ' but ' + n + ' squares';
-    if (q.rugs.some(function (r) { return r.x < 0 || r.y < 1 || r.x + r.w > q.W - 1 || r.y + r.h > q.H; })) return 'rug off the floor';
+    if (q.rugs.some(function (r) { return r.x < 1 || r.y < 1 || r.x + r.w > q.W - 1 || r.y + r.h > q.H; })) return 'rug off the floor';
     var r = BR[q.lv]; if (q.W < r[0] || q.W > r[1] || q.H < r[2] || q.H > r[3]) return 'floor out of range';
     if ((q.lv === 4) !== (q.kind === 'between-two')) return q.kind + ' at level ' + q.lv;
     if (q.detect(q.W * q.H) !== 'one-part') return 'whole floor not read as one-part';

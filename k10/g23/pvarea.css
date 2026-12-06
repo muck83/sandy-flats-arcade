@@ -1,0 +1,46 @@
+/* Area model / partial-products builder (g23/pvarea.js). Uses the tokens in g23.css. A lesson screen with the cutters,
+   the rectangle, the strip and the buttons fits 1366x768 beside the question and stacks on a 390x844 phone. */
+.pva{width:100%;max-width:600px;margin:0 auto;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--line,#E2DED3);border-radius:14px;color:var(--ink,#1F2A37);-webkit-user-select:none;user-select:none}
+.pva *{box-sizing:border-box}
+.pva [hidden]{display:none!important}
+.pva-cutters{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center}
+.pva-cut{display:inline-flex;align-items:center;gap:2px;background:#F3F0E6;border-radius:12px;padding:2px 6px}
+.pva-cutlab{font-size:13px;font-weight:800;color:var(--muted,#56606E);margin-right:4px}
+.pva-cut-a .pva-dig{color:#1D4E80}.pva-cut-b .pva-dig{color:#7A3FB0}
+.pva-dig{font-size:26px;font-weight:900;min-width:16px;text-align:center;line-height:44px}
+.pva-scis{width:44px;height:44px;border-radius:10px;border:2px dashed #B9B2A0;background:#fff;font:inherit;font-size:18px;color:#7A8491;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pva-scis:hover:not(:disabled){border-color:var(--nav,#254761);color:var(--nav,#254761)}
+.pva-scis.on{border:2px solid #C0392B;background:#FCEDEA;color:#C0392B}
+.pva-scis.on span{display:inline-block;width:4px;height:30px;background:#C0392B;border-radius:2px;font-size:0}
+.pva-scis:focus-visible{outline:3px solid #E08A1E;outline-offset:2px}
+.pva-scis:disabled{cursor:default;opacity:.6}
+.pva-main{display:flex;gap:10px;align-items:center;justify-content:center}
+.pva-rect{flex:1 1 auto;min-width:0;display:flex;justify-content:center;touch-action:none}
+.pva-svg{display:block;width:100%;max-width:520px;height:auto;max-height:270px}
+.pva-rec{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:19px;font-weight:900;color:#1F2A37;flex:0 0 auto}
+.pva-rec td{padding:0 4px;line-height:1.25}
+.pva-rn{text-align:right}
+.pva-rw{font-size:13px;font-weight:700;color:#6B7684;text-align:left;white-space:nowrap}
+.pva-rop{text-align:right;color:#5A6573}
+.pva-rl td,.pva-rt td{border-bottom:0}
+.pva-rl .pva-rn,.pva-rl .pva-rop{border-bottom:3px solid #22313F}
+.pva-rt .pva-rn{border-top:3px solid #22313F;color:#2E7D4F}
+.pva-strip{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 10px;border-radius:10px;background:#EEF3F8;color:var(--nav,#254761);text-align:center;font-weight:900}
+.pva-l1{font-size:16px;font-weight:800;color:#3D5873}
+.pva-l2{font-size:21px}
+.pva-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pva-btn{min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line,#E2DED3);background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--muted,#56606E);cursor:pointer}
+.pva-btn:hover:not(:disabled){border-color:var(--nav,#254761)}
+.pva.pva-still{display:inline-flex;max-width:600px;padding:6px;gap:4px;vertical-align:middle}
+.pva-still .pva-svg{max-height:230px}
+@media (max-width:520px){
+  .pva{padding:5px;gap:4px}
+  .pva-dig{font-size:22px;min-width:13px}
+  .pva-strip{padding:3px 6px}.pva-l1{font-size:14px}.pva-l2{font-size:17px}
+  .pva-svg{max-height:200px}
+  .pva-hasrec .pva-main{flex-direction:column;gap:4px}
+  .pva-rec{font-size:16px}
+  .pva-btn{font-size:14px;padding:0 9px}
+}
+/* in a practice explanation on a phone the worked picture stays small, so the steps and "Got it" fit without scrolling */
+@media (max-width:520px){.pr-left .pva.pva-still .pva-svg{max-height:120px}.pr-left .pva.pva-still .pva-rec{font-size:14px}.pr-left .pva-still .pva-l2{font-size:15px}}

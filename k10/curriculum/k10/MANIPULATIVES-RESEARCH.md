@@ -86,6 +86,63 @@ Show the strip or number line above the symbols, with arrows showing that "each 
 
 ---
 
+## Grade 4: Multi-digit multiplication (4.NBT.5)
+
+Scope: up to a four-digit number times a one-digit number, and a two-digit number times a two-digit number, using strategies based on place value and the properties of operations, illustrated with equations, rectangular arrays and area models (CCSS 4.NBT.5). The standard algorithm is a Grade 5 fluency goal (5.NBT.5); in Grade 4 it appears only as a written record of the partial products.
+
+**1. Key ideas**
+- Multiplying a multi-digit number means multiplying **every** place-value part of one factor by **every** part of the other, then adding the partial products (the distributive property): 23 × 14 = (20 + 3) × (10 + 4) = 200 + 30 + 80 + 12.
+- Each partial product keeps its place value: 3 × 40 is 3 groups of 4 tens = 12 tens = 120; 20 × 30 is 6 hundreds = 600; 2,000 × 4 = 8 thousands.
+- A rectangle whose sides are the factors has the product as its area. Cutting the sides at place-value boundaries cuts the rectangle into one cell per partial product, so the picture shows how many partial products there are and why none can be skipped.
+- The written method (vertical record) lists the same partial products. The compact form only combines them: a trade ("carry") is a group of ten in one place written as one in the next place.
+- Estimation (rounding each factor to a friendly number) predicts the size of the product and catches place-value slips: 38 × 12 is about 40 × 10 = 400, so 4,560 cannot be right.
+
+**2. Representations and order**
+1. **Equal groups and arrays** (concrete, from Grade 3): 4 × 23 as 4 rows of 23 counters or tiles. Arrays make the row-by-column structure visible and support reasoning about the distributive property (Barmby et al., 2009). They break down quickly: 23 × 14 already needs 322 tiles, so they are a starting point, not a working tool.
+2. **Place-value disks or base-ten blocks** (concrete): 4 × 236 as 4 groups of 2 hundreds, 3 tens and 6 ones, then trading 10 ones for a ten and 10 tens for a hundred. This is where the trade in the written method comes from (Progressions K-5 NBT).
+3. **Area model with partial products** (the core): an open rectangle (no tiles) with its sides split into place-value parts; each cell is labelled with its own product. Drawn to scale where the numbers allow, so the 20 × 10 cell is visibly the biggest and the 3 × 4 cell the smallest; for four-digit × one-digit numbers it is drawn "not to scale" and says so. Students who work with array-based area models learn multi-digit multiplication with better understanding than with the algorithm alone (Young-Loveridge & Mills, 2009; Izsák, 2004; Lampert, 1986).
+4. **Written record of partial products** (symbols): the vertical layout with one line per cell, each line labelled with the cell it comes from (6 × 4 = 24, 30 × 4 = 120, 200 × 4 = 800). Then, briefly, the compact form with trades, always read back as partial products (Fuson & Beckmann, 2012). Fluency with the compact algorithm is Grade 5 work.
+
+**Interactions that matter:** splitting a factor only at place-value boundaries (tap or drag a cut; the cut snaps, so 23 can become 20 + 3 but never 21 + 2); every split redraws the rectangle and rewrites the equation strip (23 × 14 = 200 + 30 + 80 + 12); each cell shows its own fact (20 × 4) and product (80); a total that can be hidden, so the student computes it; splitting only one factor (23 × 10 + 23 × 4) as a second, coarser way to the same total; a vertical record linked to the cells. **Avoid:** tiled arrays for two-digit × two-digit products (counting hundreds of squares hides the structure); an algorithm taught as digit rules before the partial products are understood; area models drawn so far off scale that a 3 × 4 cell looks bigger than a 20 × 10 cell without a "not to scale" note.
+
+**3. Misconception tags**
+- `missing-cross`: in two-digit × two-digit, multiplies only tens by tens and ones by ones and forgets the cross products: 23 × 14 = 200 + 12 = 212 (the most common error; it comes from over-generalising addition, where tens go with tens) (Izsák, 2004; Ashlock, 2010).
+- `place-value`: drops the place value of a part: 3 × 40 = 12, so 4 × 236 = 8 + 12 + 24 = 44; or leaves out the zero in the second line of the written method (23 × 14 → 92 + 23 = 115).
+- `added-parts`: adds the parts instead of multiplying them: a cell 20 × 4 becomes 24, or 23 × 14 becomes 20 + 10 + 3 + 4.
+- `one-part`: multiplies only one part of a factor (4 × 236 = 800 + 30 + 6, or 23 × 14 = 23 × 10 = 230). Shared with Grade 3 (md-area-model).
+- `digits`: writes digit products side by side: 4 × 23 → 8 and 12 → 812. Shared with Grade 3.
+- `trade-error`: mishandles a trade in the compact written method: forgets it (4 × 236 = 824), or adds it before multiplying ((3 + 2) × 4).
+- `add-parts`: right partial products, wrong sum (200 + 30 + 80 + 12 = 312). Shared with Grade 3.
+- `no-estimate`: accepts an answer far from a quick estimate (38 × 12 = 4,560), or picks an estimate a power of ten off.
+
+**4. Practice sequence**
+1. Split factors into place-value parts and match them to the sides of an area model.
+2. Partial products with place value: 3 × 40, 20 × 30, 200 × 4, 2,000 × 3 (basic fact, then the zeros from the place).
+3. One-digit × two-, three- and four-digit numbers with an area model, then without.
+4. Two-digit × two-digit: all four partial products, then the total.
+5. Read and complete the written record of partial products; then trades in the compact form.
+6. Estimate to check: round, multiply, compare.
+7. Find the mistake: forgotten cross products, lost zeros, added parts, a missed trade.
+8. Word problems (equal groups, area, rates); mixed review.
+
+Levels in each skill: L1 area model shown with its cells labelled; L2 model on request; L3 symbols only; L4 a word context or justify (choose a reason, find the mistake); L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the rectangle first, cut at the place-value boundaries, and write each fact and product inside its cell; then write the vertical record beside it, drawing a line from each cell to its line of the record, so the symbols are visibly the same partial products. Finish with an estimate as the check ("about 20 × 10 = 200, and 322 is close"). Include an incorrect example to critique: "Sam says 23 × 14 = 212": draw the four cells and shade the two he forgot. Fade: first all cells are drawn and filled; then the cells are drawn and the student fills them; then the record alone with the area model as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Izsák, A. (2004). Teaching and learning two-digit multiplication: coordinating analyses of classroom practices and individual student learning. *Mathematical Thinking and Learning*, 6(1), 37-79.
+- Lampert, M. (1986). Knowing, doing, and teaching multiplication. *Cognition and Instruction*, 3(4), 305-342.
+- Barmby, P., Harries, T., Higgins, S. & Suggate, J. (2009). The array representation and primary children's understanding and reasoning in multiplication. *Educational Studies in Mathematics*, 70(3), 217-241.
+- Young-Loveridge, J. & Mills, J. (2009). Teaching multi-digit multiplication using array-based materials. *Proceedings of MERGA 32*.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Sowder, J. (1992). Estimation and number sense. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan.
+- IES/WWC (2021). *Assisting Students Struggling with Mathematics* (Recs 3 and 4). https://ies.ed.gov/ncee/wwc/PracticeGuide/26
+
+---
+
 ## Grade 5: Adding and subtracting fractions with unlike denominators (5.NF.1-2)
 
 **1. Key ideas**

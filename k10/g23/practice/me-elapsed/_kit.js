@@ -99,7 +99,7 @@
   function tlH(o) {
     var pts = [o.s, o.e].concat((o.hops || []).reduce(function (a, h) { return a.concat(h); }, [])).filter(function (x) { return x != null; });
     var lo = Math.floor(Math.min.apply(null, pts) / 60) * 60, hi = Math.ceil(Math.max.apply(null, pts) / 60) * 60; if (hi <= lo) hi = lo + 60;
-    var hops = o.hops || [], W = 560, pad = 34, y0 = hops.length ? 64 : 26, H = y0 + 50, X = function (t) { return pad + (t - lo) / (hi - lo) * (W - 2 * pad); };
+    var hops = o.hops || [], W = typeof window !== 'undefined' && window.innerWidth && window.innerWidth < 520 ? 400 : 560, pad = 34, y0 = hops.length ? 76 : 26, H = y0 + 50, X = function (t) { return pad + (t - lo) / (hi - lo) * (W - 2 * pad); };
     var minor = o.minor || (hi - lo <= 120 ? 5 : 15), out = '<svg class="el-tl" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A time line">';
     var tx = function (x, y, s, st) { return '<text x="' + x.toFixed(1) + '" y="' + y + '" style="font:900 17px \'Nunito Sans\',system-ui,sans-serif;text-anchor:middle;' + (st || 'fill:#56606E') + '">' + s + '</text>'; };
     out += '<line x1="' + (pad - 12) + '" y1="' + y0 + '" x2="' + (W - pad + 12) + '" y2="' + y0 + '" style="stroke:#1F2A37;stroke-width:3;stroke-linecap:round"/>';
@@ -107,10 +107,15 @@
     var flag = function (t, txt, col, right) { var x = X(t), w = txt.length * 9; var anchorEnd = !right && x - 6 - w >= 0, xx = anchorEnd ? x - 6 : Math.min(x + 6, W - w - 2); return '<line x1="' + x.toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + x.toFixed(1) + '" y2="' + (y0 + 34) + '" style="stroke:' + col + ';stroke-width:2.5;stroke-dasharray:3 3"/><text x="' + xx.toFixed(1) + '" y="' + (y0 + 46) + '" style="font:900 16px \'Nunito Sans\',system-ui,sans-serif;fill:' + col + ';text-anchor:' + (anchorEnd ? 'end' : 'start') + '">' + txt + '</text>'; };
     if (o.s != null) out += flag(o.s, 'Start ' + (o.startQ ? '?' : TT(o.s)), '#254761', false);
     if (o.e != null) out += flag(o.e, 'End ' + (o.endQ ? '?' : TT(o.e)), '#2E7D4F', true);
+    var lastR = -1e9, lastY = 0, lastL = 1e9;
     hops.forEach(function (h) {
       var x1 = X(h[0]), x2 = X(h[1]), mid = (x1 + x2) / 2, g = Math.min(46, 12 + Math.abs(x2 - x1) * 0.3), big = Math.abs(h[1] - h[0]) >= 60;
+      var lw = (o.labels === false ? 1 : hopLab(h).length) * 9 + 6, ly = y0 - g - 6, l0 = mid - lw / 2, r0 = mid + lw / 2;
+      if ((l0 < lastR && r0 > lastL) && Math.abs(ly - lastY) < 18) ly = Math.min(ly, lastY) - 18;
+      if (ly < 14) ly = 14;
+      lastL = l0; lastR = r0; lastY = ly;
       out += '<path d="M' + x1.toFixed(1) + ' ' + y0 + ' Q' + mid.toFixed(1) + ' ' + (y0 - 2 * g).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0 + '" style="fill:none;stroke-width:3.5;stroke-linecap:round;stroke:' + (big ? '#B3261E' : '#D5A24D') + '"/>';
-      out += tx(mid, y0 - g - 6, o.labels === false ? '?' : hopLab(h), 'fill:#6B4608');
+      out += tx(mid, ly, o.labels === false ? '?' : hopLab(h), 'fill:#6B4608');
     });
     return out + '</svg>';
   }
@@ -502,10 +507,10 @@
   // find how long from s to e with jumps; wrong (optional): a mistake to critique at the end
   function longBoard(s, e, ttl, mistake) {
     var L = boardLine(s, e), hs = hopsFwd(s, e), steps = [
-      { say: 'How long from ' + TT(s) + ' to ' + TT(e) + '? Draw a time line and mark the start.', ink: [T(300, 44, TT(s) + ' to ' + TT(e) + ': how long?', 'lab')].concat(L.base, [L.dot(s), T(L.X(s), L.Y + 64, 'start', 'tick')]) }];
+      { say: 'How long from ' + TT(s) + ' to ' + TT(e) + '? Draw a time line and mark the start.', ink: [T(300, 44, TT(s) + ' to ' + TT(e) + ': how long?', 'lab')].concat(L.base, [L.dot(s)]) }];
     hs.forEach(function (h, i) { steps.push({ say: (i === 0 ? 'Jump to the next o\'clock: ' : h[1] - h[0] >= 60 && h[1] !== e ? 'Then whole hours: ' : 'Then the minutes: ') + hopLab(h).replace('+', 'plus ').replace('min', 'minutes') + ' to ' + TT(h[1]) + '.', ink: L.hop(h[0], h[1]).concat(h[1] === e ? [L.dot(e, true)] : []) }); });
     var tot = hs.map(function (h) { return short(h[1] - h[0]); }).join(' + ');
-    steps.push({ say: 'Add the jumps: ' + tot + ' makes ' + dur(e - s) + '.', ink: [final(dur(e - s), 300)] });
+    steps.push({ say: 'Add the jumps: ' + tot + ' makes ' + dur(e - s) + '.', ink: [final(dur(e - s), 312)] });
     if (mistake && steps.length < 6) { var b = base10(s, e); steps.push({ say: mistake + ' took away ' + TT(e) + ' minus ' + TT(s) + ' like ordinary numbers and got ' + hm(b.h, b.m) + '. That is wrong: an hour has 60 minutes, not 100.', ink: [T(300, 98, mistake + ': ' + hm(b.h, b.m) + ' ✗', 'small red')] }); }
     return { title: ttl, steps: steps };
   }
@@ -546,7 +551,7 @@
       var se = otherSE(q, jumpsSE, R), s = se[0], e = se[1], L = boardLine(s, Math.max(e, Math.ceil(e / 60) * 60)), hs = hopsFwd(s, e), nm = pick(NAMES, R), H = Math.floor((e - s) / 60);
       return { title: 'Land on the end time', steps: [
         { say: 'Start ' + TT(s) + ', end ' + TT(e) + '. Mark both on a time line.', ink: [T(300, 44, 'Start ' + TT(s) + ', end ' + TT(e), 'lab')].concat(L.base, [L.dot(s), L.dot(e, true), T(L.X(e), L.Y + 64, 'end', 'tick')]) },
-        { say: nm + ' jumps ' + short(60 * (H + 1)) + ' from the start. That lands on ' + TT(s + 60 * (H + 1)) + ', past the end. Undo it.', ink: L.hop(s, s + 60 * (H + 1), true).concat([T(300, 96, nm + ': past the end ✗', 'small red')]) },
+        { say: nm + ' jumps ' + short(60 * (H + 1)) + ' from the start. That lands on ' + TT(s + 60 * (H + 1)) + ', past the end. Undo it.', ink: [L.hop(s, s + 60 * (H + 1), true)[0], T(300, 96, nm + ': +' + short(60 * (H + 1)) + ', past the end ✗', 'small red')] },
         { say: 'Jump to the next o\'clock first: ' + hopLab(hs[0]).replace('+', 'plus ').replace('min', 'minutes') + '.', ink: L.hop(hs[0][0], hs[0][1]) },
         { say: 'Then ' + hs.slice(1).map(function (h) { return hopLab(h).replace('+', 'plus ').replace('min', 'minutes'); }).join(', then ') + '. We land exactly on ' + TT(e) + '.', ink: hs.slice(1).reduce(function (a, h) { return a.concat(L.hop(h[0], h[1])); }, []) },
         { say: 'The jumps are ' + planT(hs.map(function (h) { return h[1] - h[0]; })) + '.', ink: [final(planT(hs.map(function (h) { return h[1] - h[0]; })), 316)] }] };
@@ -597,8 +602,8 @@
       var best = real.indexOf(Math.max.apply(null, real)), wrong = num.indexOf(Math.max.apply(null, num)), y = [110, 170, 230];
       return { title: 'Which lasts longest?', steps: [
         { say: 'Which lasts the longest?', ink: [T(300, 50, 'Which lasts the longest?', 'lab')].concat(rows.map(function (r, i) { return T(170, y[i], r[0] + ': ' + TT(r[1]) + ' to ' + TT(r[2]), 'small'); })) },
-        { say: rows[wrong][0] + ' looks longest if we take away the numbers: ' + num[wrong] + '. But an hour is not 100 minutes.', ink: [T(470, y[wrong], num[wrong] + '? ✗', 'small red')] },
-        { say: 'Use jumps for each one: ' + rows.map(function (r, i) { return r[0] + ' ' + real[i] + ' minutes'; }).join(', ') + '.', ink: rows.map(function (r, i) { return T(470, y[i] + 26, real[i] + ' min', 'small good'); }) },
+        { say: rows[wrong][0] + ' looks longest if we take away the numbers: ' + num[wrong] + '. But an hour is not 100 minutes.', ink: [T(540, y[wrong], num[wrong] + '? ✗', 'small red')] },
+        { say: 'Use jumps for each one: ' + rows.map(function (r, i) { return r[0] + ' ' + real[i] + ' minutes'; }).join(', ') + '.', ink: rows.map(function (r, i) { return T(430, y[i], real[i] + ' min', 'small good'); }) },
         { say: rows[best][0] + ' lasts the longest.', ink: [final(rows[best][0], 310)] }] };
     },
     story: function (q, R) {

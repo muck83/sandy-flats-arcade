@@ -90,7 +90,7 @@
     return d;
   }
   function small() { return typeof window !== 'undefined' && window.innerWidth < 520; }
-  function html(fn, max) { return { node: function () { return box(fn(), max); } }; }
+  function html(fn, max) { return { node: function () { var b = box(fn(), max); if (small()) b.style.zoom = '0.9'; return b; } }; }
   // after a miss: a little smaller on a phone so the steps and the tip fit without scrolling
   function ex(fn, max) { return { node: function () { var b = box(fn(), max); if (small()) b.style.zoom = '0.8'; return b; } }; }
   // level 2: the plain picture stays until the button is tapped; then the model takes its place
@@ -128,7 +128,7 @@
       return d.firstChild || d;
     };
   }
-  var CARD = 'display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:4px 8px;border:2px solid #C9B98F;background:#FBF3E1;border-radius:9px;font-weight:900;font-size:17px';
+  var CARD = 'display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:2px 7px;border:2px solid #C9B98F;background:#FBF3E1;border-radius:9px;font-weight:900;font-size:16px';
   // data cards: in the order measured, or sorted with the same lengths grouped (the level 1 model)
   function cards(D, grouped) {
     return function () {
@@ -141,14 +141,14 @@
   function xPath(x, y, s) { return '<path d="M' + (x - s) + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s) + 'M' + (x + s) + ' ' + (y - s) + 'L' + (x - s) + ' ' + (y + s) + '" stroke="#254761" stroke-width="2.6" stroke-linecap="round"/>'; }
   // a small line plot for a picture choice: counts over each tick; numbers on whole ticks only
   function miniPlot(lo, hi, marks, cnt, mx) {
-    var tk = ticks(lo, hi, marks), W = 172, pad = 12, gap = (W - 2 * pad) / (tk.length - 1), xh = 12, base = 8 + mx * xh, H = base + 22;
-    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true" style="display:block;max-width:100%">';
+    var tk = ticks(lo, hi, marks), W = 240, pad = 12, gap = (W - 2 * pad) / (tk.length - 1), xh = 10, base = 7 + mx * xh, H = base + 21;
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true" style="display:block;max-width:100%;margin:0 auto">';
     out += '<line x1="4" y1="' + base + '" x2="' + (W - 4) + '" y2="' + base + '" stroke="#4A5563" stroke-width="2.5"/>';
     tk.forEach(function (v, i) {
       var x = pad + i * gap, w = isWhole(v), h = w ? 6 : r6(v % 1) === 0.5 ? 4.5 : 3;
       out += '<line x1="' + x.toFixed(1) + '" y1="' + (base - h) + '" x2="' + x.toFixed(1) + '" y2="' + (base + h) + '" stroke="#4A5563" stroke-width="' + (w ? 2.5 : 1.6) + '"/>';
       if (w) out += '<text x="' + x.toFixed(1) + '" y="' + (base + 19) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#1F2A37">' + v + '</text>';
-      for (var j = 0; j < (cnt[i] || 0); j++) out += xPath(+x.toFixed(1), base - 9 - j * xh, 4.2);
+      for (var j = 0; j < (cnt[i] || 0); j++) out += xPath(+x.toFixed(1), base - 8 - j * xh, 3.8);
     });
     return out + '</svg>';
   }
@@ -192,7 +192,7 @@
     return '<div style="background:#fff;border:2px solid #E2DED3;border-radius:12px;padding:4px 8px;box-sizing:border-box">' + (o.title ? '<div style="font-weight:900;font-size:16px;color:#254761">' + o.title + '</div>' : '') + out + '</div>';
   }
   function tableHTML(vals, cnts, unit) {
-    return '<table style="border-collapse:collapse;margin:0 auto;font-size:15px;background:#fff;color:#1F2A37"><tr><th style="padding:2px 6px;text-align:left">' + unit + '</th>' + vals.map(function (v) { return '<td style="padding:2px 6px;border:1px solid #C9B98F;font-weight:800">' + fr(v) + '</td>'; }).join('') +
+    return '<table style="border-collapse:collapse;margin:0 auto;font-size:14px;line-height:1.15;background:#fff;color:#1F2A37"><tr><th style="padding:2px 6px;text-align:left">' + unit + '</th>' + vals.map(function (v) { return '<td style="padding:2px 6px;border:1px solid #C9B98F;font-weight:800">' + fr(v) + '</td>'; }).join('') +
       '</tr><tr><th style="padding:2px 6px;text-align:left">How many</th>' + cnts.map(function (c) { return '<td style="padding:2px 6px;border:1px solid #C9B98F">' + c + '</td>'; }).join('') + '</tr></table>';
   }
 
@@ -273,7 +273,7 @@
         var tv = distinct(D.data).filter(function (v) { return count(D.data, v) === tallest(D.data); })[0], nb = r6(tv + (count(D.data, r6(tv + 1)) || tv + 1 >= D.hi ? -1 : 1));
         if (nb <= D.lo) nb = r6(tv + 1);
         var moved = D.data.slice(); moved.splice(moved.indexOf(tv), 1, nb);
-        var ones = distinct(D.data), mx = tallest(D.data) + 1;
+        var ones = distinct(D.data), mx = Math.max(tallest(D.data), tallest(moved));
         q.at = tv; q.nb = nb;
         choiceQ(q, [{ t: plotWords(D, D.data), h: miniPlot(D.lo, D.hi, 1, countsOf(D, D.data), mx), ok: true }, { t: plotWords(D, ones), h: miniPlot(D.lo, D.hi, 1, countsOf(D, ones), mx), tag: 'one-x-per-value' }, { t: plotWords(D, moved), h: miniPlot(D.lo, D.hi, 1, countsOf(D, moved), mx), tag: 'slip' }], R);
       } else {
@@ -432,13 +432,14 @@
   fam.halves = {
     make: function (lv, R) {
       var dk = lv <= 2 ? 'h' : pick(['q', 'h'], R), kind = lv === 1 ? 'pick' : pick(['pick', 'pick', 'over'], R);
-      var D = dataset(R, dk, { n: lv === 4 ? [7, 9] : [5, 7], cap: 3, test: function (D) {
+      var D = dataset(R, dk, { n: lv === 4 ? [6, 8] : [5, 7], cap: 3, test: function (D) {
         var fs = distinct(D.data).filter(function (v) { return !isWhole(v); });
-        return fs.every(function (v) { return r6(v - D.marks) > D.lo; }) && fs.some(function (v) { return count(D.data, v) >= 2; }) && distinct(D.data).length >= 3;
+        var sh = D.data.map(function (v) { return isWhole(v) ? v : r6(v - D.marks); });
+        return tallest(sh) <= 4 && fs.every(function (v) { return r6(v - D.marks) > D.lo; }) && fs.some(function (v) { return count(D.data, v) >= 2; }) && distinct(D.data).length >= 3;
       } });
       var q = { fam: 'halves', lv: lv, kind: kind, D: D }, c = D.c, u = D.unit, n = D.data.length, pre = lv === 4 ? c.set + ' ' : '';
       var shifted = D.data.map(function (v) { return isWhole(v) ? v : r6(v - D.marks); }), ones = distinct(D.data), mx = tallest(D.data.concat(shifted).length ? shifted : D.data);
-      mx = Math.max(tallest(D.data), tallest(shifted)) + 1;
+      mx = Math.max(tallest(D.data), tallest(shifted));
       var at = pick(distinct(D.data).filter(function (v) { return !isWhole(v) && count(D.data, v) >= 2; }), R); q.at = at;
       if (kind === 'pick') {
         q.text = pre + 'Which line plot shows these ' + n + ' ' + c.many + '?';
@@ -698,15 +699,15 @@
       var i = right.indexOf(Math.max.apply(null, right)), j = i === 0 ? 1 : i - 1; moved[i] -= 1; moved[j] += 1;
       function words(cn) { return vals.map(function (v, k) { return uu(v, u) + ': ' + cn[k]; }).join(', '); }
       function dataOf(cn) { var d = []; vals.forEach(function (v, k) { for (var t = 0; t < cn[k]; t++) d.push(v); }); return d; }
-      var mx = Math.max(tallest(D.data), Math.max.apply(null, moved)) + 1, sets = [[right, null], [ones, 'one-x-per-value'], [moved, 'slip']];
+      var mx = Math.max(tallest(D.data), Math.max.apply(null, moved)), sets = [[right, null], [ones, 'one-x-per-value'], [moved, 'slip']];
       if (kind === 'totable') {
         q.text = 'Which table shows the same data as the line plot?';
-        choiceQ(q, sets.map(function (s) { return { t: words(s[0]), h: tableHTML(vals, s[0], UNITW[u]), ok: !s[1], tag: s[1] }; }), R);
+        choiceQ(q, sets.map(function (s) { return { t: words(s[0]), h: tableHTML(vals, s[0], 'Length (' + u + ')'), ok: !s[1], tag: s[1] }; }), R);
         setFig(q, plot(D), plot(D, { nums: true }), 'Count the Xs for me');
       } else {
         q.text = 'Which line plot shows the data in the table?';
         choiceQ(q, sets.map(function (s) { var d = dataOf(s[0]); return { t: plotWords(D, d), h: miniPlot(D.lo, D.hi, D.marks, countsOf(D, d), mx), ok: !s[1], tag: s[1] }; }), R);
-        q.model = null; q.fig = html(function () { return '<div style="text-align:center;font-weight:900;color:#254761;margin-bottom:4px">' + c.t + '</div>' + tableHTML(vals, right, UNITW[u]); });
+        q.model = null; q.fig = html(function () { return '<div style="text-align:center;font-weight:900;color:#254761;margin-bottom:4px">' + c.t + '</div>' + tableHTML(vals, right, 'Length (' + u + ')'); });
       }
       q.key = 'tb' + lv + kind + dkey(D);
       q.say = sp(q.text);

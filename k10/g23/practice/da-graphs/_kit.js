@@ -139,7 +139,8 @@
   }
   var STYLE = '.dg-fig{width:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}' +
     '.dg-fig .g23gr.gr-still{padding:4px}.dg-fig .gr-in{gap:2px}.dg-fig .gr-plotwrap{padding:2px 6px}' +
-    '.dg-fig .gr-bar.gr-v .gr-area{height:190px}.dg-fig .gr-pic.gr-h .gr-track{min-height:40px}.dg-fig .gr-slots{height:38px}' +
+    '.dg-fig .gr-slot{max-width:38px}.dg-mini .gr-slot{max-width:30px}.dg-fig .gr-bar.gr-v .gr-area{height:190px}.dg-fig .gr-pic.gr-h .gr-track{min-height:40px}.dg-fig .gr-slots{height:38px}' +
+    '.dg-fig .gr-bar.gr-h .gr-track,.dg-fig .gr-labcol .gr-lab{height:38px;margin-bottom:2px}' +
     '.dg-model{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:#F4F8FC;border:2px dashed #9DB6CF;border-radius:12px;padding:4px 8px;font-weight:800;font-size:16px;color:#1D4E80}' +
     '.dg-model svg{display:block}.dg-chip{display:inline-block;background:#fff;border:2px solid #C9D7E6;border-radius:10px;padding:1px 8px;font-weight:900}' +
     '.dg-reveal{align-self:center}.dg-data{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.dg-data .dg-chip{font-size:20px;padding:4px 12px}' +
@@ -147,8 +148,12 @@
     '@media (max-width:520px){.dg-fig .gr-bar.gr-v .gr-area{height:132px}.dg-fig .gr-pic.gr-h .gr-track{min-height:30px}.dg-fig .gr-slots{height:28px}' +
     '.dg-fig .gr-title{font-size:15px}.dg-fig .gr-key{font-size:14px;padding:2px 6px;margin-top:2px}.dg-fig .gr-kp{width:20px;height:20px}.dg-fig .gr-lab{font-size:14px}' +
     '.dg-fig .gr-bar.gr-h .gr-track{min-height:26px}.dg-model{font-size:14px;padding:2px 6px}' +
-    '.dg-mini .gr-bar.gr-v .gr-area{height:96px}.dg-mini .gr-pic.gr-h .gr-track{min-height:24px}.dg-mini .gr-slots{height:22px}.dg-mini .gr-title{font-size:13px}.dg-mini .gr-labs .gr-lab{font-size:12px}}' +
-    '@media (min-width:521px) and (max-height:800px){.dg-fig .gr-bar.gr-v .gr-area{height:160px}.dg-fig .gr-pic.gr-h .gr-track{min-height:34px}.dg-fig .gr-slots{height:32px}.dg-mini .gr-bar.gr-v .gr-area{height:120px}}';
+    '.dg-fig .gr-bar.gr-h .gr-track,.dg-fig .gr-labcol .gr-lab{height:30px}.dg-mini .gr-bar.gr-h .gr-track,.dg-mini .gr-labcol .gr-lab{height:20px;margin-bottom:1px}.dg-mini .gr-bar.gr-h .gr-bplot{padding-bottom:18px}' +
+    '.dg-fig .gr-slot{max-width:28px}.dg-mini .gr-slot{max-width:20px}' +
+    '.dg-fig .dg-model svg{height:auto;max-height:84px;width:auto;max-width:100%}' +
+    '.dg-mini{gap:3px}.dg-mini .gr-bar.gr-v .gr-area{height:78px}.dg-mini .gr-pic.gr-h .gr-track{min-height:22px}.dg-mini .gr-slots{height:20px}.dg-mini .gr-head{display:none}.dg-mini .gr-labs .gr-lab{font-size:12px}' +
+    '.dg-mini .dg-model svg{max-height:56px}.dg-mini .dg-model{font-size:13px;gap:2px 6px;padding:1px 6px}.dg-mini .gr-key{font-size:13px;margin-top:0}}' +
+    '@media (min-width:521px) and (max-height:800px){.dg-fig .gr-bar.gr-v .gr-area{height:160px}.dg-fig .gr-pic.gr-h .gr-track{min-height:34px}.dg-fig .gr-slots{height:32px}.dg-fig .gr-slot{max-width:32px}.dg-mini .gr-bar.gr-v .gr-area{height:120px}}';
   function style() { if (typeof document === 'undefined' || document.getElementById('dg-style')) return; var s = document.createElement('style'); s.id = 'dg-style'; s.textContent = STYLE; document.head.appendChild(s); }
   function graphH(cfg) { return window.G23Fig && G23Fig.graph ? G23Fig.graph(cfg) : ''; }
   function box(h, mini) { style(); var d = document.createElement('div'); d.className = 'dg-fig' + (mini ? ' dg-mini' : ''); d.innerHTML = h; return d; }
@@ -199,9 +204,9 @@
   }
   // a small horizontal bar graph for picture choices: values on a scale counting by s
   function miniBars(cats, vals, s, top) {
-    var W = 236, L = 60, H = 14 + cats.length * 18, X = function (v) { return L + v / top * (W - L - 10); }, out = '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" width="' + W + '" height="' + (H + 16) + '" aria-hidden="true" style="display:block;margin:0 auto">';
+    var W = 236, L = 60, H = 10 + cats.length * 14, X = function (v) { return L + v / top * (W - L - 10); }, out = '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" width="' + W + '" height="' + (H + 16) + '" aria-hidden="true" style="display:block;margin:-6px -10px">';
     for (var v = 0; v <= top + 1e-9; v += s) out += '<line x1="' + X(v) + '" y1="4" x2="' + X(v) + '" y2="' + H + '" stroke="' + (v ? '#D5DCE4' : '#7F8A97') + '" stroke-width="' + (v ? 1.2 : 2.5) + '"/><text x="' + X(v) + '" y="' + (H + 14) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#56606E">' + v + '</text>';
-    cats.forEach(function (c, i) { var y = 8 + i * 18; out += '<text x="' + (L - 4) + '" y="' + (y + 11) + '" text-anchor="end" font-size="12" font-weight="800" fill="#1F2A37">' + c.slice(0, 8) + '</text><rect x="' + L + '" y="' + y + '" width="' + (X(vals[i]) - L) + '" height="13" fill="#6C9BC6" stroke="#3E6F9C" stroke-width="1.5"/>'; });
+    cats.forEach(function (c, i) { var y = 6 + i * 14; out += '<text x="' + (L - 4) + '" y="' + (y + 10) + '" text-anchor="end" font-size="12" font-weight="800" fill="#1F2A37">' + c.slice(0, 8) + '</text><rect x="' + L + '" y="' + y + '" width="' + (X(vals[i]) - L) + '" height="11" fill="#6C9BC6" stroke="#3E6F9C" stroke-width="1.5"/>'; });
     return out + '</svg>';
   }
 
@@ -298,7 +303,7 @@
     q.text = nm + ' read the graph for "' + what + '" and said ' + said.v + '. Is ' + nm + ' right?';
     var det = choiceQ(q, [{ t: 'Yes, it is ' + said.v, tag: said.tag }, { t: 'No, it is ' + v, ok: true }, { t: 'No, it is ' + other.v, tag: other.tag }], R, true);
     q.fig = { model: null, node: function () { return box(graphH(G.cfg)); } };
-    q.explain = { steps: readSteps(G, c).concat([nm + ' said ' + said.v + '. ' + (said.tag === 'ignore-key' ? 'That counts each ' + (G.type === 'picture' ? 'picture' : 'line') + ' as 1.' : said.tag === 'half-pic' ? 'That counts the half picture as a whole one.' : said.tag === 'between-lines' ? 'That reads the line below the top of the bar.' : 'That is not what the graph shows.')]), fig: exFig(function () { return graphH(G.cfg); }, function () { return modelFor(G, c, true); }) };
+    q.explain = { steps: readSteps(G, c), fig: exFig(function () { return graphH(G.cfg); }, function () { return modelFor(G, c, true); }) };
     var tips = readTips(G, c);
     return finish(q, det, tips);
   }
@@ -481,7 +486,7 @@
       q.text = q.text.replace(/^.*?(How many)/, '$1') ; q.text = nm + ' was asked: "' + q.text + '" ' + nm + ' said ' + wrong.v + '. Is ' + nm + ' right?';
       var det0 = choiceQ(q, [{ t: 'Yes, ' + wrong.v, tag: wrong.tag }, { t: 'No: ' + A + ' − ' + B + ' = ' + ans, ok: true }, { t: 'No: ' + A + ' + ' + B + ' = ' + (A + B), tag: 'add-for-more' }].filter(function (o, i, arr) { return arr.map(function (x) { return x.t; }).indexOf(o.t) === i && !(i === 2 && wrong.tag === 'add-for-more'); }).concat(wrong.tag === 'add-for-more' ? [{ t: 'No: it is ' + A, tag: 'one-total' }] : []), R, true);
       q.fig = { model: null, node: function () { return box(graphH(G.cfg)); } };
-      q.explain = { steps: steps.concat([nm + ' ' + wrong.why + '.']), fig: exf };
+      q.explain = { steps: steps, fig: exf };
       return finish(q, det0, tips);
     }
     q.kind = 'more'; q.ans = ans; q.places = ['t', 'o']; q.key = 'mo-' + G.cn + '-' + a + b + '-' + A + '-' + B + '-' + (fewer ? 'f' : 'm') + lv;
@@ -564,7 +569,7 @@
       q.text = 'Which bar graph shows the same data as the picture graph?' + (s !== k ? ' Its lines count by ' + s + '.' : '');
       opts = cand.map(function (o) { var t2 = top; if (o.small) t2 = Math.max(top, s * Math.ceil(Math.max.apply(null, o.v) / s)); return { t: 'Bars at ' + join(o.v.map(String)), ok: o.ok, tag: o.tag, v: o.v, h: function () { return miniBars(G.cats, o.v, s, t2); } }; });
       det = choiceQ(q, opts, R);
-      q.fig = figLv(lv, function () { return graphH(G.cfg); }, function () { return graphH(Object.assign({}, G.cfg, { title: 'With the numbers', readout: 'live' })); }, 'Show me the numbers');
+      q.fig = figLv(lv, function () { return graphH(G.cfg); }, function () { return modelH(G.cats.map(function (c) { return c + ' ' + chip(G.given[c]); }).join(' ')); }, 'Show me the numbers');
       if (lv === 1) q.fig = { model: 'shown', node: function () { return box(graphH(Object.assign({}, G.cfg, { readout: 'live' }))); } };
       q.explain = { steps: [keyLine(G), 'Read each row: ' + G.cats.map(function (c) { return c + ' ' + G.given[c]; }).join(', ') + '.', 'The bar graph needs bars that stop at ' + join(vals.map(String)) + '.'],
         fig: exFig(function () { return graphH(Object.assign({}, G.cfg, { readout: 'live' })); }) };
@@ -583,7 +588,7 @@
     if (v <= 9 && v !== p && cand2.every(function (o) { return o.p !== v; })) cand2.push({ p: v, tag: 'ignore-key' });
     else if (cand2.every(function (o) { return o.p !== p - 1; }) && p - 1 > 0) cand2.push({ p: p % 1 ? Math.floor(p) : p - 1, tag: p % 1 ? 'half-pic' : 'count-error' });
     q.kind = 'to-pic'; q.G = G; q.c = c; q.key = 'tw-p-' + G.cn + '-' + key + '-' + c + '-' + v + '-' + lv;
-    q.text = 'Show the ' + c + ' bar as a picture graph row. Each picture is ' + key + '. Which row is right?';
+    q.text = 'Each picture is ' + key + '. Which picture row shows the ' + c + ' bar?';
     opts = cand2.map(function (o) { return { t: cap(picW(o.p)), ok: o.ok, tag: o.tag, p: o.p, h: function () { return rowSvg(o.p, icon); } }; });
     det = choiceQ(q, opts, R);
     q.fig = figLv(lv, function () { return graphH(G.cfg); }, function () { return zoomModel(v, key, c); }, 'Zoom in on the bar');
@@ -642,7 +647,7 @@
     var mdl = function () { return modelH('<span>To reach ' + mxv + ':</span>' + set.opts.map(function (s) { return chip(lab(s) + ': ' + need(s)); }).join('')); };
     q.fig = figLv(lv, dataH, mdl, 'Show me how many ' + thing);
     if (lv >= 3) q.fig = null;
-    q.explain = { steps: ['The biggest number is ' + mxv + '.', set.opts.map(function (s) { return lab(s) + ' needs ' + need(s); }).join('; ') + '.', lab(best) + ' fits: not too many ' + thing + ', and not too few to read.'], fig: exFig(dataH, mdl) };
+    q.explain = { steps: ['The biggest number is ' + mxv + '.', set.opts.map(function (s) { return lab(s) + ' needs ' + need(s); }).join('; ') + '.', lab(best) + ' fits: not too many ' + thing + ', and not too few to read.'], fig: exFig(mdl) };
     return finish(q, det, {
       'scale-too-small': lab(set.opts[0]) + ' would need ' + need(set.opts[0]) + '. That is far too many to draw and read.',
       'scale-too-big': lab(set.opts[2]) + ' would need ' + need(set.opts[2]) + '. Every ' + (picture ? 'row would be a tiny bit of a picture' : 'bar would be tiny') + '.',
