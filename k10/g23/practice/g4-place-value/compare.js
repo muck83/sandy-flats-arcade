@@ -56,7 +56,7 @@
   function audit(q) {
     if (q.kind === 'compare' && q.ans !== K.symAns(q.a, q.b)) return 'cmp key';
     if (q.right && q.choices[q.ans] !== q.right) return 'choice key';
-    if (q.a === q.b) return 'equal pair';
+    if (q.a !== undefined && q.a === q.b) return 'equal pair';
     if (q.level === 1 && !q.fig) return 'chart missing';
     return '';
   }

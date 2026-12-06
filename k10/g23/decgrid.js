@@ -251,7 +251,7 @@
     var vals = (cfg.values || [cfg.value || 0]).map(toM), two = vals.length > 1, c = two ? 13 : 17, gw = 10 * c, gap = 24, s = '', W, H, i;
     var lab = cfg.label !== false, names = cfg.names || [], dps = cfg.dps || [];
     // each number: its wholes (small full squares) then its grid
-    var blocks = vals.map(function (m) { var o = Math.floor(m / 1000), f = m % 1000; return { m: m, o: o, f: f, w: (o ? Math.min(o, 3) * (c * 3 + 6) + (o > 3 ? 26 : 0) : 0) + gw }; });
+    var blocks = vals.map(function (m) { var o = Math.floor(m / 1000), f = m % 1000; if (!f && o) { o--; f = 1000; } return { m: m, o: o, f: f, w: (o ? Math.min(o, 3) * (c * 3 + 6) + (o > 3 ? 26 : 0) : 0) + gw }; });
     var zoomW = !two && cfg.zoom !== false && vals[0] % 10 ? 70 : 0;
     W = blocks.reduce(function (t, b) { return t + b.w; }, 0) + (two ? gap : 0) + zoomW + 16; W = Math.max(W, 300);
     var x = (W - (blocks.reduce(function (t, b) { return t + b.w; }, 0) + (two ? gap : 0) + zoomW)) / 2, y = names.length ? 24 : 8;

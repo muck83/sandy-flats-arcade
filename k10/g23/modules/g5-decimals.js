@@ -45,7 +45,7 @@
   function roundM(m, to) { var u = UNIT[to], lo = Math.floor(m / u) * u; if (lo === m) throw new Error('g5-decimals: ' + m + ' is already a ' + to); return m - lo >= u / 2 ? lo + u : lo; }
   // the spoken form: decimals in words ("0.45" -> "forty-five hundredths"), symbols and units in words
   function spoken(cap) {
-    return cap.replace(/(\d+)\.(\d+)/g, function (x, w, f) { return words(N(w + '.' + f).m, f.length); })
+    return cap.replace(/(\d+)\.(\d+)/g, function (x, w, f) { return /^0+$/.test(f) ? w999(+w) + ' point ' + f.replace(/0/g, 'zero ').trim() : words(N(w + '.' + f).m, f.length); })
       .replace(/ s\b/g, ' seconds').replace(/ mm\b/g, ' millimetres').replace(/ kg\b/g, ' kilograms').replace(/ km\b/g, ' kilometres').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres').replace(/ SAR\b/g, ' riyals')
       .replace(/ > /g, ' is greater than ').replace(/ < /g, ' is less than ').replace(/ = /g, ' equals ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' times ').replace(/ → /g, ' becomes ')
       .replace(/AISR/g, 'A I S R').replace(/laban/g, 'LAH-ban').replace(/\d+/g, function (n) { return +n < 1000 ? w999(+n) : n; }).replace(/ {2,}/g, ' ').trim();

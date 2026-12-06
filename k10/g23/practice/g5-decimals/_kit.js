@@ -43,7 +43,7 @@
   function dropZero(x) { var p = x.s.split('.'); if (!p[1] || !/0[1-9]/.test(p[1])) return null; return N(p[0] + '.' + p[1].replace(/0(?=[1-9])/, '')); }
   // what the browser voice reads: decimals in words, symbols in words
   function spk(t) {
-    return String(t).replace(/(\d+)\.(\d+)/g, function (x, w, f) { return f.length > 3 ? x : words(N(w + '.' + f).m, f.length); })
+    return String(t).replace(/(\d+)\.(\d+)/g, function (x, w, f) { return f.length > 3 ? x : /^0+$/.test(f) ? w999(+w) + ' point ' + f.replace(/0/g, 'zero ').trim() : words(N(w + '.' + f).m, f.length); })
       .replace(/ > /g, ' is greater than ').replace(/ < /g, ' is less than ').replace(/ = /g, ' equals ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' times ')
       .replace(/ s\b/g, ' seconds').replace(/ mm\b/g, ' millimetres').replace(/ kg\b/g, ' kilograms').replace(/ km\b/g, ' kilometres').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres').replace(/ SAR\b/g, ' riyals').replace(/AISR/g, 'A I S R');
   }
@@ -142,7 +142,7 @@
     steps.push({ say: spk(d.h + ' more ' + (d.h === 1 ? 'cell' : 'cells') + ': ' + d.h + ' hundredths' + (d.k ? ', and ' + d.k + ' thousandths in the zoom.' : '.')), ink: shadeInk(x.m, gx, gy, c, 'h').concat([T(400, 136, d.h + ' hundredths', 'dg-s dg-h', 'start')]).concat(d.k ? [T(400, 172, d.k + ' thousandths', 'dg-s dg-k', 'start')] : []) });
     steps.push({ say: spk('So the grid shows ' + x.s + ': ' + words(x.m, x.dp) + '.'), ink: [T(470, 230, x.s, 'big good')] });
     var lo = Math.floor(x.m / 100) * 100;
-    steps.push({ say: spk('On the line, ' + x.s + ' is between ' + fmt(lo, 1) + ' and ' + fmt(lo + 100, 1) + '.'), ink: lineInk(lo, lo + 100, 10, [{ m: x.m, txt: x.s }], 300, 296, 260) });
+    steps.push({ say: spk('On the line, ' + x.s + ' is between ' + (lo % 1000 ? fmt(lo, 1) : String(lo / 1000)) + ' and ' + ((lo + 100) % 1000 ? fmt(lo + 100, 1) : String((lo + 100) / 1000)) + '.'), ink: lineInk(lo, lo + 100, 10, [{ m: x.m, txt: x.s }], 300, 296, 260) });
     return steps;
   }
   // comparing two decimals: two grids, the same unit, the line; o.wrong: a critique of the wrong rule
@@ -217,7 +217,7 @@
     if (dz) wr.push({ x: dz, tag: 'place-shift' });
     if (x.dp < 3) wr.push({ x: K.D(Math.floor(x.m / 1000) * 1000 + Math.round((x.m % 1000) / 10), x.dp + 1), tag: 'place-shift' });
     if (x.dp === 2 && !dz) { var f = x.s.split('.')[1]; wr.push({ x: K.N(x.s.split('.')[0] + '.' + f[0] + '0' + f.slice(1)), tag: 'place-shift' }); }
-    wr.push({ x: K.N(x.s.replace('.', '')), tag: 'decimal-as-whole' });
+    wr.push({ x: K.N(String(+x.s.replace('.', ''))), tag: 'decimal-as-whole' });
     return wr;
   }
   function make(score, R, recent) {
