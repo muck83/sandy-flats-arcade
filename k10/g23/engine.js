@@ -364,7 +364,12 @@
     else { setMis(tag, 'unconfirmed', 'Follow-up answered correctly: ' + strip(c.sc.choices[i]) + ' (perhaps a slip)'); found = null; }
     insert(part, c.sc.at + 1, found ? [microFor(part, found, g), freshFor(part, g)] : [freshFor(part, g)], found);
   }
-  function strip(x) { return FR.plain(String(typeof x === 'string' ? x : x.t)).replace(/<[^>]+>/g, ''); }
+  // a choice as plain text for the evidence log: stacked markup (a {{frac}} token, .fr-frac <b>3</b><i>8</i>, a .fu-w whole
+  // number, .rx-n/.rx-d) is written 3/8 or 2 3/8, not run together as 38
+  function strip(x) {
+    return FR.plain(String(typeof x === 'string' ? x : x.t)).replace(/<\/b>\s*<i>/g, '/').replace(/<span class="fu-w">([^<]*)<\/span>/g, '$1 ')
+      .replace(/<\/span>\s*<span class="rx-d">/g, '/').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/ {2,}/g, ' ').trim();
+  }
   function fig(f) {
     if (!f) return null;
     if (f.nodeType) return f;

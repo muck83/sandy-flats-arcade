@@ -192,10 +192,13 @@
   function centre(Q) { return mid(Q); }
   // side numbers just outside each side (from..to, 0-based side index)
   function sideNums(F, from, to, cls) {
-    var Q = F.Q, n = Q.length, c = centre(Q), out = [];
-    for (var i = from; i < to; i++) {
-      var a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = sub(m, c), L = len(d) || 1;
-      out.push(tx(m[0] + d[0] / L * 20, m[1] + d[1] / L * 20 + 8, i + 1, cls || 'small'));
+    // on each side's outward normal (not the direction from the centre, which points into a concave shape's notch)
+    var Q = F.Q, n = Q.length, out = [], area = 0, i;
+    for (i = 0; i < n; i++) area += crs(Q[i], Q[(i + 1) % n]);
+    var sg = area > 0 ? 1 : -1;
+    for (i = from; i < to; i++) {
+      var a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], e = sub(b, a), L = len(e) || 1, nx = e[1] / L * sg, ny = -e[0] / L * sg, off = L < 50 ? 24 : 20;
+      out.push(tx(m[0] + nx * off, m[1] + ny * off + 8, i + 1, cls || 'small'));
     }
     return out;
   }

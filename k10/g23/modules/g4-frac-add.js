@@ -48,12 +48,21 @@
       .replace(/(\d+)\/(\d+) (km|kg|m|L)\b/g, function (m, n, d, u) { return n + ' ' + un(n, +d) + ' of a ' + { km: 'kilometre', kg: 'kilogram', m: 'metre', L: 'litre' }[u]; })
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return n + ' ' + un(n, +d); });
   }
+  // captions, hints and notes now show fractions stacked: {{frac}} tokens that g23/engine.js draws as a numerator over a
+  // bar over a denominator (2 3/4 is a mixed token). textify() above (words) stays for the teacher's text: claims,
+  // misconception labels and warm-ups (the warm-up page does not draw tokens).
+  function textTok(t) {
+    return String(t).replace(/(\d+|\?) (\d+|\?)\/(\d+)/g, function (m, w, n, d) { return '{{frac:' + w + '|' + n + '|' + d + '}}'; })
+      .replace(/(\d+|\?)\/(\d+|\?)/g, function (m, n, d) { return '{{frac:' + n + '|' + d + '}}'; });
+  }
+  // a note: tokens outside its [blank|options], words inside (a token's | would split the options)
+  function noteTok(t) { return String(t).split(/(\[[^\]]*\])/).map(function (p, i) { return i % 2 ? textify(p) : textTok(p); }).join(''); }
   // plain text with slash fractions -> stacked markup (for choices, which the engine writes as HTML)
   function stackify(t) {
     if (typeof t !== 'string') return t;
     return t.replace(/(\d+) (\d+)\/(\d+)/g, function (m, w, n, d) { return mx(M(+w, +n, +d)); }).replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fr(n, d); });
   }
-  function T(cap, sp) { var s = sp || spoken(cap), c = textify(cap); return s === c ? S(c) : S(c, s); }
+  function T(cap, sp) { var s = sp || spoken(cap), c = textTok(cap); return s === c ? S(c) : S(c, s); }
 
   /* ---------- numbers: a fraction or mixed number is { w, n, d } ---------- */
   function P(n, d) { return { w: 0, n: n, d: d }; }
@@ -389,7 +398,7 @@
 
   // notes are plain text (words); choices are HTML (stacked); warm-up text is plain text (words)
   function tidy(def) {
-    function scr(sc) { if (!sc) return; if (sc.note) sc.note = textify(sc.note); if (sc.choices) sc.choices = sc.choices.map(stackify); }
+    function scr(sc) { if (!sc) return; if (sc.note) sc.note = noteTok(sc.note); if (sc.choices) sc.choices = sc.choices.map(stackify); }
     def.parts.forEach(function (part) { (part.screens || []).forEach(scr); (part.bank || []).forEach(function (b) { (b.screens || [b]).forEach(scr); }); });
     Object.keys(def.probes).forEach(function (k) { scr(def.probes[k].screen); });
     Object.keys(def.claims).forEach(function (k) { def.claims[k] = textify(def.claims[k]); });

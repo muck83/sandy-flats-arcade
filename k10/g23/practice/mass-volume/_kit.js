@@ -452,6 +452,8 @@
   function L(x1, y1, x2, y2, cls) { var o = { t: 'line', x1: Math.round(x1 * 10) / 10, y1: Math.round(y1 * 10) / 10, x2: Math.round(x2 * 10) / 10, y2: Math.round(y2 * 10) / 10 }; if (cls) o.cls = cls; return o; }
   function title(s) { return T(300, 40, s, s.length <= 18 ? 'big' : 'lab'); }
   function final(s, y) { var bg = s.length <= 20; return T(300, bg && y > 320 ? 320 : y || 320, s, bg ? 'big good' : 'lab good'); }
+  // a ring round one pan and the name under it (a circle round the pan alone would cut through the name)
+  function panRing(x, y, name) { var w = Math.max(150, (String(name).length <= 12 ? 14 : 11) * String(name).length + 30); return { t: 'rect', x: Math.round(x - w / 2), y: y + 36, width: Math.round(w), height: 78, rx: 16, cls: 'ring' }; }
   function cross(x, y, w) { return [L(x - w, y - 12, x + w, y + 4, 'cross')]; }
   // a balance: tilt -1 left side down, 0 level, 1 right side down; labels under the pans
   function balInk(lt, rt, tilt) {
@@ -461,7 +463,7 @@
       ink.push(L(x, y, x - 55, y + 52), L(x, y, x + 55, y + 52), { t: 'path', d: 'M' + (x - 70) + ' ' + (y + 52) + ' L' + (x + 70) + ' ' + (y + 52) + ' L' + (x + 50) + ' ' + (y + 68) + ' L' + (x - 50) + ' ' + (y + 68) + ' Z' });
       ink.push(T(x, y + 98, p[2], p[2].length <= 12 ? 'lab' : 'small'));
     });
-    return { ink: ink, ly: ly, ry: ry };
+    return { ink: ink, ly: ly, ry: ry, names: [lt, rt] };
   }
   var boards = {
     heavier: function (q, R) {
@@ -470,15 +472,15 @@
         return { title: 'Two balances', steps: [
           { say: 'On one balance, the ' + a[0] + ' goes down and the ' + b[0] + ' goes up. So the ' + a[0] + ' is heavier.', ink: [T(300, 60, a[0] + ' is heavier than ' + b[0], 'lab')] },
           { say: 'On another, the ' + b[0] + ' goes down and the ' + c[0] + ' goes up. So the ' + b[0] + ' is heavier than the ' + c[0] + '.', ink: [T(300, 110, b[0] + ' is heavier than ' + c[0], 'lab')] },
-          { say: 'Put them in order, heaviest first.', ink: [T(150, 210, a[0], 'small'), T(300, 210, b[0], 'small'), T(450, 210, c[0], 'small'), T(225, 210, '>', 'lab'), T(375, 210, '>', 'lab')] },
-          { say: 'The ' + a[0] + ' is the heaviest and the ' + c[0] + ' is the lightest.', ink: [{ t: 'circle', cx: 150, cy: 202, r: 62, cls: 'ring' }, final('heaviest: ' + a[0], 300)] }] };
+          { say: 'Put them in order, heaviest first.', ink: [T(300, 168, 'heaviest: ' + a[0], 'small'), T(300, 204, b[0], 'small'), T(300, 240, 'lightest: ' + c[0], 'small')] }, // one per line: long names never run into each other
+          { say: 'The ' + a[0] + ' is the heaviest and the ' + c[0] + ' is the lightest.', ink: [{ t: 'rect', x: Math.round(300 - (11 * ('heaviest: ' + a[0]).length + 30) / 2), y: 144, width: 11 * ('heaviest: ' + a[0]).length + 30, height: 34, rx: 12, cls: 'ring' }, final('heaviest: ' + a[0], 300)] }] };
       }
       var big, small; do { big = pick(BIG_LIGHT, R); small = pick(SMALL_HEAVY, R); } while (big[0] === q.big || small[0] === q.small);
       var name = pick(NAMES, R), B = balInk(big[0], small[0], 1);
       return { title: 'Bigger or heavier?', steps: [
         { say: 'A ' + big[0] + ' and a ' + small[0] + ' are on a balance. Which is heavier?', ink: B.ink },
         { say: name + ' says the ' + big[0] + ', because it is bigger. Let’s check.', ink: [T(300, 36, name + ': the ' + big[0] + '?', 'small red')] },
-        { say: 'The ' + small[0] + ' side goes down. The lower side is heavier, like a seesaw.', ink: [{ t: 'circle', cx: 440, cy: B.ry + 60, r: 48, cls: 'ring' }, T(510, B.ry + 20, '↓', 'lab good')] },
+        { say: 'The ' + small[0] + ' side goes down. The lower side is heavier, like a seesaw.', ink: [panRing(440, B.ry, B.names[1]), T(530, B.ry + 20, '↓', 'lab good')] },
         { say: 'So the ' + small[0] + ' is heavier, even though it is smaller. Bigger is not always heavier.', ink: cross(300, 36, 130).concat([final('the ' + small[0] + ' is heavier', 330)]) }] };
     },
     weights: function (q, R) {
@@ -495,7 +497,7 @@
         var ld = pick(LOADS, R), tot = ri(4, 12, R), B = balInk(ld[0], tot + ' kg', -1);
         return { title: 'Heavier or lighter?', steps: [
           { say: 'A ' + ld[0] + ' and ' + tot + ' kg of weights. The ' + ld[0] + ' side is lower.', ink: B.ink },
-          { say: 'The lower side is heavier.', ink: [{ t: 'circle', cx: 160, cy: B.ly + 60, r: 48, cls: 'ring' }] },
+          { say: 'The lower side is heavier.', ink: [panRing(160, B.ly, B.names[0])] },
           { say: 'If it weighed exactly ' + tot + ' kg, the beam would be level. It is not.', ink: [T(300, 36, 'exactly ' + tot + ' kg? No', 'small red')] },
           { say: 'So the ' + ld[0] + ' weighs more than ' + tot + ' kg.', ink: [final('more than ' + tot + ' kg', 330)] }] };
       }
@@ -568,7 +570,7 @@
       run.push(y); var ay = Math.PI * (1 - y / c.max);
       if (count.length < 9) count.push(T(Math.round(cx + (r + 22) * Math.cos(ay)), Math.round(cy - (r + 22) * Math.sin(ay) + 4), y, 'tick', 'fill:#C0392B;font-weight:700'));
     }
-    var key = [T(300, 236, 'each mark = ' + c.tick + ' ' + (c.g ? 'g' : 'kg'), 'small')];
+    var key = [T(300, 318, 'each mark = ' + c.tick + ' ' + (c.g ? 'g' : 'kg'), 'small')];
     return { dial: dial, key: key, count: count, run: run };
   }
   function jugInk(l, c) {

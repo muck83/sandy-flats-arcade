@@ -49,6 +49,13 @@
       .replace(/(\d+)\/(\d+) (km|kg|m|L)\b/g, function (m, n, d, u) { return n + ' ' + unitName(+n, +d) + ' of a ' + { km: 'kilometre', kg: 'kilogram', m: 'metre', L: 'litre' }[u]; })
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return n + ' ' + unitName(+n, +d); });
   }
+  // the same source with stacked fractions: {{frac}} tokens, which g23/practice.js and whiteboard.js draw as a numerator
+  // over a bar over a denominator (2 3/4 is a mixed token). Used for the question, steps and tips; q.choices keep tx()
+  // words (they are the spoken and accessible text) and show stacked through choicesHtml.
+  function tq(t) {
+    return String(t).replace(/(\d+|\?) (\d+|\?)\/(\d+)/g, function (m, w, n, d) { return '{{frac:' + w + '|' + n + '|' + d + '}}'; })
+      .replace(/(\d+|\?)\/(\d+|\?)/g, function (m, n, d) { return '{{frac:' + n + '|' + d + '}}'; });
+  }
   function fr(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }
   function mx(p) { return p.w && p.n ? '<span class="fu-mix"><span class="fu-w">' + p.w + '</span>' + fr(p.n, p.d) + '</span>' : p.w ? '<span class="fu-w">' + p.w + '</span>' : fr(p.n, p.d); }
   function mxq(w, d) { return '<span class="fu-mix"><span class="fu-w">' + w + '</span>' + fr('?', d) + '</span>'; }
@@ -129,12 +136,13 @@
   // plain-text places in words (see tx)
   function finish(q) {
     if (q.done) return q; q.done = true;
-    q.text = tx(q.text);
-    if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(tx);
+    q.text = tq(q.text);
+    if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(tq);
     if (q.noFig && q.explain) delete q.explain.fig;
+    if (q.choices && !q.choicesHtml && q.choices.some(function (c) { return /\d\/\d|\?\/\d/.test(String(c)); })) q.choicesHtml = q.choices.map(tq);
     if (q.choices) q.choices = q.choices.map(tx);
-    if (q.slipTip) q.slipTip = tx(q.slipTip);
-    var t0 = q.tip; q.tip = function (tag) { return tx(t0(tag)); };
+    if (q.slipTip) q.slipTip = tq(q.slipTip);
+    var t0 = q.tip; q.tip = function (tag) { return tq(t0(tag)); };
     return q;
   }
   // every question gets the pieces picture after a miss when it has a pair to draw

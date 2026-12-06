@@ -37,14 +37,21 @@
     (o.hl || []).forEach(function (l) { s += '<line x1="' + X(l[0]) + '" y1="' + Y(l[1]) + '" x2="' + X(l[2]) + '" y2="' + Y(l[3]) + '" stroke="#B3261E" stroke-width="5" stroke-linecap="round"/>'; });
     if (o.labels && o.poly) {
       var P = o.poly, A = 0; P.forEach(function (a, i) { var b = P[(i + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; });
-      var sg = A > 0 ? 1 : -1;
+      var sg = A > 0 ? 1 : -1, placed = [];
+      // each side label sits on the side's outward normal; when two labels would collide (the inner sides of a narrow
+      // notch), the later one slides along its own side until it is clear. A halo keeps grid lines from running through it.
       o.labels.forEach(function (lab, i) {
         if (!lab) return; var a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / ln * sg, ny = -dx / ln * sg, mx = (X(a[0]) + X(b[0])) / 2 + nx * 10, my = (Y(a[1]) + Y(b[1])) / 2 + ny * 10;
-        var side = Math.abs(nx) > 0.45, anc = side ? (nx > 0 ? 'start' : 'end') : 'middle';
-        s += '<text x="' + f1(mx) + '" y="' + f1(my + (side ? 6 : ny > 0 ? 13 : 0)) + '" text-anchor="' + anc + '" font-size="17" font-weight="800" fill="#1F2A37">' + lab + '</text>';
+        var side = Math.abs(nx) > 0.45, anc = side ? (nx > 0 ? 'start' : 'end') : 'middle', tw = 0.6 * 17 * String(lab).length, ty = my + (side ? 6 : ny > 0 ? 13 : 0);
+        function boxAt(x, y) { var l = anc === 'start' ? x : anc === 'end' ? x - tw : x - tw / 2; return { l: l, r: l + tw, t: y - 13, b: y + 3 }; }
+        function hits(bx) { return placed.some(function (q) { return bx.l < q.r + 2 && bx.r > q.l - 2 && bx.t < q.b + 2 && bx.b > q.t - 2; }); }
+        var ex = dx / ln, ey = dy / ln, half = ln * u / 2 - 8, best = boxAt(mx, ty), px = mx, py = ty;
+        for (var k = 1; k <= 6 && hits(best); k++) { var d = Math.min(half, 9 * k) * (k % 2 ? 1 : -1), bx = boxAt(mx + ex * d, ty + ey * d); if (!hits(bx)) { best = bx; px = mx + ex * d; py = ty + ey * d; } }
+        placed.push(best);
+        s += '<text x="' + f1(px) + '" y="' + f1(py) + '" text-anchor="' + anc + '" font-size="17" font-weight="800" fill="#1F2A37" paint-order="stroke" stroke="#FFF9EC" stroke-width="4" stroke-linejoin="round">' + lab + '</text>';
       });
     }
-    (o.texts || []).forEach(function (t) { s += '<text x="' + X(t[0]) + '" y="' + f1(Y(t[1]) + 6) + '" text-anchor="middle" font-size="' + (t[3] || 17) + '" font-weight="800" fill="#1F2A37">' + t[2] + '</text>'; });
+    (o.texts || []).forEach(function (t) { s += '<text x="' + X(t[0]) + '" y="' + f1(Y(t[1]) + 6) + '" text-anchor="middle" font-size="' + (t[3] || 17) + '" font-weight="800" fill="#1F2A37" paint-order="stroke" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="4" stroke-linejoin="round">' + t[2] + '</text>'; }); // the halo keeps unit-square lines out of the numbers
     return s + '</svg>';
   }
   function box(svg) { return '<div style="background:#FFF9EC;border:2px solid #E2DED3;border-radius:16px;padding:10px">' + svg + '</div>'; }

@@ -14,7 +14,9 @@ button{font:inherit;color:inherit}
 .g23-fr-d{padding-top:.06em}
 .g23-mixed>span[aria-hidden]:not(.g23-fr){margin-right:.06em}
 .g23-eq .g23-fr{font-size:.66em}
-.wb-cap .g23-fr,.g23-fb .g23-fr,.pr-tip .g23-fr,.pr-steps .g23-fr{font-size:.74em;line-height:1.02;margin-top:-.12em;margin-bottom:-.12em}
+.pr-inchoice .fr-frac,.pr-inchoice .rx-f{font-size:.72em;line-height:1;margin-top:-.15em;margin-bottom:-.15em}
+.pr-inchoice .fr-frac b,.pr-inchoice .fr-frac i{padding:0 2px}.pr-inchoice .fr-frac i{border-top-width:2px}
+.wb-cap .g23-fr,.g23-fb .g23-fr,.pr-tip .g23-fr,.pr-steps .g23-fr,.pr-inchoice .g23-fr,.pr-no .g23-fr{font-size:.74em;line-height:1.02;margin-top:-.12em;margin-bottom:-.12em}
 .g23-page-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .g23-page-top a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
 .g23-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}

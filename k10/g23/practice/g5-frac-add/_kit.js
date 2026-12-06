@@ -158,11 +158,12 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
     o = o || {}; op = op || '+';
     var D = lcm(a.d, b.d), va = val(a), vb = val(b), v = op === '-' ? va - vb : va + vb, top = op === '-' ? va : va + vb, max = Math.max(1, Math.ceil(top - 1e-9));
     var X = function (t) { return 60 + t / max * 480; }, steps = [], fa = a.n * D / a.d, fb = b.n * D / b.d, N = op === '-' ? inU(a, D) - inU(b, D) : inU(a, D) + inU(b, D), R = mixedOf(N, D);
-    var yA = 78, h = 34, yB = op === '-' ? 118 : yA, yU = (op === '-' ? yB : yA) + h + 14, yL = 300;
+    // rows leave room for stacked fractions (the board draws 3/4 as a fraction, about 1.5 lines tall)
+    var yA = 70, h = 44, yB = op === '-' ? 120 : yA, yU = (op === '-' ? yB : yA) + h + 12, yL = 292;
     var ans = R.w ? R.w + (R.n ? ' ' + R.n + '/' + D : '') : N + '/' + D;
     // (a) estimate on a number line with benchmarks
-    var ink = [T(300, 36, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), 'big'), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
-    for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 30, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
+    var ink = [T(300, 42, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), ''), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
+    for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 36, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
     var est = Math.round(v * 2) / 2, estTxt = halfTxt(est);
     steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(v >= est ? X(est) + 6 : X(est) - 6, yL - 14, 'about ' + estTxt, 'small', v >= est ? 'end' : 'start')]) });
     // (b) both pieces on one scale
@@ -182,16 +183,16 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
     var rn = renames(a, b, D);
     steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(250, 228, ren, '')] });
     // regroup when a take-away needs it
-    if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [T(250, 260, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] });
+    if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [{ t: 'rect', x: 150, y: 190, width: 240, height: 58, cls: 'ring', style: 'stroke:none;fill:#FDFDFB' }, T(250, 228, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] }); // rub out the first renaming, write the regrouped one in its place
     // (e) add or subtract
-    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(480, regroup ? 262 : 232, '= ' + ans, 'big good')] });
+    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(480, 238, '= ' + ans, 'good')] });
     // (f) check against the estimate
     var cx = X(v), right = v >= est;
     steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yL - 14, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
     // an incorrect example to critique (add-across)
     if (o.wrong && op === '+' && !a.w && !b.w) {
       var wv = (a.n + b.n) / (a.d + b.d);
-      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 44, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
+      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 40, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
     }
     return steps;
   }
@@ -200,9 +201,9 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   function benchWord(v) { return Math.abs(v - 0.5) < 0.06 ? 'about 1/2' : v < 0.25 ? 'close to 0' : v < 0.5 ? 'a bit less than 1/2' : v < 0.85 ? 'more than 1/2' : v < 1.15 ? 'close to 1' : 'about ' + halfTxt(Math.round(v * 2) / 2); }
   function pieces(p, x0, y, h, X, cls) {
     var out = [], x = x0, unit = X(1) - X(0), i;
-    for (i = 0; i < p.w; i++) { out.push({ t: 'rect', x: x, y: y, width: unit, height: h, cls: cls }); out.push(T(x + unit / 2, y + h - 9, '1', 'small')); x += unit; }
+    for (i = 0; i < p.w; i++) { out.push({ t: 'rect', x: x, y: y, width: unit, height: h, cls: cls }); out.push(T(x + unit / 2, y + h / 2 + 8, '1', 'small')); x += unit; }
     var w = unit / p.d;
-    for (i = 0; i < p.n; i++) { out.push({ t: 'rect', x: x, y: y, width: w, height: h, cls: cls }); if (w >= 30) out.push(T(x + w / 2, y + h - 9, '1/' + p.d, 'small')); x += w; }
+    for (i = 0; i < p.n; i++) { out.push({ t: 'rect', x: x, y: y, width: w, height: h, cls: cls }); if (w >= 30) out.push(T(x + w / 2, y + h / 2 + 7, '1/' + p.d, 'small')); x += w; }
     return out;
   }
   // re-derives a dial answer from the question's own numbers (used by every skill's audit)

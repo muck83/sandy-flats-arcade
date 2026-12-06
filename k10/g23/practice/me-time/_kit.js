@@ -437,8 +437,8 @@
   function P(cx, cy, r, deg) { var a = deg * Math.PI / 180; return [Math.round((cx + r * Math.sin(a)) * 10) / 10, Math.round((cy - r * Math.cos(a)) * 10) / 10]; }
   var CX = 150, CY = 190, CR = 105;
   function faceInk() { var ink = [{ t: 'circle', cx: CX, cy: CY, r: CR, cls: 'ring', style: 'stroke:#5A6573;stroke-width:4' }]; for (var n = 1; n <= 12; n++) { var p = P(CX, CY, CR - 24, n * 30); ink.push(Tx(p[0], p[1] + 8, n, 'small', 'fill:#22313F')); } return ink; }
-  function longInk(m) { var p = P(CX, CY, CR - 16, m * 6); return [{ t: 'line', x1: CX, y1: CY, x2: p[0], y2: p[1], style: 'stroke:#C0392B;stroke-width:5' }]; }
-  function shortInk(h, m) { var p = P(CX, CY, CR * 0.5, (h % 12) * 30 + m / 2); return [{ t: 'line', x1: CX, y1: CY, x2: p[0], y2: p[1], style: 'stroke:#22313F;stroke-width:9' }, { t: 'circle', cx: CX, cy: CY, r: 6, cls: 'dotmark' }]; }
+  function longInk(m) { var p = P(CX, CY, CR - 38, m * 6); /* stops short of the numerals (at CR - 24) so it never covers one */ return [{ t: 'line', x1: CX, y1: CY, x2: p[0], y2: p[1], style: 'stroke:#C0392B;stroke-width:5' }]; }
+  function shortInk(h, m) { var p = P(CX, CY, CR * 0.42, (h % 12) * 30 + m / 2); return [{ t: 'line', x1: CX, y1: CY, x2: p[0], y2: p[1], style: 'stroke:#22313F;stroke-width:9' }, { t: 'circle', cx: CX, cy: CY, r: 6, cls: 'dotmark' }]; }
   function clockInk(h, m) { return faceInk().concat(longInk(m), shortInk(h, m)); }
   function minsInk(n) { var ink = []; for (var i = 1; i <= n; i++) { var p = P(CX, CY, CR + 16, i * 30); ink.push(Tx(p[0], p[1] + 7, i * 5, 'tick', 'fill:#2E7D4F;font-weight:700')); } return ink; }
   var RX = 445; // the right half of the board, for words

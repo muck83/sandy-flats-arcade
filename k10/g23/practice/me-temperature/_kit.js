@@ -657,7 +657,7 @@
     },
     units: function (q, R) {
       var th = pick(THINGS.filter(function (x) { return x !== q.th && x[1] <= 48; }), R), sc = [0, 50, 10, 5], o = { top: 60, h: 230 }, marks = [[0, 'ice'], [22, 'classroom'], [37, 'body'], [45, 'Riyadh July']];
-      var ink = []; marks.forEach(function (m) { ink.push({ t: 'line', x1: 140, x2: 170, y1: yOf(sc, m[1], o), y2: yOf(sc, m[1], o), cls: 'hop' }); ink.push(T(90, yOf(sc, m[1], o) + 7, m[1] + '°', 'tick', 'fill:#1D4E80;font-weight:700')); ink.push(T(330, yOf(sc, m[1], o) + 7, m[0], 'tick')); });
+      var ink = []; marks.forEach(function (m) { var y = yOf(sc, m[0], o); ink.push({ t: 'line', x1: 140, x2: 170, y1: y, y2: y, cls: 'hop' }); ink.push(T(90, y + 7, m[0] + '°', 'tick', 'fill:#1D4E80;font-weight:700')); ink.push(T(330, y + 7, m[1], 'tick')); }); // m = [degrees, name]
       return { title: 'Temperatures I know', steps: [
         { say: 'Use temperatures you know as landmarks.', ink: thermoInk(190, sc, null, o) },
         { say: 'Ice is 0 degrees. A classroom is about 22. Your body is about 37. Riyadh in July is about 45.', ink: ink },

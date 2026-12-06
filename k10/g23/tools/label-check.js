@@ -112,9 +112,11 @@ function inspect(o) {
     if (T.html || T.halo) return; const box = trim(T.box, 0.27, 0.2, 1.5), list = shapeInfo.get(T.svg) || [];
     for (const s of list) {
       if (s.so < 0.3 || s.sw < 0.8 || s.light) continue;
+      // a clock hand: a line from the centre of a dial (a circle round the text) may pass over the numerals
+      if (s.g.tagName === 'line' && list.some(c => /circle/.test(c.g.tagName) && (c.box.r - c.box.l) > 60 && T.box.l > c.box.l && T.box.r < c.box.r && T.box.t > c.box.t && T.box.b < c.box.b && s.pts.length && [s.pts[0], s.pts[s.pts.length - 1]].some(([x, y]) => Math.hypot(x - (c.box.l + c.box.r) / 2, y - (c.box.t + c.box.b) / 2) < 5))) continue;
       // a strike-through: a line painted after the text, about as wide as the text, through its middle
       const tw = T.box.r - T.box.l, th = T.box.b - T.box.t;
-      if ((T.el.compareDocumentPosition(s.g) & 4) && s.g.tagName === 'line' && s.box.l <= T.box.l + tw * 0.2 && s.box.r >= T.box.r - tw * 0.2 && (s.box.r - s.box.l) <= tw * 2.5 + 20 && s.box.t <= T.box.b - th * 0.2 && s.box.b >= T.box.t + th * 0.2) continue;
+      if ((T.el.compareDocumentPosition(s.g) & 4) && /^(line|path)$/.test(s.g.tagName) && (s.box.b - s.box.t) < th * 1.5 && s.box.l <= T.box.l + tw * 0.2 && s.box.r >= T.box.r - tw * 0.2 && (s.box.r - s.box.l) <= tw * 2.5 + 20 && s.box.t <= T.box.b - th * 0.2 && s.box.b >= T.box.t + th * 0.2) continue;
       // a cross-out drawn over a counter or token (a stroke painted after text that sits inside a small filled shape)
       if ((T.el.compareDocumentPosition(s.g) & 4) && list.some(f => f.fo >= 0.3 && !f.bg && /circle|ellipse|rect/.test(f.g.tagName) && (f.box.r - f.box.l) < 90 && (T.box.l + T.box.r) / 2 > f.box.l && (T.box.l + T.box.r) / 2 < f.box.r && (T.box.t + T.box.b) / 2 > f.box.t && (T.box.t + T.box.b) / 2 < f.box.b)) continue;
       if (s.box.r < box.l || s.box.l > box.r || s.box.b < box.t || s.box.t > box.b) continue;
