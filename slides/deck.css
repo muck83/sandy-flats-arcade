@@ -312,3 +312,133 @@ body.mv #bar,#bar:hover{opacity:1}
 .round[data-revealed] .wire svg{height:84px}
 .round[data-revealed] .door{min-height:280px}
 .round .whybox svg.gr{flex:none}
+
+/* small x/y tables anywhere */
+table.xy{border-collapse:collapse;font-size:30px;margin:4px 0}
+table.xy td{border:2px solid #9aa3ab;padding:4px 16px;text-align:center;font-weight:700}
+table.xy td:first-child{background:#eef1f3;color:var(--muted)}
+.dark table.xy td{border-color:#4a538f}
+.dark table.xy td:first-child{background:#1c2250;color:#9aa2d6}
+.mt{font-weight:700;line-height:1.25}
+
+/* Zombie Checkpoint */
+.gate{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;align-items:stretch;padding:20px 6px 0;background:linear-gradient(180deg,transparent 70%,rgba(59,255,138,.08) 70%);border-bottom:10px solid #2a3263}
+.trav{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+.trav .pp{background:#f4efe1;color:var(--ink);border-radius:14px;width:100%;flex:1;display:flex;flex-direction:column;box-shadow:0 8px 0 rgba(0,0,0,.35);overflow:hidden;border:4px solid #7a1f2b}
+.trav .pph{background:#7a1f2b;color:#f4d27a;font:700 16px var(--ui);letter-spacing:.14em;text-transform:uppercase;padding:6px 12px}
+.trav .ppc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 14px;font-size:30px;text-align:center;line-height:1.25}
+.trav .face{font-size:84px;line-height:1;transition:transform .4s}
+.trav.human .pp{opacity:.6}
+.trav.zed .pp{outline:8px solid var(--pink)}
+.trav.zed .face{animation:lurch .6s ease-in-out 3}
+@keyframes lurch{50%{transform:translateX(16px) rotate(8deg)}}
+.trav .tline{position:absolute;left:-6px;right:-6px;bottom:96px;background:var(--sky);color:#062033;border-radius:12px;padding:8px 12px;font:700 22px var(--ui);text-align:center;animation:pop .4s both;z-index:4}
+.trav .net{position:absolute;inset:-8px;border-radius:16px;background:repeating-linear-gradient(45deg,rgba(220,225,235,.85) 0 5px,transparent 5px 34px),repeating-linear-gradient(-45deg,rgba(220,225,235,.85) 0 5px,transparent 5px 34px);transform:translateY(-120%);animation:cage .5s .4s cubic-bezier(.6,0,1,1) forwards;z-index:3}
+.round[data-revealed] .trav .face{font-size:60px}
+
+/* Roller Coaster Engineer */
+.coast{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+.cg{padding:20px 10px 30px 40px;background:linear-gradient(180deg,#151a3d,#0b0e22);border-radius:18px;border:4px solid #2f3a7a}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tplan{position:relative;cursor:pointer;background:#163a6b;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:24px 24px;border:4px solid #8fc1ff;border-radius:14px;padding:18px 22px;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tplan .bp{font:700 16px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#8fc1ff}
+.tplan .pe{font:800 44px var(--head)}
+.tplan.bad{opacity:.55}
+.tplan.good{border-color:var(--neon);box-shadow:0 0 40px rgba(59,255,138,.6)}
+.tplan .badge{font-size:32px;top:auto;bottom:-16px}
+svg.gr .trk{fill:none;stroke:#ff5d8f;stroke-width:7;stroke-dasharray:14 8}
+svg.gr .trk.ok{stroke:var(--neon);stroke-dasharray:none}
+svg.gr .cart{font-size:44px}
+svg.gr .cart.fly{animation:fly 1.4s ease-in forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fly{to{transform:translate(500px,-600px) rotate(720deg);opacity:0}}
+svg.gr .hit.ok{fill:none;stroke:var(--neon);stroke-width:5;animation:pop .4s both}
+.round[data-revealed] .tplan{min-height:110px}
+.round[data-revealed] .tplan .pe{font-size:36px}
+
+/* Ridiculous Race */
+.racers{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.rc{background:#fff;color:var(--ink);border-radius:16px;padding:12px 20px;border-left:16px solid var(--rc);display:flex;gap:18px;align-items:center;font-size:28px;line-height:1.25}
+.rc .rn{font:400 32px var(--fun);flex:none;max-width:210px}
+.rc .rs{flex:1}
+.rc svg.gr{flex:none}
+.track{position:relative;background:#b5532c;border-radius:16px;padding:14px 60px 34px 40px;border:5px solid #6b2d14}
+.lanes{position:relative}
+.lane{position:relative;height:74px;border-bottom:4px dashed rgba(255,255,255,.5)}
+.lane:first-child{border-top:4px dashed rgba(255,255,255,.5)}
+.runner{position:absolute;top:4px;font-size:58px;line-height:1;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 0 0 var(--rc)) drop-shadow(0 4px 0 var(--rc))}
+.fin{position:absolute;top:-6px;bottom:-6px;width:16px;margin-left:-8px;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/16px 16px}
+.marks{position:absolute;left:0;right:0;bottom:-30px;height:24px}
+.marks .mk{position:absolute;transform:translateX(-50%);font:700 18px var(--ui);color:#ffe2d0}
+.clock{position:absolute;right:14px;top:-26px;background:#0b0e22;color:var(--gold);font:700 30px var(--mono);padding:4px 16px;border-radius:10px;border:3px solid var(--gold)}
+.meet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--pink);color:#fff;font:400 54px var(--fun);padding:4px 26px;border-radius:12px;animation:pop .4s both;z-index:3}
+.bets{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.bet{position:relative;cursor:pointer;background:rgba(255,255,255,.08);border:3px solid #4a538f;border-radius:14px;padding:14px 18px 14px 34px;font-size:28px;line-height:1.25;color:#fff;min-height:88px;display:flex;align-items:center}
+.bet .optn{width:46px;height:46px;font-size:28px;line-height:46px;left:-12px;top:-12px}
+.bet.lost{opacity:.5;text-decoration:line-through}
+.bet .badge{font-size:30px}
+.bet.won{border-color:var(--neon);background:rgba(59,255,138,.15);box-shadow:0 0 30px rgba(59,255,138,.5)}
+.round.racing .racers{display:none}
+
+/* Terrible Magician */
+.magic{flex:1;min-height:0;display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:center}
+.mag{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:radial-gradient(circle at 50% 30%,rgba(255,201,74,.25),transparent 65%);padding-top:120px}
+.mag .mfig{height:250px;display:flex;align-items:flex-end}
+.mag .mfig img{max-height:250px;max-width:230px}
+.mag .mfig .ph{width:150px;height:220px;border-radius:75px 75px 20px 20px;display:flex;align-items:center;justify-content:center;font:400 80px var(--fun);color:#fff}
+.mag .hat{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:110px;line-height:1}
+.mag .hat .out{position:absolute;left:50%;top:10px;transform:translate(-50%,0) scale(.3);opacity:0;font-size:120px;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .3s;z-index:2}
+.mag .hat .out.up{transform:translate(-50%,-120px) scale(1);opacity:1}
+.mag .hat .out.win.up{transform:translate(-50%,-150px) scale(1.3)}
+.mag .ml{font:400 34px var(--fun);color:var(--gold);letter-spacing:.04em}
+.cards4{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.mcard{position:relative;cursor:pointer;background:#fff;color:var(--ink);border-radius:16px;padding:14px 18px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:28px;text-align:center;border:6px solid #c9a227;box-shadow:0 8px 0 #6b5110;transition:transform .4s}
+.mcard.flop{transform:rotate(-6deg);opacity:.5}
+.mcard.ta{border-color:var(--neon);box-shadow:0 0 50px rgba(59,255,138,.7);transform:scale(1.04)}
+.round[data-revealed] .mcard svg.gr{height:auto;max-height:140px;width:auto}
+.round[data-revealed] .mag{padding-top:80px}
+.round[data-revealed] .mag .mfig{height:170px}
+.round[data-revealed] .mag .mfig img{max-height:170px}
+
+/* Monster Mutation */
+.mlab{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+.tank{background:radial-gradient(circle at 50% 50%,rgba(59,255,138,.12),transparent 70%),#0b1a1a;border:5px solid #2b6b5a;border-radius:24px;padding:14px 26px 34px 40px;box-shadow:inset 0 0 40px rgba(59,255,138,.15)}
+.tank .tl{font:400 26px var(--fun);color:#9be8cf;letter-spacing:.04em;margin-bottom:8px}
+.muts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mut{position:relative;cursor:pointer;background:#111733;border:4px solid #3a4280;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;font-size:30px;color:#fff;text-align:center}
+.mut .mt .math{color:var(--gold)}
+.mut.bad{opacity:.55}
+.mut.good{border-color:var(--neon);box-shadow:0 0 40px rgba(59,255,138,.55)}
+.mut .blob{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;animation:pop .4s both}
+svg.gr .mutl{fill:none;stroke:var(--pink);stroke-width:6;transition:transform 1.6s cubic-bezier(.5,0,.3,1)}
+svg.gr .mutl.grow{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.round[data-revealed] .mut svg.gr{max-height:150px;width:auto}
+.mag .qg{background:#fff;border-radius:14px;padding:16px 16px 28px 34px;border:6px solid #c9a227}
+.magic:has(.mag.wg){grid-template-columns:400px 1fr}
+/* light cards inside dark game slides: light grid and table colours */
+.trav .pph{padding-left:50px}
+.trav svg.gr .grid line,.mcard svg.gr .grid line,.rc svg.gr .grid line,.mag .qg svg.gr .grid line{stroke:#ddd6c2}
+.trav svg.gr .axis,.mcard svg.gr .axis,.rc svg.gr .axis,.mag .qg svg.gr .axis{stroke:#1b1f23}
+.trav svg.gr .tick,.mcard svg.gr .tick,.rc svg.gr .tick,.mag .qg svg.gr .tick{fill:#56606a}
+.trav table.xy td,.mcard table.xy td,.rc table.xy td{border-color:#9aa3ab}
+.trav table.xy td:first-child,.mcard table.xy td:first-child,.rc table.xy td:first-child{background:#e8e1cc;color:#56606a}
+.trav table.xy{font-size:32px}
+.rc table.xy{font-size:24px}
+.rc table.xy td{padding:2px 10px}
+.trav .net{opacity:.6}
+.lane{height:96px}
+.runner{font-size:70px;top:6px}
+.lane .ln{position:absolute;right:-50px;top:50%;transform:translateY(-50%);font:400 22px var(--fun);color:var(--rc);text-shadow:0 2px 0 #4a1c0a;letter-spacing:.04em;white-space:nowrap}
+.track{padding-right:110px}
+.tplan .bp{padding-left:28px}
+.round[data-revealed] .tank svg.gr{height:300px;width:auto}
+.round[data-revealed] .tank{padding-bottom:28px}
+.round[data-revealed] .mut{min-height:100px}
+.round[data-revealed] .mut svg.gr{max-height:120px}
+.mag .hat .out.up{transform:translate(-50%,-60px) scale(1)}
+.mag .hat .out.win.up{transform:translate(-50%,-70px) scale(1.15)}
+.mag.wg .qg{margin-top:26px}
+.trav.human.good .pp{opacity:1;outline:8px solid var(--neon)}
+.trav .ppc .math{font-size:46px}
+.trav .badge{top:24%}
+.boomword small{display:table;margin:6px auto 0;background:rgba(8,10,24,.88);padding:6px 20px;border-radius:12px}

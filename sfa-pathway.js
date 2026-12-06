@@ -12,7 +12,7 @@
   ];
   var KEY = 'g80', HW_LEVELS = 5;
   // lessons that have a projector deck in slides/ (slides.html?l=<id>): the class slides, practice and game, to review at home
-  var SLIDES = { 'u3-01': 1, 'u3-02': 1, 'u3-03': 1, 'u3-04': 1, 'u3-05': 1 };
+  var SLIDES = { 'u3-01': 1, 'u3-02': 1, 'u3-03': 1, 'u3-04': 1, 'u3-05': 1, 'u3-06': 1, 'u3-07': 1, 'u3-08': 1, 'u3-09': 1, 'u3-10': 1 };
   function slides(u, n) { var k = id(u, n); return SLIDES[k] ? 'slides.html?l=' + k : null; }
   function id(u, n) { return 'u' + u + '-' + (n < 10 ? '0' : '') + n; }
   function gid(u, n) { return 'g' + (u === 3 ? 30 + n : 60 + n); }
