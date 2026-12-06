@@ -260,8 +260,8 @@
     var i = {
       both: { tag: 'whole-times-both', expr: n + ' × ' + a + '/' + b, wrong: [n * a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'The pieces stay ' + ords(b) + '; only the number of pieces changes', fig: grpF(n, a, b, false) },
       den: { tag: 'whole-times-denominator', expr: n + ' × ' + a + '/' + b, wrong: [a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'More groups means more pieces, not smaller ones', fig: grpF(n, a, b, false) },
-      cross: { tag: 'cross-multiply', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [a * d, b * c], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'Multiply top × top and bottom × bottom, do not cross', fig: areaF(a, b, c, d, false) },
-      common: { tag: 'common-denominator-first', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [cdNum(a, b, c, d), L], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'A common denominator is for adding, not multiplying', fig: areaF(a, b, c, d, false) },
+      cross: { tag: 'cross-multiply', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [a * d, b * c], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'Multiply top × top and bottom × bottom, do not cross', fig: areaF(a, b, c, d, false, { size: 120 }) },
+      common: { tag: 'common-denominator-first', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [cdNum(a, b, c, d), L], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'A common denominator is for adding, not multiplying', fig: areaF(a, b, c, d, false, { size: 120 }) },
       bigger: { tag: 'mult-makes-bigger', expr: a + '/' + b + ' × ' + N, wrong: null, right: [a * N, b], P: { type: 'scale', a: a, b: b, n: N }, why: a + '/' + b + ' is less than 1, so the product is less than ' + N, fig: scaleF(a, b, N, false) },
       ofadd: { tag: 'of-as-add', expr: a + '/' + b + ' of ' + N, wrong: { w: N, n: a, d: b }, right: [a * N / b, 1], P: { type: 'of', a: a, b: b, n: N }, why: '"Of" means times: cut ' + N + ' into ' + b + ' parts and take ' + a, fig: ofF(a, b, N, false) }
     }[p.type];
