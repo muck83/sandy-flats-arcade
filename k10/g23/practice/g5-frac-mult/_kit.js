@@ -21,7 +21,7 @@
   var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
   function words(n) { if (n >= 100) return String(n); var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
   var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-  function ord1(d) { return ORD[d] || words(d) + 'th'; }
+  function ord1(d) { if (ORD[d]) return ORD[d]; if (d < 20) return words(d) + 'th'; if (d % 10 === 0) return words(d).replace(/y$/, 'ieth'); return TENS[Math.floor(d / 10)] + '-' + (d % 10 === 1 ? 'first' : d % 10 === 2 ? 'second' : ORD[d % 10]); }
   function ords(d) { return d === 2 ? 'halves' : ord1(d) + 's'; }
   function fw(n, d) { return d === 1 ? words(n) : words(n) + ' ' + (n === 1 ? ord1(d) : ords(d)); }
   // what the browser voice reads: fractions and symbols in words

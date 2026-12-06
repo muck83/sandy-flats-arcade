@@ -56,6 +56,7 @@ window.G23_BUILT = [
   { id: 'g4-mult', after: ['md-area-model', 'md-tens', 'as-algorithm'], title: 'Multiplying multi-digit numbers', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.5', icon: '✖️', next: 'g4-divide' },
   { id: 'g4-frac-equiv', after: ['fr-equiv', 'fr-compare'], title: 'Equivalent and comparing fractions', strand: 'Fractions', grade: '4', standard: '4.NF.1', icon: '🟰', next: 'g5-frac-add' },
   { id: 'g5-decimals', after: ['g4-frac-equiv', 'pv-compare'], title: 'Decimals: place value, comparing and rounding', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.3', icon: '🔢', next: 'g5-frac-add' },
+  { id: 'g5-dec-add', after: ['g5-decimals', 'as-algorithm', 'me-money'], title: 'Adding and subtracting decimals', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.7', icon: '➕', next: 'g5-frac-add' },
   { id: 'g5-coord', after: ['g5-decimals', 'da-graphs'], title: 'The coordinate plane', strand: 'Geometry', grade: '5', standard: '5.G.1', icon: '📍', next: 'g6-ratios' },
   { id: 'g5-volume', after: ['ge-area-multiply', 'g4-mult'], title: 'Volume with unit cubes', strand: 'Measurement and data', grade: '5', standard: '5.MD.5', icon: '🧊', next: 'g5-frac-add' },
   { id: 'g5-frac-mult', after: ['g5-frac-add', 'ge-area-multiply'], title: 'Multiplying fractions', strand: 'Fractions', grade: '5', standard: '5.NF.4', icon: '✖️', next: 'g6-ratios' },
@@ -660,6 +661,7 @@ window.G23_PRACTICE = [
   { id: 'g5-frac-mult', module: 'g5-frac-mult', file: 'mixed', order: 8, title: 'Mixed review', blurb: 'Everything together, with adding to tell apart', grade: '5', icon: '🎲', ixl: '', claims: ['groups', 'of-whole', 'area', 'frac-frac', 'scaling', 'apply'], tags: [] },
   /* practice: g5-frac-mult (keep this line; add this module's skills directly above it) */
   /* practice: g5-coord (keep this line; add this module's skills directly above it) */
+  /* practice: g5-dec-add (keep this line; add this module's skills directly above it) */
   { id: 'g6r-language', module: 'g6-ratios', file: 'language', order: 1, title: 'Ratio language', blurb: 'Boys to girls, part to whole', grade: '6', icon: '🗣️', ixl: '', claims: ['language'], tags: ['order-reversed', 'part-whole-mix'] },
   { id: 'g6r-table', module: 'g6-ratios', file: 'table', order: 2, title: 'Ratio tables', blurb: '3 : 5 = 12 : ?', grade: '6', icon: '🧮', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side', 'order-reversed'] },
   { id: 'g6r-dnl', module: 'g6-ratios', file: 'dnl', order: 3, title: 'Double number lines', blurb: 'Whole batches on two lines', grade: '6', icon: '📏', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side'] },

@@ -17,7 +17,7 @@
   var cyc = G23FracKit.cyc, shop = G23FracKit.shop, flexScr = G23FracKit.flexScr, NUM = G23FracKit.NUM, TENS = G23FracKit.TENS;
   function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
   var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth'];
-  function ord1(d) { return ORD[d] || words(d) + 'th'; }
+  function ord1(d) { if (ORD[d]) return ORD[d]; if (d < 20) return words(d) + 'th'; if (d % 10 === 0) return words(d).replace(/y$/, 'ieth'); return TENS[Math.floor(d / 10)] + '-' + (d % 10 === 1 ? 'first' : d % 10 === 2 ? 'second' : ORD[d % 10]); }
   function ords(d) { return d === 2 ? 'halves' : ord1(d) + 's'; }
   function fw(n, d) { if (d === 1) return words(n) + ' over one'; return words(n) + ' ' + (n === 1 ? ord1(d) : ords(d)); }
   // the spoken form of a caption: fractions, symbols and numbers in words; names respelled
