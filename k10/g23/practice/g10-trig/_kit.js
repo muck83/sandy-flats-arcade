@@ -244,15 +244,15 @@
   function sideBoard(p, or, level) {
     var t = wbTri({ d: p.d, rot: or.rot, flip: or.flip }), steps = [], sym = p.fn + ' ' + p.d + '°';
     var lab = {}; lab[p.have] = String(p.known); lab[p.want] = 'x';
-    var x = p.how === 'mul' ? 'x = ' + p.known + ' × ' + sym : 'x = ' + p.known + ' ÷ ' + sym;
-    var num = p.how === 'mul' ? p.known + ' × ' + p.tval.toFixed(4) : p.known + ' ÷ ' + p.tval.toFixed(4), raw = p.how === 'mul' ? p.known * p.tval : p.known / p.tval;
+    var x = p.how === 'mul' ? 'x = ' + p.known + ' × ' + sym : 'x = {{frac:' + p.known + '|' + sym + '}}';
+    var num = p.how === 'mul' ? p.known + ' × ' + p.tval.toFixed(4) : '{{frac:' + p.known + '|' + p.tval.toFixed(4) + '}}', raw = p.how === 'mul' ? p.known * p.tval : p.known / p.tval;
     var known = [TX(450, 40, 'x on ' + (p.how === 'mul' ? 'top' : 'the bottom'), 'small', '#5A6573')];
     steps.push({ say: 'Here is a right triangle with a ' + p.d + '° angle. First, mark the angle.', ink: t.outline().concat(t.arc(p.d + '°')) });
     var roleInk = ['opp', 'adj', 'hyp'].map(function (r) { return t.colour(r); }).concat(['opp', 'adj', 'hyp'].map(function (r) { return t.label(r, (lab[r] ? lab[r] + ' ' : '') + (lab[r] ? '' : r), COL[r]); }));
     if (level < 3) {
       steps.push({ say: 'The hypotenuse is across from the right angle. The opposite side is across from ' + p.d + '°. The adjacent side touches it.', ink: roleInk });
     } else roleInk.forEach(function (s) { steps[0].ink.push(s); });
-    steps.push({ say: 'We know the ' + ROLE[p.have] + ', ' + p.known + ', and want the ' + ROLE[p.want] + ', x. The ratio that uses the ' + ROLE[USES[p.fn][0]] + ' and the ' + ROLE[USES[p.fn][1]] + ' is ' + p.fn + '.', ink: known.concat([W(0, sym + ' = ' + (p.how === 'mul' ? 'x ÷ ' + p.known : p.known + ' ÷ x'))]) });
+    steps.push({ say: 'We know the ' + ROLE[p.have] + ', ' + p.known + ', and want the ' + ROLE[p.want] + ', x. The ratio that uses the ' + ROLE[USES[p.fn][0]] + ' and the ' + ROLE[USES[p.fn][1]] + ' is ' + p.fn + '.', ink: known.concat([W(0, sym + ' = ' + (p.how === 'mul' ? '{{frac:x|' + p.known + '}}' : '{{frac:' + p.known + '|x}}'))]) });
     if (p.how === 'div') steps.push({ say: 'x is underneath. Multiply both sides by x.', ink: [W(1, 'x × ' + sym + ' = ' + p.known)] });
     steps.push({ say: p.how === 'mul' ? 'x is on top, so multiply both sides by ' + p.known + '.' : 'Now divide both sides by ' + sym + '.', ink: [W(p.how === 'div' ? 2 : 1, x)] });
     var r = p.how === 'div' ? 3 : 2;
@@ -267,7 +267,7 @@
     var steps = [];
     steps.push({ say: 'Find the angle θ. Mark it first.', ink: t.outline().concat(t.arc('θ')) });
     steps.push({ say: 'Name the sides we know: ' + p.top + ' is the ' + ROLE[p.topRole] + ' and ' + p.bot + ' is the ' + ROLE[p.botRole] + '. So use ' + p.fn + '.', ink: [t.colour(p.topRole), t.colour(p.botRole), t.label(p.topRole, lab[p.topRole], COL[p.topRole]), t.label(p.botRole, lab[p.botRole], COL[p.botRole])] });
-    steps.push({ say: p.fn + ' θ = ' + p.top + ' ÷ ' + p.bot + ', which is about ' + p.ratio.toFixed(4) + '.', ink: [W(0, p.fn + ' θ = ' + p.top + ' ÷ ' + p.bot), W(1, '≈ ' + p.ratio.toFixed(4))] });
+    steps.push({ say: p.fn + ' θ = {{frac:' + p.top + '|' + p.bot + '}}, which is about ' + p.ratio.toFixed(4) + '.', ink: [W(0, p.fn + ' θ = {{frac:' + p.top + '|' + p.bot + '}}'), W(1, '≈ ' + p.ratio.toFixed(4))] });
     steps.push({ say: 'To turn a ratio back into an angle, use the inverse: θ = ' + p.fn + ' inverse of ' + p.ratio.toFixed(4) + '. Not ' + p.fn + ' of it.', ink: [W(2, 'θ = ' + p.fn + '⁻¹(' + p.ratio.toFixed(4) + ')')] });
     steps.push({ say: 'In the table, the closest ' + p.fn + ' value is ' + tv(p.fn, p.ans).toFixed(4) + ', at ' + p.ans + '°. So θ ≈ ' + p.ans + '°.', ink: [W(3, 'closest: ' + p.ans + '° → ' + tv(p.fn, p.ans).toFixed(4), '#5A6573'), W(4, 'θ ≈ ' + p.ans + '°', '#2E7D4F')] });
     steps.push({ say: 'Check: the other acute angle is ' + (90 - p.ans) + '°, and the two add to 90°.', ink: [TX(450, 318, '✓ ' + p.ans + '° + ' + (90 - p.ans) + '° = 90°', 'small', '#2E7D4F')] });
@@ -296,7 +296,7 @@
       var sd = K.sidesOf(p), or = level <= 2 ? { rot: pick([0, 0, 180], R), flip: R() < 0.5 } : ctx ? { rot: 0, flip: R() < 0.5 } : K.orient(R), lab = {}, unit = ctx ? ' m' : '';
       lab[p.have] = p.known + unit; lab[p.want] = 'x';
       var cfg = K.triCfg(sd, p.d, lab, or, { roles: level <= 2 }), rows = K.rowsAround(p.d, R), sym = p.fn + ' ' + p.d + '°';
-      var eq = sym + ' = ' + (how === 'mul' ? 'x ÷ ' + p.known : p.known + ' ÷ x');
+      var eq = sym + ' = ' + (how === 'mul' ? '{{frac:x|' + p.known + '}}' : '{{frac:' + p.known + '|x}}');
       var q = { key: p.key, kind: ctx ? 'side-story' : 'side', level: level, p: p, ans: p.ans, places: K.places(p.ans), tools: [], rows: rows };
       if (ctx) {
         var sc = pick(SCENES, R);
@@ -309,12 +309,12 @@
       q.check = function (v) { return v === q.ans; };
       q.detect = K.detectSide(p);
       q.tip = function (tag) {
-        if (tag === 'solve-algebra-flip') return how === 'mul' ? 'x is on top in ' + eq + ', so multiply: x = ' + p.known + ' × ' + sym + '.' : 'x is underneath in ' + eq + '. Multiply both sides by x, then divide: x = ' + p.known + ' ÷ ' + sym + '.';
+        if (tag === 'solve-algebra-flip') return how === 'mul' ? 'x is on top in ' + eq + ', so multiply: x = ' + p.known + ' × ' + sym + '.' : 'x is underneath in ' + eq + '. Multiply both sides by x, then divide: x = {{frac:' + p.known + '|' + sym + '}}.';
         if (tag === 'opp-adj-swap') return 'Stand at ' + p.d + '°: the ' + ROLE[p.want === 'hyp' ? p.have : p.want] + ' side is the one you need, so use ' + p.fn + ', not ' + (K.OTHER[p.fn] || 'the other ratio') + '.';
         return K.tip(tag);
       };
       var raw = how === 'mul' ? p.known * p.tval : p.known / p.tval;
-      q.explain = { steps: ['From ' + p.d + '°: ' + p.known + ' is the ' + ROLE[p.have] + ' and x is the ' + ROLE[p.want] + ', so use ' + p.fn + '.', eq + (how === 'div' ? ', so x × ' + sym + ' = ' + p.known : ''), (how === 'mul' ? 'x = ' + p.known + ' × ' : 'x = ' + p.known + ' ÷ ') + p.tval.toFixed(4) + ' ≈ ' + raw.toFixed(2) + ' ≈ ' + p.ans + '.'] };
+      q.explain = { steps: ['From ' + p.d + '°: ' + p.known + ' is the ' + ROLE[p.have] + ' and x is the ' + ROLE[p.want] + ', so use ' + p.fn + '.', eq + (how === 'div' ? ', so x × ' + sym + ' = ' + p.known : ''), (how === 'mul' ? 'x = ' + p.known + ' × ' + p.tval.toFixed(4) : 'x = {{frac:' + p.known + '|' + p.tval.toFixed(4) + '}}') + ' ≈ ' + raw.toFixed(2) + ' ≈ ' + p.ans + '.'] };
       return q;
     }
     function board(q, R) {
@@ -328,10 +328,10 @@
       var t = K.wbTri({ d: p.d, rot: or.rot, flip: or.flip }), sym = p.fn + ' ' + p.d + '°', bad = Math.round(p.known * p.tval), lab = {}; lab[p.have] = String(p.known); lab[p.want] = 'x';
       return { title: 'Find the mistake', steps: [
         { say: 'Sam found x in this triangle. Let\'s check his work.', ink: t.outline().concat(t.arc(p.d + '°'), [t.label(p.have, lab[p.have], COL[p.have]), t.label(p.want, 'x', COL[p.want])]) },
-        { say: 'Sam wrote ' + sym + ' equals ' + p.known + ' over x. That is right: x is the ' + ROLE[p.want] + '.', ink: [W(0, sym + ' = ' + p.known + ' ÷ x')] },
+        { say: 'Sam wrote ' + sym + ' equals ' + p.known + ' over x. That is right: x is the ' + ROLE[p.want] + '.', ink: [W(0, sym + ' = {{frac:' + p.known + '|x}}')] },
         { say: 'Then he wrote x equals ' + p.known + ' times ' + sym + ', which is about ' + bad + '.', ink: [W(1, 'x = ' + p.known + ' × ' + sym + ' ≈ ' + bad, '#C0392B'), TX(560, K.lineAt(1), '✗', 'small', '#C0392B')] },
         { say: (p.want === 'hyp' ? 'That cannot be right: the hypotenuse must be longer than ' + p.known + '. ' : 'Check it: put ' + bad + ' back into the ratio and it does not work. ') + 'x was underneath, so he should multiply both sides by x first.', ink: [W(2, 'x × ' + sym + ' = ' + p.known, '#2E7D4F')] },
-        { say: 'Then divide by ' + sym + ': x equals ' + p.known + ' divided by ' + p.tval.toFixed(4) + ', about ' + p.ans + '.', ink: [W(3, 'x = ' + p.known + ' ÷ ' + sym), W(4, '≈ ' + p.ans + ' ✓', '#2E7D4F')] }] };
+        { say: 'Then divide by ' + sym + ': x equals ' + p.known + ' divided by ' + p.tval.toFixed(4) + ', about ' + p.ans + '.', ink: [W(3, 'x = {{frac:' + p.known + '|' + sym + '}}'), W(4, '≈ ' + p.ans + ' ✓', '#2E7D4F')] }] };
     }
     function audit(q) {
       var p = q.p, e = how === 'mul' ? p.known * Math[p.fn](p.d * K.D) : p.known / Math[p.fn](p.d * K.D), t = how === 'mul' ? p.known * K.tv(p.fn, p.d) : p.known / K.tv(p.fn, p.d);
