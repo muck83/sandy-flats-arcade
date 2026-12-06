@@ -54,9 +54,9 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2â€
 | B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | done |
 | C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | done |
 | D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
-| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | fr-compare, mass-volume, me-temperature and me-length-stories done; the rest running |
-| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | first five running; ge-area-multiply and ge-perimeter queued |
-| G: new modules if time is left | Grade 4 multi-digit multiplication (area model with place-value disks), then Grade 5 decimals, each with practice | queued |
+| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | done |
+| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | ge-area-tiles done; the rest running |
+| G: new modules if time is left | Grade 4 multi-digit multiplication (`g4-mult`, new area-model tool `pvarea`), then Grade 5 decimals (`g5-decimals`, new decimal grid `decgrid`), each with practice | both running (catalog lines added first, so check-all fails until their lesson files exist) |
 
 Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;

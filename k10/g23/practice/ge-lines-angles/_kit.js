@@ -152,7 +152,7 @@
     var r = function (t, w) { return '<div>' + endIcon(t) + ' <b>' + w + '</b></div>'; };
     return frame('<div style="display:grid;gap:3px;justify-content:center;text-align:left;font-size:16px">' + r('segment', 'line segment: 2 dots, it stops') + r('ray', 'ray: 1 dot, 1 arrow') + r('line', 'line: 2 arrows, it never stops') + '</div>');
   }
-  function defCard() { return frame('<div style="font-size:16px;font-weight:800;line-height:1.35;text-align:left;display:inline-block"><b>Parallel</b>: run the same way, never meet<br><b>Perpendicular</b>: meet at a square corner<br><b>Crossing</b>: meet, but not at a square corner</div>'); }
+  function defCard() { return frame('<div style="font-size:15px;font-weight:800;line-height:1.3;text-align:left;display:inline-block"><b>Parallel</b>: run the same way, never meet<br><b>Perpendicular</b>: meet at a square corner<br><b>Crossing</b>: meet, but not at a square corner</div>'); }
   // angles from one vertex. list: [{ a1, a2, L1, L2, col }] (degrees, 0 = right, 90 = up). o: { tester: side px, sc }
   function angSVG(list, o) {
     o = o || {}; var r = Math.PI / 180, xs = [0], ys = [0], body = '', sc = o.sc || 1;
@@ -354,7 +354,7 @@
           : { line: 'There is an arrow at both ends, so it goes on forever both ways. That is a line.', ray: 'It starts at 1 dot and goes on forever one way: 1 dot and 1 arrow make a ray.', segment: 'It has a dot at both ends: it starts and it stops. That is a line segment.' }[type]
       });
       q.explain = { steps: story ? ['Think about where it starts and where it stops.', ENDS[type]] : ['Look at each end: a dot means it stops, an arrow means it goes on.', ENDS[type]],
-        fig: exFig(function () { return story ? keyCard() : gbBox([q.item], { size: [5, 4], w: 'min(150px,17vh)' }) + keyCard(); }) };
+        fig: exFig(function () { return story ? keyCard() : gbBox([q.item], { size: [5, 4], w: 'min(150px,17vh)' }); }) };
       return q;
     },
     board: function (q, R) {
@@ -424,7 +424,7 @@
       q.say = sp(q.text);
       var G0 = opts.filter(function (o) { return o.ok; })[0].it;
       q.explain = { steps: [form === 'right' ? 'Look for a square corner, then check the ends: dots stop, arrows go on.' : 'Look at the ends of each drawing: dots stop, arrows go on.', form === 'one' ? 'A ' + { line: 'line has 2 arrows.', ray: 'ray has 1 dot and 1 arrow.', segment: 'line segment has 2 dots.' }[q.want] : 'Only one picture has the right things, starting at one dot.'],
-        fig: exFig(function () { return gbBox(G0, { size: form === 'right' ? [5, 5] : [4, 4], w: 'min(130px,16vh)', extra: form === 'right' ? testerSVG(G0[0].a, dir(G0[0]), dir(G0[1]), 46) : '' }) + keyCard(); }) };
+        fig: exFig(function () { return gbBox(G0, { size: form === 'right' ? [5, 5] : [4, 4], w: 'min(130px,15vh)', extra: form === 'right' ? testerSVG(G0[0].a, dir(G0[0]), dir(G0[1]), 46) : '' }); }) };
       return q;
     },
     board: function (q, R) {
@@ -549,7 +549,7 @@
         q.fig = figPlain(function () { return frame(row(As.map(function (A, i) { return cell(angSVG([A], { sc: 0.55, mh: '20vh' }), 'ABC'.charAt(i)); }))); });
         choiceQ(q, ['A', 'B', 'C'].map(function (c, i) { return { t: c, ok: i === mx, tag: i === mn ? 'arm-length' : 'slip' }; }), R, true);
         tipsQ(q, { 'arm-length': 'Long arms do not make a larger angle. Angle ' + 'ABC'.charAt(mn) + ' has the longest arms but the smallest opening.', 'slip': 'Picture the angles on top of each other. Angle ' + 'ABC'.charAt(mx) + ' opens the widest.' });
-        q.explain = { steps: ['Lay the angles on top of each other, sharing one arm.', 'Angle ' + 'ABC'.charAt(mx) + ' opens the widest, so it is the largest.'], fig: exFig(function () { return frame(overlay(As, '18vh')) + legend(3); }) };
+        q.explain = { steps: ['Lay the angles on top of each other, sharing one arm.', 'Angle ' + 'ABC'.charAt(mx) + ' opens the widest, so it is the largest.'], fig: exFig(function () { return frame(overlay(As, '15vh')) + legend(3); }) };
       } else {
         var sameA = R() < 0.22, dmin = lv === 1 ? 30 : lv === 2 ? 20 : form === 'story' ? 10 : 15, oA = pick(op, R), oB = oA;
         if (!sameA) { do { oB = pick(op, R); } while (Math.abs(oA - oB) < dmin); }
@@ -565,7 +565,7 @@
         choiceQ(q, ['A', 'B', 'They are the same'].map(function (c, i) { return { t: form === 'story' && i === 2 ? 'They are open the same amount' : c, ok: i === ans, tag: i === longer || ans === 2 ? 'arm-length' : 'slip' }; }), R, true);
         var res = sameA ? 'They open the same amount, so they are the same size. The length of the arms does not matter.' : 'ABC'.charAt(ans) + ' opens wider, so ' + (form === 'story' ? 'it is open wider.' : 'angle ' + 'ABC'.charAt(ans) + ' is larger.');
         tipsQ(q, { 'arm-length': 'Longer arms do not make a larger angle. Look at how wide each angle opens. ' + res, 'slip': 'Picture one angle on top of the other, sharing an arm. ' + res });
-        q.explain = { steps: ['Lay one angle on top of the other, sharing one arm.', res], fig: exFig(function () { return frame(overlay([A, B], '18vh')) + legend(2); }) };
+        q.explain = { steps: ['Lay one angle on top of the other, sharing one arm.', res], fig: exFig(function () { return frame(overlay([A, B], '15vh')) + legend(2); }) };
       }
       q.say = sp(q.text);
       return q;
@@ -684,14 +684,14 @@
         var M = genMap(R), S2 = M.streets[rel + 1]; q.map = M; q.s1 = M.streets[0]; q.s2 = S2; tilted = true;
         q.text = 'A map of ' + M.city + '. What are ' + q.s1.name + ' and ' + S2.name + '?'; q.key = 'pm' + M.city + q.s1.ang + rel + S2.name;
         q.gold = true; q.fig = figPlain(function () { return frame(mapSVG(M.streets)); });
-        q.explain = { steps: ['Follow the two streets. Do they meet? At a square corner?', RELSAY[rel]], fig: exFig(function () { return frame(mapSVG([q.s1, S2], '18vh')) + defCard(); }) };
+        q.explain = { steps: ['Follow the two streets. Do they meet? At a square corner?', RELSAY[rel]], fig: exFig(function () { return frame(mapSVG([q.s1, S2], '17vh')); }) };
       } else {
         var pr = genPair(rel, lv, R, lv === 4), A = pr.A, B = pr.B; q.A = A; q.B = B; tilted = !axis(dir(A)) && !axis(dir(B));
         q.key = 'pb' + A.a + A.b + B.a + B.b;
         q.text = lv === 4 ? 'Look carefully. What are these two lines?' : pick(['What are these two lines?', 'Two paths in a park are drawn on the peg board. What are these lines?', 'Two roads on a map are drawn on the peg board. What are these lines?'], R);
         if (lv === 4) { q.gold = true; q.fig = figPlain(function () { return gbBox([A, B]); }); }
-        else q.fig = figModel(lv, function () { return gbBox([A, B]); }, function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(160px,19vh)' }) + defCard(); }, '👀 Show me how to check');
-        q.explain = { steps: [rel === 0 ? 'Check the gap between the lines in two places.' : 'Lay a square corner where the lines meet.', RELSAY[rel]], fig: exFig(function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(140px,16vh)' }) + defCard(); }) };
+        else q.fig = figModel(lv, function () { return gbBox([A, B]); }, function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(150px,17vh)' }) + defCard(); }, '👀 Show me how to check');
+        q.explain = { steps: [rel === 0 ? 'Check the gap between the lines in two places.' : 'Lay a square corner where the lines meet.', RELSAY[rel]], fig: exFig(function () { return gbBox([A, B], { extra: relOverlay(A, B, rel), w: 'min(130px,15vh)' }); }) };
       }
       q.tilted = tilted;
       choiceQ(q, REL.map(function (c, i) { return { t: c, ok: i === rel, tag: i === rel ? null : rel < 2 && tilted && i === 2 ? 'perp-upright' : 'slip' }; }), R, true);
@@ -737,7 +737,7 @@
         choiceQ(q, [{ t: hit.name, ok: true, st: hit }, { t: oth.name, tag: 'slip', st: oth }, { t: crs.name, tag: 'perp-upright', st: crs }], R);
         tipsQ(q, { 'perp-upright': 'That street crosses ' + ref.name + ' but not at a square corner. ' + (want === 'par' ? 'A parallel street runs the same way and never meets it.' : 'A perpendicular street meets it at a square corner, even on a tilted map.'),
           'slip': want === 'par' ? 'That street meets ' + ref.name + ' at a square corner: it is perpendicular. Parallel streets never meet.' : 'That street runs the same way as ' + ref.name + ' and never meets it: it is parallel. Perpendicular streets meet at a square corner.' });
-        q.explain = { steps: [want === 'par' ? 'Look for the street that runs the same way and never meets ' + ref.name + '.' : 'Look for the street that meets ' + ref.name + ' at a square corner.', hit.name + ' is ' + word + ' to ' + ref.name + '.'], fig: exFig(function () { return frame(mapSVG([ref, hit], '18vh')) + defCard(); }) };
+        q.explain = { steps: [want === 'par' ? 'Look for the street that runs the same way and never meets ' + ref.name + '.' : 'Look for the street that meets ' + ref.name + ' at a square corner.', hit.name + ' is ' + word + ' to ' + ref.name + '.'], fig: exFig(function () { return frame(mapSVG([ref, hit], '17vh')); }) };
       } else {
         var G, gd, blue = null, up = null, other = null, tl = R() < (lv === 1 ? 0.7 : 0.85);
         for (var g = 0; g < 500 && !(blue && up && other); g++) {
@@ -753,7 +753,7 @@
         tipsQ(q, { 'perp-upright': want === 'par' ? 'That line goes straight across or up and down, but it does not run the same way as the green line. A parallel line can be tilted too.' : 'That line goes straight across or up and down, but it does not meet the green line at a square corner. Perpendicular lines can be tilted.',
           'slip': want === 'par' ? 'Parallel lines run the same way and never meet. Look for the blue line that never meets the green one.' : 'Perpendicular lines meet at a square corner. Look for the blue line that makes a square corner with the green one.' });
         var B0 = blue;
-        q.explain = { steps: [want === 'par' ? 'Parallel: the same way, never meeting.' : 'Perpendicular: meeting at a square corner, even when tilted.', 'Only one blue line is ' + word + ' to the green line.'], fig: exFig(function () { return gbBox([B0], { given: [G], extra: relOverlay(G, B0, want === 'par' ? 0 : 1), w: 'min(140px,16vh)' }) + defCard(); }) };
+        q.explain = { steps: [want === 'par' ? 'Parallel: the same way, never meeting.' : 'Perpendicular: meeting at a square corner, even when tilted.', 'Only one blue line is ' + word + ' to the green line.'], fig: exFig(function () { return gbBox([B0], { given: [G], extra: relOverlay(G, B0, want === 'par' ? 0 : 1), w: 'min(130px,15vh)' }); }) };
       }
       q.say = sp(q.text);
       return q;

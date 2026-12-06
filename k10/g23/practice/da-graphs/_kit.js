@@ -223,7 +223,7 @@
     if (opts.some(function (o) { return o.h; })) { var hs = opts.map(function (o) { return o.h || o.t; }); Object.defineProperty(q, 'choicesHtml', { get: function () { return hs.map(ev); }, enumerable: true, configurable: true }); }
     return function (i) { return opts[i] && !opts[i].ok ? opts[i].tag : null; };
   }
-  function keyLine(G) { return G.type === 'picture' ? 'The key says each picture is ' + G.key + (G.key % 2 === 0 ? ', so half a picture is ' + G.key / 2 : '') + '.' : 'The lines count by ' + G.scale + '.'; }
+  function keyLine(G) { return G.type === 'picture' ? 'Key: each picture is ' + G.key + (G.key % 2 === 0 ? ', half a picture is ' + G.key / 2 : '') + '.' : 'The lines count by ' + G.scale + '.'; }
   // the worked steps for reading one row or bar
   function readSteps(G, c) {
     var v = G.given[c];
@@ -470,7 +470,7 @@
     }
     var fewer = lv >= 2 && R() < 0.45, u = unitOf(G), ans = A - B, q = { fam: 'more', lv: lv, claim: 'compare', G: G, a: a, b: b, fewer: fewer };
     q.text = fewer ? G.ctx.more(b, a, true) : G.ctx.more(a, b, false);
-    var pd = Math.abs(Math.ceil(A / u) - Math.ceil(B / u)), steps = [keyLine(G), 'Read both: ' + a + ' is ' + A + ' and ' + b + ' is ' + B + '.', (fewer ? 'How many fewer' : 'How many more') + ' is the difference: ' + A + ' − ' + B + ' = ' + ans + '.'];
+    var pd = Math.abs(Math.ceil(A / u) - Math.ceil(B / u)), steps = [keyLine(G), 'Read both: ' + a + ' is ' + A + ' and ' + b + ' is ' + B + '.', 'Find the difference: ' + A + ' − ' + B + ' = ' + ans + '.'];
     var mdl = function () { return compareModel(a, b, A, B, fewer); };
     var exf = exFig(function () { return graphH(G.cfg); }, function () { return modelH('<span>' + a + ' ' + chip(A) + ' − ' + b + ' ' + chip(B) + ' = ' + chip(ans) + '</span>'); });
     var tips = {
@@ -566,7 +566,7 @@
       cand.push({ v: wPics.map(function (x) { return Math.ceil(x); }), tag: 'ignore-key', small: 1 });
       if (cand.length < 3) cand.push({ v: wSwap, tag: 'count-error' });
       q.kind = 'to-bar'; q.G = G; q.s = s; q.key = 'tw-b-' + G.cn + '-' + vals.join('.') + '-' + s + '-' + lv;
-      q.text = 'Which bar graph shows the same data as the picture graph?' + (s !== k ? ' Its lines count by ' + s + '.' : '');
+      q.text = 'Which bar graph matches the picture graph?' + (s !== k ? ' Its lines count by ' + s + '.' : '');
       opts = cand.map(function (o) { var t2 = top; if (o.small) t2 = Math.max(top, s * Math.ceil(Math.max.apply(null, o.v) / s)); return { t: 'Bars at ' + join(o.v.map(String)), ok: o.ok, tag: o.tag, v: o.v, h: function () { return miniBars(G.cats, o.v, s, t2); } }; });
       det = choiceQ(q, opts, R);
       q.fig = figLv(lv, function () { return graphH(G.cfg); }, function () { return modelH(G.cats.map(function (c) { return c + ' ' + chip(G.given[c]); }).join(' ')); }, 'Show me the numbers');

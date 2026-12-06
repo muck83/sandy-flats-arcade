@@ -51,7 +51,7 @@
   // a polygon stretched by whole numbers, its side lengths read from the drawing (times k), so the picture is honest
   function polyInst(R, ok, ks, lo, hi, maxSum) {
     for (var g = 0; g < 400; g++) {
-      var shp = pick(POLYS.filter(ok), R), sx = ri(1, 3, R), sy = ri(1, 3, R), k = pick(ks, R);
+      var SC = [1, 1.5, 2, 2.5, 3, 3.5], shp = pick(POLYS.filter(ok), R), sx = pick(SC, R), sy = pick(SC, R), k = pick(ks, R);
       var pts = shp.pts.map(function (q) { return [q[0] * sx, q[1] * sy]; });
       var lens = pts.map(function (q, i) { var r = pts[(i + 1) % pts.length], dx = r[0] - q[0], dy = r[1] - q[1]; return Math.round(k * Math.sqrt(dx * dx + dy * dy)); });
       if (Math.min.apply(null, lens) < lo || Math.max.apply(null, lens) > hi || sum(lens) > maxSum) continue;
@@ -538,105 +538,120 @@
       label: function (i, txt, cls) {
         var a = p[i], c = p[(i + 1) % p.length], dx = c[0] - a[0], dy = c[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / ln * sg, ny = -dx / ln * sg;
         var mx = (X(a[0]) + X(c[0])) / 2, my = (Y(a[1]) + Y(c[1])) / 2, side = Math.abs(nx) > 0.45, w = String(txt).length * 6;
-        return T(mx + nx * (side ? 14 + w : 16), my + ny * 16 + (side ? 8 : ny > 0 ? 14 : 0), txt, cls || 'small');
+        return T(mx + nx * (side ? 12 + w : 14), my + ny * 14 + (side ? 8 : ny > 0 ? 14 : 0), txt, cls || 'small');
       },
-      edge: function (i, cls) { var a = p[i], c = p[(i + 1) % p.length]; return L(X(a[0]), Y(a[1]), X(c[0]), Y(c[1]), cls || 'hop back', 'stroke-width:7'); }
+      edge: function (i, cls) { var a = p[i], c = p[(i + 1) % p.length]; return L(X(a[0]), Y(a[1]), X(c[0]), Y(c[1]), cls || 'hop back', 'stroke-width:7'); },
+      // the corner square at pts[0]: its two sides on the edge
+      corner: function () {
+        var a = p[0], n1 = p[1], n2 = p[p.length - 1], d1 = [Math.sign(n1[0] - a[0]), Math.sign(n1[1] - a[1])], d2 = [Math.sign(n2[0] - a[0]), Math.sign(n2[1] - a[1])];
+        return [L(X(a[0]), Y(a[1]), X(a[0] + d1[0]), Y(a[1] + d1[1]), 'hop back', 'stroke-width:7'), L(X(a[0]), Y(a[1]), X(a[0] + d2[0]), Y(a[1] + d2[1]), 'hop back', 'stroke-width:7')];
+      }
     };
   }
-  function labelsAll(f, p, txts, cls) { return txts.map(function (t, i) { return t === '' ? null : f.label(i, t, cls); }).filter(Boolean); }
+  function labelsAll(f, txts, cls) { return txts.map(function (t, i) { return t === '' ? null : f.label(i, t, cls); }).filter(Boolean); }
+  // the working column on the right of the board (x 380-590): an equation, a crossed-out claim, the answer
+  var CX = 485;
+  function eqT(s, y, cls) { return T(CX, y, s, cls || (s.length > 13 ? 'small' : 'lab')); }
+  function claim(nm, v, y) { var t = nm + ': ' + v + '?'; return [T(CX, y, t, 'small red')].concat(cross(CX, y, Math.min(100, t.length * 6))); }
+  function answer(s) { return T(CX, 312, s, 'big good'); }
+  var SHAPE = [62, 50, 270, 220]; // where the shape sits (x, y, w, h)
+  function frameL(p) { return frame(p, SHAPE[0], SHAPE[1], SHAPE[2], SHAPE[3]); }
   var boards = {
     around: function (q, R) {
-      var shp, lens, P, nm = pick(NAMES, R);
-      do { shp = pick(POLYS.filter(function (x) { return x.n >= 4; }), R); lens = shp.pts.map(function () { return ri(2, 9, R); }); P = sum(lens); } while (P > 60 || (q.lens && lens.join() === q.lens.join()));
-      var f = frame(shp.pts, 150, 50, 300, 190), drop = ri(0, lens.length - 1, R);
+      var shp, nm = pick(NAMES, R);
+      do { shp = polyInst(R, function (x) { return x.n >= 4; }, [1], 2, 10, 40); } while (q.lens && shp.lens.join() === q.lens.join());
+      var lens = shp.lens, P = sum(lens), f = frameL(shp.pts), drop = ri(0, lens.length - 1, R);
       return { title: 'Add every side', steps: [
-        { say: 'What is the perimeter of this shape?', ink: f.outline().concat(labelsAll(f, shp.pts, lens.map(function (v) { return v + ' m'; }))) },
-        { say: 'Count the sides first. This shape has ' + shp.n + ' sides, so we add ' + shp.n + ' numbers.', ink: shp.pts.map(function (v, i) { return f.edge(i, 'ring'); }) },
-        { say: nm + ' adds only ' + (shp.n - 1) + ' sides and gets ' + (P - lens[drop]) + '. One side is missing.', ink: [T(100, 300, nm + ': ' + (P - lens[drop]) + '?', 'small red')].concat(cross(100, 300, 70)) },
-        { say: 'Add all ' + shp.n + ': ' + lens.join(' + ') + ' = ' + P + '.', ink: [T(390, 296, lens.join('+') + ' = ' + P, 'lab')] },
-        { say: 'The perimeter is ' + P + ' metres.', ink: [T(300, 44, P + ' m', 'big good')] }] };
+        { say: 'What is the perimeter of this shape?', ink: f.outline().concat(labelsAll(f, lens.map(function (v) { return v + ' m'; }))) },
+        { say: 'Count the sides first. This shape has ' + shp.n + ' sides, so we add ' + shp.n + ' numbers.', ink: shp.pts.map(function (v, i) { return f.edge(i, 'ring'); }).concat([eqT(shp.n + ' sides', 90, 'lab')]) },
+        { say: nm + ' adds only ' + (shp.n - 1) + ' sides and gets ' + (P - lens[drop]) + '. One side is missing.', ink: claim(nm, P - lens[drop], 160) },
+        { say: 'Add all ' + shp.n + ': ' + lens.join(' + ') + ' = ' + P + '.', ink: [eqT(lens.join('+') + ' = ' + P, 230)] },
+        { say: 'The perimeter is ' + P + ' metres.', ink: [answer(P + ' m')] }] };
     },
     grid: function (q, R) {
       var p, P, A, nm = pick(NAMES, R);
       do { p = R() < 0.5 ? rectPts(ri(3, 6, R), ri(2, 4, R)) : Lp(ri(1, 3, R), ri(1, 2, R), ri(4, 6, R), ri(3, 4, R)); P = sum(sidesOf(p)); A = areaOf(p); } while (A === P || (q.pts && JSON.stringify(p) === JSON.stringify(q.pts)));
-      var f = frame(p, 140, 40, 320, 200), sd = sidesOf(p);
+      var f = frameL(p), sd = sidesOf(p);
       return { title: 'Sides, not squares', steps: [
         { say: 'Each square is 1 metre on each side. How far is it around the shape?', ink: f.cells().concat(f.outline()) },
-        { say: nm + ' counts the squares inside: ' + A + '. That is the area, not the distance around.', ink: [T(100, 300, nm + ': ' + A + ' m?', 'small red')].concat(cross(100, 300, 70)) },
-        { say: 'Count the sides of squares along the edge instead. A corner square has 2 sides on the edge.', ink: [f.edge(0), f.edge(sd.length - 1)] },
-        { say: 'Go around, one side at a time: ' + sd.join(' + ') + ' = ' + P + '.', ink: labelsAll(f, p, sd.map(String)).concat([T(420, 300, sd.join('+') + ' = ' + P, sd.length > 4 ? 'small' : 'lab')]) },
-        { say: 'It is ' + P + ' metres around.', ink: [T(300, 44, P + ' m', 'big good')] }] };
+        { say: nm + ' counts the squares inside: ' + A + '. That is the area, not the distance around.', ink: claim(nm, A + ' m', 90) },
+        { say: 'Count the sides of squares along the edge instead. A corner square has 2 sides on the edge.', ink: f.corner().concat([eqT('corner: 2 sides', 150, 'small')]) },
+        { say: 'Go around, one side at a time: ' + sd.join(' + ') + ' = ' + P + '.', ink: labelsAll(f, sd.map(String)).concat([eqT(sd.join('+') + ' = ' + P, 220)]) },
+        { say: 'It is ' + P + ' metres around.', ink: [answer(P + ' m')] }] };
     },
     rect: function (q, R) {
       var a, b, nm = pick(NAMES, R); do { a = ri(4, 12, R); b = ri(2, 7, R); } while (a <= b || (a === q.a && b === q.b) || a * b === 2 * (a + b));
-      var p = rectPts(a, b), f = frame(p, 150, 60, 300, 170), P = 2 * (a + b);
+      var f = frameL(rectPts(a, b)), P = 2 * (a + b);
       return { title: 'Two labels, four sides', steps: [
         { say: 'Only two sides of this rectangle have numbers.', ink: f.outline().concat([f.label(0, a + ' m'), f.label(1, b + ' m')]) },
-        { say: nm + ' adds ' + a + ' + ' + b + ' = ' + (a + b) + '. But a rectangle has 4 sides.', ink: [T(100, 300, nm + ': ' + (a + b) + '?', 'small red')].concat(cross(100, 300, 70)) },
+        { say: nm + ' adds ' + a + ' + ' + b + ' = ' + (a + b) + '. But a rectangle has 4 sides.', ink: claim(nm, a + b, 90) },
         { say: 'Opposite sides are equal. The bottom is ' + a + ' and the left side is ' + b + '.', ink: [f.label(2, a + ' m', 'small red'), f.label(3, b + ' m', 'small red')] },
-        { say: 'Add all four: ' + a + ' + ' + b + ' + ' + a + ' + ' + b + ' = ' + P + '.', ink: [T(400, 300, a + '+' + b + '+' + a + '+' + b + ' = ' + P, 'lab')] },
-        { say: 'The perimeter is ' + P + ' metres.', ink: [T(300, 44, P + ' m', 'big good')] }] };
+        { say: 'Add all four: ' + a + ' + ' + b + ' + ' + a + ' + ' + b + ' = ' + P + '.', ink: [eqT(a + '+' + b + '+' + a + '+' + b + ' = ' + P, 200)] },
+        { say: 'The perimeter is ' + P + ' metres.', ink: [answer(P + ' m')] }] };
     },
     side: function (q, R) {
       var S, sd, nm = pick(NAMES, R);
       do { S = Lshape(R, 10, 7); sd = sidesOf(S.p); } while (sd[3] === sd[1] || (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts)));
-      var p = S.p, f = frame(p, 150, 45, 300, 200), ans = sd[1], big = sd[5], part = sd[3];
+      var p = S.p, f = frameL(p), ans = sd[1], big = sd[5], part = sd[3];
       return { title: 'Find a hidden side', steps: [
-        { say: 'How long is the side with the question mark?', ink: f.outline().concat(labelsAll(f, p, sd.map(function (v, i) { return i === 1 ? '?' : v + ' m'; }))) },
-        { say: 'Find the long side that runs the same way. The ? side and the ' + part + ' metre side together make the ' + big + ' metre side.', ink: [f.edge(1, 'ring'), f.edge(3, 'ring'), f.edge(5)] },
-        { say: nm + ' adds them: ' + big + ' + ' + part + ' = ' + (big + part) + '. But the ? side is shorter than ' + big + '.', ink: [T(100, 310, nm + ': ' + (big + part) + '?', 'small red')].concat(cross(100, 310, 70)) },
-        { say: 'Subtract: ' + big + ' − ' + part + ' = ' + ans + '.', ink: [T(430, 310, big + ' − ' + part + ' = ' + ans, 'lab')] },
-        { say: 'The ? side is ' + ans + ' metres.', ink: [f.label(1, ans + ' m', 'small red'), T(300, 44, ans + ' m', 'big good')] }] };
+        { say: 'How long is the side with the question mark?', ink: f.outline().concat(labelsAll(f, sd.map(function (v, i) { return i === 1 ? '?' : v + ' m'; }))) },
+        { say: 'Find the long side that runs the same way. The ? side and the ' + part + ' metre side together make the ' + big + ' metre side.', ink: [f.edge(1, 'ring'), f.edge(3, 'ring'), f.edge(5), eqT('? + ' + part + ' = ' + big, 90)] },
+        { say: nm + ' adds them: ' + big + ' + ' + part + ' = ' + (big + part) + '. But the ? side is shorter than ' + big + '.', ink: claim(nm, big + part, 160) },
+        { say: 'Subtract: ' + big + ' − ' + part + ' = ' + ans + '.', ink: [eqT(big + ' − ' + part + ' = ' + ans, 230)] },
+        { say: 'The ? side is ' + ans + ' metres.', ink: [answer(ans + ' m')] }] };
     },
     hidden: function (q, R) {
       var S, sd, P, nm = pick(NAMES, R);
       do { S = Lshape(R, 10, 7); sd = sidesOf(S.p); P = sum(sd); } while (q.pts && JSON.stringify(S.p) === JSON.stringify(q.pts));
-      var p = S.p, f = frame(p, 150, 50, 300, 195), lab = sum(LSHOW.map(function (i) { return sd[i]; }));
+      var p = S.p, f = frameL(p), lab = sum(LSHOW.map(function (i) { return sd[i]; }));
       return { title: 'The hidden sides', steps: [
-        { say: 'What is the perimeter of this shape?', ink: f.outline().concat(labelsAll(f, p, sd.map(function (v, i) { return LSHOW.indexOf(i) >= 0 ? v + ' m' : ''; }))) },
-        { say: 'Count the sides: 6. Only 4 have numbers. ' + nm + ' adds only those and gets ' + lab + '.', ink: [T(100, 310, nm + ': ' + lab + '?', 'small red')].concat(cross(100, 310, 70)) },
-        { say: 'Find the missing sides from the sides across from them: ' + sd[5] + ' − ' + sd[3] + ' = ' + sd[1] + ', and ' + sd[4] + ' − ' + sd[0] + ' = ' + sd[2] + '.', ink: [f.label(1, sd[1] + ' m', 'small red'), f.label(2, sd[2] + ' m', 'small red'), f.edge(1), f.edge(2)] },
-        { say: 'Add all 6 sides: ' + sd.join(' + ') + ' = ' + P + '.', ink: [T(410, 310, sd.join('+') + ' = ' + P, 'small')] },
-        { say: 'The perimeter is ' + P + ' metres.', ink: [T(300, 44, P + ' m', 'big good')] }] };
+        { say: 'What is the perimeter of this shape?', ink: f.outline().concat(labelsAll(f, sd.map(function (v, i) { return LSHOW.indexOf(i) >= 0 ? v + ' m' : ''; }))) },
+        { say: 'Count the sides: 6. Only 4 have numbers. ' + nm + ' adds only those and gets ' + lab + '.', ink: claim(nm, lab, 80) },
+        { say: 'Find the missing sides from the sides across from them: ' + sd[5] + ' − ' + sd[3] + ' = ' + sd[1] + ', and ' + sd[4] + ' − ' + sd[0] + ' = ' + sd[2] + '.', ink: [f.edge(1), f.edge(2), f.label(1, sd[1] + ' m', 'small red'), f.label(2, sd[2] + ' m', 'small red'), eqT(sd[5] + ' − ' + sd[3] + ' = ' + sd[1], 140, 'small'), eqT(sd[4] + ' − ' + sd[0] + ' = ' + sd[2], 175, 'small')] },
+        { say: 'Add all 6 sides: ' + sd.join(' + ') + ' = ' + P + '.', ink: [eqT(sd.join('+') + ' = ' + P, 240, 'small')] },
+        { say: 'The perimeter is ' + P + ' metres.', ink: [answer(P + ' m')] }] };
     },
     gap: function (q, R) {
-      var shp, lens, qi, P, nm = pick(NAMES, R);
-      do { shp = pick(POLYS.filter(function (x) { return x.n <= 5; }), R); lens = shp.pts.map(function () { return ri(3, 12, R); }); qi = ri(0, lens.length - 1, R); P = sum(lens); } while (P > 60 || (q.lens && lens.join() === q.lens.join()));
-      var known = lens.filter(function (v, i) { return i !== qi; }), K = sum(known), f = frame(shp.pts, 160, 60, 280, 180);
+      var shp, nm = pick(NAMES, R);
+      do { shp = polyInst(R, function (x) { return x.n <= 5; }, [1, 2], 2, 14, 60); } while (q.lens && shp.lens.join() === q.lens.join());
+      var lens = shp.lens, P = sum(lens), qi = ri(0, lens.length - 1, R), known = lens.filter(function (v, i) { return i !== qi; }), K = sum(known), f = frameL(shp.pts);
       return { title: 'A missing side', steps: [
-        { say: 'The perimeter of this shape is ' + P + ' metres. How long is the side with the question mark?', ink: f.outline().concat(labelsAll(f, shp.pts, lens.map(function (v, i) { return i === qi ? '?' : v + ' m'; }))).concat([T(300, 34, 'perimeter ' + P + ' m', 'lab')]) },
-        { say: 'Add the sides you know: ' + known.join(' + ') + ' = ' + K + '.', ink: [T(110, 290, known.join('+') + ' = ' + K, 'small')] },
-        { say: nm + ' says ' + K + '. But that is the sides we know, not the missing one.', ink: [T(110, 324, nm + ': ' + K + '?', 'small red')].concat(cross(110, 324, 70)) },
-        { say: 'Take them away from the perimeter: ' + P + ' − ' + K + ' = ' + lens[qi] + '.', ink: [T(450, 300, P + ' − ' + K + ' = ' + lens[qi], 'lab')] },
-        { say: 'The missing side is ' + lens[qi] + ' metres.', ink: [f.label(qi, lens[qi] + ' m', 'small red'), f.edge(qi, 'ring')] }] };
+        { say: 'The perimeter of this shape is ' + P + ' metres. How long is the side with the question mark?', ink: f.outline().concat(labelsAll(f, lens.map(function (v, i) { return i === qi ? '?' : v + ' m'; }))).concat([eqT('perimeter ' + P + ' m', 60, 'small')]) },
+        { say: 'Add the sides you know: ' + known.join(' + ') + ' = ' + K + '.', ink: [eqT(known.join('+') + ' = ' + K, 120)] },
+        { say: nm + ' says ' + K + '. But that is the sides we know, not the missing one.', ink: claim(nm, K, 180) },
+        { say: 'Take them away from the perimeter: ' + P + ' − ' + K + ' = ' + lens[qi] + '.', ink: [eqT(P + ' − ' + K + ' = ' + lens[qi], 240)] },
+        { say: 'The missing side is ' + lens[qi] + ' metres.', ink: [f.edge(qi, 'ring'), answer(lens[qi] + ' m')] }] };
     },
     long: function (q, R) {
       var l, w, nm = pick(NAMES, R); do { l = ri(4, 12, R); w = ri(2, 6, R); } while (l <= w || (l === q.l && w === q.w));
-      var P = 2 * (l + w), left = P - 2 * w, f = frame(rectPts(l, w), 160, 70, 280, 150);
+      var P = 2 * (l + w), left = P - 2 * w, f = frameL(rectPts(l, w));
       return { title: 'A missing length', steps: [
-        { say: 'A rectangle has a perimeter of ' + P + ' metres. It is ' + w + ' metres wide. How long is it?', ink: f.outline().concat([f.label(0, '?'), f.label(1, w + ' m'), f.label(2, '?'), f.label(3, w + ' m'), T(300, 36, 'perimeter ' + P + ' m', 'lab')]) },
-        { say: 'Take away both ' + w + ' metre sides: ' + P + ' − ' + w + ' − ' + w + ' = ' + left + '.', ink: [f.edge(1, 'ring'), f.edge(3, 'ring'), T(300, 270, P + ' − ' + w + ' − ' + w + ' = ' + left, 'lab')] },
-        { say: nm + ' says ' + left + '. But ' + left + ' is the two long sides together.', ink: [T(100, 318, nm + ': ' + left + '?', 'small red')].concat(cross(100, 318, 70)) },
-        { say: 'Share ' + left + ' between the two long sides: half of ' + left + ' is ' + l + '.', ink: [f.label(0, l + ' m', 'small red'), f.label(2, l + ' m', 'small red'), T(450, 318, left + ' ÷ 2 = ' + l, 'lab good')] }] };
+        { say: 'A rectangle has a perimeter of ' + P + ' metres. It is ' + w + ' metres wide. How long is it?', ink: f.outline().concat([f.label(0, '?'), f.label(1, w + ' m'), f.label(2, '?'), f.label(3, w + ' m'), eqT('perimeter ' + P + ' m', 60, 'small')]) },
+        { say: 'Take away both ' + w + ' metre sides: ' + P + ' − ' + w + ' − ' + w + ' = ' + left + '.', ink: [f.edge(1, 'ring'), f.edge(3, 'ring'), eqT(P + ' − ' + w + ' − ' + w + ' = ' + left, 120)] },
+        { say: nm + ' says ' + left + '. But ' + left + ' is the two long sides together.', ink: claim(nm, left, 180) },
+        { say: 'Share ' + left + ' between the two long sides: half of ' + left + ' is ' + l + '.', ink: [f.label(0, l + ' m', 'small red'), f.label(2, l + ' m', 'small red'), eqT(left + ' ÷ 2 = ' + l, 240)] },
+        { say: 'It is ' + l + ' metres long.', ink: [answer(l + ' m')] }] };
     },
     same: function (q, R) {
-      var pr; do { pr = pick(SAME_P, R); } while (q.r1 && JSON.stringify(pr) === JSON.stringify([q.r1, q.r2]) || q.r1 && JSON.stringify(pr) === JSON.stringify([q.r2, q.r1]));
-      var r1 = pr[0], r2 = pr[1], nm = pick(NAMES, R), f1 = frame(rectPts(r1[0], r1[1]), 30, 70, 250, 150), f2 = frame(rectPts(r2[0], r2[1]), 320, 70, 250, 150);
+      var pr; do { pr = pick(SAME_P, R); } while (q.r1 && (JSON.stringify(pr) === JSON.stringify([q.r1, q.r2]) || JSON.stringify(pr) === JSON.stringify([q.r2, q.r1])));
+      var r1 = pr[0], r2 = pr[1], nm = pick(NAMES, R), f1 = frame(rectPts(r1[0], r1[1]), 30, 60, 250, 140), f2 = frame(rectPts(r2[0], r2[1]), 320, 60, 250, 140), win = A_(r1) > A_(r2) ? f2 : f1;
+      var ring = function (f, r) { return { t: 'rect', x: Math.round(f.X(0) - 10), y: Math.round(f.Y(0) - 10), width: Math.round(r[0] * f.s + 20), height: Math.round(r[1] * f.s + 20), cls: 'ring' }; };
       return { title: 'Same fence, different space', steps: [
-        { say: 'Two gardens on squared paper. Each square is 1 metre.', ink: f1.cells().concat(f1.outline(), f2.cells(), f2.outline(), [T(155, 50, 'A', 'lab'), T(445, 50, 'B', 'lab')]) },
-        { say: 'Count around each one: A is ' + P_(r1) + ' metres and B is ' + P_(r2) + ' metres. The same fence.', ink: [T(155, 252, 'fence ' + P_(r1) + ' m', 'small'), T(445, 252, 'fence ' + P_(r2) + ' m', 'small')] },
-        { say: nm + ' says they must have the same space. Let’s check.', ink: [T(300, 290, nm + ': same space?', 'small red')] },
-        { say: 'Count the squares inside: A has ' + A_(r1) + ' and B has ' + A_(r2) + '.', ink: cross(300, 290, 100).concat([T(155, 322, A_(r1) + ' squares', 'small'), T(445, 322, A_(r2) + ' squares', 'small')]) },
-        { say: 'The same fence can hold a different space. ' + (A_(r1) > A_(r2) ? 'A' : 'B') + ' has more.', ink: [{ t: 'circle', cx: A_(r1) > A_(r2) ? 155 : 445, cy: 145, r: 110, cls: 'ring' }] }] };
+        { say: 'Two gardens on squared paper. Each square is 1 metre.', ink: f1.cells().concat(f1.outline(), f2.cells(), f2.outline(), [T(155, 40, 'A', 'lab'), T(445, 40, 'B', 'lab')]) },
+        { say: 'Count around each one: A is ' + P_(r1) + ' metres and B is ' + P_(r2) + ' metres. The same fence.', ink: [T(155, 236, 'fence ' + P_(r1) + ' m', 'small'), T(445, 236, 'fence ' + P_(r2) + ' m', 'small')] },
+        { say: nm + ' says they must have the same space. Let’s check.', ink: [T(300, 280, nm + ': same space?', 'small red')] },
+        { say: 'Count the squares inside: A has ' + A_(r1) + ' and B has ' + A_(r2) + '.', ink: cross(300, 280, 100).concat([T(155, 322, A_(r1) + ' squares', 'small'), T(445, 322, A_(r2) + ' squares', 'small')]) },
+        { say: 'The same fence can hold a different space. ' + (A_(r1) > A_(r2) ? 'A' : 'B') + ' has more.', ink: [A_(r1) > A_(r2) ? ring(f1, r1) : ring(f2, r2)] }] };
     },
     which: function (q, R) {
       var a, b; do { a = ri(4, 8, R); b = ri(2, 4, R); } while (a * b === 2 * (a + b) || (a === q.a && b === q.b));
-      var p = rectPts(a, b), f1 = frame(p, 40, 60, 230, 140), f2 = frame(p, 330, 60, 230, 140), P = 2 * (a + b), jb = pick(JOBS, R), nm = pick(NAMES, R);
+      var p = rectPts(a, b), f1 = frame(p, 40, 50, 230, 140), f2 = frame(p, 330, 50, 230, 140), P = 2 * (a + b), jb = pick(JOBS, R), nm = pick(NAMES, R), isP = jb[2] === 'p';
+      var ring = function (f) { return { t: 'rect', x: Math.round(f.X(0) - 12), y: Math.round(f.Y(0) - 12), width: Math.round(a * f.s + 24), height: Math.round(b * f.s + 24) + 34, cls: 'ring' }; };
       return { title: 'Around or inside?', steps: [
-        { say: 'Perimeter is the distance around the edge, like a fence.', ink: f1.outline().concat([0, 1, 2, 3].map(function (i) { return f1.edge(i); }), [T(155, 240, 'around: ' + P + ' m', 'small')]) },
-        { say: 'Area is the space inside, like a carpet. We count squares.', ink: f2.cells().concat(f2.outline(), [T(445, 240, 'inside: ' + a * b + ' squares', 'small')]) },
-        { say: nm + ' needs ' + jb[1] + '. Does it go around, or cover the inside?', ink: [T(300, 290, jb[1].length > 30 ? (jb[2] === 'p' ? 'it goes around' : 'it covers the inside') : jb[1], 'small')] },
-        { say: jb[2] === 'p' ? 'It goes around the edge, so it needs the perimeter.' : 'It covers the inside, so it needs the area.', ink: [{ t: 'circle', cx: jb[2] === 'p' ? 155 : 445, cy: 140, r: 110, cls: 'ring' }, final(jb[2] === 'p' ? 'perimeter' : 'area', 330)] }] };
+        { say: 'Perimeter is the distance around the edge, like a fence.', ink: f1.outline().concat([0, 1, 2, 3].map(function (i) { return f1.edge(i); }), [T(155, 222, 'around: ' + P + ' m', 'small')]) },
+        { say: 'Area is the space inside, like a carpet. We count squares.', ink: f2.cells().concat(f2.outline(), [T(445, 222, 'inside: ' + a * b + ' squares', 'small')]) },
+        { say: nm + ' needs ' + jb[1] + '. Does it go around, or cover the inside?', ink: [T(300, 270, jb[1].length > 30 ? (isP ? 'it goes around' : 'it covers the inside') : jb[1], 'small')] },
+        { say: isP ? 'It goes around the edge, so it needs the perimeter.' : 'It covers the inside, so it needs the area.', ink: [ring(isP ? f1 : f2), final(isP ? 'perimeter' : 'area', 325)] }] };
     }
   };
 
