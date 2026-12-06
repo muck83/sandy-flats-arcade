@@ -80,10 +80,12 @@
   function keyH(t) { return '<p class="per-key" style="margin:6px 0 0;font-weight:800;font-size:18px;line-height:1.25;color:var(--nav,#1D4E80)">' + t + '</p>'; }
   function red(t) { return '<tspan fill="#B3261E">' + t + '</tspan>'; }
   // a unit size that keeps the picture inside the card at both sizes (small: after a miss, beside the steps)
-  function fitU(w, h, small) { var aw = phone() ? (small ? 190 : 230) : (small ? 300 : 380), ah = phone() ? (small ? 120 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(38, Math.floor(aw / w), Math.floor(ah / h))); }
+  function fitU(w, h, small) { var aw = phone() ? (small ? 180 : 210) : (small ? 300 : 380), ah = phone() ? (small ? 105 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(38, Math.floor(aw / w), Math.floor(ah / h))); }
   function boxed(svg) { return G().box(svg); }
   // a shape with labels on its sides (labels[i] belongs to the side from pts[i] to pts[i + 1])
-  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), pad: 58, poly: pts, mat: 'b', labels: labels, hl: o.hl, alt: 'A shape with its side lengths' })); }
+  // wider margins at the sides only, so labels like "12 cm" beside a side are never cut off
+  function widen(svg, m) { return svg.replace(/viewBox="0 0 (\d+) (\d+)" width="(\d+)"/, function (x, w, h, w2) { return 'viewBox="' + (-m) + ' 0 ' + (+w + 2 * m) + ' ' + h + '" width="' + (+w2 + 2 * m) + '"'; }); }
+  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts); return boxed(widen(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: pts, mat: 'b', labels: labels, hl: o.hl, alt: 'A shape with its side lengths' }), 22)); }
   // a shape on squared paper (no labels unless given)
   function gridH(p, o) { o = o || {}; var b = bbox(p); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: p, cells: cellsOf(p), labels: o.labels, hl: o.hl, alt: 'A shape on squared paper' })); }
   function twoGardens(r1, r2, caps, small) {
@@ -366,7 +368,7 @@
       q.text = lead + (known.length === 2 ? 'Two sides are ' : known.length + ' of the sides are ') + list(known, u) + '. How long is the last side?';
     }
     dialQ(q, ans);
-    q.explain = { steps: ['The sides you know add up to ' + known.join(' + ') + ' = ' + K + '.', 'Take them away from the perimeter: ' + P + ' − ' + K + ' = ' + ans + '.', 'The missing side is ' + ans + M + '.'], fig: { node: function () { return wrap([polyH(shp.pts, lens.map(function (v, i) { return i === qi ? red(v + M) : v + M; }), { small: true })]); } } };
+    q.explain = { steps: ['Sides you know: ' + known.join(' + ') + ' = ' + K + '.', 'Take them from the perimeter: ' + P + ' − ' + K + ' = ' + ans + '.', 'The missing side is ' + ans + M + '.'], fig: { node: function () { return wrap([polyH(shp.pts, lens.map(function (v, i) { return i === qi ? red(v + M) : v + M; }), { small: true })]); } } };
     return finish(q, function (v) {
       if (v === K || v === P + K) return 'add-not-subtract';
       if (known.some(function (x) { return v === ans + x || v === ans - x; })) return 'missing-sides';

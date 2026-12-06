@@ -709,7 +709,7 @@
           { say: 'And here. The gap is the same, so they will never meet.', ink: [wl([280, 134], [430, 154], 'ring')] },
           { say: 'They run the same way and never meet. They are parallel, even though they are tilted.', ink: answerInk('Parallel') }] };
       }
-      var V = [300, 200], ua = rel === 1 ? 30 : 25, ub = rel === 1 ? 120 : 75, pa = bpt(V, ua, 160), pb = bpt(V, ub, 140), qa = bpt(V, ua + 180, 160), qb = bpt(V, ub + 180, 120);
+      var V = [300, 180], ua = rel === 1 ? 30 : 25, ub = rel === 1 ? 120 : 75, pa = bpt(V, ua, 160), pb = bpt(V, ub, 118), qa = bpt(V, ua + 180, 160), qb = bpt(V, ub + 180, 92);
       var u = sub(pa, V), w = sub(bpt(V, ua + 90, 10), V);
       return { title: rel === 1 ? 'Perpendicular?' : 'Crossing?', steps: [
         { say: (rel === 1 ? nm + ' says these lines are not perpendicular, because neither one goes straight across. ' : 'Are these lines perpendicular? ') + 'Let us check.', ink: title('Parallel, perpendicular or crossing?').concat(wItem('line', qa, pa), wItem('line', qb, pb)) },
@@ -759,7 +759,7 @@
       return q;
     },
     board: function (q, R) {
-      var want = q.want, X = function (p) { return [90 + 50 * p[0], 90 + 50 * p[1]]; }, pegs = [], nm = pick(NAMES, R);
+      var want = q.want, X = function (p) { return [90 + 50 * p[0], 68 + 50 * p[1]]; }, pegs = [], nm = pick(NAMES, R);
       for (var y = 0; y <= 4; y++) for (var x = 0; x <= 5; x++) pegs.push({ t: 'circle', cx: X([x, y])[0], cy: X([x, y])[1], r: 4, cls: 'one' });
       var g0 = X([0, 4]), g1 = X([2, 0]);
       var st = [{ say: 'Here is a green line on a peg board. It goes 1 across and 2 up for each step.', ink: title('Find a ' + (want === 'par' ? 'parallel' : 'perpendicular') + ' line').concat(pegs, [wl(g0, g1, 'ring'), tx(360, 120, '1 across, 2 up', 'small', 'start')]) },

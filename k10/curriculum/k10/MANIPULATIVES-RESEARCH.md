@@ -86,6 +86,77 @@ Show the strip or number line above the symbols, with arrows showing that "each 
 
 ---
 
+## Grade 4: Place value to a million (4.NBT.1-4)
+
+Scope: whole numbers to 1,000,000. Each place is worth ten times the place to its right (4.NBT.1); reading and writing numbers in standard, word and expanded form, and comparing two numbers with >, = and < (4.NBT.2); rounding to any place (4.NBT.3); adding and subtracting multi-digit numbers with the standard column method (4.NBT.4). Grade 3 has rounded to the nearest ten and hundred and added and subtracted within 1,000 (3.NBT.1-2); Grade 2 compared three-digit numbers (2.NBT.4). Decimals come in Grade 5.
+
+**1. Key ideas**
+- The same ten-for-one rule runs through every place: 10 ones make a ten, 10 tens a hundred, 10 hundreds a thousand, 10 thousands a ten thousand, 10 ten thousands a hundred thousand, 10 hundred thousands a million. So a digit is worth ten times as much as the same digit one place to its right (the 7 in 700 is ten times the 7 in 70), and 4,000 is 40 hundreds as well as 4 thousands.
+- A digit's value is set by its **position**, not by its size: the 3 in 300,000 is worth far more than the 9 in 19,000. Zeros hold places: 305,040 needs its zeros, and dropping them changes every digit's value.
+- Numbers are read in **periods** of three digits (ones, thousands), each read as hundreds, tens and ones with the period name after it: 372,481 is "three hundred seventy-two thousand, four hundred eighty-one". The comma marks the period, not a decimal point.
+- Comparing is comparing the biggest place first, after lining the places up: a number with more digits (no leading zeros) is greater, and only numbers of the same length are compared digit by digit from the left.
+- Rounding is a question about **position**: which of two benchmarks (two thousands, two ten thousands) is the number nearer on the line? The digit just to the right of the rounding place tells which half of the interval the number is in; halfway rounds up by convention.
+- The column method is a **record of trades**: a little 1 written above the next place is 10 of this place traded for 1 of the next; crossing out a digit and writing one fewer is breaking 1 of a bigger place into 10 of the next smaller one. Across a zero there is nothing to break, so the trade has to start further left (5,003 − 1,467: break a thousand into 10 hundreds, a hundred into 10 tens, a ten into 10 ones).
+
+**2. Representations and order**
+1. **Base-ten blocks** (concrete, from Grades 2-3): a cube, a rod, a flat, and the thousand cube. Trading 10 for 1 is physical, and the size of each block shows its worth. Their breaking point is the thousands: a ten-thousand block would be a long beam of 10 big cubes, and a hundred thousand a slab 10 of those wide, so the model cannot be built, carried or drawn to scale (Progressions K-5 NBT; Vig, Murray & Star, 2014). Use the blocks to recall the trade (and the 10 hundreds that make a thousand), then say openly why the model must change.
+2. **Place-value disks** (concrete to representational, the core): identical round counters labelled 1, 10, 100, 1,000, 10,000 and 100,000. A disk's worth is written on it, not shown by its size, so it scales to a million on one mat; this is the step beyond blocks in most Grade 4 programmes and in the Progressions (Fuson, 1990; Fuson & Beckmann, 2012). Because the disks no longer *look* bigger, the place-value chart under them carries the meaning: each column trades 10 disks for 1 disk in the column to its left. That trade, shown again and again, is the ×10 relationship (4.NBT.1). Trading only ever happens in tens and only with the next column, which constrains actions to valid moves.
+3. **The place-value chart** (representational to symbolic): columns grouped into periods (hundred thousands, ten thousands, thousands | hundreds, tens, ones) with "×10" arrows from each column to the next on its left. Digits sit in the columns, so position is visible and an empty column shows the need for a zero. Used to read and write standard, word and expanded form (372,481 = 300,000 + 70,000 + 2,000 + 400 + 80 + 1), and to line numbers up for comparing and for the column method.
+4. **The zooming number line** (the core for comparing and rounding): 0 to 1,000,000 cut into hundred thousands; zoom into the interval from 300,000 to 400,000 to see ten thousands; zoom again into 370,000 to 380,000 to see thousands. Each zoom is the same ten-for-one cut, so the line shows place value as well as size, and it makes "between" and "nearer" visible. The IES guide (2021, Rec. 4) recommends the number line as a core representation from Grade 1 to 8, and number-line estimation predicts whole-number magnitude knowledge and arithmetic achievement (Siegler & Booth, 2004; Booth & Siegler, 2006). For rounding: zoom to the interval between the two benchmarks, mark halfway, place the number, decide which end is nearer.
+5. **The column method** (symbols): numbers lined up from the right in the chart's columns; each trade is written as the matching disk action (Fuson & Beckmann, 2012). The disks fade to a drawn chart, then to the bare columns.
+
+**Interactions that matter:** trading 10 disks (or blocks) for 1 in the next column, with the digits and the expanded form updating at once; a "×10" arrow that lights up on each trade; a chart that fills from the right, so a missing place shows as an empty column that needs a 0; a number line that zooms by one place at each step, with the interval named in place-value words ("between 37 thousand and 38 thousand"); halfway marked before the number is placed; the column method shown beside the disks so the little 1 and the crossed-out digit are seen to *be* trades. **Avoid:** blocks drawn "to scale" beyond the thousand cube (they stop meaning anything); rounding taught as a digit rule ("5 or more, round up") with no line behind it; comparing rules ("the first digit decides") before lining up the places; algorithm steps taught as digit moves without the trade they record.
+
+**3. Misconception tags**
+- `face-value`: reads a digit's value as its face value or judges by the size of the digit: the 7 in 372,481 is "worth 7", or the 9 in 19,000 is worth more than the 3 in 300,000 (Kamii, 1986; Ross, 1989; Fuson, 1990). Shared idea with `biggest-digit` in pv-compare.
+- `not-ten-times`: does not see the ten-for-one relationship between neighbouring places: thinks 10 hundreds make a ten thousand, that the 4 in 4,000 is 100 times (or 4 times) the 4 in 400, or that 3,000 is "3 hundreds" (Thompson & Bramald, 2002; Progressions K-5 NBT).
+- `zero-placeholder`: leaves out a zero that holds a place, or writes the digits as they are spoken: "fifty thousand seven" written 5,007 or 500,007; 300,000 + 5,000 + 40 written 3,540; 305,040 read "thirty-five thousand forty" (Ashlock, 2010; Cayton & Brizuela, 2007, on number-writing errors that follow speech).
+- `first-digit`: compares the first digits regardless of length: 98,750 > 102,400 "because 9 > 1". Shared with pv-compare (Grade 2).
+- `round-wrong-digit`: rounds by looking at the wrong digit: the last digit, or the digit in the rounding place itself instead of the one to its right (36,481 to the nearest thousand → 37,000 "because of the 6"; 4,628 to the nearest thousand by its 8). Related to `ones-digit` in pv-round.
+- `round-place`: rounds to a different place from the one asked (to the nearest hundred when the thousand was asked), or rounds in a chain (4,449 → 4,450 → 4,500 → 5,000).
+- `truncates`: always rounds down by dropping the digits on the right: 36,781 → 36,000. Shared with pv-round.
+- `halfway`: rounds a number exactly halfway down (45,000 to the nearest ten thousand → 40,000). Shared with pv-round.
+- `carry-not-added`: in the column method, writes the trade but does not add it, or writes both digits of a column total; in subtraction breaks a bigger unit without taking it from that place (Fuson, 1990; Ashlock, 2010). Shared with as-algorithm.
+- `smaller-from-larger`: subtracts the smaller digit from the larger in each column whatever its position (5,234 − 1,567 → 4,333) (Brown & VanLehn, 1980). Shared with as-algorithm.
+- `across-zero`: errors when breaking across zeros: 5,003 − 1,467 treated as if the zeros could be skipped or each zero were a 10 (the commonest subtraction "bug" in Brown & Burton's 1978 study). Shared with as-algorithm.
+- `left-align`: lines numbers up from the left when they have different lengths (23,500 + 4,120 with the 4 under the 2). Shared with as-algorithm.
+
+**4. Practice sequence**
+1. Ten times: 10 of a place make 1 of the next; how many hundreds in 4,000; 70,000 is ten times what number; the same digit one place to the left.
+2. The value of a digit by its place (5- and 6-digit numbers); which place a digit is in.
+3. Standard, word and expanded form, both ways, including zeros that hold a place (305,040; 90,006).
+4. Compare and order, including numbers of different lengths and numbers whose first digits mislead.
+5. Place a number on a zooming line: which two thousands (ten thousands, hundred thousands) is it between, and which is nearer?
+6. Round to any place, with the line, then without; halfway cases.
+7. Column addition as a record of trades, with the chart, then without; trades in more than one place.
+8. Column subtraction as a record of trades, including across zeros.
+9. Mixed review and word contexts (populations, distances, visitors, prices).
+
+Levels in each skill: L1 disks, chart or line shown and linked; L2 lighter model or model on request; L3 symbols only; L4 justify (choose a reason, find the mistake) or a context; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the disks on a chart first and write the symbols beside them, so "10 hundreds disks become 1 thousand disk" and "×10" are one event. For forms, write each digit's value under its column and add them up to the expanded form; show the empty column where a zero goes. For comparing, write both numbers in the chart, right-aligned, and compare from the biggest place. For rounding, zoom the line to the two benchmarks, mark halfway, place the number, and only then write the rounded number; an incorrect example of `round-wrong-digit` or `truncates` shows the point on the other side of halfway. For the column method, draw the disks beside the columns and make each trade on the disks as the little 1 or the crossing out is written; across zeros, show the trade travelling left to the first place that has something to break. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012; Booth et al., 2013): "Omar says 98,750 > 102,400 because 9 > 1" and "Lina says 5,003 − 1,467 = 4,464" (she took the smaller digit from the larger). Fade: first the disks and symbols are drawn together; then the chart alone with the student writing the symbols; then the symbols with the line or an estimate as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. (1990). Conceptual structures for multiunit numbers: implications for learning and teaching multidigit addition, subtraction, and place value. *Cognition and Instruction*, 7(4), 343-403.
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Kamii, C. (1986). Place value: an explanation of its difficulty and educational implications for the primary grades. *Journal of Research in Childhood Education*, 1(2), 75-86.
+- Ross, S. H. (1989). Parts, wholes, and place value: a developmental view. *Arithmetic Teacher*, 36(6), 47-51.
+- Thompson, I. & Bramald, R. (2002). *An Investigation of the Relationship between Young Children's Understanding of the Concept of Place Value and their Competence at Mental Addition*. University of Newcastle upon Tyne.
+- Cayton, G. A. & Brizuela, B. M. (2007). First graders' strategies for numerical notation, number reading and the number concept. *Proceedings of PME 31*, vol. 2.
+- Brown, J. S. & Burton, R. R. (1978). Diagnostic models for procedural bugs in basic mathematical skills. *Cognitive Science*, 2(2), 155-192; and Brown, J. S. & VanLehn, K. (1980). Repair theory: a generative theory of bugs in procedural skills. *Cognitive Science*, 4(4), 379-426.
+- Siegler, R. S. & Booth, J. L. (2004). Development of numerical estimation in young children. *Child Development*, 75(2), 428-444; and Booth, J. L. & Siegler, R. S. (2006). Developmental and individual differences in pure numerical estimation. *Developmental Psychology*, 42(1), 189-201.
+- Durkin, K. & Rittle-Johnson, B. (2012). The effectiveness of using incorrect examples to support learning about decimal magnitude. *Learning and Instruction*, 22(3), 206-214.
+- Booth, J. L., Lange, K. E., Koedinger, K. R. & Newton, K. J. (2013). Using example problems to improve student learning in algebra: differentiating between correct and incorrect examples. *Learning and Instruction*, 25, 24-34.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 fractions).
+- IES/WWC (2021). *Assisting Students Struggling with Mathematics* (Recs 3 and 4). https://ies.ed.gov/ncee/wwc/PracticeGuide/26
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation above is from general knowledge of the place-value literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `round-wrong-digit` and `round-place` rest on curriculum guidance (Progressions, 4.NBT.3) and common classroom error lists rather than on a dedicated study of rounding errors. The case for disks as the step beyond blocks rests on the Progressions and on programme practice more than on a controlled comparison of the two models.
+
+---
+
 ## Grade 4: Multi-digit multiplication (4.NBT.5)
 
 Scope: up to a four-digit number times a one-digit number, and a two-digit number times a two-digit number, using strategies based on place value and the properties of operations, illustrated with equations, rectangular arrays and area models (CCSS 4.NBT.5). The standard algorithm is a Grade 5 fluency goal (5.NBT.5); in Grade 4 it appears only as a written record of the partial products.

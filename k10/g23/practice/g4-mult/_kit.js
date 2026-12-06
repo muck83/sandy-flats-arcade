@@ -287,8 +287,8 @@
     function cx(i) { return (xs[i % nA] + xs[i % nA + 1]) / 2; } function cy(i) { return (ys[Math.floor(i / nA)] + ys[Math.floor(i / nA) + 1]) / 2; }
     var facts = cs.map(function (q, i) { return { t: 'text', x: cx(i), y: cy(i) - 4, 'text-anchor': 'middle', cls: 'tick', txt: X(q.x, q.y), style: 'font-size:' + Math.min(20, Math.max(12, (xs[i % nA + 1] - xs[i % nA] - 6) / (X(q.x, q.y).length * 0.5))) + 'px' }; });
     var prods = cs.map(function (q, i) { return T(cx(i), cy(i) + 22, fmt(q.p), 'small good'); });
-    var lines = cs.slice().reverse(), rx = 560, rec = [T(rx, 50, fmt(a), '', 'end'), T(rx, 82, '× ' + fmt(b), '', 'end'), { t: 'line', x1: 420, y1: 92, x2: 570, y2: 92, cls: 'axis' }];
-    var recLines = lines.map(function (q, i) { return T(rx, 122 + i * 34, fmt(q.p), 'small', 'end'); }), recTot = [{ t: 'line', x1: 420, y1: 124 + lines.length * 34 - 22, x2: 570, y2: 124 + lines.length * 34 - 22, cls: 'axis' }, T(rx, 124 + lines.length * 34 + 10, fmt(a * b), 'good', 'end')];
+    var lines = cs.slice().reverse(), rx = 560, rec = [T(rx, 50, fmt(a), '', 'end'), T(rx, 82, '× ' + fmt(b), '', 'end'), { t: 'line', x1: 470, y1: 92, x2: 570, y2: 92, cls: 'axis' }];
+    var recLines = lines.map(function (q, i) { return T(rx, 122 + i * 34, fmt(q.p), 'small', 'end'); }).concat(lines.map(function (q, i) { return T(372, 120 + i * 34, X(q.x, q.y), 'tick', 'start'); })), recTot = [{ t: 'line', x1: 470, y1: 124 + lines.length * 34 - 22, x2: 570, y2: 124 + lines.length * 34 - 22, cls: 'axis' }, T(rx, 124 + lines.length * 34 + 10, fmt(a * b), 'good', 'end')];
     var e = round1(a) * round1(b);
     if (fade === 'symbols') {
       steps.push({ say: 'Let’s work out ' + X(a, b) + ' with the written record first.', ink: rec });
@@ -341,12 +341,12 @@
       { say: 'The exact answer, ' + fmt(a * b) + ', should be near ' + fmt(e) + '. An answer ten times bigger or smaller has a place-value slip.', ink: [T(300, 290, X(a, b) + ' = ' + fmt(a * b), 'lab good')] }];
   }
   function tradeBoard(a, b) {
-    var s = String(a), o = +s[2], t = +s[1], h = +s[0], p1 = o * b, c1 = Math.floor(p1 / 10), p2 = t * b + c1, c2 = Math.floor(p2 / 10);
+    var s = String(a), o = +s[2], t = +s[1], h = +s[0], p1 = o * b, c1 = Math.floor(p1 / 10), p2 = t * b + c1, c2 = Math.floor(p2 / 10), C = [170, 210, 250];
     return [
-      { say: 'Let’s work out ' + X(a, b) + ' the short way. It is still the partial products, just put together.', ink: [T(260, 80, fmt(a), 'big', 'end'), T(260, 136, '× ' + b, 'big', 'end'), { t: 'line', x1: 120, y1: 150, x2: 270, y2: 150, cls: 'axis' }] },
-      { say: o + ' × ' + b + ' = ' + p1 + ' ones: write ' + (p1 % 10) + ' and trade ' + c1 + ' ten' + (c1 === 1 ? '' : 's') + '.', ink: [T(255, 196, p1 % 10, 'big good', 'end'), T(222, 40, c1 || '', 'small red')] },
-      { say: t + ' tens × ' + b + ' = ' + t * b + ' tens, plus the ' + c1 + ' traded: ' + p2 + ' tens. Write ' + (p2 % 10) + ', trade ' + c2 + '.', ink: [T(225, 196, p2 % 10, 'big good', 'end'), T(192, 40, c2 || '', 'small red'), T(450, 120, t + ' × ' + b + ' + ' + c1 + ' = ' + p2, 'small')] },
-      { say: h + ' hundreds × ' + b + ' = ' + h * b + ', plus ' + c2 + ': ' + (h * b + c2) + ' hundreds. So ' + X(a, b) + ' = ' + fmt(a * b) + '.', ink: [T(195, 196, h * b + c2, 'big good', 'end'), T(450, 170, h + ' × ' + b + ' + ' + c2 + ' = ' + (h * b + c2), 'small'), T(300, 290, X(a, b) + ' = ' + fmt(a * b), 'lab good')] }];
+      { say: 'Let’s work out ' + X(a, b) + ' the short way. It is still the partial products, just put together.', ink: [T(C[0], 90, h, 'big'), T(C[1], 90, t, 'big'), T(C[2], 90, o, 'big'), T(C[0] - 40, 142, '×', 'big'), T(C[2], 142, b, 'big'), { t: 'line', x1: 110, y1: 156, x2: 275, y2: 156, cls: 'axis' }] },
+      { say: o + ' × ' + b + ' = ' + p1 + ' ones: write ' + (p1 % 10) + ' and trade ' + c1 + ' ten' + (c1 === 1 ? '' : 's') + '.', ink: [T(C[2], 206, p1 % 10, 'big good'), T(C[1], 40, c1 || '', 'small red'), T(450, 110, o + ' × ' + b + ' = ' + p1, 'small')] },
+      { say: t + ' tens × ' + b + ' = ' + t * b + ' tens, plus the ' + c1 + ' traded: ' + p2 + ' tens. Write ' + (p2 % 10) + ', trade ' + c2 + '.', ink: [T(C[1], 206, p2 % 10, 'big good'), T(C[0], 40, c2 || '', 'small red'), T(450, 150, t + ' × ' + b + ' + ' + c1 + ' = ' + p2, 'small')] },
+      { say: h + ' hundreds × ' + b + ' = ' + h * b + ', plus ' + c2 + ': ' + (h * b + c2) + ' hundreds. So ' + X(a, b) + ' = ' + fmt(a * b) + '.', ink: [T(C[0] + (h * b + c2 >= 10 ? -10 : 0), 206, h * b + c2, 'big good'), T(450, 190, h + ' × ' + b + ' + ' + c2 + ' = ' + (h * b + c2), 'small'), T(300, 290, X(a, b) + ' = ' + fmt(a * b), 'lab good')] }];
   }
   function boardAudit(B) {
     var bad = '';
