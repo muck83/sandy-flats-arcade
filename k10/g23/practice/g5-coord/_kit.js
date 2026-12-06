@@ -225,8 +225,6 @@
   function distPair(R) { var hz = R() < 0.5, c = ri(1, 9, R), a = ri(0, 7, R), d = ri(2, 10 - a, R); if (a === 0 && R() < 0.7) a = 1; if (a + d > 10) d = 10 - a; var A = hz ? [a, c] : [c, a], B = hz ? [a + d, c] : [c, a + d]; return R() < 0.5 ? { a: A, b: B } : { a: B, b: A }; }
   M.distance = function (score, R, recent) {
     var level = lvl(score), p = pick(function (R) { var x = distPair(R); x.key = 'ds' + level + pt(x.a) + pt(x.b); return x; }, R, recent), a = p.a, b = p.b, d = distOf(a, b);
-    if (d < 2 || (Math.max(a[0], b[0]) === d && Math.max(a[1], b[1]) === d)) p = { a: [2, 3], b: [7, 3], key: 'ds' + level + 'fixed' };
-    a = p.a; b = p.b; d = distOf(a, b);
     var hz = a[1] === b[1], hi = Math.max(hz ? a[0] : a[1], hz ? b[0] : b[1]), lo = Math.min(hz ? a[0] : a[1], hz ? b[0] : b[1]);
     var q = { key: p.key, kind: level === 4 ? 'distance-story' : 'distance', level: level, mk: 'dist', a: a, b: b, ans: d, places: ['t', 'o'], tools: [] };
     q.check = function (v) { return v === d; }; q.detect = detDist(a, b); q.tip = tip;
@@ -246,7 +244,7 @@
   // 6. maps and graphs: which place, a place's coordinates, blocks between places, a graph
   M.maps = function (score, R, recent) {
     var level = lvl(score);
-    if (level === 4) { var q4 = M.scale(95, R, recent); q4.key = 'mp' + q4.key; q4.kind = 'map-graph'; return q4; }
+    if (level === 4) { var q4 = M.scale(95, R, recent.map(function (k) { return String(k).replace(/^mp/, ''); })); q4.key = 'mp' + q4.key; q4.kind = 'map-graph'; return q4; }
     var pm = pick(function (R) { var mp = makeMap(R), i = ri(0, 1, R); return { mp: mp, i: i, key: 'mp' + level + mp.pl.map(pt).join('') + i }; }, R, recent), mp = pm.mp, t = mp.pl[pm.i], sw = mp.pl[1 - pm.i];
     var q = { key: pm.key, kind: 'map', level: level, mp: mp };
     if (level === 1) {
@@ -406,7 +404,7 @@
     var walkX = [line(g, o, c, 'sl-run'), hops(g, o, c, 'sl-run sl-thin'), Tx(470, 110, 'along ' + p[0], 'sl-s sl-run')];
     var walkY = [line(g, c, p, 'sl-m'), hops(g, c, p, 'sl-m sl-thin'), Tx(470, 150, 'up ' + p[1], 'sl-s sl-m')];
     var done = [dot(g, p[0], p[1]), Tx(470, 210, pt(p), 'big good'), ring(395, 170, 150, 58)];
-    var sam = [line(g, o, [0, p[0] * sy / sx * (sx / sy)], 'sl-dash'), line(g, [0, p[0]], [p[1], p[0]], 'sl-dash'), Tx(470, 270, '✗ ' + pt([p[1], p[0]]), 'sl-s red small'), Tx(470, 305, 'up first: wrong place', 'sl-xs')];
+    var sam = [line(g, o, [0, p[0]], 'sl-dash'), line(g, [0, p[0]], [p[1], p[0]], 'sl-dash'), Tx(470, 270, '✗ ' + pt([p[1], p[0]]), 'sl-s red small'), Tx(470, 305, 'up first: wrong place', 'sl-xs')];
     var swOK = p[1] <= 10 * sx && p[0] <= 10 * sy && sx === sy;
     if (fade === 'symbols') {
       steps.push({ say: 'Let’s plot ' + pt(p) + '. The first number, ' + p[0] + ', goes along; the second, ' + p[1] + ', goes up.', ink: setup.concat([Tx(470, 60, pt(p), 'sl-mid')]) });
@@ -439,7 +437,7 @@
     ink.push(Tx(x0 + cw / 2, y0 + 25, 'A', 'sl-xs'), Tx(x0 + cw / 2, y0 + 61, 'B', 'sl-xs'));
     A.forEach(function (v, i) { ink.push(Tx(x0 + cw * (i + 1.5), y0 + 25, v, 'sl-s'), Tx(x0 + cw * (i + 1.5), y0 + 61, B[i], 'sl-s')); });
     var across = A.slice(1).map(function (v, i) { return Tx(x0 + cw * (i + 2.5), y0 + 100, '×' + k, 'sl-xs sl-m'); });
-    var pairs = [Tx(x0 + 125, 190, A.slice(0, 4).map(function (v, i) { return pt([v, B[i]]); }).join(' '), 'sl-xs')];
+    var pairs = [Tx(x0 + 125, 180, pt([A[0], B[0]]) + '  ' + pt([A[1], B[1]]), 'sl-xs'), Tx(x0 + 125, 210, pt([A[2], B[2]]) + '  ' + pt([A[3], B[3]]), 'sl-xs')];
     var pts = A.map(function (v, i) { return dot(g, v, B[i]); });
     return [
       { say: 'Pattern A starts at 0 and adds ' + a + '. Pattern B starts at 0 and adds ' + a * k + '. Write them in a table.', ink: ink },
@@ -456,7 +454,7 @@
   // a whiteboard for a question: similar numbers, never the question's own
   function boardFor(q, R) {
     function otherPt(hi) { for (var g = 0; g < 40; g++) { var p = randPt(R, hi || 8); if (!q.p || p[0] !== q.p[0] || p[1] !== q.p[1]) return p; } return [3, 5]; }
-    if (q.mk === 'dist' || (q.mk === 'mistake' && q.type === 'dist')) { var x; for (var g = 0; g < 40; g++) { x = distPair(R); if (distOf(x.a, x.b) >= 2 && Math.min(x.a[0], x.b[0], x.a[1], x.b[1]) >= 0 && (!q.a || pt(x.a) !== pt(q.a))) { var hz = x.a[1] === x.b[1]; if (Math.min(hz ? x.a[0] : x.a[1], hz ? x.b[0] : x.b[1]) > 0) break; } } return { title: 'Distance along a grid line', steps: distBoard(x.a, x.b) }; }
+    if (q.mk === 'dist' || (q.mk === 'mistake' && q.type === 'dist')) { var x = { a: [2, 3], b: [7, 3] }; for (var g = 0; g < 40; g++) { var c = distPair(R), hz = c.a[1] === c.b[1]; if (Math.min(hz ? c.a[0] : c.a[1], hz ? c.b[0] : c.b[1]) > 0 && (!q.a || pt(c.a) !== pt(q.a))) { x = c; break; } } return { title: 'Distance along a grid line', steps: distBoard(x.a, x.b) }; }
     if (q.mk === 'pat' || q.mk === 'rel' || q.mk === 'pairs' || q.mk === 'patpt') { var a, k; for (var h = 0; h < 30; h++) { var pp = patPick(R, 30); a = pp.a; k = pp.k; if (a !== q.a || k !== q.k) break; } return { title: 'Two patterns as points', steps: patternBoard(a, k) }; }
     if ((q.kind || '').indexOf('scale') === 0 || (q.mk === 'mistake' && q.type === 'scale') || (q.s && q.s !== 1)) { var s = pickOne([2, 5], R), b = otherPt(8); return { title: 'Read the scale', steps: pointBoard([b[0] * s, b[1]], s, 1, (q.level || 1) >= 3 ? 'symbols' : 'full') }; }
     return { title: 'Along, then up', steps: pointBoard(otherPt(8), 1, 1, (q.level || 1) >= 3 ? 'symbols' : 'full') };

@@ -166,7 +166,220 @@
     if (ex.moves != null) M.moves = ex.moves;
     return M;
   }
-  function state(cfg, ex) { cfg = cfg || {}; return snapshot(replay(cfg, ex), cfg, 0, []); }
+  function state(cfg, ex) { cfg = cfg || {}; if (isAS(cfg)) return asSnap(asReplay(cfg, ex), cfg, 0, []); return snapshot(replay(cfg, ex), cfg, 0, []); }
+
+  /* ---------- 'add' and 'sub': two amounts as pieces on a place-value mat (g5-dec-add, 5.NBT.7) ----------
+     Pieces: a whole (a small grid of 10 columns), a tenth (a column of 10 cells), a hundredth (a cell), drawn to scale
+     for tenths and hundredths, so 10 cells stacked are exactly one column. Counts are kept per place (o, t, h).
+     add: 'combine' puts b's pieces with a's; 'trade-h' turns 10 hundredths into 1 tenth and 'trade-t' 10 tenths into 1
+          whole, each allowed only when there are 10 or more. Done when combined and every place holds fewer than 10.
+     sub: a's pieces only; 'take-h' / 'take-t' / 'take-o' take away b's digit in that place, allowed only when there are
+          enough; 'unpack-t' (1 tenth → 10 hundredths) and 'unpack-o' (1 whole → 10 tenths) only when the place to the
+          right is short of what still has to be taken. Done when every place is taken. */
+  function isAS(cfg) { return cfg && (cfg.mode === 'add' || cfg.mode === 'sub'); }
+  function toH(v) { return Math.round(+v * 100); }
+  function dpStr(v) { var p = String(v).split('.'); return p[1] ? Math.min(2, p[1].length) : 0; }
+  function hd(H) { return { T: Math.floor(H / 1000), o: Math.floor(H / 100), O: Math.floor(H / 100) % 10, t: Math.floor(H / 10) % 10, h: H % 10 }; }
+  function fmtH(H, dp) { return fmt(H * 10, dp == null ? (H % 10 ? 2 : H % 100 ? 1 : 0) : dp); }
+  function asInfo(cfg) {
+    var A = toH(cfg.a || 0), B = toH(cfg.b || 0), sub = cfg.mode === 'sub';
+    if (sub && B > A) { var t0 = A; A = B; B = t0; }
+    return { sub: sub, A: A, B: B, a: hd(A), b: hd(B), dpA: dpStr(cfg.a || 0), dpB: dpStr(cfg.b || 0), W: sub ? A - B : A + B };
+  }
+  function asFresh(cfg) {
+    var I = asInfo(cfg);
+    if (!I.sub) return { mode: 'add', combined: false, o: 0, t: 0, h: 0, tradesH: 0, tradesT: 0, moves: 0 };
+    return { mode: 'sub', o: I.a.o, t: I.a.t, h: I.a.h, taken: { o: I.b.o === 0, t: I.b.t === 0, h: I.b.h === 0 }, unT: 0, unO: 0, moves: 0 };
+  }
+  var PN = { o: ['whole', 'wholes'], t: ['tenth', 'tenths'], h: ['hundredth', 'hundredths'] };
+  function pn(n, p) { return n + ' ' + PN[p][n === 1 ? 0 : 1]; }
+  // what still has to be taken from each place (sub)
+  function needs(M, I) { return { h: M.taken.h ? 0 : I.b.h, t: M.taken.t ? 0 : I.b.t, o: M.taken.o ? 0 : I.b.o }; }
+  function asNext(M, I) { // the hint after a move: what to do next
+    if (!I.sub) { if (!M.combined) return ''; if (M.h >= 10) return 'There are ' + M.h + ' hundredths: trade 10 of them for 1 tenth.'; if (M.t >= 10) return 'There are ' + M.t + ' tenths: trade 10 of them for 1 whole.'; return ''; }
+    return '';
+  }
+  function asApply(M, cfg, a) {
+    var I = asInfo(cfg), n;
+    if (!I.sub) {
+      if (a === 'combine') { if (M.combined) return ''; M.combined = true; M.o = I.a.o + I.b.o; M.t = I.a.t + I.b.t; M.h = I.a.h + I.b.h; M.moves++; return asNext(M, I) || 'Together: ' + fmtH(M.o * 100 + M.t * 10 + M.h) + '. No trades needed.'; }
+      if (!M.combined) return 'First put them together.';
+      if (a === 'trade-h') { if (M.h < 10) return 'You need 10 hundredths to make a tenth.'; M.h -= 10; M.t++; M.tradesH++; M.moves++; return '10 hundredths make 1 tenth. ' + asNext(M, I); }
+      if (a === 'trade-t') { if (M.t < 10) return 'You need 10 tenths to make a whole.'; M.t -= 10; M.o++; M.tradesT++; M.moves++; return '10 tenths make 1 whole. ' + asNext(M, I); }
+      return '';
+    }
+    var nd = needs(M, I), m = /^take-([oth])$/.exec(a);
+    if (m) {
+      var p = m[1]; if (M.taken[p]) return '';
+      if (M[p] < nd[p]) return 'Only ' + pn(M[p], p) + ' here: you cannot take ' + nd[p] + '. Trade first.';
+      M[p] -= nd[p]; M.taken[p] = true; M.moves++; return 'Took away ' + pn(nd[p], p) + '.';
+    }
+    if (a === 'unpack-t') {
+      if (M.taken.h || M.h >= nd.h) return 'There are enough hundredths: no trade needed.';
+      if (!M.t) return 'No tenths to trade. Trade a whole for 10 tenths first.';
+      M.t--; M.h += 10; M.unT++; M.moves++; return '1 tenth is 10 hundredths. Now there are ' + M.h + ' hundredths.';
+    }
+    if (a === 'unpack-o') {
+      n = nd.t + (!M.taken.h && M.h < nd.h ? 1 : 0);
+      if (M.t >= n) return 'There are enough tenths: no trade needed.';
+      if (!M.o) return 'No wholes to trade.';
+      M.o--; M.t += 10; M.unO++; M.moves++; return '1 whole is 10 tenths. Now there are ' + M.t + ' tenths.';
+    }
+    return '';
+  }
+  function asSolve(M, cfg) { // the moves a student would make, from the right
+    var I = asInfo(cfg), g = 0;
+    if (!I.sub) { asApply(M, cfg, 'combine'); while (M.h >= 10 && g++ < 5) asApply(M, cfg, 'trade-h'); while (M.t >= 10 && g++ < 10) asApply(M, cfg, 'trade-t'); return; }
+    if (!M.taken.h) { if (M.h < I.b.h) { if (!M.t) asApply(M, cfg, 'unpack-o'); asApply(M, cfg, 'unpack-t'); } asApply(M, cfg, 'take-h'); }
+    if (!M.taken.t) { if (M.t < I.b.t) asApply(M, cfg, 'unpack-o'); asApply(M, cfg, 'take-t'); }
+    if (!M.taken.o) asApply(M, cfg, 'take-o');
+  }
+  function asDone(M) { return M.mode === 'add' ? M.combined && M.h < 10 && M.t < 10 : M.taken.o && M.taken.t && M.taken.h; }
+  function asReplay(cfg, ex) {
+    var M = asFresh(cfg); ex = ex || {};
+    (ex.acts || []).forEach(function (x) { asApply(M, cfg, Array.isArray(x) ? x[0] : x); });
+    if (ex.together || ex.stage === 'together') asApply(M, cfg, 'combine');
+    if (ex.done || ex.stage === 'done' || ex.resultM != null || ex.result != null) asSolve(M, cfg);
+    if (ex.moves != null) M.moves = ex.moves;
+    return M;
+  }
+  function asSnap(M, cfg, peeks, log) {
+    var I = asInfo(cfg), done = asDone(M), H = M.o * 100 + M.t * 10 + M.h;
+    var s = { mode: M.mode, op: I.sub ? '−' : '+', a: I.A / 100, b: I.B / 100, aM: I.A * 10, bM: I.B * 10, want: I.W / 100, wantM: I.W * 10,
+      o: M.o, t: M.t, h: M.h, value: H / 100, milli: H * 10, stage: done ? 'done' : I.sub ? 'take' : M.combined ? 'trade' : 'start', done: done,
+      result: done ? H / 100 : null, resultM: done ? H * 10 : null, moves: M.moves, peeks: peeks || 0, log: (log || []).slice(),
+      eq: fmtH(I.A, I.dpA) + ' ' + (I.sub ? '−' : '+') + ' ' + fmtH(I.B, I.dpB) + ' = ' + (done ? fmtH(H, 2).replace(/\.?0+$/, '') || '0' : '?') };
+    if (I.sub) Object.assign(s, { taken: Object.assign({}, M.taken), unT: M.unT, unO: M.unO, trades: M.unT + M.unO });
+    else Object.assign(s, { combined: M.combined, tradesH: M.tradesH, tradesT: M.tradesT, trades: M.tradesH + M.tradesT });
+    return s;
+  }
+  // pieces
+  function wholeP(x, y, faded) { var s = R(x, y, 30, 30, faded ? '#fff' : COL.one, { stroke: faded ? '#9AA5B1' : COL.one, sw: 1.5 }); for (var i = 1; i < 10; i++) s += L(x + i * 3, y + 1, x + i * 3, y + 29, faded ? '#D5DBE2' : 'rgba(255,255,255,.45)', 0.6); return faded ? '<g opacity=".55">' + s + '</g>' : s; }
+  function stripP(x, y, faded) { var s = R(x, y, 7, 70, faded ? '#fff' : COL.tenth, { stroke: faded ? '#9AA5B1' : COL.tenth, sw: 1 }); for (var i = 1; i < 10; i++) s += L(x, y + i * 7, x + 7, y + i * 7, faded ? '#D5DBE2' : 'rgba(255,255,255,.6)', 0.7); return faded ? '<g opacity=".55">' + s + '</g>' : s; }
+  function cellP(x, y, faded) { var s = R(x, y, 7, 7, faded ? '#fff' : COL.hund, { stroke: faded ? '#9AA5B1' : '#fff', sw: 0.8 }); return faded ? '<g opacity=".55">' + s + '</g>' : s; }
+  // rows: [{ o, t, h, gone: { o, t, h } (taken away: drawn faded), label, hlH, hlT (outline 10 to trade) }]
+  function matSVG(rows) {
+    var W = 344, OX = 46, TX = 162, HX = 274, s = '', y = 22, k;
+    s += T(OX + 52, 13, 'ones', { s: 12, c: COL.one }) + T(TX + 50, 13, 'tenths', { s: 12, c: COL.tenth }) + T(HX + 34, 13, 'hundredths', { s: 12, c: '#C46F17' });
+    rows.forEach(function (r, i) {
+      var g = r.gone || { o: 0, t: 0, h: 0 }, no = r.o + g.o, nt = r.t + g.t, nh = r.h + g.h;
+      var rh = Math.max(Math.ceil(Math.min(no, 9) / 3) * 34 - 4, Math.max(1, Math.ceil(nt / 10)) * 76 - 6, Math.max(1, Math.ceil(Math.ceil(nh / 10) / 6)) * 76 - 6, 70);
+      if (i) s += L(4, y - 6, W - 4, y - 6, '#D5DBE2', 1.5, { dash: '5 4' });
+      if (r.label) s += T(22, y + rh / 2 + 5, r.label, { s: 13, w: 900, c: r.labelCol || COL.line });
+      for (k = 0; k < Math.min(no, 9); k++) s += wholeP(OX + 2 + (k % 3) * 34, y + Math.floor(k / 3) * 34, k >= r.o);
+      if (no > 9) s += T(OX + 52, y + rh - 2, '×' + no, { s: 13, c: COL.one, paint: true });
+      for (k = 0; k < nt; k++) s += stripP(TX + 2 + (k % 10) * 10, y + Math.floor(k / 10) * 76, k >= r.t);
+      for (k = 0; k < nh; k++) { var st = Math.floor(k / 10); s += cellP(HX + 4 + (st % 6) * 11, y + Math.floor(st / 6) * 76 + (k % 10) * 7, k >= r.h); }
+      if (r.hlH) s += '<rect x="' + (HX + 1.5) + '" y="' + (y - 3) + '" width="12" height="76" rx="3" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="5 3"/>';
+      if (r.hlT) s += '<rect x="' + (TX - 1) + '" y="' + (y - 3) + '" width="103" height="76" rx="3" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="5 3"/>';
+      y += rh + 12;
+    });
+    s += L(TX - 7, 18, TX - 7, y - 8, '#C9D2DC', 1.5) + L(HX - 6, 18, HX - 6, y - 8, '#C9D2DC', 1.5) + '<circle cx="' + (TX - 7) + '" cy="12" r="3.5" fill="' + COL.line + '"/>';
+    return { svg: s, W: W, H: y - 4 };
+  }
+  function asRows(M, cfg, o) {
+    var I = asInfo(cfg), names = (o && o.names) || cfg.names || [];
+    if (!I.sub) {
+      if (!M.combined) return [{ o: I.a.o, t: I.a.t, h: I.a.h, label: names[0] || fmtH(I.A, I.dpA), labelCol: COL.one }, { o: I.b.o, t: I.b.t, h: I.b.h, label: names[1] || fmtH(I.B, I.dpB), labelCol: '#6A3FA0' }];
+      return [{ o: M.o, t: M.t, h: M.h, label: 'total', hlH: M.h >= 10, hlT: M.h < 10 && M.t >= 10 }];
+    }
+    var nd = needs(M, I), g = { o: M.taken.o ? I.b.o : 0, t: M.taken.t ? I.b.t : 0, h: M.taken.h ? I.b.h : 0 };
+    return [{ o: M.o, t: M.t, h: M.h, gone: g, label: names[0] || fmtH(I.A, I.dpA) }];
+  }
+  // the column record: places lined up, the points in one column, empty places as zeros, the trades written
+  function recordHTML(M, cfg, hidden) {
+    var I = asInfo(cfg), big = Math.max(I.A, I.B, I.W, I.sub ? 0 : M.o * 100 + M.t * 10 + M.h) >= 1000, P = (big ? ['T'] : []).concat(['O', 't', 'h']);
+    var CL = { T: 'dg-co', O: 'dg-co', t: 'dg-ct', h: 'dg-ch' };
+    function cell(txt, cls) { return '<td class="' + (cls || '') + '">' + (txt == null ? '' : txt) + '</td>'; }
+    function numRow(d, dp, H, sign, extra) {
+      var r = '<tr' + (extra || '') + '>' + cell(sign || '', 'dg-op');
+      P.forEach(function (p, i) {
+        if (p === 't') r += cell('.', 'dg-pt' + (dp ? '' : ' dg-ghost'));
+        var ghost = (p === 't' && dp < 1) || (p === 'h' && dp < 2), v = p === 'T' ? (d.T || '') : d[p];
+        if (p === 'T' && !d.T) { r += cell(''); return; }
+        r += cell(String(v), CL[p] + (ghost ? ' dg-ghost' : '') + (d.x && d.x[p] ? ' dg-x' : ''));
+      });
+      return r + '</tr>';
+    }
+    var h = '<table class="dg-rec" aria-label="Column method"><tr class="dg-rhead">' + cell('');
+    P.forEach(function (p) { if (p === 't') h += cell(''); h += cell({ T: 'T', O: 'O', t: 't', h: 'h' }[p], CL[p]); });
+    h += '</tr>';
+    // the trades row
+    var tr = {}, any = false;
+    if (!I.sub) { if (M.tradesH) { tr.t = '1'; any = true; } if (M.tradesT) { tr.O = '1'; any = true; } }
+    else {
+      var topO = I.a.o - M.unO, topT = I.a.t + 10 * M.unO - M.unT, topH = I.a.h + 10 * M.unT;
+      if (M.unO) { tr.O = String(topO % 10); if (big && Math.floor(topO / 10) !== I.a.T) tr.T = String(Math.floor(topO / 10) || ''); any = true; }
+      if (M.unO || M.unT) { tr.t = String(topT); any = true; }
+      if (M.unT) { tr.h = String(topH); any = true; }
+    }
+    h += '<tr class="dg-rtrade">' + cell('');
+    P.forEach(function (p) { if (p === 't') h += cell(''); h += cell(tr[p] || (any ? '' : '&nbsp;'), CL[p]); });
+    h += '</tr>';
+    var da = hd(I.A); if (I.sub) { da.x = { O: !!M.unO, T: !!tr.T, t: !!(M.unO || M.unT), h: !!M.unT }; }
+    h += numRow(da, I.dpA, I.A, '');
+    h += numRow(hd(I.B), I.dpB, I.B, I.sub ? '−' : '+', ' class="dg-rb"');
+    // the answer row
+    var ans = '<tr class="dg-rans">' + cell('');
+    var show = function (p) { if (I.sub) return !!M.taken[p === 'O' || p === 'T' ? 'o' : p]; return M.combined; };
+    P.forEach(function (p) {
+      if (p === 't') ans += cell(show('t') && show('O') || (I.sub ? M.taken.t || M.taken.h : M.combined) ? '.' : '', 'dg-pt');
+      var v = '', cls = CL[p];
+      if (show(p)) {
+        if (p === 'h') { v = M.h; if (M.h >= 10) cls += ' dg-bad'; }
+        else if (p === 't') { v = M.t; if (M.t >= 10) cls += ' dg-bad'; }
+        else if (p === 'O') v = big ? M.o % 10 : M.o;
+        else v = Math.floor(M.o / 10) || '';
+        if (hidden && !asDone(M)) v = '?';
+      }
+      ans += cell(String(v), cls);
+    });
+    return h + ans + '</tr></table>';
+  }
+  function asStill(cfg) {
+    var M = asReplay(cfg, { together: cfg.show === 'together', done: cfg.show === 'done' }), m = matSVG(asRows(M, cfg)), st = asSnap(M, cfg);
+    var alt = cfg.alt || 'Pieces for ' + st.eq.replace('?', 'what number');
+    return '<div class="dg dg-still dg-as"><svg class="dg-svg dg-mat" viewBox="0 0 ' + m.W + ' ' + m.H + '" role="img" aria-label="' + esc(alt) + '" style="max-width:' + Math.round(m.W * 1.2) + 'px">' + m.svg + '</svg>' +
+      (cfg.record === false ? '' : recordHTML(M, cfg, cfg.label === false)) + (cfg.caption ? '<div class="dg-cap">' + cfg.caption + '</div>' : '') + '</div>';
+  }
+  function asTool(cfg, el) {
+    var M = asFresh(cfg), I = asInfo(cfg), locked = false, subs = [], log = [], t0 = Date.now(), note = '', hidden = cfg.readout === 'hidden';
+    var root = el('div', { 'class': 'dg dg-as dg-' + cfg.mode, role: 'group', 'aria-label': I.sub ? 'Take away on the place-value mat' : 'Add on the place-value mat' });
+    var pic = el('div', { 'class': 'dg-pic dg-matbox' }), side = el('div', { 'class': 'dg-side' }), read = el('div', { 'class': 'dg-read', 'aria-live': 'polite' }), recBox = el('div', { 'class': 'dg-recbox' }), ctr = el('div', { 'class': 'dg-ctrls' }), noteEl = el('div', { 'class': 'dg-note', 'aria-live': 'polite' });
+    root.appendChild(pic); side.appendChild(read); side.appendChild(recBox); side.appendChild(ctr); side.appendChild(noteEl); root.appendChild(side);
+    var B = {};
+    function btn(k, txt, aria) { B[k] = el('button', { type: 'button', 'class': 'dg-btn dg-asb', 'aria-label': aria || txt, text: txt, onclick: function () { act(k); } }); ctr.appendChild(B[k]); }
+    if (!I.sub) { btn('combine', 'Put them together'); btn('trade-h', '10 hundredths → 1 tenth', 'Trade 10 hundredths for 1 tenth'); btn('trade-t', '10 tenths → 1 whole', 'Trade 10 tenths for 1 whole'); }
+    else { btn('take-h', ''); btn('take-t', ''); btn('take-o', ''); btn('unpack-t', '1 tenth → 10 hundredths', 'Trade 1 tenth for 10 hundredths'); btn('unpack-o', '1 whole → 10 tenths', 'Trade 1 whole for 10 tenths'); }
+    function logAct(a) { log.push({ a: a, ms: Date.now() - t0 }); if (log.length > 300) log.shift(); }
+    function act(a) { if (locked) return; note = asApply(M, cfg, a); logAct(a); changed(); }
+    function get() { return asSnap(M, cfg, 0, log); }
+    function changed() { paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
+    function paint() {
+      var st = asSnap(M, cfg), m = matSVG(asRows(M, cfg));
+      pic.innerHTML = '<svg class="dg-svg dg-mat" viewBox="0 0 ' + m.W + ' ' + m.H + '" role="img" aria-label="' + esc(pn(M.o, 'o') + ', ' + pn(M.t, 't') + ', ' + pn(M.h, 'h')) + '">' + m.svg + '</svg>';
+      read.innerHTML = '<b class="dg-dec dg-eqn">' + esc(hidden && !st.done ? st.eq.replace(/=.*$/, '= ?') : st.eq) + '</b>';
+      recBox.innerHTML = recordHTML(M, cfg, hidden);
+      if (!I.sub) {
+        B.combine.hidden = M.combined; B['trade-h'].hidden = B['trade-t'].hidden = !M.combined || st.done;
+        B['trade-h'].disabled = M.h < 10; B['trade-t'].disabled = M.t < 10;
+      } else {
+        var nd = needs(M, I);
+        ['h', 't', 'o'].forEach(function (p) { var b = B['take-' + p]; b.hidden = M.taken[p]; b.textContent = 'Take away ' + pn(nd[p], p); b.setAttribute('aria-label', b.textContent); });
+        B['unpack-t'].hidden = st.done || M.taken.h; B['unpack-o'].hidden = st.done || (M.taken.t && M.taken.h) || !M.o;
+      }
+      if (locked) [].forEach.call(ctr.querySelectorAll('button'), function (b) { b.disabled = true; });
+      noteEl.textContent = note; noteEl.hidden = !note;
+      ctr.hidden = locked || st.done; root.classList.toggle('dg-locked', locked);
+    }
+    paint();
+    return {
+      node: root, get: get, onChange: function (f) { subs.push(f); },
+      set: function (ex) { M = asReplay(cfg, ex || {}); note = ''; logAct('set'); changed(); },
+      lock: function () { locked = true; hidden = false; paint(); },
+      showNumbers: function () { hidden = false; paint(); }
+    };
+  }
 
   /* ---------- pictures (SVG strings) ---------- */
   function T(x, y, txt, o) { o = o || {}; return '<text x="' + (+x).toFixed(1) + '" y="' + (+y).toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
