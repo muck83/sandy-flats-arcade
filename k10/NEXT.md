@@ -19,6 +19,7 @@
 - **Separation:** the platform lives in `k10/`, apart from the Grade 8 arcade and warm-ups. Old `g23*.html` links at the repository root redirect here.
 - **Teacher dashboard:** a practice grid per module, demo classes DEMO2 to DEMO10, and help on request ("Show me a picture").
 - **Double-click guard,** so a double-click can't answer the next question.
+- **Student home as a gear machine** (6 Dec 2026, from the "Mastery Engine" design brief): `g23/gears.js` + `gears.css`. One gear per lesson in the student's grade, grouped by strand. Teeth are Practice to 100 skills (brass at 100). The centre is the lesson evidence level, and a practice score never fills it. Power runs along the `after` links, and untouched prerequisites don't slow anything. Tapping a gear shows its state, next step, lesson buttons and skill list. Assignments stay at the top. Still to do: use the same gears in the teacher view (practice next to understanding), and decide whether gear power should be shown to students.
 - **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
 ## In progress

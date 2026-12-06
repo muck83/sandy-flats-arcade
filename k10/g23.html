@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
 <link rel="stylesheet" href="g23/g23.css?v=20261205g">
+<link rel="stylesheet" href="g23/gears.css?v=20261206a">
 <link rel="stylesheet" href="g23/arrays.css?v=20261205g">
 <link rel="stylesheet" href="g23/bar.css?v=20261205g">
 <link rel="stylesheet" href="g23/shapes.css?v=20261205g">
@@ -34,6 +35,7 @@
 <script src="g23/store.js?v=20261205g"></script>
 <script src="g23/seed.js?v=20261205g"></script>
 <script src="g23/evidence.js?v=20261205g"></script>
+<script src="g23/gears.js?v=20261206a"></script>
 <script src="g23/base-ten.js?v=20261205g"></script>
 <script src="g23/measure.js?v=20261205g"></script>
 <script src="g23/arrays.js?v=20261205g"></script>
@@ -108,64 +110,160 @@
   }
   function landing() {
     app.innerHTML = '';
+    G23Gears.ensureDefs();
+    var myCls = S.cls(me.cls) || {}, myGrade = myCls.grade || '', older = +myGrade >= 6;
     var asg = S.forStudent(me.sid), wrap = el('div', { 'class': 'g23-land' });
-    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: +((S.cls(me.cls) || {}).grade) >= 6 ? 'Hi ' + me.name : me.pic + ' Hi ' + me.name + '! Ready to explore?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
-    if (asg.length) {
-      asg.forEach(function (a, i) {
-        var b = byId[a.module] || { title: a.module, icon: '🧮' }, st = status(me.sid, a.module, a.id);
-        wrap.appendChild(el('section', { 'class': 'g23-today' + (i ? ' more' : '') }, [
-          el('div', {}, [el('div', { 'class': 'g23-kicker', text: i ? 'Also assigned' : 'Today\'s assignment' }), el('h2', { text: b.icon + ' ' + b.title }), el('p', { text: st.t + (a.minutes ? ' · about ' + a.minutes + ' minutes' : '') })]),
-          el('a', { 'class': 'g23-go', href: 'g23.html?m=' + a.module + '&asg=' + a.id, text: st.k === 'new' ? 'Start ➜' : st.k === 'done' ? 'See my work' : 'Continue learning ➜' })]));
-      });
-    } else wrap.appendChild(el('section', { 'class': 'g23-today' }, [el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Today' }), el('h2', { text: 'No assignment yet' }), el('p', { text: 'Explore a skill below while you wait.' })])]));
-    // Practice to 100: one card per module with practice skills, for this child's grade (the list page has every skill)
-    var prCls = S.cls(me.cls), prAll = (window.G23_PRACTICE || []).filter(function (p) { return !prCls || !p.grade || p.grade === prCls.grade; }), prMods = [];
-    prAll.forEach(function (p) { if (prMods.indexOf(p.module) < 0) prMods.push(p.module); });
-    prMods.forEach(function (m) {
-      var skills = prAll.filter(function (p) { return p.module === m; }), info = built.filter(function (b) { return b.id === m; })[0] || { title: m, icon: '🎯' };
-      var recs = skills.map(function (p) { return S.practice(me.sid, p.id); }), at100 = recs.filter(function (r) { return r && r.score >= 100; }).length, started = recs.filter(Boolean).length;
-      wrap.appendChild(el('section', { 'class': 'g23-today g23-practice-card' }, [
-        el('div', {}, [el('div', { 'class': 'g23-kicker', text: '🎯 Practice to 100' }), el('h2', { text: info.icon + ' ' + info.title }), el('p', { text: started ? at100 + ' of ' + skills.length + ' skills at 100 🏅' : skills.length + ' skills to practise. Grow each score to 100.' })]),
-        el('a', { 'class': 'g23-go', href: 'g23-practice.html?mod=' + m, text: started ? 'Keep practising ➜' : 'Start practising ➜' })]));
+    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: older ? 'Hi ' + me.name : me.pic + ' Hi ' + me.name + '! Ready to build?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
+    // 1. what the teacher set comes first, never behind the machine
+    asg.forEach(function (a, i) {
+      var b = byId[a.module] || { title: a.module, icon: '🧮' }, st = status(me.sid, a.module, a.id);
+      wrap.appendChild(el('section', { 'class': 'g23-today' + (i ? ' more' : '') }, [
+        el('div', {}, [el('div', { 'class': 'g23-kicker', text: i ? 'Also assigned' : 'Today\'s assignment' }), el('h2', { text: b.icon + ' ' + b.title }), el('p', { text: st.t + (a.minutes ? ' · about ' + a.minutes + ' minutes' : '') })]),
+        el('a', { 'class': 'g23-go', href: 'g23.html?m=' + a.module + '&asg=' + a.id, text: st.k === 'new' ? 'Start ➜' : st.k === 'done' ? 'See my work' : 'Continue learning ➜' })]));
     });
+    // 2. pick up the practice skill used most recently (not yet at 100)
+    var prMine = (window.G23_PRACTICE || []).filter(function (p) { return !myGrade || !p.grade || p.grade === myGrade; });
+    var lastPr = null;
+    prMine.forEach(function (p) { var r = S.practice(me.sid, p.id); if (r && r.last && (r.score || 0) < 100 && (!lastPr || r.last > lastPr.r.last)) lastPr = { p: p, r: r }; });
+    if (lastPr) wrap.appendChild(el('section', { 'class': 'g23-today g23-practice-card' }, [
+      el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Pick up where you left off' }), el('h2', { text: lastPr.p.title }), el('p', { text: 'Practice to 100 · score ' + Math.round(lastPr.r.score || 0) + ' of 100' })]),
+      el('a', { 'class': 'g23-go', href: 'g23-practice.html?s=' + lastPr.p.id, text: 'Keep practising ➜' })]));
+    // 3. my maths machine: one gear per lesson in my grade, grouped into strands
+    var mods = built.filter(function (b) { return !myGrade || b.grade === myGrade; });
+    if (!mods.length) mods = built;
+    var M = G23Gears.model(me.sid, mods), strands = [];
+    M.list.forEach(function (g) { var k = g.mod.strand || 'More'; if (strands.indexOf(k) < 0) strands.push(k); });
+    var teeth = 0, full = 0, lit = 0;
+    M.list.forEach(function (g) { teeth += g.n; full += g.full; if (g.hub >= 3) lit++; });
+    var machine = el('section', { 'class': 'gm', 'aria-labelledby': 'gm-h' });
+    machine.appendChild(el('div', { 'class': 'gm-head' }, [
+      el('div', {}, [el('h2', { id: 'gm-h', text: 'My maths machine' }), el('p', { text: 'Practice builds the teeth. Understanding lights the centre. Tap a gear to see what it needs.' })]),
+      el('div', { 'class': 'gm-stats' }, [
+        el('div', { 'class': 'gm-stat t' }, [el('b', { text: full + ' / ' + teeth }), el('span', { text: 'teeth at 100' })]),
+        el('div', { 'class': 'gm-stat h' }, [el('b', { text: lit + ' / ' + M.list.length }), el('span', { text: 'centres lit' })])])]));
+    var strandRow = el('div', { 'class': 'gm-strands', role: 'tablist', 'aria-label': 'Topics' }), view = el('div', { 'class': 'gm-view' }), detail = el('div', { 'class': 'gm-detail', 'aria-live': 'polite' });
+    if (strands.length > 1) machine.appendChild(strandRow);
+    machine.appendChild(view); machine.appendChild(detail);
+    wrap.appendChild(machine);
+    // the starting gear: an assigned lesson, else the most recently worked unfinished gear, else the first not started
+    var focus = asg.length && M.byId[asg[0].module] ? asg[0].module : null;
+    if (!focus) M.list.some(function (g) { if (g.started && g.state !== 'Fully mastered') { focus = g.id; return true; } });
+    if (!focus) M.list.some(function (g) { if (!g.started) { focus = g.id; return true; } });
+    if (!focus) focus = M.list[0].id;
+    var curStrand = M.byId[focus].mod.strand || 'More', curGear = focus, anim = 0;
+    function drawStrands() {
+      strandRow.innerHTML = '';
+      strands.forEach(function (k) {
+        var gs = M.list.filter(function (g) { return (g.mod.strand || 'More') === k; });
+        var mini = gs.slice(0, 8).map(function (g) { return G23Gears.svg(g, 40); }).join('');
+        var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === curStrand), 'class': 'gm-strand', onclick: function () { curStrand = k; curGear = gs[0].id; drawStrands(); drawView(); } }, [
+          el('b', { text: k }), el('span', { text: gs.filter(function (g) { return g.hub >= 3; }).length + ' of ' + gs.length + ' lit' })]);
+        b.insertBefore(el('span', { 'class': 'gm-mini', html: mini }), b.firstChild);
+        strandRow.appendChild(b);
+      });
+    }
+    function drawView() {
+      var gs = M.list.filter(function (g) { return (g.mod.strand || 'More') === curStrand; });
+      view.innerHTML = '';
+      var W = Math.max(280, view.clientWidth || machine.clientWidth - 40), cols = Math.max(2, Math.min(gs.length, Math.floor(W / 200))) || 1;
+      if (gs.length === 1) cols = 1;
+      var cw = W / cols, size = Math.round(Math.min(170, cw * 0.78)), rowH = size + (cw < 190 ? 104 : 84), rows = Math.ceil(gs.length / cols), H = rows * rowH + 10, pos = {};
+      gs.forEach(function (g, i) { var r = Math.floor(i / cols), c = i % cols; if (r % 2) c = cols - 1 - c; pos[g.id] = { x: (c + 0.5) * cw, y: r * rowH + size / 2 + 14 + (cols > 1 && c % 2 ? 16 : 0) }; });
+      var train = el('div', { 'class': 'gm-train', style: 'height:' + H + 'px' });
+      var belts = '';
+      gs.forEach(function (g, i) {
+        g.parents.forEach(function (a) {
+          if (!pos[a]) return;
+          var A = pos[a], B = pos[g.id], main = gs[i - 1] && gs[i - 1].id === a, p = M.byId[a].started ? M.byId[a].power : 0.15;
+          belts += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#D3DCE6" stroke-width="' + (main ? 14 : 6) + '" stroke-linecap="round"/>' +
+            '<line class="gm-belt" data-p="' + p.toFixed(2) + '" x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#D49A2A" stroke-width="' + (main ? 4 : 2) + '" stroke-dasharray="' + (main ? '12 9' : '5 7') + '" stroke-linecap="round" opacity="' + (0.15 + 0.85 * p).toFixed(2) + '"/>';
+        });
+      });
+      train.appendChild(el('div', { 'class': 'gm-belts', html: '<svg width="' + W + '" height="' + H + '" aria-hidden="true">' + belts + '</svg>' }));
+      gs.forEach(function (g) {
+        var p = pos[g.id], label = g.started ? Math.round(g.power * 100) + '%' : '';
+        var btn = el('button', { type: 'button', 'class': 'gm-gear' + (g.id === curGear ? ' sel' : ''), style: 'left:' + (p.x - cw / 2) + 'px;top:' + (p.y - size / 2 - 4) + 'px;width:' + cw + 'px', 'aria-pressed': String(g.id === curGear), 'aria-label': g.mod.title + ': ' + g.state + ', understanding ' + g.level + ', ' + g.full + ' of ' + g.n + ' practice skills at 100', onclick: function () { curGear = g.id; drawView(); } }, [
+          el('span', { 'class': 'gm-name', text: g.mod.title }), el('span', { 'class': 'gm-state', text: g.state })]);
+        btn.insertBefore(el('span', { 'class': 'gm-pic', html: G23Gears.svg({ scores: g.scores, hub: g.hub, label: label }, size) }), btn.firstChild);
+        train.appendChild(btn);
+      });
+      view.appendChild(el('h3', { 'class': 'gm-strandname', text: curStrand }));
+      view.appendChild(train);
+      drawDetail();
+      spin(gs);
+    }
+    function drawDetail() {
+      var g = M.byId[curGear], m = g.mod; detail.innerHTML = '';
+      var names = g.parents.map(function (a) { return M.byId[a].mod.title; });
+      var acts = el('div', { 'class': 'gm-acts' }, [
+        el('a', { 'class': 'g23-go', href: 'g23.html?m=' + m.id, text: g.started ? 'Show what I understand ➜' : 'Start the lesson ➜' }),
+        el('a', { 'class': 'gm-btn', href: 'g23.html?m=' + m.id + '&mode=introduce', text: 'Explore the idea' }),
+        g.n ? el('a', { 'class': 'gm-btn', href: 'g23-practice.html?mod=' + m.id, text: 'Practise the teeth' }) : null]);
+      var shown = g.E ? g.E.claims.filter(function (c) { return c.status === 'demonstrated'; }) : [];
+      var left = el('div', {}, [
+        el('div', { 'class': 'g23-kicker', text: (m.grade ? 'Grade ' + m.grade : '') + (m.standard ? ' · ' + m.standard : '') }),
+        el('h3', { text: m.icon + ' ' + m.title }),
+        el('div', { 'class': 'gm-chips' }, [el('span', { 'class': 'gm-chip', text: g.state }), el('span', { 'class': 'gm-chip c' + g.hub, text: 'Centre: ' + g.level })]),
+        el('p', { 'class': 'gm-tip', text: G23Gears.tip(g) }),
+        names.length ? el('p', { 'class': 'gm-feed', text: 'Builds on ' + names.join(', ') + (g.started && g.feed < 0.8 ? '. Those gears are still being built, so this one turns more slowly.' : '.') }) : null,
+        shown.length ? el('p', { 'class': 'gm-feed', text: 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') }) : null,
+        acts]);
+      var list = el('div', { 'class': 'gm-teeth' }, [el('h4', { text: g.n ? 'Teeth: ' + g.full + ' of ' + g.n + ' at 100' : 'No practice skills for this gear yet' })]);
+      g.skills.forEach(function (p, i) {
+        var s = g.scores[i];
+        list.appendChild(el('a', { 'class': 'gm-skill' + (s >= 100 ? ' full' : ''), href: 'g23-practice.html?s=' + p.id }, [el('span', { text: p.title }), el('i', { html: '<i style="width:' + s + '%"></i>' }), el('b', { text: String(s) })]));
+      });
+      detail.appendChild(left); detail.appendChild(list);
+    }
+    // gentle motion: speed follows power, short teeth make a gear hitch as they pass; off with reduced motion
+    function spin(gs) {
+      var token = ++anim, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      var rots = [].slice.call(view.querySelectorAll('.gm-gear .g23g-rot')), belts = [].slice.call(view.querySelectorAll('.gm-belt'));
+      var st = gs.map(function (g, i) { var n = g.n; return { th: 0, dir: i % 2 ? -1 : 1, w: g.power, weak: g.scores.map(function (s, k) { return { a: k / n * 2 * Math.PI - Math.PI / 2, w: (1 - s / 100) * 0.9 }; }).filter(function (t) { return t.w > 0; }) }; });
+      var off = 0, last = 0;
+      function wrapA(a) { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }
+      function frame(t) {
+        if (token !== anim || !document.body.contains(view)) return;
+        var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+        st.forEach(function (s, i) {
+          var f = 1; s.weak.forEach(function (k) { var d = wrapA(s.th * s.dir + k.a + Math.PI / 2); f -= k.w * Math.exp(-(d * d) / 0.0162); });
+          s.th += s.dir * 0.5 * s.w * Math.max(0.05, f) * dt;
+          if (rots[i]) rots[i].setAttribute('transform', 'rotate(' + (s.th * 57.2958).toFixed(2) + ')');
+        });
+        off -= 30 * dt;
+        belts.forEach(function (b) { b.setAttribute('stroke-dashoffset', (off * +b.getAttribute('data-p')).toFixed(1)); });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    // 4. review and the full skill list
     var due = built.filter(function (b) { var r = S.retain(me.sid, b.id); return r.due && !r.done && Date.now() >= r.due; });
-    var first = built[0].id;
+    var pick = el('section', { 'class': 'g23-card', hidden: true, id: 'pick' });
     wrap.appendChild(el('div', { 'class': 'g23-tiles' }, [
-      el('a', { 'class': 'g23-tile t-explore', href: '#explore', onclick: function (e) { e.preventDefault(); pickSkill('introduce', 'Explore maths: choose a skill'); } }, [el('b', { text: '🔍 Explore maths' }), el('span', { text: 'Discover how it works' })]),
-      el('a', { 'class': 'g23-tile t-practice', href: '#practice', onclick: function (e) { e.preventDefault(); pickSkill('practice', 'Practice zone: choose a skill'); } }, [el('b', { text: '⭐ Practice zone' }), el('span', { text: 'Strengthen skills' })]),
-      el('a', { 'class': 'g23-tile t-review', href: due.length ? 'g23.html?m=' + due[0].id : '#', 'aria-disabled': due.length ? null : 'true' }, [el('b', { text: '🔁 Review' }), el('span', { text: due.length ? due.length + ' check-back ready' : 'Nothing due yet' })]),
-      el('a', { 'class': 'g23-tile t-journey', href: '#journey' }, [el('b', { text: '🗺️ My journey' }), el('span', { text: 'See what I can do' })])
+      el('a', { 'class': 'g23-tile t-review', href: due.length ? 'g23.html?m=' + due[0].id : '#', 'aria-disabled': due.length ? null : 'true' }, [el('b', { text: '🔁 Keep my gears running' }), el('span', { text: due.length ? due.length + ' quick check-back ready' : 'No check-backs due yet' })]),
+      el('a', { 'class': 'g23-tile t-explore', href: '#explore', onclick: function (e) { e.preventDefault(); pickSkill(); } }, [el('b', { text: '🔍 Every lesson' }), el('span', { text: 'All grades, by topic' })])
     ]));
-    var pick = el('section', { 'class': 'g23-card', hidden: true, id: 'pick' }); wrap.appendChild(pick);
-    // the skill picker: my grade first, grouped by topic; other grades behind one button
-    var myCls = S.cls(me.cls) || {}, myGrade = myCls.grade || '';
-    function pickSkill(mode, title) {
-      pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: title }));
+    wrap.appendChild(pick);
+    function pickSkill() {
+      pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: 'Every lesson: choose one' }));
       function list(rows) {
         var by = {}, order = [];
         rows.forEach(function (b) { var k = b.strand || 'More'; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(b); });
         order.forEach(function (k) {
           pick.appendChild(el('h4', { 'class': 'g23-skillhead', text: k }));
-          by[k].forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=' + mode }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); });
+          by[k].forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=introduce' }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); });
         });
       }
       var mine = built.filter(function (b) { return !myGrade || b.grade === myGrade; }), rest = built.filter(function (b) { return mine.indexOf(b) < 0; });
       list(mine);
-      if (rest.length) { var more = el('button', { type: 'button', 'class': 'g23-link', text: 'Show ' + rest.length + ' more skills from other grades', onclick: function () { more.remove(); list(rest); } }); pick.appendChild(more); }
+      if (rest.length) { var more = el('button', { type: 'button', 'class': 'g23-link', text: 'Show ' + rest.length + ' more lessons from other grades', onclick: function () { more.remove(); list(rest); } }); pick.appendChild(more); }
       pick.scrollIntoView({ behavior: 'smooth' });
     }
-    // my journey: evidence claims, never a score
-    var j = el('section', { 'class': 'g23-card g23-journeylist', id: 'journey' }, [el('h3', { text: '🗺️ My journey' })]);
-    var notYet = 0;
-    built.forEach(function (b) {
-      var MOD = G23.mods[b.id]; if (!MOD) return;
-      var E = G23Evidence.compute(MOD, S.sessions(me.sid, b.id), S.retain(me.sid, b.id));
-      if (!E.started) { notYet++; return; }  // only skills I have tried; the rest wait in Explore maths
-      var shown = E.claims.filter(function (c) { return c.status === 'demonstrated'; });
-      j.appendChild(el('div', { 'class': 'g23-jrow' }, [el('div', {}, [el('b', { text: b.icon + ' ' + b.title }), el('small', { text: E.started ? (shown.length ? 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') : 'Keep going: not shown on my own yet') : 'Not started' })]), el('span', { 'class': 'g23-chip-st s-' + E.category.key, text: ({ secure: '⭐ I can do it!', dev: '🌱 Getting there', gaps: '💪 Keep practising', none: 'Just started' })[E.category.key] || E.category.label })]));
-    });
-    j.appendChild(el('p', { 'class': 'g23-jmore', text: notYet === built.length ? 'Your journey starts when you try your first skill.' : notYet + ' more skills are waiting in Explore maths.' }));
-    wrap.appendChild(j); app.appendChild(wrap);
+    app.appendChild(wrap);
+    drawStrands(); drawView();
+    var lastW = view.clientWidth;
+    window.addEventListener('resize', function () { if (Math.abs(view.clientWidth - lastW) > 30) { lastW = view.clientWidth; drawView(); } });
   }
 })();
 </script>

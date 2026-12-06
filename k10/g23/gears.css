@@ -1,0 +1,48 @@
+/* My maths machine (student home): gears on blueprint paper. Brass = practice at 100, teal = understanding. */
+.gm{margin:16px 0;border:2px solid #D5DEE8;border-radius:20px;padding:18px clamp(12px,2.4vw,24px) 20px;background-color:#fff;background-image:linear-gradient(#EEF3F8 1px,transparent 1px),linear-gradient(90deg,#EEF3F8 1px,transparent 1px);background-size:28px 28px}
+.gm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap}
+.gm-head h2{margin:0;color:#10233D;font-size:clamp(24px,3.2vw,32px);line-height:1.1}
+.gm-head p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.gm-stats{display:flex;gap:22px}
+.gm-stat b{display:block;font-size:28px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.gm-stat span{font-size:14px;color:var(--muted)}
+.gm-stat.t b{color:#A86F14}.gm-stat.h b{color:#0C7D6D}
+.gm-strands{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.gm-strand{display:grid;grid-template-columns:auto;justify-items:start;gap:2px;padding:10px 14px;min-height:44px;border-radius:14px;border:2px solid #D5DEE8;background:#fff;cursor:pointer;font:inherit;text-align:left;color:#10233D}
+.gm-strand b{font-size:16px}.gm-strand>span:last-child{font-size:13px;color:var(--muted)}
+.gm-strand[aria-selected="true"]{border-color:#10233D;box-shadow:0 2px 0 #10233D}
+.gm-strand:focus-visible,.gm-gear:focus-visible{outline:4px solid #1DB39C;outline-offset:2px}
+.gm-mini{display:flex;margin-bottom:4px}.gm-mini svg{margin-right:-6px}
+.gm-strandname{margin:14px 0 0;font-size:18px;color:#10233D}
+.gm-train{position:relative;margin-top:4px}
+.gm-belts{position:absolute;inset:0;pointer-events:none}
+.gm-gear{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:4px 2px;cursor:pointer;font:inherit;color:#10233D;border-radius:16px}
+.gm-pic{display:block;line-height:0;filter:drop-shadow(0 8px 10px rgba(16,35,61,.18));transition:transform .15s}
+.gm-gear:hover .gm-pic{transform:scale(1.04)}
+.gm-gear.sel .gm-pic{filter:drop-shadow(0 0 0 #10233D) drop-shadow(0 8px 12px rgba(16,35,61,.3))}
+.gm-gear.sel .gm-name{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#1DB39C;text-underline-offset:4px}
+.gm-name{font-weight:800;font-size:16px;line-height:1.15;text-align:center;max-width:94%;margin-top:6px}
+.gm-state{font-size:13px;color:var(--muted)}
+.gm-detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 28px;margin-top:10px;padding:16px clamp(12px,2vw,20px);border-radius:16px;background:#fff;border:2px solid #D5DEE8}
+.gm-detail h3{margin:2px 0 8px;color:#10233D;font-size:clamp(21px,2.6vw,26px);line-height:1.15}
+.gm-chips{display:flex;gap:6px;flex-wrap:wrap}
+.gm-chip{font-size:14px;font-weight:800;padding:4px 12px;border-radius:99px;background:#10233D;color:#fff}
+.gm-chip.c0,.gm-chip.c1,.gm-chip.c2{background:#E3F4F1;color:#0A6457}
+.gm-chip.c3,.gm-chip.c4{background:#0C7D6D;color:#fff}
+.gm-tip{margin:12px 0 6px;font-size:17px}
+.gm-feed{margin:6px 0;font-size:15px;color:var(--muted)}
+.gm-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.gm-acts .g23-go{text-decoration:none;display:inline-flex;align-items:center;font-size:18px;min-height:52px;padding:0 20px}
+.gm-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid #D5DEE8;background:#fff;color:#10233D;font-weight:800;font-size:16px;text-decoration:none}
+.gm-btn:hover{border-color:#10233D}
+.gm-teeth h4{margin:2px 0 8px;font-size:16px;color:#10233D}
+.gm-skill{display:grid;grid-template-columns:minmax(0,1fr) 80px 34px;gap:10px;align-items:center;padding:7px 4px;min-height:40px;border-bottom:1px solid #EEF2F6;color:#10233D;text-decoration:none;font-size:15px}
+.gm-skill:hover{background:#F6F9FC}
+.gm-skill>i{display:block;height:9px;border-radius:5px;background:#E1E7ED;overflow:hidden}
+.gm-skill>i>i{display:block;height:100%;background:#9AA8B8}
+.gm-skill.full>i>i{background:linear-gradient(90deg,#F2C14E,#C8901C)}
+.gm-skill b{text-align:right;font-variant-numeric:tabular-nums}
+.gm-skill.full b{color:#A86F14}
+@media (max-width:760px){.gm-detail{grid-template-columns:minmax(0,1fr)}}
+.g23-older .gm-head h2,.g23-older .gm-detail h3{font-weight:800}
+@media (max-width:600px){.gm-strands{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-right:calc(-1*clamp(12px,2.4vw,24px))}.gm-strand{flex:none;scroll-snap-align:start}.gm-name{font-size:15px}}
