@@ -43,6 +43,20 @@
     [['set(full)', function (w) { w.set({ full: true }); }]]);
   sec('four', '1,234 × 6: facts only, total on request', 'cells: facts (products are ?), total: toggle (looks are counted in peeks).', { a: 1234, b: 6, cells: 'facts', total: 'toggle' });
   sec('zero', '305 × 7: a zero digit', 'The zero part is left out: 300 + 5.', { a: 305, b: 7, total: 'hide' });
+  // division mode (g4-divide): a known area and side, the other side built from partial quotients
+  sec('div', '612 ÷ 6: division mode, with the record', 'Tap a take button: +100 groups uses 600. No ten fits in the 12 left, so the tens button is off: the quotient has a zero. Done when less than one group is left.', { mode: 'divide', a: 612, b: 6, record: true },
+    [['set(full)', function (w) { w.set({ full: true }); }], ['set q [100]', function (w) { w.set({ q: [100] }); }], ['set q [700] (too big, ignored)', function (w) { w.set({ q: [700] }); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('divrem', '1,453 ÷ 6: a remainder, answer on request', 'total: toggle. The last dashed column becomes the remainder (R 1), smaller than 6.', { mode: 'divide', a: 1453, b: 6, total: 'toggle' },
+    [['set q [200, 40, 2]', function (w) { w.set({ q: [200, 40, 2] }); }], ['set q [100, 100, 10, 10, 10, 10, 2]', function (w) { w.set({ q: [100, 100, 10, 10, 10, 10, 2] }); }]]);
+  sec('divfour', '7,385 ÷ 4: thousands, facts only', 'cells: facts (partial products are ?), total: hide.', { mode: 'divide', a: 7385, b: 4, cells: 'facts', total: 'hide' });
+  var fd = document.createElement('section'); fd.className = 't-sec'; fd.id = 's-divfigs';
+  fd.innerHTML = '<h2>Division still pictures</h2><p>G23Fig.pvarea({ mode: "divide", ... }).</p><div class="t-figs">' +
+    G23Fig.pvarea({ mode: 'divide', a: 852, b: 4, full: true, strip: true }) +
+    G23Fig.pvarea({ mode: 'divide', a: 75, b: 4, full: true, strip: true, record: true }) +
+    G23Fig.pvarea({ mode: 'divide', a: 852, b: 4, q: [200], strip: true }) +
+    G23Fig.pvarea({ mode: 'divide', a: 1452, b: 6, full: true, hideTop: [[0, 1]], mark: [[0, 1]] }) +
+    G23Fig.pvarea({ mode: 'divide', a: 612, b: 6, full: true, faded: [[0, 1]], strip: '612 ÷ 6 = 12 ?' }) + '</div>';
+  out.appendChild(fd);
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
   f.innerHTML = '<h2>Still pictures (G23Fig.pvarea)</h2><p>No controls.</p><div class="t-figs">' +
     G23Fig.pvarea({ a: 23, b: 14, full: true, strip: true }) +

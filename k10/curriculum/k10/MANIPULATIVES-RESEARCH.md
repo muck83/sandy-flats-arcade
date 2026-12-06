@@ -214,6 +214,64 @@ Draw the rectangle first, cut at the place-value boundaries, and write each fact
 
 ---
 
+## Grade 4: Division with remainders (4.NBT.6)
+
+Scope: whole-number quotients and remainders with up to four-digit dividends and one-digit divisors, using strategies based on place value, the properties of operations and the relationship between multiplication and division, illustrated with equations, rectangular arrays and area models (CCSS 4.NBT.6); and interpreting remainders in multistep word problems (4.OA.3). The standard long-division algorithm is a Grade 6 fluency goal (6.NS.2); in Grade 4 the written method is the partial-quotients record.
+
+**1. Key ideas**
+- Division is the missing-factor problem: 852 ÷ 4 asks "4 × ? = 852". In an area model, the area (852) and one side (4) are known, and the other side is built up in parts (Progressions K-5 NBT; Fuson & Beckmann, 2012).
+- Partial quotients: take as many groups of the divisor as you can, in place-value-sized chunks. "How many groups of 6 can I take from 1,452? 200 groups use 1,200; 40 more use 240; 2 more use 12. 200 + 40 + 2 = 242." Any chunk that fits is allowed; place-value chunks are the most efficient.
+- Each partial quotient and its partial product belong together: 100 groups of 6 is 600, not 60. The written record pairs them on one line.
+- Sharing place-value disks shows the same thing as fair shares: share the hundreds first; a hundred that cannot be shared is traded for ten tens and shared with the tens, and so on. A place with too few to share gives a zero in the quotient (612 ÷ 6: one hundred each, the 1 ten traded for 10 ones, 12 ones shared: 102).
+- A remainder is what is left when no more whole groups fit, so it is always smaller than the divisor. 75 ÷ 4 = 18 R 3 because 4 × 18 + 3 = 75 and 3 < 4.
+- The context decides what the remainder means (4.OA.3): round up (cars needed for 75 people with 4 seats in each: the 3 people left over still need a car, so 19), drop it (full boxes that can be packed), or answer with the remainder (dates left over). This is the step students most often skip (Silver, Shapiro & Deutsch, 1993).
+- Multiplication checks division: quotient × divisor + remainder = dividend. Estimation (a friendly multiple of the divisor) predicts the number of digits in the quotient: 1,452 ÷ 6 is between 200 (1,200) and 300 (1,800).
+
+**2. Representations and order**
+1. **Equal groups and sharing** (concrete, from Grade 3 md-share): 13 counters shared among 4, one left over. Recalls the meaning of a remainder.
+2. **Place-value disks shared into groups** (concrete/pictorial): the dividend as disks, the divisor as that many circles; share the biggest place first, trade down what cannot be shared. Grounds the zero in the quotient and the trade-down step (Progressions K-5 NBT; Van de Walle et al., 2019).
+3. **Area model as a missing side** (the core): an open rectangle with the divisor as its known height and the dividend as its area. The student takes a chunk ("100 groups of 6 = 600"), which adds a column of width 100 to the unknown side and uses up that much area; the remaining area is shown and shrinks; the student keeps taking chunks until less than one group is left. The same tool as Grade 4 multiplication (pvarea), so division is visibly multiplication run backwards (Fosnot & Dolk, 2001; Izsák, 2004).
+4. **Partial-quotients record** (symbols): the dividend, then one subtraction per chunk with its partial quotient beside it, the remainder at the bottom and the partial quotients added: the area model in a column.
+
+**Interactions that matter:** taking a chunk only in groups of the divisor, sized by place (1, 10, 100 or 1,000 groups), and never more than the area left (a constrained action); every chunk adds its column and rewrites the equation strip ("6 × (100 + 2) = 600 + 12, 0 left"); the area left always on screen, so the student sees when the next place cannot be taken (the zero in the quotient); a finish only when less than one group is left, which forces the remainder to be smaller than the divisor; the partial-quotients record beside the rectangle; the check by multiplication. **Avoid:** teaching the "divide, multiply, subtract, bring down" chant before the meaning; writing a remainder as a decimal digit ("18.3"); area models whose remainder looks like a full column.
+
+**3. Misconception tags**
+- `rem-too-big`: stops while a whole group still fits, so the remainder is as big as the divisor or bigger: 75 ÷ 4 = 17 R 7 (Ashlock, 2010).
+- `zero-quotient`: ignores a zero in the quotient: 612 ÷ 6 = 12, or 840 ÷ 4 = 21, because a place that cannot be shared is skipped instead of written as 0 (Ashlock, 2010; Anghileri et al., 2002).
+- `context-rem`: misreads what the remainder means in the context: 75 people, 4 per car, "18 R 3 cars" or "18 cars" when 19 are needed; or rounds up when only full boxes count (Silver, Shapiro & Deutsch, 1993; Cai & Silver, 1995).
+- `rem-decimal`: writes the remainder as a decimal: 75 ÷ 4 = 18.3 (the 3 is 3 left over, not 3 tenths).
+- `wrong-partial`: subtracts a partial product that does not match its partial quotient (writes 100 groups of 6 but takes away 60, or takes 10 groups and subtracts 600), so the quotient is off by a power of ten or the subtraction goes wrong.
+- `no-trade`: when sharing disks, leaves a place that cannot be shared evenly out of the next place instead of trading it down: 5 hundreds among 4, 1 hundred left, and then only the 2 tens are shared, not 12 tens (Progressions K-5 NBT).
+- `no-estimate`: accepts a quotient far from an estimate (1,452 ÷ 6 = 2,420 or 24), or never checks with multiplication.
+
+**4. Practice sequence**
+1. How many groups? Partial quotients with place value: how many groups of 6 in 600, 1,800, 240? What is the biggest chunk you can take first?
+2. The missing side: an area model with a known area and side; find a missing part of the unknown side, or the whole side.
+3. Share the disks: share hundreds, tens and ones among the groups, trading down; how many in each group, and are there zeros?
+4. Divide with no remainder, including zeros in the quotient (612 ÷ 6, 2,436 ÷ 4).
+5. Divide with a remainder: quotient and remainder; is the remainder too big? q R r, not a decimal.
+6. What does the remainder mean? Round up, drop, or answer with the remainder, in contexts.
+7. Estimate and check: about how big is the quotient; check q × divisor + r.
+8. Find the mistake: a dropped zero, a remainder too big, a mismatched partial product, a decimal remainder; mixed review.
+
+Levels in each skill: L1 area model or disks shown; L2 model on request; L3 symbols only; L4 a word context or a reason (find the mistake, choose what the remainder means); L5 interleaved with earlier skills, including Grade 4 multiplication.
+
+**5. Whiteboard guidance**
+Draw the rectangle with the divisor as its height and the dividend inside it as the area, the top side marked "?". Take one chunk at a time: write "how many groups of 6?", draw its column, write its partial product inside and subtract it in the partial-quotients record beside the rectangle, so each line of the record is visibly one column. Show the area left after every chunk. Stop when less than one group is left and circle the remainder, saying why it is smaller than the divisor. Add the partial quotients; then check: quotient × divisor + remainder = dividend. For contexts, finish with a sentence saying what the remainder means. Include an incorrect example to critique: "Sam says 612 ÷ 6 = 12": draw the hundreds column, show that no ten fits, and write the 0. Fade: first every chunk drawn and filled; then the columns drawn and the student finds the partial products; then the record alone with the area model as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Anghileri, J., Beishuizen, M. & van Putten, K. (2002). From informal strategies to structured procedures: mind the gap! *Educational Studies in Mathematics*, 49(2), 149-170.
+- Silver, E. A., Shapiro, L. J. & Deutsch, A. (1993). Sense making and the solution of division problems involving remainders. *Journal for Research in Mathematics Education*, 24(2), 117-135.
+- Cai, J. & Silver, E. A. (1995). Solution processes and interpretations of solutions in solving a division-with-remainder story problem. *Journal for Research in Mathematics Education*, 26(4), 491-497.
+- Fosnot, C. T. & Dolk, M. (2001). *Young Mathematicians at Work: Constructing Multiplication and Division*. Heinemann.
+- Izsák, A. (2004). Teaching and learning two-digit multiplication. *Mathematical Thinking and Learning*, 6(1), 37-79.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson.
+
+---
+
 ## Grade 5: Adding and subtracting fractions with unlike denominators (5.NF.1-2)
 
 **1. Key ideas**

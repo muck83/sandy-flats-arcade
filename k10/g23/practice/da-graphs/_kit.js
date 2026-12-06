@@ -681,7 +681,8 @@
     var n = Math.ceil(p), r = 22, gap = 62, x0 = 300 - (n - 1) * gap / 2, v = r6(p * key), ink = [], counts = [];
     for (var i = 0; i < n; i++) ink = ink.concat(faceInk(x0 + i * gap, 160, r, p - i < 1));
     for (var j = 0; j < n; j++) { var half = p - j < 1; counts.push(T(x0 + j * gap, 222, half ? '+' + key / 2 : (j + 1) * key, 'small', half ? 'fill:#C0392B' : '')); }
-    var keyInk = [{ t: 'rect', x: 170, y: 64, width: 260, height: 46, rx: 8, cls: 'ring', style: 'stroke:#5A6573;stroke-width:3;fill:none' }].concat(faceInk(212, 87, 15, false)).concat([T(330, 97, '= ' + key + '   half = ' + key / 2, 'small')]);
+    var even = key % 2 === 0, keyInk = [{ t: 'rect', x: 170, y: 64, width: 260, height: 46, rx: 8, cls: 'ring', style: 'stroke:#5A6573;stroke-width:3;fill:none' }].concat(faceInk(even ? 196 : 262, 87, 15, false)).concat([T(even ? 232 : 298, 95, '= ' + key, 'small')]);
+    if (even) keyInk = keyInk.concat(faceInk(306, 87, 15, true)).concat([T(354, 95, '= ' + key / 2, 'small')]);
     var steps = [
       { say: 'How many does the ' + name + ' row show? First read the key: each picture is ' + key + (key % 2 === 0 ? ', and half a picture is ' + key / 2 : '') + '.', ink: [T(300, 40, name + ' row: how many?', 'lab')].concat(keyInk) },
       { say: 'Here is the row: ' + picW(p) + '.', ink: ink },

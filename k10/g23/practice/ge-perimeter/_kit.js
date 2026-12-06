@@ -80,7 +80,7 @@
   function keyH(t) { return '<p class="per-key" style="margin:6px 0 0;font-weight:800;font-size:18px;line-height:1.25;color:var(--nav,#1D4E80)">' + t + '</p>'; }
   function red(t) { return '<tspan fill="#B3261E">' + t + '</tspan>'; }
   // a unit size that keeps the picture inside the card at both sizes (small: after a miss, beside the steps)
-  function fitU(w, h, small) { var aw = phone() ? (small ? 180 : 210) : (small ? 300 : 380), ah = phone() ? (small ? 105 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(38, Math.floor(aw / w), Math.floor(ah / h))); }
+  function fitU(w, h, small) { var aw = phone() ? (small ? 180 : 210) : (small ? 300 : 380), ah = phone() ? (small ? 105 : 150) : (small ? 170 : 210); return Math.max(10, Math.min(44, Math.floor(aw / w), Math.floor(ah / h))); }
   function boxed(svg) { return G().box(svg); }
   // a shape with labels on its sides (labels[i] belongs to the side from pts[i] to pts[i + 1])
   // wider margins at the sides only, so labels like "12 cm" beside a side are never cut off

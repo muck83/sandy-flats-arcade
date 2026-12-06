@@ -483,7 +483,7 @@
   }
   function lPath(x0, y0, u, s) { return { t: 'path', d: 'M ' + s.pts.map(function (p) { return (x0 + p[0] * u) + ' ' + (y0 + p[1] * u); }).join(' L ') + ' Z', cls: '' }; }
   function lLabels(x0, y0, u, s, which, cls) {
-    var pos = [[x0 + s.a * u / 2, y0 - 10], [x0 + s.a * u + 26, y0 + s.b * u / 2 + 8], [x0 + s.c * u - 24, y0 + s.b * u - 10], [x0 + s.c * u + 28, y0 + (s.b + s.d) / 2 * u + 8], [x0 + s.c * u / 2, y0 + s.d * u + 26], [x0 - 30, y0 + s.d * u / 2 + 8]];
+    var pos = [[x0 + s.a * u / 2, y0 - 10], [x0 + s.a * u + 26, y0 + Math.min(s.b * u / 2, 20) + 8], [x0 + s.c * u - 24, y0 + s.b * u - 10], [x0 + s.c * u + 28, y0 + (s.b + s.d) / 2 * u + 8], [x0 + s.c * u / 2, y0 + s.d * u + 26], [x0 - 30, y0 + s.d * u / 2 + 8]];
     return which.map(function (i) { return T(pos[i][0], pos[i][1], s.sides[i] + ' m', cls || 'small'); });
   }
   function lBoardShape(q, R) { var s, g = 0; do { s = lGen(2, R, false); g++; } while (g < 200 && (s.c > 7 || s.d > 5 || s.c - s.a < 3 || (q.s && s.A === q.s.A))); if (s.c > 7 || s.d > 5 || s.c - s.a < 3) s = L(3, 2, 7, 5); return s; }
@@ -628,8 +628,8 @@
     var two = lv === 4, n = betNums(lv, R, two), W = n.W, H = n.H, rg = n.rugs, k = Math.floor(R() * BET_CTX.length), cx = BET_CTX[k], q = base('between', two ? 'between-two' : 'between', lv, W + 'x' + H + '-' + rg.map(function (r) { return r.w + 'x' + r.h + '@' + r.x + ',' + r.y; }).join('+'));
     q.W = W; q.H = H; q.rugs = rg; q.key += '-' + k;
     if (two) q.text = 'A ' + W + ' m by ' + H + ' m hall has two mats: ' + rg[0].w + ' m by ' + rg[0].h + ' m and ' + rg[1].w + ' m by ' + rg[1].h + ' m. How many square metres of floor are not covered?';
-    else if (lv < 3) q.text = 'A ' + cx[0] + ' sits on this ' + cx[1] + '. How many square metres of ' + cx[2] + '?';
-    else q.text = 'A ' + rg[0].w + ' m by ' + rg[0].h + ' m ' + cx[0] + ' sits on a ' + W + ' m by ' + H + ' m ' + cx[1] + '. How many square metres of ' + cx[2] + '?';
+    else if (lv < 3) q.text = 'A ' + cx[0] + ' takes up part of this ' + cx[1] + '. How many square metres of ' + cx[2] + '?';
+    else q.text = 'A ' + rg[0].w + ' m by ' + rg[0].h + ' m ' + cx[0] + ' takes up part of a ' + W + ' m by ' + H + ' m ' + cx[1] + '. How many square metres of ' + cx[2] + '?';
     q.say = sp(q.text);
     var cov = rg.map(function (r) { return X(r.w, r.h) + ' = ' + r.w * r.h; }).join(', ');
     var tips = { 'one-part': two ? 'Find the whole floor, then take away both mats: ' + cov + '.' : 'Find the whole ' + cx[1] + ', then take away the ' + cx[0] + ': ' + X(W, H) + ' − ' + X(rg[0].w, rg[0].h) + '.',
