@@ -266,11 +266,11 @@
     s += T(OX + 52, 13, 'ones', { s: 12, c: COL.one }) + T(TX + 50, 13, 'tenths', { s: 12, c: COL.tenth }) + T(HX + 34, 13, 'hundredths', { s: 12, c: '#C46F17' });
     rows.forEach(function (r, i) {
       var g = r.gone || { o: 0, t: 0, h: 0 }, no = r.o + g.o, nt = r.t + g.t, nh = r.h + g.h;
-      var rh = Math.max(Math.ceil(Math.min(no, 9) / 3) * 34 - 4, Math.max(1, Math.ceil(nt / 10)) * 76 - 6, Math.max(1, Math.ceil(Math.ceil(nh / 10) / 6)) * 76 - 6, 70);
+      var shownO = no > 6 ? 6 : no, rh = Math.max(Math.ceil(shownO / 3) * 34 - 4, Math.max(1, Math.ceil(nt / 10)) * 76 - 6, Math.max(1, Math.ceil(Math.ceil(nh / 10) / 6)) * 76 - 6, 70);
       if (i) s += L(4, y - 6, W - 4, y - 6, '#D5DBE2', 1.5, { dash: '5 4' });
       if (r.label) s += T(22, y + rh / 2 + 5, r.label, { s: 13, w: 900, c: r.labelCol || COL.line });
-      for (k = 0; k < Math.min(no, 9); k++) s += wholeP(OX + 2 + (k % 3) * 34, y + Math.floor(k / 3) * 34, k >= r.o);
-      if (no > 9) s += T(OX + 52, y + rh - 2, '×' + no, { s: 13, c: COL.one, paint: true });
+      for (k = 0; k < shownO; k++) s += wholeP(OX + 2 + (k % 3) * 34, y + Math.floor(k / 3) * 34, no > 6 ? k >= Math.round(6 * r.o / no) : k >= r.o);
+      if (no > 6) s += T(OX + 52, y + 64 + 14, (r.o === no ? '' : r.o + ' of ') + no + ' wholes', { s: 12, c: COL.one, paint: true });
       for (k = 0; k < nt; k++) s += stripP(TX + 2 + (k % 10) * 10, y + Math.floor(k / 10) * 76, k >= r.t);
       for (k = 0; k < nh; k++) { var st = Math.floor(k / 10); s += cellP(HX + 4 + (st % 6) * 11, y + Math.floor(st / 6) * 76 + (k % 10) * 7, k >= r.h); }
       if (r.hlH) s += '<rect x="' + (HX + 1.5) + '" y="' + (y - 3) + '" width="12" height="76" rx="3" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="5 3"/>';

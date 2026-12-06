@@ -121,7 +121,7 @@
       [c.a1, c.a2].forEach(function (a) { d = Math.max(d, (ext([-a[1], a[0]], w, h) + gap) / Math.max(0.05, Math.sin(c.half))); });
       var room = rayHit(c.V, c.bis, oppP, oppQ) - (oppHalf || 0) - gap - e - d;
       if (room >= 0) return { ax: c.V[0], ay: c.V[1], dx: c.bis[0], dy: c.bis[1], gap: d - e, w: w, h: h, nudges: Math.floor(room / 3), inside: true };
-      return { ax: c.V[0], ay: c.V[1], dx: -c.bis[0], dy: -c.bis[1], gap: gap + 2, w: w, h: h, nudges: 8, inside: false };
+      return { ax: c.V[0], ay: c.V[1], dx: -c.bis[0], dy: -c.bis[1], gap: gap + 2, w: w, h: h, nudges: 12, inside: false };
     }
     // a side label's spec: midpoint, outward normal, fixed gap from the line's edge
     function sideSpec(P, Q, O, w, h, gap) { var o = outward(P, Q, O); return { ax: o.M[0], ay: o.M[1], dx: o.n[0], dy: o.n[1], gap: gap, w: w, h: h, nudges: 12 }; }
@@ -226,7 +226,7 @@
       if (x[2] !== '' && x[2] != null) {
         var ln = [{ t: String(x[2]), sz: on ? FS.ang : FS.other, w: 800, c: on ? COL.ang : '#56606E', it: /θ|φ/.test(x[2]) }], bx = block(ln);
         var spec = LAY.angleSpec(c, r, bx.w, bx.h, 3, v[1], v[2], sw / 2);
-        spec.lines = ln; specs.push(spec);
+        spec.lines = ln; spec.kind = 'angle'; spec.at = v[3]; specs.push(spec);
       }
     });
     // side labels: role (coloured) and length, outside the side
@@ -236,31 +236,43 @@
       if (len !== '') lines.push({ t: len, c: len === '?' ? COL.ang : COL.ink, sz: FS.len, w: 800, it: /^[a-z]$/.test(len) });
       if (!lines.length) return;
       var bx = block(lines), spec = LAY.sideSpec(p[0], p[1], p[2], bx.w, bx.h, GAP + sw / 2);
-      spec.lines = lines; specs.push(spec);
+      spec.lines = lines; spec.kind = 'side'; specs.push(spec);
     });
     if (cfg.letters) [['A', A, B, C], ['B', B, A, C], ['C', C, A, B]].forEach(function (x) {
       var c = LAY.corner(x[1], x[2], x[3]), ln = [{ t: x[0], sz: FS.letter, w: 800, c: '#56606E' }], bx = block(ln);
-      specs.push({ ax: x[1][0], ay: x[1][1], dx: -c.bis[0], dy: -c.bis[1], gap: 4, w: bx.w, h: bx.h, nudges: 6, lines: ln });
+      // the letter stands beyond an angle label that sits outside the same vertex
+      var gap = 4; specs.forEach(function (sp) { if (sp.kind === 'angle' && !sp.inside && sp.at === x[0]) gap = sp.gap + 2 * LAY.ext([sp.dx, sp.dy], sp.w, sp.h) + 2; });
+      specs.push({ ax: x[1][0], ay: x[1][1], dx: -c.bis[0], dy: -c.bis[1], gap: gap, w: bx.w, h: bx.h, nudges: 12, lines: ln, kind: 'letter' });
     });
+    // placing order: labels inside an angle (the most constrained), then the sides, then labels outside a vertex
+    specs.forEach(function (sp, i) { sp.pri = (sp.kind === 'angle' ? (sp.inside ? 0 : 2) : sp.kind === 'side' ? 1 : 3) * 100 + i; });
+    specs.sort(function (x, y) { return x.pri - y.pri; });
     return { sideP: sideP, sw: sw, mark: mark, arcs: arcs, segs: segs, specs: specs, roles: roles };
   }
   // fit the triangle and its labels into the picture: a first fit measures how far the labels reach past the triangle,
   // the second leaves exactly that much room on each side
   function layout(cfg, st) {
-    var kFit = cfg.size ? cfg.size.max : st.k, W = cfg.W || 360, H = cfg.H || 230, m = 8;
-    var drawn = LAY.clampAngle(st.angle);
-    var noteH = drawn.clamped ? FS.note + 4 : 0, base = { l: m, r: m, t: m, b: m + noteH };
-    var G0 = geometry(cfg, st, kFit, base, 1), P0 = G0.place(st.angle, kFit), pr0 = parts(cfg, st, P0);
-    var tx0 = Math.min(P0[0][0], P0[1][0], P0[2][0]), tx1 = Math.max(P0[0][0], P0[1][0], P0[2][0]), ty0 = Math.min(P0[0][1], P0[1][1], P0[2][1]), ty1 = Math.max(P0[0][1], P0[1][1], P0[2][1]);
-    var pads = { l: m, r: m, t: m, b: m + noteH };
-    pr0.specs.forEach(function (sp) {
-      var e = LAY.ext([sp.dx, sp.dy], sp.w, sp.h), cx = sp.ax + sp.dx * (sp.gap + e), cy = sp.ay + sp.dy * (sp.gap + e);
-      pads.l = Math.max(pads.l, m + tx0 - (cx - sp.w / 2)); pads.r = Math.max(pads.r, m + (cx + sp.w / 2) - tx1);
-      pads.t = Math.max(pads.t, m + ty0 - (cy - sp.h / 2)); pads.b = Math.max(pads.b, m + noteH + (cy + sp.h / 2) - ty1);
-    });
-    // never let the labels squeeze the triangle below about half the picture
-    pads.l = Math.min(pads.l, W * 0.24); pads.r = Math.min(pads.r, W * 0.24); pads.t = Math.min(pads.t, H * 0.26); pads.b = Math.min(pads.b, H * 0.26 + noteH);
-    var G = geometry(cfg, st, kFit, pads, cfg.scale || 1), P = G.place(st.angle, st.k), pr = parts(cfg, st, P);
+    var kFit = cfg.size ? cfg.size.max : st.k, W = cfg.W || 360, H = cfg.H || 230, m = 8, sc = cfg.scale || 1;
+    var drawn = LAY.clampAngle(st.angle), noteH = drawn.clamped ? FS.note + 4 : 0;
+    var pads = { l: m, r: m, t: m, b: m + noteH }, G, P, pr;
+    // fit, measure how far the labels reach past the triangle, refit with exactly that room (a few rounds: a label can
+    // move from inside an angle to outside it as the triangle shrinks)
+    for (var it = 0; it < 3; it++) {
+      G = geometry(cfg, st, kFit, pads, sc); var P0 = G.place(st.angle, kFit), pr0 = parts(cfg, st, P0);
+      var xs = P0.map(function (p) { return p[0]; }), ys = P0.map(function (p) { return p[1]; });
+      var tx0 = Math.min.apply(null, xs), tx1 = Math.max.apply(null, xs), ty0 = Math.min.apply(null, ys), ty1 = Math.max.apply(null, ys);
+      var next = { l: m, r: m, t: m, b: m + noteH };
+      pr0.specs.forEach(function (sp) {
+        var e = LAY.ext([sp.dx, sp.dy], sp.w, sp.h), cx = sp.ax + sp.dx * (sp.gap + e), cy = sp.ay + sp.dy * (sp.gap + e);
+        next.l = Math.max(next.l, m + tx0 - (cx - sp.w / 2)); next.r = Math.max(next.r, m + (cx + sp.w / 2) - tx1);
+        next.t = Math.max(next.t, m + ty0 - (cy - sp.h / 2)); next.b = Math.max(next.b, m + noteH + (cy + sp.h / 2) - ty1);
+      });
+      // never let the labels squeeze the triangle below about half the picture
+      next = { l: Math.min(next.l, W * 0.24), r: Math.min(next.r, W * 0.24), t: Math.min(next.t, H * 0.26), b: Math.min(next.b, H * 0.26 + noteH) };
+      var same = Math.abs(next.l - pads.l) + Math.abs(next.r - pads.r) + Math.abs(next.t - pads.t) + Math.abs(next.b - pads.b) < 2;
+      pads = next; if (same && it) break;
+    }
+    G = geometry(cfg, st, kFit, pads, sc); P = G.place(st.angle, st.k); pr = parts(cfg, st, P);
     var res = LAY.resolve(pr.specs, pr.segs, [2, 2, W - 2, H - 2 - noteH]);
     return { G: G, P: P, pr: pr, res: res, clamped: drawn.clamped, noteH: noteH };
   }

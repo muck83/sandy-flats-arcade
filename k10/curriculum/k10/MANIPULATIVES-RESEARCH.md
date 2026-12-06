@@ -561,7 +561,7 @@ Draw the two amounts as pieces on a place-value mat (wholes, columns, cells) and
 - Reys, R., Lindquist, M., Lambdin, D. & Smith, N. (2012). *Helping Children Learn Mathematics* (10th ed.). Wiley (estimation with decimals).
 - Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
 
-**Confirmation notes.** Written without web access, like the section before it: the citations are from general knowledge and should be checked before they are quoted. `ignore-point`, `place-error` and `no-placeholder` are separated here for feedback; the studies above often report them together as "syntax" errors with the point (Hiebert & Wearne, 1985). The g5-dec-add lesson uses the decimal grid's 'add' and 'sub' modes (g23/decgrid.js), money pictures for stories, and the number line only in whiteboards and help pictures.
+**Confirmation notes.** Written without web access, like the section before it: the citations are from general knowledge and should be checked before they are quoted. `ignore-point`, `place-error` and `no-placeholder` are separated here for feedback; the studies above often report them together as "syntax" errors with the point (Hiebert & Wearne, 1985). The g5-dec-add lesson uses the decimal grid's 'add' and 'sub' modes (g23/decgrid.js), and money pictures for stories; the open number line (representation 3) is left to the teacher for now.
 
 ---
 

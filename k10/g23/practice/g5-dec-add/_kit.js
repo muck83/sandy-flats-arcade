@@ -124,14 +124,12 @@
     for (var g = 1; opts.length < n && g < 8; g++) [r + g * 10, r - g * 10, r + g].forEach(function (v) { var t = fH(v); if (opts.length < n && v > 0 && !used[t]) { used[t] = 1; opts.push({ t: t, tag: 'slip' }); } });
     return opts;
   }
-  function stepsOf(a, b, op) { // the worked steps (text) for a column sum or difference
-    var A = dg(a), B = dg(b), r = res(a, b, op), s = [];
-    var d = Math.max(a.dp, b.dp);
-    s.push('Line up the points' + (a.dp !== b.dp || !a.dp || !b.dp ? ' and write zeros: ' + fH(a.H, d || 1) + ' ' + sym(op) + ' ' + fH(b.H, d || 1) : ': ' + a.s + ' ' + sym(op) + ' ' + b.s) + '.');
-    var tr = trades(a, b, op);
-    if (op === '+') s.push('Hundredths ' + A.h + ' + ' + B.h + ' = ' + (A.h + B.h) + (tr.h ? ': trade 10 for 1 tenth.' : '.') + ' Tenths ' + A.t + ' + ' + B.t + (tr.h ? ' + 1' : '') + ' = ' + (A.t + B.t + (tr.h ? 1 : 0)) + (tr.t ? ': trade 10 for 1 whole.' : '.'));
-    else s.push((tr.h ? 'Not enough hundredths: trade 1 tenth for 10 hundredths. ' : '') + (tr.t ? 'Not enough tenths: trade 1 whole for 10 tenths. ' : '') + 'Take away each place from the hundredths.');
-    s.push('So ' + a.s + ' ' + sym(op) + ' ' + b.s + ' = ' + fH(r) + '. It is close to ' + est(a) + ' ' + sym(op) + ' ' + est(b) + ' = ' + (op === '+' ? est(a) + est(b) : est(a) - est(b)) + '.');
+  function stepsOf(a, b, op) { // the worked steps (text) for a column sum or difference, short enough for a phone
+    var A = dg(a), B = dg(b), r = res(a, b, op), d = Math.max(a.dp, b.dp, 1), tr = trades(a, b, op), s = [], e = op === '+' ? est(a) + est(b) : est(a) - est(b);
+    s.push('Points lined up: ' + fH(a.H, d) + ' ' + sym(op) + ' ' + fH(b.H, d) + '.');
+    if (op === '+') s.push('Hundredths ' + A.h + ' + ' + B.h + (tr.h ? ' = ' + (A.h + B.h) + ': trade 10 for 1 tenth.' : '.') + ' Tenths ' + A.t + ' + ' + B.t + (tr.h ? ' + 1' : '') + (tr.t ? ' = ' + (A.t + B.t + (tr.h ? 1 : 0)) + ': trade 10 for 1 whole.' : '.'));
+    else s.push(tr.n ? (tr.h ? 'Trade 1 tenth for 10 hundredths. ' : '') + (tr.t ? 'Trade 1 whole for 10 tenths. ' : '') + 'Then take away each place.' : 'Take away each place: no trades.');
+    s.push('So it is ' + fH(r) + ' (about ' + e + ').');
     return s;
   }
 
@@ -219,8 +217,8 @@
     var a = p.a, b = p.b, op = p.op, q = { key: p.key, kind: 'grid', level: level };
     q.text = op === '+' ? 'The mat shows ' + a.s + ' and ' + b.s + '. What is the total?' : 'The mat shows ' + a.s + '. Take away ' + b.s + '. What is left?'; q.say = K.spk(q.text);
     K.sumQ(q, a, b, op);
-    q.fig = K.matFig(a, b, op, 'start', { record: level >= 3 ? true : false, label: false });
-    q.explain = { steps: (op === '+' ? ['Put the pieces together: ' + (K.dg(a).t + K.dg(b).t) + ' tenths and ' + (K.dg(a).h + K.dg(b).h) + ' hundredths.', 'Trade 10 hundredths for 1 tenth, and 10 tenths for 1 whole, while you can.'] : ['Take away the hundredths, then the tenths, then the wholes.', 'When there are not enough, trade 1 from the next place for 10.']).concat(['So ' + a.s + ' ' + K.sym(op) + ' ' + b.s + ' = ' + K.fH(q.want) + '.']), fig: K.matFig(a, b, op, 'done') };
+    q.fig = K.matFig(a, b, op, 'start', { record: false });
+    q.explain = { steps: (op === '+' ? ['Put the pieces together: ' + (K.dg(a).t + K.dg(b).t) + ' tenths and ' + (K.dg(a).h + K.dg(b).h) + ' hundredths.', 'Trade 10 hundredths for 1 tenth, and 10 tenths for 1 whole, while you can.'] : ['Take away the hundredths, then the tenths, then the wholes.', 'When there are not enough, trade 1 from the next place for 10.']).concat(['So ' + a.s + ' ' + K.sym(op) + ' ' + b.s + ' = ' + K.fH(q.want) + '.']), fig: K.matFig(a, b, op, 'done', { record: false }) };
     q.slipTip = 'Count each kind of piece after the trades: wholes, then columns (tenths), then cells (hundredths).';
     return q;
   }
@@ -260,7 +258,7 @@
     var o2 = [{ t: K.fH(r), ok: true }]; if (nt) o2.push({ t: nt.s, tag: 'no-trade' }); o2.push({ t: K.fH(r * 10), tag: 'place-error' });
     if (o2.length < 3) o2.push({ t: K.fH(r + 10), tag: 'slip' });
     K.choiceQ(q, o2, R);
-    q.explain = { steps: K.stepsOf(a, b, op), fig: K.matFig(a, b, op, 'done') };
+    q.explain = { steps: K.stepsOf(a, b, op), fig: K.matFig(a, b, op, 'done', { record: false }) };
     q.slipTip = 'Work one place at a time and trade when a place reaches 10 (or runs short).';
     return q;
   }
@@ -319,7 +317,7 @@
     var good = layout(a, b, op, 'point'), bad = layout(a, b, op, how === 'whole' ? 'whole' : 'right'), opts2 = [{ t: 'Points lined up: ' + good.join(' / '), html: html(good), ok: true }, { t: 'Last digits lined up: ' + bad.join(' / '), html: html(bad), tag: how === 'whole' ? 'whole-as-tenths' : 'right-align' }];
     if (level === 4 && how === 'whole') { var bad2 = layout(a, b, op, 'right'); if (bad2.join('|') !== bad.join('|') && bad2.join('|') !== good.join('|')) opts2.push({ t: 'Right digits lined up: ' + bad2.join(' / '), html: html(bad2), tag: 'right-align' }); }
     K.choiceQ(q, opts2, R);
-    q.explain = { steps: ['Tenths go under tenths and hundredths under hundredths, so the points line up.', (q.whole ? q.whole + ' is ' + q.whole + '.00: its point is after the ones. ' : '') + 'Then ' + a.s + ' ' + K.sym(op) + ' ' + b.s + ' = ' + K.fH(K.res(a, b, op)) + '.'], fig: K.matFig(a, b, op, 'start') };
+    q.explain = { steps: ['Tenths go under tenths and hundredths under hundredths, so the points line up.', (q.whole ? q.whole + ' is ' + q.whole + '.00: its point is after the ones. ' : '') + 'Then ' + a.s + ' ' + K.sym(op) + ' ' + b.s + ' = ' + K.fH(K.res(a, b, op)) + '.'], fig: K.matFig(a, b, op, 'start', { record: false }) };
     q.slipTip = 'Find the point in each number (a whole number has it after the ones) and line those up.';
     return q;
   }
@@ -357,8 +355,8 @@
       q.whole = a.dp === 0 ? a.s : b.dp === 0 ? b.s : null;
       q.text = a.s + ' ' + K.sym(op) + ' ' + b.s + ' = ?'; q.say = K.spk(q.text); q.eq = [a.s, K.sym(op), b.s, '=', '?']; q.showEq = true;
       K.sumQ(q, a, b, op);
-      if (level === 1) q.fig = K.matFig(a, b, op, 'start', { label: false });
-      q.explain = { steps: K.stepsOf(a, b, op), fig: K.matFig(a, b, op, 'done') };
+      if (level === 1) q.fig = K.matFig(a, b, op, 'start', { record: false });
+      q.explain = { steps: K.stepsOf(a, b, op), fig: K.matFig(a, b, op, 'done', { record: false }) };
       q.slipTip = 'Line up the points, write the zeros, then work from the hundredths.';
       return q;
     }
@@ -437,7 +435,7 @@
       K.choiceQ(q, opts, R);
     }
     q.say = K.spk(q.text); q.want = r;
-    q.explain = { steps: [p.who + ' ' + WHY[p.tag] + '.'].concat(K.stepsOf(a, b, op)), fig: K.matFig(a, b, op, 'done') };
+    q.explain = { steps: [p.who + ' ' + WHY[p.tag] + '.', K.stepsOf(a, b, op)[0] + ' ' + K.stepsOf(a, b, op)[2]], fig: K.matFig(a, b, op, 'done', { record: false }) };
     q.slipTip = 'Work it out yourself with the points lined up, then compare.';
     return q;
   }
@@ -475,7 +473,7 @@
     q.say = K.spk(p.text); K.sumQ(q, p.a, p.b, p.op);
     q.show = function (v) { return K.fH(v, p.unit === 'SAR' ? 2 : null) + ' ' + p.unit; };
     if (p.unit === 'SAR' && p.kind === 'buy' && level === 1) q.fig = { node: function () { var d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;max-width:520px;margin:0 auto'; d.innerHTML = window.G23Fig && G23Fig.money ? G23Fig.money(K.coins(p.a.H), { currency: 'SAR' }) + G23Fig.money(K.coins(p.b.H), { currency: 'SAR' }) : ''; return d; } };
-    q.explain = { steps: [(p.op === '+' ? 'Put the two amounts together: ' : 'Find the difference: ') + p.a.s + ' ' + K.sym(p.op) + ' ' + p.b.s + '.'].concat(K.stepsOf(p.a, p.b, p.op).slice(1)), fig: K.matFig(p.a, p.b, p.op, 'done') };
+    q.explain = { steps: [(p.op === '+' ? 'Put the two amounts together: ' : 'Find the difference: ') + p.a.s + ' ' + K.sym(p.op) + ' ' + p.b.s + '.'].concat(K.stepsOf(p.a, p.b, p.op).slice(1)), fig: K.matFig(p.a, p.b, p.op, 'done', { record: false }) };
     q.slipTip = 'Write the numbers in columns with the points lined up (a whole number of riyals has its point after the ones).';
     return q;
   }

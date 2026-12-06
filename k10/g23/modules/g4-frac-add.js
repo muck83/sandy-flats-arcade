@@ -19,7 +19,7 @@
   var pt = G23FracKit.pt, shop = G23FracKit.shop, flexScr = G23FracKit.flexScr, cyc = G23FracKit.cyc;
   var NUM = G23FracKit.NUM, TENS = G23FracKit.TENS;
   function words(n) { var r = n % 100; return r < 20 ? NUM[r] : TENS[Math.floor(r / 10)] + (r % 10 ? '-' + NUM[r % 10] : ''); }
-  var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+  var ORD = ['', 'whole', 'half', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth'];
   function ords(d) { return d === 2 ? 'halves' : ORD[d] + 's'; }
   function fw(n, d) { if (d === 1) return words(n) + ' over one'; return words(n) + ' ' + (n === 1 ? ORD[d] : ords(d)); }
   // the spoken form of a caption: mixed numbers, fractions, symbols and numbers in words; names respelled
@@ -34,7 +34,26 @@
       .replace(/ \+ /g, ' plus ').replace(/ − /g, ' minus ').replace(/ × /g, ' times ').replace(/ = /g, ' equals ')
       .replace(/\d+/g, function (n) { return words(+n); }).replace(/ {2,}/g, ' ').trim().replace(/(^|[.!?] ~* *)([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
-  function T(cap, sp) { var s = sp || spoken(cap); return s === cap ? S(cap) : S(cap, s); }
+  // the teacher's rule: a fraction is never shown with a slash. Captions, hints, notes and warm-up text are plain text
+  // (the engine writes them with textContent), so there fractions are written in words ("3 eighths", "2 and 3 fourths");
+  // pictures, equations and choices show them stacked (.fr-frac). Captions are written with slashes here for clarity and
+  // turned into words by textify(); the spoken form is made from the same source.
+  function un(n, d) { return +n === 1 ? ORD[d] : ords(+d); }
+  function textify(t) {
+    return String(t).replace(/(\d+) \?\/(\d+)/g, function (m, w, d) { return w + ' and ? ' + ords(+d); })
+      .replace(/\? (\d+)\/(\d+)/g, function (m, n, d) { return '? and ' + n + ' ' + un(n, +d); })
+      .replace(/(\d+) (\d+)\/(\d+)/g, function (m, w, n, d) { return w + ' and ' + n + ' ' + un(n, +d); })
+      .replace(/\?\/(\d+)/g, function (m, d) { return '? ' + ords(+d); })
+      .replace(/(\d+)\/\?/g, function (m, n) { return n + ' over ?'; })
+      .replace(/(\d+)\/(\d+) (km|kg|m|L)\b/g, function (m, n, d, u) { return n + ' ' + un(n, +d) + ' of a ' + { km: 'kilometre', kg: 'kilogram', m: 'metre', L: 'litre' }[u]; })
+      .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return n + ' ' + un(n, +d); });
+  }
+  // plain text with slash fractions -> stacked markup (for choices, which the engine writes as HTML)
+  function stackify(t) {
+    if (typeof t !== 'string') return t;
+    return t.replace(/(\d+) (\d+)\/(\d+)/g, function (m, w, n, d) { return mx(M(+w, +n, +d)); }).replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fr(n, d); });
+  }
+  function T(cap, sp) { var s = sp || spoken(cap), c = textify(cap); return s === c ? S(c) : S(c, s); }
 
   /* ---------- numbers: a fraction or mixed number is { w, n, d } ---------- */
   function P(n, d) { return { w: 0, n: n, d: d }; }
@@ -368,7 +387,17 @@
       detect: function (i) { return i === c.ans ? [] : ['add-denominators']; }, peek: uf(P(a, d), P(b, d), '+'), peekLabel: 'Show me the pieces' };
   }
 
-  G23.module({
+  // notes are plain text (words); choices are HTML (stacked); warm-up text is plain text (words)
+  function tidy(def) {
+    function scr(sc) { if (!sc) return; if (sc.note) sc.note = textify(sc.note); if (sc.choices) sc.choices = sc.choices.map(stackify); }
+    def.parts.forEach(function (part) { (part.screens || []).forEach(scr); (part.bank || []).forEach(function (b) { (b.screens || [b]).forEach(scr); }); });
+    Object.keys(def.probes).forEach(function (k) { scr(def.probes[k].screen); });
+    Object.keys(def.claims).forEach(function (k) { def.claims[k] = textify(def.claims[k]); });
+    Object.keys(def.misconceptions).forEach(function (k) { def.misconceptions[k].label = textify(def.misconceptions[k].label); });
+    Object.keys(def.warmups).forEach(function (k) { var w = def.warmups[k]; ['title', 'launch', 'listen'].forEach(function (f) { w[f] = textify(w[f]); }); ['steps', 'talk'].forEach(function (f) { w[f] = w[f].map(textify); }); });
+    return def;
+  }
+  G23.module(tidy({
     id: 'g4-frac-add', title: 'Adding fractions and mixed numbers', grade: '4', strand: 'Fractions', icon: '➕', retainGroups: ['add', 'sub', 'convert', 'mixed'],
     claims: {
       'unit': 'Counts in unit fractions: 3 eighths + 2 eighths = 5 eighths, so the denominator stays the same',
@@ -553,5 +582,5 @@
         reason(3, 4, 8, 'Lina', 1, 'For Sports Day, ~ Lina uses 3/8 m of ribbon ~ and then 4/8 m more.', shop('<span class="pv-ico">🎀</span>first<b>' + fr(3, 8) + ' m</b>', '<span class="pv-ico">🎀</span>then<b>' + fr(4, 8) + ' m</b>'))
       ] }
     ]
-  });
+  }));
 })();
