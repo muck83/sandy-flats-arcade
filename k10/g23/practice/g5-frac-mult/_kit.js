@@ -55,7 +55,7 @@
       'mult-makes-bigger': 'Multiplying does not always make bigger. Times a fraction less than 1 takes only part, so the product is less.',
       'whole-times-both': 'The pieces stay the same size: ' + (p.n || 3) + ' groups of ' + (p.a || 2) + '/' + (p.b || 5) + ' is ' + ((p.n || 3) * (p.a || 2)) + '/' + (p.b || 5) + '. Multiplying the bottom too only renames one group.',
       'whole-times-denominator': 'More groups means more pieces, not smaller pieces. Multiply the top (how many pieces); the bottom (their size) stays.',
-      'cross-multiply': 'Do not cross over. Multiply top × top and bottom × bottom: the folded square has b × d parts, a × c in the overlap.',
+      'cross-multiply': 'Do not cross over. Multiply top × top and bottom × bottom' + (p.d ? ': the folded square has ' + p.b + ' × ' + p.d + ' parts, ' + p.a + ' × ' + p.c + ' in the overlap.' : '.'),
       'common-denominator-first': 'A common denominator is for adding. To multiply, just multiply the tops and multiply the bottoms.',
       'of-as-add': '"Of" means times, not plus. ' + (p.a || 2) + '/' + (p.b || 3) + ' of something is less than the whole thing when the fraction is less than 1.',
       'slip': q.slipTip || 'Close! Picture the groups, the bar or the folded square, then check each step.'
@@ -161,8 +161,8 @@
     return areaQ(p.a, p.b, p.c, p.d, level === 1 ? 'num' : level === 2 ? 'den' : 'choice', level, p.key, R);
   };
   function areaQ(a, b, c, d, form, level, key, R) {
-    var P = { type: 'ff', a: a, b: b, c: c, d: d }, cap = X(a + '/' + b, c + '/' + d), pic = areaF(a, b, c, d, false), efig = areaF(a, b, c, d, true, { numbers: true });
-    var steps = [b + ' columns × ' + d + ' rows = ' + b * d + ' small parts.', 'The overlap is ' + a + ' columns × ' + c + ' rows = ' + a * c + ' parts.', cap + ' = ' + a * c + '/' + b * d + '.'];
+    var P = { type: 'ff', a: a, b: b, c: c, d: d }, cap = X(a + '/' + b, c + '/' + d), pic = areaF(a, b, c, d, false), efig = areaF(a, b, c, d, false, { numbers: true, size: 120 });
+    var steps = [b + ' columns × ' + d + ' rows = ' + b * d + ' small parts.', 'The overlap is ' + a + ' × ' + c + ' = ' + a * c + (a * c === 1 ? ' part.' : ' parts.'), cap + ' = ' + a * c + '/' + b * d + '.'];
     if (form === 'choice') {
       var q = { p: P, kind: 'area-choice', level: level, key: key, text: 'Which multiplication does the folded square show?', fig: pic };
       q.say = spk(q.text);
@@ -193,7 +193,7 @@
     return ffQ(p.a, p.b, p.c, p.d, p.form, level, p.key, R);
   };
   function ffQ(a, b, c, d, form, level, key, R) {
-    var P = { type: 'ff', a: a, b: b, c: c, d: d }, cap = X(a + '/' + b, c + '/' + d), L = lcm(b, d), efig = areaF(a, b, c, d, true);
+    var P = { type: 'ff', a: a, b: b, c: c, d: d }, cap = X(a + '/' + b, c + '/' + d), L = lcm(b, d), efig = areaF(a, b, c, d, false, { size: 120 });
     var steps = ['Multiply the tops: ' + a + ' × ' + c + ' = ' + a * c + '.', 'Multiply the bottoms: ' + b + ' × ' + d + ' = ' + b * d + '.', cap + ' = ' + a * c + '/' + b * d + '. No common denominator is needed.'];
     if (form === 'choice') {
       var q = { p: P, kind: 'ff-choice', level: level, key: key, text: 'What is ' + cap + '?', eq: [fr(a, b), '×', fr(c, d), '=', '?'] }; q.say = spk(q.text);
@@ -222,7 +222,7 @@
       q = { p: { type: 'scale-pair', a: lo, b: b, c: hi, n: N }, kind: 'scale-pair', level: level, key: p.key, text: 'Without working them out: which product is greater, ' + lo + '/' + b + ' × ' + N + ' or ' + hi + '/' + b + ' × ' + N + '?' }; q.say = spk(q.text);
       choiceQ(q, [{ t: hi + '/' + b + ' × ' + N, h: fr(hi, b) + ' × ' + N, ok: true }, { t: lo + '/' + b + ' × ' + N, h: fr(lo, b) + ' × ' + N, tag: 'mult-makes-bigger' }, { t: 'They are equal', tag: 'slip' }], R, true);
       q.slipTip = 'Compare each factor with 1: ' + lo + '/' + b + ' is less than 1, ' + hi + '/' + b + ' is more.';
-      q.explain = { steps: [lo + '/' + b + ' is less than 1, so ' + lo + '/' + b + ' × ' + N + ' is less than ' + N + '.', hi + '/' + b + ' is more than 1, so ' + hi + '/' + b + ' × ' + N + ' is more than ' + N + '.'], fig: scaleF(hi, b, N, true) };
+      q.explain = { steps: [lo + '/' + b + ' is less than 1, so ' + lo + '/' + b + ' × ' + N + ' is less than ' + N + '.', hi + '/' + b + ' is more than 1, so ' + hi + '/' + b + ' × ' + N + ' is more than ' + N + '.'], fig: scaleF(hi, b, N, false) };
       return q;
     }
     if (p.form === 'frac' && a !== b) { // a fraction × a fraction against one factor
@@ -238,7 +238,7 @@
     q = { p: { type: 'scale', a: a, b: b, n: N }, kind: 'scale-one', level: level, key: p.key, text: 'Do not work it out. Is ' + a + '/' + b + ' × ' + N + ' less than, equal to or more than ' + N + '?', eq: [fr(a, b), '×', N, '○', N] }; q.say = spk(q.text);
     choiceQ(q, CMP.map(function (t, i) { return { t: t + ' ' + N, ok: i === ans, tag: i === ans ? null : a < b && i === 2 ? 'mult-makes-bigger' : 'slip' }; }), R, true);
     q.slipTip = 'Compare ' + a + '/' + b + ' with 1: ' + (a < b ? 'less than 1 gives less.' : a === b ? 'it is 1, so the product is the same.' : 'more than 1 gives more.');
-    q.explain = { steps: ['Compare the factor with 1: ' + a + '/' + b + ' is ' + (a < b ? 'less than' : a === b ? 'equal to' : 'more than') + ' 1.', 'So ' + a + '/' + b + ' × ' + N + ' is ' + CMP[ans].toLowerCase() + ' ' + N + ' (it is ' + mixedTxt(a * N, b) + ').'], fig: scaleF(a, b, N, true) };
+    q.explain = { steps: ['Compare the factor with 1: ' + a + '/' + b + ' is ' + (a < b ? 'less than' : a === b ? 'equal to' : 'more than') + ' 1.', 'So ' + a + '/' + b + ' × ' + N + ' is ' + CMP[ans].toLowerCase() + ' ' + N + ' (it is ' + mixedTxt(a * N, b) + ').'], fig: scaleF(a, b, N, false) };
     if (level === 1) q.fig = scaleF(a, b, N, false);
     return q;
   };
@@ -258,12 +258,12 @@
   function mistakeInfo(p) { // the claim, the truth and what went wrong, per kind of mistake
     var a = p.a, b = p.b, c = p.c, d = p.d, n = p.n, N = p.N, L = lcm(b, d);
     var i = {
-      both: { tag: 'whole-times-both', expr: n + ' × ' + a + '/' + b, wrong: [n * a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'The pieces stay ' + ords(b) + '; only the number of pieces changes', fig: grpF(n, a, b, true) },
-      den: { tag: 'whole-times-denominator', expr: n + ' × ' + a + '/' + b, wrong: [a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'More groups means more pieces, not smaller ones', fig: grpF(n, a, b, true) },
-      cross: { tag: 'cross-multiply', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [a * d, b * c], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'Multiply top × top and bottom × bottom, do not cross', fig: areaF(a, b, c, d, true) },
-      common: { tag: 'common-denominator-first', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [cdNum(a, b, c, d), L], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'A common denominator is for adding, not multiplying', fig: areaF(a, b, c, d, true) },
-      bigger: { tag: 'mult-makes-bigger', expr: a + '/' + b + ' × ' + N, wrong: null, right: [a * N, b], P: { type: 'scale', a: a, b: b, n: N }, why: a + '/' + b + ' is less than 1, so the product is less than ' + N, fig: scaleF(a, b, N, true) },
-      ofadd: { tag: 'of-as-add', expr: a + '/' + b + ' of ' + N, wrong: { w: N, n: a, d: b }, right: [a * N / b, 1], P: { type: 'of', a: a, b: b, n: N }, why: '"Of" means times: cut ' + N + ' into ' + b + ' parts and take ' + a, fig: ofF(a, b, N, true) }
+      both: { tag: 'whole-times-both', expr: n + ' × ' + a + '/' + b, wrong: [n * a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'The pieces stay ' + ords(b) + '; only the number of pieces changes', fig: grpF(n, a, b, false) },
+      den: { tag: 'whole-times-denominator', expr: n + ' × ' + a + '/' + b, wrong: [a, n * b], right: [n * a, b], P: { type: 'groups', n: n, a: a, b: b }, why: 'More groups means more pieces, not smaller ones', fig: grpF(n, a, b, false) },
+      cross: { tag: 'cross-multiply', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [a * d, b * c], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'Multiply top × top and bottom × bottom, do not cross', fig: areaF(a, b, c, d, false) },
+      common: { tag: 'common-denominator-first', expr: a + '/' + b + ' × ' + c + '/' + d, wrong: [cdNum(a, b, c, d), L], right: [a * c, b * d], P: { type: 'ff', a: a, b: b, c: c, d: d }, why: 'A common denominator is for adding, not multiplying', fig: areaF(a, b, c, d, false) },
+      bigger: { tag: 'mult-makes-bigger', expr: a + '/' + b + ' × ' + N, wrong: null, right: [a * N, b], P: { type: 'scale', a: a, b: b, n: N }, why: a + '/' + b + ' is less than 1, so the product is less than ' + N, fig: scaleF(a, b, N, false) },
+      ofadd: { tag: 'of-as-add', expr: a + '/' + b + ' of ' + N, wrong: { w: N, n: a, d: b }, right: [a * N / b, 1], P: { type: 'of', a: a, b: b, n: N }, why: '"Of" means times: cut ' + N + ' into ' + b + ' parts and take ' + a, fig: ofF(a, b, N, false) }
     }[p.type];
     return i;
   }
@@ -326,7 +326,7 @@
       q.text = 'A photo is ' + p.N + ' cm wide. It is printed at ' + fa + '/' + b + ' of its width. Is the print wider or narrower than ' + p.N + ' cm?'; q.say = spk(q.text);
       choiceQ(q, [{ t: 'Narrower', ok: !big, tag: big ? 'slip' : null }, { t: 'Wider', ok: big, tag: big ? null : 'mult-makes-bigger' }], R, true);
       q.slipTip = fa + '/' + b + ' is more than 1, so the print is wider.';
-      q.explain = { steps: [fa + '/' + b + ' is ' + (big ? 'more' : 'less') + ' than 1.', 'So the print is ' + (big ? 'wider' : 'narrower') + ': ' + mixedTxt(fa * p.N, b) + ' cm.'], fig: scaleF(fa, b, p.N, true) };
+      q.explain = { steps: [fa + '/' + b + ' is ' + (big ? 'more' : 'less') + ' than 1.', 'So the print is ' + (big ? 'wider' : 'narrower') + ': ' + mixedTxt(fa * p.N, b) + ' cm.'], fig: scaleF(fa, b, p.N, false) };
       return q;
     }
     if (p.kind === 'grp') { q = groupsQ(p.n, a, b, 'num', level, p.key, R); q.text = GRP[p.t % GRP.length](p.n, a, b) + ' Answer: ?/' + b; }
