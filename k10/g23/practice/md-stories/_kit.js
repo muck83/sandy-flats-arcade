@@ -114,7 +114,8 @@
   function arrayH(r, c, grid, cell) { var o = grid ? { mode: 'grid' } : {}; if (cell) o.cell = cell; return F().array ? F().array(r, c, o) : ''; }
   // an equal bar: n parts, the first labelled part (a number or '?'), the whole (a number or '?')
   function eqBar(n, part, whole) { var parts = []; for (var i = 0; i < n; i++) parts.push(i === 0 && part != null ? { v: part } : {}); var m = { type: 'equal', parts: parts }; if (whole != null) m.whole = whole; if (whole === '?') m.unknown = 'whole'; return m; }
-  function barH(m) { return '<div style="width:100%">' + (F().bar ? F().bar(m) : '') + '</div>'; }
+  // a still bar has nothing to tap, so its parts need not keep the 48 px touch width: nine parts then fit a phone's card
+  function barH(m) { return '<div class="mds-bar" style="width:100%"><style>.mds-bar .bm-cell{min-width:0}</style>' + (F().bar ? F().bar(m).replace(/min-width:\s*[\d.]+px;?/g, '') : '') + '</div>'; }
   function card(items) { return '<div class="pv-shop">' + items.map(function (it) { return '<div><span class="pv-ico">' + it[0] + '</span><b>' + it[1] + '</b>' + it[2] + '</div>'; }).join('') + '</div>'; }
   function words(t) { return '<p class="pv-words">' + t + '</p>'; }
   function revealNode(plain, model, label, mini) {

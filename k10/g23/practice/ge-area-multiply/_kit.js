@@ -104,7 +104,10 @@
       var show = o.show || [0, 3, 4, 5], labels = s.sides.map(function (v, i) { return o.q === i ? '?' : show.indexOf(i) >= 0 ? v + ' m' : ''; });
       var x = s.flip ? s.c - s.a : s.a, ox = s.flip ? s.c - s.a : 0, tx = [], u = uFor(s.c, s.d), mx = function (v) { return s.flip ? s.c - v : v; };
       // the two sides at the notch are labelled apart (side 1 near the top, side 2 near its far end), so their labels never touch
-      if (labels[1]) tx.push([mx(s.a + 22 / u), Math.min(s.b / 2, 0.6), labels[1], 17]);
+      // (in a narrow notch on a small picture they would still meet: then side 1's label goes just inside the tall part)
+      var w1 = labels[1] ? 10.2 * labels[1].length : 0, w2 = labels[2] ? 10.2 * labels[2].length : 0, y1 = Math.min(s.b / 2, 0.6) * u, y2 = s.b * u - 12;
+      var meet = labels[1] && labels[2] && Math.abs((s.a * u + 22) - (s.c - 0.6) * u) < (w1 + w2) / 2 + 4 && Math.abs(y1 - y2) < 20;
+      if (labels[1]) tx.push([mx(meet ? s.a - 22 / u : s.a + 22 / u), Math.min(s.b / 2, 0.6), labels[1], 17]);
       if (labels[2]) tx.push([mx(s.c - 0.6), s.b - 12 / u, labels[2], 17]);
       labels[1] = ''; labels[2] = '';
       if (o.parts) { var m1 = s.flip ? s.c - s.a / 2 : s.a / 2, m2 = s.flip ? (s.c - s.a) / 2 : s.a + (s.c - s.a) / 2; tx.push([m1, s.d / 2, String(s.p1), 18], [m2, s.b + (s.d - s.b) / 2, String(s.p2), 18]); }
@@ -488,7 +491,7 @@
   }
   function lBoardShape(q, R) { var s, g = 0; do { s = lGen(2, R, false); g++; } while (g < 200 && (s.c > 7 || s.d > 5 || s.c - s.a < 3 || (q.s && s.A === q.s.A))); if (s.c > 7 || s.d > 5 || s.c - s.a < 3) s = L(3, 2, 7, 5); return s; }
   function lsBoard(q, R) {
-    var s = lBoardShape(q, R), u = 28, x0 = 300 - s.c * u / 2, y0 = 72, side = q.side > 2 ? 4 : 2, steps = [];
+    var s = lBoardShape(q, R), u = 28, x0 = 300 - s.c * u / 2, y0 = 80, side = q.side > 2 ? 4 : 2, steps = [];  // (y0: the top side's label clear of the title)
     var show = side === 4 ? [0, 2, 3, 5] : [0, 3, 4, 5];
     steps.push({ say: 'Two sides of this L shape have no length. Let’s find the ' + (side === 4 ? 'bottom.' : 'short flat side.'), ink: [title('Find the missing side'), lPath(x0, y0, u, s)].concat(lLabels(x0, y0, u, s, show)) });
     if (side === 2) {
@@ -541,7 +544,7 @@
     return q;
   }
   function lshBoard(q, R) {
-    var s = lBoardShape(q, R), u = 28, x0 = 300 - s.c * u / 2, y0 = 72, xa = x0 + s.a * u, steps = [];
+    var s = lBoardShape(q, R), u = 28, x0 = 300 - s.c * u / 2, y0 = 80, xa = x0 + s.a * u, steps = [];  // (y0: the top side's label clear of the title)
     steps.push({ say: 'What is the area of this L shape?', ink: [title('Area of an L shape'), lPath(x0, y0, u, s)].concat(lLabels(x0, y0, u, s, [0, 3, 4, 5])) });
     steps.push({ say: 'Find the missing sides first: ' + s.d + ' − ' + (s.d - s.b) + ' = ' + s.b + ', and ' + s.c + ' − ' + s.a + ' = ' + (s.c - s.a) + '.', ink: lLabels(x0, y0, u, s, [1, 2], 'small good') });
     steps.push({ say: 'One cut makes two rectangles. The tall one is ' + X(s.a, s.d) + ' = ' + s.p1 + '.', ink: [rectInk(x0, y0, s.a * u, s.d * u, FILL_A), { t: 'line', x1: xa, y1: y0 + s.b * u, x2: xa, y2: y0 + s.d * u, cls: 'cross' }, T(x0 + s.a * u / 2, y0 + s.d * u / 2 + 8, String(s.p1), 'lab')] });
@@ -596,7 +599,7 @@
     else if (form === 'missing-sides') { why = { say: 'Sam did ' + X(s.c, s.d) + ', a whole rectangle. But the top corner is missing.', ink: [{ t: 'rect', x: Math.round(xa), y: y0, width: (s.c - s.a) * u, height: s.b * u, cls: 'ring' }] }; }
     else why = { say: 'Sam added the sides. That goes around the edge. It is a length, not an area.', ink: [{ t: 'path', d: lPath(x0 - 0, y0, u, s).d, cls: 'ring' }] };
     steps.push(why);
-    steps.push({ say: 'Use one cut: ' + X(s.a, s.d) + ' = ' + s.p1 + ' and ' + X(s.c - s.a, s.d - s.b) + ' = ' + s.p2 + '.', ink: [{ t: 'line', x1: xa, y1: y0 + s.b * u, x2: xa, y2: y0 + s.d * u, cls: 'cross' }, T(x0 + s.a * u / 2, y0 + s.d * u / 2 + 8, String(s.p1), 'lab'), T(xa + (s.c - s.a) * u / 2, y0 + (s.b + s.d) / 2 * u + 8, String(s.p2), 'lab')] });
+    steps.push({ say: 'Use one cut: ' + X(s.a, s.d) + ' = ' + s.p1 + ' and ' + X(s.c - s.a, s.d - s.b) + ' = ' + s.p2 + '.', ink: [{ t: 'line', x1: xa, y1: y0 + s.b * u, x2: xa, y2: y0 + s.d * u, cls: 'cross' }, T(x0 + s.a * u / 2, form === 'double-overlap' ? y0 + s.b * u / 2 + 8 : y0 + s.d * u / 2 + 8, String(s.p1), 'lab'), T(xa + (s.c - s.a) * u / 2, y0 + (s.b + s.d) / 2 * u + 8, String(s.p2), 'lab')] });  // (above the overlap ring's top edge)
     steps.push({ say: s.p1 + ' + ' + s.p2 + ' = ' + s.A + '. Sam is not right.', ink: wrong(110, 304, 'Sam: ' + w).concat([T(420, 304, s.p1 + ' + ' + s.p2 + ' = ' + s.A, 'lab good')]) });
     return tidy({ title: 'Check the answer', steps: steps });
   }

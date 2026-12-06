@@ -476,9 +476,10 @@
 
   /* ---------- whiteboard ---------- */
   // a small stacked fraction on the board: numerator, a short line, denominator (yTop is the top of the numerator)
-  function SF(x, yTop, n, d, cls) {
-    var w = Math.max(String(n).length, String(d).length) * 11 + 8, c = cls || 'tick';
-    return [T(x, yTop + 16, n, c), { t: 'line', x1: Math.round(x - w / 2), y1: yTop + 21, x2: Math.round(x + w / 2), y2: yTop + 21, cls: /red/.test(c) ? 'cross' : 'axis' }, T(x, yTop + 38, d, c)];
+  // tight: the parts closer to the bar (for a fraction written inside a piece under 42 tall)
+  function SF(x, yTop, n, d, cls, tight) {
+    var w = Math.max(String(n).length, String(d).length) * 11 + 8, c = cls || 'tick', g = tight ? [15, 19, 34] : [16, 21, 38];
+    return [T(x, yTop + g[0], n, c), { t: 'line', x1: Math.round(x - w / 2), y1: yTop + g[1], x2: Math.round(x + w / 2), y2: yTop + g[1], cls: /red/.test(c) ? 'cross' : 'axis' }, T(x, yTop + g[2], d, c)];
   }
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': anchor || 'middle', cls: cls || '', txt: String(txt) }; }
   // a row of stacked fractions and symbols, centred at xc; items: a string (symbol or whole number) or { n, d } or { w, n, d }
@@ -505,7 +506,7 @@
   function geo(max, d) { var X = function (k) { return 60 + k / (d * max) * 480; }; return { X: X, unit: 480 / (d * max) }; }
   function piecesInk(G, k0, n, d, y, h, cls) {
     var out = [];
-    for (var i = 0; i < n; i++) { var x1 = G.X(k0 + i), w = G.unit; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); if (w >= 40) out.push.apply(out, SF(x1 + w / 2, y - 1, 1, d)); }
+    for (var i = 0; i < n; i++) { var x1 = G.X(k0 + i), w = G.unit; out.push({ t: 'rect', x: Math.round(x1), y: y, width: Math.round(w), height: h, cls: cls }); if (w >= 40) out.push.apply(out, SF(x1 + w / 2, h < 42 ? y + Math.round((h - 36) / 2) : y - 1, 1, d, null, h < 42)); }
     return out;
   }
   function wholesInk(G, k0, W, d, y, h, cls, bare) {
@@ -527,12 +528,13 @@
 
   // decompose: one strip, grouped two ways
   function boardDecompose(N, d, g1, g2) {
-    var G = geo(1, d), y = 74, h = 40, steps = [], k = 0, lab1 = [];
+    // a small title fraction and a higher strip, so the two sums fit one under the other below it
+    var G = geo(1, d), y = 50, h = 40, steps = [], k = 0, lab1 = [];
     function sumTxt(g) { return g.map(function (n) { return n + '/' + d; }).join(' + '); }
-    steps.push({ say: spk(N + '/' + d + ' is ' + N + ' pieces of 1/' + d + '. Each piece is a unit fraction.'), ink: row(300, 24, [F(N, d)]).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, 1, d, y + h + 14)) });
+    steps.push({ say: spk(N + '/' + d + ' is ' + N + ' pieces of 1/' + d + '. Each piece is a unit fraction.'), ink: SF(300, 2, N, d).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, 1, d, y + h + 14)) });
     g1.forEach(function (n, i) { lab1 = lab1.concat(bracket(G, k, k + n, y + h + 62, [n, d], i % 2 ? 'hop back' : 'hop')); k += n; });
-    steps.push({ say: spk('Cut it one way: ' + N + '/' + d + ' = ' + sumTxt(g1) + '. Nothing was added or taken away.'), ink: lab1.concat(row(300, 228, [F(N, d), '='].concat(join(g1.map(function (n) { return F(n, d); }), '+')))) });
-    steps.push({ say: spk('Another way: ' + N + '/' + d + ' = ' + sumTxt(g2) + '.'), ink: row(300, 284, [F(N, d), '='].concat(join(g2.map(function (n) { return F(n, d); }), '+'))) });
+    steps.push({ say: spk('Cut it one way: ' + N + '/' + d + ' = ' + sumTxt(g1) + '. Nothing was added or taken away.'), ink: lab1.concat(row(300, 216, [F(N, d), '='].concat(join(g1.map(function (n) { return F(n, d); }), '+')))) });
+    steps.push({ say: spk('Another way: ' + N + '/' + d + ' = ' + sumTxt(g2) + '.'), ink: row(300, 280, [F(N, d), '='].concat(join(g2.map(function (n) { return F(n, d); }), '+'))) });
     steps.push({ say: spk('Same amount, different sums. Every way adds up to ' + N + ' ' + ords(d) + '.'), ink: [T(575, 270, '✓', 'big good', 'end')] });
     return steps;
   }
@@ -564,7 +566,7 @@
       if (op === '+') {
         var s = A.n + B.n;
         lines.push({ say: spk('Add the wholes: ' + A.w + ' + ' + B.w + ' = ' + (A.w + B.w) + '. Add the ' + ords(d) + ': ' + A.n + ' + ' + B.n + ' = ' + s + ' ' + unitName(s, d) + '.'), ink: row(300, 230, [String(A.w + B.w), '+', F(s, d)]) });
-        if (s >= d) lines.push({ say: spk(s + '/' + d + ' is more than a whole: ' + s + '/' + d + ' = 1 ' + (s - d) + '/' + d + '. Carry 1 to the wholes.'), ink: row(300, 286, ['=', MX(M(W, r, d))], 'good') });
+        if (s >= d) lines.push({ say: spk(s + '/' + d + ' is more than a whole: ' + s + '/' + d + ' = 1 ' + (s - d) + '/' + d + '. Carry 1 to the wholes.'), ink: row(300, 296, ['=', MX(M(W, r, d))], 'good') });  // a full fraction's height below the line above
         else lines.push({ say: spk(str(A) + ' + ' + str(B) + ' = ' + str(M(W, r, d)) + '.'), ink: row(470, 230, ['=', MX(M(W, r, d))], 'good') });
       } else {
         lines.push({ say: spk('What is left: ' + str(A) + ' − ' + str(B) + ' = ' + str(M(W, r, d)) + '.'), ink: row(300, 256, [MX(A), '−', MX(B), '=', MX(M(W, r, d))]) });
@@ -590,7 +592,7 @@
   }
   // N × 1/d: unit pieces counted, with 1 whole marked
   function boardMultiple(N, d) {
-    var max = Math.max(1, Math.ceil(N / d)), G = geo(max, d), y = 84, h = 38, steps = [];
+    var max = Math.max(1, Math.ceil(N / d)), G = geo(max, d), y = 94, h = 38, steps = [];  // room for the counts above the pieces, under the title
     steps.push({ say: spk(N + ' × 1/' + d + ' means ' + N + ' pieces of 1/' + d + '.'), ink: row(300, 22, [String(N), '×', F(1, d)]).concat(piecesInk(G, 0, N, d, y, h, 'hop')).concat(scaleInk(G, max, d, y + h + 14)) });
     var nums = []; for (var k = 0; k < N; k++) nums.push(T(G.X(k) + G.unit / 2, y - 8, k + 1, 'tick'));
     steps.push({ say: spk('Count them: ' + N + ' ' + ords(d) + '.'), ink: nums });

@@ -537,7 +537,9 @@
     return q;
   }
   var TIPX = {};
-  K.TIP['missed-error'] = function (q) { return q && q.errDesc ? q.errDesc + ' Check each line against the one before: was the same thing done to both sides?' : 'Check each line against the one before: was the same thing done to both sides?'; };
+  // (the worked steps already say what went wrong in which line, so the tip does not repeat it: on a phone the miss
+  // screen would no longer fit)
+  K.TIP['missed-error'] = function () { return 'Check each line against the one before: was the same thing done to both sides?'; };
   function boardFix(q, R) {
     var F; for (var g = 0; g < 40; g++) { F = faulty(q.err, R); if (F.ok !== false && F.wrong.join('|') !== q.wrongLines.join('|')) break; }
     var n1 = pick(NAMES, R), n2 = pick(NAMES.filter(function (n) { return n !== n1; }), R), wx = +String(F.wrong[F.wrong.length - 1]).replace('x = ', '').replace(M, '-');

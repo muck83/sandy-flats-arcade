@@ -152,7 +152,9 @@
     '.dg-fig .gr-slot{max-width:28px}.dg-mini .gr-slot{max-width:20px}' +
     '.dg-fig .dg-model svg{height:auto;max-height:84px;width:auto;max-width:100%}' +
     '.dg-mini{gap:3px}.dg-mini .gr-bar.gr-v .gr-area{height:78px}.dg-mini .gr-pic.gr-h .gr-track{min-height:22px}.dg-mini .gr-slots{height:20px}.dg-mini .gr-head{display:none}.dg-mini .gr-labs .gr-lab{font-size:12px}' +
-    '.dg-mini .dg-model svg{max-height:56px}.dg-mini .dg-model{font-size:13px;gap:2px 6px;padding:1px 6px}.dg-mini .gr-key{font-size:13px;margin-top:0}}' +
+    '.dg-mini .dg-model svg{max-height:56px}.dg-mini .dg-model{font-size:13px;gap:2px 6px;padding:1px 6px}.dg-mini .gr-key{font-size:13px;margin-top:0}' +
+    // the small bar graph after a miss: with 7 or more grid lines, only every other one keeps its number (they would overlap)
+    '.dg-mini .gr-bar.gr-v .gr-gl:first-child:nth-last-child(n+7)~.gr-gl:nth-child(even) .gr-tick{visibility:hidden}}' +
     '@media (min-width:521px) and (max-height:800px){.dg-fig .gr-bar.gr-v .gr-area{height:160px}.dg-fig .gr-pic.gr-h .gr-track{min-height:34px}.dg-fig .gr-slots{height:32px}.dg-fig .gr-slot{max-width:32px}.dg-mini .gr-bar.gr-v .gr-area{height:120px}}';
   function style() { if (typeof document === 'undefined' || document.getElementById('dg-style')) return; var s = document.createElement('style'); s.id = 'dg-style'; s.textContent = STYLE; document.head.appendChild(s); }
   function graphH(cfg) { return window.G23Fig && G23Fig.graph ? G23Fig.graph(cfg) : ''; }
@@ -180,7 +182,8 @@
       out += iconAt(icon, x + gap / 2, 0, s, half);
       out += '<text x="' + (x + gap / 2 + s / 2) + '" y="48" text-anchor="middle" font-size="15" font-weight="800" fill="' + (i === n - 1 ? '#C0392B' : '#1D4E80') + '">' + (i === n - 1 ? (half ? '+?' : '?') : (i + 1) * key) + '</text>';
     }
-    return modelH('<span>' + (name ? name + ': ' : '') + 'count by ' + key + 's</span>' + out + '</svg>' + (p % 1 ? '<span>half = ' + key / 2 + '</span>' : ''));
+    // "half = 5" goes in the same words (as a third item it wrapped onto a line of its own and made a phone's miss screen scroll)
+    return modelH('<span>' + (name ? name + ': ' : '') + 'count by ' + key + 's' + (p % 1 ? ', half = ' + key / 2 : '') + '</span>' + out + '</svg>');
   }
   // the model for a bar: a zoom on its top, the two lines around it numbered, the top itself left for the child
   function zoomModel(v, scale, name) {
@@ -223,13 +226,14 @@
     if (opts.some(function (o) { return o.h; })) { var hs = opts.map(function (o) { return o.h || o.t; }); Object.defineProperty(q, 'choicesHtml', { get: function () { return hs.map(ev); }, enumerable: true, configurable: true }); }
     return function (i) { return opts[i] && !opts[i].ok ? opts[i].tag : null; };
   }
-  function keyLine(G) { return G.type === 'picture' ? 'Key: each picture is ' + G.key + (G.key % 2 === 0 ? ', half a picture is ' + G.key / 2 : '') + '.' : 'The lines count by ' + G.scale + '.'; }
+  // (short, so the worked steps fit a phone's miss screen with the graph and the counting model under them)
+  function keyLine(G) { return G.type === 'picture' ? 'Key: a picture is ' + G.key + (G.key % 2 === 0 ? ', half a picture is ' + G.key / 2 : '') + '.' : 'The lines count by ' + G.scale + '.'; }
   // the worked steps for reading one row or bar
   function readSteps(G, c) {
     var v = G.given[c];
     if (G.type === 'picture') {
       var p = v / G.key, w = Math.floor(p), cs = []; for (var i = 1; i <= w; i++) cs.push(i * G.key);
-      return [keyLine(G), c + ' has ' + picW(p) + '. Count the whole ones by ' + G.key + 's: ' + cs.join(', ') + '.', p % 1 ? 'Add the half: ' + w * G.key + ' + ' + G.key / 2 + ' = ' + v + '.' : 'So ' + c + ' is ' + v + '.'];
+      return [keyLine(G), c + ' has ' + picW(p) + '. Count the whole ones: ' + cs.join(', ') + '.', p % 1 ? 'Add the half: ' + w * G.key + ' + ' + G.key / 2 + ' = ' + v + '.' : 'So ' + c + ' is ' + v + '.'];
     }
     var s = G.scale, half = v % s !== 0, lo = Math.floor(v / s) * s;
     return [keyLine(G), half ? 'The ' + c + ' bar stops halfway between ' + lo + ' and ' + (lo + s) + '.' : 'The ' + c + ' bar stops on the ' + v + ' line.', half ? 'Halfway between ' + lo + ' and ' + (lo + s) + ' is ' + v + '.' : 'So ' + c + ' is ' + v + '.'];

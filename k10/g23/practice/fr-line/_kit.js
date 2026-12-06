@@ -195,7 +195,7 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   // read or place a/b on a line from 0 to max: the line, the strip and the unit fraction, the hops from 0, the landing point
   function readBoard(b, a, max, o) {
     o = o || {}; var f = fs(a, b), steps = [];
-    steps.push({ say: o.intro || 'Where is ' + f + '? Here is a line from 0 to ' + max + ', cut into equal spaces.', ink: [head(o.head || 'Where is ' + f + '?')].concat(nline(b, max)) });
+    steps.push({ say: o.intro || 'Where is ' + f + '? Here is a line from 0 to ' + max + ', cut into equal spaces.', ink: [head(o.head || 'Where does ' + f + ' go?')].concat(nline(b, max)) });  // (not "Where is 5/6?": a "?" after a stacked fraction sits beside its bottom number)
     steps.push({ say: 'Count the spaces from 0 to 1, not the marks: ' + b + ' equal spaces. So each space is 1/' + b + '.', ink: strip(b, max, 0, b * max, false).concat([T(bx(0.5 / b, max), SY + 30, '1/' + b, 'small')]) });
     steps.push({ say: 'Start at 0. 0 is not a jump. Hop over ' + a + (a === 1 ? ' space.' : ' spaces, one at a time.') + (a > b ? ' ' + b + ' hops reach 1, so keep going past 1.' : ''), ink: strip(b, max, 0, a, true).concat(hops(b, max, 0, a, true)) });
     steps.push({ say: 'We land on ' + f + '. ' + (o.end || 'That is ' + a + ' jumps of 1/' + b + ' from 0.'), ink: [dot(a / b, max, true), T(bx(a / b, max), Y + 72, f, 'small good')].concat(answerInk(o.ans || (o.letter ? o.letter + ' = ' + f : f))) });

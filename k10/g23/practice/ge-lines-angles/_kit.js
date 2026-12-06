@@ -135,7 +135,16 @@
   // the check for two lines: a square corner where they meet, or the same gap twice when they never meet
   function relOverlay(A, B, rel, c, r) {
     c = c || 5; r = r || 5;
-    if (rel !== 0) { var I = lineX(A, B); return testerSVG(I, dir(A), sideToward(dir(A), dir(B)), 52); }
+    if (rel !== 0) {
+      // the square corner goes in whichever of the four corners at the meeting point stays on the board (first choice:
+      // along A, on B's side)
+      var I = lineX(A, B), u0 = dir(A), w0 = sideToward(u0, dir(B)), P0 = PX(I), best = [u0, w0];
+      [[1, 1], [-1, 1], [1, -1], [-1, -1]].some(function (sg) {
+        var U = unit([u0[0] * sg[0], u0[1] * sg[0]]), Wv = unit([w0[0] * sg[1], w0[1] * sg[1]]), pts = [add(P0, U, 52), add(add(P0, U, 52), Wv, 52), add(P0, Wv, 52)];
+        if (pts.every(function (p) { return p[0] >= 2 && p[1] >= 2 && p[0] <= c * 60 - 2 && p[1] <= r * 60 - 2; })) { best = [U, Wv]; return true; } return false;
+      });
+      return testerSVG(I, best[0], best[1], 52);
+    }
     var u = dir(A), v = unit(dir(B)), out = '', found = [];
     for (var k = -6; k <= 6; k++) { var p = add(A.a, u, k); if (!inB(p, c, r)) continue; var qq = add(B.a, v, dot(sub(p, B.a), v)); if (qq[0] > -0.3 && qq[1] > -0.3 && qq[0] < c - 0.7 && qq[1] < r - 0.7) found.push([p, qq]); }
     if (found.length > 1) found = [found[0], found[found.length - 1]];
@@ -216,7 +225,9 @@
   ];
   function sdir(st) { var a = st.ang * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; }
   // a reference street, one parallel to it, one perpendicular and one crossing it (screen degrees, never only across)
-  function genMap(R) {
+  // a map whose street names all find a clear place (mapSVG reports it), tried a few times
+  function genMap(R) { var M; for (var g = 0; g < 25; g++) { M = genMap1(R); mapSVG(M.streets); if (mapSVG.clean) break; } return M; }
+  function genMap1(R) {
     var city = pick(CITY, R), nm = shuffle(city.n, R), th = pick([15, 30, 45, 60, 75, 105, 120, 135, 150, 165], R), C = [150, 100], u = sdir({ ang: th }), n = [-u[1], u[0]];
     var D = pick([-1, 1], R) * ri(65, 80, R), T = pick([-1, 1], R) * ri(55, 85, R), T2 = -Math.sign(T) * ri(30, 55, R), off = pick([-1, 1], R) * pick([40, 45, 50], R);
     return { city: city.c, streets: [{ name: nm[0], p: C, ang: th }, { name: nm[1], p: add(C, n, D), ang: th }, { name: nm[2], p: add(C, u, T), ang: th + 90 }, { name: nm[3], p: add(C, u, T2), ang: th + off }] };
@@ -227,16 +238,41 @@
     return [add(P, d, t0), add(P, d, t1)];
   }
   function mapSVG(streets, mh) {
-    var s = '<svg viewBox="-20 -20 340 240" width="340" height="240" style="max-width:100%;height:auto;max-height:' + (mh || '30vh') + '" role="img" aria-label="A street map"><rect x="-20" y="-20" width="340" height="240" rx="14" fill="#F4EFE2"/>', labs = [], txt = '';
+    var s = '<svg viewBox="-20 -20 340 240" width="340" height="240" style="max-width:100%;height:auto;max-height:' + (mh || '30vh') + '" role="img" aria-label="A street map"><rect x="-20" y="-20" width="340" height="240" rx="14" fill="#F4EFE2"/>', labs = [], txt = '', clean = true;
     streets.forEach(function (st) { var E = clip(st.p, sdir(st)); s += '<line x1="' + f1(E[0][0]) + '" y1="' + f1(E[0][1]) + '" x2="' + f1(E[1][0]) + '" y2="' + f1(E[1][1]) + '" stroke="#B9B2A3" stroke-width="18" stroke-linecap="butt"/><line x1="' + f1(E[0][0]) + '" y1="' + f1(E[0][1]) + '" x2="' + f1(E[1][0]) + '" y2="' + f1(E[1][1]) + '" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>'; });
+    // label spacing: each name is a short segment along its street (its writing line); a place is taken only when that
+    // segment stays inside the map and at least 18 units from every name already written, so names never collide
+    function segD(a, b, c, e) { // the least distance between segments a-b and c-e
+      function pd(p, q, r) { var v = sub(r, q), w = sub(p, q), L2 = v[0] * v[0] + v[1] * v[1], t = L2 ? Math.max(0, Math.min(1, (w[0] * v[0] + w[1] * v[1]) / L2)) : 0; return len(sub(p, add(q, v, t))); }
+      var o = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+      if (o(a, b, c) * o(a, b, e) < 0 && o(c, e, a) * o(c, e, b) < 0) return 0;
+      return Math.min(pd(a, c, e), pd(b, c, e), pd(c, a, b), pd(e, a, b));
+    }
     streets.forEach(function (st) {
-      var E = clip(st.p, sdir(st)), L = len(sub(E[1], E[0])), d = unit(sub(E[1], E[0])), hw = st.name.length * 4.4 + 6, best = null;
-      [hw + 12, L - hw - 12, L / 2].some(function (sAt) { var c = add(E[0], d, sAt); if (labs.every(function (o) { return len(sub(o, c)) > 70; })) { best = c; return true; } return false; });
-      if (!best) best = add(E[0], d, L - hw - 12);
-      labs.push(best);
+      var E = clip(st.p, sdir(st)), L = len(sub(E[1], E[0])), d = unit(sub(E[1], E[0])), hw = st.name.length * 4.4 + 6, best = null, seg = null;
       var ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang <= -90) ang += 180;
-      txt += '<text x="' + f1(best[0]) + '" y="' + f1(best[1]) + '" transform="rotate(' + f1(ang) + ' ' + f1(best[0]) + ' ' + f1(best[1]) + ')" dy="-13" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2A37" stroke="#F4EFE2" stroke-width="4" paint-order="stroke">' + st.name + '</text>';
+      var ar = ang * Math.PI / 180, ax = [Math.cos(ar), Math.sin(ar)], up = [Math.sin(ar), -Math.cos(ar)];
+      // a name can sit on either side of its street: above (side 1) or below (side -1)
+      var segAt = function (c, side) { var m = add(c, up, side > 0 ? 18 : -20), h = hw - 6; return [add(m, ax, -h), add(m, ax, h)]; };
+      var inMap = function (g) { return g.every(function (p) { return p[0] >= -14 && p[0] <= 314 && p[1] >= -8 && p[1] <= 214; }); };
+      // the first place that is clear wins; if none is, the place furthest from the other names (inside the map)
+      var cand = [hw + 12, L - hw - 12, L / 2]; for (var fq = 1; fq < 10; fq++) cand.push(L * fq / 10);
+      var bestScore = -1e9, side = 1;
+      [1, -1].some(function (sd) { return cand.some(function (sAt) {
+        if (sAt < hw || sAt > L - hw) return false; var c = add(E[0], d, sAt), g = segAt(c, sd);
+        var gap = labs.reduce(function (m, o) { return Math.min(m, segD(g[0], g[1], o[0], o[1])); }, 99), score = Math.min(gap, 18) - (inMap(g) ? 0 : 100);
+        // (better still off the other streets, so names written later find room)
+        var onSt = streets.some(function (o) { if (o === st) return false; var F = clip(o.p, sdir(o)); return segD(g[0], g[1], F[0], F[1]) < 12; });
+        score -= onSt ? 6 : 0;
+        if (score > bestScore) { bestScore = score; best = c; seg = g; side = sd; }
+        return score >= 18;
+      }); });
+      if (!best) { best = add(E[0], d, L / 2); seg = segAt(best, 1); }
+      if (bestScore < 12) clean = false; // (12: clear of every name, even if it crosses another street)
+      labs.push(seg);
+      txt += '<text x="' + f1(best[0]) + '" y="' + f1(best[1]) + '" transform="rotate(' + f1(ang) + ' ' + f1(best[0]) + ' ' + f1(best[1]) + ')" dy="' + (side > 0 ? -13 : 25) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2A37" stroke="#F4EFE2" stroke-width="4" paint-order="stroke">' + st.name + '</text>';
     });
+    mapSVG.clean = clean;
     return s + txt + '</svg>';
   }
 
@@ -361,7 +397,8 @@
       var X = pick(TK.filter(function (t) { return t !== q.type; }), R), nm = pick(NAMES, R), pp = pick([[[140, 240], [450, 130]], [[150, 120], [460, 230]], [[180, 260], [420, 110]]], R), p0 = pp[0], p1 = pp[1];
       var claim = { ray: 'a line segment, because it starts at a dot', line: 'a line segment, because it stops at the arrows', segment: 'a line, because it is long' }[X];
       var e0 = X === 'line' ? 'arrow' : 'dot', e1 = X === 'segment' ? 'dot' : 'arrow', mean = { dot: 'A dot: it stops here.', arrow: 'An arrow: it goes on and on.' };
-      var lab = function (p, e) { return tx(p[0], p[1] < 180 ? p[1] - 30 : p[1] + 44, e, 'small'); };
+      // above a high end; beside a low end, on its outer side (below it would run into the answer box)
+      var lab = function (p, e) { return p[1] < 180 ? tx(p[0], p[1] - 30, e, 'small') : tx(p[0] + (p[0] < 300 ? -58 : 58), p[1] + 7, e, 'small'); };
       return { title: 'Line, ray or line segment?', steps: [
         { say: nm + ' says this is ' + claim + '. Let us check the ends.', ink: title(nm + ': ' + AN[(X === 'segment' ? 'line' : 'segment')] + '?').concat(wItem(X, p0, p1)) },
         { say: 'Look at the first end. ' + mean[e0], ink: [wRing(p0, 24), lab(p0, e0)] },
@@ -502,7 +539,7 @@
         if (form !== 'cmp') { q.gold = true; q.fig = figPlain(function () { return angBox([A]); }); }
         else q.fig = figModel(lv, function () { return angBox([A]); }, function () { return angBox([A], { tester: 52, mh: '26vh' }) + note('The green square corner sits on one arm. Where is the other arm?'); }, '👀 Show me a square corner');
         choiceQ(q, ANG.map(function (c, i) { return { t: c, ok: i === ans, tag: i === ans ? null : t === 'right' && tilted ? 'right-orientation' : i > ans && long ? 'arm-length' : 'slip' }; }), R, true);
-        tipsQ(q, { 'right-orientation': 'A right angle can face any way. Turn your head: this is still a square corner.', 'arm-length': 'Long arms do not make an angle bigger. Look at how wide the arms open compared with a square corner.', 'slip': 'Put a square corner on one arm and look at where the other arm goes. ' + RES[t] });
+        tipsQ(q, { 'right-orientation': 'A right angle can face any way. Turn your head: this is still a square corner.', 'arm-length': 'Long arms do not make an angle bigger. Look at how wide the arms open compared with a square corner.', 'slip': 'Put a square corner on one arm and look at where the other arm goes.' }); // (the worked steps say where it goes: repeating it made a phone's miss screen scroll)
         q.explain = { steps: ['Put a square corner on the dot, along one arm.', RES[t]], fig: exFig(function () { return angBox([A], { tester: 52, mh: '20vh' }); }) };
       }
       q.say = sp(q.text);

@@ -48,7 +48,17 @@
       .replace(/ s\b/g, ' seconds').replace(/ mm\b/g, ' millimetres').replace(/ kg\b/g, ' kilograms').replace(/ km\b/g, ' kilometres').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres').replace(/ SAR\b/g, ' riyals').replace(/AISR/g, 'A I S R');
   }
   // a picture from the lesson's tool (built in the browser only; the checker never calls node())
-  function fig(cfg) { return { node: function () { var d = document.createElement('div'); d.className = 'g5d-fig'; d.style.cssText = 'width:100%;max-width:520px;margin:0 auto'; d.innerHTML = window.G23Fig && G23Fig.decgrid ? G23Fig.decgrid(cfg) : ''; return d; } }; }
+  function fig(cfg) { return { node: function () { var d = document.createElement('div'); d.className = 'g5d-fig'; d.style.cssText = 'width:100%;max-width:520px;margin:0 auto'; d.innerHTML = window.G23Fig && G23Fig.decgrid ? G23Fig.decgrid(cfg) : ''; fitPage(d); return d; } }; }
+  // no scrolling on a phone: once the picture is on the page, if the page is taller than the window (a long miss
+  // message above it), the picture's drawings shrink by the overflow (to no less than 60% of their height)
+  function fitPage(d) {
+    if (!window.requestAnimationFrame) return;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (!d.isConnected) return; var over = document.documentElement.scrollHeight - innerHeight; if (over <= 0) return;
+      var svgs = Array.prototype.slice.call(d.querySelectorAll('svg')), tot = svgs.reduce(function (s, v) { return s + v.getBoundingClientRect().height; }, 0); if (!tot) return;
+      svgs.forEach(function (v) { var h = v.getBoundingClientRect().height; v.style.maxHeight = Math.max(h * 0.6, h - (over + 2) * h / tot).toFixed(1) + 'px'; });
+    }); });
+  }
   function gridFig(x, more) { return fig(Object.assign({ value: x.m / 1000, dps: [x.dp] }, more || {})); }
   function pairFig(a, b, more) { return fig(Object.assign({ values: [a.m / 1000, b.m / 1000], dps: [a.dp, b.dp] }, more || {})); }
   function roundFig(x, to, more) { return fig(Object.assign({ mode: 'round', value: x.m / 1000, to: to }, more || {})); }
@@ -129,7 +139,7 @@
     o = o || {}; var X = function (m) { return x + (m - lo) / (hi - lo) * w; }, n = Math.round((hi - lo) / tick), ink = [{ t: 'line', x1: x - 8, y1: y, x2: x + w + 8, y2: y, cls: 'axis' }];
     for (var i = 0; i <= n; i++) { var m = lo + i * tick, end = i === 0 || i === n; ink.push({ t: 'line', x1: X(m), y1: y - (end ? 12 : 7), x2: X(m), y2: y + (end ? 12 : 7), cls: 'axis' }); if ((end && o.ends !== false) || (o.all && n <= 10 && (n * (dpOf(tick) + 2) * 11 < w || i % 2 === 0))) ink.push(T(X(m), y + 34, m % 1000 === 0 ? String(m / 1000) : fmt(m, Math.max(dpOf(tick), o.dp || 0)), 'tick')); }
     if (o.half) { var hx = X((lo + hi) / 2); ink.push({ t: 'line', x1: hx, y1: y - 24, x2: hx, y2: y + 14, cls: 'dg-half' }); ink.push(T(hx, y + 34, 'halfway ' + fmt((lo + hi) / 2), 'dg-xs')); }
-    (pts || []).forEach(function (p) { ink.push({ t: 'circle', cx: X(p.m), cy: y, r: 8, cls: p.cls || 'dg-pt' }); if (p.txt) ink.push(halo(T(X(p.m), p.below ? y + 62 : y - 20, p.txt, 'small' + (p.red ? ' red' : '')))); });
+    (pts || []).forEach(function (p) { ink.push({ t: 'circle', cx: X(p.m), cy: y, r: 8, cls: p.cls || 'dg-pt' }); if (p.txt) ink.push(halo(T(X(p.m) + (p.anchor === 'end' ? -4 : p.anchor === 'start' ? 4 : 0), p.below ? y + 62 : y - 20, p.txt, 'small' + (p.red ? ' red' : ''), p.anchor))); });
     return ink;
   }
   // a point's label gets a board-coloured halo: the dashed zoom lines may pass behind it
@@ -139,9 +149,9 @@
   function readSteps(x, o) {
     o = o || {}; var c = 22, gx = 40, gy = 50, d = dig(x.m), steps = [], n = Math.floor((x.m % 1000) / 10);
     steps.push({ say: spk('One big square is one whole. A column is a tenth and a cell is a hundredth.'), ink: [T(300, 32, o.title || 'Read the grid', 'lab')].concat(gridInk(gx, gy, c)) });
-    steps.push({ say: spk(d.t + ' full ' + (d.t === 1 ? 'column' : 'columns') + ': ' + d.t + ' ' + (d.t === 1 ? 'tenth' : 'tenths') + '.'), ink: shadeInk(x.m, gx, gy, c, 't').concat([T(400, 100, d.t + ' tenths', 'dg-s dg-t', 'start')]) });
+    steps.push({ say: spk(d.t + ' full ' + (d.t === 1 ? 'column' : 'columns') + ': ' + d.t + ' ' + (d.t === 1 ? 'tenth' : 'tenths') + '.'), ink: shadeInk(x.m, gx, gy, c, 't').concat([T(290, 100, d.t + ' tenths', 'dg-s dg-t', 'start')]) });
     if (o.fade) steps.push({ say: spk('Your turn: count the extra cells. How many hundredths? Then press Next.'), ink: [] });
-    steps.push({ say: spk(d.h + ' more ' + (d.h === 1 ? 'cell' : 'cells') + ': ' + d.h + ' hundredths' + (d.k ? ', and ' + d.k + ' thousandths in the zoom.' : '.')), ink: shadeInk(x.m, gx, gy, c, 'h').concat([T(400, 136, d.h + ' hundredths', 'dg-s dg-h', 'start')]).concat(d.k ? [T(400, 172, d.k + ' thousandths', 'dg-s dg-k', 'start')] : []) });
+    steps.push({ say: spk(d.h + ' more ' + (d.h === 1 ? 'cell' : 'cells') + ': ' + d.h + ' hundredths' + (d.k ? ', and ' + d.k + ' thousandths in the zoom.' : '.')), ink: shadeInk(x.m, gx, gy, c, 'h').concat([T(290, 136, d.h + ' hundredths', 'dg-s dg-h', 'start')]).concat(d.k ? [T(290, 172, d.k + ' thousandths', 'dg-s dg-k', 'start')] : []) });
     steps.push({ say: spk('So the grid shows ' + x.s + ': ' + words(x.m, x.dp) + '.'), ink: [T(470, 230, x.s, 'big good')] });
     var lo = Math.floor(x.m / 100) * 100;
     steps.push({ say: spk('On the line, ' + x.s + ' is between ' + (lo % 1000 ? fmt(lo, 1) : String(lo / 1000)) + ' and ' + ((lo + 100) % 1000 ? fmt(lo + 100, 1) : String((lo + 100) / 1000)) + '.'), ink: lineInk(lo, lo + 100, 10, [{ m: x.m, txt: x.s }], 300, 296, 260) });
@@ -176,7 +186,7 @@
 
   window.G23G5D = { ri: ri, pick: pick, shuffle: shuffle, N: N, D: D, fmt: fmt, dpOf: dpOf, words: words, dig: dig, PL: PL, UNIT: UNIT, DPT: DPT, TOW: TOW, roundM: roundM, rnd: rnd, dropZero: dropZero, spk: spk,
     fig: fig, gridFig: gridFig, pairFig: pairFig, roundFig: roundFig, fresh: fresh, cmpRule: cmpRule, cmpTag: cmpTag, tip: tip, choiceQ: choiceQ, dialQ: dialQ, decOpts: decOpts,
-    T: T, gridInk: gridInk, shadeInk: shadeInk, lineInk: lineInk, readSteps: readSteps, compareSteps: compareSteps, roundSteps: roundSteps, boardAudit: boardAudit, SK: {} };
+    T: T, halo: halo, gridInk: gridInk, shadeInk: shadeInk, lineInk: lineInk, readSteps: readSteps, compareSteps: compareSteps, roundSteps: roundSteps, boardAudit: boardAudit, SK: {} };
 })();
 
 /* ---------- skill: g5d-read (read.js; levels and tags in that file's header) ---------- */
@@ -370,7 +380,7 @@
     if (q.level >= 2) steps.push({ say: K.spk('Your turn: which two tenths is it between? Then press Next.'), ink: [] });
     steps.push({ say: K.spk('The tenths digit is ' + K.dig(y.m).t + ', so ' + y.s + ' is between ' + K.fmt(lo, 1) + ' and ' + K.fmt(lo + 100, 1) + '.'), ink: [{ t: 'rect', x: X(lo), y: 82, width: 50, height: 20, cls: 'dg-hl' }] });
     steps.push({ say: K.spk('Zoom in. That piece is cut into 10 hundredths.'), ink: [{ t: 'line', x1: X(lo), y1: 134, x2: 70, y2: 198, cls: 'dg-zoom' }, { t: 'line', x1: X(lo + 100), y1: 134, x2: 530, y2: 198, cls: 'dg-zoom' }].concat(K.lineInk(lo, lo + 100, 10, null, 70, 220, 460, { all: true })) });
-    steps.push({ say: K.spk(y.s + ' is ' + K.dig(y.m).h + ' hundredths past ' + K.fmt(lo, 1) + '.'), ink: [{ t: 'circle', cx: 70 + (y.m - lo) / 100 * 460, cy: 220, r: 9, cls: 'dg-pt' }, K.T(70 + (y.m - lo) / 100 * 460, 192, y.s, 'small red')] });
+    steps.push({ say: K.spk(y.s + ' is ' + K.dig(y.m).h + ' hundredths past ' + K.fmt(lo, 1) + '.'), ink: [{ t: 'circle', cx: 70 + (y.m - lo) / 100 * 460, cy: 220, r: 9, cls: 'dg-pt' }, K.halo(K.T(70 + (y.m - lo) / 100 * 460, 192, y.s, 'small red'))] });  // (the dashed zoom lines may pass behind it)
     return { title: 'Zoom in on the line', steps: steps };
   }
   function audit(q) {
@@ -444,7 +454,7 @@
     var steps = [{ say: K.spk('Order ' + xs.map(function (x) { return x.s; }).join(', ') + '. Write each one in thousandths.'), ink: [K.T(300, 36, xs.map(function (x) { return x.s; }).join('   '), 'lab')].concat(xs.map(function (x, i) { return K.T(100 + i * 200, 100, '= ' + K.fmt(x.m, 3), 'dg-s'); })) }];
     if (q.level >= 2) steps.push({ say: K.spk('Your turn: which is least? Then press Next.'), ink: [] });
     steps.push({ say: K.spk('Now they are easy to compare: ' + sorted.map(function (x) { return x.m; }).join(', ') + ' thousandths.'), ink: [K.T(300, 160, sorted.map(function (x) { return x.s; }).join('  <  '), 'big good')] });
-    var lo = (t - 1) * 100, pts = sorted.map(function (x, i) { return { m: x.m, txt: x.s, below: i === 1 }; });
+    var lo = (t - 1) * 100, pts = sorted.map(function (x, i) { return { m: x.m, txt: x.s, below: i === 1, anchor: i === 0 ? 'end' : i === 2 ? 'start' : null }; });  // the two labels above lean apart: the points can be close
     steps.push({ say: K.spk('On the line they sit in the same order, left to right.'), ink: K.lineInk(lo, lo + 200, 20, pts, 60, 262, 480, { all: false }) });
     return { title: 'Order in the same unit', steps: steps };
   }

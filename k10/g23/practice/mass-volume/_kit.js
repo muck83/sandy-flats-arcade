@@ -522,10 +522,10 @@
       var k = ri(2, 4, R), b = ri(2, 3, R), a = b * k, nm = twoNames(R), ink1 = [], ink2 = [], groups = [], x0 = 300 - (a * 30) / 2;
       if (q.kind === 'fair-convert' && a === q.a && b === q.b) { b = b === 2 ? 3 : 2; a = b * k; x0 = 300 - (a * 30) / 2; }
       for (var i = 0; i < a; i++) ink1.push({ t: 'rect', x: Math.round(x0 + i * 30 + 4), y: 80, width: 22, height: 34 });
-      for (var j = 0; j < b; j++) ink2.push({ t: 'rect', x: Math.round(300 - b * 45 + j * 90 + 10), y: 190, width: 70, height: 60 });
+      for (var j = 0; j < b; j++) ink2.push({ t: 'rect', x: Math.round(300 - b * 45 + j * 90 + 10), y: 178, width: 70, height: 60 }); // (jugs and their caption a little higher, clear of the answer at the bottom)
       for (var gI = 0; gI < b; gI++) groups.push({ t: 'rect', x: Math.round(x0 + gI * k * 30), y: 74, width: k * 30, height: 46, cls: 'ring' });
       return { title: 'Cups and jugs', steps: [
-        { say: nm[0] + ' fills a tank with ' + a + ' small cups. ' + nm[1] + ' fills the same tank with ' + b + ' big jugs.', ink: ink1.concat(ink2, [T(300, 150, a + ' cups', 'lab'), T(300, 284, b + ' jugs', 'lab')]) },
+        { say: nm[0] + ' fills a tank with ' + a + ' small cups. ' + nm[1] + ' fills the same tank with ' + b + ' big jugs.', ink: ink1.concat(ink2, [T(300, 150, a + ' cups', 'lab'), T(300, 268, b + ' jugs', 'lab')]) },
         { say: nm[0] + ' says ' + a + ' is more than ' + b + ', so that is more water. Is it?', ink: [T(300, 40, a + ' > ' + b + ', so more water?', 'lab red')] },
         { say: 'One big jug fills ' + k + ' small cups. Group the cups in ' + k + 's.', ink: groups },
         { say: 'There are ' + b + ' groups: the same as ' + b + ' jugs. It is the same water, measured with different units.', ink: cross(300, 40, 150).concat([final('same water', 330)]) }] };
@@ -591,7 +591,7 @@
       { say: jug ? 'How many litres of water are in this jug?' : 'What does this scale say?', ink: S.dial },
       { say: 'First, find what each small mark is worth. ' + keyText(c, jug), ink: S.key }];
     if (c.tick > 1 && v / c.tick !== v) steps.push({ say: nm + ' counts ' + v / c.tick + ' marks and says ' + v / c.tick + ' ' + u + '. But each mark is ' + c.tick + ', not 1.', ink: [T(jug ? 470 : 470, jug ? 40 : 330, nm + ': ' + v / c.tick + '?', 'small red')].concat(cross(470, jug ? 40 : 330, 60)) });
-    steps.push({ say: lo === v ? 'It is right on ' + v + '.' : 'Start at ' + lo + ' and count on by ' + c.tick + 's: ' + S.run.join(', ') + '.', ink: S.count.length ? S.count : [{ t: 'circle', cx: 300, cy: 262, r: 16, cls: 'ring' }] });
+    steps.push({ say: lo === v ? 'It is right on ' + v + '.' : 'Start at ' + lo + ' and count on by ' + c.tick + 's: ' + S.run.join(', ') + '.', ink: S.count.length ? S.count : [jug ? { t: 'circle', cx: 196, cy: Math.round(300 - v / c.max * 260), r: 18, cls: 'ring' } /* round the jug's number at the water line, not over the word "water" */ : { t: 'circle', cx: 300, cy: 262, r: 16, cls: 'ring' }] });
     steps.push({ say: 'It shows ' + v + ' ' + (u === 'L' ? 'litres' : u === 'g' ? 'grams' : 'kilograms') + '.', ink: [jug ? T(110, 290, v + ' ' + u, 'big good') : final(v + ' ' + u, 320)] });
     return { title: jug ? 'Reading a jug' : 'Reading a scale', steps: steps };
   }

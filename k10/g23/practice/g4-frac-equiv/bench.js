@@ -63,7 +63,7 @@
     if (q.level === 4) {
       var d1 = K.pickOne([4, 5, 6], R), d2 = K.pickOne([8, 10, 12], R), a = [d1 - 1, d1], b = [d2 - 1, d2];
       steps.push({ say: fs(a) + ' and ' + fs(b) + ' are both one piece short of 1. Are they equal?', ink: K.nline(X, 110, W, d1, 1, { labels: false }).concat(K.nline(X, 210, W, d2, 1), [K.dot(X + W * K.val(a), 110), K.dot(X + W * K.val(b), 210)], F(X + W * K.val(a), 66, a[0], a[1], 'small'), F(X + W * K.val(b), 166, b[0], b[1], 'small')) });
-      steps.push({ say: 'Look at the missing pieces: 1/' + d1 + ' and 1/' + d2 + '. 1/' + d2 + ' is the smaller piece.', ink: [{ t: 'line', x1: X + W * K.val(a), y1: 132, x2: X + W, y2: 132, cls: 'hop back' }, { t: 'line', x1: X + W * K.val(b), y1: 232, x2: X + W, y2: 232, cls: 'hop back' }, T(X + W + 4, 160, '1/' + d1, 'small red', 'end'), T(X + W + 4, 262, '1/' + d2, 'small red', 'end')] });
+      steps.push({ say: 'Look at the missing pieces: 1/' + d1 + ' and 1/' + d2 + '. 1/' + d2 + ' is the smaller piece.', ink: [{ t: 'line', x1: X + W * K.val(a), y1: 132, x2: X + W, y2: 132, cls: 'hop back' }, { t: 'line', x1: X + W * K.val(b), y1: 232, x2: X + W, y2: 232, cls: 'hop back' }, T(X + W + 22, 139, '1/' + d1, 'small red', 'start'), T(X + W + 22, 239, '1/' + d2, 'small red', 'start')] });  // beside each gap, past the end of its line (clear of the 1 under it)
       steps.push({ say: 'The smaller gap is closer to 1. So ' + fs(b) + ' > ' + fs(a) + '. Being one piece short does not make them equal.', ink: [T(300, 318, fs(b) + ' > ' + fs(a), 'good')] });
       return { title: 'How far from 1?', steps: steps };
     }

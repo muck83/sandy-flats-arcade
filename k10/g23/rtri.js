@@ -307,7 +307,10 @@
       if (cfg.tap && !cfg.still) s += '<circle class="rt-hit rt-ang" data-ang="' + a.nm + '" role="button" tabindex="0" aria-label="Stand at angle ' + a.nm + '" cx="' + n2(c.V[0] + c.bis[0] * 20) + '" cy="' + n2(c.V[1] + c.bis[1] * 20) + '" r="26" fill="transparent"/>';
     });
     pr.specs.forEach(function (sp, i) { s += textSvg(sp, L.res[i]); });
-    if (L.clamped) s += '<text x="' + (G.W - 4) + '" y="' + (G.H - 4) + '" text-anchor="end" font-size="' + FS.note + '" font-weight="700" font-style="italic" fill="#6B7480">not to scale</text>';
+    // the note goes in the band under the picture, centred under the triangle (not off in a far corner)
+    var nx = (Math.min(A[0], B[0], C[0]) + Math.max(A[0], B[0], C[0])) / 2, nw = FS.note * 3.2;
+    nx = Math.max(nw + 2, Math.min(G.W - nw - 2, nx));
+    if (L.clamped) s += '<text x="' + n2(nx) + '" y="' + (G.H - 4) + '" text-anchor="middle" font-size="' + FS.note + '" font-weight="700" font-style="italic" fill="#6B7480">not to scale</text>';
     return s + '</svg>';
   }
   function sideName(nm) { return { a: 'BC', b: 'AC', c: 'AB' }[nm]; }

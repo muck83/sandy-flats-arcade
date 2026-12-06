@@ -258,7 +258,7 @@
     var r = p.how === 'div' ? 3 : 2;
     steps.push({ say: 'From the table, ' + sym + ' = ' + p.tval.toFixed(4) + '. ' + num + ' = ' + raw.toFixed(2) + ', which is ' + p.ans + ' to the nearest whole number.', ink: [W(r, '= ' + num), W(r + 1, '≈ ' + raw.toFixed(2) + ' ≈ ' + p.ans, '#2E7D4F')] });
     var chk = p.want === 'hyp' ? 'The hypotenuse, ' + p.ans + ', is longer than the leg, ' + p.known + '. That makes sense.' : p.have === 'hyp' ? 'The leg, ' + p.ans + ', is shorter than the hypotenuse, ' + p.known + '. That makes sense.' : (p.d > 45) === (p.ans > p.known) ? 'The side across from the bigger acute angle is the longer leg. That makes sense.' : 'Check: the side across from the bigger acute angle should be longer.';
-    steps.push({ say: chk, ink: [TX(450, 318, '✓ reasonable', 'small', '#2E7D4F')] });
+    steps.push({ say: chk, ink: [W(r + 2, '✓ that is reasonable', '#2E7D4F')] });  // the next line of the column, not down in the corner
     return steps;
   }
   // an angle example
@@ -269,7 +269,7 @@
     steps.push({ say: 'Name the sides we know: ' + p.top + ' is the ' + ROLE[p.topRole] + ' and ' + p.bot + ' is the ' + ROLE[p.botRole] + '. So use ' + p.fn + '.', ink: [t.colour(p.topRole), t.colour(p.botRole), t.label(p.topRole, lab[p.topRole], COL[p.topRole]), t.label(p.botRole, lab[p.botRole], COL[p.botRole])] });
     steps.push({ say: p.fn + ' θ = {{frac:' + p.top + '|' + p.bot + '}}, which is about ' + p.ratio.toFixed(4) + '.', ink: [W(0, p.fn + ' θ = {{frac:' + p.top + '|' + p.bot + '}}'), W(1, '≈ ' + p.ratio.toFixed(4))] });
     steps.push({ say: 'To turn a ratio back into an angle, use the inverse: θ = ' + p.fn + ' inverse of ' + p.ratio.toFixed(4) + '. Not ' + p.fn + ' of it.', ink: [W(2, 'θ = ' + p.fn + '⁻¹(' + p.ratio.toFixed(4) + ')')] });
-    steps.push({ say: 'In the table, the closest ' + p.fn + ' value is ' + tv(p.fn, p.ans).toFixed(4) + ', at ' + p.ans + '°. So θ ≈ ' + p.ans + '°.', ink: [W(3, 'closest: ' + p.ans + '° → ' + tv(p.fn, p.ans).toFixed(4), '#5A6573'), W(4, 'θ ≈ ' + p.ans + '°', '#2E7D4F')] });
+    steps.push({ say: 'In the table, the closest ' + p.fn + ' value is ' + tv(p.fn, p.ans).toFixed(4) + ', at ' + p.ans + '°. So θ ≈ ' + p.ans + '°.', ink: [W(3, 'closest: ' + p.ans + '° → ' + tv(p.fn, p.ans).toFixed(4), '#5A6573'), W(4, 'answer: θ ≈ ' + p.ans + '°', '#2E7D4F')] });
     steps.push({ say: 'Check: the other acute angle is ' + (90 - p.ans) + '°, and the two add to 90°.', ink: [TX(450, 318, '✓ ' + p.ans + '° + ' + (90 - p.ans) + '° = 90°', 'small', '#2E7D4F')] });
     return steps;
   }

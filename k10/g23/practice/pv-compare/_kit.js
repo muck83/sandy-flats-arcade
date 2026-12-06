@@ -144,7 +144,9 @@
     out += '<div style="position:absolute;left:0;right:0;top:62px;height:4px;background:var(--nav);border-radius:2px"></div>';
     for (var i = 0; i <= 10; i++) out += '<div style="position:absolute;left:' + i * 10 + '%;top:' + (i % 5 ? 56 : 50) + 'px;width:3px;height:' + (i % 5 ? 16 : 28) + 'px;margin-left:-1px;background:var(--nav)"></div>';
     (mid ? [[L, 0], [(L + Rr) / 2, 50], [Rr, 100]] : [[L, 0], [Rr, 100]]).forEach(function (v) { out += '<div style="position:absolute;left:' + v[1] + '%;top:84px;transform:translateX(-50%);font-weight:900;font-size:19px">' + v[0] + '</div>'; });
-    pts.forEach(function (p) { var x = (p[0] - L) / (Rr - L) * 100; out += '<div style="position:absolute;left:' + x + '%;top:2px;transform:translateX(-50%);text-align:center;font-weight:900;font-size:22px;color:var(--accent-d)">' + p[1] + '<div style="width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:var(--accent-d)"></div></div>'; });
+    // two points close together get smaller labels, so "A 711" and "B 729" do not run into each other on a phone
+    var near = pts.some(function (p, i) { return pts.some(function (o, j) { return i !== j && Math.abs(p[0] - o[0]) / (Rr - L) < 0.3; }); });
+    pts.forEach(function (p) { var x = (p[0] - L) / (Rr - L) * 100; out += '<div style="position:absolute;left:' + x + '%;top:2px;transform:translateX(-50%);text-align:center;font-weight:900;white-space:nowrap;font-size:' + (near ? 'min(22px,4vw)' : '22px') + ';color:var(--accent-d)">' + p[1] + '<div style="width:16px;height:16px;margin:2px auto 0;border-radius:50%;background:var(--accent-d)"></div></div>'; });
     return out + '</div>';
   }
   // a band between two marks (for "between" questions)

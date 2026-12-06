@@ -148,7 +148,7 @@
   // the column method, one step per place; o: { fade, wrong: { H, why }, title }
   function colSteps(a, b, op, o) {
     o = o || {}; var A = dg(a), B = dg(b), r = res(a, b, op), R = { o: Math.floor(r / 100), t: Math.floor(r / 10) % 10, h: r % 10 }, D = Math.max(a.dp, b.dp, 1), steps = [], e = op === '+' ? est(a) + est(b) : est(a) - est(b);
-    var Y = { head: 70, tr: 100, a: 138, b: 180, line: 194, ans: 236 };
+    var Y = { head: 56, tr: 100, a: 138, b: 180, line: 194, ans: 236 };  // (room between the heads and the trades for a second trade)
     var ghost = function (x, p) { return (p === 't' && x.dp < 1) || (p === 'h' && x.dp < 2); };
     var row = function (x, d, y) { var ink = [T(placeCol('o') + 10, y, String(d.o), 'dg-o', 'end'), T(CX.pt, y, '.', x.dp ? '' : 'dg-ghost')]; ['t', 'h'].slice(0, D).forEach(function (p) { ink.push(T(placeCol(p), y, String(d[p]), (ghost(x, p) ? 'dg-ghost' : 'dg-' + p))); }); return ink; };
     steps.push({ say: spk((o.title || 'Work out ' + a.s + ' ' + sym(op) + ' ' + b.s) + '. Estimate first: about ' + est(a) + ' ' + sym(op) + ' ' + est(b) + ' = ' + e + '.'),
@@ -162,11 +162,19 @@
       steps.push({ say: spk('Tenths: ' + A.t + ' + ' + B.t + (sh >= 10 ? ' + 1' : '') + ' = ' + st + '.' + (st >= 10 ? ' 10 tenths make 1 whole: write ' + (st - 10) + ' and carry 1 across the point.' : '')), ink: [T(CX.t, Y.ans, String(R.t), 'dg-t')].concat(st >= 10 ? [T(placeCol('o'), Y.tr, '1', 'small red')] : []) });
     } else {
       var top = { o: A.o, t: A.t, h: A.h }, ink1 = [], said = '';
-      if (top.h < B.h) { if (!top.t) { top.o--; top.t += 10; ink1.push({ t: 'line', x1: placeCol('o') - 8, y1: Y.a - 10, x2: placeCol('o') + 12, y2: Y.a - 22, cls: 'cross' }, T(placeCol('o') + 2, Y.tr, String(top.o), 'small red')); said += 'No tenths to trade, so trade 1 whole for 10 tenths. '; }
+      if (top.h < B.h) { if (!top.t) { top.o--; top.t += 10; ink1.push({ t: 'line', x1: placeCol('o') + 8 - 15 * String(A.o).length /* as wide as the ones (10 has two digits) */, y1: Y.a - 10, x2: placeCol('o') + 12, y2: Y.a - 22, cls: 'cross' }, T(placeCol('o') + 2, Y.tr, String(top.o), 'small red')); said += 'No tenths to trade, so trade 1 whole for 10 tenths. '; }
         top.t--; top.h += 10; ink1.push({ t: 'line', x1: CX.t - 10, y1: Y.a - 10, x2: CX.t + 10, y2: Y.a - 22, cls: 'cross' }, { t: 'line', x1: CX.h - 10, y1: Y.a - 10, x2: CX.h + 10, y2: Y.a - 22, cls: 'cross' }, T(CX.t, Y.tr, String(top.t), 'small red'), T(CX.h, Y.tr, String(top.h), 'small red')); said += 'Not enough hundredths: trade 1 tenth for 10 hundredths, so ' + top.h + ' hundredths. '; }
       steps.push({ say: spk(said + 'Hundredths: ' + top.h + ' − ' + B.h + ' = ' + (top.h - B.h) + '.'), ink: ink1.concat([T(CX.h, Y.ans, String(R.h), 'dg-h')]) });
       var ink2 = [], said2 = '';
-      if (top.t < B.t) { top.o--; top.t += 10; ink2.push({ t: 'line', x1: placeCol('o') - 8, y1: Y.a - 10, x2: placeCol('o') + 12, y2: Y.a - 22, cls: 'cross' }, T(placeCol('o') - 14, Y.tr, String(top.o), 'small red'), T(CX.t + 16, Y.tr - 2, '→' + top.t, 'small red')); said2 = 'Not enough tenths: trade 1 whole for 10 tenths. '; }
+      if (top.t < B.t) {
+        // the new tenths go above the tenths digit; if a trade already wrote a tenths number there, cross that out and
+        // write the new one above it (not beside it, where it would run into the other trades)
+        var hadT = ink1.length > 0;
+        top.o--; top.t += 10; ink2.push({ t: 'line', x1: placeCol('o') + 8 - 15 * String(A.o).length /* as wide as the ones (10 has two digits) */, y1: Y.a - 10, x2: placeCol('o') + 12, y2: Y.a - 22, cls: 'cross' }, T(placeCol('o') - 14, Y.tr, String(top.o), 'small red'));
+        if (hadT) ink2.push({ t: 'line', x1: CX.t - 8, y1: Y.tr - 3, x2: CX.t + 8, y2: Y.tr - 13, cls: 'cross' }, T(CX.t, Y.tr - 24, String(top.t), 'small red'));
+        else ink2.push({ t: 'line', x1: CX.t - 10, y1: Y.a - 10, x2: CX.t + 10, y2: Y.a - 22, cls: 'cross' }, T(CX.t, Y.tr, String(top.t), 'small red'));
+        said2 = 'Not enough tenths: trade 1 whole for 10 tenths. ';
+      }
       steps.push({ say: spk(said2 + 'Tenths: ' + top.t + ' − ' + B.t + ' = ' + (top.t - B.t) + '.'), ink: ink2.concat([T(CX.t, Y.ans, String(R.t), 'dg-t')]) });
     }
     steps.push({ say: spk('Ones, and the point under the points: ' + a.s + ' ' + sym(op) + ' ' + b.s + ' = ' + fH(r) + '. That is close to the estimate, ' + e + '.'),

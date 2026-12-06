@@ -391,17 +391,18 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   }
   // groups of a/b laid end to end on a number line
   function boardGroups(n, a, b, fade, wrong) {
-    var Mx = Math.max(1, Math.ceil(n * a / b - 1e-9)), X0 = 50, L = 500, x = function (v) { return X0 + v / Mx * L; }, yP = 110, h = 44, yL = 200, steps = [], i, N = n * a, cap = n + ' × ' + a + '/' + b;
+    var Mx = Math.max(1, Math.ceil(n * a / b - 1e-9)), X0 = 50, L = 500, x = function (v) { return X0 + v / Mx * L; }, yP = 96, h = 44, yL = 176, steps = [], i, N = n * a, cap = n + ' × ' + a + '/' + b;
+    // rows below the line (answer 244, the check by adding 288, a critique 326) are spaced for stacked fractions
     steps.push({ say: spk(cap + ' means ' + n + ' groups of ' + a + '/' + b + '.'), ink: [Tx(300, 60, cap, 'big')] });
     var ink = [Ln(x(0), yL, x(Mx), yL, 'axis')];
     for (i = 0; i <= Mx * b; i++) { var whole = i % b === 0; if (whole || L / (Mx * b) >= 8) ink.push(Ln(x(i / b), yL - (whole ? 10 : 5), x(i / b), yL + (whole ? 10 : 5), 'axis')); if (whole) ink.push(Tx(x(i / b), yL + 34, i / b, 'tick')); }
     for (i = 0; i < n; i++) { var p1 = x(i * a / b), p2 = x((i + 1) * a / b); ink.push(R_(p1, yP, p2 - p1, h, 'fm-wba')); if (p2 - p1 >= 44) ink.push(Tx((p1 + p2) / 2, yP + h - 12, a + '/' + b, 'small')); }
     steps.push({ say: spk('Lay ' + n + ' pieces of ' + a + '/' + b + ' end to end on a number line in ' + ords(b) + '.'), ink: ink });
     if (fade >= 1) steps.push({ say: spk('Your turn: how many ' + ords(b) + ' are there in all? Think, then press Next.'), ink: [] });
-    steps.push({ say: spk('Count the ' + ords(b) + ': ' + n + ' × ' + a + ' = ' + N + '. They are still ' + ords(b) + ', so ' + cap + ' = ' + N + '/' + b + '.'), ink: [Tx(300, 306, cap + ' = ' + N + '/' + b + (N >= b ? ' = ' + mixedTxt(N, b) : ''), 'good')] });
+    steps.push({ say: spk('Count the ' + ords(b) + ': ' + n + ' × ' + a + ' = ' + N + '. They are still ' + ords(b) + ', so ' + cap + ' = ' + N + '/' + b + '.'), ink: [Tx(300, 244, cap + ' = ' + N + '/' + b + (N >= b ? ' = ' + mixedTxt(N, b) : ''), 'good')] });
     var adds = []; for (i = 0; i < Math.min(n, 4); i++) adds.push(a + '/' + b);
-    steps.push({ say: spk('Check by adding: ' + adds.join(' + ') + (n > 4 ? ' and so on' : '') + ' makes ' + N + '/' + b + '. Times a whole number is repeated addition.'), ink: [Tx(300, 268, adds.join(' + ') + (n > 4 ? ' + …' : ''), 'small')] });
-    if (wrong) steps.push({ say: spk('Sam wrote ' + N + '/' + n * b + '. But ' + N + '/' + n * b + ' is the same as ' + a + '/' + b + ': just one group, not ' + n + '.'), ink: [Tx(300, 336, '✗ ' + N + '/' + n * b + ' = ' + a + '/' + b, 'small red')] });
+    steps.push({ say: spk('Check by adding: ' + adds.join(' + ') + (n > 4 ? ' and so on' : '') + ' makes ' + N + '/' + b + '. Times a whole number is repeated addition.'), ink: [Tx(300, 288, adds.join(' + ') + (n > 4 ? ' + …' : ''), 'small')] });
+    if (wrong) steps.push({ say: spk('Sam wrote ' + N + '/' + n * b + '. But ' + N + '/' + n * b + ' is the same as ' + a + '/' + b + ': just one group, not ' + n + '.'), ink: [Tx(300, 326, '✗ ' + N + '/' + n * b + ' = ' + a + '/' + b, 'small red')] });
     return steps;
   }
   // a bar of N cut into b equal parts

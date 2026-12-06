@@ -177,7 +177,8 @@
   /* ---------- whiteboard drawing (600 x 340) ---------- */
   function tx(x, y, txt, cls, anchor) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': anchor || 'middle', cls: cls || 'lab', txt: String(txt) }; }
   function title(a) { return [tx(300, 44, a, 'lab')]; }
-  function answerInk(txt, y) { y = Math.min(y || 326, 326); var w = Math.max(200, txt.length * 14 + 40); return [tx(300, y, txt, 'lab good'), { t: 'rect', x: Math.round(300 - w / 2), y: y - 32, width: Math.round(w), height: 44, rx: 12, cls: 'ring' }]; }
+  // x: the answer's centre (default 300; the right-hand column when the shape's side numbers reach the bottom)
+  function answerInk(txt, y, x) { y = Math.min(y || 326, 326); x = x || 300; var w = Math.max(200, txt.length * 14 + 40); return [tx(x, y, txt, 'lab good'), { t: 'rect', x: Math.round(x - w / 2), y: y - 32, width: Math.round(w), height: 44, rx: 12, cls: 'ring' }]; }
   // fit a corner list into a box centred at (cx, cy) of at most w x h; returns the board corners Q and a mapper
   function fit(pts, cx, cy, w, h) {
     var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
@@ -297,7 +298,7 @@
         { say: 'What is this shape called? It is turned, but that does not matter. We count its sides.', ink: title('What is this shape?').concat([polyInk(F)]) },
         { say: 'Put a finger on one side and call it 1. Then 2, then 3.', ink: sideNums(F, 0, Math.min(3, n)) },
         { say: 'Keep going around once, and stop when you are back at side 1. ' + n + ' sides.', ink: sideNums(F, Math.min(3, n), n).concat([tx(450, 150, n + ' sides', 'big')]) },
-        { say: n + ' sides make ' + aName(n).toLowerCase() + '. Turning it does not change its name.', ink: [tx(430, 200, '3 triangle, 4 quadrilateral', 'tick'), tx(430, 226, '5 pentagon, 6 hexagon', 'tick'), tx(430, 252, '8 octagon', 'tick')].concat(answerInk(aName(n))) }] };
+        { say: n + ' sides make ' + aName(n).toLowerCase() + '. Turning it does not change its name.', ink: [tx(430, 200, '3 triangle, 4 quadrilateral', 'tick'), tx(430, 226, '5 pentagon, 6 hexagon', 'tick'), tx(430, 252, '8 octagon', 'tick')].concat(answerInk(aName(n), 310, 430)) }] };
     },
     audit: function (q) {
       var I = info(place(q.id, q.deg).pts);
@@ -330,7 +331,7 @@
         { say: 'How many sides does this shape have? It is easy to miss one, or count one twice.', ink: title('How many sides?').concat([polyInk(F)]) },
         { say: 'Choose a side to start. Call it 1, and go around the same way.', ink: sideNums(F, 0, h) },
         { say: 'Keep counting until you are back at side 1. Then stop.', ink: sideNums(F, h, n) },
-        { say: 'There are ' + n + ' sides. The corners match the sides, so there are ' + n + ' corners too.', ink: [tx(460, 170, n + ' sides', 'lab'), tx(460, 210, n + ' corners', 'lab')].concat(answerInk(n + ' sides')) }] };
+        { say: 'There are ' + n + ' sides. The corners match the sides, so there are ' + n + ' corners too.', ink: [tx(460, 170, n + ' sides', 'lab'), tx(460, 210, n + ' corners', 'lab')].concat(answerInk(n + ' sides', 280, 460)) }] };
     },
     audit: function (q) {
       var I = info(place(q.id, q.deg).pts);

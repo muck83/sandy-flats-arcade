@@ -484,7 +484,7 @@
         { say: 'Let’s estimate ' + p.a + ' ' + op + ' ' + p.b + '. First round each number to the nearest ' + UN(u) + '.', ink: [T(RX, 74, p.a + ' ' + op + ' ' + p.b + ' ≈ ?', 'lab')] },
         { say: p.a + ' is between ' + low(p.a, u) + ' and ' + (low(p.a, u) + u) + '. It is nearer ' + p.ra + '.', ink: miniLine(p.a, u, 90, 110, 290).concat([T(RX, 140, p.a + ' → ' + p.ra, 'lab')]) },
         { say: p.b + ' is between ' + low(p.b, u) + ' and ' + (low(p.b, u) + u) + '. It is nearer ' + p.rb + '.', ink: miniLine(p.b, u, 240, 110, 290).concat([T(RX, 186, p.b + ' → ' + p.rb, 'lab')]) },
-        { say: 'Now use the round numbers: ' + p.ra + ' ' + op + ' ' + p.rb + ' = ' + p.est + '. Easy to do in your head!', ink: [T(RX, 246, p.ra + ' ' + op + ' ' + p.rb + ' = ' + p.est, 'lab good'), ringBox(RX - 150, 212, 300, 50)] },
+        { say: 'Now use the round numbers: ' + p.ra + ' ' + op + ' ' + p.rb + ' = ' + p.est + '. Easy to do in your head!', ink: [T(RX, 246, p.ra + ' ' + op + ' ' + p.rb + ' = ' + p.est, 'lab good'), (function (w) { return ringBox(Math.round(RX - w / 2), 212, w, 50); })(Math.min(300, (p.ra + ' ' + op + ' ' + p.rb + ' = ' + p.est).length * 14 + 36))] },  // (the ring as wide as its words, clear of the number lines on the left)
         { say: 'So ' + p.a + ' ' + op + ' ' + p.b + ' is about ' + p.est + '. The exact answer, ' + p.exact + ', is close.', ink: [T(RX, 312, '≈ ' + p.est, 'big good')] }] };
     },
     audit: function (q) {

@@ -449,10 +449,10 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
       var pr; do { pr = pick([[2, 4], [3, 6], [4, 8], [2, 6], [3, 4]], R); } while (pr[0] === q.lo && pr[1] === q.hi);
       var lo = pr[0], hi = pr[1], X = 110, W = 420, H = 48, Y1 = 78, Y2 = 168;
       return { title: 'Bigger or smaller part?', steps: [
-        { say: 'Which is bigger: ' + fs(1, hi) + ' or ' + fs(1, lo) + ' of the same date cake?', ink: [title(fs(1, hi) + ' or ' + fs(1, lo) + '?')] },
+        { say: 'Which is bigger: ' + fs(1, hi) + ' or ' + fs(1, lo) + ' of the same date cake?', ink: [title(fs(1, hi) + ' or ' + fs(1, lo) + ': which is bigger?')] },  // (a "?" right after a stacked fraction sits beside its bottom number)
         { say: 'Draw the cake cut into ' + lo + ' equal parts. Shade one part: ' + fs(1, lo) + '.', ink: bStrip(X, Y1, W, H, lo, [0]).concat([T(60, Y1 + 34, fs(1, lo), 'lab')]) },
         { say: 'Draw the same cake cut into ' + hi + ' equal parts. Shade one part: ' + fs(1, hi) + '.', ink: bStrip(X, Y2, W, H, hi, [0]).concat([T(60, Y2 + 34, fs(1, hi), 'lab')]) },
-        { say: 'Not ' + fs(1, hi) + ' because ' + hi + ' is more than ' + lo + '. More parts means smaller parts.', ink: wrong(300, 260, fs(1, hi) + ' > ' + fs(1, lo)) },
+        { say: 'Not ' + fs(1, hi) + ' because ' + hi + ' is more than ' + lo + '. More parts means smaller parts.', ink: [T(300, 262, '✗ ' + fs(1, hi) + ' > ' + fs(1, lo), 'lab red')] },  // (marked wrong, not struck through: one line cannot strike two stacked fractions cleanly)
         { say: 'The ' + fs(1, lo) + ' part is longer. So ' + fs(1, lo) + ' is bigger than ' + fs(1, hi) + '.', ink: [ring(X - 6, Y1 - 6, W / lo + 12, H + 12), final(fs(1, lo) + ' > ' + fs(1, hi))] }] };
     }
   };

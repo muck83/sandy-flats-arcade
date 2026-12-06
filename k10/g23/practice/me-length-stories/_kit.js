@@ -172,7 +172,9 @@
   // a small bar for a choice button (inline SVG): rows of parts [{ f, lab, dash }], the whole's label over row 0 (part-whole)
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function miniBar(m) {
-    var rows = m.rows, H = rows.length === 1 ? 84 : 92, out = '<svg viewBox="0 0 260 ' + H + '" width="230" height="' + Math.round(H * 230 / 260) + '" aria-hidden="true" style="display:block;margin:0 auto;max-width:100%">';
+    // a part that comes out zero or negative (a wrong model: the "whole" smaller than a part) is drawn as a small piece,
+    // so the bar never runs off the picture
+    var rows = m.rows.map(function (r) { var pos = r.reduce(function (t, p) { return t + Math.max(0, p.f); }, 0) || 1; return r.map(function (p) { var c = {}; for (var k in p) c[k] = p[k]; if (!(c.f > 0)) c.f = pos * 0.15; return c; }); }), H = rows.length === 1 ? 84 : 92, out = '<svg viewBox="0 0 260 ' + H + '" width="230" height="' + Math.round(H * 230 / 260) + '" aria-hidden="true" style="display:block;margin:0 auto;max-width:100%">';
     var lab = function (cx, y, s) { var q = s === '?'; return '<text x="' + cx.toFixed(1) + '" y="' + y + '" text-anchor="middle" font-size="' + (q ? 22 : 17) + '" font-weight="900" fill="' + (q ? '#8A5A10' : '#1F2A37') + '" font-family="Nunito Sans,sans-serif">' + esc(s) + '</text>'; };
     var maxT = Math.max.apply(null, rows.map(function (r) { return r.reduce(function (t, p) { return t + p.f; }, 0); })), W = 236;
     if (rows.length === 1) {

@@ -142,7 +142,13 @@
       s += '<line x1="' + x2 + '" y1="' + y + '" x2="' + x2 + '" y2="' + base + '" stroke="' + col + '" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>';
       at += m;
     });
-    (o.points || []).forEach(function (p) { s += '<circle cx="' + X(p.v) + '" cy="' + base + '" r="7" fill="#1D4E80"/><text x="' + X(p.v) + '" y="' + (base - 14) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#1D4E80">' + (p.lab != null ? p.lab : fmt(p.v)) + '</text>'; });
+    // a point's label goes up a row when it would run into the label of the point just left of it (−15 and −14)
+    var prevR = -1e9, prevUp = false;
+    (o.points || []).slice().sort(function (a, b) { return a.v - b.v; }).forEach(function (p) {
+      var t = p.lab != null ? String(p.lab) : fmt(p.v), w = 9.6 * t.length, x = X(p.v), up = x - w / 2 < prevR + 3 && !prevUp;
+      if (!up) prevR = x + w / 2; prevUp = up;
+      s += '<circle cx="' + x + '" cy="' + base + '" r="7" fill="#1D4E80"/><text x="' + x + '" y="' + (base - 14 - (up ? 18 : 0)) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#1D4E80">' + t + '</text>';
+    });
     if (moves.length) {
       s += '<circle cx="' + X(0) + '" cy="' + base + '" r="5" fill="#4A5563"/>';
       s += '<circle cx="' + X(at) + '" cy="' + base + '" r="7" fill="' + (o.hideEnd ? '#fff' : '#1D4E80') + '" stroke="#1D4E80" stroke-width="3"/>';

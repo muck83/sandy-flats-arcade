@@ -191,7 +191,7 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
       steps.push({ say: 'Let’s rename ' + fs([n, d]) + ' in ' + ords(D) + ' with numbers first.', ink: flat([F(170, 70, n, d, ''), [T(230, 92, '=')], F(290, 70, '?', D, '')]) });
       steps.push({ say: d + ' times ' + m + ' is ' + D + ', so every part is split into ' + m + '. Multiply the top by ' + m + ' too.', ink: [T(335, 64, '× ' + m, 'small red', 'start'), T(335, 108, '× ' + m, 'small red', 'start'), { t: 'rect', x: 268, y: 40, width: 44, height: 36, style: 'fill:#FDFDFB;stroke:none' }, T(290, 70, N, 'good')] });
       steps.push({ say: 'Check with a strip: ' + n + ' of ' + d + ' parts, each split into ' + m + '.', ink: strip(X, 170, W, 44, d, n, 1).concat(cuts(X, 170, W, 44, d, m)) });
-      steps.push({ say: 'Count: ' + N + ' of ' + D + ' pieces are shaded. The shaded part did not change, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.', ink: [T(300, 268, fs([n, d]) + ' = ' + fs([N, D]), 'big good'), ring(180, 228, 240, 54)] });
+      steps.push({ say: 'Count: ' + N + ' of ' + D + ' pieces are shaded. The shaded part did not change, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.', ink: [T(300, 272, fs([n, d]) + ' = ' + fs([N, D]), 'big good'), ring(180, 222, 240, 76)] });  // (tall enough for stacked fractions)
       return steps;
     }
     steps.push({ say: fade === 'choose' ? 'We want ' + ords(D) + ' equal to ' + fs([n, d]) + '. Here is ' + fs([n, d]) + '.' : 'Here is ' + fs([n, d]) + ': ' + n + ' of ' + d + ' equal parts shaded.', ink: strip(X, 40, W, 50, d, n, 1).concat(F(560, 46, n, d, '')) });
@@ -207,7 +207,7 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
       { say: 'Sam says ' + fs([n, d]) + ' = ' + fs(A) + ', because he added ' + k + ' to the top and the bottom. Let’s check.', ink: [T(300, 54, fs([n, d]) + ' = ' + fs(A) + ' ?', 'big')] },
       { say: 'Put ' + fs([n, d]) + ' on a number line cut into ' + ords(d) + '.', ink: nline(X, 140, W, d, 1, { labels: false }).concat([dot(X + W * n / d, 140)], F(X + W * n / d, 98, n, d, 'small')) },
       { say: 'Put ' + fs(A) + ' on a line of the same length, cut into ' + ords(A[1]) + '.', ink: nline(X, 240, W, A[1], 1).concat([dot(X + W * A[0] / A[1], 240, true)], F(X + W * A[0] / A[1], 198, A[0], A[1], 'small')) },
-      { say: 'They are different points, so they are not equal. Adding changes the amount; multiplying both by the same number keeps it: ' + fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + '.', ink: [cross(X + W * n / d, 160, X + W * A[0] / A[1], 220), T(300, 324, fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + ' ✓', 'lab good')] }
+      { say: 'They are different points, so they are not equal. Adding changes the amount; multiplying both by the same number keeps it: ' + fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + '.', ink: [cross(X + W * n / d, 154, X + W * A[0] / A[1], 178) /* stops above the second point's fraction */, T(300, 324, fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + ' ✓', 'lab good')] }
     ];
   }
   // comparing: two strategies side by side, then which is easier for this pair

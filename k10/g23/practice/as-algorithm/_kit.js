@@ -210,7 +210,7 @@
     function r(x, y, w, hh, fill, st) { parts.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + hh + '" fill="' + fill + '" stroke="' + st + '" stroke-width="1"/>'); }
     var top = 18, hw = Math.max(1, Math.min(h, 3)) * 17;
     for (i = 0; i < h; i++) r(x + (i % 3) * 17, top + Math.floor(i / 3) * 17, 15, 15, '#E8A33D', '#9A5B00');
-    lab.push([x + hw / 2, 'H']); x += hw + 16;
+    if (h) { lab.push([x + hw / 2, 'H']); x += hw + 16; } // no hundreds: no empty H column with its letter floating over nothing
     var tw = Math.max(1, t) * 7;
     for (i = 0; i < t; i++) r(x + i * 7, top, 5, 49, '#2E9E5B', '#1D6B3E');
     lab.push([x + tw / 2, 'T']); x += tw + 16;

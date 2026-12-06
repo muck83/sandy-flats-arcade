@@ -248,7 +248,7 @@
       steps.push({ say: type === 'join' ? 'Draw a bar with two parts: ' + a + ' and ' + b + '.' : 'Draw a bar for the start. It has two parts: the ' + a + ' left and the ' + b + ' that went away.', ink: [{ t: 'rect', x: L, y: 116, width: wa, height: 60, rx: 4, cls: '' }, T(L + wa / 2, 156, a + (type === 'start' ? ' left' : ''), 'lab'), { t: 'rect', x: L + wa, y: 116, width: wb, height: 60, rx: 4, cls: '' }, T(L + wa + wb / 2, 156, b + (type === 'start' ? ' gone' : ''), 'lab')] });
       steps.push({ say: 'We want the whole bar, so we add the parts.', ink: [{ t: 'path', d: 'M' + L + ' 106 L' + L + ' 96 L' + (L + W) + ' 96 L' + (L + W) + ' 106', cls: 'hop' }, T(300, 88, '? in all', 'small')] });
     }
-    steps.push({ say: a + ' + ' + b + ': ' + jumpSteps(a, b).slice(0, -1).join(', then ').replace(/\s+\(.*?\)/g, '') + '.', ink: [T(300, 240, a + ' + ' + b + ' = ?', 'lab')] });
+    steps.push({ say: a + ' + ' + b + ': ' + jumpSteps(a, b).slice(0, -1).join(', then ').replace(/\s+\(.*?\)/g, '') + '.', ink: [T(300, 252, a + ' + ' + b + ' = ?', 'lab')] });  // (clear of the "?" under the bars at 218)
     steps.push({ say: 'So the answer is ' + ans + '.', ink: [{ t: 'rect', x: 140, y: 278, width: 320, height: 52, rx: 14, cls: 'ring' }, T(300, 320, a + ' + ' + b + ' = ' + ans, 'big good')] });
     return steps;
   }

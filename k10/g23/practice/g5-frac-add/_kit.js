@@ -160,12 +160,20 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
     var X = function (t) { return 60 + t / max * 480; }, steps = [], fa = a.n * D / a.d, fb = b.n * D / b.d, N = op === '-' ? inU(a, D) - inU(b, D) : inU(a, D) + inU(b, D), R = mixedOf(N, D);
     // rows leave room for stacked fractions (the board draws 3/4 as a fraction, about 1.5 lines tall)
     var yA = 70, h = 44, yB = op === '-' ? 120 : yA, yU = (op === '-' ? yB : yA) + h + 12, yL = 292;
+    // yR: the renaming row (higher when adding, to leave room for a critique above the line); labels on the line sit at yL - 18,
+    // clear of its ticks
+    var yR = op === '-' ? 228 : 202, yLab = yL - 18;
     var ans = R.w ? R.w + (R.n ? ' ' + R.n + '/' + D : '') : N + '/' + D;
     // (a) estimate on a number line with benchmarks
     var ink = [T(300, 42, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), ''), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
     for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 36, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
     var est = Math.round(v * 2) / 2, estTxt = halfTxt(est);
-    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(v >= est ? X(est) + 6 : X(est) - 6, yL - 14, 'about ' + estTxt, 'small', v >= est ? 'end' : 'start')]) });
+    // "about 1" goes on the side away from the answer; at an end of the line with no room it goes the other way, one row up
+    // (clear of the "✓ answer" written later on that side)
+    var aw = ('about ' + estTxt).length * 11, aR = v < est, aUp = false;
+    if (aR && X(est) - 6 + aw > 596) { aR = false; aUp = true; } else if (!aR && X(est) + 6 - aw < 4) { aR = true; aUp = true; }
+    var aboutLab = T(aR ? X(est) - 6 : X(est) + 6, aUp ? yLab - 30 : yLab, 'about ' + estTxt, 'small', aR ? 'start' : 'end');
+    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, aboutLab]) });
     // (b) both pieces on one scale
     ink = pieces(a, X(0), yA, h, X, 'hop').concat(pieces(b, op === '-' ? X(va - vb) : X(va), yB, h, X, 'hop back'));
     steps.push({ say: spk(op === '-' ? 'Draw ' + str(a) + ', then the ' + str(b) + ' we take away from its end.' : 'Draw both pieces end to end on one scale: ' + str(a) + ', then ' + str(b) + '.'), ink: ink });
@@ -181,18 +189,18 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
     var ren = (a.w ? a.w + ' ' : '') + fa + '/' + D + '  ' + sym(op) + '  ' + (b.w ? b.w + ' ' : '') + fb + '/' + D, regroup = op === '-' && a.w && fa < fb;
     if (o.fade >= 2) steps.push({ say: spk('Your turn: how many ' + ords(D) + ' is ' + str(a) + '? And ' + str(b) + '? Think, then press Next.'), ink: [] });
     var rn = renames(a, b, D);
-    steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(250, 228, ren, '')] });
+    steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(250, yR, ren, '')] });
     // regroup when a take-away needs it
     if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [{ t: 'rect', x: 150, y: 190, width: 240, height: 58, cls: 'ring', style: 'stroke:none;fill:#FDFDFB' }, T(250, 228, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] }); // rub out the first renaming, write the regrouped one in its place
     // (e) add or subtract
-    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(480, 238, '= ' + ans, 'good')] });
+    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(480, yR, '= ' + ans, 'good')] });
     // (f) check against the estimate
     var cx = X(v), right = v >= est;
-    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yL - 14, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
+    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yLab, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
     // an incorrect example to critique (add-across)
     if (o.wrong && op === '+' && !a.w && !b.w) {
       var wv = (a.n + b.n) / (a.d + b.d);
-      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 40, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
+      steps.push({ say: spk('Sam wrote ' + str(a) + ' + ' + str(b) + ' = ' + (a.n + b.n) + '/' + (a.d + b.d) + '. On the line that is less than ' + str(va > vb ? a : b) + ' alone, so it cannot be right.'), ink: [{ t: 'circle', cx: X(wv), cy: yL, r: 7, cls: 'dotmark' }, T(X(wv), yL - 48, '✗ ' + (a.n + b.n) + '/' + (a.d + b.d), 'small red')] });
     }
     return steps;
   }

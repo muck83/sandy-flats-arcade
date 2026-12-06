@@ -85,7 +85,8 @@
   // a shape with labels on its sides (labels[i] belongs to the side from pts[i] to pts[i + 1])
   // wider margins at the sides only, so labels like "12 cm" beside a side are never cut off
   function widen(svg, m) { return svg.replace(/viewBox="0 0 (\d+) (\d+)" width="(\d+)"/, function (x, w, h, w2) { return 'viewBox="' + (-m) + ' 0 ' + (+w + 2 * m) + ' ' + h + '" width="' + (+w2 + 2 * m) + '"'; }); }
-  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts); return boxed(widen(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: pts, mat: 'b', labels: labels, hl: o.hl, alt: 'A shape with its side lengths' }), 22)); }
+  // (the shape moves to start at 0, 0: a regular polygon's corners need not, and it would hang off the picture)
+  function polyH(pts, labels, o) { o = o || {}; var b = bbox(pts), P = pts.map(function (q) { return [q[0] - b.x, q[1] - b.y]; }), hl = o.hl && o.hl.map(function (l) { return [l[0] - b.x, l[1] - b.y, l[2] - b.x, l[3] - b.y]; }); return boxed(widen(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: P, mat: 'b', labels: labels, hl: hl, alt: 'A shape with its side lengths' }), 22)); }
   // a shape on squared paper (no labels unless given)
   function gridH(p, o) { o = o || {}; var b = bbox(p); return boxed(G().F({ w: b.w, h: b.h, u: fitU(b.w, b.h, o.small), poly: p, cells: cellsOf(p), labels: o.labels, hl: o.hl, alt: 'A shape on squared paper' })); }
   function twoGardens(r1, r2, caps, small) {
@@ -174,8 +175,9 @@
     for (var g = 0; g < 400; g++) {
       var t = lv === 1 ? 'rect' : lv === 4 ? (R() < 0.6 ? 'U' : 'L') : R() < 0.5 ? 'rect' : 'L', p;
       if (t === 'rect') { var rw = ri(3, 8, R), rh = ri(1, lv === 1 ? 4 : 5, R); p = R() < 0.3 && rw <= 5 ? rectPts(rh, rw) : rectPts(rw, rh); }
-      else if (t === 'L') { var c = ri(4, 8, R), d = ri(3, 5, R), a = ri(1, c - 1, R), b = ri(1, d - 1, R); p = Lp(a, b, c, d); if (R() < 0.5) p = mirror(p); }
-      else { var w = ri(5, 8, R), h = ri(3, 5, R), x1 = ri(1, w - 3, R), nw = ri(1, w - x1 - 1, R), nd = ri(1, h - 1, R); p = Up(x1, nw, nd, w, h); }
+      // L and U: every arm, notch and stub at least 2 squares wide, so the side labels have room
+      else if (t === 'L') { var c = ri(4, 8, R), d = ri(4, 5, R), a = ri(2, c - 2, R), b = ri(2, d - 2, R); p = Lp(a, b, c, d); if (R() < 0.5) p = mirror(p); }
+      else { var w = ri(6, 8, R), h = ri(4, 5, R), x1 = ri(2, w - 4, R), nw = ri(2, w - x1 - 2, R), nd = ri(2, h - 2, R); p = Up(x1, nw, nd, w, h); }
       var P = sum(sidesOf(p)), A = areaOf(p), E = edgeCount(p);
       if ([P - 4, P - 1, P, P + 1, P + 4].indexOf(A) >= 0 || E === P || Math.abs(E - P) === 1) continue;
       return { p: p, t: t, P: P, A: A, E: E };
@@ -253,14 +255,15 @@
   }
 
   /* ================= L and U shapes ================= */
+  // every arm, notch and stub at least 2 units long, so the side labels never crowd each other
   function Lshape(R, maxC, maxD) {
-    var c = ri(4, maxC, R), d = ri(3, maxD, R), a = ri(1, c - 1, R), b = ri(1, d - 1, R), p = Lp(a, b, c, d);
+    var c = ri(4, maxC, R), d = ri(4, Math.max(4, maxD), R), a = ri(2, c - 2, R), b = ri(2, d - 2, R), p = Lp(a, b, c, d);
     return { p: R() < 0.5 ? mirror(p) : p, t: 'L', show: LSHOW, dims: [a, b, c, d] };
   }
   // a roomy L shape for the whiteboard: every side at least 2, so the labels never touch
   function Lboard(R) { var c = ri(5, 9, R), d = ri(4, 6, R), a = ri(2, c - 2, R), b = ri(2, d - 2, R), p = Lp(a, b, c, d); return { p: R() < 0.5 ? mirror(p) : p, t: 'L', show: LSHOW, dims: [a, b, c, d] }; }
   function Ushape(R, maxW, maxH) {
-    var w = ri(5, maxW, R), h = ri(3, maxH, R), x1 = ri(1, w - 3, R), nw = ri(1, w - x1 - 1, R), nd = ri(1, h - 1, R);
+    var w = ri(6, Math.max(6, maxW), R), h = ri(4, Math.max(4, maxH), R), x1 = ri(2, w - 4, R), nw = ri(2, w - x1 - 2, R), nd = ri(2, h - 2, R);
     return { p: Up(x1, nw, nd, w, h), t: 'U', show: USHOW, dims: [x1, nw, nd, w, h] };
   }
 
@@ -535,6 +538,7 @@
     var b = bbox(p), s = Math.min(bw / b.w, bh / b.h, 46), ox = bx + (bw - b.w * s) / 2 - b.x * s, oy = by + (bh - b.h * s) / 2 - b.y * s;
     function X(x) { return ox + x * s; } function Y(y) { return oy + y * s; }
     var A = 0; p.forEach(function (a, i) { var c = p[(i + 1) % p.length]; A += a[0] * c[1] - c[0] * a[1]; }); var sg = A > 0 ? 1 : -1;
+    var placed = [], at = {}; // label boxes written so far; where each side's label went (a later label for that side replaces it in place)
     return {
       s: s, X: X, Y: Y,
       outline: function (cls) { return [{ t: 'path', d: 'M' + p.map(function (q) { return Math.round(X(q[0])) + ' ' + Math.round(Y(q[1])); }).join(' L') + ' Z', cls: cls || '' }]; },
@@ -542,7 +546,16 @@
       label: function (i, txt, cls) {
         var a = p[i], c = p[(i + 1) % p.length], dx = c[0] - a[0], dy = c[1] - a[1], ln = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / ln * sg, ny = -dx / ln * sg;
         var mx = (X(a[0]) + X(c[0])) / 2, my = (Y(a[1]) + Y(c[1])) / 2, side = Math.abs(nx) > 0.45, w = String(txt).length * 6;
-        return T(mx + nx * (side ? 12 + w : 14), my + ny * 14 + (side ? 8 : ny > 0 ? 14 : 0), txt, cls || 'small');
+        // a label that would land on one already written (the two walls of a small notch) slides along its side, then out
+        if (at[i]) return T(at[i][0], at[i][1], txt, cls || 'small');
+        var ex = dx / ln, ey = dy / ln, room = Math.max(0, ln * s / 2 - w - 4), bw = String(txt).length * 11 + 4, best = null;
+        [[0, 0], [room, 0], [-room, 0], [0, 16], [room, 16], [-room, 16]].some(function (o) {
+          var x = mx + nx * (side ? 12 + w : 14) + ex * o[0] + nx * o[1], y = my + ny * 14 + (side ? 8 : ny > 0 ? 14 : 0) + ey * o[0] + ny * o[1], b = { l: x - bw / 2, r: x + bw / 2, t: y - 18, b: y + 3 };
+          if (!best) best = [x, y];
+          if (placed.some(function (q) { return b.l < q.r && b.r > q.l && b.t < q.b && b.b > q.t; })) return false;
+          best = [x, y]; placed.push(b); return true;
+        });
+        at[i] = best; return T(best[0], best[1], txt, cls || 'small');
       },
       edge: function (i, cls) { var a = p[i], c = p[(i + 1) % p.length]; return L(X(a[0]), Y(a[1]), X(c[0]), Y(c[1]), cls || 'hop back', 'stroke-width:7'); },
       // the corner square at pts[0]: its two sides on the edge
@@ -552,6 +565,8 @@
       }
     };
   }
+  // a length written over the "?" on the same side: a thick halo in the board's colour rubs the "?" out
+  function over(t) { t.style = (t.style ? t.style + ';' : '') + 'paint-order:stroke;stroke:#FDFDFB;stroke-width:14px;stroke-linejoin:round'; return t; }
   function labelsAll(f, txts, cls) { return txts.map(function (t, i) { return t === '' ? null : f.label(i, t, cls); }).filter(Boolean); }
   // the working column on the right of the board (x 380-590): an equation, a crossed-out claim, the answer
   var CX = 485;
@@ -574,7 +589,7 @@
     },
     grid: function (q, R) {
       var p, P, A, nm = pick(NAMES, R);
-      do { p = R() < 0.5 ? rectPts(ri(3, 6, R), ri(2, 4, R)) : Lp(ri(1, 3, R), ri(1, 2, R), ri(4, 6, R), ri(3, 4, R)); P = sum(sidesOf(p)); A = areaOf(p); } while (A === P || (q.pts && JSON.stringify(p) === JSON.stringify(q.pts)));
+      do { p = R() < 0.5 ? rectPts(ri(3, 6, R), ri(2, 4, R)) : (function () { var c = ri(4, 6, R), d = 4, a = ri(2, c - 2, R); return Lp(a, 2, c, d); })() /* every side at least 2 */; P = sum(sidesOf(p)); A = areaOf(p); } while (A === P || (q.pts && JSON.stringify(p) === JSON.stringify(q.pts)));
       var f = frameL(p), sd = sidesOf(p);
       return { title: 'Sides, not squares', steps: [
         { say: 'Each square is 1 metre on each side. How far is it around the shape?', ink: f.cells().concat(f.outline()) },
@@ -633,7 +648,7 @@
         { say: 'A rectangle has a perimeter of ' + P + ' metres. It is ' + w + ' metres wide. How long is it?', ink: f.outline().concat([f.label(0, '?'), f.label(1, w + ' m'), f.label(2, '?'), f.label(3, w + ' m'), eqT('perimeter ' + P + ' m', 60, 'small')]) },
         { say: 'Take away both ' + w + ' metre sides: ' + P + ' − ' + w + ' − ' + w + ' = ' + left + '.', ink: [f.edge(1, 'ring'), f.edge(3, 'ring'), eqT(P + ' − ' + w + ' − ' + w + ' = ' + left, 120)] },
         { say: nm + ' says ' + left + '. But ' + left + ' is the two long sides together.', ink: claim(nm, left, 180) },
-        { say: 'Share ' + left + ' between the two long sides: half of ' + left + ' is ' + l + '.', ink: [f.label(0, l + ' m', 'small red'), f.label(2, l + ' m', 'small red'), eqT(left + ' ÷ 2 = ' + l, 240)] },
+        { say: 'Share ' + left + ' between the two long sides: half of ' + left + ' is ' + l + '.', ink: [over(f.label(0, l + ' m', 'small red')), over(f.label(2, l + ' m', 'small red')), eqT(left + ' ÷ 2 = ' + l, 240)] },
         { say: 'It is ' + l + ' metres long.', ink: [answer(l + ' m')] }] };
     },
     same: function (q, R) {
@@ -650,7 +665,8 @@
     which: function (q, R) {
       var a, b; do { a = ri(4, 8, R); b = ri(2, 4, R); } while (a * b === 2 * (a + b) || (a === q.a && b === q.b));
       var p = rectPts(a, b), f1 = frame(p, 40, 50, 230, 140), f2 = frame(p, 330, 50, 230, 140), P = 2 * (a + b), jb = pick(JOBS, R), nm = pick(NAMES, R), isP = jb[2] === 'p';
-      var ring = function (f) { return { t: 'rect', x: Math.round(f.X(0) - 12), y: Math.round(f.Y(0) - 12), width: Math.round(a * f.s + 24), height: Math.round(b * f.s + 24) + 34, cls: 'ring' }; };
+      // the ring takes in the shape and its caption (written at y 222, centred at 155 or 445), so it never cuts through the words
+      var ring = function (f) { var cx = f === f1 ? 155 : 445, cw = (f === f1 ? 'around: ' + P + ' m' : 'inside: ' + a * b + ' squares').length * 11, l = Math.min(f.X(0) - 12, cx - cw / 2 - 8), r = Math.max(f.X(0) + a * f.s + 12, cx + cw / 2 + 8), t = f.Y(0) - 12; return { t: 'rect', x: Math.round(l), y: Math.round(t), width: Math.round(r - l), height: Math.round(Math.max(b * f.s + 24, 234 - t)), cls: 'ring' }; };
       return { title: 'Around or inside?', steps: [
         { say: 'Perimeter is the distance around the edge, like a fence.', ink: f1.outline().concat([0, 1, 2, 3].map(function (i) { return f1.edge(i); }), [T(155, 222, 'around: ' + P + ' m', 'small')]) },
         { say: 'Area is the space inside, like a carpet. We count squares.', ink: f2.cells().concat(f2.outline(), [T(445, 222, 'inside: ' + a * b + ' squares', 'small')]) },

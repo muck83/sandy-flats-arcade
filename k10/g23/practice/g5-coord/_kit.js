@@ -382,7 +382,8 @@
     ink.push({ t: 'path', d: d, cls: 'sl-grid' });
     ink.push({ t: 'line', x1: gx, y1: gy + h, x2: gx + w, y2: gy + h, cls: 'axis sl-thin' }, { t: 'line', x1: gx, y1: gy, x2: gx, y2: gy + h, cls: 'axis sl-thin' });
     var nums = [], ex = nx > 10 ? 2 : 1, ey = ny > 10 ? 2 : 1;
-    for (i = 0; i <= nx; i += ex) nums.push(Tx(X(xr[0] + i * sx), gy + h + 18, xr[0] + i * sx, 'sl-xs'));
+    // a 0 at the corner sits down and to the left, clear of the ring drawn round the origin
+    for (i = 0; i <= nx; i += ex) nums.push(i === 0 && xr[0] === 0 ? Tx(X(0) - 7, gy + h + 18, 0, 'sl-xs', 'end') : Tx(X(xr[0] + i * sx), gy + h + 18, xr[0] + i * sx, 'sl-xs'));
     for (i = ey; i <= ny; i += ey) nums.push(Tx(gx - 8, Y(yr[0] + i * sy) + 6, yr[0] + i * sy, 'sl-xs', 'end'));
     return { X: X, Y: Y, ink: ink, nums: nums, sx: sx, sy: sy };
   }
@@ -426,7 +427,7 @@
     return [
       { say: 'Let’s find the distance from ' + pt(a) + ' to ' + pt(b) + '.', ink: g.ink.concat(g.nums, [dot(g, a[0], a[1]), dot(g, b[0], b[1]), Tx(470, 50, pt(a) + ' → ' + pt(b), 'sl-s')]) },
       { say: 'They are on the same ' + (hz ? 'row' : 'column') + ': only ' + (hz ? 'x' : 'y') + ' changes. Count the hops, the spaces between the lines: ' + counts(d, 1) + '.', ink: [line(g, a, b, 'sl-run'), hops(g, a, b, 'sl-m sl-thin'), Tx(470, 110, d + ' hops', 'sl-mid sl-m')] },
-      { say: 'Or subtract the ' + (hz ? 'x' : 'y') + '-coordinates: ' + hi + ' − ' + lo + ' = ' + d + '. The subtraction counts the same hops.', ink: [Tx(470, 175, hi + ' − ' + lo + ' = ' + d, 'big good'), ring(385, 136, 170, 58)] },
+      { say: 'Or subtract the ' + (hz ? 'x' : 'y') + '-coordinates: ' + hi + ' − ' + lo + ' = ' + d + '. The subtraction counts the same hops.', ink: [Tx(470, 175, hi + ' − ' + lo + ' = ' + d, 'big good'), (function (n) { var w = Math.max(170, n * 21 + 24); return ring(470 - w / 2, 136, w, 58); })((hi + ' − ' + lo + ' = ' + d).length)] },
       { say: 'Find the mistake: Lina said ' + hi + '. She counted from 0, not from the first point. Another student said ' + (d + 1) + ': he counted the lines, not the hops.', ink: [Tx(470, 255, '✗ ' + hi + ' (from 0)', 'sl-s red small'), Tx(470, 295, '✗ ' + (d + 1) + ' (lines)', 'sl-s red small')] }];
   }
   // two patterns: the table, the across-arrows, the pairs, the points
@@ -444,7 +445,7 @@
       { say: 'Look across each pair: ' + A.slice(1).map(function (v, i) { return v + ' to ' + B[i + 1]; }).join(', ') + '. Each B term is ' + k + ' times its A term.', ink: across },
       { say: 'Make ordered pairs: A first (along), B second (up).', ink: pairs },
       { say: 'Plot the pairs. They line up in a straight line from the origin.', ink: g.ink.concat(g.nums, pts) },
-      { say: 'Find the mistake: Dana said each B term is ' + (a * k - a) + ' more than its A term. That works for ' + pt([a, a * k]) + ' only: ' + 2 * a + ' + ' + (a * k - a) + ' = ' + (a * k + a) + ', not ' + 2 * a * k + '. Compare across with times.', ink: [Tx(140, 250, '✗ B = A + ' + (a * k - a), 'sl-s red small'), Tx(140, 290, '✓ B = ' + k + ' × A', 'sl-s good')] }];
+      { say: 'Find the mistake: Dana said each B term is ' + (a * k - a) + ' more than its A term. That works for ' + pt([a, a * k]) + ' only: ' + 2 * a + ' + ' + (a * k - a) + ' = ' + (a * k + a) + ', not ' + 2 * a * k + '. Compare across with times.', ink: [Tx(140, 250, '✗ Dana: B = A + ' + (a * k - a), 'sl-s red small'), Tx(140, 290, '✓ Right: B = ' + k + ' × A', 'sl-s good')] }];
   }
   function boardAudit(B) {
     var bad = '';

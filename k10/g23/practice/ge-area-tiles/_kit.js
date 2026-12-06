@@ -77,7 +77,9 @@
     (o.tiles || []).forEach(function (t) { var k = COL[t[4] || 'a']; s += '<rect x="' + X(t[0]) + '" y="' + Y(t[1]) + '" width="' + f1(t[2] * u) + '" height="' + f1(t[3] * u) + '" fill="' + k[0] + '" fill-opacity="0.85" stroke="' + (t[5] === 'x' ? '#B3261E' : k[1]) + '" stroke-width="' + (t[5] === 'x' ? 3 : 2) + '"/>'; });
     (o.inner || []).forEach(function (l) { s += '<line x1="' + X(l[0]) + '" y1="' + Y(l[1]) + '" x2="' + X(l[2]) + '" y2="' + Y(l[3]) + '" stroke="#8A6A2A" stroke-width="1.2" stroke-dasharray="3 3"/>'; });
     if (o.poly) s += '<polygon points="' + pts(o.poly) + '" fill="none" stroke="#254761" stroke-width="3" stroke-linejoin="round"/>';
-    (o.rows || []).forEach(function (n, y) { if (n) s += '<text x="' + f1(pad + W * u + 8) + '" y="' + f1(Y(y + 0.5) + 6) + '" font-size="17" font-weight="800" fill="#1D4E80">' + n + '</text>'; });
+    // each row's count just after that row's last square (a short row's count is not left out at the far right)
+    var ends = {}, y0c = Math.min.apply(null, (o.cells || []).map(function (c) { return c[1]; }).concat([1e9])); (o.cells || []).forEach(function (c) { var k = c[1] - y0c; ends[k] = Math.max(ends[k] || 0, c[0] + 1); });
+    (o.rows || []).forEach(function (n, y) { if (n) s += '<text x="' + f1(pad + (ends[y] != null ? ends[y] : W) * u + 8) + '" y="' + f1(Y(y + 0.5) + 6) + '" font-size="17" font-weight="800" fill="#1D4E80">' + n + '</text>'; });
     return s + '</svg>';
   }
   function boxS(svg) { return '<div style="display:inline-block;background:#FFF9EC;border:2px solid #E2DED3;border-radius:16px;padding:8px">' + svg + '</div>'; }
@@ -691,7 +693,7 @@
     steps.push({ say: 'Sam says the area of this rug is ' + wv + ' squares. Is Sam right?', ink: [title('Sam: ' + sq(wv))].concat(cellsInk(cellsOf(p), x0, y0, u)) });
     steps.push({ say: 'Count every square, row by row: ' + h + ' rows of ' + w + '.', ink: cellsInk(cellsOf(p), x0, y0, u, function (c) { return c[1] % 2 ? 'b' : 'a'; }).concat(rowCounts(p).map(function (n, i) { return T(x0 + w * u + 26, y0 + i * u + u / 2 + 8, n, 'small'); })) });
     steps.push({ say: 'The rows make ' + A + ' squares.', ink: [T(300, y0 + h * u + 40, rowCounts(p).join(' + ') + ' = ' + A, 'lab')] });
-    steps.push({ say: why, ink: wrong(300, y0 + h * u + 84, 'Sam: ' + wv) });
+    steps.push({ say: why, ink: wrong(Math.min(90, x0 - 70), y0 + h * u / 2 + 10, 'Sam: ' + wv) });  // beside the rug, clear of the answer row below
     steps.push({ say: 'Sam is not right. The area is ' + A + ' squares.', ink: [fin('Area = ' + sq(A), 330)] });
     return tidy({ title: 'Check the answer', steps: steps });
   }

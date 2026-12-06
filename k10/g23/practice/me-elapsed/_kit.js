@@ -103,10 +103,15 @@
     var minor = o.minor || (hi - lo <= 120 ? 5 : 15), out = '<svg class="el-tl" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="A time line">';
     var tx = function (x, y, s, st) { return '<text x="' + x.toFixed(1) + '" y="' + y + '" style="font:900 17px \'Nunito Sans\',system-ui,sans-serif;text-anchor:middle;' + (st || 'fill:#56606E') + '">' + s + '</text>'; };
     out += '<line x1="' + (pad - 12) + '" y1="' + y0 + '" x2="' + (W - pad + 12) + '" y2="' + y0 + '" style="stroke:#1F2A37;stroke-width:3;stroke-linecap:round"/>';
-    for (var t = lo; t <= hi; t += minor) { var big = t % 60 === 0, x = X(t); out += '<line x1="' + x.toFixed(1) + '" y1="' + (y0 - (big ? 10 : 5)) + '" x2="' + x.toFixed(1) + '" y2="' + (y0 + (big ? 10 : 5)) + '" style="stroke:' + (big ? '#1F2A37;stroke-width:3' : '#7A8490;stroke-width:1.5') + '"/>'; if (big) out += tx(x, y0 + 28, TT(t)); }
-    var flag = function (t, txt, col, right) { var x = X(t), w = txt.length * 9; var anchorEnd = !right && x - 6 - w >= 0, xx = anchorEnd ? x - 6 : Math.min(x + 6, W - w - 2); return '<line x1="' + x.toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + x.toFixed(1) + '" y2="' + (y0 + 34) + '" style="stroke:' + col + ';stroke-width:2.5;stroke-dasharray:3 3"/><text x="' + xx.toFixed(1) + '" y="' + (y0 + 46) + '" style="font:900 16px \'Nunito Sans\',system-ui,sans-serif;fill:' + col + ';text-anchor:' + (anchorEnd ? 'end' : 'start') + '">' + txt + '</text>'; };
-    if (o.s != null) out += flag(o.s, 'Start ' + (o.startQ ? '?' : TT(o.s)), '#254761', false);
-    if (o.e != null) out += flag(o.e, 'End ' + (o.endQ ? '?' : TT(o.e)), '#2E7D4F', true);
+    // the o'clock numbers are written last, with a white halo, so a start or end marker passing behind them leaves them readable
+    var hours = '', halo = 'paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;';
+    for (var t = lo; t <= hi; t += minor) { var big = t % 60 === 0, x = X(t); out += '<line x1="' + x.toFixed(1) + '" y1="' + (y0 - (big ? 10 : 5)) + '" x2="' + x.toFixed(1) + '" y2="' + (y0 + (big ? 10 : 5)) + '" style="stroke:' + (big ? '#1F2A37;stroke-width:3' : '#7A8490;stroke-width:1.5') + '"/>'; if (big) hours += tx(x, y0 + 28, TT(t), halo + 'fill:#56606E'); }
+    var span = function (t, txt, right) { var x = X(t), w = txt.length * 9, anchorEnd = !right && x - 6 - w >= 0, xx = anchorEnd ? x - 6 : Math.min(x + 6, W - w - 2); return { x: x, xx: xx, end: anchorEnd, l: anchorEnd ? xx - w : xx, r: anchorEnd ? xx : xx + w }; };
+    var flag = function (t, txt, col, right, dy) { var p = span(t, txt, right); dy = dy || 0; return '<line x1="' + p.x.toFixed(1) + '" y1="' + (y0 - 4) + '" x2="' + p.x.toFixed(1) + '" y2="' + (y0 + 34 + dy) + '" style="stroke:' + col + ';stroke-width:2.5;stroke-dasharray:3 3"/><text x="' + p.xx.toFixed(1) + '" y="' + (y0 + 46 + dy) + '" style="font:900 16px \'Nunito Sans\',system-ui,sans-serif;fill:' + col + ';text-anchor:' + (p.end ? 'end' : 'start') + '">' + txt + '</text>'; };
+    var sTxt = 'Start ' + (o.startQ ? '?' : TT(o.s)), eTxt = 'End ' + (o.endQ ? '?' : TT(o.e));
+    if (o.s != null) out += flag(o.s, sTxt, '#254761', false);
+    // when the start and the end are close at one edge, the end's label goes a row lower (the picture grows to fit)
+    if (o.e != null) { var a1 = o.s != null && span(o.s, sTxt, false), a2 = span(o.e, eTxt, true), low = a1 && a2.l < a1.r + 6 && a2.r > a1.l - 6; out += flag(o.e, eTxt, '#2E7D4F', true, low ? 18 : 0); if (low) out = out.replace('viewBox="0 0 ' + W + ' ' + H + '"', 'viewBox="0 0 ' + W + ' ' + (H + 18) + '"'); }
     var lastR = -1e9, lastY = 0, lastL = 1e9;
     hops.forEach(function (h) {
       var x1 = X(h[0]), x2 = X(h[1]), mid = (x1 + x2) / 2, g = Math.min(46, 12 + Math.abs(x2 - x1) * 0.3), big = Math.abs(h[1] - h[0]) >= 60;
@@ -115,9 +120,9 @@
       if (ly < 14) ly = 14;
       lastL = l0; lastR = r0; lastY = ly;
       out += '<path d="M' + x1.toFixed(1) + ' ' + y0 + ' Q' + mid.toFixed(1) + ' ' + (y0 - 2 * g).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0 + '" style="fill:none;stroke-width:3.5;stroke-linecap:round;stroke:' + (big ? '#B3261E' : '#D5A24D') + '"/>';
-      out += tx(mid, ly, o.labels === false ? '?' : hopLab(h), 'fill:#6B4608');
+      out += tx(mid, ly, o.labels === false ? '?' : hopLab(h), halo + 'fill:#6B4608');  // (halo: a neighbouring hop's arc may pass behind it)
     });
-    return out + '</svg>';
+    return out + hours + '</svg>';
   }
   // the jumps written out: 9:55 → +5 min → 10:00 → +45 min → 10:45 (used for schedules)
   function stripT(s, e) { return hopsFwd(s, e).map(function (h, i) { return (i ? '' : TT(h[0])) + ' → ' + hopLab(h) + ' → ' + TT(h[1]); }).join(''); }
@@ -504,11 +509,24 @@
     var labs = [];
     var hop = function (a, b, red) {
       var x1 = X(a), x2 = X(b), h = Math.min(56, Math.max(18, Math.abs(x2 - x1) * 0.35)), txt = hopLab([a, b]), w = txt.length * 11 + 8, cx = (x1 + x2) / 2, ly = Math.round(Y - h - 10);
-      while (labs.some(function (l) { return Math.abs(l.x - cx) < (l.w + w) / 2 && Math.abs(l.y - ly) < 26; })) ly -= 28;
-      labs.push({ x: cx, y: ly, w: w });
-      return [{ t: 'path', d: 'M' + x1 + ' ' + Y + ' Q' + Math.round(cx) + ' ' + Math.round(Y - 2 * h) + ' ' + x2 + ' ' + Y, cls: 'hop' + (red ? ' back' : '') }, T(cx, ly, txt, 'small' + (red ? ' red' : ''))];
+      var hitAt = function (x, y) { return labs.filter(function (l) { return Math.abs(l.x - x) < (l.w + w) / 2 && Math.abs(l.y - y) < 26; })[0]; };
+      var ly0 = ly, hb, lx = cx;
+      while (hitAt(lx, ly) && ly - 28 >= 72) ly -= 28;
+      // no room higher up (the title is there): stay on the first row, just to the side of the label in the way
+      if (hitAt(lx, ly)) { ly = ly0; for (var tries = 0; tries < 3 && (hb = hitAt(lx, ly)); tries++) lx = hb.x + (lx >= hb.x ? 1 : -1) * ((hb.w + w) / 2 + 4); }
+      labs.push({ x: lx, y: ly, w: w });
+      // the label gets a board-coloured halo: a neighbouring hop's arc may pass behind it
+      var lab = T(lx, ly, txt, 'small' + (red ? ' red' : '')); lab.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:6px;stroke-linejoin:round';
+      return [{ t: 'path', d: 'M' + x1 + ' ' + Y + ' Q' + Math.round(cx) + ' ' + Math.round(Y - 2 * h) + ' ' + x2 + ' ' + Y, cls: 'hop' + (red ? ' back' : '') }, lab];
     };
-    return { base: base, dot: dot, hop: hop, X: X, Y: Y };
+    // a note written above the line: later hop labels keep clear of it
+    // (and keeps clear of the hop labels already written: it tries a row up or down)
+    var note = function (x, y, txt, cls) {
+      var w = String(txt).length * 11 + 8, free = function (yy) { return !labs.some(function (l) { return Math.abs(l.x - x) < (l.w + w) / 2 && Math.abs(l.y - yy) < 26; }); };
+      var at = [y, y - 26, y + 26, y - 52].filter(free)[0]; if (at == null) at = y;
+      labs.push({ x: x, y: at, w: w }); return T(x, at, txt, cls);
+    };
+    return { base: base, dot: dot, hop: hop, note: note, X: X, Y: Y };
   }
   function otherSE(q, gen, R) { for (var g = 0; g < 40; g++) { var se = gen(R); if (se[0] !== q.s && se[1] !== q.e) return se; } return gen(R); }
   // find how long from s to e with jumps; wrong (optional): a mistake to critique at the end
@@ -518,7 +536,7 @@
     hs.forEach(function (h, i) { steps.push({ say: (i === 0 ? 'Jump to the next o\'clock: ' : h[1] - h[0] >= 60 && h[1] !== e ? 'Then whole hours: ' : 'Then the minutes: ') + hopLab(h).replace('+', 'plus ').replace('min', 'minutes') + ' to ' + TT(h[1]) + '.', ink: L.hop(h[0], h[1]).concat(h[1] === e ? [L.dot(e, true)] : []) }); });
     var tot = hs.map(function (h) { return short(h[1] - h[0]); }).join(' + ');
     steps.push({ say: 'Add the jumps: ' + tot + ' makes ' + dur(e - s) + '.', ink: [final(dur(e - s), 312)] });
-    if (mistake && steps.length < 6) { var b = base10(s, e); steps.push({ say: mistake + ' took away ' + TT(e) + ' minus ' + TT(s) + ' like ordinary numbers and got ' + hm(b.h, b.m) + '. That is wrong: an hour has 60 minutes, not 100.', ink: [T(300, 98, mistake + ': ' + hm(b.h, b.m) + ' ✗', 'small red')] }); }
+    if (mistake && steps.length < 6) { var b = base10(s, e); steps.push({ say: mistake + ' took away ' + TT(e) + ' minus ' + TT(s) + ' like ordinary numbers and got ' + hm(b.h, b.m) + '. That is wrong: an hour has 60 minutes, not 100.', ink: [L.note(300, 98, mistake + ': ' + hm(b.h, b.m) + ' ✗', 'small red')] }); }
     return { title: ttl, steps: steps };
   }
   function clockInk(h, m, cx, cy, r) {
@@ -558,7 +576,7 @@
       var se = otherSE(q, jumpsSE, R), s = se[0], e = se[1], L = boardLine(s, Math.max(e, Math.ceil(e / 60) * 60)), hs = hopsFwd(s, e), nm = pick(NAMES, R), H = Math.floor((e - s) / 60);
       return { title: 'Land on the end time', steps: [
         { say: 'Start ' + TT(s) + ', end ' + TT(e) + '. Mark both on a time line.', ink: [T(300, 44, 'Start ' + TT(s) + ', end ' + TT(e), 'lab')].concat(L.base, [L.dot(s), L.dot(e, true), T(L.X(e), L.Y + 64, 'end', 'tick')]) },
-        { say: nm + ' jumps ' + short(60 * (H + 1)) + ' from the start. That lands on ' + TT(s + 60 * (H + 1)) + ', past the end. Undo it.', ink: [L.hop(s, s + 60 * (H + 1), true)[0], T(300, 96, nm + ': +' + short(60 * (H + 1)) + ', past the end ✗', 'small red')] },
+        { say: nm + ' jumps ' + short(60 * (H + 1)) + ' from the start. That lands on ' + TT(s + 60 * (H + 1)) + ', past the end. Undo it.', ink: [L.hop(s, s + 60 * (H + 1), true)[0], L.note(300, 78, nm + ': +' + short(60 * (H + 1)) + ', past the end ✗', 'small red')] },
         { say: 'Jump to the next o\'clock first: ' + hopLab(hs[0]).replace('+', 'plus ').replace('min', 'minutes') + '.', ink: L.hop(hs[0][0], hs[0][1]) },
         { say: 'Then ' + hs.slice(1).map(function (h) { return hopLab(h).replace('+', 'plus ').replace('min', 'minutes'); }).join(', then ') + '. We land exactly on ' + TT(e) + '.', ink: hs.slice(1).reduce(function (a, h) { return a.concat(L.hop(h[0], h[1])); }, []) },
         { say: 'The jumps are ' + planT(hs.map(function (h) { return h[1] - h[0]; })) + '.', ink: [final(planT(hs.map(function (h) { return h[1] - h[0]; })), 316)] }] };
@@ -577,7 +595,7 @@
       var add = (60 - s % 60) + 5 * ri(1, 3, R), e = s + add, L = boardLine(s, e), hs = hopsFwd(s, e), a = parts(s), nm2 = pick(NAMES, R);
       return { title: 'When the minutes reach 60', steps: [
         { say: 'What time is ' + add + ' minutes after ' + TT(s) + '?', ink: [T(300, 44, TT(s) + ' + ' + add + ' min', 'lab')].concat(L.base, [L.dot(s)]) },
-        { say: nm2 + ' wrote ' + a.h + ':' + (a.m + add) + '. A clock never shows that: there are only 60 minutes in an hour.', ink: [T(300, 98, nm2 + ': ' + a.h + ':' + (a.m + add) + ' ✗', 'small red')] },
+        { say: nm2 + ' wrote ' + a.h + ':' + (a.m + add) + '. A clock never shows that: there are only 60 minutes in an hour.', ink: [L.note(300, 98, nm2 + ': ' + a.h + ':' + (a.m + add) + ' ✗', 'small red')] },
         { say: 'Jump ' + (60 - a.m) + ' minutes to the o\'clock. The hour goes up by one: ' + TT(hs[0][1]) + '.', ink: L.hop(hs[0][0], hs[0][1]) },
         { say: 'Then ' + (e - hs[0][1]) + ' more minutes: ' + TT(e) + '.', ink: L.hop(hs[1][0], hs[1][1]).concat([L.dot(e, true)]) },
         { say: 'So it is ' + TT(e) + '.', ink: [final(TT(e), 310)] }] };
@@ -589,7 +607,7 @@
         { say: 'It starts at ' + TT(s) + ' and lasts ' + d + ' minutes. When does it end?', ink: [T(300, 44, 'Start ' + TT(s) + ', lasts ' + d + ' min', 'lab')].concat(L.base, [L.dot(s)]) },
         { say: 'Split ' + d + ' into ' + (hs[0][1] - s) + ' and ' + (e - hs[0][1]) + '. First jump ' + (hs[0][1] - s) + ' minutes to the o\'clock: ' + TT(hs[0][1]) + '.', ink: L.hop(hs[0][0], hs[0][1]) },
         { say: 'Then ' + (e - hs[0][1]) + ' more minutes: ' + TT(e) + '.', ink: L.hop(hs[1][0], hs[1][1]).concat([L.dot(e, true)]) },
-        { say: 'Watch out: ' + TT(e - 60) + ' forgets that the hour went up.', ink: [T(300, 98, 'Not ' + TT(e - 60) + ' ✗', 'small red')] },
+        { say: 'Watch out: ' + TT(e - 60) + ' forgets that the hour went up.', ink: [L.note(300, 98, 'Not ' + TT(e - 60) + ' ✗', 'small red')] },
         { say: 'It ends at ' + TT(e) + '.', ink: [final('Ends at ' + TT(e), 310)] }] };
     },
     start: function (q, R) {
@@ -599,7 +617,7 @@
         { say: 'It ended at ' + TT(e) + ' and lasted ' + d + ' minutes. When did it start?', ink: [T(300, 44, 'End ' + TT(e) + ', lasted ' + d + ' min', 'lab')].concat(L.base, [L.dot(e, true)]) },
         { say: 'Jump back to the o\'clock: ' + (e - hs[0][1]) + ' minutes back is ' + TT(hs[0][1]) + '.', ink: L.hop(hs[0][0], hs[0][1], true) },
         { say: 'We still need ' + (hs[1][0] - hs[1][1]) + ' more minutes back: ' + TT(s) + '.', ink: L.hop(hs[1][0], hs[1][1], true).concat([L.dot(s)]) },
-        { say: 'Check by jumping forwards: ' + TT(s) + ' plus ' + d + ' minutes is ' + TT(e) + '.', ink: [T(300, 98, TT(s) + ' + ' + d + ' min = ' + TT(e), 'small')] },
+        { say: 'Check by jumping forwards: ' + TT(s) + ' plus ' + d + ' minutes is ' + TT(e) + '.', ink: [L.note(300, 98, TT(s) + ' + ' + d + ' min = ' + TT(e), 'small')] },
         { say: 'It started at ' + TT(s) + '.', ink: [final('Started at ' + TT(s), 310)] }] };
     },
     schedule: function (q, R) {

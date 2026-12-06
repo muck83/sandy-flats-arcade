@@ -87,7 +87,7 @@
     function r() { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
     for (i = 0; i < 28; i++) cells.push(i);
     for (i = cells.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
-    cells.slice(0, n).forEach(function (c) { var x = (c % 7) * 14 + 1 + r() * 5, y = Math.floor(c / 7) * 24 + 2 + r() * 6; out += '<span style="position:absolute;left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;font-size:' + (small ? 24 : 30) + 'px;line-height:1;transform:rotate(' + Math.round(r() * 50 - 25) + 'deg)">' + icon + '</span>'; });
+    cells.slice(0, n).forEach(function (c) { var x = (c % 7) * 14 + 1 + r() * 3, y = Math.floor(c / 7) * 24 + 2 + r() * 6; out += '<span style="position:absolute;left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;font-size:' + (small ? 24 : 30) + 'px;line-height:1;transform:rotate(' + Math.round(r() * 30 - 15) + 'deg)">' + icon + '</span>'; });
     return div(FRAME + 'position:relative;width:' + (small ? 300 : 360) + 'px;max-width:100%;height:' + (small ? 170 : 210) + 'px', out);
   }
   // the numbers 1 to upto in rows of ten, even ones shaded blue
@@ -338,9 +338,11 @@
     var e; do { e = findMake(q.lv, R); } while (e.right === q.right);
     var nums = shuffle(e.nums.slice(0, 3), R), xs = nums.length === 3 ? [120, 300, 480] : [190, 410], ink = [], rings = [], labs = [], fin = [];
     nums.forEach(function (x, i) {
-      var s = String(x), cx = xs[i] + (s.length - 1) * 9.5;
-      ink.push(T(xs[i], 150, s, 'big'));
-      rings.push(ring(cx - 17, 108, 34, 56, 'ring'));
+      // the ones digit is written a little apart from the rest, so the ring round it stays clear of the tens
+      var s = String(x), cx = s.length > 1 ? xs[i] + 16 : xs[i];
+      if (s.length > 1) { var tt = T(xs[i] - 2, 150, s.slice(0, -1), 'big'); tt['text-anchor'] = 'end'; ink.push(tt, T(cx, 150, s.slice(-1), 'big')); }
+      else ink.push(T(xs[i], 150, s, 'big'));
+      rings.push(ring(cx - 15, 108, 30, 56, 'ring'));
       labs.push(T(xs[i], 214, oe(x), 'lab ' + (isOdd(x) === (e.want === 'odd') ? 'good' : 'red')));
       if (x === e.right) fin.push(ring(xs[i] - 24 - s.length * 10, 96, 48 + s.length * 20, 136));
     });

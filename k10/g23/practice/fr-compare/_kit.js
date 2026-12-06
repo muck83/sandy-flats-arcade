@@ -218,13 +218,14 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
   // the two-strips board: same whole, what is the same, how far the shading reaches, a mistake to critique, the answer
   function stripBoard(a, b, ttl, names) {
     var X = 170, W = 360, k = kindOf(a, b), r = rel(a, b), big = val(a) > val(b) ? a : b, small = big === a ? b : a;
-    var lab = function (i, f) { return names ? [T(80, i ? 166 : 86, names[i], 'small'), T(80, i ? 192 : 112, fs(f), 'lab')] : [T(90, i ? 182 : 102, fs(f), 'lab')]; };
+    // with names: the name level with the top of its strip, the stacked fraction under it
+    var lab = function (i, f) { return names ? [T(80, i ? 156 : 76, names[i], 'small'), T(80, i ? 202 : 122, fs(f), 'lab')] : [T(90, i ? 182 : 102, fs(f), 'lab')]; };
     return { title: ttl, steps: [
       { say: 'Compare ' + fs(a) + ' and ' + fs(b) + '. Draw both on the same whole: two strips the same length.', ink: strip(X, 70, W, 46, a[1], a[0]).concat(strip(X, 150, W, 46, b[1], b[0]), lab(0, a), lab(1, b)) },
       { say: k === 'den' ? 'Both are ' + ords(a[1]) + ', so every part is the same size. Count them: ' + a[0] + ' and ' + b[0] + '.' : 'Both have ' + a[0] + ' shaded. But ' + ords(Math.min(a[1], b[1])) + ' are bigger parts than ' + ords(Math.max(a[1], b[1])) + '.', ink: [T(350, 236, k === 'den' ? 'same-size parts' : 'same number of parts, different sizes', 'small')] },
       { say: 'The shading that reaches farther is greater.', ink: [dash(X + W * val(a), 58, 208, val(a) < val(b)), dash(X + W * val(b), 58, 208, val(b) < val(a))] },
       { say: k === 'den' ? 'Do not say ' + fs(small) + ' > ' + fs(big) + '. "Bigger number, smaller part" is about the bottom number only.' : 'Do not say ' + fs(small) + ' > ' + fs(big) + ' because ' + small[1] + ' is more than ' + big[1] + '. More parts means smaller parts.', ink: [T(150, 286, '✗ ' + fs(small) + ' > ' + fs(big), 'lab red')] },
-      { say: 'So ' + fs(a) + ' ' + r + ' ' + fs(b) + '.', ink: [T(430, 300, fs(a) + ' ' + r + ' ' + fs(b), 'big good'), ring(320, 258, 220, 58)] }] };
+      { say: 'So ' + fs(a) + ' ' + r + ' ' + fs(b) + '.', ink: [T(430, 302, fs(a) + ' ' + r + ' ' + fs(b), 'big good'), ring(320, 246, 220, 86)] }] };  // (tall enough for stacked fractions)
   }
   function lineBoard(a, b) {
     var X = 150, W = 400, r = rel(a, b);
@@ -462,7 +463,7 @@ if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods ||
           { say: 'Is ' + n + '/' + n + ' less than 1, more than 1, or equal to 1? Draw a whole strip.', ink: strip(170, 60, 360, 46, 1, 1).concat([T(100, 92, '1', 'lab')]) },
           { say: 'Draw the same strip cut into ' + n + ' equal parts. Shade all ' + n + '.', ink: strip(170, 140, 360, 46, n, n).concat([T(100, 172, n + '/' + n, 'lab')]) },
           { say: 'The shading is just as long. All the parts make the whole.', ink: [dash(530, 48, 198)] },
-          { say: 'So ' + n + '/' + n + ' = 1. Not less: nothing is missing.', ink: [T(300, 280, n + '/' + n + ' = 1', 'big good'), ring(200, 238, 200, 58)] }] };
+          { say: 'So ' + n + '/' + n + ' = 1. Not less: nothing is missing.', ink: [T(300, 284, n + '/' + n + ' = 1', 'big good'), ring(200, 226, 200, 86)] }] };  // (tall enough for the stacked fraction)
       }
       var f; do { f = pick([[1, 2], [1, 4], [3, 4]], R); } while (q.f && fs(f) === fs(q.f));
       var sm = [], bg = [], k;

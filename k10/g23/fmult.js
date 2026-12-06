@@ -119,8 +119,9 @@
   function cmpWord(c) { return c < 0 ? 'less than' : c > 0 ? 'more than' : 'equal to'; }
 
   /* ================= drawing ================= */
-  function svgFrac(x, y, n, d, s, col) {
-    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')" font-size="' + s + '" font-weight="900" text-anchor="middle" fill="' + (col || INK) + '" pointer-events="none">' +
+  // halo: a colour drawn round the numbers (the part's own colour), so a line passing behind them leaves them readable
+  function svgFrac(x, y, n, d, s, col, halo) {
+    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')" font-size="' + s + '" font-weight="900" text-anchor="middle" fill="' + (col || INK) + '" pointer-events="none"' + (halo ? ' paint-order="stroke" stroke="' + halo + '" stroke-width="4" stroke-linejoin="round"' : '') + '>' +
       '<text y="' + f1(-s * 0.22) + '">' + n + '</text><line x1="' + f1(-s * 0.55) + '" x2="' + f1(s * 0.55) + '" stroke="' + (col || INK) + '" stroke-width="2"/><text y="' + f1(s * 0.92) + '">' + d + '</text></g>';
   }
   function svgOpen(W, H, o, alt) { return '<svg class="fm-svg" viewBox="0 0 ' + f1(W) + ' ' + f1(H) + '" width="100%" style="max-width:' + f1(W) + 'px"' + (o.live ? ' role="img" aria-label="' + alt + '"' : ' aria-hidden="true"') + '>'; }
@@ -148,7 +149,7 @@
     if (st.folded && st.shadeR && o.labels !== false) {
       var rx = x0 + S + 7, ry2 = y0 + st.shadeR * rh;
       out += '<path d="M' + rx + ' ' + y0 + ' h6 V' + f1(ry2) + ' h-6" fill="none" stroke="' + NAVB + '" stroke-width="2.5"/>';
-      out += svgFrac(rx + 28, (y0 + ry2) / 2 - 4, st.shadeR, st.rows, 16, NAVB);
+      out += svgFrac(rx + 28, Math.max((y0 + ry2) / 2 - 4, 18), st.shadeR, st.rows, 16, NAVB);  // (not above the picture for one thin row)
     }
     // tap strips: a column tab shades up to that column, a row tab up to that row
     if (tabs) {
@@ -195,7 +196,7 @@
     if (st.parts > 1 && o.sizes !== false) for (i = 0; i < st.parts; i++) {
       var cx = x2(0) + (i + 0.5) * pw;
       if (st.n % st.parts === 0) { if (pw >= 22) out += '<text x="' + f1(cx) + '" y="' + (yB + h / 2 + 7) + '" text-anchor="middle" font-size="' + (pw >= 34 ? 19 : 15) + '" font-weight="900" fill="' + INK + '" paint-order="stroke" stroke="' + (i < st.shaded ? COLB : '#fff') + '" stroke-width="5" stroke-linejoin="round" pointer-events="none">' + st.n / st.parts + '</text>'; } // the halo, in the part's own colour, hides the unit line behind the number
-      else if (pw >= 30) out += svgFrac(cx, yB + h / 2 - 2, st.n, st.parts, pw >= 40 ? 15 : 12);
+      else if (pw >= 30) out += svgFrac(cx, yB + h / 2 - 2, st.n, st.parts, pw >= 40 ? 15 : 12, null, i < st.shaded ? COLB : '#fff');
     }
     out += axis(x2, yL2, st.n, 1, L);
     return out + '</svg>';

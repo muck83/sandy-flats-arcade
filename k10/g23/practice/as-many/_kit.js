@@ -512,7 +512,7 @@
     steps.push({ say: 'We know that ' + plus(a) + ' = ' + s + '.', ink: row(a, 96, '= ' + s) });
     steps.push({ say: changed ? 'Is ' + plus(b) + ' the same total?' : 'What is ' + plus(b) + '?', ink: row(b, 236, '= ?') });
     ink = [];
-    a.forEach(function (x, i) { var j = b.indexOf(x); if (j >= 0) ink.push(L(X(i), 112, X(j), 196, 'hop')); else ink.push(T(X(i), 160, 'not in B', 'small red')); });
+    a.forEach(function (x, i) { var j = b.indexOf(x); if (j >= 0) ink.push(L(X(i), 112, X(j), 196, 'hop')); else { var nb = T(X(i), 160, 'not in B', 'small red'); nb.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:6px;stroke-linejoin:round'; ink.push(nb); } }); // (halo: a matching line may cross behind it)
     steps.push({ say: changed ? 'Match each number. One number does not match!' : 'Match each number. They are the same numbers, just in a different order.', ink: ink });
     if (changed) steps.push({ say: 'Different numbers make a different total: ' + plus(b) + ' = ' + sum(b) + ', not ' + s + '.', ink: [finRing(), fin('different numbers', 322)] });
     else steps.push({ say: 'Same numbers, same total. So ' + plus(b) + ' = ' + s + ' too.', ink: [finRing(), fin('same total: ' + s, 322)] });

@@ -253,8 +253,15 @@
     var riseT = lab === 'q' || lab === 'run' ? 'rise ?' : lab === 'none' ? '' : 'rise ' + (rise > 0 ? '+' : '') + fmt(rise);
     // run below the run line (above it for a falling line), rise right of the rise line; each flips side when it would leave the picture
     var below = up ? Y(y0) + 18 <= G.H - 2 : Y(y0) - 22 < 0;
-    if (runT) s += T((X(x0) + X(x1)) / 2, Y(y0) + (below ? 18 : -8), runT, { c: uc, s: 14, paint: true });
-    var riseR = X(x1) + 6 + 8.4 * riseT.length <= G.W - 2;
+    // a run lying on (or just above) the x-axis: its label goes below the axis numbers, or above the run when there is no room
+    var B0 = G.B, axv = B0.yl <= 0 && B0.yh >= 0 ? 0 : B0.yl, ry = Y(y0) + (below ? 18 : -8);
+    if (below && Math.abs(ry - (Y(axv) + 16)) < 14) ry = Y(axv) + 34 <= G.H - 2 ? Y(axv) + 34 : Y(y0) - 8;
+    // and above the run when that spot still covers an axis number (G.axisBoxes, set while the axes are drawn)
+    var rx = (X(x0) + X(x1)) / 2;
+    if (runT && G.axisBoxes && hitsBox(labBox(rx, ry, runT, 'middle'), G.axisBoxes) && !hitsBox(labBox(rx, Y(y0) - 8, runT, 'middle'), G.axisBoxes) && Y(y0) - 22 >= 0) ry = Y(y0) - 8;
+    if (runT) s += T(rx, ry, runT, { c: uc, s: 14, paint: true });
+    // (and to the left when going right would run across the y-axis numbers, which stand just left of the y-axis)
+    var ayv = B0.xl <= 0 && B0.xh >= 0 ? 0 : B0.xl, riseR = X(x1) + 6 + 8.4 * riseT.length <= G.W - 2 && !(X(x1) < X(ayv) && X(x1) + 6 + 8.4 * riseT.length > X(ayv) - 30 && X(x1) - 6 - 8.4 * riseT.length >= 2);
     if (riseT) s += T(X(x1) + (riseR ? 6 : -6), (Y(y0) + Y(y1)) / 2 + 5, riseT, { c: rc, s: 14, a: riseR ? 'start' : 'end', paint: true });
     return s;
   }
@@ -285,11 +292,21 @@
     s += '<circle cx="' + X(ox) + '" cy="' + Y(oy) + '" r="5" fill="#fff" stroke="' + COL.axis + '" stroke-width="2.5"/>';
     return s;
   }
-  function segSVG(G, sg) {
+  // label boxes already placed in a still picture (estimated from the character count), so point labels can avoid them
+  function labBox(x, y, txt, a, sz) { var w = (sz || 14) * 0.6 * String(txt).length, l = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x; return { l: l, r: l + w, t: y - (sz || 14) * 0.8, b: y + 3 }; }
+  function hitsBox(b, list, pad) { pad = pad || 2; return list.some(function (c) { return b.l < c.r + pad && b.r > c.l - pad && b.t < c.b + pad && b.b > c.t - pad; }); }
+  function segSVG(G, sg, taken) {
     var a = sg.a, b = sg.b, col = sg.col || '#7A3FB0', X = G.X, Y = G.Y, horiz = Math.abs(a[1] - b[1]) < EPS, s = '';
     s += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="' + col + '" stroke-width="5" stroke-linecap="round" stroke-opacity=".8"/>';
     if (sg.hops !== false) s += hopsSVG(G, a[0], a[1], b[0], b[1], col);
-    if (sg.label) s += horiz ? T((X(a[0]) + X(b[0])) / 2, Y(a[1]) - 20, sg.label, { c: col, s: 14, paint: true }) : T(X(a[0]) + 20, (Y(a[1]) + Y(b[1])) / 2 + 5, sg.label, { c: col, s: 14, a: 'start', paint: true });
+    if (sg.label) {
+      // beside a vertical segment: on its right, or on its left when the right runs out of picture
+      var vx = X(a[0]) + 20, va = 'start', vy = (Y(a[1]) + Y(b[1])) / 2 + 5;
+      if (!horiz && labBox(vx, vy, sg.label, va).r > G.W - 2) { vx = X(a[0]) - 20; va = 'end'; }
+      var lx = horiz ? (X(a[0]) + X(b[0])) / 2 : vx, ly = horiz ? Y(a[1]) - 20 : vy, la = horiz ? 'middle' : va;
+      if (taken) taken.push(labBox(lx, ly, sg.label, la));
+      s += T(lx, ly, sg.label, { c: col, s: 14, a: la, paint: true });
+    }
     return s;
   }
   function svg(cfg, st, o) {
@@ -299,11 +316,11 @@
     for (i = 0; i <= G.nx; i++) { v = B.xl + i * B.sx; s += '<line x1="' + X(v) + '" y1="' + G.Tp + '" x2="' + X(v) + '" y2="' + Y(B.yl) + '" stroke="' + COL.grid + '" stroke-width="1"/>'; }
     for (i = 0; i <= G.ny; i++) { v = B.yl + i * B.sy; s += '<line x1="' + G.L + '" y1="' + Y(v) + '" x2="' + X(B.xh) + '" y2="' + Y(v) + '" stroke="' + COL.grid + '" stroke-width="1"/>'; }
     // axes at 0 when 0 is on the grid, otherwise along the bottom and left edges
-    var ax = B.yl <= 0 && B.yh >= 0 ? 0 : B.yl, ay = B.xl <= 0 && B.xh >= 0 ? 0 : B.xl;
+    var ax = B.yl <= 0 && B.yh >= 0 ? 0 : B.yl, ay = B.xl <= 0 && B.xh >= 0 ? 0 : B.xl, axisBoxes = G.axisBoxes = []; // (the axis numbers' boxes: labels drawn later keep clear of them)
     s += '<line x1="' + G.L + '" y1="' + Y(ax) + '" x2="' + X(B.xh) + '" y2="' + Y(ax) + '" stroke="' + COL.axis + '" stroke-width="2"/>';
     s += '<line x1="' + X(ay) + '" y1="' + G.Tp + '" x2="' + X(ay) + '" y2="' + Y(B.yl) + '" stroke="' + COL.axis + '" stroke-width="2"/>';
-    for (i = 0; i <= G.nx; i += ex) { v = Math.round((B.xl + i * B.sx) * 1e6) / 1e6; if (v === ay && B.xl < ay) continue; s += T(X(v), Y(ax) + 16, fmt(v), { s: 12, w: 700, c: '#3B4654', paint: true }); }
-    for (i = 0; i <= G.ny; i += ey) { v = Math.round((B.yl + i * B.sy) * 1e6) / 1e6; if (v === ax && (B.yl < ax || (B.xl === 0 && ax === 0))) continue; s += T(X(ay) - 5, Y(v) + 4, fmt(v), { s: 12, w: 700, c: '#3B4654', a: 'end', paint: true }); }
+    for (i = 0; i <= G.nx; i += ex) { v = Math.round((B.xl + i * B.sx) * 1e6) / 1e6; if (v === ay && B.xl < ay) continue; s += T(X(v), Y(ax) + 16, fmt(v), { s: 12, w: 700, c: '#3B4654', paint: true }); axisBoxes.push(labBox(X(v), Y(ax) + 16, fmt(v), 'middle', 12)); }
+    for (i = 0; i <= G.ny; i += ey) { v = Math.round((B.yl + i * B.sy) * 1e6) / 1e6; if (v === ax && (B.yl < ax || (B.xl === 0 && ax === 0))) continue; s += T(X(ay) - 5, Y(v) + 4, fmt(v), { s: 12, w: 700, c: '#3B4654', a: 'end', paint: true }); axisBoxes.push(labBox(X(ay) - 5, Y(v) + 4, fmt(v), 'end', 12)); }
     if (cfg.xLabel) s += T((G.L + X(B.xh)) / 2, G.H - 6, cfg.xLabel, { s: 13, w: 800, c: COL.axis });
     if (cfg.yLabel) s += '<text transform="translate(13 ' + ((G.Tp + Y(B.yl)) / 2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-weight="800" fill="' + COL.axis + '">' + esc(cfg.yLabel) + '</text>';
     // extra still lines, a target, the main line
@@ -347,11 +364,29 @@
       } else s += '<line x1="' + X(p[0][0]) + '" y1="' + G.Tp + '" x2="' + X(p[0][0]) + '" y2="' + Y(B.yl) + '" stroke="' + COL.line + '" stroke-width="3" stroke-opacity=".75"/>';
     }
     // still walks and segments (Grade 5), then point mode: the walk to the active point
-    (cfg.segs || []).forEach(function (sg) { s += segSVG(G, sg); });
+    var taken = axisBoxes.slice();  // label boxes so far (axis numbers, segment labels, then point labels)
+    (cfg.segs || []).forEach(function (sg) { s += segSVG(G, sg, taken); });
     (cfg.walks || []).forEach(function (w) { s += walkSVG(G, w[0], w[1], { col: w[2] || null, labels: w[3] }); });
     if (st && st.mode === 'point' && st.act >= 0 && cfg.walk !== false && o.walk !== false) s += walkSVG(G, st.x, st.y, { labels: o.shown !== false });
     // points (fixed, then plotted)
-    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) { var rt = X(q[0]) + 9 + 8.4 * String(q[2]).length > G.W - 2, dn = Y(q[1]) - 22 < 0; s += T(X(q[0]) + (rt ? -9 : 9), Y(q[1]) + (dn ? 20 : -9), q[2], { a: rt ? 'end' : 'start', s: 14, c: q[3] || COL.pt, paint: true }); } });
+    // fixed point labels: up and right of the point when there is room, else the first of up-left, down-right, down-left
+    // that stays in the picture and clear of the other labels and points
+    var dots = (cfg.points || []).filter(function (q) { return q[4] !== 'text'; }).map(function (q) { return { l: X(q[0]) - 7, r: X(q[0]) + 7, t: Y(q[1]) - 7, b: Y(q[1]) + 7 }; });
+    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) {
+      var px = X(q[0]), py = Y(q[1]), rt = px + 9 + 8.4 * String(q[2]).length > G.W - 2, dn = py - 22 < 0, pick = null;
+      var own = function (b) { return !(b.l <= px + 7 && b.r >= px - 7 && b.t <= py + 7 && b.b >= py - 7); };
+      [[9, -9, 'start'], [-9, -9, 'end'], [9, 20, 'start'], [-9, 20, 'end']].some(function (c) {
+        var bx = labBox(px + c[0], py + c[1], q[2], c[2]); bx.r += 2; // (a little wider: the estimate runs short for bold text)
+        if (bx.l < 2 || bx.r > G.W - 2 || bx.t < 2 || bx.b > G.H - 2 || hitsBox(bx, taken) || hitsBox(bx, dots.filter(own))) return false;
+        pick = c; taken.push(bx); return true;
+      });
+      // nowhere clear: the place inside the picture that covers the least of the other labels
+      if (!pick) { var least = 1e9; [[9, -9, 'start'], [-9, -9, 'end'], [9, 20, 'start'], [-9, 20, 'end']].forEach(function (c) {
+        var bx = labBox(px + c[0], py + c[1], q[2], c[2]); if (bx.l < 2 || bx.r > G.W - 2 || bx.t < 2 || bx.b > G.H - 2) return;
+        var ar = taken.reduce(function (t, o) { return t + Math.max(0, Math.min(bx.r, o.r) - Math.max(bx.l, o.l)) * Math.max(0, Math.min(bx.b, o.b) - Math.max(bx.t, o.t)); }, 0);
+        if (ar < least) { least = ar; pick = c; } });
+        if (!pick) pick = [rt ? -9 : 9, dn ? 20 : -9, rt ? 'end' : 'start']; }
+      s += T(px + pick[0], py + pick[1], q[2], { a: pick[2], s: 14, c: q[3] || COL.pt, paint: true }); } });
     if (st && st.mode === 'point') st.pts.forEach(function (q, k) {
       var on = k === st.act, nm = cfg.names && cfg.names[k], lab = nm || (o.shown !== false ? '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')' : ''), rt = X(q[0]) + 11 + 8.4 * lab.length > G.W - 2;
       if (on && o.handles) s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="13" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="4 3"/>';

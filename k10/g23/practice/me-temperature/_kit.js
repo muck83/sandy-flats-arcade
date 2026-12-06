@@ -575,7 +575,8 @@
     for (var x = a, k = 1; x < b; x += step, k++) {
       var y1 = yOf(sc, x, o), y2 = yOf(sc, x + step, o);
       ink.push({ t: 'path', d: 'M' + (cx - 14) + ' ' + y1 + ' Q' + (cx - 34) + ' ' + Math.round((y1 + y2) / 2) + ' ' + (cx - 14) + ' ' + y2, cls: 'hop' });
-      if (k % every === 0 || x + step === b) ink.push(T(cx - 62, y2 + 7, x + step, 'tick', 'fill:#1D4E80;font-weight:700'));
+      // (a running number too close under the last one, which is always written, is left out)
+      if (x + step === b || (k % every === 0 && b - (x + step) >= every * step - 1e-9)) ink.push(T(cx - 62, y2 + 7, x + step, 'tick', 'fill:#1D4E80;font-weight:700'));
     }
     return ink;
   }

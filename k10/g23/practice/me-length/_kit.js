@@ -433,7 +433,7 @@
       var at1 = q.kind === 'zero-at1', L = otherNum(4, 9, q.L, R), s = at1 ? 1 : 0, M = Math.max(10, s + L + 1), name = pick(OBJ, R)[0], nm = pick(NAMES, R), P = rulerBoard(name, s, L, M);
       var steps = [{ say: 'How long is the ' + name + '?' + (at1 ? ' It is lined up with 1.' : ''), ink: [title('How long is it?')].concat(P.obj, P.ruler) }];
       if (at1) steps.push({ say: 'It starts at 1, not 0. So the end number, ' + (L + 1) + ', is 1 too many.', ink: [T(300, 270, 'Not ' + (L + 1) + ' cm!', 'lab red')] });
-      else steps.push({ say: 'It starts at 0. A centimetre is a space between two marks.', ink: [{ t: 'circle', cx: XS(M)(0), cy: 128, r: 14, cls: 'ring' }] });
+      else steps.push({ say: 'It starts at 0. A centimetre is a space between two marks.', ink: [{ t: 'circle', cx: XS(M)(0), cy: 147, r: 15, cls: 'ring' }] });  // (round the 0 under the mark)
       steps.push({ say: 'Count the spaces under it: ' + marksList(1, L) + '.', ink: P.hops });
       if (!at1) steps.push({ say: nm + ' counted the marks and got ' + (L + 1) + '. That counts the 0 mark too.', ink: [T(300, 270, nm + ': ' + (L + 1) + ' marks ✗', 'lab red')] });
       steps.push({ say: 'There are ' + L + ' spaces, so the ' + name + ' is ' + L + ' cm long.', ink: [final(L + ' cm')] });
@@ -491,8 +491,11 @@
     },
     compare: function (q, R) {
       var A = otherNum(7, 12, q.A, R), B = ri(3, A - 2, R), M = Math.max(10, A + 1), X = XS(M), ob = twoObj(R), nm = pick(NAMES, R);
+      // the long object's name moves off the line drawn later at the short one's end: into the wider of the two parts
+      var o1 = objInk(0, A, M, 60, ob[0][0]), hw = ob[0][0].length * 6 + 8;
+      if (Math.abs(o1[1].x - X(B)) < hw) o1[1].x = Math.round(X(B) - X(0) >= X(A) - X(B) ? (X(0) + X(B)) / 2 : (X(B) + X(A)) / 2);
       return { title: 'How much longer?', steps: [
-        { say: 'How much longer is the ' + ob[0][0] + ' than the ' + ob[1][0] + '?', ink: [title('How much longer?')].concat(objInk(0, A, M, 60, ob[0][0]), objInk(0, B, M, 104, ob[1][0]), rulerInk(M, 150)) },
+        { say: 'How much longer is the ' + ob[0][0] + ' than the ' + ob[1][0] + '?', ink: [title('How much longer?')].concat(o1, objInk(0, B, M, 104, ob[1][0]), rulerInk(M, 150)) },
         { say: 'Both start at 0. The ' + ob[0][0] + ' is ' + A + ' cm and the ' + ob[1][0] + ' is ' + B + ' cm.', ink: [{ t: 'line', x1: X(B), y1: 60, x2: X(B), y2: 150, cls: 'axis' }] },
         { say: 'How much longer is the part that sticks out past the ' + ob[1][0] + '.', ink: hopInk(B, A - B, M, 212) },
         { say: nm + ' added: ' + A + ' + ' + B + ' = ' + (A + B) + '. That is both together, not the difference.', ink: [T(300, 286, nm + ': ' + A + ' + ' + B + ' ✗', 'lab red')] },

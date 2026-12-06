@@ -268,7 +268,8 @@
       var g = r.gone || { o: 0, t: 0, h: 0 }, no = r.o + g.o, nt = r.t + g.t, nh = r.h + g.h;
       var shownO = no > 6 ? 6 : no, rh = Math.max(Math.ceil(shownO / 3) * 34 - 4, Math.max(1, Math.ceil(nt / 10)) * 76 - 6, Math.max(1, Math.ceil(Math.ceil(nh / 10) / 6)) * 76 - 6, 70);
       if (i) s += L(4, y - 6, W - 4, y - 6, '#D5DBE2', 1.5, { dash: '5 4' });
-      if (r.label) s += T(22, y + rh / 2 + 5, r.label, { s: 13, w: 900, c: r.labelCol || COL.line });
+      // the row's name: at the left edge, or beside the tenths when the row has no wholes (not adrift in an empty column)
+      if (r.label) s += T(no ? 22 : TX - 38, y + rh / 2 + 5, r.label, { s: 13, w: 900, c: r.labelCol || COL.line });
       for (k = 0; k < shownO; k++) s += wholeP(OX + 2 + (k % 3) * 34, y + Math.floor(k / 3) * 34, no > 6 ? k >= Math.round(6 * r.o / no) : k >= r.o);
       if (no > 6) s += T(OX + 52, y + 64 + 14, (r.o === no ? '' : r.o + ' of ') + no + ' wholes', { s: 12, c: COL.one, paint: true });
       for (k = 0; k < nt; k++) s += stripP(TX + 2 + (k % 10) * 10, y + Math.floor(k / 10) * 76, k >= r.t);
@@ -447,7 +448,9 @@
     var U = u * 10, cLo = Math.floor(m / U) * U, cHi = cLo + U, X = function (v) { return pad + (v - cLo) / U * w; };
     s += lineSVG(cLo, cHi, u, null, { x: pad, y: top + 16, w: w, labels: 'ends-mid', hl: [lo, hi], hlCol: 'rgba(179,38,30,.16)', hlStroke: COL.pt });
     var y2 = top + 84;
-    s += '<path d="M' + X(lo).toFixed(1) + ' ' + (top + 26) + ' L' + pad + ' ' + (y2 - 12) + ' M' + X(hi).toFixed(1) + ' ' + (top + 26) + ' L' + (pad + w) + ' ' + (y2 - 12) + '" stroke="' + COL.pt + '" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".7"/>';
+    // the dashed zoom lines start below the coarse line's numbers (along the same slant), so they never cross them
+    var z0 = top + 26, z1 = top + 48, at = function (x0, x1) { return (x0 + (x1 - x0) * (z1 - z0) / (y2 - 12 - z0)).toFixed(1); };
+    s += '<path d="M' + at(X(lo), pad) + ' ' + z1 + ' L' + pad + ' ' + (y2 - 12) + ' M' + at(X(hi), pad + w) + ' ' + z1 + ' L' + (pad + w) + ' ' + (y2 - 12) + '" stroke="' + COL.pt + '" stroke-width="1.5" stroke-dasharray="4 4" fill="none" opacity=".7"/>';
     s += lineSVG(lo, hi, sub, pt, { x: pad, y: y2, w: w, labels: 'ends' });
     return { svg: s, h: y2 + 34 };
   }

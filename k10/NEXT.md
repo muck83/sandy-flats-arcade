@@ -11,6 +11,10 @@
   - `g5-decimals` decimal place value, comparing and rounding (new decimal grid `decgrid`)
   - `g5-volume` volume with unit cubes (new box builder `cubes`)
   - `g5-frac-mult` multiplying fractions (new folded-square tool `fmult`)
+  - `g4-angles` measuring angles (new `protractor`)
+  - `g4-frac-add` adding fractions and mixed numbers (`funit` decompose mode)
+  - `g5-dec-add` adding and subtracting decimals (`decgrid` add and subtract modes)
+  - `g5-coord` the coordinate plane (`cgrid` point mode)
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -32,10 +36,9 @@
   - the stuck rule: 8 answers without a new high under 70 offers the weakest earlier skill and puts ⚠ on the teacher grid.
   - Tested by `g23/tools/validate-review.js`.
 - **Double-click guard,** so a double-click can't answer the next question.
-- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
+- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 66 lessons and 653 practice skills pass.
 
 ## In progress
-- New modules being built by helpers: `g4-angles` (new `protractor`), `g5-coord` (may extend `cgrid`), `g5-dec-add` (may extend `decgrid`), `g4-frac-add` (reuses `funit`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
 - The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
 - Draft pull request: https://github.com/muck83/sandy-flats-arcade/pull/52 (mark it ready after the label checker finishes and a final `check-all.sh walk` passes; merge only with the teacher's OK).
 
@@ -65,7 +68,7 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2�
 | D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
 | E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | done |
 | F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | done |
-| G: new modules | `g4-mult`, `g4-place-value`, `g4-divide`, `g5-decimals`, `g5-volume`, `g5-frac-mult`; then `g4-angles`, `g5-coord`, `g5-dec-add`, `g4-frac-add` | first six done; the last four running |
+| G: new modules | `g4-mult`, `g4-place-value`, `g4-divide`, `g5-decimals`, `g5-volume`, `g5-frac-mult`; then `g4-angles`, `g5-coord`, `g5-dec-add`, `g4-frac-add` | done |
 
 Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;
@@ -73,7 +76,9 @@ Between batches the lead also does:
 
 ## Figure labels
 - `g23/tools/label-check.js` checks every practice skill's figures (rules A overlap, B on a line, C outside, D too small on a phone, E floating). Run it with `sh g23/tools/check-all.sh labels` (slow, report only for now).
-- Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 is running. Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
+- Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 cut A, B, C, E to about 22 across all 66 modules (counts move by 1–3 between runs, since questions are random).
+- Left: g4-mult g4m-mistake cross-outs (deliberate; rule B could exempt a line struck over text drawn before it); `figLine` in `practice.js` puts the landing number on the hop arc in sub-1000 and me-temperature (lift it or give it a halo); rule A compares the upright boxes of rotated street names in ge-lines-angles, so 45° names can look like overlaps; about 1–2 small ones each in da-graphs, mass-volume, g8-slope, g10-rat-graphs, ge-shapes, md-area-model, g10-rat-eq, g4-angles.
+- Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
 
 ## Small fixes noted by helpers (lead's files)
 - `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.

@@ -104,7 +104,7 @@
     var L = Math.max(arms[0], arms[1], cfg.arms ? 0.8 : 1) * R;
     for (var t = lo; t <= hi + 0.01; t += 5) add(o.base + o.s * t, t === lo ? arms[0] * R : L);
     add(o.base + o.s * hi, arms[1] * R); add(o.base, arms[0] * R);
-    (cfg.ghost || []).forEach(function (g) { add(o.base + o.s * g, R * 0.9); });
+    (cfg.ghost || []).forEach(function (g) { add(o.base + o.s * g, R * 0.9 + 32); });  // room for its label ("180°") past the end
     if (o.prot) {
       var semi = function (P, clipY) { for (var u = 0; u <= 180; u += 10) { var v = dv(P.rot + u); var p = [P.x + v[0] * (RP + 6), P.y + v[1] * (RP + 6)]; if (clipY != null && p[1] > clipY) p[1] = clipY; pts.push(p); } };
       if (still && M.prot) semi(M.prot);
@@ -139,15 +139,24 @@
     for (var v = 0; v <= 180; v++) { var c = Math.cos(v * D2R), sn = -Math.sin(v * D2R), l = v % 10 === 0 ? 13 : v % 5 === 0 ? 8 : 4.5; tk += 'M' + n1(c * RP) + ' ' + n1(sn * RP) + 'L' + n1(c * (RP - l)) + ' ' + n1(sn * (RP - l)); }
     s += '<path d="' + tk + '" stroke="#33506B" stroke-width="0.9" fill="none"/>';
     // the highlighted scale: a band behind its numbers
-    if (hl) s += '<path d="M' + (hl === 'outer' ? -(RP - 21) : -(RP - 38)) + ' 0 A' + (hl === 'outer' ? RP - 21 : RP - 38) + ' ' + (hl === 'outer' ? RP - 21 : RP - 38) + ' 0 0 1 ' + (hl === 'outer' ? RP - 21 : RP - 38) + ' 0" fill="none" stroke="#FFE58A" stroke-width="15" stroke-opacity="0.95"/>';
+    var RO = RP - 19, RI = RP - 38, hr = hl === 'outer' ? RO : RI;  // the radii of the outer and inner numbers
+    // (a filled half ring, so it reads as a highlighter behind the numbers, not a line through them)
+    if (hl) s += '<path d="M' + (-hr - 7.5) + ' 0 A' + (hr + 7.5) + ' ' + (hr + 7.5) + ' 0 0 1 ' + (hr + 7.5) + ' 0 L' + (hr - 7.5) + ' 0 A' + (hr - 7.5) + ' ' + (hr - 7.5) + ' 0 0 0 ' + (-hr + 7.5) + ' 0 Z" fill="#FFE58A" fill-opacity="0.95"/>';
+    // the numbers (and the ring round a 0) go in their own layer, painted above the angle's arms like the print on a
+    // see-through protractor, each with a thin halo of the colour behind it so an arm crossing a number leaves it readable
+    var nm = '', halo = function (on) { return ' paint-order="stroke" stroke="' + (on ? '#FFE58A' : '#E6F0FA') + '" stroke-width="2.4" stroke-linejoin="round"'; };
     for (var u = 0; u <= 180; u += 10) {
-      var cc = Math.cos(u * D2R), ss = -Math.sin(u * D2R), rot = 90 - u;
+      // (10 and 170 sit a hair further round, clear of the upright number at the end)
+      var ua = u === 10 ? 11 : u === 170 ? 169 : u, cc = Math.cos(ua * D2R), ss = -Math.sin(ua * D2R), rot = 90 - ua;
       var outCol = hl === 'inner' ? '#B4BCC6' : '#B5650D', inCol = hl === 'outer' ? '#B4BCC6' : '#1D4E80';
-      s += '<text transform="translate(' + n1(cc * (RP - 21)) + ' ' + n1(ss * (RP - 21)) + ') rotate(' + rot + ')" y="4" text-anchor="middle" letter-spacing="-0.4" font-size="10.5" font-weight="' + (hl === 'outer' ? 900 : 700) + '" fill="' + outCol + '">' + (180 - u) + '</text>';
-      s += '<text transform="translate(' + n1(cc * (RP - 38)) + ' ' + n1(ss * (RP - 38)) + ') rotate(' + rot + ')" y="4" text-anchor="middle" letter-spacing="-0.6" font-size="9.3" font-weight="' + (hl === 'inner' ? 900 : 700) + '" fill="' + inCol + '">' + u + '</text>';
+      // the numbers at the two ends stand upright just above the 0 line, not across it
+      var anc = u % 180 ? ' rotate(' + rot + ')" y="4"' : '" y="-2" x="' + (u ? -5 : 5) + '"';
+      nm += '<text transform="translate(' + n1(cc * RO) + ' ' + n1(ss * RO) + ')' + anc + ' text-anchor="middle" letter-spacing="-0.9" font-size="' + (u === 0 ? 9.4 : 10) + '" font-weight="' + (hl === 'outer' ? 900 : 700) + '" fill="' + outCol + '"' + halo(hl === 'outer') + '>' + (180 - u) + '</text>';
+      nm += '<text transform="translate(' + n1(cc * RI) + ' ' + n1(ss * RI) + ')' + anc + ' text-anchor="middle" letter-spacing="-1" font-size="8.6" font-weight="' + (hl === 'inner' ? 900 : 700) + '" fill="' + inCol + '"' + halo(hl === 'inner') + '>' + u + '</text>';
     }
     var ringAt = o2.mark || (hl && !o2.noRing ? hl : null);
-    if (ringAt) s += '<circle cx="' + (ringAt === 'inner' ? RP - 38 : -(RP - 21)) + '" cy="-1" r="9.5" fill="none" stroke="#2E7D4F" stroke-width="2.6"/>';
+    if (ringAt) nm += '<circle cx="' + (ringAt === 'inner' ? RI + 5 : -RO - 5) + '" cy="-5" r="7.5" fill="none" stroke="#2E7D4F" stroke-width="2.4"/>';
+    o2.nums = '<g class="ptr-nums" pointer-events="none" transform="translate(' + n1(vx + P.x) + ' ' + n1(vy + P.y) + ') rotate(' + n1(-P.rot) + ')">' + nm + '</g>';
     s += '<line x1="' + (-RP - 6) + '" y1="0" x2="' + (RP + 6) + '" y2="0" stroke="#1D4E80" stroke-width="1.6"/>';
     s += '<path d="M-7 0 A7 7 0 0 1 7 0" fill="none" stroke="#1D4E80" stroke-width="1.6"/><line x1="0" y1="-9" x2="0" y2="5" stroke="#1D4E80" stroke-width="1.4"/>';
     return s + '</g>';
@@ -159,7 +168,7 @@
     o2 = o2 || {};
     var o = opts(cfg), G = fit(cfg, M, o2.still), R = G.R, vx = G.vx, vy = G.vy, s = '', arms = cfg.arms || [1, 1];
     var show = o2.show, T = cfg.text || {}, a = st.a, d1 = o.s > 0 ? o.base : o.base - a;
-    var under = M.prot ? protSVG(M.prot, vx, vy, st, { mark: o2.mark, noRing: o2.noRing }) : '';
+    var po = { mark: o2.mark, noRing: o2.noRing }, under = M.prot ? protSVG(M.prot, vx, vy, st, po) : '';
     // benchmark ghost rays
     (cfg.ghost || []).forEach(function (g) { var v = dv(o.base + o.s * g); s += '<line x1="' + n1(vx) + '" y1="' + n1(vy) + '" x2="' + n1(vx + v[0] * R * 0.9) + '" y2="' + n1(vy + v[1] * R * 0.9) + '" stroke="#8B95A1" stroke-width="2" stroke-dasharray="6 5"/>' + label(vx, vy, o.base + o.s * g, R * 0.9 + 14, degT(g), '#6B7684', 13); });
     var rs = Math.min(R * 0.42, R * 0.62 * Math.min(arms[0], arms[1])), aria;
@@ -188,7 +197,8 @@
       s += '<line x1="' + n1(vx) + '" y1="' + n1(vy) + '" x2="' + n1(vx + vb[0] * Lb) + '" y2="' + n1(vy + vb[1] * Lb) + '" stroke="#22313F" stroke-width="4" stroke-linecap="round"/>';
       s += '<line x1="' + n1(vx) + '" y1="' + n1(vy) + '" x2="' + n1(vx + vm[0] * Lm) + '" y2="' + n1(vy + vm[1] * Lm) + '" stroke="#1D4E80" stroke-width="4.5" stroke-linecap="round"/>';
       var lab = T.a != null ? T.a : (cfg.readout === false && !show) ? '' : degT(a);
-      if (lab && a > 0) { if (a < 20) s += label(vx, vy, d1 + a + 9 + 40 / Math.max(1, a), rs + 6, lab, '#B5650D', 17); else s += label(vx, vy, d1 + a / 2, a >= 300 ? rs * 0.55 : rs + 22, lab, '#B5650D', 17); }
+      // with a protractor on the drawing, the degrees stay inside its inner scale
+      if (lab && a > 0) { if (a < 20) s += label(vx, vy, d1 + a + 9 + 40 / Math.max(1, a), rs + 6, lab, '#B5650D', 17); else s += label(vx, vy, d1 + a / 2, a >= 300 ? rs * 0.55 : M.prot ? Math.min(rs + 22, RP - 70) : rs + 22, lab, '#B5650D', 17); }
       if (!o.fixed && !o2.still) s += '<circle cx="' + n1(vx + vm[0] * Lm) + '" cy="' + n1(vy + vm[1] * Lm) + '" r="10" fill="#fff" stroke="#1D4E80" stroke-width="3"/>';
       if (o2.live && !o.fixed) s += '<circle class="ptr-hit" cx="' + n1(vx + vm[0] * Lm) + '" cy="' + n1(vy + vm[1] * Lm) + '" r="24" fill="transparent"/>';
       aria = 'An angle' + (lab ? ' of ' + lab : '') + ' at a vertex, one arm turned ' + (o.s > 0 ? 'counterclockwise' : 'clockwise') + ' from the other';
@@ -198,6 +208,7 @@
     var hits = ''; s = s.replace(/<circle class="ptr-hit"[^>]*\/>/g, function (m) { hits += m; return ''; });
     s = under + '<g pointer-events="none">' + s + '</g>';
     if (M.prot) {
+      s += po.nums || '';
       if (o2.live) s += knobSVG(M.prot, vx, vy);
       if (o2.dot != null && st.aligned) { var pv = dv(st.scale === 'inner' ? M.prot.rot + o2.dot : M.prot.rot + 180 - o2.dot); s += '<circle cx="' + n1(vx + pv[0] * (RP + 2)) + '" cy="' + n1(vy + pv[1] * (RP + 2)) + '" r="5.5" fill="#C0392B"/>'; }
       aria += st.aligned ? '; a protractor is lined up, read the ' + st.scale + ' scale' : '; a protractor lies over it, not lined up';

@@ -744,7 +744,7 @@
       'Adding tops and bottoms gives {{frac:2|5}}, less than {{frac:1|2}} alone. Make same-sized pieces first: sixths. So ' + K.Q(a, 'x') + ' + ' + K.Q(b, 'x + 1') + ' needs the LCD x(x + 1).', ['{{frac:2|5}} < {{frac:1|2}} ✗', '{{frac:5|6}} ✓']);
     var k = pick([2, 3, 4], R);
     return boardCompare('Divide every term', { name: pick(NAMES, R), bad: 1, lines: [[{ n: K.pText([k * a, k]), d: String(k) }], ['= ' + K.pText([k * a, 1])]] }, { name: pick(NAMES, R), lines: [[{ n: K.pText([k * a, k]), d: String(k) }], ['= ', { n: k + '(' + lt(X(a)) + ')', d: String(k) }], ['= ' + lt(X(a))]] },
-      'Dividing by ' + k + ' divides every term on top. Take ' + k + ' out as a factor first, then ' + K.Q(k, k) + ' = 1.', ['x = 1: ' + (1 + k * a) + ' ✗', 'x = 1: ' + (1 + a) + ' ✓']);
+      'Dividing by ' + k + ' divides every term on top. Take ' + k + ' out as a factor first, then ' + K.Q(k, k) + ' = 1.', ['check x = 1: ' + (1 + k * a) + ' ✗', 'check x = 1: ' + (1 + a) + ' ✓']);
   }
 
   K.gen = { excl: genExcl, factor: genFactor, simplify: genSimplify, multiply: genMultiply, divide: genDivide, same: genSame, lcd: genLcd, unlike: genUnlike, complex: genComplex, fix: genFix };

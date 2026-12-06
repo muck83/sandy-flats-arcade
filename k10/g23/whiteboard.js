@@ -26,7 +26,9 @@
   }
   function layoutFrac(g) {
     var sh = g.__frac, cs = window.getComputedStyle ? getComputedStyle(g) : {}, fs = parseFloat(cs.fontSize) || 30, x = +sh.x || 0, y = +sh.y || 0;
-    var anchor = sh['text-anchor'] || (cs.textAnchor && cs.textAnchor !== 'start' ? cs.textAnchor : 'start'), fz = Math.round(fs * 0.82), cx = 0, kids = [];
+    // compact: the parts at 0.76 of the text size, close to the bar (a stacked fraction is about 1.3 lines tall, so it fits
+    // the rows and pieces drawn for one line of text)
+    var anchor = sh['text-anchor'] || (cs.textAnchor && cs.textAnchor !== 'start' ? cs.textAnchor : 'start'), fz = Math.round(fs * 0.76), cx = 0, kids = [];
     function run(s, size, px, py) {
       var n = document.createElementNS(NS, 'text'); n.textContent = s; n.setAttribute('style', 'white-space:pre'); if (size !== fs) n.setAttribute('font-size', size);
       n.setAttribute('y', Math.round(py)); g.appendChild(n); var w = 0; try { w = n.getComputedTextLength(); } catch (e) { }
@@ -40,7 +42,7 @@
       var q = window.G23Frac ? G23Frac.parts(p.f) : { w: '', n: p.f.split('|')[0], d: p.f.split('|')[1] || '' };
       if (q.w) { var rw = run(q.w, fs, cx, y); rw.n.__x = cx; cx += rw.w + fs * 0.08; }
       var bar = y - fs * 0.3, th = Math.max(2, Math.round(fs * 0.07));
-      var a = run(q.n, fz, 0, bar - fs * 0.16), b = run(q.d, fz, 0, bar + fs * 0.14 + fz * 0.74), W = Math.max(a.w, b.w) + fs * 0.3;
+      var a = run(q.n, fz, 0, bar - fs * 0.1), b = run(q.d, fz, 0, bar + fs * 0.1 + fz * 0.72), W = Math.max(a.w, b.w) + fs * 0.3;
       a.n.__x = cx + (W - a.w) / 2; b.n.__x = cx + (W - b.w) / 2;
       var rc = document.createElementNS(NS, 'rect'); rc.setAttribute('y', (bar - th / 2).toFixed(1)); rc.setAttribute('width', (W - fs * 0.1).toFixed(1)); rc.setAttribute('height', th); rc.__x = cx + fs * 0.05; g.appendChild(rc); kids.push({ n: rc });
       cx += W;

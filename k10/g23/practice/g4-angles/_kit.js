@@ -173,7 +173,8 @@
       dialQ(q, a, function (v) { return v === 180 - a ? 'wrong-scale' : null; });
     }
     q.fig = html(PR(cfg));
-    if (level === 2) { var base2 = q.fig; reveal(q, PR(Object.assign({}, cfg, { noRing: false, strip: 'Start at the ringed 0.' })), 'Show me where to start'); var rv = q.fig; q.fig = { node: function () { var d = base2.node(); d.appendChild(rv.node()); return d; } }; }
+    // level 2: the button swaps the picture for the same one with the 0 ringed (a second copy below would not fit)
+    if (level === 2) { var base2 = q.fig, ringed = html(PR(Object.assign({}, cfg, { noRing: false, strip: 'Start at the ringed 0.' }))); q.fig = { node: function () { var d = document.createElement('div'), pic = base2.node(), b = document.createElement('button'); d.style.cssText = 'width:100%;text-align:center'; b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = '👀 Show me where to start'; b.onclick = function () { d.innerHTML = ''; d.appendChild(ringed.node()); }; d.appendChild(pic); d.appendChild(b); return d; } }; }
     q.explain = { steps: ['The 0 on the lined-up arm is on the ' + scaleName + ' scale.', 'Count up that scale to the other arm: ' + dg(a) + '.', 'Check: the angle is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.'], fig: html(PR(Object.assign({}, cfg, { noRing: false, compact: true }))) };
     return q;
   };
@@ -305,9 +306,15 @@
     for (var u = 10; u < 180; u += 10) { var a = P(x, y, r, u), b = P(x, y, r - 10, u); ink.push(L(a[0], a[1], b[0], b[1], 'axis')); }
     return ink;
   }
-  function scaleInk(x, y, r, which, cls) {
+  // avoid: the direction of an arm drawn over the scale; a number right under it moves just to one side so the arm
+  // does not run through it
+  function scaleInk(x, y, r, which, cls, avoid) {
     var out = [];
-    for (var u = 0; u <= 180; u += 30) { var rr = which === 'outer' ? r + 17 : r - 30, p = P(x, y, rr, u); out.push(T(p[0], p[1] + 7, which === 'outer' ? 180 - u : u, cls || 'tick')); }
+    // the numbers at the two ends stand just above the 0 line, not across it
+    for (var u = 0; u <= 180; u += 30) {
+      var at = u % 180 && avoid != null && Math.abs(u - avoid) < 9 ? avoid + (u >= avoid ? 9 : -9) : u;
+      var rr = which === 'outer' ? r + 17 : r - 30, p = P(x, y, rr, at); out.push(T(p[0], p[1] + (u % 180 ? 7 : -6), which === 'outer' ? 180 - u : u, cls || 'tick'));
+    }
     return out;
   }
   function readBoard(a, left, title) {
@@ -315,8 +322,8 @@
     return [
       { say: 'Let’s measure this angle. First estimate: it is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.', ink: [ray(X, Y, base, 200, 'axis'), ray(X, Y, mov, 200, 'axis'), arc(X, Y, 40, d1, d2, 'hop'), T(left ? 110 : 490, 40, 'estimate: ' + (a < 90 ? 'less than 90°' : 'more than 90°'), 'tick')] },
       { say: 'Put the centre mark on the vertex and lay the 0 line along the ' + (left ? 'arm that points left' : 'bottom arm') + '.', ink: protInk(X, Y, R).concat([ring(X, Y, 7)]) },
-      { say: 'Two scales. The 0 on this arm belongs to the ' + (left ? 'outer' : 'inner') + ' scale, so that is the one to read.', ink: scaleInk(X, Y, R, 'outer', left ? 'small' : 'tick').concat(scaleInk(X, Y, R, 'inner', left ? 'tick' : 'small'), [ring(zx, Y - 7, 14)]) },
-      { say: 'Count up that scale from 0 to the other arm: ' + dg(a) + '.', ink: [arc(X, Y, left ? R + 17 : R - 30, d1, d2, 'ring'), T(left ? 90 : 510, 120, dg(a), 'big good')] },
+      { say: 'Two scales. The 0 on this arm belongs to the ' + (left ? 'outer' : 'inner') + ' scale, so that is the one to read.', ink: scaleInk(X, Y, R, 'outer', left ? 'small' : 'tick', mov).concat(scaleInk(X, Y, R, 'inner', left ? 'tick' : 'small', mov), [ring(zx, Y - 12, 14)]) },
+      { say: 'Count up that scale from 0 to the other arm: ' + dg(a) + '.', ink: [arc(X, Y, left ? R + 31 : R - 44, d1, d2, 'ring'), T(left ? 90 : 510, 120, dg(a), 'big good')] },
       { say: 'Check with the estimate: ' + dg(a) + ' is ' + (a < 90 ? 'less' : 'more') + ' than 90°, so it makes sense. The other scale shows ' + dg(180 - a) + ', which is wrong here.', ink: [T(left ? 110 : 490, 320, dg(a) + (a < 90 ? ' < 90°' : ' > 90°') + ' ✓', 'lab good')] }];
   }
   function turnBoard(n, w) {
@@ -340,12 +347,12 @@
     return [
       { say: 'Let’s draw an angle of ' + dg(t) + '. Draw the first arm.', ink: [ray(X, Y, 0, 200, 'axis'), { t: 'circle', cx: X, cy: Y, r: 4, cls: 'dotmark' }] },
       { say: 'Line up the protractor: centre on the end of the arm, 0 line along it.', ink: protInk(X, Y, R) },
-      { say: 'The 0 on this arm is on the inner scale. Count up that scale to ' + t + '.', ink: scaleInk(X, Y, R, 'inner', 'small').concat([ring(X + R - 30, Y - 7, 14)]) },
+      { say: 'The 0 on this arm is on the inner scale. Count up that scale to ' + t + '.', ink: scaleInk(X, Y, R, 'inner', 'small', t).concat([ring(X + R - 30, Y - 12, 14)]) },
       { say: 'Put a dot at ' + t + ', then join it to the vertex.', ink: [{ t: 'circle', cx: Math.round(d[0]), cy: Math.round(d[1]), r: 7, cls: 'new' }, L(X, Y, e[0], e[1], 'axis'), arc(X, Y, 40, 0, t, 'ring'), T(t < 90 ? 520 : 80, 90, dg(t), 'big good')] }];
   }
   function addBoard(p1, p2, missing) {
     var X = 300, Y = 270, W = p1 + p2, rr = 200, eq = missing ? W + ' − ' + p1 + ' = ' + p2 : p1 + ' + ' + p2 + ' = ' + W;
-    var m1 = P(X, Y, 78, p1 / 2), m2 = P(X, Y, 100, p1 + p2 / 2), mw = P(X, Y, 150, W / 2);
+    var m1 = P(X, Y, 78, p1 / 2), m2 = P(X, Y, 100, p1 + p2 / 2), mw = P(X, Y, Math.abs(W / 2 - p1) < 10 ? 196 : 150, W / 2);  // past the end of the splitting ray when it runs through the middle
     return [
       { say: missing ? 'The whole angle is ' + dg(W) + ' and one part is ' + dg(p1) + '. What is the other part?' : 'A ray splits an angle into ' + dg(p1) + ' and ' + dg(p2) + '. How big is the whole?', ink: [ray(X, Y, 0, rr, 'axis'), ray(X, Y, W, rr, 'axis'), ray(X, Y, p1, rr - 20, 'hop')] },
       { say: 'Mark the parts and the whole.', ink: [arc(X, Y, 60, 0, p1, 'hop'), arc(X, Y, 85, p1, W, 'hop back'), arc(X, Y, 130, 0, W, 'ring'), T(m1[0], m1[1] + 8, dg(p1), 'small'), T(m2[0], m2[1] + 8, missing ? '?' : dg(p2), 'small red'), T(mw[0], mw[1] + 8, missing ? dg(W) : '?', 'small good')] },
