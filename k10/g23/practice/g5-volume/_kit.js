@@ -71,7 +71,7 @@
   }
   function volSteps(l, w, h, unit) { var u = unit || 'cubic units'; return ['One layer: ' + l + ' × ' + w + ' = ' + l * w + ' cubes (the base area).', h + ' layers: ' + l * w + ' × ' + h + ' = ' + l * w * h + '.', 'V = ' + L3(l, w, h) + ' = ' + l * w * h + ' ' + u + '.']; }
   function dims(R, level) { // a box small enough to draw as cubes
-    var l = ri(2, level <= 1 ? 4 : 6, R), w = ri(2, level <= 1 ? 3 : 4, R), h = ri(2, level <= 1 ? 3 : 4, R);
+    var l = ri(2, level <= 1 ? 5 : 6, R), w = ri(2, level <= 1 ? 3 : 4, R), h = ri(2, level <= 1 ? 4 : 4, R);
     return [l, w, h];
   }
 
@@ -98,8 +98,8 @@
     return q;
   };
   // 2. cubic units: which unit, area or volume, writing the unit, fair packing
-  var THINGS = ['a juice box', 'a shoe box', 'a fish tank', 'a lunch box', 'a tissue box', 'a box of dates'], BIG = ['a shipping container', 'a classroom', 'a swimming pool', 'a lorry'];
-  var TASKS = [['How much sand fills the school sandpit?', 'v'], ['How much water fills a tank?', 'v'], ['How much space is inside a moving van?', 'v'], ['How much carpet covers the classroom floor?', 'a'], ['How much paint covers a wall?', 'a'], ['How much grass covers the football pitch?', 'a']];
+  var THINGS = ['a juice box', 'a shoe box', 'a fish tank', 'a lunch box', 'a tissue box', 'a box of dates', 'a pencil case', 'a milk carton', 'a cereal box', 'a dice', 'a sugar cube', 'a gift box', 'a jewellery box', 'a brick', 'a tea tin', 'a book'], BIG = ['a shipping container', 'a classroom', 'a swimming pool', 'a lorry'];
+  var TASKS = [['How much sand fills the school sandpit?', 'v'], ['How much water fills a tank?', 'v'], ['How much space is inside a moving van?', 'v'], ['How much soil fills a planter?', 'v'], ['How much air is inside the school hall?', 'v'], ['How much water fills a swimming pool?', 'v'], ['How much concrete fills a block?', 'v'], ['How much grain fills a lorry?', 'v'], ['How much carpet covers the classroom floor?', 'a'], ['How much paint covers a wall?', 'a'], ['How much grass covers the football pitch?', 'a'], ['How many tiles cover the kitchen floor?', 'a'], ['How much glass is in a window?', 'a'], ['How much paper covers a notice board?', 'a'], ['How much fabric covers a tabletop?', 'a'], ['How much plastic covers a greenhouse roof?', 'a']];
   M.units = function (score, R, recent) {
     var level = lvl(score), q;
     if (level === 1) {
@@ -182,11 +182,11 @@
   };
   // 5. V = B × h; L4 a missing base area or height
   M.base = function (score, R, recent) {
-    var level = lvl(score), p = pick(function (R) { var l = ri(2, level <= 2 ? 6 : 12, R), w = ri(2, level <= 2 ? 4 : 9, R), h = ri(2, level <= 2 ? 4 : 10, R); return { l: l, w: w, h: h, m: R() < 0.5 ? 'h' : 'B', key: 'b' + l + 'x' + w + 'x' + h + level }; }, R, recent);
+    var level = lvl(score), p = pick(function (R) { var l = ri(2, level <= 2 ? 6 : 12, R), w = ri(2, level <= 2 ? 4 : 9, R), h = ri(2, level <= 2 ? 4 : 10, R); var m = R() < 0.5 ? 'h' : 'B'; return { l: l, w: w, h: h, m: m, key: 'b' + l + 'x' + w + 'x' + h + level + (level === 4 ? m : '') }; }, R, recent);
     var l = p.l, w = p.w, h = p.h, B = l * w, V = B * h, q;
     if (level === 4) {
       var findH = p.m === 'h';
-      q = dialQ({ key: p.key + p.m, kind: 'base-missing', level: 4, ans: findH ? h : B, mk: 'bmissing', text: findH ? 'A box has a volume of ' + fmt(V) + ' cm³ and a base area of ' + B + ' cm². How many cm high is it?' : 'A box has a volume of ' + fmt(V) + ' cm³ and is ' + h + ' cm high. What is the area of its base in cm²?',
+      q = dialQ({ key: p.key, kind: 'base-missing', level: 4, ans: findH ? h : B, mk: 'bmissing', text: findH ? 'A box has a volume of ' + fmt(V) + ' cm³ and a base area of ' + B + ' cm². How many cm high is it?' : 'A box has a volume of ' + fmt(V) + ' cm³ and is ' + h + ' cm high. What is the area of its base in cm²?',
         eq: findH ? [B + ' × ?', '=', fmt(V)] : ['? × ' + h, '=', fmt(V)], detect: function (v) { if (v === (findH ? h : B)) return null; if (v === V - (findH ? B : h)) return 'add-dims'; return 'slip'; } });
       q.V = V; q.B = B; q.h = h; q.find = findH ? 'h' : 'B';
       q.explain = { steps: ['V = B × h, so ' + (findH ? B + ' × ? = ' + fmt(V) : '? × ' + h + ' = ' + fmt(V)) + '.', fmt(V) + ' ÷ ' + (findH ? B : h) + ' = ' + (findH ? h + ' cm.' : B + ' cm².')] };
@@ -257,7 +257,7 @@
     function (l, w, h) { return ['A toy shop packs blocks in a crate ' + l + ' blocks long, ' + w + ' wide and ' + h + ' high. How many blocks fill the crate?', 'blocks']; }
   ];
   M.stories = function (score, R, recent) {
-    var level = lvl(score), p = pick(function (R) { var c = ri(0, CTX.length - 1, R), big = c === 0 || c === 1, l = big ? ri(2, 6, R) * 5 : ri(2, 9, R), w = big ? ri(2, 4, R) * 5 : ri(2, 6, R), h = big ? ri(2, 4, R) * 5 : ri(2, 5, R); if (level === 1) { l = ri(2, 5, R); w = ri(2, 4, R); h = ri(2, 4, R); } return { c: c, l: l, w: w, h: h, key: 's' + c + '.' + l + 'x' + w + 'x' + h + (level === 4 ? 'm' : '') }; }, R, recent);
+    var level = lvl(score), p = pick(function (R) { var c = ri(0, CTX.length - 1, R), big = c === 0 || c === 1, l = big ? ri(2, 6, R) * 5 : ri(2, 9, R), w = big ? ri(2, 4, R) * 5 : ri(2, 6, R), h = big ? ri(2, 4, R) * 5 : ri(2, 5, R); if (level === 1) { l = ri(2, 5, R); w = ri(2, 4, R); h = ri(2, 4, R); } if (l * w * h > 9999) h = 5; return { c: c, l: l, w: w, h: h, key: 's' + c + '.' + l + 'x' + w + 'x' + h + (level === 4 ? 'm' : '') }; }, R, recent);
     var l = p.l, w = p.w, h = p.h, V = l * w * h, ctx = CTX[p.c](l, w, h), unit = ctx[1], q;
     if (level === 4) {
       var u = unit === 'm³' ? 'm' : 'cm';
@@ -383,7 +383,7 @@
   function boardAudit(B) {
     var bad = '';
     B.steps.forEach(function (s) { s.ink.forEach(function (sh) { var xs = [sh.x, sh.x1, sh.x2].filter(function (v) { return v != null; }), ys = [sh.y, sh.y1, sh.y2].filter(function (v) { return v != null; }); if (sh.width != null) xs.push(sh.x + sh.width); if (sh.height != null) ys.push(sh.y + sh.height);
-      if (sh.d) String(sh.d).replace(/[ML]/g, ' ').trim().split(/\s+/).forEach(function (v, i) { (i % 2 ? ys : xs).push(+v); });
+      if (sh.d) String(sh.d).replace(/[MLZ]/g, ' ').trim().split(/\s+/).forEach(function (v, i) { (i % 2 ? ys : xs).push(+v); });
       if (xs.some(function (v) { return v < -1 || v > 601 || isNaN(v); }) || ys.some(function (v) { return v < -1 || v > 341 || isNaN(v); })) bad = 'shape off the board'; }); });
     return bad;
   }

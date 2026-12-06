@@ -321,7 +321,7 @@
   function roundTool(n, u, o) {
     o = o || {};
     var L = low(n, u), H = L + u, M = L + u / 2, A = rnd(n, u), tol = u / 100, det = detectRound(n, u);
-    var cfg = { value: n, lo: L, hi: H, mode: 'round', readout: o.readout || 'toggle' }; if (o.showHalf) cfg.showHalf = true;
+    var cfg = { value: n, lo: L, hi: H, mode: 'round', readout: o.readout || 'toggle', sep: true }; if (o.showHalf) cfg.showHalf = true;
     var ex = { placed: n, roundedTo: A }; if (!o.showHalf) ex.half = M;
     return { group: 'round', dim: 'procedure', claim: 'round', kind: 'tool', tool: 'vline', cfg: cfg, say: o.say || T('Round ' + fmt(n) + ' to the nearest ' + UNAME[u] + '.'),
       check: function (st) { return st.half === M && st.placed != null && Math.abs(st.placed - n) <= tol && st.roundedTo === A; }, example: ex,
@@ -490,19 +490,19 @@
         talk: ['Why is the 4 in 4,000 worth ten times the 4 in 400?', 'How many thousands are in 60,000? How many hundreds?'],
         listen: 'Listen for "10 of a place make 1 of the next". Students who say 4 hundreds read the digit, not the value.' },
       'g4pv-zero': { title: 'Zeros hold places', skill: 'g4-place-value',
-        demo: { tool: 'vline', cfg: { value: 3536, lo: 3500, hi: 3600, mode: 'round', readout: 'live' } },
+        demo: { tool: 'vline', cfg: { value: 3536, lo: 3500, hi: 3600, mode: 'round', readout: 'live', sep: true } },
         launch: 'Say "fifty thousand, seven" and ask everyone to write it. Then write 5,003 − 1,467 and ask for the first trade.',
         steps: ['Show the answers 5,007, 50,007 and 500,007 in a place-value chart. Which columns are empty?', 'For 5,003 − 1,467, draw 5 thousand disks and 3 ones. There are no tens or hundreds to break.', 'Break a thousand into 10 hundreds, a hundred into 10 tens, a ten into 10 ones. Write each trade.'],
         talk: ['Why can we not skip a zero when we write a number?', 'Where does the trade start in 4,002 − 1,356?'],
         listen: 'Listen for "the empty place needs a zero" and "break the first place that has something". Students who take 3 from 7 are subtracting the smaller digit from the larger.' },
       'g4pv-first': { title: 'Which day had more visitors?', skill: 'g4-place-value',
-        demo: { tool: 'vline', cfg: { value: 98750, lo: 90000, hi: 100000, mode: 'place', readout: 'live' } },
+        demo: { tool: 'vline', cfg: { value: 98750, lo: 90000, hi: 100000, mode: 'place', readout: 'live', sep: true } },
         launch: 'Write 98,750 and 102,400. Say: "Omar says 98,750 is more because 9 is more than 1." Thumbs up or down.',
         steps: ['Take votes before showing anything.', 'Write both numbers in a place-value chart, lined up from the right.', 'Point out that 102,400 has a hundred thousand and 98,750 has none.'],
         talk: ['When is comparing the first digits enough?', 'Is a 6-digit number always greater than a 5-digit number? Why?'],
         listen: 'Listen for "line up the places first". Students who agree with Omar compare digits from the left without lining up.' },
       'g4pv-round': { title: 'Nearer to which?', skill: 'g4-place-value',
-        demo: { tool: 'vline', cfg: { value: 36481, lo: 36000, hi: 37000, mode: 'round', readout: 'live' } },
+        demo: { tool: 'vline', cfg: { value: 36481, lo: 36000, hi: 37000, mode: 'round', readout: 'live', sep: true } },
         launch: 'Write 36,481. Say: "Faisal rounds it to the nearest thousand and gets 37,000, because of the 6." Who agrees?',
         steps: ['Zoom a number line: 30,000 to 40,000, then 36,000 to 37,000.', 'Mark halfway at 36,500 and place 36,481.', 'Ask which end it is nearer. The digit to the right of the thousands, the 4, tells the same story.'],
         talk: ['Which digit tells us which half a number is in?', 'Find a number that rounds to 37,000 to the nearest thousand.'],
@@ -563,7 +563,7 @@
           hint: T('The ones period needs three digits: ~ hundreds, tens, ones.'), right: T('50,007. ~ The zeros hold the hundreds and the tens.'), note: 'A zero [holds a place|is worth nothing, so leave it out|means ten].' },
         { kind: 'choose', claim: 'compare', big: true, fig: { html: chart([9876, 12345]) }, choices: SIGNS.slice(), ans: 1, data: { aVal: 9876, bVal: 12345 }, say: T('Compare 9,876 and 12,345. ~ Choose the sign.'),
           hint: T('Which number has a ten thousand?'), right: T('9,876 < 12,345. ~ More places means a greater number.'), note: 'A whole number with more digits is [greater|less|the same].' },
-        { kind: 'tool', claim: 'round', tool: 'vline', cfg: { value: 4628, lo: 4600, hi: 4700, mode: 'round', readout: 'live' }, check: function (st) { return st.half === 4650 && st.placed != null && Math.abs(st.placed - 4628) <= 1 && st.roundedTo === 4600; },
+        { kind: 'tool', claim: 'round', tool: 'vline', cfg: { value: 4628, lo: 4600, hi: 4700, mode: 'round', readout: 'live', sep: true }, check: function (st) { return st.half === 4650 && st.placed != null && Math.abs(st.placed - 4628) <= 1 && st.roundedTo === 4600; },
           example: { half: 4650, placed: 4628, roundedTo: 4600 }, diag: function (st) { return st.half !== 4650 ? T('Halfway between 4,600 and 4,700 is 4,650.') : T('Is 4,628 above or below the flag?'); },
           say: T('Round 4,628 to the nearest hundred. ~ Mark halfway, ~ place the card, ~ then choose.'), done: T('4,628 is below halfway, ~ so it rounds to 4,600.'), note: 'To round, find the [nearer|bigger|smaller] benchmark on the line.' },
         { kind: 'mynotes', ev: null, say: T('Now write your notes. ~ Tap the missing word in each one.') }
@@ -624,7 +624,7 @@
         wordToStd(60408, [6408, 60480, 600408], 1), wordToStd(305040, [35040, 305400, 3540], 2), wordToStd(90006, [9006, 90060, 900006], 3), expToStd(53072), stdToExp(90206, ['9 + 2 + 6', '90,000 + 2,000 + 6'], 1),
         stdToWord(407050, ['forty-seven thousand, fifty', 'four hundred seven thousand, five hundred'], 2), wordToStd(70310, [7310, 70301, 700310], 0, true), microForms(),
         sym(98750, 102400), sym(345812, 354128), sym(67450, 67405), greater(199999, 201000), greater(9876, 12034), orderQ([87654, 120345, 99870], 1), sym(80519, 9751, true), microCompare(),
-        roundTool(36481, 1000), roundTool(7350, 100), roundChoose(247815, 10000, 1), roundChoose(45000, 10000, 2), roundChoose(683250, 100000, 0), roundChoose(52960, 1000, 3), roundChoose(36781, 1000, 1, true), microRound(),
+        roundTool(36481, 1000), roundTool(41500, 1000), roundChoose(247815, 10000, 1), roundChoose(45000, 10000, 2), roundChoose(683250, 100000, 0), roundChoose(52960, 1000, 3), roundChoose(36781, 1000, 1, true), microRound(),
         addDial(27486, 15739), addDial(6758, 2465), addDial(38605, 4987), addChoose(356478, 287965, 1), addDial(14567, 23854, true), microAdd(),
         subDial(52341, 18567), subDial(5003, 1467), subDial(40000, 12345), subChoose(600250, 245618, 2), subDial(8205, 3768, true), microSub(),
         flexRound(36481, 1000), flexCheck(27486, 15739), flexName(4000, 'th', 'h'), flexSubAdd(7002, 2845), flexSupport(), microTwoWays()
