@@ -237,6 +237,8 @@
     q.text = o.text || 'Round ' + fmt(n) + ' to the nearest ' + UNAME[u] + '.'; q.say = q.text;
     var opts = [{ t: fmt(A), ok: true }];
     [L === A ? H : L, ownDigitRule(n, u), lastDigitRule(n, u), u >= 100 ? rnd(n, u / 10) : -1, u < 100000 ? rnd(n, u * 10) : -1].forEach(function (v) { if (v > 0 && v !== A) { var t = roundTag(n, u, v); if (t && t !== 'slip') opts.push({ t: fmt(v), tag: t }); } });
+    if (uniq(opts).length < 3) opts.push({ t: fmt(L === A ? H : L), tag: roundTag(n, u, L === A ? H : L) || 'slip' });
+    if (uniq(opts).length < 3) opts.push({ t: fmt(A + u), tag: 'slip' });
     choiceQ(q, uniq(opts, 4), R);
     q.tip = function (tag) { return tip(tag, { u: u }); };
     q.explain = { steps: [fmt(n) + ' is between ' + fmt(L) + ' and ' + fmt(H) + '.', 'Halfway is ' + fmt(L + u / 2) + '. ' + fmt(n) + (n === L + u / 2 ? ' is exactly halfway, and halfway rounds up.' : n > L + u / 2 ? ' is above halfway.' : ' is below halfway.'), 'So ' + fmt(n) + ' rounds to ' + fmt(A) + '.'] };
