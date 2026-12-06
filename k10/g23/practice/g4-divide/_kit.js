@@ -365,7 +365,7 @@
   function line(x1, y1, x2, y2, cls) { return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, cls: cls || 'axis' }; }
   // the area model built as a missing side, with the partial-quotients record. fade: 'full' | 'symbols'
   function divBoard(a, b, fade) {
-    var q = Math.floor(a / b), r = a % b, parts = pvParts(q), X0 = 60, Y0 = 80, W = 300, H = 120, total = parts.reduce(function (s, v) { return s + v; }, 0) + r / b;
+    var q = Math.floor(a / b), r = a % b, parts = pvParts(q), X0 = 60, Y0 = 92, W = 300, H = 120, total = parts.reduce(function (s, v) { return s + v; }, 0) + r / b;
     var ws = parts.map(function (g) { return Math.max(62, W * g / total); }); if (r) ws.push(Math.max(44, W * (r / b) / total));
     var k = W / ws.reduce(function (s, v) { return s + v; }, 0); ws = ws.map(function (w) { return w * k; });
     var xs = [X0]; ws.forEach(function (w) { xs.push(xs[xs.length - 1] + w); });

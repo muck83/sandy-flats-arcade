@@ -3,7 +3,7 @@
    Skills are listed in G23_PRACTICE (g23/catalog.js: id, module, file, title, order) and register from
    g23/practice/<module>/<file>.js with G23Practice.register({ id, make(score, rand, recent) -> question, board(q, rand) }),
    after the module's shared kit (g23/practice/<module>/_kit.js).
-   A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index; choicesHtml? for rich choices such as stacked fractions, with choices kept as their spoken/aria text), fig?, check(v),
+   A question: { key, text, say, eq?, input: 'dial' (default, places) | 'choice' (choices, ans = index; choicesHtml? for rich choices such as stacked fractions, with choices kept as their spoken/aria text), show?(v) (formats an answer in the miss message, e.g. 45 -> '0.45'), fig?, check(v),
    detect(v) -> tag, tip(tag), explain: { steps, line?: { start, to }, fig?: like q.fig, shown after a miss }, tools, signed? (a sign wheel for negative
    answers), op? ('+' gives addition blocks: both numbers, ready to trade), blocks? (a G23BT config of its own), dialLabels? (e.g. { o: 'Digit' }), lineStart? (where the number line tool
    starts; default a) }. Kinds containing 'story' or 'compare' hide the equation (choosing the operation is the work).
@@ -228,7 +228,8 @@
 
     function explain(v, tag, before) {
       var q = cur; drawnAt = Date.now(); card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
-      var shown = function (x) { return q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + (-x) : String(x); };
+      // q.show(x), if a skill gives one, formats its own answers (e.g. a decimal entered on the dial as 45 shows as 0.45)
+      var shown = function (x) { return q.show ? q.show(x) : q.input === 'choice' ? '“' + q.choices[x] + '”' : x < 0 ? '−' + (-x) : String(x); };
       card.appendChild(el('div', { 'class': 'g23-sayrow' }, [el('p', { 'class': 'g23-say pr-no', text: 'Not quite. You answered ' + shown(v) + '. The answer is ' + shown(q.ans) + '.' })]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right pr-why' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
@@ -243,7 +244,7 @@
       right.appendChild(el('p', { 'class': 'pr-lost', text: reviewing ? 'This skill comes back for review tomorrow. Your score is not changed.' : (before === rec.score ? 'Your score stays at ' + before + '.' : 'Score ' + before + ' → ' + rec.score + '.') + ' Keep going: every right answer moves you up.' }));
       var go = el('button', { type: 'button', 'class': 'g23-next', text: 'Got it ➜', onclick: next });
       right.appendChild(el('div', { 'class': 'g23-nextrow' }, [go])); go.focus();
-      speak('Not quite. The answer is ' + (q.input === 'choice' ? q.choices[q.ans] : q.ans) + '. ' + (tipText || ''));
+      speak('Not quite. The answer is ' + (q.show ? q.show(q.ans) : q.input === 'choice' ? q.choices[q.ans] : q.ans) + '. ' + (tipText || ''));
     }
 
     function finished() {
