@@ -4,7 +4,13 @@
 
 ## Done
 - **Grades 2–3:** all 46 lesson modules on the curriculum map, and Practice to 100 with whiteboards for every one of them (46 modules, about 600 skills in all; batches A–F of the ten-hour run below).
-- **New Grade 4 module:** multi-digit multiplication (`g4-mult`, new area-model tool `pvarea`), with practice.
+- **New Grade 4–5 modules (batch G),** each with a research section, lesson, Practice to 100 and whiteboards:
+  - `g4-mult` multi-digit multiplication (new area-model tool `pvarea`)
+  - `g4-divide` division with remainders (`pvarea` division mode)
+  - `g4-place-value` place value to a million (blocks, disks, `vline` with commas)
+  - `g5-decimals` decimal place value, comparing and rounding (new decimal grid `decgrid`)
+  - `g5-volume` volume with unit cubes (new box builder `cubes`)
+  - `g5-frac-mult` multiplying fractions (new folded-square tool `fmult`)
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -29,7 +35,8 @@
 - **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
 ## In progress
-- New modules being built by helpers: `g4-place-value`, `g4-divide` (extends `pvarea`), `g5-decimals` (new `decgrid`), `g5-volume` (new `cubes`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
+- New modules being built by helpers: `g4-angles` (new `protractor`), `g5-coord` (may extend `cgrid`), `g5-dec-add` (may extend `decgrid`), `g4-frac-add` (reuses `funit`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
+- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
 - No pull request is open for this branch yet. The teacher has not yet asked for one; a draft description is ready.
 
 ## Backlog, in order
@@ -58,7 +65,7 @@ The teacher asked for about ten hours of work without them. **Order:** Grade 2�
 | D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
 | E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | done |
 | F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | done |
-| G: new modules | `g4-mult` (pvarea), `g4-place-value`, `g4-divide`, `g5-decimals` (decgrid), `g5-volume` (cubes), each with practice | g4-mult done; the rest running |
+| G: new modules | `g4-mult`, `g4-place-value`, `g4-divide`, `g5-decimals`, `g5-volume`, `g5-frac-mult`; then `g4-angles`, `g5-coord`, `g5-dec-add`, `g4-frac-add` | first six done; the last four running |
 
 Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;

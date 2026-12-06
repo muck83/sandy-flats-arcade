@@ -50,6 +50,7 @@ window.G23_BUILT = [
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' },
   /* Grade 4-10 flagships (one per grade; see curriculum/k10/) */
+  { id: 'g4-frac-add', after: ['g4-frac-equiv', 'fr-unit'], title: 'Adding fractions and mixed numbers', strand: 'Fractions', grade: '4', standard: '4.NF.3', icon: '➕', next: 'g5-frac-add' },
   { id: 'g4-angles', after: ['ge-lines-angles', 'fr-line'], title: 'Measuring angles', strand: 'Measurement and geometry', grade: '4', standard: '4.MD.6', icon: '📐', next: 'g4-frac-equiv' },
   { id: 'g4-place-value', after: ['pv-compare', 'pv-round', 'as-algorithm'], title: 'Place value to a million', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.2', icon: '🏛️', next: 'g4-mult' },
   { id: 'g4-divide', after: ['g4-mult', 'md-share', 'md-related'], title: 'Dividing with remainders', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.6', icon: '➗', next: 'g4-frac-equiv' },
@@ -621,6 +622,7 @@ window.G23_PRACTICE = [
   { id: 'g4-divide', module: 'g4-divide', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['missing', 'partial', 'share', 'quotient', 'remainder', 'context', 'estimate', 'apply'], tags: [] },
   /* practice: g4-divide (keep this line; add this module's skills directly above it) */
   /* practice: g4-angles (keep this line; add this module's skills directly above it) */
+  /* practice: g4-frac-add (keep this line; add this module's skills directly above it) */
   { id: 'g5fa-like', module: 'g5-frac-add', file: 'like', order: 1, title: 'Same denominators', blurb: '5/8 + 7/8 = 1 4/8', grade: '5', icon: '🟦', ixl: '', claims: ['add-unlike', 'sub-unlike'], tags: ['add-across'] },
   { id: 'g5fa-estimate', module: 'g5-frac-add', file: 'estimate', order: 2, title: 'Estimate with 1/2 and 1', blurb: 'Is 2/5 + 1/2 more or less than 1?', grade: '5', icon: '🎯', ixl: '', claims: ['estimate', 'reasonable'], tags: ['no-estimate', 'add-across', 'subtract-across'] },
   { id: 'g5fa-multiple', module: 'g5-frac-add', file: 'multiple', order: 3, title: 'One denominator fits the other', blurb: '1/2 + 3/8 = 4/8 + 3/8', grade: '5', icon: '📏', ixl: '', claims: ['common-unit', 'add-unlike'], tags: ['rename-denominator-only', 'add-across'] },
