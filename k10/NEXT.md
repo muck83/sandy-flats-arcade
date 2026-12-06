@@ -37,7 +37,7 @@
 ## In progress
 - New modules being built by helpers: `g4-angles` (new `protractor`), `g5-coord` (may extend `cgrid`), `g5-dec-add` (may extend `decgrid`), `g4-frac-add` (reuses `funit`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
 - The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
-- No pull request is open for this branch yet. The teacher has not yet asked for one; a draft description is ready.
+- Draft pull request: https://github.com/muck83/sandy-flats-arcade/pull/52 (mark it ready after the label checker finishes and a final `check-all.sh walk` passes; merge only with the teacher's OK).
 
 ## Backlog, in order
 1. **The rest of the warm-up's ideas** (spaced review is done): check assumed skills (one question confirms a prerequisite the first time it comes up); a growth view per strand; looking back at earlier notes; stretch problems right after 100.
