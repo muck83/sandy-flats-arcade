@@ -95,6 +95,10 @@
       .replace(/(^|\s)\?(?=\s|$|[.,])/g, '$1what number').replace(/\s=\s/g, ' equals ');
   }
   P.sayable = sayable;
+  // a question with autoFrac: true also has its plain slash fractions (3/4, 2/(x + 1)) drawn stacked in the question,
+  // choices, miss message, worked steps, tip and whiteboard (G23Frac.auto); q.choices and q.say stay plain
+  function AF(q, s) { return q && q.autoFrac && typeof s === 'string' ? FR.auto(s) : s; }
+  P.autoFrac = AF;
   // whole numbers of 5 digits or more get thousands separators in the miss message (43,225); 4 digits stay plain (2026)
   function grp(n) { var s = String(n); return /^\d{5,}$/.test(s) ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
   function speak(t) { if (muted || !window.speechSynthesis) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(sayable(t)); u.rate = 0.92; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) { } }
@@ -218,6 +222,7 @@
     }
     function openBoard(auto) {
       screenId++; drawnAt = Date.now(); var B = K.board(cur, R); cur.boarded = true; rec.boards = (rec.boards || 0) + 1; save();
+      if (cur.autoFrac || B.autoFrac) { var aq = { autoFrac: true }; B.title = AF(aq, B.title); B.steps.forEach(function (s) { s.say = AF(aq, s.say); (s.ink || []).forEach(function (k) { if (k.t === 'text') k.txt = AF(aq, k.txt); }); }); }
       card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
       if (auto) card.appendChild(el('p', { 'class': 'wb-intro', text: 'Those were tricky. Let’s watch one together first.' }));
       var W = G23Board({ title: B.title, steps: B.steps, speak: speak, onDone: render });
@@ -229,7 +234,7 @@
       screenId++; drawnAt = Date.now(); card.innerHTML = ''; card.classList.remove('has-tool', 'no-left', 'has-fig');
       var sayBtn = el('button', { type: 'button', 'class': 'g23-replay', 'aria-label': 'Hear it again', text: '🔊', onclick: function () { speak(cur.say); } });
       var wbBtn = K.board ? el('button', { type: 'button', 'class': 'pr-wbbtn', text: '📋 Show me an example', onclick: function () { openBoard(false); } }) : null;
-      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: cur.text }), wbBtn]));
+      card.appendChild(el('div', { 'class': 'g23-sayrow' }, [sayBtn, el('p', { 'class': 'g23-say', text: AF(cur, cur.text) }), wbBtn]));
       var left = el('div', { 'class': 'pr-left' }), right = el('div', { 'class': 'pr-right' });
       card.appendChild(el('div', { 'class': 'pr-body' }, [left, right]));
       // story and comparison questions don't show the equation: choosing the operation is part of the work
@@ -248,7 +253,7 @@
       var d, picked = null, done = false, chk = el('button', { type: 'button', 'class': 'g23-check', text: '✓ Check' }), fb = el('div', { 'class': 'g23-fb', role: 'status' });
       if (cur.input === 'choice') {
         var ch = el('div', { 'class': 'g23-choices pr-choices' + (cur.choices.some(function (c) { return String(FR.plain(c)).length > 14; }) ? ' long' : ''), role: 'group', 'aria-label': 'Choices' });
-        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : String(c), html: cur.choicesHtml ? cur.choicesHtml[i] : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
+        var btns = cur.choices.map(function (c, i) { var b = el('button', { type: 'button', 'class': 'g23-choice', 'aria-pressed': 'false', text: cur.choicesHtml ? null : AF(cur, String(c)), html: cur.choicesHtml ? AF(cur, cur.choicesHtml[i]) : null, 'aria-label': cur.choicesHtml ? String(c) : null, onclick: function () { if (done) return; picked = i; btns.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); x.classList.toggle('picked', j === i); }); chk.disabled = false; } }); ch.appendChild(b); return b; });
         d = { node: ch, get: function () { return picked; }, lock: function () { done = true; btns.forEach(function (b) { b.disabled = true; }); } };
         chk.disabled = true;
       } else d = G23Dial({ places: cur.places || ['t', 'o'], signed: !!cur.signed, labels: cur.dialLabels });
