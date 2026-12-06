@@ -74,5 +74,5 @@
     else { var sim = Math.abs(q.other.a / p.s.a - q.other.b / p.s.b) < 1e-9; if (sim !== q.yes || (q.ans === 0) !== sim) return 'similar key wrong'; }
     return '';
   }
-  G23Practice.register({ id: 'trig-similar', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-similar', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

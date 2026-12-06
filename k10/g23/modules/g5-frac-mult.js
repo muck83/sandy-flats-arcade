@@ -269,6 +269,7 @@
 
   G23.module({
     id: 'g5-frac-mult', title: 'Multiplying fractions', grade: '5', strand: 'Fractions', icon: '✖️', retainGroups: ['groups', 'of', 'area', 'symbols', 'scale'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4, 2 1/2) stacked in captions, feedback, choices, notes and figures
     claims: {
       'groups': 'Multiplies a whole number by a fraction as equal groups (3 × 2/5 = 2/5 + 2/5 + 2/5 = 6/5)',
       'of-whole': 'Finds a fraction of a whole number with a bar model (2/3 of 12 = 8; 2/5 of 3 = 6/5)',

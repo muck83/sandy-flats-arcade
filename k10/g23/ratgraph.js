@@ -188,8 +188,8 @@
     var nums = '', halo = ' paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"';
     for (g = Math.ceil(X[0] / xt) * xt; g <= X[1] + 1e-9; g += xt) if (Math.abs(g) > 1e-9) nums += '<text x="' + n1(px(g)) + '" y="' + n1(Math.min(H - 6, ay + 15)) + '" text-anchor="middle" font-size="12" fill="#56606E"' + halo + '>' + esc(num(g)) + '</text>';
     for (g = Math.ceil(Y[0] / yt) * yt; g <= Y[1] + 1e-9; g += yt) if (Math.abs(g) > 1e-9) nums += '<text x="' + n1(Math.max(12, ax - 5)) + '" y="' + n1(py(g) + 4) + '" text-anchor="end" font-size="12" fill="#56606E"' + halo + '>' + esc(num(g)) + '</text>';
-    if (cfg.xLabel) s += '<text x="' + (W - padR) + '" y="' + n1(Math.min(H - 4, ay - 6)) + '" text-anchor="end" font-size="12" font-weight="700" fill="#3C4754">' + esc(cfg.xLabel) + '</text>';
-    if (cfg.yLabel) s += '<text x="' + n1(ax + 6) + '" y="' + (padT + 12) + '" font-size="12" font-weight="700" fill="#3C4754">' + esc(cfg.yLabel) + '</text>';
+    if (cfg.xLabel) nums += '<text x="' + (W - padR) + '" y="' + n1(Math.min(H - 4, ay - 6)) + '" text-anchor="end" font-size="13" font-weight="700" fill="#3C4754"' + halo + '>' + esc(cfg.xLabel) + '</text>';
+    if (cfg.yLabel) nums += '<text x="' + n1(ax + 6) + '" y="' + (padT + 12) + '" font-size="13" font-weight="700" fill="#3C4754"' + halo + '>' + esc(cfg.yLabel) + '</text>';
     // the context strip: a rectangle of area a from the origin to its corner on the curve
     if (cfg.rect && st.w) {
       var hgt = f.a / st.w;
@@ -214,7 +214,7 @@
     // holes: an open circle where the cancelled factor was
     if (cfg.graph !== false && cfg.curve !== false) F.holes.forEach(function (hx, i) { var hy = F.holeY[i]; if (hx < X[0] || hx > X[1] || !isFinite(hy) || hy < Y[0] || hy > Y[1]) return; s += '<circle cx="' + n1(px(hx)) + '" cy="' + n1(py(hy)) + '" r="6" fill="#fff" stroke="' + COL.hole + '" stroke-width="3"/>'; });
     s += nums;
-    (cfg.marks || []).forEach(function (m) { if (m[0] < X[0] || m[0] > X[1] || m[1] < Y[0] || m[1] > Y[1]) return; s += '<circle cx="' + n1(px(m[0])) + '" cy="' + n1(py(m[1])) + '" r="5" fill="' + (m[3] || COL.a) + '"/>' + (m[2] ? '<text x="' + n1(px(m[0]) + 8) + '" y="' + n1(py(m[1]) - 7) + '" font-size="13" font-weight="800" fill="' + (m[3] || COL.a) + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(m[2]) + '</text>' : ''); });
+    (cfg.marks || []).forEach(function (m) { if (m[0] < X[0] || m[0] > X[1] || m[1] < Y[0] || m[1] > Y[1]) return; s += '<circle cx="' + n1(px(m[0])) + '" cy="' + n1(py(m[1])) + '" r="5" fill="' + (m[3] || COL.a) + '"/>' + (m[2] ? '<text x="' + n1(px(m[0]) + (px(m[0]) + 8 + 8 * String(m[2]).length > W - 2 ? -8 : 8)) + '" y="' + n1(py(m[1]) - 7 < padT + 10 ? py(m[1]) + 17 : py(m[1]) - 7) + '"' + (px(m[0]) + 8 + 8 * String(m[2]).length > W - 2 ? ' text-anchor="end"' : '') + ' font-size="13" font-weight="800" fill="' + (m[3] || COL.a) + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(m[2]) + '</text>' : ''); });
     if (cfg.badge) s += '<text x="' + (padL + 6) + '" y="' + (padT + 18) + '" font-size="17" font-weight="900" fill="#254761" paint-order="stroke" stroke="#fff" stroke-width="4">' + esc(cfg.badge) + '</text>';
     return s + '</svg>';
   }

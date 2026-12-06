@@ -104,8 +104,10 @@
     var H = o.ruler ? yR + rH + 30 : bot + (o.labels !== false ? (o.halves ? 46 : 34) : 10);
     return { W: W, H: H, max: max, pad: pad, L: L, rowH: rowH, yBr: yBr, yA: yA, yB: yB, yR: yR, rH: rH, x: function (v) { return pad + v / max * L; } };
   }
-  function svgFrac(x, y, n, d, s, col) {
-    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')" font-size="' + s + '" font-weight="900" text-anchor="middle" fill="' + (col || INK) + '" pointer-events="none">' +
+  // bg: a halo in the piece's own colour, used when the ruler's dashed unit lines run through the piece (and its label)
+  function svgFrac(x, y, n, d, s, col, bg) {
+    return (bg ? '<rect x="' + f1(x - s * 0.62) + '" y="' + f1(y - s * 1.02) + '" width="' + f1(s * 1.24) + '" height="' + f1(s * 2.2) + '" rx="3" fill="' + bg + '"/>' : '') +
+      '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')" font-size="' + s + '" font-weight="900" text-anchor="middle" fill="' + (col || INK) + '" pointer-events="none">' +
       '<text y="' + f1(-s * 0.22) + '">' + n + '</text><line x1="' + f1(-s * 0.5) + '" x2="' + f1(s * 0.5) + '" stroke="' + (col || INK) + '" stroke-width="2"/><text y="' + f1(s * 0.92) + '">' + d + '</text></g>';
   }
   // the parts of a piece from x0 (in wholes): each whole as one bar (or cut, when regrouped), then n parts of 1/d
@@ -133,7 +135,7 @@
         // the ruler's units inside the part, once the ruler fits (the renaming made visible)
         if (st.fits && o.ruler && !p.whole && u > p.d && (u % p.d === 0)) { var m = u / p.d; for (var j = 1; j < m; j++) { var xx = x(p.a + j / u); s += '<line x1="' + f1(xx) + '" x2="' + f1(xx) + '" y1="' + (y + 3) + '" y2="' + (y + g.rowH - 3) + '" stroke="' + INK + '" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 3"/>'; } }
         if (p.whole) { if (w >= 22) s += '<text x="' + f1((x1 + x2) / 2) + '" y="' + (y + g.rowH / 2 + 8) + '" text-anchor="middle" font-size="22" font-weight="900" fill="' + INK + '" pointer-events="none">1</text>'; }
-        else if (w >= 26) s += svgFrac((x1 + x2) / 2, y + g.rowH / 2 - 2, 1, p.d, w >= 38 ? 15 : 12);
+        else if (w >= 26) s += svgFrac((x1 + x2) / 2, y + g.rowH / 2 - 2, 1, p.d, w >= 38 ? 15 : 12, null, st.fits && o.ruler && u > p.d && u % p.d === 0 ? (p.cut ? '#B9D3EE' : col) : null);
       });
       return s;
     }
@@ -208,11 +210,14 @@
   function decEq(st, mode) {
     var d = st.d, hide = mode === 'hide', out = frac(st.n, d);
     if (st.parts < 2) return out + (st.n === 1 ? '' : ' = ?');
-    out += ' = ' + st.groups.map(function (k) { return frac(hide ? '?' : k, d); }).join(' + ');
+    // a long run of unit fractions is shortened: 1/8 + 1/8 + … + 1/8 (the strip shows every piece)
+    if (st.allUnits && st.n > 6 && !hide) out += ' = ' + frac(1, d) + ' + ' + frac(1, d) + ' + … + ' + frac(1, d);
+    else out += ' = ' + st.groups.map(function (k) { return frac(hide ? '?' : k, d); }).join(' + ');
     if (hide) return out;
     if (st.allUnits) out += ' = <b class="fu-res">' + st.n + ' × ' + frac(1, d) + '</b>';
     else if (st.wholes) {
-      out += ' = ' + st.groups.map(function (k) { return k === d ? '<span class="fu-w">1</span>' : frac(k, d); }).join(' + ');
+      // spell out the wholes (= 1 + 1 + 3/4) only while it stays short; with more wholes go straight to the mixed number
+      if (st.parts <= 3 || !st.mixed) out += ' = ' + st.groups.map(function (k) { return k === d ? '<span class="fu-w">1</span>' : frac(k, d); }).join(' + ');
       if (st.mixed && st.wholes + (st.mixed.n ? 1 : 0) > 1) out += ' = <b class="fu-res">' + mixed(st.mixed.w, st.mixed.n, d) + '</b>';
     }
     return out;

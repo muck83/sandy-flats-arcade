@@ -12,6 +12,8 @@
    Pictures: G23Fig.fraction (strips, circles) and G23Fig.fline (number lines) from g23/fractions.js, with the fraction
    written beside each row; small SVG strips and lines drawn here for picture choices. No DOM is touched while a
    question is made, so g23/tools/validate-practice.js runs it in node. Our own wording: no IXL text. */
+// stacked fractions: g23/practice.js draws 3/4 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['fr-compare'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function pick(list, R) { return list[Math.floor(R() * list.length)]; }

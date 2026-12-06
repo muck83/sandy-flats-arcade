@@ -274,7 +274,24 @@
     return steps;
   }
 
-  window.G23Trig10 = { D: D, tv: tv, ri: ri, pick: pick, shuffle: shuffle, fresh: fresh, places: places, INV: INV, OTHER: OTHER, TRIPLES: TRIPLES, ROLE: ROLE, COL: COL, USES: USES,
+  // stacked ratios in what the student reads: a ratio written a ÷ b (sin 40° = x ÷ 12, side ÷ hyp) or opp/hyp becomes a
+  // {{frac}} token; plain slash fractions (3/5) are drawn stacked by g23/practice.js (q.autoFrac). q.say keeps its words.
+  var ROP = '(?:\\([^()]*\\)|(?:sin|cos|tan)(?:⁻¹)?\\([^()]*\\)|(?:sin|cos|tan) (?:\\d+°|θ|[A-Z])|[0-9A-Za-zθ?]+(?:\\.[0-9]+)?)', RDIV = new RegExp('(' + ROP + ') ÷ (' + ROP + ')', 'g');
+  var RWORD = /\b(opp|adj|hyp|opposite|adjacent|hypotenuse|side)\/(opp|adj|hyp|opposite|adjacent|hypotenuse|side)\b/g;
+  function RT(s) { return typeof s === 'string' ? s.replace(RWORD, '{{frac:$1|$2}}').replace(RDIV, '{{frac:$1|$2}}') : s; }
+  function stack(make) { return function (score, R, recent) {
+    var q = make(score, R, recent); if (!q) return q;
+    q.autoFrac = { div: true }; q.text = RT(q.text);
+    if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(RT);
+    var tp = q.tip; if (tp) q.tip = function (t) { return RT(tp(t)); };
+    return q; }; }
+  function stackBoard(board) { return function (q, R) {
+    var b = board(q, R); if (!b || !b.steps) return b;
+    b.autoFrac = { div: true }; b.title = RT(b.title);
+    b.steps.forEach(function (s) { s.say = RT(s.say); (s.ink || []).forEach(function (k) { if (k.t === 'text') k.txt = RT(k.txt); }); });
+    return b; }; }
+
+  window.G23Trig10 = { stack: stack, stackBoard: stackBoard, RT: RT, D: D, tv: tv, ri: ri, pick: pick, shuffle: shuffle, fresh: fresh, places: places, INV: INV, OTHER: OTHER, TRIPLES: TRIPLES, ROLE: ROLE, COL: COL, USES: USES,
     TIPS: TIPS, tip: tip, sideGen: sideGen, detectSide: detectSide, valFor: valFor, sidesOf: sidesOf, angleGen: angleGen, detectAngle: detectAngle, angleSides: angleSides,
     orient: orient, triCfg: triCfg, figHTML: figHTML, figPair: figPair, figText: figText, rowsAround: rowsAround, TX: TX, LN: LN, wbTri: wbTri, wbScene: wbScene, W: W, lineAt: lineAt, sideBoard: sideBoard, angleBoard: angleBoard };
 })();
@@ -341,6 +358,6 @@
       if (q.rows.indexOf(p.d) < 0) return 'table misses the angle';
       return '';
     }
-    G23Practice.register({ id: id, make: make, board: board, audit: audit });
+    G23Practice.register({ id: id, make: K.stack(make), board: K.stackBoard(board), audit: audit });
   };
 })();

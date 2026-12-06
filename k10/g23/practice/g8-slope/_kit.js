@@ -491,5 +491,8 @@
   function boardAudit(B) { return B.steps.some(function (s) { return /NaN|undefined|Infinity/.test(s.say + JSON.stringify(s.ink)); }) ? 'NaN or undefined on the board' : ''; }
 
   var GENS = { rate: genRate, compare: genCompare, graph: genGraph, points: genPoints, table: genTable, eqgraph: genEqGraph, eqcontext: genEqContext, interpret: genInterpret, linear: genLinear };
+  // autoFrac: g23/practice.js draws fractions stacked in what the student reads, the whiteboard included: 2/3, ⅔x and the
+  // ratios written rise ÷ run, 6 ÷ 3 or (8 − 2) ÷ (4 − 1) (div); q.choices and q.say stay plain text
+  Object.keys(GENS).forEach(function (k) { var g = GENS[k]; GENS[k] = function (score, R, recent) { var q = g(score, R, recent); if (q) q.autoFrac = { div: true }; return q; }; });
   window.G23Slope = { f: f, eq: eq, pt: pt, ri: ri, pick: pick, level: level, GENS: GENS, board: board, audit: audit, boardAudit: boardAudit, tip: tip, TIPS: TIPS };
 })();

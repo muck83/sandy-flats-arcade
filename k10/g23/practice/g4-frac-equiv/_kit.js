@@ -5,6 +5,8 @@
    symbols, with the split shown as ×n on the top and the bottom. Exposed as window.G23G4F. Our own questions.
    Levels follow MANIPULATIVES-RESEARCH.md (Grade 4): L1 model shown and linked, L2 a lighter model or none, L3 symbols
    only, L4 justify or a word context; the mixed review is the interleaving level. */
+// stacked fractions: g23/practice.js draws 3/4 and 2 1/2 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['g4-frac-equiv'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function shuffle(list, R) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -150,8 +152,9 @@
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls == null ? '' : cls, txt: String(txt) }; }
   // a written fraction, one number over the other; size: 'small' (22 px) or '' (30 px)
   function F(x, y, n, d, cls) {
-    var small = /small|tick/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 22 : 30;
-    return [T(x, y, n, cls), { t: 'line', x1: x - w, y1: y + 7, x2: x + w, y2: y + 7, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)];
+    // the bar sits clear of both numbers: the bottom number's top is about 0.7 em below its baseline
+    var small = /small|tick/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 28 : 37;
+    return [T(x, y, n, cls), { t: 'line', x1: x - w, y1: y + 8, x2: x + w, y2: y + 8, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)];
   }
   // a strip: d parts (heavy), each cut into k (red dashes), the first n parts shaded
   function strip(x, y, w, h, d, n, k) {

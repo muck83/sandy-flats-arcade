@@ -230,6 +230,7 @@
 
   G23.module({
     id: 'g9-equations', title: 'Solving linear equations', grade: '9', strand: 'Algebra', icon: '⚖️', retainGroups: ['twostep', 'both', 'special'],
+    autoFrac: true, // g23/engine.js draws plain fractions (x/3, 1/2) stacked in captions, feedback, choices, notes and figures
     claims: {
       'equal': 'Reads = as "has the same value as" and decides whether an equation is true',
       'inverse': 'Undoes operations on both sides to solve one- and two-step equations, including negative coefficients and answers',

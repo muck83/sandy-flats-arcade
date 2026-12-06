@@ -273,7 +273,8 @@
   function cross(x1, y1, x2, y2) { return { t: 'line', x1: x1, y1: y1, x2: x2, y2: y2, cls: 'cross' }; }
   function grid(a, b, x0, y0, W, H) { // column and row edges, in order, with readable minimums
     var ap = parts(a), bp = parts(b);
-    function sizes(ps, total, min) { var w = ps.map(function (p) { return Math.max(min, total * p / ps.reduce(function (s, v) { return s + v; }, 0)); }), k = total / w.reduce(function (s, v) { return s + v; }, 0); return w.map(function (v) { return v * k; }); }
+    // every part gets the minimum first, then the rest of the length in proportion, so a small part never shrinks below the minimum
+    function sizes(ps, total, min) { var sum = ps.reduce(function (s, v) { return s + v; }, 0), m = Math.min(min, total / ps.length), rest = total - m * ps.length; return ps.map(function (p) { return m + rest * p / sum; }); }
     var ws = sizes(ap, W, 64), hs = sizes(bp, H, 56), xs = [x0], ys = [y0];
     ws.forEach(function (w) { xs.push(xs[xs.length - 1] + w); }); hs.forEach(function (h) { ys.push(ys[ys.length - 1] + h); });
     return { ap: ap, bp: bp, xs: xs, ys: ys };

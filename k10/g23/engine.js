@@ -61,10 +61,17 @@
     function tok(n, d, w) { return '{{frac:' + (w != null && w !== '' ? w + '|' : '') + n + '|' + d + '}}'; }
     // auto(s): plain-text slash fractions written by generators (3/4, −2/5, x/2, (x + 1)/(x − 3), 2(x + 1)/x) become tokens.
     // A side is a run of numbers, single letters and bracketed groups; a slash between words (km/h, and/or) or in a date is left alone.
-    var AT = '(?:\\((?:[^()]|\\([^()]*\\))*\\)|[0-9]+(?:\\.[0-9]+)?[a-zθ]?[²³]?|[a-zθ][²³]?)';
+    var AT = '(?:\\((?:[^()]|\\([^()]*\\))*\\)|[0-9]+(?:\\.[0-9]+)?[a-zθ]?[²³]?|[a-zθ][²³]?|[?□])';
+    // a mixed number (2 3/4, 1 ?/5) becomes one mixed token when the fraction part is less than 1 (or has a missing top)
+    var MIX = /(^|[\s(=+−×:])(\d+) (\d+|[?□])\/(\d+)(?![\d\/])/g;
     var AUTO = new RegExp('(^|[^A-Za-z0-9.²³)/])(−?(?:' + AT + ')+)\\s?\\/\\s?((?:' + AT + ')+)(?![A-Za-z0-9(/])', 'g');
     function word(t) { return /[A-Za-zθ]{2}/.test(String(t).replace(/\([^()]*(\([^()]*\))?[^()]*\)/g, '()')); }
-    function auto(s) { if (s == null) return s; s = String(s); var g = 0, t; while (g++ < 8 && (t = s.replace(AUTO, function (m, pre, n, d) { return word(n) || word(d) ? m : pre + tok(n, d); })) !== s) s = t; return s; }
+    // with { div: true } a ratio written a ÷ b (sin 40° = x ÷ 12, opp ÷ hyp, 9 ÷ sin 40°) is stacked too; leave it off where
+    // ÷ is an operation to keep, such as dividing two fractions
+    var DOP = '(?:\\((?:[^()]|\\([^()]*\\))*\\)|(?:sin|cos|tan)(?:⁻¹)?\\([^()]*\\)|(?:sin|cos|tan) (?:\\d+°|θ|[A-Z])|(?:the )?change in [a-z]|(?:[Rr]ise|[Rr]un) −?\\d+(?:\\.\\d+)?|−?[0-9A-Za-zθ?]+(?:\\.[0-9]+)?)', DIV = new RegExp('(' + DOP + ') ÷ (' + DOP + ')(?![A-Za-z0-9]|\\.\\d| in\\b)', 'g');
+    // vulgar fraction characters (½x, ⅔) are stacked as well
+    var VUL = { '½': '1|2', '⅓': '1|3', '⅔': '2|3', '¼': '1|4', '¾': '3|4', '⅕': '1|5', '⅖': '2|5', '⅗': '3|5', '⅘': '4|5', '⅙': '1|6', '⅚': '5|6', '⅛': '1|8', '⅜': '3|8', '⅝': '5|8', '⅞': '7|8' };
+    function auto(s, o) { if (s == null) return s; s = String(s).replace(/(\d?)([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g, function (m, w, v) { return '{{frac:' + (w ? w + '|' : '') + VUL[v] + '}}'; }); if (o && o.div) s = s.replace(DIV, function (m, n, d) { return tok(n, d); }); s = s.replace(MIX, function (m, pre, w, n, d) { return isNaN(n) || +n < +d ? pre + tok(n, d, w) : m; }); var g = 0, t; while (g++ < 8 && (t = s.replace(AUTO, function (m, pre, n, d) { return word(n) || word(d) ? m : pre + tok(n, d); })) !== s) s = t; return s; }
     return { has: has, html: html, text: text, plain: plain, say: say, put: put, tok: tok, parts: parts, esc: esc, auto: auto };
   })();
   var FR = window.G23Frac;
@@ -83,9 +90,12 @@
   G.key = function (s) { return fnv(spoken(s)); };
   // a module with autoFrac: true also has its plain slash fractions (3/4, 2/(x + 1)) drawn stacked in captions, feedback,
   // choices and notes (G23Frac.auto); without it, only {{frac}} tokens are, and plain text shows exactly as before
-  function AF(s) { return MOD && MOD.autoFrac && typeof s === 'string' ? FR.auto(s) : s; }
+  // autoFrac: { div: true } also stacks ratios written a ÷ b (see G23Frac.auto)
+  function AF(s) { return MOD && MOD.autoFrac && typeof s === 'string' ? FR.auto(s, MOD.autoFrac) : s; }
   // the same for an HTML string: only the text between tags is changed, never a tag or its attributes
-  function AFH(h) { return MOD && MOD.autoFrac && typeof h === 'string' ? h.split(/(<[^>]*>)/).map(function (p, i) { return i % 2 ? p : FR.auto(p); }).join('') : h; }
+  function AFH(h) { return MOD && MOD.autoFrac && typeof h === 'string' ? tagSafe(h, function (p) { return FR.auto(p, MOD.autoFrac); }) : h; }
+  // apply fn to the text between tags, never to tags, attributes or anything inside an <svg> (SVG text cannot hold HTML)
+  function tagSafe(h, fn) { var svg = 0; return h.split(/(<[^>]*>)/).map(function (p, i) { if (i % 2) { if (/^<svg\b/i.test(p)) svg++; else if (/^<\/svg/i.test(p)) svg = Math.max(0, svg - 1); return p; } return svg ? p : fn(p); }).join(''); }
   G.caption = function (s) { return FR.plain(AF(caption(s))); }; // for the teacher's plain-text views: a {{frac}} token reads as 3/4
 
   /* ---------- narration ---------- */

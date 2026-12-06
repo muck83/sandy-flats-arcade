@@ -158,7 +158,7 @@
     var steps = [], n = lines.length, gap = tiles ? 58 : 52, y0 = 44;
     if (n + 1 > 6) gap = Math.floor(280 / (n + 1));
     lines.forEach(function (l, i) {
-      var y = y0 + i * gap, ink = [TX(30, y, l.eq, i === n - 1 ? 'at-mid good' : 'at-mid')];
+      var y = y0 + i * gap, ink = [TX(30, y, l.eq, (l.eq.length > 30 ? 'at-sm' : 'at-mid') + (i === n - 1 ? ' good' : ''))]; // a long line (a word problem) is written smaller so it fits the board
       if (l.why) ink.push(TX(tiles ? 34 : 330, tiles ? y + 20 : y, l.why, 'at-why'));
       if (tiles) { var sides = l.eq.split(' = '), P = parseSide(sides[0]), Q = parseSide(sides[1]); if (P && Q && Math.abs(P[0]) + Math.abs(Q[0]) <= 10 && Math.abs(P[1]) <= 15 && Math.abs(Q[1]) <= 15) [].push.apply(ink, tileInk(P[0], P[1], Q[0], Q[1], 340, y + 6)); }
       var first = l.why.split(/[ :]/)[0], say = l.say ? l.say : i === 0 ? 'Let’s solve ' + l.eq + '.' : 'Next: ' + l.why + '. ' + (WHYQ[first] || '');
@@ -474,7 +474,7 @@
   }
   function boardContext(q, R) {
     var f, r, n, T; do { f = ri(5, 40, R); r = ri(2, 8, R); n = ri(2, 12, R); T = f + r * n; } while (q.eq && q.eq[0] === f + ' + ' + r + 'k = ' + T);
-    return K.boardLines('From words to an equation', [{ eq: 'Taxi: ' + f + ' SAR start, ' + r + ' SAR per km, total ' + T + ' SAR', why: '', say: 'A taxi charges ' + f + ' SAR to start and ' + r + ' SAR per kilometre. A ride cost ' + T + ' SAR. How far was it?' }, { eq: f + ' + ' + r + 'k = ' + T, why: 'fixed amount once, the rate times k' }, { eq: r + 'k = ' + (T - f), why: 'subtract ' + f + ' from both sides' }, { eq: 'k = ' + n, why: 'divide both sides by ' + r }], 'Check: ' + f + ' + ' + r + ' × ' + n + ' = ' + T, false);
+    return K.boardLines('From words to an equation', [{ eq: 'Taxi: ' + f + ' SAR + ' + r + ' SAR per km = ' + T + ' SAR', why: '', say: 'A taxi charges ' + f + ' SAR to start and ' + r + ' SAR per kilometre. A ride cost ' + T + ' SAR. How far was it?' }, { eq: f + ' + ' + r + 'k = ' + T, why: 'fixed amount once, the rate times k' }, { eq: r + 'k = ' + (T - f), why: 'subtract ' + f + ' from both sides' }, { eq: 'k = ' + n, why: 'divide both sides by ' + r }], 'Check: ' + f + ' + ' + r + ' × ' + n + ' = ' + T, false);
   }
 
   /* ===== Find and fix the error (Booth et al.) ===== */
@@ -555,7 +555,9 @@
     var q = null;
     for (var g = 0; g < 400; g++) { var c = K.gen[name](score, R); if (!c || recent.indexOf(c.key) >= 0) continue; if (c.level === 1 && TILEKIND.test(c.kind) && !c.fig) continue; q = c; break; }
     if (!q) q = K.fresh(function (R) { return K.gen[name](score, R); }, R, recent);
-    if (q) q.skill = name; return q; }; };
+    // autoFrac: g23/practice.js draws x/3 and the checks written 12 ÷ 3 (div) stacked in what the student reads, the
+    // whiteboard included; q.choices and q.say stay plain text
+    if (q) { q.skill = name; q.autoFrac = { div: true }; } return q; }; };
   K.boarder = function (name) { return function (q, R) { return K.board[name](q, R); }; };
   // audit: re-derive the answer from the question's own numbers
   K.audit = function (q) {

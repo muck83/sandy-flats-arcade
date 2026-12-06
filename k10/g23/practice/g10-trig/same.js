@@ -124,5 +124,5 @@
     if (q.kind === 'size' && q.choices[q.ans] !== 'The same') return 'size key';
     return '';
   }
-  G23Practice.register({ id: 'trig-same', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-same', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

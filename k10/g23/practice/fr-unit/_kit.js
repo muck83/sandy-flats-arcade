@@ -13,6 +13,8 @@
    After a miss, explain.fig brings the picture back.
    fam[x].make(lv, R) -> question; fam[x].board(q, R) -> worked example on different numbers of the same kind;
    fam[x].audit(q) -> '' or what is wrong. Our own wording: no IXL text. */
+// stacked fractions: g23/practice.js draws 3/4 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['fr-unit'] = true; }
 (function () {
   var NAMES = ['Faisal', 'Noura', 'Omar', 'Reem', 'Lina', 'Yousef', 'Ji-woo', 'Arjun', 'Sofia', 'Daniel', 'Aisha', 'Mateo', 'Priya', 'Kenji', 'Amara', 'Hana', 'Tariq', 'Mei'];
   var ORD = { 1: ['whole', 'wholes'], 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['fourth', 'fourths'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'] };
@@ -159,7 +161,7 @@
   function wrong(x, y, s) { var w = String(s).length * 28 * 0.48; return [T(x, y, s, 'lab red'), { t: 'line', x1: Math.round(x - w / 2 - 4), y1: y + 2, x2: Math.round(x + w / 2 + 4), y2: y - 20, cls: 'cross' }]; }
   function ring(x, y, w, h) { return { t: 'rect', x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h), rx: 12, cls: 'ring' }; }
   // a written fraction, one number over the other (centre x, top number baseline y)
-  function WF(x, y, n, d, cls) { var small = /small/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 24 : 32; return [T(x, y, n, cls), { t: 'line', x1: Math.round(x - w), y1: y + 7, x2: Math.round(x + w), y2: y + 7, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)]; }
+  function WF(x, y, n, d, cls) { var small = /small/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 28 : 37; return [T(x, y, n, cls), { t: 'line', x1: Math.round(x - w), y1: y + 8, x2: Math.round(x + w), y2: y + 8, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)]; }
   // a strip of parts (sizes relative; equal when sizes is null) with the listed parts shaded
   function bStrip(x, y, w, h, n, shaded, sizes) {
     var out = [], tot = 0, acc = 0, i, s = sizes || []; if (!sizes) for (i = 0; i < n; i++) s.push(1);

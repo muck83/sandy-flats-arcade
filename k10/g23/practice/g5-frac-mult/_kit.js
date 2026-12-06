@@ -9,6 +9,8 @@
    after a miss only (40-79), L3 symbols, a reason or a context (80-100); the mixed review interleaves with Grade 5
    addition. Fractions in equations and choices use the stacked markup (q.eq, q.choicesHtml); q.text and q.choices stay
    plain for the voice and screen readers. Exposed as window.G23G5FM. Our own questions: no IXL or textbook wording. */
+// stacked fractions: g23/practice.js draws 3/4 and 2 1/2 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['g5-frac-mult'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function pick(list, R) { return list[Math.floor(R() * list.length)]; }

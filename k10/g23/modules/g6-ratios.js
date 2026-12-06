@@ -277,6 +277,7 @@
 
   G23.module({
     id: 'g6-ratios', title: 'Ratios and rates', grade: '6', strand: 'Ratios and proportional relationships', icon: '⚖️', retainGroups: ['equiv', 'unit', 'tape'],
+    autoFrac: true, // g23/engine.js draws plain fractions (2/5) stacked in captions, feedback, choices, notes and figures
     claims: {
       'language': 'Uses ratio language for part to part and part to whole, in the order the words give',
       'equiv': 'Makes equivalent ratios by multiplying or dividing both quantities by the same number',

@@ -9,6 +9,8 @@
    Tags are the fr-line lesson's (g23/modules/fr-line.js): ticks-not-spaces (counts tick marks: 4 spaces read as fifths),
    start-at-one (counts the 0 tick as the first jump), whole-not-fraction (1 cannot be a fraction), only-below-one
    (fractions stop at 1), plus slip. Denominators are Grade 3's: 2, 3, 4, 6 and 8. Our own wording: no IXL text. */
+// stacked fractions: g23/practice.js draws 3/4 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['fr-line'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function pick(list, R) { return list[Math.floor(R() * list.length)]; }

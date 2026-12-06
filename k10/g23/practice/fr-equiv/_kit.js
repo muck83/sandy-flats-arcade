@@ -14,6 +14,8 @@
    gold) uses contexts and harder forms. After a miss, explain.fig brings the model back.
    fam[x].make(lv, R, want) -> question; fam[x].board(q, R) -> worked example on different numbers of the same kind;
    fam[x].audit(q) -> '' or what is wrong (answers are re-derived by counting parts). Our own wording: no IXL text. */
+// stacked fractions: g23/practice.js draws 3/4 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['fr-equiv'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function pick(list, R) { return list[Math.floor(R() * list.length)]; }
@@ -156,7 +158,7 @@
   function T(x, y, s, cls, anchor) { return { t: 'text', x: Math.round(x), y: Math.round(y), 'text-anchor': anchor || 'middle', cls: cls || 'lab', txt: String(s) }; }
   function Ln(x1, y1, x2, y2, cls, style) { var o = { t: 'line', x1: Math.round(x1), y1: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2), cls: cls || 'axis' }; if (style) o.style = style; return o; }
   // a written fraction, one number over the other
-  function F(x, y, n, d, cls) { var small = /small/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 22 : 30; return [T(x, y, n, cls || ''), Ln(x - w, y + 7, x + w, y + 7, 'axis'), T(x, y + gap, d, cls || '')]; }
+  function F(x, y, n, d, cls) { var small = /small/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 28 : 37; return [T(x, y, n, cls || ''), Ln(x - w, y + 8, x + w, y + 8, 'axis'), T(x, y + gap, d, cls || '')]; } // the bar clear of both numbers
   // a strip of d equal parts, the first n shaded
   function strip(x, y, w, h, d, n) { var out = []; for (var j = 0; j < d; j++) out.push({ t: 'rect', x: Math.round(x + j * w / d), y: y, width: Math.round(w / d), height: h, style: (j < n ? SH : PAPER) + ';stroke:#22313F;stroke-width:3' }); return out; }
   function guide(x, y1, y2) { return Ln(x, y1, x, y2, 'hop back', 'stroke-dasharray:8 6'); }

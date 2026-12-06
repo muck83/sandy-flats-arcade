@@ -127,7 +127,7 @@
   // a number line from lo to hi (thousandths), ticks every tick, points [{ m, txt, cls, below }]
   function lineInk(lo, hi, tick, pts, x, y, w, o) {
     o = o || {}; var X = function (m) { return x + (m - lo) / (hi - lo) * w; }, n = Math.round((hi - lo) / tick), ink = [{ t: 'line', x1: x - 8, y1: y, x2: x + w + 8, y2: y, cls: 'axis' }];
-    for (var i = 0; i <= n; i++) { var m = lo + i * tick, end = i === 0 || i === n; ink.push({ t: 'line', x1: X(m), y1: y - (end ? 12 : 7), x2: X(m), y2: y + (end ? 12 : 7), cls: 'axis' }); if (end || (o.all && n <= 10 && (n * (dpOf(tick) + 2) * 11 < w || i % 2 === 0))) ink.push(T(X(m), y + 34, m % 1000 === 0 ? String(m / 1000) : fmt(m, Math.max(dpOf(tick), o.dp || 0)), 'tick')); }
+    for (var i = 0; i <= n; i++) { var m = lo + i * tick, end = i === 0 || i === n; ink.push({ t: 'line', x1: X(m), y1: y - (end ? 12 : 7), x2: X(m), y2: y + (end ? 12 : 7), cls: 'axis' }); if ((end && o.ends !== false) || (o.all && n <= 10 && (n * (dpOf(tick) + 2) * 11 < w || i % 2 === 0))) ink.push(T(X(m), y + 34, m % 1000 === 0 ? String(m / 1000) : fmt(m, Math.max(dpOf(tick), o.dp || 0)), 'tick')); }
     if (o.half) { var hx = X((lo + hi) / 2); ink.push({ t: 'line', x1: hx, y1: y - 24, x2: hx, y2: y + 14, cls: 'dg-half' }); ink.push(T(hx, y + 34, 'halfway ' + fmt((lo + hi) / 2), 'dg-xs')); }
     (pts || []).forEach(function (p) { ink.push({ t: 'circle', cx: X(p.m), cy: y, r: 8, cls: p.cls || 'dg-pt' }); if (p.txt) ink.push(T(X(p.m), p.below ? y + 62 : y - 20, p.txt, 'small' + (p.red ? ' red' : ''))); });
     return ink;
@@ -162,7 +162,7 @@
   function roundSteps(x, to, o) {
     o = o || {}; var u = UNIT[to], lo = Math.floor(x.m / u) * u, hi = lo + u, want = roundM(x.m, to), dpt = DPT[to], steps = [], U = u * 10, cLo = Math.floor(x.m / U) * U;
     steps.push({ say: spk('Round ' + x.s + ' to the nearest ' + TOW[to] + '. First find the piece of the line it lives in.'), ink: [T(300, 32, x.s + ' to the nearest ' + TOW[to], 'lab')].concat(lineInk(cLo, cLo + U, u, null, 50, 92, 500, { all: true })).concat([{ t: 'rect', x: X01(cLo, cLo + U, 50, 500)(lo), y: 82, width: 50, height: 20, cls: 'dg-hl' }]) });
-    steps.push({ say: spk('Zoom in: ' + x.s + ' is between ' + fmt(lo, dpt) + ' and ' + fmt(hi, dpt) + '.'), ink: [{ t: 'line', x1: X01(cLo, cLo + U, 50, 500)(lo), y1: 104, x2: 70, y2: 190, cls: 'dg-zoom' }, { t: 'line', x1: X01(cLo, cLo + U, 50, 500)(hi), y1: 104, x2: 530, y2: 190, cls: 'dg-zoom' }].concat(lineInk(lo, hi, u / 10, null, 70, 214, 460)).concat([T(70, 262, fmt(lo, dpt), 'dg-s'), T(530, 262, fmt(hi, dpt), 'dg-s')]) });
+    steps.push({ say: spk('Zoom in: ' + x.s + ' is between ' + fmt(lo, dpt) + ' and ' + fmt(hi, dpt) + '.'), ink: [{ t: 'line', x1: X01(cLo, cLo + U, 50, 500)(lo), y1: 134, x2: 70, y2: 192, cls: 'dg-zoom' }, { t: 'line', x1: X01(cLo, cLo + U, 50, 500)(hi), y1: 134, x2: 530, y2: 192, cls: 'dg-zoom' }].concat(lineInk(lo, hi, u / 10, null, 70, 214, 460, { ends: false })).concat([T(70, 262, fmt(lo, dpt), 'dg-s'), T(530, 262, fmt(hi, dpt), 'dg-s')]) });
     if (o.fade) steps.push({ say: spk('Your turn: where is halfway? Is ' + x.s + ' before it or after it? Then press Next.'), ink: [] });
     var X = X01(lo, hi, 70, 460), hm = (lo + hi) / 2;
     steps.push({ say: spk('Halfway is ' + fmt(hm) + '. ' + x.s + ' is ' + (x.m >= hm ? (x.m === hm ? 'exactly halfway, and halfway rounds up' : 'past halfway') : 'before halfway') + '.'), ink: [{ t: 'line', x1: X(hm), y1: 190, x2: X(hm), y2: 228, cls: 'dg-half' }, T(X(hm), 300, 'halfway ' + fmt(hm), 'dg-xs'), { t: 'circle', cx: X(x.m), cy: 214, r: 8, cls: 'dg-pt' }, T(X(x.m), 182, x.s, 'small red')] });
@@ -367,7 +367,7 @@
     steps.push({ say: K.spk('Where is ' + y.s + '? Start with the line from 0 to 1, cut into tenths.'), ink: [K.T(300, 32, 'Where is ' + y.s + '?', 'lab')].concat(K.lineInk(0, 1000, 100, null, 50, 92, 500, { all: true })) });
     if (q.level >= 2) steps.push({ say: K.spk('Your turn: which two tenths is it between? Then press Next.'), ink: [] });
     steps.push({ say: K.spk('The tenths digit is ' + K.dig(y.m).t + ', so ' + y.s + ' is between ' + K.fmt(lo, 1) + ' and ' + K.fmt(lo + 100, 1) + '.'), ink: [{ t: 'rect', x: X(lo), y: 82, width: 50, height: 20, cls: 'dg-hl' }] });
-    steps.push({ say: K.spk('Zoom in. That piece is cut into 10 hundredths.'), ink: [{ t: 'line', x1: X(lo), y1: 104, x2: 70, y2: 196, cls: 'dg-zoom' }, { t: 'line', x1: X(lo + 100), y1: 104, x2: 530, y2: 196, cls: 'dg-zoom' }].concat(K.lineInk(lo, lo + 100, 10, null, 70, 220, 460, { all: true })) });
+    steps.push({ say: K.spk('Zoom in. That piece is cut into 10 hundredths.'), ink: [{ t: 'line', x1: X(lo), y1: 134, x2: 70, y2: 198, cls: 'dg-zoom' }, { t: 'line', x1: X(lo + 100), y1: 134, x2: 530, y2: 198, cls: 'dg-zoom' }].concat(K.lineInk(lo, lo + 100, 10, null, 70, 220, 460, { all: true })) });
     steps.push({ say: K.spk(y.s + ' is ' + K.dig(y.m).h + ' hundredths past ' + K.fmt(lo, 1) + '.'), ink: [{ t: 'circle', cx: 70 + (y.m - lo) / 100 * 460, cy: 220, r: 9, cls: 'dg-pt' }, K.T(70 + (y.m - lo) / 100 * 460, 192, y.s, 'small red')] });
     return { title: 'Zoom in on the line', steps: steps };
   }

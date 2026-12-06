@@ -267,6 +267,7 @@
 
   G23.module({
     id: 'g5-decimals', title: 'Decimals: place value, comparing and rounding', grade: '5', strand: 'Number and operations in base ten', icon: '🔢', retainGroups: ['read', 'compare', 'round'],
+    autoFrac: true, // g23/engine.js draws plain fractions (7/10) stacked in captions, feedback, choices, notes and figures
     claims: {
       'read-grid': 'Reads and builds decimals to thousandths on the decimal grid, naming tenths, hundredths and thousandths',
       'forms': 'Reads and writes decimals in standard, word and expanded form, with zeros that hold a place (5.NBT.3a)',

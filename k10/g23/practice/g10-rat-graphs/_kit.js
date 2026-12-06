@@ -103,7 +103,9 @@
       for (var g = Math.ceil(X[0] / step) * step; g <= X[1]; g += step) if (g) d += ' M' + r(px(g)) + ' ' + r(ay - 5) + ' L' + r(px(g)) + ' ' + r(ay + 5);
       for (g = Math.ceil(Y[0] / (o.ytick || step)) * (o.ytick || step); g <= Y[1]; g += (o.ytick || step)) if (g) d += ' M' + r(ax - 5) + ' ' + r(py(g)) + ' L' + r(ax + 5) + ' ' + r(py(g));
       out = [{ t: 'path', d: d, cls: 'axis' }];
-      var lx = o.lab || 4; out.push(TX(px(lx), ay + 22, String(lx), C.grey, 'tick'), TX(ax - 14, py(o.ylab || lx) + 6, String(o.ylab || lx), C.grey, 'tick'));
+      // the two scale numbers: below the x-axis (above it when the axis is at the foot of the board), left of the y-axis, with a board-coloured halo
+      var lx = o.lab || 4, xl = TX(px(lx), ay + 22 > 334 ? ay - 12 : ay + 22, String(lx), C.grey, 'tick'), yl = TX(ax - 9, py(o.ylab || lx) + 8, String(o.ylab || lx), C.grey, 'tick', 'end');
+      [xl, yl].forEach(function (t) { t.style += ';paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round'; out.push(t); });
       return out;
     }
     // one path per branch (subpaths restart when the curve leaves the board): never joined across an asymptote
@@ -576,7 +578,7 @@
     }
     steps.push({ say: 'An AISR club pays ' + F + ' riyals to set up, then ' + v + ' riyals a shirt. Average cost C(n) = (' + F + ' + ' + v + 'n) over n, which is ' + F + ' over n plus ' + v + '.', ink: g.axes().concat([W(0, 'C = (' + F + ' + ' + v + 'n)/n'), W(1, '= ' + F + '/n + ' + v, C.a)]) });
     steps.push({ say: 'Make a table: n = 10 gives ' + (F / 10 + v) + ', n = 100 gives ' + (F / 100 + v) + ', n = 1000 gives ' + (F / 1000 + v) + '.', ink: [W(2, 'n: 10, 100, 1000', C.grey), W(3, 'C: ' + [10, 100, 1000].map(function (n) { return fmt(F / n + v); }).join(', '), C.grey)] });
-    var dots = []; for (var n = 10; n <= 100; n += 10) dots.push(g.dot(n, F / n + v));
+    var dots = []; for (var n = 10; n <= 100; n += 10) if (F / n + v <= g.Y[1]) dots.push(g.dot(n, F / n + v)); // only the dots that land on the board
     steps.push({ say: 'The set-up cost is shared by more and more shirts, so the average gets as close to ' + v + ' riyals as we like: the horizontal asymptote C = ' + v + '.', ink: dots.concat([g.dashH(v), W(4, 'C → ' + v + ' riyals', C.k)]) });
     steps.push({ say: 'n counts shirts, so n = 1, 2, 3 and so on: dots, not a curve, and nothing at n = 0 or below.', ink: [W(5, 'n = 1, 2, 3, …', C.good)] });
     return { title: 'Average cost', steps: steps };

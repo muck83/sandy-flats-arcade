@@ -209,6 +209,7 @@
 
   G23.module({
     id: 'fr-line', title: 'Fractions live on the number line', grade: '3', strand: 'Fractions', icon: '📏', retainGroups: ['read', 'place', 'cut'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4) stacked on screen; narration clips are unchanged
     claims: {
       'partition': 'Cuts 0 to 1 on a number line into b equal spaces',
       'locate': 'Places a/b on the number line as a jumps of 1/b from 0',

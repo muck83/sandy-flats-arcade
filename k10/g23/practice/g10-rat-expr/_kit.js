@@ -741,7 +741,7 @@
     if (type === 'subtract-sign') return boardSame({ kind: 'same-choice' }, R);
     var a = ri(1, 6, R), b = ri(1, 6, R);
     if (type === 'add-across') return boardCompare('Never add across', { name: pick(NAMES, R), bad: 1, lines: [[{ n: '1', d: '2' }, ' + ', { n: '1', d: '3' }], ['= ', { n: '2', d: '5' }]] }, { name: pick(NAMES, R), lines: [[{ n: '1', d: '2' }, ' + ', { n: '1', d: '3' }], ['= ', { n: '3', d: '6' }, ' + ', { n: '2', d: '6' }, ' = ', { n: '5', d: '6' }]] },
-      'Adding the tops and the bottoms gives {{frac:2|5}}, which is less than {{frac:1|2}} on its own. Same-sized pieces first: sixths. With expressions it is the same: ' + K.Q(a, 'x') + ' + ' + K.Q(b, 'x + 1') + ' needs the LCD x(x + 1).', ['{{frac:2|5}} < {{frac:1|2}} ✗', '{{frac:5|6}} ✓']);
+      'Adding tops and bottoms gives {{frac:2|5}}, less than {{frac:1|2}} alone. Make same-sized pieces first: sixths. So ' + K.Q(a, 'x') + ' + ' + K.Q(b, 'x + 1') + ' needs the LCD x(x + 1).', ['{{frac:2|5}} < {{frac:1|2}} ✗', '{{frac:5|6}} ✓']);
     var k = pick([2, 3, 4], R);
     return boardCompare('Divide every term', { name: pick(NAMES, R), bad: 1, lines: [[{ n: K.pText([k * a, k]), d: String(k) }], ['= ' + K.pText([k * a, 1])]] }, { name: pick(NAMES, R), lines: [[{ n: K.pText([k * a, k]), d: String(k) }], ['= ', { n: k + '(' + lt(X(a)) + ')', d: String(k) }], ['= ' + lt(X(a))]] },
       'Dividing by ' + k + ' divides every term on top. Take ' + k + ' out as a factor first, then ' + K.Q(k, k) + ' = 1.', ['x = 1: ' + (1 + k * a) + ' ✗', 'x = 1: ' + (1 + a) + ' ✓']);

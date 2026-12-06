@@ -143,7 +143,7 @@
       aria.push(st.done ? 'remainder ' + fmt(st.rem) : fmt(st.rem) + ' still to share');
     }
     s += '<rect x="' + lw + '" y="' + y0 + '" width="' + (xs[st.cells.length] - lw).toFixed(1) + '" height="' + H + '" fill="none" stroke="#22313F" stroke-width="3.5"/>';
-    if (!scaled) s += '<text x="' + (W - 4).toFixed(1) + '" y="' + (Ht - 5) + '" text-anchor="end" font-size="13" font-style="italic" fill="#6B7684">not to scale</text>';
+    if (!scaled) s += '<text x="' + (W - 4).toFixed(1) + '" y="' + (Ht - 5) + '" text-anchor="end" font-size="16" font-style="italic" fill="#6B7684">not to scale</text>';
     var label = 'Area model for ' + fmt(st.a) + ' ÷ ' + fmt(st.b) + ': side ' + fmt(st.b) + ', area ' + fmt(st.a) + (st.qParts.length ? ', other side so far ' + st.qParts.map(fmt).join(' + ') : '') + (aria.length ? '; ' + aria.join(', ') : '');
     return { svg: '<svg class="pva-svg" viewBox="0 0 ' + W.toFixed(1) + ' ' + Ht.toFixed(1) + '" role="img" aria-label="' + esc(label) + '">' + s + '</svg>', W: W, H: Ht, scaled: scaled };
   }
@@ -216,7 +216,7 @@
       if (has(o.mark, q.r, q.c)) s += '<rect x="' + (x0 + 3).toFixed(1) + '" y="' + (y0 + 3).toFixed(1) + '" width="' + (w - 6).toFixed(1) + '" height="' + (h - 6).toFixed(1) + '" fill="none" stroke="#E08A1E" stroke-width="4" rx="6"/>';
     });
     s += '<rect x="' + lw + '" y="' + th + '" width="' + (xs[xs.length - 1] - lw).toFixed(1) + '" height="' + (ys[ys.length - 1] - th).toFixed(1) + '" fill="none" stroke="#22313F" stroke-width="3.5"/>';
-    if (!L.scaled) s += '<text x="' + (W - 4).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="end" font-size="13" font-style="italic" fill="#6B7684">not to scale</text>';
+    if (!L.scaled) s += '<text x="' + (W - 4).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="end" font-size="16" font-style="italic" fill="#6B7684">not to scale</text>';
     var label = 'Area model for ' + fmt(st.a) + ' ' + X + ' ' + fmt(st.b) + ': top side ' + st.aParts.map(fmt).join(' + ') + ', left side ' + st.bParts.map(fmt).join(' + ') + (aria.length ? '; cells ' + aria.join(', ') : '');
     return { svg: '<svg class="pva-svg" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" role="img" aria-label="' + esc(label) + '">' + s + '</svg>', xs: xs, ys: ys, W: W, H: H };
   }

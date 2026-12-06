@@ -8,12 +8,13 @@ button{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* stacked fractions from {{frac:N|D}} tokens (G23Frac in engine.js and practice.js): numerator over a bar over denominator */
 .g23-frw,.g23-mixed{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;position:relative}
-.g23-fr{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.08;margin:.06em .12em;font-size:.88em;vertical-align:middle}
+.g23-fr{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1;margin:0 .12em;font-size:.84em;vertical-align:middle}
 .g23-fr-n,.g23-fr-d{display:block;padding:0 .2em;white-space:nowrap}
-.g23-fr-n{border-bottom:max(2px,.085em) solid currentColor;padding-bottom:.05em}
-.g23-fr-d{padding-top:.07em}
+.g23-fr-n{border-bottom:max(2px,.085em) solid currentColor;padding-bottom:.04em}
+.g23-fr-d{padding-top:.06em}
 .g23-mixed>span[aria-hidden]:not(.g23-fr){margin-right:.06em}
 .g23-eq .g23-fr{font-size:.66em}
+.wb-cap .g23-fr,.g23-fb .g23-fr,.pr-tip .g23-fr,.pr-steps .g23-fr{font-size:.74em;line-height:1.02;margin-top:-.12em;margin-bottom:-.12em}
 .g23-page-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .g23-page-top a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
 .g23-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}

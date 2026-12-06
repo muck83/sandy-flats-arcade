@@ -279,6 +279,7 @@
 
   G23.module({
     id: 'g10-trig', title: 'Right-triangle trigonometry', grade: '10', strand: 'Geometry', icon: '📐', retainGroups: ['labels', 'side', 'angle'],
+    autoFrac: { div: true }, // g23/engine.js stacks the fractions (5/13) and the ratios written a ÷ b (sin 40° = x ÷ 12) in what students read
     claims: {
       'similar': 'Uses a scale factor between similar triangles to find a missing side',
       'labels': 'Names the opposite, adjacent and hypotenuse from a given angle, in any orientation',

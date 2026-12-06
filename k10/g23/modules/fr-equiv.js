@@ -213,6 +213,7 @@
 
   G23.module({
     id: 'fr-equiv', title: 'Same amount, different names', grade: '3', strand: 'Fractions', icon: '🍰', retainGroups: ['strip', 'line', 'whole'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4) stacked on screen; narration clips are unchanged
     claims: {
       'equiv-model': 'Makes equivalent fractions with fraction strips (2/3 = 4/6) by cutting every part into equal smaller parts',
       'equiv-line': 'Places equivalent fractions at the same point on a number line',

@@ -6,6 +6,8 @@
    (c) the common unit, (d) rename next to the picture, (e) add or subtract, (f) check against the estimate. Steps
    (c) to (e) fade into questions as the score grows. Pictures come from the lesson's ruler (G23Fig.funit).
    Answers are whole numbers on each dial. Exposed as window.G23G5FA. Our own questions: no IXL or textbook wording. */
+// stacked fractions: g23/practice.js draws 3/4 and 2 1/2 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['g5-frac-add'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function pick(list, R) { return list[Math.floor(R() * list.length)]; }
@@ -162,7 +164,7 @@
     var ink = [T(300, 36, (o.story ? '' : '') + str(a) + ' ' + sym(op) + ' ' + str(b), 'big'), { t: 'line', x1: 40, y1: yL, x2: 560, y2: yL, cls: 'axis' }];
     for (var k = 0; k <= 2 * max; k++) { var x = X(k / 2), whole = k % 2 === 0; ink.push({ t: 'line', x1: x, y1: yL - (whole ? 10 : 6), x2: x, y2: yL + (whole ? 10 : 6), cls: 'axis' }); ink.push(T(x, yL + 30, whole ? String(k / 2) : (k === 1 ? '1/2' : (k - 1) / 2 + ' 1/2'), 'tick')); }
     var est = Math.round(v * 2) / 2, estTxt = halfTxt(est);
-    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(v >= est ? X(est) + 6 : X(est) - 6, yL - 18, 'about ' + estTxt, 'small', v >= est ? 'end' : 'start')]) });
+    steps.push({ say: spk('Estimate first. ' + str(a) + ' is ' + benchWord(va) + ' and ' + str(b) + ' is ' + benchWord(vb) + ', so the answer is about ' + estTxt + '.'), ink: [ink[0], ink[1]].concat(ink.slice(2)).concat([{ t: 'circle', cx: X(est), cy: yL, r: 8, cls: 'dotmark' }, T(v >= est ? X(est) + 6 : X(est) - 6, yL - 14, 'about ' + estTxt, 'small', v >= est ? 'end' : 'start')]) });
     // (b) both pieces on one scale
     ink = pieces(a, X(0), yA, h, X, 'hop').concat(pieces(b, op === '-' ? X(va - vb) : X(va), yB, h, X, 'hop back'));
     steps.push({ say: spk(op === '-' ? 'Draw ' + str(a) + ', then the ' + str(b) + ' we take away from its end.' : 'Draw both pieces end to end on one scale: ' + str(a) + ', then ' + str(b) + '.'), ink: ink });
@@ -170,21 +172,22 @@
     var uink = [], cells = max * D, cw = 480 / cells;
     for (k = 0; k <= cells; k++) uink.push({ t: 'line', x1: X(k / D), y1: yU, x2: X(k / D), y2: yU + (cw >= 8 ? 16 : 10), cls: 'axis' });
     uink.push({ t: 'line', x1: X(0), y1: yU + 8, x2: X(max), y2: yU + 8, cls: 'axis' });
-    uink.push(T(560, yU + 36, ords(D), 'small', 'end'));
+    // the unit's name under the left end of its ruler, clear of the answer written on the right
+    uink.push(T(X(0), yU + 36, ords(D), 'small', 'start'));
     if (o.fade >= 1) steps.push({ say: spk('Your turn to think: which unit fits both ' + ords(a.d) + ' and ' + ords(b.d) + '? Then press Next.'), ink: [] });
     steps.push({ say: spk(cap(ords(D)) + ' fit both: ' + D + ' is a multiple of ' + a.d + (b.d !== a.d ? ' and of ' + b.d : '') + '. Every cut lands on a mark.'), ink: uink });
     // (d) rename next to the picture
     var ren = (a.w ? a.w + ' ' : '') + fa + '/' + D + '  ' + sym(op) + '  ' + (b.w ? b.w + ' ' : '') + fb + '/' + D, regroup = op === '-' && a.w && fa < fb;
     if (o.fade >= 2) steps.push({ say: spk('Your turn: how many ' + ords(D) + ' is ' + str(a) + '? And ' + str(b) + '? Think, then press Next.'), ink: [] });
     var rn = renames(a, b, D);
-    steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(210, 230, ren, '')] });
+    steps.push({ say: spk(rn ? 'Rename: ' + rn + '.' : 'Both are already in ' + ords(D) + '.'), ink: [T(250, 228, ren, '')] });
     // regroup when a take-away needs it
-    if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [T(210, 264, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] });
+    if (regroup) steps.push({ say: spk('Not enough ' + ords(D) + ' to take away ' + fb + '. Cut 1 whole into ' + D + ' ' + ords(D) + ': ' + str(a) + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.'), ink: [T(250, 260, (a.w - 1) + ' ' + (fa + D) + '/' + D + '  −  ' + str(M(b.w, fb, D)), '')] });
     // (e) add or subtract
-    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(475, regroup ? 264 : 232, '= ' + ans, 'big good')] });
+    steps.push({ say: spk((op === '-' ? 'Take away' : 'Add') + ' the ' + ords(D) + (a.w || b.w ? ' and the wholes' : '') + ': ' + str(a) + ' ' + sym(op) + ' ' + str(b) + ' = ' + ans + '.'), ink: [T(480, regroup ? 262 : 232, '= ' + ans, 'big good')] });
     // (f) check against the estimate
     var cx = X(v), right = v >= est;
-    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yL - 18, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
+    steps.push({ say: spk(ans + ' is close to our estimate of about ' + estTxt + '. It makes sense.'), ink: [{ t: 'circle', cx: cx, cy: yL, r: 8, cls: 'dotmark good' }, T(right ? Math.max(cx, X(est)) + 10 : Math.min(cx, X(est)) - 10, yL - 14, '✓ ' + ans, 'small', right ? 'start' : 'end')] });
     // an incorrect example to critique (add-across)
     if (o.wrong && op === '+' && !a.w && !b.w) {
       var wv = (a.n + b.n) / (a.d + b.d);

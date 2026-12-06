@@ -268,6 +268,7 @@
 
   G23.module({
     id: 'g4-frac-equiv', title: 'Equivalent and comparing fractions', grade: '4', strand: 'Fractions', icon: '🟰', retainGroups: ['split', 'missing', 'compare', 'bench'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4, 2 1/2) stacked in captions, feedback, choices, notes and figures
     claims: {
       'equiv-split': 'Makes equivalent fractions by splitting every part into n equal pieces, and explains why a/b = (n × a)/(n × b)',
       'equiv-missing': 'Finds a missing numerator or denominator (3/4 = ?/12) and simplifies by joining pieces (6/8 = 3/4)',

@@ -222,6 +222,7 @@
 
   G23.module({
     id: 'fr-unit', title: 'Unit fractions build fractions', grade: '3', strand: 'Fractions', icon: '🍰', retainGroups: ['read', 'unit', 'build'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4) stacked on screen; narration clips are unchanged
     claims: {
       'unit': 'Knows 1/b is one part when a whole is cut into b equal parts',
       'build': 'Builds a/b as a parts of size 1/b (3/4 = 1/4 + 1/4 + 1/4)',

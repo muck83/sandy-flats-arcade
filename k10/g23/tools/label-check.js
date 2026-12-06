@@ -60,11 +60,13 @@ function inspect(o) {
   });
   // halo copies: a stroked copy of the same text at the same place counts as a halo for the copy on top
   texts.forEach(a => { if (a.halo) texts.forEach(b => { if (b !== a && b.txt === a.txt && Math.abs(b.box.l - a.box.l) < 2 && Math.abs(b.box.t - a.box.t) < 2) b.halo = b.haloCopy = true; }); });
+  // screen-reader-only text (1 px box, clipped) is not on screen
+  const hiddenText = e => { for (let n = e; n && n !== card; n = n.parentElement) { const cs = getComputedStyle(n), r = n.getBoundingClientRect(); if ((cs.clip && cs.clip !== 'auto') || (cs.overflow === 'hidden' && (r.width <= 2 || r.height <= 2))) return true; } return false; };
   const figAreas = Array.from(card.querySelectorAll('.pr-left, .wb-board')).filter(shown);
   figAreas.forEach(area => {
     const w = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.nodeValue.trim()) continue; const p = n.parentElement; if (!p || p.closest('svg') || p.closest('button') || !shown(p) || alpha(p) < 0.1) continue;
+      if (!n.nodeValue.trim()) continue; const p = n.parentElement; if (!p || p.closest('svg') || p.closest('button') || !shown(p) || alpha(p) < 0.1 || hiddenText(p)) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       Array.from(rg.getClientRects()).forEach(r => { if (r.width >= 1 && r.height >= 1) texts.push({ el: p, txt: n.nodeValue, box: R(r), fs: parseFloat(getComputedStyle(p).fontSize), html: true }); });
     }
@@ -81,7 +83,7 @@ function inspect(o) {
       const so = cs.stroke !== 'none' && st ? st.a * (+cs.strokeOpacity) * a : 0, fo = cs.fill !== 'none' && fl ? fl.a * (+cs.fillOpacity) * a : 0;
       if (so < 0.1 && fo < 0.1) return;
       const r = g.getBoundingClientRect();
-      const bg = fo >= 0.1 && /rect|path|polygon/.test(g.tagName) && r.width * r.height > area * 0.55;
+      const bg = fo >= 0.1 && /rect|path|polygon/.test(g.tagName) && r.width * r.height > area * 0.8;
       let len = 0; try { len = g.getTotalLength(); } catch (e) { }
       const pts = []; if (len > 0) { const step = Math.max(1.2 / sc, len / 4000); for (let l = 0; l <= len; l += step) { const p = g.getPointAtLength(l); pts.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]); } }
       list.push({ g, pts, sw, so, light: !st || st.l > 0.85 && sw <= 2.2 || st.l > 0.94, fo, bg, box: R(r) });
@@ -101,6 +103,7 @@ function inspect(o) {
     const a = texts[i], b = texts[j]; if (a.el === b.el) continue;
     if (a.txt === b.txt && Math.abs(a.box.l - b.box.l) < 2 && Math.abs(a.box.t - b.box.t) < 2) continue;
     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    if (!a.html && a.el.parentNode === b.el.parentNode && a.el.parentNode.classList && a.el.parentNode.classList.contains('wb-frac')) continue; // the parts of one stacked fraction
     const d = ov(trim(a.box, 0.2, 0.15, 1), trim(b.box, 0.2, 0.15, 1));
     if (d > 2) add('A overlap', a.txt + ' | ' + b.txt, { l: Math.min(a.box.l, b.box.l), t: Math.min(a.box.t, b.box.t), r: Math.max(a.box.r, b.box.r), b: Math.max(a.box.b, b.box.b) }, Math.round(d) + 'px');
   }

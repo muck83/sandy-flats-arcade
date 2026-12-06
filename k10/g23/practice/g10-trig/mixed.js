@@ -117,5 +117,5 @@
     if (q.kind === 'similar' && q.b1 * q.s2 / q.s1 !== q.ans) return 'similar';
     return '';
   }
-  G23Practice.register({ id: 'g10-trig', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'g10-trig', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

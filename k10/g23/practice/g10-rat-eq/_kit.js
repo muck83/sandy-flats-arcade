@@ -414,7 +414,7 @@
 
 /* ---------- the question makers and whiteboards for every skill (here, so the mixed review can interleave them) ---------- */
 (function () {
-  var K = window.G23RQ, RQ = K.RQ, M = K.M, sx = K.sx, F = K.F, ri = K.ri, pick = K.pick, nz = K.nz, lin = K.lin, par = K.par, TX = K.TX;
+  var K = window.G23RQ, RQ = K.RQ, M = K.M, sx = K.sx, F = K.F, ri = K.ri, pick = K.pick, nz = K.nz, lin = K.lin, par = K.par, TX = K.TX, /* a graph label with a board-coloured halo, so a curve or axis passing through never hides it */ halo = function (t) { t.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round'; return t; };
   var NAMES = ['Sam', 'Noor', 'Omar', 'Lina', 'Mei', 'Jonas', 'Rami', 'Sofia', 'Faisal', 'Huda'];
   function two(R) { var a = pick(NAMES, R), b; do { b = pick(NAMES, R); } while (b === a); return [a, b]; }
   function base(o) {
@@ -616,7 +616,7 @@
     steps.push({ say: 'Solve ' + st.eq + '. The box first: ' + st.excludedText + '.', ink: K.eqInk(330, 70, eq, 'x', 'rq-sm').ink.concat(K.bannerInk(st.excludedText)) });
     steps.push({ say: 'Multiply every term by ' + st.lcd + ' and solve: the only candidate is x = ' + r + '.', ink: [TX(330, 130, st.mulLine, 'rq-sm'), TX(330, 162, st.expLine, 'rq-sm'), TX(330, 194, 'x = ' + r, 'rq-sm')] });
     steps.push({ say: 'Here are both sides as graphs: blue is the left side, orange the right side.', ink: gi.ink });
-    steps.push({ say: 'At x = ' + r + ' both graphs shoot off along the dashed asymptote. They never meet there.', ink: [TX(gi.X(r) + 6, 44, 'x = ' + r + '?', 'rq-sm rq-bad')] });
+    steps.push({ say: 'At x = ' + r + ' both graphs shoot off along the dashed asymptote. They never meet there.', ink: [halo(TX(gi.X(r) + 6, 44, 'x = ' + r + '?', 'rq-sm rq-bad'))] });
     steps.push({ say: 'x = ' + r + ' is in the box. It is extraneous: the equation has no solution. Multiplying by ' + st.lcd + ' was multiplying by 0 at x = ' + r + '.', ink: [TX(330, 240, 'x = ' + r + ' is in the box ✗', 'rq-sm rq-bad'), TX(330, 284, 'No solution', 'rq-mid rq-ok')] });
     return { title: 'Why the graph disagrees', steps: steps };
   };
@@ -652,7 +652,7 @@
     var c = ri(2, 4, R), k = ri(1, 3, R), p = ri(-2, 1, R), x0 = p + k, eq = c * k + '/(' + lin(p) + ') = ' + c, win = [p - 5, p + 6, -4, c + 5], gi = K.graphInk(eq, 'x', [20, 20, 300, 300], win), steps = [];
     steps.push({ say: 'Solve ' + K.D(eq) + ' with a graph. Draw y = ' + RQ.sideStr(RQ.parseEq(eq).L) + ' in blue and y = ' + c + ' in orange.', ink: gi.ink.concat(K.eqInk(350, 60, eq, 'x', 'rq-sm').ink) });
     steps.push({ say: 'The solution is where the graphs meet.', ink: [{ t: 'circle', cx: Math.round(gi.X(x0)), cy: Math.round(gi.Y(c)), r: 7 }] });
-    steps.push({ say: 'Read the x-coordinate: go straight down to the x-axis. x = ' + x0 + '. The height, ' + c + ', is the value both sides share, not the solution.', ink: [{ t: 'line', x1: Math.round(gi.X(x0)), y1: Math.round(gi.Y(c)), x2: Math.round(gi.X(x0)), y2: Math.round(gi.Y(0)), cls: 'rq-wbasym' }, TX(gi.X(x0) + 6, gi.Y(0) + 24, 'x = ' + x0, 'rq-sm rq-ok')] });
+    steps.push({ say: 'Read the x-coordinate: go straight down to the x-axis. x = ' + x0 + '. The height, ' + c + ', is the value both sides share, not the solution.', ink: [{ t: 'line', x1: Math.round(gi.X(x0)), y1: Math.round(gi.Y(c)), x2: Math.round(gi.X(x0)), y2: Math.round(gi.Y(0)), cls: 'rq-wbasym' }, halo(TX(gi.X(x0) + 6, gi.Y(0) + 24, 'x = ' + x0, 'rq-sm rq-ok'))] });
     steps.push({ say: 'Check: substitute x = ' + x0 + '. The left side is ' + c * k + '/' + k + ' = ' + c + ', the same as the right side.', ink: [TX(350, 150, 'x = ' + x0 + ': ' + c * k + '/' + k + ' = ' + c + ' ✓', 'rq-sm rq-ok'), TX(350, 200, 'Solution: x = ' + x0, 'rq-mid rq-ok')] });
     return { title: 'Where the graphs meet', steps: steps };
   };

@@ -373,7 +373,7 @@
     var rx = 505, ry = 46, dy = 27, rec = [T(rx, ry, fmt(a), 'small', 'end')], left = a, chunkSteps = [];
     parts.forEach(function (g, i) {
       left -= g * b; var y1 = ry + (2 * i + 1) * dy, y2 = y1 + dy, cx = (xs[i] + xs[i + 1]) / 2;
-      var area = [T(cx, Y0 - 10, fmt(g), 'small'), T(cx, Y0 + H / 2 - 4, fmt(g) + ' × ' + b, 'tick'), T(cx, Y0 + H / 2 + 24, fmt(g * b), 'small good')], recI = [T(rx - 72, y1, '−', 'small', 'end'), T(rx, y1, fmt(g * b), 'small', 'end'), T(rx + 7, y1, fmt(g) + ' × ' + b, 'tick', 'start'), line(rx - 80, y1 + 6, rx + 2, y1 + 6), T(rx, y2, fmt(left), 'small', 'end')];
+      var gb = fmt(g) + ' × ' + b, area = [T(cx, Y0 - 10, fmt(g), 'small')].concat(xs[i + 1] - xs[i] >= gb.length * 10 + 12 ? [T(cx, Y0 + H / 2 - 4, gb, 'tick')] : [], [T(cx, Y0 + H / 2 + 24, fmt(g * b), 'small good')]) /* a column too narrow for 'g × b' shows just the product (the record says g × b) */, recI = [T(rx - 72, y1, '−', 'small', 'end'), T(rx, y1, fmt(g * b), 'small', 'end'), T(rx + 7, y1, fmt(g) + ' × ' + b, 'tick', 'start'), line(rx - 80, y1 + 6, rx + 2, y1 + 6), T(rx, y2, fmt(left), 'small', 'end')];
       if (i < parts.length - 1 || r) area.push(line(xs[i + 1], Y0, xs[i + 1], Y0 + H, 'hop back'));
       chunkSteps.push({ say: 'How many groups of ' + b + ' can I take? ' + fmt(g) + ' group' + (g > 1 ? 's' : '') + ' use ' + fmt(g * b) + '. ' + fmt(left + g * b) + ' − ' + fmt(g * b) + ' = ' + fmt(left) + ' left.', area: area, rec: recI, ink: area.concat(recI) });
     });

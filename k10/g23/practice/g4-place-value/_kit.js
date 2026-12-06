@@ -430,7 +430,7 @@
   // column subtraction with breaks; across zeros the break travels left
   function subBoard(a, b, mistake) {
     var k = len(a), C = bcol(40, 40, a, b, '-', k), br = breaks(a, b), d = a - b, steps = [], z = zeroBorrow(a, b);
-    if (mistake) steps.push({ say: 'Lina says ' + fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(sfl(a, b)) + '. She took the smaller digit from the larger in every place. Let’s do it properly.', ink: [T(450, 60, fmt(sfl(a, b)) + ' ?', 'lab red'), cross(380, 70, 520, 40)] });
+    if (mistake) steps.push({ say: 'Lina says ' + fmt(a) + ' − ' + fmt(b) + ' = ' + fmt(sfl(a, b)) + '. She took the smaller digit from the larger in every place. Let’s do it properly.', ink: [T(480, 254, fmt(sfl(a, b)) + ' ?', 'lab red'), cross(415, 262, 545, 234)] }); // low on the right: the trade picture goes top right later
     steps.push({ say: 'Subtract ' + fmt(a) + ' − ' + fmt(b) + '. Line up the places from the right.', ink: C.ink });
     steps.push({ say: z ? 'The ones are too small, and the next place is 0: nothing to break there. Go left to the first place that has something, and break it down one place at a time.' : 'Where the top digit is too small, break 1 from the next place into 10. Cross it out and write the new digits.', ink: br.cross.map(function (p) { return cross(C.xs[p] - 12, C.yTop - 10, C.xs[p] + 12, C.yTop - 30); }).concat(br.cross.map(function (p) { return T(C.xs[p], C.yMark, br.marks[p], 'small red'); }), breakPic(br.cross[0])) });
     var s = String(d); while (s.length < k) s = ' ' + s;

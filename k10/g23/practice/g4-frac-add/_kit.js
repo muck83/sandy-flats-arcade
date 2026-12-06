@@ -55,7 +55,7 @@
   function qmx(n, d) { return '<span class="fu-mix"><span class="fu-w">?</span>' + fr(n, d) + '</span>'; }
 
   /* ---------- pictures (built in the browser only; the checker never calls node()) ---------- */
-  function html(fn) { return { node: function () { var d = document.createElement('div'); d.className = 'g4fa-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center'; d.innerHTML = window.G23Fig && G23Fig.funit ? fn() : ''; return d; } }; }
+  function html(fn) { return { node: function () { var d = document.createElement('div'); d.className = 'g4fa-fig'; d.style.cssText = 'width:100%;max-width:560px;margin:0 auto;text-align:center'; d.innerHTML = window.G23Fig && G23Fig.funit ? fn() : ''; [].forEach.call(d.querySelectorAll('svg'), function (sv) { sv.style.maxHeight = '150px'; }); return d; } }; } // capped so a miss screen still fits a phone
   function figU(o) { return html(function () { return G23Fig.funit(o); }); } // pieces on one scale: { a, b, op, unit, eq, regrouped }
   function figD(a, groups, eq) { return html(function () { return G23Fig.funit({ mode: 'decompose', a: a, groups: groups, eq: eq || false }); }); }
   // L2: the picture waits behind a button (help on request)
@@ -76,7 +76,7 @@
       'no-regroup': 'Keep the order: you take away the second number. When there are not enough ' + u + ', cut 1 whole into ' + d + ' ' + u + ' first.',
       'borrow-ten': 'A whole is ' + d + ' ' + u + ', not 10. Regroup 1 whole as ' + d + '/' + d + '.',
       'improper-wrong': 'A fraction can be more than 1. ' + (d + 1) + '/' + d + ' is ' + (d + 1) + ' ' + u + ': 1 whole and 1 more ' + ORD[d] + '.',
-      'mixed-convert': 'Each whole is ' + d + ' ' + u + '. Multiply the wholes by ' + d + ', then add the ' + u + ' left over; going back, take out ' + d + ' ' + u + ' for each whole.',
+      'mixed-convert': 'Each whole is ' + d + ' ' + u + '. Count them all: the wholes times ' + d + ', plus the ' + u + ' left over.',
       'slip': (q && q.slipTip) || 'Close! Say the unit out loud and count the ' + u + ' again.'
     }[tag] || '';
   }
@@ -102,6 +102,7 @@
     q.input = 'choice'; q.tools = []; q.choices = sh.map(function (o) { return o.t; }); q.ans = sh.map(function (o) { return !!o.ok; }).indexOf(true);
     if (sh.some(function (o) { return o.h; })) q.choicesHtml = sh.map(function (o) { return o.h || o.t; });
     q.values = sh.map(function (o) { return o.v; });
+    q.noFig = true; // the stacked choices fill the miss screen; the steps carry the explanation
     q.check = function (i) { return i === q.ans; };
     q.detect = function (i) { return sh[i] && !sh[i].ok ? sh[i].tag || 'slip' : null; };
     q.tip = function (tag) { return tip(tag, q); };
@@ -130,6 +131,7 @@
     if (q.done) return q; q.done = true;
     q.text = tx(q.text);
     if (q.explain && q.explain.steps) q.explain.steps = q.explain.steps.map(tx);
+    if (q.noFig && q.explain) delete q.explain.fig;
     if (q.choices) q.choices = q.choices.map(tx);
     if (q.slipTip) q.slipTip = tx(q.slipTip);
     var t0 = q.tip; q.tip = function (tag) { return tx(t0(tag)); };
@@ -459,7 +461,7 @@
       text: story + ' Answer: ' + (mixed ? W + ' ?/' + d : '?/' + d), eq: null,
       wrongs: (function () { var w = {}; if (mixed) w[N] = 'mixed-convert'; if (!add && A.n < B.n) w[B.n - A.n] = 'no-regroup'; return w; })(),
       slipTip: (add ? 'Put together means add.' : p.kind === 'compare' ? 'How much more means find the difference.' : 'What is left means take away.') + ' Count the ' + ords(d) + '.',
-      steps: [(add ? 'Put together: ' + str(A) + ' + ' + str(B) : 'Find the difference: ' + str(A) + ' − ' + str(B)) + '.', (!add && A.n < B.n ? 'Cut a whole first: ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '. ' : '') + 'The answer is ' + str(mixed ? M(W, r, d) : P(N, d)) + '.'] });
+      steps: [(add ? 'Put together: add.' : p.kind === 'compare' ? 'How much more: take away.' : 'What is left: take away.') + (!add && A.n < B.n ? ' Cut a whole first: ' + str(A) + ' = ' + (A.w - 1) + ' ' + (A.n + d) + '/' + d + '.' : ''), 'The answer is ' + str(mixed ? M(W, r, d) : P(N, d)) + '.'] });
     q.pa = A; q.pb = B; q.op = add ? '+' : '-';
     return q;
   };
@@ -533,7 +535,7 @@
     var d = A.d, NA = imp(A), NB = imp(B), N = op === '-' ? NA - NB : NA + NB, max = Math.max(1, Math.ceil((op === '-' ? NA : N) / d - 1e-9)), G = geo(max, d), y = 78, h = 38, steps = [], W = Math.floor(N / d), r = N % d;
     var mixedA = A.w > 0 || B.w > 0, regroup = op === '-' && A.w > 0 && A.n < B.n;
     var title = row(300, 24, [MX(A), op === '-' ? '−' : '+', MX(B)]);
-    function pieceRow(p, k0, cls, cut) { return (mixedA ? wholesInk(G, k0, p.w - (cut || 0), d, y, h, cls).concat(cut ? piecesInk(G, k0 + (p.w - cut) * d, cut * d, d, y, h, cls) : []) : []).concat(piecesInk(G, k0 + p.w * d, p.n, d, y, h, cls)); }
+    function pieceRow(p, k0, cls, cut) { return (mixedA ? wholesInk(G, k0, p.w - (cut || 0), d, y, h, cls, regroup).concat(cut ? piecesInk(G, k0 + (p.w - cut) * d, cut * d, d, y, h, cls) : []) : []).concat(piecesInk(G, k0 + p.w * d, p.n, d, y, h, cls)); }
     // draw A (and B end to end for +)
     var ink = title.concat(pieceRow(A, 0, 'hop')).concat(scaleInk(G, max, d, y + h + 14));
     steps.push({ say: spk(op === '-' ? 'Draw ' + str(A) + ': ' + (mixedA ? 'whole bars, then ' : '') + (A.n ? A.n + ' ' + unitName(A.n, d) : '') + '.' : 'Draw ' + str(A) + ', then ' + str(B) + ' end to end on one scale.'), ink: op === '-' ? ink : ink.concat(pieceRow(B, NA, 'hop back')) });

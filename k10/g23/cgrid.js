@@ -72,6 +72,11 @@
     return y + ' = ' + t + ' ' + sgn(b) + ' ' + fmt(Math.abs(b));
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // HTML for the strips and the table: fractions (2/3, ⅔x, {{frac}} tokens) stacked by G23Frac (engine.js or
+  // practice.js); only text between tags changes. Without G23Frac (a validator) the HTML is unchanged.
+  function SH(h) { var Fr = window.G23Frac; if (!Fr || !Fr.auto) return String(h).replace(/\{\{frac:((?:[^{}|]|<[^>]*>)*)\|((?:[^{}]|<[^>]*>)*)\}\}/g, '$1 ÷ $2'); return Fr.html(String(h).split(/(<[^>]*>)/).map(function (p, i) { return i % 2 ? p : Fr.auto(p); }).join('')); }
+  // a ratio for a strip: {{frac:top|bottom}} with coloured parts
+  function RQ(top, bot, ct, cb) { return '{{frac:' + (ct ? '<b class="' + ct + '">' + top + '</b>' : top) + '|' + (cb ? '<b class="' + cb + '">' + bot + '</b>' : bot) + '}}'; }
 
   /* ---------- the pure model ---------- */
   function box(cfg) { var dq = cfg.mode === 'point' ? [0, 10] : [-6, 6], x = cfg.x || dq, y = cfg.y || dq; return { xl: +x[0], xh: +x[1], yl: +y[0], yh: +y[1], sx: +cfg.sx || 1, sy: +cfg.sy || 1 }; }
@@ -208,7 +213,33 @@
     else if (b < B.yl - EPS || b > B.yh + EPS) return null;
     return lo > hi + EPS ? null : [lo, m * lo + b, hi, m * hi + b];
   }
-  function T(x, y, txt, o) { o = o || {}; return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
+  function T(x, y, txt, o) { o = o || {}; var fp = fracParts(txt); if (fp) return fracT(x, y, fp, o); return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
+  /* stacked fractions in picture labels: 'rise +1/2', '−2/3', 'y = ⅔x + 1' are drawn as a numerator, a bar and a
+     denominator, centred, with the plain text beside them (widths estimated from the character count). */
+  var VBACK = {}; Object.keys(VULGAR).forEach(function (k) { VBACK[VULGAR[k]] = k; });
+  function fracParts(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, function (v) { return '(' + VBACK[v] + ')'; }), re = /\((\d+)\/(\d+)\)|(\d+)\/(\d+)/g, out = [], at = 0, m;
+    if (!/\d\/\d/.test(s)) return null;
+    while ((m = re.exec(s))) { if (m.index > at) out.push(s.slice(at, m.index)); out.push({ n: m[1] || m[3], d: m[2] || m[4] }); at = m.index + m[0].length; }
+    if (at < s.length) out.push(s.slice(at));
+    return out;
+  }
+  function fracT(x, y, parts, o) {
+    var fs = o.s || 14, fz = Math.round(fs * 0.8 * 10) / 10, cw = 0.6, c = o.c || COL.line, w = 0, out = '', segs = [];
+    parts.forEach(function (p) { var pw = typeof p === 'string' ? p.length * fs * cw : Math.max(p.n.length, p.d.length) * fz * cw + fs * 0.3; segs.push({ p: p, w: pw }); w += pw; });
+    var cx = o.a === 'end' ? x - w : o.a === 'start' ? x : x - w / 2, po = { s: fs, w: o.w, c: c, cls: o.cls, paint: o.paint, a: 'start' };
+    segs.forEach(function (sg) {
+      if (typeof sg.p === 'string') { if (sg.p.trim()) out += T(cx, y, sg.p.replace(/^ +| +$/g, function (sp) { return sp.replace(/ /g, ' '); }), po); }
+      else {
+        var mid = cx + sg.w / 2, bar = y - fs * 0.32;
+        out += T(mid, bar - fs * 0.14, sg.p.n, { s: fz, w: o.w, c: c, cls: o.cls, paint: o.paint });
+        out += '<line x1="' + (cx + fs * 0.1).toFixed(1) + '" y1="' + bar.toFixed(1) + '" x2="' + (cx + sg.w - fs * 0.1).toFixed(1) + '" y2="' + bar.toFixed(1) + '" stroke="' + c + '" stroke-width="' + Math.max(1.5, fs * 0.09).toFixed(1) + '"/>';
+        out += T(mid, bar + fs * 0.14 + fz * 0.74, sg.p.d, { s: fz, w: o.w, c: c, cls: o.cls, paint: o.paint });
+      }
+      cx += sg.w;
+    });
+    return out;
+  }
   // a slope triangle from (x0, y0): run along, then rise up or down; labels 'full' | 'q' | 'none' | 'run' | 'rise'
   function triSVG(G, t) {
     var X = G.X, Y = G.Y, x0 = t.x0, y0 = t.m * t.x0 + t.b, x1 = x0 + t.run, y1 = y0 + t.m * t.run, rise = Math.round(t.m * t.run * 1e6) / 1e6, lab = t.labels || 'full';
@@ -353,7 +384,7 @@
     if (!shown) return '<span class="cg-eqv">y = ?</span>';
     var t = mx(m), bb = Math.abs(b) < EPS ? '' : ' ' + sgn(b) + ' <b class="cg-bv">' + fmt(Math.abs(b)) + '</b>';
     if (!t) return '<span class="cg-eqv">y = <b class="cg-bv">' + fmt(b) + '</b></span>';
-    return '<span class="cg-eqv">y = <b class="cg-mv">' + esc(t.slice(0, -1)) + '</b>x' + bb + '</span>';
+    return SH('<span class="cg-eqv">y = <b class="cg-mv">' + esc(t.slice(0, -1)).replace(/\((\d+)\/(\d+)\)/, '$1/$2') + '</b>x' + bb + '</span>');
   }
   function tableYs(cfg, st) {
     var t = cfg.table; if (!t) return [];
@@ -364,9 +395,9 @@
   function stillHTML(cfg) {
     var st = cfg.mode && cfg.mode !== 'still' ? state(cfg, cfg.example || {}) : null;
     var h = '<div class="cg cg-still">' + svg(cfg, st, { shown: cfg.readout !== 'hidden' });
-    if (cfg.table) h += tableHTML(cfg, tableYs(cfg, st), { diffs: cfg.table.showDiffs !== false });
-    if (cfg.ratio && cfg.tris && cfg.tris[0]) { var t0 = cfg.tris[0], L = lineOf(cfg); h += '<div class="cg-strip">rise ÷ run = ' + fmt(L.m * t0.run) + ' ÷ ' + fmt(t0.run) + ' = <b class="cg-mv">' + fmt(L.m) + '</b></div>'; }
-    if (cfg.eqText) h += '<div class="cg-strip">' + cfg.eqText + '</div>';
+    if (cfg.table) h += SH(tableHTML(cfg, tableYs(cfg, st), { diffs: cfg.table.showDiffs !== false }));
+    if (cfg.ratio && cfg.tris && cfg.tris[0]) { var t0 = cfg.tris[0], L = lineOf(cfg); h += '<div class="cg-strip">' + SH(RQ('rise', 'run') + ' = ' + RQ(fmt(L.m * t0.run), fmt(t0.run)) + ' = <b class="cg-mv">' + fmt(L.m) + '</b>') + '</div>'; }
+    if (cfg.eqText) h += '<div class="cg-strip">' + SH(cfg.eqText) + '</div>';
     return h + '</div>';
   }
 
@@ -431,7 +462,7 @@
     function paint() {
       var st = snapshot(M, cfg);
       graph.innerHTML = svg(cfg, st, { handles: (mode === 'triangle' || mode === 'point') && !locked, shown: shown, alt: mode === 'point' ? 'A coordinate grid with ' + (st.n ? st.n + ' plotted point' + (st.n > 1 ? 's' : '') + (shown && st.act >= 0 ? '; the active point is at (' + fmt(st.x) + ', ' + fmt(st.y) + ')' : '') : 'no points yet') : null });
-      if (table) table.innerHTML = tableHTML(cfg, tableYs(cfg, st), { diffs: mode !== 'line' || eqShown || shown });
+      if (table) table.innerHTML = SH(tableHTML(cfg, tableYs(cfg, st), { diffs: mode !== 'line' || eqShown || shown }));
       var txt = '';
       if (mode === 'point') {
         var Bx = box(cfg), multi = (+cfg.max || 1) > 1, pre = multi && st.act >= 0 ? '<span style="font-size:14px;color:#56606E">Point ' + (st.act + 1) + ' of ' + (+cfg.max) + ':</span> ' : '';
@@ -441,10 +472,10 @@
             : pre + '( ?, ? )';
       }
       else if (mode === 'line') txt = eqMode ? eqHTML(st.m, st.b, eqShown) : '';
-      else if (mode === 'triangle') txt = shown ? 'rise ÷ run = <b class="cg-rise">' + fmt(st.rise) + '</b> ÷ <b class="cg-run">' + fmt(st.run) + '</b> = <b class="cg-mv">' + fmt(st.ratio) + '</b>' : 'rise ÷ run = ?';
-      else txt = st.n < 2 ? (st.n ? 'Plot one more point.' : 'Tap the grid to plot a point.') : st.vertical ? 'The run is 0: the line is vertical.' : shown ? 'change in y ÷ change in x = <b class="cg-rise">' + fmt(st.rise) + '</b> ÷ <b class="cg-run">' + fmt(st.run) + '</b> = <b class="cg-mv">' + fmt(st.m) + '</b>' : 'change in y ÷ change in x = ?';
-      strip.innerHTML = txt; strip.hidden = !txt;
-      Object.keys(sliders).forEach(function (k) { var s = sliders[k]; s.inp.value = k === 'm' ? Math.max(0, msOf(cfg).findIndex(function (v) { return near(v, M.m); })) : M.b; s.val.textContent = (k === 'm' ? 'm = ' : 'b = ') + fmt(k === 'm' ? M.m : M.b); s.inp.disabled = locked; });
+      else if (mode === 'triangle') txt = shown ? RQ('rise', 'run') + ' = ' + RQ(fmt(st.rise), fmt(st.run), 'cg-rise', 'cg-run') + ' = <b class="cg-mv">' + fmt(st.ratio) + '</b>' : RQ('rise', 'run') + ' = ?';
+      else txt = st.n < 2 ? (st.n ? 'Plot one more point.' : 'Tap the grid to plot a point.') : st.vertical ? 'The run is 0: the line is vertical.' : shown ? RQ('change in y', 'change in x') + ' = ' + RQ(fmt(st.rise), fmt(st.run), 'cg-rise', 'cg-run') + ' = <b class="cg-mv">' + fmt(st.m) + '</b>' : RQ('change in y', 'change in x') + ' = ?';
+      strip.innerHTML = SH(txt); strip.hidden = !txt;
+      Object.keys(sliders).forEach(function (k) { var s = sliders[k]; s.inp.value = k === 'm' ? Math.max(0, msOf(cfg).findIndex(function (v) { return near(v, M.m); })) : M.b; s.val.innerHTML = SH((k === 'm' ? 'm = ' : 'b = ') + fmt(k === 'm' ? M.m : M.b)); s.inp.disabled = locked; });
       [].forEach.call(ctr.querySelectorAll('button'), function (b) { b.disabled = locked; });
       if (B.peek) B.peek.textContent = (shown && (eqMode !== 'toggle' || eqShown)) ? '🙈 Hide the numbers' : '👀 Show the numbers';
       noteEl.textContent = note; noteEl.hidden = !note;

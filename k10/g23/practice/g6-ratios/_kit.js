@@ -474,6 +474,9 @@
 
   /* ---------- registry: generator, whiteboard and audit for each skill ---------- */
   var GEN = { language: genLanguage, table: genTable, dnl: genDNL, unit: genUnit, howmany: genHowMany, tape: genTape, compare: genCompare, graph: genGraph, percent: genPercent, convert: genConvert };
+  // autoFrac: g23/practice.js draws fractions such as 3/8 stacked in what the student reads, the whiteboard included
+  // (unit-rate working written 12 ÷ 3 = 4 keeps its ÷); q.choices and q.say stay plain text
+  Object.keys(GEN).forEach(function (k) { var g = GEN[k]; GEN[k] = function (score, R, recent) { var q = g(score, R, recent); if (q) q.autoFrac = true; return q; }; });
   var BOARD = { language: boardLanguage, table: boardTable, dnl: boardDNL, unit: boardUnit, howmany: boardHowMany, tape: boardTape, compare: boardCompare, graph: boardGraph, percent: boardPercent, convert: boardConvert };
   function skillOf(q) { var k = q.kind || ''; return /^lang/.test(k) ? 'language' : /^table/.test(k) ? 'table' : k === 'dnl' ? 'dnl' : /^unit/.test(k) ? 'unit' : k === 'howmany' ? 'howmany' : /^tape/.test(k) ? 'tape' : /^compare/.test(k) ? 'compare' : /^graph/.test(k) ? 'graph' : /^pct/.test(k) ? 'percent' : 'convert'; }
   // re-derive every answer from the question's own numbers (independently of how it was built)
