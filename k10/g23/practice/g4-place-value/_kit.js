@@ -24,6 +24,7 @@
   var AB = { ht: 'HTh', tt: 'TTh', th: 'Th', h: 'H', t: 'T', o: 'O' };
   var COL = { ht: '#2F6F73', tt: '#A8336B', th: '#6E44A0', h: '#B86E00', t: '#1F7A45', o: '#1D5FA0' };
   var UNAME = { 10: 'ten', 100: 'hundred', 1000: 'thousand', 10000: 'ten thousand', 100000: 'hundred thousand' };
+  function cnt(d, p) { return d === 1 ? '1 ' + ONE[p] : d + ' ' + NAME[p]; }
   function placeOf(v) { return P.filter(function (p) { return VAL[p] === v; })[0]; }
   function digit(n, p) { return Math.floor(n / VAL[p]) % 10; }
   function placesN(k) { return P.slice(6 - Math.max(1, Math.min(6, k))); }
@@ -183,7 +184,7 @@
     o = o || {};
     var d = digit(n, p), v = d * VAL[p], q = { key: 'val' + n + p, kind: o.kind || 'value', level: o.level || 1, n: n, p: p, tools: [] };
     q.text = o.text || 'What is the ' + d + ' in ' + fmt(n) + ' worth?'; q.say = q.text;
-    q.explain = { steps: ['The ' + d + ' is in the ' + NAME[p] + ' place.', 'Each ' + ONE[p] + ' is worth ' + fmt(VAL[p]) + '.', d + ' ' + NAME[p] + ' = ' + fmt(v) + '.'] };
+    q.explain = { steps: ['The ' + d + ' is in the ' + NAME[p] + ' place.', 'Each ' + ONE[p] + ' is worth ' + fmt(VAL[p]) + '.', cnt(d, p) + ' = ' + fmt(v) + '.'] };
     choiceQ(q, uniq([{ t: fmt(v), ok: true }, { t: String(d), tag: 'face-value' }, { t: fmt(v * 10), tag: 'not-ten-times' }, { t: fmt(v / 10), tag: 'not-ten-times' }].filter(function (x) { return x.t.indexOf('.') < 0 && (x.ok || x.t !== fmt(v)); }), 4), R);
     q.tip = function (tag) { return tip(tag, { d: d, p: p }); };
     return q;
@@ -197,7 +198,7 @@
     out.push(+s.replace(/0/g, ''));
     for (var j = 1; j < s.length; j++) if (s[j] === '0') out.push(+(s.slice(0, j) + '0' + s.slice(j)));
     var th = Math.floor(n / 1000), r = n % 1000; if (th && r && r < 100) out.push(th * 1000 + (r < 10 ? r * 100 : r * 10));
-    return out.filter(function (x, k, a) { return x !== n && x > 0 && a.indexOf(x) === k; });
+    return out.filter(function (x, k, a) { return x !== n && x > 0 && x < 1000000 && a.indexOf(x) === k; });
   }
   function expand(n) { return P.filter(function (p) { return digit(n, p) && len(n) >= 6 - P.indexOf(p); }).map(function (p) { return fmt(digit(n, p) * VAL[p]); }).join(' + '); }
   function faceExpand(n) { return String(n).split('').filter(function (d) { return d !== '0'; }).join(' + '); }
@@ -433,7 +434,7 @@
     return steps;
   }
 
-  window.G23G4PV = { ri: ri, shuffle: shuffle, pickOne: pickOne, pick: pick, level: level, words: words, w3: w3, fmt: fmt, len: len, P: P, VAL: VAL, NAME: NAME, ONE: ONE, AB: AB, UNAME: UNAME, placeOf: placeOf, digit: digit, placesN: placesN, dial: dial, num: num, maxDigit: maxDigit,
+  window.G23G4PV = { ri: ri, shuffle: shuffle, pickOne: pickOne, pick: pick, level: level, words: words, w3: w3, fmt: fmt, len: len, P: P, VAL: VAL, NAME: NAME, ONE: ONE, AB: AB, UNAME: UNAME, placeOf: placeOf, cnt: cnt, digit: digit, placesN: placesN, dial: dial, num: num, maxDigit: maxDigit,
     low: low, rnd: rnd, roundTag: roundTag, ownDigitRule: ownDigitRule, noCarrySum: noCarrySum, sfl: sfl, noReduce: noReduce, zeroBorrow: zeroBorrow, nTrades: nTrades, nBreaks: nBreaks, addTag: addTag, subTag: subTag, cmpTag: cmpTag, tip: tip,
     html: html, reveal: reveal, show: show, words2: words2, chart: chart, disks: disks, zoom: zoom, col: col, carries: carries, breaks: breaks,
     choiceQ: choiceQ, uniq: uniq, valueQ: valueQ, mark: mark, zeroLures: zeroLures, expand: expand, faceExpand: faceExpand, SYM: SYM, symAns: symAns, cmpWhy: cmpWhy, cmpQ: cmpQ, cmpPair: cmpPair, roundQ: roundQ, roundNum: roundNum, addQ: addQ, subQ: subQ, opChoice: opChoice, addPair: addPair, subPair: subPair,

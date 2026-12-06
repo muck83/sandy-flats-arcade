@@ -15,7 +15,7 @@
     q.detect = function (v) { return v === q.ans ? null : v === q.ans / 10 || v === q.ans * 10 || v === q.ans / 100 || v === q.ans * 100 ? 'not-ten-times' : 'slip'; };
     q.tip = function (tag) { return K.tip(tag); };
     var hp = P.filter(function (p) { return VAL[p] <= n && n % VAL[p] === 0 && n / VAL[p] < 10; })[0];
-    q.explain = { steps: hp ? ['1 ' + ONE[hp] + ' = ' + fmt(VAL[hp] / u) + ' ' + NAME[pu] + '.', fmt(n) + ' is ' + n / VAL[hp] + ' ' + NAME[hp] + '.', n / VAL[hp] + ' × ' + fmt(VAL[hp] / u) + ' = ' + fmt(q.ans) + ' ' + NAME[pu] + '.'] : ['1 ' + ONE[up(pu)] + ' = 10 ' + NAME[pu] + '.', 'Count the ' + NAME[pu] + ': cover the places to the right of the ' + NAME[pu] + ' place.', fmt(n) + ' = ' + fmt(q.ans) + ' ' + NAME[pu] + '.'] };
+    q.explain = { steps: hp ? ['1 ' + ONE[hp] + ' = ' + fmt(VAL[hp] / u) + ' ' + NAME[pu] + '.', fmt(n) + ' is ' + K.cnt(n / VAL[hp], hp) + '.', n / VAL[hp] + ' × ' + fmt(VAL[hp] / u) + ' = ' + fmt(q.ans) + ' ' + NAME[pu] + '.'] : ['1 ' + ONE[up(pu)] + ' = 10 ' + NAME[pu] + '.', 'Count the ' + NAME[pu] + ': cover the places to the right of the ' + NAME[pu] + ' place.', fmt(n) + ' = ' + fmt(q.ans) + ' ' + NAME[pu] + '.'] };
     K.dial(q);
     if (disksFig && hp) K.show(q, K.disks([[hp, n / VAL[hp]]], { cap: (function () { var c = {}; c[hp] = 'each = ' + fmt(VAL[hp] / u) + ' ' + NAME[pu]; return c; })() }));
     else if (lev === 2) K.reveal(q, K.chart([n], { values: true, arrows: true }), 'Show me a place-value chart');
@@ -39,7 +39,7 @@
     q.right = right0;
     K.choiceQ(q, [{ t: '10 times', ok: gap === 1, tag: 'not-ten-times' }, { t: '100 times', ok: gap === 2, tag: 'not-ten-times' }, { t: '1,000 times', tag: 'not-ten-times' }, { t: 'The same: both are ' + d, tag: 'face-value' }], null);
     q.tip = function (tag) { return K.tip(tag); };
-    q.explain = { steps: [fmt(a) + ' is ' + d + ' ' + NAME[p] + '; ' + fmt(b) + ' is ' + d + ' ' + NAME[q2] + '.', 'Each place to the left is worth 10 times as much' + (gap === 2 ? ', and two places is 10 × 10 = 100 times.' : '.'), 'So the first ' + d + ' is worth ' + right0 + ' as much.'] };
+    q.explain = { steps: [fmt(a) + ' is ' + K.cnt(d, p) + '; ' + fmt(b) + ' is ' + K.cnt(d, q2) + '.', 'Each place to the left is worth 10 times as much' + (gap === 2 ? ', and two places is 10 × 10 = 100 times.' : '.'), 'So the first ' + d + ' is worth ' + right0 + ' as much.'] };
     return q;
   }
   function makeQ(p, lev, R) {
