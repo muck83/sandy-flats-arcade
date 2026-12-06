@@ -406,7 +406,7 @@
           { kind: 'dial', ev: 'guided', fig: ofFig(3, 5, 20, 'hide'), ans: 12, data: { calc: [20, '÷', 5, '×', 3] }, dial: { places: ['t', 'o'] }, say: T('Each part is 4. ~ 3/5 of 20 = ?'), done: T('3 parts of 4: ~ 12.') }
         ] },
         { group: 'of', dim: 'procedure', claim: 'of-whole', screens: [
-          { kind: 'dial', ev: 'guided', fig: ofFig(2, 5, 3, 'hide'), ans: 3, data: { calc: [3, '÷', 1] }, dial: { places: ['t', 'o'] }, say: T('The bar of 3 is cut into 5 equal parts. ~ Each part is ?/5'), done: T('Each part is 3/5.') },
+          { kind: 'dial', ev: 'guided', fig: ofFig(2, 5, 3, 'hide'), ans: 3, data: { calc: [3, '×', 1] }, dial: { places: ['t', 'o'] }, say: T('The bar of 3 is cut into 5 equal parts. ~ Each part is ?/5'), done: T('Each part is 3/5.') },
           { kind: 'choose', ev: 'guided', big: true, fig: ofFig(2, 5, 3, 'hide'), say: T('So 2/5 of 3 = ?'), choices: [fr(6, 5), fr(6, 15), mx(M(3, 2, 5))], ans: only([P(6, 5), P(6, 15), M(3, 2, 5)], 1.2),
             hint: T('2 parts of 3/5.'), right: T('Yes! ~ 6/5, ~ the same as 3 × 2/5.') }
         ] },
@@ -447,15 +447,15 @@
       /* 7. transfer: word problems in new settings, and reasoning about size */
       { key: 'transfer', ev: 'transfer', groups: ['story', 'reason'], bank: [
         story('A recipe in Riyadh uses 3/4 cup of laban for one batch. ~ Sara makes 3 batches. ~ How many cups of laban is that? ~~ ?/4',
-          shop('<span class="pv-ico">🥛</span>one batch<b>' + fr(3, 4) + ' cup</b>', '<span class="pv-ico">🍲</span>batches<b>3</b>'), 9, [3, '×', 3], function (v) { return v === 3 ? ['whole-times-denominator'] : ['slip']; }, grpFig(3, 3, 4, false), 'groups'),
+          shop('<span class="pv-ico">🥛</span>one batch<b>' + fr(3, 4) + ' cup</b>', '<span class="pv-ico">🍲</span>batches<b>3</b>'), 9, [3, '×', 3], function (v) { return v === 3 ? ['whole-times-denominator'] : ['slip']; }, grpFig(3, 3, 4, false)),
         story('The AISR garden bed is 2/3 planted with herbs. ~ Mint takes 3/4 of the herbs. ~ What fraction of the bed is mint? ~~ ?/12',
-          shop('<span class="pv-ico">🌿</span>herbs<b>' + fr(2, 3) + ' of the bed</b>', '<span class="pv-ico">🌱</span>mint<b>' + fr(3, 4) + ' of the herbs</b>'), 6, [2, '×', 3], function (v) { return v === 8 ? ['cross-multiply'] : v === 17 ? ['of-as-add'] : ['slip']; }, areaFig(2, 3, 3, 4, false), 'area'),
+          shop('<span class="pv-ico">🌿</span>herbs<b>' + fr(2, 3) + ' of the bed</b>', '<span class="pv-ico">🌱</span>mint<b>' + fr(3, 4) + ' of the herbs</b>'), 6, [2, '×', 3], function (v) { return v === 8 ? ['cross-multiply'] : v === 17 ? ['of-as-add'] : ['slip']; }, areaFig(2, 3, 3, 4, false)),
         story('A cocoa farm in Ghana has 40 trees. ~ 3/8 of them are new. ~ How many trees are new?',
-          shop('<span class="pv-ico">🌳</span>trees<b>40</b>', '<span class="pv-ico">🌱</span>new<b>' + fr(3, 8) + '</b>'), 15, [40, '÷', 8, '×', 3], bigger(40), ofFig(3, 8, 40, false), 'of-whole'),
+          shop('<span class="pv-ico">🌳</span>trees<b>40</b>', '<span class="pv-ico">🌱</span>new<b>' + fr(3, 8) + '</b>'), 15, [40, '÷', 8, '×', 3], bigger(40), ofFig(3, 8, 40, false)),
         story('A Riyadh Metro trip takes 5/6 of an hour. ~ Yusuf rides 4 trips in a week. ~ How many hours is that? ~~ ?/6',
-          shop('<span class="pv-ico">🚇</span>one trip<b>' + fr(5, 6) + ' h</b>', '<span class="pv-ico">📅</span>trips<b>4</b>'), 20, [4, '×', 5], function (v) { return v === 5 ? ['whole-times-denominator'] : ['slip']; }, grpFig(4, 5, 6, false), 'groups'),
+          shop('<span class="pv-ico">🚇</span>one trip<b>' + fr(5, 6) + ' h</b>', '<span class="pv-ico">📅</span>trips<b>4</b>'), 20, [4, '×', 5], function (v) { return v === 5 ? ['whole-times-denominator'] : ['slip']; }, grpFig(4, 5, 6, false)),
         story('A bakery in Lima uses 1/2 of a bag of flour. ~ 2/5 of that flour goes into bread rolls. ~ What fraction of the bag is in the rolls? ~~ 2/?',
-          shop('<span class="pv-ico">🥖</span>used<b>' + fr(1, 2) + ' bag</b>', '<span class="pv-ico">🥯</span>rolls<b>' + fr(2, 5) + ' of that</b>'), 10, [2, '×', 5], function (v) { return v === 7 ? ['of-as-add'] : v === 5 ? ['cross-multiply'] : ['slip']; }, areaFig(1, 2, 2, 5, false), 'area'),
+          shop('<span class="pv-ico">🥖</span>used<b>' + fr(1, 2) + ' bag</b>', '<span class="pv-ico">🥯</span>rolls<b>' + fr(2, 5) + ' of that</b>'), 10, [2, '×', 5], function (v) { return v === 7 ? ['of-as-add'] : v === 5 ? ['cross-multiply'] : ['slip']; }, areaFig(1, 2, 2, 5, false)),
         reason('A photo in Oslo is 12 cm wide. ~ It is printed at 5/4 of its size. ~~ Is the print wider or narrower than 12 cm?', shop('<span class="pv-ico">🖼️</span>photo<b>12 cm</b>', '<span class="pv-ico">🖨️</span>printed at<b>' + fr(5, 4) + '</b>'),
           ['Wider: 5/4 is more than 1', 'Narrower: it is a fraction', 'The same'], 0, { 1: 'slip', 2: 'slip' }),
         reason('Amal runs 6 km in Wadi Hanifa. ~ Her brother runs 2/3 of her distance. ~~ Does he run more or less than 6 km?', shop('<span class="pv-ico">🏃‍♀️</span>Amal<b>6 km</b>', '<span class="pv-ico">🏃</span>her brother<b>' + fr(2, 3) + ' of that</b>'),

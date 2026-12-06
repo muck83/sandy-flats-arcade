@@ -50,11 +50,13 @@ window.G23_BUILT = [
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' },
   /* Grade 4-10 flagships (one per grade; see curriculum/k10/) */
+  { id: 'g4-angles', after: ['ge-lines-angles', 'fr-line'], title: 'Measuring angles', strand: 'Measurement and geometry', grade: '4', standard: '4.MD.6', icon: '📐', next: 'g4-frac-equiv' },
   { id: 'g4-place-value', after: ['pv-compare', 'pv-round', 'as-algorithm'], title: 'Place value to a million', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.2', icon: '🏛️', next: 'g4-mult' },
   { id: 'g4-divide', after: ['g4-mult', 'md-share', 'md-related'], title: 'Dividing with remainders', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.6', icon: '➗', next: 'g4-frac-equiv' },
   { id: 'g4-mult', after: ['md-area-model', 'md-tens', 'as-algorithm'], title: 'Multiplying multi-digit numbers', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.5', icon: '✖️', next: 'g4-divide' },
   { id: 'g4-frac-equiv', after: ['fr-equiv', 'fr-compare'], title: 'Equivalent and comparing fractions', strand: 'Fractions', grade: '4', standard: '4.NF.1', icon: '🟰', next: 'g5-frac-add' },
   { id: 'g5-decimals', after: ['g4-frac-equiv', 'pv-compare'], title: 'Decimals: place value, comparing and rounding', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.3', icon: '🔢', next: 'g5-frac-add' },
+  { id: 'g5-coord', after: ['g5-decimals', 'da-graphs'], title: 'The coordinate plane', strand: 'Geometry', grade: '5', standard: '5.G.1', icon: '📍', next: 'g6-ratios' },
   { id: 'g5-volume', after: ['ge-area-multiply', 'g4-mult'], title: 'Volume with unit cubes', strand: 'Measurement and data', grade: '5', standard: '5.MD.5', icon: '🧊', next: 'g5-frac-add' },
   { id: 'g5-frac-mult', after: ['g5-frac-add', 'ge-area-multiply'], title: 'Multiplying fractions', strand: 'Fractions', grade: '5', standard: '5.NF.4', icon: '✖️', next: 'g6-ratios' },
   { id: 'g5-frac-add', after: ['g4-frac-equiv'], title: 'Adding and subtracting fractions', strand: 'Fractions', grade: '5', standard: '5.NF.1', icon: '➕', next: 'g6-ratios' },
@@ -617,6 +619,7 @@ window.G23_PRACTICE = [
   { id: 'g4d-mistake', module: 'g4-divide', file: 'mistake', order: 8, title: 'Find the mistake', blurb: 'Is 612 ÷ 6 equal to 12, 102 or 101 R 6?', grade: '4', icon: '🕵️', ixl: '', claims: ['quotient', 'remainder'], tags: ['zero-quotient', 'rem-too-big', 'rem-decimal', 'wrong-partial'] },
   { id: 'g4-divide', module: 'g4-divide', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['missing', 'partial', 'share', 'quotient', 'remainder', 'context', 'estimate', 'apply'], tags: [] },
   /* practice: g4-divide (keep this line; add this module's skills directly above it) */
+  /* practice: g4-angles (keep this line; add this module's skills directly above it) */
   { id: 'g5fa-like', module: 'g5-frac-add', file: 'like', order: 1, title: 'Same denominators', blurb: '5/8 + 7/8 = 1 4/8', grade: '5', icon: '🟦', ixl: '', claims: ['add-unlike', 'sub-unlike'], tags: ['add-across'] },
   { id: 'g5fa-estimate', module: 'g5-frac-add', file: 'estimate', order: 2, title: 'Estimate with 1/2 and 1', blurb: 'Is 2/5 + 1/2 more or less than 1?', grade: '5', icon: '🎯', ixl: '', claims: ['estimate', 'reasonable'], tags: ['no-estimate', 'add-across', 'subtract-across'] },
   { id: 'g5fa-multiple', module: 'g5-frac-add', file: 'multiple', order: 3, title: 'One denominator fits the other', blurb: '1/2 + 3/8 = 4/8 + 3/8', grade: '5', icon: '📏', ixl: '', claims: ['common-unit', 'add-unlike'], tags: ['rename-denominator-only', 'add-across'] },
@@ -648,6 +651,7 @@ window.G23_PRACTICE = [
   { id: 'g5-volume', module: 'g5-volume', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, with area review', grade: '5', icon: '🎲', ixl: '', claims: ['pack', 'units', 'layers', 'formula', 'composite', 'apply'], tags: [] },
   /* practice: g5-volume (keep this line; add this module's skills directly above it) */
   /* practice: g5-frac-mult (keep this line; add this module's skills directly above it) */
+  /* practice: g5-coord (keep this line; add this module's skills directly above it) */
   { id: 'g6r-language', module: 'g6-ratios', file: 'language', order: 1, title: 'Ratio language', blurb: 'Boys to girls, part to whole', grade: '6', icon: '🗣️', ixl: '', claims: ['language'], tags: ['order-reversed', 'part-whole-mix'] },
   { id: 'g6r-table', module: 'g6-ratios', file: 'table', order: 2, title: 'Ratio tables', blurb: '3 : 5 = 12 : ?', grade: '6', icon: '🧮', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side', 'order-reversed'] },
   { id: 'g6r-dnl', module: 'g6-ratios', file: 'dnl', order: 3, title: 'Double number lines', blurb: 'Whole batches on two lines', grade: '6', icon: '📏', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side'] },
