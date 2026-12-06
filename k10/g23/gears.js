@@ -1,55 +1,62 @@
 /* Gear view of a student's learning (the "Mastery Engine" design). One gear per lesson module:
-   - teeth = its Practice to 100 skills (the mixed review is not a tooth); brass at 100, brass filling with the score, an outline before starting;
-   - centre = understanding from the lesson evidence (G23Evidence), five levels; a practice score never fills it;
-   - power = how freely it turns: its own build, scaled by what reaches it along the prerequisite links (G23_BUILT.after).
-   A prerequisite the student has never touched passes power on untouched, so starting at any level is never penalised.
-   G23Gears.model(sid, mods) -> { list, byId }; G23Gears.svg(gear, size, opts) -> svg markup; G23Gears.ensureDefs(). */
+   - teeth = its Practice to 100 skills (the mixed review is not a tooth): gold at 100, gold rising with the score, pale before starting;
+     a lesson with no practice skills yet gets blank teeth, a shade lighter;
+   - centre = understanding from the lesson evidence (G23Evidence), five levels; a practice score never lights it;
+   - body = navy enamel once the student has started the lesson or its practice, pale until then.
+   Gears in a strand mesh like real gears: every tooth has the same pitch, so a gear's size follows its number of skills,
+   and the whole train turns together. Missing teeth make the whole train hitch as they pass a neighbour, so the machine
+   runs more smoothly as more of it is built.
+   G23Gears.model(sid, mods) -> { list, byId }; G23Gears.gear(g, rp, opts) -> { rot, hub, nd }; G23Gears.svg(g, size) for a small still gear. */
 (function () {
   'use strict';
   var PI = Math.PI, HF = [0.45, 0.6, 0.78, 1, 1];
   var LEVELS = ['Not shown yet', 'Starting', 'Growing', 'Secure', 'Secure and remembered'];
   function P(r, a) { return (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }
-  function tooth(r, L, a, n) {
-    var hw = PI / n * 0.52, tw = PI / n * 0.3, o = r + L;
-    return 'M' + P(r - 3, a - hw) + ' L' + P(o, a - tw) + ' A' + o.toFixed(1) + ' ' + o.toFixed(1) + ' 0 0 1 ' + P(o, a + tw) + ' L' + P(r - 3, a + hw) + ' Z';
-  }
-  function sector(r1, r2, a1, a2) { return 'M' + P(r2, a1) + ' A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, a2) + ' L' + P(r1, a2) + ' A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, a1) + ' Z'; }
+  function sector(r1, r2, a1, a2) { return 'M' + P(r2, a1) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 1 ' + P(r2, a2) + ' L' + P(r1, a2) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 0 ' + P(r1, a1) + ' Z'; }
 
-  var DEFS = '<radialGradient id="g23g-steel" cx="50%" cy="32%" r="70%"><stop offset="0" stop-color="#F5F8FB"/><stop offset=".6" stop-color="#CBD4DE"/><stop offset="1" stop-color="#97A5B4"/></radialGradient>' +
-    '<radialGradient id="g23g-plate" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="#EEF2F6"/><stop offset="1" stop-color="#A9B5C2"/></radialGradient>' +
-    '<linearGradient id="g23g-tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1E7ED"/><stop offset="1" stop-color="#A3AFBD"/></linearGradient>' +
-    '<linearGradient id="g23g-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8DC86"/><stop offset=".5" stop-color="#D49A2A"/><stop offset="1" stop-color="#9C6511"/></linearGradient>' +
-    '<radialGradient id="g23g-core" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#8AF2DE"/><stop offset=".55" stop-color="#1DB39C"/><stop offset="1" stop-color="#0A7364"/></radialGradient>';
+  var DEFS = '<radialGradient id="g23g-navy" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="#4A6FA8"/><stop offset=".55" stop-color="#2D4A7A"/><stop offset="1" stop-color="#1B2E50"/></radialGradient>' +
+    '<radialGradient id="g23g-pale" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="#F4F7FB"/><stop offset="1" stop-color="#C3CFDD"/></radialGradient>' +
+    '<linearGradient id="g23g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#F0B429"/><stop offset="1" stop-color="#B7790D"/></linearGradient>' +
+    '<radialGradient id="g23g-core" cx="40%" cy="32%" r="75%"><stop offset="0" stop-color="#B5FFEE"/><stop offset=".5" stop-color="#2ED3B4"/><stop offset="1" stop-color="#0B8F7A"/></radialGradient>';
   function ensureDefs() {
     if (document.getElementById('g23g-defs')) return;
     var d = document.createElement('div');
     d.innerHTML = '<svg id="g23g-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' + DEFS + '</defs></svg>';
     document.body.appendChild(d.firstChild);
   }
+  /* how many teeth are drawn: one per skill, at least 6 (extra ones are blank), 10 blank teeth when there are no skills */
+  function drawn(g) { return g.scores.length ? Math.max(g.scores.length, 6) : 10; }
 
-  /* gear = { scores: [0..100], hub: 0..4, label?: text in the core }; size in px; opts.bg = the colour behind the spokes */
-  function svg(g, size, opts) {
+  /* one gear centred on 0,0 with pitch radius rp (px). rot = the part that turns (teeth and body), hub = the still centre. */
+  function gear(g, rp, opts) {
     opts = opts || {};
-    var n = g.scores.length, R = 86, L = 22, bg = opts.bg || '#fff', out = '';
-    if (g.hub === 4) out += '<circle r="118" fill="none" stroke="#1DB39C" stroke-width="10" opacity=".22"/>';
-    var rot = '';
-    g.scores.forEach(function (s, k) {
-      var a = k / n * 2 * PI - PI / 2;
-      if (s >= 100) rot += '<path d="' + tooth(R, L, a, n) + '" fill="url(#g23g-brass)" stroke="#9C6511" stroke-width="1.5"/>';
-      else if (s <= 0) rot += '<path d="' + tooth(R, L, a, n) + '" fill="none" stroke="#9AA8B8" stroke-width="1.5" stroke-dasharray="4 4"/>';
-      else rot += '<path d="' + tooth(R, L, a, n) + '" fill="url(#g23g-tooth)" stroke="#7D8B9B" stroke-width="1.5"/><path d="' + tooth(R, L * s / 100, a, n) + '" fill="url(#g23g-brass)"/>';
-    });
-    if (!n) rot += '<circle r="98" fill="none" stroke="#9AA8B8" stroke-width="2" stroke-dasharray="5 5"/>';
-    rot += '<circle r="86" fill="url(#g23g-steel)" stroke="#7D8B9B" stroke-width="1.5"/><circle r="68" fill="' + bg + '" stroke="#8E9BAA" stroke-width="2"/>';
-    for (var k = 0; k < 6; k++) { var a = k * PI / 3 + PI / 6; rot += '<line x1="' + P(44, a).replace(' ', '" y1="') + '" x2="' + P(70, a).replace(' ', '" y2="') + '" stroke="#B9C4CF" stroke-width="14" stroke-linecap="round"/>'; }
-    out += '<g class="g23g-rot">' + rot + '</g>';
-    out += '<circle r="46" fill="url(#g23g-plate)" stroke="#7D8B9B" stroke-width="1.5"/>';
-    for (var j = 0; j < 4; j++) { var a1 = -PI / 2 + j * PI / 2 + 0.09; out += '<path d="' + sector(36, 43, a1, a1 + PI / 2 - 0.18) + '" fill="' + (j < g.hub ? '#1DB39C' : '#D3DBE4') + '"/>'; }
-    out += '<circle r="33" fill="#fff"/><circle r="33" fill="url(#g23g-core)" opacity="' + [0, 0.3, 0.55, 0.88, 1][g.hub] + '"/>';
-    out += '<circle r="33" fill="none" stroke="#14947F" stroke-width="1.5"' + (g.hub ? '' : ' stroke-dasharray="4 4"') + '/>';
-    if (g.label) out += '<text y="8" text-anchor="middle" font-size="24" font-weight="800" fill="' + (g.hub >= 3 ? '#fff' : '#10233D') + '">' + g.label + '</text>';
-    else out += '<circle r="7" fill="#1B2B3F"/>';
-    return '<svg class="g23g" viewBox="-124 -124 248 248" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false">' + out + '</svg>';
+    var n = g.scores.length, nd = drawn(g), p = 2 * PI * rp / nd, rr = rp - 0.4 * p, rt = rp + 0.36 * p, on = g.started;
+    var rot = '', hub = '';
+    for (var k = 0; k < nd; k++) {
+      var a = 2 * PI * k / nd, s = k < n ? g.scores[k] : -1;
+      var tooth = function (h) { var t = rr - 2 + (rt - rr + 2) * h, w1 = 0.29 * p / rp, w2 = (0.29 - 0.13 * h) * p / rp; return 'M' + P(rr - 2, a - w1) + ' L' + P(t, a - w2) + ' A' + t.toFixed(1) + ' ' + t.toFixed(1) + ' 0 0 1 ' + P(t, a + w2) + ' L' + P(rr - 2, a + w1) + ' Z'; };
+      if (s < 0) rot += '<path d="' + tooth(1) + '" fill="#E8EDF3" stroke="#AEBCCC" stroke-width="1"/>';
+      else if (s >= 100) rot += '<path d="' + tooth(1) + '" fill="url(#g23g-gold)" stroke="#9A6408" stroke-width="1"/>';
+      else {
+        rot += '<path d="' + tooth(1) + '" fill="#DCE4EE" stroke="#9EAEC1" stroke-width="1"/>';
+        if (s > 0) rot += '<path d="' + tooth(Math.max(0.2, s / 100)) + '" fill="url(#g23g-gold)"/>';
+      }
+    }
+    rot += '<circle r="' + rr.toFixed(1) + '" fill="url(#g23g-' + (on ? 'navy' : 'pale') + ')" stroke="' + (on ? '#16263F' : '#9EAEC1') + '" stroke-width="1.5"/>';
+    rot += '<circle r="' + (0.76 * rr).toFixed(1) + '" fill="' + (on ? '#14223A' : '#F5F8FB') + '"/>';
+    for (var j = 0; j < 6; j++) { var b = j * PI / 3 + PI / 6; rot += '<line x1="' + P(0.48 * rr, b).replace(' ', '" y1="') + '" x2="' + P(0.8 * rr, b).replace(' ', '" y2="') + '" stroke="' + (on ? '#2D4A7A' : '#D3DCE6') + '" stroke-width="' + (0.17 * rr).toFixed(1) + '" stroke-linecap="round"/>'; }
+    if (g.hub === 4) hub += '<circle r="' + (rt + 7).toFixed(1) + '" fill="none" stroke="#2ED3B4" stroke-width="6" opacity=".3"/>';
+    hub += '<circle r="' + (0.52 * rr).toFixed(1) + '" fill="' + (on ? '#E9EEF5' : '#FFFFFF') + '" stroke="' + (on ? '#16263F' : '#AFBDCD') + '" stroke-width="1.2"/>';
+    for (var q = 0; q < 4; q++) { var a1 = -PI / 2 + q * PI / 2 + 0.1; hub += '<path d="' + sector(0.38 * rr, 0.47 * rr, a1, a1 + PI / 2 - 0.2) + '" fill="' + (q < g.hub ? '#17BFA2' : (on ? '#B8C5D6' : '#E1E7EE')) + '"/>'; }
+    hub += '<circle r="' + (0.33 * rr).toFixed(1) + '" fill="' + (on ? '#1B2E50' : '#EEF2F7') + '"/>';
+    if (g.hub) hub += '<circle r="' + (0.33 * rr).toFixed(1) + '" fill="url(#g23g-core)" opacity="' + [0, 0.35, 0.6, 0.92, 1][g.hub] + '"/>';
+    if (opts.icon) hub += '<text y="' + (0.12 * rr).toFixed(1) + '" text-anchor="middle" font-size="' + (0.34 * rr).toFixed(1) + '">' + opts.icon + '</text>';
+    return { rot: rot, hub: hub, nd: nd, rt: rt };
+  }
+  /* a small still gear for buttons and legends */
+  function svg(g, size) {
+    var rp = size * 0.37, G = gear(g, rp), h = size / 2;
+    return '<svg class="g23g" viewBox="' + (-h) + ' ' + (-h) + ' ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false">' + G.rot + G.hub + '</svg>';
   }
 
   function hubLevel(E) {
@@ -74,27 +81,25 @@
       var hub = hubLevel(E), n = scores.length, full = scores.filter(function (s) { return s >= 100; }).length;
       var started = !!(E && E.started) || scores.some(function (s) { return s > 0; });
       var tf = n ? scores.reduce(function (s, x) { return s + x; }, 0) / n / 100 : 1;
-      var e = started ? HF[hub] * (0.35 + 0.65 * tf) : 0;
-      var parents = (m.after || []).filter(function (a) { return byId[a]; });
-      var pin = parents.length ? parents.reduce(function (s, a) { var q = byId[a]; return s + (q.started ? q.power : 1); }, 0) / parents.length : 1;
       var state;
       if (hub >= 3 && (!n || full === n)) state = 'Fully mastered';
       else if (hub >= 3) state = 'Operational';
       else if (n && full === n) state = 'Practice complete';
       else if (!started) state = 'Not started';
       else state = 'Constructing';
-      byId[m.id] = { id: m.id, mod: m, E: E, skills: skills, scores: scores, hub: hub, level: LEVELS[hub], full: full, n: n, started: started, own: e, feed: pin, power: e * (0.4 + 0.6 * pin), state: state, parents: parents };
+      byId[m.id] = { id: m.id, mod: m, E: E, skills: skills, scores: scores, hub: hub, level: LEVELS[hub], full: full, n: n, started: started,
+        built: started ? HF[hub] * (0.35 + 0.65 * tf) : 0, state: state, parents: (m.after || []).filter(function (a) { return byId[a]; }) };
     });
     return { list: list.map(function (m) { return byId[m.id]; }), byId: byId };
   }
   /* the next step for a student, in plain words */
   function tip(g) {
-    if (g.state === 'Practice complete') return 'Every tooth is brass. Show what you understand in the lesson to light the centre.';
-    if (g.state === 'Operational') return 'You understand this. Practise the grey teeth to make the gear turn smoothly.';
-    if (g.state === 'Fully mastered') return 'Fully built. This gear helps power the ones that build on it.';
+    if (g.state === 'Practice complete') return 'Every tooth is gold. Show what you understand in the lesson to light the centre.';
+    if (g.state === 'Operational') return 'You understand this. Practise the pale teeth to finish the gear.';
+    if (g.state === 'Fully mastered') return 'Fully built. It helps the whole machine run smoothly.';
     if (g.state === 'Not started') return g.n ? 'Start with the lesson to explore the idea, or try a practice skill.' : 'Start with the lesson to explore the idea.';
     if (g.hub < 2) return 'Teeth are going in. The lesson will show how well you understand the idea.';
     return 'Teeth are going in and the idea is growing. Keep both going.';
   }
-  window.G23Gears = { svg: svg, model: model, ensureDefs: ensureDefs, tip: tip, levels: LEVELS, topo: topo };
+  window.G23Gears = { gear: gear, svg: svg, model: model, ensureDefs: ensureDefs, tip: tip, levels: LEVELS, topo: topo, drawn: drawn };
 })();

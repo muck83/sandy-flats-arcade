@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
 <link rel="stylesheet" href="g23/g23.css?v=20261205g">
-<link rel="stylesheet" href="g23/gears.css?v=20261206a">
+<link rel="stylesheet" href="g23/gears.css?v=20261206c">
 <link rel="stylesheet" href="g23/arrays.css?v=20261205g">
 <link rel="stylesheet" href="g23/bar.css?v=20261205g">
 <link rel="stylesheet" href="g23/shapes.css?v=20261205g">
@@ -35,7 +35,7 @@
 <script src="g23/store.js?v=20261205g"></script>
 <script src="g23/seed.js?v=20261205g"></script>
 <script src="g23/evidence.js?v=20261205g"></script>
-<script src="g23/gears.js?v=20261206a"></script>
+<script src="g23/gears.js?v=20261206c"></script>
 <script src="g23/base-ten.js?v=20261205g"></script>
 <script src="g23/measure.js?v=20261205g"></script>
 <script src="g23/arrays.js?v=20261205g"></script>
@@ -137,7 +137,8 @@
     M.list.forEach(function (g) { teeth += g.n; full += g.full; if (g.hub >= 3) lit++; });
     var machine = el('section', { 'class': 'gm', 'aria-labelledby': 'gm-h' });
     machine.appendChild(el('div', { 'class': 'gm-head' }, [
-      el('div', {}, [el('h2', { id: 'gm-h', text: 'My maths machine' }), el('p', { text: 'Practice builds the teeth. Understanding lights the centre. Tap a gear to see what it needs.' })]),
+      el('div', {}, [el('h2', { id: 'gm-h', text: 'My maths machine' }), el('p', { text: 'Practice builds the teeth. Understanding lights the centre. The more you build, the smoother it runs. Tap a gear to see what it needs.' }),
+        el('div', { 'class': 'gm-key', html: '<span><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 17 L5 2 L11 2 L14 17 Z" fill="url(#g23g-gold)" stroke="#9A6408"/></svg>Skill at 100</span><span><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 17 L5 2 L11 2 L14 17 Z" fill="#DCE4EE" stroke="#AFBDCD"/><path d="M2 17 L3.6 9 L12.4 9 L14 17 Z" fill="url(#g23g-gold)"/></svg>Still practising</span><span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="url(#g23g-core)"/></svg>Understanding shown</span>' })]),
       el('div', { 'class': 'gm-stats' }, [
         el('div', { 'class': 'gm-stat t' }, [el('b', { text: full + ' / ' + teeth }), el('span', { text: 'teeth at 100' })]),
         el('div', { 'class': 'gm-stat h' }, [el('b', { text: lit + ' / ' + M.list.length }), el('span', { text: 'centres lit' })])])]));
@@ -162,35 +163,49 @@
         strandRow.appendChild(b);
       });
     }
+    // the strand's gears mesh in a row, in prerequisite order; up and down by turns, labels on the outside
     function drawView() {
       var gs = M.list.filter(function (g) { return (g.mod.strand || 'More') === curStrand; });
       view.innerHTML = '';
-      var W = Math.max(280, view.clientWidth || machine.clientWidth - 40), cols = Math.max(2, Math.min(gs.length, Math.floor(W / 200))) || 1;
-      if (gs.length === 1) cols = 1;
-      var cw = W / cols, size = Math.round(Math.min(170, cw * 0.78)), rowH = size + (cw < 190 ? 104 : 84), rows = Math.ceil(gs.length / cols), H = rows * rowH + 10, pos = {};
-      gs.forEach(function (g, i) { var r = Math.floor(i / cols), c = i % cols; if (r % 2) c = cols - 1 - c; pos[g.id] = { x: (c + 0.5) * cw, y: r * rowH + size / 2 + 14 + (cols > 1 && c % 2 ? 16 : 0) }; });
-      var train = el('div', { 'class': 'gm-train', style: 'height:' + H + 'px' });
-      var belts = '';
-      gs.forEach(function (g, i) {
-        g.parents.forEach(function (a) {
-          if (!pos[a]) return;
-          var A = pos[a], B = pos[g.id], main = gs[i - 1] && gs[i - 1].id === a, p = M.byId[a].started ? M.byId[a].power : 0.15;
-          belts += '<line x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#D3DCE6" stroke-width="' + (main ? 14 : 6) + '" stroke-linecap="round"/>' +
-            '<line class="gm-belt" data-p="' + p.toFixed(2) + '" x1="' + A.x + '" y1="' + A.y + '" x2="' + B.x + '" y2="' + B.y + '" stroke="#D49A2A" stroke-width="' + (main ? 4 : 2) + '" stroke-dasharray="' + (main ? '12 9' : '5 7') + '" stroke-linecap="round" opacity="' + (0.15 + 0.85 * p).toFixed(2) + '"/>';
-        });
+      var vw = Math.max(280, view.clientWidth || machine.clientWidth - 40), p = vw < 600 ? 26 : 33, PI = Math.PI;
+      var geo = gs.map(function (g) { var nd = G23Gears.drawn(g), rp = nd * p / (2 * PI); return { g: g, nd: nd, rp: rp, rt: rp + 0.36 * p }; });
+      var dmin = Infinity; geo.forEach(function (q, i) { if (i) dmin = Math.min(dmin, q.rp + geo[i - 1].rp); });
+      var a = geo.length > 1 ? 0.2 * dmin : 0;
+      geo.forEach(function (q, i) {
+        q.y = i % 2 ? a : -a;
+        if (!i) { q.x = 0; q.ph = 0; q.c = 1; return; }
+        var A = geo[i - 1], D = A.rp + q.rp, dy = q.y - A.y;
+        q.x = A.x + Math.sqrt(D * D - dy * dy);
+        var th = Math.atan2(dy, q.x - A.x), r = A.nd / q.nd;          // mesh: a gap of this gear faces a tooth of the last one
+        q.ph = th + PI - r * (A.ph - th) - PI / q.nd; q.c = -r * A.c;
       });
-      train.appendChild(el('div', { 'class': 'gm-belts', html: '<svg width="' + W + '" height="' + H + '" aria-hidden="true">' + belts + '</svg>' }));
-      gs.forEach(function (g) {
-        var p = pos[g.id], label = g.started ? Math.round(g.power * 100) + '%' : '';
-        var btn = el('button', { type: 'button', 'class': 'gm-gear' + (g.id === curGear ? ' sel' : ''), style: 'left:' + (p.x - cw / 2) + 'px;top:' + (p.y - size / 2 - 4) + 'px;width:' + cw + 'px', 'aria-pressed': String(g.id === curGear), 'aria-label': g.mod.title + ': ' + g.state + ', understanding ' + g.level + ', ' + g.full + ' of ' + g.n + ' practice skills at 100', onclick: function () { curGear = g.id; drawView(); } }, [
-          el('span', { 'class': 'gm-name', text: g.mod.title }), el('span', { 'class': 'gm-state', text: g.state })]);
-        btn.insertBefore(el('span', { 'class': 'gm-pic', html: G23Gears.svg({ scores: g.scores, hub: g.hub, label: label }, size) }), btn.firstChild);
-        train.appendChild(btn);
+      var labH = 78, lw = function (q) { return Math.max(118, Math.min(176, 2 * q.rt + 36)); };
+      var minX = Infinity, maxX = -Infinity, top = Infinity, bot = -Infinity;
+      geo.forEach(function (q, i) { minX = Math.min(minX, q.x - Math.max(q.rt, lw(q) / 2)); maxX = Math.max(maxX, q.x + Math.max(q.rt, lw(q) / 2)); var up = gs.length > 1 && i % 2 === 0; top = Math.min(top, q.y - q.rt - (up ? labH : 8)); bot = Math.max(bot, q.y + q.rt + (up ? 8 : labH)); });
+      var W = maxX - minX + 24, H = bot - top + 8, ox = 12 - minX, oy = 4 - top;
+      if (W < vw) { ox += (vw - W) / 2; W = vw; }
+      var scroll = el('div', { 'class': 'gm-scroll' }), train = el('div', { 'class': 'gm-train', style: 'width:' + W + 'px;height:' + H + 'px' });
+      var svgs = '';
+      geo.forEach(function (q) {
+        var G = G23Gears.gear(q.g, q.rp, { icon: q.g.mod.icon });
+        q.x += ox; q.y += oy;
+        svgs += '<g transform="translate(' + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ')"><g class="g23g-rot" transform="rotate(' + (q.ph * 180 / PI).toFixed(2) + ')">' + G.rot + '</g>' + G.hub +
+          (q.g.id === curGear ? '<circle r="' + (q.rt + 6).toFixed(1) + '" fill="none" stroke="#10233D" stroke-width="2.5" stroke-dasharray="6 5"/>' : '') + '</g>';
       });
-      view.appendChild(el('h3', { 'class': 'gm-strandname', text: curStrand }));
-      view.appendChild(train);
+      train.appendChild(el('div', { 'class': 'gm-svg', html: '<svg width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' + svgs + '</svg>' }));
+      geo.forEach(function (q, i) {
+        var g = q.g, up = gs.length > 1 && i % 2 === 0, w = lw(q);
+        train.appendChild(el('button', { type: 'button', 'class': 'gm-hit' + (g.id === curGear ? ' sel' : ''), style: 'left:' + (q.x - q.rt) + 'px;top:' + (q.y - q.rt) + 'px;width:' + 2 * q.rt + 'px;height:' + 2 * q.rt + 'px', 'aria-pressed': String(g.id === curGear), 'aria-label': g.mod.title + ': ' + g.state + ', understanding ' + g.level + ', ' + g.full + ' of ' + g.n + ' practice skills at 100', onclick: function () { curGear = g.id; drawView(); } }));
+        train.appendChild(el('div', { 'class': 'gm-label' + (up ? ' up' : '') + (g.id === curGear ? ' sel' : ''), style: 'left:' + (q.x - w / 2) + 'px;width:' + w + 'px;' + (up ? 'bottom:' + (H - q.y + q.rt + 6) : 'top:' + (q.y + q.rt + 6)) + 'px' }, [
+          el('b', { text: g.mod.title }), el('span', { text: g.state })]));
+      });
+      scroll.appendChild(train);
+      view.appendChild(el('h3', { 'class': 'gm-strandname', text: curStrand + (gs.length > 3 && W > vw ? ' · scroll to see every gear' : '') }));
+      view.appendChild(scroll);
+      var sel = geo.filter(function (q) { return q.g.id === curGear; })[0];
+      if (sel && W > vw) scroll.scrollLeft = Math.max(0, sel.x - vw / 2);
       drawDetail();
-      spin(gs);
+      spin(geo);
     }
     function drawDetail() {
       var g = M.byId[curGear], m = g.mod; detail.innerHTML = '';
@@ -205,7 +220,7 @@
         el('h3', { text: m.icon + ' ' + m.title }),
         el('div', { 'class': 'gm-chips' }, [el('span', { 'class': 'gm-chip', text: g.state }), el('span', { 'class': 'gm-chip c' + g.hub, text: 'Centre: ' + g.level })]),
         el('p', { 'class': 'gm-tip', text: G23Gears.tip(g) }),
-        names.length ? el('p', { 'class': 'gm-feed', text: 'Builds on ' + names.join(', ') + (g.started && g.feed < 0.8 ? '. Those gears are still being built, so this one turns more slowly.' : '.') }) : null,
+        names.length ? el('p', { 'class': 'gm-feed', text: 'Builds on ' + names.join(', ') + '.' }) : null,
         shown.length ? el('p', { 'class': 'gm-feed', text: 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') }) : null,
         acts]);
       var list = el('div', { 'class': 'gm-teeth' }, [el('h4', { text: g.n ? 'Teeth: ' + g.full + ' of ' + g.n + ' at 100' : 'No practice skills for this gear yet' })]);
@@ -215,24 +230,28 @@
       });
       detail.appendChild(left); detail.appendChild(list);
     }
-    // gentle motion: speed follows power, short teeth make a gear hitch as they pass; off with reduced motion
-    function spin(gs) {
+    // the train turns as one. It runs faster the more is built, and hitches while an unfinished tooth passes a neighbour.
+    function spin(geo) {
       var token = ++anim, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) return;
-      var rots = [].slice.call(view.querySelectorAll('.gm-gear .g23g-rot')), belts = [].slice.call(view.querySelectorAll('.gm-belt'));
-      var st = gs.map(function (g, i) { var n = g.n; return { th: 0, dir: i % 2 ? -1 : 1, w: g.power, weak: g.scores.map(function (s, k) { return { a: k / n * 2 * Math.PI - Math.PI / 2, w: (1 - s / 100) * 0.9 }; }).filter(function (t) { return t.w > 0; }) }; });
-      var off = 0, last = 0;
-      function wrapA(a) { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }
+      if (reduce || geo.length < 2) return;
+      var rots = [].slice.call(view.querySelectorAll('.g23g-rot')), PI = Math.PI;
+      var health = geo.reduce(function (s, q) { return s + q.g.built; }, 0) / geo.length;
+      geo.forEach(function (q, i) {
+        q.weak = [];
+        for (var k = 0; k < q.nd; k++) { var s = k < q.g.n ? q.g.scores[k] : 0, w = (1 - s / 100) * 0.6; if (w > 0) q.weak.push({ a: 2 * PI * k / q.nd, w: w }); }
+        q.contacts = [geo[i - 1], geo[i + 1]].filter(Boolean).map(function (o) { return Math.atan2(o.y - q.y, o.x - q.x); });
+      });
+      var T = 0, last = 0;
+      function wrapA(x) { x = (x + PI) % (2 * PI); if (x < 0) x += 2 * PI; return x - PI; }
       function frame(t) {
         if (token !== anim || !document.body.contains(view)) return;
-        var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
-        st.forEach(function (s, i) {
-          var f = 1; s.weak.forEach(function (k) { var d = wrapA(s.th * s.dir + k.a + Math.PI / 2); f -= k.w * Math.exp(-(d * d) / 0.0162); });
-          s.th += s.dir * 0.5 * s.w * Math.max(0.05, f) * dt;
-          if (rots[i]) rots[i].setAttribute('transform', 'rotate(' + (s.th * 57.2958).toFixed(2) + ')');
+        var dt = last ? Math.min(0.05, (t - last) / 1000) : 0, worst = 0; last = t;
+        geo.forEach(function (q) {
+          var ang = q.ph + q.c * T;
+          q.weak.forEach(function (k) { q.contacts.forEach(function (c) { var d = wrapA(ang + k.a - c); worst = Math.max(worst, k.w * Math.exp(-(d * d) / 0.02)); }); });
         });
-        off -= 30 * dt;
-        belts.forEach(function (b) { b.setAttribute('stroke-dashoffset', (off * +b.getAttribute('data-p')).toFixed(1)); });
+        T += 0.3 * (0.3 + 0.7 * health) * Math.max(0.4, 1 - worst) * dt;
+        geo.forEach(function (q, i) { if (rots[i]) rots[i].setAttribute('transform', 'rotate(' + ((q.ph + q.c * T) * 180 / PI).toFixed(2) + ')'); });
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
