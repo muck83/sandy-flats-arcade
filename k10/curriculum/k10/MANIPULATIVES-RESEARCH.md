@@ -450,6 +450,67 @@ Draw the grid or the line first and write the symbols beside it, so "4 columns =
 
 ---
 
+## Grade 5: Adding and subtracting decimals (5.NBT.7)
+
+Scope: adding and subtracting decimals to hundredths, using concrete models or drawings and strategies based on place value and the relationship between addition and subtraction, and relating the strategy to a written method (CCSS 5.NBT.7); whole numbers with decimals (3 − 1.25, 4 + 0.6); estimating to check; money (riyals and halalas) and measurement (metres, litres, kilograms) contexts. It builds on the Grade 4 column methods for whole numbers (4.NBT.4) and on the Grade 5 decimal place value module (5.NBT.1, 3). Multiplying and dividing decimals (also 5.NBT.7) are left for later.
+
+**1. Key ideas**
+- Adding and subtracting decimals is the same as adding and subtracting whole numbers: **like units are added to like units**. Tenths go with tenths and hundredths with hundredths, just as tens go with tens (Progressions K-5 NBT). The written method is a record of that, so the places, and therefore the points, must line up; the digits on the right need not.
+- The ten-for-one trade works across the point exactly as it does elsewhere: 10 hundredths make 1 tenth, and 10 tenths make 1 whole. 0.7 + 0.5 is 12 tenths, which is 1 whole and 2 tenths (1.2), not 0.12. Subtraction trades the other way: 1 tenth is 10 hundredths, 1 whole is 10 tenths.
+- A whole number has a decimal point too, after its ones: 3 = 3.0 = 3.00. Writing the zeros gives every place a digit to work with, so 3 − 1.25 becomes 3.00 − 1.25, and the trade (1 whole → 10 tenths → 9 tenths and 10 hundredths) has somewhere to happen.
+- Zeros written after the last digit do not change the value (from 5.NBT.3), which is why 2.5 can be written 2.50 to line up with 1.25.
+- An estimate with whole numbers or friendly decimals predicts the size of the answer and catches place errors: 2.5 + 1.25 is about 3 + 1 = 4, so 1.50 and 37.5 cannot be right (Reys et al., 2012).
+- Addition and subtraction are inverses: 3.75 − 1.25 = 2.5 because 2.5 + 1.25 = 3.75, which gives a check and a way to think about "how much more".
+
+**2. Representations and order**
+1. **Money** (familiar, concrete): riyals and halalas, with 1 riyal = 100 halalas, so a 10-halala coin is a tenth of a riyal and a halala a hundredth. Students already add prices informally. Use it to motivate, not as the first model of a decimal: money only goes to hundredths, 2.5 riyals invites "2 riyals 5 halalas", and halalas are rarely counted one by one (Irwin, 2001; the Grade 5 decimals section).
+2. **The decimal grid, with pieces to combine and take away** (the core): one whole is the 10 × 10 grid, a tenth is a column of 10 cells and a hundredth is one cell (the same grid as g5-decimals). The two amounts are shown as pieces on a place-value mat (wholes, tenths, hundredths). Adding puts the pieces together; when there are 10 or more hundredths, the student trades 10 of them for a column, and 10 columns for a whole. Subtracting takes pieces away; when there are not enough hundredths, the student trades a column for 10 cells. Every move writes the column method beside the mat, with the carried or traded digits (Wearne & Hiebert, 1988; Fuson et al., 1997, on linking blocks to the written record).
+3. **The open number line** (representational): jumps of a whole, then tenths, then hundredths (2.5 + 1.25: 2.5 → 3.5 → 3.7 → 3.75), or a "counting up" difference for subtraction (1.25 → 2 → 3: 0.75 + 1 = 1.75). It supports estimation and mental strategies, not only the column method.
+4. **The column method with places lined up** (symbols): a place-value header (ones . tenths hundredths), the points in one column, empty places filled with zeros, little trade digits. The model fades, then the header, then the zeros are written by the student.
+
+**Interactions that matter:** pieces that sit in their own place on the mat, so "lining up" is a property of the model, not a rule; a trade button that is only allowed when ten pieces are there (adding) or when a place has too few to take away (subtracting), with the trade written in the record as it happens; the record built live with the points lined up and missing places shown as zeros; taking away the whole amount of one place at a time, so the student sees which place needs a trade. **Avoid:** "line up the right-hand digits" or "line up the last digits" (true only for whole numbers); "add a zero to make them the same length" taught as a trick without the meaning of 2.5 = 2.50; money as the only model; calculators before estimation.
+
+**3. Misconception tags**
+- `right-align`: lines up the last digits as for whole numbers, so the places do not match: 2.5 + 1.25 written with the 5 under the 5 gives 1.50; 4.3 + 2.15 = 2.58 (Hiebert & Wearne, 1985, 1986; Ashlock, 2010). The most frequent decimal addition error in the early studies.
+- `ignore-point`: works with the digits as whole numbers and leaves the point out of the answer, or adds the parts either side of the point separately: 2.5 + 1.25 = 375, 1.6 + 2.7 = 3.13 (ones 3, "parts" 13) (Hiebert & Wearne, 1986; Resnick et al., 1989).
+- `no-trade`: does not trade across the point: 0.7 + 0.5 = 0.12, 0.48 + 0.35 = 0.713 (13 hundredths written in one place); in subtraction takes the smaller digit from the larger in each place: 0.52 − 0.38 = 0.26 (Ashlock, 2010; the same "smaller from larger" bug as with whole numbers, Brown & Burton, 1978).
+- `place-error`: the digits are right but the point is in the wrong place, so the answer is ten or a hundred times too big or small (too long or too short): 2.5 + 1.25 = 37.5 or 0.375; 6.4 − 2.15 = 42.5. An estimate catches it (Reys et al., 2012).
+- `whole-as-tenths`: lines a whole number up with the tenths, treating 3 as 0.3: 3 + 1.25 = 1.55; 5.75 − 3 = 5.45 (Hiebert & Wearne, 1985; Ashlock, 2010).
+- `no-placeholder`: in 3 − 1.25 (or 5.3 − 2.17) leaves the empty places blank instead of writing zeros, and brings the bottom digits down: 3 − 1.25 = 2.25, 6 − 2.4 = 4.4, 5.3 − 2.17 = 3.27 (Ashlock, 2010; Steinle & Stacey, 2004, on zeros).
+- `no-estimate`: accepts an answer far from an estimate, or cannot say about how big the answer should be (Reys et al., 2012).
+
+**4. Practice sequence**
+1. Add on the grid: two amounts as pieces, combine, trade 10 hundredths for a tenth; read the total.
+2. Trades across the point: 13 hundredths = 1 tenth 3 hundredths; 0.7 + 0.5 = 1.2; 1 whole = 10 tenths = 100 hundredths.
+3. Line up the places: which layout is lined up; write 2.5 as 2.50 and 3 as 3.00 to line up with 1.25.
+4. Add with the column method: no trade, then a trade into the tenths and into the ones, then different numbers of places.
+5. Subtract with the column method: no trade, then trading a tenth or a whole, then different numbers of places.
+6. Whole numbers and decimals: 3 − 1.25, 4 + 0.65, 5.75 − 3, with the zeros written.
+7. Estimate to check: about how much, and which answer is reasonable.
+8. Find the mistake: right-aligned digits, a lost point, a missing trade, a missing zero.
+9. Stories with money and measures (riyals and halalas, metres, litres, kilograms), add or subtract; mixed review with the Grade 5 place value skills.
+
+Levels in each skill: L1 the mat or grid shown; L2 the model on request; L3 symbols only; L4 a story, a reason or a mistake to find; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the two amounts as pieces on a place-value mat (wholes, columns, cells) and, beside them, the column record with a header (O . t h) and the points lined up. Combine (or take away) one place at a time from the right, writing each digit as it is found; when 10 cells are made, circle them, turn them into a column and write the small 1 over the tenths, so the trade on the mat and the digit in the record appear together. For a whole number, write the point and the zeros first ("3 is 3.00"). Start or finish with an estimate. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012; Booth et al., 2013): "Lina lined up the last digits: 2.5 + 1.25 = 1.50", with the mat showing that her 5 tenths sat in the hundredths. Fade: first everything drawn; then the mat drawn and the student writes the record; then the record alone with the estimate as the check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5* (Grade 5, decimal addition and subtraction). https://archive.math.arizona.edu/ime/progressions/
+- Hiebert, J. & Wearne, D. (1985). A model of students' decimal computation procedures. *Cognition and Instruction*, 2(3-4), 175-205.
+- Hiebert, J. & Wearne, D. (1986). Procedures over concepts: the acquisition of decimal number knowledge. In J. Hiebert (Ed.), *Conceptual and Procedural Knowledge: The Case of Mathematics*. Erlbaum.
+- Wearne, D. & Hiebert, J. (1988). A cognitive approach to meaningful mathematics instruction: testing a local theory using decimal numbers. *Journal for Research in Mathematics Education*, 19(5), 371-384.
+- Fuson, K. C., Wearne, D., Hiebert, J. C., Murray, H. G., Human, P. G., Olivier, A. I., Carpenter, T. P. & Fennema, E. (1997). Children's conceptual structures for multidigit numbers and methods of multidigit addition and subtraction. *Journal for Research in Mathematics Education*, 28(2), 130-162.
+- Brown, J. S. & Burton, R. R. (1978). Diagnostic models for procedural bugs in basic mathematical skills. *Cognitive Science*, 2(2), 155-192.
+- Resnick, L. B. et al. (1989), Steinle & Stacey (2004), Irwin (2001), Durkin & Rittle-Johnson (2012): see the Grade 5 decimal place value section.
+- Booth, J. L., Lange, K. E., Koedinger, K. R. & Newton, K. J. (2013). Using example problems to improve student learning in algebra: differentiating between correct and incorrect examples. *Learning and Instruction*, 25, 24-34.
+- Reys, R., Lindquist, M., Lambdin, D. & Smith, N. (2012). *Helping Children Learn Mathematics* (10th ed.). Wiley (estimation with decimals).
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+
+**Confirmation notes.** Written without web access, like the section before it: the citations are from general knowledge and should be checked before they are quoted. `ignore-point`, `place-error` and `no-placeholder` are separated here for feedback; the studies above often report them together as "syntax" errors with the point (Hiebert & Wearne, 1985). The g5-dec-add lesson uses the decimal grid's 'add' and 'sub' modes (g23/decgrid.js), money pictures for stories, and the number line only in whiteboards and help pictures.
+
+---
+
 ## Grade 5: Volume (5.MD.3-5)
 
 Scope: volume as an attribute of solid figures, measured by packing with unit cubes with no gaps or overlaps (5.MD.3); counting unit cubes in cubic centimetres, cubic metres and improvised cubic units (5.MD.4); relating volume to multiplication and addition for right rectangular prisms: packing shows that V = l × w × h and V = B × h, where B is the area of the base, so the volume is the base layer times the number of layers (5.MD.5a-b); and volume as additive: the volume of two non-overlapping boxes joined together is the sum of their volumes (5.MD.5c). Builds on Grade 3 area as tiling with unit squares (3.MD.5-7, ge-area-tiles, ge-area-multiply) and on Grade 4 multi-digit multiplication. Surface area and nets are Grade 6.

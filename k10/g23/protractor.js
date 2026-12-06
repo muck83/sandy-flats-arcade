@@ -101,7 +101,7 @@
     function add(th, r, clipY) { var v = dv(th), p = [v[0] * r, v[1] * r]; if (clipY != null && p[1] > clipY) p[1] = clipY; pts.push(p); }
     var lo, hi;
     if (o.split) { lo = 0; hi = o.whole; } else if (still || o.fixed) { lo = 0; hi = M.a; } else { lo = Math.min(o.min, M.a); hi = Math.max(o.max, M.a); }
-    var L = Math.max(arms[0], arms[1]) * R;
+    var L = Math.max(arms[0], arms[1], cfg.arms ? 0.8 : 1) * R;
     for (var t = lo; t <= hi + 0.01; t += 5) add(o.base + o.s * t, t === lo ? arms[0] * R : L);
     add(o.base + o.s * hi, arms[1] * R); add(o.base, arms[0] * R);
     (cfg.ghost || []).forEach(function (g) { add(o.base + o.s * g, R * 0.9); });
@@ -162,7 +162,7 @@
     var under = M.prot ? protSVG(M.prot, vx, vy, st, { mark: o2.mark, noRing: o2.noRing }) : '';
     // benchmark ghost rays
     (cfg.ghost || []).forEach(function (g) { var v = dv(o.base + o.s * g); s += '<line x1="' + n1(vx) + '" y1="' + n1(vy) + '" x2="' + n1(vx + v[0] * R * 0.9) + '" y2="' + n1(vy + v[1] * R * 0.9) + '" stroke="#8B95A1" stroke-width="2" stroke-dasharray="6 5"/>' + label(vx, vy, o.base + o.s * g, R * 0.9 + 14, degT(g), '#6B7684', 13); });
-    var rs = R * 0.42, aria;
+    var rs = Math.min(R * 0.42, R * 0.62 * Math.min(arms[0], arms[1])), aria;
     if (o.split) {
       var w1 = o.s > 0 ? o.base : o.base - o.whole, rayDir = o.base + o.s * M.ray, wholeDir = o.base + o.s * o.whole;
       var lo1 = o.s > 0 ? o.base : rayDir, hi1 = o.s > 0 ? rayDir : o.base, lo2 = o.s > 0 ? rayDir : wholeDir, hi2 = o.s > 0 ? wholeDir : rayDir;
@@ -172,7 +172,7 @@
       var hid = cfg.hide || [], txt = function (k, v) { return T[k] != null ? T[k] : (hid.indexOf(k) >= 0 && !show) ? '?' : degT(v); };
       if (M.ray > 0) s += label(vx, vy, (lo1 + hi1) / 2, M.ray < 30 ? rs + 2 : rs * 0.62, txt('p1', M.ray), '#1D4E80', 16);
       if (o.whole - M.ray > 0) s += label(vx, vy, (lo2 + hi2) / 2, rs + 26, txt('p2', o.whole - M.ray), '#2E7D4F', 16);
-      s += label(vx, vy, w1 + o.whole / 2, rs + 58, 'whole ' + txt('whole', o.whole), '#7A3FB0', 15);
+      var wDir = M.ray >= o.whole - M.ray ? (lo1 + hi1) / 2 : (lo2 + hi2) / 2; s += label(vx, vy, wDir, rs + 60, 'whole ' + txt('whole', o.whole), '#7A3FB0', 15);
       [[o.base, arms[0], '#22313F', 4], [wholeDir, arms[1], '#22313F', 4], [rayDir, 0.92, '#7A3FB0', 4.5]].forEach(function (A) { var v = dv(A[0]); s += '<line x1="' + n1(vx) + '" y1="' + n1(vy) + '" x2="' + n1(vx + v[0] * R * A[1]) + '" y2="' + n1(vy + v[1] * R * A[1]) + '" stroke="' + A[2] + '" stroke-width="' + A[3] + '" stroke-linecap="round"/>'; });
       var rv = dv(rayDir);
       if (!o2.still) s += '<circle cx="' + n1(vx + rv[0] * R * 0.92) + '" cy="' + n1(vy + rv[1] * R * 0.92) + '" r="10" fill="#fff" stroke="#7A3FB0" stroke-width="3"/>';

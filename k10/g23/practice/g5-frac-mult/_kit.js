@@ -33,7 +33,8 @@
       .replace(/(\d+)\/\?/g, function (m, n) { return words(+n) + ' over what number'; })
       .replace(/(\d+)\/(\d+)/g, function (m, n, d) { return fw(+n, +d); })
       .replace(/ × /g, ' times ').replace(/ \+ /g, ' plus ').replace(/ = \?/g, ' equals what').replace(/ = /g, ' equals ')
-      .replace(/ km\b/g, ' kilometres').replace(/ kg\b/g, ' kilograms').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres');
+      .replace(/ km\b/g, ' kilometres').replace(/ kg\b/g, ' kilograms').replace(/ m\b/g, ' metres').replace(/ L\b/g, ' litres')
+      .replace(/(^|[.!?] )([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
   function fr(n, d) { return '<span class="fr-frac"><b>' + n + '</b><i>' + d + '</i></span>'; }
   // a value as text and as stacked html: [n, d] (d 1 is a whole number) or { w, n, d } (a mixed number)
@@ -45,7 +46,7 @@
   function fig(o) { return { node: function () { var d = document.createElement('div'); d.className = 'g5fm-fig'; d.style.cssText = 'width:100%;max-width:520px;margin:0 auto'; d.innerHTML = window.G23Fig && G23Fig.fmult ? G23Fig.fmult(o) : ''; return d; } }; }
   function areaF(a, b, c, d, eq, more) { var o = { a: a, b: b, c: c, d: d, eq: eq || false, size: 150 }; for (var k in more || {}) o[k] = more[k]; return fig(o); }
   function grpF(n, a, b, eq) { return fig({ mode: 'bar', view: 'groups', n: n, a: a, b: b, eq: eq || false }); }
-  function ofF(a, b, N, eq) { return fig({ mode: 'bar', view: 'of', n: N, a: a, b: b, eq: eq || false }); }
+  function ofF(a, b, N, eq, shaded) { return fig({ mode: 'bar', view: 'of', n: N, a: a, b: b, eq: eq || false, shaded: shaded }); }
   function scaleF(a, b, N, eq) { return fig({ mode: 'scale', n: N, a: a, b: b, eq: eq || false }); }
 
   /* ---------- misconceptions: tips ---------- */
@@ -139,7 +140,7 @@
       var each = N / b, wr = {}; wr[each] = 'slip';
       return dialQ({ p: P, ans: a * each, ask: 'whole', kind: 'of-whole', level: level, key: key, text: 'Find ' + cap + '.', eq: [fr(a, b), 'of', N, '=', '?'], wrongs: wr,
         more: function (v) { return v > N ? 'mult-makes-bigger' : null; }, slipTip: 'One part is ' + N + ' ÷ ' + b + ' = ' + each + '. Take ' + a + ' parts: ' + a + ' × ' + each + '.',
-        steps: ['Cut ' + N + ' into ' + b + ' equal parts: each part is ' + N + ' ÷ ' + b + ' = ' + each + '.', 'Take ' + a + ' parts: ' + a + ' × ' + each + ' = ' + a * each + '.', a + '/' + b + ' is less than 1, so the answer is less than ' + N + '.'], efig: efig, fig: level === 1 ? ofF(a, b, N, false) : null });
+        steps: ['Cut ' + N + ' into ' + b + ' equal parts: each part is ' + N + ' ÷ ' + b + ' = ' + each + '.', 'Take ' + a + ' parts: ' + a + ' × ' + each + ' = ' + a * each + '.', a + '/' + b + ' is less than 1, so the answer is less than ' + N + '.'], efig: efig, fig: level === 1 ? ofF(a, b, N, false, 0) : null });
     }
     var steps = ['Cut ' + N + ' into ' + b + ' equal parts: each part is ' + N + '/' + b + '.', 'Take ' + a + ' parts: ' + a + ' × ' + N + '/' + b + ' = ' + a * N + '/' + b + (a * N > b ? ' = ' + mixedTxt(a * N, b) : '') + '.', 'It is the same as ' + N + ' × ' + a + '/' + b + '.'];
     if (form === 'choice') {
@@ -443,7 +444,7 @@
   // a whiteboard for a question: the same kind, other numbers
   function boardFor(q, R) {
     var p = q.p || {}, lv = q.level || 1, fade = lv - 1, g;
-    if (/^mistake-/.test(q.kind)) { var m; for (g = 0; g < 40; g++) { m = { type: q.kind.slice(8), a: ri(1, 3, R), b: pick([4, 5, 6], R), c: ri(1, 2, R), d: pick([3, 5], R), n: ri(2, 4, R), N: 0, who: 'Sam' }; m.N = m.b * ri(2, 4, R); if (m.a !== p.a || m.b !== p.b) break; } return { title: 'Find the mistake', steps: boardMistake(m) }; }
+    if (/^mistake-/.test(q.kind)) { var m; for (g = 0; g < 40; g++) { m = { type: q.kind.slice(8), b: pick([4, 5, 6], R), d: pick([3, 5], R), n: ri(2, 4, R), N: 0, who: 'Sam' }; m.a = proper(m.b, R); m.c = proper(m.d, R); m.N = m.b * ri(2, 4, R); if (m.a !== p.a || m.b !== p.b) break; } return { title: 'Find the mistake', steps: boardMistake(m) }; }
     if (p.type === 'groups') { var n, f; for (g = 0; g < 40; g++) { n = ri(2, 4, R); f = frac(R, [3, 4, 5, 6]); if (!(n === p.n && f.a === p.a && f.b === p.b)) break; } return { title: 'Groups of a fraction', steps: boardGroups(n, f.a, f.b, fade, lv >= 2) }; }
     if (p.type === 'of') { var b, a, N; for (g = 0; g < 40; g++) { b = pick([3, 4, 5, 6], R); a = proper(b, R); N = b * ri(2, 4, R); if (!(a === p.a && b === p.b && N === p.n)) break; } return { title: 'A fraction of a number', steps: boardOf(a, b, N, fade) }; }
     if (p.type === 'scale' || p.type === 'scale-pair' || p.type === 'scale-frac') { var bb, aa, NN; for (g = 0; g < 40; g++) { bb = pick([3, 4, 5], R); aa = R() < 0.5 ? ri(1, bb - 1, R) : ri(bb + 1, 2 * bb - 1, R); NN = bb * ri(2, 4, R); if (!(aa === p.a && bb === p.b)) break; } return { title: 'Bigger or smaller?', steps: boardScale(aa, bb, NN) }; }

@@ -213,10 +213,11 @@
       if ((x(u) - x(0)) >= 6) for (i = 1; i < st.a; i++) out += '<line x1="' + f1(x(i * u)) + '" x2="' + f1(x(i * u)) + '" y1="' + (yB + 4) + '" y2="' + (yB + h - 4) + '" stroke="' + INK + '" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 3"/>';
     }
     out += '<line x1="' + f1(x(st.n)) + '" x2="' + f1(x(st.n)) + '" y1="' + (yA - 4) + '" y2="' + (yL) + '" stroke="' + (st.cmp === 0 ? GOOD : '#B3261E') + '" stroke-width="2.5" stroke-dasharray="6 4"/>';
-    var lab = M <= 24 ? M : 0, step = M > 24 ? Math.ceil(M / 8) : M > 12 ? 2 : 1;
+    var step = M > 24 ? Math.ceil(M / 8) : M > 12 ? 2 : 1;
     out += '<line x1="' + f1(x(0)) + '" x2="' + f1(x(M)) + '" y1="' + yL + '" y2="' + yL + '" stroke="' + MUTE + '" stroke-width="2"/>';
-    for (i = 0; i <= Math.floor(M); i += step) out += '<line x1="' + f1(x(i)) + '" x2="' + f1(x(i)) + '" y1="' + (yL - 7) + '" y2="' + (yL + 7) + '" stroke="' + MUTE + '" stroke-width="2"/><text x="' + f1(x(i)) + '" y="' + (yL + 25) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + MUTE + '">' + i + '</text>';
-    if (!lab && st.n % step) out += '<text x="' + f1(x(st.n)) + '" y="' + (yL + 25) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + MUTE + '">' + st.n + '</text>';
+    var nOff = st.n % step !== 0;
+    for (i = 0; i <= Math.floor(M); i += step) out += '<line x1="' + f1(x(i)) + '" x2="' + f1(x(i)) + '" y1="' + (yL - 7) + '" y2="' + (yL + 7) + '" stroke="' + MUTE + '" stroke-width="2"/>' + (nOff && Math.abs(x(i) - x(st.n)) < 22 ? '' : '<text x="' + f1(x(i)) + '" y="' + (yL + 25) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + MUTE + '">' + i + '</text>');
+    if (nOff) out += '<text x="' + f1(x(st.n)) + '" y="' + (yL + 25) + '" text-anchor="middle" font-size="15" font-weight="900" fill="' + MUTE + '">' + st.n + '</text>';
     return out + '</svg>';
   }
   function drawSVG(st, W, o) { return st.mode === 'area' ? areaSVG(st, o.S || 200, o) : st.mode === 'bar' ? barSVG(st, W, o) : scaleSVG(st, W, o); }
