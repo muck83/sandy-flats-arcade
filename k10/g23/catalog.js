@@ -50,6 +50,7 @@ window.G23_BUILT = [
   { id: 'me-temperature', after: ['mass-volume'], title: 'Reading thermometers: temperature', strand: 'Measurement', grade: '3', standard: '3.MD.2', icon: '🌡️', next: 'md-groups' },
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' },
   /* Grade 4-10 flagships (one per grade; see curriculum/k10/) */
+  { id: 'g4-place-value', after: ['pv-compare', 'pv-round', 'as-algorithm'], title: 'Place value to a million', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.2', icon: '🏛️', next: 'g4-mult' },
   { id: 'g4-mult', after: ['md-area-model', 'md-tens', 'as-algorithm'], title: 'Multiplying multi-digit numbers', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.5', icon: '✖️', next: 'g4-frac-equiv' },
   { id: 'g4-frac-equiv', after: ['fr-equiv', 'fr-compare'], title: 'Equivalent and comparing fractions', strand: 'Fractions', grade: '4', standard: '4.NF.1', icon: '🟰', next: 'g5-frac-add' },
   { id: 'g5-decimals', after: ['g4-frac-equiv', 'pv-compare'], title: 'Decimals: place value, comparing and rounding', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.3', icon: '🔢', next: 'g5-frac-add' },
@@ -592,6 +593,7 @@ window.G23_PRACTICE = [
   { id: 'g4m-mistake', module: 'g4-mult', file: 'mistake', order: 7, title: 'Who is right?', blurb: 'Is 23 × 14 equal to 212, 25 or 322?', grade: '4', icon: '🕵️', ixl: '', claims: ['cross', 'product', 'record'], tags: ['missing-cross', 'place-value', 'trade-error', 'one-part', 'added-parts', 'digits'] },
   { id: 'g4m-stories', module: 'g4-mult', file: 'stories', order: 8, title: 'Multiplying in stories', blurb: 'Shelves, crates, seats and tiles', grade: '4', icon: '📚', ixl: '', claims: ['apply'], tags: ['missing-cross', 'place-value', 'one-part', 'trade-error'] },
   { id: 'g4-mult', module: 'g4-mult', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['split', 'partial', 'product', 'cross', 'record', 'estimate', 'apply'], tags: [] },
+  /* practice: g4-place-value (keep this line; add this module's skills directly above it) */
   /* practice: g4-mult (keep this line; add this module's skills directly above it) */
   { id: 'g5fa-like', module: 'g5-frac-add', file: 'like', order: 1, title: 'Same denominators', blurb: '5/8 + 7/8 = 1 4/8', grade: '5', icon: '🟦', ixl: '', claims: ['add-unlike', 'sub-unlike'], tags: ['add-across'] },
   { id: 'g5fa-estimate', module: 'g5-frac-add', file: 'estimate', order: 2, title: 'Estimate with 1/2 and 1', blurb: 'Is 2/5 + 1/2 more or less than 1?', grade: '5', icon: '🎯', ixl: '', claims: ['estimate', 'reasonable'], tags: ['no-estimate', 'add-across', 'subtract-across'] },
