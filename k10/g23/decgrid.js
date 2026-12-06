@@ -1,4 +1,7 @@
-/* Decimal grid with a linked, zooming number line (Grade 5 decimals, 5.NBT.1, 5.NBT.3, 5.NBT.4; used by g5-decimals).
+/* Decimal grid with a linked, zooming number line (Grade 5 decimals, 5.NBT.1, 5.NBT.3, 5.NBT.4; used by g5-decimals),
+   plus modes 'add' and 'sub' (5.NBT.7, used by g5-dec-add): two amounts as pieces on a place-value mat, combined with
+   trades or taken away with trades down, with the column record written live (see the block after state()).
+   G23Fig.decgrid({ mode: 'add'|'sub', a, b, show: 'start'|'together'|'done', record, names, label }) draws it still.
    G23Tools.decgrid(cfg) -> { node, get(), set(example), lock(), onChange(fn), showNumbers() }
    One whole is a 10 × 10 square: a column is a tenth, a cell a hundredth, and a magnifier ("zoom") opens one hundredth
    cut into 10 strips for thousandths. The grid always fills in reading order (column by column, then the strips of the
@@ -461,6 +464,7 @@
   // the still picture of one or two numbers (build) or of a rounding line
   function stillHTML(cfg) {
     if (cfg.mode === 'round') return roundStill(cfg);
+    if (isAS(cfg)) return asStill(cfg);
     var vals = (cfg.values || [cfg.value || 0]).map(toM), two = vals.length > 1, c = two ? 13 : 17, gw = 10 * c, gap = 24, s = '', W, H, i;
     var lab = cfg.label !== false, names = cfg.names || [], dps = cfg.dps || [];
     // each number: its wholes (small full squares) then its grid
@@ -525,6 +529,7 @@
   TOOLS.decgrid = function (cfg) {
     cfg = cfg || {};
     if (cfg.still) { var sn = el('div', { html: stillHTML(cfg) }).firstChild; return { node: sn, get: function () { return state(cfg, {}); }, set: function () { }, lock: function () { }, onChange: function () { } }; }
+    if (isAS(cfg)) return asTool(cfg, el);
     var mode = cfg.mode === 'round' ? 'round' : 'build', M = fresh(cfg), locked = false, subs = [], log = [], t0 = Date.now(), peeks = 0, note = '';
     var readout = cfg.readout === 'hidden' || cfg.readout === 'toggle' ? cfg.readout : 'live', shown = readout === 'live';
     var P = placesOf(cfg), hide = cfg.lockPlaces || [];

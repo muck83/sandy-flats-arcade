@@ -46,6 +46,12 @@
     { mode: 'round', value: 3.47, to: 'tenth', zoom: true }, [['set(roundedTo 3.5)', function (w) { w.set({ roundedTo: 3.5 }); }]]);
   sec('round2', 'Round 2.96 to the nearest tenth (no zoom step, distances on request)', 'readout: toggle.', { mode: 'round', value: 2.96, to: 'tenth', readout: 'toggle' });
   sec('round3', 'Round 0.452 to the nearest hundredth', 'zoom step on.', { mode: 'round', value: 0.452, to: 'hundredth', zoom: true });
+  sec('add', 'Add on the mat: 0.48 + 0.75 (two trades)', 'mode add. Put them together, then trade 10 hundredths for a tenth and 10 tenths for a whole. The record writes the little 1s.',
+    { mode: 'add', a: 0.48, b: 0.75 }, [['set done', function (w) { w.set({ done: true }); }], ['set start', function (w) { w.set({}); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('add2', 'Add 2.5 + 1.25 (no trade; 2.5 written 2.50)', 'mode add, readout hidden: the answer row shows ? until done.', { mode: 'add', a: 2.5, b: 1.25, readout: 'hidden' });
+  sec('sub', 'Take away: 3 − 1.25 (a whole number, two trades down)', 'mode sub. Take away hundredths first: there are none, so trade a whole for 10 tenths, then a tenth for 10 hundredths.',
+    { mode: 'sub', a: 3, b: 1.25 }, [['set done', function (w) { w.set({ done: true }); }], ['set start', function (w) { w.set({}); }]]);
+  sec('sub2', 'Take away: 5.3 − 2.17', 'mode sub.', { mode: 'sub', a: 5.3, b: 2.17 });
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs'; f.style.maxWidth = '980px';
   f.innerHTML = '<h2>Still pictures (G23Fig.decgrid)</h2><p>No controls.</p><div class="t-figs">' +
     G23Fig.decgrid({ value: 0.45 }) +
@@ -55,7 +61,11 @@
     G23Fig.decgrid({ value: 0.452 }) +
     G23Fig.decgrid({ value: 2.07, label: false }) +
     G23Fig.decgrid({ mode: 'round', value: 4.67, to: 'tenth' }) +
-    G23Fig.decgrid({ mode: 'round', value: 3.448, to: 'hundredth', dist: true, roundedTo: 3.45 }) + '</div>';
+    G23Fig.decgrid({ mode: 'round', value: 3.448, to: 'hundredth', dist: true, roundedTo: 3.45 }) +
+    G23Fig.decgrid({ mode: 'add', a: 0.48, b: 0.75 }) +
+    G23Fig.decgrid({ mode: 'add', a: 0.48, b: 0.75, show: 'together' }) +
+    G23Fig.decgrid({ mode: 'add', a: 4.6, b: 2.75, show: 'done' }) +
+    G23Fig.decgrid({ mode: 'sub', a: 3, b: 1.25, show: 'done' }) + '</div>';
   out.appendChild(f);
 })();
 </script>

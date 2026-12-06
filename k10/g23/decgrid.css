@@ -69,3 +69,31 @@
 .wb-text.dg-t{fill:#2F6DB5}.wb-text.dg-h{fill:#C46F17}.wb-text.dg-k{fill:#2E8B57}.wb-text.dg-o{fill:#254761}
 .wb-text.dg-s{font-size:22px}.wb-text.dg-xs{font-size:17px;fill:#5A6573}.wb-text.dg-red{fill:#B3261E}
 .wb-dot.dg-pt{fill:#B3261E}.wb-dot.dg-pt2{fill:#6A3FA0}
+/* modes 'add' and 'sub' (g5-dec-add): pieces on a place-value mat and the column record beside it */
+.dg-as .dg-matbox{max-width:360px}
+.dg-as .dg-mat{max-height:min(34vh,250px);width:auto;max-width:100%}
+.dg-eqn{font-size:26px}
+.dg-recbox{display:flex;justify-content:center}
+.dg-rec{border-collapse:collapse;font:900 26px/1.15 "Nunito","Nunito Sans",system-ui,sans-serif;margin:0 auto}
+.dg-rec td{min-width:22px;padding:0 3px;text-align:center}
+.dg-rec td.dg-pt{min-width:8px;padding:0}
+.dg-rec .dg-op{min-width:20px;color:var(--ink,#1F2A37)}
+.dg-rec .dg-rhead td{font-size:12px;font-weight:800;line-height:1.2}
+.dg-rec .dg-rtrade td{font-size:15px;line-height:1;color:#B3261E;height:16px}
+.dg-rec .dg-rb td{border-bottom:3px solid var(--ink,#1F2A37)}
+.dg-rec .dg-ghost{color:#9AA5B1;font-style:italic}
+.dg-rec .dg-x{text-decoration:line-through;text-decoration-color:#B3261E;text-decoration-thickness:2px}
+.dg-rec .dg-bad{color:#B3261E;font-size:20px}
+.dg-rec .dg-rans td{height:32px}
+.dg-asb{flex:1 1 150px;max-width:240px;font-size:15px}
+.dg-still.dg-as{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;max-width:620px}
+.dg-still.dg-as .dg-mat{max-height:min(34vh,230px)}
+@media (max-width:520px){
+  .dg-as .dg-mat{max-height:24vh}
+  .dg-rec{font-size:22px}
+  .dg-eqn{font-size:22px}
+  .dg-asb{flex-basis:44%;font-size:13px;padding:0 6px}
+  .dg-still.dg-as .dg-mat{max-height:22vh}
+  .g23-practice .dg-still.dg-as .dg-mat{max-height:19vh}
+}
+.wb-text.dg-ghost{fill:#9AA5B1;font-style:italic}.wb-pen.dg-o{fill:#254761;stroke:#fff;stroke-width:1;opacity:0;animation:wbfade .45s ease forwards}

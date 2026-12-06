@@ -72,7 +72,7 @@
     if (level <= 3) {
       var f = pick(function (R) { var x = pickOne(FRAC, R), v = R() < 0.5 && level === 3 ? 'w' : 'f'; return { x: x, v: v, key: x[0] + v + level }; }, R, recent), x = f.x, deg = 360 * x[1] / x[2];
       q = { key: f.key, kind: 'fraction', level: level, mk: 'frac', deg: deg };
-      if (f.v === 'w') { var w2 = pickOne([10, 5, 30].filter(function (w) { return deg % w === 0; }), R) || 10; q.mk = 'count'; q.w = w2; q.text = 'How many wedges of ' + dg(w2) + ' make ' + x[0] + '?'; q.say = say(q.text); q.eq = [dg(deg) + ' ÷ ' + dg(w2), '=', '?']; dialQ(q, deg / w2, function (v) { return v === deg ? 'turn-units' : null; }); q.explain = { steps: [x[0].charAt(0).toUpperCase() + x[0].slice(1) + ' is ' + dg(deg) + '.', deg + ' ÷ ' + w2 + ' = ' + deg / w2 + ' wedges.'] }; return q; }
+      if (f.v === 'w') { var ws = [10, 5, 30, 15, 6, 9, 12, 4, 3].filter(function (w) { return deg % w === 0 && deg / w <= 72; }), w2 = ws.length ? pickOne(ws, R) : 1; q.mk = 'count'; q.w = w2; q.text = 'How many wedges of ' + dg(w2) + ' make ' + x[0] + '?'; q.say = say(q.text); q.eq = [dg(deg) + ' ÷ ' + dg(w2), '=', '?']; dialQ(q, deg / w2, function (v) { return v === deg ? 'turn-units' : null; }); q.explain = { steps: [x[0].charAt(0).toUpperCase() + x[0].slice(1) + ' is ' + dg(deg) + '.', deg + ' ÷ ' + w2 + ' = ' + deg / w2 + ' wedges.'] }; return q; }
       q.text = 'A full turn is 360°. How many degrees is ' + x[0] + '?'; q.say = say(q.text); q.eq = [x[0], '=', '?'];
       dialQ(q, deg, function (v) { return v === Math.round(100 * x[1] / x[2]) || v === Math.round(180 * x[1] / x[2]) ? 'turn-units' : null; });
       if (level === 2 && deg <= 360) reveal(q, PR({ a: deg, max: 360, wedges: 360 / x[2], readout: false, compact: true }), 'Show me a picture');
@@ -90,7 +90,7 @@
   M.bench = function (score, R, recent) {
     var level = lvl(score), q;
     if (level === 1) {
-      var p = pick(function (R) { var a = ang5(R, 15, 165, [80, 85, 90, 95, 100]), b = pickOne([0, 0, 20, 40], R); return { a: a, b: b, key: 'e' + a + '/' + b }; }, R, recent), a = p.a, other = a < 90 ? a + 90 : a - 90;
+      var p = pick(function (R) { var a = ang5(R, 15, 165, [80, 85, 90, 95, 100]), b = pickOne([0, 0, 20, 40], R); return { a: a, b: b, key: 'e' + a + '/' + b }; }, R, recent), a = p.a, other = a < 90 ? a + 95 : a - 95;
       q = { key: p.key, kind: 'estimate', level: 1, mk: 'est', a: a };
       q.text = 'The dashed lines show 90° and 180°. About how big is this angle?'; q.say = say(q.text); q.eq = ['about ?'];
       choiceQ(q, [{ t: dg(a), ok: true }, { t: dg(180 - a), tag: 'wrong-scale' }, { t: dg(other), tag: 'slip' }], R);
