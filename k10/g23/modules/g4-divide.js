@@ -90,9 +90,9 @@
       y += Math.ceil(n / per2) * step;
     });
     if (!bankK.length) y += 4;
-    if (note) { y += 18; s += '<text x="' + W / 2 + '" y="' + y + '" text-anchor="middle" font-size="16" font-weight="800" fill="#B5650D">' + note + '</text>'; }
+    if (note) { y += 22; s += '<text x="' + W / 2 + '" y="' + y + '" text-anchor="middle" font-size="16" font-weight="800" fill="#B5650D">' + note + '</text>'; }
     var label = 'Place-value disks for ' + fmt(a) + ' shared into ' + b + ' groups' + (rows.length ? ': each group has ' + rows.map(function (k) { return I.per[k] + ' × ' + DISK[k][2]; }).join(', ') : '') + '; ' + (bankK.length ? (I.done ? 'left over ' : 'still to share ') + bankK.map(function (k) { return I.bank[k] + ' × ' + DISK[k][2]; }).join(', ') : 'nothing left over');
-    return '<svg class="g4d-share" viewBox="0 0 ' + W + ' ' + (y + 6) + '" role="img" aria-label="' + label + '" style="display:block;width:100%;max-width:520px;max-height:230px;margin:0 auto;background:#fff;border:2px solid #E2DED3;border-radius:14px">' + s + '</svg>';
+    return '<svg class="g4d-share" viewBox="0 0 ' + W + ' ' + (y + (note ? 10 : 6)) + '" role="img" aria-label="' + label + '" style="display:block;width:100%;max-width:520px;max-height:230px;margin:0 auto;background:#fff;border:2px solid #E2DED3;border-radius:14px">' + s + '</svg>';
   }
 
   /* ---------- the missing side: the area model tool ---------- */

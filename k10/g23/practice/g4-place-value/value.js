@@ -6,7 +6,7 @@
    Whiteboard: the chart, the value under every digit, the digit ringed, then the expanded form. */
 (function () {
   var K = window.G23G4PV, ri = K.ri, fmt = K.fmt, P = K.P, VAL = K.VAL, NAME = K.NAME;
-  function pickPlace(n, R, min) { var ok = K.placesN(K.len(n)).filter(function (p) { return K.digit(n, p) > 0 && VAL[p] >= (min || 1000); }); return K.pickOne(ok, R); }
+  function pickPlace(n, R, min) { var ok = K.placesN(K.len(n)).filter(function (p) { var d = K.digit(n, p); return d > 0 && VAL[p] >= (min || 1000) && String(n).split(String(d)).length === 2; }); if (!ok.length) return null; return K.pickOne(ok, R); }
   function placeQ(n, p, R) { // which place is the underlined digit in?
     var d = K.digit(n, p), q = { key: 'pl' + n + p, kind: 'value-place', level: 2, n: n, p: p, tools: [] }, i = P.indexOf(p);
     q.text = 'Which place is the red digit in?'; q.say = 'In ' + fmt(n) + ', which place is the ' + d + ' in?'; q.right = NAME[p];
@@ -47,14 +47,14 @@
     var lev = K.level(score);
     return K.pick(function (R) {
       var r = R(), n, p, q;
-      if (lev === 1) { n = K.num(ri(5, 6, R), R, 0.1); p = pickPlace(n, R); q = K.valueQ(n, p, R, { level: 1, kind: 'value' }); K.show(q, K.chart([n], { hi: p })); return q; }
-      if (lev === 2) { n = K.num(ri(5, 6, R), R, 0.15); p = pickPlace(n, R, 10); if (r < 0.35) return placeQ(n, p, R); q = K.valueQ(n, p, R, { level: 2, text: 'What is the red digit worth?' }); q.say = 'What is the ' + K.digit(n, p) + ' in ' + fmt(n) + ' worth?'; q.fig = K.html(K.words2(K.mark(n, p))); q.explain.fig = K.html(K.chart([n], { hi: p, values: true })); return q; }
-      if (lev === 3) { if (r < 0.4) return whichQ(ri(2, 9, R), K.pickOne(['ht', 'tt', 'th'], R), R); n = K.num(6, R, 0.15); p = pickPlace(n, R); return K.valueQ(n, p, R, { level: 3 }); }
+      if (lev === 1) { do { n = K.num(ri(5, 6, R), R, 0.1); p = pickPlace(n, R); } while (!p); q = K.valueQ(n, p, R, { level: 1, kind: 'value' }); K.show(q, K.chart([n])); return q; }
+      if (lev === 2) { do { n = K.num(ri(5, 6, R), R, 0.15); p = pickPlace(n, R, 10); } while (!p); if (r < 0.35) return placeQ(n, p, R); q = K.valueQ(n, p, R, { level: 2, text: 'What is the red digit worth?' }); q.say = 'What is the ' + K.digit(n, p) + ' in ' + fmt(n) + ' worth?'; q.fig = K.html(K.words2(K.mark(n, p))); q.explain.fig = K.html(K.chart([n], { hi: p, values: true })); return q; }
+      if (lev === 3) { if (r < 0.4) return whichQ(ri(2, 9, R), K.pickOne(['ht', 'tt', 'th'], R), R); do { n = K.num(6, R, 0.15); p = pickPlace(n, R); } while (!p); return K.valueQ(n, p, R, { level: 3 }); }
       return r < 0.6 ? moreQ(R) : whichQ(ri(2, 9, R), K.pickOne(['tt', 'th', 'h'], R), R);
     }, R, recent);
   }
   function board(q, R) {
-    var n = K.num(6, R, 0.15), p = pickPlace(n, R, 1000);
+    var n, p; do { n = K.num(6, R, 0.15); p = pickPlace(n, R, 1000); } while (!p);
     return { title: 'A digit is worth its place', steps: K.valueBoard(n, p) };
   }
   function audit(q) {
