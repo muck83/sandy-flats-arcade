@@ -48,6 +48,17 @@
     { n: 5, name: 'pentagon', pts: [[0, 2], [3, 0], [6, 2], [6, 5], [0, 5]] },
     { n: 6, name: 'hexagon', pts: [[1, 0], [4, 0], [5, 2], [4, 4], [1, 4], [0, 2]] }
   ];
+  // a polygon stretched by whole numbers, its side lengths read from the drawing (times k), so the picture is honest
+  function polyInst(R, ok, ks, lo, hi, maxSum) {
+    for (var g = 0; g < 400; g++) {
+      var shp = pick(POLYS.filter(ok), R), sx = ri(1, 3, R), sy = ri(1, 3, R), k = pick(ks, R);
+      var pts = shp.pts.map(function (q) { return [q[0] * sx, q[1] * sy]; });
+      var lens = pts.map(function (q, i) { var r = pts[(i + 1) % pts.length], dx = r[0] - q[0], dy = r[1] - q[1]; return Math.round(k * Math.sqrt(dx * dx + dy * dy)); });
+      if (Math.min.apply(null, lens) < lo || Math.max.apply(null, lens) > hi || sum(lens) > maxSum) continue;
+      return { n: shp.n, name: shp.name, pts: pts, lens: lens };
+    }
+    return null;
+  }
   var NAMEN = { 3: 'triangle', 4: 'four-sided shape', 5: 'pentagon', 6: 'hexagon', 7: 'heptagon', 8: 'octagon' };
   function regPts(n) { var out = []; for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + Math.PI / n + 2 * Math.PI * i / n; out.push([Math.round((3 + 3 * Math.cos(a)) * 100) / 100, Math.round((3 + 3 * Math.sin(a)) * 100) / 100]); } return out; }
   var PLACES = ['school garden', 'majlis rug', 'classroom carpet', 'courtyard', 'date-farm plot', 'playground', 'pool', 'noticeboard', 'football pitch', 'vegetable patch'];
@@ -129,13 +140,7 @@
         'count-error': 'Every side counts. Add ' + s + ' for each of the ' + n + ' sides: ' + n + ' × ' + s + '.'
       });
     }
-    var shp, lens, P2;
-    do {
-      shp = pick(POLYS.filter(function (x) { return lv === 1 ? x.n <= 4 : lv === 3 ? x.n <= 5 : true; }), R);
-      var hi = lv === 1 ? 9 : lv === 2 ? 12 : lv === 3 ? 15 : 20, lo = lv === 4 ? 5 : 2;
-      lens = shp.pts.map(function () { return ri(lo, hi, R); });
-      P2 = sum(lens);
-    } while (P2 > 99 || P2 < 8);
+    var shp = polyInst(R, function (x) { return lv === 1 ? x.n <= 4 : lv === 3 ? x.n <= 5 : true; }, lv === 1 ? [1] : lv === 4 ? [2, 3] : [1, 2], lv === 4 ? 4 : 2, lv === 1 ? 10 : lv === 4 ? 25 : 16, lv === 1 ? 40 : 99), lens = shp.lens, P2 = sum(lens);
     q.kind = 'around-' + (lv === 3 || lv === 4 ? 'words' : 'pic'); q.lens = lens; q.n = shp.n; q.u = u; q.key = 'ap-' + lens.join('.') + lv;
     var labs = lens.map(function (v) { return v + ' ' + u; });
     if (lv <= 2) {
@@ -347,11 +352,7 @@
         'count-error': P0 + ' is all ' + n + ' sides together. Each side is one equal share: ' + P0 + ' ÷ ' + n + '.'
       });
     }
-    var shp, lens, qi, P;
-    do {
-      shp = pick(POLYS.filter(function (x) { return lv <= 2 ? x.n <= 5 : lv === 3 ? x.n <= 4 : x.n >= 4; }), R);
-      lens = shp.pts.map(function () { return ri(lv === 4 ? 4 : 2, lv === 1 ? 9 : 15, R); }); qi = ri(0, lens.length - 1, R); P = sum(lens);
-    } while (P > 99 || P < 10);
+    var shp = polyInst(R, function (x) { return lv <= 2 ? x.n <= 5 : lv === 3 ? x.n <= 4 : x.n >= 4; }, lv === 1 ? [1] : lv === 4 ? [2, 3] : [1, 2], 2, lv === 1 ? 10 : 25, 99), lens = shp.lens, qi = ri(0, lens.length - 1, R), P = sum(lens);
     var known = lens.filter(function (v, i) { return i !== qi; }), ans = lens[qi], K = sum(known);
     q.kind = 'gap-' + (lv <= 2 ? 'pic' : 'words'); q.n = shp.n; q.P = P; q.lens = lens; q.qi = qi; q.u = u; q.key = 'gp-' + lens.join('.') + qi + lv;
     var labs = lens.map(function (v, i) { return i === qi ? '?' : v + M; });
@@ -434,7 +435,7 @@
     if (lv === 4) {
       var G0 = pick(GOLD, R), g = G0[0], who = pick(NAMES, R), less = R() < 0.4, win = less ? G0[2] : G0[1], other = less ? G0[1] : G0[2];
       q.kind = 'same-gold'; q.set = G0; q.less = less; q.key = 'sg-' + JSON.stringify(G0) + less;
-      q.text = who + '’s garden is ' + dims(g) + ', with a ' + P_(g) + ' m fence. Which garden uses the same length of fence but has ' + (less ? 'less' : 'more') + ' space for plants?';
+      q.text = who + '’s garden is ' + dims(g) + ', with ' + P_(g) + ' m of fence. Which garden uses the same length of fence but has ' + (less ? 'less' : 'more') + ' space for plants?';
       q.fig = { node: function () { return wrap([G().row([[G().covered(rectPts(g[0], g[1]), { u: phone() ? 16 : 22 }), who + '’s garden']])]); } };
       var cap = function (r) { return '<span style="display:flex;flex-direction:column;align-items:center;gap:2px">' + miniRect(r) + '<span>' + dims(r) + '</span></span>'; };
       var det = choiceQ(q, [{ t: dims(win), h: cap(win), ok: true }, { t: dims(other), h: cap(other), tag: 'count-error' }, { t: dims(G0[3]), h: cap(G0[3]), tag: 'area-perimeter' }], R);
