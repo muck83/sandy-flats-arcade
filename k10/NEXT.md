@@ -72,6 +72,8 @@ Between batches the lead also does:
 - a full `check-all.sh walk` before each pull request.
 
 ## Small fixes noted by helpers (lead's files)
+- `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
+- Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Grade 6 unit-rate ÷ and Grade 3–5 division ÷ are inline on purpose (ask the teacher).
 - `G23Fig.jug`: the top label ("10 L") is clipped by `.jug-body{overflow:hidden}` in `g23.css`. mass-volume practice works around it inline; check the lesson's jug before changing the CSS.
 - `G23Fig.scale` has no unit option (it always says kilograms); mass-volume swaps the caption for grams.
 - Whiteboard text is small on phones (worst in "Who is right?" boards).
