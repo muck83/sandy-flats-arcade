@@ -242,7 +242,7 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .gl-tick.mn{stroke:#B9AF98;stroke-width:1.5}.gl-tip{fill:none;stroke:#8C8270;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gl-ov{stroke:#CFC6B3;stroke-width:3;stroke-linecap:round}.gl-ovwin{fill:rgba(46,107,170,.18);stroke:var(--support);stroke-width:1.5}.gl-ovnum{font:600 10px "Nunito Sans",system-ui,sans-serif;fill:var(--muted)}
 .gl-step{fill:var(--support)}.gl-step.back{fill:var(--red)}
-.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}.gl-lab.back{fill:var(--red)}
+.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.gl-lab.back{fill:var(--red)}
 .gl-path{text-align:center;font-weight:800;margin:4px 0}
 .gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}

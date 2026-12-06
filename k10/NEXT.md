@@ -71,6 +71,10 @@ Between batches the lead also does:
 - one pull request per two batches, left open for the teacher to merge;
 - a full `check-all.sh walk` before each pull request.
 
+## Figure labels
+- `g23/tools/label-check.js` checks every practice skill's figures (rules A overlap, B on a line, C outside, D too small on a phone, E floating). Run it with `sh g23/tools/check-all.sh labels` (slow, report only for now).
+- Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 is running. Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
+
 ## Small fixes noted by helpers (lead's files)
 - `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
 - Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Grade 6 unit-rate ÷ and Grade 3–5 division ÷ are inline on purpose (ask the teacher).
