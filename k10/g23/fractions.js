@@ -201,7 +201,8 @@
     (o.points || []).forEach(function (p) {
       if (!p || !(p.den > 0)) return; var px = g.x(p.num / p.den);
       out += '<circle cx="' + f1(px) + '" cy="' + g.y + '" r="10" fill="#B3261E" stroke="#fff" stroke-width="3"/>';
-      if (p.label) out += '<text x="' + f1(px) + '" y="' + (g.y - 22) + '" text-anchor="middle" font-size="20" font-weight="900" fill="#B3261E">' + p.label + '</text>';
+      // the letter sits up and to the right of its dot, clear of the strip's dashed guide line, with a halo over the hops
+      if (p.label) out += '<text x="' + f1(px + 9) + '" y="' + (g.y - 16) + '" text-anchor="start" font-size="20" font-weight="900" fill="#B3261E" paint-order="stroke" stroke="#FFF9EC" stroke-width="4" stroke-linejoin="round">' + p.label + '</text>';
     });
     // the live point's value, only when the numbers are shown
     if (o.shown && o.k != null) {

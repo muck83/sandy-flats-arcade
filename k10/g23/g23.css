@@ -6,6 +6,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.45 "Nunito S
 .g23-wrap{max-width:980px;margin:0 auto;padding:12px 16px 40px}
 button{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* stacked fractions from {{frac:N|D}} tokens (G23Frac in engine.js and practice.js): numerator over a bar over denominator */
+.g23-frw,.g23-mixed{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;position:relative}
+.g23-fr{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1;margin:0 .12em;font-size:.84em;vertical-align:middle}
+.g23-fr-n,.g23-fr-d{display:block;padding:0 .2em;white-space:nowrap}
+.g23-fr-n{border-bottom:max(2px,.085em) solid currentColor;padding-bottom:.04em}
+.g23-fr-d{padding-top:.06em}
+.g23-mixed>span[aria-hidden]:not(.g23-fr){margin-right:.06em}
+.g23-eq .g23-fr{font-size:.66em}
+.pr-inchoice .fr-frac,.pr-inchoice .rx-f{font-size:.72em;line-height:1;margin-top:-.15em;margin-bottom:-.15em}
+.pr-inchoice .fr-frac b,.pr-inchoice .fr-frac i{padding:0 2px}.pr-inchoice .fr-frac i{border-top-width:2px}
+.wb-cap .g23-fr,.g23-fb .g23-fr,.pr-tip .g23-fr,.pr-steps .g23-fr,.pr-inchoice .g23-fr,.pr-no .g23-fr{font-size:.74em;line-height:1.02;margin-top:-.12em;margin-bottom:-.12em}
 .g23-page-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .g23-page-top a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
 .g23-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -231,7 +242,7 @@ button.dl-num{cursor:pointer;color:var(--ink)}
 .gl-tick.mn{stroke:#B9AF98;stroke-width:1.5}.gl-tip{fill:none;stroke:#8C8270;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .gl-ov{stroke:#CFC6B3;stroke-width:3;stroke-linecap:round}.gl-ovwin{fill:rgba(46,107,170,.18);stroke:var(--support);stroke-width:1.5}.gl-ovnum{font:600 10px "Nunito Sans",system-ui,sans-serif;fill:var(--muted)}
 .gl-step{fill:var(--support)}.gl-step.back{fill:var(--red)}
-.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle}.gl-lab.back{fill:var(--red)}
+.gl-lab{font:800 13px 'Nunito Sans',system-ui,sans-serif;fill:var(--nav);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.gl-lab.back{fill:var(--red)}
 .gl-path{text-align:center;font-weight:800;margin:4px 0}
 .gl-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .gl-btn{min-width:64px;min-height:52px;border-radius:12px;border:2px solid var(--support);background:#EAF3FF;font-weight:900;font-size:20px;cursor:pointer}

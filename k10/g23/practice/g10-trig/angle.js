@@ -59,5 +59,5 @@
     if (best !== q.ans) return 'table nearest is ' + best;
     return '';
   }
-  G23Practice.register({ id: 'trig-angle', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-angle', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

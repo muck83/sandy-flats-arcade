@@ -1,9 +1,16 @@
 # What's next (keep this file up to date at the end of every session)
 
-**Last updated:** 5 December 2026.
+**Last updated:** 6 December 2026.
 
 ## Done
-- **Grades 2–3:** all 46 lesson modules on the curriculum map. Practice to 100 for 4 of them: sub-2d (13 skills), add-2d (12), pv-bundle (8) and sub-1000 (15).
+- **Grades 2–3:** all 46 lesson modules on the curriculum map, and Practice to 100 with whiteboards for every one of them (46 modules, about 600 skills in all; batches A–F of the ten-hour run below).
+- **New Grade 4–5 modules (batch G),** each with a research section, lesson, Practice to 100 and whiteboards:
+  - `g4-mult` multi-digit multiplication (new area-model tool `pvarea`)
+  - `g4-divide` division with remainders (`pvarea` division mode)
+  - `g4-place-value` place value to a million (blocks, disks, `vline` with commas)
+  - `g5-decimals` decimal place value, comparing and rounding (new decimal grid `decgrid`)
+  - `g5-volume` volume with unit cubes (new box builder `cubes`)
+  - `g5-frac-mult` multiplying fractions (new folded-square tool `fmult`)
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -18,30 +25,64 @@
   - equations (`g10-rat-eq`, rateq): LCD solver with a pinned excluded-values banner, intersection graph, rate bars.
 - **Separation:** the platform lives in `k10/`, apart from the Grade 8 arcade and warm-ups. Old `g23*.html` links at the repository root redirect here.
 - **Teacher dashboard:** a practice grid per module, demo classes DEMO2 to DEMO10, and help on request ("Show me a picture").
+- **Spaced review in Practice to 100** (`g23/review.js`), from the Grade 8 warm-up's design:
+  - a skill joins review at 70; it comes back after 1, 3, 7, 14 and 30 days, and a miss brings it back tomorrow;
+  - a daily quick review of up to 2 questions (`g23-practice.html?review=1`), shown on the home card and skill lists;
+  - credit for prerequisites;
+  - the stuck rule: 8 answers without a new high under 70 offers the weakest earlier skill and puts ⚠ on the teacher grid.
+  - Tested by `g23/tools/validate-review.js`.
 - **Double-click guard,** so a double-click can't answer the next question.
 - **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 56 lessons and 149 practice skills pass.
 
 ## In progress
-- Nothing is being built. The open pull request carries the rational functions modules, the move into `k10/`, the double-click guard and these docs. It waits for the teacher's OK to merge.
+- New modules being built by helpers: `g4-angles` (new `protractor`), `g5-coord` (may extend `cgrid`), `g5-dec-add` (may extend `decgrid`), `g4-frac-add` (reuses `funit`). Their catalog lines are in, so `check-all.sh` fails until their lesson files exist.
+- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
+- Draft pull request: https://github.com/muck83/sandy-flats-arcade/pull/52 (mark it ready after the label checker finishes and a final `check-all.sh walk` passes; merge only with the teacher's OK).
 
 ## Backlog, in order
-1. **Spaced review in Practice to 100,** borrowing the Grade 8 warm-up's design (see the root `CLAUDE.md`):
-   - Add a daily "quick review" of up to 2 questions from skills already at 70 or more, on gaps of 1, 3, 7, 14 and 30 days. A miss brings the skill back the next day.
-   - Count a right answer as review for the skills it builds on (prerequisites from `G23_BUILT.after` and the practice `claims`).
-   - Stuck rule: after 8 tries with the score not rising, offer the weakest prerequisite skill and flag it on the teacher grid.
-   - All of this changes `g23/practice.js`, `g23/store.js` and `g23/dash.js`, so the lead does it, not a helper.
+1. **The rest of the warm-up's ideas** (spaced review is done): check assumed skills (one question confirms a prerequisite the first time it comes up); a growth view per strand; looking back at earlier notes; stretch problems right after 100.
 2. **Lesson ↔ practice links:** the four decisions in `curriculum/grade2-3/PRACTICE-LINKS.md` are waiting on the teacher. My suggestions:
    - practice counts as *retained* evidence only;
    - practice can be assigned with a target score;
    - students see recommendations;
    - no locks.
-3. **Phase 1 of `curriculum/k10/BUILDOUT-PLAN.md`:** Practice to 100 for the remaining 42 Grade 2–3 lessons, in batches of about 7 helpers. Use the prompt below.
+3. ~~Phase 1 of `curriculum/k10/BUILDOUT-PLAN.md`~~: done (Practice to 100 for every Grade 2–3 lesson).
 4. **Phase 0 for Grades 4–10:** curriculum maps per grade (CCSS plus the AISR pacing guides; ask the teacher which Integrated Math sequence they use), then research sections per strand.
 5. **Phases 2–4:** full Grades 4–5, then 6–8, then Integrated Math I–II, built strand by strand with the new tools listed in the plan.
 6. **Finish:**
    - narration (`g23/tools/narrate-all.sh` once the ElevenLabs quota resets on 30 Dec; older grades may stay on the browser voice);
    - real-device and VoiceOver passes;
    - a shared-storage pilot.
+
+## Ten-hour autonomous run (started 5 December 2026)
+The teacher asked for about ten hours of work without them. **Order:** Grade 2–3 practice first, strand by strand, so each batch shares manipulatives. Then new modules if there is time. Each batch is 7 helpers working from `curriculum/k10/PRACTICE-BRIEF.md`. The lead reviews each report (validator, browser spot check, screenshots), commits, and keeps this list current.
+
+| Batch | Modules | Status |
+|---|---|---|
+| A: place value and facts | pv-forms, pv-compare, pv-skip, pv-plus10, pv-odd-even, pv-round, as-facts20 | done |
+| B: adding, subtracting, money | as-many, as-models1000, as-algorithm, as-equal, as-stories, me-money, me-financial | done |
+| C: multiplication and division 1 | md-groups, md-share, md-related, md-properties, md-facts, md-tens, md-stories | done |
+| D: multiplication 2, fractions 1 | md-twostep, md-patterns, md-area-model, fr-shares, fr-unit, fr-line, fr-equiv | done |
+| E: fractions 2, measurement | fr-compare, mass-volume, me-temperature, me-length, me-length-stories, me-time, me-elapsed | done |
+| F: data and geometry | da-graphs, da-lineplots, ge-shapes, ge-lines-angles, ge-area-tiles, ge-area-multiply, ge-perimeter | done |
+| G: new modules | `g4-mult`, `g4-place-value`, `g4-divide`, `g5-decimals`, `g5-volume`, `g5-frac-mult`; then `g4-angles`, `g5-coord`, `g5-dec-add`, `g4-frac-add` | first six done; the last four running |
+
+Between batches the lead also does:
+- one pull request per two batches, left open for the teacher to merge;
+- a full `check-all.sh walk` before each pull request.
+
+## Figure labels
+- `g23/tools/label-check.js` checks every practice skill's figures (rules A overlap, B on a line, C outside, D too small on a phone, E floating). Run it with `sh g23/tools/check-all.sh labels` (slow, report only for now).
+- Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 is running. Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
+
+## Small fixes noted by helpers (lead's files)
+- `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
+- Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Grade 6 unit-rate ÷ and Grade 3–5 division ÷ are inline on purpose (ask the teacher).
+- `G23Fig.jug`: the top label ("10 L") is clipped by `.jug-body{overflow:hidden}` in `g23.css`. mass-volume practice works around it inline; check the lesson's jug before changing the CSS.
+- `G23Fig.scale` has no unit option (it always says kilograms); mass-volume swaps the caption for grams.
+- Whiteboard text is small on phones (worst in "Who is right?" boards).
+- `G23Fig.fline` draws its own cream panel, which looks like a double frame inside practice figures.
+- The `slip` tag (an answer one or ten away) is used by many practice kits but is not in the lessons' misconception lists.
 
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?

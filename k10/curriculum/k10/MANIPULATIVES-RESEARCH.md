@@ -86,6 +86,309 @@ Show the strip or number line above the symbols, with arrows showing that "each 
 
 ---
 
+## Grade 4: Place value to a million (4.NBT.1-4)
+
+Scope: whole numbers to 1,000,000. Each place is worth ten times the place to its right (4.NBT.1); reading and writing numbers in standard, word and expanded form, and comparing two numbers with >, = and < (4.NBT.2); rounding to any place (4.NBT.3); adding and subtracting multi-digit numbers with the standard column method (4.NBT.4). Grade 3 has rounded to the nearest ten and hundred and added and subtracted within 1,000 (3.NBT.1-2); Grade 2 compared three-digit numbers (2.NBT.4). Decimals come in Grade 5.
+
+**1. Key ideas**
+- The same ten-for-one rule runs through every place: 10 ones make a ten, 10 tens a hundred, 10 hundreds a thousand, 10 thousands a ten thousand, 10 ten thousands a hundred thousand, 10 hundred thousands a million. So a digit is worth ten times as much as the same digit one place to its right (the 7 in 700 is ten times the 7 in 70), and 4,000 is 40 hundreds as well as 4 thousands.
+- A digit's value is set by its **position**, not by its size: the 3 in 300,000 is worth far more than the 9 in 19,000. Zeros hold places: 305,040 needs its zeros, and dropping them changes every digit's value.
+- Numbers are read in **periods** of three digits (ones, thousands), each read as hundreds, tens and ones with the period name after it: 372,481 is "three hundred seventy-two thousand, four hundred eighty-one". The comma marks the period, not a decimal point.
+- Comparing is comparing the biggest place first, after lining the places up: a number with more digits (no leading zeros) is greater, and only numbers of the same length are compared digit by digit from the left.
+- Rounding is a question about **position**: which of two benchmarks (two thousands, two ten thousands) is the number nearer on the line? The digit just to the right of the rounding place tells which half of the interval the number is in; halfway rounds up by convention.
+- The column method is a **record of trades**: a little 1 written above the next place is 10 of this place traded for 1 of the next; crossing out a digit and writing one fewer is breaking 1 of a bigger place into 10 of the next smaller one. Across a zero there is nothing to break, so the trade has to start further left (5,003 − 1,467: break a thousand into 10 hundreds, a hundred into 10 tens, a ten into 10 ones).
+
+**2. Representations and order**
+1. **Base-ten blocks** (concrete, from Grades 2-3): a cube, a rod, a flat, and the thousand cube. Trading 10 for 1 is physical, and the size of each block shows its worth. Their breaking point is the thousands: a ten-thousand block would be a long beam of 10 big cubes, and a hundred thousand a slab 10 of those wide, so the model cannot be built, carried or drawn to scale (Progressions K-5 NBT; Vig, Murray & Star, 2014). Use the blocks to recall the trade (and the 10 hundreds that make a thousand), then say openly why the model must change.
+2. **Place-value disks** (concrete to representational, the core): identical round counters labelled 1, 10, 100, 1,000, 10,000 and 100,000. A disk's worth is written on it, not shown by its size, so it scales to a million on one mat; this is the step beyond blocks in most Grade 4 programmes and in the Progressions (Fuson, 1990; Fuson & Beckmann, 2012). Because the disks no longer *look* bigger, the place-value chart under them carries the meaning: each column trades 10 disks for 1 disk in the column to its left. That trade, shown again and again, is the ×10 relationship (4.NBT.1). Trading only ever happens in tens and only with the next column, which constrains actions to valid moves.
+3. **The place-value chart** (representational to symbolic): columns grouped into periods (hundred thousands, ten thousands, thousands | hundreds, tens, ones) with "×10" arrows from each column to the next on its left. Digits sit in the columns, so position is visible and an empty column shows the need for a zero. Used to read and write standard, word and expanded form (372,481 = 300,000 + 70,000 + 2,000 + 400 + 80 + 1), and to line numbers up for comparing and for the column method.
+4. **The zooming number line** (the core for comparing and rounding): 0 to 1,000,000 cut into hundred thousands; zoom into the interval from 300,000 to 400,000 to see ten thousands; zoom again into 370,000 to 380,000 to see thousands. Each zoom is the same ten-for-one cut, so the line shows place value as well as size, and it makes "between" and "nearer" visible. The IES guide (2021, Rec. 4) recommends the number line as a core representation from Grade 1 to 8, and number-line estimation predicts whole-number magnitude knowledge and arithmetic achievement (Siegler & Booth, 2004; Booth & Siegler, 2006). For rounding: zoom to the interval between the two benchmarks, mark halfway, place the number, decide which end is nearer.
+5. **The column method** (symbols): numbers lined up from the right in the chart's columns; each trade is written as the matching disk action (Fuson & Beckmann, 2012). The disks fade to a drawn chart, then to the bare columns.
+
+**Interactions that matter:** trading 10 disks (or blocks) for 1 in the next column, with the digits and the expanded form updating at once; a "×10" arrow that lights up on each trade; a chart that fills from the right, so a missing place shows as an empty column that needs a 0; a number line that zooms by one place at each step, with the interval named in place-value words ("between 37 thousand and 38 thousand"); halfway marked before the number is placed; the column method shown beside the disks so the little 1 and the crossed-out digit are seen to *be* trades. **Avoid:** blocks drawn "to scale" beyond the thousand cube (they stop meaning anything); rounding taught as a digit rule ("5 or more, round up") with no line behind it; comparing rules ("the first digit decides") before lining up the places; algorithm steps taught as digit moves without the trade they record.
+
+**3. Misconception tags**
+- `face-value`: reads a digit's value as its face value or judges by the size of the digit: the 7 in 372,481 is "worth 7", or the 9 in 19,000 is worth more than the 3 in 300,000 (Kamii, 1986; Ross, 1989; Fuson, 1990). Shared idea with `biggest-digit` in pv-compare.
+- `not-ten-times`: does not see the ten-for-one relationship between neighbouring places: thinks 10 hundreds make a ten thousand, that the 4 in 4,000 is 100 times (or 4 times) the 4 in 400, or that 3,000 is "3 hundreds" (Thompson & Bramald, 2002; Progressions K-5 NBT).
+- `zero-placeholder`: leaves out a zero that holds a place, or writes the digits as they are spoken: "fifty thousand seven" written 5,007 or 500,007; 300,000 + 5,000 + 40 written 3,540; 305,040 read "thirty-five thousand forty" (Ashlock, 2010; Cayton & Brizuela, 2007, on number-writing errors that follow speech).
+- `first-digit`: compares the first digits regardless of length: 98,750 > 102,400 "because 9 > 1". Shared with pv-compare (Grade 2).
+- `round-wrong-digit`: rounds by looking at the wrong digit: the last digit, or the digit in the rounding place itself instead of the one to its right (36,481 to the nearest thousand → 37,000 "because of the 6"; 4,628 to the nearest thousand by its 8). Related to `ones-digit` in pv-round.
+- `round-place`: rounds to a different place from the one asked (to the nearest hundred when the thousand was asked), or rounds in a chain (4,449 → 4,450 → 4,500 → 5,000).
+- `truncates`: always rounds down by dropping the digits on the right: 36,781 → 36,000. Shared with pv-round.
+- `halfway`: rounds a number exactly halfway down (45,000 to the nearest ten thousand → 40,000). Shared with pv-round.
+- `carry-not-added`: in the column method, writes the trade but does not add it, or writes both digits of a column total; in subtraction breaks a bigger unit without taking it from that place (Fuson, 1990; Ashlock, 2010). Shared with as-algorithm.
+- `smaller-from-larger`: subtracts the smaller digit from the larger in each column whatever its position (5,234 − 1,567 → 4,333) (Brown & VanLehn, 1980). Shared with as-algorithm.
+- `across-zero`: errors when breaking across zeros: 5,003 − 1,467 treated as if the zeros could be skipped or each zero were a 10 (the commonest subtraction "bug" in Brown & Burton's 1978 study). Shared with as-algorithm.
+- `left-align`: lines numbers up from the left when they have different lengths (23,500 + 4,120 with the 4 under the 2). Shared with as-algorithm.
+
+**4. Practice sequence**
+1. Ten times: 10 of a place make 1 of the next; how many hundreds in 4,000; 70,000 is ten times what number; the same digit one place to the left.
+2. The value of a digit by its place (5- and 6-digit numbers); which place a digit is in.
+3. Standard, word and expanded form, both ways, including zeros that hold a place (305,040; 90,006).
+4. Compare and order, including numbers of different lengths and numbers whose first digits mislead.
+5. Place a number on a zooming line: which two thousands (ten thousands, hundred thousands) is it between, and which is nearer?
+6. Round to any place, with the line, then without; halfway cases.
+7. Column addition as a record of trades, with the chart, then without; trades in more than one place.
+8. Column subtraction as a record of trades, including across zeros.
+9. Mixed review and word contexts (populations, distances, visitors, prices).
+
+Levels in each skill: L1 disks, chart or line shown and linked; L2 lighter model or model on request; L3 symbols only; L4 justify (choose a reason, find the mistake) or a context; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the disks on a chart first and write the symbols beside them, so "10 hundreds disks become 1 thousand disk" and "×10" are one event. For forms, write each digit's value under its column and add them up to the expanded form; show the empty column where a zero goes. For comparing, write both numbers in the chart, right-aligned, and compare from the biggest place. For rounding, zoom the line to the two benchmarks, mark halfway, place the number, and only then write the rounded number; an incorrect example of `round-wrong-digit` or `truncates` shows the point on the other side of halfway. For the column method, draw the disks beside the columns and make each trade on the disks as the little 1 or the crossing out is written; across zeros, show the trade travelling left to the first place that has something to break. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012; Booth et al., 2013): "Omar says 98,750 > 102,400 because 9 > 1" and "Lina says 5,003 − 1,467 = 4,464" (she took the smaller digit from the larger). Fade: first the disks and symbols are drawn together; then the chart alone with the student writing the symbols; then the symbols with the line or an estimate as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. (1990). Conceptual structures for multiunit numbers: implications for learning and teaching multidigit addition, subtraction, and place value. *Cognition and Instruction*, 7(4), 343-403.
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Kamii, C. (1986). Place value: an explanation of its difficulty and educational implications for the primary grades. *Journal of Research in Childhood Education*, 1(2), 75-86.
+- Ross, S. H. (1989). Parts, wholes, and place value: a developmental view. *Arithmetic Teacher*, 36(6), 47-51.
+- Thompson, I. & Bramald, R. (2002). *An Investigation of the Relationship between Young Children's Understanding of the Concept of Place Value and their Competence at Mental Addition*. University of Newcastle upon Tyne.
+- Cayton, G. A. & Brizuela, B. M. (2007). First graders' strategies for numerical notation, number reading and the number concept. *Proceedings of PME 31*, vol. 2.
+- Brown, J. S. & Burton, R. R. (1978). Diagnostic models for procedural bugs in basic mathematical skills. *Cognitive Science*, 2(2), 155-192; and Brown, J. S. & VanLehn, K. (1980). Repair theory: a generative theory of bugs in procedural skills. *Cognitive Science*, 4(4), 379-426.
+- Siegler, R. S. & Booth, J. L. (2004). Development of numerical estimation in young children. *Child Development*, 75(2), 428-444; and Booth, J. L. & Siegler, R. S. (2006). Developmental and individual differences in pure numerical estimation. *Developmental Psychology*, 42(1), 189-201.
+- Durkin, K. & Rittle-Johnson, B. (2012). The effectiveness of using incorrect examples to support learning about decimal magnitude. *Learning and Instruction*, 22(3), 206-214.
+- Booth, J. L., Lange, K. E., Koedinger, K. R. & Newton, K. J. (2013). Using example problems to improve student learning in algebra: differentiating between correct and incorrect examples. *Learning and Instruction*, 25, 24-34.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 fractions).
+- IES/WWC (2021). *Assisting Students Struggling with Mathematics* (Recs 3 and 4). https://ies.ed.gov/ncee/wwc/PracticeGuide/26
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation above is from general knowledge of the place-value literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `round-wrong-digit` and `round-place` rest on curriculum guidance (Progressions, 4.NBT.3) and common classroom error lists rather than on a dedicated study of rounding errors. The case for disks as the step beyond blocks rests on the Progressions and on programme practice more than on a controlled comparison of the two models.
+
+---
+
+## Grade 4: Multi-digit multiplication (4.NBT.5)
+
+Scope: up to a four-digit number times a one-digit number, and a two-digit number times a two-digit number, using strategies based on place value and the properties of operations, illustrated with equations, rectangular arrays and area models (CCSS 4.NBT.5). The standard algorithm is a Grade 5 fluency goal (5.NBT.5); in Grade 4 it appears only as a written record of the partial products.
+
+**1. Key ideas**
+- Multiplying a multi-digit number means multiplying **every** place-value part of one factor by **every** part of the other, then adding the partial products (the distributive property): 23 × 14 = (20 + 3) × (10 + 4) = 200 + 30 + 80 + 12.
+- Each partial product keeps its place value: 3 × 40 is 3 groups of 4 tens = 12 tens = 120; 20 × 30 is 6 hundreds = 600; 2,000 × 4 = 8 thousands.
+- A rectangle whose sides are the factors has the product as its area. Cutting the sides at place-value boundaries cuts the rectangle into one cell per partial product, so the picture shows how many partial products there are and why none can be skipped.
+- The written method (vertical record) lists the same partial products. The compact form only combines them: a trade ("carry") is a group of ten in one place written as one in the next place.
+- Estimation (rounding each factor to a friendly number) predicts the size of the product and catches place-value slips: 38 × 12 is about 40 × 10 = 400, so 4,560 cannot be right.
+
+**2. Representations and order**
+1. **Equal groups and arrays** (concrete, from Grade 3): 4 × 23 as 4 rows of 23 counters or tiles. Arrays make the row-by-column structure visible and support reasoning about the distributive property (Barmby et al., 2009). They break down quickly: 23 × 14 already needs 322 tiles, so they are a starting point, not a working tool.
+2. **Place-value disks or base-ten blocks** (concrete): 4 × 236 as 4 groups of 2 hundreds, 3 tens and 6 ones, then trading 10 ones for a ten and 10 tens for a hundred. This is where the trade in the written method comes from (Progressions K-5 NBT).
+3. **Area model with partial products** (the core): an open rectangle (no tiles) with its sides split into place-value parts; each cell is labelled with its own product. Drawn to scale where the numbers allow, so the 20 × 10 cell is visibly the biggest and the 3 × 4 cell the smallest; for four-digit × one-digit numbers it is drawn "not to scale" and says so. Students who work with array-based area models learn multi-digit multiplication with better understanding than with the algorithm alone (Young-Loveridge & Mills, 2009; Izsák, 2004; Lampert, 1986).
+4. **Written record of partial products** (symbols): the vertical layout with one line per cell, each line labelled with the cell it comes from (6 × 4 = 24, 30 × 4 = 120, 200 × 4 = 800). Then, briefly, the compact form with trades, always read back as partial products (Fuson & Beckmann, 2012). Fluency with the compact algorithm is Grade 5 work.
+
+**Interactions that matter:** splitting a factor only at place-value boundaries (tap or drag a cut; the cut snaps, so 23 can become 20 + 3 but never 21 + 2); every split redraws the rectangle and rewrites the equation strip (23 × 14 = 200 + 30 + 80 + 12); each cell shows its own fact (20 × 4) and product (80); a total that can be hidden, so the student computes it; splitting only one factor (23 × 10 + 23 × 4) as a second, coarser way to the same total; a vertical record linked to the cells. **Avoid:** tiled arrays for two-digit × two-digit products (counting hundreds of squares hides the structure); an algorithm taught as digit rules before the partial products are understood; area models drawn so far off scale that a 3 × 4 cell looks bigger than a 20 × 10 cell without a "not to scale" note.
+
+**3. Misconception tags**
+- `missing-cross`: in two-digit × two-digit, multiplies only tens by tens and ones by ones and forgets the cross products: 23 × 14 = 200 + 12 = 212 (the most common error; it comes from over-generalising addition, where tens go with tens) (Izsák, 2004; Ashlock, 2010).
+- `place-value`: drops the place value of a part: 3 × 40 = 12, so 4 × 236 = 8 + 12 + 24 = 44; or leaves out the zero in the second line of the written method (23 × 14 → 92 + 23 = 115).
+- `added-parts`: adds the parts instead of multiplying them: a cell 20 × 4 becomes 24, or 23 × 14 becomes 20 + 10 + 3 + 4.
+- `one-part`: multiplies only one part of a factor (4 × 236 = 800 + 30 + 6, or 23 × 14 = 23 × 10 = 230). Shared with Grade 3 (md-area-model).
+- `digits`: writes digit products side by side: 4 × 23 → 8 and 12 → 812. Shared with Grade 3.
+- `trade-error`: mishandles a trade in the compact written method: forgets it (4 × 236 = 824), or adds it before multiplying ((3 + 2) × 4).
+- `add-parts`: right partial products, wrong sum (200 + 30 + 80 + 12 = 312). Shared with Grade 3.
+- `no-estimate`: accepts an answer far from a quick estimate (38 × 12 = 4,560), or picks an estimate a power of ten off.
+
+**4. Practice sequence**
+1. Split factors into place-value parts and match them to the sides of an area model.
+2. Partial products with place value: 3 × 40, 20 × 30, 200 × 4, 2,000 × 3 (basic fact, then the zeros from the place).
+3. One-digit × two-, three- and four-digit numbers with an area model, then without.
+4. Two-digit × two-digit: all four partial products, then the total.
+5. Read and complete the written record of partial products; then trades in the compact form.
+6. Estimate to check: round, multiply, compare.
+7. Find the mistake: forgotten cross products, lost zeros, added parts, a missed trade.
+8. Word problems (equal groups, area, rates); mixed review.
+
+Levels in each skill: L1 area model shown with its cells labelled; L2 model on request; L3 symbols only; L4 a word context or justify (choose a reason, find the mistake); L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the rectangle first, cut at the place-value boundaries, and write each fact and product inside its cell; then write the vertical record beside it, drawing a line from each cell to its line of the record, so the symbols are visibly the same partial products. Finish with an estimate as the check ("about 20 × 10 = 200, and 322 is close"). Include an incorrect example to critique: "Sam says 23 × 14 = 212": draw the four cells and shade the two he forgot. Fade: first all cells are drawn and filled; then the cells are drawn and the student fills them; then the record alone with the area model as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Izsák, A. (2004). Teaching and learning two-digit multiplication: coordinating analyses of classroom practices and individual student learning. *Mathematical Thinking and Learning*, 6(1), 37-79.
+- Lampert, M. (1986). Knowing, doing, and teaching multiplication. *Cognition and Instruction*, 3(4), 305-342.
+- Barmby, P., Harries, T., Higgins, S. & Suggate, J. (2009). The array representation and primary children's understanding and reasoning in multiplication. *Educational Studies in Mathematics*, 70(3), 217-241.
+- Young-Loveridge, J. & Mills, J. (2009). Teaching multi-digit multiplication using array-based materials. *Proceedings of MERGA 32*.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Sowder, J. (1992). Estimation and number sense. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan.
+- IES/WWC (2021). *Assisting Students Struggling with Mathematics* (Recs 3 and 4). https://ies.ed.gov/ncee/wwc/PracticeGuide/26
+
+---
+
+## Grade 4: Division with remainders (4.NBT.6)
+
+Scope: whole-number quotients and remainders with up to four-digit dividends and one-digit divisors, using strategies based on place value, the properties of operations and the relationship between multiplication and division, illustrated with equations, rectangular arrays and area models (CCSS 4.NBT.6); and interpreting remainders in multistep word problems (4.OA.3). The standard long-division algorithm is a Grade 6 fluency goal (6.NS.2); in Grade 4 the written method is the partial-quotients record.
+
+**1. Key ideas**
+- Division is the missing-factor problem: 852 ÷ 4 asks "4 × ? = 852". In an area model, the area (852) and one side (4) are known, and the other side is built up in parts (Progressions K-5 NBT; Fuson & Beckmann, 2012).
+- Partial quotients: take as many groups of the divisor as you can, in place-value-sized chunks. "How many groups of 6 can I take from 1,452? 200 groups use 1,200; 40 more use 240; 2 more use 12. 200 + 40 + 2 = 242." Any chunk that fits is allowed; place-value chunks are the most efficient.
+- Each partial quotient and its partial product belong together: 100 groups of 6 is 600, not 60. The written record pairs them on one line.
+- Sharing place-value disks shows the same thing as fair shares: share the hundreds first; a hundred that cannot be shared is traded for ten tens and shared with the tens, and so on. A place with too few to share gives a zero in the quotient (612 ÷ 6: one hundred each, the 1 ten traded for 10 ones, 12 ones shared: 102).
+- A remainder is what is left when no more whole groups fit, so it is always smaller than the divisor. 75 ÷ 4 = 18 R 3 because 4 × 18 + 3 = 75 and 3 < 4.
+- The context decides what the remainder means (4.OA.3): round up (cars needed for 75 people with 4 seats in each: the 3 people left over still need a car, so 19), drop it (full boxes that can be packed), or answer with the remainder (dates left over). This is the step students most often skip (Silver, Shapiro & Deutsch, 1993).
+- Multiplication checks division: quotient × divisor + remainder = dividend. Estimation (a friendly multiple of the divisor) predicts the number of digits in the quotient: 1,452 ÷ 6 is between 200 (1,200) and 300 (1,800).
+
+**2. Representations and order**
+1. **Equal groups and sharing** (concrete, from Grade 3 md-share): 13 counters shared among 4, one left over. Recalls the meaning of a remainder.
+2. **Place-value disks shared into groups** (concrete/pictorial): the dividend as disks, the divisor as that many circles; share the biggest place first, trade down what cannot be shared. Grounds the zero in the quotient and the trade-down step (Progressions K-5 NBT; Van de Walle et al., 2019).
+3. **Area model as a missing side** (the core): an open rectangle with the divisor as its known height and the dividend as its area. The student takes a chunk ("100 groups of 6 = 600"), which adds a column of width 100 to the unknown side and uses up that much area; the remaining area is shown and shrinks; the student keeps taking chunks until less than one group is left. The same tool as Grade 4 multiplication (pvarea), so division is visibly multiplication run backwards (Fosnot & Dolk, 2001; Izsák, 2004).
+4. **Partial-quotients record** (symbols): the dividend, then one subtraction per chunk with its partial quotient beside it, the remainder at the bottom and the partial quotients added: the area model in a column.
+
+**Interactions that matter:** taking a chunk only in groups of the divisor, sized by place (1, 10, 100 or 1,000 groups), and never more than the area left (a constrained action); every chunk adds its column and rewrites the equation strip ("6 × (100 + 2) = 600 + 12, 0 left"); the area left always on screen, so the student sees when the next place cannot be taken (the zero in the quotient); a finish only when less than one group is left, which forces the remainder to be smaller than the divisor; the partial-quotients record beside the rectangle; the check by multiplication. **Avoid:** teaching the "divide, multiply, subtract, bring down" chant before the meaning; writing a remainder as a decimal digit ("18.3"); area models whose remainder looks like a full column.
+
+**3. Misconception tags**
+- `rem-too-big`: stops while a whole group still fits, so the remainder is as big as the divisor or bigger: 75 ÷ 4 = 17 R 7 (Ashlock, 2010).
+- `zero-quotient`: ignores a zero in the quotient: 612 ÷ 6 = 12, or 840 ÷ 4 = 21, because a place that cannot be shared is skipped instead of written as 0 (Ashlock, 2010; Anghileri et al., 2002).
+- `context-rem`: misreads what the remainder means in the context: 75 people, 4 per car, "18 R 3 cars" or "18 cars" when 19 are needed; or rounds up when only full boxes count (Silver, Shapiro & Deutsch, 1993; Cai & Silver, 1995).
+- `rem-decimal`: writes the remainder as a decimal: 75 ÷ 4 = 18.3 (the 3 is 3 left over, not 3 tenths).
+- `wrong-partial`: subtracts a partial product that does not match its partial quotient (writes 100 groups of 6 but takes away 60, or takes 10 groups and subtracts 600), so the quotient is off by a power of ten or the subtraction goes wrong.
+- `no-trade`: when sharing disks, leaves a place that cannot be shared evenly out of the next place instead of trading it down: 5 hundreds among 4, 1 hundred left, and then only the 2 tens are shared, not 12 tens (Progressions K-5 NBT).
+- `no-estimate`: accepts a quotient far from an estimate (1,452 ÷ 6 = 2,420 or 24), or never checks with multiplication.
+
+**4. Practice sequence**
+1. How many groups? Partial quotients with place value: how many groups of 6 in 600, 1,800, 240? What is the biggest chunk you can take first?
+2. The missing side: an area model with a known area and side; find a missing part of the unknown side, or the whole side.
+3. Share the disks: share hundreds, tens and ones among the groups, trading down; how many in each group, and are there zeros?
+4. Divide with no remainder, including zeros in the quotient (612 ÷ 6, 2,436 ÷ 4).
+5. Divide with a remainder: quotient and remainder; is the remainder too big? q R r, not a decimal.
+6. What does the remainder mean? Round up, drop, or answer with the remainder, in contexts.
+7. Estimate and check: about how big is the quotient; check q × divisor + r.
+8. Find the mistake: a dropped zero, a remainder too big, a mismatched partial product, a decimal remainder; mixed review.
+
+Levels in each skill: L1 area model or disks shown; L2 model on request; L3 symbols only; L4 a word context or a reason (find the mistake, choose what the remainder means); L5 interleaved with earlier skills, including Grade 4 multiplication.
+
+**5. Whiteboard guidance**
+Draw the rectangle with the divisor as its height and the dividend inside it as the area, the top side marked "?". Take one chunk at a time: write "how many groups of 6?", draw its column, write its partial product inside and subtract it in the partial-quotients record beside the rectangle, so each line of the record is visibly one column. Show the area left after every chunk. Stop when less than one group is left and circle the remainder, saying why it is smaller than the divisor. Add the partial quotients; then check: quotient × divisor + remainder = dividend. For contexts, finish with a sentence saying what the remainder means. Include an incorrect example to critique: "Sam says 612 ÷ 6 = 12": draw the hundreds column, show that no ten fits, and write the 0. Fade: first every chunk drawn and filled; then the columns drawn and the student finds the partial products; then the record alone with the area model as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Fuson, K. C. & Beckmann, S. (2012). Standard algorithms in the Common Core State Standards. *NCSM Journal of Mathematics Education Leadership*, 14(2), 14-30.
+- Anghileri, J., Beishuizen, M. & van Putten, K. (2002). From informal strategies to structured procedures: mind the gap! *Educational Studies in Mathematics*, 49(2), 149-170.
+- Silver, E. A., Shapiro, L. J. & Deutsch, A. (1993). Sense making and the solution of division problems involving remainders. *Journal for Research in Mathematics Education*, 24(2), 117-135.
+- Cai, J. & Silver, E. A. (1995). Solution processes and interpretations of solutions in solving a division-with-remainder story problem. *Journal for Research in Mathematics Education*, 26(4), 491-497.
+- Fosnot, C. T. & Dolk, M. (2001). *Young Mathematicians at Work: Constructing Multiplication and Division*. Heinemann.
+- Izsák, A. (2004). Teaching and learning two-digit multiplication. *Mathematical Thinking and Learning*, 6(1), 37-79.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson.
+
+---
+
+## Grade 4: Measuring angles (4.MD.5-7)
+
+Scope: angles as geometric shapes formed wherever two rays share an endpoint, measured with reference to a circle centred on that endpoint; a one-degree angle turns through 1/360 of a circle, and an angle that turns through n one-degree angles has a measure of n degrees (4.MD.5); measuring angles in whole-number degrees with a protractor and sketching angles of a given measure (4.MD.6); angle measure as additive, with missing parts found by addition and subtraction in diagrams and real-world problems (4.MD.7). It builds on Grade 3 lines, rays and right angles (ge-lines-angles: an angle compared with a square corner, judged by how wide it opens, not by its arm length). Reflex angles appear only as turns (270°, 360°); measuring them with a protractor is beyond the standard.
+
+**1. Key ideas**
+- **An angle is an amount of turn.** One arm turns about the vertex until it lies on the other; the size of the angle is how far it turned, not how long the arms are or where the picture sits on the page (Mitchelmore & White, 2000; Clements & Burns, 2000). Turning contexts (a door, a clock hand, a tap, a skateboard, a robot) come first because children already know them; the "static" picture of two rays is the trace a turn leaves behind.
+- **A degree is a tiny, equal turn.** Cut a full turn into 360 equal wedges: each wedge is a one-degree turn, and an angle made of n of them measures n degrees (Progressions, Geometric Measurement). The wedge is a unit of angle in the same way a centimetre is a unit of length, so measuring an angle means counting how many unit wedges fill it.
+- **Benchmarks give a sense of size:** a quarter turn is 90° (a right angle), half a right angle is 45°, a half turn is 180° (a straight angle), three quarters of a turn is 270° and a full turn is 360°. An estimate against these catches most protractor errors before they happen (an acute angle cannot be 130°).
+- **A protractor is a ruler bent into a circle.** Its scale counts one-degree wedges from 0, just as a ruler counts centimetres from 0; its centre mark is the vertex and its baseline is the 0 line. Like a ruler, it only works when it starts in the right place: the centre on the vertex and the 0 line along one arm. Reading it is then "start at the 0 on that arm and count up to the other arm".
+- **Two scales, one angle.** Most protractors print two scales running in opposite directions so that an angle can be measured from either arm. The scale to read is the one that starts at 0 on the arm the protractor is lined up with; the other scale shows 180° minus the angle.
+- **Angles add.** When a ray splits an angle into parts that do not overlap, the parts add to the whole: 35° + 55° = 90°. A missing part is the whole take away the known part, which children find hard because the diagram shows the whole and the part side by side (Progressions; Carpenter et al. on part-part-whole problems).
+
+**2. Representations and order**
+1. **Turning in the body and in stories** (concrete): stand and turn a quarter, a half, a full turn; a door opening, a clock's minute hand in 15 minutes (90°). Turns before pictures (Smith, King & Hoyte, 2014; Wilson & Adams, 1992).
+2. **An angle maker that sweeps** (the core tool): one arm fixed, the other turned about the vertex by dragging or stepping. The turn is shaded as a sweep and its degrees are written live, so the picture and the number change together (the general section's "link representations"). Steps of 1° and 5° on buttons and the keyboard; arms that can be lengthened without changing the reading, so arm length is visibly irrelevant.
+3. **Wedges of a circle** (Bishop-style 1/360 turns): the sweep cut into unit wedges (10° wedges first, then one-degree wedges in a small angle), so "n degrees" is literally n wedges. This is the bridge from turning to measuring (Browning, Garza-Kling & Sundling, 2007; Lehrer, Jenkins & Osana, 1998; Van de Walle et al., 2019).
+4. **The protractor as a bent ruler** (measuring tool): a protractor laid over the angle maker that the student must move and turn into place, not one that appears already lined up. The scale whose 0 lies on the lined-up arm is highlighted only once the protractor is aligned. A protractor that drops into place by itself hides exactly the decisions students get wrong.
+5. **Part-whole angle diagrams** (additive): a ray splits an angle into two labelled parts with the whole shown as a bigger arc; the student moves the ray and sees "35° + 55° = 90°" update; then parts or the whole are hidden as "?". A bar model beside the diagram for missing-part stories.
+6. **Symbols**: equations for angle parts (35 + x = 90, 90 − 35 = 55) and story problems.
+
+**Interactions that matter:** dragging or stepping one arm while the sweep and the degrees update together; a full-turn range (0° to 360°) so 180°, 270° and 360° are reachable turns, not just pictures; moving and turning the protractor freely, with gentle snapping only when it is already close (centre within a few pixels, baseline within a few degrees), so the student still has to put it there; highlighting the scale that starts at 0 on the lined-up arm; angles shown in every orientation, with the base arm tilted or pointing left; a ray inside an angle that splits it into labelled parts that always add to the whole. **Avoid:** angles always drawn with a horizontal arm opening to the right (students then think that is what an angle looks like); a protractor that is pre-aligned in every task; reading off the degrees without ever estimating; long and short arms used inconsistently in comparison tasks without discussion.
+
+**3. Misconception tags**
+- `arm-length`: thinks longer arms (or a bigger drawing, or a longer arc) make a bigger angle; compares the distance between the arm tips instead of the turn (Clements & Battista, 1992; Devichi & Munier, 2013). Shared with Grade 3 (ge-lines-angles).
+- `wrong-scale`: reads the scale that does not start at 0 on the lined-up arm, so reports 180° minus the angle (130° for a 50° angle); the most common protractor error (Van de Walle et al., 2019; Wilson & Adams, 1992).
+- `misaligned`: does not line up the protractor: the centre mark is off the vertex, the bottom edge of the protractor is used instead of the 0 line, or the base arm sits on another mark (10°) and the reading is taken without counting from it (Progressions, Geometric Measurement; Van de Walle et al., 2019).
+- `orientation`: thinks an angle's size depends on how it is turned on the page, or that an angle can only be measured when one arm is horizontal (Mitchelmore & White, 2000; Devichi & Munier, 2013). Related to Grade 3 `right-orientation`.
+- `add-not-subtract`: for a missing part, adds the whole and the known part instead of subtracting (90° and 35° → 125°), because both numbers are in the diagram (Carpenter, Hiebert & Moser on missing-part problems; Progressions).
+- `turn-units`: treats a full turn as 100° (or a right angle as 100°), or counts the wedges of a turn wrongly, so fractions of a turn give wrong degrees (a quarter turn = 25°). Observed in classrooms when degrees are first met; reported in Keiser (2004) and in the design notes of Browning et al. (2007).
+
+**4. Practice sequence**
+1. Turns and one-degree turns: how many degrees in a full, half and quarter turn; an angle made of n wedges; fractions of a turn; clock hands.
+2. Benchmark angles: which benchmark is closest, acute, right, obtuse or straight; is this estimate reasonable? (with tilted angles and different arm lengths).
+3. Line up the protractor: which placement is right; what is wrong with this one?
+4. Read the protractor: which scale; the reading; a base arm on another mark (count from it).
+5. Draw an angle: where does the second arm go; which scale's mark to use.
+6. Add the parts: two or three parts to a whole, then stories.
+7. The missing part: subtract from a right angle, a straight angle, a full turn or a given whole; stories.
+8. Find the mistake: wrong scale, arm length, a misplaced protractor, adding a missing part, a tilted angle; mixed review.
+
+Levels in each skill: L1 the model is shown (wedges, a benchmark corner, the protractor already over the angle); L2 the model on request; L3 symbols or a bare picture only; L4 a context or a reason (a story, a mistake to explain); L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the angle first and estimate against a benchmark ("it is a bit more than a right angle"). For measuring: put the centre mark on the vertex, lay the 0 line along one arm, ring the 0 that sits on that arm and trace the scale that starts there, count up to the other arm, write the reading, then compare with the estimate. For drawing: draw the first ray, line up the protractor, find the 0 on the ray, mark a dot at the given number on that scale, join the dot to the vertex. For adding: arc each part, write the parts and the whole as an equation. For a missing part: write the whole, take away the known part, and check by adding back. Include an incorrect example to critique: "Sam says this angle is 130°": the estimate says it is less than a right angle, Sam read the scale that starts at 180 on that arm; the right reading is 50°. Fade: first every step drawn; then the protractor drawn and the student reads it; then the equation alone with the picture as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2019). *Progressions for the Common Core State Standards for Mathematics: Geometric Measurement, K-5*. https://achievethecore.org/page/254/progression-for-geometric-measurement
+- Mitchelmore, M. C. & White, P. (2000). Development of angle concepts by progressive abstraction and generalisation. *Educational Studies in Mathematics*, 41(3), 209-238.
+- Clements, D. H. & Burns, B. A. (2000). Students' development of strategies for turn and angle measure. *Educational Studies in Mathematics*, 41(1), 31-45.
+- Clements, D. H. & Battista, M. T. (1992). Geometry and spatial reasoning. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan.
+- Devichi, C. & Munier, V. (2013). About the concept of angle in elementary school: misconceptions and teaching sequences. *Journal of Mathematical Behavior*, 32(1), 1-19.
+- Smith, C. P., King, B. & Hoyte, J. (2014). Learning angles through movement: critical actions for developing understanding in an embodied activity. *Journal of Mathematical Behavior*, 36, 95-108.
+- Browning, C. A., Garza-Kling, G. & Sundling, E. H. (2007). What's your angle on angles? *Teaching Children Mathematics*, 14(5), 283-287.
+- Lehrer, R., Jenkins, M. & Osana, H. (1998). Longitudinal study of children's reasoning about space and geometry. In R. Lehrer & D. Chazan (Eds.), *Designing Learning Environments for Developing Understanding of Geometry and Space*. Erlbaum.
+- Keiser, J. M. (2004). Struggles with developing the concept of angle: comparing sixth-grade students' discourse to the history of the angle concept. *Mathematical Thinking and Learning*, 6(3), 285-306.
+- Wilson, P. S. & Adams, V. M. (1992). A dynamic way to teach angle and angle measure. *Arithmetic Teacher*, 39(5), 6-13.
+- Carpenter, T. P., Hiebert, J. & Moser, J. M. (1981). Problem structure and first-grade children's initial solution processes for simple addition and subtraction problems. *Journal for Research in Mathematics Education*, 12(1), 27-39.
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson. (Chapter on measurement: angles and the protractor.)
+
+**Confirmation notes.** These sources are cited from general knowledge and were not checked online in this session. "Bishop-style 1/360 turns" is the build brief's name for the unit-wedge model; no specific Bishop source was identified here, so the wedge model rests on the Progressions and the wedge-based classroom studies above. The `turn-units` tag rests on classroom reports rather than a measured error rate.
+
+---
+
+## Grade 4: Adding fractions with like denominators (4.NF.3-4a)
+
+**1. Key ideas**
+- **The unit fraction is the counting unit.** 3/8 means 3 eighths, so 3 eighths + 2 eighths = 5 eighths, just as 3 apples + 2 apples = 5 apples. The denominator names the unit and does not change when we add or subtract; the numerator counts the units (Progressions 3-5 NF, 4.NF.3a). Saying the fraction in words ("three eighths") before writing it helps students hear the unit.
+- **A fraction is a sum of unit fractions, and can be split in more than one way** (4.NF.3b): 3/8 = 1/8 + 1/8 + 1/8 = 1/8 + 2/8. Decomposing is the bridge from counting units to adding them, and the same idea later explains why a mixed number can be written as wholes plus a fraction (2 1/4 = 1 + 1 + 1/4 = 4/4 + 4/4 + 1/4 = 9/4).
+- **A fraction is a multiple of a unit fraction** (4.NF.4a): 5/4 = 5 × 1/4. This is the same counting idea written as multiplication, and it prepares 4.NF.4b-c (3 × 2/5) and Grade 5 multiplication.
+- **Mixed numbers and improper fractions name the same amount.** 11/4 is 11 fourths; 4 fourths make 1 whole, so 11/4 = 2 3/4. An improper fraction is a correct and often more useful name (it is easier to add with); it is not "wrong" or "unfinished".
+- **Subtracting mixed numbers may need a whole regrouped into parts** (4.NF.3c): in 3 1/4 − 1 3/4 there are not enough fourths, so 1 whole is renamed 4/4: 3 1/4 = 2 5/4. This parallels breaking a ten in whole-number subtraction, except that a whole is d parts, not 10.
+- **Stories** (4.NF.3d) are joining, separating and comparing situations with the same whole and the same unit (a 1 m ribbon in eighths, a pizza in sixths, a 1 km walk in tenths).
+
+**2. Representations and order**
+1. **Fraction strips (tape) of unit pieces** (concrete): a strip of 3 pieces of 1/8 is grouped and regrouped (1 + 2, then 1 + 1 + 1). The move is "cut or join, never add or remove", so the amount visibly stays the same while its name changes. Joining two strips end to end shows addition as counting on in eighths (IES 2010, Rec 2; Progressions 3-5 NF).
+2. **The number line** (core): hops of 1/8 from 0, so 3/8 + 2/8 is 3 hops then 2 more. It shows that totals can pass 1 (7/8 + 3/8 = 10/8 lands past 1), which is where improper fractions and mixed numbers meet; and subtraction as what is left or as the distance between two points (Siegler et al. 2011 and the IES fractions guide put the number line at the centre of fraction learning).
+3. **Wholes as full strips, parts as pieces**: a mixed number drawn as whole bars plus pieces. Regrouping is *cutting one whole bar into d pieces*, the visual that blocks the "borrow 10" habit.
+4. **Symbols**: add or subtract the numerators, keep the denominator; convert by counting wholes (11 ÷ 4 = 2 R 3, so 2 3/4) and back (2 × 4 + 3 = 11).
+
+**Interactions that matter:** tapping between unit pieces to cut or join (the equation rewrites the sum live: 3/8 = 1/8 + 2/8); grouping an improper fraction's pieces into wholes (11/4 = 4/4 + 4/4 + 3/4 = 2 3/4); tapping a whole bar to cut it into d parts when there are not enough to take away; pieces of one sum always on one scale with one whole. **Avoid:** circles cut into different numbers of parts, and any model where the two fractions seem to have different wholes; tools that let students make pieces of different sizes. In this module, keep denominators to 2, 3, 4, 5, 6, 8, 10 and 12 (4.NF), all with the same denominator.
+
+**3. Misconception tags**
+- `add-denominators`: 1/4 + 2/4 = 3/8 (adds the units as if they were counts too). The best-documented fraction-addition error; it treats the numerator and denominator as two separate whole numbers (whole-number bias; Ni & Zhou 2005; Siegler et al. 2011). A check: 3/8 is less than 1/2, but 2/4 alone is 1/2.
+- `mixed-separate`: adds or subtracts the whole numbers, numerators and denominators of a mixed number as three separate whole numbers (2 1/4 + 1 2/4 = 3 3/8), the mixed-number form of `add-denominators`.
+- `no-regroup`: in 3 1/4 − 1 3/4, takes the smaller fraction from the larger (3/4 − 1/4) and writes 2 2/4, or says "you can't". The same pattern as the "smaller from larger" error in whole-number subtraction (Fuson 1992). A related error regroups a whole as 10 parts (3 1/4 → 2 11/4), the tens habit; it is tagged `borrow-ten` here as in Grade 5.
+- `improper-wrong`: believes an improper fraction is not a real number or a wrong answer ("5/4 is impossible: you can't have 5 out of 4"), often from the part-of-a-whole reading of fractions only. Shows up as refusing answers above 1 or as an incorrect "fix".
+- `mixed-convert`: converts a mixed number by joining the whole and the numerator without the denominator (2 3/4 = 5/4: added 2 + 3) or by multiplying wrongly (2 3/4 = 6/4: 2 × 3); in the other direction writes 11/4 = 1 1/4 or drops the remainder.
+
+**4. Practice sequence**
+1. Decompose a fraction into unit fractions and into sums in more than one way (3/8 = 1/8 + 2/8).
+2. Add like denominators, totals up to 1 (3 eighths + 2 eighths).
+3. Subtract like denominators (what is left; the distance between two points).
+4. A fraction as a multiple of a unit fraction (5/4 = 5 × 1/4; 7 × 1/10 = ?/10).
+5. Mixed numbers to improper fractions and back (2 3/4 = 11/4; 11/4 = 2 3/4).
+6. Add like denominators with totals above 1, written as a mixed number (5/6 + 4/6 = 9/6 = 1 3/6).
+7. Add mixed numbers (with and without a carry into the wholes).
+8. Subtract mixed numbers, including regrouping a whole.
+9. Word problems (join, separate, compare); then mixed review.
+
+Levels in each skill: L1 strip or number line shown and linked; L2 picture on request; L3 symbols only; L4 a reason, a mistake to explain or a story; L5 interleaved with earlier skills (Grade 3 unit fractions and Grade 4 equivalence).
+
+**5. Whiteboard guidance**
+Draw the unit pieces above the symbols and *say the unit*: "3 eighths and 2 eighths is 5 eighths, so 3/8 + 2/8 = 5/8". For decomposition, draw the same strip twice with different groupings and write both sums beside them. For mixed numbers, draw whole bars and pieces, then count the pieces (2 3/4: 4 + 4 + 3 = 11 fourths) or group pieces into wholes. For regrouping, show the whole bar being cut ("1 = 4/4"), then take away. Pair a correct example with an incorrect one: "Sam says 1/4 + 2/4 = 3/8": on the strip, 3/8 is less than the 2/4 he started with. Fade: the picture first, then the student says the unit, then symbols only.
+
+**6. Citations**
+- Common Core Standards Writing Team (2013). *Progressions for the Common Core State Standards in Mathematics: Number and Operations - Fractions, 3-5*. https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for Kindergarten Through 8th Grade* (Recs 2 and 3). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Siegler, Thompson & Schneider (2011). An integrated theory of whole number and fractions development. *Cognitive Psychology*, 62, 273-296.
+- Ni, Y. & Zhou, Y.-D. (2005). Teaching and learning fraction and rational numbers: the origins and implications of whole number bias. *Educational Psychologist*, 40(1), 27-52.
+- Lamon, S. J. (2012). *Teaching Fractions and Ratios for Understanding* (3rd ed.). Routledge. (Unit fractions as the counting unit; improper fractions.)
+- Fuson, K. C. (1992). Research on whole number addition and subtraction. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan. (Smaller-from-larger errors.)
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson. (Fraction operations: counting units, mixed numbers.)
+
+**Confirmation notes.** These sources are cited from general knowledge and were not checked online in this session. The tags `mixed-separate`, `improper-wrong` and `mixed-convert` rest on classroom reports and textbook teacher guides rather than measured error rates.
+
+---
+
 ## Grade 5: Adding and subtracting fractions with unlike denominators (5.NF.1-2)
 
 **1. Key ideas**
@@ -134,6 +437,315 @@ Each example: (a) estimate on a number line, (b) show both strips, (c) show the 
 - Vig, Murray & Star (2014). Model breaking points conceptualized. *Educational Psychology Review*, 26(1), 73-90. https://doi.org/10.1007/s10648-014-9254-6
 - Booth et al. (2013), on incorrect examples (see Grade 9).
 - Moyer-Packenham & Westenskow (2013). Effects of virtual manipulatives on student achievement. https://blogs.sd38.bc.ca/sd38mathandscience/wp-content/uploads/sites/14/2020/06/VMMetaAnalysisPaper.MoyerPackenhamWestenskow.pdf
+
+---
+
+## Grade 5: Decimal place value (5.NBT.1, 3, 4)
+
+Scope: decimals to thousandths; reading and writing them in standard, word and expanded form; each place worth ten times the place to its right and one tenth of the place to its left (5.NBT.1); comparing two decimals with >, = and < (5.NBT.3); rounding to any place (5.NBT.4). Decimal arithmetic (5.NBT.7) and powers of ten (5.NBT.2) come later. Grade 4 has already met tenths and hundredths as fractions (4.NF.5-7: 3/10 = 30/100 = 0.30).
+
+**1. Key ideas**
+- A decimal is a number, not two whole numbers either side of a dot. The digits after the point count tenths, hundredths and thousandths of **one whole**, so their worth depends on their place, not on how many digits there are.
+- The same ten-for-one rule runs through every place: 10 thousandths make 1 hundredth, 10 hundredths make 1 tenth, 10 tenths make 1 whole. So each place is worth ten times the place to its right (0.3 is ten times 0.03) and a tenth of the place to its left.
+- The **ones** place is the centre of the place-value system, not the point. Tens and tenths, hundreds and hundredths mirror each other around the ones; there is no "oneths" place. The point only marks where the ones are.
+- The same amount has many names: 0.4 = 4 tenths = 40 hundredths = 0.40 = 0.400. Zeros after the last digit add no value; a zero between digits (3.05) holds a place.
+- Comparing decimals is comparing amounts of the same whole: start from the biggest place and compare place by place, or rename both in the same unit (0.5 = 50 hundredths, and 50 > 45).
+- Rounding is a question about **position**: which of two benchmarks (two tenths, two wholes) is the number nearer to on the line? Halfway is the deciding mark, and a number exactly halfway rounds up by convention.
+
+**2. Representations and order**
+1. **The decimal grid** (concrete-representational, the core): one whole is a 10 × 10 square. A column is a tenth, a cell a hundredth, and a cell split into ten strips a thousandth. Shading 4 columns and 5 cells shows 0.45, and next to it 0.5 is visibly 5 whole columns, so the longer-is-larger idea meets a picture that contradicts it. The same whole is used every time, which is what makes the grid a good comparison tool (Cramer et al., 2009; Wearne & Hiebert, 1988). Its breaking point is the thousandths: a cell is too small to split by eye, so the model must **zoom** into one hundredth and say so.
+2. **Base-ten blocks, re-scaled** (concrete): the flat is called 1, the rod 0.1 and the small cube 0.01. This links to Grade 2–4 trading (10 hundredths make a tenth) and makes regrouping physical. It breaks down when the unit moves: students who learned "the cube is one" must re-name every block, and thousandths need a big cube as the whole. Use it to connect to whole-number trading and say openly that the whole has changed (Progressions K-5 NBT; Vig, Murray & Star, 2014). The grid is a drawn flat, so the two models tell one story.
+3. **The place-value chart** (representational to symbolic): ones, tenths, hundredths, thousandths columns with ×10 arrows pointing left and ÷10 arrows pointing right, extended from the whole-number chart the students know. Put the ones column in the middle and mark it, so the symmetry is around the ones, not the point (the "oneths" error). Used to write and read standard, word and expanded form: 3.405 = 3 × 1 + 4 × 1/10 + 0 × 1/100 + 5 × 1/1000 (5.NBT.3a).
+4. **The decimal number line that zooms** (the core for comparing and rounding): 0 to 1 cut into tenths; zoom into the interval from 0.4 to 0.5 to see hundredths; zoom again to see thousandths. Each zoom is the same ten-for-one cut, so the line shows place value as well as size. Number-line work improves decimal magnitude knowledge, and with it comparison and estimation (Rittle-Johnson, Siegler & Alibali, 2001; IES/WWC, 2010, Rec. 2 recommends number lines for decimals as well as fractions). Rounding becomes: zoom to the interval between the two benchmarks, mark halfway, see which end the point is nearer.
+5. **Symbols:** standard, word and expanded form; comparison with >, =, <; rounding notation. The models fade in that order.
+
+**Interactions that matter:** shading a column writes "0.1" and shading cells adds hundredths, with the decimal, the place names and the expanded form changing at once; filling the tenth column one cell at a time until it **becomes** a tenth (0.09 + 0.01 = 0.10, not 0.010); a magnifier on one hundredth for thousandths, with the cell in the grid outlined so students see where the strips live; a number line under the grid that zooms to the interval of the finest place in use, so the shaded amount and its position are one thing; for rounding, a tap or arrow-key step to choose the interval to zoom into, then a choice of the nearer benchmark, with the halfway mark drawn and the distances on request. Constrain actions: the grid fills in reading order (column by column), so a picture always matches one decimal. **Avoid:** comparing two grids of different sizes; money as the first model (it stops at hundredths and invites "dollars and cents" thinking, so 2.5 becomes "2 riyals 5 halalas"); rules for comparing ("add zeros until they are the same length") before the meaning is secure, and the rounding rule ("5 or more, round up") taught as a digit rule with no line behind it.
+
+**3. Misconception tags**
+- `longer-larger`: treats the digits after the point as a whole number when comparing, so more digits means bigger: 0.45 > 0.5 "because 45 > 5", 0.123 > 0.4 (the "whole number rule"; Resnick et al., 1989; Steinle & Stacey, 1998, 2004). The most common decimal error in Grades 4-6.
+- `shorter-larger`: thinks fewer digits means bigger, often after learning that tenths are bigger than hundredths or that 1/3 > 1/30: 0.3 > 0.35, 0.8 > 0.83 (the "fraction rule"; Resnick et al., 1989; Steinle & Stacey, 2004). It can appear *after* teaching that fixes longer-is-larger, so practice must test both directions.
+- `decimal-as-whole`: treats the part after the point as its own whole number in counting, regrouping and naming: 0.9 + 0.1 = 0.10, the next hundredth after 0.09 is 0.010, 2.96 rounded to the nearest tenth is 2.10, 3.25 is read "three point twenty-five" with 25 thought of as twenty-five ones (Ashlock, 2010; Irwin, 2001).
+- `place-shift`: puts a digit in the wrong place, usually by dropping a zero that holds a place: "six hundredths" written 0.6, 4 + 0.03 written 4.3, 2.07 read as "two and seven tenths" (Ashlock, 2010; Hiebert & Wearne, 1986).
+- `trailing-zero`: believes zeros after the last digit change the value: 0.50 > 0.5, or 0.5 and 0.500 name different amounts (Steinle & Stacey, 2004; the related "zero makes small" idea: 0.05 > 0.5 is rare, so it is folded into `place-shift`).
+- `oneths`: sees the point, not the ones place, as the centre of symmetry, so the first place after the point is "oneths" and 0.1 is "one oneth" or 1/1; usually shows up when naming places or matching 0.3 with 3/10 (Steinle, 2004; Stacey et al., 2001).
+- `round-truncate`: cuts digits off instead of rounding: 4.67 to the nearest tenth becomes 4.6, because the student is following "drop the rest" rather than looking at which tenth is nearer.
+- `round-place`: rounds to the wrong place (to the nearest whole when asked for tenths, or decides by the wrong digit: 3.48 to the nearest tenth by looking at the 3), or rounds twice in a chain (3.448 → 3.45 → 3.5).
+
+**4. Practice sequence**
+1. Read the grid: name the decimal shown in tenths, hundredths, thousandths (zoomed); build a decimal on the grid.
+2. Standard, word and expanded form, both ways, including zeros that hold a place (3.05, 0.007).
+3. Ten times and one tenth: how many hundredths in 0.4? 0.3 is ten times which number? 10 hundredths make 1 tenth.
+4. Place and read decimals on a zooming number line (which tenths is 0.47 between?).
+5. Compare two decimals, including equal ones with trailing zeros and pairs that test both longer-larger and shorter-larger.
+6. Order three decimals.
+7. Round to the nearest whole, tenth or hundredth on the line, then without it.
+8. Contexts: race times, rainfall, prices and lengths; mixed review with Grade 4 tenths and hundredths as fractions.
+
+Levels in each skill: L1 grid or line shown and linked; L2 model on request; L3 symbols only; L4 justify (choose a reason, find the mistake) or a context; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the grid or the line first and write the symbols beside it, so "4 columns = 4 tenths = 0.4" is read off the picture. For comparisons, shade both numbers on two grids of the same size, then write both in the same unit (0.50 and 0.45 as 50 and 45 hundredths) and place both on one line. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012, found that comparing correct and incorrect decimal examples improved magnitude knowledge and reduced misconceptions): "Lina says 0.45 > 0.5 because 45 > 5": show the two grids, five full columns against four and a half. For rounding, zoom the line to the two benchmarks, mark halfway, put the point, and only then write the rounded number; an incorrect example of `round-truncate` (4.67 → 4.6) shows the point sitting past halfway. Fade: first the picture and symbols are drawn together; then the picture is drawn and the student writes the symbols; then symbols alone with the line as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5* (Grade 5 decimals). https://archive.math.arizona.edu/ime/progressions/
+- Resnick, L. B., Nesher, P., Leonard, F., Magone, M., Omanson, S. & Peled, I. (1989). Conceptual bases of arithmetic errors: the case of decimal fractions. *Journal for Research in Mathematics Education*, 20(1), 8-27.
+- Steinle, V. & Stacey, K. (1998). The incidence of misconceptions of decimal notation amongst students in Grades 5 to 10. *Proceedings of MERGA 21*; and Steinle, V. (2004). *Changes with age in students' misconceptions of decimal numbers* (PhD thesis, University of Melbourne).
+- Stacey, K., Helme, S., Steinle, V., Baturo, A., Irwin, K. & Bana, J. (2001). Preservice teachers' knowledge of difficulties in decimal numeration. *Journal of Mathematics Teacher Education*, 4(3), 205-225.
+- Durkin, K. & Rittle-Johnson, B. (2012). The effectiveness of using incorrect examples to support learning about decimal magnitude. *Learning and Instruction*, 22(3), 206-214.
+- Rittle-Johnson, B., Siegler, R. S. & Alibali, M. W. (2001). Developing conceptual understanding and procedural skill in mathematics: an iterative process. *Journal of Educational Psychology*, 93(2), 346-362.
+- Cramer, K., Monson, D., Wyberg, T., Leavitt, S. & Whitney, S. B. (2009). Models for initial decimal ideas. *Teaching Children Mathematics*, 16(2), 106-117.
+- Wearne, D. & Hiebert, J. (1988). A cognitive approach to meaningful mathematics instruction: testing a local theory using decimal numbers. *Journal for Research in Mathematics Education*, 19(5), 371-384; and Hiebert, J. & Wearne, D. (1986). Procedures over concepts: the acquisition of decimal number knowledge. In J. Hiebert (Ed.), *Conceptual and Procedural Knowledge*. Erlbaum.
+- Irwin, K. C. (2001). Using everyday knowledge of decimals to enhance understanding. *Journal for Research in Mathematics Education*, 32(4), 399-420.
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+- IES/WWC (2010). *Developing Effective Fractions Instruction for K-8* (Rec. 2: number lines, including decimals). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 fractions).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation above is from general knowledge of the decimal literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `round-truncate` and `round-place` rest on curriculum guidance (Progressions, 5.NBT.4) and common classroom error lists rather than on a dedicated study of decimal rounding errors, which was not found.
+
+---
+
+## Grade 5: Adding and subtracting decimals (5.NBT.7)
+
+Scope: adding and subtracting decimals to hundredths, using concrete models or drawings and strategies based on place value and the relationship between addition and subtraction, and relating the strategy to a written method (CCSS 5.NBT.7); whole numbers with decimals (3 − 1.25, 4 + 0.6); estimating to check; money (riyals and halalas) and measurement (metres, litres, kilograms) contexts. It builds on the Grade 4 column methods for whole numbers (4.NBT.4) and on the Grade 5 decimal place value module (5.NBT.1, 3). Multiplying and dividing decimals (also 5.NBT.7) are left for later.
+
+**1. Key ideas**
+- Adding and subtracting decimals is the same as adding and subtracting whole numbers: **like units are added to like units**. Tenths go with tenths and hundredths with hundredths, just as tens go with tens (Progressions K-5 NBT). The written method is a record of that, so the places, and therefore the points, must line up; the digits on the right need not.
+- The ten-for-one trade works across the point exactly as it does elsewhere: 10 hundredths make 1 tenth, and 10 tenths make 1 whole. 0.7 + 0.5 is 12 tenths, which is 1 whole and 2 tenths (1.2), not 0.12. Subtraction trades the other way: 1 tenth is 10 hundredths, 1 whole is 10 tenths.
+- A whole number has a decimal point too, after its ones: 3 = 3.0 = 3.00. Writing the zeros gives every place a digit to work with, so 3 − 1.25 becomes 3.00 − 1.25, and the trade (1 whole → 10 tenths → 9 tenths and 10 hundredths) has somewhere to happen.
+- Zeros written after the last digit do not change the value (from 5.NBT.3), which is why 2.5 can be written 2.50 to line up with 1.25.
+- An estimate with whole numbers or friendly decimals predicts the size of the answer and catches place errors: 2.5 + 1.25 is about 3 + 1 = 4, so 1.50 and 37.5 cannot be right (Reys et al., 2012).
+- Addition and subtraction are inverses: 3.75 − 1.25 = 2.5 because 2.5 + 1.25 = 3.75, which gives a check and a way to think about "how much more".
+
+**2. Representations and order**
+1. **Money** (familiar, concrete): riyals and halalas, with 1 riyal = 100 halalas, so a 10-halala coin is a tenth of a riyal and a halala a hundredth. Students already add prices informally. Use it to motivate, not as the first model of a decimal: money only goes to hundredths, 2.5 riyals invites "2 riyals 5 halalas", and halalas are rarely counted one by one (Irwin, 2001; the Grade 5 decimals section).
+2. **The decimal grid, with pieces to combine and take away** (the core): one whole is the 10 × 10 grid, a tenth is a column of 10 cells and a hundredth is one cell (the same grid as g5-decimals). The two amounts are shown as pieces on a place-value mat (wholes, tenths, hundredths). Adding puts the pieces together; when there are 10 or more hundredths, the student trades 10 of them for a column, and 10 columns for a whole. Subtracting takes pieces away; when there are not enough hundredths, the student trades a column for 10 cells. Every move writes the column method beside the mat, with the carried or traded digits (Wearne & Hiebert, 1988; Fuson et al., 1997, on linking blocks to the written record).
+3. **The open number line** (representational): jumps of a whole, then tenths, then hundredths (2.5 + 1.25: 2.5 → 3.5 → 3.7 → 3.75), or a "counting up" difference for subtraction (1.25 → 2 → 3: 0.75 + 1 = 1.75). It supports estimation and mental strategies, not only the column method.
+4. **The column method with places lined up** (symbols): a place-value header (ones . tenths hundredths), the points in one column, empty places filled with zeros, little trade digits. The model fades, then the header, then the zeros are written by the student.
+
+**Interactions that matter:** pieces that sit in their own place on the mat, so "lining up" is a property of the model, not a rule; a trade button that is only allowed when ten pieces are there (adding) or when a place has too few to take away (subtracting), with the trade written in the record as it happens; the record built live with the points lined up and missing places shown as zeros; taking away the whole amount of one place at a time, so the student sees which place needs a trade. **Avoid:** "line up the right-hand digits" or "line up the last digits" (true only for whole numbers); "add a zero to make them the same length" taught as a trick without the meaning of 2.5 = 2.50; money as the only model; calculators before estimation.
+
+**3. Misconception tags**
+- `right-align`: lines up the last digits as for whole numbers, so the places do not match: 2.5 + 1.25 written with the 5 under the 5 gives 1.50; 4.3 + 2.15 = 2.58 (Hiebert & Wearne, 1985, 1986; Ashlock, 2010). The most frequent decimal addition error in the early studies.
+- `ignore-point`: works with the digits as whole numbers and leaves the point out of the answer, or adds the parts either side of the point separately: 2.5 + 1.25 = 375, 1.6 + 2.7 = 3.13 (ones 3, "parts" 13) (Hiebert & Wearne, 1986; Resnick et al., 1989).
+- `no-trade`: does not trade across the point: 0.7 + 0.5 = 0.12, 0.48 + 0.35 = 0.713 (13 hundredths written in one place); in subtraction takes the smaller digit from the larger in each place: 0.52 − 0.38 = 0.26 (Ashlock, 2010; the same "smaller from larger" bug as with whole numbers, Brown & Burton, 1978).
+- `place-error`: the digits are right but the point is in the wrong place, so the answer is ten or a hundred times too big or small (too long or too short): 2.5 + 1.25 = 37.5 or 0.375; 6.4 − 2.15 = 42.5. An estimate catches it (Reys et al., 2012).
+- `whole-as-tenths`: lines a whole number up with the tenths, treating 3 as 0.3: 3 + 1.25 = 1.55; 5.75 − 3 = 5.45 (Hiebert & Wearne, 1985; Ashlock, 2010).
+- `no-placeholder`: in 3 − 1.25 (or 5.3 − 2.17) leaves the empty places blank instead of writing zeros, and brings the bottom digits down: 3 − 1.25 = 2.25, 6 − 2.4 = 4.4, 5.3 − 2.17 = 3.27 (Ashlock, 2010; Steinle & Stacey, 2004, on zeros).
+- `no-estimate`: accepts an answer far from an estimate, or cannot say about how big the answer should be (Reys et al., 2012).
+
+**4. Practice sequence**
+1. Add on the grid: two amounts as pieces, combine, trade 10 hundredths for a tenth; read the total.
+2. Trades across the point: 13 hundredths = 1 tenth 3 hundredths; 0.7 + 0.5 = 1.2; 1 whole = 10 tenths = 100 hundredths.
+3. Line up the places: which layout is lined up; write 2.5 as 2.50 and 3 as 3.00 to line up with 1.25.
+4. Add with the column method: no trade, then a trade into the tenths and into the ones, then different numbers of places.
+5. Subtract with the column method: no trade, then trading a tenth or a whole, then different numbers of places.
+6. Whole numbers and decimals: 3 − 1.25, 4 + 0.65, 5.75 − 3, with the zeros written.
+7. Estimate to check: about how much, and which answer is reasonable.
+8. Find the mistake: right-aligned digits, a lost point, a missing trade, a missing zero.
+9. Stories with money and measures (riyals and halalas, metres, litres, kilograms), add or subtract; mixed review with the Grade 5 place value skills.
+
+Levels in each skill: L1 the mat or grid shown; L2 the model on request; L3 symbols only; L4 a story, a reason or a mistake to find; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the two amounts as pieces on a place-value mat (wholes, columns, cells) and, beside them, the column record with a header (O . t h) and the points lined up. Combine (or take away) one place at a time from the right, writing each digit as it is found; when 10 cells are made, circle them, turn them into a column and write the small 1 over the tenths, so the trade on the mat and the digit in the record appear together. For a whole number, write the point and the zeros first ("3 is 3.00"). Start or finish with an estimate. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012; Booth et al., 2013): "Lina lined up the last digits: 2.5 + 1.25 = 1.50", with the mat showing that her 5 tenths sat in the hundredths. Fade: first everything drawn; then the mat drawn and the student writes the record; then the record alone with the estimate as the check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5* (Grade 5, decimal addition and subtraction). https://archive.math.arizona.edu/ime/progressions/
+- Hiebert, J. & Wearne, D. (1985). A model of students' decimal computation procedures. *Cognition and Instruction*, 2(3-4), 175-205.
+- Hiebert, J. & Wearne, D. (1986). Procedures over concepts: the acquisition of decimal number knowledge. In J. Hiebert (Ed.), *Conceptual and Procedural Knowledge: The Case of Mathematics*. Erlbaum.
+- Wearne, D. & Hiebert, J. (1988). A cognitive approach to meaningful mathematics instruction: testing a local theory using decimal numbers. *Journal for Research in Mathematics Education*, 19(5), 371-384.
+- Fuson, K. C., Wearne, D., Hiebert, J. C., Murray, H. G., Human, P. G., Olivier, A. I., Carpenter, T. P. & Fennema, E. (1997). Children's conceptual structures for multidigit numbers and methods of multidigit addition and subtraction. *Journal for Research in Mathematics Education*, 28(2), 130-162.
+- Brown, J. S. & Burton, R. R. (1978). Diagnostic models for procedural bugs in basic mathematical skills. *Cognitive Science*, 2(2), 155-192.
+- Resnick, L. B. et al. (1989), Steinle & Stacey (2004), Irwin (2001), Durkin & Rittle-Johnson (2012): see the Grade 5 decimal place value section.
+- Booth, J. L., Lange, K. E., Koedinger, K. R. & Newton, K. J. (2013). Using example problems to improve student learning in algebra: differentiating between correct and incorrect examples. *Learning and Instruction*, 25, 24-34.
+- Reys, R., Lindquist, M., Lambdin, D. & Smith, N. (2012). *Helping Children Learn Mathematics* (10th ed.). Wiley (estimation with decimals).
+- Ashlock, R. B. (2010). *Error Patterns in Computation* (10th ed.). Pearson.
+
+**Confirmation notes.** Written without web access, like the section before it: the citations are from general knowledge and should be checked before they are quoted. `ignore-point`, `place-error` and `no-placeholder` are separated here for feedback; the studies above often report them together as "syntax" errors with the point (Hiebert & Wearne, 1985). The g5-dec-add lesson uses the decimal grid's 'add' and 'sub' modes (g23/decgrid.js), and money pictures for stories; the open number line (representation 3) is left to the teacher for now.
+
+---
+
+## Grade 5: Volume (5.MD.3-5)
+
+Scope: volume as an attribute of solid figures, measured by packing with unit cubes with no gaps or overlaps (5.MD.3); counting unit cubes in cubic centimetres, cubic metres and improvised cubic units (5.MD.4); relating volume to multiplication and addition for right rectangular prisms: packing shows that V = l × w × h and V = B × h, where B is the area of the base, so the volume is the base layer times the number of layers (5.MD.5a-b); and volume as additive: the volume of two non-overlapping boxes joined together is the sum of their volumes (5.MD.5c). Builds on Grade 3 area as tiling with unit squares (3.MD.5-7, ge-area-tiles, ge-area-multiply) and on Grade 4 multi-digit multiplication. Surface area and nets are Grade 6.
+
+**1. Key ideas**
+- Volume is how much space a solid takes up. It is measured by filling the solid with copies of a unit, a cube of side 1, packed with **no gaps and no overlaps**, just as area is measured by tiling with unit squares. A unit cube has a volume of 1 cubic unit; a cube 1 cm on each side is 1 cubic centimetre (1 cm³).
+- The unit tells the kind of measure: length in units (cm), area in square units (cm²), volume in cubic units (cm³). The ³ means three lengths are multiplied, not "cm times 3".
+- A box packed with cubes is made of **layers**. The bottom layer is an array of l rows of w cubes, so it holds l × w cubes, the same number as the area of the base. There are h equal layers, so the box holds (l × w) × h cubes. Seeing the layers is the step between counting one by one and the formula (Battista & Clements, 1996; Progressions K-5 Geometric Measurement).
+- **V = l × w × h** and **V = B × h** say the same thing: B (the base area) is the number of cubes in one layer and h is the number of layers. Any face can be the base, because multiplication is associative and commutative: (4 × 3) × 5 = 4 × (3 × 5).
+- Volume is additive: a solid made of two boxes that touch but do not overlap has the volume of one plus the volume of the other. Each cube must be counted exactly once, so the solid is split into two boxes along one cut, and the lengths of each part are found first.
+- Volume is not the number of faces you can see, not the sum of the edges and not the area of one face.
+
+**2. Representations and order**
+1. **Building with cubes** (concrete): pack a small box (an open box or an outline) with cubes, first one at a time, then in rows. Students who build before they count are far more accurate with drawings later (Battista & Clements, 1996). Packing an empty box, rather than counting a finished stack, makes "no gaps, no overlaps" visible and shows that the inside cubes are there. A virtual builder with a box outline that fills row by row and layer by layer keeps every count honest (a constrained action: a cube can only go into the next empty place).
+2. **Counting layers** (pictorial): the same box seen as a stack of equal layers; "explode" the layers apart so each one is a flat array, count one layer (rows × columns, the area of the base), then count the layers. Moving from one-by-one counting to layer counting is the key structuring step (Battista & Clements, 1996; Battista, 1999; Ben-Haim, Lappan & Houang, 1985).
+3. **The labelled box drawing** (representational): a box drawn in oblique or isometric view with its edge lengths written on it and the cube grid faded out. The layers can be shown on request.
+4. **Symbols:** V = l × w × h, V = B × h, then two boxes joined: V = V₁ + V₂. The model fades in that order: cubes drawn and countable, layers shown, labels only, words only.
+
+**Reading 2D drawings of 3D boxes.** A drawing of a box shows only three faces, so many students count only what they see. Ben-Haim, Lappan & Houang (1985) found that a large share of Grade 5-8 students counted the visible faces, or the visible cubes, of an isometric drawing, and some counted the visible faces twice. Battista & Clements (1996) traced this to students not yet seeing the box as an array of layers: they treat the picture as a set of faces, not as a solid. Three things help: (a) building the same box with real or virtual cubes before working from its picture; (b) a "see the hidden cubes" view that makes the cubes see-through, so the cubes behind and inside appear; (c) exploding the box into layers, which turns one hard 3D picture into h easy flat arrays. Once the layer structure is secure, the labelled drawing can stand alone. Drawings should keep the front face true (oblique), with the depth going up and back at a constant angle, so rows on the top face line up with rows on the front.
+
+**Interactions that matter:** steppers that set the length, width and height of an empty box drawn as a dashed outline; "+ row" and "+ layer" buttons that drop cubes in (a short animation) so the box always fills from the bottom, row by row, with no gaps; a live strip that writes the layer count and the base ("1 layer = 4 × 3 = 12 cubes; 2 of 3 layers full") and, when full, the equation (V = 4 × 3 × 3 = 36 cubic units); a "show hidden cubes" toggle; an "explode layers" toggle with each layer labelled; a volume that can be hidden so the student computes it; a picture of two boxes joined, each in its own colour, with the part a double count would add shown as a red dashed box. **Avoid:** pictures of boxes with no hidden-cube view early on; counting single cubes in boxes too big to count (it hides the structure); the formula as a rule before layers; writing a volume with square units; L-shapes whose lengths can only be read one way.
+
+**3. Misconception tags**
+- `visible-only`: counts only the cubes or the faces that can be seen in a drawing: a 4 × 3 × 2 box read as 26 (the squares on three faces: 12 + 8 + 6) or 18 (the visible cubes), or counts faces all round (Ben-Haim, Lappan & Houang, 1985; Battista & Clements, 1996).
+- `add-dims`: adds the dimensions instead of multiplying them: 4 + 3 + 2 = 9 (a carry-over from perimeter; Battista, 2003).
+- `area-volume`: gives an area as the volume: the area of the base or of one face (4 × 3 = 12 for a 4 × 3 × 2 box), forgetting the layers; or calls the space inside a box its area (Curry & Outhred, 2005; Kamii & Kysh, 2006).
+- `unit-type`: uses square units (cm²) or plain units (cm) for a volume, or cubic units for an area (Progressions; Curry & Outhred, 2005).
+- `double-count`: in two boxes joined, counts the shared part twice, for example by using the whole length for both parts of an L-shape, or by measuring the tall part to the floor after counting the floor layer under it.
+- `b-h-mismatch`: in V = B × h, multiplies the base area by a length of the base instead of the height (B = 4 × 3 = 12, then 12 × 4), or uses a side face as B and then multiplies by its own edge.
+- `gaps`: accepts a count of cubes with gaps or overlaps, or of mixed-size blocks, as the volume (thinks volume is just "how many blocks"), or thinks a box with gaps holds the same volume as one packed tight (Curry & Outhred, 2005).
+
+**4. Practice sequence**
+1. Count the cubes in a box with hidden cubes shown, then with layers exploded, then from a plain cube picture.
+2. Cubic units: choose the unit (cm, cm², cm³, m³); area or volume?; is this packing a fair measure (gaps, overlaps, mixed sizes)?
+3. Layers: cubes in one layer (the base area) and the number of layers; then the volume; then how many layers for a given volume.
+4. V = l × w × h from a labelled drawing, then from words.
+5. V = B × h with the base area given; find a missing base area or height.
+6. Two boxes joined: find each box's lengths, add the volumes, and avoid counting any part twice.
+7. Find the mistake: faces counted, dimensions added, an area given, a part counted twice; who is right?
+8. Real-world stories (boxes, tanks, rooms, shipping containers) including a missing length; mixed review.
+
+Levels in each skill: L1 cubes drawn with the hidden cubes or the layers shown; L2 a plain picture with the layers on request; L3 a labelled drawing or symbols only; L4 a context or a reason (find the mistake, missing length); L5 interleaved with earlier skills, including Grade 4 multiplication.
+
+**5. Whiteboard guidance**
+Draw the box as cubes: first the bottom layer as a grid (rows × columns, with the base area written beside it), then stack the layers one at a time, counting "12, 24, 36"; then write B × h and l × w × h next to the picture, so the formula is visibly the layer count. Finish with the units (cm³) and a short reason ("3 layers of 12"). For two boxes joined, draw the cut, colour each box, write each box's lengths (working out the missing one from the whole), find each volume and add. Include an incorrect example to critique: "Sam counted the squares he could see: 12 + 8 + 6 = 26": draw the three faces, then show the hidden cubes and the 2 layers of 12 = 24. For two boxes, "Lina used the whole length twice": shade the part counted twice in red. Fade: first the cubes and the layers drawn; then the labelled box with the layers on request; then symbols, with the box as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2012). *Progressions for the Common Core State Standards in Mathematics: Geometric Measurement, K-5*. https://archive.math.arizona.edu/ime/progressions/
+- Battista, M. T. & Clements, D. H. (1996). Students' understanding of three-dimensional rectangular arrays of cubes. *Journal for Research in Mathematics Education*, 27(3), 258-292.
+- Battista, M. T. (1999). Fifth graders' enumeration of cubes in 3D arrays: conceptual progress in an inquiry-based classroom. *Journal for Research in Mathematics Education*, 30(4), 417-448.
+- Battista, M. T. (2003). Understanding students' thinking about area and volume measurement. In D. H. Clements & G. Bright (Eds.), *Learning and Teaching Measurement* (NCTM Yearbook). NCTM.
+- Ben-Haim, D., Lappan, G. & Houang, R. T. (1985). Visualizing rectangular solids made of small cubes: analyzing and effecting students' performance. *Educational Studies in Mathematics*, 16(4), 389-409.
+- Curry, M. & Outhred, L. (2005). Conceptual understanding of spatial measurement. *Proceedings of MERGA 28*.
+- Kamii, C. & Kysh, J. (2006). The difficulty of "length × width": is a square the unit of measurement? *Journal of Mathematical Behavior*, 25(2), 105-115.
+- Sarama, J. & Clements, D. H. (2009). *Early Childhood Mathematics Education Research: Learning Trajectories for Young Children*. Routledge (the volume trajectory).
+- Moyer-Packenham & Westenskow (2013), on virtual manipulatives (see General principles).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the volume literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `double-count` and `b-h-mismatch` rest on curriculum guidance (Progressions, 5.MD.5c) and common classroom error lists rather than on a dedicated study.
+
+---
+
+## Grade 5: Multiplying fractions (5.NF.4-6)
+
+Scope: a whole number times a fraction (3 × 2/5), a fraction of a whole number (2/3 of 12, 2/5 of 3), a fraction times a fraction (2/3 × 3/4) with an area model, multiplication as scaling (5.NF.5) and word problems (5.NF.6). Mixed-number factors (2 1/2 × 3) are touched only in stories, and division with unit fractions (5.NF.7) comes next. Students already know equal groups and arrays (Grade 3), the area model for whole numbers (Grade 3 and 4.NBT.5), equivalent fractions (4.NF.1) and whole × unit fraction (4.NF.4: 3 × 1/4 = 3/4).
+
+**1. Key ideas**
+- n × a/b means n groups of a/b. The unit stays the same (fifths stay fifths), only the count of units changes: 3 × 2/5 = 6 fifths = 6/5. This is the Grade 4 idea extended (4.NF.4).
+- a/b × q means a parts of a partition of q into b equal parts: 2/3 of 12 is 12 cut into 3 equal parts, 2 of them taken (8). "Of" means times. Because multiplication is commutative, 3 × 2/5 = 2/5 of 3: three groups of 2/5 and 2/5 of three wholes are the same amount (Progressions NF 3-5, 5.NF.4a).
+- a/b × c/d = ac/bd. In an area model, folding a unit square into b columns and then into d rows cuts every column into d pieces, so the square has b × d equal small parts: that is why the denominators multiply. The overlap of a columns and c rows is a × c of those parts: that is why the numerators multiply. Nothing is renamed, and nothing crosses.
+- Scaling (5.NF.5): multiplying by a fraction less than 1 gives a product smaller than the other factor, by 1 gives the same, and by more than 1 gives a bigger product. Students should be able to say "3/4 × 12 is less than 12" before computing, by comparing the factor with 1.
+
+**2. Representations and order**
+1. **Equal groups on a number line** (whole × fraction): 3 copies of a 2/5 piece laid end to end, ticks in fifths underneath; the equation reads 2/5 + 2/5 + 2/5 = 3 × 2/5 = 6/5. This links straight back to repeated addition and to Grade 4.
+2. **Bar (tape) model** (fraction of a whole number): a bar labelled with the whole number is cut into b equal parts; each part is labelled with its size (12 ÷ 3 = 4, or 3/5 when the whole does not share evenly) and a parts are shaded. The bar model is the Singapore "model method" representation (Ng & Lee, 2009) and handles the case where the whole is not a multiple of b, which counters (sets of objects) cannot.
+3. **Area model by paper folding** (fraction × fraction): fold a unit square up and down into b equal columns and shade a; fold across into d rows and shade c; the double-shaded overlap is the product. Concrete paper folding first, then the virtual square, then a quick sketch. Izsák (2008) and the Progressions both use this model; it shows the product of the denominators as the number of small parts.
+4. **Scaling picture**: two bars, the whole number and the product, on one scale, with the factor compared with 1 on its own number line.
+5. **Symbols**: a/b × c/d = ac/bd, and n × a/b = na/b.
+
+**Interactions that matter:** steppers that fold the square into equal columns or rows only (no unequal parts) and shade from one edge, with the equation a/b × c/d = ac/bd rewritten live as each fold and shade changes; tapping a column or row to shade up to it; adding one more group of the fraction at a time and watching the sum grow; cutting a bar of n wholes into equal parts, where each part's size is shown; a factor stepper that slides a/b past 1 while the product bar grows or shrinks against the whole. **Avoid:** using the same area model for adding fractions (Vig, Murray & Star, 2014 give this as a breaking point: in addition the two fractions sit side by side in one whole; in multiplication one fraction is taken of the other); circles for multiplication (folding a circle both ways does not give equal parts); a model where the two folds are drawn on different-sized squares.
+
+**3. Misconception tags**
+- `mult-makes-bigger`: "multiplication always makes bigger", so 3/4 × 12 is more than 12, or 2/3 of 12 = 18. This belief comes from whole-number multiplication and is very persistent; Fischbein et al. (1985) called it an implicit "repeated addition" model, and it is still common in middle school and among adults (Graeber & Tirosh, 1990; Siegler & Lortie-Forgues, 2015).
+- `whole-times-both`: multiplies the whole number by both the numerator and the denominator, 3 × 2/5 = 6/15 (which is just 2/5 renamed). The student treats 3 as 3/3 or applies the equivalent-fraction rule.
+- `whole-times-denominator`: multiplies the denominator only, 3 × 2/5 = 2/15 (the pieces get smaller instead of more numerous).
+- `cross-multiply`: 2/3 × 4/5 = (2 × 5)/(3 × 4) = 10/12, a procedure borrowed from comparing fractions or from proportions (Lortie-Forgues, Tian & Siegler, 2015 describe interference between the fraction procedures).
+- `common-denominator-first`: renames to a common denominator before multiplying and keeps it, 2/3 × 3/4 = 8/12 × 9/12 = 72/12, carrying the addition procedure over (Siegler & Lortie-Forgues, 2015).
+- `of-as-add`: reads "of" as "and" or "plus": 2/3 of 6 = 6 2/3, or 2/3 of 3/4 = 2/3 + 3/4.
+
+**4. Practice sequence**
+1. A whole number times a fraction as groups (3 × 2/5 = ?/5), with products above 1 written as mixed numbers.
+2. A fraction of a whole number with a bar model (2/3 of 12), then wholes that do not share evenly (2/5 of 3 = 6/5).
+3. Read an area model: how many small parts in all (the product of the denominators), how many in the overlap.
+4. A fraction times a fraction with symbols (multiply the numerators, multiply the denominators).
+5. Scaling: is the product less than, equal to or more than the factor? Compare without computing.
+6. Find the mistake: incorrect worked examples with each misconception.
+7. Word problems (5.NF.6), including choosing between multiplying and adding.
+8. Mixed review interleaved with Grade 5 addition of fractions, so students must choose the operation.
+
+Levels in each skill: L1 model shown and linked; L2 model on request (after a miss); L3 symbols only; L4 justify (choose a reason) or a context; L5 interleaved.
+
+**5. Whiteboard guidance**
+Draw the model and write the symbols beside it, step by step: for area, the square, the first fold and shade (write a/b), the second fold and shade (write c/d), then "b × d small parts" and "a × c in the overlap", then the equation. For groups, lay the pieces end to end and count the units; for "of", cut the bar and label one part first. Each scaling example compares the factor with 1 before any computing. Include one incorrect example per skill (Booth et al., 2013): Sam's 3 × 2/5 = 6/15 placed next to the groups picture (6/15 is the same amount as 2/5, so it cannot be three groups of 2/5), or 2/3 × 4/5 = 10/12, which is bigger than 2/3. Fade: first the model is drawn, then the student says how many parts before the next step, then symbols only.
+
+**6. Citations**
+- Common Core Standards Writing Team. *Progressions: Number and Operations - Fractions, 3-5* (5.NF.4-6). https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for K-8* (Rec 3: help students understand why procedures for computations with fractions make sense). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Fischbein, E., Deri, M., Nello, M. S. & Marino, M. S. (1985). The role of implicit models in solving verbal problems in multiplication and division. *Journal for Research in Mathematics Education*, 16(1), 3-17.
+- Graeber, A. O. & Tirosh, D. (1990). Insights fourth and fifth graders bring to multiplication and division with decimals. *Educational Studies in Mathematics*, 21(6), 565-588.
+- Siegler, R. S. & Lortie-Forgues, H. (2015). Conceptual knowledge of fraction arithmetic. *Journal of Educational Psychology*, 107(3), 909-918.
+- Lortie-Forgues, H., Tian, J. & Siegler, R. S. (2015). Why is learning fraction and decimal arithmetic so difficult? *Developmental Review*, 38, 201-221.
+- Izsák, A. (2008). Mathematical knowledge for teaching fraction multiplication. *Cognition and Instruction*, 26(1), 95-143.
+- Ng, S. F. & Lee, K. (2009). The model method: Singapore children's tool for representing and solving algebraic word problems. *Journal for Research in Mathematics Education*, 40(3), 282-313.
+- Vig, Murray & Star (2014), on model breaking points (see Grade 5 addition).
+- Booth et al. (2013), on incorrect examples (see Grade 9).
+
+**Confirmation notes.** This section was written without opening the sources in this session, so the citations are from general knowledge of the fraction-arithmetic literature; titles, volumes and pages should be checked before they are quoted. The tags `whole-times-both`, `whole-times-denominator` and `of-as-add` rest on the Progressions document and common classroom error lists rather than on one dedicated study.
+
+---
+
+## Grade 5: The coordinate plane (5.G.1-2)
+
+Scope: the first quadrant only. A coordinate system is made from two perpendicular number lines (the axes) that meet at 0 (the origin); a point is located by an ordered pair of numbers, its coordinates: the first number says how far to travel from the origin along the x-axis, the second how far along the y-axis (5.G.1). Students plot and read points, find the distance between two points on the same horizontal or vertical line by counting units or subtracting, and use the grid for real-world maps and graphs, interpreting the coordinates in the context (5.G.2). Linked to 5.OA.3: two numerical patterns made from two rules ("start at 0, add 3" and "start at 0, add 6") are lined up term by term into ordered pairs, graphed, and the relationship between corresponding terms is described ("each y is twice its x"). Negative numbers and the other quadrants are Grade 6 (6.NS.6, 6.NS.8); slope is Grade 8 (see the Grade 8 section, which uses the same grid component).
+
+**1. Key ideas**
+- **From one number line to two.** Students already know the number line (Grades 2-4): a point on it is a number, measured as a distance from 0. The coordinate plane puts a second number line at right angles to the first, through the same 0. One number fixes a point on a line; two numbers, read in a fixed order, fix a point in the plane. The grid lines are the number lines copied across, so every grid line is "x = 3" or "y = 5" all the way along (Progressions K-6 Geometry, 5.G.1; Clements & Sarama, 2009).
+- **Points live on the lines, not in the boxes.** A coordinate is a position on a number line, so a point sits where a vertical grid line meets a horizontal one. The squares between the lines are the *units* (the space from 0 to 1, from 1 to 2), not places to put points. This is the same idea as the Grade 2-3 number line: numbers are at the tick marks, and the spaces are the distances between them (Sarama, Clements, Swaminathan, McMillen & González Gómez, 2003).
+- **Counting starts at 0.** The origin is (0, 0). Travelling along the x-axis counts units (the spaces crossed), so the first grid line after the origin is 1, not the origin itself.
+- **Order matters: along the corridor, then up the stairs.** The ordered pair (3, 5) means 3 along the x-axis first, then 5 up, parallel to the y-axis. (5, 3) is a different place. The everyday phrase "along the corridor, then up the stairs" (or "walk before you climb") fixes the order and is used in UK and Australian classrooms; it is an aid to memory, not the reason, and it should be linked to the axis names (x first, y second, as in the alphabet).
+- **The scale is part of the grid.** On a map or a graph an axis may count in 2s, 5s or 10s. A grid square is then worth 2, 5 or 10 units, and the coordinate is read from the axis numbers, not from the number of squares.
+- **Distance along a grid line.** Two points with the same y-coordinate are on one horizontal line; the distance between them is the difference of their x-coordinates (count the units between them, or subtract). The same holds vertically with the y-coordinates. Counting the units (the spaces, the "hops") rather than the grid lines avoids an off-by-one error.
+- **Patterns as points (5.OA.3).** Two rules generate two sequences; lining up corresponding terms gives ordered pairs (0, 0), (1, 2), (2, 4), (3, 6). Plotted, they sit on a straight line through the origin. Looking *down* each sequence shows the recursive rule ("add 3", "add 6"); looking *across* each pair shows the relationship between the patterns ("6 is twice 3"). Moving students from the recursive view to the correspondence view is the start of functional thinking (Blanton & Kaput, 2005, 2011; Smith, 2008) and previews the functions and slopes of Grades 6-8. The graph makes the across-relationship visible: every point is twice as high as it is far along.
+
+**2. Representations and order**
+1. **The number line, recalled** (concrete-representational): one number line, 0 to 10, with a point at 3; "how far from 0?" Then a second number line is turned upright and its 0 is placed on the first line's 0, so the two meet at the origin. This step is the bridge from what students know to the plane (Progressions K-6 Geometry).
+2. **A walk on a floor grid or map** (concrete): a large grid (tape on the floor, a playground map, or a city-street map) where a student walks from the origin along the x-axis, then turns and walks up. Body movement grounds the order of the pair and the start at 0 (Clements & Sarama, 2009). On screen this becomes the **walk path**: from the origin, a blue segment along the x-axis, then an orange segment straight up, drawn live as the point moves.
+3. **The virtual first-quadrant grid** (the core): a point that snaps to grid-line crossings, moved with arrow buttons or the arrow keys or by tapping a crossing. Its coordinates are written live beside the grid ("(3, 5): along 3, up 5") and the walk path is drawn. Snapping to crossings is a constrained action: a point cannot be placed in a box. The same grid with axes that count by 2 or 5 shows the scale idea, with the strip saying "along 6: 3 squares of 2".
+4. **Maps and graphs** (contextual): a school campus map, a metro map or a market map on a grid, with places as points; graphs of real data (time and distance, number of boxes and dates). The coordinates now mean something ("3 blocks east, 5 blocks north"; "after 3 minutes, 6 km").
+5. **Two patterns, a table, a graph** (5.OA.3): the two sequences side by side in a table, the pairs written underneath, then plotted. The across-arrows ("× 2") are drawn on the table, and the points are joined by eye to show they lie on a line.
+6. **Symbols:** ordered pairs (x, y), the axis names, distance as a subtraction (7 − 2 = 5).
+
+**Interactions that matter:** moving the point one unit at a time with arrows, with the ordered pair and the walk path rewritten after every step (the move and its symbols together); tapping a crossing to jump there (a tap inside a box snaps to the nearest crossing, and says so); a toggle that hides the numbers so students read the pair themselves; a scale switch (1, 2 or 5 per square) on the same picture; for distance, hops along the grid line counted one by one with a running count; for patterns, adding the next pair to the table plots the next point. **Avoid:** grids with points drawn inside squares (common in "battleships" games and some map grids, where the *squares* are labelled A1, B2: a different system that can teach the box idea); axes that start at 1; labelling only every other line without saying so; teaching "x is a cross, so it lies down" or similar tricks without the meaning of the axes.
+
+**3. Misconception tags**
+- `swap-xy`: reverses the order: plots or reads (3, 5) as (5, 3), going up first. The most common coordinate error in the primary years (Sarama et al., 2003; Ryan & Williams, 2007, report it among the most frequent errors on national test items).
+- `in-boxes`: counts grid squares instead of lines: puts a point in the middle of a square rather than at a crossing, or thinks a square is "the point (3, 2)", as in a battleship or spreadsheet grid where squares are named (Sarama et al., 2003; Somerville & Bryant, 1985, on children's use of two coordinate axes).
+- `start-at-1`: starts the count at 1 rather than 0: counts the origin line as 1, so every coordinate is one too big when read (or one too small when plotted), and a distance is one too many because both end points are counted (the "fencepost" error; the same error appears on the number line: Dickson, Brown & Gibson, 1984; Ryan & Williams, 2007).
+- `scale-ignored`: reads the number of squares as the coordinate when the axis counts by 2s or 5s: a point at 6 on a by-2 axis read as 3 (Bright, Behr, Post & Wachsmuth, 1988; Leinhardt, Zaslavsky & Stein, 1990, on reading graph scales).
+- `end-as-distance`: gives the end point's coordinate as the distance (from (2, 4) to (7, 4) is "7"), measuring from 0 instead of from the first point.
+- `recursive-only`: describes two patterns only by their own rules ("one adds 3, the other adds 6") and not by the relationship between corresponding terms ("each term of the second is twice the matching term of the first"), so cannot predict a pair far along (Blanton & Kaput, 2005; Stacey, 1989).
+- `pair-shift`: lines up the wrong terms (the second term of one pattern with the first of the other), so the ordered pairs and the graph are shifted, usually because one pattern was started at a different term.
+
+**4. Practice sequence**
+1. Axes, origin and ordered pairs: which number goes along, which goes up; where is the origin; which axis is a point on when one coordinate is 0.
+2. Read a point: the coordinates of a marked point, with the walk shown, then on request, then not at all.
+3. Plot a point: which marked point is at (x, y); swapped and off-by-one points as distractors.
+4. Scales of 2 and 5: read and plot points on axes that count by 2s or 5s.
+5. Distance along a grid line: horizontal and vertical, by counting units, then by subtracting.
+6. Maps and graphs: places on a campus, metro or market map; read a value from a real-world graph; interpret a coordinate in context.
+7. Two patterns as points (5.OA.3): next terms, the pairs, the relationship across, which graph matches.
+8. Find the mistake: swapped, boxed and off-by-one points; a distance that counts the lines; a pattern described only recursively; mixed review.
+
+Levels in each skill: L1 the walk path and grid shown and linked; L2 the walk path on request; L3 the plain grid or symbols only; L4 a context or a reason (find the mistake, a map, a graph); L5 interleaved with earlier skills (number lines, Grade 4 patterns, Grade 5 decimals on axes).
+
+**5. Whiteboard guidance**
+Draw the two axes from the origin and number them, saying "0 is the origin, both lines start here". For a point, walk along the x-axis first (blue), counting the units "1, 2, 3", then up (orange) "1, 2, 3, 4, 5", and only then write the pair and ring it. For a scale, count "2, 4, 6" on the axis while pointing at each square. For distance, draw the hops along the grid line and count them, then write the subtraction underneath, so the subtraction is visibly the count of hops. For patterns, write the two sequences in a table, draw the across-arrows ("× 2"), write the pairs, then plot them one by one and note they line up. Include one incorrect example to critique (Booth et al., 2013; Durkin & Rittle-Johnson, 2012): "Sam plotted (3, 5) by going up 3 and along 5": draw both walks, Sam's ending at (5, 3), and show that they land in different places. Fade: first the walk and the numbers together; then the walk drawn and the student writes the pair; then the plain grid with the walk as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2013). *Progressions for the Common Core State Standards in Mathematics: Geometry, K-6* (5.G.1-2), and (2011) *Operations and Algebraic Thinking, K-5* (5.OA.3). https://archive.math.arizona.edu/ime/progressions/
+- Sarama, J., Clements, D. H., Swaminathan, S., McMillen, S. & González Gómez, R. M. (2003). Development of mathematical concepts of two-dimensional space in grid environments: an exploratory study. *Cognition and Instruction*, 21(3), 285-324.
+- Clements, D. H. & Sarama, J. (2009). *Learning and Teaching Early Math: The Learning Trajectories Approach*. Routledge (the spatial-orientation and coordinates trajectory).
+- Somerville, S. C. & Bryant, P. E. (1985). Young children's use of spatial coordinates. *Child Development*, 56(3), 604-613.
+- Ryan, J. & Williams, J. (2007). *Children's Mathematics 4-15: Learning from Errors and Misconceptions*. Open University Press.
+- Dickson, L., Brown, M. & Gibson, O. (1984). *Children Learning Mathematics: A Teacher's Guide to Recent Research*. Holt, Rinehart & Winston.
+- Leinhardt, G., Zaslavsky, O. & Stein, M. K. (1990). Functions, graphs, and graphing: tasks, learning, and teaching. *Review of Educational Research*, 60(1), 1-64.
+- Bright, G. W., Behr, M. J., Post, T. R. & Wachsmuth, I. (1988). Identifying fractions on number lines. *Journal for Research in Mathematics Education*, 19(3), 215-232 (scale and unit errors on lines).
+- Blanton, M. L. & Kaput, J. J. (2005). Characterizing a classroom practice that promotes algebraic reasoning. *Journal for Research in Mathematics Education*, 36(5), 412-446; and Blanton, M. L. (2008). *Algebra and the Elementary Classroom*. Heinemann.
+- Smith, E. (2008). Representational thinking as a framework for introducing functions in the elementary curriculum. In J. Kaput, D. Carraher & M. Blanton (Eds.), *Algebra in the Early Grades*. Erlbaum.
+- Stacey, K. (1989). Finding and using patterns in linear generalising problems. *Educational Studies in Mathematics*, 20(2), 147-164.
+- Booth et al. (2013) and Durkin & Rittle-Johnson (2012), on incorrect examples (see Grade 9 and Grade 5 decimals).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the literature on early coordinates, graphing and functional thinking and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The phrase "along the corridor, then up the stairs" is classroom lore rather than a researched intervention. The tags `swap-xy`, `start-at-1` and `scale-ignored` are well attested in error studies of coordinates, number lines and graphs; `in-boxes` rests on Sarama et al. (2003) and on the mismatch with square-labelled grids; `end-as-distance` and `pair-shift` rest on curriculum guidance and common classroom error lists rather than a dedicated study.
 
 ---
 

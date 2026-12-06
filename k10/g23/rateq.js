@@ -280,6 +280,8 @@
     return e;
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // display HTML for a line of plain text: its fractions (5/3, 2/(x + 1)) drawn stacked by G23Frac (engine.js or practice.js)
+  function fracH(s) { var Fr = window.G23Frac; return Fr && Fr.auto ? Fr.text(Fr.auto(String(s))) : esc(s); }
   var T = window.G23Tools = window.G23Tools || {}, FG = window.G23Fig = window.G23Fig || {};
   window.G23RatEq = RQ;
 
@@ -323,12 +325,12 @@
       var L = st.lines.slice(1), shownL = L.slice(-maxLines), off = L.length - shownL.length;
       shownL.forEach(function (l, i) {
         var why = l.chk ? (l.bad ? (l.why === 'keep' ? 'kept: but look again' : 'rejected: but look again') : l.why === 'keep' ? 'keep ✓' : 'reject ✗') : l.why;
-        strip.appendChild(el('li', { 'class': 'rq-li' + (i === shownL.length - 1 ? ' rq-cur' : '') + (l.chk ? ' rq-chk' : '') + (l.bad ? ' rq-bad' : '') + (l.sol ? ' rq-sol' : ''), value: String(i + off + 1) }, [el('span', { 'class': 'rq-eqn2', text: l.eq }), why ? el('span', { 'class': 'rq-why', text: why }) : null]));
+        strip.appendChild(el('li', { 'class': 'rq-li' + (i === shownL.length - 1 ? ' rq-cur' : '') + (l.chk ? ' rq-chk' : '') + (l.bad ? ' rq-bad' : '') + (l.sol ? ' rq-sol' : ''), value: String(i + off + 1) }, [el('span', { 'class': 'rq-eqn2', html: fracH(l.eq) }), why ? el('span', { 'class': 'rq-why', text: why }) : null]));
       });
       cands.innerHTML = '';
       if (st.stage === 'check' || st.stage === 'done') st.keys.forEach(function (key, i) {
         var d = st.decisions[key], s = st.candidates[i];
-        cands.appendChild(el('div', { 'class': 'rq-cand' }, [el('b', { text: st.v + ' = ' + s }),
+        cands.appendChild(el('div', { 'class': 'rq-cand' }, [el('b', { html: fracH(st.v + ' = ' + s) }),
           el('button', { type: 'button', 'class': 'rq-btn rq-keep' + (d === 'keep' ? ' on' : ''), 'aria-pressed': d === 'keep' ? 'true' : 'false', disabled: locked, onclick: function () { act('keep:' + key); } }, ['Keep']),
           el('button', { type: 'button', 'class': 'rq-btn rq-rej' + (d === 'reject' ? ' on' : ''), 'aria-pressed': d === 'reject' ? 'true' : 'false', disabled: locked, onclick: function () { act('reject:' + key); } }, ['Reject'])]));
       });
@@ -347,7 +349,7 @@
       acts.appendChild(row2);
       var msg = note;
       if (!msg) msg = { excl: 'First: which values of ' + st.v + ' make a denominator 0? They can never be solutions.', lcd: 'Choose the LCD: it clears every denominator at once.', expand: 'The fractions are gone. Expand the brackets.', solve: 'Now solve the new equation.', check: 'Test each candidate against the banner: keep it or reject it.', done: st.solution }[st.stage];
-      noteN.textContent = msg; noteN.classList.toggle('rq-warn', !!note);
+      noteN.innerHTML = fracH(msg == null ? '' : msg); noteN.classList.toggle('rq-warn', !!note);
       live.textContent = msg;
       acts.hidden = locked; root.classList.toggle('rq-done', st.done && !locked ? true : st.done);
     }
@@ -447,7 +449,7 @@
       var s = get(), v = G.eq.v; pic.innerHTML = graphSvg(cfg, s.x); xv.textContent = v + ' = ' + RQ.sx(s.x);
       var seen = [], rows = []; for (var i = s.rows.length - 1; i >= 0 && rows.length < 4; i--) if (seen.indexOf(s.rows[i].x) < 0) { seen.push(s.rows[i].x); rows.push(s.rows[i]); }
       rows.sort(function (a, b) { return a.x - b.x; });
-      tbl.innerHTML = '<thead><tr><th>' + v + '</th><th style="color:' + COLS.L + '">left side</th><th style="color:' + COLS.R + '">right side</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr class="' + (r.x === s.x ? 'cur ' : '') + (r.match ? 'match' : '') + '"><td>' + RQ.sx(r.x) + '</td><td>' + r.left + '</td><td>' + r.right + (r.match ? ' ✓' : '') + '</td></tr>'; }).join('') + '</tbody>';
+      tbl.innerHTML = '<thead><tr><th>' + v + '</th><th style="color:' + COLS.L + '">left side</th><th style="color:' + COLS.R + '">right side</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr class="' + (r.x === s.x ? 'cur ' : '') + (r.match ? 'match' : '') + '"><td>' + RQ.sx(r.x) + '</td><td>' + fracH(r.left) + '</td><td>' + fracH(r.right) + (r.match ? ' ✓' : '') + '</td></tr>'; }).join('') + '</tbody>';
       live.textContent = v + ' = ' + s.x + ': left ' + s.left + ', right ' + s.right + (s.match ? '. They match.' : '.');
       lb.disabled = locked || s.x - step < G.lo; rb.disabled = locked || s.x + step > G.hi;
     }
@@ -469,7 +471,7 @@
     var h = '<div class="rqb-rows">';
     ws.forEach(function (w, i) {
       var f = Tm / w.t, cells = w.t <= 24 ? w.t : 0; tot += f; sym.push(RQ.fstr(F(Tm, w.t)));
-      h += '<div class="rqb-row"><div class="rqb-name"><b>' + esc(w.name) + '</b><small>alone: ' + w.t + ' ' + unit + ' · 1/' + w.t + ' ' + job + ' per ' + unit + '</small></div><div class="rqb-bar">' + '<i class="rqb-fill ' + cls[i] + '" style="width:' + Math.min(100, f * 100).toFixed(2) + '%"></i>' + (cells ? new Array(cells).join('.').split('.').map(function (_, k) { return k ? '<u style="left:' + (100 * k / cells).toFixed(2) + '%"></u>' : ''; }).join('') : '') + '</div></div>';
+      h += '<div class="rqb-row"><div class="rqb-name"><b>' + esc(w.name) + '</b><small>' + fracH('alone: ' + w.t + ' ' + unit + ' · 1/' + w.t + ' ' + job + ' per ' + unit) + '</small></div><div class="rqb-bar">' + '<i class="rqb-fill ' + cls[i] + '" style="width:' + Math.min(100, f * 100).toFixed(2) + '%"></i>' + (cells ? new Array(cells).join('.').split('.').map(function (_, k) { return k ? '<u style="left:' + (100 * k / cells).toFixed(2) + '%"></u>' : ''; }).join('') : '') + '</div></div>';
     });
     var acc = 0;
     h += '<div class="rqb-row rqb-tog"><div class="rqb-name"><b>Together</b><small>rates add</small></div><div class="rqb-bar' + (tot > 1 + 1e-9 ? ' rqb-over' : '') + '">';
@@ -477,7 +479,7 @@
     if (parts) for (var k = 1; k < parts; k++) h += '<u style="left:' + (100 * k / parts).toFixed(2) + '%"></u>';
     h += '</div></div></div>';
     var total = ws.reduce(function (s, w) { return RQ.fadd(s, F(Tm, w.t)); }, F(0)), full = RQ.feq(total, F(1));
-    h += '<p class="rqb-sym' + (full ? ' ok' : total.n > total.d ? ' over' : '') + '">After ' + Tm + ' ' + unit + ': ' + sym.join(' + ') + ' = ' + RQ.fstr(total) + ' ' + job + (full ? ' ✓ exactly one ' + job : total.n > total.d ? ': more than one ' + job : '') + '</p>';
+    h += '<p class="rqb-sym' + (full ? ' ok' : total.n > total.d ? ' over' : '') + '">' + fracH('After ' + Tm + ' ' + unit + ': ' + sym.join(' + ') + ' = ' + RQ.fstr(total) + ' ' + job + (full ? ' ✓ exactly one ' + job : total.n > total.d ? ': more than one ' + job : '')) + '</p>';
     return h;
   }
   FG.ratebar = function (cfg) { return '<div class="rqb rqb-still">' + barHtml(cfg || {}, (cfg || {}).at || 0) + '</div>'; };

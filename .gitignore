@@ -2,3 +2,5 @@ __pycache__/
 
 # stray screenshots from test runs
 /*.png
+/k10/*.png
+/k10/shots*/

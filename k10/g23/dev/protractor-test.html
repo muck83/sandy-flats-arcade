@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protractor Test Page</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../protractor.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:640px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:grid;gap:12px}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">Angle maker and protractor (test page)</h1>
+  <div id="out"></div>
+</div>
+<script src="../protractor.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, extra) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.protractor(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    if (extra) { var row = document.createElement('div'); row.className = 't-row'; extra.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { x[1](w); pre.textContent = brief(w.get()); }; row.appendChild(b); }); s.appendChild(row); }
+    s.appendChild(pre); out.appendChild(s);
+  }
+  sec('turn', 'Turn the arm through a full turn, in 10° wedges', 'Drag the arm, use the buttons, or focus the drawing: Left/Right 1°, Up/Down 5°.', { a: 40, max: 360, wedges: 10 },
+    [['set a 90', function (w) { w.set({ a: 90 }); }], ['set a 270', function (w) { w.set({ a: 270 }); }], ['set a 360', function (w) { w.set({ a: 360 }); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('small', 'One-degree wedges', 'wedges: 1, max 30.', { a: 7, max: 30, wedges: 1 });
+  sec('prot', 'Line up the protractor and read 50°', 'Fixed arm. Drag the body, the ⟳ knob or the buttons; keys W A S D, Q E. Snaps when close.', { a: 50, fixed: true, protractor: true, readout: false },
+    [['set prot inner', function (w) { w.set({ prot: 'inner' }); }], ['set prot outer', function (w) { w.set({ prot: 'outer' }); }], ['set prot away', function (w) { w.set({ prot: 'away' }); }], ['showNumbers()', function (w) { w.showNumbers(); }]]);
+  sec('left', 'A base arm pointing left, opening clockwise (outer scale)', 'base 180, dir cw, 130°.', { a: 130, base: 180, dir: 'cw', fixed: true, protractor: { x: 0, y: 0, rot: 0 } });
+  sec('draw', 'Draw 70° with the protractor', 'readout false; the arm moves; protractor starts off the vertex.', { a: 20, protractor: true, readout: false });
+  sec('split', 'A right angle split by a ray', 'mode split, whole 90; p2 hidden.', { mode: 'split', whole: 90, ray: 30, hide: ['p2'] },
+    [['set ray 35', function (w) { w.set({ ray: 35 }); }]]);
+  sec('tilt', 'A tilted angle', 'base 35°, 75°.', { a: 75, base: 35 });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still pictures (G23Fig.protractor)</h2><p>No controls.</p><div class="t-figs">' +
+    G23Fig.protractor({ a: 120, prot: 'inner', strip: true }) +
+    G23Fig.protractor({ a: 40, base: 180, dir: 'cw', prot: 'outer', readout: false }) +
+    G23Fig.protractor({ a: 65, prot: { x: 30, y: 0, rot: 0 }, readout: false }) +
+    G23Fig.protractor({ a: 60, arms: [0.5, 0.45], strip: true }) +
+    G23Fig.protractor({ a: 70, prot: 'inner', dot: 70, readout: false }) +
+    G23Fig.protractor({ mode: 'split', whole: 180, ray: 65, hide: ['p2'], strip: true }) +
+    G23Fig.protractor({ a: 135, ghost: [90, 180], strip: true }) + '</div>';
+  out.appendChild(f);
+})();
+</script>
+</body>
+</html>

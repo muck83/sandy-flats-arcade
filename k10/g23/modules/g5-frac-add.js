@@ -288,6 +288,7 @@
 
   G23.module({
     id: 'g5-frac-add', title: 'Adding and subtracting fractions', grade: '5', strand: 'Fractions', icon: '➕', retainGroups: ['add', 'sub', 'mixed'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4, 2 1/2) stacked in captions, feedback, choices, notes and figures
     claims: {
       'estimate': 'Estimates sums and differences with the benchmarks 0, 1/2 and 1 before working them out',
       'common-unit': 'Finds a common unit (denominator) that fits both fractions, and a smaller one when it exists (1/4 + 1/6 with twelfths)',

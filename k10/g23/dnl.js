@@ -44,7 +44,7 @@
   function f1(x) { return (Math.round(x * 10) / 10).toString(); }
   function fmt(x) { if (x == null) return ''; if (typeof x === 'string') return x; return String(Math.round(x * 100) / 100); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function txt(x, y, s, o) { o = o || {}; return '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (o.anchor || 'middle') + '" font-size="' + (o.size || 17) + '" font-weight="' + (o.weight || 900) + '" fill="' + (o.fill || INK) + '">' + esc(s) + '</text>'; }
+  function txt(x, y, s, o) { o = o || {}; return '<text x="' + f1(x) + '" y="' + f1(y) + '" text-anchor="' + (o.anchor || 'middle') + '" font-size="' + (o.size || 17) + '" font-weight="' + (o.weight || 900) + '" fill="' + (o.fill || INK) + '"' + (o.halo ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(s) + '</text>'; }
   function el(tag, a, kids) {
     var e = document.createElement(tag);
     if (a) for (var k in a) { var v = a[k]; if (v == null || v === false) continue; if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); }
@@ -101,7 +101,7 @@
       var must = isSel || tl === '?' || bl === '?' || i === 0 || i === o.pairs.length - 1;
       var show = must || ((heavy || !o.dense) && x - lastX >= minGap);
       if (show) {
-        var size = String(tl).length > 4 || String(bl).length > 4 ? 15 : 17;
+        var size = String(tl).length > 4 || String(bl).length > 4 ? 16 : 17;
         if (tl !== '') out += txt(x, topY - 19, tl, { size: size, fill: tl === '?' ? PT : TOP });
         if (bl !== '') out += txt(x, botY + 33, bl, { size: size, fill: bl === '?' ? PT : BOT });
         lastX = x;
@@ -109,8 +109,8 @@
       if (isSel) { out += '<circle cx="' + f1(x) + '" cy="' + topY + '" r="7" fill="' + PT + '" stroke="#fff" stroke-width="2"/><circle cx="' + f1(x) + '" cy="' + botY + '" r="7" fill="' + PT + '" stroke="#fff" stroke-width="2"/>'; }
     });
     if (o.names) {
-      out += txt(padL - 4, 14, o.names[0], { anchor: 'start', size: 15, weight: 800, fill: TOP });
-      out += txt(padL - 4, H - 6, o.names[1], { anchor: 'start', size: 15, weight: 800, fill: BOT });
+      out += txt(padL - 4, 15, o.names[0], { anchor: 'start', size: 17, weight: 800, fill: TOP });
+      out += txt(padL - 4, H - 5, o.names[1], { anchor: 'start', size: 17, weight: 800, fill: BOT });
     }
     return '<svg class="dnl-svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W + 'px" aria-hidden="true">' + out + '</svg>';
   }
@@ -155,12 +155,14 @@
   /* ================= tape diagram (still) ================= */
   var FIGTAPE = function (o) {
     o = o || {};
-    var rows = o.rows || [], W = o.width || 540, nameW = Math.max(60, Math.min(120, 10 * Math.max.apply(null, rows.map(function (r) { return String(r.name || '').length; }).concat([4])) + 14));
-    var rightW = o.total != null ? 104 : o.right ? 76 : 10, maxN = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    var rows = o.rows || [], W = o.width || 540, longest = Math.max.apply(null, rows.map(function (r) { return String(r.name || '').length; }).concat([4])), nameSize = longest > 14 ? 14 : 16;
+    var nameW = Math.max(60, Math.min(200, nameSize * 0.6 * longest + 18));
+    // the right side holds the row totals and the bracket with its total (about 0.6 em a character at size 17)
+    var rightW = o.total != null ? (o.right ? 58 : 10) + 22 + 10.5 * String(o.total).length + 8 : o.right ? 76 : 10, maxN = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
     var u = Math.min(64, (W - nameW - rightW - 8) / maxN), h = 42, gap = 14, top = 8, out = '', cols = [TOP, BOT, GOOD, '#7A5AA6'];
     rows.forEach(function (r, i) {
       var y = top + i * (h + gap), c = r.color || cols[i % cols.length];
-      out += txt(nameW - 10, y + h / 2 + 6, r.name || '', { anchor: 'end', size: 16, weight: 800, fill: c });
+      out += txt(nameW - 10, y + h / 2 + 6, r.name || '', { anchor: 'end', size: nameSize, weight: 800, fill: c });
       for (var k = 0; k < r.n; k++) {
         var x = nameW + k * u;
         out += '<rect x="' + f1(x) + '" y="' + y + '" width="' + f1(u) + '" height="' + h + '" fill="' + (i % 2 ? '#FBEBDD' : '#E3EEF7') + '" stroke="' + c + '" stroke-width="2.5"/>';
@@ -182,10 +184,14 @@
   /* ================= ratio table (still) ================= */
   function tableSVG(o) {
     var names = o.names || ['', ''], rows = o.rows || [], ops = o.ops || [], cw = o.cw || 112, aw = ops.length ? 62 : 8, W = aw * 2 + cw * 2, rh = 40, hh = 34, out = '';
+    // a header too long for one line at size 16 breaks before its unit, "cost (riyals)" -> "cost" / "(riyals)"
+    var lines = function (t) { t = String(t); if (t.length * 9.6 <= cw - 8) return [t]; var k = t.lastIndexOf(' ('); if (k < 0) k = t.lastIndexOf(' '); return k > 0 ? [t.slice(0, k), t.slice(k + 1)] : [t]; };
+    var heads = [lines(names[0]), lines(names[1])], two = heads[0].length > 1 || heads[1].length > 1;
+    var hs = function (L) { var n = Math.max.apply(null, L.map(function (x) { return x.length; })); return Math.max(12, Math.min(16, Math.floor((cw - 8) / (0.6 * Math.max(1, n))))); };
+    if (two) hh = 50;
     var x0 = aw, H = hh + rows.length * rh + 4;
     out += '<rect x="' + x0 + '" y="0" width="' + cw * 2 + '" height="' + hh + '" fill="#EEF2F6" stroke="' + INK + '" stroke-width="2"/>';
-    var hs = function (t) { return Math.max(10, Math.min(14, Math.floor(cw * 1.8 / Math.max(1, String(t).length)))); };
-    out += txt(x0 + cw / 2, 22, names[0], { size: hs(names[0]), weight: 800, fill: TOP }) + txt(x0 + cw * 1.5, 22, names[1], { size: hs(names[1]), weight: 800, fill: BOT });
+    heads.forEach(function (L, c) { var sz = hs(L); L.forEach(function (line, j) { out += txt(x0 + cw * (c + 0.5), (L.length > 1 ? 21 + j * 19 : hh / 2 + 6), line, { size: sz, weight: 800, fill: c ? BOT : TOP }); }); });
     rows.forEach(function (r, i) {
       var y = hh + i * rh;
       out += '<rect x="' + x0 + '" y="' + y + '" width="' + cw * 2 + '" height="' + rh + '" fill="' + (o.hi === i ? '#FCE8E6' : PAPER) + '" stroke="' + INK + '" stroke-width="2"/>';
@@ -233,7 +239,10 @@
     pts.forEach(function (p, i) {
       out += '<circle cx="' + f1(X(p[0])) + '" cy="' + f1(Y(p[1])) + '" r="6.5" fill="' + (o.hi === i ? PT : INK) + '" stroke="#fff" stroke-width="2"/>';
       var lab = o.letters ? o.letters[i] : o.coords ? '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')' : '';
-      if (lab) out += txt(X(p[0]) + 10, Y(p[1]) - 8, lab, { anchor: 'start', size: o.letters ? 17 : 13, weight: o.letters ? 900 : 800, fill: o.letters ? PT : INK });
+      var lsz = o.letters ? 17 : 14, fitsR = X(p[0]) + 9 + 0.62 * lsz * String(lab).length <= W - 2, lowY = Y(p[1]) + (o.letters ? 21 : 19) <= H - bt - 4;
+      // below-right of the point, clear of the line through (0, 0); above-left of it (also clear) near the right edge or the x-axis
+      var br = fitsR && lowY;
+      if (lab) out += txt(X(p[0]) + (br ? 9 : -9), br ? Y(p[1]) + (o.letters ? 21 : 19) : Y(p[1]) - 10, lab, { anchor: br ? 'start' : 'end', size: lsz, weight: o.letters ? 900 : 800, fill: o.letters ? PT : INK, halo: true });
     });
     out += txt(l - 8, H - bt + 19, '', {});
     return '<svg class="dnl-svg dnl-graph" viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + W + 'px" aria-hidden="true">' + out + '</svg>';

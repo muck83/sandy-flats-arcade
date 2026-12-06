@@ -17,7 +17,7 @@
       return q;
     }
     var r = K.dialQ({ a: a, b: b, op: p.op, ask: level === 3 ? 'den' : 'num', D: D, kind: 'lcd-' + (level === 3 ? 'den' : 'num'), level: level, key: p.key });
-    if (level === 3) r.slipTip = 'The smallest common denominator of ' + a.d + ' and ' + b.d + ' is ' + D + '. Check: ' + K.str(a) + ' ' + K.sym(p.op) + ' ' + K.str(b) + ' in ' + K.ords(D) + '.';
+    if (level === 3) r.slipTip = 'The smallest unit that fits ' + K.ords(a.d) + ' and ' + K.ords(b.d) + ' is ' + K.ords(D) + '.';
     return r;
   }
   function board(q, R) {

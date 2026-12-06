@@ -8,6 +8,12 @@
                 triangle on one line is similar (8.EE.6). Corners always sit on grid points.
      'plot'     tap the grid to plot points (cfg.max, default 2). With two points the line through them and the rise/run
                 triangle between them are drawn, with the change in y over the change in x.
+     'point'    (Grade 5, 5.G.1-2; first quadrant by default, x and y 0..10) plot a point that snaps to grid-line crossings,
+                moved with ◀ ▼ ▲ ▶ (or the arrow keys) or by tapping a crossing. The walk is drawn live from the origin:
+                along the x-axis first (blue), then up (orange), and the strip writes "(3, 5): along 3, up 5" (with the
+                squares counted when sx or sy is 2 or 5). cfg.max (default 1) points; with more, "New point" adds one at
+                the origin and tapping a plotted point selects it. readout 'hidden' | 'toggle' hides the numbers;
+                walk: false hides the walk; names: ['A', 'B', ...] labels the plotted points instead of their pairs.
    cfg (all modes):
      x: [lo, hi], y: [lo, hi] (default −6..6); sx, sy: units per grid square (default 1; scaled axes are drawn with their
        real numbers, so counting squares gives the wrong answer on purpose when that is the point)
@@ -22,13 +28,17 @@
    'triangle': line: { m, b }, x0 (start corner, default the first grid point on the line), run0 (default the smallest run
      that lands on a grid point)
    'plot': line: { m, b } (optional, drawn so points can be put on it), start: [[x, y]...], max
+   'point': start: [[x, y]...], max, walk, names
    still: a picture with no controls. Still extras: tris: [{ m, b, x0, run, labels: 'full'|'q'|'none'|'run'|'rise', col }],
-     line, ratio: true (print the rise ÷ run under a single triangle), eqText: a caption strip.
+     line, ratio: true (print the rise ÷ run under a single triangle), eqText: a caption strip,
+     walks: [[x, y, col?, labels?]] the walk from the origin to (x, y) (labels false: no numbers),
+     segs: [{ a: [x, y], b: [x, y], label, col }] a horizontal or vertical segment with one hop mark per unit.
    get() -> line:     { mode, m, b, eq, rows: [[x, y]], moves, peeks, log }
             triangle: { mode, m, b, x0, y0, run, rise, ratio, slides, sizes, tried, peeks, log }
             plot:     { mode, pts, n, run, rise, m (null if fewer than 2 points or run 0), vertical, onLine, peeks, log }
+            point:    { mode, pts, n, x, y (the active point, null if none), act, moves, peeks, log }
    set(example): { m, b } | { x0, run } | { pts } | { acts: [[action, times]] } (actions m+, m-, b+, b-, left, right,
-     bigger, smaller, tap with [x, y]). G23Tools.cgrid.state(cfg, example) gives the same state with no DOM (validate.js).
+     bigger, smaller, tap with [x, y]; point mode: left, right, up, down, tap, add, clear). G23Tools.cgrid.state(cfg, example) gives the same state with no DOM (validate.js).
    G23Fig.cgrid(cfg): the still picture as an HTML string. G23Tools.cgrid.fmt / eqText / frac format slopes the same way
    everywhere ("−2/3", "y = ⅔x − 1"). Colours: m (rise, +m in the table, m in the equation) orange-red, run blue,
    b green, so the table, the triangle and the equation read as one thing. */
@@ -62,9 +72,14 @@
     return y + ' = ' + t + ' ' + sgn(b) + ' ' + fmt(Math.abs(b));
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // HTML for the strips and the table: fractions (2/3, ⅔x, {{frac}} tokens) stacked by G23Frac (engine.js or
+  // practice.js); only text between tags changes. Without G23Frac (a validator) the HTML is unchanged.
+  function SH(h) { var Fr = window.G23Frac; if (!Fr || !Fr.auto) return String(h).replace(/\{\{frac:((?:[^{}|]|<[^>]*>)*)\|((?:[^{}]|<[^>]*>)*)\}\}/g, '$1 ÷ $2'); return Fr.html(String(h).split(/(<[^>]*>)/).map(function (p, i) { return i % 2 ? p : Fr.auto(p); }).join('')); }
+  // a ratio for a strip: {{frac:top|bottom}} with coloured parts
+  function RQ(top, bot, ct, cb) { return '{{frac:' + (ct ? '<b class="' + ct + '">' + top + '</b>' : top) + '|' + (cb ? '<b class="' + cb + '">' + bot + '</b>' : bot) + '}}'; }
 
   /* ---------- the pure model ---------- */
-  function box(cfg) { var x = cfg.x || [-6, 6], y = cfg.y || [-6, 6]; return { xl: +x[0], xh: +x[1], yl: +y[0], yh: +y[1], sx: +cfg.sx || 1, sy: +cfg.sy || 1 }; }
+  function box(cfg) { var dq = cfg.mode === 'point' ? [0, 10] : [-6, 6], x = cfg.x || dq, y = cfg.y || dq; return { xl: +x[0], xh: +x[1], yl: +y[0], yh: +y[1], sx: +cfg.sx || 1, sy: +cfg.sy || 1 }; }
   function onLat(v, s) { return Math.abs(v / s - Math.round(v / s)) < 1e-7; }
   function msOf(cfg) { return cfg.ms ? cfg.ms.slice() : [-4, -3, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 3, 4]; }
   function bsOf(cfg) { var B = box(cfg); return cfg.bs ? [+cfg.bs[0], +cfg.bs[1]] : [B.yl, B.yh]; }
@@ -87,10 +102,38 @@
       if (M.x0 == null) M.x0 = Q.xs[0];
       M.seen[M.x0 + ':' + M.run] = 1;
     } else M.pts = (cfg.start || []).map(function (p) { return [+p[0], +p[1]]; });
+    if (mode === 'point') M.act = M.pts.length - 1;
     return M;
+  }
+  // point mode (first quadrant): one action on the active point
+  function applyPoint(M, cfg, a, arg) {
+    var B = box(cfg), max = +cfg.max || 1, P = M.pts;
+    function inside(x, y) { return x >= B.xl - EPS && x <= B.xh + EPS && y >= B.yl - EPS && y <= B.yh + EPS; }
+    if (a === 'left' || a === 'right' || a === 'up' || a === 'down') {
+      if (M.act < 0 || !P[M.act]) { if (P.length >= max) return ''; P.push([Math.max(0, B.xl), Math.max(0, B.yl)]); M.act = P.length - 1; }
+      var p = P[M.act], nx = Math.round((p[0] + (a === 'right' ? B.sx : a === 'left' ? -B.sx : 0)) * 1e6) / 1e6, ny = Math.round((p[1] + (a === 'up' ? B.sy : a === 'down' ? -B.sy : 0)) * 1e6) / 1e6;
+      if (!inside(nx, ny)) return 'That is the edge of the grid.';
+      p[0] = nx; p[1] = ny; M.moves++; return '';
+    }
+    if (a === 'tap') {
+      var px = Math.round(arg[0] / B.sx) * B.sx, py = Math.round(arg[1] / B.sy) * B.sy; px = Math.round(px * 1e6) / 1e6; py = Math.round(py * 1e6) / 1e6;
+      if (!inside(px, py)) return '';
+      var at = P.findIndex(function (q) { return near(q[0], px) && near(q[1], py); });
+      if (at >= 0) { M.act = at; return ''; }
+      if (P.length < max) { P.push([px, py]); M.act = P.length - 1; }
+      else { if (M.act < 0) M.act = P.length - 1; P[M.act] = [px, py]; }
+      M.moves++;
+      var off = Math.abs(arg[0] / B.sx - Math.round(arg[0] / B.sx)) > 0.3 || Math.abs(arg[1] / B.sy - Math.round(arg[1] / B.sy)) > 0.3;
+      return off ? 'Points sit where two grid lines cross, so it moved to the nearest crossing.' : '';
+    }
+    if (a === 'add') { if (P.length >= max) return 'All ' + max + ' points are plotted. Tap one to move it.'; P.push([Math.max(0, B.xl), Math.max(0, B.yl)]); M.act = P.length - 1; M.moves++; return ''; }
+    if (a === 'select') { if (P[arg]) M.act = arg; return ''; }
+    if (a === 'clear') { M.pts = (cfg.start || []).map(function (q) { return [+q[0], +q[1]]; }); M.act = M.pts.length - 1; return ''; }
+    return '';
   }
   // one action; returns '' when done or a note saying why not
   function apply(M, cfg, a, arg) {
+    if (M.mode === 'point') return applyPoint(M, cfg, a, arg);
     if (M.mode === 'line') {
       if (a === 'm+' || a === 'm-') { var ms = msOf(cfg), i = ms.findIndex(function (v) { return near(v, M.m); }); if (i < 0) i = 0; var j = i + (a === 'm+' ? 1 : -1); if (j < 0 || j >= ms.length) return 'That is as far as this slider goes.'; M.m = ms[j]; M.moves++; return ''; }
       if (a === 'b+' || a === 'b-') { var bs = bsOf(cfg), st = +cfg.bStep || box(cfg).sy, nb = Math.round((M.b + (a === 'b+' ? st : -st)) * 1e6) / 1e6; if (nb < bs[0] - EPS || nb > bs[1] + EPS) return 'That is as far as this slider goes.'; M.b = nb; M.moves++; return ''; }
@@ -136,6 +179,10 @@
       var L = lineOf(cfg) || { m: 1, b: 0 }, y0 = Math.round((L.m * M.x0 + L.b) * 1e6) / 1e6, rise = Math.round(L.m * M.run * 1e6) / 1e6;
       return Object.assign(base, { m: L.m, b: L.b, x0: M.x0, y0: y0, run: M.run, rise: rise, ratio: rise / M.run, slides: M.slides, sizes: M.sizes, tried: Object.keys(M.seen).length });
     }
+    if (M.mode === 'point') {
+      var ap = M.pts[M.act] || null;
+      return Object.assign(base, { pts: M.pts.map(function (q) { return q.slice(); }), n: M.pts.length, x: ap ? ap[0] : null, y: ap ? ap[1] : null, act: ap ? M.act : -1, moves: M.moves });
+    }
     var p = M.pts, run = null, rise = null, m = null, L2 = lineOf(cfg);
     if (p.length >= 2) { run = Math.round((p[1][0] - p[0][0]) * 1e6) / 1e6; rise = Math.round((p[1][1] - p[0][1]) * 1e6) / 1e6; m = Math.abs(run) > EPS ? rise / run : null; }
     return Object.assign(base, { pts: p.map(function (q) { return q.slice(); }), n: p.length, run: run, rise: rise, m: m, vertical: p.length >= 2 && Math.abs(run) < EPS, onLine: L2 ? p.filter(function (q) { return near(L2.m * q[0] + L2.b, q[1]); }).length : null });
@@ -146,6 +193,7 @@
     if (M.mode === 'line') { if (ex.m != null) M.m = +ex.m; if (ex.b != null) M.b = +ex.b; }
     if (M.mode === 'triangle') { if (ex.x0 != null) M.x0 = +ex.x0; if (ex.run != null) M.run = +ex.run; if (ex.x0 != null || ex.run != null) M.seen[M.x0 + ':' + M.run] = 1; if (ex.slides != null) M.slides = ex.slides; if (ex.sizes != null) M.sizes = ex.sizes; }
     if (M.mode === 'plot' && ex.pts) M.pts = ex.pts.map(function (q) { return [+q[0], +q[1]]; });
+    if (M.mode === 'point' && ex.pts) { M.pts = ex.pts.map(function (q) { return [+q[0], +q[1]]; }); M.act = ex.act != null ? +ex.act : M.pts.length - 1; }
     return M;
   }
   function state(cfg, ex) { cfg = cfg || {}; return snapshot(replay(cfg, ex), cfg, 0, []); }
@@ -165,7 +213,33 @@
     else if (b < B.yl - EPS || b > B.yh + EPS) return null;
     return lo > hi + EPS ? null : [lo, m * lo + b, hi, m * hi + b];
   }
-  function T(x, y, txt, o) { o = o || {}; return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
+  function T(x, y, txt, o) { o = o || {}; var fp = fracParts(txt); if (fp) return fracT(x, y, fp, o); return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
+  /* stacked fractions in picture labels: 'rise +1/2', '−2/3', 'y = ⅔x + 1' are drawn as a numerator, a bar and a
+     denominator, centred, with the plain text beside them (widths estimated from the character count). */
+  var VBACK = {}; Object.keys(VULGAR).forEach(function (k) { VBACK[VULGAR[k]] = k; });
+  function fracParts(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, function (v) { return '(' + VBACK[v] + ')'; }), re = /\((\d+)\/(\d+)\)|(\d+)\/(\d+)/g, out = [], at = 0, m;
+    if (!/\d\/\d/.test(s)) return null;
+    while ((m = re.exec(s))) { if (m.index > at) out.push(s.slice(at, m.index)); out.push({ n: m[1] || m[3], d: m[2] || m[4] }); at = m.index + m[0].length; }
+    if (at < s.length) out.push(s.slice(at));
+    return out;
+  }
+  function fracT(x, y, parts, o) {
+    var fs = o.s || 14, fz = Math.round(fs * 0.8 * 10) / 10, cw = 0.6, c = o.c || COL.line, w = 0, out = '', segs = [];
+    parts.forEach(function (p) { var pw = typeof p === 'string' ? p.length * fs * cw : Math.max(p.n.length, p.d.length) * fz * cw + fs * 0.3; segs.push({ p: p, w: pw }); w += pw; });
+    var cx = o.a === 'end' ? x - w : o.a === 'start' ? x : x - w / 2, po = { s: fs, w: o.w, c: c, cls: o.cls, paint: o.paint, a: 'start' };
+    segs.forEach(function (sg) {
+      if (typeof sg.p === 'string') { if (sg.p.trim()) out += T(cx, y, sg.p.replace(/^ +| +$/g, function (sp) { return sp.replace(/ /g, ' '); }), po); }
+      else {
+        var mid = cx + sg.w / 2, bar = y - fs * 0.32;
+        out += T(mid, bar - fs * 0.14, sg.p.n, { s: fz, w: o.w, c: c, cls: o.cls, paint: o.paint });
+        out += '<line x1="' + (cx + fs * 0.1).toFixed(1) + '" y1="' + bar.toFixed(1) + '" x2="' + (cx + sg.w - fs * 0.1).toFixed(1) + '" y2="' + bar.toFixed(1) + '" stroke="' + c + '" stroke-width="' + Math.max(1.5, fs * 0.09).toFixed(1) + '"/>';
+        out += T(mid, bar + fs * 0.14 + fz * 0.74, sg.p.d, { s: fz, w: o.w, c: c, cls: o.cls, paint: o.paint });
+      }
+      cx += sg.w;
+    });
+    return out;
+  }
   // a slope triangle from (x0, y0): run along, then rise up or down; labels 'full' | 'q' | 'none' | 'run' | 'rise'
   function triSVG(G, t) {
     var X = G.X, Y = G.Y, x0 = t.x0, y0 = t.m * t.x0 + t.b, x1 = x0 + t.run, y1 = y0 + t.m * t.run, rise = Math.round(t.m * t.run * 1e6) / 1e6, lab = t.labels || 'full';
@@ -177,8 +251,45 @@
     s += '<path d="M' + (X(x1) - k) + ' ' + Y(y0) + ' v' + (up ? -k : k) + ' h' + k + '" fill="none" stroke="' + COL.axis + '" stroke-width="1.5"/>';
     var runT = lab === 'q' || lab === 'rise' ? 'run ?' : lab === 'none' ? '' : 'run ' + fmt(t.run);
     var riseT = lab === 'q' || lab === 'run' ? 'rise ?' : lab === 'none' ? '' : 'rise ' + (rise > 0 ? '+' : '') + fmt(rise);
-    if (runT) s += T((X(x0) + X(x1)) / 2, Y(y0) + (up ? 18 : -8), runT, { c: uc, s: 14, paint: true });
-    if (riseT) s += T(X(x1) + 6, (Y(y0) + Y(y1)) / 2 + 5, riseT, { c: rc, s: 14, a: 'start', paint: true });
+    // run below the run line (above it for a falling line), rise right of the rise line; each flips side when it would leave the picture
+    var below = up ? Y(y0) + 18 <= G.H - 2 : Y(y0) - 22 < 0;
+    if (runT) s += T((X(x0) + X(x1)) / 2, Y(y0) + (below ? 18 : -8), runT, { c: uc, s: 14, paint: true });
+    var riseR = X(x1) + 6 + 8.4 * riseT.length <= G.W - 2;
+    if (riseT) s += T(X(x1) + (riseR ? 6 : -6), (Y(y0) + Y(y1)) / 2 + 5, riseT, { c: rc, s: 14, a: riseR ? 'start' : 'end', paint: true });
+    return s;
+  }
+  // hop arcs along a horizontal or vertical run from (x0, y0) to (x1, y1), one per grid square
+  function hopsSVG(G, x0, y0, x1, y1, col) {
+    var B = G.B, s = '', horiz = Math.abs(y1 - y0) < EPS, st = horiz ? B.sx : B.sy, n = Math.round(Math.abs(horiz ? x1 - x0 : y1 - y0) / st), d = (horiz ? x1 - x0 : y1 - y0) >= 0 ? 1 : -1, h = 7;
+    for (var k = 0; k < n; k++) {
+      if (horiz) { var a = G.X(x0 + d * k * st), b = G.X(x0 + d * (k + 1) * st), yy = G.Y(y0); s += '<path d="M' + a.toFixed(1) + ' ' + yy.toFixed(1) + ' Q' + ((a + b) / 2).toFixed(1) + ' ' + (yy - 2 * h).toFixed(1) + ' ' + b.toFixed(1) + ' ' + yy.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-opacity=".7"/>'; }
+      else { var c = G.Y(y0 + d * k * st), e = G.Y(y0 + d * (k + 1) * st), xx = G.X(x0); s += '<path d="M' + xx.toFixed(1) + ' ' + c.toFixed(1) + ' Q' + (xx - 2 * h).toFixed(1) + ' ' + ((c + e) / 2).toFixed(1) + ' ' + xx.toFixed(1) + ' ' + e.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-opacity=".7"/>'; }
+    }
+    return s;
+  }
+  // the walk from the origin to (x, y): along the x-axis first (blue), then up (orange)
+  function walkSVG(G, x, y, o) {
+    o = o || {}; var B = G.B, X = G.X, Y = G.Y, ox = Math.max(0, B.xl), oy = Math.max(0, B.yl), s = '', cx = o.col || COL.run, cy = o.colY || COL.m, num = o.labels !== false;
+    var sqx = Math.round((x - ox) / B.sx), sqy = Math.round((y - oy) / B.sy);
+    if (Math.abs(x - ox) > EPS) {
+      s += '<line x1="' + X(ox) + '" y1="' + Y(oy) + '" x2="' + X(x) + '" y2="' + Y(oy) + '" stroke="' + cx + '" stroke-width="6" stroke-linecap="round" stroke-opacity=".85"/>';
+      s += hopsSVG(G, ox, oy, x, oy, cx);
+      s += T((X(ox) + X(x)) / 2, Y(oy) - 19, num ? 'along ' + fmt(x) + (B.sx !== 1 ? ' (' + sqx + ' × ' + fmt(B.sx) + ')' : '') : 'along ?', { c: cx, s: 13, paint: true });
+    }
+    if (Math.abs(y - oy) > EPS) {
+      s += '<line x1="' + X(x) + '" y1="' + Y(oy) + '" x2="' + X(x) + '" y2="' + Y(y) + '" stroke="' + cy + '" stroke-width="6" stroke-linecap="round" stroke-opacity=".85"/>';
+      s += hopsSVG(G, x, oy, x, y, cy);
+      var right = X(x) < G.W - 90;
+      s += T(X(x) + (right ? 20 : -20), (Y(oy) + Y(y)) / 2 + 5, num ? 'up ' + fmt(y) + (B.sy !== 1 ? ' (' + sqy + ' × ' + fmt(B.sy) + ')' : '') : 'up ?', { c: cy, s: 13, a: right ? 'start' : 'end', paint: true });
+    }
+    s += '<circle cx="' + X(ox) + '" cy="' + Y(oy) + '" r="5" fill="#fff" stroke="' + COL.axis + '" stroke-width="2.5"/>';
+    return s;
+  }
+  function segSVG(G, sg) {
+    var a = sg.a, b = sg.b, col = sg.col || '#7A3FB0', X = G.X, Y = G.Y, horiz = Math.abs(a[1] - b[1]) < EPS, s = '';
+    s += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="' + col + '" stroke-width="5" stroke-linecap="round" stroke-opacity=".8"/>';
+    if (sg.hops !== false) s += hopsSVG(G, a[0], a[1], b[0], b[1], col);
+    if (sg.label) s += horiz ? T((X(a[0]) + X(b[0])) / 2, Y(a[1]) - 20, sg.label, { c: col, s: 14, paint: true }) : T(X(a[0]) + 20, (Y(a[1]) + Y(b[1])) / 2 + 5, sg.label, { c: col, s: 14, a: 'start', paint: true });
     return s;
   }
   function svg(cfg, st, o) {
@@ -235,9 +346,19 @@
         s += triSVG(G, { m: mm, b: a[1] - mm * a[0], x0: a[0], run: z[0] - a[0], labels: sh ? 'full' : 'none' });
       } else s += '<line x1="' + X(p[0][0]) + '" y1="' + G.Tp + '" x2="' + X(p[0][0]) + '" y2="' + Y(B.yl) + '" stroke="' + COL.line + '" stroke-width="3" stroke-opacity=".75"/>';
     }
+    // still walks and segments (Grade 5), then point mode: the walk to the active point
+    (cfg.segs || []).forEach(function (sg) { s += segSVG(G, sg); });
+    (cfg.walks || []).forEach(function (w) { s += walkSVG(G, w[0], w[1], { col: w[2] || null, labels: w[3] }); });
+    if (st && st.mode === 'point' && st.act >= 0 && cfg.walk !== false && o.walk !== false) s += walkSVG(G, st.x, st.y, { labels: o.shown !== false });
     // points (fixed, then plotted)
-    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) { var rt = X(q[0]) > G.W - 70; s += T(X(q[0]) + (rt ? -9 : 9), Y(q[1]) - 9, q[2], { a: rt ? 'end' : 'start', s: 14, c: q[3] || COL.pt, paint: true }); } });
-    if (st && st.mode === 'plot') st.pts.forEach(function (q, k) { s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="7.5" fill="' + COL.pt + '" stroke="#fff" stroke-width="2"/>' + T(X(q[0]) + 9, Y(q[1]) - 10, '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')', { a: 'start', s: 13, c: COL.pt, paint: true }); });
+    (cfg.points || []).forEach(function (q) { if (q[4] === 'text') { s += T(X(q[0]), Y(q[1]) + 5, q[2], { a: 'start', s: 15, c: q[3] || COL.pt, paint: true }); return; } s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="6.5" fill="' + (q[3] || COL.pt) + '" stroke="#fff" stroke-width="2"/>'; if (q[2]) { var rt = X(q[0]) + 9 + 8.4 * String(q[2]).length > G.W - 2, dn = Y(q[1]) - 22 < 0; s += T(X(q[0]) + (rt ? -9 : 9), Y(q[1]) + (dn ? 20 : -9), q[2], { a: rt ? 'end' : 'start', s: 14, c: q[3] || COL.pt, paint: true }); } });
+    if (st && st.mode === 'point') st.pts.forEach(function (q, k) {
+      var on = k === st.act, nm = cfg.names && cfg.names[k], lab = nm || (o.shown !== false ? '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')' : ''), rt = X(q[0]) + 11 + 8.4 * lab.length > G.W - 2;
+      if (on && o.handles) s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="13" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="4 3"/>';
+      s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="' + (on ? 8.5 : 7) + '" fill="' + (on ? COL.pt : '#5B7FA6') + '" stroke="#fff" stroke-width="2"/>';
+      if (lab) s += T(X(q[0]) + (rt ? -11 : 11), Y(q[1]) + (Y(q[1]) - 24 < 0 ? 22 : -11), lab, { a: rt ? 'end' : 'start', s: 14, c: COL.pt, paint: true });
+    });
+    if (st && st.mode === 'plot') st.pts.forEach(function (q, k) { var pl = '(' + fmt(q[0]) + ', ' + fmt(q[1]) + ')', prt = X(q[0]) + 9 + 7.8 * pl.length > G.W - 2; s += '<circle cx="' + X(q[0]) + '" cy="' + Y(q[1]) + '" r="7.5" fill="' + COL.pt + '" stroke="#fff" stroke-width="2"/>' + T(X(q[0]) + (prt ? -9 : 9), Y(q[1]) + (Y(q[1]) - 23 < 0 ? 21 : -10), pl, { a: prt ? 'end' : 'start', s: 13, c: COL.pt, paint: true }); });
     var alt = o.alt || cfg.alt || 'A coordinate grid' + (main ? ' with a line' : '');
     return '<svg class="cg-svg" viewBox="0 0 ' + G.W + ' ' + G.H + '" role="img" aria-label="' + esc(alt) + '" style="max-width:' + Math.max(G.W, 260) + 'px">' + s + '</svg>';
   }
@@ -263,7 +384,7 @@
     if (!shown) return '<span class="cg-eqv">y = ?</span>';
     var t = mx(m), bb = Math.abs(b) < EPS ? '' : ' ' + sgn(b) + ' <b class="cg-bv">' + fmt(Math.abs(b)) + '</b>';
     if (!t) return '<span class="cg-eqv">y = <b class="cg-bv">' + fmt(b) + '</b></span>';
-    return '<span class="cg-eqv">y = <b class="cg-mv">' + esc(t.slice(0, -1)) + '</b>x' + bb + '</span>';
+    return SH('<span class="cg-eqv">y = <b class="cg-mv">' + esc(t.slice(0, -1)).replace(/\((\d+)\/(\d+)\)/, '$1/$2') + '</b>x' + bb + '</span>');
   }
   function tableYs(cfg, st) {
     var t = cfg.table; if (!t) return [];
@@ -274,9 +395,9 @@
   function stillHTML(cfg) {
     var st = cfg.mode && cfg.mode !== 'still' ? state(cfg, cfg.example || {}) : null;
     var h = '<div class="cg cg-still">' + svg(cfg, st, { shown: cfg.readout !== 'hidden' });
-    if (cfg.table) h += tableHTML(cfg, tableYs(cfg, st), { diffs: cfg.table.showDiffs !== false });
-    if (cfg.ratio && cfg.tris && cfg.tris[0]) { var t0 = cfg.tris[0], L = lineOf(cfg); h += '<div class="cg-strip">rise ÷ run = ' + fmt(L.m * t0.run) + ' ÷ ' + fmt(t0.run) + ' = <b class="cg-mv">' + fmt(L.m) + '</b></div>'; }
-    if (cfg.eqText) h += '<div class="cg-strip">' + cfg.eqText + '</div>';
+    if (cfg.table) h += SH(tableHTML(cfg, tableYs(cfg, st), { diffs: cfg.table.showDiffs !== false }));
+    if (cfg.ratio && cfg.tris && cfg.tris[0]) { var t0 = cfg.tris[0], L = lineOf(cfg); h += '<div class="cg-strip">' + SH(RQ('rise', 'run') + ' = ' + RQ(fmt(L.m * t0.run), fmt(t0.run)) + ' = <b class="cg-mv">' + fmt(L.m) + '</b>') + '</div>'; }
+    if (cfg.eqText) h += '<div class="cg-strip">' + SH(cfg.eqText) + '</div>';
     return h + '</div>';
   }
 
@@ -297,7 +418,7 @@
     var mode = cfg.mode || 'line', M = fresh(cfg), locked = false, subs = [], log = [], t0 = Date.now(), peeks = 0, note = '';
     var readout = cfg.readout === 'hidden' || cfg.readout === 'toggle' ? cfg.readout : 'live', shown = readout === 'live';
     var eqMode = cfg.eq == null ? (mode === 'line' ? 'live' : false) : cfg.eq, eqShown = eqMode === 'live';
-    var root = el('div', { 'class': 'cg cg-' + mode, role: 'group', 'aria-label': mode === 'line' ? 'Graph with slope and starting value sliders' : mode === 'triangle' ? 'Line with a slope triangle' : 'Coordinate grid for plotting points' });
+    var root = el('div', { 'class': 'cg cg-' + mode, role: 'group', 'aria-label': mode === 'line' ? 'Graph with slope and starting value sliders' : mode === 'triangle' ? 'Line with a slope triangle' : mode === 'point' ? 'Coordinate grid: plot a point with the arrow buttons or arrow keys, or tap a crossing' : 'Coordinate grid for plotting points' });
     var graph = el('div', { 'class': 'cg-graph' }), side = el('div', { 'class': 'cg-side' });
     var table = cfg.table ? el('div', { 'class': 'cg-tablewrap' }) : null, strip = el('div', { 'class': 'cg-strip', 'aria-live': 'polite' });
     var ctr = el('div', { 'class': 'cg-ctrls' }), noteEl = el('div', { 'class': 'cg-note', 'aria-live': 'polite' });
@@ -317,6 +438,17 @@
     } else if (mode === 'triangle') {
       B.left = btn('cg-mv', '◀ Slide', 'left', 'Slide the triangle left'); B.right = btn('cg-mv', 'Slide ▶', 'right', 'Slide the triangle right');
       B.smaller = btn('cg-sz', 'Smaller', 'smaller', 'Make the triangle smaller'); B.bigger = btn('cg-sz', 'Bigger', 'bigger', 'Make the triangle bigger');
+    } else if (mode === 'point') {
+      B.left = btn('cg-step cg-arrow', '◀', 'left', 'Move the point left'); B.down = btn('cg-step cg-arrow', '▼', 'down', 'Move the point down');
+      B.up = btn('cg-step cg-arrow', '▲', 'up', 'Move the point up'); B.right = btn('cg-step cg-arrow', '▶', 'right', 'Move the point right');
+      if ((+cfg.max || 1) > 1) B.add = btn('cg-add', '+ New point', 'add', 'Add a new point at the origin');
+      B.clear = btn('cg-clear', '↺ Start again', 'clear', 'Start again');
+      root.setAttribute('tabindex', '0');
+      root.addEventListener('keydown', function (e) {
+        var k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+        if (!k || locked || (e.target !== root && e.target.tagName === 'INPUT')) return;
+        e.preventDefault(); act(k);
+      });
     } else {
       B.clear = btn('cg-clear', '↺ Clear points', 'clear', 'Remove all the points');
     }
@@ -329,14 +461,21 @@
     function changed() { paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
     function paint() {
       var st = snapshot(M, cfg);
-      graph.innerHTML = svg(cfg, st, { handles: mode === 'triangle' && !locked, shown: shown });
-      if (table) table.innerHTML = tableHTML(cfg, tableYs(cfg, st), { diffs: mode !== 'line' || eqShown || shown });
+      graph.innerHTML = svg(cfg, st, { handles: (mode === 'triangle' || mode === 'point') && !locked, shown: shown, alt: mode === 'point' ? 'A coordinate grid with ' + (st.n ? st.n + ' plotted point' + (st.n > 1 ? 's' : '') + (shown && st.act >= 0 ? '; the active point is at (' + fmt(st.x) + ', ' + fmt(st.y) + ')' : '') : 'no points yet') : null });
+      if (table) table.innerHTML = SH(tableHTML(cfg, tableYs(cfg, st), { diffs: mode !== 'line' || eqShown || shown }));
       var txt = '';
-      if (mode === 'line') txt = eqMode ? eqHTML(st.m, st.b, eqShown) : '';
-      else if (mode === 'triangle') txt = shown ? 'rise ÷ run = <b class="cg-rise">' + fmt(st.rise) + '</b> ÷ <b class="cg-run">' + fmt(st.run) + '</b> = <b class="cg-mv">' + fmt(st.ratio) + '</b>' : 'rise ÷ run = ?';
-      else txt = st.n < 2 ? (st.n ? 'Plot one more point.' : 'Tap the grid to plot a point.') : st.vertical ? 'The run is 0: the line is vertical.' : shown ? 'change in y ÷ change in x = <b class="cg-rise">' + fmt(st.rise) + '</b> ÷ <b class="cg-run">' + fmt(st.run) + '</b> = <b class="cg-mv">' + fmt(st.m) + '</b>' : 'change in y ÷ change in x = ?';
-      strip.innerHTML = txt; strip.hidden = !txt;
-      Object.keys(sliders).forEach(function (k) { var s = sliders[k]; s.inp.value = k === 'm' ? Math.max(0, msOf(cfg).findIndex(function (v) { return near(v, M.m); })) : M.b; s.val.textContent = (k === 'm' ? 'm = ' : 'b = ') + fmt(k === 'm' ? M.m : M.b); s.inp.disabled = locked; });
+      if (mode === 'point') {
+        var Bx = box(cfg), multi = (+cfg.max || 1) > 1, pre = multi && st.act >= 0 ? '<span style="font-size:14px;color:#56606E">Point ' + (st.act + 1) + ' of ' + (+cfg.max) + ':</span> ' : '';
+        var sqs = function (v, s) { return s !== 1 ? ' (' + Math.round(v / s) + ' squares of ' + fmt(s) + ')' : ''; };
+        txt = st.act < 0 ? 'Use the arrows, or tap where two grid lines cross.'
+          : shown ? pre + '(<b class="cg-run">' + fmt(st.x) + '</b>, <b class="cg-rise">' + fmt(st.y) + '</b>) <span style="font-size:15px">along <b class="cg-run">' + fmt(st.x) + '</b>' + sqs(st.x, Bx.sx) + ', up <b class="cg-rise">' + fmt(st.y) + '</b>' + sqs(st.y, Bx.sy) + '</span>'
+            : pre + '( ?, ? )';
+      }
+      else if (mode === 'line') txt = eqMode ? eqHTML(st.m, st.b, eqShown) : '';
+      else if (mode === 'triangle') txt = shown ? RQ('rise', 'run') + ' = ' + RQ(fmt(st.rise), fmt(st.run), 'cg-rise', 'cg-run') + ' = <b class="cg-mv">' + fmt(st.ratio) + '</b>' : RQ('rise', 'run') + ' = ?';
+      else txt = st.n < 2 ? (st.n ? 'Plot one more point.' : 'Tap the grid to plot a point.') : st.vertical ? 'The run is 0: the line is vertical.' : shown ? RQ('change in y', 'change in x') + ' = ' + RQ(fmt(st.rise), fmt(st.run), 'cg-rise', 'cg-run') + ' = <b class="cg-mv">' + fmt(st.m) + '</b>' : RQ('change in y', 'change in x') + ' = ?';
+      strip.innerHTML = SH(txt); strip.hidden = !txt;
+      Object.keys(sliders).forEach(function (k) { var s = sliders[k]; s.inp.value = k === 'm' ? Math.max(0, msOf(cfg).findIndex(function (v) { return near(v, M.m); })) : M.b; s.val.innerHTML = SH((k === 'm' ? 'm = ' : 'b = ') + fmt(k === 'm' ? M.m : M.b)); s.inp.disabled = locked; });
       [].forEach.call(ctr.querySelectorAll('button'), function (b) { b.disabled = locked; });
       if (B.peek) B.peek.textContent = (shown && (eqMode !== 'toggle' || eqShown)) ? '🙈 Hide the numbers' : '👀 Show the numbers';
       noteEl.textContent = note; noteEl.hidden = !note;
@@ -351,7 +490,7 @@
     }
     graph.addEventListener('pointerdown', function (e) {
       if (locked) return; var g = gridAt(e); if (!g) return;
-      if (mode === 'plot') { act('tap', [g[0], g[1]]); return; }
+      if (mode === 'plot' || mode === 'point') { act('tap', [g[0], g[1]]); return; }
       if (mode !== 'triangle') return;
       var h = e.target.getAttribute && e.target.getAttribute('data-h'); if (!h) return;
       drag = { h: h }; try { graph.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault();

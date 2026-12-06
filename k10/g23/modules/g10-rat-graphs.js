@@ -218,6 +218,7 @@
   }
   G23.module({
     id: 'g10-rat-graphs', title: 'Graphs of rational functions', grade: '10', strand: 'Functions', icon: '〰️', retainGroups: ['asymptotes', 'features', 'holes'],
+    autoFrac: true, // g23/engine.js draws the plain fractions in captions, feedback, choices, notes and figures stacked (3/(x + 2))
     claims: {
       'inverse': 'Uses a constant product to work with inverse variation y = k/x (doubling x halves y)',
       'behaviour': 'Describes what y does near an excluded value and far out, from a table ("as x → 3, y grows without bound")',

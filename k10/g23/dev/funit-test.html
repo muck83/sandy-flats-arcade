@@ -52,9 +52,13 @@
     [['set({ unit: 4, regrouped: 1 })', function (w) { w.set({ unit: 4, regrouped: 1 }); }]]);
   sec('mixadd', 'Add mixed: 1 2/3 + 1 1/2', 'Wholes as bars; a sum with more than one whole of sixths: 2 7/6 = 3 1/6.', { a: { w: 1, n: 2, d: 3 }, b: { w: 1, n: 1, d: 2 }, op: '+' },
     [['set({ unit: 6 })', function (w) { w.set({ unit: 6 }); }]]);
+  sec('dec', 'Decompose: 3/8 (mode: decompose)', 'Tap between two pieces to cut or join. 3/8 = 1/8 + 2/8 = 1/8 + 1/8 + 1/8; ways counts the different groupings.', { mode: 'decompose', a: [3, 8] },
+    [['set({ cuts: [1] })', function (w) { w.set({ cuts: [1] }); }], ['set({ cuts: [1, 2] })', function (w) { w.set({ cuts: [1, 2] }); }]]);
+  sec('decimp', 'Decompose: 11/4 into wholes', 'Group 4 + 4 + 3: 11/4 = 4/4 + 4/4 + 3/4 = 1 + 1 + 3/4 = 2 3/4.', { mode: 'decompose', a: [11, 4] },
+    [['set({ cuts: [4, 8] })', function (w) { w.set({ cuts: [4, 8] }); }], ['showNumbers()', function (w) { w.showNumbers(); }]]);
   var figs = document.getElementById('figs');
   [[{ a: [1, 2], b: [1, 3], op: '+' }, 'no ruler, ? over the total'], [{ a: [1, 2], b: [1, 3], op: '+', unit: 6, eq: true }, 'ruler in sixths, eq: true'], [{ a: [2, 3], b: [1, 4], op: '+', unit: 12, eq: 'hide' }, 'eq: hide'],
-   [{ a: [5, 6], b: [1, 4], op: '-', unit: 5, eq: 'plain' }, 'a ruler that misses (fifths)'], [{ a: { w: 2, n: 1, d: 3 }, b: { w: 0, n: 2, d: 3 }, op: '-', unit: 3, regrouped: 1, eq: true }, 'regrouped mixed take-away']].forEach(function (f) {
+   [{ a: [5, 6], b: [1, 4], op: '-', unit: 5, eq: 'plain' }, 'a ruler that misses (fifths)'], [{ a: { w: 2, n: 1, d: 3 }, b: { w: 0, n: 2, d: 3 }, op: '-', unit: 3, regrouped: 1, eq: true }, 'regrouped mixed take-away'], [{ mode: 'decompose', a: [5, 6], groups: [2, 3], eq: true }, 'decompose still: 5/6 = 2/6 + 3/6'], [{ mode: 'decompose', a: [5, 4], groups: [1, 1, 1, 1, 1], eq: true }, 'decompose still: 5 × 1/4']].forEach(function (f) {
     var d = document.createElement('div'); d.innerHTML = '<p style="margin:0 0 4px;font-weight:800">' + f[1] + '</p>' + G23Fig.funit(f[0]); figs.appendChild(d);
   });
 })();

@@ -298,11 +298,12 @@
       var MOD = mod(m), info = binfo(m), skills = all.filter(function (p) { return p.module === m; }).sort(function (x, y) { return (x.order || 0) - (y.order || 0); });
       var any = false;
       var body = C.students.map(function (st) {
-        var tags = {}, boards = 0, cells = skills.map(function (p) {
+        var tags = {}, boards = 0, dueN = 0, stuckN = 0, cells = skills.map(function (p) {
           var r = S.practice && S.practice(st.sid, p.id); if (!r) return '<td class="td-prc none" title="' + esc(p.title) + ': not started">–</td>';
           any = true; boards += r.boards || 0; Object.keys(r.tags || {}).forEach(function (t) { if (t !== 'slip') tags[t] = (tags[t] || 0) + r.tags[t]; });
-          var k = r.score >= 100 ? 'gold' : r.score >= 70 ? 'hi' : r.score >= 40 ? 'mid' : 'lo';
-          return '<td class="td-prc ' + k + '" title="' + esc(p.title + ': score ' + r.score + ', best ' + r.best + ', ' + r.answered + ' questions, ' + (r.answered ? Math.round(100 * r.right / r.answered) : 0) + '% right, ' + Math.max(1, Math.round((r.ms || 0) / 60000)) + ' min') + '">' + (r.score >= 100 ? '🏅' : r.score) + '</td>';
+          var k = r.score >= 100 ? 'gold' : r.score >= 70 ? 'hi' : r.score >= 40 ? 'mid' : 'lo', stuck = !!r.stuckAt, due = r.rv && r.rv.due <= NOW();
+          if (due) dueN++; if (stuck) stuckN++;
+          return '<td class="td-prc ' + k + (stuck ? ' stuck' : '') + '" title="' + esc(p.title + ': score ' + r.score + ', best ' + r.best + ', ' + r.answered + ' questions, ' + (r.answered ? Math.round(100 * r.right / r.answered) : 0) + '% right, ' + Math.max(1, Math.round((r.ms || 0) / 60000)) + ' min' + (stuck ? '. Stuck: 8 answers without a new high; offered an earlier skill' : '') + (due ? '. Review due' : '') + (r.rv && r.rv.misses ? '. Review misses: ' + r.rv.misses : '')) + '">' + (stuck ? '⚠ ' : '') + (r.score >= 100 ? '🏅' : r.score) + (due ? '<sup>🔁</sup>' : '') + '</td>';
         }).join('');
         var top = Object.keys(tags).sort(function (x, y) { return tags[y] - tags[x]; })[0];
         var lab = top ? ((MOD && MOD.misconceptions && MOD.misconceptions[top] && MOD.misconceptions[top].label) || top.replace(/-/g, ' ')) + ' (' + tags[top] + ')' : '';
@@ -311,7 +312,7 @@
       return '<section class="td-panel"><div class="td-panel-h"><h2>🎯 Practice to 100: ' + esc(info.title) + '</h2><a class="td-linkbtn" href="g23-practice.html?mod=' + m + '" target="_blank" rel="noopener">See the skills ↗</a></div>' +
         '<p class="td-sub">' + skills.length + ' skills, each with endless questions. A score rises with right answers and drops after mistakes; after two misses in a row a whiteboard example plays. Scores show practice, not mastery, and never change the matrix above. Hover a score for details.' + (any ? '' : ' Nobody has started yet: students find it on their home page.') + '</p>' +
         '<div class="td-matrix-wrap"><table class="td-prgrid"><thead><tr><th scope="col">Student</th>' + skills.map(function (p, i) { return '<th scope="col" title="' + esc(p.title + (p.blurb ? ': ' + p.blurb : '')) + '"><span class="td-prsk">' + (i + 1) + '</span><small>' + esc(p.title) + '</small></th>'; }).join('') + '<th scope="col" title="Whiteboard examples watched">📋</th><th scope="col">Most frequent slip</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
-        '<p class="td-sub td-prkey"><span class="td-prc lo">0–39</span> <span class="td-prc mid">40–69</span> <span class="td-prc hi">70–99</span> <span class="td-prc gold">🏅 100</span></p></section>';
+        '<p class="td-sub td-prkey"><span class="td-prc lo">0–39</span> <span class="td-prc mid">40–69</span> <span class="td-prc hi">70–99</span> <span class="td-prc gold">🏅 100</span> · ⚠ stuck (8 answers without a new high; an earlier skill was offered) · 🔁 review due (skills come back after 1, 3, 7, 14 and 30 days)</p></section>';
     }).join('');
   }
   routes['class'] = function (code) {
@@ -409,7 +410,7 @@
       h += '<article class="td-misc" data-tag="' + esc(x.tag) + '"><div class="td-misc-h"><h3>' + esc(x.label) + '</h3>' + misBadge(x) + (x.foundational ? '<span class="td-tag">foundational</span>' : '') + '</div>' +
         (x.inferred ? '<p class="td-sub">Original inference: <b>' + esc(MISS[x.inferred] || x.inferred) + '</b> · teacher ' + (x.teacher.type === 'reject' ? 'rejected' : 'confirmed') + ' it ' + when(x.teacher.at) + (x.teacher.type === 'reject' ? '. It no longer counts as a need.' : '.') + '</p>' : '') +
         '<div class="td-misc-grid"><div><h4>Evidence summary</h4><ul class="td-evl">' + (x.evidence.length ? x.evidence.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') : '<li>No details recorded.</li>') + '</ul></div>' +
-        '<div><h4>Suggested probe question</h4>' + (pr ? '<p class="td-probe">“' + esc(cap(pr.screen.say)) + '”</p>' + (pr.screen.choices ? '<ul class="td-choices">' + pr.screen.choices.map(function (c, i) { return '<li>' + (i === pr.screen.ans ? '<b>✓ ' + esc(c) + '</b> <small>(expected)</small>' : (pr.confirm || []).indexOf(i) >= 0 ? esc(c) + ' <small>(supports the inference)</small>' : esc(c)) + '</li>'; }).join('') + '</ul>' : '') : '<p class="td-sub">No prepared probe. Ask the student to explain their answer out loud, with blocks if they help.</p>') + '</div></div>' +
+        '<div><h4>Suggested probe question</h4>' + (pr ? '<p class="td-probe">“' + esc(cap(pr.screen.say)) + '”</p>' + (pr.screen.choices ? '<ul class="td-choices">' + pr.screen.choices.map(function (c, i) { c = window.G23Frac ? G23Frac.plain(c) : c; return '<li>' + (i === pr.screen.ans ? '<b>✓ ' + esc(c) + '</b> <small>(expected)</small>' : (pr.confirm || []).indexOf(i) >= 0 ? esc(c) + ' <small>(supports the inference)</small>' : esc(c)) + '</li>'; }).join('') + '</ul>' : '') : '<p class="td-sub">No prepared probe. Ask the student to explain their answer out loud, with blocks if they help.</p>') + '</div></div>' +
         '<h4>Next step</h4><p>' + nextStep(x, W, E) + (W ? ' <a class="td-linkbtn" href="g23-warmup.html?w=' + encodeURIComponent(x.warmup) + '&m=' + m + '&n=1">▶ Open the warm-up</a>' : '') + '</p>' +
         '<div class="td-actrow td-ovr-row">' +
         '<button type="button" class="td-btn sm primary" data-ovr="confirm">✔ Confirm after probe</button><button type="button" class="td-btn sm ghost" data-ovr="reject">✕ Reject inference</button><button type="button" class="td-btn sm ghost" data-ovr="note">✎ Add teacher note</button></div>' +
@@ -602,6 +603,6 @@
   var left = BUILT.length;
   function ready() { loadWarmups(); window.addEventListener('hashchange', go); go(); }
   if (!left) ready();
-  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205g'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
+  BUILT.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261205h'; s.onload = s.onerror = function () { if (--left === 0) ready(); }; document.body.appendChild(s); });
   window.G23Dash = { go: go, evid: evid, cellOf: cellOf, recommendations: recommendations };
 })();

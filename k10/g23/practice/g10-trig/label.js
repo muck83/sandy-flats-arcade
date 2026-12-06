@@ -61,5 +61,5 @@
     if (q.kind === 'name-role' && right !== K.ROLE[roleOf(q.side, q.ref)]) return 'role name wrong';
     return '';
   }
-  G23Practice.register({ id: 'trig-label', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-label', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

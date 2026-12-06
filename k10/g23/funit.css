@@ -35,3 +35,12 @@
 .fu-fig{text-align:center}
 .fu-fig .fu-eq{margin-top:4px}
 @container (max-width:420px){.fu-btn{width:46px;height:46px}.fu-eq,.fu-eq .fr-frac{font-size:19px}.fu-w{font-size:22px}.fu-msg{font-size:15px}.fu-lab{display:none}}
+/* decompose mode (g4-frac-add): buttons over the boundaries between unit pieces cut or join the strip */
+.g23fu.dec .fu-stage{cursor:default;padding:6px 2px 0}
+.fu-dinner{position:relative;margin:0 auto}
+.fu-cut{position:absolute;background:transparent;border:0;padding:0;border-radius:8px;cursor:pointer!important;z-index:1}
+.fu-cut::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:0;border-left:3px dashed transparent;transform:translateX(-1.5px)}
+.fu-cut:hover::after,.fu-cut:focus-visible::after{border-left-color:#B3261E}
+.fu-cut.on::after{border-left:5px solid #fff;transform:translateX(-2.5px);top:0;bottom:0}
+.fu-cut:focus-visible{outline:3px solid var(--ink,#1F2A37);outline-offset:-3px}
+.fu-cut:disabled{cursor:default!important}

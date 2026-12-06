@@ -55,5 +55,5 @@
     if (q.kind === 'which-name') { if (q.choices[q.ans].slice(0, 3) !== q.fn) return 'name key wrong'; var tgt = q.text.match(/is (\d+\/\d+)/)[1]; ['sin', 'cos', 'tan'].forEach(function (f) { if (f !== q.fn && s[K.USES[f][0]] + '/' + s[K.USES[f][1]] === tgt) q.bad = 1; }); if (q.bad) return 'two names fit'; }
     return '';
   }
-  G23Practice.register({ id: 'trig-ratio', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-ratio', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();
