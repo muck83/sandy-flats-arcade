@@ -404,7 +404,7 @@
     var walkX = [line(g, o, c, 'sl-run'), hops(g, o, c, 'sl-run sl-thin'), Tx(470, 110, 'along ' + p[0], 'sl-s sl-run')];
     var walkY = [line(g, c, p, 'sl-m'), hops(g, c, p, 'sl-m sl-thin'), Tx(470, 150, 'up ' + p[1], 'sl-s sl-m')];
     var done = [dot(g, p[0], p[1]), Tx(470, 210, pt(p), 'big good'), ring(395, 170, 150, 58)];
-    var sam = [line(g, o, [0, p[0]], 'sl-dash'), line(g, [0, p[0]], [p[1], p[0]], 'sl-dash'), Tx(470, 270, '✗ ' + pt([p[1], p[0]]), 'sl-s red small'), Tx(470, 305, 'up first: wrong place', 'sl-xs')];
+    var sam = [line(g, o, [0, p[0]], 'sl-dash'), line(g, [0, p[0]], [p[1], p[0]], 'sl-dash'), dot(g, p[1], p[0], 'sl-pt'), Tx(470, 270, '✗ ' + pt([p[1], p[0]]), 'sl-s red small'), Tx(470, 305, 'up first: wrong place', 'sl-xs')];
     var swOK = p[1] <= 10 * sx && p[0] <= 10 * sy && sx === sy;
     if (fade === 'symbols') {
       steps.push({ say: 'Let’s plot ' + pt(p) + '. The first number, ' + p[0] + ', goes along; the second, ' + p[1] + ', goes up.', ink: setup.concat([Tx(470, 60, pt(p), 'sl-mid')]) });
@@ -454,7 +454,7 @@
   // a whiteboard for a question: similar numbers, never the question's own
   function boardFor(q, R) {
     function otherPt(hi) { for (var g = 0; g < 40; g++) { var p = randPt(R, hi || 8); if (!q.p || p[0] !== q.p[0] || p[1] !== q.p[1]) return p; } return [3, 5]; }
-    if (q.mk === 'dist' || (q.mk === 'mistake' && q.type === 'dist')) { var x = { a: [2, 3], b: [7, 3] }; for (var g = 0; g < 40; g++) { var c = distPair(R), hz = c.a[1] === c.b[1]; if (Math.min(hz ? c.a[0] : c.a[1], hz ? c.b[0] : c.b[1]) > 0 && (!q.a || pt(c.a) !== pt(q.a))) { x = c; break; } } return { title: 'Distance along a grid line', steps: distBoard(x.a, x.b) }; }
+    if (q.mk === 'dist' || (q.mk === 'mistake' && q.type === 'dist')) { var x = { a: [2, 3], b: [7, 3] }; for (var g = 0; g < 40; g++) { var c = distPair(R), hz = c.a[1] === c.b[1]; if (Math.min(hz ? c.a[0] : c.a[1], hz ? c.b[0] : c.b[1]) > 0 && distOf(c.a, c.b) >= 3 && (!q.a || pt(c.a) !== pt(q.a))) { x = c; break; } } return { title: 'Distance along a grid line', steps: distBoard(x.a, x.b) }; }
     if (q.mk === 'pat' || q.mk === 'rel' || q.mk === 'pairs' || q.mk === 'patpt') { var a, k; for (var h = 0; h < 30; h++) { var pp = patPick(R, 30); a = pp.a; k = pp.k; if (a !== q.a || k !== q.k) break; } return { title: 'Two patterns as points', steps: patternBoard(a, k) }; }
     if ((q.kind || '').indexOf('scale') === 0 || (q.mk === 'mistake' && q.type === 'scale') || (q.s && q.s !== 1)) { var s = pickOne([2, 5], R), b = otherPt(8); return { title: 'Read the scale', steps: pointBoard([b[0] * s, b[1]], s, 1, (q.level || 1) >= 3 ? 'symbols' : 'full') }; }
     return { title: 'Along, then up', steps: pointBoard(otherPt(8), 1, 1, (q.level || 1) >= 3 ? 'symbols' : 'full') };

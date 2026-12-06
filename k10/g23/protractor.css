@@ -29,5 +29,5 @@
   .ptr-still .ptr-svg{max-height:200px}
 }
 /* in a practice explanation on a phone the worked picture stays small, so the steps and "Got it" fit */
-@media (max-width:520px){.pr-left .ptr.ptr-still .ptr-svg{max-height:120px}}
+@media (max-width:520px){.pr-left .ptr.ptr-still .ptr-svg{max-height:175px}.pr-left .ptr.ptr-compact .ptr-svg{max-height:130px}}
 @media (max-height:800px) and (min-width:700px){.ptr-svg{max-height:280px}}

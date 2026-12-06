@@ -123,7 +123,7 @@
   // similar triangles: the scale factor finds a missing side
   function simQ(s1, s2, b1, extra) {
     var b2 = s2 * b1 / s1, it = { group: 'similar', dim: 'procedure', claim: 'similar', kind: 'dial', ans: b2, data: { calc: [s2, '×', b1, '÷', s1] }, dial: { places: places(b2) },
-      fig: two({ legs: [b1, s1], text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', pad: Math.round(32 + 70 * (1 - s1 / s2)) }, { legs: [b1, s1], k: s2 / s1, rot: 90, flip: true, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '' }, 'The two triangles are similar.'),
+      fig: two({ legs: [b1, s1], text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', scale: Math.max(0.5, s1 / s2) }, { legs: [b1, s1], k: s2 / s1, rot: 90, flip: true, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '' }, 'The two triangles are similar.'),
       say: T('The triangles are similar. ~ ' + s1 + ' matches ' + s2 + '. ~ What is the missing side?'),
       detect: function (v) { return v === b2 ? [] : v === b1 + s2 - s1 ? ['additive-scale'] : Math.abs(v - b2) === 1 ? ['slip'] : ['calc-error']; } };
     it.diag = diagFrom(it.detect);
@@ -216,7 +216,7 @@
   /* ---------- micro-lessons, one for each misconception ---------- */
   function microScale() {
     return { group: 'similar', dim: 'concept', support: true, micro: true, microFor: ['additive-scale'], screens: [
-      { kind: 'talk', fig: two({ legs: [3, 4], text: { a: '3', b: '4', c: '5' }, roles: false, angleText: '', pad: 64 }, { legs: [3, 4], k: 2, rot: 90, flip: true, text: { a: '6', b: '8', c: '10' }, roles: false, angleText: '' }), say: T('Similar triangles grow by multiplying. ~ 4 becomes 8: ~ times 2. ~ So 3 becomes 6, ~ not 3 + 4.') },
+      { kind: 'talk', fig: two({ legs: [3, 4], text: { a: '3', b: '4', c: '5' }, roles: false, angleText: '', scale: 0.5 }, { legs: [3, 4], k: 2, rot: 90, flip: true, text: { a: '6', b: '8', c: '10' }, roles: false, angleText: '' }), say: T('Similar triangles grow by multiplying. ~ 4 becomes 8: ~ times 2. ~ So 3 becomes 6, ~ not 3 + 4.') },
       simQ(4, 10, 6, { group: 'similar', say: T('4 matches 10: ~ times 2.5. ~ What does 6 become?') })
     ] };
   }
@@ -375,7 +375,7 @@
       ] },
       /* 3. discover: ratios belong to the angle; build a sine table; stand at the other angle */
       { key: 'discover', screens: [
-        { kind: 'choose', ev: 'visual', claim: 'constant', fig: two({ legs: [3, 4], text: { a: '3', b: '4', c: '5' }, roles: true, pad: 80 }, { legs: [3, 4], k: 5, rot: 90, flip: true, text: { a: '15', b: '20', c: '?' }, roles: true }), say: T('The big triangle is 5 times the small one. ~ opp ÷ hyp is 3 ÷ 5 = 0.6 in the small one. ~ What is it in the big one?'),
+        { kind: 'choose', ev: 'visual', claim: 'constant', fig: two({ legs: [3, 4], text: { a: '3', b: '4', c: '5' }, roles: true, scale: 0.5 }, { legs: [3, 4], k: 5, rot: 90, flip: true, text: { a: '15', b: '20', c: '?' }, roles: true }), say: T('The big triangle is 5 times the small one. ~ opp ÷ hyp is 3 ÷ 5 = 0.6 in the small one. ~ What is it in the big one?'),
           choices: ['0.6', '3', '15 ÷ 5 = 3'], ans: 0, hint: T('The hypotenuse grew too: 25.'), right: T('0.6. ~ 15 ÷ 25 = 3 ÷ 5. ~ Similar triangles have equal ratios.'), note: 'For a fixed angle, opp ÷ hyp [stays the same|grows|shrinks] when the triangle is enlarged.' },
         { kind: 'tool', ev: 'visual', claim: 'constant', tool: 'rtri', cfg: { angle: 30, k: 10, turn: { min: 10, max: 80, step: 10 }, ratios: ['oh'], record: true }, example: { recorded: [[20], [40], [60]] }, goal: function (st) { return st.recorded.length >= 3 && uniqN(st.recorded.map(function (r) { return r.angle; })) >= 3; },
           goalSay: T('You built a small sine table. ~ A bigger angle gives a bigger opp ÷ hyp. ~ This ratio has a name: ~ the sine of the angle.'), say: T('Now change the angle. ~ Record opp ÷ hyp for three different angles.') },

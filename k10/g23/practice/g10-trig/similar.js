@@ -4,7 +4,7 @@
    side of a Pythagorean-triple family, matched through the hypotenuse. Tags: additive-scale. Whiteboard: the two
    triangles, the matching sides, the scale factor, multiply, and a check that the side ratio is the same in both. */
 (function () {
-  var K = window.G23Trig10, ri = K.ri, pick = K.pick, TX = K.TX, W = K.W;
+  var K = window.G23Trig10, ri = K.ri, pick = K.pick, TX = K.TX, W = K.W, COL = K.COL;
   var NAME = { a: 'short leg', b: 'long leg', c: 'hypotenuse' };
   function lens(t, m) { var c = Math.round(Math.sqrt(t[0] * t[0] + t[1] * t[1])); return { a: t[0] * m, b: t[1] * m, c: c * m }; }
   // a missing-side problem: small sides (s), factor f; known side kSide given in both, ask side aSide of the big one
@@ -23,8 +23,8 @@
   function cfgs(p, big, R) {
     var or = K.orient(R), sm = { a: '', b: '', c: '' }, bg = { a: '', b: '', c: '' };
     sm[p.kSide] = String(p.s[p.kSide]); sm[p.aSide] = String(p.s[p.aSide]); bg[p.kSide] = String(p.big[p.kSide]); bg[p.aSide] = big ? '?' : String(p.big[p.aSide]);
-    var pad = Math.round(32 + 36 * (1 - Math.min(1, 1 / Math.max(p.f, 1 / p.f))));
-    var small = { legs: p.t, text: sm, roles: false, angleText: '', H: 200, pad: p.f > 1 ? pad : 32 }, large = { legs: p.t, text: bg, roles: false, angleText: '', H: 200, rot: or.rot, flip: or.flip, pad: p.f > 1 ? 32 : pad };
+    // the smaller triangle is drawn smaller (at least half size, so its labels stay readable)
+    var small = { legs: p.t, text: sm, roles: false, angleText: '', H: 200, scale: p.f > 1 ? Math.max(0.5, 1 / p.f) : 1 }, large = { legs: p.t, text: bg, roles: false, angleText: '', H: 200, rot: or.rot, flip: or.flip, scale: p.f > 1 ? 1 : Math.max(0.5, p.f) };
     return [small, large];
   }
   function make(score, R, recent) {
@@ -59,11 +59,11 @@
   }
   function board(q, R) {
     var p; do { p = gen(q.level === 1 ? 1 : 2, R); } while (p.key === q.p.key);
-    var t1 = K.wbTri({ legs: p.t, box: [20, 120, 130, 250] }), t2 = K.wbTri({ legs: p.t, box: [160, 60, 330, 320] });
+    var sc = K.wbScene(), t1 = K.wbTri({ legs: p.t, box: [24, 130, 134, 250], scene: sc }), t2 = K.wbTri({ legs: p.t, box: [170, 60, 330, 300], scene: sc });
     var l1 = {}, l2 = {}, rk = { a: 'opp', b: 'adj', c: 'hyp' };
     return { title: 'Similar triangles: multiply by the scale factor', steps: [
       { say: 'These right triangles are similar: the same angles, one an enlargement of the other.', ink: t1.outline().concat(t2.outline()) },
-      { say: 'Match the sides. The ' + NAME[p.kSide] + ' is ' + p.s[p.kSide] + ' in the small one and ' + p.big[p.kSide] + ' in the big one.', ink: [t1.label(rk[p.kSide], String(p.s[p.kSide]), '#1F6FB2'), t2.label(rk[p.kSide], String(p.big[p.kSide]), '#1F6FB2'), t1.label(rk[p.aSide], String(p.s[p.aSide]), '#C2571A'), t2.label(rk[p.aSide], '?', '#B03A2E')] },
+      { say: 'Match the sides. The ' + NAME[p.kSide] + ' is ' + p.s[p.kSide] + ' in the small one and ' + p.big[p.kSide] + ' in the big one.', ink: [t1.label(rk[p.kSide], String(p.s[p.kSide]), COL[rk[p.kSide]]), t2.label(rk[p.kSide], String(p.big[p.kSide]), COL[rk[p.kSide]]), t1.label(rk[p.aSide], String(p.s[p.aSide]), COL[rk[p.aSide]]), t2.label(rk[p.aSide], '?', COL.ang)] },
       { say: 'The scale factor is ' + p.big[p.kSide] + ' divided by ' + p.s[p.kSide] + ', which is ' + p.f + '. We multiply; we do not add.', ink: [W(0, 'scale factor'), W(1, p.big[p.kSide] + ' ÷ ' + p.s[p.kSide] + ' = ' + p.f)] },
       { say: 'Multiply the matching side: ' + p.s[p.aSide] + ' times ' + p.f + ' is ' + p.big[p.aSide] + '.', ink: [W(2, '? = ' + p.s[p.aSide] + ' × ' + p.f), W(3, '= ' + p.big[p.aSide], '#2E7D4F')] },
       { say: 'Check: inside each triangle the ratio is the same. ' + p.s[p.aSide] + ' over ' + p.s[p.kSide] + ' equals ' + p.big[p.aSide] + ' over ' + p.big[p.kSide] + '. That is why trig ratios work.', ink: [W(4, p.s[p.aSide] + '/' + p.s[p.kSide] + ' = ' + p.big[p.aSide] + '/' + p.big[p.kSide] + ' ✓', '#2E7D4F'), TX(450, 300, 'Adding ' + (p.big[p.kSide] - p.s[p.kSide]) + ' would give ' + (p.s[p.aSide] + p.big[p.kSide] - p.s[p.kSide]) + ' ✗', 'small', '#C0392B')] }] };

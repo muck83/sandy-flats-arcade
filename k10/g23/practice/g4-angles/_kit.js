@@ -138,7 +138,7 @@
       q.text = 'Is this protractor ready to read?'; q.say = q.text; q.eq = ['ready?'];
       choiceQ(q, [{ t: 'Yes: it is lined up', ok: p.how === 'ok', tag: 'misaligned' }, { t: 'No: the centre is not on the vertex', ok: p.how === 'centre', tag: 'misaligned' }, { t: 'No: the 0 line is not on an arm', ok: p.how === 'turned', tag: 'misaligned' }], R);
       q.fig = html(PR({ a: p.a, prot: prot, readout: false, noRing: true }));
-      q.explain = { steps: ['The centre mark goes on the vertex.', 'The 0 line lies along one arm.', p.how === 'ok' ? 'Both are right, so it is ready.' : p.how === 'centre' ? 'Here the centre mark is off the vertex.' : 'Here the arm is not on the 0 line.'], fig: html(PR({ a: p.a, prot: 'inner', readout: false })) };
+      q.explain = { steps: ['The centre mark goes on the vertex.', 'The 0 line lies along one arm.', p.how === 'ok' ? 'Both are right, so it is ready.' : p.how === 'centre' ? 'Here the centre mark is off the vertex.' : 'Here the arm is not on the 0 line.'], fig: html(PR({ a: p.a, prot: 'inner', readout: false, compact: true })) };
       return q;
     }
     var s = pick(function (R) { var a = ang5(R, 20, 140), off = pickOne([10, 20, 30], R); if (a + off > 170) a = 170 - off; return { a: a, off: off, key: 's' + a + '+' + off + level }; }, R, recent);
@@ -147,7 +147,7 @@
       q.text = 'The 0 is not on the arm: one arm is on ' + s.off + '. How big is the angle?'; q.say = say(q.text); q.eq = [(s.a + s.off) + ' − ' + s.off, '=', '?'];
       dialQ(q, s.a, function (v) { return v === s.a + s.off ? 'misaligned' : v === 180 - s.a - s.off ? 'wrong-scale' : null; });
       q.fig = html(PR({ a: s.a, prot: { x: 0, y: 0, rot: -s.off }, readout: false }));
-      q.explain = { steps: ['One arm is on ' + s.off + ' and the other on ' + (s.a + s.off) + '.', 'Count on from ' + s.off + ': ' + (s.a + s.off) + ' − ' + s.off + ' = ' + s.a + '.', 'The angle is ' + dg(s.a) + '.'], fig: html(PR({ a: s.a, prot: 'inner', readout: false })) };
+      q.explain = { steps: ['One arm is on ' + s.off + ' and the other on ' + (s.a + s.off) + '.', 'Count on from ' + s.off + ': ' + (s.a + s.off) + ' − ' + s.off + ' = ' + s.a + '.', 'The angle is ' + dg(s.a) + '.'], fig: html(PR({ a: s.a, prot: 'inner', readout: false, compact: true })) };
       return q;
     }
     var nm = shuffle(NAMES, R).slice(0, 3);
@@ -174,7 +174,7 @@
     }
     q.fig = html(PR(cfg));
     if (level === 2) { var base2 = q.fig; reveal(q, PR(Object.assign({}, cfg, { noRing: false, strip: 'Start at the ringed 0.' })), 'Show me where to start'); var rv = q.fig; q.fig = { node: function () { var d = base2.node(); d.appendChild(rv.node()); return d; } }; }
-    q.explain = { steps: ['The 0 on the lined-up arm is on the ' + scaleName + ' scale.', 'Count up that scale to the other arm: ' + dg(a) + '.', 'Check: the angle is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.'], fig: html(PR(Object.assign({}, cfg, { noRing: false }))) };
+    q.explain = { steps: ['The 0 on the lined-up arm is on the ' + scaleName + ' scale.', 'Count up that scale to the other arm: ' + dg(a) + '.', 'Check: the angle is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.'], fig: html(PR(Object.assign({}, cfg, { noRing: false, compact: true }))) };
     return q;
   };
   // 5. draw an angle: where the dot goes (L1-L2), which drawing is right (L3), in a story (L4)
@@ -191,11 +191,14 @@
       return q;
     }
     var tilt = ri(0, 5, R) * 15, figs = [{ t: 'The angle of ' + dg(t), ok: true, a: t, arms: null }, { t: 'The angle of ' + dg(180 - t), a: 180 - t, tag: 'wrong-scale' }, { t: 'The angle of ' + dg(t > 90 ? t - 30 : t + 30) + ' with long arms', a: t > 90 ? t - 30 : t + 30, tag: 'arm-length' }];
-    figs.forEach(function (f, i) { f.h = '<span style="display:block;width:96px;max-width:26vw;margin:0 auto">' + PR({ a: f.a, base: tilt, readout: false, compact: true, arms: i === 2 ? [1, 1] : [0.7, 0.65] }) + '</span><span style="font-size:14px">' + 'ABC'[i] + '</span>'; });
-    // the letters move with the shuffle, so label them after it
+    figs.forEach(function (f, i) { f.arms = i === 2 ? [1, 1] : [0.7, 0.65]; });
+    var order = shuffle([0, 1, 2], R), L3 = ['A', 'B', 'C'];
     q.text = level === 4 ? 'A ramp at the skate park must rise at ' + dg(t) + ' from the ground. Which drawing shows ' + dg(t) + '?' : 'Which drawing shows an angle of ' + dg(t) + '?'; q.say = say(q.text); q.eq = [dg(t)];
-    choiceQ(q, figs, R);
-    q.choicesHtml = q.choicesHtml.map(function (h, i) { return h.replace(/>[ABC]<\/span>$/, '>' + 'ABC'[i] + '</span>'); });
+    choiceQ(q, order.map(function (k, i) { return { t: L3[i], ok: !!figs[k].ok, tag: figs[k].tag || 'slip' }; }), R);
+    // choiceQ shuffles the letters; keep them in order A, B, C and point the key at the right letter
+    var okLetter = q.choices[q.ans]; q.choices = L3.slice(); q.ans = L3.indexOf(okLetter); var tags = order.map(function (k) { return figs[k].tag || null; }); q.picks = order.map(function (k) { return figs[k].a; });
+    q.check = function (v) { return v === q.ans; }; q.detect = function (v) { return v === q.ans ? null : tags[v]; };
+    q.fig = html('<div style="display:flex;gap:6px;justify-content:center;align-items:flex-end">' + order.map(function (k, i) { var f = figs[k]; return '<div style="flex:1 1 0;max-width:190px;text-align:center"><b style="font-size:18px">' + L3[i] + '</b>' + PR({ a: f.a, base: tilt, readout: false, compact: true, arms: f.arms }) + '</div>'; }).join('') + '</div>');
     q.explain = { steps: ['Estimate first: ' + dg(t) + ' is ' + (t < 90 ? 'less' : 'more') + ' than a right angle.', 'Long arms do not make an angle bigger.', 'The angle that turns ' + dg(t) + ' is the one to pick.'], fig: html(PR({ a: t, base: tilt, compact: true })) };
     return q;
   };
@@ -209,7 +212,7 @@
     else if (level === 4) { var S = STORY_ADD[p.st]; q.text = S[0] + dg(p.p1) + S[1] + dg(p.p2) + S[2]; q.eq = ['?']; q.kind = 'add-story'; }
     else { q.text = 'A ray splits the angle into ' + dg(p.p1) + ' and ' + dg(p.p2) + '. How big is the whole angle?'; q.eq = [p.p1 + ' + ' + p.p2, '=', '?']; }
     q.say = say(q.text.replace(/Al-Ula/g, 'al-OO-la'));
-    dialQ(q, tot, function (v) { return v === Math.abs(p.p1 - p.p2) && !p.p3 ? 'add-not-subtract' : null; });
+    dialQ(q, tot);
     var pic = split(p.p1 + p.p2, p.p1, ['whole']);
     if (level === 1) q.fig = html(pic); else if (level === 2 || level === 4) reveal(q, pic);
     q.explain = { steps: ['The parts do not overlap, so they add to the whole.', q.parts.join(' + ') + ' = ' + tot + '.', 'The whole angle is ' + dg(tot) + '.'], fig: p.p3 ? null : html(split(p.p1 + p.p2, p.p1, [], { compact: true })) };
@@ -279,7 +282,8 @@
     if ((q.mk === 'shift' || q.mk === 'read') && q.input !== 'choice' && q.ans !== q.a) return 'reading key';
     if (q.mk === 'read' && q.input === 'choice' && c.indexOf(dg(q.a) + ':') !== 0) return 'reading choice key';
     if (q.mk === 'who' && !new RegExp(': ' + q.a + '°$').test(c)) return 'who key';
-    if (q.mk === 'draw' && c.indexOf(String(q.t)) < 0) return 'draw key';
+    if (q.mk === 'draw' && q.level <= 2 && c.indexOf(String(q.t)) < 0) return 'draw key';
+    if (q.mk === 'draw' && q.level > 2 && q.picks[q.ans] !== q.t) return 'draw picture key';
     if (q.mk === 'add' && q.ans !== q.parts.reduce(function (s, v) { return s + v; }, 0)) return 'add key';
     if (q.mk === 'miss' && (q.ans !== q.W - q.P || q.ans <= 0)) return 'missing key';
     if (q.mk === 'mistake' && q.level < 4 && !new RegExp(': ' + q.right + '°$').test(c)) return 'mistake key';
@@ -303,23 +307,23 @@
   }
   function scaleInk(x, y, r, which, cls) {
     var out = [];
-    for (var u = 0; u <= 180; u += 30) { var rr = which === 'outer' ? r - 22 : r - 44, p = P(x, y, rr, u); out.push(T(p[0], p[1] + 7, which === 'outer' ? 180 - u : u, cls || 'tick')); }
+    for (var u = 0; u <= 180; u += 30) { var rr = which === 'outer' ? r + 17 : r - 30, p = P(x, y, rr, u); out.push(T(p[0], p[1] + 7, which === 'outer' ? 180 - u : u, cls || 'tick')); }
     return out;
   }
   function readBoard(a, left, title) {
-    var X = 300, Y = 268, R = 150, d1 = left ? 180 - a : 0, d2 = left ? 180 : a, base = left ? 180 : 0, mov = left ? 180 - a : a, how = left ? 'outer' : 'inner', zx = left ? X - R + 22 : X + R - 44;
+    var X = 300, Y = 268, R = 150, d1 = left ? 180 - a : 0, d2 = left ? 180 : a, base = left ? 180 : 0, mov = left ? 180 - a : a, how = left ? 'outer' : 'inner', zx = left ? X - R - 17 : X + R - 30;
     return [
-      { say: 'Let’s measure this angle. First estimate: it is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.', ink: [ray(X, Y, base, 200, 'axis'), ray(X, Y, mov, 200, 'axis'), arc(X, Y, 40, d1, d2, 'hop'), T(left ? 70 : 530, 40, 'estimate: ' + (a < 90 ? 'less than 90°' : 'more than 90°'), 'tick')] },
+      { say: 'Let’s measure this angle. First estimate: it is ' + (a < 90 ? 'less' : 'more') + ' than a right angle.', ink: [ray(X, Y, base, 200, 'axis'), ray(X, Y, mov, 200, 'axis'), arc(X, Y, 40, d1, d2, 'hop'), T(left ? 110 : 490, 40, 'estimate: ' + (a < 90 ? 'less than 90°' : 'more than 90°'), 'tick')] },
       { say: 'Put the centre mark on the vertex and lay the 0 line along the ' + (left ? 'arm that points left' : 'bottom arm') + '.', ink: protInk(X, Y, R).concat([ring(X, Y, 7)]) },
       { say: 'Two scales. The 0 on this arm belongs to the ' + (left ? 'outer' : 'inner') + ' scale, so that is the one to read.', ink: scaleInk(X, Y, R, 'outer', left ? 'small' : 'tick').concat(scaleInk(X, Y, R, 'inner', left ? 'tick' : 'small'), [ring(zx, Y - 7, 14)]) },
-      { say: 'Count up that scale from 0 to the other arm: ' + dg(a) + '.', ink: [arc(X, Y, left ? R - 22 : R - 44, d1, d2, 'ring'), T(left ? 90 : 510, 120, dg(a), 'big good')] },
+      { say: 'Count up that scale from 0 to the other arm: ' + dg(a) + '.', ink: [arc(X, Y, left ? R + 17 : R - 30, d1, d2, 'ring'), T(left ? 90 : 510, 120, dg(a), 'big good')] },
       { say: 'Check with the estimate: ' + dg(a) + ' is ' + (a < 90 ? 'less' : 'more') + ' than 90°, so it makes sense. The other scale shows ' + dg(180 - a) + ', which is wrong here.', ink: [T(left ? 110 : 490, 320, dg(a) + (a < 90 ? ' < 90°' : ' > 90°') + ' ✓', 'lab good')] }];
   }
   function turnBoard(n, w) {
     var X = 300, Y = 180, R = 120, a = n * w, ink = [];
     for (var k = 1; k <= n; k++) { var p = P(X, Y, R, k * w); ink.push(L(X, Y, p[0], p[1], 'hop')); }
     return [
-      { say: 'A full turn is 360°. Imagine it cut into tiny equal turns of 1°.', ink: [{ t: 'circle', cx: X, cy: Y, r: R, cls: 'axis' }, T(X, 30, 'full turn = 360°', 'tick')] },
+      { say: 'A full turn is 360°. Imagine it cut into tiny equal turns of 1°.', ink: [arc(X, Y, R, 0, 180, 'axis'), arc(X, Y, R, 180, 359.9, 'axis'), T(X, 30, 'full turn = 360°', 'tick')] },
       { say: 'Here each wedge is a turn of ' + dg(w) + '. Turn the arm ' + n + ' wedges.', ink: [L(X, Y, X + R, Y, 'axis')].concat(ink, [arc(X, Y, 40, 0, a, 'ring')]) },
       { say: n + ' wedges of ' + dg(w) + ' make ' + n + ' × ' + w + ' = ' + dg(a) + '.', ink: [T(X, 330, n + ' × ' + w + '° = ' + a + '°', 'lab good')] }];
   }
@@ -336,7 +340,7 @@
     return [
       { say: 'Let’s draw an angle of ' + dg(t) + '. Draw the first arm.', ink: [ray(X, Y, 0, 200, 'axis'), { t: 'circle', cx: X, cy: Y, r: 4, cls: 'dotmark' }] },
       { say: 'Line up the protractor: centre on the end of the arm, 0 line along it.', ink: protInk(X, Y, R) },
-      { say: 'The 0 on this arm is on the inner scale. Count up that scale to ' + t + '.', ink: scaleInk(X, Y, R, 'inner', 'small').concat([ring(X + R - 44, Y - 7, 14)]) },
+      { say: 'The 0 on this arm is on the inner scale. Count up that scale to ' + t + '.', ink: scaleInk(X, Y, R, 'inner', 'small').concat([ring(X + R - 30, Y - 7, 14)]) },
       { say: 'Put a dot at ' + t + ', then join it to the vertex.', ink: [{ t: 'circle', cx: Math.round(d[0]), cy: Math.round(d[1]), r: 7, cls: 'new' }, L(X, Y, e[0], e[1], 'axis'), arc(X, Y, 40, 0, t, 'ring'), T(t < 90 ? 520 : 80, 90, dg(t), 'big good')] }];
   }
   function addBoard(p1, p2, missing) {
@@ -350,7 +354,7 @@
   }
   function mistakeBoard(a) {
     var body = readBoard(a, false);
-    return [{ say: 'Sam says this angle is ' + dg(180 - a) + '. Is he right?', ink: [T(470, 30, 'Sam: ' + dg(180 - a) + ' ?', 'small red')] }]
+    return [{ say: 'Sam says this angle is ' + dg(180 - a) + '. Is he right?', ink: [T(110, 40, 'Sam: ' + dg(180 - a) + ' ?', 'small red')] }]
       .concat(body.slice(0, 4), [{ say: 'Sam read the scale that does not start at 0 on the arm. The estimate says ' + (a < 90 ? 'less' : 'more') + ' than 90°, so it is ' + dg(a) + '.', ink: [T(300, 322, 'Start at the 0 on the arm.', 'lab red')] }]);
   }
   function boardAudit(B) {

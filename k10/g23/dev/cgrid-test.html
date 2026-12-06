@@ -46,13 +46,21 @@
   sec('trih', 'Slope triangle, ratio hidden (toggle)', 'readout: toggle; looks are counted in peeks.', { mode: 'triangle', line: { m: -2, b: 4 }, readout: 'toggle' });
   sec('plot', 'Plot two points', 'Tap to plot, tap again to remove. Change in y ÷ change in x appears with two points.', { mode: 'plot' },
     [['set (1,2) (4,8)', function (w) { w.set({ pts: [[1, 2], [4, 8]] }); }]]);
+  sec('point', 'Point mode (Grade 5): plot (3, 5)', 'First quadrant 0..10. Arrows (buttons or keyboard, click the grid first) or tap a crossing; the walk along x (blue) then up y (orange) and the pair are written live.', { mode: 'point' },
+    [['set (3, 5)', function (w) { w.set({ pts: [[3, 5]] }); }], ['acts: right 4, up 2', function (w) { w.set({ acts: [['right', 4], ['up', 2]] }); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('pscale', 'Point mode with scales: x by 2, y by 5', 'sx 2, sy 5; the strip counts the squares ("along 6 (3 squares of 2)"). Numbers hidden until "Show the numbers" (peeks counted).', { mode: 'point', x: [0, 20], y: [0, 50], sx: 2, sy: 5, readout: 'toggle' });
+  sec('pmulti', 'Point mode, four points: two patterns (add 2, add 6)', 'max 4: New point adds one at the origin; tap a plotted point to select it.', { mode: 'point', x: [0, 10], y: [0, 20], sy: 2, max: 4 },
+    [['set the pairs', function (w) { w.set({ pts: [[0, 0], [2, 6], [4, 12], [6, 18]] }); }]]);
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs'; f.style.maxWidth = '980px';
   f.innerHTML = '<h2>Still pictures (G23Fig.cgrid)</h2><p>No controls.</p><div class="t-figs">' +
     G23Fig.cgrid({ line: { m: 2, b: 1 }, tris: [{ x0: -2, run: 1 }, { x0: 0, run: 2, col: '#7A3FB0' }] }) +
     G23Fig.cgrid({ line: { m: -0.5, b: 3 }, tris: [{ x0: -2, run: 4, labels: 'q' }], ratio: false }) +
     G23Fig.cgrid({ x: [0, 6], y: [0, 300], sy: 50, xLabel: 'time (h)', yLabel: 'distance (km)', line: { m: 50, b: 0 }, points: [[2, 100], [4, 200]] }) +
     G23Fig.cgrid({ lines: [{ m: 0, b: 3, label: 'y = 3' }, { vx: -2, label: 'x = −2', col: '#7A3FB0' }] }) +
-    G23Fig.cgrid({ x: [0, 5], y: [0, 20], sy: 2, line: { m: 3, b: 5 }, table: { xs: [0, 1, 2, 3], hide: [3] } }) + '</div>';
+    G23Fig.cgrid({ x: [0, 5], y: [0, 20], sy: 2, line: { m: 3, b: 5 }, table: { xs: [0, 1, 2, 3], hide: [3] } }) +
+    G23Fig.cgrid({ mode: 'point', example: { pts: [[4, 6]] } }) +
+    G23Fig.cgrid({ x: [0, 10], y: [0, 10], walks: [[6, 3, null, false]], points: [[6, 3, 'P'], [3.5, 2.5, 'in a box?', '#B03A2E']] }) +
+    G23Fig.cgrid({ x: [0, 10], y: [0, 10], segs: [{ a: [2, 4], b: [7, 4], label: '5 hops' }, { a: [8, 1], b: [8, 7], label: '6', col: '#2E7D4F' }], points: [[2, 4, 'A'], [7, 4, 'B']] }) + '</div>';
   out.appendChild(f);
 })();
 </script>

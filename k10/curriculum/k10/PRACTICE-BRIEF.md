@@ -25,6 +25,8 @@ Use this when a lesson module already exists and needs its practice skills and w
 - **Whiteboard:** `board(q, R)` gives a worked example on different numbers of the same kind. Use 3–6 steps, show the visual and the symbols together, end with the answer, keep every shape inside 600x340, and include an incorrect example to critique where it helps.
 - **Audit:** `audit(q)` re-derives the answer independently and checks the level rules.
 - **Catalog:** add the skills to `G23_PRACTICE` in `g23/catalog.js`, directly above the line `/* practice: <module> ... */`, using the Edit tool only. Fields: id, module, file, order, title, blurb, grade, icon, `ixl` (the section code from `curriculum/grade2-3/ixl_sections.py`, e.g. 'G2 L', if the module appears there), and claims and tags from the lesson.
+- **Fractions and quotients** always display stacked (numerator over a bar over denominator), never as an inline slash, in questions, choices, steps, tips and whiteboards. Spoken text stays in words. Units like km/h stay inline.
+- **Labels in figures** sit clear of lines and of each other, inside the figure, next to what they name, at a readable size on a phone.
 - **Wording:** our own (no IXL text). Use Riyadh, AISR and international contexts, names from many backgrounds, and avoid he/she.
 
 ## Rules

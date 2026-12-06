@@ -70,7 +70,7 @@
       var key = 'sm' + t.join('-') + m + f; if (recent.indexOf(key) >= 0) continue;
       var or = K.orient(R), q = { key: key, kind: 'similar', level: level, s1: s1, s2: s2, b1: b1, ans: b2, places: K.places(b2), tools: [] };
       q.text = 'The triangles are similar. ' + s1 + ' matches ' + s2 + '. Find the missing side.'; q.say = q.text;
-      q.fig = { node: K.figPair({ legs: t, text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', H: 190, pad: 32 + Math.round(36 * (1 - 1 / f)) }, { legs: t, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '', H: 190, rot: or.rot, flip: or.flip }) };
+      q.fig = { node: K.figPair({ legs: t, text: { a: String(b1), b: String(s1), c: '' }, roles: false, angleText: '', H: 190, scale: Math.max(0.5, 1 / f) }, { legs: t, text: { a: '?', b: String(s2), c: '' }, roles: false, angleText: '', H: 190, rot: or.rot, flip: or.flip }) };
       q.check = function (v) { return v === q.ans; };
       q.detect = function (v) { return v === q.ans ? null : v === b1 + s2 - s1 ? 'additive-scale' : Math.abs(v - q.ans) === 1 ? 'slip' : 'calc-error'; };
       q.tip = function (tag) { return tag === 'additive-scale' ? 'Multiply by the scale factor ' + s2 + ' ÷ ' + s1 + ' = ' + f + '; do not add.' : K.tip(tag); };
@@ -100,7 +100,7 @@
         { say: 'The square root of ' + c * c + ' is ' + c + '. The hypotenuse is the longest side: ' + c + ' is longer than ' + Math.max(t[0], t[1]) + '.', ink: [W(2, 'x = ' + c, '#2E7D4F'), TX(450, 300, '✓ longest side', 'small', '#2E7D4F')] }] };
     }
     if (q.kind === 'similar') {
-      var tt = pick(K.TRIPLES.slice(0, 3), R), f = 2, t1 = K.wbTri({ legs: tt, box: [20, 140, 120, 260] }), t2 = K.wbTri({ legs: tt, box: [150, 70, 330, 320] });
+      var tt = pick(K.TRIPLES.slice(0, 3), R), f = 2, sc = K.wbScene(), t1 = K.wbTri({ legs: tt, box: [24, 150, 124, 260], scene: sc }), t2 = K.wbTri({ legs: tt, box: [170, 70, 330, 300], scene: sc });
       return { title: 'Similar triangles', steps: [
         { say: 'Two similar right triangles.', ink: t1.outline().concat(t2.outline(), [t1.label('adj', String(tt[1])), t2.label('adj', String(tt[1] * f)), t1.label('opp', String(tt[0])), t2.label('opp', '?', '#B03A2E')]) },
         { say: 'The scale factor is ' + tt[1] * f + ' divided by ' + tt[1] + ', which is ' + f + '.', ink: [W(0, tt[1] * f + ' ÷ ' + tt[1] + ' = ' + f)] },

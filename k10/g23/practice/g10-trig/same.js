@@ -11,7 +11,7 @@
       var d = ri(15, 75, R), h1 = ri(3, 9, R), m = pick([2, 3, 4, 5], R), h2 = h1 * m, fn = pick(['sin', 'cos', 'tan'], R), key = 'size' + d + h1 + m + fn;
       if (recent.indexOf(key) >= 0) continue;
       var opts = K.shuffle([{ t: 'The same', ok: true }, { t: m + ' times as big in the larger one', tag: 'size-dependent' }, { t: 'Smaller in the larger one', tag: 'size-dependent' }], R);
-      var c1 = { angle: d, k: h1, text: { a: '', b: '', c: String(h1) }, angleText: d + '°', roles: false, H: 190, pad: 32 + Math.round(36 * (1 - 1 / m)) }, or = K.orient(R), c2 = { angle: d, k: h2, text: { a: '', b: '', c: String(h2) }, angleText: d + '°', roles: false, H: 190, rot: or.rot, flip: or.flip };
+      var c1 = { angle: d, k: h1, text: { a: '', b: '', c: String(h1) }, angleText: d + '°', roles: false, H: 190, scale: Math.max(0.5, 1 / m) }, or = K.orient(R), c2 = { angle: d, k: h2, text: { a: '', b: '', c: String(h2) }, angleText: d + '°', roles: false, H: 190, rot: or.rot, flip: or.flip };
       var q = { key: key, kind: 'size', level: level, d: d, fn: fn, input: 'choice', tools: [], choices: opts.map(function (o) { return o.t; }), ans: opts.map(function (o) { return !!o.ok; }).indexOf(true) };
       q.text = 'Both triangles have a ' + d + '° angle. Their hypotenuses are ' + h1 + ' and ' + h2 + '. How does ' + fn + ' ' + d + '° compare in the two triangles?'; q.say = q.text.replace(/°/g, ' degrees');
       q.fig = { node: K.figPair(c1, c2) };
@@ -35,7 +35,7 @@
       q.say = q.text;
       var lab1 = { a: '', b: '', c: '' }, lab2 = { a: '', b: '', c: '' }, nm = { opp: 'a', adj: 'b', hyp: 'c' }, or = K.orient(R);
       lab1[nm[want]] = String(s[want]); lab1[nm[have]] = String(s[have]); lab2[nm[have]] = String(b[have]); lab2[nm[want]] = '?';
-      q.fig = { node: K.figPair({ legs: t, text: lab1, roles: false, angleText: 'θ', H: 190, pad: f > 1 ? 32 + Math.round(36 * (1 - 1 / f)) : 32 }, { legs: t, text: lab2, roles: false, angleText: 'θ', H: 190, rot: or.rot, flip: or.flip }, 'P (left) and Q (right): the same angle θ.') };
+      q.fig = { node: K.figPair({ legs: t, text: lab1, roles: false, angleText: 'θ', H: 190, scale: f > 1 ? Math.max(0.5, 1 / f) : 1 }, { legs: t, text: lab2, roles: false, angleText: 'θ', H: 190, rot: or.rot, flip: or.flip }, 'P (left) and Q (right): the same angle θ.') };
       q.check = function (v) { return v === q.ans; };
       q.detect = function (v) { if (v === q.ans) return null; if (v === s[want] + b[have] - s[have]) return 'additive-scale'; if (v === s[want]) return 'size-dependent'; if (Math.abs(v - q.ans) === 1) return 'slip'; return 'calc-error'; };
       q.tip = function (tag) { return tag === 'size-dependent' ? 'Q is bigger, so its sides are bigger. Its ratio is the same: ' + K.ROLE[want] + ' ÷ ' + K.ROLE[have] + ' = ' + ratio + '.' : tag === 'additive-scale' ? 'The ratio stays the same, so multiply: ' + b[have] + ' × ' + ratio + ' = ' + q.ans + '. Adding the difference changes the ratio.' : K.tip(tag); };
@@ -108,7 +108,8 @@
         { say: 'The same side over the same hypotenuse. So sin ' + d + '° equals cos ' + (90 - d) + '°.', ink: [W(2, 'sin ' + d + '° = cos ' + (90 - d) + '°', '#2E7D4F'), W(3, tv('sin', d).toFixed(4) + ' = ' + tv('cos', 90 - d).toFixed(4), '#5A6573')] }] };
     }
     var t = pick(K.TRIPLES.slice(0, 3), R), c = Math.round(Math.sqrt(t[0] * t[0] + t[1] * t[1]));
-    var t1 = K.wbTri({ legs: t, box: [150, 210, 290, 300] }), t2 = K.wbTri({ legs: t, box: [80, 150, 290, 300] }), t3 = K.wbTri({ legs: t, box: [20, 70, 290, 300] });
+    // one triangle and two reductions of it about the angle θ, so all three share θ and its two rays
+    var sc = K.wbScene(), t3 = K.wbTri({ legs: t, box: [24, 60, 300, 300], scene: sc }), t2 = K.wbTri({ legs: t, from: { tri: t3, k: 2 / 3 }, scene: sc }), t1 = K.wbTri({ legs: t, from: { tri: t3, k: 1 / 3 }, scene: sc });
     return { title: 'Same angle, same ratio', steps: [
       { say: 'Three right triangles with the same angle θ: each is an enlargement of the smallest. They are similar.', ink: t3.outline().concat(t2.outline(), t1.outline(), t3.arc('θ')) },
       { say: 'Smallest: opposite ' + t[0] + ', hypotenuse ' + c + '. The ratio is ' + t[0] + ' over ' + c + '.', ink: [W(0, t[0] + ' ÷ ' + c + ' = ' + (t[0] / c).toFixed(2))] },

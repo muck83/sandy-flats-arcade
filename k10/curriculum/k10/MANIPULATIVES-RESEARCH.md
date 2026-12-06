@@ -335,6 +335,60 @@ Draw the angle first and estimate against a benchmark ("it is a bit more than a 
 
 ---
 
+## Grade 4: Adding fractions with like denominators (4.NF.3-4a)
+
+**1. Key ideas**
+- **The unit fraction is the counting unit.** 3/8 means 3 eighths, so 3 eighths + 2 eighths = 5 eighths, just as 3 apples + 2 apples = 5 apples. The denominator names the unit and does not change when we add or subtract; the numerator counts the units (Progressions 3-5 NF, 4.NF.3a). Saying the fraction in words ("three eighths") before writing it helps students hear the unit.
+- **A fraction is a sum of unit fractions, and can be split in more than one way** (4.NF.3b): 3/8 = 1/8 + 1/8 + 1/8 = 1/8 + 2/8. Decomposing is the bridge from counting units to adding them, and the same idea later explains why a mixed number can be written as wholes plus a fraction (2 1/4 = 1 + 1 + 1/4 = 4/4 + 4/4 + 1/4 = 9/4).
+- **A fraction is a multiple of a unit fraction** (4.NF.4a): 5/4 = 5 × 1/4. This is the same counting idea written as multiplication, and it prepares 4.NF.4b-c (3 × 2/5) and Grade 5 multiplication.
+- **Mixed numbers and improper fractions name the same amount.** 11/4 is 11 fourths; 4 fourths make 1 whole, so 11/4 = 2 3/4. An improper fraction is a correct and often more useful name (it is easier to add with); it is not "wrong" or "unfinished".
+- **Subtracting mixed numbers may need a whole regrouped into parts** (4.NF.3c): in 3 1/4 − 1 3/4 there are not enough fourths, so 1 whole is renamed 4/4: 3 1/4 = 2 5/4. This parallels breaking a ten in whole-number subtraction, except that a whole is d parts, not 10.
+- **Stories** (4.NF.3d) are joining, separating and comparing situations with the same whole and the same unit (a 1 m ribbon in eighths, a pizza in sixths, a 1 km walk in tenths).
+
+**2. Representations and order**
+1. **Fraction strips (tape) of unit pieces** (concrete): a strip of 3 pieces of 1/8 is grouped and regrouped (1 + 2, then 1 + 1 + 1). The move is "cut or join, never add or remove", so the amount visibly stays the same while its name changes. Joining two strips end to end shows addition as counting on in eighths (IES 2010, Rec 2; Progressions 3-5 NF).
+2. **The number line** (core): hops of 1/8 from 0, so 3/8 + 2/8 is 3 hops then 2 more. It shows that totals can pass 1 (7/8 + 3/8 = 10/8 lands past 1), which is where improper fractions and mixed numbers meet; and subtraction as what is left or as the distance between two points (Siegler et al. 2011 and the IES fractions guide put the number line at the centre of fraction learning).
+3. **Wholes as full strips, parts as pieces**: a mixed number drawn as whole bars plus pieces. Regrouping is *cutting one whole bar into d pieces*, the visual that blocks the "borrow 10" habit.
+4. **Symbols**: add or subtract the numerators, keep the denominator; convert by counting wholes (11 ÷ 4 = 2 R 3, so 2 3/4) and back (2 × 4 + 3 = 11).
+
+**Interactions that matter:** tapping between unit pieces to cut or join (the equation rewrites the sum live: 3/8 = 1/8 + 2/8); grouping an improper fraction's pieces into wholes (11/4 = 4/4 + 4/4 + 3/4 = 2 3/4); tapping a whole bar to cut it into d parts when there are not enough to take away; pieces of one sum always on one scale with one whole. **Avoid:** circles cut into different numbers of parts, and any model where the two fractions seem to have different wholes; tools that let students make pieces of different sizes. In this module, keep denominators to 2, 3, 4, 5, 6, 8, 10 and 12 (4.NF), all with the same denominator.
+
+**3. Misconception tags**
+- `add-denominators`: 1/4 + 2/4 = 3/8 (adds the units as if they were counts too). The best-documented fraction-addition error; it treats the numerator and denominator as two separate whole numbers (whole-number bias; Ni & Zhou 2005; Siegler et al. 2011). A check: 3/8 is less than 1/2, but 2/4 alone is 1/2.
+- `mixed-separate`: adds or subtracts the whole numbers, numerators and denominators of a mixed number as three separate whole numbers (2 1/4 + 1 2/4 = 3 3/8), the mixed-number form of `add-denominators`.
+- `no-regroup`: in 3 1/4 − 1 3/4, takes the smaller fraction from the larger (3/4 − 1/4) and writes 2 2/4, or says "you can't". The same pattern as the "smaller from larger" error in whole-number subtraction (Fuson 1992). A related error regroups a whole as 10 parts (3 1/4 → 2 11/4), the tens habit; it is tagged `borrow-ten` here as in Grade 5.
+- `improper-wrong`: believes an improper fraction is not a real number or a wrong answer ("5/4 is impossible: you can't have 5 out of 4"), often from the part-of-a-whole reading of fractions only. Shows up as refusing answers above 1 or as an incorrect "fix".
+- `mixed-convert`: converts a mixed number by joining the whole and the numerator without the denominator (2 3/4 = 5/4: added 2 + 3) or by multiplying wrongly (2 3/4 = 6/4: 2 × 3); in the other direction writes 11/4 = 1 1/4 or drops the remainder.
+
+**4. Practice sequence**
+1. Decompose a fraction into unit fractions and into sums in more than one way (3/8 = 1/8 + 2/8).
+2. Add like denominators, totals up to 1 (3 eighths + 2 eighths).
+3. Subtract like denominators (what is left; the distance between two points).
+4. A fraction as a multiple of a unit fraction (5/4 = 5 × 1/4; 7 × 1/10 = ?/10).
+5. Mixed numbers to improper fractions and back (2 3/4 = 11/4; 11/4 = 2 3/4).
+6. Add like denominators with totals above 1, written as a mixed number (5/6 + 4/6 = 9/6 = 1 3/6).
+7. Add mixed numbers (with and without a carry into the wholes).
+8. Subtract mixed numbers, including regrouping a whole.
+9. Word problems (join, separate, compare); then mixed review.
+
+Levels in each skill: L1 strip or number line shown and linked; L2 picture on request; L3 symbols only; L4 a reason, a mistake to explain or a story; L5 interleaved with earlier skills (Grade 3 unit fractions and Grade 4 equivalence).
+
+**5. Whiteboard guidance**
+Draw the unit pieces above the symbols and *say the unit*: "3 eighths and 2 eighths is 5 eighths, so 3/8 + 2/8 = 5/8". For decomposition, draw the same strip twice with different groupings and write both sums beside them. For mixed numbers, draw whole bars and pieces, then count the pieces (2 3/4: 4 + 4 + 3 = 11 fourths) or group pieces into wholes. For regrouping, show the whole bar being cut ("1 = 4/4"), then take away. Pair a correct example with an incorrect one: "Sam says 1/4 + 2/4 = 3/8": on the strip, 3/8 is less than the 2/4 he started with. Fade: the picture first, then the student says the unit, then symbols only.
+
+**6. Citations**
+- Common Core Standards Writing Team (2013). *Progressions for the Common Core State Standards in Mathematics: Number and Operations - Fractions, 3-5*. https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for Kindergarten Through 8th Grade* (Recs 2 and 3). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Siegler, Thompson & Schneider (2011). An integrated theory of whole number and fractions development. *Cognitive Psychology*, 62, 273-296.
+- Ni, Y. & Zhou, Y.-D. (2005). Teaching and learning fraction and rational numbers: the origins and implications of whole number bias. *Educational Psychologist*, 40(1), 27-52.
+- Lamon, S. J. (2012). *Teaching Fractions and Ratios for Understanding* (3rd ed.). Routledge. (Unit fractions as the counting unit; improper fractions.)
+- Fuson, K. C. (1992). Research on whole number addition and subtraction. In D. Grouws (Ed.), *Handbook of Research on Mathematics Teaching and Learning*. Macmillan. (Smaller-from-larger errors.)
+- Van de Walle, J. A., Karp, K. S. & Bay-Williams, J. M. (2019). *Elementary and Middle School Mathematics: Teaching Developmentally* (10th ed.). Pearson. (Fraction operations: counting units, mixed numbers.)
+
+**Confirmation notes.** These sources are cited from general knowledge and were not checked online in this session. The tags `mixed-separate`, `improper-wrong` and `mixed-convert` rest on classroom reports and textbook teacher guides rather than measured error rates.
+
+---
+
 ## Grade 5: Adding and subtracting fractions with unlike denominators (5.NF.1-2)
 
 **1. Key ideas**

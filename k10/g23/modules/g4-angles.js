@@ -166,7 +166,7 @@
   function split(whole, p1, hide, extra) { return PR(Object.assign({ mode: 'split', whole: whole, ray: p1, hide: hide }, extra || {})); }
   function addDial(p1, p2, support) {
     var it = { group: 'add', dim: 'procedure', claim: 'add', kind: 'dial', ans: p1 + p2, data: { calc: [p1, '+', p2] }, dial: D3, fig: { html: split(p1 + p2, p1, ['whole']) },
-      say: Q('A ray splits the angle into ' + dg(p1) + ' and ' + dg(p2) + '. ~~ How big is the whole angle?'), detect: function (v) { return v === Math.abs(p1 - p2) ? ['add-not-subtract'] : ['slip']; } };
+      say: Q('A ray splits the angle into ' + dg(p1) + ' and ' + dg(p2) + '. ~~ How big is the whole angle?'), detect: function () { return ['slip']; } };
     if (support) { it.support = true; it.fig = { html: split(p1 + p2, p1, ['whole'], { strip: true }) }; it.say = Q('The parts add to the whole: ~ ' + p1 + ' + ' + p2 + ' = ?'); }
     return it;
   }
@@ -177,7 +177,7 @@
   }
   function addStory(a, b, say, fig) {
     return { group: 'add', dim: 'concept', claim: 'add', kind: 'dial', ans: a + b, data: { calc: [a, '+', b] }, dial: D3, fig: { html: fig }, peek: { html: split(a + b, a, ['whole']) }, peekLabel: 'Show me a picture',
-      say: Q(say), detect: function (v) { return v === Math.abs(a - b) ? ['add-not-subtract'] : ['slip']; } };
+      say: Q(say), detect: function () { return ['slip']; } };
   }
   function microAdd() {
     return { group: 'add', dim: 'procedure', support: true, micro: true, microFor: [], screens: [
@@ -265,7 +265,7 @@
       'misaligned': { confirm: [0], screen: { kind: 'choose', fig: { html: PR({ a: 60, prot: { x: 28, y: 0, rot: 0 }, readout: false }) }, say: Q('Quick question. ~ Is this protractor ready to read?'), choices: ['Yes', 'No: the centre is not on the vertex'], ans: 1 } },
       'orientation': { confirm: [1], screen: { kind: 'choose', say: Q('Quick question. ~ You turn a 90° corner on its side. ~ How big is it now?'), choices: ['90°', 'Less than 90°', 'More than 90°'], ans: 0 } },
       'add-not-subtract': { confirm: [0], screen: { kind: 'choose', fig: { html: split(90, 60, ['p2']) }, say: Q('Quick question. ~ The whole is 90°, ~ one part is 60°. ~ Is the other part 150°?'), choices: ['Yes', 'No: a part is smaller than the whole'], ans: 1 } },
-      'turn-units': { confirm: [0], screen: { kind: 'choose', say: Q('Quick question. ~ How many degrees in a full turn?'), choices: ['100°', '360°', '180°'], ans: 1, alt: { 2: 'turn-units' } } }
+      'turn-units': { confirm: [0], screen: { kind: 'choose', say: Q('Quick question. ~ How many degrees in a full turn?'), choices: ['100°', '360°', '180°'], ans: 1 } }
     },
     warmups: {
       'g4a-scale': { title: 'Is it 50° or 130°?', skill: 'g4-angles',

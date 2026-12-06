@@ -26,6 +26,9 @@ The Grade 2–3 work is the model. Build to the same standard and follow the exi
   - Grade 6 and up gets the calmer look automatically (`body.g23-older`). Write in a tone that suits the age: no baby talk, and fewer emojis for older grades.
 - **A new manipulative, only if the research calls for one** and nothing existing fits. It goes in its own file `g23/<name>.js` (plus `.css`) with `state()`, a still `G23Fig.<name>` and a dev test page. Load it on the pages: add its `<script>`/`<link>` tags to `g23.html`, `g23-teach.html`, `g23-report.html`, `g23-warmup.html` and `g23-practice.html`, next to the other component tags.
 - **6–10 practice skills plus a mixed review** in `g23/practice/<id>/`: a `_kit.js` plus one file per skill. They follow the research's practice sequence. Each has levels, misconception tags with tips, an `audit()` and a `board()`. The whiteboard shows the visual and the symbols together, and fades where that fits. Where research supports it, include one incorrect example to critique. A skill can use the new manipulative in its question pictures (`fig.node`).
+- **Display rules,** in lessons, practice and whiteboards:
+  - fractions and quotients always display stacked (numerator over a bar over denominator), never as an inline slash; spoken text stays in words, and units like km/h stay inline;
+  - labels in figures sit clear of lines and of each other, inside the figure, next to what they name, readable on a phone.
 - **Catalog entries** for the practice skills. Use the claims and tags fields, and put the related IXL section in `ixl` only if you know it from `curriculum/grade2-3/ixl_sections.py` (Grades 2–3 only; leave it empty otherwise).
 
 ## Rules: shared files and other helpers
