@@ -51,7 +51,8 @@ window.G23_BUILT = [
   { id: 'sub-2d', after: ['pv-bundle', 'add-2d'], title: 'Subtracting two-digit numbers', strand: 'Addition and subtraction', grade: '2', standard: '2.NBT.5', icon: '➖', next: 'sub-1000' },
   /* Grade 4-10 flagships (one per grade; see curriculum/k10/) */
   { id: 'g4-place-value', after: ['pv-compare', 'pv-round', 'as-algorithm'], title: 'Place value to a million', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.2', icon: '🏛️', next: 'g4-mult' },
-  { id: 'g4-mult', after: ['md-area-model', 'md-tens', 'as-algorithm'], title: 'Multiplying multi-digit numbers', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.5', icon: '✖️', next: 'g4-frac-equiv' },
+  { id: 'g4-divide', after: ['g4-mult', 'md-share', 'md-related'], title: 'Dividing with remainders', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.6', icon: '➗', next: 'g4-frac-equiv' },
+  { id: 'g4-mult', after: ['md-area-model', 'md-tens', 'as-algorithm'], title: 'Multiplying multi-digit numbers', strand: 'Number and operations in base ten', grade: '4', standard: '4.NBT.5', icon: '✖️', next: 'g4-divide' },
   { id: 'g4-frac-equiv', after: ['fr-equiv', 'fr-compare'], title: 'Equivalent and comparing fractions', strand: 'Fractions', grade: '4', standard: '4.NF.1', icon: '🟰', next: 'g5-frac-add' },
   { id: 'g5-decimals', after: ['g4-frac-equiv', 'pv-compare'], title: 'Decimals: place value, comparing and rounding', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.3', icon: '🔢', next: 'g5-frac-add' },
   { id: 'g5-frac-add', after: ['g4-frac-equiv'], title: 'Adding and subtracting fractions', strand: 'Fractions', grade: '5', standard: '5.NF.1', icon: '➕', next: 'g6-ratios' },
@@ -595,6 +596,7 @@ window.G23_PRACTICE = [
   { id: 'g4-mult', module: 'g4-mult', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '4', icon: '🎲', ixl: '', claims: ['split', 'partial', 'product', 'cross', 'record', 'estimate', 'apply'], tags: [] },
   /* practice: g4-place-value (keep this line; add this module's skills directly above it) */
   /* practice: g4-mult (keep this line; add this module's skills directly above it) */
+  /* practice: g4-divide (keep this line; add this module's skills directly above it) */
   { id: 'g5fa-like', module: 'g5-frac-add', file: 'like', order: 1, title: 'Same denominators', blurb: '5/8 + 7/8 = 1 4/8', grade: '5', icon: '🟦', ixl: '', claims: ['add-unlike', 'sub-unlike'], tags: ['add-across'] },
   { id: 'g5fa-estimate', module: 'g5-frac-add', file: 'estimate', order: 2, title: 'Estimate with 1/2 and 1', blurb: 'Is 2/5 + 1/2 more or less than 1?', grade: '5', icon: '🎯', ixl: '', claims: ['estimate', 'reasonable'], tags: ['no-estimate', 'add-across', 'subtract-across'] },
   { id: 'g5fa-multiple', module: 'g5-frac-add', file: 'multiple', order: 3, title: 'One denominator fits the other', blurb: '1/2 + 3/8 = 4/8 + 3/8', grade: '5', icon: '📏', ixl: '', claims: ['common-unit', 'add-unlike'], tags: ['rename-denominator-only', 'add-across'] },
