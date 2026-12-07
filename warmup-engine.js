@@ -714,15 +714,18 @@
       declutter(svg); describe(svg);
     });
   }
-  // Every picture needs a text alternative. A figure that has none of its own becomes role="img", described by the
+  // Every picture needs a text alternative. A figure that has none of its own becomes role="img" (or role="group" when it
+  // has handles inside), described by the
   // figure's live readout (the line under it that says what it shows) when there is one.
   var vizId = 0;
   function describe(svg) {
     if (svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden="true"]') || svg.closest('svg') !== svg) return;
-    if (svg.getAttribute('role') === 'img' && (svg.getAttribute('aria-label') || svg.querySelector('title'))) return;
+    if (svg.getAttribute('aria-label') || svg.getAttribute('aria-labelledby') || svg.querySelector('title')) return;
+
     var box = svg.parentNode, read = null;
     for (var k = 0; k < 3 && box && !read; k++, box = box.parentNode) read = box.querySelector && box.querySelector('[aria-live]');
-    svg.setAttribute('role', 'img');
+    // a figure with draggable handles inside stays a group, so a screen reader can still reach the handles
+    if (!svg.getAttribute('role')) svg.setAttribute('role', svg.querySelector('[tabindex], [role="button"], [role="slider"], button, a, input') ? 'group' : 'img');   // a role the figure set itself (application, group) is kept
     if (read && read.textContent.trim()) { if (!read.id) read.id = 'wuviz' + (++vizId); svg.setAttribute('aria-label', 'Diagram, described below'); svg.setAttribute('aria-describedby', read.id); }
     else svg.setAttribute('aria-label', (function (ls) { return ls.length ? 'Diagram labelled ' + ls.join(', ').slice(0, 140) : 'Diagram'; })([].map.call(svg.querySelectorAll('text'), function (t) { return t.textContent.trim(); }).filter(Boolean)));
   }

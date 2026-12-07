@@ -19,7 +19,7 @@ colour vision, with or without a screen reader.
 After every change to a figure, and on resize:
 - **Text floor.** An SVG label that would show below 12 px is enlarged to 12 px, by at most 40%, so a crowded axis does not swell into its neighbours. Labels already at 12 px or more are left alone.
 - **Decluttering.** An axis number (a plain number lined up with at least two others) or an axis name (*x*, *y*) that a data label covers is hidden. Lone numbers, such as side lengths, are never hidden.
-- **Text alternative.** An SVG with no label of its own becomes `role="img"`, described by the figure's `aria-live` readout when it has one, or labelled with its own text.
+- **Text alternative.** An SVG with no label of its own becomes `role="img"` (`role="group"` when it has draggable handles inside, so a screen reader can still reach them; a role the figure set itself, such as `application`, is kept), described by the figure's `aria-live` readout when it has one, or labelled with its own text.
 
 These are a safety net, not a design. A new figure should already pass without them: give it a real `aria-label`
 that says what it shows ("A parabola opening up with vertex (2, −4)"), and size its labels for the card.
