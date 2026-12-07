@@ -296,12 +296,11 @@
   }
   // the picture by level: L1 graph (banner on top), L2 equation under the banner (eq line hidden), L3+ none
   function levelFig(q, eq, v) {
-    // L1: the banner, and the graphs of both sides on request (shown at once on the worked-answer screen), so the
+    // L1: the banner, and the graphs of both sides on request, so the
     // picture supports the reasoning without reading the answer off for the student
     if (q.level === 1) { q.fig = { node: function () {
       var w = window4(eq, v), box = htmlNode(banHtml(eq, v), 'rqp-fig rqp-l1'), b = document.createElement('button'), g = function () { b.remove(); box.appendChild(htmlNode(G23Fig.rqgraph({ eq: eq, v: v, lo: w[0], hi: w[1], ylo: w[2], yhi: w[3], mark: 'none' }))); };
       b.type = 'button'; b.className = 'g23-toolbtn'; b.textContent = 'Show the graphs of both sides'; b.onclick = g; box.appendChild(b);
-      setTimeout(function () { var body = box.closest && box.closest('.pr-body'); if (body && body.querySelector('.pr-why') && b.parentNode && window.innerWidth >= 700) g(); }, 0);
       return box; } }; }
     else if (q.level === 2) { q.fig = figBanner(eq, v); q.showEq = false; }
   }
@@ -415,7 +414,7 @@
 
 /* ---------- the question makers and whiteboards for every skill (here, so the mixed review can interleave them) ---------- */
 (function () {
-  var K = window.G23RQ, RQ = K.RQ, M = K.M, sx = K.sx, F = K.F, ri = K.ri, pick = K.pick, nz = K.nz, lin = K.lin, par = K.par, TX = K.TX;
+  var K = window.G23RQ, RQ = K.RQ, M = K.M, sx = K.sx, F = K.F, ri = K.ri, pick = K.pick, nz = K.nz, lin = K.lin, par = K.par, TX = K.TX, /* a graph label with a board-coloured halo, so a curve or axis passing through never hides it */ halo = function (t) { t.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:7px;stroke-linejoin:round'; return t; };
   var NAMES = ['Sam', 'Noor', 'Omar', 'Lina', 'Mei', 'Jonas', 'Rami', 'Sofia', 'Faisal', 'Huda'];
   function two(R) { var a = pick(NAMES, R), b; do { b = pick(NAMES, R); } while (b === a); return [a, b]; }
   function base(o) {
@@ -604,8 +603,8 @@
       q.explain = { steps: K.stepsOf(eq).concat(['The algebra is right. The step "multiply by ' + RQ.fmtFactor(r, 'x', true) + '" is not reversible when ' + RQ.fmtFactor(r, 'x', true) + ' = 0, so it let in x = ' + r + '.']) };
     } else {
       eq = tpl(['none', 'xr'], R); st = K.solved(eq); var r2 = st.extraneous[0];
-      q = base({ key: 'xg:' + eq, kind: 'extra-graph', level: L, eq: eq, text: 'Solving gives the candidate x = ' + r2 + '. Look at the graphs of both sides at x = ' + r2 + '. What do you see?' });
-      choiceQ(q, ['The graphs do not meet there: x = ' + r2 + ' is not in the domain', 'The graphs cross at x = ' + r2 + ', so it is a solution', 'The graphs meet at height ' + r2], ['', 'extraneous-kept', 'intersection-y'], R);
+      q = base({ key: 'xg:' + eq, kind: 'extra-graph', level: L, eq: eq, text: 'The candidate is x = ' + r2 + '. What do the graphs show there?' });
+      choiceQ(q, ['They do not meet: x = ' + r2 + ' is not allowed', 'They cross there: a solution', 'They meet at height ' + r2], ['', 'extraneous-kept', 'intersection-y'], R);
       q.fig = K.figGraph(eq, 'x');
       q.explain = { steps: ['At x = ' + r2 + ' a denominator is 0: the graph has an asymptote or a hole there.', 'Solutions are where the graphs meet. They do not meet at x = ' + r2 + '.', 'So x = ' + r2 + ' is extraneous.'] };
     }
@@ -617,7 +616,7 @@
     steps.push({ say: 'Solve ' + st.eq + '. The box first: ' + st.excludedText + '.', ink: K.eqInk(330, 70, eq, 'x', 'rq-sm').ink.concat(K.bannerInk(st.excludedText)) });
     steps.push({ say: 'Multiply every term by ' + st.lcd + ' and solve: the only candidate is x = ' + r + '.', ink: [TX(330, 130, st.mulLine, 'rq-sm'), TX(330, 162, st.expLine, 'rq-sm'), TX(330, 194, 'x = ' + r, 'rq-sm')] });
     steps.push({ say: 'Here are both sides as graphs: blue is the left side, orange the right side.', ink: gi.ink });
-    steps.push({ say: 'At x = ' + r + ' both graphs shoot off along the dashed asymptote. They never meet there.', ink: [TX(gi.X(r) + 6, 44, 'x = ' + r + '?', 'rq-sm rq-bad')] });
+    steps.push({ say: 'At x = ' + r + ' both graphs shoot off along the dashed asymptote. They never meet there.', ink: [halo(TX(gi.X(r) + 6, 44, 'x = ' + r + '?', 'rq-sm rq-bad'))] });
     steps.push({ say: 'x = ' + r + ' is in the box. It is extraneous: the equation has no solution. Multiplying by ' + st.lcd + ' was multiplying by 0 at x = ' + r + '.', ink: [TX(330, 240, 'x = ' + r + ' is in the box ✗', 'rq-sm rq-bad'), TX(330, 284, 'No solution', 'rq-mid rq-ok')] });
     return { title: 'Why the graph disagrees', steps: steps };
   };
@@ -653,7 +652,7 @@
     var c = ri(2, 4, R), k = ri(1, 3, R), p = ri(-2, 1, R), x0 = p + k, eq = c * k + '/(' + lin(p) + ') = ' + c, win = [p - 5, p + 6, -4, c + 5], gi = K.graphInk(eq, 'x', [20, 20, 300, 300], win), steps = [];
     steps.push({ say: 'Solve ' + K.D(eq) + ' with a graph. Draw y = ' + RQ.sideStr(RQ.parseEq(eq).L) + ' in blue and y = ' + c + ' in orange.', ink: gi.ink.concat(K.eqInk(350, 60, eq, 'x', 'rq-sm').ink) });
     steps.push({ say: 'The solution is where the graphs meet.', ink: [{ t: 'circle', cx: Math.round(gi.X(x0)), cy: Math.round(gi.Y(c)), r: 7 }] });
-    steps.push({ say: 'Read the x-coordinate: go straight down to the x-axis. x = ' + x0 + '. The height, ' + c + ', is the value both sides share, not the solution.', ink: [{ t: 'line', x1: Math.round(gi.X(x0)), y1: Math.round(gi.Y(c)), x2: Math.round(gi.X(x0)), y2: Math.round(gi.Y(0)), cls: 'rq-wbasym' }, TX(gi.X(x0) + 6, gi.Y(0) + 24, 'x = ' + x0, 'rq-sm rq-ok')] });
+    steps.push({ say: 'Read the x-coordinate: go straight down to the x-axis. x = ' + x0 + '. The height, ' + c + ', is the value both sides share, not the solution.', ink: [{ t: 'line', x1: Math.round(gi.X(x0)), y1: Math.round(gi.Y(c)), x2: Math.round(gi.X(x0)), y2: Math.round(gi.Y(0)), cls: 'rq-wbasym' }, halo(TX(gi.X(x0) + 6, gi.Y(0) + 24, 'x = ' + x0, 'rq-sm rq-ok'))] });
     steps.push({ say: 'Check: substitute x = ' + x0 + '. The left side is ' + c * k + '/' + k + ' = ' + c + ', the same as the right side.', ink: [TX(350, 150, 'x = ' + x0 + ': ' + c * k + '/' + k + ' = ' + c + ' ✓', 'rq-sm rq-ok'), TX(350, 200, 'Solution: x = ' + x0, 'rq-mid rq-ok')] });
     return { title: 'Where the graphs meet', steps: steps };
   };
@@ -792,6 +791,9 @@
     // worked answer leaves the graph out so it fits the screen
     if (q.fig && q.fig.graph) q.showEq = false;
     if (q.fig && !q.explain.fig) { var gf = q.fig; q.explain.fig = { node: function () { return window.innerWidth < 700 ? document.createElement('div') : gf.node(); } }; }
+    // autoFrac: g23/practice.js draws plain fractions (3/4, 2/(x + 1)) stacked in the question, worked steps, tips, drawn
+    // choices and the whiteboard; q.choices and q.say stay plain text
+    q.autoFrac = true;
     return q; }; };
   K.boarder = function (name) { return function (q, R) { return B[name](q, R); }; };
   // audit: re-derive the answer from the question's own equation

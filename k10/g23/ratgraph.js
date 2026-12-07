@@ -184,10 +184,19 @@
     var ax = X[0] <= 0 && X[1] >= 0 ? px(0) : padL, ay = Y[0] <= 0 && Y[1] >= 0 ? py(0) : H - padB;
     s += '<line x1="' + padL + '" y1="' + n1(ay) + '" x2="' + (W - padR) + '" y2="' + n1(ay) + '" stroke="' + COL.axis + '" stroke-width="1.8"/>';
     s += '<line x1="' + n1(ax) + '" y1="' + padT + '" x2="' + n1(ax) + '" y2="' + (H - padB) + '" stroke="' + COL.axis + '" stroke-width="1.8"/>';
-    for (g = Math.ceil(X[0] / xt) * xt; g <= X[1] + 1e-9; g += xt) if (Math.abs(g) > 1e-9) s += '<text x="' + n1(px(g)) + '" y="' + n1(Math.min(H - 6, ay + 15)) + '" text-anchor="middle" font-size="11" fill="#56606E">' + esc(num(g)) + '</text>';
-    for (g = Math.ceil(Y[0] / yt) * yt; g <= Y[1] + 1e-9; g += yt) if (Math.abs(g) > 1e-9) s += '<text x="' + n1(Math.max(12, ax - 5)) + '" y="' + n1(py(g) + 4) + '" text-anchor="end" font-size="11" fill="#56606E">' + esc(num(g)) + '</text>';
-    if (cfg.xLabel) s += '<text x="' + (W - padR) + '" y="' + n1(Math.min(H - 4, ay - 6)) + '" text-anchor="end" font-size="12" font-weight="700" fill="#3C4754">' + esc(cfg.xLabel) + '</text>';
-    if (cfg.yLabel) s += '<text x="' + n1(ax + 6) + '" y="' + (padT + 12) + '" font-size="12" font-weight="700" fill="#3C4754">' + esc(cfg.yLabel) + '</text>';
+    // axis numbers are painted after the curve, with a white halo, so a curve passing an axis never runs through them
+    var nums = '', halo = ' paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"';
+    // label boxes (estimated from the character count), so the asymptote labels can keep clear of the axis numbers
+    var boxes = [], bx = function (x, y, txt, sz, an) { var w = sz * 0.6 * String(txt).length, l = an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x; return { l: l, r: l + w, t: y - sz * 0.75, b: y + 1 }; };
+    var hit = function (b) { return boxes.some(function (c) { return b.l < c.r + 1 && b.r > c.l - 1 && b.t < c.b + 1 && b.b > c.t - 1; }); };
+    var xb = [];
+    for (g = Math.ceil(X[0] / xt) * xt; g <= X[1] + 1e-9; g += xt) if (Math.abs(g) > 1e-9) { var xy = Math.min(H - 6, ay + 15); xb.push(bx(px(g), xy, num(g), 12, 'middle')); nums += '<text x="' + n1(px(g)) + '" y="' + n1(xy) + '" text-anchor="middle" font-size="12" fill="#56606E"' + halo + '>' + esc(num(g)) + '</text>'; }
+    boxes = boxes.concat(xb);
+    // a y-axis number just below the x-axis goes down clear of the x-axis numbers (small graphs, near the origin)
+    for (g = Math.ceil(Y[0] / yt) * yt; g <= Y[1] + 1e-9; g += yt) if (Math.abs(g) > 1e-9) { var yx = Math.max(12, ax - 5), yy = py(g) + 4, yb = bx(yx, yy, num(g), 12, 'end'), ov = xb.filter(function (c) { return yb.l < c.r + 1 && yb.r > c.l - 1 && yb.t < c.b + 1 && yb.b > c.t - 1; }); if (g < 0 && ov.length) { yy += Math.max.apply(null, ov.map(function (c) { return c.b; })) - yb.t + 2; yb = bx(yx, yy, num(g), 12, 'end'); } boxes.push(yb); nums += '<text x="' + n1(yx) + '" y="' + n1(yy) + '" text-anchor="end" font-size="12" fill="#56606E"' + halo + '>' + esc(num(g)) + '</text>'; }
+    if (cfg.badge) boxes.push({ l: padL + 2, r: padL + 20, t: padT + 2, b: padT + 21 });
+    if (cfg.xLabel) nums += '<text x="' + (W - padR) + '" y="' + n1(Math.min(H - 4, ay - 6)) + '" text-anchor="end" font-size="13" font-weight="700" fill="#3C4754"' + halo + '>' + esc(cfg.xLabel) + '</text>';
+    if (cfg.yLabel) nums += '<text x="' + n1(ax + 6) + '" y="' + (padT + 12) + '" font-size="13" font-weight="700" fill="#3C4754"' + halo + '>' + esc(cfg.yLabel) + '</text>';
     // the context strip: a rectangle of area a from the origin to its corner on the curve
     if (cfg.rect && st.w) {
       var hgt = f.a / st.w;
@@ -200,9 +209,26 @@
     var at = cfg.asymText || 'short';
     if (st.asymShown && cfg.graph !== false) {
       F.va.forEach(function (v) { if (v < X[0] || v > X[1]) return; s += '<line x1="' + n1(px(v)) + '" y1="' + padT + '" x2="' + n1(px(v)) + '" y2="' + (H - padB) + '" stroke="' + COL.h + '" stroke-width="2.2" stroke-dasharray="7 5"/>';
-        if (at !== 'none') { var tx = px(v) + (px(v) > W - 110 ? -5 : 5), an = px(v) > W - 110 ? 'end' : 'start'; s += '<text x="' + n1(tx) + '" y="' + (padT + 14) + '" text-anchor="' + an + '" font-size="13" font-weight="800" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">x = ' + esc(num(v)) + '</text>' + (at === 'full' ? '<text x="' + n1(tx) + '" y="' + (padT + 28) + '" text-anchor="' + an + '" font-size="11" font-weight="700" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3">not in domain</text>' : ''); } });
+        // the label goes right of the line, or left of it near the right edge, or when going right would run it across the
+        // y-axis numbers (an asymptote just left of the y-axis)
+        // and it moves down a row at a time while it would cover an axis number or the badge
+        var lw = 7.2 * (at === 'full' ? 18 : 4 + num(v).length), goL = (px(v) + 5 + lw > W - padR + 2 && px(v) - 5 - lw >= 2) || (px(v) < ax && px(v) + 5 + lw > ax - 30 && px(v) - 5 - lw >= 2);
+        if (at !== 'none') {
+          var tx = px(v) + (goL ? -5 : 5), an = goL ? 'end' : 'start', vt = 'x = ' + num(v), ty = padT + 14;
+          for (var tries = 0; tries < 6 && hit(bx(tx, ty, vt, 13, an)); tries++) ty += 16;
+          if (tries === 6) ty = padT + 14;
+          boxes.push(bx(tx, ty, vt, 13, an));
+          s += '<text x="' + n1(tx) + '" y="' + ty + '" text-anchor="' + an + '" font-size="13" font-weight="800" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">' + esc(vt) + '</text>' + (at === 'full' ? '<text x="' + n1(tx) + '" y="' + (ty + 14) + '" text-anchor="' + an + '" font-size="11" font-weight="700" fill="' + COL.h + '" paint-order="stroke" stroke="#fff" stroke-width="3">not in domain</text>' : '');
+          if (at === 'full') boxes.push(bx(tx, ty + 14, 'not in domain', 11, an));
+        } });
       if (F.ha != null && F.ha >= Y[0] && F.ha <= Y[1]) { s += '<line x1="' + padL + '" y1="' + n1(py(F.ha)) + '" x2="' + (W - padR) + '" y2="' + n1(py(F.ha)) + '" stroke="' + COL.k + '" stroke-width="2.2" stroke-dasharray="7 5"/>';
-        if (at !== 'none') { var yr = F.red(X[1] - (X[1] - X[0]) * 0.03), below = isFinite(yr) && yr > F.ha, hy = py(F.ha) + (below ? 16 : -6); if (hy < padT + 12) hy = py(F.ha) + 16; if (hy > H - padB - 4) hy = py(F.ha) - 6; s += '<text x="' + (W - padR - 3) + '" y="' + n1(hy) + '" text-anchor="end" font-size="13" font-weight="800" fill="' + COL.k + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">y = ' + esc(num(F.ha)) + (at === 'full' ? ': end behaviour' : '') + '</text>'; } }
+        if (at !== 'none') {
+          var yr = F.red(X[1] - (X[1] - X[0]) * 0.03), below = isFinite(yr) && yr > F.ha, hy = py(F.ha) + (below ? 16 : -6); if (hy < padT + 12) hy = py(F.ha) + 16; if (hy > H - padB - 4) hy = py(F.ha) - 6;
+          // on the other side of the line when the first choice would cover an axis number (an asymptote near the x-axis)
+          var ht = 'y = ' + num(F.ha) + (at === 'full' ? ': end behaviour' : ''), hx = W - padR - 3, alt = hy > py(F.ha) ? py(F.ha) - 6 : py(F.ha) + 16;
+          if (hit(bx(hx, hy, ht, 13, 'end')) && !hit(bx(hx, alt, ht, 13, 'end')) && alt >= padT + 12 && alt <= H - padB - 4) hy = alt;
+          s += '<text x="' + hx + '" y="' + n1(hy) + '" text-anchor="end" font-size="13" font-weight="800" fill="' + COL.k + '" paint-order="stroke" stroke="#fff" stroke-width="3.5">' + esc(ht) + '</text>';
+        } }
     }
     // the target graph to match (dashed, grey)
     if (cfg.target) { var T = spec({ f: { type: 'recip', a: cfg.target.a, h: cfg.target.h, k: cfg.target.k } }, {}); s += branches(feat(T), X, Y, px, py, id, COL.target, 4, '8 6'); }
@@ -211,7 +237,8 @@
     if (cfg.dots) for (var d = cfg.dotStep > 1 ? cfg.dotStep : Math.max(1, Math.ceil(X[0])); d <= X[1]; d += cfg.dotStep || 1) { var yv = F.ev(d); if (isFinite(yv) && yv >= Y[0] && yv <= Y[1]) s += '<circle cx="' + n1(px(d)) + '" cy="' + n1(py(yv)) + '" r="3.2" fill="' + COL.dot + '"/>'; }
     // holes: an open circle where the cancelled factor was
     if (cfg.graph !== false && cfg.curve !== false) F.holes.forEach(function (hx, i) { var hy = F.holeY[i]; if (hx < X[0] || hx > X[1] || !isFinite(hy) || hy < Y[0] || hy > Y[1]) return; s += '<circle cx="' + n1(px(hx)) + '" cy="' + n1(py(hy)) + '" r="6" fill="#fff" stroke="' + COL.hole + '" stroke-width="3"/>'; });
-    (cfg.marks || []).forEach(function (m) { if (m[0] < X[0] || m[0] > X[1] || m[1] < Y[0] || m[1] > Y[1]) return; s += '<circle cx="' + n1(px(m[0])) + '" cy="' + n1(py(m[1])) + '" r="5" fill="' + (m[3] || COL.a) + '"/>' + (m[2] ? '<text x="' + n1(px(m[0]) + 8) + '" y="' + n1(py(m[1]) - 7) + '" font-size="13" font-weight="800" fill="' + (m[3] || COL.a) + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(m[2]) + '</text>' : ''); });
+    s += nums;
+    (cfg.marks || []).forEach(function (m) { if (m[0] < X[0] || m[0] > X[1] || m[1] < Y[0] || m[1] > Y[1]) return; s += '<circle cx="' + n1(px(m[0])) + '" cy="' + n1(py(m[1])) + '" r="5" fill="' + (m[3] || COL.a) + '"/>' + (m[2] ? '<text x="' + n1(px(m[0]) + (px(m[0]) + 8 + 8 * String(m[2]).length > W - 2 ? -8 : 8)) + '" y="' + n1(py(m[1]) - 7 < padT + 10 ? py(m[1]) + 17 : py(m[1]) - 7) + '"' + (px(m[0]) + 8 + 8 * String(m[2]).length > W - 2 ? ' text-anchor="end"' : '') + ' font-size="13" font-weight="800" fill="' + (m[3] || COL.a) + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + esc(m[2]) + '</text>' : ''); });
     if (cfg.badge) s += '<text x="' + (padL + 6) + '" y="' + (padT + 18) + '" font-size="17" font-weight="900" fill="#254761" paint-order="stroke" stroke="#fff" stroke-width="4">' + esc(cfg.badge) + '</text>';
     return s + '</svg>';
   }

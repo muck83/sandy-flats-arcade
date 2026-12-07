@@ -5,6 +5,8 @@
    symbols, with the split shown as ×n on the top and the bottom. Exposed as window.G23G4F. Our own questions.
    Levels follow MANIPULATIVES-RESEARCH.md (Grade 4): L1 model shown and linked, L2 a lighter model or none, L3 symbols
    only, L4 justify or a word context; the mixed review is the interleaving level. */
+// stacked fractions: g23/practice.js draws 3/4 and 2 1/2 stacked in every question of this module (choices stay plain text)
+if (window.G23Practice) { G23Practice.autoFracMods = G23Practice.autoFracMods || {}; G23Practice.autoFracMods['g4-frac-equiv'] = true; }
 (function () {
   function ri(a, b, R) { return a + Math.floor(R() * (b - a + 1)); }
   function shuffle(list, R) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -150,8 +152,9 @@
   function T(x, y, txt, cls, anchor) { return { t: 'text', x: x, y: y, 'text-anchor': anchor || 'middle', cls: cls == null ? '' : cls, txt: String(txt) }; }
   // a written fraction, one number over the other; size: 'small' (22 px) or '' (30 px)
   function F(x, y, n, d, cls) {
-    var small = /small|tick/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 22 : 30;
-    return [T(x, y, n, cls), { t: 'line', x1: x - w, y1: y + 7, x2: x + w, y2: y + 7, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)];
+    // the bar sits clear of both numbers: the bottom number's top is about 0.7 em below its baseline
+    var small = /small|tick/.test(cls || ''), w = Math.max(String(n).length, String(d).length) * (small ? 8 : 10) + 8, gap = small ? 28 : 37;
+    return [T(x, y, n, cls), { t: 'line', x1: x - w, y1: y + 8, x2: x + w, y2: y + 8, cls: 'axis' + (/good/.test(cls || '') ? ' ring' : '') }, T(x, y + gap, d, cls)];
   }
   // a strip: d parts (heavy), each cut into k (red dashes), the first n parts shaded
   function strip(x, y, w, h, d, n, k) {
@@ -188,7 +191,7 @@
       steps.push({ say: 'Let’s rename ' + fs([n, d]) + ' in ' + ords(D) + ' with numbers first.', ink: flat([F(170, 70, n, d, ''), [T(230, 92, '=')], F(290, 70, '?', D, '')]) });
       steps.push({ say: d + ' times ' + m + ' is ' + D + ', so every part is split into ' + m + '. Multiply the top by ' + m + ' too.', ink: [T(335, 64, '× ' + m, 'small red', 'start'), T(335, 108, '× ' + m, 'small red', 'start'), { t: 'rect', x: 268, y: 40, width: 44, height: 36, style: 'fill:#FDFDFB;stroke:none' }, T(290, 70, N, 'good')] });
       steps.push({ say: 'Check with a strip: ' + n + ' of ' + d + ' parts, each split into ' + m + '.', ink: strip(X, 170, W, 44, d, n, 1).concat(cuts(X, 170, W, 44, d, m)) });
-      steps.push({ say: 'Count: ' + N + ' of ' + D + ' pieces are shaded. The shaded part did not change, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.', ink: [T(300, 268, fs([n, d]) + ' = ' + fs([N, D]), 'big good'), ring(180, 228, 240, 54)] });
+      steps.push({ say: 'Count: ' + N + ' of ' + D + ' pieces are shaded. The shaded part did not change, so ' + fs([n, d]) + ' = ' + fs([N, D]) + '.', ink: [T(300, 272, fs([n, d]) + ' = ' + fs([N, D]), 'big good'), ring(180, 222, 240, 76)] });  // (tall enough for stacked fractions)
       return steps;
     }
     steps.push({ say: fade === 'choose' ? 'We want ' + ords(D) + ' equal to ' + fs([n, d]) + '. Here is ' + fs([n, d]) + '.' : 'Here is ' + fs([n, d]) + ': ' + n + ' of ' + d + ' equal parts shaded.', ink: strip(X, 40, W, 50, d, n, 1).concat(F(560, 46, n, d, '')) });
@@ -204,17 +207,17 @@
       { say: 'Sam says ' + fs([n, d]) + ' = ' + fs(A) + ', because he added ' + k + ' to the top and the bottom. Let’s check.', ink: [T(300, 54, fs([n, d]) + ' = ' + fs(A) + ' ?', 'big')] },
       { say: 'Put ' + fs([n, d]) + ' on a number line cut into ' + ords(d) + '.', ink: nline(X, 140, W, d, 1, { labels: false }).concat([dot(X + W * n / d, 140)], F(X + W * n / d, 98, n, d, 'small')) },
       { say: 'Put ' + fs(A) + ' on a line of the same length, cut into ' + ords(A[1]) + '.', ink: nline(X, 240, W, A[1], 1).concat([dot(X + W * A[0] / A[1], 240, true)], F(X + W * A[0] / A[1], 198, A[0], A[1], 'small')) },
-      { say: 'They are different points, so they are not equal. Adding changes the amount; multiplying both by the same number keeps it: ' + fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + '.', ink: [cross(X + W * n / d, 160, X + W * A[0] / A[1], 220), T(300, 324, fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + ' ✓', 'lab good')] }
+      { say: 'They are different points, so they are not equal. Adding changes the amount; multiplying both by the same number keeps it: ' + fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + '.', ink: [cross(X + W * n / d, 154, X + W * A[0] / A[1], 178) /* stops above the second point's fraction */, T(300, 324, fs([n, d]) + ' = ' + fs([n * 2, d * 2]) + ' ✓', 'lab good')] }
     ];
   }
   // comparing: two strategies side by side, then which is easier for this pair
   function cmpBoard(a, b) {
     var w = cmpWhy(a, b), r = rel(a, b), L = lcm(a[1], b[1]), A = [a[0] * L / a[1], L], B = [b[0] * L / b[1], L], hA = val(a) - 0.5, hB = val(b) - 0.5, steps = [];
     steps.push({ say: 'Let’s compare ' + fs(a) + ' and ' + fs(b) + ' two ways.', ink: flat([F(240, 46, a[0], a[1], ''), [T(300, 68, '?', 'big')], F(360, 46, b[0], b[1], ''), [{ t: 'line', x1: 300, y1: 112, x2: 300, y2: 318, cls: 'axis' }, T(150, 130, 'Same bottom number', 'lab'), T(450, 130, 'Compare with 1/2', 'lab')]]) });
-    steps.push({ say: 'Way 1: rename both in ' + ords(L) + '. ' + fs(a) + ' = ' + fs(A) + ' and ' + fs(b) + ' = ' + fs(B) + '.', ink: [T(150, 180, fs(a) + ' = ' + fs(A), 'small'), T(150, 220, fs(b) + ' = ' + fs(B), 'small'), T(150, 270, fs(A) + ' ' + r + ' ' + fs(B), 'good')] });
+    steps.push({ say: 'Way 1: rename both in ' + ords(L) + '. ' + fs(a) + ' = ' + fs(A) + ' and ' + fs(b) + ' = ' + fs(B) + '.', ink: [T(150, 172, fs(a) + ' = ' + fs(A), 'small'), T(150, 212, fs(b) + ' = ' + fs(B), 'small'), T(150, 268, fs(A) + ' ' + r + ' ' + fs(B), 'good')] });
     var halfOK = hA * hB < 0;
-    steps.push({ say: 'Way 2: compare each with 1/2. ' + (halfOK ? fs(a) + ' is ' + (hA < 0 ? 'less' : 'more') + ' than 1/2, ' + fs(b) + ' is ' + (hB < 0 ? 'less' : 'more') + '.' : 'Both are on the same side of 1/2, so 1/2 does not settle it.'), ink: [T(450, 180, fs(a) + (hA < 0 ? ' < 1/2' : hA > 0 ? ' > 1/2' : ' = 1/2'), 'small'), T(450, 220, fs(b) + (hB < 0 ? ' < 1/2' : hB > 0 ? ' > 1/2' : ' = 1/2'), 'small'), T(450, 270, halfOK ? fs(a) + ' ' + r + ' ' + fs(b) : 'no help here', halfOK ? 'good' : 'small red')] });
-    steps.push({ say: (halfOK ? 'Both ways give ' + fs(a) + ' ' + r + ' ' + fs(b) + '. For this pair, 1/2 is quicker: no renaming.' : 'So rename: ' + fs(a) + ' ' + r + ' ' + fs(b) + '. For this pair the same bottom number is the way to go.'), ink: [ring(halfOK ? 330 : 30, 240, 240, 46)] });
+    steps.push({ say: 'Way 2: compare each with 1/2. ' + (halfOK ? fs(a) + ' is ' + (hA < 0 ? 'less' : 'more') + ' than 1/2, ' + fs(b) + ' is ' + (hB < 0 ? 'less' : 'more') + '.' : 'Both are on the same side of 1/2, so 1/2 does not settle it.'), ink: [T(450, 172, fs(a) + (hA < 0 ? ' < 1/2' : hA > 0 ? ' > 1/2' : ' = 1/2'), 'small'), T(450, 212, fs(b) + (hB < 0 ? ' < 1/2' : hB > 0 ? ' > 1/2' : ' = 1/2'), 'small'), T(450, 268, halfOK ? fs(a) + ' ' + r + ' ' + fs(b) : 'no help here', halfOK ? 'good' : 'small red')] });
+    steps.push({ say: (halfOK ? 'Both ways give ' + fs(a) + ' ' + r + ' ' + fs(b) + '. For this pair, 1/2 is quicker: no renaming.' : 'So rename: ' + fs(a) + ' ' + r + ' ' + fs(b) + '. For this pair the same bottom number is the way to go.'), ink: [ring(halfOK ? 330 : 30, 226, 240, 66)] }); // tall enough for a stacked fraction
     return steps;
   }
 

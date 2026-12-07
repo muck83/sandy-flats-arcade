@@ -432,6 +432,7 @@
 
   G23.module({
     id: 'g10-rat-eq', title: 'Solving rational equations', grade: '10', strand: 'Algebra', icon: '🟰', retainGroups: ['lcd', 'extraneous', 'proportion'],
+    autoFrac: true, // g23/engine.js draws the plain fractions in captions, feedback, choices and notes stacked (3/4, 2/(x + 1))
     claims: {
       'solution': 'Checks whether a value solves an equation by substituting into both sides',
       'excluded': 'Finds the excluded values from every denominator, on both sides, before solving',

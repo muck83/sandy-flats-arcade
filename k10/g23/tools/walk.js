@@ -33,6 +33,8 @@ require('fs').mkdirSync(out, { recursive: true });
         if (ex.total != null && ex.rows == null) for (const d of [1, 2, 3, 4, -1, -2, -3]) cands.push({ total: ex.total + d });
         if (ex.rows != null) for (const d of [-2, -1, 1, 2]) { cands.push(Object.assign({}, ex, { rows: ex.rows + d })); cands.push(Object.assign({}, ex, { cols: ex.cols + d })); }
         if (ex.size != null) for (const d of [-1, 1]) cands.push(Object.assign({}, ex, { groups: ex.groups + d }));
+        if (ex.a != null) for (const d of [-20, 20]) cands.push(Object.assign({}, ex, { a: ex.a + d })); // protractor angles
+        if (ex.prot != null) cands.push(Object.assign({}, ex, { prot: { x: 30, y: 0, rot: 0 } })); // a protractor not lined up
         for (const c of cands) { try { if (T(c)) return 'TOOL'; } catch (e) {} }
         try { t.set(st0); } catch (e) {} return null; }
       if (s.kind === 'choose') { for (let i = 0; i < s.choices.length; i++) if (i !== s.ans && (s.detect(i) || [])[0] === TAG) return i; return null; } const a = s.ans, A = s.a || 0, B = s.b || 0, c = [a + 1, a - 1, a + 10, a - 10, a + 100, a - 100, A + B, Math.abs(A - B)]; for (let x = 0; x < 1000; x++) c.push(x); const cap = Math.pow(10, document.querySelectorAll('.dl-col').length || 3); for (const x of c) if (x >= 0 && x < cap && x !== a && (s.detect(x) || [])[0] === TAG) return x; return null; }, TAG);

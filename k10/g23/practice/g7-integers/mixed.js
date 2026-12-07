@@ -55,7 +55,8 @@
     var level = score < 30 ? 1 : score < 60 ? 2 : score < 90 ? 3 : 4;
     return K.pick(function (R) {
       var r = R(), op = R() < 0.5 ? '+' : '-';
-      if (level === 4 && r < 0.45) return rational(R);
+      // autoFrac: g23/practice.js draws the fractions (2/5 + (−3/5)) stacked; q.choices stay plain text
+      if (level === 4 && r < 0.45) { var rq = rational(R); if (rq) rq.autoFrac = true; return rq; }
       if (level >= 3 && r < (level === 4 ? 0.65 : 0.3)) return three(R);
       if (level >= 3 && r < (level === 4 ? 0.8 : 0.55)) return story(R);
       var hi = level === 1 ? 7 : level === 2 ? 12 : 40, a = nz(-hi, hi, R), b = nz(-hi, hi, R);

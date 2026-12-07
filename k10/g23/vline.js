@@ -47,7 +47,7 @@
   }
   function r6(x) { return Math.round(x * 1e6) / 1e6; }
   function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  var UNAME = { 1: ['one', 'ones'], 10: ['ten', 'tens'], 100: ['hundred', 'hundreds'], 1000: ['thousand', 'thousands'] };
+  var UNAME = { 1: ['one', 'ones'], 10: ['ten', 'tens'], 100: ['hundred', 'hundreds'], 1000: ['thousand', 'thousands'], 10000: ['ten thousand', 'ten thousands'], 100000: ['hundred thousand', 'hundred thousands'] };
   // the benchmark size from cfg.unit (a number), and the suffix (cfg.suffix, or a non-numeric cfg.unit such as '°C')
   function numUnit(cfg) { var u = cfg.unit; return u != null && u !== '' && isFinite(+u) ? +u : null; }
   function sufOf(cfg) { if (cfg.suffix != null) return String(cfg.suffix); var u = cfg.unit; return typeof u === 'string' && u !== '' && !isFinite(+u) ? u : ''; }
@@ -89,7 +89,9 @@
     var units = cfg.units ? cfg.units.map(Number) : (cfg.mode === 'benchmarks' && !numUnit(cfg) && !(cfg.lo != null && cfg.hi != null) ? [10, 100] : null);
     var snap = +cfg.snap || 1;
     var SUF = sufOf(cfg), hint = cfg.stepHint !== false, every = Math.max(0, Math.round(+cfg.labelEvery || 0));
-    function N(v) { return (v < 0 ? '−' + (-v) : String(v)) + SUF; } // a number as shown or said, with the unit suffix (if any)
+    // a number as shown or said, with the unit suffix (if any); cfg.sep: true writes thousands separators (36,481)
+    function grp(a) { return cfg.sep ? String(a).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(a); }
+    function N(v) { return (v < 0 ? '−' + grp(-v) : grp(v)) + SUF; }
     var S = model(cfg, {}), note = '', rolled = false, rollTo = null, wobble = false, drag = null, panelFor = null, tickKey = '';
 
     /* ---------- helpers ---------- */

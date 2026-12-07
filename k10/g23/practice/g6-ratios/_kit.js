@@ -331,7 +331,7 @@
     var tot = (a + b) * u, w = 52, x0 = 150, diff = q.data.mode === 'diff';
     var steps = [{ say: 'Red to yellow beads is ' + a + ' : ' + b + '. ' + (diff ? 'There are ' + (b - a) * u + ' more yellow than red.' : 'There are ' + tot + ' beads.') + ' Draw ' + a + ' boxes for red and ' + b + ' for yellow, all the same size.', ink: tapeRow(x0, 50, a, w, 'red').concat(tapeRow(x0, 110, b, w, 'yellow')) }];
     if (diff) steps.push({ say: 'The extra yellow boxes are the difference: ' + (b - a) + ' boxes make ' + (b - a) * u + '.', ink: [L(x0 + a * w, 168, x0 + b * w, 168, 'ring'), T(x0 + (a + b) * w / 2, 196, (b - a) * u, 'small red')] });
-    else steps.push({ say: 'All ' + (a + b) + ' boxes together make ' + tot + '.', ink: [{ t: 'path', d: 'M' + (x0 + b * w + 14) + ' 50 q12 0 12 12 v38 q0 8 10 8 q-10 0 -10 8 v38 q0 12 -12 12', cls: 'axis' }, TL(x0 + b * w + 46, 116, tot, 'lab')] });
+    else steps.push({ say: 'All ' + (a + b) + ' boxes together make ' + tot + '.', ink: [{ t: 'path', d: 'M' + (x0 + Math.max(a, b) * w + 14) + ' 50 q12 0 12 12 v38 q0 8 10 8 q-10 0 -10 8 v38 q0 12 -12 12', cls: 'axis' }, TL(x0 + Math.max(a, b) * w + 46, 116, tot, 'lab')] });  // (past the longer row, red or yellow)
     steps.push({ say: 'So one box is ' + (diff ? (b - a) * u + ' ÷ ' + (b - a) : tot + ' ÷ ' + (a + b)) + ' = ' + u + '.', ink: tapeFill(x0, 50, a, w, u).concat(tapeFill(x0, 110, b, w, u)) });
     steps.push({ say: 'Red is ' + a + ' × ' + u + ' = ' + a * u + ', yellow is ' + b + ' × ' + u + ' = ' + b * u + '.', ink: [T(300, 250, 'red ' + a * u + ', yellow ' + b * u, 'lab good'), T(300, 300, R_(a, b) + ' × ' + u + ' = ' + R_(a * u, b * u), 'small')] });
     if (q.level >= 3) steps.splice(1, 0, { say: 'A trap: ' + a + ' : ' + b + ' does not mean red is ' + a + '/' + b + ' of all the beads. Count all the boxes.', ink: [TL(430, 40, a + '/' + b + ' ✗', 'small red')] });
@@ -474,6 +474,9 @@
 
   /* ---------- registry: generator, whiteboard and audit for each skill ---------- */
   var GEN = { language: genLanguage, table: genTable, dnl: genDNL, unit: genUnit, howmany: genHowMany, tape: genTape, compare: genCompare, graph: genGraph, percent: genPercent, convert: genConvert };
+  // autoFrac: g23/practice.js draws fractions such as 3/8 stacked in what the student reads, the whiteboard included
+  // (unit-rate working written 12 ÷ 3 = 4 keeps its ÷); q.choices and q.say stay plain text
+  Object.keys(GEN).forEach(function (k) { var g = GEN[k]; GEN[k] = function (score, R, recent) { var q = g(score, R, recent); if (q) q.autoFrac = true; return q; }; });
   var BOARD = { language: boardLanguage, table: boardTable, dnl: boardDNL, unit: boardUnit, howmany: boardHowMany, tape: boardTape, compare: boardCompare, graph: boardGraph, percent: boardPercent, convert: boardConvert };
   function skillOf(q) { var k = q.kind || ''; return /^lang/.test(k) ? 'language' : /^table/.test(k) ? 'table' : k === 'dnl' ? 'dnl' : /^unit/.test(k) ? 'unit' : k === 'howmany' ? 'howmany' : /^tape/.test(k) ? 'tape' : /^compare/.test(k) ? 'compare' : /^graph/.test(k) ? 'graph' : /^pct/.test(k) ? 'percent' : 'convert'; }
   // re-derive every answer from the question's own numbers (independently of how it was built)

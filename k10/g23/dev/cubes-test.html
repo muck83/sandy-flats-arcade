@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Cubes Test Page</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../cubes.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:640px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:grid;gap:12px}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">Unit cubes: volume (test page)</h1>
+  <div id="out"></div>
+</div>
+<script src="../cubes.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, extra) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.cubes(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    if (extra) { var row = document.createElement('div'); row.className = 't-row'; extra.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { x[1](w); pre.textContent = brief(w.get()); }; row.appendChild(b); }); s.appendChild(row); }
+    s.appendChild(pre); out.appendChild(s);
+  }
+  sec('build', 'Build a box, then fill it', 'Steppers set the length, width and height; + row and + layer fill it (the cubes drop in). Try the two view buttons. Keys: + / − layer, R row.', { l: 4, w: 3, h: 2, fill: 'row' },
+    [['set full', function (w) { w.set({ full: true }); }], ['set 5 × 2 × 3, 1 layer', function (w) { w.set({ l: 5, w: 2, h: 3, layers: 1 }); }], ['lock()', function (w) { w.lock(); }]]);
+  sec('fixed', 'A fixed 4 × 3 × 3 box, volume hidden', 'dims: [] (fixed), total: hide. The full box reads V = ?', { l: 4, w: 3, h: 3, fixed: true, total: 'hide' },
+    [['set full', function (w) { w.set({ full: true }); }], ['showNumbers()', function (w) { w.showNumbers(); }]]);
+  sec('auto', 'Always full: explore how the volume changes', 'fill: auto, labels in cm, volume on request (each look is a peek).', { l: 3, w: 2, h: 2, fill: 'auto', unit: 'cm', labels: true, total: 'toggle' });
+  sec('big', 'The biggest box: 8 × 6 × 6, exploded', 'max size, starting exploded.', { l: 8, w: 6, h: 6, start: { full: true }, exploded: true });
+  var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
+  f.innerHTML = '<h2>Still pictures (G23Fig.cubes)</h2><p>No controls.</p><div class="t-figs">' +
+    G23Fig.cubes({ l: 4, w: 3, h: 2, strip: true }) +
+    G23Fig.cubes({ l: 4, w: 3, h: 3, hidden: true, labels: true, unit: 'cm' }) +
+    G23Fig.cubes({ l: 5, w: 2, h: 3, exploded: true, strip: true }) +
+    G23Fig.cubes({ l: 4, w: 3, h: 3, layers: 1, rows: 1, strip: true }) +
+    G23Fig.cubes({ l: 5, w: 3, h: 4, markLayer: 0, labels: { l: '5', w: '3', h: '?' } }) +
+    G23Fig.cubes({ l: 12, w: 5, h: 8, solid: true, labels: true, unit: 'cm' }) +
+    G23Fig.cubes({ l: 4, w: 3, h: 2, solid: true, grid: true }) +
+    G23Fig.cubes({ boxes: [{ l: 2, w: 3, h: 4, at: [0, 0, 0], c: 'a' }, { l: 3, w: 3, h: 2, at: [2, 0, 0], c: 'b' }], edges: [{ a: [0, 0, 0], b: [5, 0, 0], txt: '5 cm', pos: 'below' }, { a: [0, 0, 0], b: [0, 0, 4], txt: '4 cm', pos: 'left' }, { a: [0, 3, 4], b: [2, 3, 4], txt: '2 cm', pos: 'above' }, { a: [5, 3, 0], b: [5, 3, 2], txt: '2 cm', pos: 'right' }, { a: [5, 0, 0], b: [5, 3, 0], txt: '3 cm', pos: 'depth' }] }) +
+    G23Fig.cubes({ boxes: [{ l: 2, w: 3, h: 4, at: [0, 0, 0] }, { l: 3, w: 3, h: 2, at: [2, 0, 0] }], split: false, ghost: [{ l: 2, w: 3, h: 2, at: [0, 0, 0] }], caption: 'Counted twice' }) + '</div>';
+  out.appendChild(f);
+})();
+</script>
+</body>
+</html>

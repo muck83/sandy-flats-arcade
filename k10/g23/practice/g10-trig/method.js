@@ -82,5 +82,5 @@
     if (new Set(q.choices).size !== q.choices.length) return 'dup';
     return '';
   }
-  G23Practice.register({ id: 'trig-method', make: make, board: board, audit: audit });
+  G23Practice.register({ id: 'trig-method', make: K.stack(make), board: K.stackBoard(board), audit: audit });
 })();

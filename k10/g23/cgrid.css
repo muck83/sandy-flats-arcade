@@ -47,3 +47,8 @@
 .wb-text.sl-m{fill:#B4451F}.wb-text.sl-run{fill:#2E6DA4}.wb-text.sl-b{fill:#2E7D4F}
 .wb-text.sl-s{font-size:22px}.wb-text.sl-xs{font-size:18px;fill:#5A6573}.wb-text.sl-mid{font-size:30px}
 .wb-dot.sl-pt{fill:#1D4E80}.wb-dot.sl-b{fill:#2E7D4F}
+/* point mode (Grade 5, first quadrant): arrows to move the point, tap a crossing */
+.cg-point .cg-graph{cursor:crosshair}
+.cg-point:focus-visible{outline:3px solid var(--nav,#254761);outline-offset:2px}
+.cg-arrow{width:48px;font-size:18px}
+.cg-add{font-weight:800;color:var(--nav,#254761)}

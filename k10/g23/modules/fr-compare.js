@@ -194,6 +194,7 @@
 
   G23.module({
     id: 'fr-compare', title: 'Comparing fractions', grade: '3', strand: 'Fractions', icon: '🍕', retainGroups: ['samenum', 'samedenom', 'wholes'],
+    autoFrac: true, // g23/engine.js draws plain fractions (3/4) stacked on screen; narration clips are unchanged
     claims: {
       'same-denom': 'Compares fractions with the same denominator: more parts of the same size is more (5/8 > 3/8)',
       'same-num': 'Compares fractions with the same numerator: more parts in the whole means smaller parts (2/3 > 2/6)',

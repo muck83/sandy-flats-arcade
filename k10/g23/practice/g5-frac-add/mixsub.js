@@ -15,7 +15,7 @@
       var opts = [{ t: K.str(r), ok: true }, { t: K.str(K.M(a.w - b.w, fb - fa, D)), tag: 'mixed-flip' }, { t: K.str(K.M(a.w - 1 - b.w, fa + 10 - fb, D)), tag: 'borrow-ten' }];
       opts = opts.filter(function (o, i) { return i === 0 || o.t !== opts[0].t; });
       K.choiceQ(q, opts, R);
-      q.explain = { steps: ['Rename in ' + K.ords(D) + ' if needed: ' + K.str(a) + ' = ' + a.w + ' ' + fa + '/' + D + ', ' + K.str(b) + ' = ' + b.w + ' ' + fb + '/' + D + '.', 'Not enough ' + K.ords(D) + ': cut 1 whole into ' + D + '/' + D + '. ' + a.w + ' ' + fa + '/' + D + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.', 'Take away: ' + (a.w - 1 - b.w) + ' wholes and ' + (fa + D - fb) + '/' + D + ' = ' + K.str(r) + '.'] };
+      q.explain = { steps: (a.d === D && b.d === D ? [] : ['In ' + K.ords(D) + ': ' + a.w + ' ' + fa + '/' + D + ' − ' + b.w + ' ' + fb + '/' + D + '.']).concat(['Cut 1 whole: ' + a.w + ' ' + fa + '/' + D + ' = ' + (a.w - 1) + ' ' + (fa + D) + '/' + D + '.', 'Take away: ' + K.str(r) + '.']) };
       return q;
     }
     return K.dialQ({ a: a, b: b, op: '-', ask: level === 1 ? 'regroup' : 'mixnum', D: D, kind: 'mixsub-' + (level === 1 ? 'regroup' : 'full'), level: level, key: p.key,

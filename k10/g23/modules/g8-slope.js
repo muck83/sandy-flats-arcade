@@ -281,6 +281,7 @@
 
   G23.module({
     id: 'g8-slope', title: 'Slope and linear equations', grade: '8', strand: 'Functions', icon: '📈', retainGroups: ['graph', 'points', 'equation'],
+    autoFrac: { div: true }, // g23/engine.js stacks 2/3, ⅔ and the ratios written rise ÷ run or 6 ÷ 3 in what students read
     claims: {
       'rate': 'Finds a unit rate from a table, a graph or words, and sees it as the slope (8.EE.5)',
       'graph': 'Finds the slope of a line from a graph with a slope triangle, rising or falling, on any scale',

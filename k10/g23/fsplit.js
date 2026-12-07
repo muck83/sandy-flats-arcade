@@ -85,7 +85,8 @@
   // o: { d, k, max, point: { n, d } | null, above (label over the point: [n, d]), below ([n, d] or '?'), labels, marks, points, tag }
   function lineSVG(W, y, o) {
     var pad = Math.max(26, Math.min(40, W * 0.06)), L = W - 2 * pad, max = o.max || 1, N = max * o.d, out = '', j, X = function (v) { return pad + v / max * L; };
-    var top = o.above ? 44 : 14, Y = y + top, h = top + (o.below || o.labels !== 'none' ? 52 : 22);
+    // room above the line for the label over the point, or for the letters over lettered dots
+    var top = o.above || (o.points || []).some(function (p) { return p && p.label; }) ? 44 : 14, Y = y + top, h = top + (o.below || o.labels !== 'none' ? 52 : 22);
     out += '<line x1="' + f1(X(0) - 12) + '" x2="' + f1(X(max) + 12) + '" y1="' + Y + '" y2="' + Y + '" stroke="' + INK + '" stroke-width="3"/>';
     out += '<path d="M' + f1(X(0) - 14) + ' ' + Y + ' l9 -6 v12 Z M' + f1(X(max) + 14) + ' ' + Y + ' l-9 -6 v12 Z" fill="' + INK + '"/>';
     if (o.marks === false) {

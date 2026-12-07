@@ -54,7 +54,7 @@
     steps.push({ say: 'Compare ' + fs(a) + ' and ' + fs(b) + '. Draw both on the same whole.', ink: K.strip(X, 50, W, 46, a[1], a[0]).concat(K.strip(X, 120, W, 46, b[1], b[0]), F(520, 52, a[0], a[1], 'small'), F(520, 122, b[0], b[1], 'small')) });
     steps.push({ say: den ? 'Both are ' + K.ords(a[1]) + ', so every piece is the same size.' : 'Both have ' + a[0] + ' shaded. But ' + K.ords(Math.min(a[1], b[1])) + ' are bigger pieces than ' + K.ords(Math.max(a[1], b[1])) + '.', ink: [T(270, 214, den ? 'same-sized pieces' : 'same number of pieces, different sizes', 'small')] });
     steps.push({ say: den ? a[0] + ' pieces against ' + b[0] + ' pieces: the one with more pieces is greater.' : 'The shading that reaches farther is greater: fewer, bigger pieces.', ink: [{ t: 'line', x1: X + W * K.val(a), y1: 40, x2: X + W * K.val(a), y2: 176, cls: 'hop back', style: 'stroke-dasharray:6 4' }, { t: 'line', x1: X + W * K.val(b), y1: 40, x2: X + W * K.val(b), y2: 176, cls: 'hop', style: 'stroke-dasharray:6 4' }] });
-    steps.push({ say: 'So ' + fs(a) + ' ' + r + ' ' + fs(b) + '. ' + (den ? 'Same bottom: compare the tops.' : 'Same top: the smaller bottom number is greater.'), ink: [T(300, 280, fs(a) + ' ' + r + ' ' + fs(b), 'big good'), K.ring(190, 240, 220, 56)] });
+    steps.push({ say: 'So ' + fs(a) + ' ' + r + ' ' + fs(b) + '. ' + (den ? 'Same bottom: compare the tops.' : 'Same top: the smaller bottom number is greater.'), ink: [T(300, 284, fs(a) + ' ' + r + ' ' + fs(b), 'big good'), K.ring(190, 228, 220, 80)] });  // (tall enough for stacked fractions)
     return { title: den ? 'Same bottom number' : 'Same top number', steps: steps };
   }
   function audit(q) {

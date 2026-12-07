@@ -80,7 +80,7 @@
     ink.push({ t: 'circle', cx: X(a), cy: Y, r: 7, cls: 'dotmark' }, T(X(a), 268, 'start ' + a, 'small'), A.s, T((X(a) + X(mid)) / 2, Y - A.h - 8, '−' + n, 'small red'), { t: 'circle', cx: X(mid), cy: Y, r: 6, cls: 'dotmark' });
     steps.push({ say: 'Start at ' + a + ' and jump back ' + n + '. We land on ' + mid + '.', ink: ink });
     var B = arc(X(mid), X(ans), Y, 'hop');
-    steps.push({ say: 'We took away 1 too many, so jump forward 1. We land on ' + ans + '.', ink: [B.s, T(X(ans) + 10, Y - 34, '+1', 'small', 'start'), { t: 'circle', cx: X(ans), cy: Y, r: 8, cls: 'dotmark good' }, T(X(ans), 268, 'land ' + ans, 'small')] });
+    steps.push({ say: 'We took away 1 too many, so jump forward 1. We land on ' + ans + '.', ink: [B.s, (function (t) { t.style = 'paint-order:stroke;stroke:#FDFDFB;stroke-width:6px;stroke-linejoin:round'; return t; })(T(X(ans) + 10, Y - 34, '+1', 'small', 'start')) /* halo: the long jump back passes behind it */, { t: 'circle', cx: X(ans), cy: Y, r: 8, cls: 'dotmark good' }, T(X(ans), 268, 'land ' + ans, 'small')] });
     steps.push({ say: form === 'same' ? 'So ' + a + ' − ' + b + ' is the same as ' + a + ' − ' + n + ' + 1. Both make ' + ans + '.' : 'So ' + a + ' − ' + b + ' = ' + ans + '.',
       ink: [T(300, 318, form === 'same' ? a + ' − ' + n + ' + 1 = ' + ans : a + ' − ' + b + ' = ' + ans, 'big good')] });
     return steps;
