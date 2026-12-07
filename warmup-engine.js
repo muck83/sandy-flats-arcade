@@ -698,5 +698,56 @@
   loadPlacement();
   if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
+  // Legible figures (VISUALS.md): a diagram drawn in its own units shrinks to fit the card, and its labels shrink with it.
+  // After every change to a figure, and on resize, any SVG label that would show below 12 px on screen is enlarged to 12 px
+  // (by at most 40%, so a crowded axis does not swell into its neighbours). Labels at or above 12 px are left alone.
+  var VIZ_MIN = 12;
+  function legible(root) {
+    [].forEach.call((root || document).querySelectorAll('svg'), function (svg) {
+      var m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return; var sc = Math.hypot(m.a, m.b); if (!sc) return;
+      [].forEach.call(svg.querySelectorAll('text'), function (t) {
+        if (t.__fs0 == null) { t.style.fontSize = ''; t.__fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
+        var base = t.__fs0, need = VIZ_MIN / sc;
+        if (!base || base >= need) { if (t.__fsUp) { t.style.fontSize = ''; t.__fsUp = 0; } return; }
+        t.style.fontSize = Math.min(need, base * 1.4).toFixed(2) + 'px'; t.__fsUp = 1;
+      });
+      declutter(svg); describe(svg);
+    });
+  }
+  // Every picture needs a text alternative. A figure that has none of its own becomes role="img", described by the
+  // figure's live readout (the line under it that says what it shows) when there is one.
+  var vizId = 0;
+  function describe(svg) {
+    if (svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden="true"]') || svg.closest('svg') !== svg) return;
+    if (svg.getAttribute('role') === 'img' && (svg.getAttribute('aria-label') || svg.querySelector('title'))) return;
+    var box = svg.parentNode, read = null;
+    for (var k = 0; k < 3 && box && !read; k++, box = box.parentNode) read = box.querySelector && box.querySelector('[aria-live]');
+    svg.setAttribute('role', 'img');
+    if (read && read.textContent.trim()) { if (!read.id) read.id = 'wuviz' + (++vizId); svg.setAttribute('aria-label', 'Diagram, described below'); svg.setAttribute('aria-describedby', read.id); }
+    else svg.setAttribute('aria-label', (function (ls) { return ls.length ? 'Diagram labelled ' + ls.join(', ').slice(0, 140) : 'Diagram'; })([].map.call(svg.querySelectorAll('text'), function (t) { return t.textContent.trim(); }).filter(Boolean)));
+  }
+  // A data label (a point's name, "rise 3", "centre") wins over an axis number or axis name (x, y) under it: that one is hidden.
+  // An axis number is a plain number lined up with at least two others (same row, or the same left edge, right edge or centre), so side lengths
+  // and other lone numbers are never hidden.
+  var NUM = /^[−-]?\d+(\.\d+)?%?$/;
+  function declutter(svg) {
+    var ts = [].slice.call(svg.querySelectorAll('text')).filter(function (t) { if (t.__hid) { t.style.visibility = ''; t.__hid = 0; } return (t.textContent || '').trim(); });
+    if (ts.length < 4) return;
+    var it = ts.map(function (t) { var b = t.getBoundingClientRect(); return { t: t, b: b, num: NUM.test(t.textContent.trim()) }; }).filter(function (o) { return o.b.width; });
+    var key = function (v) { return Math.round(v / 2); }, rows = {};
+    var ks = function (o) { return ['r' + key(o.b.top + o.b.height / 2), 'R' + key(o.b.right), 'L' + key(o.b.left), 'C' + key(o.b.left + o.b.width / 2)]; };
+    it.forEach(function (o) { if (o.num) ks(o).forEach(function (k) { rows[k] = (rows[k] || 0) + 1; }); });
+    it.forEach(function (o) { o.tick = o.num && ks(o).some(function (k) { return rows[k] >= 3; }) || /^[xy]$/.test(o.t.textContent.trim()) && /ax/.test(o.t.getAttribute('class') || ''); });   // axis names x and y yield too
+    it.forEach(function (a) {
+      if (!a.tick) return;
+      for (var i = 0; i < it.length; i++) { var c = it[i]; if (c.tick || c === a) continue;
+        var w = Math.min(a.b.right, c.b.right) - Math.max(a.b.left, c.b.left), h = Math.min(a.b.bottom, c.b.bottom) - Math.max(a.b.top, c.b.top);
+        if (w > 1 && h > 1) { a.t.style.visibility = 'hidden'; a.t.__hid = 1; return; } }
+    });
+  }
+  var vizQ = 0; function vizSoon() { if (vizQ) return; vizQ = requestAnimationFrame(function () { vizQ = 0; legible(document.body); }); }
+  if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].type === 'attributes' || ms[i].addedNodes.length) { vizSoon(); return; } }).observe(document.body, { childList: true, subtree: true, characterData: false, attributes: true, attributeFilter: ['x', 'y', 'transform', 'cx', 'cy'] });
+  window.addEventListener('resize', vizSoon);
+  window.SFA_VIZ = { legible: legible, MIN: VIZ_MIN };
   window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, estimate: function (a) { return estimate(a); }, review: function () { return reviewItems(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();

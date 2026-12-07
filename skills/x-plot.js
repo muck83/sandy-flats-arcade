@@ -37,9 +37,9 @@
 
   var CSS = [
     '.xp-svg{width:100%;height:auto;display:block;max-width:420px}',
-    '.xp-gl{stroke:#DDD5BF;stroke-width:1}.xp-ax{stroke:#1B1A22;stroke-width:1.8}',
-    '.xp-tl{font:600 11px ui-monospace,monospace;fill:#3A3550}',
-    '.xp-axl{font:italic 700 14px "STIX Two Text","Times New Roman",serif;fill:#1B1A22}',
+    '.xp-gl{stroke:#E6DFCB;stroke-width:.75}.xp-gM{stroke:#C9BEA2;stroke-width:1}.xp-ax{stroke:#1B1A22;stroke-width:1.8}',   // minor grid, major grid (at the numbered steps), axes
+    '.xp-tl{font:600 13px ui-monospace,monospace;fill:#3A3550;paint-order:stroke;stroke:#FBF8EE;stroke-width:3px}',
+    '.xp-axl{font:italic 700 15px "STIX Two Text","Times New Roman",serif;fill:#1B1A22}',
     '.xp-cv{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}',
     '.xp-c1{stroke:#0F766E}.xp-c2{stroke:#6D28D9}.xp-c3{stroke:#B5400B}.xp-c4{stroke:#1D4ED8}.xp-c5{stroke:#5A5468}',
     '.xp-f1{fill:rgba(15,118,110,.16)}.xp-f2{fill:rgba(109,40,217,.16)}.xp-f3{fill:rgba(181,64,11,.14)}.xp-f4{fill:rgba(29,78,216,.14)}',
@@ -82,12 +82,13 @@
     o.push('</defs>');
     // grid and ticks (gridlines at every tick step)
     var i, gx = st[0], gy = st[1];
-    for (i = Math.ceil(xl[0] / gx) * gx; i <= xl[1] + 1e-9; i += gx) o.push('<line class="xp-gl" x1="' + X(i) + '" y1="' + Y(yl[0]) + '" x2="' + X(i) + '" y2="' + Y(yl[1]) + '"/>');
-    for (i = Math.ceil(yl[0] / gy) * gy; i <= yl[1] + 1e-9; i += gy) o.push('<line class="xp-gl" x1="' + X(xl[0]) + '" y1="' + Y(i) + '" x2="' + X(xl[1]) + '" y2="' + Y(i) + '"/>');
+    var lx = cfg.labStep ? cfg.labStep[0] : gx * (xl[1] - xl[0] > 16 * gx ? 2 : 1), ly = cfg.labStep ? cfg.labStep[1] : gy * (yl[1] - yl[0] > 16 * gy ? 2 : 1);
+    var maj = function (v, step) { var q = v / step; return Math.abs(q - Math.round(q)) < 1e-6 ? ' xp-gM' : ''; };
+    for (i = Math.ceil(xl[0] / gx) * gx; i <= xl[1] + 1e-9; i += gx) o.push('<line class="xp-gl' + maj(i, lx) + '" x1="' + X(i) + '" y1="' + Y(yl[0]) + '" x2="' + X(i) + '" y2="' + Y(yl[1]) + '"/>');
+    for (i = Math.ceil(yl[0] / gy) * gy; i <= yl[1] + 1e-9; i += gy) o.push('<line class="xp-gl' + maj(i, ly) + '" x1="' + X(xl[0]) + '" y1="' + Y(i) + '" x2="' + X(xl[1]) + '" y2="' + Y(i) + '"/>');
     var ax0 = Math.min(Math.max(0, yl[0]), yl[1]), ay0 = Math.min(Math.max(0, xl[0]), xl[1]);
     o.push('<line class="xp-ax" x1="' + X(xl[0]) + '" y1="' + Y(ax0) + '" x2="' + X(xl[1]) + '" y2="' + Y(ax0) + '"/>');
     o.push('<line class="xp-ax" x1="' + X(ay0) + '" y1="' + Y(yl[0]) + '" x2="' + X(ay0) + '" y2="' + Y(yl[1]) + '"/>');
-    var lx = cfg.labStep ? cfg.labStep[0] : gx * (xl[1] - xl[0] > 16 * gx ? 2 : 1), ly = cfg.labStep ? cfg.labStep[1] : gy * (yl[1] - yl[0] > 16 * gy ? 2 : 1);
     for (i = Math.ceil(xl[0] / lx) * lx; i <= xl[1] + 1e-9; i += lx) if (Math.abs(i) > 1e-9) o.push('<text class="xp-tl" x="' + X(i) + '" y="' + (Y(ax0) + 14) + '" text-anchor="middle">' + N(i) + '</text>');
     for (i = Math.ceil(yl[0] / ly) * ly; i <= yl[1] + 1e-9; i += ly) if (Math.abs(i) > 1e-9) o.push('<text class="xp-tl" x="' + (X(ay0) - 5) + '" y="' + (Y(i) + 4) + '" text-anchor="end">' + N(i) + '</text>');
     o.push('<text class="xp-axl" x="' + (X(xl[1]) - 4) + '" y="' + (Y(ax0) - 6) + '" text-anchor="end">' + esc(cfg.xName || 'x') + '</text>');
@@ -114,7 +115,7 @@
     });
     (cfg.vlines || []).forEach(function (v) {
       o.push('<line class="xp-cv xp-' + (v.c || 'c5') + '"' + (v.dash !== false ? ' stroke-dasharray="7 6"' : '') + ' stroke-width="2.5" x1="' + X(v.x) + '" y1="' + Y(yl[0]) + '" x2="' + X(v.x) + '" y2="' + Y(yl[1]) + '"/>');
-      if (v.lab) o.push('<text class="xp-t xp-d' + (v.c || 'c5').replace('c', '') + '" x="' + (X(v.x) + 5) + '" y="' + (Y(yl[1]) + 14) + '">' + esc(v.lab) + '</text>');
+      if (v.lab) o.push('<text class="xp-t xp-d' + (v.c || 'c5').replace('c', '') + '" x="' + (X(v.x) + 5) + '" y="' + (Y(yl[1]) + (Math.abs(X(v.x) - X(ay0)) < 40 ? 34 : 14)) + '">' + esc(v.lab) + '</text>');
     });
     (cfg.segs || []).forEach(function (s) {
       var c = (s.c || 'c5').replace('c', '');
