@@ -17,7 +17,7 @@ colour vision, with or without a screen reader.
 
 ## 2. What the engine does for you (`warmup-engine.js`, `SFA_VIZ`)
 After every change to a figure, and on resize:
-- **Text floor.** An SVG label that would show below 12 px is enlarged to 12 px, by at most 40%, so a crowded axis does not swell into its neighbours. Labels already at 12 px or more are left alone.
+- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, by at most 40%. Each figure takes the largest step (40%, 25% or 12%) that adds no overlap between labels and pushes no label further out of the drawing area; otherwise it stays as drawn. Labels already at 12 px or more, and sizes a figure sets inline itself, are kept.
 - **Decluttering.** An axis number (a plain number lined up with at least two others) or an axis name (*x*, *y*) that a data label covers is hidden. Lone numbers, such as side lengths, are never hidden.
 - **Text alternative.** An SVG with no label of its own becomes `role="img"` (`role="group"` when it has draggable handles inside, so a screen reader can still reach them; a role the figure set itself, such as `application`, is kept), described by the figure's `aria-live` readout when it has one, or labelled with its own text.
 
@@ -72,22 +72,26 @@ New figures should use x-plot where they can, and its class names, rather than n
 - [ ] Proportions are accurate, or the figure says "not to scale".
 
 ## 7. Audit, 7 December 2026
-Checked with `tools/viz-lint.js` over all 117 skills: their notes, worked examples, hooks and 2 generated problems per level (1,124 figures).
+Checked with `tools/viz-lint.js` over all 117 skills: their notes, worked examples, hooks and 2 generated problems per level
+(1,124 figures, at a 480 px card). "Before" is the same run with `RAW=1` (the engine's safety net off).
 
 | | Before | After |
 |---|---|---|
-| Text under 12 px on screen | 4,010 labels in 71 skills | 1 label in 1 skill |
-| Overlapping labels | 45 in 14 skills | 2 in 2 skills (rare random cases) |
-| SVGs with no text alternative | 138 in 26 skills | 0 |
+| Text under 12 px on screen | 2,974 labels in 53 skills | 246 labels in 7 skills |
+| Overlapping labels | 42 in 13 skills | 2 in 2 skills (rare random cases) |
+| Labels outside their figure | 5 | 5 (in the drawings themselves) |
+| SVGs with no text alternative | 13 in 2 skills (138 in 26 before the role rule was settled) | 0 |
 
 What changed:
 - the engine's text floor, decluttering and text alternatives (§2);
 - x-plot: major and minor grid, 13 px tick numbers with a halo, 15 px axis names, an `x = …` label that moves below the *y* axis name when they meet;
 - sp-normal: the 34% labels only when the band is wide enough to hold them;
-- oa-linear-eq, oa-lin-vs-exp and ns-percent-multistep: small labels raised to 12–14 px.
+- oa-linear-eq, oa-lin-vs-exp and ns-percent-multistep: small labels raised to 12–14 px;
+- tools/viz-lint.js also reports labels outside their figure, and `RAW=1` measures without the safety net.
 
 Still to do:
 - **Colours:** the skills use about 350 different hex values. Move each skill's own colours onto §4 when it is next edited, one skill at a time, checking its hint words.
 - **Own labels:** 26 skills rely on the engine's fallback text alternative (`ap-svg`, `nc-svg`, `nr-svg` and others). Give each a sentence of its own.
 - **Rare overlaps:** in oa-slope ("run" with A on the *y* axis) and g-rigid-motions (a point and its image very close together).
-- **Phone width:** at 390 px the 40% cap leaves some dense axes (number lines from −10 to 10, the protractor) below 12 px. Those figures need fewer tick numbers on narrow screens, not bigger ones.
+- **Dense figures:** the protractor (sp-angle-measure), the −10 to 10 number lines (ns-absval), the sampling picture (sp-sampling), and parts of oa-model-linear, sp-compare-dist and g-rigid-motions keep labels under 12 px, because bigger ones would collide. They need fewer labels (every 20°, every 2 units) or a taller figure, not bigger text. Phone width (390 px) makes this worse.
+- **Labels at the edge:** g-area-polygons, sp-compare-dist, g-volume-ccs and oa-point-slope sometimes draw a label partly outside the figure (a point near the corner of the grid).

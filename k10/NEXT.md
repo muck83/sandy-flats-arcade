@@ -1,6 +1,6 @@
 # What's next (keep this file up to date at the end of every session)
 
-**Last updated:** 6 December 2026.
+**Last updated:** 7 December 2026.
 
 ## Done
 - **Grades 2–3:** all 46 lesson modules on the curriculum map, and Practice to 100 with whiteboards for every one of them (46 modules, about 600 skills in all; batches A–F of the ten-hour run below).
@@ -75,6 +75,7 @@ Between batches the lead also does:
 - a full `check-all.sh walk` before each pull request.
 
 ## Figure labels
+- **Visual standard (7 December 2026):** `VISUALS.md` adapts the visualization design brief (sizes, colour meanings, accessibility, checklist). `g23/viz.js` is loaded last on every page: a careful 12 px text floor, axis numbers hidden under data labels, and text alternatives for unlabelled SVGs. `label-check.js --min=12` checks the brief's 12 px floor at every size. On 18 modules findings went from 1,014 to 479; what is left is mostly figures squeezed on phone miss screens (see `VISUALS.md` §6).
 - `g23/tools/label-check.js` checks every practice skill's figures (rules A overlap, B on a line, C outside, D too small on a phone, E floating). Run it with `sh g23/tools/check-all.sh labels` (slow, report only for now).
 - Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 cut A, B, C, E to about 22 across all 66 modules (counts move by 1–3 between runs, since questions are random).
 - Left: g4-mult g4m-mistake cross-outs (deliberate; rule B could exempt a line struck over text drawn before it); `figLine` in `practice.js` puts the landing number on the hop arc in sub-1000 and me-temperature (lift it or give it a halo); rule A compares the upright boxes of rotated street names in ge-lines-angles, so 45° names can look like overlaps; about 1–2 small ones each in da-graphs, mass-volume, g8-slope, g10-rat-graphs, ge-shapes, md-area-model, g10-rat-eq, g4-angles.

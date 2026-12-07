@@ -17,7 +17,7 @@ with or without colour vision, with or without a screen reader.
 
 ## 2. The safety net (`g23/viz.js`, `G23Viz`)
 Loaded last on every page. After every change to a figure, and on resize:
-- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, by at most 40%.
+- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, by at most 40%. Each figure takes the largest step (40%, 25% or 12%) that adds no overlap and pushes no label outside the figure; otherwise it stays as drawn.
 - **Decluttering.** An axis number (a plain number lined up with at least two others) that a data label covers is hidden. Lone numbers, such as side lengths, are never hidden.
 - **Text alternative.** An SVG with no label becomes `role="img"` (or `role="group"` if it has controls inside, so they stay reachable; a role it set itself is kept), described by the nearest `aria-live` readout, or labelled with its own text.
 
@@ -63,4 +63,28 @@ Before a module is done:
 - [ ] looked at in light and the older-grades look (`g23-older`), at laptop and phone size.
 
 ## 6. Audit, 7 December 2026
-See the end of this file for the numbers (filled in after the measurement).
+`label-check.js --min=12` over 18 modules from Grade 2 to Grade 10 (sub-1000, fr-line, me-time, me-money, md-area-model,
+da-graphs, ge-lines-angles, g4-frac-equiv, g4-mult, g4-angles, g5-frac-add, g5-decimals, g5-coord, g6-ratios,
+g7-integers, g8-slope, g10-trig, g10-rat-graphs): every practice skill at scores 0, 50 and 92, at 1366 × 768 and
+390 × 844, on the question, reveal, whiteboard and miss screens (1,062 skill runs). "Before" is the same run without `viz.js`.
+
+| | Before | After |
+|---|---|---|
+| All findings | 1,014 | 479 |
+| Text under 12 px, laptop | 95 | 35 |
+| Text under 12 px, phone | 910 | 436 |
+| Overlapping labels (A) | 4 | 1 |
+| Label on a line (B) | 4 | 5 (counts move between runs; most are the deliberate g4-mult cross-outs) |
+| Outside the figure (C) | 1 | 2 (the same clock and angle edge labels, 2 px) |
+| Modules with no findings | 1 | 2 (sub-1000, md-area-model) |
+
+Browser walks with `viz.js` loaded (sub-2d, fr-compare, g4-angles, g5-coord, g6-ratios, g8-slope, g10-rat-graphs, at
+1366 × 768 and 390 × 844): all `errors: []`, no STUCK, 0 scrolling screens.
+
+Tool test pages (`g23/dev/*-test.html`): the fraction tool's live builder was the only SVG with no text alternative; `viz.js` now labels it and keeps its pieces reachable (it stays `role="group"`).
+
+What is left, and what it needs:
+- **Phone miss screens** hold most of the small text (figures squeezed to about half size beside the explanation). This is the layout decision already in `NEXT.md` ("show the figure first, or let it be taller"); bigger text alone would collide.
+- **Dense figures** at phone size: the coordinate grid (g5-coord, g8-slope: 6–9 px tick numbers, and the slope line can cross a tick number; give cgrid's tick numbers a halo), the rational-function graphs, the double number line (g6-ratios), the clock's minute labels, the money tool's coin text. Fewer tick numbers on narrow screens (every 2 or 5), or a taller figure.
+- **Colours:** move tool-specific hex values onto §4 when each tool is next edited, checking tips and whiteboard words.
+- **Own labels:** still figures without an `aria-label` of their own now get "Picture, described below" or their own text from `viz.js`; give each a sentence saying what it shows.
