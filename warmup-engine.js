@@ -7,7 +7,13 @@
      3. On your own: only the final answers, one check, then the full solution. A miss sends the student back to one
         guided problem before trying on their own again.
    Mastery: Limited (started), Emerging (a guided problem with no Show me, or 2 right on their own), Developed (3 of the
-   last 4 on their own right), Deep (Developed, then 2 stretch problems right).
+   last 4 on their own right), Deep (Developed, then 2 stretch problems right, or 1 stretch problem and 1 "make your own").
+   Optional skill parts (the concept pilot, skills/concept-pilot.js), each recorded apart from the level:
+     concept(R): one "why does it work" question, offered once a skill is Developed and in the daily review until it
+                 is right. It never changes the level: it shows the teacher whether right answers come with the idea.
+     transfer(R): the same idea in a new setting or form, used for the 14- and 30-day reviews instead of a plain one.
+     pose(R):    a "make your own" (What-If-Not) task the engine can check: { q, boxes: [{ lab }], check(vals) ->
+                 { ok, say }, model, why }. Offered after a stretch problem; right, with 1 stretch right, gives Deep.
    Skills register themselves in window.SFA_SKILLS (skills/*.js). Progress saves under g81 and follows a signed-in
    student to any computer. ?skill=<id> opens a skill. */
 (function () {
@@ -74,7 +80,7 @@
   function st(id) { return P.t[id] || (P.t[id] = { started: 0, notes: 0, g: 0, gd: 0, h: [], s: 0, dev: 0, need: 0, n: 0, rv: 0, dk: {} }); }
   function lvl(id) {
     var t = P.t[id]; if (!t || !t.started) return 0;
-    if (t.dev) return t.s >= 2 ? 4 : 3;
+    if (t.dev) return t.s >= 2 || t.dp ? 4 : 3;
     return (t.g >= 1 || t.h.filter(Boolean).length >= 2) ? 2 : 1;
   }
   function code(id) { return id.split('-')[0] + hash(id).toString(36).slice(0, 5); }
@@ -114,7 +120,9 @@
      1. An assumed skill not checked yet (one that leads to a skill the student can work on comes first): one problem
         on their own. Right: checked. Wrong: it goes back on their list to learn, at Limited.
      2. A Developed skill that is due: review gaps grow 1, 3, 7, 14, 30 days with each right answer; a miss brings it
-        back the next day. Right answers on a skill also count as review for the skills it builds on. */
+        back the next day. Right answers on a skill also count as review for the skills it builds on. A skill with a
+        transfer problem uses it for the 14- and 30-day reviews: the same idea in a new setting.
+     3. A Developed skill with a concept check not yet passed (not tried today), if there is room. */
   function daysSince(d) { if (!d) return 999; var a = Date.parse(today() + 'T00:00:00'), b = Date.parse(d + 'T00:00:00'); return isFinite(b) ? Math.round((a - b) / 864e5) : 999; }
   function devDate(id) { var L = (P.log || []).filter(function (e) { return e.id === id && e.L >= 3; })[0]; return L ? L.d : today(); }
   function reviewItems(skip) {
@@ -126,13 +134,22 @@
     var gap = [1, 3, 7, 14, 30];
     var due = ids.filter(function (id) { if (id === skip || lvl(id) < 3) return false; var r = P.rev[id] || {}; return daysSince(r.last || devDate(id)) >= gap[Math.min(r.n || 0, 4)]; })
       .sort(function (a, b) { return daysSince((P.rev[b] || {}).last || devDate(b)) - daysSince((P.rev[a] || {}).last || devDate(a)); });
-    if (due[0]) out.push({ id: due[0], kind: 'review' });
+    if (due[0]) out.push({ id: due[0], kind: SK[due[0]].transfer && ((P.rev[due[0]] || {}).n || 0) >= 3 ? 'transfer' : 'review' });
+    if (out.length < 2) {
+      var cc = ids.filter(function (id) { var t = P.t[id]; return id !== skip && SK[id].concept && lvl(id) >= 3 && !t.cc && daysSince(t.ccd) >= 1 && !out.some(function (o) { return o.id === id; }); })[0];
+      if (cc) out.push({ id: cc, kind: 'concept' });
+    }
     return out.slice(0, 2);
   }
   function credit(id) {
     var k = knownSet(), as = assumed(); P.rev = P.rev || {}; P.verified = P.verified || {};
     ((CAT[id] || {}).pre || []).forEach(function (q) { if (!k[q]) return; var r = P.rev[q] || (P.rev[q] = { n: 0 }); r.last = today(); if (as[q]) P.verified[q] = 1; });
   }
+  var REVK = { check: { icon: '🔎', say: 'Do you still know this?' }, review: { icon: '🔁', say: 'Keep it fresh' },
+    transfer: { icon: '🌍', say: 'Use it somewhere new', sub: 'The same idea, somewhere new.' },
+    concept: { icon: '🧠', say: 'Why it works', sub: 'A question about why the method works. It doesn\'t change your level.' } };
+  // a concept check's result: the date it was first right, or one more miss (it comes back in review another day)
+  function conceptDone(id, ok) { var t = st(id); t.ccd = today(); if (ok) t.cc = t.cc || today(); else t.ccm = (t.ccm || 0) + 1; }
   function reviewView(items, then) {
     home = false; app.innerHTML = '';
     var i = 0, prog = progressBar('⚡ Quick review', items.length);
@@ -140,17 +157,18 @@
     app.appendChild(prog.node); var host = el('div', {}); app.appendChild(host);
     (function next() {
       if (i >= items.length) { prog.finish(); return then(); }
-      var it = items[i], D = SK[it.id]; setVars(D.vars); prog.set(i, (it.kind === 'check' ? 'Do you still know this?' : 'Keep it fresh') + ': ' + D.name);
-      var p = makeProblem(D, 2, 'rev' + i), card = el('section', { 'class': 'card wu-review' }, [html('h3', '', (it.kind === 'check' ? '🔎 ' : '🔁 ') + D.name), html('p', 'wu-prob', p ? p.q : '')]);
+      var it = items[i], D = SK[it.id], K = REVK[it.kind] || REVK.review; setVars(D.vars); prog.set(i, K.say + ': ' + D.name);
+      var p = makeProblem(D, 2, 'rev' + i, it.kind === 'transfer' ? D.transfer : it.kind === 'concept' ? D.concept : null), card = el('section', { 'class': 'card wu-review' }, [html('h3', '', K.icon + ' ' + D.name), it.kind === 'transfer' || it.kind === 'concept' ? html('p', 'muted', K.sub) : null, html('p', 'wu-prob', p ? p.q : '')]);
       host.innerHTML = ''; if (!p) { i++; return next(); }
       var f = fig(D, p.fig, true); if (f) card.appendChild(f); host.appendChild(card);
       finalOnly(card, D, p, function (ok) {
         P.rev = P.rev || {}; P.verified = P.verified || {}; P.unassumed = P.unassumed || {};
-        var r = P.rev[it.id] || (P.rev[it.id] = { n: 0 }); r.last = today();
-        if (it.kind === 'check') { if (ok) { P.verified[it.id] = 1; r.n = 1; } else P.unassumed[it.id] = 1; }
-        else r.n = ok ? (r.n || 0) + 1 : 0;
+        var r = P.rev[it.id] || (P.rev[it.id] = { n: 0 }); if (it.kind !== 'concept') r.last = today();
+        if (it.kind === 'concept') conceptDone(it.id, ok);   // a concept check is not a spaced review
+        else if (it.kind === 'check') { if (ok) { P.verified[it.id] = 1; r.n = 1; } else P.unassumed[it.id] = 1; }
+        else { r.n = ok ? (r.n || 0) + 1 : 0; if (it.kind === 'transfer') { r.tr = (r.tr || []).concat([{ d: today(), ok: ok ? 1 : 0 }]).slice(-10); } }
         save();
-        card.appendChild(html('p', 'wu-revnote', ok ? '✓ Still got it.' : it.kind === 'check' ? 'No problem: <b>' + D.name + '</b> is now on your list, so you can learn it properly.' : 'This one comes back tomorrow for another go.'));
+        card.appendChild(html('p', 'wu-revnote', ok ? (it.kind === 'transfer' ? '✓ You used it somewhere new.' : it.kind === 'concept' ? '✓ You know why it works.' : '✓ Still got it.') : it.kind === 'check' ? 'No problem: <b>' + D.name + '</b> is now on your list, so you can learn it properly.' : it.kind === 'concept' ? 'Read the reason above. This question comes back another day.' : 'This one comes back tomorrow for another go.'));
         card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: i + 1 < items.length ? 'Next →' : 'On to my skill →', onclick: function () { i++; next(); } })]));
       });
     })();
@@ -246,14 +264,15 @@
     setVars(D.vars);
     if (m === 'own' && !ownOpen(t)) m = modeOf(cur);
     if (m === 'guided' && !t.notes) m = 'notes';
+    if ((m === 'concept' && !(t.dev && D.concept)) || (m === 'pose' && !(t.dev && D.pose))) m = modeOf(cur);
     // the journey: Notes → Guided → On your own, each with how far along it is; later stages stay locked until earlier ones are done
     var nTot = D.notes.length + 4, nDone = t.notes ? nTot : Math.min(nTot - 1, (t.nc || 0) + (t.nc ? 1 : 0)), last4 = (t.h || []).slice(-4), right4 = last4.filter(Boolean).length;
     var stages = [
       { k: 'notes', icon: '📝', name: 'Notes', done: !!t.notes, pct: nDone / nTot, sub: t.notes ? 'Done ✓' : (nDone ? nDone + ' of ' + nTot : nTot + ' short steps'), locked: false, why: '' },
       { k: 'guided', icon: '🪜', name: 'Guided', done: t.gd >= 2 && t.g >= 1, pct: Math.min(1, (t.gd || 0) / 2), sub: t.notes ? Math.min(t.gd || 0, 2) + ' of 2 problems' + (t.need ? ' · 1 more after a miss' : '') : 'unlocks after step 1', locked: !t.notes, why: 'Finish the notes first' },
-      { k: 'own', icon: '🎯', name: 'On your own', done: !!t.dev, pct: t.dev ? 1 : right4 / 3, sub: t.dev ? (t.s >= 2 ? 'Deep 🏆' : 'Developed ✓ · stretch ' + (t.s || 0) + ' of 2') : (ownOpen(t) ? right4 + ' of last ' + last4.length + ' right · 3 for Developed' : 'unlocks after step 2'), locked: !ownOpen(t), why: t.need ? 'After a miss, do one guided problem first' : 'Finish the guided practice first' }];
+      { k: 'own', icon: '🎯', name: 'On your own', done: !!t.dev, pct: t.dev ? 1 : right4 / 3, sub: t.dev ? (lvl(cur) >= 4 ? 'Deep 🏆' : 'Developed ✓ · stretch ' + (t.s || 0) + ' of 2') + (D.concept ? (t.cc ? ' · 🧠 ✓' : ' · 🧠 to do') : '') : (ownOpen(t) ? right4 + ' of last ' + last4.length + ' right · 3 for Developed' : 'unlocks after step 2'), locked: !ownOpen(t), why: t.need ? 'After a miss, do one guided problem first' : 'Finish the guided practice first' }];
     var tabs = el('div', { 'class': 'wu-tabs wu-journey', role: 'tablist', 'aria-label': 'Your progress on this skill' }, stages.map(function (x, i) {
-      return el('button', { type: 'button', role: 'tab', 'class': 'wu-stage' + (x.done ? ' done' : '') + (x.locked ? ' locked' : ''), 'aria-selected': m === x.k ? 'true' : 'false', disabled: x.locked ? '' : null, title: x.locked ? x.why : '', onclick: function () { go(x.k); } }, [
+      return el('button', { type: 'button', role: 'tab', 'class': 'wu-stage' + (x.done ? ' done' : '') + (x.locked ? ' locked' : ''), 'aria-selected': m === x.k || (x.k === 'own' && (m === 'concept' || m === 'pose')) ? 'true' : 'false', disabled: x.locked ? '' : null, title: x.locked ? x.why : '', onclick: function () { go(x.k); } }, [
         el('span', { 'class': 'wu-st-top' }, [el('span', { 'class': 'wu-st-n', text: x.done ? '✓' : x.locked ? '🔒' : String(i + 1) }), el('b', { text: x.icon + ' ' + x.name })]),
         el('span', { 'class': 'wu-st-bar' }, [el('i', { style: 'width:' + Math.round(100 * Math.max(0, Math.min(1, x.pct))) + '%' })]),
         el('span', { 'class': 'wu-st-sub', text: x.sub })]);
@@ -261,7 +280,7 @@
     app.appendChild(el('div', { 'class': 'wu-head' }, [el('div', {}, [el('div', { 'class': 'wu-area', text: D.area + ' · Skill' }), html('h2', '', D.full || D.name)]), el('div', { 'class': 'wu-lv' }, [badge(L), meter(L)])]));
     app.appendChild(tabs);
     var host = el('div', {}); app.appendChild(host);
-    if (m === 'notes') notes(host, D); else if (m === 'guided') guided(host, D); else own(host, D);
+    if (m === 'notes') notes(host, D); else if (m === 'guided') guided(host, D); else if (m === 'concept') conceptView(host, D); else if (m === 'pose') poseView(host, D); else own(host, D);
   }
   function nextButton(label) { var nm = modeOf(cur); return el('button', { 'class': 'btn primary', type: 'button', text: label || (nm === 'guided' ? '🪜 Next: guided practice →' : '🎯 Next: one on your own →'), onclick: function () { go(null); } }); }
   // static: On your own shows the figure only, with no helper buttons or readout that could give an answer away
@@ -523,10 +542,11 @@
 
   /* ---------------- problems ---------------- */
   // a fresh problem at a level, checked before it is used (its own verify, and every answer a real number)
-  function makeProblem(D, level, salt) {
+  // fn: another generator with the same problem shape (a skill's concept or transfer), in place of gen
+  function makeProblem(D, level, salt, fn) {
     for (var k = 0; k < 40; k++) {
       var R = rng(hash(cur + '|' + level + '|' + salt + '|' + Date.now() + '|' + k + '|' + Math.random()));
-      var p = null; try { p = D.gen(level, R); } catch (e) { p = null; }
+      var p = null; try { p = fn ? fn(R) : D.gen(level, R); } catch (e) { p = null; }
       if (p && (!p.verify || p.verify()) && p.steps.every(function (s) { return s.type === 'mc' ? s.ans >= 0 && s.ans < s.choices.length : s.ans.every(function (a) { return isFinite(a); }); })) { LASTP = p; return p; }
     }
     return null;
@@ -611,13 +631,13 @@
   function own(host, D) {
     var t = st(cur), level = ownLevel(cur), p = makeProblem(D, level, 'o' + t.n);
     if (!p) { host.appendChild(html('p', 'muted', 'Couldn\'t make a problem. Reload the page.')); return; }
-    var card = el('section', { 'class': 'card' }, [html('h3', '', level === 3 ? '⭐ Stretch: on your own' : '🎯 On your own'), progressLine(t, level), html('p', 'muted', 'No hints this time. Work it out on paper, type your final answers, then check.'), html('p', 'wu-prob', p.q)]);
+    var card = el('section', { 'class': 'card' }, [html('h3', '', level === 3 ? '⭐ Stretch: on your own' : '🎯 On your own'), progressLine(t, level, D), html('p', 'muted', 'No hints this time. Work it out on paper, type your final answers, then check.'), html('p', 'wu-prob', p.q)]);
     var f = fig(D, p.fig, true); if (f) card.appendChild(f);
     host.appendChild(card);
     finalOnly(card, D, p, function (ok) {
       var before = lvl(cur), estB = estimate((CAT[cur] || SK[cur]).area); t.n++;
       if (ok) credit(cur);
-      if (level === 3) { if (ok) t.s++; } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
+      if (level === 3) { if (ok) { t.s++; if (t.pz) t.dp = 1; } } else { t.h.push(ok ? 1 : 0); if (t.h.length > 20) t.h = t.h.slice(-20); var last = t.h.slice(-4); if (last.length >= 3 && last.reduce(function (a, b) { return a + b; }, 0) >= 3) t.dev = 1; }
       if (!ok) { t.need = 1; t.needLv = level; }   // a miss: one guided problem next, at the same level
       logLevel(cur, before); save(); view = null;
       var after = lvl(cur);
@@ -626,9 +646,55 @@
       if (estB && estA && estA.est > estB.est) card.appendChild(html('div', 'wu-grow-note', '📈 Your ' + AREAS[(CAT[cur] || SK[cur]).area] + ' estimate rose to <b>' + estA.est + '</b> (+' + (estA.est - estB.est) + '). That is growth you made.'));
       if (!ok && stuck(cur)) card.appendChild(stuckNote(cur));
       var nx = after >= 3 ? nextSkill() : null;
-      card.appendChild(el('div', { 'class': 'btns' }, [ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
+      // the pilot's extra steps: a concept check once Developed, then "make your own" after a stretch problem is right
+      var nextUp = ok && after >= 3 && D.concept && !t.cc && t.ccd !== today() ? el('button', { 'class': 'btn primary', type: 'button', text: '🧠 Next: why does it work? (1 question) →', onclick: function () { go('concept'); } })
+        : ok && level === 3 && after < 4 && D.pose && t.s >= 1 && !t.pz && t.pzd !== today() ? el('button', { 'class': 'btn primary', type: 'button', text: '🛠 Next: make your own →', onclick: function () { go('pose'); } }) : null;
+      card.appendChild(el('div', { 'class': 'btns' }, [nextUp ? nextUp : ok ? el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? '🏆 Mastered: one more for fun' : 'Next problem →', onclick: function () { go(null); } }) : el('button', { 'class': 'btn primary', type: 'button', text: '🪜 Practise one guided, then try again →', onclick: function () { go(null); } }),
         nx && nx !== cur ? el('button', { 'class': 'btn' + (before < 3 ? ' primary' : ''), type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } }) : null]));
     });
+  }
+  /* ---------------- the concept pilot: why it works, and make your own ---------------- */
+  function conceptView(host, D) {
+    var t = st(cur), p = makeProblem(D, 0, 'cc' + (t.ccm || 0), D.concept);
+    if (!p) { host.appendChild(html('p', 'muted', 'Couldn\'t make a question. Reload the page.')); return; }
+    var card = el('section', { 'class': 'card wu-concept' }, [html('h3', '', '🧠 Why does it work?'), html('p', 'muted', 'One question about the idea behind the method. It doesn\'t change your level: it shows you understand what you are doing.'), html('p', 'wu-prob', p.q)]);
+    var f = fig(D, p.fig, true); if (f) card.appendChild(f);
+    host.appendChild(card);
+    finalOnly(card, D, p, function (ok) {
+      conceptDone(cur, ok); save(); view = null;
+      card.appendChild(html('p', 'wu-revnote', ok ? '✓ You know why it works. That is the part that lasts.' : 'Read the reason above. This question comes back in a quick review another day.'));
+      card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: lvl(cur) >= 4 ? 'Back to my skill →' : '⭐ Next: a stretch problem →', onclick: function () { go(null); } }),
+        el('button', { 'class': 'btn', type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } })]));
+    });
+  }
+  // make your own: the student invents an example that meets a condition, and the skill checks it (3 tries, then a model)
+  function poseView(host, D) {
+    var t = st(cur), task = null;
+    for (var k = 0; k < 20 && !task; k++) { try { task = D.pose(rng(hash(cur + '|pose|' + Date.now() + '|' + k + '|' + Math.random()))); } catch (e) { task = null; } }
+    if (!task) { host.appendChild(html('p', 'muted', 'Couldn\'t make a task. Reload the page.')); return; }
+    var card = el('section', { 'class': 'card wu-pose' }, [html('h3', '', '🛠 Make your own'), html('p', 'muted', 'There are many right answers. Invent one, and the warm-up checks it.'), html('p', 'wu-prob', task.q)]);
+    var ins = task.boxes.map(function (b) { return el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'class': 'wu-in', 'aria-label': String(b.lab).replace(/<[^>]+>/g, '') }); });
+    var row = el('div', { 'class': 'wu-numrow wu-poserow' }, task.boxes.map(function (b, i) { return el('label', { 'class': 'wu-posebox' }, [html('span', 'wu-lab', b.lab), ins[i], b.unit ? html('span', 'wu-unit', b.unit) : null]); }));
+    var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check mine' }), tries = 0;
+    card.appendChild(row); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb); host.appendChild(card);
+    ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
+    setTimeout(function () { if (ins[0]) ins[0].focus(); }, 40);
+    chk.onclick = function () {
+      var vals = ins.map(function (i) { return i.value.trim(); });
+      if (vals.some(function (v) { return !v; })) { fb.className = 'fb no'; fb.textContent = 'Fill in every box first.'; return; }
+      var bad = vals.filter(function (v) { return parse(v) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5 or 3/4.'; return; }
+      var r = { ok: false, say: '' }; try { r = task.check(vals, vals.map(parse)) || r; } catch (e) { }
+      if (!r.ok && ++tries < 3) { fb.className = 'fb no'; fb.innerHTML = (r.say || 'Not quite.') + ' Change your example and check again.'; return; }
+      var before = lvl(cur); ins.forEach(function (i) { i.disabled = true; }); chk.remove();
+      t.pzd = today(); t.pzA = vals.map(function (v) { return v.slice(0, 20); });
+      if (r.ok) { t.pz = 1; if (t.s >= 1) t.dp = 1; } else t.pzm = (t.pzm || 0) + 1;
+      logLevel(cur, before); save(); view = null;
+      fb.className = 'fb ' + (r.ok ? 'yes' : 'no'); fb.innerHTML = r.ok ? '✓ ' + (r.say || 'That works.') : (r.say || 'Not this time.');
+      card.appendChild(el('div', { 'class': 'done' + (r.ok ? '' : ' no') }, [html('div', '', r.ok ? '<b>Why it works</b>' : '<b>One that works</b>'), html('div', 'wu-solw', (r.ok ? '' : task.model + '<br>') + (task.why || ''))]));
+      var after = lvl(cur); if (after > before) SFA.toast && SFA.toast('🏆 Deep! You have mastered ' + D.name + '.', 3800);
+      card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: after >= 4 ? '🏆 Deep: back to my skill' : '⭐ Back to a stretch problem →', onclick: function () { go(null); } }),
+        el('button', { 'class': 'btn', type: 'button', text: '➡ Choose your next skill', onclick: function () { save(); home = true; view = null; draw(); window.scrollTo({ top: 0 }); } })]));
+    };
   }
   // stuck: 8 or more tries on their own without reaching Developed; the weakest earlier skill is the place to review
   function stuck(id) { var t = P.t[id]; return !!(t && !t.dev && (t.n || 0) >= 8); }
@@ -638,8 +704,8 @@
     if (q) box.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🔁 Review ' + SK[q].name, onclick: function () { open(q, lvl(q) >= 3 ? 'guided' : 'skill'); } }), el('button', { 'class': 'btn', type: 'button', text: 'Keep going here', onclick: function () { box.remove(); } })]));
     return box;
   }
-  function progressLine(t, level) {
-    if (level === 3) return html('div', 'mast', '<b>Stretch problems right:</b> ' + t.s + ' of 2 for Deep');
+  function progressLine(t, level, D) {
+    if (level === 3) return html('div', 'mast', '<b>Stretch problems right:</b> ' + t.s + ' of 2 for Deep' + (D && D.pose ? ' <span class="muted">(or 1 stretch and 1 🛠 make your own)</span>' : ''));
     var last = t.h.slice(-4), dots = '';
     for (var k = 0; k < 4; k++) dots += '<i class="' + (k < last.length ? (last[k] ? 'y' : 'n') : '') + '"></i>';
     return html('div', 'mast', '<b>Last 4 on your own:</b> <span class="dots">' + dots + '</span> <span class="muted">Goal: 3 of your last 4 right for Developed.</span>');
@@ -698,5 +764,5 @@
   loadPlacement();
   if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
-  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, estimate: function (a) { return estimate(a); }, review: function () { return reviewItems(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
+  window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, estimate: function (a) { return estimate(a); }, review: function () { return reviewItems(); }, open: function (id) { open(id); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();

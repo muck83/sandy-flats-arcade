@@ -22,6 +22,17 @@ The figures are counts only; no student names are in this file.
   - Deep: 2 stretch problems right after Developed.
 - **Left out on purpose:** test-out (2 right on their own at the start of a new skill counts as Developed). The daily check on assumed skills does part of that job instead.
 
+## Concept pilot (started 7 December 2026)
+
+A learning-design brief (the five strands of *Adding It Up*, plus learner agency) showed one gap: Developed is earned on right answers alone. The pilot adds three parts to six skills: `ns-frac-add`, `ns-frac-mult`, `ns-frac-div`, `ns-ratio`, `ns-proportional` and `ns-unit-rate`. The content is in `skills/concept-pilot.js`; the engine treats each part as optional, so any skill can join later.
+
+- **🧠 Why it works.** One question about the idea behind the method: an estimate, the meaning of the operation, or spotting wrong reasoning. Offered once a skill is Developed, and in the daily review until it is right. It never changes the level, so the pace of 3 skills a week is unchanged.
+- **🌍 Somewhere new.** The 14- and 30-day reviews use a transfer problem (the same idea in a new setting or form) instead of a plain one. It is spaced like any review.
+- **🛠 Make your own.** After a stretch problem is right, the student invents an example that meets a condition (for example, two fractions with different denominators that add to 3/4), and the skill checks it. One stretch problem and one make-your-own gives Deep, as an alternative to two stretch problems.
+- **Warm-up Dashboard.** A new column shows each student's why-it-works checks (passed or missed), transfer reviews right, and make-your-own tasks. A flag marks a student who is Developed but missed the why question.
+
+**What to look at, about February:** how many Developed students pass the why question first time, transfer accuracy against plain-review accuracy, and whether the pilot skills' minutes per skill went up. If it costs little time and shows real gaps, extend it to more skills. Its parts are design hypotheses until the data says otherwise.
+
 ## Still to do
 
 - **Re-run the simulation** once the Winter placement file is ready. The simulation needs the placement file, and that stays off the repo because it holds student names. Rough estimate until then: a student who finishes the map gets about 6 more weeks from the 19 extension skills at 3 a week (all built). Even so, the earliest finisher (week 11) would run out around week 17 to 18 and keep going with stretch problems after that. Winter MAP will move some of these students anyway.

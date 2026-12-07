@@ -90,7 +90,7 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
   var S = { j: null, cls: pref('cls', ''), err: null, rosterAll: null };
 
   /* ---------- one row per student, from their warm-up record ---------- */
-  function lvlOf(t) { if (!t || !t.started) return 0; if (t.dev) return t.s >= 2 ? 4 : 3; return (t.g >= 1 || (t.h || []).filter(Boolean).length >= 2) ? 2 : 1; }
+  function lvlOf(t) { if (!t || !t.started) return 0; if (t.dev) return t.s >= 2 || t.dp ? 4 : 3; return (t.g >= 1 || (t.h || []).filter(Boolean).length >= 2) ? 2 : 1; }
   function inP(d, per) { return !per || (d >= per.start && d <= per.end); }
   function rowsOf(j) {
     var per = j.period;
@@ -105,9 +105,13 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       var pl = (j.placement || {})[r.sid];
       // choices: how often they took the recommended skill, and whether they keep passing over their weakest area
       var ch = (P && P.choices) || [], own = ch.filter(function (c) { return c.id !== c.rec; }).length, lastWeak = ch.length ? ch[ch.length - 1].weak : null;
+      // the concept pilot: "why it works" checks passed or missed, and transfer reviews (the same idea somewhere new)
+      var ccOk = Object.keys(T).filter(function (id) { return T[id].cc; }), ccMiss = Object.keys(T).filter(function (id) { return T[id].ccm && !T[id].cc; });
+      var trs = [], rv = (P && P.rev) || {}; Object.keys(rv).forEach(function (id) { (rv[id].tr || []).forEach(function (e) { trs.push(e); }); });
+      var pilot = { ccOk: ccOk, ccMiss: ccMiss, trRight: trs.filter(function (e) { return e.ok; }).length, trAll: trs.length, posed: Object.keys(T).filter(function (id) { return T[id].pz; }) };
       return { sid: r.sid, name: r.name, cls: r.cls, email: r.email, P: P, T: T, secs: secs, active: active, reachedP: reachedP, practisedP: practisedP, dev: dev, stuck: stuck,
         cur: curId, curL: curL, last: g ? g.updated : '', placed: !!pl, rit: pl ? pl.overallRIT : null, growth: growthOf(pl, P),
-        choices: ch.length, ownPicks: own, skipWeak: (P && P.skipWeak) || 0, weakArea: lastWeak && CAT[lastWeak] ? AREAS[CAT[lastWeak].area] : '' };
+        pilot: pilot, choices: ch.length, ownPicks: own, skipWeak: (P && P.skipWeak) || 0, weakArea: lastWeak && CAT[lastWeak] ? AREAS[CAT[lastWeak].area] : '' };
     }).sort(function (a, b) { return String(a.cls).localeCompare(String(b.cls)) || nice(a.name).localeCompare(nice(b.name)); });
   }
   // the growth estimate per goal area, the same rule as the student's warm-up: start from the latest MAP RIT (growth is
@@ -127,6 +131,14 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
     return out;
   }
   function growthText(g) { return g ? ['NS', 'OA', 'G', 'SP'].filter(function (a) { return g[a]; }).map(function (a) { return AREAN[a] + ' ' + g[a].base + '→' + g[a].est + (g[a].grow ? ' (+' + g[a].grow + ')' : ''); }).join(' · ') : ''; }
+  // the concept pilot's column: why-it-works checks, transfer reviews and make-your-own tasks
+  function pilotCell(p) {
+    var bits = [];
+    if (p.ccOk.length || p.ccMiss.length) bits.push(el('div', { title: 'Why it works: passed ' + (p.ccOk.map(skName).join(', ') || 'none') + (p.ccMiss.length ? '; missed ' + p.ccMiss.map(skName).join(', ') : ''), text: '🧠 ' + p.ccOk.length + ' passed' + (p.ccMiss.length ? ', ' + p.ccMiss.length + ' missed' : '') }));
+    if (p.trAll) bits.push(el('div', { title: 'Transfer reviews: the same idea in a new setting, at 14 and 30 days', text: '🌍 ' + p.trRight + ' of ' + p.trAll + ' right' }));
+    if (p.posed.length) bits.push(el('div', { title: 'Make your own: ' + p.posed.map(skName).join(', '), text: '🛠 ' + p.posed.length + ' made' }));
+    return el('td', { style: 'font-size:12px;min-width:120px' }, bits.length ? bits : [el('span', { 'class': 'muted', text: '–' })]);
+  }
   function skName(id) { return (CAT[id] || {}).name || id; }
   function mins(s) { return Math.round((s || 0) / 60); }
 
@@ -158,14 +170,14 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : 'All classes', onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }))]);
     var n = rows.length, using = rows.filter(function (r) { return r.secs > 0; }).length, devP = rows.reduce(function (a, r) { return a + Object.keys(r.reachedP).length; }, 0), stuck = rows.filter(function (r) { return r.stuck.length; }).length;
     sec.appendChild(el('div', { 'class': 'kpis' }, [kpi(String(n), 'students'), kpi(using + ' of ' + n, 'used the warm-up this period'), kpi(String(devP), 'skills reached Developed this period'), kpi(n ? Math.round(rows.reduce(function (a, r) { return a + mins(r.secs); }, 0) / n) + ' min' : '·', 'average time this period'), kpi(String(stuck), 'flagged as stuck (8 tries without Developed)')]));
-    var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Growth since Fall MAP (estimate)', 'Developed (all)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
+    var t = el('table', { 'class': 'wt' }, [el('tr', {}, ['Student', 'Working on', 'Growth since Fall MAP (estimate)', 'Developed (all)', 'Why it works · somewhere new (pilot)', 'Developed this period', 'Minutes', 'Days active', 'Last active', ''].map(function (h) { return el('th', { text: h }); }))]);
     rows.forEach(function (r) {
       t.appendChild(el('tr', {}, [el('td', {}, [el('b', { text: nice(r.name) }), S.cls ? null : el('span', { 'class': 'muted', text: ' · ' + r.cls }), r.placed ? null : el('div', { 'class': 'muted', style: 'font-size:12px', text: 'No MAP placement' })]),
         el('td', {}, [document.createTextNode(r.cur ? skName(r.cur) + ' (' + LV[r.curL] + ')' : 'Not started'), r.choices ? el('div', { 'class': 'muted', style: 'font-size:12px', text: 'Chose ' + r.choices + ' skill' + (r.choices === 1 ? '' : 's') + ': ' + (r.choices - r.ownPicks) + ' recommended, ' + r.ownPicks + ' their own pick' }) : null]),
         el('td', { style: 'font-size:12px;min-width:180px' }, r.growth ? ['NS', 'OA', 'G', 'SP'].filter(function (a) { return r.growth[a]; }).map(function (a) { var g = r.growth[a]; return el('div', {}, [el('b', { text: AREAN[a] + ' ' }), document.createTextNode(g.base + ' → ' + g.est), g.grow ? el('span', { style: 'color:var(--green);font-weight:700', text: ' +' + g.grow }) : null]); }) : [el('span', { 'class': 'muted', text: 'needs a placement' })]),
-        el('td', { 'class': 'n', text: String(r.dev.length) }), el('td', { 'class': 'n', text: String(Object.keys(r.reachedP).length) }), el('td', { 'class': 'n', text: String(mins(r.secs)) }), el('td', { 'class': 'n', text: String(r.active) }),
+        el('td', { 'class': 'n', text: String(r.dev.length) }), pilotCell(r.pilot), el('td', { 'class': 'n', text: String(Object.keys(r.reachedP).length) }), el('td', { 'class': 'n', text: String(mins(r.secs)) }), el('td', { 'class': 'n', text: String(r.active) }),
         el('td', { 'class': 'muted', text: r.last ? new Date(r.last).toLocaleDateString([], { day: 'numeric', month: 'short' }) : 'never' }),
-        el('td', {}, [r.skipWeak >= 2 ? el('span', { 'class': 'flag', title: 'Passed over their weakest area ' + r.skipWeak + ' times in a row; after 3 the warm-up gives them that skill next', text: 'Avoiding ' + (r.weakArea || 'weakest area') }) : null, ' ', r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
+        el('td', {}, [r.skipWeak >= 2 ? el('span', { 'class': 'flag', title: 'Passed over their weakest area ' + r.skipWeak + ' times in a row; after 3 the warm-up gives them that skill next', text: 'Avoiding ' + (r.weakArea || 'weakest area') }) : null, ' ', r.pilot.ccMiss.length ? el('span', { 'class': 'flag', title: 'Reached Developed (right answers) but missed the "why does it work" question. Worth a quick conversation about the idea.', text: 'Missed why: ' + skName(r.pilot.ccMiss[0]) }) : null, ' ', r.stuck.length ? el('span', { 'class': 'flag', title: 'Eight or more tries on their own without reaching Developed: check in, and review the prerequisite', text: 'Stuck: ' + skName(r.stuck[0]) }) : null, el('button', { 'class': 'btn small', type: 'button', text: '🖨 Report', onclick: function () { printReports([r]); } })])]));
     });
     sec.appendChild(el('div', { 'class': 'tw' }, [t]));
     sec.appendChild(el('div', { 'class': 'bar' }, [el('button', { 'class': 'btn primary', type: 'button', text: '🖨 Progress reports for ' + (S.cls ? 'class ' + S.cls : 'everyone shown'), onclick: function () { printReports(rows); } }),
@@ -295,7 +307,8 @@ table.match td,table.match th{padding:4px 8px;border-bottom:1px solid var(--line
       var t = {}, log = [], days = {}; var k = 1 + Math.floor(rnd() * 3);
       ids.slice(0, k).forEach(function (id, j) { var dev = j < k - 1; t[id] = { started: 1, notes: 1, g: 1, gd: 2, h: dev ? [1, 1, 1] : [1, 0], s: dev && rnd() < .3 ? 2 : 0, dev: dev ? 1 : 0, n: dev ? 3 : (i === 5 ? 9 : 2) }; var dd = iso(new Date(d0.getTime() + j * 864e5)); log.push({ d: dd, id: id, L: 1 }); if (dev) log.push({ d: dd, id: id, L: 3 }); });
       for (var q = 0; q < 5; q++) if (rnd() < .8) days[iso(new Date(d0.getTime() + q * 864e5))] = 300 + Math.floor(rnd() * 600);
-      progress[r.sid] = { updated: new Date().toISOString(), raw: { v: 1, t: t, log: log, days: days, cur: ids[k - 1] } };
+      var rev = {}, pk = ids[0]; if (t[pk] && t[pk].dev) { if (i % 3 === 0) t[pk].ccm = 1; else t[pk].cc = per.start; if (i % 2) { rev[pk] = { n: 4, last: per.start, tr: [{ d: per.start, ok: i % 4 ? 1 : 0 }] }; t[pk].pz = i === 5 ? 1 : 0; } }   // pretend pilot results
+      progress[r.sid] = { updated: new Date().toISOString(), raw: { v: 1, t: t, log: log, days: days, cur: ids[k - 1], rev: rev } };
       placement[r.sid] = { overallRIT: 225 + i * 3, placement: { areas: { NS: { rit: 214 + i * 2, assumed: [] }, OA: { rit: 220 + i, assumed: [] }, G: { rit: 222 + i, assumed: [] }, SP: { rit: 216 + i * 2, assumed: [] } } } };
     });
     return { ok: true, main: !CO, period: per, roster: roster, progress: progress, placement: placement };
