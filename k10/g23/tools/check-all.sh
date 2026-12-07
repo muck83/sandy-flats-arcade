@@ -20,7 +20,7 @@ lim 60 node g23/tools/validate-review.js | tail -1 | tee /tmp/g23-review.txt; gr
 if [ "$1" = "walk" ]; then
   out=${TMPDIR:-/tmp}/g23-walks; mkdir -p "$out"
   # module and a student in that grade's demo class (sids in g23/store.js)
-  for pair in "pv-bundle d01" "sub-2d d01" "sub-1000 e01" "fr-compare e01" "g4-frac-equiv g401" "g4-place-value g401" "g4-mult g401" "g4-divide g402" "g4-frac-add g402" "g4-angles g403" "g5-frac-add g501" "g5-decimals g501" "g5-dec-add g501" "g5-frac-mult g502" "g5-volume g502" "g5-coord g503" "g6-ratios g601" "g7-integers g701" "g8-slope g801" "g9-equations g901" "g10-trig g1001" "g10-rat-graphs g1001" "g10-rat-expr g1002" "g10-rat-eq g1003"; do
+  for pair in "pv-bundle d01" "sub-2d d01" "sub-1000 e01" "fr-compare e01" "g4-frac-equiv g401" "g4-place-value g401" "g4-mult g401" "g4-divide g402" "g4-frac-add g402" "g4-angles g403" "g5-frac-add g501" "g5-decimals g501" "g5-dec-add g501" "g5-frac-mult g502" "g5-volume g502" "g5-coord g503" "g5-frac-div g501" "g6-ratios g601" "g7-integers g701" "g8-slope g801" "g9-equations g901" "g10-trig g1001" "g10-rat-graphs g1001" "g10-rat-expr g1002" "g10-rat-eq g1003"; do
     set -- $pair; [ -f "g23/modules/$1.js" ] || continue
     for vp in 1366x768 390x844; do
       r=$(G23_VP=$vp lim 600 node g23/tools/serve.js 8799 node g23/tools/walk.js "$1" adaptive "$out/$1-$vp" "$2" 2>&1 | grep -E "STUCK|scrolling screens|errors:" | tr '\n' ' ')

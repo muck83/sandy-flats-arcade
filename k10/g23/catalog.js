@@ -60,7 +60,8 @@ window.G23_BUILT = [
   { id: 'g5-dec-add', after: ['g5-decimals', 'as-algorithm', 'me-money'], title: 'Adding and subtracting decimals', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.7', icon: '➕', next: 'g5-frac-add' },
   { id: 'g5-coord', after: ['g5-decimals', 'da-graphs'], title: 'The coordinate plane', strand: 'Geometry', grade: '5', standard: '5.G.1', icon: '📍', next: 'g6-ratios' },
   { id: 'g5-volume', after: ['ge-area-multiply', 'g4-mult'], title: 'Volume with unit cubes', strand: 'Measurement and data', grade: '5', standard: '5.MD.5', icon: '🧊', next: 'g5-frac-add' },
-  { id: 'g5-frac-mult', after: ['g5-frac-add', 'ge-area-multiply'], title: 'Multiplying fractions', strand: 'Fractions', grade: '5', standard: '5.NF.4', icon: '✖️', next: 'g6-ratios' },
+  { id: 'g5-frac-mult', after: ['g5-frac-add', 'ge-area-multiply'], title: 'Multiplying fractions', strand: 'Fractions', grade: '5', standard: '5.NF.4', icon: '✖️', next: 'g5-frac-div' },
+  { id: 'g5-frac-div', after: ['g5-frac-mult', 'g4-divide'], title: 'Fractions as division', strand: 'Fractions', grade: '5', standard: '5.NF.3, 5.NF.7', icon: '➗', next: 'g6-ratios' },
   { id: 'g5-frac-add', after: ['g4-frac-equiv'], title: 'Adding and subtracting fractions', strand: 'Fractions', grade: '5', standard: '5.NF.1', icon: '➕', next: 'g6-ratios' },
   { id: 'g6-ratios', after: ['md-facts', 'g5-frac-add'], title: 'Ratios and rates', strand: 'Ratios and proportional relationships', grade: '6', standard: '6.RP.3', icon: '⚖️', next: 'g7-integers' },
   { id: 'g7-integers', after: ['g6-ratios'], title: 'Adding and subtracting integers', strand: 'The number system', grade: '7', standard: '7.NS.1', icon: '±', next: 'g8-slope' },
@@ -702,6 +703,7 @@ window.G23_PRACTICE = [
   { id: 'g5da-stories', module: 'g5-dec-add', file: 'stories', order: 9, title: 'Money and measures', blurb: 'Riyals and halalas, metres, litres, kilograms', grade: '5', icon: '🪙', ixl: '', claims: ['apply'], tags: ['no-placeholder', 'whole-as-tenths', 'right-align', 'no-trade'] },
   { id: 'g5-dec-add', module: 'g5-dec-add', file: 'mixed', order: 10, title: 'Mixed review', blurb: 'Everything together, getting harder', grade: '5', icon: '🎲', ixl: '', claims: ['model', 'trade', 'add', 'sub', 'whole', 'estimate', 'apply'], tags: [] },
   /* practice: g5-dec-add (keep this line; add this module's skills directly above it) */
+  /* practice: g5-frac-div (keep this line; add this module's skills directly above it) */
   { id: 'g6r-language', module: 'g6-ratios', file: 'language', order: 1, title: 'Ratio language', blurb: 'Boys to girls, part to whole', grade: '6', icon: '🗣️', ixl: '', claims: ['language'], tags: ['order-reversed', 'part-whole-mix'] },
   { id: 'g6r-table', module: 'g6-ratios', file: 'table', order: 2, title: 'Ratio tables', blurb: '3 : 5 = 12 : ?', grade: '6', icon: '🧮', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side', 'order-reversed'] },
   { id: 'g6r-dnl', module: 'g6-ratios', file: 'dnl', order: 3, title: 'Double number lines', blurb: 'Whole batches on two lines', grade: '6', icon: '📏', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side'] },
