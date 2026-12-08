@@ -602,7 +602,7 @@
             else { lines.push(t); phase = 'move'; k++; if (s.why) whys[lines.length - 1] = s.why; }
             drawWork(); drawAsk();
           } else {
-            slips++; wrong[k + phase + i] = 1; drawAsk();
+            slips++; wrong[k + phase + i] = 1; drawAsk(); if (o.miss) o.miss();
             ask.appendChild(H('div', 'fb try', fmt((s.no && s.no[phase === 'move' ? i : 'r' + i]) || s.hint || (phase === 'res' ? 'Do the move to both sides. Did you multiply or divide by a negative? Then the sign turns around.' : 'What is stuck to the variable? Undo the adding or subtracting first, then the multiplying.'))));
           }
         };

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share and Deal Test</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../fractions.css">
+<link rel="stylesheet" href="../fshare.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:700px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;max-width:1000px}
+  .t-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .t-row button{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">Share and deal (test page)</h1>
+  <p>G23Tools.fshare and G23Fig.fshare (g23/fshare.js). Each tool sits in a box as wide as the lesson's left column (700 px).</p>
+  <div id="out"></div>
+  <h2 style="color:var(--nav)">Still pictures</h2>
+  <div class="t-figs" id="figs"></div>
+</div>
+<script src="../fshare.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log') s[k] = st[k]; s.log = st.log.slice(-2); return JSON.stringify(s); }
+  function sec(id, title, note, cfg, extra) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.fshare(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    var row = document.createElement('div'); row.className = 't-row';
+    (extra || []).concat([['lock()', function (w) { w.lock(); }]]).forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.onclick = function () { x[1](w); pre.textContent = brief(w.get()); }; row.appendChild(b); });
+    s.appendChild(row); s.appendChild(pre); out.appendChild(s);
+  }
+  sec('share', 'Share: 3 flatbreads, 4 people', 'Cut each flatbread into pieces, then deal rounds. done is true when nothing is left (cuts 4, 3 rounds, or cuts 8, 6 rounds).', { a: 3, b: 4, item: 'flatbreads' },
+    [['set(done)', function (w) { w.set({ cuts: 4, rounds: 3 }); }]]);
+  sec('mixed', 'Share with whole ones first: 7 ÷ 3', 'allow.whole: give out whole ones, then cut the one left into 3 and deal it.', { a: 7, b: 3, item: 'flatbreads', allow: { whole: true } },
+    [['set(done)', function (w) { w.set({ whole: 2, cuts: 3, rounds: 1 }); }]]);
+  sec('hidden', 'Share, readout hidden: 2 ÷ 5', 'readout: hidden; the share shows ? until showNumbers().', { a: 2, b: 5, readout: 'hidden' },
+    [['set(done)', function (w) { w.set({ cuts: 5, rounds: 2 }); }], ['showNumbers()', function (w) { w.showNumbers(); }]]);
+  sec('unit', 'Unit: 1/3 ÷ 4', 'Cut the shaded third into 4 pieces; dashes carry the cut across the whole.', { mode: 'unit', n: 3, k: 4 },
+    [['set({ split: 4 })', function (w) { w.set({ split: 4 }); }]]);
+  sec('howmany', 'How many: 4 ÷ 1/3', 'Cut every whole into thirds and count the pieces.', { mode: 'howmany', k: 4, n: 3 },
+    [['set({ cuts: 3 })', function (w) { w.set({ cuts: 3 }); }]]);
+  var figs = document.getElementById('figs');
+  [[{ a: 3, b: 4, eq: true }, '3 ÷ 4, eq: true'], [{ a: 3, b: 4, eq: 'hide' }, '3 ÷ 4, eq: hide'], [{ a: 7, b: 3, wholesFirst: true, eq: true }, '7 ÷ 3, whole ones first'],
+   [{ a: 5, b: 3, eq: true }, '5 ÷ 3, every whole cut'], [{ a: 4, b: 6, rounds: 2, eq: 'plain' }, '4 ÷ 6, part dealt, plain'],
+   [{ mode: 'unit', n: 3, k: 4, eq: true, check: true }, '1/3 ÷ 4 with check'], [{ mode: 'unit', n: 2, k: 5, eq: 'hide' }, '1/2 ÷ 5, hide'],
+   [{ mode: 'howmany', k: 4, n: 3, eq: true, check: true }, '4 ÷ 1/3 with check'], [{ mode: 'howmany', k: 2, n: 5, eq: 'hide' }, '2 ÷ 1/5, hide']].forEach(function (f) {
+    var d = document.createElement('div'); d.innerHTML = '<p style="margin:0 0 4px;font-weight:800">' + f[1] + '</p>' + G23Fig.fshare(f[0]); figs.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

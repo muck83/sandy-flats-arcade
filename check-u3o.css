@@ -1,0 +1,9 @@
+/* Unit 3 Check: the review's answer widgets (lists, interval notation, yes/no) inside the check's question card */
+.ck3o .ivrow{margin-top:6px}
+.ck3o .ivp input:disabled,.ck3o .setin:disabled{opacity:.85}
+.ck3o .gr,.ck3o .mapg,.ck3o .nl{margin:8px 0}
+.ck3o .fig svg{max-width:100%;height:auto}
+.ck3o table.tb{max-width:100%;overflow-x:auto;display:block}
+@media (max-width:600px){ .ck3o .ivb{width:34px;height:40px;font-size:22px} .ck3o .ivp input{width:54px;font-size:16px} }
+.ck3o .ivinf{color:#5E5A68}
+.ck3o .brace{color:#5E5A68}

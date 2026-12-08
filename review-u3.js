@@ -5,7 +5,7 @@
    Mastery follows the task sheet's rubric: Limited, Emerging, Developed (the goal: 3 of the last 4 independent problems
    right), Deep (Developed, then 2 stretch problems right). Progress saves like a game, under the key g82, so it
    follows a signed-in student to any computer and shows on the class pages.
-   The Unit 3 Check (check-u3.js) builds its questions from these same generators: window.SFA_REVIEW3.T, with a seed. */
+   The Unit 3 quick check (check-u3-quick.js) and the Unit 3 Check (check-u3.js) build their questions from these same generators: window.SFA_REVIEW3.T, with a seed. */
 (function () {
   'use strict';
   var SFA = window.SFA, el = SFA.el, KEY = 'g82';
@@ -1116,5 +1116,5 @@
   var hk = (location.hash || '').slice(1);
   if (T[hk]) view = { at: 'topic', id: hk, tab: lvl(hk) ? 'ind' : 'learn' }; else if (hk === 'mixed') view = { at: 'mixed' }; else if (hk === 'quest') view = { at: 'quest' };
   if (!window.SFA_R3_LIB) draw();   // the Unit 3 Check loads this file only for its skills and widgets
-  window.SFA_REVIEW3 = { T: T, CRIT: CRIT, ORDER: ORDER, seed: seed, widget: widget, ansText: ansText, solved: solved, probCard: probCard, vidBox: vidBox, P: function () { return P; }, lvl: lvl, ivTxt: ivTxt, setTxt: setTxt, fs: fs };   // the Unit 3 Check uses these; also for testing
+  window.SFA_REVIEW3 = { T: T, CRIT: CRIT, ORDER: ORDER, seed: seed, widget: widget, ansText: ansText, solved: solved, probCard: probCard, vidBox: vidBox, P: function () { return P; }, lvl: lvl, ivTxt: ivTxt, setTxt: setTxt, fs: fs, parseSet: parseSet, setEq: setEq, ivEq: ivEq };   // the Unit 3 Checks use these; also for testing
 })();

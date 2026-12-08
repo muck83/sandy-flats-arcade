@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 2–3 Maths · Sandy Flats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800;6..12,900&family=Nunito:wght@800;900&display=swap">
+<link rel="stylesheet" href="g23/g23.css?v=20261207b">
+<link rel="stylesheet" href="g23/arrays.css?v=20261207b">
+<link rel="stylesheet" href="g23/bar.css?v=20261207b">
+<link rel="stylesheet" href="g23/shapes.css?v=20261207b">
+<link rel="stylesheet" href="g23/graphs.css?v=20261207b">
+<link rel="stylesheet" href="g23/clock.css?v=20261207b">
+<link rel="stylesheet" href="g23/money.css?v=20261207b">
+<link rel="stylesheet" href="g23/ruler.css?v=20261207b">
+<link rel="stylesheet" href="g23/eqbalance.css?v=20261207b">
+<link rel="stylesheet" href="g23/algtiles.css?v=20261207b">
+<link rel="stylesheet" href="g23/rtri.css?v=20261207b">
+<link rel="stylesheet" href="g23/ratgraph.css?v=20261207b">
+<link rel="stylesheet" href="g23/ratexpr.css?v=20261207b">
+<link rel="stylesheet" href="g23/rateq.css?v=20261207b">
+<link rel="stylesheet" href="g23/fractions.css?v=20261207b">
+<link rel="stylesheet" href="g23/fsplit.css?v=20261207b">
+<link rel="stylesheet" href="g23/funit.css?v=20261207b">
+<link rel="stylesheet" href="g23/vline.css?v=20261207b">
+<link rel="stylesheet" href="g23/cgrid.css?v=20261207b">
+<link rel="stylesheet" href="g23/counters.css?v=20261207b">
+<link rel="stylesheet" href="g23/pvarea.css?v=20261207b">
+<link rel="stylesheet" href="g23/protractor.css?v=20261207b">
+<link rel="stylesheet" href="g23/fmult.css?v=20261207b">
+<link rel="stylesheet" href="g23/fshare.css?v=20261207b">
+<link rel="stylesheet" href="g23/cubes.css?v=20261207b">
+<link rel="stylesheet" href="g23/dnl.css?v=20261207b">
+<link rel="stylesheet" href="g23/decgrid.css?v=20261207b">
+</head><body>
+<main class="g23-wrap">
+  <nav class="g23-page-top" aria-label="Page"><a href="../index.html">← Sandy Flats</a><a href="g23-teach.html">Teacher view →</a></nav>
+  <div id="app"></div>
+</main>
+<script src="g23/catalog.js?v=20261207b"></script>
+<script src="g23/store.js?v=20261207b"></script>
+<script src="g23/review.js?v=20261207b"></script>
+<script src="g23/seed.js?v=20261207b"></script>
+<script src="g23/evidence.js?v=20261207b"></script>
+<script src="g23/base-ten.js?v=20261207b"></script>
+<script src="g23/measure.js?v=20261207b"></script>
+<script src="g23/arrays.js?v=20261207b"></script>
+<script src="g23/bar.js?v=20261207b"></script>
+<script src="g23/shapes.js?v=20261207b"></script>
+<script src="g23/graphs.js?v=20261207b"></script>
+<script src="g23/clock.js?v=20261207b"></script>
+<script src="g23/money.js?v=20261207b"></script>
+<script src="g23/ruler.js?v=20261207b"></script>
+<script src="g23/eqbalance.js?v=20261207b"></script>
+<script src="g23/algtiles.js?v=20261207b"></script>
+<script src="g23/rtri.js?v=20261207b"></script>
+<script src="g23/ratgraph.js?v=20261207b"></script>
+<script src="g23/ratexpr.js?v=20261207b"></script>
+<script src="g23/rateq.js?v=20261207b"></script>
+<script src="g23/fractions.js?v=20261207b"></script>
+<script src="g23/fsplit.js?v=20261207b"></script>
+<script src="g23/funit.js?v=20261207b"></script>
+<script src="g23/vline.js?v=20261207b"></script>
+<script src="g23/cgrid.js?v=20261207b"></script>
+<script src="g23/counters.js?v=20261207b"></script>
+<script src="g23/pvarea.js?v=20261207b"></script>
+<script src="g23/protractor.js?v=20261207b"></script>
+<script src="g23/fmult.js?v=20261207b"></script>
+<script src="g23/fshare.js?v=20261207b"></script>
+<script src="g23/cubes.js?v=20261207b"></script>
+<script src="g23/dnl.js?v=20261207b"></script>
+<script src="g23/decgrid.js?v=20261207b"></script>
+<!-- helpers shared by several lesson modules: load before any module -->
+<script src="g23/modules/_geo-common.js?v=20261207b"></script>
+<script src="g23/modules/_frac-common.js?v=20261207b"></script>
+<script src="g23/engine.js?v=20261207b"></script>
+<script>
+/* With ?m=<id> this page runs that module for the signed-in student; otherwise it is the student's sign-in and landing page.
+   Demo class: code DEMO2 (data stays in this browser; see g23/store.js). */
+(function () {
+  var S = G23Store, el = G23.el, app = document.getElementById('app');
+  var q = new URLSearchParams(location.search), m = (q.get('m') || '').replace(/[^a-z0-9-]/g, '');
+  if (!S.seeded()) S.seed();
+  var built = window.G23_BUILT || [], byId = {}; built.forEach(function (b) { byId[b.id] = b; });
+  var me = S.me();
+  if (me && +((S.cls(me.cls) || {}).grade) >= 6) document.body.classList.add('g23-older'); // Grade 6 and up: calmer look
+  if (!me && !q.get('guest')) return signIn();
+  if (m) return run(m);
+  loadAll(landing);
+
+  function loadAll(done) { var n = built.length; built.forEach(function (b) { var s = document.createElement('script'); s.src = 'g23/modules/' + b.id + '.js?v=20261207b'; s.onload = s.onerror = function () { if (!--n) done(); }; document.body.appendChild(s); }); }
+  function run(id) { var s = document.createElement('script'); s.src = 'g23/modules/' + id + '.js?v=20261207b'; s.onload = function () { G23.start(app, id); }; s.onerror = function () { app.textContent = 'That module is not built yet.'; }; document.body.appendChild(s); }
+
+  // sign in: class code, then tap your picture (no typing a password for 7-year-olds)
+  function signIn() {
+    app.innerHTML = '';
+    var card = el('section', { 'class': 'g23-card g23-signin' }), code = el('input', { 'class': 'g23-code', maxlength: '8', autocomplete: 'off', 'aria-label': 'Class code', placeholder: 'Class code' });
+    var go = el('button', { type: 'button', 'class': 'g23-go', text: 'Find my class ➜' }), msg = el('p', { 'class': 'g23-fb no', 'aria-live': 'polite' });
+    card.appendChild(el('div', { 'class': 'g23-big', text: '👋' })); card.appendChild(el('h1', { text: 'Hello! Let\'s find your class.' }));
+    card.appendChild(el('div', { 'class': 'g23-coderow' }, [code, go])); card.appendChild(msg);
+    card.appendChild(el('p', { 'class': 'g23-demo', html: 'Demo class codes: <b>DEMO2</b> to <b>DEMO10</b>, one for each grade from 2 to 10 (invented students; nothing leaves this device)' }));
+    app.appendChild(card); code.focus();
+    function find() { var c = S.cls(code.value); if (!c) { msg.textContent = 'I can\'t find that class. Check the code with your teacher.'; return; } pickYou(c); }
+    go.onclick = find; code.onkeydown = function (e) { if (e.key === 'Enter') find(); };
+  }
+  function pickYou(c) {
+    app.innerHTML = '';
+    var card = el('section', { 'class': 'g23-card g23-signin' }, [el('h1', { text: c.name + ': tap your picture' })]);
+    var grid = el('div', { 'class': 'g23-pics' });
+    c.students.forEach(function (s) {
+      grid.appendChild(el('button', { type: 'button', 'class': 'g23-pic', onclick: function () { S.signIn(s.sid); location.href = 'g23.html' + (m ? location.search : ''); } }, [el('span', { 'class': 'g23-picface', text: s.pic }), el('b', { text: s.name }), s.sim ? el('small', { text: 'simulated' }) : null]));
+    });
+    card.appendChild(grid); card.appendChild(el('button', { type: 'button', 'class': 'g23-link', text: '← A different class', onclick: signIn }));
+    app.appendChild(card);
+  }
+  function status(sid, mod, asgId) {
+    var ses = S.sessions(sid, mod), mine = ses.filter(function (p) { return !asgId || p.asg === asgId; });
+    if (mine.some(function (p) { return p.done && p.timeUp; })) return { t: 'Time used · carry on next time', k: 'time' };
+    if (mine.some(function (p) { return p.done; })) return { t: 'Finished', k: 'done' };
+    if (mine.some(function (p) { return p.started; })) return { t: 'In progress', k: 'prog' };
+    return { t: 'New', k: 'new' };
+  }
+  function landing() {
+    app.innerHTML = '';
+    var asg = S.forStudent(me.sid), wrap = el('div', { 'class': 'g23-land' });
+    wrap.appendChild(el('div', { 'class': 'g23-landtop' }, [el('h1', { text: +((S.cls(me.cls) || {}).grade) >= 6 ? 'Hi ' + me.name : me.pic + ' Hi ' + me.name + '! Ready to explore?' }), el('button', { type: 'button', 'class': 'g23-link', text: 'Not ' + me.name + '? Sign out', onclick: function () { S.signOut(); location.href = 'g23.html'; } })]));
+    if (asg.length) {
+      asg.forEach(function (a, i) {
+        var b = byId[a.module] || { title: a.module, icon: '🧮' }, st = status(me.sid, a.module, a.id);
+        wrap.appendChild(el('section', { 'class': 'g23-today' + (i ? ' more' : '') }, [
+          el('div', {}, [el('div', { 'class': 'g23-kicker', text: i ? 'Also assigned' : 'Today\'s assignment' }), el('h2', { text: b.icon + ' ' + b.title }), el('p', { text: st.t + (a.minutes ? ' · about ' + a.minutes + ' minutes' : '') })]),
+          el('a', { 'class': 'g23-go', href: 'g23.html?m=' + a.module + '&asg=' + a.id, text: st.k === 'new' ? 'Start ➜' : st.k === 'done' ? 'See my work' : 'Continue learning ➜' })]));
+      });
+    } else wrap.appendChild(el('section', { 'class': 'g23-today' }, [el('div', {}, [el('div', { 'class': 'g23-kicker', text: 'Today' }), el('h2', { text: 'No assignment yet' }), el('p', { text: 'Explore a skill below while you wait.' })])]));
+    // Practice to 100: one card per module with practice skills, for this child's grade (the list page has every skill)
+    var prCls = S.cls(me.cls), prAll = (window.G23_PRACTICE || []).filter(function (p) { return !prCls || !p.grade || p.grade === prCls.grade; }), prMods = [];
+    prAll.forEach(function (p) { if (prMods.indexOf(p.module) < 0) prMods.push(p.module); });
+    prMods.forEach(function (m) {
+      var skills = prAll.filter(function (p) { return p.module === m; }), info = built.filter(function (b) { return b.id === m; })[0] || { title: m, icon: '🎯' };
+      var recs = skills.map(function (p) { return S.practice(me.sid, p.id); }), at100 = recs.filter(function (r) { return r && r.score >= 100; }).length, started = recs.filter(Boolean).length;
+      var dueHere = window.G23Review ? G23Review.due(skills.map(function (p) { return p.id; }), function (sid) { return S.practice(me.sid, sid); }, Date.now()).length : 0;
+      wrap.appendChild(el('section', { 'class': 'g23-today g23-practice-card' }, [
+        el('div', {}, [el('div', { 'class': 'g23-kicker', text: '🎯 Practice to 100' }), el('h2', { text: info.icon + ' ' + info.title }), el('p', { text: (started ? at100 + ' of ' + skills.length + ' skills at 100 🏅' : skills.length + ' skills to practise. Grow each score to 100.') + (dueHere ? ' · 🔁 ' + dueHere + ' to review' : '') })]),
+        el('a', { 'class': 'g23-go', href: 'g23-practice.html?mod=' + m, text: started ? 'Keep practising ➜' : 'Start practising ➜' })]));
+    });
+    var due = built.filter(function (b) { var r = S.retain(me.sid, b.id); return r.due && !r.done && Date.now() >= r.due; });
+    var first = built[0].id;
+    wrap.appendChild(el('div', { 'class': 'g23-tiles' }, [
+      el('a', { 'class': 'g23-tile t-explore', href: '#explore', onclick: function (e) { e.preventDefault(); pickSkill('introduce', 'Explore maths: choose a skill'); } }, [el('b', { text: '🔍 Explore maths' }), el('span', { text: 'Discover how it works' })]),
+      el('a', { 'class': 'g23-tile t-practice', href: '#practice', onclick: function (e) { e.preventDefault(); pickSkill('practice', 'Practice zone: choose a skill'); } }, [el('b', { text: '⭐ Practice zone' }), el('span', { text: 'Strengthen skills' })]),
+      el('a', { 'class': 'g23-tile t-review', href: due.length ? 'g23.html?m=' + due[0].id : '#', 'aria-disabled': due.length ? null : 'true' }, [el('b', { text: '🔁 Review' }), el('span', { text: due.length ? due.length + ' check-back ready' : 'Nothing due yet' })]),
+      el('a', { 'class': 'g23-tile t-journey', href: '#journey' }, [el('b', { text: '🗺️ My journey' }), el('span', { text: 'See what I can do' })])
+    ]));
+    var pick = el('section', { 'class': 'g23-card', hidden: true, id: 'pick' }); wrap.appendChild(pick);
+    // the skill picker: my grade first, grouped by topic; other grades behind one button
+    var myCls = S.cls(me.cls) || {}, myGrade = myCls.grade || '';
+    function pickSkill(mode, title) {
+      pick.hidden = false; pick.innerHTML = ''; pick.appendChild(el('h3', { text: title }));
+      function list(rows) {
+        var by = {}, order = [];
+        rows.forEach(function (b) { var k = b.strand || 'More'; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(b); });
+        order.forEach(function (k) {
+          pick.appendChild(el('h4', { 'class': 'g23-skillhead', text: k }));
+          by[k].forEach(function (b) { pick.appendChild(el('a', { 'class': 'g23-skillrow', href: 'g23.html?m=' + b.id + '&mode=' + mode }, [el('span', { text: b.icon + ' ' + b.title }), el('b', { text: '➜' })])); });
+        });
+      }
+      var mine = built.filter(function (b) { return !myGrade || b.grade === myGrade; }), rest = built.filter(function (b) { return mine.indexOf(b) < 0; });
+      list(mine);
+      if (rest.length) { var more = el('button', { type: 'button', 'class': 'g23-link', text: 'Show ' + rest.length + ' more skills from other grades', onclick: function () { more.remove(); list(rest); } }); pick.appendChild(more); }
+      pick.scrollIntoView({ behavior: 'smooth' });
+    }
+    // my journey: evidence claims, never a score
+    var j = el('section', { 'class': 'g23-card g23-journeylist', id: 'journey' }, [el('h3', { text: '🗺️ My journey' })]);
+    var notYet = 0;
+    built.forEach(function (b) {
+      var MOD = G23.mods[b.id]; if (!MOD) return;
+      var E = G23Evidence.compute(MOD, S.sessions(me.sid, b.id), S.retain(me.sid, b.id));
+      if (!E.started) { notYet++; return; }  // only skills I have tried; the rest wait in Explore maths
+      var shown = E.claims.filter(function (c) { return c.status === 'demonstrated'; });
+      j.appendChild(el('div', { 'class': 'g23-jrow' }, [el('div', {}, [el('b', { text: b.icon + ' ' + b.title }), el('small', { text: E.started ? (shown.length ? 'I showed: ' + shown.map(function (c) { return c.text.toLowerCase(); }).join('; ') : 'Keep going: not shown on my own yet') : 'Not started' })]), el('span', { 'class': 'g23-chip-st s-' + E.category.key, text: ({ secure: '⭐ I can do it!', dev: '🌱 Getting there', gaps: '💪 Keep practising', none: 'Just started' })[E.category.key] || E.category.label })]));
+    });
+    j.appendChild(el('p', { 'class': 'g23-jmore', text: notYet === built.length ? 'Your journey starts when you try your first skill.' : notYet + ' more skills are waiting in Explore maths.' }));
+    wrap.appendChild(j); app.appendChild(wrap);
+  }
+})();
+</script>
+</body></html>

@@ -1,156 +1,888 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Unit 3 Check · Results</title>
+<title>Unit 3 Check Dashboard · Sandy Flats</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261118">
-<link rel="stylesheet" href="review-u2.css?v=20261130a">
-<link rel="stylesheet" href="check-u3.css?v=20261202a">
+<link rel="stylesheet" href="review-u2.css?v=20261118c">
+<link rel="stylesheet" href="review-u3.css?v=20261202a">
 <style>
-.dash3{max-width:1200px}
-.dash3 h2{font-family:var(--display);font-weight:400;letter-spacing:.03em;color:var(--marquee);margin:0 0 6px;font-size:22px}
-.dash3 .card{margin-top:14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar input,.bar select{font:600 15px var(--ui);padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)}
-table.rt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
-table.rt th,table.rt td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
-table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
-.lvp{display:inline-block;min-width:44px;text-align:center;font:700 12px var(--ui);padding:3px 8px;border-radius:999px;background:var(--lc);color:#1A1500}
-.l0 .lvp,.lvp.l0{color:var(--ink)}
-.abc{font:600 12px var(--mono);color:var(--muted);margin-left:6px}
-.dist{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.dist div{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+/* Unit 3 Check dashboard: the open/closed switch with its settings, class table by criterion and skill, flags, regrouping, task sheets.
+   Built from check-u2-teacher.html: the two dashboards work the same way. */
+.dash{max-width:1380px}
+.l0{--lc:#2E2A3D;--lt:#ABA5BC}.l1{--lc:#E8584C;--lt:#2A0703}.l2{--lc:#FF9F45;--lt:#2A1400}.l3{--lc:#FFC94A;--lt:#2A1E00}.l4{--lc:#3BFF8A;--lt:#00260F}
+.muted{color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.bar .grow{flex:1 1 auto}
+.bar input[type=search]{font:600 15px var(--ui);padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:#0E0C14;color:var(--ink);min-width:180px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;font:600 13px var(--ui);padding:6px 12px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--marquee);color:#231800}
+.seg button:focus-visible{outline:3px solid var(--marquee);outline-offset:-3px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;margin-top:14px}
+.panel h2{font-family:var(--display);font-weight:400;letter-spacing:.03em;color:var(--marquee);font-size:20px;margin:0 0 4px}
+.panel .sub{font-size:13px;color:var(--muted);margin:0 0 10px;max-width:95ch}
+.codebox{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.bigcode{font:600 clamp(40px,7vw,72px)/1 var(--mono);letter-spacing:.18em;color:var(--marquee);background:#0E0C14;border:2px solid var(--line);border-radius:14px;padding:12px 10px 12px 22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .k{font:600 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:var(--display);font-size:32px;line-height:1.1;color:var(--marquee)}
+.kpi .s{font-size:13px;color:var(--muted)}
+.kpi.warn .v{color:#FF8E84}
+.heat{overflow-x:auto;margin-top:6px}
+table.hm{border-collapse:separate;border-spacing:3px;min-width:100%}
+.hm th{font:600 11px var(--ui);color:var(--muted);text-align:center;vertical-align:bottom;padding:4px 2px;white-space:nowrap}
+.hm th.sk{height:150px}
+.hm th.sk span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);max-height:146px;overflow:hidden;text-overflow:ellipsis}
+.hm th.cg{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid var(--line);padding-bottom:3px}
+.hm th.sortable{cursor:pointer}
+.hm th.sortable:hover{color:var(--marquee)}
+.hm td{padding:0}
+.hm td.who{padding:4px 10px 4px 2px;white-space:nowrap;font-size:14px;font-weight:600}
+.hm td.who button{all:unset;cursor:pointer}
+.hm td.who button:hover,.hm td.who button:focus-visible{color:var(--marquee);text-decoration:underline}
+.hm td.who small{color:var(--muted);font-weight:400;margin-left:6px;font-size:11px}
+.hm td.c{width:32px;min-width:28px;height:30px;border-radius:7px;background:var(--lc);text-align:center;font:700 11px var(--mono);color:var(--lt)}
+.hm td.c.cr{width:40px;min-width:36px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.hm td.meta{padding:0 8px;font:500 12px var(--mono);color:var(--muted);white-space:nowrap;text-align:right}
+.hm td.sc{font:600 13px var(--mono);padding:0 8px;white-space:nowrap;text-align:right}
+.hm td.fl{padding:0 6px;font-size:12px;white-space:nowrap;text-align:left}
+.tag{display:inline-block;font:700 10px var(--ui);letter-spacing:.04em;text-transform:uppercase;background:#4A1D1A;color:#FF8E84;border-radius:999px;padding:2px 7px;margin:1px 3px 1px 0}
+.tag.soft{background:#3A3550;color:#D9D3EA}
+.badge{flex:none;display:inline-block;font:700 11px var(--ui);padding:3px 9px;border-radius:999px;background:var(--lc);color:var(--lt);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;background:var(--lc);display:inline-block}
+.rgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.rgrp{background:var(--panel2);border-radius:12px;padding:10px 12px;border-top:5px solid var(--lc,#3A3550)}
+.rgrp .gh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rgrp .names{font-size:14px;margin-top:4px;line-height:1.6}
+.rgrp small{color:var(--muted)}
+.pp{display:grid;gap:8px}
+.pp details{background:var(--panel2);border-radius:12px;padding:8px 12px}
+.pp summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pp summary b{min-width:11em}
+.pp .code{font:600 14px var(--mono);background:#0E0C14;border-radius:6px;padding:2px 8px}
+.ppq{background:var(--paper);color:var(--paperink);border-radius:12px;padding:12px 14px;margin-top:8px}
+.ppq .gr{max-width:260px}
+.ppq ol.steps{margin:8px 0 0;padding-left:20px}
+.ppq ol.steps li{margin:6px 0}
+.ppq .ans{margin-top:8px;font-weight:700;border-top:2px dashed #CFC7AC;padding-top:8px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100vw);background:var(--panel);border-left:2px solid var(--line);box-shadow:-20px 0 50px rgba(0,0,0,.5);z-index:60;overflow-y:auto;padding:18px;transform:translateX(105%);transition:transform .25s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer h2{font-family:var(--display);font-weight:400;color:var(--marquee);margin:0;font-size:24px}
+.drawer h3{margin:16px 0 4px;font-size:15px}
+.drawer .x{float:right}
+.dsk{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;margin-top:6px;font-size:14px}
+.dsk small{color:var(--muted);font:500 12px var(--mono)}
+table.log{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}
+.log th,.log td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.log td.ok{color:var(--green)}.log td.no{color:#FF8E84}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.how{margin-top:14px;color:var(--muted)}
+.how summary{cursor:pointer;color:var(--ink);font-weight:700}
+.how li{margin:5px 0;max-width:100ch}
+body.hide .nmv{filter:blur(6px)}
+@media print{body{background:#fff;color:#000}.bar,.kpis,.drawer,.how,.noprint,.sfanav,.topbar{display:none!important}.panel{border:1px solid #999;background:#fff;color:#000}.pp details{background:#fff;border:1px solid #bbb}.muted,.panel .sub{color:#333}}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+/* completed formative task sheets (printed from the dashboard): one page per student */
 #sheets{display:none}
 @media print{
-  .dash3 > *:not(#sheets){display:none!important}
-  #sheets{display:block!important}
-  .ts3sheet{page-break-after:always;break-after:page}
-  .ts3sheet:last-child{page-break-after:auto}
-  .ts3r{font-size:10.5px}
+  body.sheets .wrap,body.sheets .drawer{display:none!important}
+  body.sheets #sheets{display:block}
+  @page{size:letter portrait;margin:.4in}
+  .ts{page-break-after:always;font:9.5pt/1.25 Arial,Helvetica,sans-serif;color:#000;background:#fff}
+  .ts:last-child{page-break-after:auto}
+  .ts h1{font:700 16pt Arial,sans-serif;margin:0}
+  .ts .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px}
+  .ts .meta{font-size:9.5pt;color:#333}
+  .ts .who{text-align:right;font-size:11pt}
+  .ts .who b{font-size:13pt}
+  .ts table{width:100%;border-collapse:collapse;margin-top:6px}
+  .ts th,.ts td{border:1px solid #777;padding:2px 4px;vertical-align:top;font-size:7.6pt;line-height:1.2}
+  .ts th{background:#eee;font-size:7.8pt}
+  .ts col.c1{width:28%}.ts col.c2{width:9%}
+  .ts td.cn{font-weight:700;background:#f6f6f6}
+  .ts td.sk{padding-left:12px}
+  .ts td.hit{background:#d9d9d9;outline:2.5px solid #000;outline-offset:-3px;font-weight:700}
+  .ts td.hit:before{content:'✔ '}
+  .ts td.lv{text-align:center;white-space:nowrap;font-weight:700}
+  .ts td.ne{color:#555;font-style:italic;text-align:center}
+  .ts .tsov{display:flex;gap:16px;align-items:baseline;margin-top:8px;font-size:11pt}
+  .ts .box{border:1px solid #777;padding:3px 7px;margin-top:5px}
+  .ts .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ts .box h3{margin:0 0 2px;font:700 10pt Arial,sans-serif}
+  .ts .box ul,.ts .box ol{margin:1px 0 0;padding-left:1.4em;font-size:8.6pt}
+  .ts .box li{margin:1px 0}
+  .ts .how2{font-size:8pt;color:#333;margin-top:2px}
+  .ts .lines{border-bottom:1px solid #999;height:.22in}
+  .ts .fine{font-size:8pt;color:#444;margin-top:5px}
+  .ts.tsa .hd h1{font-size:13pt}
+  .ts table.qa col.q1{width:4%}.ts table.qa col.q2{width:48%}.ts table.qa col.q3{width:22%}.ts table.qa col.q4{width:22%}.ts table.qa col.q5{width:4%}
+  .ts table.qa td{font-size:8pt;line-height:1.25}
+  .ts table.qa tr{page-break-inside:avoid}
+  .ts table.qa td.n,.ts table.qa td.mk{text-align:center;font-weight:700}
+  .ts table.qa td.mk{font-size:11pt}
+  .ts table.qa tr.no td.yr{background:#eee}
+  .ts .qsk{font-size:7pt;color:#444;text-transform:uppercase;letter-spacing:.03em}
+  .ts .qp{margin-top:2px}
+  .ts .qp b{font-weight:700}
+  .ts .mg{float:right;margin:0 0 2px 6px}
+  .ts table.ftab{width:auto;margin:2px 0;border-collapse:collapse}
+  .ts table.ftab td,.ts table.ftab th{border:1px solid #999;padding:0 5px;font-size:7.5pt}
+  .ts ol.fw{margin:2px 0;padding-left:1.6em}
+  .ts .ph svg{max-width:1.5in;height:auto}
+  .ts .ph table{width:auto}
+  .ts .ph table td,.ts .ph table th{padding:0 4px}
+  /* summative: the three MYP criterion levels lead the sheet */
+  html.sumprint{color-scheme:light}
+  html.sumprint,html.sumprint body{background:#fff!important}
+  .ts table.sum{margin:2px 0 5px}
+  .ts table.sum col.s1{width:22%}.ts table.sum col.s2{width:16%}
+  .ts table.sum td,.ts table.sum th{font-size:9pt;line-height:1.25;padding:2px 5px}
+  .ts table.sum td.cn{font-size:10pt}
+  .ts table.sum td.big{font:700 12pt Arial,sans-serif;text-align:center;vertical-align:middle}
+  .ts table.sum .evd{font-size:8pt;color:#333;margin-top:1px}
+  .ts.sm th,.ts.sm td{font-size:7.3pt;line-height:1.13;padding:1px 4px}
+  .ts.sm .box ul,.ts.sm .box ol{font-size:8pt}
+  .ts.sm .box{padding:2px 6px;margin-top:4px}
+  .ts.sm .tsov{margin-top:5px}
+  .ts.sm .how2{font-size:7.6pt}
+  .ts.sm .hd{padding-bottom:4px;margin-bottom:4px}
+  .ts.sm .lines{height:.19in}
+  .ts.sm .box h3{font-size:9.5pt}
 }
 </style>
 </head><body>
-<div class="wrap dash3">
-  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Unit 3 Check · Results</h1></header>
+<div class="wrap dash">
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Unit 3 Check · Dashboard</h1><div class="chips" id="chips"></div></header>
   <main id="body"><p class="muted">Loading…</p></main>
-  <div id="sheets"></div>
+  <div id="app" hidden aria-hidden="true"></div>
 </div>
-<div id="app" hidden aria-hidden="true"></div>
-<script>window.SFA_R3_LIB = 1;</script>
+<div id="sheets" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Student detail"></aside>
 <script src="config.js"></script>
+<script>if (/[?&]try\b/.test(location.search)) { window.CU3_TRY = 1; document.write('<script src="climb/dev/mock.js"><\/script><script src="check-u2-mock.js?v=20261206a"><\/script>'); }</script>
 <script src="sfa-kit.js"></script>
-<script src="review-u3.js?v=20261202a"></script>
-<script src="check-u3.js?v=20261202a"></script>
+<script>window.SFA_R3_LIB = 1;</script>
+<script src="review-u3.js?v=20261206a"></script>
+<script src="check-u3.js?v=20261206a"></script>
 <script>
-/* Unit 3 Check results: one row per student from the class Sheet (game g83). Levels use the leveling guide's formative
-   rule (check-u3.js). The CSV has one level column per success criterion and the overall C1 code, for PowerTeacher. */
 (function () {
   'use strict';
-  var SFA = window.SFA, el = SFA.el, CU3 = window.CU3, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body');
-  var KEY = 'sfa.classkey', LV = CU3.LV, CODE = CU3.CODE, SECS = CU3.SECS;
+  var SFA = window.SFA, el = SFA.el, CU = window.CU3, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body'), drawer = document.getElementById('drawer');
+  var DEMO = /[?&]demo/.test(location.search), TRY = !!window.CU3_TRY, CO = /[?&]co\b/.test(location.search);   // ?co: the co-teacher's view (her key, her classes)
+  var CRIT = CU.CRIT, SK = CU.SK, LV = CU.LV, ABBR = ['?', 'L', 'E', 'D', 'D+'], FL = CU.FLAG;
+  var SKN = {}; SK.forEach(function (k) { SKN[k.id] = k; });
+
+  /* ---------- teacher key (shared with Class Results) ---------- */
+  var KEY = CO ? 'sfa.cokey' : 'sfa.classkey';
   var Key = {
-    get: function () { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
+    get: function () { if (TRY) return CO ? 'co' : 'test'; try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; },
     set: function (k, remember) { try { sessionStorage.setItem(KEY, k); if (remember) { var d = new Date(); d.setHours(23, 59, 59, 0); localStorage.setItem(KEY, JSON.stringify({ k: k, until: d.getTime() })); } } catch (e) { } },
     del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } }
   };
-  function api(op) {
-    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ op: op, teacherKey: Key.get() }) })
-      .then(function (r) { return r.text(); }).then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
+  function api(op, extra) {
+    if (CO && op === 'class') op = 'coClass';
+    var b = { op: op, teacherKey: Key.get() }; Object.keys(extra || {}).forEach(function (k) { b[k] = extra[k]; });
+    return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('The results script didn\'t answer properly.'); } })
       .then(function (j) { if (!j.ok) throw new Error(j.error); return j; });
   }
-  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
-  var S = { rows: [], cls: '', sort: 'name' };
+  function pref(k, d) { try { var v = localStorage.getItem('sfa.ck3dash.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function setPref(k, v) { try { localStorage.setItem('sfa.ck3dash.' + k, JSON.stringify(v)); } catch (e) { } }
 
-  function login(msg) {
-    body.innerHTML = '';
-    var inp = el('input', { type: 'password', placeholder: 'Teacher key', autocomplete: 'off' }), rem = el('input', { type: 'checkbox' });
-    var go = function () { Key.set(inp.value.trim(), rem.checked); load(); };
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    body.appendChild(el('section', { 'class': 'card' }, [el('h2', { text: 'Teacher key' }), el('p', { 'class': 'muted', text: msg || 'The same key as Class Results.' }), el('div', { 'class': 'bar' }, [inp, el('label', {}, [rem, ' Remember until tonight']), el('button', { 'class': 'btn primary', type: 'button', text: 'Open', onclick: go })])]));
+  var S = { rows: [], cls: pref('cls', ''), q: '', sort: pref('sort', 'name'), auto: pref('auto', true), at: null, code: null, len: [4, 0, 1].indexOf(pref('len', 0)) >= 0 ? pref('len', 0) : 0, top: pref('top', 0), chk: pref('chk', 0), names: pref('names', {}), summ: pref('summ', {}), merge: pref('merge', {}), raw: null, day: pref('day', 'all') };
+  var timer = null;
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  function hhmm(t) { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  // when a student started (and finished) their attempt: the time today, or the day and time for an earlier day
+  function startTxt(a) { if (!a || !a.t0) return ''; var d = new Date(a.t0); return d.toDateString() === new Date().toDateString() ? hhmm(a.t0) : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + hhmm(a.t0); }
+  function endAt(a) { return a && a.end ? a.end.at || 0 : a && a.elapsed != null && a.state !== 'r' ? a.t0 + a.elapsed * 1000 : 0; }
+  function whenTxt(a) { if (!a || !a.t0) return ''; var e = endAt(a); return 'Started ' + new Date(a.t0).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + (e ? ' · finished ' + hhmm(e) : ' · still working'); }
+  function nm(r) { return el('span', { 'class': 'nmv', text: nice(r.name) }); }
+  // Check 1 to 4: each keeps its own results; the teacher can name them (kept in this browser)
+  var STU = location.href.replace(/[^/]*$/, '') + 'check-u3.html' + (TRY ? '?try' : '');   // the link students open
+  var PRAC = STU + (TRY ? '&' : '?') + 'practice';   // straight to a practice check (10, 20 or 30 minutes)
+  function copyTxt(t, what) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast(what + ' copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
+  // L, E, D, D+, or a range like L–E when the ± crosses a cut score
+  function spanAbbr(o) { var s = CU.span(o); return !s ? ABBR[0] : summ() ? ABBR[o.level] : s.lo === s.hi ? ABBR[s.lo] : ABBR[s.lo] + '–' + ABBR[s.hi]; }
+  // the Formative / Summative toggle (per Check): a summative is graded, one level per criterion (the best estimate), not a range
+  function summ() { return S.chk !== CU.PRACTICE && !!(S.summ && S.summ[S.chk]); }
+  function lvText(o) { return o && o.level && summ() ? CU.LV[o.level] : CU.spanText(o); }
+  function label(n) { return n === CU.PRACTICE ? 'Practice' : (S.names && S.names[n]) || 'Check ' + (n + 1); }
+
+  /* ---------- summative best fit (reporting only: nothing the student page scores or the results sheet stores changes) ----------
+     The engine's criterion level rests on the steps a student gets right reliably, so missing easy steps pulls it down even
+     after harder questions were right. A Summative Check reports a best fit of everything shown, strand by strand:
+       1. start from the engine's level for the strand;
+       2. at least 1/3 of the strand right: raise to the hardest question right in the strand ("top L"), at most one level up,
+          and only with 2 or more right answers at the new level or harder (one lucky answer never moves a grade);
+       3. 0 right in the strand (3+ questions): Limited;
+       4. fewer than 3 questions in the strand: the overall level, down one if none were right, up one if 2 or more were all
+          right ("estimated");
+       5. fewer than 3 questions in the whole Check, or not started: Incomplete.
+     Then the MYP criterion: Unit 3 Part 1 is all C1 Concepts. C1 = the level that appears most often across the three
+     strands; if all three differ, the middle one (the leveling guide's rule, as on the quick check). */
+  var CODE = ['INC', 'LM', 'EMG', 'DEV', 'DEP'];
+  var MYP = [{ id: 'C1', name: 'C1 Concepts', of: ['func', 'eval', 'dr'] }];
+  // most often across the strands; if all differ, the middle one (with two, the higher)
+  function bestOf(a) { if (!a.length) return 0; for (var L = 4; L >= 1; L--) if (a.filter(function (x) { return x === L; }).length >= 2) return L; var s = a.slice().sort(); return s[Math.floor(s.length / 2)]; }
+  function pct(r, n) { return n ? Math.round(100 * r / n) + '%' : '–'; }
+  function bestFit(r) {
+    var out = { inc: true, strand: {}, crit: {} };
+    var log = r.att ? r.att.log || [] : [], sc = r.sc;
+    if (!r.att || log.length < 3) {
+      CRIT.forEach(function (c) { out.strand[c.id] = { level: 0, engine: 0, est: false, rule: r.att ? 'Incomplete: fewer than 3 questions answered in the Check' : 'Incomplete: not started', n: 0, right: 0, top: 0 }; });
+      MYP.forEach(function (m) { out.crit[m.id] = { level: 0, engine: 0, est: false, rule: out.strand[m.of[0]].rule, ev: '' }; });
+      return out;
+    }
+    out.inc = false;
+    var overall = sc.level || CU.levelOf(sc.th);   // 3 to 7 answers: no official overall level yet, so its estimate
+    CRIT.forEach(function (c) {
+      var e = sc.crit[c.id], its = log.filter(function (x) { return SKN[x.s] && SKN[x.s].crit === c.id; });
+      var top = 0, topS = ''; its.forEach(function (x) { if (x.ok && x.d > top) { top = x.d; topS = x.s; } });
+      var o = { n: e.n, right: e.right, engine: e.level, top: top, topS: topS, est: false }, lv, rule;
+      if (e.n < CU.NEED.crit) {
+        lv = overall; o.est = true; rule = 'Estimated (only ' + e.n + ' question' + (e.n === 1 ? '' : 's') + ' in ' + c.short + '): overall level ' + LV[overall];
+        if (e.n && !e.right) { lv = Math.max(1, lv - 1); rule += ', down one (none right)'; }
+        else if (e.n >= 2 && e.right === e.n) { lv = Math.min(4, lv + 1); rule += ', up one (all ' + e.n + ' right)'; }
+      } else if (!e.right) { lv = 1; rule = '0 of ' + e.n + ' right: Limited'; }
+      else if (e.right * 3 >= e.n && top > e.level) {
+        // a raise needs 2 right answers at the new level or harder, so one lucky answer never moves a grade
+        var to = Math.min(top, e.level + 1), hi = its.filter(function (x) { return x.ok && x.d >= to; }).length;
+        if (hi >= 2) { lv = to; rule = 'Best fit: ' + e.right + ' of ' + e.n + ' right (1/3 or more), ' + hi + ' of them at L' + to + ' or harder (hardest L' + top + ')' + (top > to ? ', raised one level, the most allowed' : '') + ': engine ' + LV[e.level] + ' → ' + LV[lv]; }
+        else { lv = e.level; rule = 'Engine level kept: only 1 right answer at L' + to + ' or harder (a raise to ' + LV[to] + ' needs 2)'; }
+      }
+      else { lv = e.level; rule = 'Engine level kept' + (e.right * 3 < e.n ? ' (' + e.right + ' of ' + e.n + ' right, under 1/3)' : ' (hardest right L' + top + ', no higher than the engine level)'); }
+      o.level = lv; o.rule = rule; out.strand[c.id] = o;
+    });
+    MYP.forEach(function (m) {
+      var ss = m.of.map(function (id) { return out.strand[id]; }).filter(function (s) { return s.level; });
+      var ee = m.of.map(function (id) { return out.strand[id].engine; }).filter(function (x) { return x; });
+      var avg = bestOf;
+      var parts = m.of.map(function (id) { var s = out.strand[id], c = CRIT.filter(function (k) { return k.id === id; })[0]; return { c: c, s: s }; });
+      out.crit[m.id] = {
+        level: avg(ss.map(function (s) { return s.level; })), engine: avg(ee), est: ss.some(function (s) { return s.est; }),
+        rule: parts.map(function (p) { return (m.of.length > 1 ? p.c.short + ' ' + LV[p.s.level] + ': ' : '') + p.s.rule; }).join(' · ') + (m.of.length > 1 ? ' · C1 = the level that appears most often (the middle one if all differ)' : ''),
+        ev: parts.map(function (p) { return (m.of.length > 1 ? p.c.short + ' ' : '') + p.s.right + ' of ' + p.s.n + ' right (' + pct(p.s.right, p.s.n) + ')' + (p.s.top ? ', hardest right: L' + p.s.top + ' ' + SKN[p.s.topS].name : ', none right'); }).join('; ')
+      };
+    });
+    return out;
   }
-  function load() {
-    if (!Key.get()) return login();
-    body.innerHTML = '<p class="muted">Loading the class…</p>';
-    api('class').then(build, function (e) { if (/key/i.test(e.message)) { Key.del(); login('That key did not work.'); } else body.innerHTML = '<p class="say bad">Couldn\'t load: ' + e.message + '</p>'; });
-  }
+  function bfAbbr(o) { return o.level ? ABBR[o.level] + (o.est ? '*' : '') : 'INC'; }
+  function bfText(o) { return o.level ? LV[o.level] + (o.est ? ' (estimated)' : '') : 'Incomplete'; }
+
+  /* ---------- one row per student, rebuilt from the saved summary by the same engine the student page used ---------- */
   function build(j) {
-    var by = {}; (j.progress || []).forEach(function (p) { if (p.game === CU3.KEY) by[p.sid] = p; });
-    S.rows = (j.roster || []).map(function (s) {
-      var p = by[s.sid], a = p ? CU3.decode(p.levels) : null;
-      return { sid: s.sid, name: nice(s.name), raw: s.name, cls: s.cls || '', a: a && a.ok ? a : null, updated: p ? p.updated : '' };
+    S.raw = j; S.count = CU.KEYS.map(function () { return 0; }); S.countP = 0;
+    S.sessCount = {};
+    (j.progress || []).forEach(function (p) { var mc = String(p.levels || '').match(/(?:^| )A[0-9a-z]{7}\.([a-z]{5})/); if (mc) S.sessCount[mc[1].toUpperCase()] = (S.sessCount[mc[1].toUpperCase()] || 0) + 1; });
+    // the Checks shown here: the chosen one, plus any combined into it (S.merge: {from: into}, kept in this browser).
+    // A student with an attempt in more than one: the attempt with the most answers (then the latest) counts.
+    var keys = {}; keys[CU.keyFor(S.chk)] = 1;
+    if (S.chk !== CU.PRACTICE) Object.keys(S.merge || {}).forEach(function (f) { if (S.merge[f] === S.chk) keys[CU.keyFor(+f)] = 1; });
+    var by = {}, on = {}; (j.roster || []).forEach(function (s) { on[s.sid] = 1; });
+    var weight = function (p) { var a = CU.decode(p.levels); return a.ok ? a.log.length * 1e13 + (a.t0 || 0) : -1; };
+    (j.progress || []).forEach(function (p) {
+      if (!on[p.sid]) return; var n = CU.KEYS.indexOf(p.game); if (n >= 0) S.count[n]++; if (p.game === CU.PRACTICE_KEY) S.countP++;
+      if (keys[p.game] && (!by[p.sid] || weight(p) > weight(by[p.sid]))) by[p.sid] = p;
     });
-    render();
+    S.shownN = Object.keys(by).length;
+    return (j.roster || []).map(function (s) {
+      var p = by[s.sid], att = p ? CU.decode(p.levels) : null, r = { sid: s.sid, name: s.name, cls: s.cls || '', extra: s.extra || 0, p: p, att: att && att.ok ? att : null, updated: p ? p.updated : '' };
+      if (!r.att) { r.bf = bestFit(r); return r; }
+      var log = r.att.log, sc = r.sc = CU.score(log);
+      var f = r.flags = { away: 0, awaySecs: 0, paste: 0, copy: 0, quick: 0, guess: 0, slow: 0, idk: 0, reloads: r.att.reloads || 0, ext: r.att.ext || 0 };
+      log.forEach(function (e) {
+        if (e.f & FL.away) { f.away++; f.awaySecs += e.a || 0; } if (e.f & FL.paste) f.paste++; if (e.f & FL.copy) f.copy++; if (e.f & FL.slow) f.slow++; if (e.idk) f.idk++;
+        if (e.f & FL.fast) { if (e.ok && e.d >= 3) f.quick++; else if (!e.ok && !e.idk) f.guess++; }
+      });
+      var tags = [];
+      if (f.away) tags.push(['Left tab ×' + f.away + (f.awaySecs ? ' (' + f.awaySecs + ' s)' : ''), f.away >= 2 || f.awaySecs >= 30]);
+      if (f.paste) tags.push(['Paste ×' + f.paste, true]); if (f.copy) tags.push(['Copied question ×' + f.copy, true]);
+      if (f.quick) tags.push(['Very fast and right ×' + f.quick, f.quick >= 2]); if (f.guess >= 3) tags.push(['Rapid guesses ×' + f.guess, false]);
+      if (f.slow) tags.push(['Very slow ×' + f.slow, false]); if (f.reloads > 1) tags.push(['Reloads ×' + f.reloads, false]); if (f.ext) tags.push(['Extra time ×' + f.ext, false]);
+      // right answers while away from the tab, on Developed-level or harder questions: the pattern most worth a conversation
+      var awayRight = log.filter(function (e) { return (e.f & FL.away) && e.ok && e.d >= 3; }).length; if (awayRight) tags.push(['Right after leaving ×' + awayRight, true]);
+      r.tags = tags; r.hot = tags.some(function (t) { return t[1]; });
+      r.state = r.att.state === 'r' ? (Date.now() - Date.parse(r.updated) < 4 * 60000 ? 'Working' : 'Stopped mid-test') : ({ t: 'Finished (time)', s: 'Finished (steady)', m: 'Finished (all questions)', x: 'Ended' })[r.att.state] || 'Finished';
+      r.mins = Math.round((r.att.elapsed || 0) / 60);
+      var cs = CRIT.filter(function (c) { return sc.crit[c.id].level; }).sort(function (a, b) { return sc.crit[a.id].th - sc.crit[b.id].th; });
+      r.weak = cs.length ? cs[0] : null;
+      r.bf = bestFit(r);
+      return r;
+    });
   }
-  function status(r) { return !r.a ? 'Not started' : r.a.done ? 'Finished' : 'In progress'; }
+  function dayOf(r) { return r.att ? new Date(r.att.t0).toDateString() : ''; }
+  function inScope(r) { return (!S.cls || r.cls === S.cls); }
   function shown() {
-    var rows = S.rows.filter(function (r) { return !S.cls || r.cls === S.cls; });
-    var k = S.sort;
-    return rows.sort(function (a, b) {
-      if (k === 'name') return a.name.localeCompare(b.name);
-      if (k === 'c1') return ((b.a && b.a.c1) || 0) - ((a.a && a.a.c1) || 0) || a.name.localeCompare(b.name);
-      var i = +k; return ((b.a && b.a.lv[i]) || 0) - ((a.a && a.a.lv[i]) || 0) || a.name.localeCompare(b.name);
-    });
+    var q = S.q.toLowerCase(), r = S.rows.filter(function (x) { return inScope(x) && (!q || nice(x.name).toLowerCase().indexOf(q) >= 0); });
+    var th = function (x) { return x.att ? x.sc.th : -99; };
+    var cmp = { name: function (a, b) { return a.name.localeCompare(b.name); }, low: function (a, b) { return th(a) - th(b) || a.name.localeCompare(b.name); }, high: function (a, b) { return th(b) - th(a) || a.name.localeCompare(b.name); }, start: function (a, b) { return ((a.att && a.att.t0) || 9e15) - ((b.att && b.att.t0) || 9e15) || a.name.localeCompare(b.name); }, flags: function (a, b) { return ((b.tags || []).length + (b.hot ? 10 : 0)) - ((a.tags || []).length + (a.hot ? 10 : 0)) || a.name.localeCompare(b.name); } }[S.sort];
+    return r.sort(cmp);
   }
-  function pill(L) { return el('span', { 'class': 'lvp l' + L, text: L ? CODE[L] : '–' }); }
+
+  /* ---------- render ---------- */
   function render() {
+    var all = S.rows.filter(inScope), rows = shown(), done = all.filter(function (r) { return r.att; });
     body.innerHTML = '';
-    var classes = []; S.rows.forEach(function (r) { if (r.cls && classes.indexOf(r.cls) < 0) classes.push(r.cls); }); classes.sort();
-    var sel = el('select', { 'aria-label': 'Class', onchange: function () { S.cls = sel.value; render(); } }, [el('option', { value: '', text: 'All classes' })].concat(classes.map(function (c) { return el('option', { value: c, text: 'Class ' + c }); })));
-    sel.value = S.cls;
-    var rows = shown(), fin = rows.filter(function (r) { return r.a && r.a.done; });
-    var top = el('section', { 'class': 'card' }, [
-      el('h2', { text: 'Unit 3 Check: C1 levels' }),
-      el('p', { 'class': 'muted', text: 'Students open check-u3.html (or the big Unit 3 button on the arcade home page), sign in and take it: 18 questions, about 15 minutes. Levels use the leveling guide\'s formative rule for each success criterion (A /3, B /2, C /1), and the overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
-      el('div', { 'class': 'bar' }, [sel, el('button', { 'class': 'btn small', type: 'button', text: '↻ Refresh', onclick: load }), el('button', { 'class': 'btn small', type: 'button', text: '⬇ CSV', onclick: csv }), el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print task sheets (finished)', onclick: printSheets }), el('a', { 'class': 'btn small', href: 'check-u3.html?demo', target: '_blank', rel: 'noopener', text: '✏️ Try it as a student' })])
-    ]);
-    var dist = el('div', { 'class': 'dist' });
-    [0, 1, 2, 'c1'].forEach(function (k) {
-      var name = k === 'c1' ? 'Overall C1' : SECS[k].short, cnt = [0, 0, 0, 0, 0];
-      fin.forEach(function (r) { cnt[k === 'c1' ? r.a.c1 : r.a.lv[k]]++; });
-      dist.appendChild(el('div', {}, [el('b', { text: name + ': ' }), [1, 2, 3, 4].map(function (L) { return CODE[L] + ' ' + cnt[L]; }).join(' · ')]));
-    });
-    top.appendChild(el('p', { 'class': 'muted', style: 'margin:10px 0 0', text: fin.length + ' finished · ' + rows.filter(function (r) { return r.a && !r.a.done; }).length + ' in progress · ' + rows.filter(function (r) { return !r.a; }).length + ' not started' }));
-    top.appendChild(dist);
-    body.appendChild(top);
-    var t = el('table', { 'class': 'rt' }), head = [['name', 'Student'], [null, 'Class'], [null, 'Status'], [null, 'Min'], [null, 'Right']].concat(SECS.map(function (s, i) { return [String(i), s.short]; })).concat([['c1', 'C1']]);
-    t.appendChild(el('tr', {}, head.map(function (h) { return el('th', { text: h[1] + (h[0] && S.sort === h[0] ? ' ▾' : ''), onclick: h[0] ? function () { S.sort = h[0]; render(); } : null }); })));
+    body.appendChild(toolbar());
+    body.appendChild(checkPicker());
+    body.appendChild(codePanel());
+    if (!all.length) { body.appendChild(el('p', { 'class': 'muted', text: 'No students on the roster for this class.' })); return; }
+
+    var fin = done.filter(function (r) { return r.att.state !== 'r'; }), lev = done.filter(function (r) { return r.sc.level; });
+    var med = lev.map(function (r) { return r.sc.scale; }).sort(function (a, b) { return a - b; }), mid = med.length ? med[Math.floor((med.length - 1) / 2)] : 0;
+    var devp = lev.filter(function (r) { return r.sc.level >= 3; }).length, hot = done.filter(function (r) { return r.hot; }).length;
+    var cw = CRIT.map(function (c) { var l = done.filter(function (r) { return r.sc.crit[c.id].level; }); return { c: c, n: l.filter(function (r) { return r.sc.crit[c.id].level >= 3; }).length, of: l.length }; }).filter(function (x) { return x.of; }).sort(function (a, b) { return a.n / a.of - b.n / b.of; })[0];
+    body.appendChild(el('div', { 'class': 'kpis' }, [
+      kpi('Started', done.length + '/' + all.length, fin.length + ' finished', false),
+      kpi('Median scale score', mid ? String(mid) : '·', 'cut scores 450 · 550 · 650', false),
+      kpi('At Developed or Deep', lev.length ? devp + '/' + lev.length : '·', 'overall, of those with enough answers', false),
+      kpi('Reteach first', cw ? cw.c.short : '·', cw ? cw.n + ' of ' + cw.of + ' at Developed+' : 'no results yet', !!cw && cw.n < cw.of / 2),
+      kpi('Worth a conversation', String(hot), 'students with strong flags', hot > 0)
+    ]));
+
+    // class table
+    var heat = el('section', { 'class': 'panel' }, [el('h2', { text: 'Class table' }), el('p', { 'class': 'sub', text: 'Wide squares are the three success criteria (estimated from every question in that criterion); small squares are the ten skills. L Limited · E Emerging · D Developed · D+ Deep · ? not enough evidence (fewer than 3 questions in a criterion or 2 on a skill); a grey ✓ or ✗ is a skill with one question only, right or not right. In 35 to 45 minutes most students answer 15 to 30 questions, so many skills get one or two. A skill square rests on only 2 or 3 questions: trust the criteria and the scale score more. Click a name for the full record.' })]);
+    var SMT = summ(), t = el('table', { 'class': 'hm' }), g = el('tr', {}, [el('th'), el('th'), el('th')]);
+    if (SMT) g.appendChild(el('th', { 'class': 'cg', colspan: String(MYP.length * 2), text: 'MYP summative (best fit)' }));
+    CRIT.forEach(function (c) { g.appendChild(el('th', { 'class': 'cg', colspan: String(c.skills.length + 1), text: c.short })); });
+    g.appendChild(el('th', { colspan: '4' }));
+    var h = el('tr', {}, [sortTh('Student', 'name'), sortTh('Scale ±', S.sort === 'low' ? 'high' : 'low'), el('th', { text: 'Overall' })]);
+    if (SMT) MYP.forEach(function (m) { h.appendChild(el('th', { title: m.name + ': best-fit summative level', text: m.id })); h.appendChild(el('th', { title: 'The engine\'s level for ' + m.id + ' (before best fit)', text: 'engine' })); });
+    CRIT.forEach(function (c) { h.appendChild(el('th', { 'class': 'sk', title: c.name }, [el('span', { text: 'CRITERION', style: 'color:var(--ink)' })])); c.skills.forEach(function (id) { h.appendChild(el('th', { 'class': 'sk', title: SKN[id].name }, [el('span', { text: SKN[id].name })])); }); });
+    h.appendChild(el('th', { text: 'Qs' })); h.appendChild(el('th', { text: 'Min' })); h.appendChild(sortTh('Started', 'start')); h.appendChild(sortTh('Flags', 'flags'));
+    t.appendChild(g); t.appendChild(h);
     rows.forEach(function (r) {
-      var a = r.a, tr = el('tr', {});
-      tr.appendChild(el('td', { text: r.name })); tr.appendChild(el('td', { text: r.cls })); tr.appendChild(el('td', { text: status(r) }));
-      tr.appendChild(el('td', { text: a ? String(Math.round(a.secs / 60)) : '' }));
-      tr.appendChild(el('td', { text: a ? a.counts.reduce(function (s, c) { return s + c.A + c.B + c.C; }, 0) + '/' + a.counts.reduce(function (s, c) { return s + c.n; }, 0) : '' }));
-      SECS.forEach(function (s, i) { var c = a && a.counts[i]; tr.appendChild(el('td', {}, a ? [pill(a.done ? a.lv[i] : 0), el('span', { 'class': 'abc', text: 'A' + c.A + ' B' + c.B + ' C' + c.C })] : [])); });
-      tr.appendChild(el('td', {}, a ? [pill(a.done ? a.c1 : 0)] : []));
+      var tr = el('tr', {}, [el('td', { 'class': 'who' }, [el('button', { type: 'button', onclick: function () { openStudent(r); } }, [nm(r)]), r.extra ? el('small', { text: '⏱+' + r.extra + '%', title: 'Extra time: ' + r.extra + '%' }) : null, S.cls ? null : el('small', { text: r.cls })])]);
+      var bfCells = function (pre) { if (pre) pre.forEach(function (x) { tr.appendChild(x); }); MYP.forEach(function (m) {
+        var o = r.bf.crit[m.id], up = o.level && o.engine && o.level !== o.engine;
+        tr.appendChild(el('td', { 'class': 'c cr l' + o.level, text: bfAbbr(o), title: nice(r.name) + ' · ' + m.name + ': ' + bfText(o) + (o.ev ? '\n' + o.ev : '') + '\nRule: ' + o.rule }));
+        tr.appendChild(el('td', { 'class': 'meta', style: 'text-align:left;padding:0 6px 0 2px' + (up ? ';color:var(--marquee);font-weight:700' : ''), text: o.level ? (o.engine ? ABBR[o.engine] : '?') + (up ? (o.level > o.engine ? ' ↑' : ' ↓') : '') : '', title: o.level ? 'Engine level: ' + LV[o.engine] + (up ? ' · best fit changed it to ' + bfText(o) : ' · best fit agrees') + '\nRule: ' + o.rule : '' }));
+      }); };
+      if (!r.att) { if (SMT) bfCells([el('td', { 'class': 'meta', text: '' }), el('td', { 'class': 'meta', text: '' })]); tr.appendChild(el('td', { 'class': 'meta', colspan: String(SMT ? 4 + SK.length + CRIT.length : 6 + SK.length + CRIT.length), style: 'text-align:left', text: 'not started' })); t.appendChild(tr); return; }
+      var sc = r.sc;
+      tr.appendChild(el('td', { 'class': 'sc', text: sc.level ? sc.scale + ' ±' + sc.pm : '·', title: 'Scale score, give or take' }));
+      tr.appendChild(el('td', { 'class': 'c cr l' + sc.level, text: spanAbbr(sc), title: nice(r.name) + ' overall: ' + lvText(sc) + (CU.isShort(r.att) ? ' (short check: a starting point)' : '') }));
+      if (SMT) bfCells();
+      CRIT.forEach(function (c) {
+        var e = sc.crit[c.id]; tr.appendChild(el('td', { 'class': 'c cr l' + e.level, text: spanAbbr(e), title: c.short + ': ' + lvText(e) + ' · ' + e.right + ' of ' + e.n + ' right' + (e.level ? ' · ' + e.scale + ' ±' + e.pm : '') }));
+        c.skills.forEach(function (id) { var k = sc.skill[id]; tr.appendChild(el('td', { 'class': 'c l' + k.level, text: k.n === 1 ? (k.right ? '✓' : '✗') : k.n ? ABBR[k.level] : '', title: SKN[id].name + ': ' + (k.n === 1 ? 'one question only (level ' + (k.top || r.att.log.filter(function (e) { return e.s === id; })[0].d) + '), ' + (k.right ? 'right' : 'not right') + ': not enough for a level' : k.n ? LV[k.level] + ' · ' + k.right + ' of ' + k.n + ' right' : 'not reached') })); });
+      });
+      tr.appendChild(el('td', { 'class': 'meta', text: String(sc.n) })); tr.appendChild(el('td', { 'class': 'meta', text: String(r.mins), title: r.state }));
+      tr.appendChild(el('td', { 'class': 'meta', style: 'white-space:nowrap', text: startTxt(r.att), title: whenTxt(r.att) }));
+      tr.appendChild(el('td', { 'class': 'fl' }, r.tags.length ? r.tags.map(function (x) { return el('span', { 'class': 'tag' + (x[1] ? '' : ' soft'), text: x[0] }); }) : [el('span', { 'class': 'muted', text: r.att.state === 'r' ? r.state : '' })]));
       t.appendChild(tr);
     });
-    body.appendChild(el('section', { 'class': 'card' }, [el('div', { 'class': 'scroll' }, [t])]));
+    heat.appendChild(el('div', { 'class': 'heat' }, [t]));
+    heat.appendChild(el('div', { 'class': 'legend' }, LV.map(function (l, i) { return el('span', { 'class': 'l' + i }, [el('i'), l]); })));
+    if (SMT) heat.appendChild(el('p', { 'class': 'sub', style: 'margin-top:8px', text: 'MYP summative (best fit): C1 Concepts = the level that appears most often across Identify functions, Evaluate f(x) and Domain and range (the middle one if all three differ). Each strand starts from the engine level; with at least 1/3 of its questions right it rises to the hardest question right, at most one level, if 2 or more right answers are at that level or harder. 0 right: Limited. * estimated: fewer than 3 questions in a strand, so it comes from the overall level. INC: fewer than 3 questions in the whole Check. "engine" is the level before best fit, with ↑ where best fit raised it. Hover a level for the evidence and the rule. The criterion squares further right are still the engine\'s levels.' }));
+    body.appendChild(heat);
+
+    body.appendChild(groupsPanel(done));
+    body.appendChild(how());
   }
-  function csv() {
-    var head = ['Student', 'Class', 'Status', 'Started', 'Minutes', 'Right', 'Answered'].concat(SECS.map(function (s) { return s.short + ' (criterion)'; })).concat(['C1 overall', 'C1 code']).concat([].concat.apply([], SECS.map(function (s) { return [s.short + ' A/3', s.short + ' B/2', s.short + ' C/1']; })));
-    var lines = [head].concat(shown().map(function (r) {
-      var a = r.a; if (!a) return [r.name, r.cls, 'Not started'];
-      var done = a.done;
-      return [r.name, r.cls, status(r), new Date(a.t0).toLocaleString(), Math.round(a.secs / 60), a.counts.reduce(function (s, c) { return s + c.A + c.B + c.C; }, 0), a.counts.reduce(function (s, c) { return s + c.n; }, 0)]
-        .concat(SECS.map(function (s, i) { return done ? LV[a.lv[i]] : 'Incomplete'; })).concat([done ? LV[a.c1] : 'Incomplete', done ? CODE[a.c1] : 'INC'])
-        .concat([].concat.apply([], a.counts.map(function (c) { return [c.A, c.B, c.C]; })));
+  function kpi(k, v, s, warn) { return el('div', { 'class': 'kpi' + (warn ? ' warn' : '') }, [el('div', { 'class': 'k', text: k }), el('div', { 'class': 'v', text: v, style: v.length > 9 ? 'font-size:20px;line-height:1.25;padding:6px 0' : '' }), el('div', { 'class': 's', text: s })]); }
+  function sortTh(label, key) { return el('th', { 'class': 'sortable', tabindex: '0', role: 'button', onclick: function () { S.sort = key; setPref('sort', key); render(); }, onkeydown: function (e) { if (e.key === 'Enter') { S.sort = key; render(); } } }, [label + (S.sort === key || (label === 'Scale ±' && (S.sort === 'low' || S.sort === 'high')) ? ' ▾' : '')]); }
+  function copy(t) { try { navigator.clipboard.writeText(t).then(function () { SFA.toast('Names copied'); }, function () { SFA.toast(t, 6000); }); } catch (e) { SFA.toast(t, 6000); } }
+
+  /* ---------- which Check: results and the next opening both follow this choice ---------- */
+  function checkPicker() {
+    var seg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Which Check' }, CU.KEYS.map(function (k, n) { return n; }).concat([CU.PRACTICE]).map(function (n) {
+      var c = n === CU.PRACTICE ? S.countP || 0 : S.count ? S.count[n] : 0, into = n !== CU.PRACTICE && S.merge[n] != null ? S.merge[n] : null;
+      if (n === S.chk && S.shownN != null && S.shownN !== c) c = S.shownN;
+      return el('button', { type: 'button', 'aria-pressed': S.chk === n ? 'true' : 'false', text: label(n) + (c ? ' · ' + c : '') + (into != null ? ' → ' + label(into) : ''), title: c + ' student result' + (c === 1 ? '' : 's'), onclick: function () {
+        if (S.chk === n) return; S.chk = n; setPref('chk', n);
+        if (S.raw) S.rows = build(S.raw); closeDrawer(); render(); } });
     }));
-    var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
-    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'unit3-check-results.csv' }); document.body.appendChild(a); a.click(); a.remove();
+    var ren = S.chk === CU.PRACTICE ? null : el('button', { type: 'button', 'class': 'btn small', text: '✏️ Rename', onclick: function () {
+      var v = window.prompt('A name for ' + label(S.chk) + ' (for example: Formative, 20 min, 24 Nov). Leave empty for "Check ' + (S.chk + 1) + '".', S.names[S.chk] || '');
+      if (v == null) return; v = v.replace(/\s+/g, ' ').trim().slice(0, 40); S.names = Object.assign({}, S.names); if (v) S.names[S.chk] = v; else delete S.names[S.chk]; setPref('names', S.names); render(); } });
+    var fmt = S.chk === CU.PRACTICE ? null : el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Report this Check as' }, ['Formative', 'Summative'].map(function (t, i) {
+      return el('button', { type: 'button', 'aria-pressed': summ() === !!i ? 'true' : 'false', text: t, title: i ? 'Graded: one level per criterion and summative wording on the table and task sheets' : 'Levels shown as a range when the result is uncertain, with practice next steps', onclick: function () {
+        S.summ = Object.assign({}, S.summ); if (i) S.summ[S.chk] = 1; else delete S.summ[S.chk]; setPref('summ', S.summ); render(); } });
+    }));
+    return el('section', { 'class': 'panel noprint' }, [el('h2', { text: 'Which Check' }),
+      el('p', { 'class': 'sub', text: 'Each Check keeps its own results, so a new Check never replaces an earlier one. Pick the Check before you open it: opening starts this Check, and the table, groups, CSV and task sheets below show this Check\'s results. The number is how many students have a result in it. Results from before this switch are in Check 1. A student who takes the same Check twice keeps only the newer attempt. Practice shows each student\'s latest practice check: students start those themselves (10, 20 or 30 minutes) from the Check page, any time, without the switch. Formative / Summative sets how this Check is reported: Summative gives one level per criterion (no ranges) and summative wording on the table and task sheets.' }),
+      el('div', { 'class': 'bar', style: 'margin:0' }, [seg, ren, fmt]), combineBox()]);
   }
-  // a task sheet for each finished student, built from their stored counts (the sheet needs a seed and results: rebuild a
-  // result list with the same counts in each part, which gives the same tallies and levels)
-  function printSheets() {
-    var box = document.getElementById('sheets'); box.innerHTML = '';
-    shown().filter(function (r) { return r.a && r.a.done; }).forEach(function (r) {
-      var res = [], seed = 1; SECS.forEach(function (s, i) { var t = r.a.rs[s.id] || ''; for (var k = 0; k < 6; k++) res.push(t[k] === 'y' ? 1 : 0); });
-      // seed 1 has the same A/B/C shape (3/2/1 per section) as every seed, so the tallies match
-      var sh = CU3.sheet({ name: r.name, cls: r.cls, when: new Date(r.a.t0).toLocaleDateString(), seed: seed, res: res, link: false });
-      box.appendChild(el('div', { 'class': 'ts3sheet' }, [sh]));
+  // show other Checks' results inside the chosen one (opened several by mistake, or one Check run over several sessions).
+  // Nothing on the results sheet changes: untick to separate them again.
+  function combineBox() {
+    if (S.chk === CU.PRACTICE || S.merge[S.chk] != null) return S.merge[S.chk] != null ? el('p', { 'class': 'muted', style: 'font-size:13px;margin:8px 0 0', text: label(S.chk) + ' is combined into ' + label(S.merge[S.chk]) + ': its results show there. To separate it, choose ' + label(S.merge[S.chk]) + ' and untick it under Combine.' }) : null;
+    var list = CU.KEYS.map(function (k, n) { return n; }).filter(function (n) { return n !== S.chk && (S.count[n] || S.merge[n] === S.chk) && (S.merge[n] == null || S.merge[n] === S.chk); });
+    var merged = list.filter(function (n) { return S.merge[n] === S.chk; });
+    if (!list.length) return null;
+    return el('details', { style: 'margin-top:10px', open: merged.length ? 'open' : null }, [el('summary', { text: '🔀 Combine other Checks into ' + label(S.chk) + (merged.length ? ' (' + merged.map(label).join(', ') + ' combined)' : '') }),
+      el('p', { 'class': 'muted', style: 'font-size:13px', text: 'Tick a Check to show its results here too: the table, groups, CSV and task sheets then treat them as one Check. Use it if you opened several Checks by mistake. Nothing on the results sheet changes, and you can untick it any time. A student with an attempt in more than one counts once, with the attempt that has the most answers. This is saved in this browser.' }),
+      el('div', { 'class': 'bar', style: 'margin:0;gap:14px' }, list.map(function (n) {
+        var cb = el('input', { type: 'checkbox', id: 'mg' + n }); cb.checked = S.merge[n] === S.chk;
+        cb.onchange = function () { S.merge = Object.assign({}, S.merge); if (cb.checked) S.merge[n] = S.chk; else delete S.merge[n]; setPref('merge', S.merge); if (S.raw) S.rows = build(S.raw); render(); };
+        return el('label', { 'for': 'mg' + n, style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, [cb, label(n) + ' (' + S.count[n] + ')']);
+      }))]);
+  }
+
+  /* ---------- open / closed: students start only while their teacher has the Check open ----------
+     Opening it saves the session with it: which Check (chosen above), the length and the topics. Students press Start;
+     there are no start codes. Each teacher has their own switch, so both can run a Check at the same time. */
+  function sessText(x) { return 'Unit ' + (x.unit || 2) + ' · ' + label(x.check) + ' · ' + (CU.LENS[x.len] || 35) + ' min'; }
+  function mine(x) { return !!x && (x.unit || 2) === CU.UNIT; }   // a session of this unit's Check (the switch is shared with the Unit 2 Check)
+  function codePanel() {
+    var g = DEMO ? { open: false } : S.gate || {};
+    if (g.session && g.session.code === 'OLDCK') g = Object.assign({}, g, { open: false, session: null });   // opened before sessions: no settings, so it counts as closed
+    var msg = el('span', { 'class': 'muted', role: 'status' }), old = /unknown op/.test(g.err || '') || (g.open && !g.session) || (!!g.session && g.session.unit == null);   // a script from before units: it can't open the Unit 3 Check
+    function set(on, co) {
+      msg.textContent = ' Saving…';
+      api('checkGate', on ? { open: true, check: S.chk, len: S.len, top: 0, unit: CU.UNIT } : { open: false, co: !!co }).then(function (j) { S.gate = j; render(); if (S.raw) load(false); }, function (e) { msg.textContent = ' ' + e.message; });
+    }
+    var box = el('section', { 'class': 'panel noprint' }, [el('h2', { text: 'Run the check' }), el('ol', { 'class': 'sub', style: 'margin:0 0 10px;padding-left:20px' }, [
+      el('li', {}, ['Students need scrap paper and a pencil. They open ', el('a', { href: STU, target: '_blank', rel: 'noopener', style: 'color:var(--marquee);font-weight:700', text: STU.replace(/^https?:\/\//, '') }), ' and sign in with their own code. ', el('button', { type: 'button', 'class': 'btn small', text: 'Copy student link', onclick: function () { copyTxt(STU, 'Student link'); } }),
+        ' Practice any time (no switch needed): ', el('a', { href: PRAC, target: '_blank', rel: 'noopener', style: 'color:var(--marquee);font-weight:700', text: PRAC.replace(/^https?:\/\//, '') }), ' ', el('button', { type: 'button', 'class': 'btn small', text: 'Copy practice link', onclick: function () { copyTxt(PRAC, 'Practice link'); } })]),
+      el('li', { text: 'Choose the Check above, and the test length below, then press Open the Check. Students see a Start button (a page that is already open shows it within 20 seconds). Each student\'s clock starts when they press Start.' }),
+      el('li', { text: 'Latecomers can start any time while it is open. Close it when everyone has started: students already working keep going. It closes itself after 12 hours, so one opening can cover a whole school day.' }),
+      el('li', { text: 'A student ran out of time? Click their name and press "Give 10 more minutes": their page carries on by itself. Extra time for a student is set there too, before they start.' }),
+      el('li', { text: 'The switch is shared with the Unit 2 Check: opening this one closes a Unit 2 Check that is open, and the other way round. Students on the Unit 2 Check page see it as closed while this one is open.' })])]);
+    // the settings for the next opening
+    var seg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Test length' }, CU.LEN_ORDER.map(function (i) { return el('button', { type: 'button', 'aria-pressed': S.len === i ? 'true' : 'false', text: CU.LENS[i] + ' min', onclick: function () { S.len = i; setPref('len', i); render(); } }); }));
+    var btns0 = null, cur = g.session, differs = cur && (!mine(cur) || cur.check !== S.chk || cur.len !== S.len);
+    box.appendChild(el('div', { 'class': 'codebox', style: 'flex-wrap:wrap;gap:12px 22px' }, [
+      el('div', {}, [el('div', { 'class': 'muted', style: 'font-size:13px;margin-bottom:4px', text: 'Check' }), el('b', { text: S.chk === CU.PRACTICE ? 'Choose Check 1 to 10 above' : label(S.chk) + ' (choose above)' })]),
+      el('div', {}, [el('div', { 'class': 'muted', style: 'font-size:13px;margin-bottom:4px', text: 'Test length' }), seg]),
+    ]));
+    // the switch
+    var other = g.open && cur && !mine(cur);   // the shared switch is open for the Unit 2 Check
+    var state = el('div', {}, [el('b', { style: 'font-size:18px;color:' + (other ? '#FFC24B' : g.open ? '#7BE0A0' : '#FF8E84'), text: other ? '🟠 The Unit 3 Check is CLOSED: a Unit 2 Check is open (' + sessText(cur) + ')' : g.open ? '🟢 OPEN: ' + (cur ? sessText(cur) : '') : '🔴 The Check is CLOSED' }),
+      el('div', { 'class': 'muted', style: 'font-size:13px', text: old ? 'The results script needs updating before the switch works: paste the new backend/Code.gs and deploy a new version (see APPS-SCRIPT-UPDATE-PROMPT.txt).' : g.err ? 'Couldn\'t read the switch: ' + g.err : other ? 'Opening the Unit 3 Check closes the Unit 2 one (students already working keep their check).' : g.open ? 'Opened ' + hhmm(cur.at) + ', closes itself at ' + hhmm(g.until) + '. Your students can start now.' + (differs ? ' The settings above are different: press "Open with these settings" to switch (students already working keep their check).' : '') : 'Your students see "closed" and can\'t start. Open it when the class is ready.' }),
+      el('div', { 'class': 'muted', style: 'font-size:13px', text: CO ? 'This switch is for your classes only. Mr. Crowell has his own, so you can both run a Check at the same time.' : 'This switch is for your classes. Your co-teacher\'s classes have their own switch, so you can both run a Check at the same time.' })]);
+    if (S.chk === CU.PRACTICE && !DEMO && !old) btns0 = el('div', { 'class': 'muted', style: 'font-size:13px;flex-basis:100%', text: 'Practice is chosen above: students start practice checks themselves. To run a real Check, choose Check 1 to 10 first.' });
+    var btns = DEMO || old ? [] : S.chk === CU.PRACTICE ? (g.open ? [el('button', { type: 'button', 'class': 'btn', text: 'Close the Check', onclick: function () { set(false); } })] : []) : g.open ? [differs ? el('button', { type: 'button', 'class': 'btn primary', text: other ? 'Open the Unit 3 Check' : 'Open with these settings', onclick: function () { set(true); } }) : null, el('button', { type: 'button', 'class': 'btn', text: other ? 'Close the Unit 2 Check' : 'Close the Check', onclick: function () { set(false); } })]
+      : [el('button', { type: 'button', 'class': 'btn primary', text: 'Open the Check', onclick: function () { set(true); } })];
+    var co = !CO && !DEMO && g.co ? el('div', { 'class': 'muted', style: 'flex-basis:100%;font-size:13px;margin-top:4px' }, ['Co-teacher\'s classes: ', el('b', { style: 'color:' + (g.co.open ? '#7BE0A0' : '#FF8E84'), text: g.co.open && g.co.session ? 'open, ' + sessText(g.co.session) : 'closed' }), ' (she opens it from her dashboard) ',
+      g.co.open ? el('button', { type: 'button', 'class': 'btn small', text: 'Close hers', onclick: function () { set(false, true); } }) : null]) : null;
+    box.appendChild(el('div', { 'class': 'codebox', style: 'margin-top:12px;flex-wrap:wrap' }, [state].concat(btns, [msg, co, btns0])));
+    if (DEMO) box.appendChild(el('p', { 'class': 'muted', text: 'Sample class: the switch is off here.' }));
+    // history: every time this switch was opened, with what, and who started in it
+    var log = (g.log || []).slice().reverse();
+    if (log.length) {
+      var t = el('table', { 'class': 'log', style: 'margin-top:6px' }, [el('tr', {}, ['Opened', 'Closed', CO ? null : 'Who', 'Check', 'Length', 'Unit', 'Started'].filter(function (x) { return x; }).map(function (x) { return el('th', { text: x }); }))]);
+      log.slice(0, 15).forEach(function (x) {
+        var end = x.closed || (x.until < Date.now() ? x.until : 0), n = (S.sessCount || {})[x.code] || 0;
+        t.appendChild(el('tr', {}, [el('td', { text: new Date(x.at).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) }), el('td', { text: end ? hhmm(end) : 'open now' })].concat(CO ? [] : [el('td', { text: x.who === 'co' ? 'Co-teacher' : 'You' })]).concat([
+          el('td', {}, [el('button', { type: 'button', 'class': 'btn small', text: label(x.check), title: 'Show this Check\'s results', onclick: function () { if (S.chk !== x.check) { S.chk = x.check; setPref('chk', x.check); if (S.raw) S.rows = build(S.raw); render(); } } })]),
+          el('td', { text: (CU.LENS[x.len] || 35) + ' min' }), el('td', { text: 'Unit ' + (x.unit || 2) }), el('td', { text: String(n) })])));
+      });
+      box.appendChild(el('details', { style: 'margin-top:12px' }, [el('summary', { text: 'History: when the Check was opened (' + log.length + ')' }), el('div', { style: 'overflow-x:auto' }, [t]),
+        el('p', { 'class': 'muted', style: 'font-size:13px', text: 'Started counts students whose latest attempt in that Check began in that session.' })]));
+    }
+    return box;
+  }
+
+  /* ---------- regrouping for reteaching ---------- */
+  function groupsPanel(done) {
+    var box = el('section', { 'class': 'panel' }, [el('h2', { text: 'Suggested groups for reteaching' }), el('p', { 'class': 'sub', text: 'Each student is placed by their weakest success criterion, if it is at Limited or Emerging. The skill named in a group is the one most of its students were weakest on. Students with every criterion at Developed or Deep go to Extend.' })]);
+    var g = el('div', { 'class': 'rgroups' }), placed = {};
+    function grp(title, cls, who, note) {
+      if (!who.length) return;
+      var names = who.map(function (r) { return nice(r.name); });
+      g.appendChild(el('div', { 'class': 'rgrp ' + cls }, [el('div', { 'class': 'gh' }, [el('div', {}, [el('b', { text: title + ' · ' + who.length }), note ? el('div', {}, [el('small', { text: note })]) : null]), el('button', { 'class': 'btn small noprint', type: 'button', text: 'Copy names', onclick: function () { copy(names.join(', ')); } })]),
+        el('div', { 'class': 'names' }, who.map(function (r, i) { return el('span', {}, [nm(r), i < who.length - 1 ? ', ' : '']); }))]));
+    }
+    CRIT.forEach(function (c) {
+      var who = done.filter(function (r) { return r.weak === c && r.sc.crit[c.id].level <= 2; }).sort(function (a, b) { return a.sc.crit[c.id].th - b.sc.crit[c.id].th; });
+      who.forEach(function (r) { placed[r.sid] = 1; });
+      var tally = {}; who.forEach(function (r) { var w = c.skills.filter(function (id) { return CU.uses(id, r.att.top) || r.sc.skill[id].n; }).sort(function (a, b) { return r.sc.skill[a].th - r.sc.skill[b].th; })[0]; tally[w] = (tally[w] || 0) + 1; });
+      var top = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+      var lim = who.filter(function (r) { return r.sc.crit[c.id].level === 1; }).length;
+      grp('Reteach: ' + c.short, lim > who.length / 2 ? 'l1' : 'l2', who, top ? 'Start with: ' + SKN[top].name + ' (review-u3.html#' + top + '). ' + lim + ' at Limited, ' + (who.length - lim) + ' at Emerging.' : '');
     });
-    if (!box.children.length) { SFA.toast('No finished Checks to print yet.'); return; }
-    setTimeout(function () { window.print(); }, 200);
+    grp('Extend', 'l4', done.filter(function (r) { return !placed[r.sid] && r.weak && CRIT.every(function (c) { return !r.sc.crit[c.id].level || r.sc.crit[c.id].level >= 3; }); }).map(function (r) { placed[r.sid] = 1; return r; }), 'Every criterion with enough evidence is at Developed or Deep: stretch problems, or pair as a helper.');
+    grp('Not enough evidence', 'l0', done.filter(function (r) { return !placed[r.sid]; }), 'Too few answers to place: check in person, or give them 10 more minutes (click their name).');
+    if (!g.children.length) g.appendChild(el('p', { 'class': 'muted', text: 'Groups appear once students have answered some questions.' }));
+    box.appendChild(g); return box;
   }
-  if (!CFG.endpoint) body.innerHTML = '<p class="say bad">No results script is set up (config.js).</p>'; else load();
+
+  /* ---------- worked-out questions (the "work it out on paper" questions) ---------- */
+  function paperItems(r) {
+    return (r.att.papers || []).map(function (p) {
+      var e = r.att.log[p.i], q = e ? CU.paper(p.s, e.d, r.att.seed) : null;
+      return { p: p, e: e, q: q, match: !!q && q.chk === p.chk };
+    });
+  }
+  function paperBlock(x) {
+    var d = el('div', { 'class': 'ppq' });
+    if (!x.q) { d.textContent = 'The problem could not be rebuilt here (the review file did not load). Reload the page and try again.'; return d; }
+    if (!x.match) d.appendChild(el('p', { style: 'color:#B3261E;font-weight:700', text: 'Careful: this rebuilt problem may not be the one the student saw (the review file changed since the test). Check the numbers with the student before using the solution.' }));
+    var q = el('div', { 'class': 'pq' }); q.innerHTML = x.q.stem; d.appendChild(q);
+    if (x.q.figHtml) { var f = el('div', { 'class': 'fig' }); f.innerHTML = x.q.figHtml; d.appendChild(f); }
+    var ol = el('ol', { 'class': 'steps' }); x.q.steps.forEach(function (s) { var li = el('li'); li.innerHTML = '<span>' + s.q + '</span><br><b>' + s.why + '</b>'; ol.appendChild(li); }); d.appendChild(ol);
+    d.appendChild(el('div', { 'class': 'ans', text: 'Final answer: ' + x.q.answer }));
+    return d;
+  }
+  function paperPanel(done) {
+    var box = el('section', { 'class': 'panel' }, [el('h2', { text: 'Worked-out questions' }), el('p', { 'class': 'sub', text: 'Up to three questions per student asked them to work it out on paper first, one step at a time, before typing the answer. Each student\'s numbers are different. Open a line to see that student\'s problem and its full worked solution, ready for a conversation about their thinking: where their steps went, and where they changed direction.' }),
+      el('div', { 'class': 'bar noprint', style: 'margin:0 0 10px' }, [el('button', { type: 'button', 'class': 'btn small', text: 'Open all', onclick: function () { [].forEach.call(box.querySelectorAll('details'), function (d) { d.open = true; }); } }), el('button', { type: 'button', 'class': 'btn small', text: '🖨 Print this list', onclick: function () { [].forEach.call(box.querySelectorAll('details'), function (d) { d.open = true; }); window.print(); } })])]);
+    var list = el('div', { 'class': 'pp' }), n = 0;
+    done.slice().sort(function (a, b) { return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || a.name.localeCompare(b.name); }).forEach(function (r) {
+      paperItems(r).forEach(function (x) {
+        n++;
+        var d = el('details', {}, [el('summary', {}, [el('b', {}, [nm(r)]), el('span', { text: 'Q' + (x.p.i + 1) + ' · ' + SKN[x.p.s].name }), el('span', { 'class': 'badge ' + (x.e && x.e.ok ? 'l4' : 'l1'), text: x.e && x.e.ok ? 'right on screen' : x.e && x.e.idk ? 'skipped on screen' : 'wrong on screen' }), x.e ? el('small', { 'class': 'muted', text: x.e.t + ' s' }) : null, r.hot ? el('span', { 'class': 'tag', text: 'flagged' }) : null])]);
+        d.addEventListener('toggle', function () { if (d.open && !d.querySelector('.ppq')) d.appendChild(paperBlock(x)); });
+        list.appendChild(d);
+      });
+    });
+    if (!n) list.appendChild(el('p', { 'class': 'muted', text: 'No worked-out questions answered yet.' }));
+    box.appendChild(list); return box;
+  }
+
+  function how() {
+    var st = el('span', { 'class': 'muted' });
+    return el('details', { 'class': 'how' }, [el('summary', { text: 'How the check works, and how far to trust it' }), el('ul', {}, [
+      el('li', { text: 'Adaptive rule: each criterion starts at level 2 of 4 (1 Foundation, 2 Emerging-level, 3 Developed-level = the unit goal, 4 Deep-level). Right moves that criterion up a level, wrong or "I don\'t know yet" moves it down. A skill\'s first question is asked at its criterion\'s current level; after that the skill follows its own last answer.' }),
+      el('li', { text: 'Questions: every question is made by the Unit 3 Review\'s own generators, with new numbers for each student. Level 1 and 2 questions are like the paper\'s Part A, level 3 like Part B, level 4 like Part C.' }),
+      el('li', { text: 'Coverage: the first 10 questions visit every skill once and the next 10 visit them again, criteria taking turns; later questions go to the skill with the least certain estimate. The test stops at the time limit, at 40 questions, or early (after at least 20) once the overall and criterion estimates have settled. A 45-minute Check always runs to time.' }),
+      el('li', { text: 'Scoring: an estimate on a scale where 500 is the middle of Emerging-to-Developed; cut scores 450 (Emerging), 550 (Developed), 650 (Deep). The ± is one standard error: the true score is inside it about two times in three. Tap-to-choose questions are discounted for lucky guesses.' }),
+      el('li', { text: 'Criteria here are estimated from all their questions (unlike the review dashboard, which takes the weakest skill). Skill squares rest on 2 or 3 questions each: use them to choose where to look, not as a verdict.' }),
+      el('li', { text: 'Flags are observations, not proof, and nothing is deducted for them. Leaving the tab can be a notification or a calculator app. The strongest signals are "Right after leaving", "Paste", and "Very fast and right" on hard questions.' }),
+      el('li', { text: 'Limits: a phone held beside the laptop, or a classmate, leaves no flag. Numbers are drawn as pictures so they can\'t be copied as text, but a screenshot can still be given to a chatbot. The timer runs in the student\'s browser. Asking a student to talk you through their working, and your own eyes in the room, are the real check.' })
+    ]), el('p', {}, [el('button', { type: 'button', 'class': 'btn small', text: 'Run the question self-check', onclick: function () { st.textContent = ' checking…'; setTimeout(function () { var r = CU.selfTest(40); st.textContent = r.ok ? ' ✓ ' + r.items + ' generated questions verified on this computer.' : ' Problem found: ' + r.failed.slice(0, 3).join(' | '); }, 30); } }), st])]);
+  }
+
+  function toolbar() {
+    var classes = []; S.rows.forEach(function (r) { if (r.cls && classes.indexOf(r.cls) < 0) classes.push(r.cls); }); classes.sort();
+    var seg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Class' }, [''].concat(classes).map(function (c) { return el('button', { type: 'button', 'aria-pressed': S.cls === c ? 'true' : 'false', text: c ? 'Class ' + c : 'All classes', onclick: function () { S.cls = c; setPref('cls', c); render(); } }); }));
+    var search = el('input', { type: 'search', placeholder: 'Find a student', value: S.q, 'aria-label': 'Find a student' });
+    search.addEventListener('input', function () { S.q = search.value; var pos = search.selectionStart; render(); var s2 = body.querySelector('input[type=search]'); s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { } });
+    var hidden = document.body.classList.contains('hide');
+    return el('div', { 'class': 'bar noprint' }, [
+      classes.length > 1 ? seg : null, search, el('span', { 'class': 'grow' }),
+      el('span', { 'class': 'live' }, [S.auto && !DEMO ? el('i') : null, DEMO ? 'Sample class (made-up students)' : (TRY ? 'Practice class · ' : '') + 'Updated ' + (S.at ? hhmm(S.at) : '…') + (S.auto ? ' · refreshes every 30 s' : '')]),
+      el('button', { 'class': 'btn small', type: 'button', text: hidden ? '👁 Show names' : '🙈 Hide names', onclick: function () { document.body.classList.toggle('hide'); render(); } }),
+      DEMO ? null : el('button', { 'class': 'btn small', type: 'button', text: S.auto ? '⏸ Auto-refresh' : '▶ Auto-refresh', onclick: function () { S.auto = !S.auto; setPref('auto', S.auto); schedule(); render(); } }),
+      DEMO ? null : el('button', { 'class': 'btn small', type: 'button', text: '↻ Refresh', onclick: function () { load(true); } }),
+      el('button', { 'class': 'btn small', type: 'button', text: '⬇ CSV', onclick: csv }),
+      el('button', { 'class': 'btn small primary', type: 'button', text: '🖨 Task sheets', title: summ() ? 'A summative task sheet (C1 best-fit level) for every student who took the check (this class), one page each' : 'A completed formative task sheet for every student who took the check (this class)', onclick: function () { printSheets(S.rows.filter(function (x) { return inScope(x) && x.att; }).sort(function (a, b) { return a.name.localeCompare(b.name); })); } })
+    ]);
+  }
+
+  function openStudent(r) {
+    drawer.innerHTML = '';
+    drawer.appendChild(el('button', { 'class': 'btn small x', type: 'button', text: '✕ Close', onclick: closeDrawer }));
+    drawer.appendChild(el('h2', {}, [nm(r)]));
+    if (!DEMO) drawer.appendChild(extraRow(r));
+    if (!DEMO && r.att && r.att.state !== 's' && r.att.state !== 'm') {
+      var given = (S.gate && S.gate.more || {})[r.sid] || 0, mm = el('span', { 'class': 'muted', role: 'status', style: 'font-size:13px', text: given ? ' Given today: ' + given + ' × 10 minutes.' : '' });
+      drawer.appendChild(el('p', { 'class': 'noprint' }, [el('button', { type: 'button', 'class': 'btn small primary', text: '⏱ Give 10 more minutes', onclick: function () { var b = this; b.disabled = true; mm.textContent = ' Saving…';
+        api('checkMore', { sid: r.sid }).then(function (j) { b.disabled = false; if (S.gate) { S.gate.more = S.gate.more || {}; S.gate.more[r.sid] = j.more; } mm.textContent = ' Done: ' + nice(r.name).split(' ')[0] + '\'s page carries on within 15 seconds (given today: ' + j.more + ' × 10 minutes).'; }, function (e) { b.disabled = false; mm.textContent = ' ' + e.message; }); } }), mm]));
+    }
+    if (summ()) drawer.appendChild(bfBlock(r));
+    if (!r.att) { drawer.appendChild(el('p', { 'class': 'muted', text: 'Has not started the check.' })); }
+    else {
+      var sc = r.sc, a = r.att;
+      drawer.appendChild(el('p', { 'class': 'muted', text: label(S.chk) + ' · ' + (r.cls ? 'Class ' + r.cls + ' · ' : '') + r.state + ' · started ' + new Date(a.t0).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + sc.n + ' questions (' + sc.right + ' right) in ' + r.mins + ' min' + (a.n > 1 ? ' · attempt ' + a.n : '') }));
+      drawer.appendChild(el('p', { 'class': 'noprint' }, [el('button', { 'class': 'btn small primary', type: 'button', text: '🖨 Task sheet for ' + nice(r.name), onclick: function () { printSheets([r]); } })]));
+      drawer.appendChild(el('p', {}, [el('span', { 'class': 'badge l' + sc.level, text: lvText(sc) }), sc.level ? ' Scale ' + sc.scale + ' ± ' + sc.pm + (CU.isShort(a) ? ' · short check: a starting point' : '') : ' Fewer than ' + CU.NEED.all + ' answers.']));
+      drawer.appendChild(el('p', { 'class': 'muted', style: 'font-size:13px', text: 'What the student was told: ' + CU.explain(sc, a.log) }));
+      if (r.tags.length) drawer.appendChild(el('p', {}, r.tags.map(function (x) { return el('span', { 'class': 'tag' + (x[1] ? '' : ' soft'), text: x[0] }); })));
+      CRIT.forEach(function (c) {
+        var e = sc.crit[c.id];
+        drawer.appendChild(el('h3', { style: 'display:flex;justify-content:space-between;gap:8px' }, [c.name, el('span', { 'class': 'badge l' + e.level, text: LV[e.level] })]));
+        drawer.appendChild(el('div', { 'class': 'dsk' }, [].concat.apply([], c.skills.filter(function (id) { return CU.uses(id, a.top) || sc.skill[id].n; }).map(function (id) { var k = sc.skill[id]; return [el('span', { text: SKN[id].name }), el('small', { text: k.n ? k.right + '/' + k.n + (k.top ? ' · top L' + k.top : '') : '' }), el('span', { 'class': 'badge l' + k.level, text: k.n ? LV[k.level] : 'not reached' })]; }))));
+      });
+      var fbx = CU.feedback(sc, a.log, a.top), stx = CU.nextSteps(fbx, sc, 3);
+      if (stx.length) { drawer.appendChild(el('h3', { text: 'Next steps the student was given' })); drawer.appendChild(el('ol', { style: 'margin:0;padding-left:20px' }, stx.map(function (x) { return el('li', { style: 'margin:0 0 6px' }, [el('b', { text: x.name + ': ' }), x.next]); }))); }
+      var px = paperItems(r);
+      if (px.length) { drawer.appendChild(el('h3', { text: 'Worked-out questions' })); var pp = el('div', { 'class': 'pp' }); px.forEach(function (x) { var d = el('details', {}, [el('summary', {}, [el('span', { text: 'Q' + (x.p.i + 1) + ' · ' + SKN[x.p.s].name }), el('span', { 'class': 'badge ' + (x.e && x.e.ok ? 'l4' : 'l1'), text: x.e && x.e.ok ? 'right on screen' : 'not right on screen' })])]); d.addEventListener('toggle', function () { if (d.open && !d.querySelector('.ppq')) d.appendChild(paperBlock(x)); }); pp.appendChild(d); }); drawer.appendChild(pp); }
+      drawer.appendChild(el('h3', { text: 'Every question, in order' }));
+      var t = el('table', { 'class': 'log' }, [el('tr', {}, ['#', 'Skill', 'Level', '', 'Time', 'Notes'].map(function (x) { return el('th', { text: x }); }))]);
+      a.log.forEach(function (e, i) {
+        var notes = []; if (e.p) notes.push('worked out'); if (e.idk) notes.push('"don\'t know"'); if (e.f & FL.away) notes.push('left tab' + (e.b > 1 ? ' ×' + e.b : '') + (e.a ? ' ' + e.a + ' s' : '')); if (e.f & FL.paste) notes.push('paste'); if (e.f & FL.copy) notes.push('copied'); if (e.f & FL.fast) notes.push('very fast'); if (e.f & FL.slow) notes.push('very slow'); if (e.r) notes.push('reload');
+        t.appendChild(el('tr', {}, [el('td', { text: String(i + 1) }), el('td', { text: SKN[e.s].name.length > 26 ? SKN[e.s].name.slice(0, 25) + '…' : SKN[e.s].name, title: SKN[e.s].name }), el('td', { text: 'L' + e.d }), el('td', { 'class': e.ok ? 'ok' : 'no', text: e.ok ? '✓' : '✗' }), el('td', { text: e.t + ' s' }), el('td', { text: notes.join(', ') })]));
+      });
+      drawer.appendChild(el('div', { style: 'overflow-x:auto' }, [t]));
+    }
+    drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); drawer.querySelector('.x').focus();
+  }
+  // Summative: the three MYP levels (best fit) with their evidence, at the top of the student record
+  function bfBlock(r) {
+    var box = el('div', { style: 'background:var(--panel2);border-radius:12px;padding:10px 12px;margin:10px 0' }, [el('div', { style: 'font:600 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)', text: 'Summative (best fit)' })]);
+    MYP.forEach(function (m) {
+      var o = r.bf.crit[m.id], ch = o.level && o.engine && o.level !== o.engine;
+      box.appendChild(el('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px' }, [el('b', { text: m.name }), el('span', {}, [ch ? el('small', { 'class': 'muted', style: 'margin-right:6px', text: 'engine ' + LV[o.engine] + ' →' }) : null, el('span', { 'class': 'badge l' + o.level, title: 'Rule: ' + o.rule, text: bfText(o) })])]));
+      box.appendChild(el('div', { 'class': 'muted', style: 'font-size:13px', text: (o.ev ? o.ev + '. ' : '') + 'Rule: ' + o.rule }));
+    });
+    return box;
+  }
+  // extra time for one student (saved on the results sheet; the student page reads it when they start)
+  function extraRow(r) {
+    var sel = el('select', { 'aria-label': 'Extra time for ' + nice(r.name), style: 'font:600 14px var(--ui);padding:5px 8px;border-radius:8px;border:2px solid var(--line);background:#0E0C14;color:var(--ink)' }), msg = el('span', { 'class': 'muted', role: 'status', style: 'font-size:13px' });
+    [[0, 'None'], [25, '+25%'], [50, '+50%'], [100, 'Double']].forEach(function (o) { var op = el('option', { value: String(o[0]), text: o[1] }); if ((r.extra || 0) === o[0]) op.selected = true; sel.appendChild(op); });
+    sel.onchange = function () {
+      var v = +sel.value, was = r.extra || 0; sel.disabled = true; msg.textContent = ' Saving…';
+      api('coExtra', { sid: r.sid, extra: v }).then(function () { r.extra = v; sel.disabled = false; msg.textContent = ' Saved ✓' + (r.att && !r.att.end ? ' (this attempt keeps its time; use Give 10 more minutes if they need longer)' : ''); render(); },
+        function (e) { sel.disabled = false; sel.value = String(was); msg.textContent = ' Couldn\'t save: ' + e.message; });
+    };
+    return el('p', { 'class': 'noprint', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, [el('b', { text: '⏱ Extra time' }), sel, el('span', { 'class': 'muted', style: 'font-size:13px', text: '20 min → 25 / 30 / 40 · 35 min → 44 / 53 / 70. Set it before they start.' }), msg]);
+  }
+  function closeDrawer() { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  function csv() {
+    var head = ['Student', 'Class', 'Check', 'Test length (min)', 'Status', 'Started', 'Finished', 'Session', 'Questions', 'Right', 'Minutes', 'Scale score', 'Plus or minus', 'Overall level', 'Overall range']
+      .concat([].concat.apply([], CRIT.map(function (c) { return [c.short + ' (criterion)', c.short + ' scale', c.short + ' questions']; })))
+      .concat(SK.map(function (k) { return k.name; })).concat(SK.map(function (k) { return k.name + ' (right/asked)'; }))
+      .concat(['Left tab (questions)', 'Seconds away', 'Paste', 'Copied question', 'Very fast and right (L3+)', 'Rapid wrong guesses', 'Very slow', 'Don\'t know', 'Reloads', 'Extra time', 'Suggested group']);
+    // Summative: the best-fit MYP levels go after every existing column, so an import that reads the columns above is unchanged
+    var SMC = summ(), base = head.length;
+    if (SMC) head = head.concat(MYP.map(function (m) { return m.id + ' summative'; }), MYP.map(function (m) { return m.id + ' rule'; }));
+    var bfCols = function (r, line) {
+      if (!SMC) return line;
+      while (line.length < base) line.push('');
+      return line.concat(MYP.map(function (m) { return CODE[r.bf.crit[m.id].level]; }), MYP.map(function (m) { var o = r.bf.crit[m.id]; return (o.est ? 'Estimated. ' : '') + (o.level ? (o.engine === o.level ? 'Same as engine (' + CODE[o.engine] + '). ' : 'Engine ' + (CODE[o.engine] === 'INC' ? 'none' : CODE[o.engine]) + ' → ' + CODE[o.level] + '. ') : '') + o.rule + (o.ev ? ' [' + o.ev + ']' : ''); }));
+    };
+    var lines = [head].concat(shown().map(function (r) { return bfCols(r, csvRow(r)); }));
+    function csvRow(r) {
+      if (!r.att) return [nice(r.name), r.cls, label(S.chk), '', 'Not started'];
+      var sc = r.sc, f = r.flags, px = paperItems(r);
+      return [nice(r.name), r.cls, label(S.chk), CU.LENS[r.att.lenIdx] || '', r.state, new Date(r.att.t0).toLocaleString(), endAt(r.att) ? new Date(endAt(r.att)).toLocaleString() : '', r.att.code, sc.n, sc.right, r.mins, sc.level ? sc.scale : '', sc.level ? sc.pm : '', LV[sc.level], CU.spanText(sc)]
+        .concat([].concat.apply([], CRIT.map(function (c) { var e = sc.crit[c.id]; return [LV[e.level], e.level ? e.scale : '', e.n]; })))
+        .concat(SK.map(function (k) { var e = sc.skill[k.id]; return e.n ? LV[e.level] : 'Not reached'; })).concat(SK.map(function (k) { var e = sc.skill[k.id]; return "'" + e.right + '/' + e.n; }))
+        .concat([f.away, f.awaySecs, f.paste, f.copy, f.quick, f.guess, f.slow, f.idk, f.reloads, f.ext, r.weak && r.sc.crit[r.weak.id].level <= 2 ? 'Reteach: ' + r.weak.short : r.weak ? 'Extend' : 'Not enough evidence']);
+    }
+    var text = lines.map(function (l) { return l.map(function (x) { x = String(x == null ? '' : x); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })), download: 'unit3-' + label(S.chk).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-results.csv' }); document.body.appendChild(a); a.click(); a.remove();
+    window.CU3_LAST_CSV = text;
+  }
+
+  /* ---------- completed formative task sheets ----------
+     One page per student: the three success criteria and every skill (strand) under them, with the level reached marked
+     on the rubric. A level needs enough evidence (2 answers on a skill, 3 on a criterion); otherwise it says so. */
+  // Each descriptor is what the questions at that level of the check actually ask (see the item bank in check-u3.js),
+  // in the words of the task sheet's rubric where they fit
+  var DESC = {
+    func: ['Decides whether a short list of ordered pairs, a small mapping or a story is a function; the reason is not yet secure.',
+      'Identifies functions from tables, mappings and graphs (the vertical line test), with the right reason; explains x = a and y = b.',
+      'Identifies functions in longer lists and bigger mappings, even with repeated outputs; finds a missing value so a relation stays a function.',
+      'Transfers the idea to unfamiliar problems: proves a graph is not a function and changes a point so no function fits.'],
+    eval: ['Evaluates a rule at a positive whole number and reads f(x) from a table; finds the input for an output in a table.',
+      'Evaluates rules at negative inputs, reads f(x) from a graph, solves f(x) = a value, and uses function notation in a story.',
+      'Finds f(0) and f(−a) together, reads tables that jump by 2 or 3, solves f(x) = a value with a fraction answer, builds a rule from two values.',
+      'Evaluates x² and fraction inputs, reads curved graphs, solves p(x) = k with two answers, simplifies f(a + k).'],
+    dr: ['Lists the domain and range of ordered pairs; reads a segment with closed dots; writes the domain of a story.',
+      'Writes inequalities in interval notation; reads graphs with open dots and arrows; writes domain and range for a story.',
+      'Uses ∞ correctly; finds domain and range of lines and parabolas; finds when a story stops by solving.',
+      'Reads number lines, graphs in two pieces (∪), and stories that stop at a fraction of a unit.']
+  };
+  var LVN = ['Limited', 'Emerging', 'Developed', 'Deep'];
+  function printSheets(list) {
+    if (!list.length) { SFA.toast ? SFA.toast('Nobody in this class has taken the check yet.', 3000) : alert('Nobody in this class has taken the check yet.'); return; }
+    if (SFA.toast) SFA.toast('Getting the answers…', 2000);
+    fetchAnswers(list).then(function () { printNow(list); });
+  }
+  function printNow(list) {
+    var box = document.getElementById('sheets'); box.innerHTML = '';
+    list.forEach(function (r) { box.appendChild(sheet(r)); var ad = addendum(r); if (ad) box.appendChild(ad); });
+    document.body.classList.add('sheets');
+    if (summ()) document.documentElement.classList.add('sumprint');   // summative sheets: a white page even with background graphics on
+    var off = function () { document.body.classList.remove('sheets'); document.documentElement.classList.remove('sumprint'); window.removeEventListener('afterprint', off); };
+    window.addEventListener('afterprint', off);
+    window.print();
+    setTimeout(off, 1500);
+  }
+  function sheet(r) {
+    var sc = r.sc, a = r.att, d = new Date(a.end ? a.end.at || a.t0 : a.t0);
+    var pg = el('section', { 'class': 'ts' });
+    pg.appendChild(el('div', { 'class': 'hd' }, [
+      el('div', {}, [el('h1', { text: 'Unit 3: Functions and Graphing (Part 1)' }), el('div', { 'class': 'meta', text: 'Unit 3 ' + label(S.chk) + ' (adaptive, ' + (CU.LENS[a.lenIdx] || 35) + ' minutes' + (r.extra ? ' + ' + r.extra + '% extra time' : '') + ') · ' + d.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }) + ' · started ' + hhmm(a.t0) + (endAt(a) ? ', finished ' + hhmm(endAt(a)) : '') + ' · ' + sc.n + ' questions answered, ' + sc.right + ' right' })]),
+      el('div', { 'class': 'who' }, [el('b', { text: nice(r.name) }), el('br'), r.cls ? 'Class ' + r.cls : ''])
+    ]));
+    var SM = summ(); if (SM) pg.className += ' sm';
+    // Summative: lead with the three MYP criterion levels (best fit), each with one line of evidence
+    if (SM) {
+      var WORD = { C1: 'understanding of the concepts', C2: 'communication of your reasoning', C3: 'problem solving' };
+      var st = el('table', { 'class': 'sum' }, [el('colgroup', {}, [el('col', { 'class': 's1' }), el('col', { 'class': 's2' }), el('col')]), el('tr', {}, [el('th', { text: 'MYP criterion' }), el('th', { text: 'Level demonstrated' }), el('th', { text: 'What it means, and the evidence' })])]);
+      MYP.forEach(function (m) {
+        var o = r.bf.crit[m.id], strands = m.of.map(function (id) { return CRIT.filter(function (c) { return c.id === id; })[0].short; }).join(' and ');
+        st.appendChild(el('tr', {}, [el('td', { 'class': 'cn' }, [m.name, el('div', { 'class': 'evd', text: strands })]), el('td', { 'class': 'big', text: o.level ? LV[o.level] : 'Incomplete' }),
+          el('td', {}, [el('div', { text: o.level ? 'You demonstrated ' + LV[o.level] + ' ' + WORD[m.id] + ' in this check' + (o.est ? ' (estimated: there were fewer than 3 questions in ' + m.of.filter(function (id) { return r.bf.strand[id].est; }).map(function (id) { return CRIT.filter(function (c) { return c.id === id; })[0].short; }).join(' and ') + ', so this also draws on your overall result).' : '.') : 'Too few questions were answered to give a level. Your teacher will assess this with you.' }),
+            o.ev ? el('div', { 'class': 'evd', text: 'Evidence: ' + o.ev + '.' }) : null])]));
+      });
+      pg.appendChild(st);
+    }
+    var t = el('table', {}, [el('colgroup', {}, [el('col', { 'class': 'c1' }), el('col', { 'class': 'c2' }), el('col'), el('col'), el('col'), el('col')])]), hr = el('tr', {}, [el('th', { text: 'Success criterion / strand' }), el('th', { text: SM ? 'Level demonstrated' : 'Level reached' })]);
+    LVN.forEach(function (l) { hr.appendChild(el('th', { text: l })); }); t.appendChild(hr);
+    CRIT.forEach(function (c) {
+      var e = sc.crit[c.id], b = SM ? r.bf.strand[c.id] : null, lev = SM ? b.level : e.level;
+      var tr = el('tr', {}, [el('td', { 'class': 'cn', text: c.strand + ': ' + c.short }), el('td', { 'class': 'lv', text: SM ? bfText(b) : e.level ? lvText(e) : 'Too few answers' })]);
+      DESC[c.id].forEach(function (txt, i) { tr.appendChild(el('td', { 'class': lev === i + 1 ? 'hit' : '', text: txt })); });
+      t.appendChild(tr);
+      // Summative: the strand's skills on one line (right/asked each), so the sheet stays on one page
+      if (SM) {
+        var sks = c.skills.filter(function (id) { return CU.uses(id, a.top) || sc.skill[id].n; }).map(function (id) { var k = sc.skill[id]; return SKN[id].name + ' ' + (k.n ? k.right + '/' + k.n + (k.level ? ' ' + LVN[k.level - 1] : '') : 'not reached'); });
+        t.appendChild(el('tr', {}, [el('td', { 'class': 'sk', colspan: '6', text: sks.join(' · ') })]));
+        return;
+      }
+      c.skills.forEach(function (id) {
+        if (!CU.uses(id, a.top) && !sc.skill[id].n) return;   // a topic left out of this Check
+        var k = sc.skill[id], row = el('tr', {}, [el('td', { 'class': 'sk', text: SKN[id].name }), el('td', { 'class': 'lv', text: k.level ? LVN[k.level - 1] : (k.n ? (SM ? '1 question' : 'First read') : 'Not reached') })]);
+        if (k.level) for (var i = 1; i <= 4; i++) row.appendChild(el('td', { 'class': k.level === i ? 'hit' : '', text: k.level === i ? (k.right + ' of ' + k.n + ' right') : '' }));
+        else row.appendChild(el('td', { 'class': 'ne', colspan: '4', text: k.n ? k.right + ' of ' + k.n + ' right' + (SM ? ' (L' + r.att.log.filter(function (x) { return x.s === id; })[0].d + ' question)' : ': one more question is needed for a level') : 'This skill did not come up in the time' }));
+        t.appendChild(row);
+      });
+    });
+    pg.appendChild(t);
+    pg.appendChild(el('div', { 'class': 'tsov' }, [el('span', {}, [SM ? 'Overall estimate (all answers together): ' : CU.isShort(a) ? 'Starting point: ' : 'Overall: ', el('b', { text: sc.level ? lvText(sc) : 'Not enough evidence' })]), el('span', { text: sc.right + ' of ' + sc.n + ' right' + (sc.level && (SM || !CU.isShort(a)) ? ' · scale score ' + sc.scale + (SM ? '' : ' (± ' + sc.pm + ')') : '') })]));
+    pg.appendChild(el('div', { 'class': 'how2', text: (SM ? CU.explain(sc, a.log).replace(/ (Your level depends|The easier steps are in place).*$/, '') : CU.explain(sc, a.log)) + (CU.isShort(a) && !SM ? ' This was a short check, so it is a starting point: with more questions it can move a level either way.' : '') }));
+    // the same feedback the student saw on their finish screen
+    var fb = CU.feedback(sc, a.log, a.top), steps = CU.nextSteps(fb, sc, 3);
+    var good = fb.filter(function (x) { return x.can && x.level >= 2; }).sort(function (p, q) { return q.level - p.level; }).slice(0, 3);
+    if (!good.length) good = fb.filter(function (x) { return x.can; }).slice(0, 3);
+    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'What you showed you can do' : 'What you can do' }), good.length ? el('ul', {}, good.map(function (x) { return el('li', {}, [el('b', { text: x.name + (x.level ? ' (' + LVN[x.level - 1] + ')' : SM ? '' : ' (first read)') + ': ' }), x.can]); })) : el('div', { text: 'Not enough right answers yet to say. Start with the next steps below.' })]));
+    pg.appendChild(el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'Where to go next: what to strengthen, in this order (these skills come back in the next units)' : 'How to improve: your next steps, in this order (practise each in the Unit 3 Review until you get 3 of 4 right)' }), steps.length ? el('ol', {}, steps.map(function (x) { return el('li', {}, [el('b', { text: x.name + ': ' }), x.next]); })) : el('div', { text: SM ? 'Every skill you were asked about is at Developed or Deep. Keep explaining each step as you go: these skills come back in the next units.' : 'Every skill you were asked about is at Developed or Deep. Keep it sharp with the stretch problems and the mixed review in the Unit 3 Review, explaining each step as you go.' }),
+    ]));
+    // Summative: "what you showed" and "where to go next" side by side, so the sheet fits one page
+    if (SM) { var nx2 = pg.lastChild, can2 = nx2.previousSibling; pg.appendChild(el('div', { 'class': 'two' }, [can2, nx2])); }
+    pg.appendChild(el('div', { 'class': 'two' }, [el('div', { 'class': 'box' }, [el('h3', { text: 'Teacher comment' }), el('div', { 'class': 'lines' }), SM ? null : el('div', { 'class': 'lines' })]),
+      el('div', { 'class': 'box' }, [el('h3', { text: SM ? 'Student reflection: what went well, and one thing I will work on' : 'Student reflection: one thing I will do next' }), el('div', { 'class': 'lines' }), SM ? null : el('div', { 'class': 'lines' })])]));
+    pg.appendChild(el('div', { 'class': 'fine', text: SM ? 'Summative: each level is a best fit of everything you showed (with a third or more right, a strand rises one level when 2 or more right answers are at that level or harder). C1 = the level that appears most often across the three success criteria (the middle one if all three differ).' : 'Adaptive check: a skill needs 2 answers and a criterion 3 for a level; "first read" means one answer so far.' + (CU.LENS[a.lenIdx] === 20 ? ' A 20-minute check gives about one question per skill, so most skills are a first read: use it to choose what to practise, not as a final level.' : '') }));
+    return pg;
+  }
+
+  /* ---------- the addendum: every question the student answered, what they answered, and the right answer ----------
+     Each question is made again from the student's seed, so it has the numbers they saw. What they answered comes from
+     the attempt saved in the Sheet (checkAnswers). Attempts from before answers were saved show right / not right only. */
+  var ANS = {}, N = CU.num;   // sid|game -> {seed, x: [responses per question]}
+  function fetchAnswers(list) {
+    var games = {}; list.forEach(function (r) { if (r.p && r.p.game) games[r.p.game] = 1; });
+    if (DEMO || !Object.keys(games).length) return Promise.resolve();
+    return api('checkAnswers', { games: Object.keys(games) }).then(function (j) { (j.rows || []).forEach(function (x) { ANS[x.sid + '|' + x.game] = x; }); }, function () { });
+  }
+  function itemAt(a, e, i) {
+    var it = e.p ? CU.paper(e.s, e.d, a.seed) : null;
+    return it || CU.make(e.s, e.d, a.seed + '|' + i) || CU.make(e.s, e.d, a.seed + '|' + i + '|alt');
+  }
+  function tx(s) { return String(s == null ? '' : s).replace(/\[\[(.+?)\]\]/g, '$1').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/\s([,.?;:])/g, '$1').trim(); }
+  function ptTxt(p) { return '(' + N.ng(p.x) + ', ' + N.ng(p.y) + ')'; }
+  function optTxt(o) { return typeof o === 'string' ? tx(o) : o && o.g ? 'the graph of ' + tx(N.lineEq(o.g.m, o.g.b)) : ''; }
+  function labTxt(l, v) { l = tx(l); return !l ? v : /=$/.test(l) ? l + ' ' + v : l + ': ' + v; }
+  // a response (the student's, or the answer key's) as words
+  function rTxt(p, r, it) {
+    if (r == null) return '';
+    try {
+      if (p.kind === 'num') return p.labs.map(function (l, k) { return labTxt(l, r[k] == null ? '' : String(r[k])); }).join(', ');
+      if (p.kind === 'mc') return 'ABCDEF'[r] + '. ' + optTxt(p.opts[r]);
+      if (p.kind === 'row') { var f = it.fig || {}, isT = f.t === 'table', rows = isT ? (f.rows || []).map(function (x) { return x.join(', '); }) : (f.lines || []); return (isT ? 'Row ' : 'Line ') + (r + 1) + (rows[r] != null ? ' (' + tx(rows[r]) + ')' : ''); }
+      if (p.kind === 'point') return ptTxt(r);
+      if (p.kind === 'line') return 'a line through ' + r.map(ptTxt).join(' and ');
+      if (p.kind === 'order') return r.map(function (k, n) { return (n + 1) + ') ' + tx(p.lines[k]); }).join('  ');
+      if (p.kind === 'ineq') return (r.solid ? 'solid' : 'dashed') + ' line, shade ' + (r.above ? 'above' : 'below');
+      if (p.kind === 'multi') return p.subs.map(function (s, k) { return rTxt(s, r[k], it); }).join('; ');
+    } catch (e) { }
+    return '';
+  }
+  // a small printed grid for a graph figure
+  function miniGraph(f) {
+    var U = 5, W = 16 * U, gx = function (x) { return ((x + 8) * U).toFixed(1); }, gy = function (y) { return ((8 - y) * U).toFixed(1); }, s = '', i;
+    for (i = -8; i <= 8; i++) s += '<line x1="' + gx(i) + '" y1="0" x2="' + gx(i) + '" y2="' + W + '" stroke="#ccc" stroke-width=".35"/><line x1="0" y1="' + gy(i) + '" x2="' + W + '" y2="' + gy(i) + '" stroke="#ccc" stroke-width=".35"/>';
+    s += '<line x1="' + gx(0) + '" y1="0" x2="' + gx(0) + '" y2="' + W + '" stroke="#000" stroke-width=".7"/><line x1="0" y1="' + gy(0) + '" x2="' + W + '" y2="' + gy(0) + '" stroke="#000" stroke-width=".7"/>';
+    [-8, -4, 4, 8].forEach(function (k) { s += '<text x="' + gx(k) + '" y="' + (+gy(0) + 5) + '" font-size="4" text-anchor="middle">' + k + '</text><text x="' + (+gx(0) - 1.5) + '" y="' + (+gy(k) + 1.5) + '" font-size="4" text-anchor="end">' + k + '</text>'; });
+    (f.lines || []).forEach(function (L) { var m = N.fv(L.m), b = N.fv(L.b); s += '<line x1="' + gx(-9) + '" y1="' + gy(m * -9 + b) + '" x2="' + gx(9) + '" y2="' + gy(m * 9 + b) + '" stroke="#000" stroke-width="1"' + (L.dash ? ' stroke-dasharray="3 2"' : '') + '/>'; });
+    (f.pts || []).forEach(function (p) { s += '<circle cx="' + gx(p.x) + '" cy="' + gy(p.y) + '" r="1.6"/>' + (p.label ? '<text x="' + (+gx(p.x) + (p.x > 6 ? -6 : 2.5)) + '" y="' + (+gy(p.y) + (p.y > 6 ? 6 : -2.5)) + '" font-size="5" font-weight="700">' + SFA.esc(p.label) + '</text>' : ''); });
+    var box = el('span', { 'class': 'mg' }); box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="1.05in" height="1.05in" overflow="hidden">' + s + '</svg>';
+    return box;
+  }
+  function figNode(it) {
+    var f = it.fig, ineq = (it.parts || []).filter(function (p) { return p.kind === 'ineq'; })[0];
+    if (it.figHtml) { var h = el('div', { 'class': 'ph' }); h.innerHTML = it.figHtml; return h; }
+    if (!f) return ineq ? miniGraph({ lines: [ineq.line] }) : null;
+    if (f.t === 'graph') return miniGraph(f);
+    if (f.t === 'table') return el('table', { 'class': 'ftab' }, [el('tr', {}, f.head.map(function (x) { return el('th', { text: tx(x) }); }))].concat(f.rows.map(function (r) { return el('tr', {}, r.map(function (x) { return el('td', { text: tx(x) }); })); })));
+    if (f.t === 'work') return el('ol', { 'class': 'fw' }, f.lines.map(function (x) { return el('li', { text: tx(x) }); }));
+    return null;
+  }
+  function addendum(r) {
+    var a = r.att, log = a.log || []; if (!log.length) return null;
+    var got = r.p ? ANS[r.sid + '|' + r.p.game] : null, saved = !!(got && got.seed === a.seed && got.x && got.x.some(function (v) { return v != null; }));
+    var pg = el('section', { 'class': 'ts tsa' });
+    pg.appendChild(el('div', { 'class': 'hd' }, [el('div', {}, [el('h1', { text: 'Addendum: your questions and answers' }), el('div', { 'class': 'meta', text: 'Unit 3 ' + label(S.chk) + ' · every question in the order you met it, what you answered, and the right answer' + (saved ? '' : ' (your own answers were not saved for this attempt: it shows whether each one was right)') })]),
+      el('div', { 'class': 'who' }, [el('b', { text: nice(r.name) }), el('br'), r.cls ? 'Class ' + r.cls : ''])]));
+    var t = el('table', { 'class': 'qa' }, [el('colgroup', {}, [1, 2, 3, 4, 5].map(function (k) { return el('col', { 'class': 'q' + k }); })),
+      el('tr', {}, ['#', 'Question', 'Your answer', 'Right answer', ''].map(function (h) { return el('th', { text: h }); }))]);
+    log.forEach(function (e, i) {
+      var it = itemAt(a, e, i), x = saved ? got.x[i] : null, sk = SKN[e.s];
+      var q = el('td', {}, [el('div', { 'class': 'qsk', text: (sk ? sk.name : e.s) + (e.p ? ' · worked out on paper' : '') })]), yours = el('td', { 'class': 'yr' }), key = el('td');
+      if (!it) { q.appendChild(el('div', { text: 'This question could not be rebuilt.' })); }
+      else {
+        var fg = figNode(it); if (fg) q.appendChild(fg);
+        if (it.html) { var st = el('div', { 'class': 'ph' }); st.innerHTML = it.stem; q.appendChild(st); } else q.appendChild(el('div', { text: tx(it.stem) }));
+        var parts = it.parts.length === 1 && it.parts[0].kind === 'multi' ? it.parts[0].subs : it.parts, xs = it.parts.length === 1 && it.parts[0].kind === 'multi' && x ? (x[0] || []) : x;
+        parts.forEach(function (p, k) {
+          var many = parts.length > 1, tag = many ? (k + 1) + ') ' : '';
+          q.appendChild(el('div', { 'class': 'qp' }, [el('b', { text: tag }), tx(p.q)].concat(p.kind === 'mc' ? p.opts.map(function (o, n) { return el('div', { style: 'padding-left:1em', text: 'ABCDEF'[n] + '. ' + optTxt(o) }); }) : [])));
+          key.appendChild(el('div', { text: tag + rTxt(p, CU.keyOf(p), it) }));
+          if (xs && xs[k] != null) yours.appendChild(el('div', { text: tag + rTxt(p, xs[k], it) }));
+        });
+      }
+      if (e.idk) yours.appendChild(el('div', { text: 'I don\'t know yet' }));
+      else if (!yours.childNodes.length) yours.appendChild(el('div', { text: (e.ok ? 'Right' : 'Not right') + ' (answer not saved)' }));
+      t.appendChild(el('tr', { 'class': e.ok ? 'ok' : 'no' }, [el('td', { 'class': 'n', text: String(i + 1) }), q, yours, key, el('td', { 'class': 'mk', text: e.ok ? '✓' : e.idk ? '–' : '✗', title: e.ok ? 'Right' : e.idk ? 'I don\'t know yet' : 'Not right' })]));
+    });
+    pg.appendChild(t);
+    pg.appendChild(el('div', { 'class': 'fine', text: '✓ right · ✗ not right · – "I don\'t know yet" (counts as not right). Where a question can have more than one right answer (a point on a line, two points that make a line, an equivalent fraction), the right answer shows one of them.' }));
+    return pg;
+  }
+
+  /* ---------- loading ---------- */
+  function schedule() { clearInterval(timer); if (S.auto && !DEMO) timer = setInterval(function () { if (document.visibilityState === 'visible' && !drawer.classList.contains('open') && !body.querySelector('details[open]') && document.activeElement.tagName !== 'INPUT') load(false); }, 30000); }
+  function askKey(msg) {
+    var inp = el('input', { type: 'password', style: 'font:600 15px var(--mono);padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:#0E0C14;color:var(--ink);width:22em;max-width:100%', autocomplete: 'off', 'aria-label': 'Teacher key' });
+    var rem = el('input', { type: 'checkbox', id: 'remKey' });
+    var go = el('button', { type: 'button', 'class': 'btn primary', text: 'Open the dashboard', onclick: function () { Key.set(inp.value.trim(), rem.checked); load(true); } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    body.innerHTML = '';
+    body.appendChild(el('div', { 'class': 'panel', style: 'max-width:640px' }, [
+      el('h2', { text: 'Teacher key' }), el('p', { 'class': 'muted', text: msg || (CO ? 'Your co-teacher key (the one on your Students page). It is forgotten when you close this tab, unless you tick the box.' : 'The same key as Class Results. It is forgotten when you close this tab, unless you tick the box.') }),
+      el('div', { 'class': 'bar' }, [inp, go]),
+      el('label', { 'for': 'remKey', style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, [rem, 'Remember on this computer until the end of today']),
+      el('p', { 'class': 'muted', style: 'font-size:13px' }, ['Just looking? ', el('a', { href: '?demo', text: 'Open it with a sample class' }), ', or ', el('a', { href: '?try', text: 'use the practice class' }), ' (students try it at check-u2.html?try with codes AAAAAA, BBBBBB, CCCCCC).'])
+    ]));
+    inp.focus();
+  }
+  function load(loud) {
+    if (DEMO) { if (!S.rows.length) S.rows = build(demo()); S.at = new Date(); render(); return; }
+    if (!CFG.endpoint) { body.textContent = 'Results saving isn\'t switched on for this copy of the arcade.'; return; }
+    if (!Key.get()) return askKey();
+    if (loud && !S.rows.length) body.innerHTML = '<p class="muted">Loading the class…</p>';
+    api('checkState').then(function (g) { S.gate = g; }, function (e) { S.gate = { err: e.message }; }).then(function () { return api('class'); }).then(function (j) { S.rows = build(j); S.at = new Date(); render(); schedule(); }, function (e) {
+      if (/teacher key/.test(e.message)) { Key.del(); askKey('That key didn\'t work. Check it and try again.'); }
+      else if (loud || !S.rows.length) body.innerHTML = '<p style="color:#FF8E84">Couldn\'t reach the results sheet. ' + SFA.esc(e.message) + '</p>';
+    });
+  }
+
+  // a made-up class for ?demo: every student is a real run of the adaptive engine with a pretend ability
+  function demo() {
+    var first = ['Ava', 'Ben', 'Chloe', 'Dev', 'Eli', 'Farah', 'Gus', 'Hana', 'Ivan', 'Jun', 'Kira', 'Leo', 'Maya', 'Noor', 'Omar', 'Pia', 'Quinn', 'Rosa', 'Sami', 'Tara', 'Umar', 'Vera', 'Wes', 'Yara'];
+    var last = ['Khan', 'Lopez', 'Smith', 'Okafor', 'Haddad', 'Nguyen', 'Silva', 'Ito', 'Petrov', 'Mensah', 'Rossi', 'Novak'];
+    var hard = { func: -.4, eval: .1, dr: .5 }, R = CU.rng(11), roster = [], progress = [], t0 = Date.now() - 50 * 60000;
+    first.forEach(function (f, i) {
+      var sid = 'd' + i; roster.push({ sid: sid, name: last[i % last.length] + ', ' + f, cls: i % 2 ? 'B' : 'A' });
+      if (i % 11 === 7) return;
+      var base = -1.6 + R.f() * 3.6, off = {}; CU.IDS.forEach(function (id) { off[id] = (R.f() - .5) * 1.0; });
+      var att = CU.simulate(1000 + i * 7919, function (sk) { return base - hard[SKN[sk].crit] + off[sk]; }, { t0: t0 + i * 20000, pace: .6 + R.f() * .6, flag: i % 6 === 2 ? .2 : .006, cheat: i === 8 ? .8 : 0, code: 'DEMOX'.replace(/[AEIOU]/g, 'K') });
+      if (i % 9 === 5) { att.end = null; att.log = att.log.slice(0, 9); }
+      var m = CU.summary(att, att.end ? att.end.at : t0 + 12 * 60000);
+      progress.push({ sid: sid, game: CU.KEY, updated: new Date(att.end ? att.end.at : Date.now() - 20000).toISOString(), levelsDone: 0, levelsTotal: 10, coreDone: m.coreDone, coreTotal: m.coreTotal, assisted: m.assisted, tickets: m.tickets, levels: CU.levelsText(m), specials: [] });
+    });
+    return { roster: roster, progress: progress };
+  }
+
+  load(true);
+  window.CU3_DASH = { rows: function () { return S.rows; }, csv: csv, bestFit: bestFit };
 })();
 </script>
+<script>if (!/[?&]co\b/.test(location.search)) document.write('<script src="sfa-nav.js"><\/script>'); else document.querySelector('.topbar .chips').insertAdjacentHTML('beforeend', '<a class="btn" href="co-teacher.html' + (/[?&]try\b/.test(location.search) ? '?try' : '') + '">← My students</a>');</script>
 </body></html>

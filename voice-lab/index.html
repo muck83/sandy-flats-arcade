@@ -143,7 +143,7 @@
         if (k === 'flat') { start(b); stopFn = D.speakFlat(l.text, { voice: voice(), onend: done }); }
         else if (k === 'auto') { drawPlan(planEl, D.autoDirect(l.text)); speakDirected(b, l.text, planEl); }
         else if (k === 'dir') { drawPlan(planEl, ta.value); speakDirected(b, ta.value, planEl); }
-        else if (k === 'eleven') playFile(b, '../g23/audio/' + l.mod + '/' + l.key + '.mp3');
+        else if (k === 'eleven') playFile(b, '../k10/g23/audio/' + l.mod + '/' + l.key + '.mp3');
         else playFile(b, 'kokoro/' + l.id + '.' + k.slice(2) + '.mp3');
       };
     });
