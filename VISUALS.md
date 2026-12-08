@@ -2,7 +2,7 @@
 
 Every diagram, graph and manipulative in the warm-up (`skills/*.js`) follows these rules. They come from the
 *Mathematical Visualization Design System* brief, adapted to what the warm-up already does well. The K–10 platform has
-its own copy of this standard in `k10/VISUALS.md`, because the two projects share no code.
+its own copy of this standard in the `muck83/sandy-flats-k10` repository (`VISUALS.md` there), because the two projects share no code.
 
 The aim: a student should read a figure correctly at a glance, on a Chromebook, a phone or a projector, with or without
 colour vision, with or without a screen reader.

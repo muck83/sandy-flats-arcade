@@ -1,3 +1,0 @@
-/* Practice to 100, g6-ratios: Ratio tables. L1: scale up by a whole factor with the arrow drawn on both columns; L2: no arrows, and scaling down; L3: numbers only (a : b = c : ?); L4: a non-whole multiplier through a smaller row (6 : 9 = 10 : ?). Dial answers. Tags: additive-scaling, scale-one-side, order-reversed. Whiteboard: opens (L1-L2) with Ali's mistake 2 : 5 -> 5 : 8 to critique, then the table with the same arrow on both columns.
-   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
-(function () { window.G23Ratio.skill('g6r-table', 'table'); })();
