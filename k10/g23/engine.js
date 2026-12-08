@@ -64,7 +64,7 @@
     var AT = '(?:\\((?:[^()]|\\([^()]*\\))*\\)|[0-9]+(?:\\.[0-9]+)?[a-zθ]?[²³]?|[a-zθ][²³]?|[?□])';
     // a mixed number (2 3/4, 1 ?/5) becomes one mixed token when the fraction part is less than 1 (or has a missing top)
     var MIX = /(^|[\s(=+−×:])(\d+) (\d+|[?□])\/(\d+)(?![\d\/])/g;
-    var AUTO = new RegExp('(^|[^A-Za-z0-9.²³)/])(−?(?:' + AT + ')+)\\s?\\/\\s?((?:' + AT + ')+)(?![A-Za-z0-9(/])', 'g');
+    var AUTO = new RegExp('(^|[^A-Za-z0-9.²³)/])(−?(?:' + AT + ')+)\\s?\\/\\s?((?:' + AT + ')+?)(?![A-Za-z0-9(/])', 'g');
     function word(t) { return /[A-Za-zθ]{2}/.test(String(t).replace(/\([^()]*(\([^()]*\))?[^()]*\)/g, '()')); }
     // with { div: true } a ratio written a ÷ b (sin 40° = x ÷ 12, opp ÷ hyp, 9 ÷ sin 40°) is stacked too; leave it off where
     // ÷ is an operation to keep, such as dividing two fractions
@@ -309,7 +309,7 @@
   }
   window.addEventListener('resize', function () { clearTimeout(window.__g23rs); window.__g23rs = setTimeout(function () { if (CUR) layout(CUR); }, 120); });
 
-  function feedback(c, s, cls) { c.fb.className = 'g23-fb ' + (cls || ''); FR.put(c.fb, AF(caption(s))); say(s); }
+  function feedback(c, s, cls) { c.fb.className = 'g23-fb ' + (cls || ''); var sp = document.createElement('span'); FR.put(sp, AF(caption(s))); c.fb.textContent = ''; c.fb.appendChild(sp); say(s); } // one span, so a flex feedback row wraps as text, not word by word around stacked fractions
   function ready(c, s, cls) { if (s) feedback(c, s, cls); c.next.hidden = false; setTimeout(function () { c.next.focus({ preventScroll: true }); }, 60); }
   function setMis(tag, status, note) {
     if (!tag) return; var m = P.mis[tag] || { evidence: [] };
