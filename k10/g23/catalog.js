@@ -63,6 +63,10 @@ window.G23_BUILT = [
   { id: 'g5-frac-mult', after: ['g5-frac-add', 'ge-area-multiply'], title: 'Multiplying fractions', strand: 'Fractions', grade: '5', standard: '5.NF.4', icon: '✖️', next: 'g5-frac-div' },
   { id: 'g5-frac-div', after: ['g5-frac-mult', 'g4-divide'], title: 'Fractions as division', strand: 'Fractions', grade: '5', standard: '5.NF.3, 5.NF.7', icon: '➗', next: 'g6-ratios' },
   { id: 'g5-frac-add', after: ['g4-frac-equiv'], title: 'Adding and subtracting fractions', strand: 'Fractions', grade: '5', standard: '5.NF.1', icon: '➕', next: 'g6-ratios' },
+  { id: 'g5-dec-mult', after: ['g5-dec-add', 'g4-mult', 'g4-divide'], title: 'Multiplying and dividing decimals', strand: 'Number and operations in base ten', grade: '5', standard: '5.NBT.7', icon: '✖️', next: 'g6-ratios' },
+  { id: 'g5-convert', after: ['me-length', 'mass-volume', 'g5-decimals'], title: 'Converting measurements', strand: 'Measurement and data', grade: '5', standard: '4.MD.1, 5.MD.1', icon: '📏', next: 'g5-volume' },
+  { id: 'g5-lineplots', after: ['da-lineplots', 'g5-frac-add'], title: 'Line plots with fractions', strand: 'Measurement and data', grade: '5', standard: '4.MD.4, 5.MD.2', icon: '📊', next: 'g6-ratios' },
+  { id: 'g6-frac-div', after: ['g5-frac-div', 'g5-frac-mult'], title: 'Dividing fractions by fractions', strand: 'The number system', grade: '6', standard: '6.NS.1', icon: '➗', next: 'g6-ratios' },
   { id: 'g6-ratios', after: ['md-facts', 'g5-frac-add'], title: 'Ratios and rates', strand: 'Ratios and proportional relationships', grade: '6', standard: '6.RP.3', icon: '⚖️', next: 'g7-integers' },
   { id: 'g7-integers', after: ['g6-ratios'], title: 'Adding and subtracting integers', strand: 'The number system', grade: '7', standard: '7.NS.1', icon: '±', next: 'g8-slope' },
   { id: 'g8-slope', after: ['g6-ratios', 'g7-integers'], title: 'Slope and linear equations', strand: 'Functions', grade: '8', standard: '8.EE.6', icon: '📈', next: 'g9-equations' },
@@ -713,6 +717,9 @@ window.G23_PRACTICE = [
   { id: 'g5fd-stories', module: 'g5-frac-div', file: 'stories', order: 8, title: 'Word problems', blurb: 'Juice, rice, ribbon, kabsa and vans', grade: '5', icon: '📖', ixl: '', claims: ['apply'], tags: ['div-reversed', 'rem-context', 'div-makes-smaller', 'direction-mix'] },
   { id: 'g5-frac-div', module: 'g5-frac-div', file: 'mixed', order: 9, title: 'Mixed review', blurb: 'Everything together, with multiplying to tell apart', grade: '5', icon: '🎲', ixl: '', claims: ['share', 'mixed', 'remainder', 'unit-by-whole', 'whole-by-unit', 'apply'], tags: [] },
   /* practice: g5-frac-div (keep this line; add this module's skills directly above it) */
+  /* practice: g5-dec-mult (keep this line; add this module's skills directly above it) */
+  /* practice: g5-convert (keep this line; add this module's skills directly above it) */
+  /* practice: g5-lineplots (keep this line; add this module's skills directly above it) */
   { id: 'g6r-language', module: 'g6-ratios', file: 'language', order: 1, title: 'Ratio language', blurb: 'Boys to girls, part to whole', grade: '6', icon: '🗣️', ixl: '', claims: ['language'], tags: ['order-reversed', 'part-whole-mix'] },
   { id: 'g6r-table', module: 'g6-ratios', file: 'table', order: 2, title: 'Ratio tables', blurb: '3 : 5 = 12 : ?', grade: '6', icon: '🧮', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side', 'order-reversed'] },
   { id: 'g6r-dnl', module: 'g6-ratios', file: 'dnl', order: 3, title: 'Double number lines', blurb: 'Whole batches on two lines', grade: '6', icon: '📏', ixl: '', claims: ['equiv'], tags: ['additive-scaling', 'scale-one-side'] },
@@ -725,6 +732,7 @@ window.G23_PRACTICE = [
   { id: 'g6r-convert', module: 'g6-ratios', file: 'convert', order: 10, title: 'Converting units', blurb: '4 km = ? m, 300 minutes = ? hours', grade: '6', icon: '📐', ixl: '', claims: ['apply'], tags: ['unit-rate-unit-missing'] },
   { id: 'g6-ratios', module: 'g6-ratios', file: 'mixed', order: 11, title: 'Mixed review', blurb: 'Everything together, interleaved', grade: '6', icon: '🎯', ixl: '', claims: ['language', 'equiv', 'unit', 'tape', 'percent', 'graph', 'apply'], tags: [] },
   /* practice: g6 (keep this line; add this grade's skills directly above it) */
+  /* practice: g6-frac-div (keep this line; add this module's skills directly above it) */
   { id: 'g7int-order', module: 'g7-integers', file: 'order', order: 1, title: 'Place and order integers', blurb: 'Thermometers, −8 < −2', grade: '7', icon: '🌡️', ixl: '', claims: ['order'], tags: ['order-by-digit'] },
   { id: 'g7int-zero', module: 'g7-integers', file: 'zero', order: 2, title: 'Opposites and zero pairs', blurb: '−7 + 7 = 0', grade: '7', icon: '0️⃣', ixl: '', claims: ['zero-pair'], tags: ['count-all', 'same-not-opposite'] },
   { id: 'g7int-same', module: 'g7-integers', file: 'same', order: 3, title: 'Add with the same sign', blurb: '−3 + (−4)', grade: '7', icon: '➕', ixl: '', claims: ['add-same'], tags: ['two-negs-positive'] },
