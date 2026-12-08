@@ -90,6 +90,9 @@ Between batches the lead also does:
 - `G23Fig.fline` draws its own cream panel, which looks like a double frame inside practice figures.
 - The `slip` tag (an answer one or ten away) is used by many practice kits but is not in the lessons' misconception lists.
 
+## Gap found by the division audit
+- No Grade 5 module teaches fractions as division (5.NF.3: 7 ÷ 3 = 7/3, sharing 50 kg among 9 people) or dividing unit fractions by whole numbers and back (5.NF.7). Candidate module `g5-frac-div`: equal-sharing pictures that show ÷ and the stacked fraction side by side.
+
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?
 - Strand-by-strand or grade-by-grade build order (strand-by-strand recommended)?
