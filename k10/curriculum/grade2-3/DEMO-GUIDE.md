@@ -59,7 +59,7 @@ To start over, choose **Reset demo data** on the teacher page.
 - **Real accounts and central records.** The demo store (`g23/store.js`) has the same functions a pilot backend would need (Apps Script and a school-owned Sheet).
 - **The knowledge network.** Each built module lists the skills that come before it (`after` in `g23/catalog.js`). The teacher's Evidence page shows needs from those earlier skills, and Today recommends checking them when a student struggles. Students' lessons don't yet start from earlier evidence on their own.
 - **Inferring strategies beyond tool patterns.** Deliberately left out: the engine asks the student instead.
-- **Narration for the newer modules.** The first 17 modules are voiced by Bella. The rest use the browser voice until the ElevenLabs quota resets on 30 December; then run `sh g23/tools/narrate-all.sh`.
+- **Narration.** Every lesson is voiced (Kokoro voice). Practice questions and whiteboards still use the browser voice.
 
 ## The modules
 

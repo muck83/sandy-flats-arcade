@@ -14,7 +14,7 @@ The aim is **mirrors and windows**. Students should see their own city and lives
 ## What this changes in the course
 
 ### Language
-- **Clear, warm English narration on every screen,** slightly slow, with think-pauses (ElevenLabs voice, see `g23/tools/voice.json`). Captions stay to a few words.
+- **Clear, warm English narration on every screen,** slightly slow, with think-pauses (Kokoro voice, see `g23/tools/voice.json`). Captions stay to a few words.
 - **Key maths words in Arabic** wherever they first appear: آحاد ones, عشرات tens, مئات hundreds, and so on. Teachers can switch on Arabic labels from the module header. A full Arabic narration track is a later option, since the voice model is multilingual, but every line would need review by an Arabic-speaking teacher first.
 - **Numbers read the same way:** Arabic text runs right to left, but numerals keep the highest place on the left in both languages. Place-value charts and number lines therefore run left to right, and narration says so plainly at first use.
 - **A true story to tell:** the digits we write today reached the wider world through mathematicians working in Arabic. Al-Khwarizmi's book on calculating with these numerals gave us the word "algorithm". Students who know the Eastern Arabic digits ٠١٢٣٤٥٦٧٨٩ already know a place-value system that works exactly the same way. Place-value modules can invite them to show it.
