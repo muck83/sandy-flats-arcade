@@ -705,6 +705,7 @@
   function legible(root) {
     [].forEach.call((root || document).querySelectorAll('svg'), function (svg) {
       var m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return; var sc = Math.hypot(m.a, m.b); if (!sc) return;
+      if (vizRO && !svg.__vro) { svg.__vro = 1; vizRO.observe(svg); }   // a figure laid out or resized later is measured again
       floor(svg, sc);
       declutter(svg); describe(svg);
     });
@@ -740,12 +741,12 @@
     var apply = function (f) { small.forEach(function (t) { if (f > 1) { t.style.fontSize = Math.min(need, t.__fs0 * f).toFixed(2) + 'px'; t.__fsUp = 1; } else { t.style.fontSize = t.__o; t.__fsUp = 0; } }); };
     var bad = function () {
       var R = area(svg), bs = [], n = 0, o = 0;
-      ts.forEach(function (t) { if (!(t.textContent || '').trim() || getComputedStyle(t).visibility === 'hidden') return; var r = t.getBoundingClientRect(); if (!r.width) return; var h = r.bottom - r.top, b = { left: r.left + 1, right: r.right - 1, top: r.top + h * 0.2, bottom: r.bottom - h * 0.18 }; bs.push(b); o += Math.max(0, R.left - b.left, b.right - R.right, R.top - b.top, b.bottom - R.bottom); });
+      ts.forEach(function (t) { if (!(t.textContent || '').trim() || getComputedStyle(t).visibility === 'hidden') return; var r = t.getBoundingClientRect(); if (!r.width) return; var h = r.bottom - r.top, w = r.right - r.left, m = t.getScreenCTM(), up = m && Math.abs(m.b) > Math.abs(m.a), body = function (k) { return up ? { left: r.left + w * k, right: r.right - w * k, top: r.top + 1, bottom: r.bottom - 1 } : { left: r.left + 1, right: r.right - 1, top: r.top + h * k, bottom: r.bottom - h * k }; }, b = body(0.19), e = body(0.08); bs.push(b); o += Math.max(0, R.left - e.left, e.right - R.right, R.top - e.top, e.bottom - R.bottom); });
       for (var i = 0; i < bs.length; i++) for (var j = i + 1; j < bs.length; j++) { var a = bs[i], c = bs[j], w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 0 && h > 0) n += w * h; }
       return [n, o];   // how much labels overlap (px²), and how far (px) they stick out of the drawing area
     };
-    apply(1); var b0 = bad(), steps = [1.4, 1.25, 1.12];
-    for (var k = 0; k < steps.length; k++) { apply(steps[k]); var bk = bad(); if (bk[0] <= b0[0] + 1 && bk[1] <= b0[1] + 0.1) return; }
+    apply(1); var b0 = bad(), steps = [2, 1.7, 1.4, 1.25, 1.12];
+    for (var k = 0; k < steps.length; k++) { apply(steps[k]); var bk = bad(); if (bk[0] <= b0[0] + 1 && bk[1] <= b0[1] + 1) return; }
     apply(1);
   }
   // A data label (a point's name, "rise 3", "centre") wins over an axis number or axis name (x, y) under it: that one is hidden.
@@ -767,7 +768,7 @@
         if (w > 1 && h > 1) { a.t.style.visibility = 'hidden'; a.t.__hid = 1; return; } }
     });
   }
-  var vizQ = 0; function vizSoon() { if (vizQ) return; vizQ = requestAnimationFrame(function () { vizQ = 0; legible(document.body); }); }
+  var vizQ = 0, vizRO = window.ResizeObserver ? new ResizeObserver(function () { vizSoon(); }) : null; function vizSoon() { if (vizQ) return; vizQ = requestAnimationFrame(function () { vizQ = 0; legible(document.body); }); }
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].type === 'attributes' || ms[i].addedNodes.length) { vizSoon(); return; } }).observe(document.body, { childList: true, subtree: true, characterData: false, attributes: true, attributeFilter: ['x', 'y', 'transform', 'cx', 'cy'] });
   window.addEventListener('resize', vizSoon);
   window.SFA_VIZ = { legible: legible, MIN: VIZ_MIN };

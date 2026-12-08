@@ -17,7 +17,7 @@ colour vision, with or without a screen reader.
 
 ## 2. What the engine does for you (`warmup-engine.js`, `SFA_VIZ`)
 After every change to a figure, and on resize:
-- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, by at most 40%. Each figure takes the largest step (40%, 25% or 12%) that adds no overlap between labels and pushes no label further out of the drawing area; otherwise it stays as drawn. Labels already at 12 px or more, and sizes a figure sets inline itself, are kept.
+- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, never past it, by at most 2×. Each figure takes the largest step (2×, 1.7×, 1.4×, 1.25× or 1.12×) that adds no overlap between labels and pushes no label further out of the drawing area; otherwise it stays as drawn. Overlap is measured on the letters' bodies; spill is measured more strictly, so a label at the edge isn't clipped. Rotated labels (a vertical axis name) are measured the right way round. Labels already at 12 px or more, and sizes a figure sets inline itself, are kept.
 - **Decluttering.** An axis number (a plain number lined up with at least two others) or an axis name (*x*, *y*) that a data label covers is hidden. Lone numbers, such as side lengths, are never hidden.
 - **Text alternative.** An SVG with no label of its own becomes `role="img"` (`role="group"` when it has draggable handles inside, so a screen reader can still reach them; a role the figure set itself, such as `application`, is kept), described by the figure's `aria-live` readout when it has one, or labelled with its own text.
 
@@ -64,7 +64,7 @@ New figures should use x-plot where they can, and its class names, rather than n
 - When a hint uses a colour word, the same colour must be on screen for that thing, in that skill.
 
 ## 6. Checklist before a skill is done
-- [ ] `node tools/viz-lint.js <skill-id>` shows 0 small text, 0 overlaps and 0 SVGs without a text alternative (try `PER=12 SEED=7` too, for rare random cases).
+- [ ] `node tools/viz-lint.js <skill-id>` shows 0 small text, 0 overlaps and 0 SVGs without a text alternative (try `PER=12 SEED=7` too, for rare random cases, and `HOST=340` for a phone).
 - [ ] The figure has its own `aria-label` saying what it shows, not only the engine's fallback.
 - [ ] Every colour that means something also has a label, word, pattern or shape.
 - [ ] The colours follow §4; rise is orange and run is blue wherever they appear.
@@ -99,6 +99,15 @@ Result (same run as above): text under 12 px 246 → 0, overlaps 2, labels outsi
 (`PER=8 SEED=31`, 2,956 figures) finds 15 small labels in g-area-polygons (side lengths on a squeezed shape), 5 overlaps
 (a point and its image, or two points on one row) and 12 labels partly outside (oa-slope and g-volume-ccs labels at
 the corner of the grid or box, and oa-point-slope points generated at the very edge).
+
+Follow-up, 8 December 2026 (phones): the text floor may now grow a label up to 2× (it was 40%), and rotated labels are
+measured the right way round. `tools/viz-lint.js` takes `HOST=340` for a phone-width card. Results:
+- 480 px card: unchanged (text under 12 px 0, overlaps 2, outside 4); the wider sample's 15 small labels in
+  g-area-polygons are now 0 (overlaps 5, outside 12, as before).
+- 340 px card: text under 12 px 5,841 → 1,108 (`RAW=1` → safety net on), overlaps 44 → 18. Labels outside the
+  figure 4 → 42: these are text boxes touching the figure's edge (a vertical axis name, "step" under the axis);
+  checked in screenshots, no letters are cut. What stays small is in figures too crowded to grow safely: the
+  remaining work is per figure (fewer tick numbers, or a taller figure on phones).
 
 Still to do:
 - **Colours:** the skills use about 350 different hex values. Move each skill's own colours onto §4 when it is next edited, one skill at a time, checking its hint words.

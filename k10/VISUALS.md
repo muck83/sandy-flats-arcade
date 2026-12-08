@@ -17,7 +17,7 @@ with or without colour vision, with or without a screen reader.
 
 ## 2. The safety net (`g23/viz.js`, `G23Viz`)
 Loaded last on every page. After every change to a figure, and on resize:
-- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, by at most 40%. Each figure takes the largest step (40%, 25% or 12%) that adds no overlap and pushes no label outside the figure; otherwise it stays as drawn.
+- **Text floor.** An SVG label that would show below 12 px is enlarged towards 12 px, never past it, by at most 2×. Each figure takes the largest step (2×, 1.7×, 1.4×, 1.25× or 1.12×) that adds no overlap and pushes no label out of the figure. If that still falls short of 12 px, it tries showing every other axis number: the even steps (0, 2, 4 …), then the same without the far-end number, then the odd steps. 0 and the tick marks always stay. It keeps whichever lets the labels grow most; otherwise the figure stays as drawn.
 - **Decluttering.** An axis number (a plain number lined up with at least two others) that a data label covers is hidden. Lone numbers, such as side lengths, are never hidden.
 - **Text alternative.** An SVG with no label becomes `role="img"` (or `role="group"` if it has controls inside, so they stay reachable; a role it set itself is kept), described by the nearest `aria-live` readout, or labelled with its own text.
 
