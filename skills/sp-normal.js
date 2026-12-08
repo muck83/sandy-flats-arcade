@@ -30,7 +30,7 @@
     var c = { x: [10, 110], y: [-2, 27], step: [10, 3], labStep: [10, 100], yName: ' ', curves: [{ f: f, c: 'c1' }], vlines: [], segs: [{ p: [mu - k * sd, -0.6], q: [mu + k * sd, -0.6], c: 'c2', wd: 7 }], txt: [] };
     for (var z = -3; z <= 3; z++) if (z) c.vlines.push({ x: mu + z * sd, c: Math.abs(z) <= k ? 'c2' : 'c5' });
     c.vlines.push({ x: mu, c: 'c1', dash: false });
-    (sd >= 8 ? [0, 1] : [0]).forEach(function (z) { var y = f(mu + (z + 0.5) * sd) + 1.6, t = [34, 13.5][z] + '%'; c.txt.push({ x: mu + (z + 0.5) * sd, y: y, t: t, c: 'c5' }, { x: mu - (z + 0.5) * sd, y: y, t: t, c: 'c5' }); });   // labels only where the strip is wide enough
+    (sd >= 8 ? [0, 1] : sd >= 7 ? [0] : []).forEach(function (z) { var y = f(mu + (z + 0.5) * sd) + 1.6, t = [34, 13.5][z] + '%'; c.txt.push({ x: mu + (z + 0.5) * sd, y: y, t: t, c: 'c5' }, { x: mu - (z + 0.5) * sd, y: y, t: t, c: 'c5' }); });   // labels only where the strip is wide enough
     c.aria = 'A normal curve with mean ' + mu + ' and standard deviation ' + sd + '.';
     var lo = mu - k * sd, hi = mu + k * sd, P3 = [68, 95, 99.7][k - 1];
     return { svg: XP.svg(c), read: MU + ' = ' + mu + ', ' + SG + ' = ' + sd + '. Within ' + k + ' standard deviation' + (k > 1 ? 's' : '') + ': <b>' + P3 + '%</b> of the data lies between ' + lo + ' and ' + hi + ' (' + MU + ' ± ' + k + SG + ').<br>The pieces from the middle out: 34%, 13.5%, 2.35%, 0.15% on each side.' };

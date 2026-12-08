@@ -20,14 +20,14 @@
     '.smp-ring{fill:none;stroke:#1B1A22;stroke-width:2.5}',
     '.smp-door{fill:#6B47C7}',
     '.smp-vol{fill:#1B1A22;font:700 9px var(--ui,system-ui,sans-serif);text-anchor:middle}',
-    '.smp-t{font:700 13px var(--ui,system-ui,sans-serif);fill:#1B1A22}',
-    '.smp-s{font:600 12px var(--ui,system-ui,sans-serif);fill:#1B1A22}',
+    '.smp-t{font:700 16px var(--ui,system-ui,sans-serif);fill:#1B1A22}',
+    '.smp-s{font:600 15px var(--ui,system-ui,sans-serif);fill:#1B1A22}',
     '.smp-ax{stroke:#1B1A22;stroke-width:2}.smp-tk{stroke:#1B1A22;stroke-width:1.5}',
-    '.smp-tl{font:600 12px var(--ui,system-ui,sans-serif);fill:#1B1A22;text-anchor:middle}',
+    '.smp-tl{font:600 15px var(--ui,system-ui,sans-serif);fill:#1B1A22;text-anchor:middle}',
     '.smp-pd{fill:#6B47C7;stroke:#2E1A66;stroke-width:1}',
     '.smp-bd{fill:#C2392B;stroke:#5A1B14;stroke-width:1}',
     '.smp-pop{stroke:#1E6B47;stroke-width:2;stroke-dasharray:5 4}',
-    '.smp-popt{font:700 12px var(--ui,system-ui,sans-serif);fill:#1E6B47;text-anchor:middle;paint-order:stroke;stroke:#FBF8EE;stroke-width:4px}',
+    '.smp-popt{font:700 15px var(--ui,system-ui,sans-serif);fill:#1E6B47;text-anchor:middle;paint-order:stroke;stroke:#FBF8EE;stroke-width:4px}',
     '.smp-read{font-size:15px;margin-top:6px;min-height:3.9em;line-height:1.6;color:var(--ink)}',
     '.smp-read .y{color:#1F5FA8;font-weight:700}.smp-read .r{color:#5B3AB0;font-weight:700}.smp-read .b{color:#A12F24;font-weight:700}.smp-read .p{color:#1A6440;font-weight:700}',
     '.smp-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}',
@@ -81,7 +81,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       svg.appendChild(sv('text', { 'class': 'smp-t', x: 14, y: 22 }, 'Population: 100 people'));
       svg.appendChild(sv('circle', { 'class': 'smp-yes', cx: 22, cy: 38, r: 6 })); svg.appendChild(sv('text', { 'class': 'smp-s', x: 32, y: 42 }, yl));
-      var nx = 54 + yl.length * 7; svg.appendChild(sv('circle', { 'class': 'smp-no', cx: nx, cy: 38, r: 6 })); svg.appendChild(sv('text', { 'class': 'smp-s', x: nx + 10, y: 42 }, nl));
+      var nx = 56 + yl.length * 8.5; svg.appendChild(sv('circle', { 'class': 'smp-no', cx: nx, cy: 38, r: 6 })); svg.appendChild(sv('text', { 'class': 'smp-s', x: nx + 10, y: 42 }, nl));
       svg.appendChild(sv('rect', { 'class': 'smp-door', x: GX - 34, y: GY - 11, width: 8, height: 22, rx: 2 })); svg.appendChild(sv('text', { 'class': 'smp-s', x: GX - 30, y: GY + 26, 'text-anchor': 'middle' }, 'door'));
       P.cells.forEach(function (c, i) {
         var x = GX + (i % 10) * GS, y = GY + Math.floor(i / 10) * GS;
@@ -92,7 +92,7 @@
       svg.appendChild(sv('text', { 'class': 'smp-s', x: GX - 10, y: GY + 10 * GS + 4 }, '✋ = volunteers'));
       // the dot plot of sample percents
       svg.appendChild(sv('text', { 'class': 'smp-t', x: PX0 - 10, y: 22 }, 'Sample percents saying ' + yl));
-      svg.appendChild(sv('text', { 'class': 'smp-s', x: PX0 - 10, y: 40 }, '● random   ◆ biased   (one mark per sample)'));
+      svg.appendChild(sv('text', { 'class': 'smp-s', x: PX0 - 10, y: 40 }, '● random   ◆ biased'));
       svg.appendChild(sv('line', { 'class': 'smp-ax', x1: PX0 - 8, y1: AY, x2: PX1 + 8, y2: AY }));
       for (var t = 0; t <= 100; t += 10) { svg.appendChild(sv('line', { 'class': 'smp-tk', x1: PXp(t), y1: AY, x2: PXp(t), y2: AY + (t % 20 ? 3 : 6) })); if (t % 20 === 0) svg.appendChild(sv('text', { 'class': 'smp-tl', x: PXp(t), y: AY + 21 }, t + '%')); }
       if (!cfg.hidePop && !noRead) { svg.appendChild(sv('line', { 'class': 'smp-pop', x1: PXp(yes), y1: 66, x2: PXp(yes), y2: AY })); svg.appendChild(sv('text', { 'class': 'smp-popt', x: PXp(yes), y: 60 }, 'population ' + yes + '%')); }

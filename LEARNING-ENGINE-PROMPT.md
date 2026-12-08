@@ -48,7 +48,7 @@ Students learn notation from what they see, so careless formatting teaches carel
 - **Italic variables, upright numbers.** *y* = 3*x* + 2. Write a coefficient of 1 as *x*, not 1*x*. Write "− 4", not "+ −4". Wrap negative values in parentheses when you substitute them: 5 − (−3).
 - **One equals sign per line.** Show the steps of a solution as a column, lined up on the equals signs. Never chain steps across one line (y = 2x + 3 = …).
 - **Consistent colour coding.** One colour for the change in *y* (rise) and another for the change in *x* (run), everywhere in the skill: notes, graph arrows, steps and solutions. Highlight the term being changed in each step.
-- **Graphs.** Use a square grid with labelled axes and tick numbers, and points marked and labelled (A, B). Show rise and run as arrows in their two colours. Every graph works in light and dark themes and when printed.
+- **Graphs.** Use a square grid with labelled axes and tick numbers, and points marked and labelled (A, B). Show rise and run as arrows in their two colours. Every graph works in light and dark themes and when printed. Sizes, colours and the figure checklist are in `VISUALS.md`.
 - **Accessible.** Typeset math must still read correctly with a screen reader, for example by using MathML or giving it an aria-label such as "m equals y two minus y one, over x two minus x one".
 
 Check every screen against these rules before calling a skill done.
@@ -169,3 +169,4 @@ See `skills/sp-area-perimeter.js`, run by `warmup-engine.js`, for a complete exa
 - [ ] On your own asks only for the final answers, then shows the full typeset solution.
 - [ ] 200 generated problems per level all pass the independent check, with no unreadable or duplicate options.
 - [ ] A student can go from Not started to Developed using only this skill.
+- [ ] Every figure meets `VISUALS.md`: `node tools/viz-lint.js <skill-id>` is clean, the figure has its own `aria-label`, colours follow the shared meanings, and no colour carries meaning alone.

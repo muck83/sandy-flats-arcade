@@ -23,13 +23,13 @@
       '.cd-manip .cd-a{color:#1D4ED8}.cd-manip .cd-b{color:#B4500F}' +
       '.cd-manip{margin:10px 0;max-width:600px;background:var(--paper,#F7F3E3);color:var(--paperink,#1B1A22);border-radius:12px;padding:8px}' +
       '.cd-svg{width:100%;height:auto;display:block;touch-action:none}' +
-      '.cd-ax{stroke:#1B1A22;stroke-width:2}.cd-tk{stroke:#1B1A22;stroke-width:1.5}.cd-tl{font:600 12px var(--mono,monospace);fill:#3A3550;text-anchor:middle}' +
-      '.cd-name{font:800 14px var(--ui,sans-serif)}.cd-name.a{fill:#1D4ED8}.cd-name.b{fill:#B4500F}' +
+      '.cd-ax{stroke:#1B1A22;stroke-width:2}.cd-tk{stroke:#1B1A22;stroke-width:1.5}.cd-tl{font:600 15px var(--mono,monospace);fill:#3A3550;text-anchor:middle}' +
+      '.cd-name{font:800 16px var(--ui,sans-serif)}.cd-name.a{fill:#1D4ED8}.cd-name.b{fill:#B4500F}' +
       '.cd-dot{stroke:#1B1A22;stroke-width:1.5}.cd-dot.a{fill:#5B8FF0}.cd-dot.b{fill:#F08A3C}' +
       '.cd-dot.dr{cursor:ew-resize}.cd-dot.dr:focus{outline:none;stroke:#C2410C;stroke-width:4}' +
       '.cd-band.a{fill:rgba(59,130,246,.18)}.cd-band.b{fill:rgba(240,138,60,.2)}' +
       '.cd-mean{stroke-width:3}.cd-mean.a{stroke:#1D4ED8}.cd-mean.b{stroke:#B4500F}' +
-      '.cd-mt{font:700 12px var(--ui,sans-serif);text-anchor:middle;paint-order:stroke;stroke:#F7F3E3;stroke-width:3px}' +
+      '.cd-mt{font:700 15px var(--ui,sans-serif);text-anchor:middle;paint-order:stroke;stroke:#F7F3E3;stroke-width:3px}' +
       '.cd-box{stroke:#1B1A22;stroke-width:2}.cd-box.a{fill:rgba(91,143,240,.35)}.cd-box.b{fill:rgba(240,138,60,.35)}' +
       '.cd-wh{stroke:#1B1A22;stroke-width:2}.cd-md{stroke:#1B1A22;stroke-width:3.5}' +
       '.cd-read{font-size:16px;margin:6px 4px 2px;min-height:1.4em;line-height:1.7}' +
@@ -100,7 +100,7 @@
           svg.appendChild(c);
         });
         if (show.mean) {
-          var top = base - rowH + 38;
+          var top = Math.max(18, base - rowH + 38);   // room for the label inside the figure
           svg.appendChild(sv('line', { 'class': 'cd-mean ' + cls[g], x1: PX(m), y1: top + 6, x2: PX(m), y2: base }));
           svg.appendChild(sv('text', { 'class': 'cd-mt cd-name ' + cls[g], x: PX(m), y: top }, 'mean ' + nm(m)));
         }
