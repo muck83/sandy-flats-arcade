@@ -63,6 +63,9 @@
   sec('lineh', 'Line plot in halves, already drawn (read it)', 'given: true, allow: false.',
     { type: 'line', title: 'Ribbon pieces', data: [2, 2.5, 2.5, 3, 3, 3, 4.5], lo: 2, hi: 5, marks: 0.5, unit: 'inches', given: true, allow: false },
     { xs: [2, 2.5, 2.5, 3, 3, 3, 4.5] });
+  sec('line8', 'Line plot in eighths with stacked labels (Grade 5, fracLabels)', 'marks: 0.125, fracLabels: { den: 8 }: the marks are named in eighths, the cards in simplest form.',
+    { type: 'line', title: 'Ribbons for the AISR fair', data: [0.25, 0.5, 0.5, 0.625, 0.75], lo: 0, hi: 1, marks: 0.125, unit: 'metres', fracLabels: { den: 8 } },
+    { xs: [0.25, 0.5, 0.5, 0.625, 0.75] });
   var f = document.createElement('section'); f.className = 't-sec'; f.id = 's-figs';
   f.innerHTML = '<h2>Still pictures (G23Fig.graph and still: true)</h2><p>Values drawn; no totals or differences printed.</p><div class="t-figs">' +
     G23Fig.graph({ type: 'picture', title: 'Pets at home', categories: ['Cats', 'Fish', 'Birds'], given: { Cats: 10, Fish: 5, Birds: 15 }, key: 10, icons: { Cats: 'heart', Fish: 'fish', Birds: 'star' } }) +
@@ -72,6 +75,7 @@
     G23Fig.graph({ type: 'bar', title: 'max 41, scale 1 (no "41" over "40")', categories: ['A', 'B', 'C'], given: { A: 12, B: 41, C: 27 }, scale: 1, max: 41 }) +
     G23Fig.graph({ type: 'bar', title: 'max 43, scale 5 (lines stop at 40)', categories: ['A', 'B', 'C'], given: { A: 15, B: 43, C: 30 }, scale: 5, max: 43 }) +
     G23Fig.graph({ type: 'line', title: "labels: 'wholes' (quarters)", given: [1, 1.25, 1.5, 1.5, 2.75, 3], lo: 1, hi: 4, marks: 0.25, unit: 'inches', labels: 'wholes' }) +
+    G23Fig.graph({ type: 'line', title: 'Eighths, 0 to 2 (fracLabels: { narrow: 0.25 })', given: [0.25, 0.375, 0.375, 1.5, 1.625], lo: 0, hi: 2, marks: 0.125, unit: 'inches', fracLabels: { narrow: 0.25 } }) +
     '</div>';
   out.appendChild(f);
   var st = G23Tools.graph({ type: 'picture', still: true, title: 'Still tool (still: true)', categories: ['Red', 'Blue'], given: { Red: 4, Blue: 7 }, key: 2, icon: 'square' });

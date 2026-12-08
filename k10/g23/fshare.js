@@ -30,10 +30,35 @@
      whole, cuts, rounds, split override. eq: true (with the result) | 'hide' (result ?) | 'plain' (the division only) |
      false; plates (share: false hides the people's plates); note (share: false hides the line about whole ones given out); check (true adds the multiplication check, with eq true);
      width, alt. It never prints the result unless eq is true.
+   Measure mode (added for the Grade 6 module g6-frac-div, 6.NS.1: "how many groups of b fit in a?"). The dividend a is a
+     shaded bar on a scale of whole numbers; the divisor b is a separate piece above it. The student chooses a unit (pieces
+     in each whole) and groups can be laid only once that unit cuts both a and b exactly (a common denominator, a
+     constrained action). Groups of b are laid along a one at a time and numbered; a last group that only partly fits
+     stops where a ends and the rest of it stays outlined with dashes, so the fraction of a group can be named. A number
+     line under the bar shows one hop per group. The symbols: 3/4 ÷ 1/2 = 3/4 ÷ 2/4 = 3 ÷ 2 = 1 1/2 (check 1 1/2 × 1/2 = 3/4).
+     cfg: { mode: 'measure', a, b ([n, d], a whole number, or { w, n, d }), unit (start pieces in each whole, default 1),
+            maxUnit (24), start: { unit, groups }, allow: { unit, groups }, line (default true: the number line),
+            readout }
+     get() -> { mode, a, b ([n, d]), A, B (values), unit, maxUnit, common (least common denominator), fits, P, G (a and b
+            in units, null unless fits), full (whole groups), part (pieces of the last group, null unless fits), need
+            (groups to lay), groups, wholes (on the scale), qn, qd (the quotient, lowest terms), value, done, peeks, log }
+   Per mode (added for g6-frac-div: "how much fills one?", the partitive meaning). One whole container (a jar) is a bar
+     cut into b's denominator d; the known amount a fills b's numerator c of those parts. The student splits the amount
+     into parts (only c parts line up with the jar), then fills the rest of the jar part by part; each part holds a ÷ c,
+     the jar holds d × that: 2/3 ÷ 3/4 = (2/3 ÷ 3) × 4 = 8/9, the reciprocal made visible. b is a proper fraction.
+     cfg: { mode: 'per', a, b ([c, d], c < d), item ('jar'), unitWord ('cups'), maxSplit (12), start: { split, fill },
+            allow: { split, fill }, readout }
+     get() -> { mode, a, b, c, d, split, maxSplit, splitOk (split === c), fill (parts filled, c to d), pn, pd (one part),
+            tn, td (the whole container, lowest terms), value, done, peeks, log }
+     G23Fig.fshare for both: drawn done by default (measure: unit = common, every group laid; per: split c, fill d); unit,
+     groups, split, fill override; eq true | 'hide' | 'plain' as above; check adds the multiplication check; line false
+     hides the number line (measure); item, unitWord (per).
+     Everything above is unchanged when cfg.mode is not 'measure' or 'per'.
    No DOM work happens at load time, so the validator can load this file in node. */
 (function () {
   'use strict';
   var INK = '#1F2A37', MUTE = '#56606E', GOOD = '#2E7D4F', BREAD = '#F6E7C8', BREADL = '#C9A66B', COLA = '#9CC1E8', NAVA = '#2C5F93', SHARE = '#4E9A6C';
+  var BAD = '#B3261E', GRPC = ['#F4CD7E', '#F2A7A0'], GRPD = ['#8A5A10', '#A33E36'], FILLC = '#A8D5B5';
   var PCOL = ['#9CC1E8', '#F4CD7E', '#A8D5B5', '#F2A7A0', '#C9B6E4', '#F7C59F', '#9ED8DB', '#D9D27E'];
   function f1(x) { return (Math.round(x * 10) / 10).toString(); }
   function el(tag, a, kids) {
@@ -48,8 +73,17 @@
   }
   function clamp(v, lo, hi) { v = Math.round(+v); if (isNaN(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
   function pick(a, b, c) { return a != null ? a : b != null ? b : c; }
-  function modeOf(cfg) { return cfg.mode === 'unit' || cfg.mode === 'howmany' ? cfg.mode : 'share'; }
+  function modeOf(cfg) { return cfg.mode === 'unit' || cfg.mode === 'howmany' || cfg.mode === 'measure' || cfg.mode === 'per' ? cfg.mode : 'share'; }
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function lcm(a, b) { return a / gcd(a, b) * b; }
+  function red(n, d) { var g = gcd(n, d); return [n / g, d / g]; }
+  // a fraction given as [n, d], a whole number, or { w, n, d }: [n, d] improper
+  function pair(v, def) {
+    if (v == null) return def.slice();
+    if (typeof v === 'number') return [v, 1];
+    if (Array.isArray(v)) return [Math.max(0, +v[0] || 0), Math.max(1, +v[1] || 1)];
+    var d = Math.max(1, +v.d || 1); return [(+v.w || 0) * d + (+v.n || 0), d];
+  }
 
   /* ================= pure state ================= */
   function fshareState(cfg, s) {
@@ -68,6 +102,23 @@
     } else if (mode === 'unit') {
       var n = Math.max(1, +cfg.n || 2), k = Math.max(1, +cfg.k || 2), maxS = cfg.maxSplit || 12, split = clamp(pick(s.split, st0.split, 1), 1, maxS);
       out = { mode: 'unit', n: n, k: k, split: split, maxSplit: maxS, d: n * split, value: 1 / (n * split), done: split === k };
+    } else if (mode === 'measure') {
+      var MA = pair(cfg.a, [3, 4]), MB = pair(cfg.b, [1, 4]), maxU = cfg.maxUnit || 24;
+      if (MB[0] === 0) MB = [1, MB[1]];
+      var u = clamp(pick(s.unit, st0.unit, cfg.unit != null ? cfg.unit : 1), 1, maxU);
+      var fits = (u * MA[0]) % MA[1] === 0 && (u * MB[0]) % MB[1] === 0;
+      var mP = fits ? u * MA[0] / MA[1] : null, mG = fits ? u * MB[0] / MB[1] : null;
+      var qr = red(MA[0] * MB[1], MA[1] * MB[0]), full = Math.floor(qr[0] / qr[1]), need = full + (qr[0] % qr[1] ? 1 : 0);
+      var groups = clamp(pick(s.groups, st0.groups, 0), 0, fits ? need : 0);
+      out = { mode: 'measure', a: MA, b: MB, A: MA[0] / MA[1], B: MB[0] / MB[1], unit: u, maxUnit: maxU, common: lcm(MA[1], MB[1]), fits: fits, P: mP, G: mG,
+        full: full, part: fits ? mP - full * mG : null, need: need, groups: groups, wholes: Math.max(1, Math.ceil(Math.max(MA[0] / MA[1], need * MB[0] / MB[1]) - 1e-9)),
+        qn: qr[0], qd: qr[1], value: qr[0] / qr[1], done: fits && groups === need };
+    } else if (mode === 'per') {
+      var PA = pair(cfg.a, [2, 3]), PB = pair(cfg.b, [1, 2]), pc = Math.max(1, PB[0]), pd = Math.max(pc, PB[1]), maxSp = cfg.maxSplit || 12;
+      var psplit = clamp(pick(s.split, st0.split, 1), 1, maxSp), pok = psplit === pc;
+      var pfill = clamp(pick(s.fill, st0.fill, pc), pc, pok ? pd : pc), per1 = red(PA[0], PA[1] * pc), tot = red(PA[0] * pd, PA[1] * pc);
+      out = { mode: 'per', a: PA, b: [pc, pd], c: pc, d: pd, split: psplit, maxSplit: maxSp, splitOk: pok, fill: pfill, pn: per1[0], pd: per1[1], tn: tot[0], td: tot[1],
+        value: tot[0] / tot[1], done: pok && pfill === pd };
     } else {
       var K = Math.max(1, +cfg.k || 1), N = Math.max(1, +cfg.n || 2), maxC = cfg.maxCuts || 12, c = clamp(pick(s.cuts, st0.cuts, 1), 1, maxC);
       out = { mode: 'howmany', k: K, n: N, cuts: c, maxCuts: maxC, count: K * c, done: c === N };
@@ -89,6 +140,21 @@
   var Q = '<span class="fs-q">?</span>', DIV = ' <span class="fs-op">÷</span> ', EQ = ' <span class="fs-op">=</span> ', X = ' <span class="fs-op">×</span> ';
   function eqHTML(st, mode, check) {
     var hide = mode === 'hide', plain = mode === 'plain';
+    if (st.mode === 'measure') {
+      var lm = amount(st.a[0], st.a[1], false) + DIV + amount(st.b[0], st.b[1], false);
+      if (plain) return lm;
+      var ren = st.fits && st.unit > 1 && !(st.a[1] === st.unit && st.b[1] === st.unit) ? EQ + frac(st.P, st.unit) + DIV + frac(st.G, st.unit) : '';
+      if (hide || !st.done) return lm + ren + EQ + Q;
+      return lm + ren + EQ + W_(st.P) + DIV + W_(st.G) + EQ + '<b class="fs-res">' + amount(st.qn, st.qd, false) + '</b>' +
+        (check ? '<span class="fs-chk">' + amount(st.qn, st.qd, false) + X + amount(st.b[0], st.b[1], false) + EQ + amount(st.a[0], st.a[1], false) + '</span>' : '');
+    }
+    if (st.mode === 'per') {
+      var lp = amount(st.a[0], st.a[1], false) + DIV + frac(st.c, st.d);
+      if (plain) return lp;
+      if (hide || !st.done) return lp + EQ + Q;
+      return lp + EQ + '<b class="fs-res">' + amount(st.tn, st.td, false) + '</b>' +
+        (check ? '<span class="fs-chk">' + amount(st.tn, st.td, false) + X + frac(st.c, st.d) + EQ + amount(st.a[0], st.a[1], false) + '</span>' : '');
+    }
     if (st.mode === 'share') {
       var left = W_(st.a) + DIV + W_(st.b);
       if (plain) return left;
@@ -111,7 +177,23 @@
     return l3 + EQ + '<b class="fs-res">' + W_(st.count) + '</b>' + (check ? '<span class="fs-chk">' + W_(st.count) + X + frac(1, st.n) + EQ + W_(st.k) + '</span>' : '');
   }
   // the message line (HTML: fractions stacked)
-  function message(st, shown, item) {
+  function message(st, shown, item, word) {
+    if (st.mode === 'measure') {
+      var fa = amount(st.a[0], st.a[1], false), fb = amount(st.b[0], st.b[1], false);
+      if (!st.fits) return st.unit === 1 ? 'Cut the wholes into equal pieces that measure both ' + fa + ' and ' + fb + ' exactly.' : 'Pieces of ' + frac(1, st.unit) + ' do not measure both exactly. Try other pieces.';
+      if (!st.groups) return shown ? fa + ' is ' + st.P + (st.P === 1 ? ' piece' : ' pieces') + '; one group is ' + st.G + '. Lay groups of ' + fb + ' along it.' : 'Lay groups of ' + fb + ' along ' + fa + '.';
+      if (!st.done) return st.groups + (st.groups === 1 ? ' group' : ' groups') + ' so far. Keep going.';
+      if (!st.part) return shown ? st.full + ' whole groups fit exactly.' : 'Count the groups.';
+      var pf = red(st.part, st.G);
+      return shown ? (st.full ? st.full + (st.full === 1 ? ' whole group and ' : ' whole groups and ') : 'Not one whole group: ') + st.part + ' of the ' + st.G + ' pieces of a group, ' + frac(pf[0], pf[1]) + ' of a group.' : 'Count the groups, and the part of a group.';
+    }
+    if (st.mode === 'per') {
+      item = item || 'jar'; word = word || 'cups';
+      var fa2 = amount(st.a[0], st.a[1], false), one = amount(st.pn, st.pd, false);
+      if (!st.splitOk) return st.split === 1 ? 'The ' + fa2 + ' ' + word + ' fill ' + st.c + ' parts of the ' + item + '. Split the amount into those parts.' : 'The amount is split into ' + st.split + ', but it fills ' + st.c + ' parts.';
+      if (st.fill < st.d) return shown ? 'Each part holds ' + one + ' ' + word + '. Fill the rest of the ' + item + '.' : 'Fill the rest of the ' + item + ', one part at a time.';
+      return shown ? st.d + ' parts × ' + one + ' = ' + amount(st.tn, st.td, false) + ' ' + word + ' for the whole ' + item + '.' : 'How much fills the whole ' + item + '?';
+    }
     item = item || 'wholes';
     if (st.mode === 'share') {
       var each = st.whole ? st.whole + ' whole' + (st.whole > 1 ? 's' : '') + ' each' : '';
@@ -221,7 +303,88 @@
     }
     return out + '</svg>';
   }
-  function drawSVG(st, W, o) { return st.mode === 'share' ? shareSVG(st, W, o) : st.mode === 'unit' ? unitSVG(st, W, o) : howSVG(st, W, o); }
+  // an amount (a whole number, a fraction or a mixed number) centred at x; y is the height of the fraction bar
+  function amtSVG(x, y, n, d, s, col, halo) {
+    if (d === 1 || n % d === 0) return txt(x, y + s * 0.4, String(n / d), s + 3, col, halo);
+    if (n > d) return txt(x - s * 0.5, y + s * 0.42, String(Math.floor(n / d)), s + 3, col, halo) + svgFrac(x + s * 0.5, y, n % d, d, s, col, halo);
+    return svgFrac(x, y, n, d, s, col, halo);
+  }
+  function amtW(n, d, s) { return d === 1 || n % d === 0 ? s * 0.7 * String(n / d).length : n > d ? s * 2.1 : s * 1.2; }
+  function arc(x1, x2, y, h, col, dash) { return '<path d="M' + f1(x1) + ' ' + f1(y) + ' Q' + f1((x1 + x2) / 2) + ' ' + f1(y - 2 * h) + ' ' + f1(x2) + ' ' + f1(y) + '" fill="none" stroke="' + col + '" stroke-width="2.5"' + (dash ? ' stroke-dasharray="5 4"' : '') + ' pointer-events="none"/>'; }
+  // measure: the divisor piece, the dividend bar with groups laid along it, and a number line with one hop per group
+  function measSVG(st, W, o) {
+    var pad = 16, L = W - 2 * pad, sc = L / st.wholes, u = st.unit, i, j, out, A = st.A, B = st.B, sh = o.shown;
+    function X(v) { return pad + v * sc; }
+    var yP = 8, hP = 30, yB = 56, hB = 44, line = o.line !== false, yL = yB + hB + 38, H = line ? yL + 42 : yB + hB + 8;
+    out = svgOpen(W, H, o, 'How many groups of ' + st.b[0] + '/' + st.b[1] + ' fit in ' + st.a[0] + '/' + st.a[1]);
+    // the divisor piece, named beside it (or inside it when there is no room)
+    var pw = B * sc, bw = amtW(st.b[0], st.b[1], 13);
+    out += rect(X(0), yP, pw, hP, GRPC[0], GRPD[0], 2, ' rx="4"');
+    if (st.fits && u > 1) for (j = 1; j < st.G; j++) out += vline(X(j / u), yP + 2, yP + hP - 2, INK, 1.5);
+    if (!st.fits && u > 1 && Math.abs(B * u - Math.round(B * u)) > 1e-9) for (j = 1; j < B * u; j++) out += vline(X(j / u), yP + 2, yP + hP - 2, BAD, 1.5, '3 3');
+    if (W - pad - (X(0) + pw) >= bw + 86) { out += amtSVG(X(0) + pw + 10 + bw / 2, yP + hP / 2 - 1, st.b[0], st.b[1], 13, INK); out += txt(X(0) + pw + 18 + bw, yP + hP / 2 + 5, '= 1 group', 14, MUTE, null, 'start'); }
+    else out += amtSVG(X(0) + pw / 2, yP + hP / 2 - 1, st.b[0], st.b[1], 13, INK, GRPC[0]);
+    // the dividend bar
+    out += rect(pad, yB, L, hB, '#fff');
+    out += rect(X(0), yB, A * sc, hB, COLA);
+    var labs = '';
+    for (i = 0; i < st.groups; i++) {
+      var g1 = Math.min((i + 1) * B, A), x1 = X(i * B), x2 = X(g1), partial = (i + 1) * B > A + 1e-9, c = i % 2;
+      out += rect(x1 + 1, yB + 5, x2 - x1 - 2, hB - 10, GRPC[c], GRPD[c], 2, ' rx="4"');
+      if (partial) out += rect(x2 + 1, yB + 5, X((i + 1) * B) - x2 - 2, hB - 10, 'none', GRPD[c], 2, ' rx="4" stroke-dasharray="5 4"');
+      if (!partial && x2 - x1 >= 20) labs += txt((x1 + x2) / 2, yB + hB / 2 + 6, String(i + 1), x2 - x1 >= 28 ? 16 : 13, INK, GRPC[c]);
+      else if (partial && sh && x2 - x1 >= 30) { var pf = red(st.part, st.G); labs += amtSVG((x1 + x2) / 2, yB + hB / 2 - 1, pf[0], pf[1], 12, INK, GRPC[c]); }
+    }
+    var nCut = st.wholes * u;
+    // inside a laid group a cut is drawn short at the top and bottom, so the group's number in the middle stays clear of it
+    var inGroup = function (v) { var k = v / B, r = k - Math.round(k); return k < st.groups && Math.abs(r) > 1e-9 && v < A + 1e-9; };
+    if (u > 1 && nCut <= 96) for (j = 1; j < nCut; j++) if (j % u) out += inGroup(j / u) ? vline(X(j / u), yB, yB + 9, INK, 1.5) + vline(X(j / u), yB + hB - 9, yB + hB, INK, 1.5) : vline(X(j / u), yB, yB + hB, INK, 1.5);
+    for (j = 1; j < st.wholes; j++) out += inGroup(j) ? vline(X(j), yB, yB + 12, INK, 3) + vline(X(j), yB + hB - 12, yB + hB, INK, 3) : vline(X(j), yB, yB + hB, INK, 3);
+    out += rect(pad, yB, L, hB, 'none', INK, 3);
+    var offA = !st.fits && u > 1 && Math.abs(A * u - Math.round(A * u)) > 1e-9;
+    out += vline(X(A), yB - 5, yB + hB + 5, offA ? BAD : NAVA, 3.5, offA ? '5 3' : null);
+    out += labs;
+    if (line) {
+      out += '<line x1="' + f1(X(0)) + '" x2="' + f1(X(st.wholes)) + '" y1="' + yL + '" y2="' + yL + '" stroke="' + INK + '" stroke-width="2.5"/>';
+      if (u > 1 && nCut <= 96) for (j = 1; j < nCut; j++) if (j % u) out += vline(X(j / u), yL - 5, yL + 5, MUTE, 1.5);
+      var aInt = Math.abs(A - Math.round(A)) < 1e-9, aw = amtW(st.a[0], st.a[1], 13) / 2 + 10;
+      for (j = 0; j <= st.wholes; j++) {
+        out += vline(X(j), yL - 10, yL + 10, INK, 2.5);
+        if (aInt || Math.abs(X(j) - X(A)) >= aw) out += txt(X(j), yL + 30, String(j), 15, aInt && j === Math.round(A) ? NAVA : INK);
+      }
+      for (i = 0; i < st.groups; i++) { var h1 = X(i * B), h2 = X(Math.min((i + 1) * B, A)); out += arc(h1, h2, yL - 3, Math.min(22, (h2 - h1) * 0.45 + 3), GRPD[i % 2], (i + 1) * B > A + 1e-9); }
+      out += '<circle cx="' + f1(X(A)) + '" cy="' + yL + '" r="6" fill="' + NAVA + '"/>';
+      if (!aInt) out += amtSVG(X(A), yL + 22, st.a[0], st.a[1], 13, NAVA, '#fff');
+    }
+    return out + '</svg>';
+  }
+  // per: one container cut into d parts; the known amount fills c of them, is split into those parts, then the rest are filled
+  function perSVG(st, W, o) {
+    var pad = 16, L = W - 2 * pad, d = st.d, c = st.c, pw = L / d, yB = 56, hB = 50, H = yB + hB + 40, j, out, item = o.item || 'jar', word = o.unitWord || 'cups';
+    out = svgOpen(W, H, o, st.a[0] + '/' + st.a[1] + ' ' + word + ' fill ' + c + ' of ' + d + ' parts of a ' + item);
+    out += rect(pad, yB, L, hB, '#fff');
+    if (st.fill > c) out += rect(pad + c * pw, yB, (st.fill - c) * pw, hB, FILLC);
+    out += rect(pad, yB, c * pw, hB, COLA);
+    if (st.split > 1 && !st.splitOk) for (j = 1; j < st.split; j++) out += vline(pad + j * c * pw / st.split, yB, yB + hB, BAD, 2.5);
+    for (j = 1; j < d; j++) {
+      var x = pad + j * pw;
+      if (j < c) out += st.splitOk ? vline(x, yB, yB + hB, INK, 2.5) : vline(x, yB + 4, yB + hB - 4, MUTE, 1.5, '4 4');
+      else if (j < st.fill || j === c) out += vline(x, yB, yB + hB, INK, 2.5);
+      else out += vline(x, yB + 4, yB + hB - 4, MUTE, 1.5, '4 4');
+    }
+    out += rect(pad, yB, L, hB, 'none', INK, 3);
+    if (o.shown && st.splitOk && pw >= amtW(st.pn, st.pd, 13) + 10) for (j = 0; j < st.fill; j++) out += amtSVG(pad + (j + 0.5) * pw, yB + hB / 2 - 1, st.pn, st.pd, 13, INK, j < c ? COLA : FILLC);
+    // the known amount, bracketed above its parts
+    var bx2 = pad + c * pw, aw = amtW(st.a[0], st.a[1], 13), ww = word.length * 7.6, tw = aw + 6 + ww;
+    out += '<path d="M' + f1(pad) + ' ' + (yB - 6) + ' v-7 H' + f1(bx2) + ' v7" fill="none" stroke="' + NAVA + '" stroke-width="2.5"/>';
+    var lx = Math.max(pad, Math.min(W - pad - tw, (pad + bx2) / 2 - tw / 2));
+    out += amtSVG(lx + aw / 2, yB - 34, st.a[0], st.a[1], 13, NAVA, '#fff') + txt(lx + aw + 6, yB - 28, word, 14, NAVA, '#fff', 'start');
+    // the whole container below
+    out += '<path d="M' + f1(pad) + ' ' + (yB + hB + 6) + ' v6 H' + f1(pad + L) + ' v-6" fill="none" stroke="' + MUTE + '" stroke-width="2"/>';
+    out += txt(pad + L / 2, yB + hB + 32, '1 ' + item, 15, MUTE, '#fff');
+    return out + '</svg>';
+  }
+  function drawSVG(st, W, o) { return st.mode === 'measure' ? measSVG(st, W, o) : st.mode === 'per' ? perSVG(st, W, o) : st.mode === 'share' ? shareSVG(st, W, o) : st.mode === 'unit' ? unitSVG(st, W, o) : howSVG(st, W, o); }
 
   /* ================= still picture ================= */
   function figState(opts) {
@@ -233,6 +396,8 @@
       s.whole = pick(opts.whole, w); s.cuts = pick(opts.cuts, b); cfg.maxCuts = Math.max(12, s.cuts);
       var rem = a - s.whole * b; s.rounds = pick(opts.rounds, Math.floor(rem * s.cuts / b));
     } else if (mode === 'unit') { s.split = pick(opts.split, opts.k); cfg.maxSplit = Math.max(12, s.split); }
+    else if (mode === 'measure') { var ma = pair(opts.a, [3, 4]), mb = pair(opts.b, [1, 4]); s.unit = pick(opts.unit, lcm(ma[1], mb[1])); cfg.maxUnit = Math.max(24, s.unit); s.groups = pick(opts.groups, 99); }
+    else if (mode === 'per') { var pb = pair(opts.b, [1, 2]); s.split = pick(opts.split, pb[0]); cfg.maxSplit = Math.max(12, s.split); s.fill = pick(opts.fill, pb[1]); }
     else { s.cuts = pick(opts.cuts, opts.n); cfg.maxCuts = Math.max(12, s.cuts); }
     return fshareState(cfg, s);
   }
@@ -240,8 +405,8 @@
     fshare: function (opts) {
       opts = opts || {};
       var st = figState(opts), eq = opts.eq === true ? eqHTML(st, 'live', opts.check) : opts.eq === 'hide' ? eqHTML(st, 'hide') : opts.eq === 'plain' ? eqHTML(st, 'plain') : '';
-      var alt = opts.alt || (st.mode === 'share' ? st.a + ' ' + (opts.item || 'wholes') + ' shared by ' + st.b + ' people' : st.mode === 'unit' ? 'One part of ' + st.n + ' shared by ' + st.k + ' people' : st.k + ' wholes cut into pieces of 1/' + st.n);
-      return '<div class="fs-fig fs-' + st.mode + '" role="img" aria-label="' + alt + '">' + drawSVG(st, opts.width || 520, { shown: opts.eq === true, plates: opts.plates, note: opts.note, item: opts.item, maxH: opts.maxH, numbers: opts.numbers }) + (eq ? '<div class="fs-eq">' + eq + '</div>' : '') + '</div>';
+      var alt = opts.alt || (st.mode === 'measure' ? 'Groups of ' + st.b[0] + '/' + st.b[1] + ' laid along ' + st.a[0] + '/' + st.a[1] : st.mode === 'per' ? st.a[0] + '/' + st.a[1] + ' ' + (opts.unitWord || 'cups') + ' fill ' + st.c + '/' + st.d + ' of a ' + (opts.item || 'jar') : st.mode === 'share' ? st.a + ' ' + (opts.item || 'wholes') + ' shared by ' + st.b + ' people' : st.mode === 'unit' ? 'One part of ' + st.n + ' shared by ' + st.k + ' people' : st.k + ' wholes cut into pieces of 1/' + st.n);
+      return '<div class="fs-fig fs-' + st.mode + '" role="img" aria-label="' + alt + '">' + drawSVG(st, opts.width || 520, { shown: opts.eq === true || opts.labels === true, plates: opts.plates, note: opts.note, item: opts.item, maxH: opts.maxH, numbers: opts.numbers, line: opts.line, unitWord: opts.unitWord }) + (eq ? '<div class="fs-eq">' + eq + '</div>' : '') + '</div>';
     }
   };
   function mergeFig() { var F = window.G23Fig = window.G23Fig || {}; F.fshare = FIG.fshare; }
@@ -250,13 +415,13 @@
 
   /* ================= the tool ================= */
   var T = window.G23Tools = window.G23Tools || {};
-  var KEYS = { share: ['whole', 'cuts', 'rounds'], unit: ['split'], howmany: ['cuts'] };
+  var KEYS = { share: ['whole', 'cuts', 'rounds'], unit: ['split'], howmany: ['cuts'], measure: ['unit', 'groups'], per: ['split', 'fill'] };
   T.fshare = function (cfg) {
     cfg = cfg || {};
     var mode = modeOf(cfg), V = {}, st0 = fshareState(cfg, {});
     KEYS[mode].forEach(function (k) { V[k] = st0[k]; });
-    var allow = { whole: false, cuts: true, deal: true, split: true }; if (cfg.allow) for (var q in cfg.allow) allow[q] = cfg.allow[q];
-    var shown = (cfg.readout || 'live') === 'live', log = [], t0 = Date.now(), subs = [], locked = false, peeks = 0, item = cfg.item || 'wholes';
+    var allow = { whole: false, cuts: true, deal: true, split: true, unit: true, groups: true, fill: true }; if (cfg.allow) for (var q in cfg.allow) allow[q] = cfg.allow[q];
+    var shown = (cfg.readout || 'live') === 'live', log = [], t0 = Date.now(), subs = [], locked = false, peeks = 0, item = cfg.item || (mode === 'per' ? 'jar' : 'wholes'), word = cfg.unitWord || 'cups';
     function get() { var s = fshareState(cfg, V); s.peeks = peeks; s.log = log.slice(); return s; }
     if (cfg.still) {
       var sn = el('div', { 'class': 'g23fs still', html: FIG.fshare(cfg) });
@@ -264,9 +429,9 @@
     }
     function emit() { var s = get(); subs.forEach(function (f) { f(s); }); }
     function note(a, extra) { var e = { a: a, ms: Date.now() - t0 }; for (var k in V) e[k] = V[k]; if (extra) for (var j in extra) e[j] = extra[j]; log.push(e); if (log.length > 200) log.shift(); }
-    var label = mode === 'share' ? 'Share ' + st0.a + ' ' + item + ' fairly among ' + st0.b + ' people' : mode === 'unit' ? 'Share 1/' + st0.n + ' among ' + st0.k + ' people' : 'How many pieces of 1/' + st0.n + ' are in ' + st0.k;
+    var label = mode === 'measure' ? 'How many groups of ' + st0.b[0] + '/' + st0.b[1] + ' fit in ' + st0.a[0] + '/' + st0.a[1] : mode === 'per' ? st0.a[0] + '/' + st0.a[1] + ' ' + word + ' fill ' + st0.c + '/' + st0.d + ' of a ' + item + '. How much fills the whole ' + item : mode === 'share' ? 'Share ' + st0.a + ' ' + item + ' fairly among ' + st0.b + ' people' : mode === 'unit' ? 'Share 1/' + st0.n + ' among ' + st0.k + ' people' : 'How many pieces of 1/' + st0.n + ' are in ' + st0.k;
     var root = el('div', { 'class': 'g23fs fs-' + mode, role: 'group', 'aria-label': label });
-    var keysHelp = mode === 'share' ? 'Up and down arrows change the pieces, right and left arrows deal a round or take one back.' : 'Up and down arrows change the pieces.';
+    var keysHelp = mode === 'measure' ? 'Up and down arrows change the pieces, right and left arrows lay a group or take one back.' : mode === 'per' ? 'Up and down arrows split the amount, right and left arrows fill a part or empty one.' : mode === 'share' ?'Up and down arrows change the pieces, right and left arrows deal a round or take one back.' : 'Up and down arrows change the pieces.';
     var stage = el('div', { 'class': 'fs-stage', tabindex: '0', 'aria-label': label + '. ' + keysHelp });
     var ctrl = el('div', { 'class': 'fs-ctrl' }), eqLine = el('div', { 'class': 'fs-eq' }), msgLine = el('div', { 'class': 'fs-msg' });
     var live = el('div', { 'class': 'sr-only', 'aria-live': 'polite' });
@@ -286,6 +451,13 @@
       row.appendChild(stepper('cuts', 'pieces', function () { return 1; }, function (s) { return s.maxCuts; }, function () { return allow.cuts; }, 'Bigger pieces', 'Cut into more pieces').node);
       row.appendChild(stepper('rounds', 'dealt', function () { return 0; }, function (s) { return s.maxRounds; }, function () { return allow.deal; }, 'Take back a round', 'Deal a round').node);
     } else if (mode === 'unit') row.appendChild(stepper('split', 'pieces', function () { return 1; }, function (s) { return s.maxSplit; }, function () { return allow.split; }, 'Fewer pieces', 'More pieces').node);
+    else if (mode === 'measure') {
+      row.appendChild(stepper('unit', 'pieces per whole', function () { return 1; }, function (s) { return s.maxUnit; }, function () { return allow.unit; }, 'Bigger pieces', 'Smaller pieces').node);
+      row.appendChild(stepper('groups', 'groups', function () { return 0; }, function (s) { return s.fits ? s.need : 0; }, function () { return allow.groups; }, 'Take back a group', 'Lay a group').node);
+    } else if (mode === 'per') {
+      if (st0.c > 1) row.appendChild(stepper('split', 'split into', function () { return 1; }, function (s) { return s.maxSplit; }, function () { return allow.split; }, 'Fewer parts', 'More parts').node);
+      row.appendChild(stepper('fill', 'parts filled', function (s) { return s.c; }, function (s) { return s.splitOk ? s.d : s.c; }, function () { return allow.fill; }, 'Empty a part', 'Fill a part').node);
+    }
     else row.appendChild(stepper('cuts', 'pieces in each', function () { return 1; }, function (s) { return s.maxCuts; }, function () { return allow.cuts; }, 'Fewer pieces', 'More pieces').node);
     ctrl.appendChild(row);
     function change(key, d, by) {
@@ -294,7 +466,10 @@
       if (key === 'whole') { if (!allow.whole) return; V.whole = clamp(V.whole + d, 0, Math.floor(s.a / s.b)); V.rounds = 0; }
       else if (key === 'cuts') { if (!allow.cuts) return; V.cuts = clamp(V.cuts + d, 1, s.maxCuts); if (mode === 'share') V.rounds = 0; }
       else if (key === 'rounds') { if (!allow.deal) return; V.rounds = clamp(V.rounds + d, 0, s.maxRounds); }
-      else if (key === 'split') { if (!allow.split) return; V.split = clamp(V.split + d, 1, s.maxSplit); }
+      else if (key === 'split') { if (!allow.split) return; V.split = clamp(V.split + d, 1, s.maxSplit); if (mode === 'per') V.fill = s.c; }
+      else if (key === 'unit') { if (!allow.unit) return; V.unit = clamp(V.unit + d, 1, s.maxUnit); V.groups = 0; }
+      else if (key === 'groups') { if (!allow.groups) return; V.groups = clamp(V.groups + d, 0, s.fits ? s.need : 0); }
+      else if (key === 'fill') { if (!allow.fill) return; V.fill = clamp(V.fill + d, s.c, s.splitOk ? s.d : s.c); }
       if (V[key] === before) return;
       note(key, { by: by }); paint(); emit();
     }
@@ -302,16 +477,16 @@
     function paint() {
       var s = get(), w = stage.clientWidth || Wd; Wd = w;
       var maxH = Math.max(120, Math.round((window.innerHeight || 800) * (w < 480 ? 0.26 : 0.3)));
-      stage.innerHTML = drawSVG(s, Math.max(280, Math.min(w - 4, 640)), { live: true, shown: shown, item: item, maxH: maxH });
+      stage.innerHTML = drawSVG(s, Math.max(280, Math.min(w - 4, 640)), { live: true, shown: shown, item: item, maxH: maxH, line: cfg.line, unitWord: word });
       steppers.forEach(function (sp) { sp.paint(s); });
       eqLine.innerHTML = eqHTML(s, shown ? 'live' : 'hide', true) || '&nbsp;';
-      var m = message(s, shown, item); msgLine.innerHTML = m;
+      var m = message(s, shown, item, word); msgLine.innerHTML = m;
       root.classList.toggle('done', !!s.done); root.classList.toggle('locked', locked);
       var plain = m.replace(/<span class="fr-frac"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span>/g, '$1/$2').replace(/<[^>]*>/g, '');
       if (plain !== lastMsg) { live.textContent = plain; lastMsg = plain; }
     }
     stage.addEventListener('keydown', function (e) {
-      var map = mode === 'share' ? { ArrowUp: ['cuts', 1], ArrowDown: ['cuts', -1], ArrowRight: ['rounds', 1], ArrowLeft: ['rounds', -1], PageUp: ['whole', 1], PageDown: ['whole', -1] } : mode === 'unit' ? { ArrowUp: ['split', 1], ArrowDown: ['split', -1], ArrowRight: ['split', 1], ArrowLeft: ['split', -1] } : { ArrowUp: ['cuts', 1], ArrowDown: ['cuts', -1], ArrowRight: ['cuts', 1], ArrowLeft: ['cuts', -1] };
+      var map = mode === 'measure' ? { ArrowUp: ['unit', 1], ArrowDown: ['unit', -1], ArrowRight: ['groups', 1], ArrowLeft: ['groups', -1] } : mode === 'per' ? { ArrowUp: ['split', 1], ArrowDown: ['split', -1], ArrowRight: ['fill', 1], ArrowLeft: ['fill', -1] } : mode === 'share' ?{ ArrowUp: ['cuts', 1], ArrowDown: ['cuts', -1], ArrowRight: ['rounds', 1], ArrowLeft: ['rounds', -1], PageUp: ['whole', 1], PageDown: ['whole', -1] } : mode === 'unit' ? { ArrowUp: ['split', 1], ArrowDown: ['split', -1], ArrowRight: ['split', 1], ArrowLeft: ['split', -1] } : { ArrowUp: ['cuts', 1], ArrowDown: ['cuts', -1], ArrowRight: ['cuts', 1], ArrowLeft: ['cuts', -1] };
       if (map[e.key]) { e.preventDefault(); change(map[e.key][0], map[e.key][1], 'key'); }
     });
     paint();

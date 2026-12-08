@@ -52,11 +52,20 @@
     [['set({ split: 4 })', function (w) { w.set({ split: 4 }); }]]);
   sec('howmany', 'How many: 4 ÷ 1/3', 'Cut every whole into thirds and count the pieces.', { mode: 'howmany', k: 4, n: 3 },
     [['set({ cuts: 3 })', function (w) { w.set({ cuts: 3 }); }]]);
+  sec('measure', 'Measure (g6-frac-div): 3/4 ÷ 1/2', 'Choose pieces that measure both (quarters), then lay groups of 1/2: one whole group and half of another, 1 1/2.', { mode: 'measure', a: [3, 4], b: [1, 2] },
+    [['set({ unit: 4, groups: 2 })', function (w) { w.set({ unit: 4, groups: 2 }); }]]);
+  sec('measure2', 'Measure, readout hidden: 2 ÷ 2/3', 'readout: hidden; the quotient shows ? until showNumbers().', { mode: 'measure', a: 2, b: [2, 3], readout: 'hidden' },
+    [['set({ unit: 3, groups: 3 })', function (w) { w.set({ unit: 3, groups: 3 }); }], ['showNumbers()', function (w) { w.showNumbers(); }]]);
+  sec('per', 'Per (g6-frac-div): 2/3 cup fills 3/4 of a jar', 'Split the amount into the 3 parts it fills, then fill the 4th part: 8/9 cup.', { mode: 'per', a: [2, 3], b: [3, 4], item: 'jar', unitWord: 'cups' },
+    [['set({ split: 3, fill: 4 })', function (w) { w.set({ split: 3, fill: 4 }); }]]);
   var figs = document.getElementById('figs');
   [[{ a: 3, b: 4, eq: true }, '3 ÷ 4, eq: true'], [{ a: 3, b: 4, eq: 'hide' }, '3 ÷ 4, eq: hide'], [{ a: 7, b: 3, wholesFirst: true, eq: true }, '7 ÷ 3, whole ones first'],
    [{ a: 5, b: 3, eq: true }, '5 ÷ 3, every whole cut'], [{ a: 4, b: 6, rounds: 2, eq: 'plain' }, '4 ÷ 6, part dealt, plain'],
    [{ mode: 'unit', n: 3, k: 4, eq: true, check: true }, '1/3 ÷ 4 with check'], [{ mode: 'unit', n: 2, k: 5, eq: 'hide' }, '1/2 ÷ 5, hide'],
-   [{ mode: 'howmany', k: 4, n: 3, eq: true, check: true }, '4 ÷ 1/3 with check'], [{ mode: 'howmany', k: 2, n: 5, eq: 'hide' }, '2 ÷ 1/5, hide']].forEach(function (f) {
+   [{ mode: 'howmany', k: 4, n: 3, eq: true, check: true }, '4 ÷ 1/3 with check'], [{ mode: 'howmany', k: 2, n: 5, eq: 'hide' }, '2 ÷ 1/5, hide'],
+   [{ mode: 'measure', a: [3, 4], b: [1, 2], eq: true, check: true }, 'measure 3/4 ÷ 1/2 with check'], [{ mode: 'measure', a: [5, 6], b: [1, 3], eq: 'hide' }, 'measure 5/6 ÷ 1/3, hide'],
+   [{ mode: 'measure', a: [1, 2], b: [3, 4], eq: true }, 'measure 1/2 ÷ 3/4 (less than 1 group)'], [{ mode: 'measure', a: [3, 2], b: [3, 8], eq: 'plain', groups: 2 }, 'measure 1 1/2 ÷ 3/8, 2 groups laid'],
+   [{ mode: 'per', a: [2, 3], b: [3, 4], eq: true, check: true, labels: true }, 'per 2/3 ÷ 3/4 with labels'], [{ mode: 'per', a: [3, 4], b: [3, 5], eq: 'hide', item: 'jug', unitWord: 'litres', fill: 3 }, 'per 3/4 L fills 3/5 of a jug, hide']].forEach(function (f) {
     var d = document.createElement('div'); d.innerHTML = '<p style="margin:0 0 4px;font-weight:800">' + f[1] + '</p>' + G23Fig.fshare(f[0]); figs.appendChild(d);
   });
 })();

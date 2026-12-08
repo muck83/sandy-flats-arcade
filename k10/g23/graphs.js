@@ -13,7 +13,14 @@
           scaleChoice: true | [1, 2, 5, 10] (the student picks the scale), snap (bar: the step a bar moves by; default
                the biggest of scale, scale / 2 and 1 that fits every data and given value),
           max: bar: top of the scale; picture: picture spaces in a row; line: X marks a column can hold,
-          marks: 1 | 0.5 | 0.25 (line: the number line is marked in wholes, halves or quarters), lo, hi (line: its ends),
+          marks: 1 | 0.5 | 0.25 | 0.125 (line: the number line is marked in wholes, halves, quarters or eighths), lo, hi (line: its ends),
+          fracLabels (line, optional; off by default, so existing plots are unchanged): true | { den, every, narrow }: the tick
+               labels, data cards and the selected-mark name are stacked fractions (numerator over a bar over denominator;
+               mixed numbers above 1) instead of ½ ¼ ¾ characters. den: 8 writes every label in eighths (2/8, not 1/4; a whole
+               stays a whole number); every: 0.25 numbers only the marks at multiples of a quarter (the others keep their
+               ticks, unnumbered); narrow: 0.25 does the same only when the plot is narrow (a phone: the component's 560 px
+               container rule), so dense eighths do not collide. Tick lengths then follow the halving: wholes longest, then
+               halves, quarters, eighths.
           unit: 'inches' (line: words under the number line), axis: 'Number of votes' (bar: words on the scale),
           allow: true (default) | false (nothing can be changed) | [categories (or line values) that can change],
           labels: { cat: 'shown name' } (picture and bar) | 'wholes' (line: number only the whole-number marks; the half
@@ -60,7 +67,7 @@
       marks: null, lo: null, hi: null, ticks: null, xs: [], total: 0, data: null, matches: null, peeks: +(ex.peeks || 0), log: [] };
     var allow = cfg.allow, ok = function (k) { return allow === false ? false : Array.isArray(allow) ? allow.map(function (a) { return typeof a === 'number' ? num(a) : String(a); }).indexOf(k) >= 0 : true; };
     if (type === 'line') {
-      var marks = [1, 0.5, 0.25].indexOf(+cfg.marks) >= 0 ? +cfg.marks : 1;
+      var marks = [1, 0.5, 0.25, 0.125].indexOf(+cfg.marks) >= 0 ? +cfg.marks : 1;
       var seen = Object.keys(dataC || {}).concat(Object.keys(givenC)).map(Number).filter(isFinite);
       var lo = cfg.lo != null ? +cfg.lo : seen.length ? Math.floor(Math.min.apply(null, seen)) : 0;
       var hi = cfg.hi != null ? +cfg.hi : seen.length ? Math.ceil(Math.max.apply(null, seen)) : lo + 10;
@@ -125,7 +132,24 @@
   }
 
   /* ---------- words ---------- */
-  var FR = { 0: '', 0.25: '¼', 0.5: '½', 0.75: '¾' }, FRW = { 0.25: 'a quarter', 0.5: 'a half', 0.75: 'three quarters' };
+  var FR = { 0: '', 0.25: '¼', 0.5: '½', 0.75: '¾', 0.125: '⅛', 0.375: '⅜', 0.625: '⅝', 0.875: '⅞' }, FRW = { 0.25: 'a quarter', 0.5: 'a half', 0.75: 'three quarters', 0.125: 'an eighth', 0.375: 'three eighths', 0.625: 'five eighths', 0.875: 'seven eighths' };
+  // fracLabels (line plots): the options, and a label as a stacked fraction (the g23-fr markup of G23Frac, already hidden
+  // from screen readers inside the plot, whose words come from altOf and the aria labels)
+  function fracOpt(cfg) { var f = cfg && cfg.fracLabels; if (!f) return null; return f === true ? {} : f; }
+  function multOf(x, s) { return !s || Math.abs(x / s - Math.round(x / s)) < 1e-6; }
+  function stackHTML(v, den) {
+    v = r6(v); var w = Math.floor(v + 1e-9), f = r6(v - w), n = 0, d = 0;
+    if (!f) return String(w);
+    if (den && multOf(f * den, 1)) { n = Math.round(f * den); d = den; }
+    else for (var k = 2; k <= 16; k++) if (multOf(f * k, 1)) { n = Math.round(f * k); d = k; break; }
+    if (!d) return frac(v);
+    // <b> rather than <span>: the plot's own ".gr-nt span" rules (size, margin, the phone rule) must not reach the parts
+    var fr = '<b class="g23-fr"><b class="g23-fr-n">' + n + '</b><b class="g23-fr-d">' + d + '</b></b>';
+    return w ? '<b class="g23-mixed"><b style="margin-right:.06em">' + w + '</b>' + fr + '</b>' : '<b class="g23-frw">' + fr + '</b>';
+  }
+  // a tick label (in eighths with den: 8); a data card is always in simplest form, as measured (so a 1/2 card stays 1/2
+  // on a line labelled in eighths: placing it is the equivalence step)
+  function labHTML(cfg, v, card) { var fo = fracOpt(cfg); return fo ? stackHTML(v, card ? null : fo.den) : esc(frac(v)); }
   function frac(v) { v = r6(v); var w = Math.floor(v + 1e-9), f = r6(v - w); return (w || !f ? String(w) : '') + (FR[f] != null ? FR[f] : String(f).slice(1)); }
   function fracWords(v) { v = r6(v); var w = Math.floor(v + 1e-9), f = r6(v - w); if (!f) return String(w); return (w ? w + ' and ' : '') + (FRW[f] || String(f)); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -235,7 +259,16 @@
     cats.forEach(function (c, i) { var xs = ''; for (var j = 0; j < st.values[c]; j++) xs += '<span class="gr-x">' + XSVG + '</span>'; out += '<div class="' + cls(i, c) + '" data-i="' + i + '"' + trackAttrs(st, cfg, v, i, c) + '>' + xs + '</div>'; });
     out += '</div><div class="gr-nl"><div class="gr-nlbar"></div>';
     var wholes = cfg.labels === 'wholes'; // only the whole numbers are numbered (the other labels keep their space, hidden)
-    cats.forEach(function (c) { var x = +c, f = r6(x - Math.floor(x + 1e-9)), kind = f === 0 ? 'w' : f === 0.5 ? 'hf' : 'q'; out += '<div class="gr-nt gr-' + kind + '"><i></i><span' + (wholes && f !== 0 ? ' style="visibility:hidden"' : '') + '>' + frac(x) + '</span></div>'; });
+    var fo = fracOpt(cfg);
+    if (fo) cats.forEach(function (c) {
+      // stacked labels; tick length by the halving (whole, half, quarter, eighth); a label off the 'every' step is hidden, and
+      // one off the 'narrow' step takes the gr-q class, whose label the 560 px container rule in graphs.css hides on a phone
+      var x = +c, f = r6(x - Math.floor(x + 1e-9)), lvl = f === 0 ? 0 : multOf(f, 0.5) ? 1 : multOf(f, 0.25) ? 2 : 3;
+      var show = !(wholes && f !== 0) && multOf(x, fo.every), nar = fo.narrow && !multOf(x, fo.narrow);
+      var tick = lvl ? ' style="height:' + [12, 10, 8, 6][lvl] + 'px;margin-top:-' + [6, 5, 4, 3][lvl] + 'px;width:2px"' : '';
+      out += '<div class="gr-nt ' + (nar ? 'gr-q' : lvl ? 'gr-hf' : 'gr-w') + ' gr-fl"><i' + tick + '></i><span style="font-size:16px;line-height:1;margin-top:4px' + (show ? '' : ';visibility:hidden') + '">' + stackHTML(x, fo.den) + '</span></div>';
+    });
+    else cats.forEach(function (c) { var x = +c, f = r6(x - Math.floor(x + 1e-9)), kind = f === 0 ? 'w' : f === 0.5 ? 'hf' : 'q'; out += '<div class="gr-nt gr-' + kind + '"><i></i><span' + (wholes && f !== 0 ? ' style="visibility:hidden"' : '') + '>' + frac(x) + '</span></div>'; });
     out += '</div>' + (cfg.unit ? '<div class="gr-unit">' + esc(cfg.unit) + '</div>' : '') + '</div>';
     return out;
   }
@@ -265,7 +298,7 @@
     var v = { live: false, show: show, sel: -1, editable: function () { return false; } };
     var out = '<div class="g23gr gr-still gr-' + st.type + '" role="img" aria-label="' + esc(cfg.alt || altOf(st, cfg)) + '"><div class="gr-in" aria-hidden="true">';
     if (cfg.title) out += '<div class="gr-head"><div class="gr-title">' + esc(cfg.title) + '</div></div>';
-    if (mode === 'cards') { out += '<div class="gr-cards">'; cardList(st).forEach(function (c) { out += '<span class="gr-card">' + frac(+c) + '</span>'; }); out += '</div>'; }
+    if (mode === 'cards') { out += '<div class="gr-cards">'; cardList(st).forEach(function (c) { out += '<span class="gr-card">' + labHTML(cfg, +c, true) + '</span>'; }); out += '</div>'; }
     var tb = mode && mode !== 'cards' ? tableHTML(st, cfg, mode) : '';
     out += '<div class="gr-body' + (tb ? ' gr-withtable' : '') + '">' + (tb ? '<div class="gr-side">' + tb + '</div>' : '') + '<div class="gr-plotwrap">' + plotHTML(st, cfg, v) + '</div></div>';
     return out + '</div></div>';
@@ -463,7 +496,7 @@
       cardRow.innerHTML = '';
       cards.forEach(function (cv, k) {
         var isUsed = used.indexOf(k) >= 0;
-        var b = el('button', { type: 'button', 'class': 'gr-card' + (isUsed ? ' gr-used' : '') + (cardSel === k ? ' gr-on' : ''), 'data-k': k, 'aria-pressed': cardSel === k ? 'true' : 'false', 'aria-disabled': isUsed || locked ? 'true' : null, 'aria-label': fracWords(+cv) + (cfg.unit ? ' ' + cfg.unit : '') + (isUsed ? ', on the line' : ''), html: esc(frac(+cv)) + (isUsed ? '<span class="gr-ck" aria-hidden="true">✓</span>' : '') });
+        var b = el('button', { type: 'button', 'class': 'gr-card' + (isUsed ? ' gr-used' : '') + (cardSel === k ? ' gr-on' : ''), 'data-k': k, 'aria-pressed': cardSel === k ? 'true' : 'false', 'aria-disabled': isUsed || locked ? 'true' : null, 'aria-label': fracWords(+cv) + (cfg.unit ? ' ' + cfg.unit : '') + (isUsed ? ', on the line' : ''), html: labHTML(cfg, +cv, true) + (isUsed ? '<span class="gr-ck" aria-hidden="true">✓</span>' : '') });
         b.addEventListener('click', function () { if (isUsed || locked || (noClickK === k && Date.now() - noClick < 400)) return; cardSel = cardSel === k ? null : k; say(cardSel === k ? 'Picked the ' + fracWords(+cv) + ' card. Now tap where it goes on the line, or press Enter on the line.' : 'Card put down.'); paint(); if (cardSel === k) { wantFocus = true; paint(); } });
         b.addEventListener('keydown', function (e) { var bs = [].slice.call(cardRow.querySelectorAll('.gr-card')), i = bs.indexOf(b); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var j = Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1))); bs[j].focus(); } });
         b.addEventListener('pointerdown', function (e) {
@@ -473,7 +506,7 @@
         });
         b.addEventListener('pointermove', function (e) {
           if (!cdrag || cdrag.b !== b) return;
-          if (!cdrag.on) { if (Math.abs(e.clientX - cdrag.x) + Math.abs(e.clientY - cdrag.y) < 10) return; cdrag.on = true; ghost = el('div', { 'class': 'gr-ghost', text: frac(+cv) }); document.body.appendChild(ghost); b.classList.add('gr-lifted'); }
+          if (!cdrag.on) { if (Math.abs(e.clientX - cdrag.x) + Math.abs(e.clientY - cdrag.y) < 10) return; cdrag.on = true; ghost = el('div', { 'class': 'gr-ghost', html: labHTML(cfg, +cv, true) }); document.body.appendChild(ghost); b.classList.add('gr-lifted'); }
           e.preventDefault(); ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
           var t = hit(e); [].forEach.call(plot.querySelectorAll('.gr-over'), function (x) { if (x !== t) x.classList.remove('gr-over'); }); if (t) t.classList.add('gr-over');
         });
@@ -507,7 +540,7 @@
       if (had && !locked) { var t = plot.querySelector('.gr-track[data-i="' + sel + '"]'); if (t) t.focus({ preventScroll: true }); }
       var c = catAt(sel), ed = editable(c);
       var nm = type === 'line' ? 'Over ' + frac(+c) : labOf(cfg, c, st);
-      selName.textContent = nm;
+      if (type === 'line' && fracOpt(cfg)) selName.innerHTML = 'Over ' + labHTML(cfg, +c); else selName.textContent = nm;
       if (type === 'picture') {
         var ic = picSVG(iconOf(cfg, c));
         minus.innerHTML = '− <span class="gr-mi">' + ic + '</span>'; plus.innerHTML = '+ <span class="gr-mi">' + ic + '</span>';
