@@ -6,7 +6,7 @@
         1.12×) that adds no overlap between labels and pushes no label out of the figure. When that still falls short of
         12 px, it tries showing every other axis number (the even steps, then the even steps without the far-end number,
         then the odd steps; 0 always stays, and so do the tick marks) and keeps whichever lets the labels grow most.
-        Otherwise the figure stays as drawn. Overlap is measured on the letters' bodies, spill more strictly.
+        Otherwise the figure stays as drawn. Overlap and spill are measured on the letters' bodies (a rotated label the right way round).
      2. Decluttering: an axis number (a plain number lined up with at least two others) that a data label covers is
         hidden. Lone numbers, such as side lengths, are never hidden.
      3. Text alternative: an SVG with no label of its own becomes role="img" (role="group" when it has controls inside,
@@ -49,7 +49,7 @@
     var apply = function (f) { small.forEach(function (t) { if (f > 1) { t.style.fontSize = Math.min(need, t.__g23fs * f).toFixed(2) + 'px'; t.__g23up = 1; } else { t.style.fontSize = t.__o; t.__g23up = 0; } }); };
     var bad = function () {
       var R = area(svg), bs = [], n = 0, o = 0;
-      ts.forEach(function (t) { if (!(t.textContent || '').trim() || t.style.visibility === 'hidden' || getComputedStyle(t).visibility === 'hidden') return; var r = t.getBoundingClientRect(); if (!r.width) return; var h = r.bottom - r.top, w = r.right - r.left, m = t.getScreenCTM(), up = m && Math.abs(m.b) > Math.abs(m.a), body = function (k) { return up ? { left: r.left + w * k, right: r.right - w * k, top: r.top + 1, bottom: r.bottom - 1 } : { left: r.left + 1, right: r.right - 1, top: r.top + h * k, bottom: r.bottom - h * k }; }, b = body(0.19), e = body(0.08); bs.push(b); o += Math.max(0, R.left - e.left, e.right - R.right, R.top - e.top, e.bottom - R.bottom); });
+      ts.forEach(function (t) { if (!(t.textContent || '').trim() || t.style.visibility === 'hidden' || getComputedStyle(t).visibility === 'hidden') return; var r = t.getBoundingClientRect(); if (!r.width) return; var h = r.bottom - r.top, w = r.right - r.left, m = t.getScreenCTM(), up = m && Math.abs(m.b) > Math.abs(m.a), body = function (k) { return up ? { left: r.left + w * k, right: r.right - w * k, top: r.top + 1, bottom: r.bottom - 1 } : { left: r.left + 1, right: r.right - 1, top: r.top + h * k, bottom: r.bottom - h * k }; }, b = body(0.19), e = up ? body(0.08) : b; bs.push(b); o += Math.max(0, R.left - e.left, e.right - R.right, R.top - e.top, e.bottom - R.bottom); });
       for (var i = 0; i < bs.length; i++) for (var j = i + 1; j < bs.length; j++) { var a = bs[i], c = bs[j], w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 0 && h > 0) n += w * h; }
       return [n, o];   // how much labels overlap (px²), and how far (px) they stick out of the drawing area
     };
