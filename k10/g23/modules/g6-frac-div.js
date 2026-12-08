@@ -380,7 +380,7 @@
       { key: 'explore', screens: [
         { kind: 'tool', tool: 'fshare', cfg: measCfg([2, 1], [2, 3], true), example: measEx([2, 1], [2, 3]), goal: done,
           say: T('For AISR sports day, ~ a jug holds 2 L of juice ~ and each glass takes 2/3 L. ~ Cut the litres into pieces that measure 2/3 exactly, ~ then lay glasses along the jug.'),
-          goalSay: T('3 glasses. ~ 2 ÷ 2/3 = 6/3 ÷ 2/3 = 6 ÷ 2 = 3. ~ More than 2: ~ each glass is less than a litre.') }
+          goalSay: T('3 glasses: ~ 2 ÷ 2/3 = 3. ~ More than 2, ~ because a glass is less than a litre.') }
       ] },
 
       /* 3. discover: how many fit; part of a group; how much for one; does dividing make smaller? */
@@ -410,7 +410,7 @@
           note: '5/6 ÷ 1/3 = 5/6 ÷ 2/6 = [5 ÷ 2|5 ÷ 6|2 ÷ 5].' },
         { kind: 'tool', claim: 'per-one', tool: 'fshare', cfg: perCfg([3, 4], [3, 5], true, 'jug', 'litres'), check: done, example: { split: 3, fill: 5 },
           diag: function (st) { return st && !st.splitOk ? T('The 3/4 L fills 3 parts: ~ split it into 3.') : T('Fill all 5 parts.'); }, say: T('3/4 L of juice fills 3/5 of a jug. ~ Split the 3/4 L into the 3 parts it fills, ~ then fill the jug.'),
-          done: T('One part holds 1/4 L, ~ so the jug holds 5/4 L, ~ which is 1 1/4 L. ~ 3/4 ÷ 3/5 = 5/4.'),
+          done: T('One part holds 1/4 L, ~ so the jug holds 5/4 L. ~ 3/4 ÷ 3/5 = 5/4.'),
           note: 'To divide by 3/5: split into 3, then fill [5|3|8] parts.' },
         { kind: 'talk', fig: eqFig('3/4 ÷ 3/5 = 3/4 ÷ 3 × 5 = 3/4 × 5/3 = 5/4'),
           say: T('The jug showed it: ~ dividing by 3/5 ~ was dividing by 3, ~ then multiplying by 5. ~ That is multiplying by 5/3, ~ the reciprocal of 3/5. ~ So flip the divisor and multiply: ~ 3/4 × 5/3 = 15/12 = 5/4.'),

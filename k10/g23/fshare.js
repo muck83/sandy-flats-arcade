@@ -452,7 +452,7 @@
       row.appendChild(stepper('rounds', 'dealt', function () { return 0; }, function (s) { return s.maxRounds; }, function () { return allow.deal; }, 'Take back a round', 'Deal a round').node);
     } else if (mode === 'unit') row.appendChild(stepper('split', 'pieces', function () { return 1; }, function (s) { return s.maxSplit; }, function () { return allow.split; }, 'Fewer pieces', 'More pieces').node);
     else if (mode === 'measure') {
-      row.appendChild(stepper('unit', 'pieces per whole', function () { return 1; }, function (s) { return s.maxUnit; }, function () { return allow.unit; }, 'Bigger pieces', 'Smaller pieces').node);
+      row.appendChild(stepper('unit', 'pieces', function () { return 1; }, function (s) { return s.maxUnit; }, function () { return allow.unit; }, 'Bigger pieces', 'Smaller pieces').node);
       row.appendChild(stepper('groups', 'groups', function () { return 0; }, function (s) { return s.fits ? s.need : 0; }, function () { return allow.groups; }, 'Take back a group', 'Lay a group').node);
     } else if (mode === 'per') {
       if (st0.c > 1) row.appendChild(stepper('split', 'split into', function () { return 1; }, function (s) { return s.maxSplit; }, function () { return allow.split; }, 'Fewer parts', 'More parts').node);
