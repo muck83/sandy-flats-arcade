@@ -15,6 +15,7 @@
   - `g4-frac-add` adding fractions and mixed numbers (`funit` decompose mode)
   - `g5-dec-add` adding and subtracting decimals (`decgrid` add and subtract modes)
   - `g5-coord` the coordinate plane (`cgrid` point mode)
+  - `g5-frac-div` fractions as division and unit-fraction division (new sharing tool `fshare`: share, unit and how-many modes; ÷ beside the stacked result)
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -36,10 +37,10 @@
   - the stuck rule: 8 answers without a new high under 70 offers the weakest earlier skill and puts ⚠ on the teacher grid.
   - Tested by `g23/tools/validate-review.js`.
 - **Double-click guard,** so a double-click can't answer the next question.
-- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 66 lessons and 653 practice skills pass.
+- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 67 lessons and 662 practice skills pass.
 
 ## In progress
-- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
+- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check (g5-frac-div adds المقسوم, المقسوم عليه, ناتج القسمة).
 - Draft pull request: https://github.com/muck83/sandy-flats-arcade/pull/52 (mark it ready after the label checker finishes and a final `check-all.sh walk` passes; merge only with the teacher's OK).
 
 ## Backlog, in order
