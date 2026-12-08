@@ -83,8 +83,25 @@ Browser walks with `viz.js` loaded (sub-2d, fr-compare, g4-angles, g5-coord, g6-
 
 Tool test pages (`g23/dev/*-test.html`): the fraction tool's live builder was the only SVG with no text alternative; `viz.js` now labels it and keeps its pieces reachable (it stays `role="group"`).
 
+Follow-up, 8 December 2026 (phones): the text floor grows labels up to 2× (it was 40%) and, where that falls short,
+shows every other axis number (§2). The coordinate grid now draws its axis numbers above the lines, so a line crossing a
+number no longer hides it. Same 18 modules and 1,062 skill runs:
+
+| | 7 December | 8 December |
+|---|---|---|
+| All findings | 479 | 338 |
+| Text under 12 px, laptop | 35 | 14 |
+| Text under 12 px, phone | 436 | 309 |
+| Overlapping labels (A) | 1 | 2 (rare random cases; they don't recur on a rerun) |
+| Label on a line (B) | 5 | 10 (most are the deliberate g4-mult cross-outs) |
+| Outside the figure (C) | 2 | 3 (the clock's edge labels, 2 px) |
+| Modules with no findings | 2 | 6 (adds me-money, g5-decimals, da-graphs) |
+
+Example: on the g5-coord phone miss screen the grid numbers went from 8.4 px to 12 px, showing 0, 2, 4, 6, 8. Browser
+walks of g5-coord, g8-slope and g10-rat-graphs at both sizes, and `check-all.sh walk`: all `errors: []`, 0 scrolling screens.
+
 What is left, and what it needs:
 - **Phone miss screens** hold most of the small text (figures squeezed to about half size beside the explanation). This is the layout decision already in `NEXT.md` ("show the figure first, or let it be taller"); bigger text alone would collide.
-- **Dense figures** at phone size: the coordinate grid (g5-coord, g8-slope: 6–9 px tick numbers, and the slope line can cross a tick number; give cgrid's tick numbers a halo), the rational-function graphs, the double number line (g6-ratios), the clock's minute labels, the money tool's coin text. Fewer tick numbers on narrow screens (every 2 or 5), or a taller figure.
+- **Dense figures** at phone size: the coordinate grid where a rise/run triangle or labelled points crowd the numbers (g8-slope, g5-coord: about 8.5 px), the rational-function graphs, the double number line (g6-ratios), the clock's minute labels. These need a taller figure on phones, or fewer labels drawn by the figure itself.
 - **Colours:** move tool-specific hex values onto §4 when each tool is next edited, checking tips and whiteboard words.
 - **Own labels:** still figures without an `aria-label` of their own now get "Picture, described below" or their own text from `viz.js`; give each a sentence saying what it shows.
