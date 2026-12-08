@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Multi-step problems (4.MD.2, 5.MD.1). L1: water bottles from a cooler, ribbon pieces, a tank (answers in the smaller unit); L2: a kabsa recipe and a relay in whole kg and km; L3: the same with decimals, laps of a park; L4: a journey in hours and minutes, half kilometres. Dial answers (decimals on Ones, Tenths, Hundredths). Tags: no-convert, wrong-factor, decimal-time. Whiteboard: a jug of laban and cups: convert first on the line, then divide; the mixed-unit division crossed out.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-stories', 'stories'); })();

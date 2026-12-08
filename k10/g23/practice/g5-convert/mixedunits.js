@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Mixed units (4.MD.2). L1: 3 m 25 cm = ? cm with the line; L2: the same in kg and g, L and mL, km and m; L3: m and cm as a decimal (3 m 5 cm = 3.05 m); L4: add a mixed measure and a single one, or write 2050 g as kg and g (choice). Tags: mixed-place, no-convert, wrong-factor. Whiteboard: Joel's side-by-side mistake at L1-L2, then two jumps on the line (the whole units, then the rest) and the decimal.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-mixed', 'mixed'); })();

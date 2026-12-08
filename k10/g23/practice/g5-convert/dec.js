@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Decimals both ways (5.MD.1, 5.NBT.2). L1: halves to the smaller unit (2.5 kg = 2500 g) on the line; L2: to the bigger unit with tenths (450 cm = 4.5 m); L3: hundredths either way, numbers only (2.75 L = 2750 mL; 325 cm = 3.25 m); L4: less than one unit (5 cm = 0.05 m, 300 g = 0.3 kg) as a choice. Ones, Tenths, Hundredths dials. Tags: annex-zeros, wrong-factor, wrong-way, no-convert. Whiteboard: opens with Lena's zeros mistake at L1-L2, then the line split in half and the digits moving.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-dec', 'dec'); })();

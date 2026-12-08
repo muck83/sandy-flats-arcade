@@ -2,6 +2,9 @@
    plus modes 'add' and 'sub' (5.NBT.7, used by g5-dec-add): two amounts as pieces on a place-value mat, combined with
    trades or taken away with trades down, with the column record written live (see the block after state()).
    G23Fig.decgrid({ mode: 'add'|'sub', a, b, show: 'start'|'together'|'done', record, names, label }) draws it still.
+   Modes 'shift', 'times', 'area', 'share' and 'measure' (5.NBT.2, 5.NBT.7, used by g5-dec-mult): the place-value chart
+   with sliding digits, groups on the mat, the hundredths grid as an area model, sharing on the mat, and groups of a
+   decimal on the grid (see the block before the pictures).
    G23Tools.decgrid(cfg) -> { node, get(), set(example), lock(), onChange(fn), showNumbers() }
    One whole is a 10 × 10 square: a column is a tenth, a cell a hundredth, and a magnifier ("zoom") opens one hundredth
    cut into 10 strips for thousandths. The grid always fills in reading order (column by column, then the strips of the
@@ -169,7 +172,7 @@
     if (ex.moves != null) M.moves = ex.moves;
     return M;
   }
-  function state(cfg, ex) { cfg = cfg || {}; if (isAS(cfg)) return asSnap(asReplay(cfg, ex), cfg, 0, []); return snapshot(replay(cfg, ex), cfg, 0, []); }
+  function state(cfg, ex) { cfg = cfg || {}; if (isMD(cfg)) return mdSnap(mdReplay(cfg, ex), cfg, 0, []); if (isAS(cfg)) return asSnap(asReplay(cfg, ex), cfg, 0, []); return snapshot(replay(cfg, ex), cfg, 0, []); }
 
   /* ---------- 'add' and 'sub': two amounts as pieces on a place-value mat (g5-dec-add, 5.NBT.7) ----------
      Pieces: a whole (a small grid of 10 columns), a tenth (a column of 10 cells), a hundredth (a cell), drawn to scale
@@ -262,7 +265,7 @@
   function cellP(x, y, faded) { var s = R(x, y, 7, 7, faded ? '#fff' : COL.hund, { stroke: faded ? '#9AA5B1' : '#fff', sw: 0.8 }); return faded ? '<g opacity=".55">' + s + '</g>' : s; }
   // rows: [{ o, t, h, gone: { o, t, h } (taken away: drawn faded), label, hlH, hlT (outline 10 to trade) }]
   function matSVG(rows) {
-    var W = 344, OX = 46, TX = 162, HX = 274, s = '', y = 22, k;
+    var W = 344, OX = 46, TX = 162, HX = 274, s = '', y = 22, k, ys = [];
     s += T(OX + 52, 13, 'ones', { s: 12, c: COL.one }) + T(TX + 50, 13, 'tenths', { s: 12, c: COL.tenth }) + T(HX + 34, 13, 'hundredths', { s: 12, c: '#C46F17' });
     rows.forEach(function (r, i) {
       var g = r.gone || { o: 0, t: 0, h: 0 }, no = r.o + g.o, nt = r.t + g.t, nh = r.h + g.h;
@@ -276,10 +279,11 @@
       for (k = 0; k < nh; k++) { var st = Math.floor(k / 10); s += cellP(HX + 4 + (st % 6) * 11, y + Math.floor(st / 6) * 76 + (k % 10) * 7, k >= r.h); }
       if (r.hlH) s += '<rect x="' + (HX + 1.5) + '" y="' + (y - 3) + '" width="12" height="76" rx="3" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="5 3"/>';
       if (r.hlT) s += '<rect x="' + (TX - 1) + '" y="' + (y - 3) + '" width="103" height="76" rx="3" fill="none" stroke="' + COL.pt + '" stroke-width="2.5" stroke-dasharray="5 3"/>';
+      ys.push({ y: y, h: rh });
       y += rh + 12;
     });
     s += L(TX - 7, 18, TX - 7, y - 8, '#C9D2DC', 1.5) + L(HX - 6, 18, HX - 6, y - 8, '#C9D2DC', 1.5) + '<circle cx="' + (TX - 7) + '" cy="12" r="3.5" fill="' + COL.line + '"/>';
-    return { svg: s, W: W, H: y - 4 };
+    return { svg: s, W: W, H: y - 4, rows: ys };
   }
   function asRows(M, cfg, o) {
     var I = asInfo(cfg), names = (o && o.names) || cfg.names || [];
@@ -385,6 +389,324 @@
     };
   }
 
+  /* ---------- 'shift', 'times', 'area', 'share', 'measure': multiplying and dividing decimals (g5-dec-mult, 5.NBT.2, 5.NBT.7) ----------
+     shift   the place-value chart (Th H T O . t h th) with the point fixed after the ones. cfg { value: '3.45', op: '×'|'÷',
+             by: 10 | 100 | 1000 | 0.1 | 0.01 }. 'left' (× 10) slides every digit one place left, 'right' (÷ 10) one place
+             right; zeros that hold an empty place are drawn grey. Done when the net slide matches op and by. The row
+             "was" keeps the start, with an arrow from each digit to where it went. get(): { s (net places, + is left), k
+             (the target), now, want, done, eq }. set({ s } | { done: true }).
+     times   n equal groups of a decimal on the place-value mat (3 × 0.4). cfg { n, a }. 'combine', then 'trade-h' /
+             'trade-t' as in 'add'. get(): { n, a, o, t, h, combined, done, result, resultM, want, wantM, trades, eq }.
+             set({ together: true } | { done: true }).
+     area    the hundredths grid as an area model (0.3 × 0.4). cfg { a (tenths, up to 2.9: one grid per whole), b (tenths,
+             up to 1) }. 'across±' shades columns (a), 'down±' rows (b), ['cell', 'C,r'] shades up to that cell; the overlap
+             is the product in hundredths. get(): { A, B (in tenths), across, down, cells, product, productM, done
+             (across = A and down = B), want, wantM, eq, words }. set({ across, down } | { done: true }).
+     share   a decimal shared into n equal groups (4.8 ÷ 4). cfg { a, n }. 'deal-o' / 'deal-t' / 'deal-h' give each group
+             as many of that place as share equally; 'unpack-o' (1 whole → 10 tenths) and 'unpack-t' (1 tenth → 10
+             hundredths) only when the leftover in that place is too few to share. Done when nothing is left to share.
+             get(): { n, a, pool, each, done, result, resultM, want, wantM, trades, eq }. set({ done: true }).
+     measure how many b in a, on the grid (1.6 ÷ 0.2). cfg { a, b } (hundredths at most, a up to 3 wholes). 'group' rings
+             the next b-sized piece (cells in reading order, groups in two alternating colours), 'ungroup' takes one back.
+             Done when less than b is left. get(): { A, B (hundredths), groups, left, done, result, want, rem, eq }.
+             set({ groups } | { done: true }).
+     cfg (all): readout 'live' (default) | 'hidden' (the result in the equation is "?" until done). G23Fig.decgrid(cfg)
+     draws a still picture: cfg.show 'start' (default) | 'together' (times) | 'done', or the state fields (s, across,
+     down, groups) or cfg.acts (moves to replay, e.g. ['deal-o']); cfg.eq: true writes the equation under it (with "?" when label is false); caption. */
+  var MD = { shift: 1, times: 1, area: 1, share: 1, measure: 1 };
+  function isMD(cfg) { return !!(cfg && MD[cfg.mode]); }
+  var MCOL = { a: '#CFE0F5', b: '#FBE0C2', ab: '#6A3FA0', g1: '#2F6DB5', g2: '#2E8B57', rest: '#F4CFA4' };
+  // shift: a decimal string as an integer and places ('3.45' -> { N: 345, dp: 2 }), and back ('34.5', '340', '0.034')
+  function ndOf(s) { var p = String(s).split('.'); return { N: +(p[0] + (p[1] || '')), dp: p[1] ? p[1].length : 0 }; }
+  function ndStr(N, dp) {
+    var s = String(N); if (!N) return '0';
+    if (dp <= 0) return s + new Array(-dp + 1).join('0');
+    while (s.length <= dp) s = '0' + s;
+    var w = s.slice(0, s.length - dp), f = s.slice(s.length - dp).replace(/0+$/, '');
+    return f ? w + '.' + f : w;
+  }
+  function byStr(by) { by = +by || 10; return by >= 1 ? String(Math.round(by)) : by >= 0.095 ? '0.1' : by >= 0.0095 ? '0.01' : '0.001'; }
+  function shiftK(cfg) { var n = Math.round(Math.log(+cfg.by || 10) / Math.LN10); return cfg.op === '÷' || cfg.op === '/' ? -n : n; }
+  var SP = [3, 2, 1, 0, -1, -2, -3], SPN = { 3: 'Th', 2: 'H', 1: 'T', 0: 'O', '-1': 't', '-2': 'h', '-3': 'th' };
+  // the digits of N × 10^-dp by place: real digits, then grey zeros that hold empty places between them and the ones
+  function sdig(N, dp) {
+    var c = N, tz = 0; while (c && c % 10 === 0) { c = c / 10; tz++; }
+    var s = String(c), e0 = c ? tz - dp : 0, top = e0 + s.length - 1, out = [], e;
+    for (var i = 0; i < s.length; i++) out.push({ e: top - i, d: s[i], hold: false });
+    for (e = e0 - 1; e >= 0; e--) out.push({ e: e, d: '0', hold: true });
+    for (e = top + 1; e <= 0; e++) out.push({ e: e, d: '0', hold: true });
+    return { list: out, top: top, low: e0 };
+  }
+  function tmInfo(cfg) { var A = toH(cfg.a || 0); return { n: Math.max(1, Math.round(+cfg.n || 2)), A: A, a: hd(A), dpA: dpStr(cfg.a || 0) }; }
+  function shInfo(cfg) { var A = toH(cfg.a || 0); return { n: Math.max(1, Math.round(+cfg.n || 2)), A: A, a: hd(A), dpA: dpStr(cfg.a || 0) }; }
+  function arInfo(cfg) { var A = Math.round(+cfg.a * 10) || 0, B = Math.round(+cfg.b * 10) || 0; return { A: A, B: Math.min(10, B), G: Math.max(1, Math.ceil(A / 10), +cfg.grids || 0) }; }
+  function msInfo(cfg) { var A = toH(cfg.a || 0), B = Math.max(1, toH(cfg.b || 0.1)); return { A: A, B: B, G: Math.max(1, Math.ceil(A / 100)), dpA: dpStr(cfg.a || 0), dpB: dpStr(cfg.b || 0.1) }; }
+  function mdFresh(cfg) {
+    var m = cfg.mode;
+    if (m === 'shift') return { mode: m, s: 0, moves: 0 };
+    if (m === 'times') return { mode: m, combined: false, o: 0, t: 0, h: 0, tradesH: 0, tradesT: 0, moves: 0 };
+    if (m === 'area') return { mode: m, across: 0, down: 0, moves: 0 };
+    if (m === 'share') { var I = shInfo(cfg); return { mode: m, pool: { o: I.a.o, t: I.a.t, h: I.a.h }, each: { o: 0, t: 0, h: 0 }, unO: 0, unT: 0, moves: 0 }; }
+    return { mode: m, g: 0, moves: 0 };
+  }
+  function mdApply(M, cfg, a, arg) {
+    var I, k, p, mt;
+    if (M.mode === 'shift') {
+      var D = ndOf(cfg.value), dg = sdig(D.N, D.dp - M.s);
+      if (a === 'left') { if (dg.top + 1 > 3) return 'The chart stops at the thousands.'; M.s++; M.moves++; return 'Every digit moved one place left: ten times as much.'; }
+      if (a === 'right') { if (dg.low - 1 < -3) return 'The chart stops at the thousandths.'; M.s--; M.moves++; return 'Every digit moved one place right: a tenth as much.'; }
+      if (a === 'reset') { M.s = 0; M.moves++; return ''; }
+      return '';
+    }
+    if (M.mode === 'times') {
+      I = tmInfo(cfg);
+      if (a === 'combine') { if (M.combined) return ''; M.combined = true; M.o = I.n * I.a.o; M.t = I.n * I.a.t; M.h = I.n * I.a.h; M.moves++; return M.h >= 10 ? 'There are ' + M.h + ' hundredths: trade 10 of them for 1 tenth.' : M.t >= 10 ? 'There are ' + M.t + ' tenths: trade 10 of them for 1 whole.' : 'Together: no trades needed.'; }
+      if (!M.combined) return 'First put the groups together.';
+      if (a === 'trade-h') { if (M.h < 10) return 'You need 10 hundredths to make a tenth.'; M.h -= 10; M.t++; M.tradesH++; M.moves++; return '10 hundredths make 1 tenth.'; }
+      if (a === 'trade-t') { if (M.t < 10) return 'You need 10 tenths to make a whole.'; M.t -= 10; M.o++; M.tradesT++; M.moves++; return '10 tenths make 1 whole.'; }
+      return '';
+    }
+    if (M.mode === 'area') {
+      I = arInfo(cfg);
+      if (a === 'cell') { var cr = String(arg).split(','), C = +cr[0], r = +cr[1]; if (!(C >= 0 && r >= 0)) return ''; M.across = Math.min(I.G * 10, C + 1); M.down = Math.min(10, r + 1); M.moves++; return ''; }
+      mt = /^(across|down)([+-])$/.exec(a); if (!mt) return '';
+      var mx = mt[1] === 'across' ? I.G * 10 : 10, v = M[mt[1]] + (mt[2] === '+' ? 1 : -1);
+      if (v < 0) return ''; if (v > mx) return mt[1] === 'across' ? 'That is as wide as these grids go.' : 'One whole is 10 tenths tall.';
+      M[mt[1]] = v; M.moves++; return '';
+    }
+    if (M.mode === 'share') {
+      I = shInfo(cfg);
+      mt = /^(deal|unpack)-([oth])$/.exec(a); if (!mt) return ''; p = mt[2];
+      if (mt[1] === 'deal') {
+        if (!M.pool[p]) return 'There are no ' + PN[p][1] + ' left to share.';
+        if (M.pool[p] < I.n) return 'Only ' + pn(M.pool[p], p) + ': not enough for ' + I.n + ' groups.' + (p === 'h' ? '' : ' Trade first.');
+        k = Math.floor(M.pool[p] / I.n); M.each[p] += k; M.pool[p] -= k * I.n; M.moves++;
+        return 'Each group gets ' + pn(k, p) + (M.pool[p] ? '. ' + pn(M.pool[p], p) + ' left over.' : '.');
+      }
+      if (p === 'h') return 'This mat stops at hundredths.';
+      var nx = p === 'o' ? 't' : 'h';
+      if (!M.pool[p]) return 'No ' + PN[p][1] + ' left to trade.';
+      if (M.pool[p] >= I.n) return 'Share the ' + PN[p][1] + ' first: there are enough for every group.';
+      M.pool[p]--; M.pool[nx] += 10; if (p === 'o') M.unO++; else M.unT++; M.moves++;
+      return '1 ' + PN[p][0] + ' is 10 ' + PN[nx][1] + '. Now there are ' + M.pool[nx] + ' ' + PN[nx][1] + ' to share.';
+    }
+    I = msInfo(cfg);
+    if (a === 'group') { if ((M.g + 1) * I.B > I.A) return M.g * I.B === I.A ? 'All of ' + fmtH(I.A) + ' is in groups.' : 'Less than ' + fmtH(I.B) + ' is left: not enough for another group.'; M.g++; M.moves++; return ''; }
+    if (a === 'ungroup') { if (M.g) { M.g--; M.moves++; } return ''; }
+    return '';
+  }
+  function mdSolve(M, cfg) {
+    var g = 0, I;
+    if (M.mode === 'shift') { M.s = shiftK(cfg); return; }
+    if (M.mode === 'times') { mdApply(M, cfg, 'combine'); while (M.h >= 10 && g++ < 60) mdApply(M, cfg, 'trade-h'); while (M.t >= 10 && g++ < 120) mdApply(M, cfg, 'trade-t'); return; }
+    if (M.mode === 'area') { I = arInfo(cfg); M.across = I.A; M.down = I.B; return; }
+    if (M.mode === 'share') {
+      I = shInfo(cfg);
+      ['o', 't', 'h'].forEach(function (p) { if (M.pool[p] >= I.n) mdApply(M, cfg, 'deal-' + p); while (p !== 'h' && M.pool[p] > 0 && g++ < 60) mdApply(M, cfg, 'unpack-' + p); });
+      return;
+    }
+    I = msInfo(cfg); M.g = Math.floor(I.A / I.B);
+  }
+  function mdDone(M, cfg) {
+    if (M.mode === 'shift') return M.s === shiftK(cfg);
+    if (M.mode === 'times') return M.combined && M.h < 10 && M.t < 10;
+    if (M.mode === 'area') { var I = arInfo(cfg); return M.across === I.A && M.down === I.B; }
+    if (M.mode === 'share') return !M.pool.o && !M.pool.t && !M.pool.h;
+    var J = msInfo(cfg); return J.A - M.g * J.B < J.B;
+  }
+  function mdReplay(cfg, ex) {
+    var M = mdFresh(cfg); ex = ex || {};
+    (ex.acts || []).forEach(function (x) { mdApply(M, cfg, Array.isArray(x) ? x[0] : x, Array.isArray(x) ? x[1] : null); });
+    if (M.mode === 'times' && (ex.together || ex.stage === 'together')) mdApply(M, cfg, 'combine');
+    if (M.mode === 'shift' && ex.s != null) M.s = Math.round(+ex.s);
+    if (M.mode === 'area') { if (ex.across != null) M.across = Math.max(0, Math.round(+ex.across)); if (ex.down != null) M.down = Math.max(0, Math.min(10, Math.round(+ex.down))); }
+    if (M.mode === 'measure' && ex.groups != null) M.g = Math.max(0, Math.min(Math.floor(msInfo(cfg).A / msInfo(cfg).B), Math.round(+ex.groups)));
+    if (ex.done || ex.stage === 'done') mdSolve(M, cfg);
+    if (ex.moves != null) M.moves = ex.moves;
+    return M;
+  }
+  function mdSnap(M, cfg, peeks, log) {
+    var base = { mode: M.mode, moves: M.moves, peeks: peeks || 0, log: (log || []).slice() }, done = mdDone(M, cfg), I, H;
+    if (M.mode === 'shift') {
+      var D = ndOf(cfg.value), k = shiftK(cfg), now = ndStr(D.N, D.dp - M.s), op = cfg.op === '÷' || cfg.op === '/' ? '÷' : '×', dg = sdig(D.N, D.dp - M.s);
+      return Object.assign(base, { value: String(cfg.value), op: op, by: +cfg.by || 10, byText: byStr(cfg.by), k: k, s: M.s, now: now, nowNum: +now, want: ndStr(D.N, D.dp - k), wantNum: +ndStr(D.N, D.dp - k), done: done,
+        digits: dg.list, eq: String(cfg.value) + ' ' + op + ' ' + byStr(cfg.by) + ' = ' + (done ? now : '?') });
+    }
+    if (M.mode === 'times') {
+      I = tmInfo(cfg); H = M.o * 100 + M.t * 10 + M.h;
+      return Object.assign(base, { n: I.n, a: I.A / 100, aM: I.A * 10, want: I.n * I.A / 100, wantM: I.n * I.A * 10, o: M.o, t: M.t, h: M.h, combined: M.combined, done: done, result: done ? H / 100 : null, resultM: done ? H * 10 : null,
+        value: H / 100, milli: H * 10, tradesH: M.tradesH, tradesT: M.tradesT, trades: M.tradesH + M.tradesT, stage: done ? 'done' : M.combined ? 'trade' : 'start', eq: I.n + ' × ' + fmtH(I.A, I.dpA) + ' = ' + (done ? fmtH(H) : '?') });
+    }
+    if (M.mode === 'area') {
+      I = arInfo(cfg); var cells = M.across * M.down;
+      return Object.assign(base, { A: I.A, B: I.B, G: I.G, a: I.A / 10, b: I.B / 10, across: M.across, down: M.down, cells: cells, product: cells / 100, productM: cells * 10, value: cells / 100, milli: cells * 10, done: done,
+        want: I.A * I.B / 100, wantM: I.A * I.B * 10, eq: fmt(M.across * 100) + ' × ' + fmt(M.down * 100) + ' = ' + fmt(cells * 10), words: M.across + ' tenths × ' + M.down + ' tenths = ' + cells + ' hundredths' });
+    }
+    if (M.mode === 'share') {
+      I = shInfo(cfg); var E = M.each.o * 100 + M.each.t * 10 + M.each.h;
+      return Object.assign(base, { n: I.n, a: I.A / 100, aM: I.A * 10, want: I.A / I.n / 100, wantM: I.A * 10 / I.n, pool: Object.assign({}, M.pool), each: Object.assign({}, M.each), done: done, result: done ? E / 100 : null, resultM: done ? E * 10 : null,
+        value: E / 100, milli: E * 10, unO: M.unO, unT: M.unT, trades: M.unO + M.unT, eq: fmtH(I.A, I.dpA) + ' ÷ ' + I.n + ' = ' + (done ? fmtH(E) : '?') });
+    }
+    I = msInfo(cfg);
+    return Object.assign(base, { A: I.A, B: I.B, a: I.A / 100, b: I.B / 100, groups: M.g, left: (I.A - M.g * I.B) / 100, leftM: (I.A - M.g * I.B) * 10, done: done, result: done ? M.g : null, want: Math.floor(I.A / I.B), rem: (I.A % I.B) / 100,
+      eq: fmtH(I.A, I.dpA) + ' ÷ ' + fmtH(I.B, I.dpB) + ' = ' + (done ? M.g : '?') });
+  }
+  // pictures for the new modes; each returns { svg, W, H }
+  function shiftSVG(cfg, st) {
+    var D = ndOf(cfg.value), LW = 48, cw = 42, W = LW + 7 * cw + 6, s = '', yW = 26, yN = 96, bh = 34;
+    var X = function (e) { return LW + (3 - e) * cw + cw / 2; }, PC = { 3: COL.one, 2: COL.one, 1: COL.one, 0: COL.one, '-1': COL.tenth, '-2': '#C46F17', '-3': COL.thou };
+    SP.forEach(function (e) { s += T(X(e), 16, SPN[e], { s: 13, c: PC[e], w: e === 0 ? 900 : 800 }); });
+    function row(y, sh, faded) {
+      var r = '';
+      SP.forEach(function (e) { r += R(X(e) - 17, y, 34, bh, e === 0 ? '#F3F6FA' : '#fff', { stroke: e === 0 ? '#8FA3B8' : '#D5DBE2', sw: e === 0 ? 1.5 : 1 }); });
+      sdig(D.N, D.dp - sh).list.forEach(function (d) { if (d.e > 3 || d.e < -3) return; r += T(X(d.e), y + 25, d.d, { s: 22, w: 900, c: faded ? '#98A2AE' : d.hold ? '#A7B0BA' : PC[d.e] }); });
+      return r + '<circle cx="' + (LW + 4 * cw) + '" cy="' + (y + bh - 5) + '" r="4" fill="' + (faded ? '#98A2AE' : COL.line) + '"/>';
+    }
+    s += T(LW / 2 - 2, yW + 22, 'was', { s: 13, c: '#5A6573' }) + row(yW, 0, true);
+    s += T(LW / 2 - 2, yN + 22, 'now', { s: 13, c: COL.line }) + row(yN, st.s, false);
+    if (st.s) sdig(D.N, D.dp).list.forEach(function (d) {
+      if (d.hold || d.e + st.s > 3 || d.e + st.s < -3) return;
+      var x1 = X(d.e), x2 = X(d.e + st.s), y1 = yW + bh + 4, y2 = yN - 6, ang = Math.atan2(y2 - y1, x2 - x1), hx = x2 - 7 * Math.cos(ang - 0.45), hy = y2 - 7 * Math.sin(ang - 0.45), kx = x2 - 7 * Math.cos(ang + 0.45), ky = y2 - 7 * Math.sin(ang + 0.45);
+      s += L(x1, y1, x2, y2, COL.pt, 2) + '<path d="M' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' L' + kx.toFixed(1) + ' ' + ky.toFixed(1) + '" fill="none" stroke="' + COL.pt + '" stroke-width="2" stroke-linecap="round"/>';
+    });
+    return { svg: s, W: W, H: yN + bh + 6 };
+  }
+  function tmRows(M, cfg) {
+    var I = tmInfo(cfg), out = [], i;
+    if (!M.combined) { for (i = 0; i < I.n; i++) out.push({ o: I.a.o, t: I.a.t, h: I.a.h, label: fmtH(I.A, I.dpA), labelCol: i % 2 ? '#6A3FA0' : COL.one }); return out; }
+    return [{ o: M.o, t: M.t, h: M.h, label: 'total', hlH: M.h >= 10, hlT: M.h < 10 && M.t >= 10 }];
+  }
+  function shareSVG(M, cfg) {
+    // the pool on the mat (one row), then the groups side by side, each a box holding its share (wholes, tenths, hundredths)
+    var I = shInfo(cfg), LW = 58, m = matSVG([{ o: M.pool.o, t: M.pool.t, h: M.pool.h }]), W = m.W + LW, s = '<g transform="translate(' + LW + ',0)">' + m.svg + '</g>', i, k;
+    s += T(LW - 4, m.rows[0].y + m.rows[0].h / 2 + 5, 'to share', { s: 13, w: 900, c: COL.one, a: 'end' });
+    var E = M.each, gap = 6, bw = (W - 8 - gap * (I.n - 1)) / I.n, y0 = m.H + 8, ow = Math.min(22, (bw - 12) / 3 - 2), tw = Math.min(7, (bw - 10) / 9 - 1.5), bh = 22 + Math.max(1, Math.ceil(E.o / 3)) * (ow + 3) + 46 + 12;
+    for (i = 0; i < I.n; i++) {
+      var x = 4 + i * (bw + gap), yy = y0 + 22;
+      s += '<rect x="' + x.toFixed(1) + '" y="' + y0 + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="8" fill="#F7F4FB" stroke="#B9A3D6" stroke-width="1.5"/>';
+      s += T(x + bw / 2, y0 + 16, 'group ' + (i + 1), { s: 13, w: 900, c: '#6A3FA0' });
+      for (k = 0; k < E.o; k++) s += R(x + 6 + (k % 3) * (ow + 3), yy + Math.floor(k / 3) * (ow + 3), ow, ow, COL.one, { stroke: COL.one });
+      yy += Math.max(1, Math.ceil(E.o / 3)) * (ow + 3);
+      for (k = 0; k < E.t; k++) s += R(x + 6 + k * (tw + 1.5), yy, tw, 40, COL.tenth, { stroke: '#fff', sw: 0.6 });
+      yy += 44;
+      for (k = 0; k < E.h; k++) s += R(x + 6 + k * (tw + 1.5), yy, tw, tw, COL.hund, { stroke: '#fff', sw: 0.6 });
+    }
+    return { svg: s, W: W, H: y0 + bh + 4 };
+  }
+  function areaSVG(cfg, st, o) {
+    o = o || {}; var I = arInfo(cfg), c = I.G === 1 ? 17 : I.G === 2 ? 12.5 : 9.5, gap = 10, LX = 36, TY = 24, s = '', g, col, r;
+    var gx = function (C) { return LX + Math.floor(C / 10) * (10 * c + gap) + (C % 10) * c; };
+    for (g = 0; g < I.G; g++) {
+      var x0 = LX + g * (10 * c + gap);
+      s += R(x0, TY, 10 * c, 10 * c, '#fff');
+      for (col = 0; col < 10; col++) for (r = 0; r < 10; r++) {
+        var C = g * 10 + col, inA = C < st.across, inB = r < st.down, f = inA && inB ? MCOL.ab : inA ? MCOL.a : inB ? MCOL.b : null;
+        if (f) s += R(x0 + col * c, TY + r * c, c, c, f, { stroke: inA && inB ? '#fff' : 'none', sw: 0.8 });
+        if (o.live) s += R(x0 + col * c, TY + r * c, c, c, 'transparent', { cls: 'dg-cell', data: 'data-acell="' + C + ',' + r + '"' });
+      }
+      for (var i = 1; i < 10; i++) { s += L(x0 + i * c, TY, x0 + i * c, TY + 10 * c, COL.grid, 0.8); s += L(x0, TY + i * c, x0 + 10 * c, TY + i * c, COL.grid, 0.8); }
+      s += R(x0, TY, 10 * c, 10 * c, 'none', { stroke: COL.edge, sw: 2 });
+    }
+    if (o.labels !== false) {
+      var ax = st.across ? (gx(0) + gx(st.across - 1) + c) / 2 : LX + 8;
+      s += T(ax, 16, fmt(st.across * 100), { s: 15, w: 900, c: COL.tenth, paint: true });
+      s += T(LX - 6, TY + (st.down ? st.down * c / 2 : 6) + 5, fmt(st.down * 100), { s: 15, w: 900, c: '#C46F17', a: 'end', paint: true });
+    }
+    return { svg: s, W: LX + I.G * 10 * c + (I.G - 1) * gap + 8, H: TY + 10 * c + 6 };
+  }
+  function measureSVG(cfg, st) {
+    var I = msInfo(cfg), c = I.G === 1 ? 17 : I.G === 2 ? 12.5 : 9.5, gap = 10, LX = 8, TY = 8, s = '', grouped = st.groups * I.B;
+    for (var g = 0; g < I.G; g++) {
+      var x0 = LX + g * (10 * c + gap); s += R(x0, TY, 10 * c, 10 * c, '#fff');
+      for (var k = 0; k < 100; k++) {
+        var u = g * 100 + k, col = Math.floor(k / 10), r = k % 10, f = u < grouped ? (Math.floor(u / I.B) % 2 ? MCOL.g2 : MCOL.g1) : u < I.A ? MCOL.rest : null;
+        if (f) s += R(x0 + col * c, TY + r * c, c, c, f, { stroke: u < grouped ? '#fff' : 'none', sw: 0.8 });
+      }
+      for (var i = 1; i < 10; i++) { s += L(x0 + i * c, TY, x0 + i * c, TY + 10 * c, COL.grid, 0.8); s += L(x0, TY + i * c, x0 + 10 * c, TY + i * c, COL.grid, 0.8); }
+      s += R(x0, TY, 10 * c, 10 * c, 'none', { stroke: COL.edge, sw: 2 });
+    }
+    return { svg: s, W: LX * 2 + I.G * 10 * c + (I.G - 1) * gap, H: TY * 2 + 10 * c };
+  }
+  function mdPic(M, cfg, live) {
+    var st = mdSnap(M, cfg);
+    if (M.mode === 'shift') return shiftSVG(cfg, st);
+    if (M.mode === 'times') return matSVG(tmRows(M, cfg));
+    if (M.mode === 'share') return shareSVG(M, cfg);
+    if (M.mode === 'area') return areaSVG(cfg, st, { live: live, labels: cfg.labels });
+    return measureSVG(cfg, st);
+  }
+  function mdAlt(st) {
+    if (st.mode === 'shift') return 'Place-value chart: ' + st.value + ' was, ' + st.now + ' now';
+    if (st.mode === 'times') return st.combined ? pn(st.o, 'o') + ', ' + pn(st.t, 't') + ', ' + pn(st.h, 'h') : st.n + ' groups of ' + fmt(st.aM);
+    if (st.mode === 'share') return 'To share: ' + pn(st.pool.o, 'o') + ', ' + pn(st.pool.t, 't') + ', ' + pn(st.pool.h, 'h') + '. Each of ' + st.n + ' groups: ' + pn(st.each.o, 'o') + ', ' + pn(st.each.t, 't') + ', ' + pn(st.each.h, 'h');
+    if (st.mode === 'area') return 'Hundredths grid: ' + st.across + ' tenths across and ' + st.down + ' tenths down; ' + st.cells + ' small squares overlap';
+    return fmt(st.A * 10) + ' shaded on the grid, ' + st.groups + ' groups of ' + fmt(st.B * 10) + ' ringed';
+  }
+  function mdStill(cfg) {
+    var M = mdReplay(cfg, { done: cfg.show === 'done', together: cfg.show === 'together', s: cfg.s, across: cfg.across, down: cfg.down, groups: cfg.groups, acts: cfg.acts }), st = mdSnap(M, cfg), p = mdPic(M, cfg, false);
+    var eq = cfg.eq ? '<div class="dg-cap" style="font-size:20px;font-weight:900">' + esc(cfg.label === false ? st.eq.replace(/=[^=]*$/, '= ?') : st.mode === 'area' ? st.eq : st.eq.replace('?', st.mode === 'shift' ? st.want : st.mode === 'measure' ? String(st.want) : fmt(st.wantM))) + '</div>' : '';
+    return '<div class="dg dg-still dg-md"><svg class="dg-svg" viewBox="0 0 ' + Math.round(p.W) + ' ' + Math.round(p.H) + '" role="img" aria-label="' + esc(cfg.alt || mdAlt(st)) + '" style="max-width:' + Math.round(p.W * 1.25) + 'px">' + p.svg + '</svg>' + eq + (cfg.caption ? '<div class="dg-cap">' + cfg.caption + '</div>' : '') + '</div>';
+  }
+  function mdTool(cfg, el) {
+    var M = mdFresh(cfg), mode = M.mode, locked = false, subs = [], log = [], t0 = Date.now(), note = '', hidden = cfg.readout === 'hidden';
+    var LBL = { shift: 'Place-value chart: the point stays after the ones', times: 'Groups on the place-value mat', area: 'Hundredths grid: one whole is the big square', share: 'Share on the place-value mat', measure: 'Groups of a decimal on the grid' };
+    var root = el('div', { 'class': 'dg dg-md dg-' + mode + (mode === 'times' || mode === 'share' ? ' dg-as' : ''), role: 'group', 'aria-label': LBL[mode] });
+    var keyHelp = { shift: 'Chart. Left arrow multiplies by 10, right arrow divides by 10.', area: 'Grid. Left and right arrows change the tenths across, up and down the tenths down.', measure: 'Grid. Right arrow rings a group, left arrow takes one back.' };
+    var pic = el('div', { 'class': 'dg-pic' + (mode === 'times' || mode === 'share' ? ' dg-matbox' : ''), tabindex: keyHelp[mode] ? '0' : null, 'aria-label': keyHelp[mode] || null });
+    var side = el('div', { 'class': 'dg-side' }), read = el('div', { 'class': 'dg-read', 'aria-live': 'polite' }), ctr = el('div', { 'class': 'dg-ctrls' }), noteEl = el('div', { 'class': 'dg-note', 'aria-live': 'polite' });
+    root.appendChild(pic); side.appendChild(read); side.appendChild(ctr); side.appendChild(noteEl); root.appendChild(side);
+    var B = {}, VAL = {};
+    function btn(k, txt, aria) { B[k] = el('button', { type: 'button', 'class': 'dg-btn dg-asb', 'aria-label': aria || txt, text: txt, onclick: function () { act(k); } }); ctr.appendChild(B[k]); }
+    function stepper(key, cls, name) {
+      VAL[key] = el('span', { 'class': 'dg-slab' });
+      ctr.appendChild(el('div', { 'class': 'dg-step ' + cls }, [el('button', { type: 'button', 'class': 'dg-btn dg-pm', 'aria-label': name + ' one tenth less', text: '−', onclick: function () { act(key + '-'); } }), VAL[key],
+        el('button', { type: 'button', 'class': 'dg-btn dg-pm plus', 'aria-label': name + ' one tenth more', text: '+', onclick: function () { act(key + '+'); } })]));
+    }
+    if (mode === 'shift') { btn('left', '× 10: digits move left', 'Multiply by 10: every digit moves one place left'); btn('right', '÷ 10: digits move right', 'Divide by 10: every digit moves one place right'); btn('reset', 'Start again'); }
+    else if (mode === 'times') { btn('combine', 'Put the groups together'); btn('trade-h', '10 hundredths → 1 tenth', 'Trade 10 hundredths for 1 tenth'); btn('trade-t', '10 tenths → 1 whole', 'Trade 10 tenths for 1 whole'); }
+    else if (mode === 'area') { stepper('across', 'dg-stenth', 'Across'); stepper('down', 'dg-shund', 'Down'); }
+    else if (mode === 'share') { btn('deal-o', 'Share the wholes'); btn('unpack-o', '1 whole → 10 tenths', 'Trade 1 whole for 10 tenths'); btn('deal-t', 'Share the tenths'); btn('unpack-t', '1 tenth → 10 hundredths', 'Trade 1 tenth for 10 hundredths'); btn('deal-h', 'Share the hundredths'); }
+    else { var mi = msInfo(cfg); btn('group', 'Ring a group of ' + fmtH(mi.B, mi.dpB)); btn('ungroup', 'Take one back'); }
+    function logAct(a) { log.push({ a: a, ms: Date.now() - t0 }); if (log.length > 300) log.shift(); }
+    function act(a, arg) { if (locked) return; note = mdApply(M, cfg, a, arg); logAct(a); changed(); }
+    function get() { return mdSnap(M, cfg, 0, log); }
+    function changed() { paint(); var st = get(); subs.forEach(function (f) { f(st); }); }
+    function paint() {
+      var st = mdSnap(M, cfg), p = mdPic(M, cfg, !locked);
+      pic.innerHTML = '<svg class="dg-svg' + (mode === 'times' || mode === 'share' ? ' dg-mat' : '') + '" viewBox="0 0 ' + Math.round(p.W) + ' ' + Math.round(p.H) + '" role="img" aria-label="' + esc(mdAlt(st)) + '">' + p.svg + '</svg>';
+      var eq = st.eq, sub = '';
+      if (mode === 'area') { if (hidden && !st.done) eq = eq.replace(/=[^=]*$/, '= ?'); sub = hidden && !st.done ? st.across + ' tenths × ' + st.down + ' tenths' : st.words; }
+      else if (hidden && !st.done) eq = eq.replace(/=[^=]*$/, '= ?');
+      if (mode === 'shift') { sub = st.s ? 'Every digit moved ' + Math.abs(st.s) + (Math.abs(st.s) === 1 ? ' place ' : ' places ') + (st.s > 0 ? 'left' : 'right') + '.' : 'Now: ' + st.now; if (!hidden || st.done) eq = st.value + ' → ' + st.now; if (st.done) eq = st.eq; }
+      if (mode === 'times') sub = st.combined ? pn(st.o, 'o') + ', ' + pn(st.t, 't') + ', ' + pn(st.h, 'h') : st.n + ' groups of ' + fmt(st.aM);
+      if (mode === 'share') sub = 'Each group: ' + (hidden && !st.done ? '?' : fmt(st.milli)) + (st.done ? '' : ' so far');
+      if (mode === 'measure') sub = st.groups + (st.groups === 1 ? ' group' : ' groups') + ' of ' + fmt(st.B * 10) + (st.done ? '' : ', ' + fmt(st.leftM) + ' left');
+      read.innerHTML = '<b class="dg-dec dg-eqn">' + esc(eq) + '</b><span class="dg-words">' + esc(sub) + '</span>';
+      if (mode === 'area') { VAL.across.textContent = 'Across ' + fmt(st.across * 100); VAL.down.textContent = 'Down ' + fmt(st.down * 100); }
+      if (mode === 'times') { B.combine.hidden = st.combined; B['trade-h'].hidden = B['trade-t'].hidden = !st.combined || st.done; B['trade-h'].disabled = st.h < 10; B['trade-t'].disabled = st.t < 10; }
+      if (mode === 'share') { var n = st.n; ['o', 't', 'h'].forEach(function (q) { B['deal-' + q].hidden = !st.pool[q]; B['deal-' + q].disabled = st.pool[q] < n; }); B['unpack-o'].hidden = !st.pool.o || st.pool.o >= n; B['unpack-t'].hidden = !st.pool.t || st.pool.t >= n; }
+      if (mode === 'measure') { B.group.disabled = st.done; B.ungroup.disabled = !st.groups; }
+      if (locked) [].forEach.call(ctr.querySelectorAll('button'), function (b) { b.disabled = true; });
+      noteEl.textContent = note; noteEl.hidden = !note;
+      ctr.hidden = locked || ((mode === 'times' || mode === 'share') && st.done); root.classList.toggle('dg-locked', locked);
+    }
+    pic.addEventListener('click', function (e) { if (locked || mode !== 'area') return; var t = e.target, g = t.closest ? t.closest('[data-acell]') : null; if (g) act('cell', g.getAttribute('data-acell')); });
+    pic.addEventListener('keydown', function (e) {
+      if (locked) return; var k = e.key, a = null;
+      if (mode === 'shift') a = { ArrowLeft: 'left', ArrowRight: 'right' }[k];
+      else if (mode === 'area') a = { ArrowRight: 'across+', ArrowLeft: 'across-', ArrowDown: 'down+', ArrowUp: 'down-' }[k];
+      else if (mode === 'measure') a = { ArrowRight: 'group', ArrowLeft: 'ungroup' }[k];
+      if (a) { e.preventDefault(); act(a); }
+    });
+    paint();
+    return {
+      node: root, get: get, onChange: function (f) { subs.push(f); },
+      set: function (ex) { M = mdReplay(cfg, ex || {}); note = ''; logAct('set'); changed(); },
+      lock: function () { locked = true; hidden = false; paint(); },
+      showNumbers: function () { hidden = false; paint(); }
+    };
+  }
+
   /* ---------- pictures (SVG strings) ---------- */
   function T(x, y, txt, o) { o = o || {}; return '<text x="' + (+x).toFixed(1) + '" y="' + (+y).toFixed(1) + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 14) + '" font-weight="' + (o.w || 800) + '" fill="' + (o.c || COL.line) + '"' + (o.paint ? ' paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' : '') + '>' + esc(txt) + '</text>'; }
   function R(x, y, w, h, fill, o) { o = o || {}; return '<rect x="' + (+x).toFixed(1) + '" y="' + (+y).toFixed(1) + '" width="' + (+w).toFixed(1) + '" height="' + (+h).toFixed(1) + '" fill="' + fill + '"' + (o.cls ? ' class="' + o.cls + '"' : '') + (o.data ? ' ' + o.data : '') + (o.stroke ? ' stroke="' + o.stroke + '" stroke-width="' + (o.sw || 1) + '"' : '') + '/>'; }
@@ -467,6 +789,7 @@
   // the still picture of one or two numbers (build) or of a rounding line
   function stillHTML(cfg) {
     if (cfg.mode === 'round') return roundStill(cfg);
+    if (isMD(cfg)) return mdStill(cfg);
     if (isAS(cfg)) return asStill(cfg);
     var vals = (cfg.values || [cfg.value || 0]).map(toM), two = vals.length > 1, c = two ? 13 : 17, gw = 10 * c, gap = 24, s = '', W, H, i;
     var lab = cfg.label !== false, names = cfg.names || [], dps = cfg.dps || [];
@@ -532,6 +855,7 @@
   TOOLS.decgrid = function (cfg) {
     cfg = cfg || {};
     if (cfg.still) { var sn = el('div', { html: stillHTML(cfg) }).firstChild; return { node: sn, get: function () { return state(cfg, {}); }, set: function () { }, lock: function () { }, onChange: function () { } }; }
+    if (isMD(cfg)) return mdTool(cfg, el);
     if (isAS(cfg)) return asTool(cfg, el);
     var mode = cfg.mode === 'round' ? 'round' : 'build', M = fresh(cfg), locked = false, subs = [], log = [], t0 = Date.now(), peeks = 0, note = '';
     var readout = cfg.readout === 'hidden' || cfg.readout === 'toggle' ? cfg.readout : 'live', shown = readout === 'live';

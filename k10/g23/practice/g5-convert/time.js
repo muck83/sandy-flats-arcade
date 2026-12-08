@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Time (4.MD.1-2). L1: hours, minutes, seconds, days and weeks with the line; L2: mixed (2 h 15 min = 135 min; 2 weeks 3 days = 17 days); L3: 2 h 15 min as a decimal (2.25 h) or 135 min in hours and minutes (choice); L4: minutes to decimal hours (90 min = 1.5 h; 45 min = 0.75 h). Tags: decimal-time, wrong-factor, no-convert, mixed-place. Whiteboard: Rami's 1.3 h mistake, then hours over minutes split in half (0.5 h = 30 min).
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-time', 'time'); })();

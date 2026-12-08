@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decimal Grid: Multiply and Divide</title>
+<link rel="stylesheet" href="../g23.css">
+<link rel="stylesheet" href="../decgrid.css">
+<style>
+  body{background:#fff}
+  .t-sec{margin:0 0 28px;max-width:720px}
+  .t-sec h2{font-size:20px;color:var(--nav);margin:0 0 4px}
+  .t-sec p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+  .t-state{font:13px/1.4 ui-monospace,Menlo,monospace;background:#F6F4EE;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+</style>
+</head>
+<body>
+<div class="g23-wrap">
+  <h1 style="color:var(--nav);font-size:26px">Decimal grid: multiplying and dividing (test page)</h1>
+  <p>The modes 'shift', 'times', 'area', 'share' and 'measure' of g23/decgrid.js (used by g5-dec-mult).</p>
+  <div id="out"></div>
+</div>
+<script src="../decgrid.js"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  window.W = {};
+  function brief(st) { var s = {}; for (var k in st) if (k !== 'log' && k !== 'digits') s[k] = st[k]; return JSON.stringify(s); }
+  function sec(id, title, note, cfg) {
+    var s = document.createElement('section'); s.className = 't-sec'; s.id = 's-' + id;
+    s.innerHTML = '<h2>' + title + '</h2><p>' + note + '</p>';
+    var w = G23Tools.decgrid(cfg); W[id] = w; s.appendChild(w.node);
+    var pre = document.createElement('pre'); pre.className = 't-state'; pre.textContent = brief(w.get());
+    w.onChange(function (st) { pre.textContent = brief(st); });
+    s.appendChild(pre); out.appendChild(s);
+  }
+  sec('shift', 'Powers of ten: 3.45 × 100', 'Press × 10 twice. Every digit moves; the point stays after the ones. Keyboard on the chart: ← × 10, → ÷ 10.', { mode: 'shift', value: '3.45', op: '×', by: 100 });
+  sec('shift2', 'Powers of ten: 0.6 ÷ 100 (zeros hold places)', 'Press ÷ 10 twice.', { mode: 'shift', value: '0.6', op: '÷', by: 100 });
+  sec('times', 'Groups: 3 × 0.4', 'Put the groups together, then trade 10 tenths for a whole.', { mode: 'times', n: 3, a: '0.4' });
+  sec('area', 'Area model: 0.3 × 0.4', 'Shade 3 tenths across and 4 tenths down (steppers, tap a cell, or arrow keys on the grid). The overlap is the product.', { mode: 'area', a: '0.3', b: '0.4' });
+  sec('area2', 'Area model past 1: 1.2 × 0.3', 'Two grids side by side.', { mode: 'area', a: '1.2', b: '0.3', readout: 'hidden' });
+  sec('share', 'Sharing: 5.25 ÷ 3', 'Share the wholes, trade the leftover, share the tenths, and so on.', { mode: 'share', a: '5.25', n: 3 });
+  sec('measure', 'How many 0.2s in 1.6?', 'Ring groups of 0.2 until none is left.', { mode: 'measure', a: '1.6', b: '0.2' });
+  var figs = document.createElement('section'); figs.className = 't-sec'; figs.innerHTML = '<h2>Still pictures</h2><div class="t-figs">' +
+    G23Fig.decgrid({ mode: 'shift', value: '2.5', op: '×', by: 1000, show: 'done', eq: true }) +
+    G23Fig.decgrid({ mode: 'times', n: 4, a: '0.35', show: 'start' }) +
+    G23Fig.decgrid({ mode: 'area', a: '0.6', b: '0.7', show: 'done', eq: true }) +
+    G23Fig.decgrid({ mode: 'share', a: '4.8', n: 4, show: 'done', eq: true }) +
+    G23Fig.decgrid({ mode: 'measure', a: '2.5', b: '0.5', show: 'done', eq: true, label: false }) + '</div>';
+  out.appendChild(figs);
+})();
+</script>
+</body>
+</html>

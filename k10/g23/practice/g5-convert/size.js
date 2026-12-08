@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Bigger unit, fewer of them (4.MD.1). L1: the same amount in another unit, bigger or smaller number? (with the double number line); L2: which is more, 3 kg or 2400 g? (the line with 1 unit); L3: the same, numbers only, halves of a unit; L4: the most of three, mixed units, time too. Choices. Tags: wrong-way, no-convert. Whiteboard: one ribbon against metre sticks and 10 cm rods, then convert before comparing.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-size', 'size'); })();

@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Unit facts and tables (4.MD.1). L1: 1 km = ? m and every metric and time fact; L2: a two-column table with the next row missing; L3: a table with a far row, either column missing; L4: two-step facts (1 m = 1000 mm, 1 h = 3600 s, 1 week = 168 h, 1 km = 100 000 cm). Dial answers. Tags: wrong-factor, wrong-way, no-convert. Whiteboard: a table filled row by row, a jump to 6, then read backwards.
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-facts', 'facts'); })();

@@ -1,0 +1,3 @@
+/* Practice to 100, g5-convert: Find the mistake. L1: the wrong way and adding unlike units; L2: one factor for everything (2 kg = 200 g; 3 h = 300 min); L3: zeros on a decimal and the missing placeholder (3 m 5 cm = 3.5 m); L4: all of them and decimal time (1 h 30 min = 1.3 h). Choices. Tags: the shown mistake's tag (wrong-way, no-convert, wrong-factor, annex-zeros, mixed-place, decimal-time). Whiteboard: the matching critique (the line, the half hour, the two jumps or the zeros).
+   Generator, whiteboard and audit are in the module kit (g23/practice/g5-convert/_kit.js), so the mixed review can use them. */
+(function () { window.G23Conv.skill('g5cv-mistake', 'mistake'); })();

@@ -10,7 +10,11 @@
      cfg: { a, b (one batch: top and bottom amounts), names (['lemon (cups)', 'water (cups)']), batches (start, default
        1), max (most batches, default 8), split (start, default 1), splits ([1..6] allowed splits), view (the line shows at
        least this many batches, default 4), sel (a top value picked at the start), readout: 'live' | 'hidden' (hidden: the
-       bottom numbers show ? except 0 and the first batch, until showNumbers()), allow: { batch, split, select }, still }
+       bottom numbers show ? except 0 and the first batch, until showNumbers()), allow: { batch, split, select }, still,
+       units (['m', 'cm']: unit-conversion wording for g5-convert; the equation reads 1 m = 100 cm, × 3, 3 m = 300 cm,
+       a decimal multiplier is written × 2.5, and the buttons and spoken text say "Add 1 m"), labels ({ batch, split }:
+       the control labels; with units they default to the top unit and "Split each m into") }
+       Without units (and labels) the tool looks and speaks exactly as before.
      get() -> { a, b, batches, split, marks: [{ j, top, bot }], n, end: { top, bot }, unit: { top, bot } (one piece),
        sel: { top, bot } | null, peeks, log }
      log entries: { a: 'batch', n, by } { a: 'split', k, by } { a: 'sel', top, by }, each with ms since the tool was made.
@@ -23,7 +27,7 @@
    Each returns { node, get(), set(state), lock(), onChange(fn), showNumbers() }. G23Tools.dnl.state(cfg, example) and
    G23Tools.rtable.state(cfg, example) are the pure functions that set(example) uses; g23/tools/validate.js loads them.
    Still pictures (HTML strings), shared by the lesson and Practice to 100; none prints a hidden value:
-   G23Fig.dnl(o): a double number line. o: { a, b, names, pairs ([[top, bottom, topLabel?, bottomLabel?], ...]: labelled
+   G23Fig.dnl(o): a double number line. o: { fit (thin labels by their own width; used by g5-convert), a, b, names, pairs ([[top, bottom, topLabel?, bottomLabel?], ...]: labelled
      tick pairs placed by their top value; a label '?' or '' overrides the number), or batches / split (ticks like the
      tool), hideBot ([top values whose bottom shows ?]), sel (top value to ring), scale (top value at the right end),
      suffix (['', '%']), width, alt }
@@ -92,6 +96,27 @@
     });
     // labels are thinned when the ticks are close together: every heavy tick, the selected one and any '?' keep theirs
     var minGap = 34, lastX = -1e9;
+    // o.fit (g5-convert): thin by each label's own width instead, so long labels (2500, 3000) never touch; the ends, the
+    // selected tick and any '?' always keep theirs, and a thinned label also keeps clear of the next one that must show
+    var vis = null;
+    if (o.fit) {
+      var lab = function (p, k) { return k ? (p.bl != null ? p.bl : fmt(p.bot) + (p.bot ? suf[1] : '')) : (p.tl != null ? p.tl : fmt(p.top) + (p.top ? suf[0] : '')); };
+      var half = function (p) { var n = Math.max(String(lab(p, 0)).length, String(lab(p, 1)).length); return n * (n > 4 ? 16 : 17) * 0.31 + 3; };
+      var mustAt = o.pairs.map(function (p, i) { return (o.sel != null && Math.abs(p.top - o.sel) < 1e-9) || lab(p, 0) === '?' || lab(p, 1) === '?' || i === 0 || i === o.pairs.length - 1; });
+      var px = o.pairs.map(function (p) { return X(p.top); }), prev = -1;
+      vis = o.pairs.map(function (p, i) {
+        if (mustAt[i]) { prev = i; return true; }
+        var nx = -1; for (var j = i + 1; j < o.pairs.length; j++) if (mustAt[j]) { nx = j; break; }
+        var ok = (prev < 0 || px[i] - px[prev] >= half(o.pairs[prev]) + half(p) + 4) && (nx < 0 || px[nx] - px[i] >= half(o.pairs[nx]) + half(p) + 4);
+        if (ok) prev = i; return ok;
+      });
+      // the last label gives way to a selected tick or a '?' just before it
+      var last = o.pairs.length - 1, lp = o.pairs[last];
+      if (last > 0 && !(o.sel != null && Math.abs(lp.top - o.sel) < 1e-9) && lab(lp, 0) !== '?' && lab(lp, 1) !== '?') {
+        for (var pv = last - 1; pv >= 0 && !vis[pv]; pv--) { }
+        if (pv >= 0 && px[last] - px[pv] < half(o.pairs[pv]) + half(lp) + 4) vis[last] = false;
+      }
+    }
     o.pairs.forEach(function (p, i) {
       var x = X(p.top), heavy = p.heavy !== false, t = heavy ? 13 : 8, isSel = o.sel != null && Math.abs(p.top - o.sel) < 1e-9;
       out += '<line x1="' + f1(x) + '" x2="' + f1(x) + '" y1="' + (topY + t) + '" y2="' + (botY - t) + '" stroke="' + GRID + '" stroke-width="1.5" stroke-dasharray="4 4"/>';
@@ -99,7 +124,7 @@
       out += '<line x1="' + f1(x) + '" x2="' + f1(x) + '" y1="' + (botY - t) + '" y2="' + (botY + t) + '" stroke="' + BOT + '" stroke-width="' + (heavy ? 3.5 : 2.5) + '" stroke-linecap="round"/>';
       var tl = p.tl != null ? p.tl : fmt(p.top) + (p.top ? suf[0] : ''), bl = p.bl != null ? p.bl : fmt(p.bot) + (p.bot ? suf[1] : '');
       var must = isSel || tl === '?' || bl === '?' || i === 0 || i === o.pairs.length - 1;
-      var show = must || ((heavy || !o.dense) && x - lastX >= minGap);
+      var show = vis ? vis[i] : must || ((heavy || !o.dense) && x - lastX >= minGap);
       if (show) {
         var size = String(tl).length > 4 || String(bl).length > 4 ? 16 : 17;
         if (tl !== '') out += txt(x, topY - 19, tl, { size: size, fill: tl === '?' ? PT : TOP });
@@ -136,6 +161,15 @@
     return base + '<span class="dnl-op">' + opText(m, st.split) + '</span><span class="dnl-op">=</span><b class="dnl-r dnl-new">' + fmt(p.top) + ' : <span' + (bot === '?' ? ' class="dnl-q"' : '') + '>' + bot + '</span></b>';
   }
 
+  // the same equation in unit-conversion words (cfg.units): 1 m = 100 cm  × 3  3 m = 300 cm
+  function eqUnits(st, hidden, u) {
+    var p = st.sel || st.end, m = p.top / st.a, one = Math.abs(m - 1) < 1e-9, bot = hidden && !one && p.top !== 0 ? '?' : fmt(p.bot);
+    var base = '<b class="dnl-r">' + fmt(st.a) + ' ' + esc(u[0]) + ' = ' + fmt(st.b) + ' ' + esc(u[1]) + '</b>';
+    if (one) return base;
+    var op = p.top === 0 ? '× 0' : Math.abs(m * 100 - Math.round(m * 100)) < 1e-6 ? '× ' + fmt(m) : opText(m, st.split);
+    return base + '<span class="dnl-op">' + op + ' →</span><b class="dnl-r dnl-new">' + fmt(p.top) + ' ' + esc(u[0]) + ' = <span' + (bot === '?' ? ' class="dnl-q"' : '') + '>' + bot + '</span> ' + esc(u[1]) + '</b>';
+  }
+
   var FIGDNL = function (o) {
     o = o || {};
     var W = o.width || 560, pairs, scale;
@@ -149,7 +183,7 @@
       scale = o.scale || st.end.top * 1.04;
     }
     var alt = o.alt || 'A double number line' + (o.names ? ': ' + o.names[0] + ' on top, ' + o.names[1] + ' below' : '');
-    return '<div class="dnl-fig" role="img" aria-label="' + esc(alt) + '">' + dnlSVG({ W: W, scale: scale, pairs: pairs, names: o.names, sel: o.sel, suffix: o.suffix, dense: pairs.length > 12 }) + '</div>';
+    return '<div class="dnl-fig" role="img" aria-label="' + esc(alt) + '">' + dnlSVG({ W: W, scale: scale, pairs: pairs, names: o.names, sel: o.sel, suffix: o.suffix, dense: pairs.length > 12, fit: !!o.fit }) + '</div>';
   };
 
   /* ================= tape diagram (still) ================= */
@@ -284,8 +318,9 @@
         el('button', { type: 'button', 'class': 'dnl-btn plus', 'aria-label': label[1], onclick: onUp }, ['+'])]);
     }
     var nBox = el('b', { 'class': 'dnl-n' }), kBox = el('b', { 'class': 'dnl-n' });
-    var bRow = pm('dnl-batch', ['Take away one whole batch', 'Add one whole batch'], function () { setN(n - 1, 'button'); }, function () { setN(n + 1, 'button'); }, nBox, 'Batches');
-    var kRow = pm('dnl-split', ['Fewer pieces in each batch', 'Split each batch into more pieces'], function () { stepK(-1); }, function () { stepK(1); }, kBox, 'Split each batch into');
+    var U = cfg.units && cfg.units.length === 2 ? cfg.units : null, LB = cfg.labels || {};
+    var bRow = pm('dnl-batch', U ? ['Take away 1 ' + U[0], 'Add 1 ' + U[0]] : ['Take away one whole batch', 'Add one whole batch'], function () { setN(n - 1, 'button'); }, function () { setN(n + 1, 'button'); }, nBox, esc(LB.batch || (U ? U[0] : 'Batches')));
+    var kRow = pm('dnl-split', U ? ['Fewer pieces in each ' + U[0], 'Split each ' + U[0] + ' into more pieces'] : ['Fewer pieces in each batch', 'Split each batch into more pieces'], function () { stepK(-1); }, function () { stepK(1); }, kBox, esc(LB.split || (U ? 'Split each ' + U[0] + ' into' : 'Split each batch into')));
     var sRow = el('div', { 'class': 'dnl-pm dnl-pick' }, [el('span', { 'class': 'dnl-lab', text: 'Pick a tick' }),
       el('button', { type: 'button', 'class': 'dnl-btn', 'aria-label': 'Pick the tick to the left', onclick: function () { stepSel(-1); } }, ['◀']),
       el('button', { type: 'button', 'class': 'dnl-btn', 'aria-label': 'Pick the tick to the right', onclick: function () { stepSel(1); } }, ['▶'])]);
@@ -295,14 +330,15 @@
     function paint(quiet) {
       W = Math.max(300, Math.min(700, stage.clientWidth || W));
       var s = get(); lastScale = scaleOf(s, cfg);
-      stage.innerHTML = dnlSVG({ W: W, scale: lastScale, pairs: pairsOfState(s, cfg, hidden), names: cfg.names, sel: s.sel ? s.sel.top : null, dense: s.n > 12 });
-      eq.innerHTML = eqHTML(s, hidden);
+      stage.innerHTML = dnlSVG({ W: W, scale: lastScale, pairs: pairsOfState(s, cfg, hidden), names: cfg.names, sel: s.sel ? s.sel.top : null, dense: s.n > 12, fit: !!U });
+      eq.innerHTML = U ? eqUnits(s, hidden, U) : eqHTML(s, hidden);
       nBox.textContent = String(n); kBox.textContent = String(k);
       bRow.hidden = allow.batch === false; kRow.hidden = !allow.split; sRow.hidden = allow.select === false;
       [].forEach.call(ctrl.querySelectorAll('button'), function (b) { b.disabled = locked; });
       if (!locked) { bRow.querySelector('.minus').disabled = n <= 1; bRow.querySelector('.plus').disabled = n >= max; kRow.querySelector('.minus').disabled = list.indexOf(k) <= 0; kRow.querySelector('.plus').disabled = list.indexOf(k) >= list.length - 1 || n * list[list.indexOf(k) + 1] > 36; }
       root.classList.toggle('locked', locked);
-      if (!quiet) { var p = s.sel || s.end; live.textContent = n + (n === 1 ? ' batch' : ' batches') + (k > 1 ? ', each split into ' + k : '') + '. ' + (s.sel ? 'Picked: ' : 'The lines reach ') + fmt(p.top) + ' and ' + (hidden ? 'a hidden number' : fmt(p.bot)) + '.'; }
+      if (!quiet && U) { var pu = s.sel || s.end; live.textContent = (s.sel ? 'Picked: ' : 'The lines reach ') + fmt(pu.top) + ' ' + U[0] + ', which is ' + (hidden ? 'a hidden number of ' + U[1] : fmt(pu.bot) + ' ' + U[1]) + '.'; }
+      else if (!quiet) { var p = s.sel || s.end; live.textContent = n + (n === 1 ? ' batch' : ' batches') + (k > 1 ? ', each split into ' + k : '') + '. ' + (s.sel ? 'Picked: ' : 'The lines reach ') + fmt(p.top) + ' and ' + (hidden ? 'a hidden number' : fmt(p.bot)) + '.'; }
     }
     function setN(v, by) { if (locked || allow.batch === false) return; v = Math.max(1, Math.min(max, v)); if (v === n) return; n = v; push({ a: 'batch', n: n, by: by }); fixSel(); paint(); emit(); }
     function stepK(d) { if (locked || !allow.split) return; var i = list.indexOf(k) + d; if (i < 0 || i >= list.length || n * list[i] > 36) return; k = list[i]; push({ a: 'split', k: k, by: 'button' }); fixSel(); paint(); emit(); }

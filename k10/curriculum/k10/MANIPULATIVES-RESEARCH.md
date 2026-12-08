@@ -565,6 +565,71 @@ Draw the two amounts as pieces on a place-value mat (wholes, columns, cells) and
 
 ---
 
+## Grade 5: Multiplying and dividing decimals (5.NBT.2, 5.NBT.7)
+
+Scope: multiplying and dividing by 10, 100 and 1000, and by 0.1 and 0.01, explained by place value (5.NBT.2, with the powers of ten written as 10², 10³ where the class is ready); multiplying and dividing decimals to hundredths with concrete models or drawings and strategies based on place value, properties of operations and the relationship between multiplication and division, and relating the strategy to a written method (5.NBT.7). Within that: a whole number times a decimal (3 × 0.4), a decimal times a decimal (0.3 × 0.4, 1.2 × 0.3), a decimal divided by a whole number (4.8 ÷ 4), and a whole number or a decimal divided by a decimal (1.6 ÷ 0.2); estimating to place the point; checking by the inverse. It builds on Grade 4 multiplication and division with area models (4.NBT.5-6), Grade 5 decimal place value (each place is ten times the place to its right, 5.NBT.1) and decimal addition (5.NBT.7). The standard algorithm for decimals is Grade 6 (6.NS.3).
+
+**1. Key ideas**
+- **Multiplying or dividing by 10 moves every digit one place**, because each place is worth ten times the place to its right. 3.45 × 10 = 34.5: the 3 ones become 3 tens, the 4 tenths 4 ones, the 5 hundredths 5 tenths. The point does not move: it always sits after the ones. "Add a zero" is a whole-number shortcut that is false for decimals (3.45 × 10 is not 3.450), and zeros appear only to hold empty places (3.4 × 100 = 340; 3.4 ÷ 100 = 0.034). Multiplying by 0.1 is the same as dividing by 10, and by 0.01 the same as dividing by 100 (Progressions K-5 NBT).
+- **A whole number times a decimal is repeated groups** of a decimal amount, so it is counting units: 3 × 0.4 is 3 groups of 4 tenths, 12 tenths, which is 1.2. Trades work across the point exactly as in adding.
+- **A decimal times a decimal is a part of a part.** On a whole square, 0.3 × 0.4 is 3 tenths of the width by 4 tenths of the height: the overlap is 12 of the 100 small squares, 12 hundredths, so 0.12. Tenths times tenths make hundredths, just as tens times tens make hundreds. The product can be smaller than both factors, because taking a part of something that is less than 1 shrinks it.
+- **Estimate first, then place the point.** 2.4 × 3.1 is about 2 × 3 = 6, so the digits 744 must be 7.44, not 74.4 or 0.744. Counting decimal places gives the same answer, but only as a shortcut that the area model or an estimate explains; taught alone it is applied blindly (to division, or after dropping a zero).
+- **Dividing a decimal by a whole number is fair sharing** with trades: 4.8 ÷ 4 shares 4 wholes (1 each), then 8 tenths (2 each), so 1.2. When a place does not share equally, the leftover is traded for ten of the next place, as with whole numbers.
+- **Dividing by a decimal is measuring:** 1.6 ÷ 0.2 asks how many 0.2s are in 1.6. Counting groups on the grid gives 8. Multiplying both numbers by 10 keeps the answer (16 ÷ 2 = 8), because both are now counted in tenths; scaling only one of them changes it.
+- Multiplying by a number less than 1 gives less than you started with, and dividing by a number less than 1 gives more: 0.5 × 8 = 4 and 4 ÷ 0.5 = 8. Neither "multiplying makes bigger" nor "dividing makes smaller" is a rule.
+- Multiplication and division undo each other, so every quotient can be checked: 4.8 ÷ 4 = 1.2 because 1.2 × 4 = 4.8.
+
+**2. Representations and order**
+1. **The place-value chart with sliding digits** (the core for powers of ten): columns from thousands to thousandths with the point fixed after the ones, and × 10 / ÷ 10 buttons that slide **all the digits** one place left or right. Empty places that need holding fill with a grey zero. The chart makes "the digits move, the point stays" visible and gives no foothold to "add a zero" (Progressions K-5 NBT; Hiebert & Wearne, 1986, on syntax rules for the point). Multiplying by 0.1 is shown as the same slide as ÷ 10.
+2. **Groups on the place-value mat** (concrete, for a whole number times a decimal): the decimal grid's pieces (wholes, tenth columns, hundredth cells) laid out as n equal rows, put together and traded. It is the same mat as decimal addition, so 3 × 0.4 is visibly 0.4 + 0.4 + 0.4 (Wearne & Hiebert, 1988; Fuson et al., 1997).
+3. **The hundredths grid as an area model** (the core for a decimal times a decimal): one whole is the 10 × 10 square. Shade a tenths across (columns) and b tenths down (rows): the overlap is the product in hundredths. Two or three grids side by side extend it past 1 (1.2 × 0.3). It continues the Grade 4 area model (pvarea) and the Grade 5 fraction model (3/10 × 4/10 = 12/100), so the decimal and fraction stories agree (Rathouz, 2011; Cramer et al., 2009). Breaking point: hundredths times hundredths would need ten-thousandths, too small to see; the grid is used only for tenths times tenths (and wholes and tenths times tenths), and the pattern is extended by place value.
+4. **Sharing on the place-value mat** (for a decimal divided by a whole number): the amount sits in a "to share" row; n group rows below receive equal shares of the wholes, then the tenths, then the hundredths, with a trade button that turns a leftover whole into 10 tenths (or a tenth into 10 hundredths) only when the place cannot be shared (Progressions K-5 NBT; the Grade 4 division module uses the same partial-quotient idea).
+5. **Measuring on the grid** (for dividing by a decimal): the dividend is shaded across grids, and each tap rings off the next group of the divisor's size until nothing is left; the count is the quotient. A scaling strip beside it writes 1.6 ÷ 0.2 = 16 ÷ 2 (both in tenths) (Sowder, 1988, on measurement division; Ma, 1999).
+6. **Symbols:** the equation with an estimate beside it ("2.4 × 3.1 ≈ 2 × 3 = 6"), the inverse check, and later the counting-places shortcut named as a check that the estimate explains. The models fade in that order.
+
+**Interactions that matter:** slide buttons that move every digit at once, with the point drawn fixed and the live equation "3.45 × 10 = 34.5"; groups that only combine whole and then trade, as in adding; area steppers ("across", "down") that shade columns and rows in two colours with the overlap in a third, writing "3 tenths × 4 tenths = 12 hundredths = 0.12"; share buttons that hand out one place at a time and refuse to trade while a place can still be shared; a group button that rings off one divisor-sized piece at a time and keeps count. Constrain actions: the point never moves on the chart, the grid shades only whole tenths across and down, and shares are always equal. **Avoid:** "move the point" or "add a zero" taught as rules; "count the decimal places" before any model or estimate; calculators before estimating; money as the only model (it stops at hundredths and hides 0.3 × 0.4).
+
+**3. Misconception tags**
+- `bigger-smaller`: believes multiplying always makes a number bigger and dividing always makes it smaller, so rejects 0.5 × 8 = 4 or 4 ÷ 0.5 = 8, picks the wrong operation in stories, and judges answers by this rule (Bell, Swan & Taylor, 1981; Graeber & Tirosh, 1990; Fischbein et al., 1985, on intuitive models of multiplication and division). The most persistent decimal error into secondary school.
+- `add-zero`: multiplies by 10 by writing a zero on the end (3.4 × 10 = 3.40, 0.25 × 100 = 0.2500) or divides by 10 by taking one off; the whole-number shortcut carried over (Progressions K-5 NBT; Ashlock, 2010).
+- `shift-way`: moves the digits the wrong number of places or the wrong way: 3.4 × 100 = 34, 5.6 ÷ 10 = 56, 7 × 0.1 = 70 (treats × 0.1 as × 10) (Ashlock, 2010; Hiebert & Wearne, 1986).
+- `point-align`: places the point by lining up the points as in adding, so the product keeps the decimal places of one factor: 0.3 × 0.4 = 1.2, 1.5 × 0.3 = 4.5; the conceptual root is "tenths times tenths give tenths" (Hiebert & Wearne, 1985; Lortie-Forgues, Tian & Siegler, 2015, review).
+- `count-places`: applies "count the decimal places" without understanding: drops a zero first (0.4 × 0.5 = 20, "two places", 0.02), counts places in division (4.8 ÷ 4 = 0.12, 1.6 ÷ 0.2 = 0.08), or counts from the wrong end (Hiebert & Wearne, 1985; Rathouz, 2011).
+- `place-error`: the digits are right but the point is elsewhere, so the answer is ten or a hundred times too big or small: 3 × 0.4 = 0.12 or 12, 4.8 ÷ 4 = 12. An estimate catches it (Reys et al., 2012).
+- `scale-one`: in dividing by a decimal, multiplies only the divisor (or only the dividend) by 10: 1.6 ÷ 0.2 becomes 1.6 ÷ 2 = 0.8; or divides the smaller by the larger (Sowder, 1988; Ma, 1999).
+- `no-estimate`: accepts a product or quotient far from an estimate, or cannot say about how big it should be (Reys et al., 2012).
+
+**4. Practice sequence**
+1. Powers of ten on the chart: × and ÷ by 10, 100 and 1000, then by 0.1 and 0.01, including results that need zeros to hold places (3.4 × 100, 0.6 ÷ 100) and patterns (2.5, 25, 250, 2500).
+2. A whole number times a decimal: groups on the mat, then 4 × 0.35 and 6 × 1.25 in symbols, with the trades.
+3. A decimal times a decimal on the hundredths grid: read the overlap, then tenths times tenths in symbols, then a whole and tenths times tenths (1.2 × 0.3).
+4. Estimate to place the point: given the digits of a product or quotient, choose where the point goes; is the product more or less than each factor?
+5. A decimal divided by a whole number: sharing on the mat with trades, then 7.2 ÷ 3 and 5.25 ÷ 5 in symbols.
+6. Dividing by a decimal: how many 0.2s in 1.6 on the grid, then scaling both numbers by 10 (1.6 ÷ 0.2 = 16 ÷ 2), then whole numbers divided by a decimal (3 ÷ 0.5).
+7. Find the mistake: "add a zero", points lined up, 0.3 × 0.4 = 1.2, only one number scaled; check with the inverse.
+8. Stories with riyals and halalas, metres of fabric, litres of juice; mixed review with decimal addition and place value.
+
+Levels in each skill: L1 the chart, mat or grid shown; L2 the model on request; L3 symbols only; L4 a story, a reason or a mistake to find; L5 interleaved with earlier skills.
+
+**5. Whiteboard guidance**
+Draw the model first and write the symbols beside it. For powers of ten, draw the chart with the point fixed and an arrow under every digit as it slides, then the equation. For a whole number times a decimal, draw the groups, put them together, circle ten tenths and turn them into a whole. For a decimal times a decimal, start with the estimate, then shade the columns and the rows on the grid, count the overlap and write "3 tenths × 4 tenths = 12 hundredths". For sharing, deal each place in turn and write each group's share. For dividing by a decimal, ring the groups on the grid, then write both numbers in tenths. End every example with a check by the inverse. Include an incorrect example to critique (Durkin & Rittle-Johnson, 2012; Booth et al., 2013): "Sam says 0.3 × 0.4 = 1.2": the grid shows 12 small squares, not 12 columns, and 1.2 is bigger than both factors. Fade: first everything drawn; then the model drawn and the student writes the symbols; then symbols alone with the estimate as the check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2015). *Progressions for the Common Core State Standards in Mathematics: Number and Operations in Base Ten, K-5* (Grade 5, powers of ten and decimal multiplication and division). https://archive.math.arizona.edu/ime/progressions/
+- Bell, A., Swan, M. & Taylor, G. (1981). Choice of operation in verbal problems with decimal numbers. *Educational Studies in Mathematics*, 12(4), 399-420.
+- Fischbein, E., Deri, M., Nello, M. S. & Marino, M. S. (1985). The role of implicit models in solving verbal problems in multiplication and division. *Journal for Research in Mathematics Education*, 16(1), 3-17.
+- Graeber, A. O. & Tirosh, D. (1990). Insights fourth and fifth graders bring to multiplication and division with decimals. *Educational Studies in Mathematics*, 21(6), 565-588.
+- Hiebert, J. & Wearne, D. (1985). A model of students' decimal computation procedures. *Cognition and Instruction*, 2(3-4), 175-205; and (1986) in *Conceptual and Procedural Knowledge*. Erlbaum.
+- Lortie-Forgues, H., Tian, J. & Siegler, R. S. (2015). Why is learning fraction and decimal arithmetic so difficult? *Developmental Review*, 38, 201-221.
+- Rathouz, M. (2011). Visualizing decimal multiplication with area models: opportunities and challenges. *IUMPST: The Journal*, 2.
+- Sowder, J. (1988). Mental computation and number comparison: their roles in the development of number sense and computational estimation. In J. Hiebert & M. Behr (Eds.), *Number Concepts and Operations in the Middle Grades*. NCTM.
+- Ma, L. (1999). *Knowing and Teaching Elementary Mathematics*. Erlbaum (division by fractions and decimals as measurement).
+- Cramer et al. (2009), Wearne & Hiebert (1988), Fuson et al. (1997), Durkin & Rittle-Johnson (2012), Booth et al. (2013), Reys et al. (2012), Ashlock (2010): see the two Grade 5 decimal sections above.
+
+**Confirmation notes.** Written without web access, like the two sections before it: every citation is from general knowledge of the literature and must be confirmed (titles, volumes, pages, and for Rathouz 2011 the journal details) before it is quoted. `count-places` and `scale-one` are named here for feedback; the studies above describe them inside broader "syntax rule" and "choice of operation" findings rather than as separate categories. The g5-dec-mult lesson uses new modes of the decimal grid (g23/decgrid.js): 'shift' (the place-value chart), 'times' (groups on the mat), 'area' (the hundredths grid as an area model), 'share' (sharing on the mat) and 'measure' (groups of a decimal on the grid).
+
+---
+
 ## Grade 5: Volume (5.MD.3-5)
 
 Scope: volume as an attribute of solid figures, measured by packing with unit cubes with no gaps or overlaps (5.MD.3); counting unit cubes in cubic centimetres, cubic metres and improvised cubic units (5.MD.4); relating volume to multiplication and addition for right rectangular prisms: packing shows that V = l × w × h and V = B × h, where B is the area of the base, so the volume is the base layer times the number of layers (5.MD.5a-b); and volume as additive: the volume of two non-overlapping boxes joined together is the sum of their volumes (5.MD.5c). Builds on Grade 3 area as tiling with unit squares (3.MD.5-7, ge-area-tiles, ge-area-multiply) and on Grade 4 multi-digit multiplication. Surface area and nets are Grade 6.
@@ -623,6 +688,73 @@ Draw the box as cubes: first the bottom layer as a grid (rows × columns, with t
 - Moyer-Packenham & Westenskow (2013), on virtual manipulatives (see General principles).
 
 **Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the volume literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `double-count` and `b-h-mismatch` rest on curriculum guidance (Progressions, 5.MD.5c) and common classroom error lists rather than on a dedicated study.
+
+---
+
+## Grade 5: Converting measurements (4.MD.1-2, 5.MD.1)
+
+Scope: the relative sizes of units within one system and expressing a measurement in a larger unit in terms of a smaller one, recorded in a two-column table (4.MD.1); word problems with distances, time, liquid volumes and masses that need a conversion, including simple fractions and decimals (4.MD.2); and converting among different-sized units within one system, both ways, with decimals, in multi-step real-world problems (5.MD.1, for example 5 cm = 0.05 m). Builds on Grade 2-3 measuring (me-length, mass-volume, me-time, me-elapsed), Grade 5 decimal place value and multiplying and dividing by powers of 10 (5.NBT.1-2, g5-decimals). Ratio and rate reasoning with conversion factors is Grade 6 (6.RP.3d, g6-ratios). **Metric first:** AISR and Saudi Arabia use metric units, so the module teaches km, m, cm and mm; kg and g; L and mL; then time (hours, minutes, seconds; days and weeks). Customary units (feet, inches, pounds, ounces) are left out of the flagship; they can be a short extension later with the same tools.
+
+**1. Key ideas**
+- A measurement is a count of units. The same amount measured with a different unit gives a different number: a 3 m ribbon is 300 cm. **The bigger the unit, the fewer of them you need** (the inverse relation between unit size and count). Many Grade 4-5 students say the opposite or expect the number to stay the same, because they attend to the number and not the unit (Carpenter & Lewis, 1976; Nunes & Bryant, 1996; Lehrer, 2003).
+- Each pair of units has a fixed **conversion factor**: 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm, 1 kg = 1000 g, 1 L = 1000 mL; 1 h = 60 min, 1 min = 60 s, 1 day = 24 h, 1 week = 7 days. The factor is a multiplicative relation, a composed unit: every 1 m is 100 cm, so 4 m is 4 groups of 100 cm (Progressions K-5 Measurement and Data; Simon & Placa, 2012).
+- **To a smaller unit, multiply; to a larger unit, divide.** The direction follows from the key idea above: smaller units, more of them, so the number grows. Students who learn the rule without the reason often apply it backwards; checking "smaller unit, bigger number?" catches it (Hart, 1981; Ma, 1999).
+- **Metric units are base ten.** Their factors are 10, 100 and 1000, so a conversion moves the digits the same way as multiplying or dividing by a power of 10 (5.NBT.2): 2.5 kg = 2500 g, 450 cm = 4.5 m, 5 cm = 0.05 m. But each pair has its own factor; not every metric step is 10 or 100.
+- **Time is not base ten.** 60 minutes make an hour, so 1 h 30 min is 1.5 h or 90 min, never 1.3 h, and 0.5 h is 30 min, not 50 min.
+- **Mixed units** (3 m 25 cm) are a sum: 3 m + 25 cm = 300 cm + 25 cm = 325 cm = 3.25 m. In a decimal, the second unit must take its right place: 3 m 5 cm = 3.05 m, not 3.5 m.
+- **Convert before you compute.** Measurements in different units can only be added, subtracted or compared once they are in the same unit: 2 kg + 300 g = 2300 g, not 302 g.
+
+**2. Representations and order**
+1. **The same thing in two units** (concrete and pictorial): a ribbon laid against 1 m sticks and then against 10 cm rods, a 1.5 L bottle poured into 250 mL cups. One amount, two counts, and the smaller unit needs more copies. This makes the inverse relation visible before any rule (Lehrer, 2003; Nunes & Bryant, 1996).
+2. **The double number line** (pictorial): two aligned lines, the larger unit on top and the smaller below, with 0 under 0 and 1 m over 100 cm. Students extend it one whole unit at a time and split a unit into equal parts (0.5 m over 50 cm; 0.25 h over 15 min). It keeps both counts of one amount side by side, makes "multiply by the factor" visible as repeated whole units, and carries straight on to Grade 6 rates (Progressions K-5 MD, 4.MD.2 number-line diagrams; Küchemann, Hodgen & Brown, 2011; Orrill & Brown, 2012).
+3. **The two-column conversion table** (representational): 1 | 100, 2 | 200, 3 | 300 ... written by the student, as 4.MD.1 asks. Reading a row both ways shows "× 100 one way, ÷ 100 the other" and the pattern of zeros.
+4. **Symbols:** n × factor and n ÷ factor, then decimals with the place-value shift, mixed units as a sum, and multi-step problems with a "convert first" step. The model fades in that order: double number line drawn and labelled; a sparse line or table; the factor only; words only.
+
+**Time on the same line.** The double number line works for time with 60 instead of 100: hours on top, minutes below. Splitting an hour into 2 and 4 gives 30 and 15 minutes, which is exactly where the decimal-time error shows: the tick halfway is 0.5 h and 30 min, not 0.3 h or 50 min. A clock face supports the same idea but hides the factor, so the module keeps the line for time and leaves the clock to Grade 3 (me-time, me-elapsed).
+
+**Interactions that matter:** a double number line that grows only by whole larger units (1 m at a time; the bottom line jumps by the factor, so "add 10 cm per metre" cannot be made), splits each unit into 2, 4, 5 or 10 equal parts for decimals, and writes the conversion live ("1 m = 100 cm; × 3; 3 m = 300 cm"); a hidden bottom readout so the student predicts the number; a two-column table that fills one row at a time; mixed units shown as two jumps (3 m, then 25 cm more). **Avoid:** teaching "move the point" before the factor is understood; one factor for every unit; clocks or tables of decimals of an hour; adding mixed units digit by digit.
+
+**3. Misconception tags**
+- `wrong-way`: multiplies when converting to a larger unit or divides when converting to a smaller one: 450 cm written as 45 000 m, or 3 kg as 0.003 g; often from a rule learned without the "smaller unit, more of them" reason (Hart, 1981; Nunes & Bryant, 1996).
+- `wrong-factor`: uses the wrong factor, usually 10 or 100 for every unit: 2 kg = 200 g, 3 km = 300 m, 1 h = 100 min (Progressions; common classroom error lists; Lehrer, 2003, on unit relations).
+- `decimal-time`: treats time as base ten: 1 h 30 min written as 1.3 h, 1.5 h read as 1 h 50 min, 90 min as 1.30 h (Common Core Progressions; classroom error lists on elapsed time and decimal hours).
+- `mixed-place`: writes mixed units with the second unit in the wrong place: 3 m 5 cm = 3.5 m (no placeholder zero), 3 m 25 cm = 325 m or 3.25 cm (Steinle & Stacey, 2004, on decimal placeholders; Moloney & Stacey, 1997).
+- `no-convert`: adds, subtracts or compares measurements in different units without converting: 2 kg + 300 g = 302 g, or "900 m is more than 1.2 km because 900 > 1.2" (Carpenter & Lewis, 1976; Nunes & Bryant, 1996).
+- `annex-zeros`: multiplies a decimal by 10, 100 or 1000 by writing zeros on the end: 2.5 kg × 1000 written as 2.5000 g or 25 000 g; the whole-number rule "add a zero" carried over to decimals (Steinle & Stacey, 2004; Irwin, 2001).
+
+**4. Practice sequence**
+1. Bigger unit, fewer of them: will the number be bigger or smaller in the new unit; which is more, 1.2 km or 900 m; order measures in mixed units.
+2. Unit facts and conversion tables: 1 km = 1000 m and the others; fill a two-column table; which pairs use 60, 24 and 7.
+3. Larger to smaller unit: multiply by the factor, with the double number line, then without.
+4. Smaller to larger unit: divide by the factor; choose multiply or divide.
+5. Decimals both ways: 2.5 kg = 2500 g, 450 cm = 4.5 m, 5 cm = 0.05 m, 750 mL = 0.75 L.
+6. Mixed units: 3 m 25 cm = 325 cm = 3.25 m; 3 m 5 cm = 3.05 m; 2 kg 300 g = 2300 g.
+7. Time: hours, minutes and seconds; days and weeks; 1 h 30 min = 90 min = 1.5 h; 150 min = 2 h 30 min.
+8. Multi-step problems (a recipe, a race, a water tank, a journey): convert first, then compute.
+9. Find the mistake: the wrong direction, one factor for everything, decimal time, a missing placeholder, adding unlike units.
+10. Mixed review.
+
+Levels in each skill: L1 the double number line or table drawn and labelled; L2 a sparser picture (only 1 unit labelled, the student extends it); L3 numbers only; L4 a context, a reason or a decimal; L5 interleaved with earlier skills (decimal place value, multiplying and dividing by powers of 10).
+
+**5. Whiteboard guidance**
+Draw the double number line first: the larger unit on top, the smaller below, 0 under 0 and the one-unit fact (1 kg over 1000 g). Add whole units one at a time and write each bottom number ("1000, 2000, 3000"), then write the conversion beside the line (3 × 1000 = 3000 g) with the check "smaller unit, bigger number". For a decimal, split one unit into halves or tenths on the line and write 2.5 × 1000 = 2500. For the other direction, start from the bottom line and divide. For mixed units, draw two jumps (3 m, then 25 cm) and add. For time, draw hours over minutes and mark the half hour at 30. Include an incorrect example to critique: "Rami says 1 h 30 min = 1.3 h": draw the hour line split in half (0.5 h at 30 min) and cross out 1.3. "Hana says 2 kg + 300 g = 302 g": convert 2 kg to 2000 g on the line first. Fade: line and table drawn; then the one-unit fact only; then symbols, with the line as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2012/2019). *Progressions for the Common Core State Standards in Mathematics: K-5, Measurement and Data* (the Grade 4 and 5 sections on conversion and two-column tables). https://achievethecore.org/page/254/progressions-documents-for-the-common-core-math-standards
+- Carpenter, T. P. & Lewis, R. (1976). The development of the concept of a standard unit of measure in young children. *Journal for Research in Mathematics Education*, 7(1), 53-58.
+- Nunes, T. & Bryant, P. (1996). *Children Doing Mathematics*. Blackwell (on units, the inverse relation and measurement).
+- Lehrer, R. (2003). Developing understanding of measurement. In J. Kilpatrick, W. G. Martin & D. Schifter (Eds.), *A Research Companion to Principles and Standards for School Mathematics* (pp. 179-192). NCTM.
+- Hart, K. M. (Ed.) (1981). *Children's Understanding of Mathematics: 11-16* (CSMS). John Murray (measurement and ratio items).
+- Ma, L. (1999). *Knowing and Teaching Elementary Mathematics*. Erlbaum (on rules learned without reasons).
+- Simon, M. A. & Placa, N. (2012). Reasoning about intensive quantities in whole-number multiplication? A possible basis for ratio understanding. *For the Learning of Mathematics*, 32(2), 35-41.
+- Küchemann, D., Hodgen, J. & Brown, M. (2011). Using the double number line to model multiplication. *Proceedings of CERME 7*.
+- Orrill, C. H. & Brown, R. E. (2012). Making sense of double number lines in professional development: exploring teachers' understandings of proportional relationships. *Journal of Mathematics Teacher Education*, 15(5), 381-403.
+- Steinle, V. & Stacey, K. (2004). Persistence of decimal misconceptions and readiness to move to expertise. *Proceedings of PME 28*, 4, 225-232.
+- Moloney, K. & Stacey, K. (1997). Changes with age in students' conceptions of decimal notation. *Mathematics Education Research Journal*, 9(1), 25-38.
+- Irwin, K. C. (2001). Using everyday knowledge of decimals to enhance understanding. *Journal for Research in Mathematics Education*, 32(4), 399-420.
+- Moyer-Packenham & Westenskow (2013), on virtual manipulatives, and Booth et al. (2013), on incorrect examples (see General principles and Grade 9).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the measurement, decimal and ratio literature and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The Progressions link is the usual host of the documents and should be checked. The tags `wrong-way`, `no-convert` and `annex-zeros` are well attested in measurement and decimal error studies; `wrong-factor`, `decimal-time` and the mixed-unit form of `mixed-place` rest on curriculum guidance and common classroom error lists rather than a dedicated study. The double number line for conversions follows the Progressions and the Grade 6 section of this brief; its use with Grade 4-5 students is a design choice rather than a tested intervention.
 
 ---
 
@@ -813,6 +945,136 @@ Draw the two axes from the origin and number them, saying "0 is the origin, both
 - Booth et al. (2013) and Durkin & Rittle-Johnson (2012), on incorrect examples (see Grade 9 and Grade 5 decimals).
 
 **Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the literature on early coordinates, graphing and functional thinking and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The phrase "along the corridor, then up the stairs" is classroom lore rather than a researched intervention. The tags `swap-xy`, `start-at-1` and `scale-ignored` are well attested in error studies of coordinates, number lines and graphs; `in-boxes` rests on Sarama et al. (2003) and on the mismatch with square-labelled grids; `end-as-distance` and `pair-shift` rest on curriculum guidance and common classroom error lists rather than a dedicated study.
+
+---
+
+## Grade 5: Line plots with fractions (4.MD.4, 5.MD.2)
+
+Scope: measure lengths (and liquid amounts) to the nearest 1/2, 1/4 and 1/8 of a unit, make a line plot of the data on a scale marked in eighths, and use it to answer questions with fraction operations: how many at a length, the most common length, the difference between the longest and the shortest (fraction subtraction, 4.MD.4), the total of all the data (fraction addition, and multiplication of a fraction by a whole number: 3 Xs at 1/4 is 3 × 1/4 = 3/4, 4.NF.4), and the amount each would have if the total were shared out equally (5.MD.2: "find the amount of liquid each beaker would contain if the total amount in all the beakers were redistributed equally"). It builds on the Grade 2-3 line plots (2.MD.9, 3.MD.4: whole units, halves and quarters; module `da-lineplots`), on fractions on the number line (3.NF.2) and on adding fractions (4.NF.3, 5.NF.1-2). The fair-share step uses division of a fraction by a whole number, which is formally 5.NF.7 but at this level is done by renaming in a smaller unit (3/2 shared by 4 is 12/8 shared by 4, which is 3/8) or by fractions as division (5.NF.3).
+
+**1. Key ideas**
+- **A line plot is a number line with a count above each value.** The scale is a measurement scale, like a ruler: each mark is a length, and the space between marks is a step of the same size all the way along. An X is one object (one plant, one ribbon), not a length; the number of Xs in a column is how many objects have that length (Progressions K-5 Measurement and Data, 2011; this is the Grade 3 idea carried into eighths).
+- **Eighths come from halving quarters.** On a ruler or scale, the half-inch mark splits the inch in two, the quarter marks split each half, and the eighth marks split each quarter. The marks have different lengths for this reason, and a student who counts marks without seeing the halving loses track of which unit a mark names (Bright, Behr, Post & Wachsmuth, 1988; Siegler et al., 2010, on number lines as the central fraction representation).
+- **One point, several names.** On a scale in eighths the mark 4/8 is also 2/4 and 1/2; 6/8 is also 3/4. Data cards often arrive in mixed units (1/2, 3/8, 3/4), so placing them needs equivalent fractions; reading answers off the plot often gives eighths that can be simplified. The CCSS line-plot tasks expect students to move freely between these names (Progressions K-5 MD; Lamon, 2012, on unitising).
+- **Reading needs both axes of meaning.** "How many plants are 3/8 m tall?" is answered with a count (Xs); "What is the most common height?" with a length (a label); "How much taller is the tallest than the shortest?" with a difference of two labels (a fraction subtraction); "What is the total length?" with a sum over every X. Students mix these up: they report a count when a length is asked and the other way round (the Grade 3 `value-vs-count` error, now with fractions).
+- **The total uses every X.** The total of the data is the sum of all the measurements, so a column of 3 Xs at 1/4 adds 1/4 + 1/4 + 1/4 = 3 × 1/4 = 3/4, not 1/4. This is the bridge from repeated addition to multiplying a fraction by a whole number (4.NF.4b). Adding the labels once each (one per column) is the line-plot version of `one-x-per-value`.
+- **Levelling out is the mean, without the word.** 5.MD.2's "redistributed equally" asks: if all the water in the beakers were poured together and shared out so each beaker had the same, how much would each hold? That is total ÷ number of beakers: the arithmetic mean, met as fair share, as in the Grade 6 progression (Progressions 6-8 Statistics and Probability, 2011; Mokros & Russell, 1995, who found that children who understand the mean as a "balance" or "levelling" reason better than those who only know the algorithm). The levelled amount lies between the smallest and largest values and the total does not change.
+
+**2. Representations and order**
+1. **The ruler in eighths** (concrete-representational): a ruler whose inch is marked in halves, quarters and eighths, with longer marks for halves and quarters. The object lies along it from 0; the student counts eighth steps from the last whole number, and the reading is written next to the ruler in every name that applies ("2 6/8 = 2 3/4 inches"). On screen the ruler is drawn as a still picture with whole numbers only on it (as on a real ruler); the fraction is the student's reading.
+2. **Data cards** (contextual): each measurement on its own card (1/4, 3/8, 1/2 ...), so that one card is one object and one X. Cards in mixed denominators force the equivalence step.
+3. **The line plot builder** (the core): a number line from 0 (or a whole number) marked in eighths, labelled with stacked fractions; the student drags each card to its mark, and an X appears. Constraints: an X can only go on a mark, one card gives one X. The line plot can be written in eighths throughout (0, 1/8, 2/8, ...) or in simplest form (0, 1/8, 1/4, 3/8, ...); both are shown on purpose so that 2/8 and 1/4 are seen to be one point. On a phone, label every quarter and keep the eighth marks unlabelled.
+4. **The column-to-equation link** (the operation): a column of Xs is written as repeated addition and as multiplication (3 × 1/4 = 3/4), then the columns are added for the total. A difference is shown as a gap on the number line between the shortest and longest X, counted in eighths and written as a subtraction.
+5. **Beakers levelling out** (5.MD.2): beakers with different amounts (in litres, in eighths); the water is poured into one jug (the total) and shared back so every beaker has the same amount. Shown as bars of eighths that are moved from tall beakers to short ones until all are level, then as total ÷ number.
+6. **Symbols:** fraction sums, differences and products written from the plot, then answers simplified.
+
+**Interactions that matter:** dragging a card to a mark (an X appears; the column count updates); tapping a column to see its repeated addition; a toggle between "all in eighths" and "simplest form" labels on the same plot; moving eighth bars between beakers until they are level, with the total kept on screen. **Avoid:** scales whose spacing follows the data (a mark for each value present, unequal steps); labelling eighths as 1, 2, 3 ... (the count of steps) without the unit; plots where an X stands for two objects (a key) at this stage; teaching the mean as "add them up and divide" before the levelling picture.
+
+**3. Misconception tags**
+- `count-ticks`: counts tick marks instead of the steps between them (starts the count at 1 on the whole-number mark, so 3/8 is placed or read as 4/8), the fencepost error on a ruler (Bright et al., 1988; Lehrer, Jenkins & Osana, 1998, on children counting hash marks rather than units of length).
+- `step-as-whole`: reads an eighths label by its numerator alone ("3" for 3/8, "the X is at 5"), treating the steps as whole units, so lengths in different units are compared or added as whole numbers (Mack, 1995; Siegler et al., 2010, on whole-number bias).
+- `x-as-measure`: treats an X as a measurement (adds 1 for each X, or reports the number of Xs as a length) or a label as a count: the `value-vs-count` confusion of Grade 3 with fractions (Progressions K-5 MD; Friel, Curcio & Bright, 2001, on reading data displays).
+- `equiv-ignored`: does not see that 1/2, 2/4 and 4/8 name one mark, so a card of 1/2 is put on 1/8 or 2/8, or two columns at 2/4 and 1/2 are kept apart (Lamon, 2012; Kamii & Clark, 1995, on equivalence on the number line).
+- `add-across`: totals by adding numerators and denominators (1/4 + 1/4 = 2/8), the familiar fraction-addition error now inside a data task (Siegler, Thompson & Schneider, 2011; see the Grade 5 adding-fractions section).
+- `one-per-column`: adds each label once instead of once for each X (total of 3 Xs at 1/4 written as 1/4), or multiplies the count by the wrong value; the line-plot form of `one-x-per-value`.
+- `share-wrong`: for "level out equally" divides one beaker's amount, or the largest, by the number of beakers, or gives the total as the share; or divides the denominator rather than the amount (Mokros & Russell, 1995; Strauss & Bichler, 1988, on children's understanding of the mean).
+
+**4. Practice sequence**
+1. Measure to the nearest 1/2, 1/4, 1/8 on a ruler: count the steps from the last whole number, then simplify.
+2. Equal names on the scale: which mark is 1/2, 3/4, 6/8; a card of 3/4 goes where on a scale in eighths.
+3. Make a line plot: which plot shows these cards; where does this card go; how many Xs in all.
+4. Read a line plot: how many at a length; most common length; how many longer than a length.
+5. Longest minus shortest: the difference as a gap on the line, then a subtraction of fractions with like (then unlike) denominators.
+6. Total of the data: a column as repeated addition and multiplication (3 × 1/4), then all the columns, written in eighths and simplified.
+7. Share equally (5.MD.2): total ÷ number of items with beakers, ribbons and juice; the levelled amount lies between the smallest and largest.
+8. Find the mistake and mixed review: an incorrect plot or total to critique; interleaved with Grade 5 fraction addition and Grade 3 line plots.
+
+Levels in each skill: L1 the model shown (the ruler with eighth steps counted, the column tinted with its repeated addition, the beakers with the bars moved); L2 the model on request (a "show me" button); L3 the plain plot or symbols only; L4 a context, more data, unlike denominators and mixed numbers, a reason; L5 interleaved with earlier fraction and data skills.
+
+**5. Whiteboard guidance**
+Draw the number line first with its marks, halving visibly: a long mark at each whole, a shorter one at each half, shorter at quarters, shortest at eighths, and label them with stacked fractions as they are drawn ("each whole cut into 8 equal steps"). Place cards one at a time, saying the equivalent name when it differs ("3/4 is 6/8"). For a reading question, ring the column or the two ends first, then write the arithmetic beside the plot, with the Xs and the terms linked by colour: a column of 3 Xs at 1/4 becomes "1/4 + 1/4 + 1/4 = 3 × 1/4 = 3/4". For a difference, draw the gap as a bracket along the line and count the eighth steps before writing the subtraction. For levelling out, draw the beakers as bars of eighths, write the total in a jug, divide by the number of beakers, then redraw the beakers level. Include one incorrect example to critique (Booth et al., 2013; Durkin & Rittle-Johnson, 2012): "Sam added the column labels once each" or "Sam wrote 1/4 + 1/4 = 2/8", worked out side by side with the right total. Fade from the full drawing with the arithmetic, to the drawing with the student writing the arithmetic, to the arithmetic with the drawing as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2011). *Progressions for the Common Core State Standards in Mathematics: K-5, Measurement and Data* (line plots, 2.MD.9, 3.MD.4, 4.MD.4, 5.MD.2), and *6-8, Statistics and Probability* (the mean as fair share). https://archive.math.arizona.edu/ime/progressions/
+- Bright, G. W., Behr, M. J., Post, T. R. & Wachsmuth, I. (1988). Identifying fractions on number lines. *Journal for Research in Mathematics Education*, 19(3), 215-232.
+- Siegler, R., Carpenter, T., Fennell, F., Geary, D., Lewis, J., Okamoto, Y., Thompson, L. & Wray, J. (2010). *Developing Effective Fractions Instruction for Kindergarten Through 8th Grade* (IES Practice Guide NCEE 2010-4039). U.S. Department of Education.
+- Siegler, R. S., Thompson, C. A. & Schneider, M. (2011). An integrated theory of whole number and fractions development. *Cognitive Psychology*, 62(4), 273-296.
+- Lehrer, R., Jenkins, M. & Osana, H. (1998). Longitudinal study of children's reasoning about space and geometry. In R. Lehrer & D. Chazan (Eds.), *Designing Learning Environments for Developing Understanding of Geometry and Space*. Erlbaum (measuring with rulers: counting marks versus units).
+- Mack, N. K. (1995). Confounding whole-number and fraction concepts when building on informal knowledge. *Journal for Research in Mathematics Education*, 26(5), 422-441.
+- Lamon, S. J. (2012). *Teaching Fractions and Ratios for Understanding* (3rd ed.). Routledge.
+- Kamii, C. & Clark, F. B. (1995). Equivalent fractions: their difficulty and educational implications. *Journal of Mathematical Behavior*, 14(4), 365-378.
+- Friel, S. N., Curcio, F. R. & Bright, G. W. (2001). Making sense of graphs: critical factors influencing comprehension and instructional implications. *Journal for Research in Mathematics Education*, 32(2), 124-158.
+- Mokros, J. & Russell, S. J. (1995). Children's concepts of average and representativeness. *Journal for Research in Mathematics Education*, 26(1), 20-39.
+- Strauss, S. & Bichler, E. (1988). The development of children's concepts of the arithmetic average. *Journal for Research in Mathematics Education*, 19(1), 64-80.
+- Booth et al. (2013) and Durkin & Rittle-Johnson (2012), on incorrect examples (see Grade 9 and Grade 5 decimals).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the literature on fractions on number lines, measurement and data displays and was not checked online in this session; titles, volumes and pages should be confirmed before they are quoted. The tags `add-across`, `step-as-whole` (whole-number bias) and `equiv-ignored` are well attested in the fraction literature; `count-ticks` rests on the ruler and number-line studies (Bright et al., 1988; Lehrer et al., 1998); `x-as-measure` and `one-per-column` carry the Grade 3 line-plot errors into fractions and rest on curriculum guidance and classroom error lists rather than a dedicated study; `share-wrong` rests on the studies of the mean (Mokros & Russell, 1995; Strauss & Bichler, 1988), which were done with whole numbers.
+
+---
+
+## Grade 6: Dividing fractions by fractions (6.NS.1)
+
+Scope: a fraction divided by a fraction (3/4 ÷ 1/4, 3/4 ÷ 1/2, 2/3 ÷ 3/4), a whole number divided by a fraction that is not a unit fraction (2 ÷ 2/3) and simple mixed numbers in context (1 1/2 ÷ 3/4); both meanings of division, the common-denominator method, multiplying by the reciprocal justified from the models, the multiplication check, and word problems where the student must choose the operation (6.NS.1). Students already know a fraction as division and unit fraction ÷ whole number and whole number ÷ unit fraction with pictures (g5-frac-div, 5.NF.3 and 5.NF.7), multiplying fractions with the area and bar models (g5-frac-mult, 5.NF.4-6), equivalent fractions and common denominators (g4-frac-equiv, g5-frac-add) and division as both "how many groups?" and "how many in each group?" with whole numbers (Grade 3). This module does not repeat 5.NF.7: it starts where a unit fraction no longer does the work.
+
+**1. Key ideas**
+- **Measurement first: "how many of these fit in that?"** 3/4 ÷ 1/4 asks how many quarters fit in three quarters (3). 2 ÷ 2/3 asks how many pieces of 2/3 fit in 2: cut the 2 wholes into thirds (6 thirds), and every group of 2 thirds is one piece, so 3. The measurement (quotitive) meaning is the one that extends most naturally from whole numbers to fractions and is the recommended entry point (Progressions NS 6-8, 6.NS.1; Gregg & Gregg, 2007; Sharp & Adams, 2002).
+- **A common unit makes it whole-number division.** Once both fractions are written in the same unit, the division is a division of counts: 3/4 ÷ 1/2 = 3/4 ÷ 2/4 = 3 quarters ÷ 2 quarters = 3 ÷ 2. This is the common-denominator method, and it comes straight from the measuring picture: the pieces are a ruler, and counting them is all that is left (Gregg & Gregg, 2007; Siebert, 2002).
+- **Answers that are not whole: one group and part of another.** 3/4 ÷ 1/2: one whole 1/2 fits, and the quarter left is half of another 1/2, so 1 1/2. The leftover is measured in groups (the divisor), not in wholes: 1/4 is 1/4 of the whole but 1/2 of a group. Reading it against the wrong whole (1 1/4) is the most common error in measurement division and needs explicit attention (Ma, 1999; Tirosh, 2000; Lamon, 2012).
+- **The partitive meaning: "how much for one?"** 2/3 of a cup fills 1/2 of a jar; how much fills the whole jar? The divisor is a fraction of one group, and the question is the size of one whole group: 2/3 ÷ 1/2 = 4/3 cups. On a bar, the jar is cut into 2 halves; one half holds 2/3 cup, so the whole jar holds 2 × 2/3. For 3/4 of a jar, one quarter holds (2/3) ÷ 3 and the jar holds 4 times that. This is the "how many for 1" reasoning of unit rates, so it links to Grade 6 ratios (Progressions NS 6-8; Lamon, 2012; Ott, Snook & Gibson, 1991).
+- **Why "multiply by the reciprocal" works.** The partitive picture shows it: dividing by 3/4 means find one quarter (÷ 3) and then make four quarters (× 4), so ÷ 3/4 is the same as × 4/3. The measurement picture shows it too: there are 4/3 pieces of 3/4 in every whole, so in 2 wholes there are 2 × 4/3. The rule is justified from the models and named only afterwards (IES/WWC, 2010, Rec. 3; Ma, 1999; Siebert, 2002).
+- **The check is multiplication.** quotient × divisor = dividend: 1 1/2 × 1/2 = 3/4. The check also catches flipping the wrong fraction, because the reciprocal answer fails it.
+- **Dividing does not always make smaller.** Dividing by a number less than 1 gives a quotient larger than the dividend; dividing by a number greater than 1 gives a smaller one. Estimating first ("more or less than 3/4?") is part of every task (Fischbein et al., 1985; Graeber & Tirosh, 1990; Siegler & Lortie-Forgues, 2015).
+- **Choosing the operation.** Students who can divide fractions often cannot tell which word problems need division (Ma, 1999; Sidney & Alibali, 2015). Word problems are mixed with multiplication problems on the same numbers ("1/2 of 3/4" against "how many 1/2 in 3/4").
+- Display: the operation keeps its ÷ sign and every fraction is stacked (3/4 ÷ 1/2 = 1 1/2); the reciprocal is written as a multiplication only after the model has shown why.
+
+**2. Representations and order**
+1. **Bars measured with a piece** (concrete, then pictures): the dividend is a bar of fraction strips; a piece the size of the divisor is laid along it again and again. The student first chooses a unit that cuts both the dividend and the divisor exactly (a common denominator), then lays groups of the divisor along the dividend; the last group may only partly fit, and the part of the group is visible as a dashed outline. Fraction strips and bars are the model the IES fractions guide recommends for operations (IES/WWC, 2010, Rec. 2); the Progressions use the same picture for 6.NS.1.
+2. **Number line hops**: the same lengths on a number line in the common unit, with one hop per group. The number line keeps the size of the whole in view, so the leftover can be compared with the group (1/4 is half a hop of 1/2) and not with the whole (Siebert, 2002; Gregg & Gregg, 2007).
+3. **The partitive bar ("how much fills one?")**: one whole container drawn as a bar cut into the divisor's denominator; the known amount fills the divisor's numerator of those parts. The student splits the amount into those parts (÷ numerator), then fills the remaining parts (× denominator). The two steps are the reciprocal, made visible (Lamon, 2012).
+4. **The common-denominator record**: a/d ÷ c/d = a ÷ c, written under the bars.
+5. **Symbols**: a/b ÷ c/d = a/b × d/c, introduced as a shortcut that the two models justify, with the multiplication check written beside every answer.
+
+**Interactions that matter:** changing the unit snaps to equal cuts only, and groups can be laid only when the unit measures both fractions exactly (a constrained action); groups are laid one at a time and numbered, so the count is the quotient; the last group stops where the dividend ends and its missing part stays outlined, so the fraction of a group can be named; the equation strip rewrites the division in the common unit and then as a division of counts with every move; in the partitive bar the split must match the parts the amount fills before the rest of the container can be filled, and each part's amount is written in it. **Avoid:** "keep, change, flip" (or "ours is not to reason why, just invert and multiply") before the meaning (Ma, 1999; Tirosh, 2000); circles (comparing a group with a part of a circle is hard to see); diagrams where the dividend and divisor are drawn on different wholes; examples that are always whole-number answers, which hide the remainder problem.
+
+**3. Misconception tags**
+- `divide-across`: divides numerators and denominators wrongly: divides the numerators and keeps the common denominator (6/8 ÷ 2/8 = 3/8), or divides the bigger number by the smaller in each place (1/2 ÷ 1/6 = 1/3). Dividing across works only when both divisions are exact and in the right order; students carry the addition rule "keep the denominator" over to division (Siegler & Lortie-Forgues, 2015; Lortie-Forgues, Tian & Siegler, 2015).
+- `flip-wrong`: inverts the dividend instead of the divisor (or both), or divides the wrong way round in a word problem, and so gets the reciprocal of the answer (2/3 ÷ 1/4 = 3/8). Tirosh (2000) lists inverting the wrong fraction among the commonest algorithmic errors; it is the price of a rule learned without meaning (Ma, 1999).
+- `div-makes-smaller`: believes division always makes smaller, so 2 ÷ 2/3 must be less than 2, or chooses multiplication for a measurement problem because the answer "should be bigger" (Fischbein et al., 1985; Graeber & Tirosh, 1990).
+- `rem-wrong-whole`: names the leftover as a fraction of the whole instead of a fraction of the divisor: 3/4 ÷ 1/2 = 1 1/4 (Ma, 1999; Lamon, 2012; Gregg & Gregg, 2007).
+- `div-as-mult`: confuses dividing by a fraction with multiplying by it: 3/4 ÷ 1/2 = 3/8, or reads "divide by 1/2" as "take half" (Ma, 1999 reports that many teachers write "half of" stories for ÷ 1/2; Tirosh, 2000).
+
+**4. Practice sequence**
+1. How many fit? Same denominators on bars (6/8 ÷ 2/8 = 3), then a whole number divided by a fraction (2 ÷ 2/3 = 3).
+2. Different denominators with a common unit (3/4 ÷ 1/8 = 6, 5/6 ÷ 1/3 = 2 1/2): rename, then count.
+3. One group and part of another: the whole groups and the fraction of a group, with 1 1/4 against 1 1/2 as the key choice.
+4. How much for one? The partitive bar: an amount fills c/d of a container; find one part, then the whole.
+5. Common-denominator method with symbols only (a/d ÷ c/d = a ÷ c).
+6. Multiply by the reciprocal, linked back to the models: "÷ 3/4 is ÷ 3 then × 4"; which multiplication matches this division?
+7. The multiplication check and estimating: is the quotient more or less than the dividend; which check proves it?
+8. Find the mistake: incorrect worked examples with each misconception.
+9. Word problems: recipes, ribbon, juice, laps of a track; choose between dividing and multiplying.
+10. Mixed review interleaved with Grade 5 fraction multiplication and unit-fraction division.
+
+Levels in each skill: L1 model shown and linked; L2 model after a miss only (or on request); L3 symbols only, a reason or a context; L4 (the mixed review) interleaved.
+
+**5. Whiteboard guidance**
+Draw the dividend as a bar on a number line and the divisor as a separate piece above it. Rename both in a common unit by cutting the whole bar, writing the renamed division under the picture. Lay the divisor along the dividend one group at a time, numbering the groups; if the last one only partly fits, outline the rest of it with dashes and ask "what fraction of a group is shaded?" before writing the mixed number. Write the counts division (3 ÷ 2) and then the quotient, and finish with the multiplication check. For the partitive meaning, draw the container cut into parts, put the known amount in its parts, split it (write ÷ c), fill the rest (write × d), and only then write ÷ c/d = × d/c. Include one incorrect example per skill (Booth et al., 2013): Sam's 3/4 ÷ 1/2 = 1 1/4 next to the hops (the quarter left is half a hop, not a quarter of one), or 2/3 ÷ 1/4 = 3/8 next to the bars (fewer than one quarter cannot fit in 2/3). Fade: first every step drawn; then the student says how many groups before the next step; then symbols with the picture as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team (2011). *Progressions for the Common Core State Standards in Mathematics: The Number System, 6-8* (6.NS.1). https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for Kindergarten Through 8th Grade* (Rec. 2: number lines and fraction strips; Rec. 3: understanding why procedures make sense). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Gregg, J. & Gregg, D. U. (2007). Measurement and fair-sharing models for dividing fractions. *Mathematics Teaching in the Middle School*, 12(9), 490-496.
+- Sharp, J. & Adams, B. (2002). Children's constructions of knowledge for fraction division after solving realistic problems. *Journal of Educational Research*, 95(6), 333-347.
+- Siebert, D. (2002). Connecting informal thinking and algorithms: the case of division of fractions. In B. Litwiller (Ed.), *Making Sense of Fractions, Ratios, and Proportions* (NCTM 2002 Yearbook), 247-256.
+- Ott, J. M., Snook, D. L. & Gibson, D. L. (1991). Understanding partitive division of fractions. *Arithmetic Teacher*, 39(2), 7-11.
+- Lamon, S. J. (2012). *Teaching Fractions and Ratios for Understanding* (3rd ed.). Routledge.
+- Ma, L. (1999). *Knowing and Teaching Elementary Mathematics*. Lawrence Erlbaum (chapter 3, division by fractions).
+- Tirosh, D. (2000). Enhancing prospective teachers' knowledge of children's conceptions: the case of division of fractions. *Journal for Research in Mathematics Education*, 31(1), 5-25.
+- Fischbein et al. (1985), Graeber & Tirosh (1990), Sidney & Alibali (2015) (see Grade 5 fractions as division).
+- Siegler & Lortie-Forgues (2015) and Lortie-Forgues, Tian & Siegler (2015) (see Grade 5 multiplying fractions).
+- Booth et al. (2013), on incorrect examples (see Grade 9).
+
+**Confirmation notes.** This section was written without web access to the sources, so every citation is from general knowledge of the fraction-division literature and was not checked online in this session; titles, volumes and pages (especially Gregg & Gregg, 2007, Sharp & Adams, 2002, Siebert, 2002 and Ott, Snook & Gibson, 1991) should be confirmed before they are quoted. The tags `flip-wrong`, `rem-wrong-whole` and `div-as-mult` are well attested in Ma (1999) and Tirosh (2000); `divide-across` rests on the Siegler group's work on interference between fraction procedures and on common classroom error lists rather than on one dedicated study.
 
 ---
 
