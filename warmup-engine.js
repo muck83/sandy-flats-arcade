@@ -698,5 +698,79 @@
   loadPlacement();
   if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
   draw();
+  // Legible figures (VISUALS.md): a diagram drawn in its own units shrinks to fit the card, and its labels shrink with it.
+  // After every change to a figure, and on resize, any SVG label that would show below 12 px on screen is enlarged towards
+  // 12 px (by at most 40%, and only as far as adds no overlap and keeps every label inside the figure).
+  var VIZ_MIN = 12;
+  function legible(root) {
+    [].forEach.call((root || document).querySelectorAll('svg'), function (svg) {
+      var m = svg.getScreenCTM && svg.getScreenCTM(); if (!m) return; var sc = Math.hypot(m.a, m.b); if (!sc) return;
+      if (vizRO && !svg.__vro) { svg.__vro = 1; vizRO.observe(svg); }   // a figure laid out or resized later is measured again
+      floor(svg, sc);
+      declutter(svg); describe(svg);
+    });
+  }
+  // Every picture needs a text alternative. A figure that has none of its own becomes role="img" (or role="group" when it
+  // has handles inside), described by the
+  // figure's live readout (the line under it that says what it shows) when there is one.
+  var vizId = 0;
+  function describe(svg) {
+    if (svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden="true"]') || svg.closest('svg') !== svg) return;
+    if (svg.getAttribute('aria-label') || svg.getAttribute('aria-labelledby') || svg.querySelector('title')) return;
+
+    var box = svg.parentNode, read = null;
+    for (var k = 0; k < 3 && box && !read; k++, box = box.parentNode) read = box.querySelector && box.querySelector('[aria-live]');
+    // a figure with draggable handles inside stays a group, so a screen reader can still reach the handles
+    if (!svg.getAttribute('role')) svg.setAttribute('role', svg.querySelector('[tabindex], [role="button"], [role="slider"], button, a, input') ? 'group' : 'img');   // a role the figure set itself (application, group) is kept
+    if (read && read.textContent.trim()) { if (!read.id) read.id = 'wuviz' + (++vizId); svg.setAttribute('aria-label', 'Diagram, described below'); svg.setAttribute('aria-describedby', read.id); }
+    else svg.setAttribute('aria-label', (function (ls) { return ls.length ? 'Diagram labelled ' + ls.join(', ').slice(0, 140) : 'Diagram'; })([].map.call(svg.querySelectorAll('text'), function (t) { return t.textContent.trim(); }).filter(Boolean)));
+  }
+  // the text floor for one figure: try 40%, 25% and 12% more, and keep the largest that adds no overlap between labels
+  // and pushes no label outside the figure; otherwise leave the figure as drawn
+  // the drawing area on screen: the viewBox, which can be narrower than the svg box when the picture is letterboxed
+  function area(svg) {
+    var vb = svg.viewBox && svg.viewBox.baseVal, m = svg.getScreenCTM && svg.getScreenCTM();
+    if (!vb || !vb.width || !m) return svg.getBoundingClientRect();
+    var x1 = m.a * vb.x + m.c * vb.y + m.e, y1 = m.b * vb.x + m.d * vb.y + m.f, x2 = m.a * (vb.x + vb.width) + m.c * (vb.y + vb.height) + m.e, y2 = m.b * (vb.x + vb.width) + m.d * (vb.y + vb.height) + m.f;
+    return { left: Math.min(x1, x2), right: Math.max(x1, x2), top: Math.min(y1, y2), bottom: Math.max(y1, y2) };
+  }
+  function floor(svg, sc) {
+    var ts = [].slice.call(svg.querySelectorAll('text')), need = VIZ_MIN / sc, small = [];
+    ts.forEach(function (t) { if (t.__fs0 == null) { t.__o = t.style.fontSize; t.__fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; } if (t.__fs0 && t.__fs0 < need) small.push(t); else if (t.__fsUp) { t.style.fontSize = t.__o; t.__fsUp = 0; } });
+    if (!small.length) return;
+    var apply = function (f) { small.forEach(function (t) { if (f > 1) { t.style.fontSize = Math.min(need, t.__fs0 * f).toFixed(2) + 'px'; t.__fsUp = 1; } else { t.style.fontSize = t.__o; t.__fsUp = 0; } }); };
+    var bad = function () {
+      var R = area(svg), bs = [], n = 0, o = 0;
+      ts.forEach(function (t) { if (!(t.textContent || '').trim() || getComputedStyle(t).visibility === 'hidden') return; var r = t.getBoundingClientRect(); if (!r.width) return; var h = r.bottom - r.top, w = r.right - r.left, m = t.getScreenCTM(), up = m && Math.abs(m.b) > Math.abs(m.a), body = function (k) { return up ? { left: r.left + w * k, right: r.right - w * k, top: r.top + 1, bottom: r.bottom - 1 } : { left: r.left + 1, right: r.right - 1, top: r.top + h * k, bottom: r.bottom - h * k }; }, b = body(0.19), e = up ? body(0.08) : b; bs.push(b); o += Math.max(0, R.left - e.left, e.right - R.right, R.top - e.top, e.bottom - R.bottom); });
+      for (var i = 0; i < bs.length; i++) for (var j = i + 1; j < bs.length; j++) { var a = bs[i], c = bs[j], w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 0 && h > 0) n += w * h; }
+      return [n, o];   // how much labels overlap (px²), and how far (px) they stick out of the drawing area
+    };
+    apply(1); var b0 = bad(), steps = [2, 1.7, 1.4, 1.25, 1.12];
+    for (var k = 0; k < steps.length; k++) { apply(steps[k]); var bk = bad(); if (bk[0] <= b0[0] + 1 && bk[1] <= b0[1] + 1) return; }
+    apply(1);
+  }
+  // A data label (a point's name, "rise 3", "centre") wins over an axis number or axis name (x, y) under it: that one is hidden.
+  // An axis number is a plain number lined up with at least two others (same row, or the same left edge, right edge or centre), so side lengths
+  // and other lone numbers are never hidden.
+  var NUM = /^[−-]?\d+(\.\d+)?%?$/;
+  function declutter(svg) {
+    var ts = [].slice.call(svg.querySelectorAll('text')).filter(function (t) { if (t.__hid) { t.style.visibility = ''; t.__hid = 0; } return (t.textContent || '').trim(); });
+    if (ts.length < 4) return;
+    var it = ts.map(function (t) { var b = t.getBoundingClientRect(); return { t: t, b: b, num: NUM.test(t.textContent.trim()) }; }).filter(function (o) { return o.b.width; });
+    var key = function (v) { return Math.round(v / 2); }, rows = {};
+    var ks = function (o) { return ['r' + key(o.b.top + o.b.height / 2), 'R' + key(o.b.right), 'L' + key(o.b.left), 'C' + key(o.b.left + o.b.width / 2)]; };
+    it.forEach(function (o) { if (o.num) ks(o).forEach(function (k) { rows[k] = (rows[k] || 0) + 1; }); });
+    it.forEach(function (o) { o.tick = o.num && ks(o).some(function (k) { return rows[k] >= 3; }) || /^[xy]$/.test(o.t.textContent.trim()) && /ax/.test(o.t.getAttribute('class') || ''); });   // axis names x and y yield too
+    it.forEach(function (a) {
+      if (!a.tick) return;
+      for (var i = 0; i < it.length; i++) { var c = it[i]; if (c.tick || c === a) continue;
+        var w = Math.min(a.b.right, c.b.right) - Math.max(a.b.left, c.b.left), h = Math.min(a.b.bottom, c.b.bottom) - Math.max(a.b.top, c.b.top);
+        if (w > 1 && h > 1) { a.t.style.visibility = 'hidden'; a.t.__hid = 1; return; } }
+    });
+  }
+  var vizQ = 0, vizRO = window.ResizeObserver ? new ResizeObserver(function () { vizSoon(); }) : null; function vizSoon() { if (vizQ) return; vizQ = requestAnimationFrame(function () { vizQ = 0; legible(document.body); }); }
+  if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].type === 'attributes' || ms[i].addedNodes.length) { vizSoon(); return; } }).observe(document.body, { childList: true, subtree: true, characterData: false, attributes: true, attributeFilter: ['x', 'y', 'transform', 'cx', 'cy'] });
+  window.addEventListener('resize', vizSoon);
+  window.SFA_VIZ = { legible: legible, MIN: VIZ_MIN };
   window.SFA_WARMUP = { P: function () { return P; }, lvl: lvl, modeOf: modeOf, cur: function () { return cur; }, last: function () { return LASTP; }, steps: function () { return LASTSTEPS; }, skills: function () { return Object.keys(SK); }, next: function () { return nextSkill(); }, estimate: function (a) { return estimate(a); }, review: function () { return reviewItems(); }, ready: function () { return ready(); }, setPlace: function (p) { PLACE = p; } };   // for testing
 })();

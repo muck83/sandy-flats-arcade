@@ -14,8 +14,8 @@
     '.am-svg{width:100%;height:auto;display:block;background:var(--paper,#FBF7EC);border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none}',
     '.am-pro{fill:rgba(91,150,230,.10);stroke:#55607A;stroke-width:1.5}',
     '.am-tk{stroke:#4A4560;stroke-width:1}',
-    '.am-in{font:700 11px var(--ui,system-ui,sans-serif);fill:#1F5FA8;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
-    '.am-out{font:700 11px var(--ui,system-ui,sans-serif);fill:#B0362A;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
+    '.am-in{font:700 13px var(--ui,system-ui,sans-serif);fill:#1F5FA8;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
+    '.am-out{font:700 13px var(--ui,system-ui,sans-serif);fill:#B0362A;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#F3F1EC;stroke-width:3px;stroke-linejoin:round}',
     '.am-key{font:700 12px var(--ui,system-ui,sans-serif);dominant-baseline:central}',
     '.am-ray{stroke:#1B1A22;stroke-width:3;stroke-linecap:round}',
     '.am-ray.dr{stroke:#6B33B8}',
@@ -87,7 +87,7 @@
           svg.appendChild(sv('line', { 'class': 'am-tk', x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1) }));
           if (d % 10 === 0) {
             var ny = d === 0 || d === 180 ? -9 : 0; p = P(d, RP - 24); p[1] += ny; svg.appendChild(sv('text', { 'class': 'am-out', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(180 - d)));
-            p = P(d, RP - 42); p[1] += ny; svg.appendChild(sv('text', { 'class': 'am-in', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(d)));
+            p = P(d, RP - 45); p[1] += ny; svg.appendChild(sv('text', { 'class': 'am-in', x: p[0].toFixed(1), y: p[1].toFixed(1) }, String(d)));
           }
         }
         svg.appendChild(sv('text', { 'class': 'am-key', x: 10, y: H - 12, fill: '#B0362A' }, 'red: outer scale, 0 on the left'));

@@ -10,6 +10,7 @@
      --par=N          pages checked at once (default 3)
      --scores=0,50,92 --sizes=1366x768,390x844 --skill=<id>   narrow a run
      --no-shots       no screenshots
+     --min=12         rule D at every size with this floor in px (VISUALS.md asks for 12); default: under 9.5 px at phone width only
    For every practice skill, score and size it opens a question and inspects the card's figures on: the question screen,
    after tapping the level-2 reveal (buttons inside the figure), each whiteboard step, and the screen after a wrong answer.
    Rules (one line per finding: module skill score size screen rule "text"):
@@ -34,7 +35,7 @@ const target = pos[0] || 'all', sidArg = pos[1] || 'auto', out = pos[2] || path.
 const U = process.env.G23_URL || 'http://localhost:8766/';
 const scores = (opt.scores || '0,50,92').split(',').map(Number), sizes = (opt.sizes || '1366x768,390x844').split(',').map(s => s.split('x').map(Number));
 const MAX = opt.max != null ? +opt.max : 0, PAR = +(opt.par || 3), WB_ONLY = !!opt['wb-only'], SHOTS = !opt['no-shots'];
-const SKIP = (opt.skip || '').split(',').filter(Boolean), RULES = opt.rules || 'ABCDE';
+const SKIP = (opt.skip || '').split(',').filter(Boolean), RULES = opt.rules || 'ABCDE', DMIN = opt.min ? +opt.min : 0;
 const SID = { 2: 'd01', 3: 'e01', 4: 'g401', 5: 'g501', 6: 'g601', 7: 'g701', 8: 'g801', 9: 'g901', 10: 'g1001' };
 if (SHOTS) fs.mkdirSync(out, { recursive: true });
 
@@ -154,7 +155,7 @@ function inspect(o) {
   });
   texts.forEach(T => { const b = trim(T.box, 0.2, 0.18, 1); const d = Math.max(vis.l - b.l, b.r - vis.r, vis.t - b.t, b.b - vis.b); if (d > 1.5) add('C outside', T.txt, T.box, 'card/window ' + Math.round(d) + 'px'); });
   // D: small text at phone width
-  if (o.phone) texts.forEach(T => { if (T.fs < 9.5 && !T.haloCopy) add('D small', T.txt, T.box, T.fs.toFixed(1) + 'px'); });
+  if (o.dmin || o.phone) texts.forEach(T => { if (T.fs < (o.dmin ? o.dmin - 0.5 : 9.5) && !T.haloCopy) add('D small', T.txt, T.box, T.fs.toFixed(1) + 'px'); });
   // E: floating labels
   svgs.forEach(svg => {
     const list = (shapeInfo.get(svg) || []).filter(s => !s.bg && s.pts.length); if (!list.length) return;
@@ -194,7 +195,7 @@ function inspect(o) {
     const settle = async () => { await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { } })); await page.waitForTimeout(60); };
     const look = async (screen) => {
       await settle();
-      const f = (await page.evaluate(inspect, { phone: t.w < 600 })).filter(x => RULES.indexOf(x.rule[0]) >= 0);
+      const f = (await page.evaluate(inspect, { phone: t.w < 600, dmin: DMIN })).filter(x => RULES.indexOf(x.rule[0]) >= 0);
       const fresh = f.filter(x => { const k = [id, t.sc, t.w, screen, x.rule, x.text].join('|'); if (seen.has(k)) return false; seen.add(k); return true; });
       if (!fresh.length) return;
       const newKinds = fresh.filter(x => { const k = gkey(t.m, id, t.w + 'x' + t.h, screen, x.rule, x.text); if (shotFor.has(k)) return false; shotFor.add(k); return true; });

@@ -53,7 +53,7 @@
     if (cfg.still && cfg.pts) { var none = document.createElement('div'); return { node: none, get: function () { return {}; }, set: function () { }, lock: function () { } }; }
     var NS = 'http://www.w3.org/2000/svg', still = !!cfg.still, noRead = !!cfg.noRead || still, drag = !!cfg.drag && !still, locked = false;
     var lo = cfg.lo != null ? cfg.lo : -10, hi = cfg.hi != null ? cfg.hi : 10, step = cfg.step || 0.5, st = { x: cfg.x != null ? cfg.x : null };
-    var VW = 660, L = 40, RR = 620, U = (RR - L) / (hi - lo), yAx = cfg.pts ? 116 : 46, VH = yAx + (cfg.arrow ? 96 : 44), tk = cfg.tick || (hi - lo > 40 ? 10 : 1), every = (hi - lo) / tk > 20 ? 2 * tk : tk;
+    var VW = 660, L = 40, RR = 620, U = (RR - L) / (hi - lo), yAx = cfg.pts ? 116 : 46, VH = yAx + (cfg.arrow ? 96 : 44), tk = cfg.tick || (hi - lo > 40 ? 10 : 1), every = (hi - lo) / tk > 20 || (tk >= 10 && (hi - lo) / tk >= 20) ? 2 * tk : tk;   // −100 to 100: a number every 20, so four-character labels fit
     function sv(tag, at, t) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (t != null) e.textContent = t; return e; }
     function X(v) { return L + (v - lo) * U; }
     var svg = sv('svg', { 'class': 'av-svg', viewBox: '0 0 ' + VW + ' ' + VH, role: 'img' });
