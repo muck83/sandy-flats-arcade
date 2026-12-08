@@ -1,3 +1,0 @@
-/* Practice to 100, g6-ratios: Converting units. L1: big unit to small with a double number line (1 km : 1000 m); L2: small to big with the line; L3: numbers only, either way; L4: mixed units (3 kg 450 g in grams, 2 hours 15 minutes in minutes). Dial answers (up to four digits). Tags: unit-rate-unit-missing (did not convert), slip. Whiteboard: the conversion rate as a double number line, then multiply and divide.
-   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
-(function () { window.G23Ratio.skill('g6r-convert', 'convert'); })();

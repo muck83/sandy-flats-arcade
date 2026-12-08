@@ -1,3 +1,0 @@
-/* Practice to 100, g6-ratios: Ratios on a graph. L1: read the line beyond the plotted points (plotted ones labelled); L2: which lettered point is on the line (additive and swapped points are the others); L3: read the line further out, no labels; L4: which set of points lies on a line through (0, 0). Tags: additive-scaling, order-reversed, scale-one-side. Whiteboard: table, plot, line through (0, 0), read off.
-   Generator, whiteboard and audit are in the module kit (g23/practice/g6-ratios/_kit.js), so the mixed review can use them. */
-(function () { window.G23Ratio.skill('g6r-graph', 'graph'); })();

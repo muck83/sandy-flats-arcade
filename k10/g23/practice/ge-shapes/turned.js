@@ -1,3 +1,0 @@
-/* Practice to 100, ge-shapes: Any size, any way up. Levels: 0-39 right-angle marks, equal-side ticks or numbered sides shown; 40-69 behind a button; 70-89 the shape alone; 90-100 (gold) contexts and 'Which one is NOT a square/triangle?' picture choices. Tags: turned-diamond, prototype-triangle, size-orientation, count-sides, slip. Whiteboard: Omar's 'diamond' checked (equal sides, right angles), or a long thin upside-down triangle.
-   The generator, tags, tips and whiteboard are the kit's family 'turned' (g23/practice/ge-shapes/_kit.js). */
-(function () { G23Practice.register(window.G23GeShapes.skill('turned', 'shp-turned')); })();
