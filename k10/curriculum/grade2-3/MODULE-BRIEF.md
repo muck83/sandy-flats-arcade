@@ -22,7 +22,7 @@ Match them.
 ## What you hand back
 
 - **One file, `g23/modules/<id>.js`.** If the module needs warm-ups, put them in it as `warmups: { key: {...} }`, in the same shape as `g23/warmups.js`.
-- **The audio clips in `g23/audio/<id>/`**, made by the narration script (see below).
+- **The audio clips**, made by the narration script into the `sandy-flats-audio-g2-5` repository (see "Narration" in `k10/CLAUDE.md`).
 - **A report of under 300 words:**
   - the catalog line to add to `g23/catalog.js`
   - which AISR Grade 3 week it fits, if any
@@ -96,7 +96,7 @@ Serve the repo with `python3 -m http.server 8765` from the repo root. Then:
 
 1. **Validate:** `node g23/tools/validate.js <id>` must print `VALIDATION OK`.
 2. **Preview:** open `g23.html?guest=1&m=<id>&mode=introduce` and play it yourself, or use step 4.
-3. **Narrate:** `python3 g23/tools/narrate.py <id>`, only once the wording is final. The voice is Bella (`g23/tools/voice.json`); never change it. The script voices only new or changed lines.
+3. **Narrate:** `python3 g23/tools/narrate.py <id>`, only once the wording is final. The voice is Kokoro Heart (`g23/tools/voice.json`); never change it. The script voices only new or changed lines, into the audio repository (see "Narration" in `k10/CLAUDE.md`).
 4. **Walk every mode:** run `node g23/tools/walk.js <id> <mode> <shots-dir>` for each of `adaptive`, `introduce`, `practice` and `assess`. Each run must show no `STUCK`, `missing clips: 0` and `errors: []`. The walk misses the first independent question on purpose: confirm that the follow-up question and the matching lesson appear.
    - **If the walk gets stuck on a new kind of task, check your module first.** If the module is right, say in your report that the walk tool needs to learn it.
 5. **Read the screenshots,** including a phone-width check (390 px). Look for clipped or overlapping labels, answers given away in pictures, and text that is too long.

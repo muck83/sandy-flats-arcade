@@ -58,7 +58,6 @@
 4. **Phase 0 for Grades 4–10:** curriculum maps per grade (CCSS plus the AISR pacing guides; ask the teacher which Integrated Math sequence they use), then research sections per strand.
 5. **Phases 2–4:** full Grades 4–5, then 6–8, then Integrated Math I–II, built strand by strand with the new tools listed in the plan.
 6. **Finish:**
-   - narration (`g23/tools/narrate-all.sh` once the ElevenLabs quota resets on 30 Dec; older grades may stay on the browser voice);
    - real-device and VoiceOver passes;
    - a shared-storage pilot.
 
@@ -80,13 +79,13 @@ Between batches the lead also does:
 - a full `check-all.sh walk` before each pull request.
 
 ## Figure labels
+- **Visual standard (7 December 2026):** `VISUALS.md` adapts the visualization design brief (sizes, colour meanings, accessibility, checklist). `g23/viz.js` is loaded last on every page: a careful 12 px text floor, axis numbers hidden under data labels, and text alternatives for unlabelled SVGs. `label-check.js --min=12` checks the brief's 12 px floor at every size. On 18 modules findings went from 1,014 to 479, then to 338 on 8 December (growth up to 2×, every other axis number on crowded axes, grid numbers drawn above lines). What is left is mostly figures squeezed on phone miss screens (see `VISUALS.md` §6).
 - `g23/tools/label-check.js` checks every practice skill's figures (rules A overlap, B on a line, C outside, D too small on a phone, E floating). Run it with `sh g23/tools/check-all.sh labels` (slow, report only for now).
 - Round 1 cut findings from 1058 to 559 (A, B, C, E: 699 to 208). Round 2 cut A, B, C, E to about 22 across all 66 modules (counts move by 1–3 between runs, since questions are random).
 - Left: g4-mult g4m-mistake cross-outs (deliberate; rule B could exempt a line struck over text drawn before it); `figLine` in `practice.js` puts the landing number on the hop arc in sub-1000 and me-temperature (lift it or give it a halo); rule A compares the upright boxes of rotated street names in ge-lines-angles, so 45° names can look like overlaps; about 1–2 small ones each in da-graphs, mass-volume, g8-slope, g10-rat-graphs, ge-shapes, md-area-model, g10-rat-eq, g4-angles.
 - Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
 
 ## Small fixes noted by helpers (lead's files)
-- `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
 - Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Division signs (decided 7 Dec 2026, following Common Core and Illustrative Mathematics): ÷ stays for the act of dividing in Grades 3–6 (56 ÷ 8, 12 ÷ 4, (2/3) ÷ (3/4)); an answer that is a fraction is stacked (4 ÷ 12 = 1/3 kg per riyal, not 0.33); the fraction bar replaces ÷ from algebra (Grade 7 on).
 - `ruler.js` only marks halves and quarters; g5-lineplots draws its own eighths ruler. Adding `marks: 0.125` to `ruler.js` would let both share it.
 - Whiteboard pen animation turns dashed outlines solid (g6-frac-div's partial group).
@@ -102,7 +101,6 @@ Between batches the lead also does:
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?
 - Strand-by-strand or grade-by-grade build order (strand-by-strand recommended)?
-- ElevenLabs plan for about 136 more lessons.
 - The four lesson↔practice decisions.
 - The pilot: which classes, and when real accounts are needed.
 

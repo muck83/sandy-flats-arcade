@@ -87,7 +87,7 @@ Each module is one helper build: about 40 minutes and about 400k tokens. That in
 | **2. Grades 4–5** | Full maps: multi-digit operations, fractions, decimals, measurement, geometry, data | about 40 | place-value disks, area model, decimal grid, unit cubes, protractor, line plots |
 | **3. Grades 6–8** | Ratios, number system, expressions and equations, geometry, statistics and probability, functions | about 56 | dot plots, histograms and box plots; probability simulator; transformations; function machine; scatter plot; exponents; systems; nets |
 | **4. Integrated Math I–II** | Linear and exponential functions, systems, statistics, congruence and similarity, quadratics, polynomials, probability, rational functions | about 40 | parabola explorer, sequence builder, upgraded algebra tiles |
-| **5. Finish** | ElevenLabs narration for every lesson; real-device and VoiceOver testing; pilot backend (shared storage); teacher guides per grade | — | — |
+| **5. Finish** | Kokoro narration for every new lesson (offline, no quota); real-device and VoiceOver testing; pilot backend (shared storage); teacher guides per grade | — | — |
 
 **Order of work:** strand by strand, following a progression across grades (for example fractions G3 → G4 → G5 → G6 ratios). That way each tool is built once, with its full range, and reused. Grade-by-grade building would mean revisiting tools several times.
 
@@ -104,6 +104,6 @@ Each module is one helper build: about 40 minutes and about 400k tokens. That in
 ## Decisions needed
 1. **Curriculum source:** CCSS plus the AISR pacing guides? And which Integrated Math sequence for Grades 9–10: your textbook's (which one?) or the CCSS Integrated Pathway?
 2. **Order:** strand by strand across grades (recommended), or finish one grade at a time?
-3. **Narration budget:** about 136 new lessons will need ElevenLabs characters well beyond the current plan's monthly quota. Upgrade, or keep the browser voice for older grades?
+3. **Narration budget:** settled. Lessons are voiced offline with Kokoro, at no cost, into the two audio repositories (`sandy-flats-audio-g2-5`, `sandy-flats-audio-g6-10`), which have room for the full build-out.
 4. **Lesson ↔ practice links:** the four decisions in `../grade2-3/PRACTICE-LINKS.md`.
 5. **Pilot:** which teachers and classes test first, and when do we need shared storage (real accounts) instead of browser-only?

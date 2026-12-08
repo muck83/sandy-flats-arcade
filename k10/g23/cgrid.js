@@ -316,13 +316,13 @@
     for (i = 0; i <= G.nx; i++) { v = B.xl + i * B.sx; s += '<line x1="' + X(v) + '" y1="' + G.Tp + '" x2="' + X(v) + '" y2="' + Y(B.yl) + '" stroke="' + COL.grid + '" stroke-width="1"/>'; }
     for (i = 0; i <= G.ny; i++) { v = B.yl + i * B.sy; s += '<line x1="' + G.L + '" y1="' + Y(v) + '" x2="' + X(B.xh) + '" y2="' + Y(v) + '" stroke="' + COL.grid + '" stroke-width="1"/>'; }
     // axes at 0 when 0 is on the grid, otherwise along the bottom and left edges
-    var ax = B.yl <= 0 && B.yh >= 0 ? 0 : B.yl, ay = B.xl <= 0 && B.xh >= 0 ? 0 : B.xl, axisBoxes = G.axisBoxes = []; // (the axis numbers' boxes: labels drawn later keep clear of them)
+    var ax = B.yl <= 0 && B.yh >= 0 ? 0 : B.yl, ay = B.xl <= 0 && B.xh >= 0 ? 0 : B.xl, axisBoxes = G.axisBoxes = [], tk = ''; // (the axis numbers' boxes: labels drawn later keep clear of them)
     s += '<line x1="' + G.L + '" y1="' + Y(ax) + '" x2="' + X(B.xh) + '" y2="' + Y(ax) + '" stroke="' + COL.axis + '" stroke-width="2"/>';
     s += '<line x1="' + X(ay) + '" y1="' + G.Tp + '" x2="' + X(ay) + '" y2="' + Y(B.yl) + '" stroke="' + COL.axis + '" stroke-width="2"/>';
-    for (i = 0; i <= G.nx; i += ex) { v = Math.round((B.xl + i * B.sx) * 1e6) / 1e6; if (v === ay && B.xl < ay) continue; s += T(X(v), Y(ax) + 16, fmt(v), { s: 12, w: 700, c: '#3B4654', paint: true }); axisBoxes.push(labBox(X(v), Y(ax) + 16, fmt(v), 'middle', 12)); }
-    for (i = 0; i <= G.ny; i += ey) { v = Math.round((B.yl + i * B.sy) * 1e6) / 1e6; if (v === ax && (B.yl < ax || (B.xl === 0 && ax === 0))) continue; s += T(X(ay) - 5, Y(v) + 4, fmt(v), { s: 12, w: 700, c: '#3B4654', a: 'end', paint: true }); axisBoxes.push(labBox(X(ay) - 5, Y(v) + 4, fmt(v), 'end', 12)); }
-    if (cfg.xLabel) s += T((G.L + X(B.xh)) / 2, G.H - 6, cfg.xLabel, { s: 13, w: 800, c: COL.axis });
-    if (cfg.yLabel) s += '<text transform="translate(13 ' + ((G.Tp + Y(B.yl)) / 2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-weight="800" fill="' + COL.axis + '">' + esc(cfg.yLabel) + '</text>';
+    for (i = 0; i <= G.nx; i += ex) { v = Math.round((B.xl + i * B.sx) * 1e6) / 1e6; if (v === ay && B.xl < ay) continue; tk += T(X(v), Y(ax) + 16, fmt(v), { s: 12, w: 700, c: '#3B4654', paint: true }); axisBoxes.push(labBox(X(v), Y(ax) + 16, fmt(v), 'middle', 12)); }
+    for (i = 0; i <= G.ny; i += ey) { v = Math.round((B.yl + i * B.sy) * 1e6) / 1e6; if (v === ax && (B.yl < ax || (B.xl === 0 && ax === 0))) continue; tk += T(X(ay) - 5, Y(v) + 4, fmt(v), { s: 12, w: 700, c: '#3B4654', a: 'end', paint: true }); axisBoxes.push(labBox(X(ay) - 5, Y(v) + 4, fmt(v), 'end', 12)); }
+    if (cfg.xLabel) tk += T((G.L + X(B.xh)) / 2, G.H - 6, cfg.xLabel, { s: 13, w: 800, c: COL.axis });
+    if (cfg.yLabel) tk += '<text transform="translate(13 ' + ((G.Tp + Y(B.yl)) / 2) + ') rotate(-90)" text-anchor="middle" font-size="13" font-weight="800" fill="' + COL.axis + '">' + esc(cfg.yLabel) + '</text>';
     // extra still lines, a target, the main line
     (cfg.lines || []).forEach(function (l) {
       if (l.vx != null) { s += '<line x1="' + X(l.vx) + '" y1="' + G.Tp + '" x2="' + X(l.vx) + '" y2="' + Y(B.yl) + '" stroke="' + (l.col || COL.line) + '" stroke-width="3"/>'; if (l.label) s += T(X(l.vx) + 6, G.Tp + 16, l.label, { a: 'start', c: l.col || COL.line, paint: true }); return; }
@@ -336,6 +336,7 @@
       var c2 = clipLine(G, main.m, main.b);
       if (c2) s += '<line x1="' + X(c2[0]) + '" y1="' + Y(c2[1]) + '" x2="' + X(c2[2]) + '" y2="' + Y(c2[3]) + '" stroke="' + COL.line + '" stroke-width="3.5" stroke-linecap="round"/>';
     }
+    s += tk;   // axis numbers and names above the lines, so their white halo keeps them readable where a line crosses
     // line mode: the run-1 triangle from (0, b) (or the smallest run on the grid) and the b point
     if (st && st.mode === 'line' && o.helpers !== false) {
       var r1 = 1; for (var r = 1; r <= 12; r++) if (onLat(st.m * r, 1)) { r1 = r; break; }

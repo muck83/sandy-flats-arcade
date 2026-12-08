@@ -47,7 +47,7 @@
       '.le-bag{display:inline-flex;align-items:center;justify-content:center;min-width:6cqw;height:6.4cqw;padding:0 .8cqw;border-radius:9px 9px 15px 15px;background:#6B47C7;color:#fff;font:600 clamp(12px,3.5cqw,20px) "STIX Two Text",serif;font-style:italic;border:2px solid #3E2780;box-sizing:border-box;white-space:nowrap}',
       '.le-bag .frac{font-style:normal;font-size:.72em}',
       '.le-bag.neg{background:#fff;color:#3E2780;border:2px dashed #3E2780}',
-      '.le-u{display:inline-flex;align-items:center;justify-content:center;width:4.2cqw;height:4.2cqw;border-radius:4px;background:#FFD86B;border:2px solid #8A6410;color:#1B1A22;font:700 clamp(8px,2.2cqw,12px) var(--mono,monospace);box-sizing:border-box}',
+      '.le-u{display:inline-flex;align-items:center;justify-content:center;width:4.2cqw;height:4.2cqw;border-radius:4px;background:#FFD86B;border:2px solid #8A6410;color:#1B1A22;font:700 clamp(12px,2.6cqw,14px) var(--mono,monospace);box-sizing:border-box}',
       '.le-u.neg{background:#F6B3AA;border-color:#A8382C}',
       '.le-wt{display:inline-flex;align-items:center;justify-content:center;min-width:8cqw;height:7cqw;padding:0 1.4cqw;border-radius:7px;background:#FFD86B;color:#1B1A22;border:2px solid #8A6410;font:600 clamp(12px,3.8cqw,20px) "STIX Two Text",serif;box-sizing:border-box;white-space:nowrap}',
       '.le-wt.neg{background:#F6B3AA;border-color:#A8382C}',
