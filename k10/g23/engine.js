@@ -8,7 +8,7 @@
    It records what students do (block actions, number-line jumps, tools used, strategies), keeps independent evidence
    apart from supported work, respects a learning-time budget, and never awards anything for finishing or for time.
    Narrated text is written with G23.S('caption', 'spoken'?); '~' is a short pause, '~~' a longer one. Clips are in
-   g23/audio/<module>/<hash>.mp3 (g23/tools/narrate.py). Data goes through G23Store (g23/store.js). */
+   sandy-flats-audio-<band>/<module>/<hash>.mp3 (g23/tools/narrate.py, G.clipUrl). Data goes through G23Store (g23/store.js). */
 (function () {
   'use strict';
   var G = window.G23 = window.G23 || {};
@@ -88,6 +88,11 @@
   function spoken(s) { var p = String(s || '').split('¦'); return p[1] || p[0]; }
   function fnv(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
   G.key = function (s) { return fnv(spoken(s)); };
+  // narration clips live in two separate repositories, each its own GitHub Pages site (1 GB each): Grades 2-5 and 6-10,
+  // by the module's grade in g23/catalog.js. g23/tools/narrate.py writes them with the same rule (see "Narration" in
+  // k10/CLAUDE.md). window.G23_AUDIO_BASE overrides the address, e.g. to test clips from a local checkout.
+  G.audioBand = function (id) { var b = (window.G23_BUILT || []).filter(function (x) { return x.id === id; })[0]; return b && +b.grade >= 6 ? 'g6-10' : 'g2-5'; };
+  G.clipUrl = function (id, key) { return (window.G23_AUDIO_BASE || 'https://muck83.github.io/sandy-flats-audio-' + G.audioBand(id) + '/') + id + '/' + key + '.mp3'; };
   // a module with autoFrac: true also has its plain slash fractions (3/4, 2/(x + 1)) drawn stacked in captions, feedback,
   // choices and notes (G23Frac.auto); without it, only {{frac}} tokens are, and plain text shows exactly as before
   // autoFrac: { div: true } also stacks ratios written a ÷ b (see G23Frac.auto)
@@ -111,7 +116,7 @@
       if (!window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(FR.say(AF(spoken(s))).replace(/~+/g, ', ')); // {{frac}} tokens read as words
       u.rate = 0.9; u.lang = 'en-US'; if (then) u.onend = then; speechSynthesis.speak(u);
     };
-    AU.src = 'g23/audio/' + MOD.id + '/' + G.key(s) + '.mp3';
+    AU.src = G.clipUrl(MOD.id, G.key(s));
     var p = AU.play(); if (p && p.catch) p.catch(function () { });
   }
   G.say = say;

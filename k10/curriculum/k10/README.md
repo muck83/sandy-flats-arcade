@@ -41,7 +41,7 @@ In total there are **149 practice skills** across 14 modules.
 - `node g23/tools/walk.js <module> <mode> <out> <student id>` plays a lesson in a real browser, including signed answers. It was run for every flagship in adaptive and introduce at 1366x768, and adaptive at 390x844. Every run had no errors, no stuck screens and no scrolling.
 
 ## Not done yet
-- **Narration** for the new modules. They use the browser voice until ElevenLabs audio is generated with `g23/tools/narrate.py`; the quota resets on 30 December.
+- **Narration:** every built lesson is voiced offline with Kokoro (`g23/tools/narrate.py`; see "Narration" in `k10/CLAUDE.md`). Practice and whiteboards still use the browser voice.
 - **Real devices and screen readers:** testing on a real iPad and phone, and with VoiceOver.
 - **A few wrong-answer paths are checked only by the validator, not played in a browser:**
   - Grade 4: gap-thinking and different-wholes

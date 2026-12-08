@@ -22,7 +22,7 @@ This folder holds a conceptual maths course for Grades 2 and 3. Teachers can ass
    - `engine.js` runs the seven parts and records evidence.
    - `base-ten.js` is the shared base-ten builder and number dials.
    - `modules/pv-bundle.js` is the content.
-   - `audio/pv-bundle/` holds the narration (93 lines, ElevenLabs voice Bella, settings in `tools/voice.json`).
+   - the narration is in the `sandy-flats-audio-g2-5` repository (Kokoro voice, settings in `tools/voice.json`).
 
    After editing any narrated line, run `python3 g23/tools/narrate.py pv-bundle`. It voices only new or changed lines and deletes unused clips. The other four flagships are not started.
 4. **Teacher review and student playtesting:** after step 3.

@@ -13,8 +13,9 @@ One-time setup (files go in g23/tools/kokoro/, which git ignores; their sha256 i
     curl -LO https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx
     curl -LO https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin
 
-Lines are found by loading the module with node and catching every G23.S(...) call. Each clip is saved as
-g23/audio/<module>/<key>.mp3, where key is the same FNV-1a hash of the spoken text that the engine computes, so an
+Lines are found by loading the module with node and catching every G23.S(...) call. Each clip is saved in the module's
+audio repository, cloned next to this one: ../sandy-flats-audio-g2-5 (Grades 2-5) or ../sandy-flats-audio-g6-10
+(Grades 6-10), as <module>/<key>.mp3 (mono, 24 kHz, 32 kbps), where key is the same FNV-1a hash of the spoken text that the engine computes, so an
 edited line gets a new clip and an unchanged line is never voiced twice. Clips no longer used are deleted.
 Voice and settings: g23/tools/voice.json. The ElevenLabs API key is supplied by the environment's proxy (or ELEVENLABS_API_KEY).
 """
@@ -22,6 +23,21 @@ import hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request, u
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+
+def audio_dir(mod):
+    # clips go in a checkout of the module's audio repository, cloned next to the main repository (or under G23_AUDIO_DIR):
+    # sandy-flats-audio-g2-5 for Grades 2-5, sandy-flats-audio-g6-10 for Grades 6-10, by the grade in g23/catalog.js,
+    # the same rule as G23.audioBand in g23/engine.js
+    cat = json.loads(subprocess.check_output(['node', '-e', "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));"
+        "console.log(JSON.stringify(window.G23_BUILT.map(b=>[b.id,b.grade])))", os.path.join(ROOT, 'catalog.js')]).decode())
+    g = dict(cat).get(mod)
+    if g is None: raise SystemExit('%s is not in g23/catalog.js; add it there first (its grade decides the audio repository)' % mod)
+    repo = 'sandy-flats-audio-' + ('g6-10' if int(g) >= 6 else 'g2-5')
+    base = os.environ.get('G23_AUDIO_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
+    d = os.path.join(base, repo)
+    if not os.path.isdir(os.path.join(d, '.git')):
+        raise SystemExit('No checkout of %s at %s. Clone it next to the main repository:\n    git clone --depth 1 https://github.com/muck83/%s %s' % (repo, d, repo, d))
+    return os.path.join(d, mod)
 VOICE = json.load(open(os.path.join(HERE, 'voice.json')))
 
 EXTRACT = r"""
@@ -105,7 +121,7 @@ def voice_kokoro(text, out):
     with tempfile.TemporaryDirectory() as d:
         w = os.path.join(d, 'a.wav'); sf.write(w, a, sr)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=%d:TP=-1.5:LRA=11' % cfg['loudness_lufs'],
-                        '-ar', '44100', '-ac', '1', '-b:a', '64k', out], check=True)
+                        '-ar', '24000', '-ac', '1', '-b:a', '32k', out], check=True)
     return os.path.getsize(out)
 
 def main():
@@ -116,7 +132,7 @@ def main():
     if '--list' in sys.argv:
         for l, t in lines: print(fnv(l), t if t == l else l + '  ->  ' + t)
         return
-    out = os.path.join(ROOT, 'audio', mod); os.makedirs(out, exist_ok=True)
+    out = audio_dir(mod); os.makedirs(out, exist_ok=True)
     want = {fnv(l): t for l, t in lines if t.replace("~", "").strip(" ,")}
     eleven = '--eleven' in sys.argv or VOICE.get('engine') != 'kokoro'
     speak = voice if eleven else voice_kokoro
