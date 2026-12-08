@@ -29,6 +29,7 @@ The Grade 2–3 work is the model. Build to the same standard and follow the exi
 - **Display rules,** in lessons, practice and whiteboards:
   - fractions and quotients always display stacked (numerator over a bar over denominator), never as an inline slash: use `{{frac:N|D}}` tokens, or `autoFrac: true` in `G23.module({...})` and `G23Practice.autoFracMods['<id>'] = true` in the kit (see `G23Frac` in `g23/engine.js`); spoken text stays in words, and units like km/h stay inline;
   - labels in figures sit clear of lines and of each other, inside the figure, next to what they name, readable on a phone.
+- **Narration:** every line the student hears is wrapped in `S('caption')`, or in `S('caption', 'spoken')` when the words differ from the screen. Spoken text spells out symbols, and fractions are written as words or `{{frac}}` tokens. The lead makes the clips after review (`python3 g23/tools/narrate.py <id>`; see `k10/CLAUDE.md`, "Narration"). Builders don't run it.
 - **Catalog entries** for the practice skills. Use the claims and tags fields, and put the related IXL section in `ixl` only if you know it from `curriculum/grade2-3/ixl_sections.py` (Grades 2–3 only; leave it empty otherwise).
 
 ## Rules: shared files and other helpers

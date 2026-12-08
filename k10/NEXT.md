@@ -54,7 +54,6 @@
 4. **Phase 0 for Grades 4–10:** curriculum maps per grade (CCSS plus the AISR pacing guides; ask the teacher which Integrated Math sequence they use), then research sections per strand.
 5. **Phases 2–4:** full Grades 4–5, then 6–8, then Integrated Math I–II, built strand by strand with the new tools listed in the plan.
 6. **Finish:**
-   - narration (`g23/tools/narrate-all.sh` once the ElevenLabs quota resets on 30 Dec; older grades may stay on the browser voice);
    - real-device and VoiceOver passes;
    - a shared-storage pilot.
 
@@ -82,7 +81,6 @@ Between batches the lead also does:
 - Rule D is mostly figures squeezed small on phone miss screens: a layout decision for the teacher (show the figure first, or let it be taller).
 
 ## Small fixes noted by helpers (lead's files)
-- `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
 - Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Division signs (decided 7 Dec 2026, following Common Core and Illustrative Mathematics): ÷ stays for the act of dividing in Grades 3–6 (56 ÷ 8, 12 ÷ 4, (2/3) ÷ (3/4)); an answer that is a fraction is stacked (4 ÷ 12 = 1/3 kg per riyal, not 0.33); the fraction bar replaces ÷ from algebra (Grade 7 on).
 - `G23Fig.jug`: the top label ("10 L") is clipped by `.jug-body{overflow:hidden}` in `g23.css`. mass-volume practice works around it inline; check the lesson's jug before changing the CSS.
 - `G23Fig.scale` has no unit option (it always says kilograms); mass-volume swaps the caption for grams.
@@ -96,7 +94,6 @@ Between batches the lead also does:
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?
 - Strand-by-strand or grade-by-grade build order (strand-by-strand recommended)?
-- ElevenLabs plan for about 136 more lessons.
 - The four lesson↔practice decisions.
 - The pilot: which classes, and when real accounts are needed.
 

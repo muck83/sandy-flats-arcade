@@ -1,15 +1,24 @@
-"""Voice every narrated line of a Grade 2-3 module with ElevenLabs.
+"""Voice every narrated line of a lesson module (Kokoro, offline, by default; ElevenLabs with --eleven). Run from k10/:
 
     python3 g23/tools/narrate.py pv-bundle            # make clips that are missing
     python3 g23/tools/narrate.py pv-bundle --redo     # remake all clips (e.g. after changing the voice)
     python3 g23/tools/narrate.py pv-bundle --list     # just list the lines
+    python3 g23/tools/narrate.py pv-bundle --eleven   # use ElevenLabs instead of the engine in voice.json
+
+Kokoro (voice.json "engine": "kokoro"): Kokoro-82M, open source (Apache-2.0), runs on the CPU, no API or key. It reads the
+line in one pass with '~' as a comma, voice af_heart at 0.9 speed, normalised to the ElevenLabs clips' loudness.
+One-time setup (files go in g23/tools/kokoro/, which git ignores; their sha256 is checked against voice.json):
+    pip install kokoro-onnx soundfile          # and ffmpeg on the PATH
+    mkdir -p g23/tools/kokoro && cd g23/tools/kokoro
+    curl -LO https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model_quantized.onnx
+    curl -LO https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin
 
 Lines are found by loading the module with node and catching every G23.S(...) call. Each clip is saved as
 g23/audio/<module>/<key>.mp3, where key is the same FNV-1a hash of the spoken text that the engine computes, so an
 edited line gets a new clip and an unchanged line is never voiced twice. Clips no longer used are deleted.
-Voice and settings: g23/tools/voice.json. The API key is supplied by the environment's proxy (or ELEVENLABS_API_KEY).
+Voice and settings: g23/tools/voice.json. The ElevenLabs API key is supplied by the environment's proxy (or ELEVENLABS_API_KEY).
 """
-import json, os, re, subprocess, sys, time, urllib.request, urllib.error
+import hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -17,8 +26,14 @@ VOICE = json.load(open(os.path.join(HERE, 'voice.json')))
 
 EXTRACT = r"""
 const fs = require('fs'); const lines = new Set();
-global.window = global; global.G23 = { S: (c, s) => { const t = s ? c + '¦' + s : c; lines.add(s || c); return t; }, module: () => {} };
+global.window = global; let MOD = {};
+global.G23 = { S: (c, s) => { const t = s ? c + '¦' + s : c; lines.add(s || c); return t; }, module: (m) => { MOD = m || {}; } };
 const src = fs.readFileSync(process.argv[1], 'utf8');
+// fractions are spoken as the page's browser voice speaks them (G23Frac.say, after G23Frac.auto in an autoFrac module):
+// {{frac:3|4}} and, with autoFrac, 3/4 become 'three quarters'; the clip's key stays the hash of the line as written
+const eng = fs.readFileSync(require('path').join(require('path').dirname(process.argv[1]), '..', 'engine.js'), 'utf8');
+const a = eng.indexOf('window.G23Frac = '), b = eng.indexOf('})();', eng.indexOf('return { has: has', a)) + 5;
+eval(eng.slice(a, b)); const FR = global.G23Frac;
 // shared helper files (g23/modules/_*.js) load first, as on the pages (only the module's own source is scanned for S('...')
 // literals below, so keep literal narrated lines in the modules, not in the shared files)
 const dir = require('path').dirname(process.argv[1]);
@@ -31,7 +46,8 @@ const lit = String.raw`'((?:[^'\\]|\\.)*)'`;
 const re = new RegExp(String.raw`\bS\(\s*` + lit + String.raw`(?:\s*,\s*` + lit + String.raw`)?\s*\)`, 'g');
 const unq = (x) => x.replace(/\\(.)/g, '$1');
 for (const m of src.matchAll(re)) lines.add(m[2] !== undefined ? unq(m[2]) : unq(m[1]));
-console.log(JSON.stringify([...lines]));
+const say = (l) => FR.say(MOD.autoFrac ? FR.auto(l, MOD.autoFrac) : l);
+console.log(JSON.stringify([...lines].map((l) => [l, say(l)])));
 """
 
 def fnv(s):
@@ -65,24 +81,53 @@ def voice(text, out):
             if attempt < 3: time.sleep(2 * (attempt + 1)); continue
             raise
 
+KOKORO = None
+
+def kokoro_engine():
+    global KOKORO
+    if KOKORO: return KOKORO
+    import numpy as np
+    from kokoro_onnx import Kokoro
+    cfg = VOICE['kokoro']; d = os.environ.get('KOKORO_DIR', os.path.join(HERE, 'kokoro'))
+    model, vbin = os.path.join(d, 'model_quantized.onnx'), os.path.join(d, cfg['voice'] + '.bin')
+    for f, want in ((model, cfg['model_sha256']), (vbin, cfg['voice_sha256'])):
+        if not os.path.exists(f): raise SystemExit('Missing %s: see the setup steps at the top of narrate.py' % f)
+        if hashlib.sha256(open(f, 'rb').read()).hexdigest() != want: raise SystemExit('%s is not the official file (sha256 differs)' % f)
+    npz = os.path.join(tempfile.mkdtemp(), 'voices.npz')
+    np.savez(npz, **{cfg['voice']: np.fromfile(vbin, dtype=np.float32).reshape(-1, 1, 256)})
+    KOKORO = Kokoro(model, npz)
+    return KOKORO
+
+def voice_kokoro(text, out):
+    import soundfile as sf
+    cfg = VOICE['kokoro']
+    a, sr = kokoro_engine().create(re.sub(r',\s*([,.?!:;])', r'\1', re.sub(r'\s*~+\s*', ', ', text)).strip(' ,'), voice=cfg['voice'], speed=cfg['speed'], lang=cfg['lang'])
+    with tempfile.TemporaryDirectory() as d:
+        w = os.path.join(d, 'a.wav'); sf.write(w, a, sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=%d:TP=-1.5:LRA=11' % cfg['loudness_lufs'],
+                        '-ar', '44100', '-ac', '1', '-b:a', '64k', out], check=True)
+    return os.path.getsize(out)
+
 def main():
     if len(sys.argv) < 2: raise SystemExit(__doc__)
     mod = sys.argv[1]; redo = '--redo' in sys.argv
     src = os.path.join(ROOT, 'modules', mod + '.js')
     lines = json.loads(subprocess.check_output(['node', '-e', EXTRACT, src]).decode())
     if '--list' in sys.argv:
-        for l in lines: print(fnv(l), l)
+        for l, t in lines: print(fnv(l), t if t == l else l + '  ->  ' + t)
         return
     out = os.path.join(ROOT, 'audio', mod); os.makedirs(out, exist_ok=True)
-    want = {fnv(l): l for l in lines}
+    want = {fnv(l): t for l, t in lines if t.replace("~", "").strip(" ,")}
+    eleven = '--eleven' in sys.argv or VOICE.get('engine') != 'kokoro'
+    speak = voice if eleven else voice_kokoro
     made = chars = 0
     for k, l in want.items():
         f = os.path.join(out, k + '.mp3')
         if os.path.exists(f) and not redo: continue
-        n = voice(l, f); made += 1; chars += len(l); print('voiced', k, n, 'bytes:', l[:70])
+        n = speak(l, f); made += 1; chars += len(l); print('voiced', k, n, 'bytes:', l[:70])
     gone = [f for f in os.listdir(out) if f.endswith('.mp3') and f[:-4] not in want]
     for f in gone: os.remove(os.path.join(out, f))
-    json.dump({'voice': VOICE['voice_name'], 'lines': want}, open(os.path.join(out, 'manifest.json'), 'w'), indent=1, ensure_ascii=False)
+    json.dump({'voice': VOICE['voice_name'] if eleven else VOICE['kokoro']['voice_name'], 'lines': want}, open(os.path.join(out, 'manifest.json'), 'w'), indent=1, ensure_ascii=False)
     print('%d lines, %d new clips (%d characters), %d removed' % (len(want), made, chars, len(gone)))
 
 if __name__ == '__main__':
