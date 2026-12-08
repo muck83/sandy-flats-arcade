@@ -401,7 +401,7 @@
         { kind: 'talk', fig: { html: FT({ rows: [{ name: 'lemon', n: 2 }, { name: 'water', n: 3 }], unit: 4, right: [8, 12] }) + FD({ a: 2, b: 3, batches: 4, names: ['lemon (cups)', 'water (cups)'], sel: 8 }) },
           say: T('Two pictures of one recipe. ~ On the tape, ~ each box is 4 cups: ~ 8 lemon, 12 water. ~ On the line, ~ 4 batches: ~ 8 : 12. ~ Box size 4, ~ 4 batches: ~ the same × 4.') },
         { kind: 'choose', ev: 'visual', claim: 'unit', fig: { html: FD({ a: 4, b: 12, batches: 1, split: 4, names: ['rice (kg)', 'cost (riyals)'], hideBot: [1] }) }, say: T('4 kg of rice costs 12 riyals. ~ The batch is split into 4 equal pieces. ~ What is the cost of 1 kg?'),
-          choices: ['3 riyals per kg', '0.33 riyals per kg', '8 riyals per kg'], ans: 0, hint: T('Split 12 riyals into 4 equal pieces.'), right: T('Yes. ~ 12 ÷ 4 = 3 riyals for 1 kg. ~ That is the unit rate.'),
+          choices: ['3 riyals per kg', '1/3 riyals per kg', '8 riyals per kg'], ans: 0, hint: T('Split 12 riyals into 4 equal pieces.'), right: T('Yes. ~ 12 ÷ 4 = 3 riyals for 1 kg. ~ That is the unit rate.'),
           note: 'A unit rate is the amount for [1|10|100] of the other quantity.' },
         { kind: 'choose', ev: 'visual', claim: 'graph', fig: { html: FG({ pts: [[2, 3], [4, 6], [6, 9], [8, 12]], names: ['lemon (cups)', 'water (cups)'], line: true, coords: true, xmax: 10, ymax: 15 }) },
           say: T('Here are 2 : 3, 4 : 6, 6 : 9 and 8 : 12 on a graph. ~ Always, sometimes or never? ~ Equivalent ratios lie on a straight line through (0, 0).'),
