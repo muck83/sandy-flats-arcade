@@ -124,7 +124,7 @@
     (cfg.pts || []).forEach(function (p) {
       var c = (p.c || 'c5').replace('c', '');
       o.push(p.open ? '<circle class="xp-open xp-c' + c + '" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5"/>' : '<circle class="xp-dot xp-d' + c + '" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5.5"/>');
-      if (p.t) { var right = X(p.x) < W - 90; o.push('<text class="xp-t xp-d' + c + '" x="' + (X(p.x) + (right ? 8 : -8)) + '" y="' + (Y(p.y) + (p.below ? 18 : -8)) + '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(p.t) + '</text>'); }
+      if (p.t) { var right = X(p.x) < W - 90, below = p.below || Y(p.y) < 26; o.push('<text class="xp-t xp-d' + c + '" x="' + (X(p.x) + (right ? 8 : -8)) + '" y="' + (Y(p.y) + (below ? 18 : -8)) + '" text-anchor="' + (right ? 'start' : 'end') + '">' + esc(p.t) + '</text>'); }
     });
     (cfg.txt || []).forEach(function (t) { o.push('<text class="xp-t xp-d' + (t.c || 'c5').replace('c', '') + '" x="' + X(t.x) + '" y="' + Y(t.y) + '" text-anchor="' + (t.anchor || 'middle') + '">' + esc(t.t) + '</text>'); });
     o.push('</svg>');

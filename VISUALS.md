@@ -89,9 +89,20 @@ What changed:
 - oa-linear-eq, oa-lin-vs-exp and ns-percent-multistep: small labels raised to 12–14 px;
 - tools/viz-lint.js also reports labels outside their figure, and `RAW=1` measures without the safety net.
 
+Follow-up, 8 December 2026 (dense figures):
+- sp-angle-measure: protractor numbers 13 px, the two scales further apart;
+- ns-absval: on a −100 to 100 line, a number every 20;
+- oa-model-linear, sp-compare-dist, sp-sampling, g-rigid-motions, sp-study-design: labels raised to 12–16 px; sp-sampling's legend shortened; sp-compare-dist's mean label kept inside the figure;
+- x-plot: a point label near the top of the grid goes below the point.
+
+Result (same run as above): text under 12 px 246 → 0, overlaps 2, labels outside the figure 4. A wider sample
+(`PER=8 SEED=31`, 2,956 figures) finds 15 small labels in g-area-polygons (side lengths on a squeezed shape), 5 overlaps
+(a point and its image, or two points on one row) and 12 labels partly outside (oa-slope and g-volume-ccs labels at
+the corner of the grid or box, and oa-point-slope points generated at the very edge).
+
 Still to do:
 - **Colours:** the skills use about 350 different hex values. Move each skill's own colours onto §4 when it is next edited, one skill at a time, checking its hint words.
 - **Own labels:** 26 skills rely on the engine's fallback text alternative (`ap-svg`, `nc-svg`, `nr-svg` and others). Give each a sentence of its own.
 - **Rare overlaps:** in oa-slope ("run" with A on the *y* axis) and g-rigid-motions (a point and its image very close together).
-- **Dense figures:** the protractor (sp-angle-measure), the −10 to 10 number lines (ns-absval), the sampling picture (sp-sampling), and parts of oa-model-linear, sp-compare-dist and g-rigid-motions keep labels under 12 px, because bigger ones would collide. They need fewer labels (every 20°, every 2 units) or a taller figure, not bigger text. Phone width (390 px) makes this worse.
+- **Edge cases from the wide sample** (above): fix in each skill when it is next edited. Phone width (390 px) still shrinks dense figures; fewer labels there would help.
 - **Labels at the edge:** g-area-polygons, sp-compare-dist, g-volume-ccs and oa-point-slope sometimes draw a label partly outside the figure (a point near the corner of the grid).
