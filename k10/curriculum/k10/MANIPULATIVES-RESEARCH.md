@@ -684,6 +684,73 @@ Draw the model and write the symbols beside it, step by step: for area, the squa
 
 ---
 
+## Grade 5: Fractions as division (5.NF.3, 5.NF.7)
+
+Scope: a fraction as the result of dividing its numerator by its denominator (5.NF.3: a/b = a ÷ b), met through equal sharing of wholes, including quotients greater than 1 written as fractions and mixed numbers, the two whole numbers a quotient lies between, and a remainder written as a fraction of the divisor rather than as a leftover; then dividing a unit fraction by a whole number and a whole number by a unit fraction (5.NF.7a-c), with pictures and the multiplication check. Dividing a fraction by a fraction in general is Grade 6 (6.NS.1). Students already know equal sharing of objects (Grade 3, md-share), fractions as unit fractions counted (Grade 3), division with remainders (Grade 4, g4-divide) and multiplying a fraction by a whole number and by a fraction (g5-frac-mult).
+
+**1. Key ideas**
+- Equal sharing gives fractions. 3 flatbreads shared fairly by 4 people: cut each flatbread into 4 equal pieces and deal them out; each person gets one piece from each flatbread, 3 pieces of 1/4, so 3/4 of a flatbread. So 3 ÷ 4 = 3/4: the numerator is the number of things shared (the dividend) and the denominator is the number of shares (the divisor) (Progressions NF 3-5, 5.NF.3; Empson & Levi, 2011).
+- A fraction a/b can be read as "a divided by b" as well as "a copies of 1/b". The two readings give the same amount: 3 ÷ 4 is one quarter of 3 wholes, and 3 × 1/4 is 3 quarters of one whole (Progressions NF 3-5).
+- Dividing a smaller whole number by a larger one is not impossible: the answer is a fraction less than 1. Dividing a larger by a smaller gives a fraction greater than 1, which is also a mixed number: 7 ÷ 3 = 7/3 = 2 1/3 (deal 2 whole ones to each, then share the 1 left over: 1/3 each).
+- The quotient lies between two whole numbers that can be found without a calculator: 50 kg of rice shared by 9 families is 50/9 kg each, between 5 (45 ÷ 9) and 6 (54 ÷ 9).
+- A Grade 4 remainder becomes a fraction of the divisor when the leftover can itself be shared: 13 ÷ 4 = 3 R 1, and the 1 left over shared among 4 is 1/4, so 13 ÷ 4 = 3 1/4. The remainder goes over the divisor, never over the quotient or the dividend. Whether a fraction makes sense depends on the context: dates or flatbreads can be cut, people and juice bottles usually are not (Silver, Shapiro & Deutsch, 1993).
+- 1/3 ÷ 4 is sharing: one third shared by 4 people. Cut the third into 4 equal pieces; across the whole, every third is cut the same way, so there are 12 equal pieces and each share is 1/12. The check is multiplication: 1/12 × 4 = 1/3 (5.NF.7a).
+- 4 ÷ 1/3 is measuring ("how many thirds are in 4?"): each whole holds 3 thirds, so 4 wholes hold 4 × 3 = 12. The check is 12 × 1/3 = 4 (5.NF.7b). Dividing by a number less than 1 gives a quotient bigger than the dividend, so "division always makes smaller" is false.
+- Display: the operation keeps the ÷ sign and the result is written as a stacked fraction, next to each other: 7 ÷ 3 = 7/3. Both forms are shown together until students read a fraction bar as "divided by".
+
+**2. Representations and order**
+1. **Equal sharing of wholes** (concrete, then pictures): a few wholes (flatbreads, ribbons, bars) and some people. The student chooses how many equal pieces to cut each whole into and deals the pieces one round at a time, so leftovers are visible. The symbols are rewritten after every cut and deal: "3 ÷ 4: each has 2 pieces of 1/4 so far ... 3 ÷ 4 = 3/4". Equal-sharing problems are the recommended first context for fractions (IES/WWC, 2010, Rec. 1; Streefland, 1991; Empson & Levi, 2011). Children's own strategies range from dealing whole items first and then cutting what is left, to cutting every item into as many pieces as there are people (Charles & Nason, 2000); the tool allows both.
+2. **Wholes first, then the rest** (for a > b): deal whole items while every person can still get one, then cut the leftovers. This turns a remainder into a fraction and gives the mixed number directly (7 ÷ 3 = 2 1/3), linking to the Grade 4 record 7 ÷ 3 = 2 R 1.
+3. **Number line**: the quotient placed between two whole numbers (50/9 between 5 and 6). Used for estimation and for "between which two whole numbers" questions.
+4. **Bar (tape) model for unit fractions** (5.NF.7a): a bar for one whole cut into thirds; one third is cut into 4 equal pieces, and dashed lines carry the cut across the other thirds, showing 12 equal pieces in the whole.
+5. **Bars measured in unit fractions** (5.NF.7b): 4 bars, each cut into thirds, the pieces counted (12). The Progressions use the same picture and the same multiplication check.
+6. **Symbols**: a ÷ b = a/b; 1/n ÷ k = 1/(n × k); k ÷ 1/n = k × n; each with its multiplication check.
+
+**Interactions that matter:** cutting snaps to equal pieces only; a deal gives one piece to every person at once, so shares are always fair and a round that would not go round is refused (a constrained action), and pieces left over stay visible; re-cutting collects the pieces back; the equation strip under the model writes a ÷ b and the share so far with every move; for 5.NF.7 the cut of one piece is carried across the whole as dashed lines so the new unit can be named, and the multiplication check is shown beside the division. **Avoid:** teaching "keep, change, flip" before the meaning (Ma, 1999 and Tirosh, 2000 show that teachers and students who know only the rule cannot explain or picture it); writing the result only as "2 R 1" when the leftover can be shared; diagrams that share wholes of different sizes; circles for 5.NF.7 (cutting a sector of a circle into 4 does not show twelfths across the whole clearly).
+
+**3. Misconception tags**
+- `div-reversed`: writes a ÷ b as b/a, putting the divisor or the bigger number on top: 3 ÷ 4 = 4/3, or reads 5/8 as 8 ÷ 5. Students see "the bigger number goes first" in whole-number division (Fischbein et al., 1985 describe the primitive partitive model that underlies this).
+- `smaller-larger-impossible`: believes a smaller number cannot be divided by a larger one ("3 ÷ 4 can't be done", or the answer is 0 or "0 R 3"). Fischbein et al. (1985) and Graeber & Tirosh (1990) report the implicit rules "the divisor must be smaller than the dividend" and "the quotient must be a whole number".
+- `rem-denominator`: writes the remainder over the wrong number: 7 ÷ 3 = 2 1/2 (over the quotient) or 2 1/7 (over the dividend), or as a decimal digit (2.1).
+- `rem-context`: keeps a fraction where the context needs whole things (2 1/4 vans, 3 1/2 people), or drops the fraction where the leftover can be shared (13 flatbreads among 4: "3 each, 1 left" when 3 1/4 each is fair) (Silver, Shapiro & Deutsch, 1993).
+- `div-makes-smaller`: believes division always makes smaller, so 4 ÷ 1/3 must be less than 4 (answers 4/3 or 1/12). The mirror of "multiplication makes bigger" (Fischbein et al., 1985; Graeber & Tirosh, 1990; Siegler & Lortie-Forgues, 2015).
+- `direction-mix`: mixes up the two directions in 5.NF.7: 1/3 ÷ 4 = 12, or 4 ÷ 1/3 = 1/12, or multiplies instead of dividing (1/3 ÷ 4 = 4/3). Lortie-Forgues, Tian & Siegler (2015) describe this kind of interference between fraction procedures; Sidney & Alibali (2015) found that reminding students of whole-number division first helped them make sense of fraction division.
+
+**4. Practice sequence**
+1. Fair shares: a ÷ b with a < b, from the sharing picture (3 ÷ 4 = ?/4), then without it.
+2. Write the division as a fraction, and the fraction as a division (which is 5/8: 5 ÷ 8 or 8 ÷ 5?), including "is 3 ÷ 4 possible?".
+3. Bigger than 1: a ÷ b = a/b as a mixed number (7 ÷ 3 = 2 1/3) and between which two whole numbers (50 ÷ 9).
+4. Remainders: q R r becomes q r/b; choose a fraction or a leftover from the context.
+5. A unit fraction shared by a whole number (1/3 ÷ 4 = 1/12), picture first, with the multiplication check.
+6. How many unit fractions in a whole number (4 ÷ 1/3 = 12), picture first, with the multiplication check; is the answer more or less than 4?
+7. Find the mistake: incorrect worked examples with each misconception.
+8. Word problems with both standards (sharing rice, ribbon, juice; how many 1/4 L cups in 3 L).
+9. Mixed review, interleaved with Grade 5 multiplication of fractions, so students must tell sharing, measuring and multiplying apart.
+
+Levels in each skill: L1 model shown and linked; L2 model after a miss only; L3 symbols only, a reason or a context; L4 (the mixed review) interleaved.
+
+**5. Whiteboard guidance**
+Draw the wholes and the people and write the division beside them, one step at a time: cut each whole into as many pieces as there are people, deal one round, write "1/4 each so far", deal the rest, then "3 ÷ 4 = 3/4" with the ÷ form and the stacked form side by side. For a > b, deal the whole items first, circle the leftover, cut it and write the mixed number and the fraction; then mark the quotient on a number line between two whole numbers. For a remainder, start from the Grade 4 record (13 ÷ 4 = 3 R 1) and show that sharing the 1 left over gives 1/4 each. For 5.NF.7, draw one whole bar, cut it into thirds, cut one third into 4 and carry the cut across with dashed lines before naming the piece; or draw the bars, cut them into thirds and count; finish every example with the multiplication check. Include one incorrect example per skill (Booth et al., 2013): Noor writes 3 ÷ 4 = 4/3 next to the sharing picture (4/3 is more than one flatbread each, but there are fewer flatbreads than people), or 4 ÷ 1/3 = 4/3 next to the 12 counted thirds. Fade: first every step drawn; then the student says how many pieces each person gets before the next step; then symbols only with the picture as a check.
+
+**6. Citations**
+- Common Core Standards Writing Team. *Progressions: Number and Operations - Fractions, 3-5* (5.NF.3, 5.NF.7). https://archive.math.arizona.edu/ime/progressions/
+- IES/WWC (2010). *Developing Effective Fractions Instruction for Kindergarten Through 8th Grade* (Rec. 1: build on students' informal understanding of sharing). https://ies.ed.gov/ncee/wwc/PracticeGuide/15
+- Empson, S. B. & Levi, L. (2011). *Extending Children's Mathematics: Fractions and Decimals*. Heinemann.
+- Streefland, L. (1991). *Fractions in Realistic Mathematics Education: A Paradigm of Developmental Research*. Kluwer.
+- Charles, K. & Nason, R. (2000). Young children's partitioning strategies. *Educational Studies in Mathematics*, 43(2), 191-221.
+- Fischbein, E., Deri, M., Nello, M. S. & Marino, M. S. (1985). The role of implicit models in solving verbal problems in multiplication and division. *Journal for Research in Mathematics Education*, 16(1), 3-17.
+- Graeber, A. O. & Tirosh, D. (1990). Insights fourth and fifth graders bring to multiplication and division with decimals. *Educational Studies in Mathematics*, 21(6), 565-588.
+- Silver, E. A., Shapiro, L. J. & Deutsch, A. (1993). Sense making and the solution of division problems involving remainders. *Journal for Research in Mathematics Education*, 24(2), 117-135.
+- Ma, L. (1999). *Knowing and Teaching Elementary Mathematics*. Lawrence Erlbaum.
+- Tirosh, D. (2000). Enhancing prospective teachers' knowledge of children's conceptions: the case of division of fractions. *Journal for Research in Mathematics Education*, 31(1), 5-25.
+- Sidney, P. G. & Alibali, M. W. (2015). Making connections in math: activating a prior knowledge analogue matters for learning. *Journal of Cognition and Development*, 16(1), 160-185.
+- Siegler & Lortie-Forgues (2015) and Lortie-Forgues, Tian & Siegler (2015) (see Grade 5 multiplying fractions).
+- Booth et al. (2013), on incorrect examples (see Grade 9).
+
+**Confirmation notes.** This section was written without opening the sources in this session, so the citations are from general knowledge of the fraction literature; titles, volumes and pages (especially Charles & Nason, 2000 and Sidney & Alibali, 2015) should be checked before they are quoted. The tags `rem-denominator`, `rem-context` and `direction-mix` rest on the Progressions document, Silver et al. and common classroom error lists rather than on one dedicated study each.
+
+---
+
 ## Grade 5: The coordinate plane (5.G.1-2)
 
 Scope: the first quadrant only. A coordinate system is made from two perpendicular number lines (the axes) that meet at 0 (the origin); a point is located by an ordered pair of numbers, its coordinates: the first number says how far to travel from the origin along the x-axis, the second how far along the y-axis (5.G.1). Students plot and read points, find the distance between two points on the same horizontal or vertical line by counting units or subtracting, and use the grid for real-world maps and graphs, interpreting the coordinates in the context (5.G.2). Linked to 5.OA.3: two numerical patterns made from two rules ("start at 0, add 3" and "start at 0, add 6") are lined up term by term into ordered pairs, graphed, and the relationship between corresponding terms is described ("each y is twice its x"). Negative numbers and the other quadrants are Grade 6 (6.NS.6, 6.NS.8); slope is Grade 8 (see the Grade 8 section, which uses the same grid component).

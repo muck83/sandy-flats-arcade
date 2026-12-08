@@ -15,6 +15,7 @@
   - `g4-frac-add` adding fractions and mixed numbers (`funit` decompose mode)
   - `g5-dec-add` adding and subtracting decimals (`decgrid` add and subtract modes)
   - `g5-coord` the coordinate plane (`cgrid` point mode)
+  - `g5-frac-div` fractions as division and unit-fraction division (new sharing tool `fshare`: share, unit and how-many modes; ÷ beside the stacked result)
 - **Grades 4–10:** one flagship each, with practice and whiteboards. Each has its own manipulative (overview in `curriculum/k10/README.md`).
   - G4: equivalent and comparing fractions (fsplit)
   - G5: adding and subtracting fractions (funit)
@@ -36,10 +37,10 @@
   - the stuck rule: 8 answers without a new high under 70 offers the weakest earlier skill and puts ⚠ on the teacher grid.
   - Tested by `g23/tools/validate-review.js`.
 - **Double-click guard,** so a double-click can't answer the next question.
-- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 66 lessons and 653 practice skills pass.
+- **Checks:** `g23/tools/check-all.sh` (with time limits per step). All 67 lessons and 662 practice skills pass.
 
 ## In progress
-- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check.
+- The research sections written in this run (Grade 4 place value, multiplication, division; Grade 5 decimals, volume, multiplying fractions) cite sources from general knowledge; confirm the citations before quoting them. The Arabic terms on the new notes screens need a native speaker's check (g5-frac-div adds المقسوم, المقسوم عليه, ناتج القسمة).
 - Draft pull request: https://github.com/muck83/sandy-flats-arcade/pull/52 (mark it ready after the label checker finishes and a final `check-all.sh walk` passes; merge only with the teacher's OK).
 
 ## Backlog, in order
@@ -83,12 +84,15 @@ Between batches the lead also does:
 
 ## Small fixes noted by helpers (lead's files)
 - `g23/tools/narrate.py` hashes and sends the raw caption. A caption containing a `{{frac:…}}` token must be spoken as words first (run `G23Frac.say`'s rules in Python, or give such screens an explicit spoken caption) before the 30 Dec narration run.
-- Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Grade 6 unit-rate ÷ and Grade 3–5 division ÷ are inline on purpose (ask the teacher).
+- Not yet stacked: small inline `c/x` inside the rat-expr complex-fraction whiteboard, ratgraph SVG legend labels, the trig choice "θ = 1 ÷ cos(0.35)". Division signs (decided 7 Dec 2026, following Common Core and Illustrative Mathematics): ÷ stays for the act of dividing in Grades 3–6 (56 ÷ 8, 12 ÷ 4, (2/3) ÷ (3/4)); an answer that is a fraction is stacked (4 ÷ 12 = 1/3 kg per riyal, not 0.33); the fraction bar replaces ÷ from algebra (Grade 7 on).
 - `G23Fig.jug`: the top label ("10 L") is clipped by `.jug-body{overflow:hidden}` in `g23.css`. mass-volume practice works around it inline; check the lesson's jug before changing the CSS.
 - `G23Fig.scale` has no unit option (it always says kilograms); mass-volume swaps the caption for grams.
 - Whiteboard text is small on phones (worst in "Who is right?" boards).
 - `G23Fig.fline` draws its own cream panel, which looks like a double frame inside practice figures.
 - The `slip` tag (an answer one or ten away) is used by many practice kits but is not in the lessons' misconception lists.
+
+## Gap found by the division audit
+- No Grade 5 module teaches fractions as division (5.NF.3: 7 ÷ 3 = 7/3, sharing 50 kg among 9 people) or dividing unit fractions by whole numbers and back (5.NF.7). Candidate module `g5-frac-div`: equal-sharing pictures that show ÷ and the stacked fraction side by side.
 
 ## Open questions for the teacher
 - Which Integrated Math textbook or sequence for Grades 9–10?

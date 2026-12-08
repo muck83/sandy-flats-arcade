@@ -262,7 +262,7 @@
     if (lv <= 2) return numQ({ key: p.key, kind: 'unit-dial', level: lv, ans: u, wrong: [[c * n, 'divide-wrong-way'], [c - n, 'additive-scaling']], steps: steps, data: { n: n, c: c },
       text: r.s(n, c) + ' How many ' + per + '?', fig: F('dnl', { a: n, b: c, batches: 1, split: lv === 1 ? n : 1, names: r.names, hideBot: lv === 1 ? [1] : [], sel: lv === 1 ? 1 : null }),
       figDone: F('dnl', { a: n, b: c, batches: 1, split: n, names: r.names, sel: 1 }) });
-    var inv = r2(n / c);
+    var inv = '1/' + u; // n ÷ c = n ÷ (n × u) = 1/u exactly: a fraction, as textbooks write it (not a rounded 0.33)
     if (lv === 3) return choiceQ({ key: p.key, kind: 'unit-pick', level: lv, text: r.s(n, c) + ' What is the unit rate in ' + per + '?', steps: steps, data: { n: n, c: c },
       opts: [{ t: u + ' ' + per, ok: true }, { t: inv + ' ' + per, tag: 'divide-wrong-way' }, { t: u + ' ' + r.ones + ' per ' + r.what.replace(/s$/, ''), tag: 'unit-rate-unit-missing' }, { t: String(u), tag: 'unit-rate-unit-missing' }] }, R);
     var other = r.ones + ' per ' + r.what.replace(/s$/, '');
@@ -276,7 +276,7 @@
     var steps = [{ say: n + ' kg of dates cost ' + c + ' riyals. What is the price of 1 kg? Draw the batch on a double number line.', ink: dnlFrame(yT, yB, 'dates (kg)', 'riyals').concat(dnlTick(X(0), yT, yB, 0, 0), dnlTick(X(n), yT, yB, n, c)) },
       { say: 'Split the batch into ' + n + ' equal pieces, so a tick lands on 1 kg.', ink: ticks },
       { say: 'Split the riyals the same way: ' + c + ' ÷ ' + n + ' = ' + u + '. That is ' + u + ' riyals per kg.', ink: [A(X(1), yB + 30, u), T(300, 300, c + ' ÷ ' + n + ' = ' + u + ' riyals per kg', 'lab good')] }];
-    if (q.level >= 3) steps.push({ say: 'The other unit rate goes the other way: ' + n + ' ÷ ' + c + ' kg per riyal. Always name the units.', ink: [T(300, 60, n + ' ÷ ' + c + ' = ' + r2(n / c) + ' kg per riyal', 'small')] });
+    if (q.level >= 3) steps.push({ say: 'The other unit rate goes the other way: ' + n + ' ÷ ' + c + ' kg per riyal. Always name the units.', ink: [T(300, 60, n + ' ÷ ' + c + ' = 1/' + u + ' kg per riyal', 'small')] });
     return { title: 'Finding the 1 mark', steps: steps };
   }
 
