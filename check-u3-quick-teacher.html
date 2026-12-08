@@ -40,10 +40,10 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
 <script src="config.js"></script>
 <script src="sfa-kit.js"></script>
 <script src="review-u3.js?v=20261202a"></script>
-<script src="check-u3-quick.js?v=20261202a"></script>
+<script src="check-u3-quick.js?v=20261208a"></script>
 <script>
-/* Unit 3 Check results: one row per student from the class Sheet (game g83). Levels use the leveling guide's formative
-   rule (check-u3-quick.js). The CSV has one level column per success criterion and the overall C1 code, for PowerTeacher. */
+/* Unit 3 Check results: one row per student from the class Sheet (game g83). Levels use points per success criterion
+   (check-u3-quick.js: Part A 1, Part B 2, Part C 3, out of 10), recomputed from each student's saved answers. The CSV has one level column per success criterion and the overall C1 code, for PowerTeacher. */
 (function () {
   'use strict';
   var SFA = window.SFA, el = SFA.el, CU3 = window.CU3, CFG = window.SFA_CONFIG || {}, body = document.getElementById('body');
@@ -100,7 +100,7 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
     var rows = shown(), fin = rows.filter(function (r) { return r.a && r.a.done; });
     var top = el('section', { 'class': 'card' }, [
       el('h2', { text: 'Unit 3 Check: C1 levels' }),
-      el('p', { 'class': 'muted', text: 'Students open check-u3-quick.html (or the big Unit 3 button on the arcade home page), sign in and take it: 18 questions, about 15 minutes. Levels use the leveling guide\'s formative rule for each success criterion (A /3, B /2, C /1), and the overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
+      el('p', { 'class': 'muted', text: 'Students open check-u3-quick.html (or the big Unit 3 button on the arcade home page), sign in and take it: 18 questions, about 15 minutes. Levels come from points for each success criterion (Part A 1 point each, Part B 2, Part C 3, so 10 in all): Limited 0 to 1, Emerging 2 to 5, Developed 6 to 8, Deep 9 to 10. Earlier attempts are re-levelled the same way. The overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
       el('div', { 'class': 'bar' }, [sel, el('button', { 'class': 'btn small', type: 'button', text: '↻ Refresh', onclick: load }), el('button', { 'class': 'btn small', type: 'button', text: '⬇ CSV', onclick: csv }), el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print task sheets (finished)', onclick: printSheets }), el('a', { 'class': 'btn small', href: 'check-u3-quick.html?demo', target: '_blank', rel: 'noopener', text: '✏️ Try it as a student' })])
     ]);
     var dist = el('div', { 'class': 'dist' });

@@ -2,11 +2,14 @@
    It has the paper's shape: three sections (one per success criterion), each with Part A (3 questions), Part B (2) and
    Part C (1), 18 questions in all. Questions come from the Unit 3 Review's generators (review-u3.js), with a seed, so a
    reload rebuilds the same test. No feedback until the end; then the student sees their completed task sheet: a level
-   for each success criterion, worked out with the leveling guide's formative rule, and one best-fit C1 level.
-     Limited     0-1 Part A right
-     Emerging    2-3 Part A, and 0-1 Part B
-     Developed   2-3 Part A, and 2 Part B
-     Deep        Developed, plus Part C right
+   for each success criterion, worked out from points, and one best-fit C1 level. Harder questions are worth more:
+   Part A 1 point each, Part B 2 each, Part C 3, so 10 points per criterion.
+     Limited     0-1 points
+     Emerging    2-5 points
+     Developed   6-8 points
+     Deep        9-10 points (everything right, or everything but one Part A question)
+   (The first version used the paper's rule, where one missed Part B question meant Emerging even with Part C right.
+   Saved results are re-levelled with these points when they are read, so earlier attempts follow the new rule too.)
      Overall C1: the level that appears most often across the three criteria; if all three differ, the middle one.
    An item with parts counts as right only when every part is right. Results save like a game under g83, so they sync
    to the class Sheet; check-u3-teacher.html reads them. */
@@ -49,18 +52,20 @@
     return { it: it, g: g };
   };
 
-  /* ---------------- levels, with the leveling guide's formative rule ---------------- */
+  /* ---------------- levels: points per criterion (A 1, B 2, C 3; out of 10) ---------------- */
   // res: array of 18 results (1 right, 0 wrong or skipped, undefined not reached)
   CU3.tally = function (seed, res) {
     var its = CU3.items(seed), t = SECS.map(function () { return { A: 0, B: 0, C: 0, n: 0 }; });
     its.forEach(function (it, i) { if (res[i] != null) t[it.sec].n++; if (res[i] === 1) t[it.sec][it.part]++; });
     return t;
   };
+  var PTS = CU3.PTS = { A: 1, B: 2, C: 3 }, CUTS = CU3.CUTS = [2, 6, 9];   // Emerging from 2 points, Developed from 6, Deep from 9
+  function points(c) { return c.A * PTS.A + c.B * PTS.B + c.C * PTS.C; }
+  CU3.points = points;
   function levelOf(c, complete) {
     if (!complete) return 0;
-    if (c.A <= 1) return 1;
-    if (c.B <= 1) return 2;
-    return c.C >= 1 ? 4 : 3;
+    var p = points(c);
+    return p >= CUTS[2] ? 4 : p >= CUTS[1] ? 3 : p >= CUTS[0] ? 2 : 1;
   }
   CU3.levelOf = levelOf;
   CU3.overall = function (lv) {
@@ -74,12 +79,9 @@
   };
   // the reason for each level, in the guide's words
   CU3.reason = function (c, L) {
-    var s = 'Part A ' + c.A + '/3 · Part B ' + c.B + '/2 · Part C ' + c.C + '/1. ';
-    if (!L) return s + 'Not finished.';
-    if (L === 1) return s + 'Limited: 0 or 1 Part A right.';
-    if (L === 2) return s + 'Emerging: Part A secure, Part B not yet (0 or 1 of 2)' + (c.C ? '. Part C right: a strength, but Deep sits on top of a secure Part B.' : '.');
-    if (L === 3) return s + 'Developed: Part A secure and both Part B right.';
-    return s + 'Deep: Developed, plus Part C right.';
+    var s = 'Part A ' + c.A + '/3 · Part B ' + c.B + '/2 · Part C ' + c.C + '/1 = ' + points(c) + ' of 10 points. ';
+    if (!L) return 'Part A ' + c.A + '/3 · Part B ' + c.B + '/2 · Part C ' + c.C + '/1. Not finished.';
+    return s + ['', 'Limited: 0 or 1 points.', 'Emerging: 2 to 5 points.', 'Developed: 6 to 8 points.', 'Deep: 9 or 10 points.'][L];
   };
   var NEXT = {
     func: ['Start with Ordered pairs and tables in the Unit 3 Review: circle repeated inputs.', 'Practise Part A style: Ordered pairs and tables, then Mappings and graphs (vertical line test).', 'Try Part C style problems: Functions in context and missing values (find m, change one point).', 'Keep it sharp: do the stretch problems in Functions in context and missing values, and explain each answer out loud.'],
@@ -106,6 +108,7 @@
     });
     box.appendChild(el('div', { 'class': 'scroll' }, [tb]));
     box.appendChild(el('div', { 'class': 'ts3o' }, [el('b', { text: 'Overall C1 level (best fit): ' }), el('span', { 'class': 'ts3lv big l' + L.c1, text: L.c1 ? LV[L.c1] : 'Not finished' }), el('span', { 'class': 'muted', text: L.c1 ? '  The level that appears most often across the three criteria (the middle one if all three differ).' : '' })]));
+    box.appendChild(el('p', { 'class': 'ts3why', text: 'How levels work: Part A questions are worth 1 point, Part B 2 points and Part C 3 points, so 10 points for each criterion. Limited 0 to 1 · Emerging 2 to 5 · Developed 6 to 8 · Deep 9 to 10.' }));
     var nx = el('div', { 'class': 'ts3n' }, [el('b', { text: 'My next steps before the paper test' })]), ul = el('ul', {});
     SECS.forEach(function (S, i) {
       var lv = Math.max(1, L.lv[i]), sk = LINK[S.id][lv - 1];
@@ -141,6 +144,8 @@
       if (id[0] === 'T') { o.ok = true; o.t0 = parseInt(id.slice(1, 7), 36) * 60000; o.done = tier[0] === 'd'; o.secs = un26(tier.slice(1, 4)); o.reloads = un26(tier[4] || 'a'); }
     });
     o.counts = SECS.map(function (S) { var s = o.rs[S.id] || '', c = { A: 0, B: 0, C: 0, n: 0 }; for (var i = 0; i < s.length; i++) { var part = i < 3 ? 'A' : i < 5 ? 'B' : 'C'; if (s[i] !== 'x') c.n++; if (s[i] === 'y') c[part]++; } return c; });
+    // re-level from the saved answers, so attempts saved under the old rule show the current one
+    if (o.done && o.counts.every(function (c) { return c.n === 6; })) { o.lv = o.counts.map(function (c) { return levelOf(c, true); }); o.c1 = CU3.overall(o.lv); }
     return o;
   };
 })();
