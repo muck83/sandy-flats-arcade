@@ -255,7 +255,7 @@
     var o = {
       id: G.id + 'L' + cur.li + 't' + cur.ti + (redo ? 'b' : ''), show: false,
       done: function (tries) { if (finished) return; var s = typeof tries === 'number' ? tries - 1 : slipsOf(tries); award(Math.max(1, 3 - Math.max(s, slips)), true); },
-      miss: function (msg) { slips++; cur.streak = 0; upd(); fb.className = 'hwfb try'; fb.innerHTML = fmt(msg); sfx('wrong'); cool(); },
+      miss: function (msg) { slips++; cur.streak = 0; upd(); fb.className = 'hwfb try'; fb.innerHTML = fmt(msg); sfx('wrong'); cool(); seeFb(); },
       giveUp: function (msg) { slips++; cur.streak = 0; sfx('wrong'); reveal(fmt(msg) + ' '); },
       check: function () { doCheck(); }
     };
@@ -269,7 +269,7 @@
     }
     function reveal(pre) {
       clearInterval(coolT); box.classList.remove('hwcool');
-      w.showAnswer(); w.freeze(false); fb.className = 'hwfb show';
+      w.showAnswer(); w.freeze(false); fb.className = 'hwfb show'; seeFb();
       fb.innerHTML = (pre || '') + '<b>Here is the answer.</b> ' + fmt(T.why || '') + ' Look at it, then carry on. (0 coins this time.' + (redo ? ')' : ' This one comes back at the end of the level.)');
       award(0, false);
     }
@@ -284,8 +284,19 @@
     var ctl = H('div', 'hwrow');
     var chk = null; chk = btn('Check', 'primary', doCheck);
     if (!w.self) ctl.appendChild(chk);
-    c.appendChild(ctl); c.appendChild(fb);
+    var host = w.dock || c; // a task kind can keep Check and the feedback beside its picture (dock)
+    host.appendChild(ctl); host.appendChild(fb);
     app.appendChild(c);
+    if (G.fit) fitView();
+    /* G.fit: scroll so the whole question, answer and Check are on screen at once (lesson reminder too, if it fits) */
+    function fitView() {
+      setTimeout(function () {
+        var vh = window.innerHeight, end = Math.max(ctl.getBoundingClientRect().bottom, box.getBoundingClientRect().bottom) + window.scrollY, lb = c.querySelector('.hwlearn');
+        var from = lb && end - (lb.getBoundingClientRect().top + window.scrollY) <= vh - 16 ? lb : q;
+        if (end > vh - 8) window.scrollTo(0, Math.max(0, Math.min(from.getBoundingClientRect().top + window.scrollY - 10, end - vh + 16)));
+      }, 30);
+    }
+    function seeFb() { if (G.fit) setTimeout(function () { try { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 30); }
     function doCheck() {
       if (finished || w.self) return;
       var r = w.check(); if (!r) return;
@@ -293,7 +304,7 @@
       else {
         slips++; cur.streak = 0; upd(); sfx('wrong');
         if (slips >= 3) reveal();
-        else { fb.className = 'hwfb try'; fb.innerHTML = fmt(r.msg || T.hint || 'Not yet.') + (slips === 2 ? ' <b>Last try before the answer.</b>' : ''); cool(); }
+        else { fb.className = 'hwfb try'; fb.innerHTML = fmt(r.msg || T.hint || 'Not yet.') + (slips === 2 ? ' <b>Last try before the answer.</b>' : ''); cool(); seeFb(); }
       }
     }
     function award(n, ok) {
@@ -306,7 +317,7 @@
       }
       var last = cur.p === cur.order.length - 1;
       var nb = btn(last ? 'Finish the level ▶' : 'Next question ▶', 'primary hwnext', function () { if (last) levelDone(); else { cur.p++; task(); } });
-      c.appendChild(nb); setTimeout(function () { try { nb.focus({ preventScroll: true }); nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 80);
+      host.appendChild(nb); setTimeout(function () { try { nb.focus({ preventScroll: true }); nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 80);
     }
   }
   function levelDone() {

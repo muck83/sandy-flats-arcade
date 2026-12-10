@@ -10,7 +10,7 @@
   var sq = function (x) { return x * x - 4; };
 
   SFA_HW({
-    id: 'g78', unit: 3, lesson: '5.5', topic: 'Domain and range from a graph', title: 'The Sweeper', who: 'priya',
+    id: 'g78', unit: 3, lesson: '5.5', topic: 'Domain and range from a graph', title: 'The Sweeper', who: 'priya', fit: true,
     intro: ['Priya has built a scanner for the Sandy Flats lab. It sweeps a beam across any graph. Where the beam touches the graph, the axis lights up.',
       'Sweep left and right to find the *domain*, and up and down to find the *range*. Watch the ends closely: a closed dot, an open dot and an arrow each mean something different.'],
     goal: 'find the domain and range of a graph, and write them in interval notation with the right brackets',
