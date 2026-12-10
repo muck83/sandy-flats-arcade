@@ -207,7 +207,7 @@
   var STEP = {};
   STEP.sweep = function (root, sl, k, back) {
     var svg = $('.swg svg.gr', root); if (!svg) return;
-    var o = Object.assign({ w: 600 }, sl.graph), M = gmap(o), fx = $('.fx', svg), y = sl.mode === 'y', n = sl.stops.length;
+    var o = Object.assign({ w: 600 }, sl.graph), HB = o.dark ? '#14121f' : '#fff', YES = o.dark ? '#5fd3b8' : SWC.yes, NO = o.dark ? '#ff8a80' : SWC.no, M = gmap(o), fx = $('.fx', svg), y = sl.mode === 'y', n = sl.stops.length;
     var lo = y ? M.y[0] : M.x[0], hi = y ? M.y[1] : M.x[1], ax = Math.min(Math.max(0, M.x[0]), M.x[1]), ay = Math.min(Math.max(0, M.y[0]), M.y[1]);
     function val(st) { return st.kind === 'inf' ? (st.side ? hi : lo) : st.v; }
     function P(v) { return y ? [M.sx(ax), M.sy(v)] : [M.sx(v), M.sy(ay)]; }
@@ -231,15 +231,15 @@
         if (st.kind === 'inf') { var d = st.side ? 1 : -1; svgE('path', { d: y ? 'M' + p[0] + ',' + (p[1] - d * 10) + ' l-13,' + (d * 22) + ' l26,0Z' : 'M' + (p[0] + d * 10) + ',' + p[1] + ' l' + (-d * 22) + ',-13 l0,26Z', fill: SWC.band }, S.marks); }
         else svgE('circle', { cx: p[0], cy: p[1], r: 11, fill: st.kind === 'closed' ? SWC.band : SWC.paper, stroke: SWC.band, 'stroke-width': 5 }, S.marks);
         var inf = st.kind === 'inf', lx = y ? p[0] - 44 : inf ? p[0] + (st.side ? -62 : 62) : p[0] + (st.side ? 26 : -26), ly = y ? p[1] + (inf ? (st.side ? 56 : -30) : 13) : inf ? p[1] - 24 : p[1] + 14;
-        svgT(lab, { x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: SWC.band, 'font-family': 'IBM Plex Mono,monospace', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6, 'class': i === k - 1 && fresh ? 'swpop' : '' }, S.marks);
+        svgT(lab, { x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: o.dark ? '#c4a5ff' : SWC.band, 'font-family': 'IBM Plex Mono,monospace', 'paint-order': 'stroke', stroke: HB, 'stroke-width': 6, 'class': i === k - 1 && fresh ? 'swpop' : '' }, S.marks);
         if (i !== k - 1 || !fresh) return;
         // the moment at this end
         if (st.at) {
           var gx = M.sx(st.at[0]), gy = M.sy(st.at[1]);
-          if (st.kind === 'closed') { svgE('circle', { cx: gx, cy: gy, r: 14, fill: 'none', stroke: SWC.yes, 'stroke-width': 5, 'class': 'swpulse' }, S.pops); svgT('✓ included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: SWC.yes, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, S.pops); }
-          if (st.kind === 'open') { svgE('circle', { cx: gx, cy: gy, r: 15, fill: 'none', stroke: SWC.no, 'stroke-width': 5, 'class': 'swshake' }, S.pops); svgE('circle', { cx: gx, cy: gy, r: 7, fill: SWC.no, 'class': 'swfall' }, S.pops); svgT('✗ not included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: SWC.no, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, S.pops); }
+          if (st.kind === 'closed') { svgE('circle', { cx: gx, cy: gy, r: 14, fill: 'none', stroke: YES, 'stroke-width': 5, 'class': 'swpulse' }, S.pops); svgT('✓ included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: YES, 'paint-order': 'stroke', stroke: HB, 'stroke-width': 6 }, S.pops); }
+          if (st.kind === 'open') { svgE('circle', { cx: gx, cy: gy, r: 15, fill: 'none', stroke: NO, 'stroke-width': 5, 'class': 'swshake' }, S.pops); svgE('circle', { cx: gx, cy: gy, r: 7, fill: NO, 'class': 'swfall' }, S.pops); svgT('✗ not included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: NO, 'paint-order': 'stroke', stroke: HB, 'stroke-width': 6 }, S.pops); }
         }
-        if (st.kind === 'inf') { var f = svgT('∞', { x: p[0], y: p[1] - (y ? 0 : 30), 'text-anchor': 'middle', 'font-size': 56, 'font-weight': 700, fill: SWC.band, 'class': 'swfly' }, S.pops); f.style.setProperty('--dx', y ? '0px' : (st.side ? '90px' : '-90px')); f.style.setProperty('--dy', y ? (st.side ? '-90px' : '90px') : '0px'); }
+        if (st.kind === 'inf') { var f = svgT('∞', { x: p[0], y: p[1] - (y ? 0 : 30), 'text-anchor': 'middle', 'font-size': 56, 'font-weight': 700, fill: o.dark ? '#c4a5ff' : SWC.band, 'class': 'swfly' }, S.pops); f.style.setProperty('--dx', y ? '0px' : (st.side ? '90px' : '-90px')); f.style.setProperty('--dy', y ? (st.side ? '-90px' : '90px') : '0px'); }
         if (st.kind === 'closed') SND.pop(); else if (st.kind === 'open') SND.whoosh(); else SND.zap();
       });
     }
@@ -308,9 +308,16 @@
     return '<path d="M-110 ' + (y + (1.5 - i) * 30) + ' L0 ' + y + ' C 60 ' + (y - 40) + ', 100 ' + (y + 20) + ', 130 ' + (y + 40) + '" stroke="' + c + '" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M175 ' + (y + 40) + ' C 200 ' + (y + 20) + ', 240 ' + (y - 10) + ', 300 ' + y + '" stroke="' + c + '" stroke-width="16" fill="none" stroke-linecap="round"/>';
   }
   var BOOMS = ['Just smoke… and very messy hair.', 'Your eyebrows will grow back.', 'The snack machine is now covered in laban.', 'Confetti everywhere. Gus is not happy.', 'The bomb tech needs a new hat.', 'Doctor Undefined is laughing somewhere.'];
+  // a graph in a wire round (sl.g), and the line that sweeps it at the reveal (sl.sweep: { mode, stops } as in a sweep slide)
+  function wgOpts(sl) { return Object.assign({ x: [-6, 6], y: [-6, 6], w: 540, h: 540, step: 1, dark: true, ticks: { x: [-4, -2, 2, 4], y: [-4, -2, 2, 4] } }, sl.g); }
+  function wireSweep(root, sl) {
+    if (!sl.g || !sl.sweep) return;
+    var ps = { mode: sl.sweep.mode, graph: wgOpts(sl), stops: sl.sweep.stops }, k = 0;
+    (function go() { if (!document.body.contains(root)) return; STEP.sweep(root, ps, k); if (k++ < ps.stops.length) setTimeout(go, k === 1 ? 500 : 1900); })();
+  }
   T.wire = {
     render: function (sl) {
-      return '<div class="rq">' + sl.q + '</div><div class="bombzone"><div class="bomb">' + bombSVG() + '</div><div class="wires">' + sl.opts.map(function (o, i) {
+      return '<div class="rq">' + sl.q + '</div><div class="bombzone' + (sl.g ? ' wg' : '') + '">' + (sl.g ? '<div class="swg wgraph">' + G(wgOpts(sl)) + '</div>' : '') + '<div class="bomb">' + bombSVG() + '</div><div class="wires">' + sl.opts.map(function (o, i) {
         return '<div class="wire" data-o="' + i + '" style="--wc:' + WC[i] + '"><svg viewBox="0 0 300 110">' + wirePath(i) + '</svg><div class="card"><span class="wn">' + (i + 1) + ' · ' + WN[i] + '</span><span>' + o + '</span></div></div>';
       }).join('') + '</div></div>';
     },
@@ -323,7 +330,7 @@
     },
     reveal: function (root, sl) {
       var r = $('.readout', root); clearInterval(T.wire.iv); var w = T.wire.cut(root, sl.ans) || $$('.wire', root)[sl.ans]; w.classList.add('good');
-      setTimeout(function () { r.classList.remove('blink'); r.classList.add('safe'); r.textContent = 'SAFE'; SND.win(); confetti(); addWhy(root, sl, 'Defused!'); }, 400);
+      setTimeout(function () { r.classList.remove('blink'); r.classList.add('safe'); r.textContent = 'SAFE'; SND.win(); confetti(); addWhy(root, sl, 'Defused!'); wireSweep(root, sl); }, 400);
     }
   };
 

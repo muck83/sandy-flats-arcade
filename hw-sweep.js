@@ -34,8 +34,8 @@
     '.swp .swfound i{font-style:normal;display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid var(--line,#555);margin-left:4px}' +
     '.swp .swfound i.got{border-color:#5fd3b8;color:#5fd3b8}' +
     '.ivb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}' +
-    '.ivb .br{font:700 30px "IBM Plex Mono",monospace;width:46px;height:52px;border-radius:12px;border:2px solid var(--line,#555);background:var(--panel2,#2a2638);color:var(--marquee,#ffc94a);cursor:pointer;padding:0;line-height:1}' +
-    '.ivb .br:hover,.ivb .br:focus-visible{border-color:var(--marquee,#ffc94a)}' +
+    '.ivb .ivbr{font:700 40px "IBM Plex Mono",monospace;width:54px;height:62px;border-radius:12px;border:2px solid var(--line,#555);background:var(--panel2,#2a2638);color:var(--marquee,#ffc94a);cursor:pointer;padding:0;line-height:1}' +
+    '.ivb .ivbr:hover,.ivb .ivbr:focus-visible{border-color:var(--marquee,#ffc94a)}' +
     '.ivb input{font:600 20px "IBM Plex Mono",monospace;width:84px;padding:10px 8px;border-radius:12px;border:2px solid var(--line,#555);background:#0E0C14;color:var(--ink,#fff);text-align:center}' +
     '.ivb input:focus{border-color:var(--marquee,#ffc94a);outline:none}' +
     '.ivb .cm{font:700 24px "IBM Plex Mono",monospace}' +
@@ -69,7 +69,7 @@
   function builder(onEnter) {
     var root = document.createElement('div'), row = document.createElement('div'), ex = document.createElement('div'), last = null;
     row.className = 'ivb'; ex.className = 'ivx';
-    function br(open) { var b = document.createElement('button'); b.type = 'button'; b.className = 'br'; b.dataset.c = '1'; b.textContent = open ? '[' : ']'; b.setAttribute('aria-label', (open ? 'Left' : 'Right') + ' bracket: square (included). Tap to switch.');
+    function br(open) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ivbr'; b.dataset.c = '1'; b.textContent = open ? '[' : ']'; b.setAttribute('aria-label', (open ? 'Left' : 'Right') + ' bracket: square (included). Tap to switch.');
       b.onclick = function () { if (b.disabled) return; var c = b.dataset.c !== '1'; b.dataset.c = c ? '1' : '0'; b.textContent = open ? (c ? '[' : '(') : (c ? ']' : ')'); b.setAttribute('aria-label', (open ? 'Left' : 'Right') + ' bracket: ' + (c ? 'square (included)' : 'round (not included)') + '. Tap to switch.'); }; return b; }
     function inp(lab) { var i = document.createElement('input'); i.type = 'text'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', lab); i.setAttribute('inputmode', 'text');
       i.addEventListener('focus', function () { last = i; }); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onEnter && onEnter(); } }); return i; }

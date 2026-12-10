@@ -8,7 +8,6 @@
   // a big graph for the sweep slides, a small one for Your turn, a dark one for the game
   function big(items) { return { x: [-6, 6], y: [-6, 6], w: 560, h: 560, step: 1, ticks: { x: [-6, -4, -2, 2, 4, 6], y: [-6, -4, -2, 2, 4, 6] }, items: items }; }
   function small(items) { return { x: [-6, 6], y: [-6, 6], w: 300, h: 300, step: 1, ticks: { x: [-4, -2, 2, 4], y: [-4, -2, 2, 4] }, items: items }; }
-  function dark(items) { var G = window.SFA_SLIDES && SFA_SLIDES.G; return G ? G({ x: [-6, 6], y: [-6, 6], w: 210, h: 210, step: 1, dark: true, pad: 4, ticks: { x: [-4, -2, 2, 4], y: [-4, -2, 2, 4] }, items: items }) : ''; }
   function seg(a, b, e0, e1) { return { seg: [a, b], ends: [e0, e1], color: BL }; }
   var par = function (x) { return (x - 1) * (x - 1) - 3; }, cap = function (x) { return -(x - 2) * (x - 2) + 4; }, hill = function (x) { return 4 - x * x; };
   // a number line with an interval on it (for the inequality table)
@@ -102,13 +101,13 @@
         commit: 'Commit: hold up 1, 2, 3 or 4 fingers for the wire to cut.', say: 'Before the reveal, click the wire most students chose to cut it.' },
       { t: 'round', tpl: 'wire', label: 'Wire 1', sec: 45, q: 'Write ' + m('x ≥ 3') + ' in interval notation.', opts: ['(3, ∞)', '[3, ∞)', '[3, ∞]', '(−∞, 3]'], ans: 1,
         why: '≥ means 3 is included: [ . No top, so ∞, and ∞ always gets ). Wire 3 tried to include ∞: impossible.' },
-      { t: 'round', tpl: 'wire', label: 'Wire 2', sec: 60, q: '<div style="display:flex;gap:40px;align-items:center"><span>What is the <b>domain</b>?</span>' + dark([seg([-2, -1], [4, 3], 'open', 'closed')]) + '</div>', opts: ['(−1, 3]', '[−2, 4)', '(−2, 4]', '[−2, 4]'], ans: 2,
+      { t: 'round', tpl: 'wire', label: 'Wire 2', sec: 60, q: 'What is the <b>domain</b> of this graph?', g: { items: [Object.assign(seg([-2, -1], [4, 3], 'open', 'closed'), { color: '#5cc8ff' })] }, sweep: { mode: 'x', stops: [{ v: -2, kind: 'open', side: 0, at: [-2, -1] }, { v: 4, kind: 'closed', side: 1, at: [4, 3] }] }, opts: ['(−1, 3]', '[−2, 4)', '(−2, 4]', '[−2, 4]'], ans: 2,
         why: 'Left to right: open at x = −2, closed at x = 4. Wire 1 is the <b>range</b>.' },
-      { t: 'round', tpl: 'wire', label: 'Wire 3', sec: 60, q: '<div style="display:flex;gap:40px;align-items:center"><span>What is the <b>range</b>?</span>' + dark([seg([-3, 4], [3, -2], 'closed', 'open')]) + '</div>', opts: ['[4, −2)', '[−3, 3)', '[−2, 4]', '(−2, 4]'], ans: 3,
+      { t: 'round', tpl: 'wire', label: 'Wire 3', sec: 60, q: 'What is the <b>range</b> of this graph?', g: { items: [Object.assign(seg([-3, 4], [3, -2], 'closed', 'open'), { color: '#5cc8ff' })] }, sweep: { mode: 'y', stops: [{ v: -2, kind: 'open', side: 0, at: [3, -2] }, { v: 4, kind: 'closed', side: 1, at: [-3, 4] }] }, opts: ['[4, −2)', '[−3, 3)', '[−2, 4]', '(−2, 4]'], ans: 3,
         why: 'Bottom to top: −2 (open dot) up to 4 (closed dot). Smaller number first, so not wire 1. Wire 2 is the domain.' },
       { t: 'round', tpl: 'wire', label: 'Wire 4', sec: 45, q: 'Which inequality means ' + m('(−∞, 5)') + '?', opts: ['x ≤ 5', 'x < 5', 'x > 5', '−∞ ≤ x < 5'], ans: 1,
         why: 'Everything below 5, and ) means 5 is not included: x < 5. Wire 4 includes −∞: impossible.' },
-      { t: 'round', tpl: 'wire', label: 'Wire 5 · the last one', sec: 60, q: '<div style="display:flex;gap:40px;align-items:center"><span>What is the <b>range</b>?</span>' + dark([{ fn: function (x) { return (x + 1) * (x + 1) - 2; }, from: -3.8, to: 1.8, ends: ['arrow', 'arrow'], color: '#5cc8ff' }]) + '</div>', opts: ['(−2, ∞)', '[−1, ∞)', '(−∞, ∞)', '[−2, ∞)'], ans: 3,
+      { t: 'round', tpl: 'wire', label: 'Wire 5 · the last one', sec: 60, q: 'What is the <b>range</b> of this graph?', g: { items: [{ fn: function (x) { return (x + 1) * (x + 1) - 2; }, from: -3.8, to: 1.8, ends: ['arrow', 'arrow'], color: '#5cc8ff' }] }, sweep: { mode: 'y', stops: [{ v: -2, kind: 'closed', side: 0, at: [-1, -2] }, { kind: 'inf', side: 1 }] }, opts: ['(−2, ∞)', '[−1, ∞)', '(−∞, ∞)', '[−2, ∞)'], ans: 3,
         why: 'The vertex (−1, −2) is the lowest point, and it is on the curve: [−2. The arrows go up for ever: ∞). Wire 2 used the x-value of the vertex.' },
       { t: 'gend', name: 'Bomb defused!', big: 'Closed dot ● → included → <b>[ ]</b>. Open dot ○ → not included → <b>( )</b>. Arrow → for ever → <b>∞</b>, and ∞ always gets <b>( )</b>. Domain: left to right. Range: bottom to top.' },
 
