@@ -42,6 +42,13 @@
     '.ivx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted,#aaa);margin-top:6px}' +
     '.ivx button{font:700 17px "IBM Plex Mono",monospace;padding:6px 12px;border-radius:999px;border:2px solid var(--line,#555);background:var(--panel2,#2a2638);color:var(--ink,#fff);cursor:pointer}' +
     '.swnl{width:100%;max-width:420px;height:auto;background:' + COL.paper + ';border-radius:12px}' +
+    // graph and answer side by side, sized to the screen, so the answer and Check never need a scroll
+    '.swp.two{display:grid;grid-template-columns:minmax(0,440px) minmax(330px,1fr);gap:14px 20px;align-items:start;width:100%}' +
+    '.swp.two>svg{width:100%;max-width:min(440px,calc((100vh - 150px) * var(--ar)));max-width:min(440px,calc((100svh - 150px) * var(--ar)))}' +
+    '.swp .swcol{display:flex;flex-direction:column;gap:10px;min-width:0}' +
+    '.swp .swcol .hwrow{margin-top:2px}.swp .swcol .hwfb{margin:0}' +
+    '@media (max-width:699px){.swp.two{grid-template-columns:minmax(0,1fr);gap:8px}.swp.two>svg{justify-self:center;max-width:none;width:min(100%,max(160px,calc((100vh - 430px) * var(--ar))));width:min(100%,max(160px,calc((100svh - 430px) * var(--ar))))}' +
+    '.swp .swcol{gap:6px}.swp .swcap{font-size:13.5px;line-height:1.35;padding:7px 10px;min-height:0}.swp .swfound{font-size:12.5px}.ivx{margin-top:2px;gap:6px}.ivx .ivt{display:none}.ivx button{padding:4px 12px}.swp .swrow input[type=range]{height:26px}.ivb .ivbr{height:54px}.ivb input{padding:8px 6px}}' +
     '@keyframes swpulse{0%{r:8;opacity:1}100%{r:26;opacity:0}}.swp .pulse{animation:swpulse .9s ease-out 2}' +
     '@keyframes swshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}.swp .shake{animation:swshake .5s ease-in-out}' +
     '@keyframes swfall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:0}}.swp .fall{animation:swfall 1.1s ease-in forwards}' +
@@ -75,10 +82,10 @@
       i.addEventListener('focus', function () { last = i; }); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onEnter && onEnter(); } }); return i; }
     var L = br(true), A = inp('Left end (smaller number)'), B = inp('Right end (bigger number)'), Rb = br(false), cm = document.createElement('span'); cm.className = 'cm'; cm.textContent = ',';
     [L, A, cm, B, Rb].forEach(function (x) { row.appendChild(x); });
-    ex.appendChild(document.createTextNode('Tap a box, then:'));
+    var t1 = document.createElement('span'); t1.className = 'ivt'; t1.textContent = 'Tap a box, then:'; ex.appendChild(t1);
     [['−∞', '-inf'], ['∞', 'inf']].forEach(function (z) { var b = document.createElement('button'); b.type = 'button'; b.textContent = z[0]; b.setAttribute('aria-label', z[0] === '∞' ? 'infinity' : 'negative infinity');
       b.onclick = function () { var t = last || (z[1] === '-inf' ? A : B); if (t.disabled) return; t.value = z[0]; t.focus(); }; ex.appendChild(b); });
-    ex.appendChild(document.createTextNode('Tap a bracket to switch [ and (.'));
+    var t2 = document.createElement('span'); t2.textContent = 'Tap a bracket to switch [ and (.'; ex.appendChild(t2);
     root.appendChild(row); root.appendChild(ex);
     return { root: root, focus: function () { try { A.focus({ preventScroll: true }); } catch (e) { } },
       read: function () { if (!A.value.trim() || !B.value.trim()) return { err: 'Fill both boxes: a number, or ∞ / −∞.' }; var a = parseV(A.value), b = parseV(B.value); if (isNaN(a) || isNaN(b)) return { err: 'Type a number (like −3 or 2.5), or use the ∞ buttons.' }; return { a: a, b: b, ac: L.dataset.c === '1', bc: Rb.dataset.c === '1' }; },
@@ -289,7 +296,11 @@
     var bw = builder(function () { o.check(); }), lab = document.createElement('div');
     lab.className = 'hwtiny'; lab.style.marginTop = '4px'; lab.innerHTML = '<b>' + (mode === 'x' ? 'Domain' : 'Range') + ' in interval notation:</b>';
     root.appendChild(lab); root.appendChild(bw.root);
-    return { root: root,
+    // everything but the graph goes in a column beside it; hw.js puts Check and the feedback there too (dock)
+    var col = document.createElement('div'); col.className = 'swcol';
+    while (svg.nextSibling) col.appendChild(svg.nextSibling);
+    root.appendChild(col); root.classList.add('two'); svg.style.setProperty('--ar', (W / H).toFixed(3));
+    return { root: root, dock: col,
       check: function () {
         if (!ends.every(function (e) { return e.got; })) { var miss = ends.filter(function (e) { return !e.got; })[0]; U.toast('Sweep the line to the ' + (miss.side ? (mode === 'x' ? 'right' : 'top') : (mode === 'x' ? 'left' : 'bottom')) + ' end of the graph first: see what kind of end it is.'); return null; }
         var v = bw.read(); if (v.err) { U.toast(v.err); return null; }
