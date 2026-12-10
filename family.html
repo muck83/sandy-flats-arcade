@@ -136,17 +136,17 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   function fromServer(auth) {
     return Promise.all([post(Object.assign({ op: 'load' }, auth)), post(Object.assign({ op: 'mine' }, auth)).catch(function () { return { games: [] }; })]).then(function (r) {
       var games = r[0].games || {}, last = null;
-      (r[1].games || []).forEach(function (g) { if (/^g(3[1-9]|4[0-5]|6[1-9]|7[0-5]|80)$/.test(g.game) && g.updated && (!last || g.updated > last)) last = g.updated; });
+      (r[1].games || []).forEach(function (g) { if (/^g(3[1-9]|4[0-5]|6[1-9]|7[0-5]|78|80)$/.test(g.game) && g.updated && (!last || g.updated > last)) last = g.updated; });
       return { student: r[0].student, steps: games[PW.KEY] || { done: {} }, games: games, last: last };
     });
   }
   // the student's own device: add anything here that has not reached the Sheet yet
   function withLocal(d) {
     var mine = (get(PW.KEY, null) || {}).done || {}, steps = { done: Object.assign({}, (d.steps || {}).done || {}, mine) }, games = Object.assign({}, d.games);
-    PW.UNITS.forEach(function (U) { U.L.forEach(function (_, i) {
-      var g = PW.gid(U.u, i + 1), loc = get('hw.' + g, null);
+    PW.UNITS.forEach(function (U) { seq(U).forEach(function (q) {
+      var g = PW.gid(U.u, q.n), loc = get('hw.' + g, null);
       if (loc && loc.done && (!games[g] || !games[g].done || Object.keys(loc.done).length > Object.keys(games[g].done).length)) games[g] = loc;
-      var k = PW.id(U.u, i + 1); if ((get('demo.' + k, null) || {}).done && !steps.done['d:' + k]) steps.done['d:' + k] = (get('demo.' + k, {}) || {}).at || 1;
+      var k = PW.id(U.u, q.n); if ((get('demo.' + k, null) || {}).done && !steps.done['d:' + k]) steps.done['d:' + k] = (get('demo.' + k, {}) || {}).at || 1;
     }); });
     return { student: d.student, steps: steps, games: games, last: d.last };
   }
@@ -175,12 +175,18 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 
   /* ---------- progress ---------- */
   function stat(u, n) { return PW.status(u, n, data || undefined); }
+  // a unit's lessons in order, with any extra lesson (lesson 5.5) after the one it follows
+  function seq(U) {
+    var X = PW.extra ? PW.extra(U.u) : [], out = [];
+    U.L.forEach(function (L, i) { out.push({ n: i + 1, L: L }); X.forEach(function (x) { if (x.after === i + 1) out.push({ n: x.n, L: [x.title, x.ican], x: true }); }); });
+    return out;
+  }
   function totals() {
     var t = { watch: 0, work: 0, hw: 0, done: 0, n: 0, next: null };
-    PW.UNITS.forEach(function (U) { U.L.forEach(function (L, i) {
-      var s = stat(U.u, i + 1); t.n++; t.watch += s.watch ? 1 : 0; t.work += s.work ? 1 : 0; t.hw += s.hw;
+    PW.UNITS.forEach(function (U) { seq(U).forEach(function (q) {
+      var s = stat(U.u, q.n), L = q.L; t.n++; t.watch += s.watch ? 1 : 0; t.work += s.work ? 1 : 0; t.hw += s.hw;
       var all = s.watch && s.work && s.play; if (all) t.done++;
-      if (!all && !t.next) t.next = { u: U.u, n: i + 1, L: L, s: s };
+      if (!all && !t.next) t.next = { u: U.u, n: q.n, L: L, s: s, x: q.x };
     }); });
     return t;
   }
@@ -189,7 +195,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   function drawSummary() {
     var t = totals(), el = document.getElementById('summary'), nx = t.next;
     var head = who ? '' : '<p class="small" style="margin:18px 0 0">Progress saved on this device:</p>';
-    var nextHtml = nx ? (function () { var l = links(nx.u, nx.n), first = !nx.s.watch ? ['🎬 Watch the video', l.demo] : !nx.s.work ? ['📝 Open the notes', l.pages] : ['🎮 Play the homework', l.hw];
+    var nextHtml = nx ? (function () { var l = links(nx.u, nx.n), first = !nx.s.watch ? (nx.x ? ['🖥️ Watch the class slides', PW.slides(nx.u, nx.n)] : ['🎬 Watch the video', l.demo]) : !nx.s.work ? ['📝 Open the notes', l.pages] : ['🎮 Play the homework', l.hw];
       return '<div class="card next"><div><p class="small" style="margin:0">Up next · Unit ' + nx.u + ', Lesson ' + nx.n + '</p><div class="t">' + esc(nx.L[0]) + '</div><p class="small" style="margin:2px 0 0">I can ' + esc(nx.L[1]) + '.</p></div><a class="btn" href="' + first[1] + '">' + first[0] + '</a></div>'; })()
       : '<div class="card next"><div class="t">Every lesson is complete. 🎉</div></div>';
     el.innerHTML = head + '<div class="tiles">' + tile(t.done, t.n, 'lessons fully complete') + tile(t.watch, t.n, 'videos watched') + tile(t.work, t.n, 'notes and investigations done') + tile(t.hw, t.n * PW.HW_LEVELS, 'homework levels finished') + '</div>' + nextHtml;
@@ -207,12 +213,12 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
       var b = document.createElement('button'); b.type = 'button'; b.textContent = U.full; b.setAttribute('aria-pressed', String(U.u === unit));
       b.onclick = function () { unit = U.u; set('family.unit', unit); drawUnits(); }; tabs.appendChild(b);
       var list = document.createElement('div'); list.className = 'lessons'; list.id = 'u' + U.u; if (U.u !== unit) list.style.display = 'none';
-      U.L.forEach(function (L, i) {
-        var n = i + 1, s = stat(U.u, n), l = links(U.u, n), all = s.watch && s.work && s.play;
+      seq(U).forEach(function (q) {
+        var L = q.L, n = q.n, s = stat(U.u, n), l = links(U.u, n), all = s.watch && s.work && s.play;
         var row = document.createElement('div'); row.className = 'les' + (all ? ' done' : '');
         row.innerHTML = '<div><div class="no">Lesson ' + n + (all ? ' · complete' : '') + '</div><h3>' + esc(L[0]) + '</h3><div class="ic">I can ' + esc(L[1]) + '.</div></div>' +
-          '<div class="pills">' + pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video') + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
-          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + '<a class="pill key" href="' + l.done + '">📗 Completed notes</a>' + (PW.slides(U.u, n) ? '<a class="pill key" href="' + PW.slides(U.u, n) + '">🖥️ Class slides</a>' : '') + '</div>' + dinner(PW.id(U.u, n));
+          '<div class="pills">' + (q.x ? pill(s.watch, false, PW.slides(U.u, n), '🖥️', s.watch ? 'Slides watched' : 'Class slides') : pill(s.watch, false, l.demo, '🎬', s.watch ? 'Watched' : 'Video')) + pill(s.work, false, l.pages, '📝', s.work ? 'Notes done' : 'Notes') +
+          pill(s.play, s.hw > 0, l.hw, '🎮', s.play ? 'Homework done' : s.hw ? 'Homework ' + s.hw + '/' + PW.HW_LEVELS : 'Homework') + (q.x ? '' : '<a class="pill key" href="' + l.done + '">📗 Completed notes</a>') + (PW.slides(U.u, n) && !q.x ? '<a class="pill key" href="' + PW.slides(U.u, n) + '">🖥️ Class slides</a>' : '') + '</div>' + dinner(PW.id(U.u, n));
         list.appendChild(row);
       });
       box.appendChild(list);
