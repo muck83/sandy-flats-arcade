@@ -7,6 +7,7 @@
      pair   type a point. { q, ans: [x, y], hint, why }
      fill   fill the blanks in a table. { q, head: ['x', 'f(x)'], rows: [[0, { a: 5 }], [1, 7]], hint, why } ({ a } cells are inputs)
      sort, match, plane, pick, nl, build: sfa-ineq's widgets, same fields as in the lessons (README).
+     sweep, interval: drag a line across a graph to find the domain or range, and write interval notation (hw-sweep.js).
    Any task may add: tab { head, rows } (a table), fig { range, lines: [{ m, b, dash, col, lab }], pts: [[x, y, 'label']],
    paths: [{ p: [[x, y], ...], col, dash }], vx: [3] (vertical lines), x: 'x', y: 'y' } (a graph), figs: [{ cap, ...fig }] (a row of
    small graphs, e.g. to compare), learn (lines shown above the task), hint (after a wrong try), why (after it is right).
@@ -15,7 +16,7 @@
    has 4+ options (worth 1 coin), otherwise the answer is shown for 0; a question shown for 0 comes back once at the end of
    the level (re-mixed, worth 1 coin at most); a level only counts as done with PASS (half) of its coins.
    Stars per level from coins. Progress is saved in this browser and (signed in) to the results sheet under the game's id
-   (g31-g45 Unit 3, g61-g75 Unit 4: the results script accepts any g1-g99). */
+   (g31-g45 Unit 3, g61-g75 Unit 4, g78 Unit 3 lesson 5.5: the results script accepts any g1-g99). */
 (function () {
   'use strict';
   var SFA = window.SFA, el = SFA.el, IQ = window.SFA_INEQ, FX = function () { return window.SFA_FX; };
@@ -192,6 +193,11 @@
       showAnswer: function () { ins.forEach(function (i) { i.value = txtNum(i._a); i.style.borderColor = 'var(--marquee)'; }); }, freeze: function () { ins.forEach(function (i) { i.disabled = true; }); } };
   };
 
+  // domain and range by sweeping a line, and interval notation (hw-sweep.js, loaded by hw.html)
+  var SWU = { sfx: sfx, toast: function (m) { SFA.toast(m); } };
+  K.sweep = function (T, o) { return window.SFA_SWEEP.sweep(T, o, SWU); };
+  K.interval = function (T, o) { return window.SFA_SWEEP.interval(T, o, SWU); };
+
   /* ---------- screens ---------- */
   function hero(sub) {
     var h = H('div', 'hwhero');
@@ -361,7 +367,7 @@
     var gt = document.getElementById('hwGame'); if (gt) gt.textContent = G.title;
     home();
   };
-  if (!/^u[34]-\d\d$/.test(key)) { app.innerHTML = '<div class="hwcard"><h2>Pick a homework game</h2><p><a href="homework.html">All homework games</a></p></div>'; return; }
+  if (!/^u[34]-\d\d[a-z]?$/.test(key)) { app.innerHTML = '<div class="hwcard"><h2>Pick a homework game</h2><p><a href="homework.html">All homework games</a></p></div>'; return; }
   var s = document.createElement('script'); s.src = 'hw/' + key + '.js?v=20261127b';
   s.onerror = function () { app.innerHTML = '<div class="hwcard"><h2>That homework isn\'t here yet</h2><p><a href="homework.html">All homework games</a></p></div>'; };
   document.head.appendChild(s);

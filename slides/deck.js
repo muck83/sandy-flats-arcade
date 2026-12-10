@@ -88,7 +88,10 @@
     shapes(o).forEach(function (sh) {
       var it = sh.it, col = it.color || (dark ? '#5cc8ff' : '#0e6b70'), wd = it.w || 5;
       if (sh.pl.length) s += '<polyline points="' + sh.pl.map(function (p) { return M.sx(p[0]).toFixed(1) + ',' + M.sy(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="' + wd + '" stroke-linecap="round" stroke-linejoin="round"' + (it.dash ? ' stroke-dasharray="12 10" opacity=".7"' : '') + '/>';
-      (it.ends || []).forEach(function (e, k) { if (!e || !sh.pl.length) return; var q = k ? sh.pl[sh.pl.length - 1] : sh.pl[0]; s += '<circle cx="' + M.sx(q[0]) + '" cy="' + M.sy(q[1]) + '" r="' + (it.r || 9) + '" fill="' + (e === 'open' ? (dark ? '#080b1a' : '#fff') : col) + '" stroke="' + col + '" stroke-width="4"/>'; });
+      (it.ends || []).forEach(function (e, k) { if (!e || !sh.pl.length) return; var q = k ? sh.pl[sh.pl.length - 1] : sh.pl[0];
+        if (e === 'arrow') { var q2 = k ? sh.pl[sh.pl.length - 2] : sh.pl[1], ddx = M.sx(q[0]) - M.sx(q2[0]), ddy = M.sy(q[1]) - M.sy(q2[1]), dd = Math.hypot(ddx, ddy) || 1, ux = ddx / dd, uy = ddy / dd, tx = M.sx(q[0]) + ux * 6, ty = M.sy(q[1]) + uy * 6, L = 22, Wd = 11;
+          s += '<path d="M' + tx.toFixed(1) + ',' + ty.toFixed(1) + ' L' + (tx - ux * L - uy * Wd).toFixed(1) + ',' + (ty - uy * L + ux * Wd).toFixed(1) + ' L' + (tx - ux * L + uy * Wd).toFixed(1) + ',' + (ty - uy * L - ux * Wd).toFixed(1) + 'Z" fill="' + col + '"/>'; return; }
+        s += '<circle cx="' + M.sx(q[0]) + '" cy="' + M.sy(q[1]) + '" r="' + (it.r || 9) + '" fill="' + (e === 'open' ? (dark ? '#080b1a' : '#fff') : col) + '" stroke="' + col + '" stroke-width="4"/>'; });
       sh.pts.forEach(function (p, k) { var op = it.open && it.open[k]; s += '<circle cx="' + M.sx(p[0]) + '" cy="' + M.sy(p[1]) + '" r="' + (it.r || 10) + '" fill="' + (op ? (dark ? '#080b1a' : '#fff') : col) + '" stroke="' + col + '" stroke-width="4"/>'; });
       if (it.label) { var lp = it.at || sh.pl[sh.pl.length - 1] || sh.pts[0]; s += '<text class="lbl" fill="' + col + '" x="' + (M.sx(lp[0]) + (it.dx || 8)) + '" y="' + (M.sy(lp[1]) + (it.dy || -10)) + '">' + it.label + '</text>'; }
     });
@@ -188,6 +191,62 @@
   R.exit = function (sl) {
     var lv = [['em', 'Emerging'], ['dv', 'Developed'], ['dp', 'Deep']];
     return '<div class="sl exit">' + head(sl, 'Exit question · on paper, on your own') + '<div class="lv">' + sl.qs.map(function (q, i) { var f = F(); return '<div><span class="lvl ' + lv[i][0] + '">' + lv[i][1] + '</span><div>' + q[0] + '</div>' + (q[2] ? G(q[2]) : '') + '<div class="a fr" data-f="' + f + '">' + q[1] + '</div></div>'; }).join('') + '</div>' + foot() + '</div>';
+  };
+  /* Sweep: a line slides across the graph one stop per click. The axis fills in behind it, and at each end the slide
+     shows what kind of end it is: closed dot (included, [ ]), open dot (not included, ( )), or an arrow (∞, always ( )).
+     { t: 'sweep', head, mode: 'x' | 'y', graph, stops: [{ v, kind: 'closed' | 'open' | 'inf', side: 0 | 1, at: [x, y], title, say }], ans, ineq } */
+  R.sweep = function (sl) {
+    var n = sl.stops.length, y = sl.mode === 'y';
+    var list = sl.stops.map(function (st, i) { return '<div class="swst fr ' + st.kind + '" data-f="' + (i + 1) + '"><b>' + st.title + '</b><span>' + st.say + '</span></div>'; }).join('');
+    return '<div class="sl">' + head(sl, sl.kick || (y ? 'See it · sweep up and down for the range' : 'See it · sweep left to right for the domain')) + '<div class="swgrid"><div class="swg">' + G(Object.assign({ w: 600 }, sl.graph)) + '</div><div class="swside">' + (sl.q ? '<div class="swq">' + sl.q + '</div>' : '') + list +
+      '<div class="box t fr swans" data-f="' + (n + 1) + '"><div class="lab">' + (y ? 'Range' : 'Domain') + '</div><div class="swbig">' + sl.ans + '</div>' + (sl.ineq ? '<div class="swin">' + sl.ineq + '</div>' : '') + '</div></div></div>' + foot() + '</div>';
+  };
+  var SWC = { line: '#D97706', band: '#6D28D9', yes: '#0F766E', no: '#B3261E', paper: '#fff' };
+  function svgE(tag, at, par) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+  function svgT(t, at, par) { var e = svgE('text', at, par); e.textContent = t; return e; }
+  var STEP = {};
+  STEP.sweep = function (root, sl, k, back) {
+    var svg = $('.swg svg.gr', root); if (!svg) return;
+    var o = Object.assign({ w: 600 }, sl.graph), M = gmap(o), fx = $('.fx', svg), y = sl.mode === 'y', n = sl.stops.length;
+    var lo = y ? M.y[0] : M.x[0], hi = y ? M.y[1] : M.x[1], ax = Math.min(Math.max(0, M.x[0]), M.x[1]), ay = Math.min(Math.max(0, M.y[0]), M.y[1]);
+    function val(st) { return st.kind === 'inf' ? (st.side ? hi : lo) : st.v; }
+    function P(v) { return y ? [M.sx(ax), M.sy(v)] : [M.sx(v), M.sy(ay)]; }
+    if (!root._sw) {
+      root._sw = { pos: lo, band: svgE('line', { stroke: SWC.band, 'stroke-width': 14, opacity: 0.55 }, fx), marks: svgE('g', {}, fx), pops: svgE('g', {}, fx), line: svgE('line', { stroke: SWC.line, 'stroke-width': 5, 'stroke-dasharray': '12 8' }, fx) };
+    }
+    var S = root._sw, from = S.pos, to = k === 0 ? lo : val(sl.stops[Math.min(k, n) - 1]), start = val(sl.stops[0]);
+    function draw(v) {
+      S.pos = v;
+      if (y) { S.line.setAttribute('x1', M.sx(M.x[0])); S.line.setAttribute('x2', M.sx(M.x[1])); S.line.setAttribute('y1', M.sy(v)); S.line.setAttribute('y2', M.sy(v)); }
+      else { S.line.setAttribute('y1', M.sy(M.y[0])); S.line.setAttribute('y2', M.sy(M.y[1])); S.line.setAttribute('x1', M.sx(v)); S.line.setAttribute('x2', M.sx(v)); }
+      var on = k >= 1 && v >= start - 1e-9, a = P(start), b = P(v);
+      S.band.setAttribute('x1', a[0]); S.band.setAttribute('y1', a[1]); S.band.setAttribute('x2', on ? b[0] : a[0]); S.band.setAttribute('y2', on ? b[1] : a[1]);
+      S.line.setAttribute('stroke-dasharray', on ? 'none' : '12 8');
+    }
+    function marks(fresh) {
+      while (S.marks.firstChild) S.marks.removeChild(S.marks.firstChild);
+      while (S.pops.firstChild) S.pops.removeChild(S.pops.firstChild);
+      sl.stops.slice(0, Math.min(k, n)).forEach(function (st, i) {
+        var p = P(val(st)), brk = st.kind === 'closed' ? (st.side ? ']' : '[') : (st.side ? ')' : '('), lab = (st.kind === 'inf' ? (st.side ? '∞ ' : '−∞ ') : '') + brk;
+        if (st.kind === 'inf') { var d = st.side ? 1 : -1; svgE('path', { d: y ? 'M' + p[0] + ',' + (p[1] - d * 10) + ' l-13,' + (d * 22) + ' l26,0Z' : 'M' + (p[0] + d * 10) + ',' + p[1] + ' l' + (-d * 22) + ',-13 l0,26Z', fill: SWC.band }, S.marks); }
+        else svgE('circle', { cx: p[0], cy: p[1], r: 11, fill: st.kind === 'closed' ? SWC.band : SWC.paper, stroke: SWC.band, 'stroke-width': 5 }, S.marks);
+        var inf = st.kind === 'inf', lx = y ? p[0] - 44 : inf ? p[0] + (st.side ? -62 : 62) : p[0] + (st.side ? 26 : -26), ly = y ? p[1] + (inf ? (st.side ? 56 : -30) : 13) : inf ? p[1] - 24 : p[1] + 14;
+        svgT(lab, { x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 40, 'font-weight': 700, fill: SWC.band, 'font-family': 'IBM Plex Mono,monospace', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6, 'class': i === k - 1 && fresh ? 'swpop' : '' }, S.marks);
+        if (i !== k - 1 || !fresh) return;
+        // the moment at this end
+        if (st.at) {
+          var gx = M.sx(st.at[0]), gy = M.sy(st.at[1]);
+          if (st.kind === 'closed') { svgE('circle', { cx: gx, cy: gy, r: 14, fill: 'none', stroke: SWC.yes, 'stroke-width': 5, 'class': 'swpulse' }, S.pops); svgT('✓ included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: SWC.yes, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, S.pops); }
+          if (st.kind === 'open') { svgE('circle', { cx: gx, cy: gy, r: 15, fill: 'none', stroke: SWC.no, 'stroke-width': 5, 'class': 'swshake' }, S.pops); svgE('circle', { cx: gx, cy: gy, r: 7, fill: SWC.no, 'class': 'swfall' }, S.pops); svgT('✗ not included', { x: gx, y: gy - 26, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: SWC.no, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, S.pops); }
+        }
+        if (st.kind === 'inf') { var f = svgT('∞', { x: p[0], y: p[1] - (y ? 0 : 30), 'text-anchor': 'middle', 'font-size': 56, 'font-weight': 700, fill: SWC.band, 'class': 'swfly' }, S.pops); f.style.setProperty('--dx', y ? '0px' : (st.side ? '90px' : '-90px')); f.style.setProperty('--dy', y ? (st.side ? '-90px' : '90px') : '0px'); }
+        if (st.kind === 'closed') SND.pop(); else if (st.kind === 'open') SND.whoosh(); else SND.zap();
+      });
+    }
+    cancelAnimationFrame(S.raf);
+    if (back || from === to) { draw(to); marks(false); return; }
+    marks(false); var t0 = null, dur = Math.min(1400, 400 + 900 * Math.abs(to - from) / (hi - lo));
+    (function fr(t) { if (t0 == null) t0 = t; var q = Math.min(1, (t - t0) / dur), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; draw(from + (to - from) * e); if (q < 1) S.raf = requestAnimationFrame(fr); else marks(true); })(performance.now());
   };
   R.text = function (sl) { return '<div class="sl">' + head(sl, sl.kick) + '<div style="font-size:38px;flex:1">' + sl.html + '</div>' + foot() + '</div>'; };
 
@@ -514,7 +573,7 @@
     if (slideEl) slideEl.remove(); stageEl.insertBefore(el, stageEl.firstChild); slideEl = el;
     if (sl.t === 'round') { steps = 3; } else { steps = 0; $$('[data-f]', el).forEach(function (e) { steps = Math.max(steps, +e.dataset.f); }); }
     step = back ? (sl.t === 'round' ? 0 : steps) : 0;
-    apply();
+    apply.back = !!back; apply(); apply.back = false;
     if (sl.t === 'round') { if (T[sl.tpl].enter) T[sl.tpl].enter(el, sl); if (sl.tpl !== 'wire') startTimer(sl.sec || (sl.tpl === 'vault' ? 120 : 60)); else stopTimer(); }
     $$('[data-o]', el).forEach(function (o) { o.addEventListener('click', function (e) { e.stopPropagation(); pick(+o.dataset.o); }); });
     try { history.replaceState(null, '', '#' + (idx + 1)); } catch (e) { }
@@ -526,11 +585,12 @@
     var sl = D.slides[idx];
     if (sl.t === 'round') return roundStep(slideEl, sl, step);
     $$('[data-f]', slideEl).forEach(function (e) { e.classList.toggle('on', +e.dataset.f <= step); });
-    if (step > 0) { var nw = $$('[data-f="' + step + '"]', slideEl); if (nw.length) SND.pop(); }
+    if (STEP[sl.t]) STEP[sl.t](slideEl, sl, step, apply.back);
+    else if (step > 0) { var nw = $$('[data-f="' + step + '"]', slideEl); if (nw.length) SND.pop(); }
   }
   function pick(i) { var sl = D.slides[idx]; if (sl.t !== 'round' || !T[sl.tpl].pick || !sl.opts || i >= sl.opts.length) return; if (slideEl.dataset.revealed) return; T[sl.tpl].pick(slideEl, sl, i); }
   function next() { if (step < steps) { step++; apply(); } else if (idx < D.slides.length - 1) { idx++; render(); } }
-  function prev() { var sl = D.slides[idx]; if (sl.t !== 'round' && step > 0) { step--; apply(); } else if (idx > 0) { idx--; render(true); } }
+  function prev() { var sl = D.slides[idx]; if (sl.t !== 'round' && step > 0) { step--; apply.back = true; apply(); apply.back = false; } else if (idx > 0) { idx--; render(true); } }
   function go(i) { idx = Math.max(0, Math.min(D.slides.length - 1, i)); render(); }
 
   /* ---------- timer ---------- */
@@ -601,14 +661,14 @@
   /* ---------- the list of decks (slides.html with no ?l=) ---------- */
   var LIST = [
     ['u3-01', 'Transformation Mystery', 'Spot the Liar'], ['u3-02', 'Function Machines', 'Cut the Wire'], ['u3-03', 'Graphs That Are Functions', 'Museum Heist'],
-    ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom'],
+    ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom'], ['u3-05b', 'Domain and Range from a Graph', 'Cut the Wire', '5.5'],
     ['u3-06', 'Linear or Not?', 'Zombie Checkpoint'], ['u3-07', 'Build a Linear Model', 'Roller Coaster Engineer'], ['u3-08', 'Compare Two Functions', 'Ridiculous Race'],
     ['u3-09', 'Tell the Story of a Graph', 'The Terrible Magician'], ['u3-10', 'Shift It Up or Down', 'Monster Mutation']
   ];
   function index() {
     document.title = 'Lesson Slides · Sandy Flats';
     document.body.innerHTML = '<div class="idx"><div class="w"><div class="kick">Grade 8 Math · Unit 3 · Functions &amp; Graphing</div><h1>Lesson slides</h1><p style="font-size:18px;max-width:70ch">Projector decks that follow the printed notes, step by step, with practice problems and a whole-class game in each lesson. Students work on paper and mini whiteboards; nothing is needed on their devices.</p>' +
-      '<div class="cards">' + LIST.map(function (l, i) { return '<a class="c" href="slides.html?l=' + l[0] + '"><div class="k">Lesson ' + (i + 1) + '</div><h3>' + l[1] + '</h3><div style="font-size:15px;color:#56606a">Notes, worked example, Your turn, practice, investigation launch, discover, exit question</div><span class="gm">🎮 ' + l[2] + '</span></a>'; }).join('') + '</div>' +
+      '<div class="cards">' + LIST.map(function (l) { return '<a class="c" href="slides.html?l=' + l[0] + '"><div class="k">Lesson ' + (l[3] || +l[0].slice(3)) + '</div><h3>' + l[1] + '</h3><div style="font-size:15px;color:#56606a">Notes, worked example, Your turn, practice, investigation launch, discover, exit question</div><span class="gm">🎮 ' + l[2] + '</span></a>'; }).join('') + '</div>' +
       '<div class="keys"><b>Running a deck.</b> <kbd>Space</kbd> or <kbd>→</kbd> next (reveals one step at a time) · <kbd>←</kbd> back · <kbd>O</kbd> all slides · <kbd>T</kbd> timer · <kbd>S</kbd> crew scoreboard · <kbd>N</kbd> teacher notes · <kbd>F</kbd> full screen · <kbd>B</kbd> blank screen · <kbd>M</kbd> sound on/off.<br><br>' +
       '<b>Every game round has the same routine:</b> Scenario → Solve (a timer starts) → <kbd>Space</kbd> Commit (whiteboards or 1–4 fingers, with a 3-2-1 countdown) → <kbd>Space</kbd> Defend (one student explains) → <kbd>Space</kbd> Reveal. Before the reveal, click the answer the class chose (or press <kbd>1</kbd>–<kbd>4</kbd>) to play what happens if they are wrong.</div>' +
       '<p style="margin-top:20px"><a href="teacher.html">Teacher page</a> · <a href="family.html">Learning pathway</a></p></div></div>';
@@ -617,7 +677,7 @@
   function boot() {
     var l = (location.search.match(/[?&]l=([\w-]+)/) || [])[1];
     if (!l) return index();
-    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261205b';
+    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261210a';
     s.onload = function () { if (D) start(); else document.body.textContent = 'This deck did not load.'; };
     s.onerror = function () { document.body.innerHTML = '<p style="color:#fff;font:20px sans-serif;padding:40px">No slides for "' + l + '". <a style="color:#5cc8ff" href="slides.html">All decks</a></p>'; };
     document.head.appendChild(s);
