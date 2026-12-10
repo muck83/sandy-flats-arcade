@@ -34,7 +34,7 @@ one is the reveal. Introduce a game with `gintro` and end it with `gend`.
 | Template | `tpl` | Data |
 |---|---|---|
 | Spot the Liar | `liar` | `eq`, `opts: [{ who, say }] ×4`, `ans`, `why`, optional `whyG` (a graph) |
-| Cut the Wire | `wire` | `q`, `opts: [html] ×4`, `ans`, `why`, optional `sec`, `boom: [lines]` |
+| Cut the Wire | `wire` | `q`, `opts: [html] ×4`, `ans`, `why`, optional `sec`, `boom: [lines]`, `g` (a big graph beside the bomb), `sweep: { mode, stops }` (a line sweeps that graph at the reveal, as in a `sweep` slide) |
 | Museum Heist | `heist` | `opts: [{ g: graph, fail: x or null }] ×4`, `ans` (the one function), `why` |
 | Crack the Vault | `vault` | `qs: [{ q, w (working), a }] ×3`, `prize: [emoji, text, 'sad'?]` |
 | Temple of Doom | `temple` | `q`, `opts: [text or { g, t }] ×4`, `ans`, `why`, `seed` (which dooms appear) |
