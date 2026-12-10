@@ -1,15 +1,16 @@
 /* Check homework data files.  node hw-check.js hw/u3-04.js [...]   (add --browser to render every task in Chromium)  */
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), browser = args.includes('--browser'), files = args.filter(a => !a.startsWith('--'));
-const KINDS = ['solve', 'choice', 'number', 'pair', 'fill', 'sort', 'match', 'plane', 'pick', 'nl', 'build'];
+const KINDS = ['solve', 'choice', 'number', 'pair', 'fill', 'sort', 'match', 'plane', 'pick', 'nl', 'build', 'sweep', 'interval'];
 let bad = 0;
 function err(f, where, msg) { bad++; console.log('FIX ' + path.basename(f) + ' ' + where + ': ' + msg); }
 for (const f of files) {
   let def = null; const SFA_HW = d => { def = d; };
   try { new Function('SFA_HW', fs.readFileSync(f, 'utf8'))(SFA_HW); } catch (e) { err(f, 'file', 'does not run: ' + e.message); continue; }
   if (!def) { err(f, 'file', 'SFA_HW not called'); continue; }
-  const m = path.basename(f).match(/^u([34])-(\d\d)\.js$/);
-  if (!m) err(f, 'file', 'name must be u3-NN.js or u4-NN.js');
+  const m = path.basename(f).match(/^u([34])-(\d\d)\.js$/), half = path.basename(f).match(/^u([34])-(\d\d)b\.js$/);
+  if (half) { if (def.unit !== +half[1] || def.lesson !== +half[2] + '.5') err(f, 'unit/lesson', 'a "b" file is lesson N.5: lesson should be "' + +half[2] + '.5"'); if (!/^g\d\d$/.test(def.id)) err(f, 'id', 'needs a free game id g1-g99'); }
+  else if (!m) err(f, 'file', 'name must be u3-NN.js or u4-NN.js (or u3-NNb.js for lesson N.5)');
   else { const want = 'g' + (m[1] === '3' ? 30 + +m[2] : 60 + +m[2]); if (def.id !== want) err(f, 'id', 'should be ' + want); if (def.unit !== +m[1] || def.lesson !== +m[2]) err(f, 'unit/lesson', 'do not match the file name'); }
   ['title', 'topic', 'goal', 'bigIdea'].forEach(k => { if (!def[k]) err(f, k, 'missing'); });
   if (!def.intro) err(f, 'intro', 'missing');
@@ -30,6 +31,11 @@ for (const f of files) {
       if (T.k === 'sort') { if (!T.bins || !T.cards) err(f, w, 'needs bins and cards'); else T.cards.forEach((c, i) => { if (c.b == null || c.b >= T.bins.length) err(f, w, 'card ' + (i + 1) + ' bin out of range'); }); }
       if (T.k === 'match' && (!T.pairs || T.pairs.length < 2)) err(f, w, 'needs pairs');
       if (T.k === 'plane' && (T.m == null && T.vx == null)) err(f, w, 'needs m and b (or vx)');
+      if (T.k === 'sweep' || T.k === 'interval') {
+        const A = T.ans; if (!A || typeof A.a !== 'number' || typeof A.b !== 'number' || A.a >= A.b || typeof A.ac !== 'boolean' || typeof A.bc !== 'boolean') err(f, w, 'ans needs { a < b, ac, bc }');
+        else { if ((!isFinite(A.a) && A.ac) || (!isFinite(A.b) && A.bc)) err(f, w, 'infinity can never be included (ac/bc false)'); }
+        if (T.k === 'sweep') { if (!['x', 'y'].includes(T.mode)) err(f, w, "mode must be 'x' or 'y'"); if (!T.pieces || !T.pieces.length) err(f, w, 'no pieces'); if (A && A.at) A.at.forEach((q, i) => { const v = i ? A.b : A.a; if (q && isFinite(v) && Math.abs(q[T.mode === 'x' ? 0 : 1] - v) > 1e-9) err(f, w, 'at[' + i + '] is not at the ' + (i ? 'right' : 'left') + ' end'); }); }
+      }
       if (T.fig && T.fig.lines) T.fig.lines.forEach(l => { if (l.m == null || l.b == null) err(f, w, 'fig line needs m and b'); });
     });
   });

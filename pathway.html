@@ -42,7 +42,7 @@
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
-<script src="sfa-pathway.js?v=20261205b"></script>
+<script src="sfa-pathway.js?v=20261210a"></script>
 <script>
 (function () {
   'use strict';
@@ -57,24 +57,31 @@
     UNITS.forEach(function (x) { var b = el('button', { type: 'button', text: x.name, 'aria-pressed': String(x.u === cur) }); b.onclick = function () { cur = x.u; try { SFA.store.set('pw.unit', cur); } catch (e) { } history.replaceState(null, '', '#'); draw(); }; tabs.appendChild(b); });
     list.innerHTML = '';
     var steps = 0, done = 0, nextMarked = false;
-    U.L.forEach(function (L, i) {
-      var n = i + 1, k = id(U.u, n), s = status(U.u, n), all = s.watch && s.work && s.play;
+    var X = SFA_PW.extra(U.u), seq = [];
+    U.L.forEach(function (L, i) { seq.push({ n: i + 1, L: L }); X.forEach(function (x) { if (x.after === i + 1) seq.push({ n: x.n, L: [x.title, x.ican], x: true }); }); });
+    seq.forEach(function (q) {
+      var n = q.n, L = q.L, k = id(U.u, n), s = status(U.u, n), all = s.watch && s.work && s.play;
       steps += 3; done += (s.watch ? 1 : 0) + (s.work ? 1 : 0) + (s.play ? 1 : 0);
       var card = el('div', { 'class': 'pwl' + (all ? ' done' : !nextMarked ? ' next' : ''), id: k });
       if (!all && !nextMarked) nextMarked = true;
       card.innerHTML = '<div class="pwh"><span><span class="n">Lesson ' + n + (all ? ' · ✓ done' : '') + '</span><br><b>' + SFA.esc(L[0]) + '</b></span><small>about 45 minutes</small></div><p class="pwic">I can ' + SFA.esc(L[1]) + '.</p>';
       var g = el('div', { 'class': 'pwsteps' });
       function step(no, ok, href, title, sub) { var a = el('a', { 'class': 'pws' + (ok ? ' ok' : ''), href: href }); a.innerHTML = '<span class="k">' + (ok ? '✓' : no) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>'; return a; }
-      g.appendChild(step(1, s.watch, 'demo.html?d=' + k, '🎬 Watch the demo', 'about 4 minutes, with captions'));
-      var w = step(2, s.work, 'print/' + k + '.html', '📝 Notes + investigation', 'fill in the notes, then the 25-minute investigation');
+      var sl = SFA_PW.slides(U.u, n);
+      if (q.x) {
+        // no demo for an extra lesson: the class slides, with their sweep animations, are step 1
+        var v = step(1, s.watch, sl, '🖥️ Watch the class slides', 'click through the sweeps, notes and the class game');
+        v.addEventListener('click', function () { SFA_PW.mark('d', k, true); });
+        g.appendChild(v);
+      } else g.appendChild(step(1, s.watch, 'demo.html?d=' + k, '🎬 Watch the demo', 'about 4 minutes, with captions'));
+      var w = step(2, s.work, 'print/' + k + '.html', q.x ? '📝 Notes + practice' : '📝 Notes + investigation', q.x ? 'fill in the notes, then the practice page' : 'fill in the notes, then the 25-minute investigation');
       g.appendChild(w);
       g.appendChild(step(3, s.play, 'hw.html?g=' + k, '🎮 Homework game', s.play ? 'all 5 levels done' : s.hwStarted ? 'keep going: finish all 5 levels' : '5 levels, about 20 questions'));
-      var sl = SFA_PW.slides(U.u, n);
-      if (sl) { var a = el('a', { 'class': 'pws', href: sl }); a.innerHTML = '<span class="k">🖥️</span><span><b>Class slides + game</b><small>go back over the notes, practice and the class game</small></span>'; g.appendChild(a); }
+      if (sl && !q.x) { var a = el('a', { 'class': 'pws', href: sl }); a.innerHTML = '<span class="k">🖥️</span><span><b>Class slides + game</b><small>go back over the notes, practice and the class game</small></span>'; g.appendChild(a); }
       card.appendChild(g);
       var mine = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
       cb.onchange = function () { SFA_PW.mark('w', k, cb.checked); draw(); };
-      lb.appendChild(cb); lb.appendChild(document.createTextNode(' I finished the notes and the investigation')); mine.appendChild(lb); card.appendChild(mine);
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(q.x ? ' I finished the notes and the practice' : ' I finished the notes and the investigation')); mine.appendChild(lb); card.appendChild(mine);
       list.appendChild(card);
     });
     document.querySelector('#bar i').style.width = Math.round(100 * done / steps) + '%';

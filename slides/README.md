@@ -7,7 +7,7 @@ Open `slides.html` for the list, or `slides.html?l=u3-01` for one deck. Students
 
 - `slides.html` loads `deck.css`, `deck.js`, and the films' sprites (`sfa-engine.js`, `sfa-sprites.js`) for Zero, One, Gus, Priya and Marcus.
 - `slides/deck.js` is the engine: navigation, step-by-step reveals, graphs, timer, crew scoreboard, sounds (synthesized, no files) and the game templates.
-- `slides/u3-01.js` … `u3-10.js` are the content. Each calls `SFA_DECK({ id, unit, n, kick, title, ican, slides: [...] })`.
+- `slides/u3-01.js` … `u3-10.js` (and `u3-05b.js`, the extra lesson 5.5) are the content. Each calls `SFA_DECK({ id, unit, n, kick, title, ican, slides: [...] })`.
 
 ## Keys
 
@@ -17,9 +17,12 @@ Space / → / clicker: next step · ← back · O all slides · T timer · S cre
 
 `title`, `hook` (question then answer), `notes` (`[[answer]]` makes a blank; one sentence fills per click), `picture` (panels),
 `example` (rows of moves), `quick` (Your turn a, b, c), `practice` (a problem, then its steps one at a time), `launch`
-(investigation with a timer), `discover`, `exit` (Emerging / Developed / Deep), `text`.
+(investigation with a timer), `discover`, `exit` (Emerging / Developed / Deep), `text`, `sweep` (domain or range: each
+click slides a line to the next end of the graph and fills the axis; `mode: 'x'|'y'`, `graph`, `stops: [{ v, kind:
+'closed'|'open'|'inf', side: 0|1, at: [x, y], title, say }]`, `ans`, `ineq`, `q`).
 
 Graphs: `graph: { x: [-5, 5], y: [-5, 5], w: 420, ticks: [...], items: [{ fn }, { path, t }, { seg, ends }, { pts, open }] }`.
+An end can be `'closed'`, `'open'` or `'arrow'`.
 
 ## Game rounds: one routine, ten templates
 
