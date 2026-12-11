@@ -1,9 +1,19 @@
 /* Check homework data files.  node hw-check.js hw/u3-04.js [...]   (add --browser to render every task in Chromium)  */
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), browser = args.includes('--browser'), files = args.filter(a => !a.startsWith('--'));
-const KINDS = ['solve', 'choice', 'number', 'pair', 'fill', 'sort', 'match', 'plane', 'pick', 'nl', 'build', 'sweep', 'interval'];
+const KINDS = ['solve', 'choice', 'number', 'pair', 'fill', 'sort', 'match', 'plane', 'pick', 'nl', 'build', 'sweep', 'interval', 'balance', 'clue'];
 let bad = 0;
+// the algebra engine (sfa-algebra.js) checks balance and clue tasks
+const ALG = (() => { const window = {}, document = { getElementById: () => 1 }; new Function('window', 'document', fs.readFileSync(path.join(__dirname, 'sfa-algebra.js'), 'utf8'))(window, document); return window.SFA_ALG; })();
 function err(f, where, msg) { bad++; console.log('FIX ' + path.basename(f) + ' ' + where + ': ' + msg); }
+function apply(S, m) {
+  const Q = ALG.Q;
+  if (m.op === 'open') return { L: ALG.expand(S.L), R: ALG.expand(S.R) };
+  if (m.op === 'collect') return { L: ALG.collect(S.L), R: ALG.collect(S.R) };
+  if (m.op === 'mul' || m.op === 'div') { const q = m.op === 'div' ? ALG.qd(Q(1), m.v) : m.v; return { L: ALG.times(S.L, q), R: ALG.times(S.R, q) }; }
+  const t = { k: m.v.k, q: m.op === 'sub' ? ALG.qm(m.v.q, Q(-1)) : m.v.q };
+  return { L: ALG.settle(ALG.addTerm(S.L, t)), R: ALG.settle(ALG.addTerm(S.R, t)) };
+}
 for (const f of files) {
   let def = null; const SFA_HW = d => { def = d; };
   try { new Function('SFA_HW', fs.readFileSync(f, 'utf8'))(SFA_HW); } catch (e) { err(f, 'file', 'does not run: ' + e.message); continue; }
@@ -35,6 +45,16 @@ for (const f of files) {
         const A = T.ans; if (!A || typeof A.a !== 'number' || typeof A.b !== 'number' || A.a >= A.b || typeof A.ac !== 'boolean' || typeof A.bc !== 'boolean') err(f, w, 'ans needs { a < b, ac, bc }');
         else { if ((!isFinite(A.a) && A.ac) || (!isFinite(A.b) && A.bc)) err(f, w, 'infinity can never be included (ac/bc false)'); }
         if (T.k === 'sweep') { if (!['x', 'y'].includes(T.mode)) err(f, w, "mode must be 'x' or 'y'"); if (!T.pieces || !T.pieces.length) err(f, w, 'no pieces'); if (A && A.at) A.at.forEach((q, i) => { const v = i ? A.b : A.a; if (q && isFinite(v) && Math.abs(q[T.mode === 'x' ? 0 : 1] - v) > 1e-9) err(f, w, 'at[' + i + '] is not at the ' + (i ? 'right' : 'left') + ' end'); }); }
+      }
+      if (T.k === 'balance') {
+        let S = null; try { S = ALG.parseEq(T.eq); } catch (e) { err(f, w, 'eq does not parse: ' + e.message); }
+        if (S && T.ans != null) { const k = ALG.kind(S), want = typeof T.ans === 'number' ? 'one' : T.ans; if (k.k !== want || (typeof T.ans === 'number' && Math.abs(k.v.n / k.v.d - T.ans) > 1e-9)) err(f, w, 'ans ' + T.ans + ' but the equation has ' + (k.k === 'one' ? 'x = ' + ALG.qtxt(k.v) : k.k)); }
+        if (S && T.mode === 'test' && T.goal === 'find') { const k = ALG.kind(S), rg = T.range || [-6, 10]; if (k.k !== 'one' || k.v.d !== 1 || k.v.n < rg[0] || k.v.n > rg[1]) err(f, w, 'goal find needs one whole-number solution inside range'); }
+        if (S && T.mode !== 'test') { let st = ALG.cpS(S), n = 0, nx; while (!ALG.status(st) && n < 12 && (nx = ALG.next(st, T.dec))) { st = apply(st, nx); n++; } if (!ALG.status(st)) err(f, w, 'the hint path does not finish'); }
+      }
+      if (T.k === 'clue') {
+        if (!T.clues || !T.clues.length) err(f, w, 'no clues');
+        else if (T.mode === 'meet') { if (!T.ans || !T.clues.every(c => ALG.clueOk(c, T.ans[0], T.ans[1]))) err(f, w, 'ans must make every clue true'); }
       }
       if (T.fig && T.fig.lines) T.fig.lines.forEach(l => { if (l.m == null || l.b == null) err(f, w, 'fig line needs m and b'); });
     });

@@ -248,6 +248,84 @@
     marks(false); var t0 = null, dur = Math.min(1400, 400 + 900 * Math.abs(to - from) / (hi - lo));
     (function fr(t) { if (t0 == null) t0 = t; var q = Math.min(1, (t - t0) / dur), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; draw(from + (to - from) * e); if (q < 1) S.raf = requestAnimationFrame(fr); else marks(true); })(performance.now());
   };
+
+  /* ---------- Unit 4: the balance scale and the clue plane (sfa-algebra.js) ----------
+     balance: each click does the next move to both pans and writes the line it gives.
+       { t: 'balance', head, q, eq: '3x + 5 = x + 13', moves: [['sub', 'x', 'Take x off both sides'], ['open'], ['div', '2']], dec, end }
+     tilt: each click tries the next value of x; every x tile shows it and the scale tips unless both sides are equal.
+       { t: 'tilt', head, q, eq, xs: [2, 5, -1], end }
+     clue: each click tests the next point in the clues (✓ dot or ✗ ring), draws a clue's line, or rings where they meet.
+       { t: 'clue', head, q, graph, clues: [{ a, b, c } or { m, b, y: 1 }], steps: [{ pt: [3, 2], c: [0] }, { line: 0 }, { meet: [8, 4] }], end } */
+  var ALG = function () { return window.SFA_ALG; };
+  function bmv(m) { var A = ALG(); return { op: m[0], v: m[0] === 'add' || m[0] === 'sub' ? A.parseSide(m[1])[0] : m[1] != null ? A.qparse(m[1]) : null }; }
+  function beq(S, dec) { return ALG().eqHtml(S, dec).replace(' = ', '<span class="q"> = </span>'); }
+  R.balance = function (sl) {
+    var A = ALG(), S = A.parseEq(sl.eq), n = sl.moves.length, rows = '';
+    sl.moves.forEach(function (m, i) { var mv = bmv(m); S = A.apply(S, mv.op, mv.v); rows += '<div class="bmv fr" data-f="' + (i + 1) + '"><span class="bt">' + (m[2] || (mv.op === 'open' ? 'Open the brackets' : mv.op === 'collect' ? 'Collect like terms' : A.tagOf(mv.op, mv.v, sl.dec))) + '</span><span class="be">' + beq(S, sl.dec) + '</span></div>'; });
+    return '<div class="sl">' + head(sl, sl.kick || 'See it · on the balance') + '<div class="balgrid"><div class="balL"><div class="bscale"></div><div class="aeq beq"></div></div><div class="balR">' + (sl.q ? '<div class="swq">' + sl.q + '</div>' : '') +
+      '<div class="bmv start"><span class="bt">Start</span><span class="be">' + beq(A.parseEq(sl.eq), sl.dec) + '</span></div>' + rows + (sl.end ? '<div class="box t fr bend" data-f="' + (n + 1) + '">' + sl.end + '</div>' : '') + '</div></div>' + foot() + '</div>';
+  };
+  function bScale(root) { if (!root._b) root._b = { sc: ALG().Scale($('.bscale', root), { max: 1.5 }), k: -1 }; return root._b; }
+  function bsnd(n) { if (n === 'coin') SND.pop(); else SND.click(); }
+  STEP.balance = function (root, sl, k, back) {
+    var A = ALG(), B = bScale(root), n = sl.moves.length, S = A.parseEq(sl.eq), eqEl = $('.beq', root);
+    for (var i = 0; i < Math.min(k, n); i++) { var mv = bmv(sl.moves[i]); if (i === k - 1 && !back && B.k === k - 1 && B.S) { var from = B.S; B.S = A.play(B.sc, from, mv.op, mv.v, sl.dec, { draw: function (st, o) { B.sc.draw(st, Object.assign({ dec: sl.dec }, o)); eqEl.innerHTML = beq(st, sl.dec); }, sfx: bsnd }).after; B.k = k; return; } S = A.apply(S, mv.op, mv.v); }
+    B.sc.gen = (B.sc.gen || 0) + 1; B.S = S; B.k = k; B.sc.draw(S, { dec: sl.dec }); eqEl.innerHTML = beq(S, sl.dec);
+    if (k === n + 1 && !back) SND.win();
+  };
+  R.tilt = function (sl) {
+    var A = ALG(), S = A.parseEq(sl.eq), Q = A.Q;
+    var rows = sl.xs.map(function (x, i) {
+      var v = Q(x), l = A.ev(S.L, v), r = A.ev(S.R, v), ok = l.n === r.n && l.d === r.d;
+      return '<div class="bmv tl fr ' + (ok ? 'ok' : 'no') + '" data-f="' + (i + 1) + '"><span class="bt">x = ' + A.qtxt(v) + '</span><span class="be">' + A.subst(S.L, v) + ' = <b>' + A.qtxt(l) + '</b>&nbsp;&nbsp;·&nbsp;&nbsp;' + A.subst(S.R, v) + ' = <b>' + A.qtxt(r) + '</b> ' + (ok ? '<i>✓ balanced</i>' : '<i>✗ not balanced</i>') + '</span></div>';
+    }).join('');
+    return '<div class="sl">' + head(sl, sl.kick || 'Test it · try values of x') + '<div class="balgrid"><div class="balL"><div class="bscale"></div><div class="aeq beq"></div></div><div class="balR">' + (sl.q ? '<div class="swq">' + sl.q + '</div>' : '') +
+      '<div class="bmv start"><span class="bt">Equation</span><span class="be">' + beq(S) + '</span></div>' + rows + (sl.end ? '<div class="box t fr bend" data-f="' + (sl.xs.length + 1) + '">' + sl.end + '</div>' : '') + '</div></div>' + foot() + '</div>';
+  };
+  STEP.tilt = function (root, sl, k, back) {
+    var A = ALG(), B = bScale(root), S = A.parseEq(sl.eq), eqEl = $('.beq', root), x = sl.xs[Math.min(k, sl.xs.length) - 1];
+    if (k === 0) { B.sc.draw(S); B.sc.tilt(0); eqEl.innerHTML = beq(S); return; }
+    var v = A.Q(x), l = A.ev(S.L, v), r = A.ev(S.R, v), d = l.n / l.d - r.n / r.d, ok = Math.abs(d) < 1e-9;
+    B.sc.draw(S, { val: A.qtxt(v) }); B.sc.tilt(ok ? 0 : -Math.max(-12, Math.min(12, d * 1.5 + (d > 0 ? 3 : -3))));
+    eqEl.innerHTML = A.subst(S.L, v) + '<span class="q"> ' + (ok ? '=' : '≠') + ' </span>' + A.subst(S.R, v);
+    if (!back && k <= sl.xs.length) { if (ok) SND.pop(); else SND.creak(); }
+  };
+  var CLC = ['#1D4ED8', '#C2410C'];
+  R.clue = function (sl) {
+    var A = ALG(), tag = ['A', 'B'];
+    var cl = sl.clues.map(function (c, i) { return '<div class="cleq"><span class="ctag" style="background:' + CLC[i] + '">' + tag[i] + '</span>' + A.clueTxt(c) + (c.say ? ' <small>' + c.say + '</small>' : '') + '</div>'; }).join('');
+    var rows = sl.steps.map(function (st, i) {
+      var h;
+      if (st.pt) { h = '<b>(' + st.pt.join(', ').replace(/-/g, '−') + ')</b> ' + (st.c || [0]).map(function (ci) { var r = A.clueSub(sl.clues[ci], st.pt[0], st.pt[1]); return '<span class="cs ' + (r.ok ? 'ok' : 'no') + '">' + (sl.clues.length > 1 ? tag[ci] + ': ' : '') + r.s + (r.ok ? ' ✓' : ' ✗') + '</span>'; }).join((st.c || [0]).length > 1 ? '<br>' : ' '); }
+      else if (st.line != null) h = st.say || 'All the ✓ points lie on one line. Every point on it works.';
+      else h = st.say || '(' + st.meet.join(', ') + ') is on both lines: it makes both true.';
+      return '<div class="clrow fr" data-f="' + (i + 1) + '">' + h + '</div>';
+    }).join('');
+    return '<div class="sl">' + head(sl, sl.kick || 'Test it · put the numbers in') + '<div class="swgrid"><div class="swg clg">' + G(Object.assign({ w: 560 }, sl.graph)) + '</div><div class="swside">' + (sl.q ? '<div class="swq">' + sl.q + '</div>' : '') + cl + rows +
+      (sl.end ? '<div class="box t fr" data-f="' + (sl.steps.length + 1) + '">' + sl.end + '</div>' : '') + '</div></div>' + foot() + '</div>';
+  };
+  function clueSeg(c, M) {
+    var P = [], X = M.x, Y = M.y, f = function (x) { return c.y ? c.m * x + c.b : (c.c - c.a * x) / c.b; };
+    if (c.y || c.b) { P.push([X[0], f(X[0])], [X[1], f(X[1])]); if (f(X[0]) !== f(X[1])) [Y[0], Y[1]].forEach(function (y) { P.push([c.y ? (y - c.b) / c.m : (c.c - c.b * y) / c.a, y]); }); }
+    else P.push([c.c / c.a, Y[0]], [c.c / c.a, Y[1]]);
+    P = P.filter(function (p) { return p[0] >= X[0] - 1e-9 && p[0] <= X[1] + 1e-9 && p[1] >= Y[0] - 1e-9 && p[1] <= Y[1] + 1e-9; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return P.length > 1 ? [P[0], P[P.length - 1]] : null;
+  }
+  STEP.clue = function (root, sl, k, back) {
+    var A = ALG(), svg = $('.clg svg.gr', root); if (!svg) return; var o = Object.assign({ w: 560 }, sl.graph), M = gmap(o), fx = $('.fx', svg);
+    while (fx.firstChild) fx.removeChild(fx.firstChild);
+    var upto = sl.steps.slice(0, k).map(function (st, i) { return [st, i]; });
+    upto.filter(function (p) { return p[0].line != null; }).concat(upto.filter(function (p) { return p[0].line == null; })).forEach(function (pr) {
+      var st = pr[0], i = pr[1], fresh = i === k - 1 && !back;
+      if (st.line != null) { var sg = clueSeg(sl.clues[st.line], M); if (!sg) return; var L = svgE('line', { x1: M.sx(sg[0][0]), y1: M.sy(sg[0][1]), x2: M.sx(sg[1][0]), y2: M.sy(sg[1][1]), stroke: CLC[st.line], 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.85 }, fx); if (fresh) { var len = Math.hypot(M.sx(sg[1][0]) - M.sx(sg[0][0]), M.sy(sg[1][1]) - M.sy(sg[0][1])); L.setAttribute('stroke-dasharray', len); L.style.setProperty('--len', len); L.setAttribute('class', 'cldraw'); SND.whoosh(); } var top = sg[0][1] >= sg[1][1] ? sg[0] : sg[1]; svgT(['A', 'B'][st.line], { x: M.sx(top[0]) + (top === sg[1] ? -30 : 14), y: Math.min(M.h - 30, M.sy(top[1]) + 34), 'font-size': 30, 'font-weight': 800, fill: CLC[st.line], 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, fx); return; }
+      if (st.meet) { var mx = M.sx(st.meet[0]), my = M.sy(st.meet[1]); svgE('circle', { cx: mx, cy: my, r: 16, fill: '#6D28D9', stroke: '#fff', 'stroke-width': 4 }, fx); svgE('circle', { cx: mx, cy: my, r: 16, fill: 'none', stroke: '#6D28D9', 'stroke-width': 5, 'class': fresh ? 'swpulse' : '' }, fx); svgT('(' + st.meet.join(', ') + ')', { x: mx + 22, y: my - 18, 'font-size': 30, 'font-weight': 800, fill: '#6D28D9', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 6 }, fx); if (fresh) SND.win(); return; }
+      var ok = (st.c || [0]).every(function (ci) { return A.clueOk(sl.clues[ci], st.pt[0], st.pt[1]); }), px = M.sx(st.pt[0]), py = M.sy(st.pt[1]), col = ok ? '#0F766E' : '#B3261E';
+      if (ok) svgE('circle', { cx: px, cy: py, r: 11, fill: col, stroke: '#fff', 'stroke-width': 3, 'class': fresh ? 'swpop' : '' }, fx);
+      else { svgE('circle', { cx: px, cy: py, r: 11, fill: '#fff', stroke: col, 'stroke-width': 4, 'class': fresh ? 'swshake' : '' }, fx); svgT('✗', { x: px, y: py + 7, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: col }, fx); }
+      if (fresh) { if (ok) SND.pop(); else SND.buzz(); }
+    });
+  };
+
   R.text = function (sl) { return '<div class="sl">' + head(sl, sl.kick) + '<div style="font-size:38px;flex:1">' + sl.html + '</div>' + foot() + '</div>'; };
 
   /* ---------- game slides ---------- */
@@ -625,7 +703,7 @@
 
   /* ---------- overview ---------- */
   function label(sl, i) {
-    var k = { title: 'Title', hook: 'Warm-up', notes: 'Notes', picture: 'Picture it', example: 'Worked example', quick: 'Your turn', practice: 'Practice', launch: 'Investigation', discover: 'Discover', exit: 'Exit', gintro: 'Game', round: 'Game round', gend: 'Game end', text: 'Slide' }[sl.t] || sl.t;
+    var k = { title: 'Title', hook: 'Warm-up', notes: 'Notes', picture: 'Picture it', example: 'Worked example', quick: 'Your turn', practice: 'Practice', launch: 'Investigation', discover: 'Discover', exit: 'Exit', balance: 'Balance', tilt: 'Test values', clue: 'Test points', sweep: 'Sweep', gintro: 'Game', round: 'Game round', gend: 'Game end', text: 'Slide' }[sl.t] || sl.t;
     var t = sl.head || sl.name || sl.label || (sl.t === 'title' ? D.title : '') || ''; return '<small>' + (i + 1) + ' · ' + k + '</small>' + String(t).replace(/<[^>]+>/g, '');
   }
 
@@ -670,12 +748,13 @@
     ['u3-01', 'Transformation Mystery', 'Spot the Liar'], ['u3-02', 'Function Machines', 'Cut the Wire'], ['u3-03', 'Graphs That Are Functions', 'Museum Heist'],
     ['u3-04', 'Function Notation', 'Crack the Vault'], ['u3-05', 'Domain and Range', 'Temple of Doom'], ['u3-05b', 'Domain and Range from a Graph', 'Cut the Wire', '5.5'],
     ['u3-06', 'Linear or Not?', 'Zombie Checkpoint'], ['u3-07', 'Build a Linear Model', 'Roller Coaster Engineer'], ['u3-08', 'Compare Two Functions', 'Ridiculous Race'],
-    ['u3-09', 'Tell the Story of a Graph', 'The Terrible Magician'], ['u3-10', 'Shift It Up or Down', 'Monster Mutation']
+    ['u3-09', 'Tell the Story of a Graph', 'The Terrible Magician'], ['u3-10', 'Shift It Up or Down', 'Monster Mutation'],
+    ['u4-01', 'One Equation Isn\'t Enough', 'Spot the Liar'], ['u4-02', 'One, None or Infinitely Many', 'Zombie Checkpoint'], ['u4-03', 'Brackets and Fractions', 'Crack the Vault']
   ];
   function index() {
     document.title = 'Lesson Slides · Sandy Flats';
-    document.body.innerHTML = '<div class="idx"><div class="w"><div class="kick">Grade 8 Math · Unit 3 · Functions &amp; Graphing</div><h1>Lesson slides</h1><p style="font-size:18px;max-width:70ch">Projector decks that follow the printed notes, step by step, with practice problems and a whole-class game in each lesson. Students work on paper and mini whiteboards; nothing is needed on their devices.</p>' +
-      '<div class="cards">' + LIST.map(function (l) { return '<a class="c" href="slides.html?l=' + l[0] + '"><div class="k">Lesson ' + (l[3] || +l[0].slice(3)) + '</div><h3>' + l[1] + '</h3><div style="font-size:15px;color:#56606a">Notes, worked example, Your turn, practice, investigation launch, discover, exit question</div><span class="gm">🎮 ' + l[2] + '</span></a>'; }).join('') + '</div>' +
+    document.body.innerHTML = '<div class="idx"><div class="w"><div class="kick">Grade 8 Math · Units 3 and 4</div><h1>Lesson slides</h1><p style="font-size:18px;max-width:70ch">Projector decks that follow the printed notes, step by step, with practice problems and a whole-class game in each lesson. Students work on paper and mini whiteboards; nothing is needed on their devices.</p>' +
+      [['u3', 'Unit 3 · Functions &amp; Graphing'], ['u4', 'Unit 4 · Linear Systems']].map(function (u) { return '<h2 style="margin:28px 0 0;font:800 26px var(--head)">' + u[1] + '</h2><div class="cards">' + LIST.filter(function (l) { return l[0].indexOf(u[0]) === 0; }).map(function (l) { return '<a class="c" href="slides.html?l=' + l[0] + '"><div class="k">Lesson ' + (l[3] || +l[0].slice(3)) + '</div><h3>' + l[1] + '</h3><div style="font-size:15px;color:#56606a">Notes, worked example, Your turn, practice, investigation launch, discover, exit question</div><span class="gm">🎮 ' + l[2] + '</span></a>'; }).join('') + '</div>'; }).join('') +
       '<div class="keys"><b>Running a deck.</b> <kbd>Space</kbd> or <kbd>→</kbd> next (reveals one step at a time) · <kbd>←</kbd> back · <kbd>O</kbd> all slides · <kbd>T</kbd> timer · <kbd>S</kbd> crew scoreboard · <kbd>N</kbd> teacher notes · <kbd>F</kbd> full screen · <kbd>B</kbd> blank screen · <kbd>M</kbd> sound on/off.<br><br>' +
       '<b>Every game round has the same routine:</b> Scenario → Solve (a timer starts) → <kbd>Space</kbd> Commit (whiteboards or 1–4 fingers, with a 3-2-1 countdown) → <kbd>Space</kbd> Defend (one student explains) → <kbd>Space</kbd> Reveal. Before the reveal, click the answer the class chose (or press <kbd>1</kbd>–<kbd>4</kbd>) to play what happens if they are wrong.</div>' +
       '<p style="margin-top:20px"><a href="teacher.html">Teacher page</a> · <a href="family.html">Learning pathway</a></p></div></div>';
@@ -684,7 +763,7 @@
   function boot() {
     var l = (location.search.match(/[?&]l=([\w-]+)/) || [])[1];
     if (!l) return index();
-    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261210a';
+    var s = document.createElement('script'); s.src = 'slides/' + l + '.js?v=20261211a';
     s.onload = function () { if (D) start(); else document.body.textContent = 'This deck did not load.'; };
     s.onerror = function () { document.body.innerHTML = '<p style="color:#fff;font:20px sans-serif;padding:40px">No slides for "' + l + '". <a style="color:#5cc8ff" href="slides.html">All decks</a></p>'; };
     document.head.appendChild(s);

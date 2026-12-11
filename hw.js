@@ -8,6 +8,7 @@
      fill   fill the blanks in a table. { q, head: ['x', 'f(x)'], rows: [[0, { a: 5 }], [1, 7]], hint, why } ({ a } cells are inputs)
      sort, match, plane, pick, nl, build: sfa-ineq's widgets, same fields as in the lessons (README).
      sweep, interval: drag a line across a graph to find the domain or range, and write interval notation (hw-sweep.js).
+     balance, clue: the Unit 4 balance scale (solve by moves on both sides) and the clue checker (drag a point; sfa-algebra.js).
    Any task may add: tab { head, rows } (a table), fig { range, lines: [{ m, b, dash, col, lab }], pts: [[x, y, 'label']],
    paths: [{ p: [[x, y], ...], col, dash }], vx: [3] (vertical lines), x: 'x', y: 'y' } (a graph), figs: [{ cap, ...fig }] (a row of
    small graphs, e.g. to compare), learn (lines shown above the task), hint (after a wrong try), why (after it is right).
@@ -197,6 +198,9 @@
   var SWU = { sfx: sfx, toast: function (m) { SFA.toast(m); } };
   K.sweep = function (T, o) { return window.SFA_SWEEP.sweep(T, o, SWU); };
   K.interval = function (T, o) { return window.SFA_SWEEP.interval(T, o, SWU); };
+  // Unit 4 manipulatives: the balance scale and the clue checker (sfa-algebra.js)
+  K.balance = function (T, o) { return window.SFA_ALG.balance(T, o, SWU); };
+  K.clue = function (T, o) { return window.SFA_ALG.clue(T, o, SWU); };
 
   /* ---------- screens ---------- */
   function hero(sub) {
