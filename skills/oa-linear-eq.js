@@ -257,7 +257,7 @@
       var swap = R.f() < 0.4, A = swap ? c : a, B = swap ? d : b, C = swap ? a : c, D = swap ? b : d;
       var S1 = collectSteps(A, B, C, D, R), E1 = lin(A, B) + ' = ' + lin(C, D);
       var check = { kind: 'do', type: 'num', q: 'Check: put ' + X + ' = ' + num(x) + ' into the left side, ' + lin(A, B) + '. What do you get?', ans: [A * x + B],
-        hint: 'Multiply first: ' + num(A) + ' × ' + par(x) + ', then' + plus(B) + '.', why: eq(num(A) + par(x) + plus(B) + ' = ' + num(A * x + B)) + eq(num(C) + par(x) + plus(D) + ' = ' + num(C * x + D)) + 'Both sides match ✓' };
+        hint: 'Multiply first: ' + num(A) + ' × ' + par(x) + ', then' + plus(B) + '.', why: eq(num(A) + '(' + num(x) + ')' + plus(B) + ' = ' + num(A * x + B)) + eq(num(C) + '(' + num(x) + ')' + plus(D) + ' = ' + num(C * x + D)) + 'Both sides match ✓' };
       return {
         q: 'Solve ' + E1 + '.', fig: { manip: { L: { a: A, b: B }, R: { a: C, b: D }, X: x } },
         steps: S1.steps.concat([check]),

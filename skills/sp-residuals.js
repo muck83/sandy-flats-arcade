@@ -69,8 +69,8 @@
           form,
           { kind: 'do', type: 'num', lab: 'Predicted ' + YH + ' =', raw: true, unit: cx.u, q: 'What does the model predict when ' + X + ' = ' + x + '?', ans: [yh], hint: 'Put ' + x + ' in for ' + X + '.', why: eq(YH + ' = ' + N(m) + ' × ' + x + ' + ' + N(b) + ' = ' + N(yh)),
             trap: { v: others(yh, [y, m * x, m + x + b]), say: 'Substitute ' + X + ' = ' + x + ' into the model: ' + N(m) + ' × ' + x + ' + ' + N(b) + '.' } },
-          { kind: 'do', type: 'num', final: 1, lab: 'Residual =', unit: cx.u, q: 'Residual = ' + y + ' − ' + yh + ' = ?', ownq: 'The residual for (' + x + ', ' + y + ')', ans: [r], hint: 'Actual − predicted. It can be negative.', why: eq(y + ' − ' + yh + ' = ' + N(r) + ' ' + cx.u),
-            trap: { v: others(r, [-r, Math.abs(r)]), say: 'Actual minus predicted: ' + y + ' − ' + yh + '. Keep the sign.' } },
+          { kind: 'do', type: 'num', final: 1, lab: 'Residual =', unit: cx.u, q: 'Residual = ' + N(y) + ' − ' + P(yh) + ' = ?', ownq: 'The residual for (' + N(x) + ', ' + N(y) + ')', ans: [r], hint: 'Actual − predicted. It can be negative.', why: eq(N(y) + ' − ' + P(yh) + ' = ' + N(r) + ' ' + cx.u),
+            trap: { v: others(r, [-r, Math.abs(r)]), say: 'Actual minus predicted: ' + N(y) + ' − ' + P(yh) + '. Keep the sign.' } },
           sign
         ],
         verify: function () { return close(m * x + b + r, y) && r !== 0 && form.choices[form.ans] === 'actual − predicted'; }
