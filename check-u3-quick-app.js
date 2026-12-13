@@ -1,5 +1,5 @@
 /* Sandy Flats: Unit 3 Check, the student page. One question at a time (final answers only, no feedback until the end),
-   a 15-minute clock, a save after every answer (this browser first, then the class Sheet through sfa-sync.js, key g83),
+   a 20-minute clock, a save after every answer (this browser first, then the class Sheet through sfa-sync.js, key g83),
    so a reload picks up at the same question. At the end: the completed task sheet and every question with its solution. */
 (function () {
   'use strict';
@@ -27,11 +27,11 @@
     stopClock(); root.innerHTML = '';
     var signed = !!me(), card = el('section', { 'class': 'card' });
     card.appendChild(html('h2', '', '🎯 Unit 3 Check: functions'));
-    card.appendChild(html('p', '', 'A <b>15-minute</b> check that works like the paper formative: <b>3 sections</b> (one for each success criterion on your task sheet), each with <b>Part A</b> (3 questions), <b>Part B</b> (2) and <b>Part C</b> (1). 18 questions.'));
+    card.appendChild(html('p', '', 'A <b>20-minute</b> check that works like the paper summative: <b>3 sections</b> (one for each success criterion on your task sheet), each with <b>Part A</b> (3 questions), <b>Part B</b> (3) and <b>Part C</b> (2). 24 questions.'));
     card.appendChild(html('ul', 'tips', '<li>Have scrap paper and a pencil ready. No calculator.</li><li>You will not see right or wrong until the end. Then you get your <b>task sheet</b>: your level on each success criterion, your overall C1 level, and what to practise next.</li><li>Stuck? Press <b>Skip</b>. It counts as not right, and that is honest: it shows what to practise.</li><li>A question with parts (a, b) counts only when every part is right, like the paper.</li>'));
     if (DEMO) card.appendChild(html('p', 'muted', 'Teacher try-out: nothing is saved.'));
     else if (S && S.on && !signed) card.appendChild(html('p', 'warnbox', '<b>Sign in first</b> (above) so your result reaches Mr. Crowell.'));
-    card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary big', type: 'button', text: 'Start the Check (15 min)', disabled: !DEMO && S && S.on && !signed ? '' : null, onclick: begin })]));
+    card.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn primary big', type: 'button', text: 'Start the Check (20 min)', disabled: !DEMO && S && S.on && !signed ? '' : null, onclick: begin })]));
     root.appendChild(card);
     if (P.past.length) {
       var last = P.past[P.past.length - 1];
@@ -41,7 +41,7 @@
   function begin() {
     if (P.att && P.att.end) { P.past.push(P.att); P.past = P.past.slice(-3); }
     var seed = (Math.floor(Math.random() * 2147483647) ^ Date.now()) >>> 0;
-    P.att = { seed: seed, t0: Date.now(), i: 0, res: [], skip: {}, reloads: 0, end: 0 };
+    P.att = { v: CU3.V, seed: seed, t0: Date.now(), i: 0, res: [], skip: {}, reloads: 0, end: 0 };
     save(); question();
   }
 
@@ -49,18 +49,19 @@
   function clock() {
     function draw() {
       var a = P.att; if (!a) return;
-      var s = (Date.now() - a.t0) / 1000, left = CU3.MINUTES * 60 - s;
-      chips.innerHTML = ''; chips.appendChild(el('span', { 'class': 'chip static' + (left < 0 ? ' late' : left < 120 ? ' warn' : ''), text: left >= 0 ? '⏱ ' + mmss(left) + ' left' : '⏱ ' + mmss(-left) + ' over 15 min' }));
+      var s = (Date.now() - a.t0) / 1000, mins = CU3.LAY[CU3.vOf(a)].minutes, left = mins * 60 - s;
+      chips.innerHTML = ''; chips.appendChild(el('span', { 'class': 'chip static' + (left < 0 ? ' late' : left < 120 ? ' warn' : ''), text: left >= 0 ? '⏱ ' + mmss(left) + ' left' : '⏱ ' + mmss(-left) + ' over ' + mins + ' min' }));
     }
     if (tick) clearInterval(tick); draw(); tick = setInterval(draw, 1000);
   }
   function question() {
-    var a = P.att, i = a.i; if (i >= CU3.N) return finish();
+    var a = P.att, i = a.i, N = CU3.n(a.v); if (i >= N) return finish();
     clock(); root.innerHTML = '';
-    var x = CU3.make(a.seed, i), it = x.it, g = x.g, sec = CU3.SECS[it.sec];
-    var dots = el('div', { 'class': 'ckdots', 'aria-label': 'Question ' + (i + 1) + ' of ' + CU3.N });
-    for (var k = 0; k < CU3.N; k++) dots.appendChild(el('i', { 'class': (k < i ? 'd' : k === i ? 'c' : '') + (CU3.items(a.seed)[k].sec !== (CU3.items(a.seed)[k - 1] || {}).sec ? ' gap' : '') }));
-    root.appendChild(el('div', { 'class': 'ckhead' }, [el('div', {}, [el('div', { 'class': 'strand', text: 'Section ' + (it.sec + 1) + ' · Success criterion ' + (it.sec + 1) }), el('b', { text: sec.title + ' · Part ' + it.part })]), el('span', { 'class': 'qn', text: 'Question ' + (i + 1) + ' of ' + CU3.N })]));
+    var x = CU3.make(a.seed, i, a.v), it = x.it, g = x.g, sec = CU3.SECS[it.sec];
+    var dots = el('div', { 'class': 'ckdots', 'aria-label': 'Question ' + (i + 1) + ' of ' + N });
+    var its = CU3.items(a.seed, a.v);
+    for (var k = 0; k < N; k++) dots.appendChild(el('i', { 'class': (k < i ? 'd' : k === i ? 'c' : '') + (its[k].sec !== (its[k - 1] || {}).sec ? ' gap' : '') }));
+    root.appendChild(el('div', { 'class': 'ckhead' }, [el('div', {}, [el('div', { 'class': 'strand', text: 'Section ' + (it.sec + 1) + ' · Success criterion ' + (it.sec + 1) }), el('b', { text: sec.title + ' · Part ' + it.part })]), el('span', { 'class': 'qn', text: 'Question ' + (i + 1) + ' of ' + N })]));
     root.appendChild(dots);
     var card = el('section', { 'class': 'card' });
     card.appendChild(R3.probCard(g, 'Part ' + it.part, it.part === 'C'));
@@ -71,7 +72,7 @@
     });
     card.appendChild(list);
     var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' });
-    var go = el('button', { 'class': 'btn primary', type: 'button', text: i === CU3.N - 1 ? 'Submit and finish' : 'Submit answer →' });
+    var go = el('button', { 'class': 'btn primary', type: 'button', text: i === N - 1 ? 'Submit and finish' : 'Submit answer →' });
     var skip = el('button', { 'class': 'btn', type: 'button', text: 'Skip (I don\'t know yet)' });
     card.appendChild(el('div', { 'class': 'btns' }, [go, skip])); card.appendChild(fb);
     root.appendChild(card);
@@ -93,15 +94,15 @@
   function results(a, old) {
     stopClock(); root.innerHTML = '';
     var m = me(), mins = Math.round((a.end - a.t0) / 60000);
-    var top = el('section', { 'class': 'card noprint' }, [html('h2', '', old ? 'Your last Check' : '✅ Check finished'), html('p', '', 'You got <b>' + a.res.filter(function (x) { return x === 1; }).length + ' of ' + CU3.N + '</b> right in ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Here is your task sheet. Your level on each success criterion comes from points: harder questions are worth more.')]);
+    var top = el('section', { 'class': 'card noprint' }, [html('h2', '', old ? 'Your last Check' : '✅ Check finished'), html('p', '', 'You got <b>' + a.res.filter(function (x) { return x === 1; }).length + ' of ' + CU3.n(a.v) + '</b> right in ' + mins + ' minute' + (mins === 1 ? '' : 's') + '. Here is your task sheet. Your level on each success criterion comes from points: harder questions are worth more.')]);
     var sync = el('p', { 'class': 'muted' });
     if (!DEMO && S && S.on) { var show = function () { var un = S.unsent ? S.unsent() : 0; sync.textContent = S.status === 'saved' && !un ? '✓ Your result has reached Mr. Crowell.' : 'Your result is saved on this device and is still being sent. Keep this page open for a moment.'; }; show(); S.onChange(show); top.appendChild(sync); }
     top.appendChild(el('div', { 'class': 'btns' }, [el('button', { 'class': 'btn', type: 'button', text: '🖨 Print my task sheet', onclick: function () { window.print(); } }), el('a', { 'class': 'btn primary', href: 'review-u3.html', text: '📝 Practise in the Unit 3 Review' }), el('button', { 'class': 'btn', type: 'button', text: '🔁 Take a new Check', onclick: function () { if (confirm('Start a new Check? Your new result replaces this one.')) begin(); } }), old ? el('button', { 'class': 'btn', type: 'button', text: '← Back', onclick: start }) : null].filter(Boolean)));
     root.appendChild(top);
-    root.appendChild(CU3.sheet({ name: m ? nice(m.name) : '', cls: m ? m.cls || '' : '', when: new Date(a.end || a.t0).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), seed: a.seed, res: a.res }));
+    root.appendChild(CU3.sheet({ name: m ? nice(m.name) : '', cls: m ? m.cls || '' : '', when: new Date(a.end || a.t0).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), seed: a.seed, res: a.res, v: CU3.vOf(a) }));
     var rev = el('section', { 'class': 'card noprint' }, [html('h2', '', 'Every question, with the solution'), html('p', 'muted', 'Open any question to see the full worked solution. Practise the ones you missed in the Unit 3 Review.')]);
-    for (var i = 0; i < CU3.N; i++) {
-      var x = CU3.make(a.seed, i), it = x.it, r = a.res[i];
+    for (var i = 0; i < CU3.n(a.v); i++) {
+      var x = CU3.make(a.seed, i, a.v), it = x.it, r = a.res[i];
       var d = el('details', { 'class': 'ckrev ' + (r === 1 ? 'ok' : 'no') });
       d.appendChild(el('summary', {}, [el('b', { text: (r === 1 ? '✓ ' : a.skip && a.skip[i] ? '– ' : '✗ ') + 'Q' + (i + 1) + ' · Section ' + (it.sec + 1) + ' Part ' + it.part + ': ' }), R3.T[it.skill].name + (a.skip && a.skip[i] ? ' (skipped)' : '')]));
       var body = el('div', {}); body.appendChild(R3.probCard(x.g, 'Part ' + it.part, it.part === 'C'));
