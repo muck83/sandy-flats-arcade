@@ -18,6 +18,10 @@
 
   /* ---------------- helpers ---------------- */
   function html(tag, cls, h) { var e = el(tag, cls ? { 'class': cls } : {}); e.innerHTML = h; return e; }
+  // the action bar under a question: feedback and the buttons together (pinned to the bottom of the screen on phones while it has a button)
+  function actBar(fb, btns) { return el('div', { 'class': 'wu-act' }, [fb, el('div', { 'class': 'btns' }, btns)]); }
+  // "answer first" and "I can't read that" are prompts, not wrong answers, so they don't look like one
+  function nudge(fb, msg) { fb.className = 'fb nudge'; fb.textContent = msg; }
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) {
     var a = seed >>> 0;
@@ -254,7 +258,7 @@
       { k: 'own', icon: '🎯', name: 'On your own', done: !!t.dev, pct: t.dev ? 1 : right4 / 3, sub: t.dev ? (t.s >= 2 ? 'Deep 🏆' : 'Developed ✓ · stretch ' + (t.s || 0) + ' of 2') : (ownOpen(t) ? right4 + ' of last ' + last4.length + ' right · 3 for Developed' : 'unlocks after step 2'), locked: !ownOpen(t), why: t.need ? 'After a miss, do one guided problem first' : 'Finish the guided practice first' }];
     var tabs = el('div', { 'class': 'wu-tabs wu-journey', role: 'tablist', 'aria-label': 'Your progress on this skill' }, stages.map(function (x, i) {
       return el('button', { type: 'button', role: 'tab', 'class': 'wu-stage' + (x.done ? ' done' : '') + (x.locked ? ' locked' : ''), 'aria-selected': m === x.k ? 'true' : 'false', disabled: x.locked ? '' : null, title: x.locked ? x.why : '', onclick: function () { go(x.k); } }, [
-        el('span', { 'class': 'wu-st-top' }, [el('span', { 'class': 'wu-st-n', text: x.done ? '✓' : x.locked ? '🔒' : String(i + 1) }), el('b', { text: x.icon + ' ' + x.name })]),
+        el('span', { 'class': 'wu-st-top' }, [el('span', { 'class': 'wu-st-n', text: x.done ? '✓' : x.locked ? '🔒' : String(i + 1) }), html('b', '', '<span class="wu-st-i">' + x.icon + '</span> ' + x.name)]),
         el('span', { 'class': 'wu-st-bar' }, [el('i', { style: 'width:' + Math.round(100 * Math.max(0, Math.min(1, x.pct))) + '%' })]),
         el('span', { 'class': 'wu-st-sub', text: x.sub })]);
     }));
@@ -287,7 +291,8 @@
   }
   function choiceRow(choices, fmt) {
     var sel = -1, bs = choices.map(function (c, i) { return el('button', { type: 'button', 'class': 'wu-opt', 'aria-pressed': 'false', onclick: function () { if (box.dataset.lock) return; sel = i; bs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); } }, [html('span', '', fmt ? mathify(c) : c)]); });
-    var box = el('div', { 'class': 'wu-opts' }, bs);
+    var short = choices.every(function (c) { return String(c).replace(/<[^>]+>/g, '').length <= 8; });
+    var box = el('div', { 'class': 'wu-opts' + (short ? ' short' : '') }, bs);
     return { node: box, get: function () { return sel; }, set: function (i) { sel = i; bs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); }, lock: function () { box.dataset.lock = 1; bs.forEach(function (b) { b.disabled = true; }); } };
   }
   // one step: mc (choices) or num (one or more boxes, with a label and a unit)
@@ -413,7 +418,7 @@
     var hk = D.hook, hc = el('section', { 'class': 'card wu-hook' }, [html('h3', '', '🤔 Think first'), html('p', '', hk.q)]);
     var figs = el('div', { 'class': 'wu-figs' }, [fig(D, hk.fig), fig(D, hk.fig2)]); hc.appendChild(figs);
     var hcr = choiceRow(hk.choices), hb = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' }), hfb = el('div', { 'class': 'fb', 'aria-live': 'polite' });
-    hc.appendChild(hcr.node); hc.appendChild(el('div', { 'class': 'btns' }, [hb])); hc.appendChild(hfb);
+    var hact = actBar(hfb, [hb]); hc.appendChild(hcr.node); hc.appendChild(hact);
     var body = el('div', { 'class': 'wu-stage-body' }); host.appendChild(body);
     body.appendChild(hc); prog.set(0, 'Think first'); seen.push({ card: hc, k: 0, label: 'Think first', chip: '🤔' }); curCard = hc;
     // came back part-way through: skip the opening question and carry on from the next chunk
@@ -423,12 +428,12 @@
       setTimeout(function () { chunk(t.nc); }, 0);
     }
     hb.onclick = function () {
-      var v = hcr.get(); if (v < 0) { hfb.className = 'fb no'; hfb.textContent = 'Pick one first: any guess is fine.'; return; }
+      var v = hcr.get(); if (v < 0) { nudge(hfb, 'Pick one first: any guess is fine.'); return; }
       hcr.lock(); hb.remove(); hfb.className = 'fb ' + (v === hk.ans ? 'yes' : 'no'); hfb.textContent = v === hk.ans ? '✓ Yes!' : 'Good guess, but no.';
-      hc.appendChild(html('div', 'why', hk.after));
+      var hwhy = html('div', 'why', hk.after); hc.insertBefore(hwhy, hact); setTimeout(function () { try { hwhy.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 30);
       // they read why first, then start the notes themselves
       var go1 = el('button', { 'class': 'btn primary', type: 'button', text: 'Start the notes →', onclick: function () { go1.remove(); chunk(0); } });
-      hc.appendChild(el('div', { 'class': 'btns' }, [go1])); setTimeout(function () { go1.focus(); }, 30);
+      hact.lastChild.appendChild(go1); setTimeout(function () { go1.focus(); }, 30);
     };
     // the notes: one chunk at a time, each with a blank to fill in
     function chunk(i) {
@@ -438,16 +443,16 @@
       var b = c.blank, w, tries = 0, fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' });
       if (b.type === 'type') { w = inlineBlanks(b.text); card.appendChild(w.node); w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); }
       else if (b.type === 'choose') { w = choiceRow(b.choices, b.fmt); card.appendChild(w.node); }
-      card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
+      card.appendChild(actBar(fb, [chk]));
       present(card, i + 1, 'Note ' + (i + 1) + ' of ' + D.notes.length);
       chk.onclick = function () {
         var ok, vals;
         if (b.type === 'manip') ok = b.check(mp.get());
-        else if (b.type === 'choose') { if (w.get() < 0) { fb.className = 'fb no'; fb.textContent = 'Pick one.'; return; } ok = w.get() === b.ans; }
+        else if (b.type === 'choose') { if (w.get() < 0) { nudge(fb, 'Pick one.'); return; } ok = w.get() === b.ans; }
         else {
           vals = w.ins.map(function (x) { return x.value; });
-          if (vals.some(function (x) { return !x.trim(); })) { fb.className = 'fb no'; fb.textContent = 'Fill in every blank.'; return; }
-          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
+          if (vals.some(function (x) { return !x.trim(); })) { nudge(fb, 'Fill in every blank.'); return; }
+          var bad = vals.filter(function (x) { return parse(x) == null; })[0]; if (bad != null) { nudge(fb, 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'); return; }
           var nums = vals.map(parse);
           ok = b.anyOrder ? nums.slice().sort(function (p, q) { return p - q; }).every(function (n, k) { return same(n, b.ans.slice().sort(function (p, q) { return p - q; })[k]); }) : nums.every(function (n, k) { return same(n, b.ans[k]); });
         }
@@ -486,9 +491,9 @@
         var s = X.steps[i], box = el('div', { 'class': 'step' }), w = stepWidget(s), tries = 0;
         box.appendChild(html('div', 'sq', '<span class="n">' + (i + 1) + '</span>' + mathify(s.q))); box.appendChild(w.node);
         var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' }), sm = el('button', { type: 'button', 'class': 'wu-link', text: 'Just show me' });
-        var row = el('div', { 'class': 'btns' }, [chk, sm]); box.appendChild(row); box.appendChild(fb); list.appendChild(box);
+        var act = actBar(fb, [chk, sm]), row = act.lastChild; box.appendChild(act); list.appendChild(box);
         function done(ok) { w.lock(); if (!ok) w.show(); row.remove(); box.classList.add(ok ? 'ok' : 'bad'); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ Correct' : 'The answer is ' + ansText(s).replace(/<[^>]+>/g, '') + '.'; box.appendChild(html('div', 'why', X.whys[i])); compact(box, i); stepAt(i + 1); }
-        chk.onclick = function () { var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Have a go first.'; return; } if (w.ok(v)) return done(true); if (++tries >= 2) return done(false); fb.className = 'fb no'; fb.textContent = 'Not quite. Try again.'; };
+        chk.onclick = function () { var v = w.read(); if (w.empty(v)) { nudge(fb, 'Have a go first.'); return; } if (w.ok(v)) return done(true); if (++tries >= 2) return done(false); fb.className = 'fb no'; fb.textContent = 'Not quite. Try again.'; };
         sm.onclick = function () { done(false); };
         if (w.ins) w.ins.forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); });
       })(0);
@@ -535,13 +540,13 @@
   function finalOnly(card, D, p, after) {
     var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
     var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : s.ownq ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? s.ownq : mathify(s.ownq)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
-    card.appendChild(box); card.appendChild(el('div', { 'class': 'btns' }, [chk])); card.appendChild(fb);
+    card.appendChild(box); card.appendChild(actBar(fb, [chk]));
     ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
     setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
     chk.onclick = function () {
       var vals = ws.map(function (w) { return w.read(); });
-      if (ws.some(function (w, k) { return w.empty(vals[k]); })) { fb.className = 'fb no'; fb.textContent = 'Answer every box first.'; return; }
-      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; } }
+      if (ws.some(function (w, k) { return w.empty(vals[k]); })) { nudge(fb, 'Answer every box first.'); return; }
+      for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { nudge(fb, 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'); return; } }
       var oks = ws.map(function (w, k) { return w.ok(vals[k]); }), ok = oks.every(Boolean);
       ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
       chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
@@ -580,7 +585,7 @@
       var fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), hint = el('div', {}), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check' });
       var hb = el('button', { 'class': 'btn', type: 'button', text: '💡 Hint', onclick: function () { hint.innerHTML = ''; hint.appendChild(html('div', 'hint', mathify(s.hint || ''))); } });
       var sm = el('button', { 'class': 'btn', type: 'button', text: '👀 Show me', hidden: '' });
-      var row = el('div', { 'class': 'btns' }, [chk, hb, sm]); box.appendChild(row); box.appendChild(fb); box.appendChild(hint); list.appendChild(box);
+      var act = actBar(fb, [chk, hb, sm]), row = act.lastChild; box.appendChild(hint); box.appendChild(act); list.appendChild(box);
       setTimeout(function () { try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } if (w.ins) w.ins[0].focus(); }, 30);
       function done(ok) {
         w.lock(); if (!ok) w.show(); row.remove(); hint.remove(); box.classList.add(ok ? 'ok' : 'bad');
@@ -590,8 +595,8 @@
         compact(box, i); stepAt(i + 1);
       }
       chk.onclick = function () {
-        var v = w.read(); if (w.empty(v)) { fb.className = 'fb no'; fb.textContent = 'Answer first, or use the hint.'; return; }
-        var bad = w.unreadable && w.unreadable(v); if (bad != null) { fb.className = 'fb no'; fb.textContent = 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'; return; }
+        var v = w.read(); if (w.empty(v)) { nudge(fb, 'Answer first, or use the hint.'); return; }
+        var bad = w.unreadable && w.unreadable(v); if (bad != null) { nudge(fb, 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'); return; }
         if (w.ok(v)) return done(true);
         tries++; fb.className = 'fb no'; fb.innerHTML = (w.wrong(v) || 'Not quite.') + (tries >= 2 ? ' You can use "Show me".' : ' Try again.');
         if (tries === 1) hb.click(); if (tries >= 2) sm.hidden = false;
