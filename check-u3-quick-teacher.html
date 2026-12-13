@@ -40,7 +40,7 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
 <script src="config.js"></script>
 <script src="sfa-kit.js"></script>
 <script src="review-u3.js?v=20261202a"></script>
-<script src="check-u3-quick.js?v=20261208a"></script>
+<script src="check-u3-quick.js?v=20261213a"></script>
 <script>
 /* Unit 3 Check results: one row per student from the class Sheet (game g83). Levels use points per success criterion
    (check-u3-quick.js: Part A 1, Part B 2, Part C 3, out of 10), recomputed from each student's saved answers. The CSV has one level column per success criterion and the overall C1 code, for PowerTeacher. */
@@ -100,7 +100,7 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
     var rows = shown(), fin = rows.filter(function (r) { return r.a && r.a.done; });
     var top = el('section', { 'class': 'card' }, [
       el('h2', { text: 'Unit 3 Check: C1 levels' }),
-      el('p', { 'class': 'muted', text: 'Students open check-u3-quick.html (or the big Unit 3 button on the arcade home page), sign in and take it: 18 questions, about 15 minutes. Levels come from points for each success criterion (Part A 1 point each, Part B 2, Part C 3, so 10 in all): Limited 0 to 1, Emerging 2 to 5, Developed 6 to 8, Deep 9 to 10. Earlier attempts are re-levelled the same way. The overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
+      el('p', { 'class': 'muted', text: 'Students open check-u3-quick.html (or the big Unit 3 button on the arcade home page), sign in and take it: 24 questions, about 20 minutes, laid out like the Unit 3 Part 1 summative (each section: Part A 3 questions, Part B 3, Part C 2). Levels come from points for each success criterion (Part A 1 point each, Part B 2, Part C 3, so 15 in all): Limited 0 to 2, Emerging 3 to 8, Developed 9 to 13, Deep 14 to 15. Attempts from the earlier 18-question version keep its own rule (10 points: Limited 0 to 1, Emerging 2 to 5, Developed 6 to 8, Deep 9 to 10). The overall C1 is the level that appears most often (the middle one if all three differ). A student who retakes it keeps only the newer attempt.' }),
       el('div', { 'class': 'bar' }, [sel, el('button', { 'class': 'btn small', type: 'button', text: '↻ Refresh', onclick: load }), el('button', { 'class': 'btn small', type: 'button', text: '⬇ CSV', onclick: csv }), el('button', { 'class': 'btn small', type: 'button', text: '🖨 Print task sheets (finished)', onclick: printSheets }), el('a', { 'class': 'btn small', href: 'check-u3-quick.html?demo', target: '_blank', rel: 'noopener', text: '✏️ Try it as a student' })])
     ]);
     var dist = el('div', { 'class': 'dist' });
@@ -126,7 +126,7 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
     body.appendChild(el('section', { 'class': 'card' }, [el('div', { 'class': 'scroll' }, [t])]));
   }
   function csv() {
-    var head = ['Student', 'Class', 'Status', 'Started', 'Minutes', 'Right', 'Answered'].concat(SECS.map(function (s) { return s.short + ' (criterion)'; })).concat(['C1 overall', 'C1 code']).concat([].concat.apply([], SECS.map(function (s) { return [s.short + ' A/3', s.short + ' B/2', s.short + ' C/1']; })));
+    var head = ['Student', 'Class', 'Status', 'Started', 'Minutes', 'Right', 'Answered'].concat(SECS.map(function (s) { return s.short + ' (criterion)'; })).concat(['C1 overall', 'C1 code']).concat([].concat.apply([], SECS.map(function (s) { return [s.short + ' A', s.short + ' B', s.short + ' C']; })));
     var lines = [head].concat(shown().map(function (r) {
       var a = r.a; if (!a) return [r.name, r.cls, 'Not started'];
       var done = a.done;
@@ -142,9 +142,9 @@ table.rt th{font:700 12px var(--ui);color:var(--muted);text-transform:uppercase;
   function printSheets() {
     var box = document.getElementById('sheets'); box.innerHTML = '';
     shown().filter(function (r) { return r.a && r.a.done; }).forEach(function (r) {
-      var res = [], seed = 1; SECS.forEach(function (s, i) { var t = r.a.rs[s.id] || ''; for (var k = 0; k < 6; k++) res.push(t[k] === 'y' ? 1 : 0); });
-      // seed 1 has the same A/B/C shape (3/2/1 per section) as every seed, so the tallies match
-      var sh = CU3.sheet({ name: r.name, cls: r.cls, when: new Date(r.a.t0).toLocaleDateString(), seed: seed, res: res, link: false });
+      var res = [], seed = 1, per = CU3.LAY[r.a.v].per; SECS.forEach(function (s, i) { var t = r.a.rs[s.id] || ''; for (var k = 0; k < per; k++) res.push(t[k] === 'y' ? 1 : 0); });
+      // seed 1 has the same A/B/C shape as every seed in its layout, so the tallies match
+      var sh = CU3.sheet({ name: r.name, cls: r.cls, when: new Date(r.a.t0).toLocaleDateString(), seed: seed, res: res, v: r.a.v, link: false });
       box.appendChild(el('div', { 'class': 'ts3sheet' }, [sh]));
     });
     if (!box.children.length) { SFA.toast('No finished Checks to print yet.'); return; }

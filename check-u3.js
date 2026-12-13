@@ -18,7 +18,7 @@
    guesses on tap-to-choose questions). Estimates are reported on the rubric scale, with a scale score of
    500 + 100 x estimate (cut scores 450 Emerging, 550 Developed, 650 Deep) and a plus-or-minus. With too few answers
    the report says "not enough evidence" instead of guessing.
-   Results save like a game, under their own keys (below), so they sync and reach the dashboard. The 15-minute quick
+   Results save like a game, under their own keys (below), so they sync and reach the dashboard. The 20-minute quick
    check (check-u3-quick.js, key g83) is separate. */
 (function () {
   'use strict';
@@ -173,18 +173,21 @@
      one. The variants are the review's (review-u3.js), and the levels follow the paper formative: Part A style is
      Emerging-level, Part B style Developed-level, Part C style Deep-level.
      options.keep: which final steps to ask (by number). options.dom: ask only the domain box of an interval answer.
-     options.frac: the stopping time must be a fraction (a harder real-world problem). */
+     options.frac: the stopping time must be a fraction (a harder real-world problem). options.whole: no fractions in the
+     answer (Developed level and below match the summative's whole-number answers).
+     Levels follow the Unit 3 Part 1 summative's Parts: no quadratics; fraction answers only at Deep; f(½) style inputs from
+     Developed; the story two-parter, x = a and y = b, and a rule from two values sit where the summative puts them. */
   var LEVELS = CU.LEVELS = {
     f1: [[[0, 'set']], [[0, 'table']], [[1, 'set'], [1, 'table']], [[1, 'no']]],
     f2: [[[0, 'map']], [[0, 'graph']], [[1, 'map']], [[1, 'graph'], [1, 'nopts']]],
-    f3: [[[0, 'ctx']], [[0, 'xy']], [[1, 'missing']], [[1, 'change']]],
-    e1: [[[0, 'pos']], [[0, 'neg']], [[1, 'negzero']], [[1, 'frac'], [1, 'quad']]],
+    f3: [[[0, 'ctx']], [[0, 'ctx']], [[0, 'ctx'], [1, 'missing']], [[1, 'change'], [0, 'xy']]],
+    e1: [[[0, 'pos']], [[0, 'neg']], [[1, 'negzero'], [1, 'frac']], [[1, 'frac']]],
     e2: [[[0, 'table']], [[0, 'graph']], [[1, 'table']], [[1, 'graph']]],
-    e3: [[[0, 'table']], [[0, 'eq'], [0, 'graph']], [[1, 'eqfrac']], [[1, 'quad']]],
-    e4: [[[0, 'ctx', { keep: [0] }]], [[0, 'ctx']], [[1, 'two']], [[1, 'shift']]],
+    e3: [[[0, 'table']], [[0, 'graph']], [[0, 'eq'], [0, 'both']], [[1, 'eqfrac']]],
+    e4: [[[0, 'ctx', { keep: [0] }]], [[0, 'ctx', { keep: [0] }]], [[0, 'ctx']], [[1, 'shift'], [1, 'two']]],
     d1: [[[0, 'set']], [[0, 'ineq']], [[1, 'ineq']], [[1, 'line']]],
     d2: [[[0, 'seg']], [[0, 'open'], [0, 'ray']], [[1, 'line'], [1, 'para']], [[1, 'union']]],
-    d3: [[[0, null, { dom: 1 }]], [[0, null]], [[1, null]], [[1, null, { frac: 1 }]]]
+    d3: [[[0, null, { dom: 1 }]], [[0, null, { whole: 1 }]], [[1, null, { whole: 1 }]], [[1, null, { frac: 1 }]]]
   };
   var EXP = [0, 45, 60, 90, 120];   // seconds a question usually takes, by level (plus 25 for every extra part)
   function strip(h) { return String(h || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
@@ -224,6 +227,7 @@
       var parts = finals.map(function (s) { return toPart(s, o, finals.length === 1); });
       if (!parts.length || parts.some(function (p) { return !p; })) return null;
       if (o.frac && !parts.some(hasFrac)) return null;
+      if (o.whole && parts.some(hasFrac)) return null;
       var stem = o.dom ? String(g.q).replace(/Write the domain and range for this situation/, 'Write the domain for this situation') : g.q;
       var shown = parts.map(function (p, i) { return p.kind === 'iv' && o.dom ? p.step : finals[i]; });
       return { stem: stem, html: 1, figHtml: g.fig || '', fig: null, exp: EXP[d] + 25 * (parts.length - 1), parts: parts,
@@ -400,20 +404,20 @@
       'To prove a graph is not a function, find one vertical line that crosses it twice, then name both points: (2, 3) and (2, −3).',
       STRETCH] },
     f3: { can: ['You are starting to decide whether a relationship in words is a function.',
-      'You can explain why x = a is not a function and y = b is.',
-      'You can find a missing value so a relation stays a function.',
-      'You can change a point so that no function could pass through the set, and name the input that breaks it.'],
+      'You can decide whether two relationships in words are functions.',
+      'You can judge relationships in words and find a missing value so a relation stays a function.',
+      'You can explain why x = a is not a function and y = b is, and change a point so that no function could pass through the set.'],
       next: ['Ask: if I know the input, is there only one possible output? A person has one birthday (function). A birthday belongs to many people (not a function).',
       'In a puzzle, a repeated input must have the same output. If (2, 5) and (2, m) are both in a function, m must be 5. An input that appears once can have any output.',
-      'To break a function, give a new point the same x-value as one you keep but a different y-value.',
+      'To break a function, give a new point the same x-value as one you keep but a different y-value. The line x = 4 is vertical: one input, many outputs, so not a function. y = 4 is a function.',
       STRETCH] },
     e1: { can: ['You are starting to evaluate a rule like f(x) = 3x − 2 at a positive whole number.',
       'You can evaluate a rule at a negative number, using brackets.',
-      'You can find f(0) and f of a negative number in the same question.',
-      'You can evaluate rules with x² and with fraction inputs.'],
+      'You can find f(0), f of a negative number and f of a fraction like f(1/2).',
+      'You can evaluate rules at any fraction input, positive or negative.'],
       next: ['f(4) means put 4 in for x. Write the rule again with (4) in place of x, multiply first, then add or subtract: f(4) = 3(4) − 2 = 10.',
-      'Put negative inputs in brackets: f(−3) = 3(−3) − 2 = −9 − 2 = −11. f(0) is just the number on its own, because the x-term is 0.',
-      'Square inside brackets: (−3)² = 9, but −3² = −9. With a fraction input, multiply first: 4 × 3/2 = 6.',
+      'Put negative inputs in brackets: f(−3) = 3(−3) − 2 = −9 − 2 = −11. f(0) is just the number on its own, because the x-term is 0. For f(1/2), multiply first: 4 × 1/2 = 2.',
+      'Negative fractions work the same way: 6 × (−3/2) = −9. Multiply first, keep the sign, then add or subtract.',
       STRETCH] },
     e2: { can: ['You are starting to read a value of f(x) from a table.',
       'You can read f(x) from a graph: go to x on the x-axis, then up or down to the graph.',
@@ -424,19 +428,19 @@
       'Check the x-row carefully: it may jump by 2 or 3. For a curve, the same height can happen at two x-values, so read the exact point asked for.',
       STRETCH] },
     e3: { can: ['You are starting to find the input for a given output in a table.',
-      'You can solve f(x) = a value for a linear rule, or read the input from a graph.',
-      'You can solve f(x) = a value when the answer is a fraction.',
-      'You can solve p(x) = a value with x², giving both answers.'],
-      next: ['f(x) = 13 means the output is 13. Find 13 in the f(x) row of the table, then read the x above it.',
+      'You can read the input for a given output from a graph.',
+      'You can solve f(x) = a value for a linear rule, and find inputs from a rule and from a graph.',
+      'You can solve f(x) = a value when the answer is a fraction.'],
+      next: ['f(x) = 13 means the output is 13. Find 13 in the f(x) row of the table, then read the x above it. On a graph, find 13 on the y-axis, go across to the line, and read x.',
       'Set the rule equal to the output and solve: 3x − 2 = 13, so 3x = 15 and x = 5. Check by putting 5 back in.',
-      'If the division does not come out even, leave a fraction: 3x = 7 gives x = 7/3. With x², remember there are two answers: x² = 25 gives x = 5 or x = −5.',
+      'If the division does not come out even, leave a fraction: 3x = 7 gives x = 7/3. Check by putting it back in the rule.',
       STRETCH] },
     e4: { can: ['You are starting to use function notation in a story, like C(8) for the cost of 8 km.',
+      'You can evaluate a function in a story, like C(8).',
       'You can tell whether a story question gives you the input or the output, and solve both kinds.',
-      'You can work out a linear rule from two values, like f(3) = 10 and f(5) = 16.',
-      'You can put an expression like (a + 2) into a rule and simplify it.'],
+      'You can put an expression like (a + 2) into a rule and simplify it, and work out a linear rule from two values.'],
       next: ['In C(d) = 2.5d + 4, d is the input (distance) and C(d) is the output (cost). C(8) means put 8 in for d.',
-      'Ask: am I given the input or the output? C(d) = 29 gives the cost, so solve 2.5d + 4 = 29 for d.',
+      'Ask: am I given the input or the output? C(8) gives the input. C(d) = 29 gives the output, so solve 2.5d + 4 = 29 for d.',
       'From two values, the rate is change in output ÷ change in input: (16 − 10) ÷ (5 − 3) = 3. Count back to x = 0 for the constant. To put in (a + 2), use brackets: 2(a + 2) − 1 = 2a + 3.',
       STRETCH] },
     d1: { can: ['You are starting to list the domain and range of a set of ordered pairs.',
@@ -457,7 +461,7 @@
       STRETCH] },
     d3: { can: ['You are starting to write the domain of a real-world situation.',
       'You can write the domain and range of a real-world situation in interval notation.',
-      'You can find when a situation stops by solving an equation, and use it for the domain.',
+      'You can find when a situation stops by solving an equation, and use it for the domain and range.',
       'You can handle stopping times that are fractions, and situations that go up as well as down.'],
       next: ['Time starts at 0. Find when the situation stops (empty, full or goal reached). The domain runs from 0 to that time, with square brackets.',
       'Find the stopping time by solving the equation: 80 − 5t = 0 gives t = 16. Then the range runs from the smallest output to the largest, even if the function goes down.',
