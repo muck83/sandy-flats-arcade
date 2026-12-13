@@ -20,6 +20,13 @@ The figures are counts only; no student names are in this file.
   - Growth view: an estimated RIT per goal area, starting from Fall MAP, on the student page, the teacher dashboard, the parent report and the CSV.
   - Looking back: students can reopen the notes for skills they did earlier.
   - Deep: 2 stretch problems right after Developed.
+- **Screen layout (13 December 2026):** the question gets the screen. Design notes for Practice to 100 in `sandy-flats-k10`:
+  - One slim header: the skill name, the level badge, and a strip of three stage tabs (Notes, Guided, On your own), each with its own thin fill bar. On phones the strip shows only the names.
+  - A thin step bar under it (one segment per step), sticky at the top.
+  - Answer choices are big buttons in a grid. Short answers (8 characters or fewer, such as numbers) are large tiles, 3 to a row on phones.
+  - Feedback and the buttons sit together in one action bar (`.wu-act`). On phones it is pinned to the bottom of the screen while it has a button, and turns green for right and amber for wrong. After the opening question, the Continue button appears in the same bar.
+  - "Answer first" and "I can't read that" are quiet grey prompts (`.fb.nudge`), not red errors. A wrong answer is amber, not red.
+  - On laptops the opening question's figure is capped at 560px wide.
 - **Left out on purpose:** test-out (2 right on their own at the start of a new skill counts as Developed). The daily check on assumed skills does part of that job instead.
 
 ## Still to do
