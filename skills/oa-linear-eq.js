@@ -111,6 +111,7 @@
     }
     return h + unitsH(s.U, false) + unitsH(s.V, true);
   }
+  function fitScale(w, holder) { var E = window.SFA_ENGINE; if (E && E.fitScale) E.fitScale(w, holder); return w; }
   function scaleNode(Ls, Rs, Xv, fr) {
     FRAC = !!fr;
     var lv = Xv == null ? 0 : value(Ls, Xv), rv = Xv == null ? 0 : value(Rs, Xv), tilt = close(lv, rv) ? 0 : (lv > rv ? -6 : 6);
@@ -134,7 +135,7 @@
     var node = document.createElement('div'); node.className = 'le-manip';
     var pic = document.createElement('div'); node.appendChild(pic);
     if (cfg.still || cfg.controls === false) {
-      pic.appendChild(scaleNode(S.L, S.R, Xv, cfg.fr));
+      pic.appendChild(fitScale(scaleNode(S.L, S.R, Xv, cfg.fr), pic));
       return { node: node, get: function () { return {}; }, set: function () { }, lock: function () { } };
     }
     var ctl = document.createElement('div'); ctl.className = 'le-ctl';
@@ -143,7 +144,7 @@
     var hist = [], locked = false, msg = '', moves = 0;
     function eqText() { return sideText(S.L) + ' = ' + sideText(S.R); }
     function draw() {
-      pic.innerHTML = ''; pic.appendChild(scaleNode(S.L, S.R, Xv, cfg.fr));
+      pic.innerHTML = ''; pic.appendChild(fitScale(scaleNode(S.L, S.R, Xv, cfg.fr), pic));
       distB.hidden = !(S.L.g || S.R.g); combB.hidden = !(pairs(S.L) || pairs(S.R));
       ctl.style.display = locked ? 'none' : '';
       if (cfg.noRead) { read.innerHTML = ''; return; }
