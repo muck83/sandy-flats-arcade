@@ -85,6 +85,7 @@
     if (close(a, Math.round(a)) && k >= 1 && k <= 6) { for (var i = 0; i < k; i++) h += '<span class="ts-bag' + (a < 0 ? ' neg' : '') + '">' + (a < 0 ? '−x' : 'x') + '</span>'; return h; }
     return close(a, 0) ? '' : '<span class="ts-bag' + (a < 0 ? ' neg' : '') + '">' + xT(a).replace(/<[^>]+>/g, '') + '</span>';
   }
+  function fitScale(w, holder) { var E = window.SFA_ENGINE; if (E && E.fitScale) E.fitScale(w, holder); return w; }
   function scale(e, rText) {
     var L = e.p * (e.a * e.X + e.b), tilt = close(L, e.c) ? 0 : (L > e.c ? -7 : 7);
     var dy = Math.round(Math.sin(tilt * Math.PI / 180) * 140 * 10) / 10;
@@ -113,7 +114,7 @@
     var eqs = (cfg.eqs || [{ p: 1, a: 2, b: 3, c: 11, X: 4 }]).map(function (e) { return { p: e.p == null ? 1 : e.p, a: e.a, b: e.b || 0, c: e.c, X: e.X, rs: num(e.c) }; });
     var node = document.createElement('div'); node.className = 'ts-manip';
     if (cfg.still || cfg.controls === false) {   // a still picture of each equation: no buttons, no readout
-      var g = document.createElement('div'); g.className = 'ts-eqs'; eqs.forEach(function (e) { g.appendChild(scale(e, cfg.hide ? e.rs : null)); }); node.appendChild(g);
+      var g = document.createElement('div'); g.className = 'ts-eqs'; eqs.forEach(function (e) { g.appendChild(fitScale(scale(e, cfg.hide ? e.rs : null))); }); node.appendChild(g);
       return { node: node, get: function () { return {}; }, set: function () { }, lock: function () { } };
     }
     var cur = 0, op = '−', locked = false, hist = [], start = JSON.parse(JSON.stringify(eqs)), msg = '';
@@ -128,7 +129,7 @@
       var e = eqs[cur];
       tabs.innerHTML = '';
       if (eqs.length > 1) eqs.forEach(function (_, i) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Equation ' + (i + 1); b.setAttribute('aria-pressed', i === cur ? 'true' : 'false'); if (i === cur) b.style.borderColor = 'var(--marquee)'; b.onclick = function () { cur = i; msg = ''; draw(); }; tabs.appendChild(b); });
-      pic.innerHTML = ''; pic.appendChild(scale(e, cfg.hide ? e.rs : null));
+      pic.innerHTML = ''; pic.appendChild(fitScale(scale(e, cfg.hide ? e.rs : null), pic));
       dist.hidden = close(e.p, 1);
       var eqH = lhs(e.p, e.a, e.b) + ' = ' + (cfg.hide ? e.rs : num(e.c));
       if (cfg.noRead) read.innerHTML = '';

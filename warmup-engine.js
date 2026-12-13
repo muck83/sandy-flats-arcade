@@ -69,7 +69,40 @@
   }
   // one line of working, lined up and typeset
   function eq(h) { return '<div class="eqln">' + h + '</div>'; }
-  window.SFA_ENGINE = { eq: eq, mathify: mathify, html: html };
+  // a balance scale keeps room above its beam for a tall stack of tiles: fitScale trims the room this picture doesn't use,
+  // or adds room when a stack would run into the label or off the top. holder (optional): the box an interactive scale is
+  // redrawn in, so the picture only ever grows while the student works and the controls under it don't jump about
+  function fitScale(wrap, holder) {
+    if (!window.ResizeObserver || !wrap) return;
+    var lab = wrap.querySelector('[class$="-state"]'), top0 = null, seen = false, lastW = 0, grown = false;
+    var ro = new ResizeObserver(function () {
+      if (!wrap.isConnected) { if (seen) ro.disconnect(); return; }
+      var w = wrap.getBoundingClientRect(); if (!w.width || w.width === lastW) return; seen = true; lastW = w.width;
+      if (grown) return;   // added room is in svg units and percentages, so it scales with the width by itself
+      if (top0 == null) top0 = lab ? (parseFloat(getComputedStyle(lab).top) || 6) : 0;
+      var hi = Infinity;
+      [].forEach.call(wrap.querySelectorAll('[class*="-pan"] *, svg rect, svg circle'), function (n) { var r = n.getBoundingClientRect(); if (r.height) hi = Math.min(hi, r.top - w.top); });
+      if (!isFinite(hi)) return;
+      var f = (hi - (lab ? top0 + lab.offsetHeight + 8 : 8)) / w.width;
+      if (holder) { holder._fit = holder._fit == null ? f : Math.min(holder._fit, f); f = holder._fit; }
+      if (f >= 0) {
+        var crop = Math.floor(f * w.width);
+        wrap.style.marginTop = crop ? -crop + 'px' : '';
+        wrap.style.clipPath = crop ? 'inset(' + crop + 'px 0 0 0 round 12px)' : '';
+        if (lab) lab.style.top = (top0 + crop) + 'px';
+        return;
+      }
+      // more room: the drawing starts higher, and the pans keep their place above its bottom edge
+      var svg = wrap.querySelector('svg'), vb = svg && svg.viewBox && svg.viewBox.baseVal; if (!vb || !vb.width) return;
+      var g = -f * w.width, du = g * vb.width / svg.getBoundingClientRect().width, H = w.height + g;
+      var pans = [].filter.call(wrap.children, function (n) { return /-pan\b/.test(n.className); }), bs = pans.map(function (n) { return parseFloat(getComputedStyle(n).bottom) || 0; });
+      svg.setAttribute('viewBox', [vb.x, vb.y - du, vb.width, vb.height + du].join(' '));
+      pans.forEach(function (n, k) { n.style.bottom = (100 * bs[k] / H) + '%'; });
+      grown = true;
+    });
+    ro.observe(wrap);
+  }
+  window.SFA_ENGINE = { eq: eq, mathify: mathify, html: html, fitScale: fitScale };
 
   /* ---------------- progress ---------------- */
   var P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} };
