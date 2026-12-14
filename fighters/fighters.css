@@ -167,3 +167,5 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 @media (prefers-reduced-motion:reduce){.padkey:active{transform:none}}
 /* Pixelify Sans joins "fi" into one glyph that reads badly; every font shorthand resets this, so force it. */
 body.ff, body.ff * { font-variant-ligatures: none !important; }
+/* the final's round stars beside the match header */
+.ffminstars{font:700 15px var(--pix);color:var(--marquee);letter-spacing:1px;white-space:nowrap}
