@@ -134,10 +134,34 @@ test('reveal waits for both finalists', function () {
 });
 
 test('crowd tally counts once per spectator per index', function () {
-  var crowd = { s1: [[3, 1], [3, 0]], s2: [[3, 0], [3, 1]], s3: [[2, 1]], s4: { 0: [3, 1] } };
-  assert.deepEqual(F.crowdTally(crowd, 3), { right: 2, total: 3 });
-  assert.deepEqual(F.crowdTally(crowd, 2), { right: 1, total: 1 });
-  assert.deepEqual(F.crowdTally({}, 0), { right: 0, total: 0 });
+  var crowd = { s1: [[3, 1, '2'], [3, 0, '2']], s2: [[3, 0, '2'], [3, 1, '2']], s3: [[2, 1, '2']], s4: { 0: [3, 1, '2'] } };
+  assert.deepEqual(F.crowdTally(crowd, 3, '2'), { right: 2, total: 3 });
+  assert.deepEqual(F.crowdTally(crowd, 2, '2'), { right: 1, total: 1 });
+  assert.deepEqual(F.crowdTally({}, 0, '1'), { right: 0, total: 0 });
+});
+
+test('crowd tally keeps final rounds apart', function () {
+  // index 0 comes round again in every final round: each round counts only its own answers
+  var crowd = { s1: [[0, 1, 'f1'], [1, 1, 'f1'], [0, 0, 'f2']], s2: [[0, 0, 'f1'], [0, 1, 'f2'], [0, 0, 'f2']], s3: [[0, 1, '3']], s4: [[0, 1]] };
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f1'), { right: 1, total: 2 });
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f2'), { right: 1, total: 2 });
+  assert.deepEqual(F.crowdTally(crowd, 1, 'f1'), { right: 1, total: 1 });
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f3'), { right: 0, total: 0 });
+  assert.deepEqual(F.crowdTally(crowd, 0, '3'), { right: 1, total: 1 });
+});
+
+test('unknown cheers are dropped', function () {
+  assert.deepEqual(F.CHEERS.map(function (c) { return c.id; }), ['fire', 'clap', 'goA', 'goB', 'chain']);
+  assert.equal(F.cheerText('fire', 'Kes', 'Pip'), '🔥');
+  assert.equal(F.cheerText('clap'), '👏');
+  assert.equal(F.cheerText('goA', 'Kes', 'Pip'), 'Go Kes!');
+  assert.equal(F.cheerText('goB', 'Kes', 'Pip'), 'Go Pip!');
+  assert.equal(F.cheerText('chain', 'Kes', 'Pip'), 'What a chain!');
+  assert.equal(F.cheerText('You are rubbish', 'Kes', 'Pip'), null);
+  assert.equal(F.cheerText('Go Kes!', 'Kes', 'Pip'), null, 'words are not ids');
+  assert.equal(F.cheerText('goA', null, 'Pip'), null, 'a Go cheer needs a name');
+  assert.equal(F.cheerText(undefined), null);
+  assert.equal(F.cheerText({ id: 'fire' }), null);
 });
 
 test('cheer every 5 seconds', function () {

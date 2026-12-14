@@ -60,7 +60,7 @@
       return x.e[2] - y.e[2] || (x.side === y.side ? x.e[0] - y.e[0] : x.side === 'A' ? -1 : 1);
     });
 
-    var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 };
+    var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 }, right = { A: 0, B: 0 };
     var events = [], ko = null, endAt = cap;
 
     for (var n = 0; n < all.length; n++) {
@@ -70,6 +70,7 @@
       var q = quiz(i) || {};
       var move, dmg = 0;
       took[side] += e[3];
+      if (ok) right[side] += 1;
       if (q.bonus) {
         if (ok) { move = 'bonus'; dmg = R.bonus; meter[side] = Math.min(R.PIPS, meter[side] + 1); }
         else move = 'bonusMiss';
@@ -92,7 +93,7 @@
       });
       if (hp[foe] === 0) { ko = foe; endAt = at; break; }
     }
-    return { events: events, hp: hp, meter: meter, streak: streak, took: took, ko: ko, endAt: endAt };
+    return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, ko: ko, endAt: endAt };
   };
 
   /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. */
@@ -100,6 +101,9 @@
     if (sim.ko) return { winner: sim.ko === 'A' ? 'B' : 'A', draw: false, reason: 'ko' };
     if (!over) return { winner: null, draw: false, reason: null };
     if (sim.hp.A !== sim.hp.B) return { winner: sim.hp.A > sim.hp.B ? 'A' : 'B', draw: false, reason: 'hp' };
+    // same health at the bell: more right answers wins, then less time (so not answering never pays)
+    var ra = sim.right ? sim.right.A : 0, rb = sim.right ? sim.right.B : 0;
+    if (ra !== rb) return { winner: ra > rb ? 'A' : 'B', draw: false, reason: 'right' };
     if (sim.took.A !== sim.took.B) return { winner: sim.took.A < sim.took.B ? 'A' : 'B', draw: false, reason: 'time' };
     return { winner: null, draw: true, reason: 'draw' };
   };
@@ -187,14 +191,15 @@
     return has(logA) && has(logB);
   };
 
-  /* crowd { uid: [[i, ok], ...] }: each spectator counts once for i, by their first answer for it. */
-  F.crowdTally = function (crowd, i) {
+  /* crowd { uid: [[i, ok, key], ...] }, key the round key (String(r) in round r, 'f' + k in final round k, where the crowd
+     index starts again at 0): each spectator counts once for i in that round, by their first answer for it. */
+  F.crowdTally = function (crowd, i, key) {
     var right = 0, total = 0;
     Object.keys(crowd || {}).forEach(function (uid) {
       var raw = crowd[uid], list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : [];
       for (var k = 0; k < list.length; k++) {
         var e = list[k];
-        if (!Array.isArray(e) || e[0] !== i) continue;
+        if (!Array.isArray(e) || e[0] !== i || e[2] !== key) continue;
         total += 1;
         if (e[1] === 1 || e[1] === true) right += 1;
         return;
@@ -235,6 +240,25 @@
     });
     if (pick === null) pick = has ? last.id : list[0].id;
     return has && pick === last.id ? last : { id: pick, at: now };
+  };
+
+  /* The preset cheers, the only ones there are. A device writes cheers/<uid> = { c: id, at } (plus f: the fighter's roster key
+     for 'goA' and 'goB'); each page turns the id into words with cheerText, which gives null for anything else. */
+  F.CHEERS = [
+    { id: 'fire', text: '🔥' }, { id: 'clap', text: '👏' },
+    { id: 'goA', text: 'Go {A}!' }, { id: 'goB', text: 'Go {B}!' }, { id: 'chain', text: 'What a chain!' }
+  ];
+  /* id: a cheer id; nameA, nameB: the first names of the two fighters it is about. Unknown ids, or a "Go" cheer with no
+     name to put in it, give null (drop it). */
+  F.cheerText = function (id, nameA, nameB) {
+    var c = F.CHEERS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return null;
+    if (id === 'goA' || id === 'goB') {
+      var n = id === 'goA' ? nameA : nameB;
+      if (typeof n !== 'string' || !n) return null;
+      return c.text.replace(id === 'goA' ? '{A}' : '{B}', n);
+    }
+    return c.text;
   };
 
   F.canCheer = function (lastAt, now) { return !num(lastAt) || now - lastAt >= 5000; };

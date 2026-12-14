@@ -111,6 +111,56 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .ffq.graph .qtext{font-size:clamp(20px,1.9vw,28px)}
   .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
 }
+
+/* ---------- the class game: join, lobby, watching, between rounds ---------- */
+.ffjoin{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ffme{display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px var(--ui)}
+.ffme.big{flex-direction:column;gap:6px;font-size:24px}
+.ffme svg{border-radius:14px}
+.ffwarn{margin:0;color:var(--marquee);font-weight:700}
+.fflab{font-weight:700;text-align:left}
+.ffpin{font:700 34px var(--mono);letter-spacing:.2em;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.ffpin:focus-visible{outline:3px solid var(--marquee);outline-offset:2px}
+.ffmsgline{margin:0;min-height:1.4em;color:#FFB3AB;font-weight:700}
+.ffsmall{font-size:14px;margin:0}
+.ffsmall a{color:var(--teal)}
+.ffpicked{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px}
+.ffpicked i{width:12px;height:28px;border-radius:4px;background:linear-gradient(var(--c) 0 60%,var(--a) 60%)}
+.ffin .btn{margin-top:6px}
+.ffleft{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ffleft .ffvs{font-size:16px}
+.ffintro{margin:0;font:700 16px var(--pix);color:var(--teal);text-align:center}
+.ffcrowd{min-height:84px}
+.ffcrowd .ffbonus{color:var(--teal)}
+.ffcrowd.right{border-color:var(--green)}
+.ffcrowd.right .ffready{color:var(--green)}
+.ffcrowd.ffwait .ffready,.ffq.ffwait .ffready{font-size:clamp(20px,5vw,30px)}
+.ffcheers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ffcheer{font:700 15px var(--ui);padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:40px;touch-action:manipulation}
+.ffcheer:hover{border-color:var(--marquee)}
+.ffcheer.sent{border-color:var(--green);background:#173226}
+.ffcheers.cool .ffcheer{opacity:.45;cursor:default}
+.ffchat{max-height:22vh;min-height:64px;background:var(--panel);border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+.ffwatching .padkey{min-height:clamp(36px,5vh,58px)}
+/* a phone watching: everything on one screen (fight, play-along card, pad, one row of cheers) */
+@media (max-width:899px){
+  .ffwatching{gap:6px}
+  .ffwatching .ffside{gap:6px}
+  .ffwatching .ffintro{font-size:14px}
+  .ffwatching .ffleft .ffvs{font-size:14px}
+  .ffwatching .ffq{min-height:72px;padding:8px 12px}
+  .ffwatching .ffq.graph .qgraph{max-height:19vh}
+  .ffwatching .padval{font-size:26px;padding:4px 10px}
+  .ffwatching .padgrid{gap:5px}
+  .ffwatching .padenter{font-size:19px}
+  .ffcheers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}
+  .ffcheer{flex:none;font-size:14px;padding:6px 11px;min-height:36px}
+  .ffchat{max-height:15vh;font-size:13px}
+}
+.ffstars{display:flex;justify-content:center;gap:18px;font:700 20px var(--pix);color:var(--marquee);flex-wrap:wrap}
+.ffplace{font:700 24px var(--pix);color:var(--marquee);margin:8px 0 0}
+.ffnext{font-weight:700;color:var(--teal)}
+@media (min-width:900px){.ffchat{max-height:30vh}}
 @media (prefers-reduced-motion:reduce){.padkey:active{transform:none}}
 /* Pixelify Sans joins "fi" into one glyph that reads badly; every font shorthand resets this, so force it. */
 body.ff, body.ff * { font-variant-ligatures: none !important; }

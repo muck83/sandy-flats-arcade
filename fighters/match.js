@@ -1,6 +1,7 @@
 /* Integer Fighters: one player's question loop and answer log, with an injectable clock. Pure: no page or network code.
    M.create({ pack, level, seed, start, now, log }): now() returns ms; start is the match start on the same clock;
-   log is an existing log to resume from (the next question is log.length). Log entry: [i, ok, at, took], where at is ms
+   log is an existing log to resume from, array or Firebase object (cleaned with F.normLog; the next question is the highest
+   index + 1, so a repeated or lost write never asks a question twice). Log entry: [i, ok, at, took], where at is ms
    since start and took is ms since the question was shown (after any wrong-answer pause, see shown()). */
 (function (root) {
   'use strict';
@@ -9,12 +10,13 @@
 
   M.create = function (o) {
     var pack = o.pack, level = o.level, seed = o.seed, start = o.start, now = o.now;
-    var log = (o.log || []).slice(), q = null, qi = -1;
+    var log = F.normLog(o.log).sort(function (a, b) { return a[0] - b[0]; }), q = null, qi = -1;
     var shownAt = Math.max(now(), start); // a fresh match shows question 0 at the start; a resume shows it now
 
     function live() { var t = now(); return t >= start && t - start <= F.RULES.MATCH_MS; }
+    function next() { return log.length ? log[log.length - 1][0] + 1 : 0; }
     function current() {
-      if (qi !== log.length) { qi = log.length; q = pack.make(seed, level, qi); }
+      if (qi !== next()) { qi = next(); q = pack.make(seed, level, qi); }
       return q;
     }
 

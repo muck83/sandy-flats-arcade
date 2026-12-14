@@ -44,7 +44,8 @@
     try { return AV ? AV.svg((players()[id] || {}).look || '', { size: size }) : ''; } catch (e) { return ''; }
   }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
-  function once(key, fn) { if (sent[key]) return; sent[key] = 1; Promise.resolve().then(fn).catch(function () { delete sent[key]; }); }
+  // a write that must happen once; if it fails it may be tried again (and fail() lets a timer re-arm)
+  function once(key, fn, fail) { if (sent[key]) return; sent[key] = 1; Promise.resolve().then(fn).catch(function () { delete sent[key]; if (fail) fail(); }); }
   // a log as it stood at t (a device only writes answers already given, so this matters only for hand-made test rooms)
   function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
   function secsLeft(t) { return t < 0 ? null : Math.max(0, Math.ceil((R.MATCH_MS - t) / 1000)); }
@@ -318,10 +319,11 @@
         if (!live.first) moveNotice(x, e, x.sim.ko && n === x.sim.events.length - 1);
       });
     });
-    cheers(function (who, c) { tick({ who: who, text: c }); });
+    cheers(function (who, c) { tick({ who: who, text: c }); }, f ? sims[f.id].p : null);
     live.first = false;
     if (F.roundOver(sims.map(function (x) { return x.sim; }), t)) {
-      if (!live.timer) live.timer = setTimeout(function () { endRound(); }, 2500); // let a knockout play out first
+      var lr = live;
+      if (!lr.timer) lr.timer = setTimeout(function () { endRound(function () { lr.timer = 0; }); }, 2500); // let a knockout play out first
     }
   }
   function pickLine(id, move) { var l = byKey(fighterOf(id)).lines || {}, a = l[move]; return a && a.length ? a[Math.floor(Math.random() * a.length)] : null; }
@@ -349,16 +351,22 @@
   }
   // new cheers since last time (a cheer is { c, at } per student; only the latest is kept)
   function seenCheers() { var ch = (room && room.cheers) || {}; Object.keys(ch).forEach(function (id) { if (ch[id]) cheerSeen[id + ':' + ch[id].at] = 1; }); }
-  function cheers(post) {
+  // only the preset cheers (F.CHEERS) are shown; anything else is dropped. A "Go" cheer names the fighter it carries
+  // (f, a roster key) or else the fighter on that side of the fight on screen (pair: [left id, right id])
+  function firstName(key) { for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].key === key) return ROSTER[i].name.split(' ')[0]; return null; }
+  function cheers(post, pair) {
     var ch = room.cheers || {};
     Object.keys(ch).forEach(function (id) {
-      var c = ch[id]; if (!c || typeof c.c !== 'string') return;
+      var c = ch[id]; if (!c || typeof c !== 'object') return;
       var k = id + ':' + c.at; if (cheerSeen[k]) return; cheerSeen[k] = 1;
-      post(nameOf(id).split(' ')[0] + ':', c.c.slice(0, 40));
+      var nA = pair ? firstName(fighterOf(pair[0])) : null, nB = pair ? firstName(fighterOf(pair[1])) : null, own = firstName(c.f);
+      if (own) { if (c.c === 'goA') nA = own; else nB = own; }
+      var words = F.cheerText(c.c, nA, nB);
+      if (words) post(nameOf(id).split(' ')[0] + ':', words);
     });
   }
 
-  function endRound() {
+  function endRound(fail) {
     if (!room || room.phase !== 'round') return;
     var r = room.round, m = room.matches[r], t = serverNow() - m.start, res = {};
     roundSims(r, t).forEach(function (x) {
@@ -367,7 +375,7 @@
       if (x.p[1] !== 'bot') res[x.p[1]] = { w: 1 - wA, dmg: R.HP - x.sim.hp.A };
     });
     var map = { phase: 'results' }; map['results/' + r] = res;
-    once('end' + r, function () { return net.update(pin, map); });
+    once('end' + r, function () { return net.update(pin, map); }, fail);
   }
 
   /* ---------- standings ---------- */
@@ -429,7 +437,9 @@
   function revealText(seed, i) {
     var q = pack().make(seed, settingsOf().level, i), t = q.show && q.show.text, a = q.answer;
     if (typeof t !== 'string' || typeof a !== 'number') return 'got question ' + (i + 1) + ' right';
-    if (t.indexOf('?') >= 0) return t.replace('?', FMT.num(a, t.indexOf('?') === 0)) + ' ✓';
+    // a blank '?' (start, or after a space, '(' or '='), not the question mark at the end of a word question
+    var blank = t.search(/(^|[\s(=])\?/);
+    if (blank >= 0) { var at = t.charAt(blank) === '?' ? blank : blank + 1; return t.slice(0, at) + FMT.num(a, at === 0) + t.slice(at + 1) + ' ✓'; }
     if (/=\s*$/.test(t)) return t + ' ' + FMT.num(a, true) + ' ✓';
     return t + ' Answer: ' + FMT.num(a, true) + ' ✓';
   }
@@ -459,7 +469,7 @@
     function say(who, text, cls, color) { st.chat({ who: who, text: text, cls: cls, color: color }); }
     if (live.k !== k) {
       var fresh = live.k === 0 && t < 3000;
-      live.k = k; live.posted = {}; live.ci = -1; live.called = 0; live.won = false;
+      live.k = k; live.posted = {}; live.ci = -1; live.called = 0; live.won = false; live.closed = false; live.finAt = 0;
       live.jump(sim, t);
       if (k === 1 && fresh) { say(MV.CALLOUT.cast, pickLine(fn.a, 'intro') || 'Here we go!', 'cast'); say(MV.CALLOUT.cast, pickLine(fn.b, 'intro') || 'Ready!', 'cast'); }
       // after a reload, don't re-post answers already past
@@ -482,14 +492,20 @@
       say(nameOf(who), revealText(rd.seed, e.i), 'ans', pairCol([fn.a, fn.b], e.side));
     });
     // the crowd's play-along: a live tally, and the final count in chat when the question moves on
-    var ci = F.crowdIndex(la, lb), tal = F.crowdTally(room.crowd, ci);
-    if (live.ci >= 0 && ci !== live.ci) {
-      var prev = F.crowdTally(room.crowd, live.ci);
+    var ck = 'f' + k, ci = F.crowdIndex(la, lb), tal = F.crowdTally(room.crowd, ci, ck);
+    if (live.ci >= 0 && ci !== live.ci && !live.closed) {
+      var prev = F.crowdTally(room.crowd, live.ci, ck);
       if (prev.total) say('Crowd', prev.right + ' of ' + prev.total + ' got theirs', 'cast');
     }
     live.ci = ci;
+    // the round is over: post the count for its last crowd question too, once (a little after, so late answers count)
+    if (fin && !live.closed && t >= (live.finAt || (live.finAt = t)) + 1500) {
+      live.closed = true;
+      var last = F.crowdTally(room.crowd, ci, ck);
+      if (last.total) say('Crowd', last.right + ' of ' + last.total + ' got theirs', 'cast');
+    }
     document.getElementById('fTally').textContent = tal.total ? 'Crowd: ' + tal.right + ' of ' + tal.total + ' got theirs' : 'Crowd: play along on your device';
-    cheers(function (who, c) { say(who, c); });
+    cheers(function (who, c) { say(who, c); }, [fn.a, fn.b]);
     // score line and stars
     var fw = F.finalWinner(won), w = { A: 0, B: 0 };
     won.forEach(function (x) { if (w[x] != null) w[x]++; });
@@ -504,8 +520,10 @@
       once('fwon' + k, function () { return net.update(pin, map); });
     }
     if (fw && !live.timer) {
-      say(MV.CALLOUT.cast, pickLine(fw === 'A' ? fn.a : fn.b, 'victory') || 'What a final!', 'cast');
-      live.timer = setTimeout(function () { once('podium', function () { return net.update(pin, { phase: 'podium' }); }); }, PODIUM_WAIT);
+      if (!live.hailed) say(MV.CALLOUT.cast, pickLine(fw === 'A' ? fn.a : fn.b, 'victory') || 'What a final!', 'cast');
+      live.hailed = true;
+      var lf = live;
+      lf.timer = setTimeout(function () { once('podium', function () { return net.update(pin, { phase: 'podium' }); }, function () { lf.timer = 0; }); }, PODIUM_WAIT);
     }
     live.first = false;
   }
@@ -533,7 +551,11 @@
   function endGame() {
     var p = pin; clearLive();
     sset('ff.hostPin', null);
-    net.removeRoom(p).then(function () { if (unwatch) unwatch(); unwatch = null; pin = null; room = null; view = ''; setup(); });
+    net.removeRoom(p).then(function () { if (unwatch) unwatch(); unwatch = null; pin = null; room = null; view = ''; setup(); }).catch(function () {
+      // still there: keep the PIN so a reload finds the game again, and say why
+      sset('ff.hostPin', p); view = '';
+      screen('<div class="ffh-card"><h2>Can\'t end the game</h2><p>Check the internet connection, then reload the page and press End game again.</p></div>');
+    });
   }
 
   /* ---------- start ---------- */

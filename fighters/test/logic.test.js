@@ -97,6 +97,20 @@ test('timer and tie-breaks', function () {
   assert.deepEqual(F.result(d, true), { winner: null, draw: true, reason: 'draw' });
 });
 
+test('equal health at the bell: more right answers first, then time', function () {
+  // A: one right answer, too slow to land (blocked); B: one quick wrong answer. Same health, A took longer.
+  var s = sim([[0, 1, 13000, 13000]], [[0, 0, 1000, 1000]]);
+  assert.equal(s.hp.A, s.hp.B);
+  assert.ok(s.took.A > s.took.B);
+  assert.deepEqual(s.right, { A: 1, B: 0 });
+  assert.deepEqual(F.result(s, true), { winner: 'A', draw: false, reason: 'right' });
+  // not answering at all never beats answering
+  assert.deepEqual(F.result(sim([], [[0, 1, 14000, 14000]]), true), { winner: 'B', draw: false, reason: 'right' });
+  // right answers after the bell do not count
+  var late = sim([[0, 1, 13000, 13000], [1, 1, 76000, 63000]], [[0, 1, 13000, 13000]]);
+  assert.deepEqual(late.right, { A: 1, B: 1 });
+});
+
 test('edges: bell, same ms, after KO', function () {
   assert.equal(sim([[0, 1, 75000, 1000]], []).events.length, 1);
   assert.equal(sim([[0, 1, 75001, 1000]], []).events.length, 0);
