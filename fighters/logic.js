@@ -102,6 +102,116 @@
     return { winner: null, draw: true, reason: 'draw' };
   };
 
+  /* ---------- tournament, Bob, crowd and XP ---------- */
+  function showdown() {
+    if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('../showdown/logic.js');
+    return root.SD_LOGIC;
+  }
+
+  /* Deterministic uint32 from the game seed, the round and an index. */
+  F.seedFor = function (gameSeed, round, idx) {
+    var h = (gameSeed >>> 0) ^ Math.imul((round | 0) + 1, 0x9E3779B1) ^ Math.imul((idx | 0) + 1, 0x85EBCA6B);
+    h = Math.imul(h ^ (h >>> 16), 0x7FEB352D);
+    h = Math.imul(h ^ (h >>> 15), 0x846CA68B);
+    return (h ^ (h >>> 16)) >>> 0;
+  };
+
+  /* players { uid: {...} }, results { round: { uid: { w: 1|0.5|0, dmg } } } → sorted by wins, dmg, id. Bob never appears. */
+  F.standings = function (players, results) {
+    var rows = {};
+    Object.keys(players || {}).forEach(function (id) { rows[id] = { id: id, wins: 0, dmg: 0, played: 0 }; });
+    Object.keys(results || {}).forEach(function (rd) {
+      var one = results[rd] || {};
+      Object.keys(one).forEach(function (id) {
+        if (!rows[id] || !one[id]) return;
+        rows[id].wins += num(one[id].w) ? one[id].w : 0;
+        rows[id].dmg += num(one[id].dmg) ? one[id].dmg : 0;
+        rows[id].played += 1;
+      });
+    });
+    return Object.keys(rows).map(function (id) { return rows[id]; }).sort(function (a, b) {
+      return b.wins - a.wins || b.dmg - a.dmg || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    });
+  };
+
+  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out. */
+  F.pairRound = function (players, results, roundsSoFar, r) {
+    var list = F.standings(players, results).map(function (s) {
+      return { id: s.id, wins: s.wins, pts: s.dmg, gone: !!(players[s.id] && players[s.id].gone) };
+    });
+    return showdown().pair(list, roundsSoFar || [], r);
+  };
+
+  F.finalists = function (standings) {
+    return standings && standings.length >= 2 ? [standings[0].id, standings[1].id] : null;
+  };
+
+  /* roundResults: 'A', 'B' or 'D' per finals round. Best of three, draws replay, at most 5 rounds.
+     Edge: after 5 rounds with nobody on 2 wins (needs draws), the side with more wins takes it, or 'A' if level. */
+  F.finalWinner = function (list) {
+    var w = { A: 0, B: 0 }, n = Math.min((list || []).length, 5);
+    for (var k = 0; k < n; k++) {
+      if (list[k] === 'A' || list[k] === 'B') w[list[k]] += 1;
+      if (w.A >= 2) return 'A';
+      if (w.B >= 2) return 'B';
+    }
+    if (n < 5) return null;
+    return w.B > w.A ? 'B' : 'A';
+  };
+
+  /* Bob's full 75 s log, deterministic from seed. quiz(i) gives { T, bonus } for the level already bound. */
+  F.botPlan = function (seed, level, wins, quiz) {
+    var r = showdown().rng(F.seedFor(seed, level | 0, 0)), log = [], t = 0, i = 0;
+    var speed = 1 - 0.05 * Math.min(wins || 0, 4);
+    while (i < 1000) {
+      var q = quiz(i) || {}, T = num(q.T) ? q.T : 5000;
+      var took = Math.round(T * (0.75 + 0.6 * r()) * speed);
+      var wrong = r() < 0.12;
+      t += took;
+      if (t > R.MATCH_MS) break;
+      log.push([i, wrong ? 0 : 1, t, took]);
+      if (wrong) t += 1500;
+      i++;
+    }
+    return log;
+  };
+
+  F.crowdIndex = function (logA, logB) { return Math.max(F.normLog(logA).length, F.normLog(logB).length); };
+
+  /* The answer to question i can be shown once both finalists have answered it (or a later one), or the match is over. */
+  F.revealable = function (logA, logB, i, over) {
+    if (over) return true;
+    function has(log) { return F.normLog(log).some(function (e) { return e[0] >= i; }); }
+    return has(logA) && has(logB);
+  };
+
+  /* crowd { uid: [[i, ok], ...] }: each spectator counts once for i, by their first answer for it. */
+  F.crowdTally = function (crowd, i) {
+    var right = 0, total = 0;
+    Object.keys(crowd || {}).forEach(function (uid) {
+      var raw = crowd[uid], list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : [];
+      for (var k = 0; k < list.length; k++) {
+        var e = list[k];
+        if (!Array.isArray(e) || e[0] !== i) continue;
+        total += 1;
+        if (e[1] === 1 || e[1] === true) right += 1;
+        return;
+      }
+    });
+    return { right: right, total: total };
+  };
+
+  F.canCheer = function (lastAt, now) { return !num(lastAt) || now - lastAt >= 5000; };
+
+  F.XP = { win: 40, draw: 25, loss: 15, crowdRight: 2, perGame: 150, practiceWin: 30, practicePerDay: 150 };
+
+  /* got { day, xp } (may be missing), today 'YYYY-MM-DD'. Resets on a new day; never goes past practicePerDay. */
+  F.practiceXp = function (got, today, amount) {
+    var used = got && got.day === today && num(got.xp) ? got.xp : 0;
+    var give = Math.max(0, Math.min(amount || 0, F.XP.practicePerDay - used));
+    return { give: give, got: { day: today, xp: used + give } };
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = F;
   else root.SFA_FIGHT = F;
 })(this);
