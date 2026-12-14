@@ -1217,7 +1217,7 @@
   }
 
   /* ---------------- ⚔️ Lane Clash: the game lives in sfa-clash.js, loaded with the character art when a battle starts ---------------- */
-  var CLASH_V = '20261214a', clashLoading = null, srvSkewV = null;
+  var CLASH_V = '20261214b', clashLoading = null, srvSkewV = null;
   function clashAssets(cb) {
     if (window.SFA_CLASH) return cb();
     if (clashLoading) { clashLoading.push(cb); return; }
@@ -2560,7 +2560,7 @@
     numTxt: numTxt, slideEl: function () { return slideEl; }, cur: function () { return cur; } };
   window.SFA_LESSON = function (L) { LES = L; };
   var sc = document.createElement('script');
-  sc.src = 'lessons/' + LID + '.js?v=20261126a';   // bump when lesson files change
+  sc.src = 'lessons/' + LID + '.js?v=20261214b';   // bump when lesson files change
   sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; libs(boot); };
   // a lesson may name extra files to load before it starts (the standalone Clash loads the Unit 3 Check's question bank).
   // A file that sets window.SFA_LESSON_POOL gives the games their questions (LES.pool) instead of the slides

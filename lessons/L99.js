@@ -2,11 +2,11 @@
    questions (clash-u3.js builds them from review-u3.js and check-u3.js) and a 4-digit PIN to join.
    Students: clash.html (or clash.html?pin=1234). Teacher: clash.html?teach. Class screen: the console's 📺 button.
    pin: students type the PIN from the console before they get in.   only: the games tray offers just this game.
-   clashMins: the battle lengths on offer. */
+   clashMins: the battle lengths on offer.   clashWarm: false: no integer warm-ups, straight into the Unit 3 questions. */
 window.SFA_R3_LIB = 1;   // review-u3.js as a library: its generators only, no review page
 SFA_LESSON({
   id: 'L99', n: 99, label: 'Lane Clash', title: 'Unit 3 Functions',
-  pin: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  pin: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false,
   libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261214a'],
   css: ['clash-u3.css?v=20261214a'],
   big: 'A function gives every input exactly one output.',

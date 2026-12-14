@@ -440,7 +440,7 @@
     pairBanners(box);
     if (drawRally(box, c)) { V.juice = null; return; }
     if (drawPair(box, c)) { V.juice = null; return; }
-    if (CL.wi == null) { CL.warm = warmQs(); CL.wi = 0; CL.wr = 0; keep(); }
+    if (CL.wi == null) { CL.warm = A.LES().clashWarm === false ? [] : warmQs(); CL.wi = 0; CL.wr = 0; keep(); }   // clashWarm: false (the standalone Clash) skips the integer warm-ups
     var warm = CL.wi < CL.warm.length, bonusRound = !warm && CL.qi >= CL.order.length, q = warm ? CL.warm[CL.wi] : pool[CL.order[CL.qi % CL.order.length]];
     var tier = fx('streak', CL.streak);
     box.appendChild(H('p', 'kick', warm ? '🌱 Warm-up ' + (CL.wi + 1) + ' of ' + CL.warm.length + ' · integers · 1 coin' : 'Answer to earn coins · ' + (bonusRound ? 'bonus round: 1 coin' : q.hard ? '★★ hard: 4 coins' : 'right first try: 3 coins') + (CL.streak >= 2 ? ' · <span class="lcstk' + (tier ? ' ' + tier : '') + '">' + (tier === 'fire' ? '🔥🔥🔥 ' : tier === 'hot' ? '🔥🔥 ' : '🔥 ') + CL.streak + ' in a row</span>' : '')));
