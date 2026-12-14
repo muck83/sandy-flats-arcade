@@ -130,10 +130,10 @@
     var wrap = H('div', 'sdgame');
     wrap.innerHTML = '<div class="sdvs" id="sdVs"></div>' +
       '<div class="sdboard"><div class="sdeqhead"><span id="sdEqN"></span><span class="sdpts" id="sdPts"></span></div>' +
-      '<div class="sdeq" id="sdEq"></div><div class="sdscale" id="sdScale"></div><ol class="sdlines" id="sdLines"></ol>' +
-      '<div class="sdfb" id="sdFb" role="status"></div><div class="sdchoices" id="sdCh"></div></div>';
+      '<div class="sdstage"><div class="sdeq" id="sdEq"></div><div class="sdscalebox"><div class="sdscale" id="sdScale"></div><div class="sdcap" id="sdCap"></div></div>' +
+      '<ol class="sdlines" id="sdLines"></ol><div class="sdfb" id="sdFb" role="status"></div><div class="sdchoices" id="sdCh"></div></div></div>';
     app.appendChild(wrap);
-    game.sc = ALG.Scale(wrap.querySelector('#sdScale'), { max: 1 });
+    game.sc = ALG.Scale(wrap.querySelector('#sdScale'), { max: 1.9 });
     updateHead();
     if (game.done) return finished();
     startEq(!!game.S);
@@ -164,6 +164,7 @@
     document.getElementById('sdEqN').textContent = 'Equation ' + (g.eq + 1) + ' of ' + g.n;
     document.getElementById('sdLines').innerHTML = '';
     document.getElementById('sdFb').textContent = '';
+    caption('');
     addLine(ALG.eqHtml(g.S), resume ? 'carry on' : 'start');
     g.sc.draw(g.S); g.sc.tilt(0);
     updateHead(); push(); offer();
@@ -249,9 +250,15 @@
     var g = game, before = g.S;
     // the new state is set first: when a move has no tile animation, play() calls end() straight away
     g.S = ALG.apply(before, mv.op, mv.v); g.step++;
-    var r = ALG.play(g.sc, before, mv.op, mv.v, false, { draw: function (st, o) { g.sc.draw(st, o); }, sfx: function () { }, end: function () { setTimeout(function () { if (game === g) afterMove(); }, 0); } });
-    r.lines.forEach(function (l) { if (!l.mid) addLine(l.h, l.m); });
-    setEq(); push(); updateHead();
+    // played slowly, with a caption for each stage, so students can see why the step works
+    // the equation and the working change when the scale has finished, so they match what students just watched
+    var r = ALG.play(g.sc, before, mv.op, mv.v, false, { pace: LG.ANIM_PACE, say: caption, draw: function (st, o) { g.sc.draw(st, o); }, sfx: function () { }, end: function () { setTimeout(function () { if (game !== g) return; r.lines.forEach(function (l) { if (!l.mid) addLine(l.h, l.m); }); setEq(); afterMove(); }, 0); } });
+    push(); updateHead();
+  }
+
+  function caption(t) {
+    var c = document.getElementById('sdCap'); if (!c) return;
+    c.textContent = t; c.classList.remove('new'); void c.offsetWidth; if (t) c.classList.add('new');
   }
 
   function afterMove() {

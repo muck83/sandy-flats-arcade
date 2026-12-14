@@ -151,7 +151,7 @@
           if (st.eq >= plan.length) st.done = true;
           net.set(pin, 'progress/' + r + '/' + botId(m), { eq: st.eq, step: st.step, pts: st.pts, ms: st.ms, wrongEq: st.wrongEq, done: st.done, at: Date.now() });
           if (!st.done) tick();
-        }, stp.ms + (stp.ok ? 0 : LG.LOCK_MS) + (stp.fms ? stp.fms + (stp.fok ? 0 : LG.FILL_SHOW_MS) : 0) + (st.step === 0 && st.eq ? 1800 : 0));
+        }, stp.ms + LG.BOT_ANIM_MS + (stp.ok ? 0 : LG.LOCK_MS) + (stp.fms ? stp.fms + (stp.fok ? 0 : LG.FILL_SHOW_MS) : 0) + (st.step === 0 && st.eq ? 1800 : 0));
       }
       tick();
     });

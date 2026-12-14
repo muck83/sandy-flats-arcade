@@ -169,6 +169,8 @@
 
   /* ---------- scoring ---------- */
   L.CLEAN_BONUS = 100; L.LOCK_MS = 3000; L.SPEED_MS = 10000; L.FILL_SHOW_MS = 2500;
+  // students watch each move about 2.2 times slower than the other games; the bot waits about as long, so it stays fair
+  L.ANIM_PACE = 2.2; L.BOT_ANIM_MS = 3000;
   L.stepPoints = function (ms, ok) { return ok ? 100 + Math.round(50 * Math.max(0, 1 - ms / L.SPEED_MS)) : 0; };
   // a, b: { pts, ms } (ms = total time); missing progress loses
   L.matchWinner = function (a, b) {
