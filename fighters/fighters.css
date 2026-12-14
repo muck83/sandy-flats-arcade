@@ -63,18 +63,21 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .qtab th,.qtab td{border:2px solid var(--line);padding:4px 10px;min-width:2.2em;text-align:center}
 .qtab th{color:var(--muted);background:var(--panel2);font-weight:700}
 .qtab .ask{color:var(--marquee);background:rgba(255,201,74,.12)}
-.qgraph{width:100%;max-width:300px;max-height:28vh;background:#16131F;border-radius:10px}
+.qgraph{display:block;width:100%;max-width:340px;max-height:25vh;background:#16131F;border-radius:10px}
 .ffq.long .qtext{font-size:clamp(18px,4.8vw,30px)}
-/* a graph sits beside its question so the pad stays on screen */
-.ffq.graph{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;text-align:left;gap:6px 10px}
-.ffq.graph .ffbonus{grid-column:1/-1;line-height:1}
-.ffq.graph .qtext{font-size:clamp(17px,4.6vw,24px)}
-.ffq.graph .qgraph{max-height:none}
-.ggrid{stroke:#2C2740;stroke-width:.6}
-.gaxis{stroke:#8F88A6;stroke-width:1.2}
-.glabel{fill:var(--muted);font:700 8px var(--maths)}
-.gline{stroke:var(--teal);stroke-width:2.2;stroke-linecap:round}
-.gpt{fill:var(--marquee);stroke:#16131F;stroke-width:1}
+/* a graph sits under its question, as wide as the card allows, so the numbers can be read from the back of the room */
+.ffq.graph{gap:6px}
+.ffq.graph .ffbonus{line-height:1}
+.ffq.graph .qtext{font-size:clamp(18px,5vw,26px)}
+.ffq.graph .qgraph{width:auto;height:21vh;max-width:100%;max-height:none;aspect-ratio:1}
+/* the number pad stays on screen under a graph: shorter keys */
+.ffgame:has(.ffq.graph) .padkey{min-height:clamp(38px,5.2vh,52px)}
+.ffgame:has(.ffq.graph) .padval{padding:3px 10px}
+.ggrid{stroke:#3A3456;stroke-width:1}
+.gaxis{stroke:#B5AECB;stroke-width:2.2}
+.glabel{fill:#E6E1F5;font:700 14px var(--maths)}
+.gline{stroke:var(--teal);stroke-width:4;stroke-linecap:round}
+.gpt{fill:var(--marquee);stroke:#16131F;stroke-width:2}
 
 /* number pad (fighters/ui.js) */
 .ffpad{display:flex;flex-direction:column;gap:6px}
@@ -106,9 +109,9 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .ffgame{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start;gap:18px}
   .ffq{min-height:150px;padding:18px}
   .qtext{font-size:clamp(28px,2.8vw,44px)}
-  .qgraph{max-height:34vh}
-  .ffq.graph{grid-template-columns:minmax(0,1fr) 54%}
   .ffq.graph .qtext{font-size:clamp(20px,1.9vw,28px)}
+  .ffq.graph .qgraph{height:36vh}
+  .ffgame:has(.ffq.graph) .padkey{min-height:clamp(38px,5.6vh,56px)}
   .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
 }
 
@@ -149,7 +152,7 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .ffwatching .ffintro{font-size:14px}
   .ffwatching .ffleft .ffvs{font-size:14px}
   .ffwatching .ffq{min-height:72px;padding:8px 12px}
-  .ffwatching .ffq.graph .qgraph{max-height:19vh}
+  .ffwatching .ffq.graph .qgraph{height:19vh}
   .ffwatching .padval{font-size:26px;padding:4px 10px}
   .ffwatching .padgrid{gap:5px}
   .ffwatching .padenter{font-size:19px}
