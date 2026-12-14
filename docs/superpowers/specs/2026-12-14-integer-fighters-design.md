@@ -22,7 +22,7 @@ Decisions marked **(teacher)** were made by the teacher in the design conversati
 - **Typed answers on an on-screen number pad.** It has 0 to 9, a minus key, backspace and Enter, and also works with a real keyboard.
 - **Question packs (teacher).** The maths is swappable: Integers, Functions, Graphing, and more later. The fighting stays the same.
 - **A tournament with a streamed final (teacher).** During the rounds, the board shows a grid of every match, one featured fight and a chat ticker. The final between the top two plays full-screen on the board as the "live stream".
-- **Play along and cheer (teacher).** During the final, every other student gets the finalists' questions on their own device at the same moment, earns a little XP for right answers, and can send preset cheers into the stream chat.
+- **Play along and cheer (teacher).** During the final, every other student gets parallel questions (same form and level as the finalists', different numbers) on their own device at the same moment, earns a little XP for right answers, and can send preset cheers into the stream chat.
 - **Fair matches.** Both players get the same questions in the same order, timed on their own devices. Network lag never decides who wins.
 - **Original pixel-art look (teacher).** It should feel like a 90s arcade fighter without copying any existing game. The fighters and art style come from the approved animation test and roster (see Inputs).
 - **Works on school Chromebooks and phones, and looks good projected.**
@@ -208,11 +208,10 @@ Target times by form: equation 6 s, table 5 s, graph 7 s, word problem 10 s, and
 - The finalists play on their own devices as normal.
 
 **Everyone else during the final (teacher: play along and cheer):**
-- Each spectator's device shows the same question the finalists are on, and moves on with the faster finalist.
-- A spectator's right answer earns a little XP. The chat shows the crowd tally, for example "18 of 24 got it".
+- **Parallel questions (teacher).** Each spectator gets a question of the same pack, level and form as the one the faster finalist is on, at the same moment, but with different numbers. These come from a separate crowd seed, so nothing said in the room helps a finalist. All spectators share the same crowd question, so the tally is fair.
+- A spectator's right answer earns a little XP. The chat shows the crowd tally, for example "18 of 24 got theirs".
 - A row of preset cheers (for example 🔥, 👏, "Go Kes!", "What a chain!") posts the spectator's first name and the cheer into the chat. Each spectator can send at most one cheer every 5 seconds.
 - **The crowd can't affect the fight.** The finalists' right answers appear in the chat only once both finalists have passed that question.
-- **Open for the teacher:** whether spectators get the finalists' exact questions or parallel ones (same form and level, different numbers). See Open for the teacher.
 
 **End:**
 - A podium shows the winner, runner-up and third place, followed by the full standings.
@@ -283,7 +282,7 @@ Games live at **`fights/<PIN>`**, not `rooms/` (which is Showdown's), so the two
 | `players/<uid>` | display name, avatar look, fighter key, connected flag | that player |
 | `matches/<round>` | pairs, seed, server start time | host only |
 | `answers/<round>/<uid>` | the answer log: a list of `[question index, ok, ms]` | that player |
-| `final` | the final's rounds and seeds | host only |
+| `final` | the final's rounds, seeds and crowd seed | host only |
 | `crowd/<uid>` | play-along answers | that spectator |
 | `cheers/<uid>` | the last cheer and when it was sent | that spectator |
 
@@ -362,5 +361,4 @@ Following Showdown:
 
 ## Open for the teacher
 
-- **Spectators' questions in the final (blocking).** The finalists' exact questions (as first agreed), or parallel questions with different numbers so nobody in the room can help or hint to the slower finalist. Claude recommends parallel questions.
 - **The game's name (not blocking).** The working title is Integer Fighters, and the files use the neutral name `fighters`.
