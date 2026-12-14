@@ -6,7 +6,7 @@
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
    page has had a user gesture (a tap or key press).
-   In Node only plan() is usable (the director's pure decisions), for tests. */
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -166,6 +166,17 @@
     } catch (e) { /* sound is optional */ }
   }
 
+  /* ---------- body shapes (pure, so Node can test them) ---------- */
+  // a tapered quad from a (width w0) to b (width w1), its ends square to a→b; points go a+, b+, b-, a-
+  function limb(a, b, w0, w1) {
+    var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, h0 = w0 / 2, h1 = w1 / 2;
+    return [{ x: a.x + nx * h0, y: a.y + ny * h0 }, { x: b.x + nx * h1, y: b.y + ny * h1 },
+      { x: b.x - nx * h1, y: b.y - ny * h1 }, { x: a.x - nx * h0, y: a.y - ny * h0 }];
+  }
+  // the face to draw: knocked out, winning, just hit (hurtT counts down in ms) or fighting
+  function mood(f) { return f.down ? 'ko' : f.win ? 'win' : f.hurtT > 0 ? 'hurt' : 'fight'; }
+  var HURT = 400, SHADE = 0.38, BOX = 34; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach
+
   /* ---------- a fighter: pose playback, then drawing into its own small canvas with hard pixel edges ---------- */
   function Fighter(def, side, mirror) {
     var k;
@@ -174,9 +185,14 @@
     this.L = {}; for (k in def.len) this.L[k] = def.len[k] * SC;
     this.col = {}; for (k in def.col) this.col[k] = def.col[k];
     if (mirror) { this.col.top = def.col.acc; this.col.acc = def.col.top; this.col.topD = darken(def.col.acc, 0.55); }
+    // shades come from this.col (the mirrored palette in a mirror match), never from the roster's colours
+    var C = this.col;
+    this.sh = { leg: darken(C.leg, 0.62), legB: darken(C.leg, 0.5), topB: darken(C.topD, 0.72), skinB: darken(C.skinD, 0.72),
+      glove: darken(C.glove, 0.72), shoe: darken(C.shoe, 0.72) };
+    this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
     this.feat = def.features || {};
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
-    this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.pts = {};
+    this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.pts = {};
     this.off = document.createElement('canvas'); this.off.width = OFF; this.off.height = OFF;
     this.oc = this.off.getContext('2d', { willReadFrequently: true });
   }
@@ -188,6 +204,7 @@
     this.ki = 0; this.kt = 0; var f = cl(this.cur); f.rot = wrapRot(f.rot); this.from = f; this.cur = cl(f); this.done = cb || null;
   };
   Fighter.prototype.update = function (dt) {
+    if (this.hurtT > 0) this.hurtT = Math.max(0, this.hurtT - dt);
     if (this.keys) {
       var k = this.keys[this.ki]; this.kt += dt;
       var t = Math.min(1, this.kt / k.t), e = SK.ease(k.e || 'out', t);
@@ -210,23 +227,63 @@
     this.x = Math.max(edge, Math.min(W - edge, this.x));
   };
   Fighter.prototype.render = function (t) {
-    var o = this.oc, C = this.col, w = this.w, L = this.L, P = SK.fk(this.cur, this.d), hy = OGY + P.gy, ox = OFF / 2;
+    var o = this.oc, C = this.col, S = this.sh, w = this.w, L = this.L, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2;
     var ft = this.feat, hair = (ft.hair || {}).style, hat = (ft.headwear || {}).style, trail = (ft.trail || {}).style, torso = (ft.torso || {}).style;
     o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OFF, OFF); o.setTransform(this.face, 0, 0, 1, ox, hy);
     o.lineCap = 'round'; o.lineJoin = 'round';
     function seg(a, b, wd, c) { o.strokeStyle = c; o.lineWidth = wd; o.beginPath(); o.moveTo(a.x, a.y); o.lineTo(b.x, b.y); o.stroke(); }
     function dot(a, r, c) { o.fillStyle = c; o.beginPath(); o.arc(a.x, a.y, r, 0, 7); o.fill(); }
+    // light comes from the front and above (local x is always towards the opponent)
+    var LX = Math.SQRT1_2, LY = -Math.SQRT1_2;
+    /* A shaped part: a tapered quad from a to b with round joints (radii ra, rb; 0 = none), all in one path. The outline
+       pass (out > 0) widens it in ink; the colour pass adds one darker strip along the edge facing away from the light. */
+    function part(a, b, w0, w1, base, shade, out, ra, rb) {
+      if (out) { w0 += out; w1 += out; ra = ra && ra + out / 2; rb = rb && rb + out / 2; base = C.out; }
+      var q = limb(a, b, w0, w1), ccw = (q[1].x - q[0].x) * (q[2].y - q[0].y) - (q[1].y - q[0].y) * (q[2].x - q[0].x) < 0;
+      o.fillStyle = base; o.beginPath(); o.moveTo(q[0].x, q[0].y); o.lineTo(q[1].x, q[1].y); o.lineTo(q[2].x, q[2].y); o.lineTo(q[3].x, q[3].y); o.closePath();
+      // joints wind the same way as the quad, so the overlap never cancels out
+      if (ra) { o.moveTo(a.x + ra, a.y); o.arc(a.x, a.y, ra, 0, 2 * Math.PI, ccw); }
+      if (rb) { o.moveTo(b.x + rb, b.y); o.arc(b.x, b.y, rb, 0, 2 * Math.PI, ccw); }
+      o.fill();
+      if (out || !shade) return;
+      var l = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, s = nx * LX + ny * LY < 0 ? 1 : -1;
+      nx *= s; ny *= s; var h0 = w0 / 2, h1 = w1 / 2, i0 = h0 - w0 * SHADE, i1 = h1 - w1 * SHADE;
+      o.fillStyle = shade; o.beginPath();
+      o.moveTo(a.x + nx * h0, a.y + ny * h0); o.lineTo(b.x + nx * h1, b.y + ny * h1); o.lineTo(b.x + nx * i1, b.y + ny * i1); o.lineTo(a.x + nx * i0, a.y + ny * i0);
+      o.closePath(); o.fill();
+    }
+    // a round part (head, fist): ink in the outline pass; otherwise the shade, with the lit disc nudged towards the light
+    function ball(a, r, base, shade, out) {
+      if (out) { dot(a, r + out / 2, C.out); return; }
+      dot(a, r, shade); dot({ x: a.x + LX * r * 0.15, y: a.y + LY * r * 0.15 }, r * 0.85, base);
+    }
+    // whole-pixel marks for the face (hy is whole, so local whole numbers are screen pixels)
+    function px(a, wd, ht, c) { o.fillStyle = c; o.fillRect(Math.round(a.x - wd / 2), Math.round(a.y - ht / 2), wd, ht); }
+    function pl(a, b, c, ht) {
+      o.fillStyle = c; var n = Math.max(1, Math.round(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))));
+      for (var i = 0; i <= n; i++) o.fillRect(Math.round(lerp(a.x, b.x, i / n)), Math.round(lerp(a.y, b.y, i / n)), 1, ht || 1);
+    }
     // features use rig units from the head centre: f forwards, u up, turned with the head
     var hv = P.hv, fw = { x: -hv.y, y: hv.x };
     function Hd(f, u) { return { x: P.head.x + (fw.x * f + hv.x * u) * SC, y: P.head.y + (fw.y * f + hv.y * u) * SC }; }
     var tl = Math.hypot(P.chest.x - P.hip.x, P.chest.y - P.hip.y) || 1, tv = { x: (P.chest.x - P.hip.x) / tl, y: (P.chest.y - P.hip.y) / tl }, bf = { x: -tv.y, y: tv.x };
     function Bd(a, f, u) { return { x: a.x + (bf.x * f + tv.x * u) * SC, y: a.y + (bf.y * f + tv.y * u) * SC }; }
-    var eyeF = this.d.len.head * 0.5, eyeU = 1 / SC;
+    var eyeF = this.d.len.head * 0.5, eyeU = 1 / SC, face = mood(this);
+    // the shapes: shoulders 1.3 x the torso width, hips 0.9 x; fists 1.3 x the glove; boots longer than the old shoe line
+    var wS = w.tor * 1.3, wH = w.tor * 0.9, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
+    function toe(f, t) { return { x: f.x + (t.x - f.x) * 1.3, y: f.y + (t.y - f.y) * 1.3 }; }
+    function boot(f, t, out, c, s) { part(f, toe(f, t), w.sh * 0.85, w.sh * 0.6, c, s, out, w.sh * 0.42, w.sh * 0.3); }
+    // the shoulder line: the torso quad stops short of the chest and a flat ellipse rounds it off
+    var shR = wS * 0.2, shC = off2(P.chest, tv, -shR), shA = Math.atan2(bf.y, bf.x);
+    function shoulders(out) { o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(shC.x, shC.y, wS / 2 + out / 2, shR + out / 2, shA, 0, 7); o.fill(); }
 
     function back(out) {
-      var c = function (x) { return out ? C.out : x; };
-      seg(P.kB, P.fB, w.sh + out, c(C.legD)); seg(P.hip, P.kB, w.th + out, c(C.legD)); seg(P.fB, P.tB, 3 + out, c(C.shoe));
-      seg(P.sh, P.eB, w.ua + out, c(C.topD)); seg(P.eB, P.hB, w.fa + out, c(C.skinD)); dot(P.hB, w.glove + out / 2, c(C.glove));
+      part(P.hip, P.kB, w.th, w.sh, S.legB, C.legD, out, w.th / 2, w.sh / 2);
+      part(P.kB, P.fB, w.sh, w.sh * 0.8, S.legB, C.legD, out, 0, w.sh * 0.4);
+      boot(P.fB, P.tB, out, S.shoe, S.shoeB);
+      part(P.sh, P.eB, w.ua, w.fa, C.topD, S.topB, out, w.ua * 0.6, w.fa / 2);
+      part(P.eB, P.hB, w.fa, w.fa * 0.8, C.skinD, S.skinB, out, 0, 0);
+      ball(P.hB, fist, S.glove, S.gloveB, out);
     }
     function scarf(base, links, ph, sign, out) {
       var a = base;
@@ -251,14 +308,19 @@
           [-35, 0, 35].forEach(function (d) { var a = rad(d), e = Bd(sc, -Math.cos(a) * 8, Math.sin(a) * 11); seg(Bd(sc, 2, 0), e, 1.5, C.acc); });
         }
       }
-      seg(P.hip, P.chest, w.tor + out, c(C.top));
+      // torso: broad rounded shoulders, a neck, trousers up to the waist with a belt line
+      part(P.chest, P.neck, w.tor * 0.42, w.tor * 0.38, C.skin, C.skinD, out, 0, 0);
+      part(P.hip, shC, wH, wS, C.top, C.topD, out, wH / 2, 0); shoulders(out);
       if (!out) {
-        seg(P.hip, mid(P.hip, P.chest, 0.15), w.tor + 1, C.legD);
-        if (torso === 'vest') seg(off2(mid(P.hip, P.chest, 0.15), bf, w.tor * 0.22), off2(P.chest, bf, w.tor * 0.22), 2 * SC, C.topD);
+        part(P.hip, waist, wH, wW, C.leg, S.leg, 0, wH / 2, 0);
+        seg(off2(waist, bf, -wW / 2 + 0.5), off2(waist, bf, wW / 2 - 0.5), 1.5, C.legD);
+        if (torso === 'vest') seg(off2(waist, bf, w.tor * 0.22), off2(P.chest, bf, w.tor * 0.26), 2 * SC, C.topD);
         else if (torso === 'bib') [-3, 3].forEach(function (d) { seg(Bd(P.chest, d, 0), Bd(mid(P.hip, P.chest, 0.5), d, 0), 2 * SC, C.acc); });
-        else if (torso === 'sash') seg(off2(P.chest, bf, -w.tor / 2 + 1), off2(mid(P.hip, P.chest, 0.15), bf, w.tor / 2 - 1), 3 * SC, C.acc);
+        else if (torso === 'sash') seg(off2(P.chest, bf, -wS / 2 + 1.5), off2(waist, bf, wW / 2 - 1.5), 3 * SC, C.acc);
       }
-      seg(P.hip, P.kF, w.th + out, c(C.leg)); seg(P.kF, P.fF, w.sh + out, c(C.leg)); seg(P.fF, P.tF, 3 + out, c(C.shoe));
+      part(P.hip, P.kF, w.th, w.sh, C.leg, S.leg, out, w.th / 2, w.sh / 2);
+      part(P.kF, P.fF, w.sh, w.sh * 0.8, C.leg, S.leg, out, 0, w.sh * 0.4);
+      boot(P.fF, P.tF, out, C.shoe, S.shoe);
       // behind the head
       if (hair === 'spikes') [-5, -1, 3].forEach(function (x) { seg(Hd(x, 5), Hd(x - 3, 10), 3 * SC + out, c(C.hair)); });
       if (hair === 'bun') dot(Hd(-6, 6), 4 * SC + out / 2, c(C.hair));
@@ -271,7 +333,9 @@
         seg(b, tip, 4 * SC + out, c(C.skin)); if (!out) seg(b, mid(b, tip, 0.8), 1 * SC, C.acc);
       });
       if (hat === 'aerial') { seg(Hd(0, 8), Hd(0, 14), 1.5 * SC + out, c(C.skinD)); dot(Hd(0, 14), 2 * SC + out / 2, c(C.acc)); }
-      dot(P.head, L.head + out / 2, c(C.skin));
+      ball(P.head, L.head, C.skin, C.skinD, out);
+      var snout = hair === 'mane' || trail === 'shell';
+      if (!snout) dot(Hd(6.5, -0.8), 1.5 * SC + out / 2, c(C.skin)); // a nose, so the head reads in profile
       // on the head
       if (hair === 'crop' || hair === 'bun' || hair === 'spikes') seg(Hd(-5, 4), Hd(3, 5), 4 * SC + out, c(C.hair));
       if (hat === 'band' || hat === 'goggles') seg(Hd(-6, 3), Hd(6, 3), 2 * SC + out, c(C.acc));
@@ -280,24 +344,59 @@
       if (hair === 'mane') dot(Hd(6, -2), 3 * SC + out / 2, c('#fff0c8'));
       if (trail === 'shell') dot(Hd(6, -2), 3 * SC + out / 2, c(C.skin));
       if (!out) {
+        faceOf(face, hat !== 'goggles');
         if (hat === 'frames') {
           var q = [Hd(eyeF - 3, eyeU - 3), Hd(eyeF + 3, eyeU - 3), Hd(eyeF + 3, eyeU + 3), Hd(eyeF - 3, eyeU + 3)];
           o.strokeStyle = C.acc; o.lineWidth = 1 * SC; o.beginPath(); o.moveTo(q[0].x, q[0].y);
           for (var j = 1; j < 4; j++) o.lineTo(q[j].x, q[j].y); o.closePath(); o.stroke();
           seg(Hd(eyeF - 3, eyeU + 1), Hd(-4, eyeU + 2), 1 * SC, C.acc);
         }
-        o.fillStyle = C.out; o.fillRect(Math.round(P.eye.x), Math.round(P.eye.y) - 1, 1, 2);
       }
     }
-    function front(out) {
-      var c = function (x) { return out ? C.out : x; };
-      seg(P.sh, P.eF, w.ua + out, c(C.top)); seg(P.eF, P.hF, w.fa + out, c(C.skin)); dot(P.hF, w.glove + out / 2, c(C.glove));
+    /* Faces in profile, a few whole pixels each: focused when fighting, a wince when hit, a grin on a win, dazed when
+       knocked out. brow: false where goggles sit over the brow. */
+    function faceOf(m, brow) {
+      var E = function (f, u) { return Hd(eyeF + f, eyeU + u); }, M = function (f, u) { return Hd(eyeF + f, u); }, ink = C.out;
+      if (m === 'ko') {
+        pl(E(-1.2, 1.2), E(1.2, -1.2), ink); pl(E(-1.2, -1.2), E(1.2, 1.2), ink);
+        pl(M(0.3, -3.1), M(1.3, -3.8), ink); pl(M(1.3, -3.8), M(2.5, -3.1), ink);
+        return;
+      }
+      if (m === 'hurt') {
+        pl(E(-1.2, 1.3), E(0.9, 0), ink); pl(E(0.9, 0), E(-1.2, -1.3), ink);
+        if (brow) pl(E(-2, 2.2), E(1.5, 3.2), ink, 2);
+        px(M(1.8, -3.5), 3, 3, ink); px(M(1.8, -2.6), 2, 1, '#ffffff');
+        px(Hd(8.8, 4.5), 2, 3, '#bfe9ff'); // a bead of sweat, readable on any skin
+        return;
+      }
+      if (m === 'win') {
+        pl(E(-1.4, -0.5), E(0, 0.9), ink); pl(E(0, 0.9), E(1.4, -0.5), ink);
+        if (brow) pl(E(-1.8, 3), E(1.4, 3.2), ink);
+        px(M(1.9, -3.4), 4, 3, ink); px(M(2.1, -2.9), 3, 1, '#ffffff');
+        return;
+      }
+      px(E(-0.3, 0), 2, 2, '#ffffff'); px(E(0.5, 0), 1, 2, ink);
+      if (brow) pl(E(-1.8, 2.7), E(1.6, 1.7), ink, 2);
+      pl(M(0.6, -3.4), M(2.6, -3), ink);
     }
-    [back, body, front].forEach(function (g) { g(2); g(0); });
-    // hard pixel edges: every pixel is fully on or off
-    var img = o.getImageData(0, 0, OFF, OFF), d = img.data;
-    for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
-    o.putImageData(img, 0, 0);
+    function front(out) {
+      part(P.sh, P.eF, w.ua, w.fa, C.top, C.topD, out, w.ua * 0.6, w.fa / 2);
+      part(P.eF, P.hF, w.fa, w.fa * 0.8, C.skin, C.skinD, out, 0, 0);
+      ball(P.hF, fist, C.glove, S.glove, out);
+    }
+    // knocked out, the front arm is flung behind the head so the dazed face shows
+    (this.down ? [back, front, body] : [back, body, front]).forEach(function (g) { g(2); g(0); });
+    // hard pixel edges: every pixel is fully on or off. Only the box around the body (plus room for the largest
+    // feature: ears, shell, tail or scarf reach under 34 px from a joint) is read back, to keep the frame cheap.
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, k;
+    for (k in P) if (P[k] && typeof P[k].x === 'number' && k !== 'hv') { x0 = Math.min(x0, P[k].x); x1 = Math.max(x1, P[k].x); y0 = Math.min(y0, P[k].y); y1 = Math.max(y1, P[k].y); }
+    var bx0 = Math.max(0, Math.floor(ox + Math.min(x0 * this.face, x1 * this.face) - BOX)), bx1 = Math.min(OFF, Math.ceil(ox + Math.max(x0 * this.face, x1 * this.face) + BOX));
+    var by0 = Math.max(0, Math.floor(hy + y0 - BOX)), by1 = Math.min(OFF, Math.ceil(hy + y1 + BOX));
+    if (bx1 > bx0 && by1 > by0) {
+      var img = o.getImageData(bx0, by0, bx1 - bx0, by1 - by0), d = img.data;
+      for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
+      o.putImageData(img, bx0, by0);
+    }
     var me = this; this.pts = {};
     ['hF', 'hB', 'tF', 'tB', 'fB', 'head', 'chest', 'hip', 'neck'].forEach(function (k) { me.pts[k] = [me.x + P[k].x * me.face, GY - OGY + hy + P[k].y]; });
   };
@@ -446,6 +545,7 @@
     function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock }; }); }
     function react(d, move, push, stay) {
       var keys = keysOf(d, move);
+      if (move === MV.REACT.hit || move === MV.REACT.knock) d.hurtT = HURT; // the face winces
       if (move === 'hit') keys[0].dx = -(push || 7);
       if (stay) { var last = 0; keys.forEach(function (k, i) { if (k.p === 'kdLie') last = i; }); keys = keys.slice(0, last + 1); }
       keys.forEach(function (k) {
@@ -597,7 +697,7 @@
 
     function reset() {
       epoch++; timers = []; queue = []; parts = []; busy = false; over = false; stop = slowT = shake = flash = dark = hype = 0;
-      F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.cur = cl(f.P('st1')); });
+      F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.cur = cl(f.P('st1')); });
       hpv = [100, 100]; mtv = [0, 0]; drawHud();
     }
     var api = {
@@ -701,7 +801,7 @@
     };
   }
 
-  var RIG = { stage: stage, director: director, plan: plan, W: W, H: H };
+  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, W: W, H: H };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
 })(this);
