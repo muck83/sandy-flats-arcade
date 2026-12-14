@@ -212,6 +212,13 @@
 
   /* ---------- Balance Bot: a steady player who sometimes slips ---------- */
   // per equation, per step: { ms: thinking time, ok: right first time }
+  /* ---------- a new game on the same PIN ---------- */
+  // the multi-path update that sends a finished room back to the lobby with new settings: the players stay
+  // joined, the last game's pairs, progress and scores go, and a new created time gives a new XP key
+  L.again = function (settings, now) {
+    return { settings: settings, phase: 'lobby', round: 0, matches: null, progress: null, score: null, created: now };
+  };
+
   /* ---------- fill-in mode: the new equation with a box for every number ---------- */
   // parts in the order side() in sfa-algebra.js prints them: {t:'s', s} is text, {t:'b', v, one} a box.
   // one marks an x coefficient or bracket multiplier, which may be left empty for 1.

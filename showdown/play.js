@@ -94,6 +94,7 @@
 
   function lobby() {
     if (view === 'lobby') return; view = 'lobby'; game = null;
+    sset('sd.pin', pin); xpGiven = false; // also when the teacher starts a new game with the same PIN
     screen('<div class="sdme big">' + av(look, 120) + '<b>' + esc(shortName(me.name)) + '</b></div><h2>You\'re in! Watch the board.</h2><p class="muted">The game starts when your teacher presses Start.</p>');
   }
 
@@ -298,7 +299,7 @@
   function over() {
     if (view === 'over') return; view = 'over'; game = null; sset('sd.pin', null);
     var place = standings().indexOf(net.uid) + 1, p = myScore();
-    var c = screen(resultLine(room.round) + '<div class="sdme big">' + av(look, 120) + '<b>' + esc(shortName(me.name)) + '</b></div><h2>You finished in place ' + place + '.</h2><p class="muted">' + (p.wins || 0) + ' wins · ' + (p.pts || 0) + ' points</p><p>Thanks for playing!</p><p class="sdxp" id="sdXp"></p>');
+    var c = screen(resultLine(room.round) + '<div class="sdme big">' + av(look, 120) + '<b>' + esc(shortName(me.name)) + '</b></div><h2>You finished in place ' + place + '.</h2><p class="muted">' + (p.wins || 0) + ' wins · ' + (p.pts || 0) + ' points</p><p>Thanks for playing! Stay on this page: your teacher may start another game.</p><p class="sdxp" id="sdXp"></p>');
     giveXp(p.pts || 0, c.querySelector('#sdXp'));
   }
   // class-game XP into the arcade profile (it becomes coins), once per game, like the other live games
