@@ -40,11 +40,12 @@
   /* ---------- settings and a new game ---------- */
   function settings() {
     view = 'settings'; sub.textContent = 'Teacher board';
+    var hard = /(^|[?&])mode=fill(&|$)/.test(location.search); // showdown.html?host&mode=fill opens with Harder picked
     var c = screen('<h2>New game</h2><div class="sdset">' +
       '<label for="sr">Rounds</label><input id="sr" type="number" min="1" max="8" value="3">' +
       '<label for="se">Equations per match</label><input id="se" type="number" min="1" max="5" value="3">' +
       '<label for="sl">Level</label><select id="sl">' + LEVELS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === 'two' ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
-      '<label for="smode">Mode</label><select id="smode"><option value="std" selected>Standard: pick the step</option><option value="fill">Harder: pick the step, then fill in the numbers</option></select>' +
+      '<label for="smode">Mode</label><select id="smode"><option value="std"' + (hard ? '' : ' selected') + '>Standard: pick the step</option><option value="fill"' + (hard ? ' selected' : '') + '>Harder: pick the step, then fill in the numbers</option></select>' +
       '</div><button class="btn primary sdgo" id="sgo" type="button">Create game</button><p class="sdmsg" id="sm" role="alert"></p>');
     c.querySelector('#sgo').onclick = function () {
       var s = { rounds: clamp(+c.querySelector('#sr').value, 1, 8, 3), eqs: clamp(+c.querySelector('#se').value, 1, 5, 3), level: c.querySelector('#sl').value, mode: c.querySelector('#smode').value === 'fill' ? 'fill' : 'std' };
