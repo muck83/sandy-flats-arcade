@@ -468,6 +468,9 @@ body.out .marquee{border-bottom:0}
 .clashjoin b{display:block;font:400 24px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
 .clashjoin em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
 .clashjoin .cjgo{flex:0 0 auto;padding:10px 18px;border-radius:999px;background:var(--marquee);color:#1B1A22;font:800 16px var(--ui)}
+.clashjoin.sdjoin{background:linear-gradient(90deg,rgba(92,224,184,.18),rgba(59,167,217,.18));border-color:#5CE0B8}
+.clashjoin.sdjoin b{color:#5CE0B8}
+.clashjoin.sdjoin .cjgo{background:#5CE0B8}
 @media (max-width:480px){.clashjoin .cjgo{display:none}.clashjoin b{font-size:20px}}
 .ex{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--panel);border:2px solid var(--line);color:var(--ink);text-decoration:none;min-width:0}
 .ex:hover,.ex:focus-visible{border-color:var(--marquee);transform:translateY(-2px)}
@@ -500,11 +503,13 @@ body.out .marquee{border-bottom:0}
       <p>Type your student code to wake it up.</p>
     </div>
     <a class="clashjoin" href="clash.html"><span class="cji" aria-hidden="true">⚔️</span><span><small>In class · team battle</small><b>Join the Lane Clash</b><em>Your teacher started a battle? Tap here to join your team.</em></span><span class="cjgo">Join ▶</span></a>
+    <a class="clashjoin sdjoin" href="showdown.html"><span class="cji" aria-hidden="true">⚖️</span><span><small>In class · head to head</small><b>Join Equation Showdown</b><em>Game PIN on the board? Tap here to join and solve for x first.</em></span><span class="cjgo">Join ▶</span></a>
   </section>
 
   <!-- Home: the avatar and today's work -->
   <section class="view" data-view="home" aria-label="Home">
     <a class="clashjoin" href="clash.html"><span class="cji" aria-hidden="true">⚔️</span><span><small>In class · team battle</small><b>Join the Lane Clash</b><em>Your teacher started a battle? Tap here to join your team.</em></span><span class="cjgo">Join ▶</span></a>
+    <a class="clashjoin sdjoin" href="showdown.html"><span class="cji" aria-hidden="true">⚖️</span><span><small>In class · head to head</small><b>Join Equation Showdown</b><em>Game PIN on the board? Tap here to join and solve for x first.</em></span><span class="cjgo">Join ▶</span></a>
     <section class="u3feat" aria-labelledby="u3H1">
       <span class="k">Unit 3 · Functions · test prep</span>
       <b class="t" id="u3H1">Get ready for the Unit 3 test</b>
