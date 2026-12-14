@@ -456,7 +456,7 @@
 
     var game = H('div', 'ffgame');
     game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs">' + (o.final ? 'The final, round ' + o.final + '. ' : '') +
-      '<b>You</b> against <b>' + esc(nameOf(opp)) + '</b></p></div>' +
+      '<b>You</b> against <b>' + esc(nameOf(opp)) + '</b>' + (o.final ? finalStars(side) : '') + '</p></div>' +
       '<div class="ffside"><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div></div>';
     app.appendChild(game);
     var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside');
@@ -514,7 +514,7 @@
       }
     }
     function finish(s) {
-      ended = true; clearInterval(timer); expose(null); pad.destroy(); playing = null;
+      ended = true; clearInterval(timer); expose(null); pad.destroy(); // playing stays set: the result card holds until rest
       var res = F.result(s, true), outcome = res.draw ? 'draw' : res.winner === side ? 'win' : 'lose';
       if (!s.ko && res.winner) stage.win(flipped ? flipSide(res.winner) : res.winner);
       record(o.final ? 'f' + o.final : o.round, opp, outcome);
@@ -531,7 +531,7 @@
         '<dl class="ffstats"><div><dt>Damage dealt</dt><dd>' + (F.RULES.HP - s.hp[other]) + '</dd></div><div><dt>Damage taken</dt><dd>' + (F.RULES.HP - s.hp[mine]) + '</dd></div>' +
         '<div><dt>Right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : F.RULES.MATCH_MS) + '</dd></div></dl>' +
         '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
-      rest = setTimeout(function () { done[o.key] = 1; if (view === key) { view = ''; route(); } }, RESULT_MS);
+      rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
     }
     tick();
     timer = setInterval(tick, 50);
@@ -547,7 +547,9 @@
       busy: function () { return !quiet && st.busy(); },
       hp: function (s, n) { st.hp(s, n); return px; },
       meter: function (s, n) { st.meter(s, n); return px; },
-      reset: function () { st.reset(); return px; }
+      reset: function () { st.reset(); return px; },
+      ko: function (s) { st.ko(s); return px; },
+      win: function (s) { st.win(s); return px; }
     };
     var dir = RIG.director(px);
     return {
@@ -556,6 +558,8 @@
       jump: function (sim, t) {
         quiet = true; dir.reset(); dir.feed(sim, t); quiet = false;
         st.hp('A', sim.hp.A).hp('B', sim.hp.B).meter('A', sim.meter.A).meter('B', sim.meter.B);
+        // the catch-up played nothing, so a knockout already over is shown as it stands: down and the winner's loop
+        if (sim.ko) { px.ko(sim.ko); px.win(sim.ko === 'A' ? 'B' : 'A'); }
       }
     };
   }
@@ -595,7 +599,7 @@
       myCrowd.push([cur.i, ok ? 1 : 0, cur.key]);
       net.setMine(pin, 'crowd', myCrowd.slice()).catch(function () { });
       cur.q = null; expose(null);
-      if (ok) { qEl.className = 'ffq ffcrowd right'; qEl.innerHTML = '<p class="ffready">Right! +' + F.XP.crowdRight + ' XP</p><p class="muted">Wait for the next question.</p>'; return; }
+      if (ok) { qEl.className = 'ffq ffcrowd right'; qEl.innerHTML = '<p class="ffready">Right!' + (!M.local && SFA.sync && SFA.sync.me ? ' +' + F.XP.crowdRight + ' XP' : '') + '</p><p class="muted">Wait for the next question.</p>'; return; }
       until = Date.now() + FEEDBACK_MS;
       var hint = livePack().hint ? livePack().hint(q, n) || '' : '';
       qEl.className = 'ffq ffcrowd wrong';
@@ -678,11 +682,16 @@
     var fn = room.final; if (!fn) return waitCard('waitf', 'The final', 'It starts in a moment.');
     var k = finalRound(fn), rd = fn.rounds[k], mine = fn.a === uid() || fn.b === uid();
     if (!mine) return spectateFinal();
-    if (playing && view === 'm' + playing) return; // a final round on screen finishes by itself, even once the board has decided it
+    if (playing && view === 'm' + playing) return; // a final round on screen, and then its result card, stay until done, even once the board has moved on
     if (rd && !done['f' + k] && !arr(fn.won)[k - 1]) return matchView({ key: 'f' + k, final: k, pair: [fn.a, fn.b], seed: rd.seed, start: rd.start, bot: null });
     finalWait();
   }
   function stars(n) { return '★'.repeat(n) + '☆'.repeat(Math.max(0, 2 - n)); }
+  // round wins so far in the final, mine first: ' · You ★☆ Ana B. ☆☆'
+  function finalStars(side) {
+    var w = { A: 0, B: 0 }; arr(room.final && room.final.won).forEach(function (x) { if (w[x] != null) w[x]++; });
+    return ' <span class="ffminstars">You ' + stars(w[side]) + ' · ' + stars(w[flipSide(side)]) + '</span>';
+  }
   function finalWait() {
     var fn = room.final, won = arr(fn.won), side = fn.a === uid() ? 'A' : 'B', w = { A: 0, B: 0 };
     won.forEach(function (x) { if (w[x] != null) w[x]++; });

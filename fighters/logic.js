@@ -101,7 +101,8 @@
     if (sim.ko) return { winner: sim.ko === 'A' ? 'B' : 'A', draw: false, reason: 'ko' };
     if (!over) return { winner: null, draw: false, reason: null };
     if (sim.hp.A !== sim.hp.B) return { winner: sim.hp.A > sim.hp.B ? 'A' : 'B', draw: false, reason: 'hp' };
-    // same health at the bell: more right answers wins, then less time (so not answering never pays)
+    // same health at the bell: more right answers wins, then less time (teacher ruling). Edge: with no right answers on
+    // either side, a player who never answered beats one who only answered wrongly (0 time against some).
     var ra = sim.right ? sim.right.A : 0, rb = sim.right ? sim.right.B : 0;
     if (ra !== rb) return { winner: ra > rb ? 'A' : 'B', draw: false, reason: 'right' };
     if (sim.took.A !== sim.took.B) return { winner: sim.took.A < sim.took.B ? 'A' : 'B', draw: false, reason: 'time' };
@@ -140,12 +141,40 @@
     });
   };
 
-  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out. */
+  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out.
+     Showdown's pairing first (round 1 random, then neighbours in the standings, the odd one out against Bob, never Bob
+     twice in a row). If that repeats an earlier match, the same players are paired again in standings order, each with
+     the nearest player they haven't met (a small backtracking search), so there is no rematch whenever one can be
+     avoided. Bob's pair is kept. Deterministic for the same inputs and rng. */
   F.pairRound = function (players, results, roundsSoFar, r) {
+    var done = roundsSoFar || [], rows = {};
     var list = F.standings(players, results).map(function (s) {
+      rows[s.id] = s;
       return { id: s.id, wins: s.wins, pts: s.dmg, gone: !!(players[s.id] && players[s.id].gone) };
     });
-    return showdown().pair(list, roundsSoFar || [], r);
+    var greedy = showdown().pair(list, done, r), met = {};
+    done.forEach(function (rd) { (rd || []).forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; }); });
+    function again(p) { return p[1] !== 'bot' && met[p[0] + '|' + p[1]]; }
+    if (!greedy.some(again)) return greedy;
+    var bye = greedy.filter(function (p) { return p[1] === 'bot'; });
+    var order = [];
+    greedy.forEach(function (p) { if (p[1] !== 'bot') order.push(p[0], p[1]); });
+    // standings order (wins, then damage); the greedy order breaks ties, so the result stays deterministic
+    var pos = {}; order.forEach(function (id, k) { pos[id] = k; });
+    order.sort(function (a, b) { return rows[b].wins - rows[a].wins || rows[b].dmg - rows[a].dmg || pos[a] - pos[b]; });
+    var budget = 20000;
+    function go(rest) {
+      if (!rest.length) return [];
+      for (var k = 1; k < rest.length; k++) {
+        if (--budget < 0) return null;
+        if (met[rest[0] + '|' + rest[k]]) continue;
+        var tail = go(rest.slice(1, k).concat(rest.slice(k + 1)));
+        if (tail) return [[rest[0], rest[k]]].concat(tail);
+      }
+      return null;
+    }
+    var fresh = go(order);
+    return fresh ? fresh.concat(bye) : greedy;
   };
 
   F.finalists = function (standings) {

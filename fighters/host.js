@@ -238,7 +238,9 @@
       busy: function () { return !quiet && st.busy(); },
       hp: function (s, n) { st.hp(s, n); return px; },
       meter: function (s, n) { st.meter(s, n); return px; },
-      reset: function () { st.reset(); return px; }
+      reset: function () { st.reset(); return px; },
+      ko: function (s) { st.ko(s); return px; },
+      win: function (s) { st.win(s); return px; }
     };
     var dir = RIG.director(px);
     return {
@@ -248,6 +250,8 @@
       jump: function (sim, t) {
         quiet = true; dir.reset(); dir.feed(sim, t); quiet = false;
         st.hp('A', sim.hp.A).hp('B', sim.hp.B).meter('A', sim.meter.A).meter('B', sim.meter.B);
+        // the catch-up played nothing, so a knockout already over is shown as it stands: down and the winner's loop
+        if (sim.ko) { px.ko(sim.ko); px.win(sim.ko === 'A' ? 'B' : 'A'); }
       }
     };
   }

@@ -44,18 +44,42 @@ test('pairing: odd number fights Bob, never twice in a row', function () {
   });
 });
 
-test('pairing avoids rematches', function () {
-  /* 6 players, 2 rounds: always avoidable. Later rounds can run out of fresh opponents with L.pair's greedy pairing. */
-  for (var seed = 1; seed <= 30; seed++) {
-    var rounds = play(mk(6), 2, seed), seen = {};
-    rounds.forEach(function (pairs) {
-      pairs.forEach(function (p) {
-        var key = [p[0], p[1]].sort().join('|');
-        assert.ok(!seen[key], 'rematch ' + key + ' seed ' + seed);
-        seen[key] = 1;
-      });
-    });
+// is there a pairing of these ids with no repeat of an earlier round? (brute force, for the test)
+function freePairing(ids, met) {
+  if (!ids.length) return true;
+  for (var k = 1; k < ids.length; k++) {
+    if (met[ids[0] + '|' + ids[k]]) continue;
+    if (freePairing(ids.slice(1, k).concat(ids.slice(k + 1)), met)) return true;
   }
+  return false;
+}
+
+test('pairing avoids rematches whenever it can', function () {
+  /* 6 players, 4 rounds, the winners' results from play(). Showdown's greedy pairing repeats a match for some seeds;
+     pairRound must not, whenever a pairing with no rematch exists. */
+  var greedyRepeats = 0;
+  for (var seed = 1; seed <= 40; seed++) {
+    var players = mk(6), results = {}, done = [], r = SD.rng(seed);
+    for (var k = 0; k < 4; k++) {
+      var met = {};
+      done.forEach(function (rd) { rd.forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; }); });
+      var greedy = SD.pair(F.standings(players, results).map(function (x) { return { id: x.id, wins: x.wins, pts: x.dmg }; }), done, SD.rng(seed * 31 + k));
+      if (greedy.some(function (p) { return met[p[0] + '|' + p[1]]; })) greedyRepeats++;
+      var pairs = F.pairRound(players, results, done, r);
+      var ids = [].concat.apply([], pairs);
+      assert.equal(pairs.length, 3); assert.equal(new Set(ids).size, 6);
+      var repeat = pairs.some(function (p) { return met[p[0] + '|' + p[1]]; });
+      if (repeat) assert.ok(!freePairing(Object.keys(players), met), 'avoidable rematch, seed ' + seed + ' round ' + (k + 1));
+      done.push(pairs); results[k] = {};
+      pairs.forEach(function (p) { results[k][p[0]] = { w: 1, dmg: 20 }; results[k][p[1]] = { w: 0, dmg: 5 }; });
+    }
+  }
+  assert.ok(greedyRepeats > 0, 'the greedy pairing does repeat here, so the test means something');
+});
+
+test('pairing is the same for the same seed', function () {
+  var a = play(mk(7), 4, 11), b = play(mk(7), 4, 11);
+  assert.deepEqual(a, b);
 });
 
 test('gone players are not paired', function () {
