@@ -191,11 +191,34 @@
       hud.heroes = H('div', 'lcheroes'); root.appendChild(hud.heroes);
       hud.rosters = H('div', 'lcrosters'); root.appendChild(hud.rosters);
       var leg = H('div', 'lclegend'); L.ORDER.forEach(function (t) { var U = L.UNITS[t]; leg.appendChild(H('span', '', '<img alt="" src="' + thumb(U.who) + '"><b>' + esc(U.name) + '</b> ' + esc(U.role))); }); root.appendChild(leg);
+      // the class screen can show just the lanes (the clock floats over the board): from ?lanes, the corner button or
+      // the L key, remembered on this computer
+      if (A.MODE === 'screen') {
+        var tg = el('button', { type: 'button', 'class': 'lclo', title: 'Show only the lanes on this screen (key: L)' });
+        tg.onclick = function () { lanesOnly(!root.classList.contains('lanesonly')); };
+        root.appendChild(tg);
+        var q0 = new URLSearchParams(location.search);
+        lanesOnly(q0.has('lanes') ? q0.get('lanes') !== '0' : !!SFA.store.get('clash.lanesonly', 0));
+      }
     }
     document.body.appendChild(root);
     if (c.state === 3) { V.briefEnd = performance.now() + (c.brief || 0) * 1000; brief(c, T); } else intro(c, T);
     raf = requestAnimationFrame(frame);
   }
+
+  function lanesOnly(on) {
+    if (!root) return;
+    root.classList.toggle('lanesonly', on);
+    var tg = root.querySelector('.lclo'); if (tg) tg.textContent = on ? '☰ Show everything' : '⛶ Lanes only';
+    SFA.store.set('clash.lanesonly', on ? 1 : 0);
+  }
+  // the console's Big screen switch: a class screen in the same browser hears the setting change
+  window.addEventListener('storage', function (e) { if (root && A.MODE === 'screen' && e.key && /clash\.lanesonly$/.test(e.key)) lanesOnly(!!SFA.store.get('clash.lanesonly', 0)); });
+  window.addEventListener('keydown', function (e) {
+    if (!root || A.MODE !== 'screen' || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'l' && e.key !== 'L')) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    lanesOnly(!root.classList.contains('lanesonly'));
+  });
 
   /* ---------- the student's own battle: coins, hero level, cooldowns, placements ---------- */
   function initMine(c) {
@@ -1721,6 +1744,9 @@
     var r = H('div', 'row');
     if (K.state === 3) r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '⏭ Skip the rules', title: 'Start the battle now', onclick: function () { K.go = Date.now(); tick(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '👁 Watch the battle', title: 'The whole board, live, on this screen', onclick: function () { watch(); } }));
+    // the class screen (in this browser) follows this switch at once
+    var lo0 = !!SFA.store.get('clash.lanesonly', 0);
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: lo0 ? '🖥️ Big screen: show everything' : '🛣️ Big screen: lanes only', title: 'Show only the lanes on the class screen, or everything again (the class screen\'s L key does the same)', onclick: function () { SFA.store.set('clash.lanesonly', lo0 ? 0 : 1); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: '⏰ +1 minute', title: 'Add a minute to the battle (the final wave moves with it)', onclick: function () { K.S.dur = Math.min(9999, K.S.dur + 600); ev(K, 't', '', 0, 0, 0, 1); A.pushLive(); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: 'End the battle now', onclick: function () { end(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: 'Back to the lesson', onclick: function () { A.console_().clash = null; A.pushLive(); A.consolePanel(); } }));

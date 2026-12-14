@@ -4,11 +4,12 @@
 <!-- The standalone Lane Clash (Unit 3 Functions): the short link to share. It opens lessons/L99.js in the lesson player.
      clash.html            students: sign in if needed, then wait for the battle
      clash.html?teach      the teacher console (Go live, the battle length, Start)
-     clash.html?screen     the class screen to project: how to join, who is in, then the battle -->
+     clash.html?screen     the class screen to project: how to join, who is in, then the battle
+     clash.html?screen&lanes   the same, with only the lanes in the battle (the L key or the corner button switches) -->
 <script>
 (function () {
   var q = new URLSearchParams(location.search), to = 'lesson.html?l=99';
-  if (q.has('teach')) to += '&teach'; else if (q.has('screen')) to += '&screen';
+  if (q.has('teach')) to += '&teach'; else if (q.has('screen')) to += '&screen' + (q.has('lanes') ? '&lanes' : '');
   var pin = (q.get('pin') || '').replace(/\D/g, ''); if (pin.length === 4) to += '&pin=' + pin;
   location.replace(to);
 })();
