@@ -58,7 +58,9 @@
 
   function pose(fighter, name) { return (fighter.po && fighter.po[name]) || PO[name]; }
 
-  /* Forward kinematics, as Fighter.fk in the prototype but without drawing. `low` is the lowest body y. */
+  /* Forward kinematics, as Fighter.fk in the prototype but without drawing. `low` is the lowest body y.
+     Points: hip, chest, sh (shoulder), neck, head, eF/eB, hF/hB, kF/kB, fF/fB (ankles), tF/tB (toes), eye, top, back.
+     hv is the head's unit up vector, already turned by p.rot (the prototype left it unturned). */
   function fk(p, fighter) {
     var L = {}, k;
     for (k in fighter.len) L[k] = fighter.len[k] * SC;
@@ -67,23 +69,27 @@
     var hip = [p.sx, 0], tv = [Math.sin(rad(p.lean)), -Math.cos(rad(p.lean))];
     var chest = add(hip, tv, L.tor), sh = add(chest, tv, -2), nk = add(chest, tv, L.neck);
     var ha = p.lean + p.head, hv = [Math.sin(rad(ha)), -Math.cos(rad(ha))];
-    var head = add(nk, hv, L.head);
+    var head = add(nk, hv, L.head), fw = [-hv[1], hv[0]];
     var eF = add(sh, dn(p.aF[0] + p.lean), L.ua), hF = add(eF, dn(p.aF[0] + p.lean + p.aF[1]), L.fa);
     var eB = add(sh, dn(p.aB[0] + p.lean), L.ua), hB = add(eB, dn(p.aB[0] + p.lean + p.aB[1]), L.fa);
     var kF = add(hip, dn(p.lF[0]), L.th), fF = add(kF, dn(p.lF[0] + p.lF[1]), L.sh);
     var tF = add(fF, dn(p.lF[0] + p.lF[1] + 84), L.foot);
     var kB = add(hip, dn(p.lB[0]), L.th), fB = add(kB, dn(p.lB[0] + p.lB[1]), L.sh);
     var tB = add(fB, dn(p.lB[0] + p.lB[1] + 84), L.foot);
-    var P = { hip: hip, neck: nk, head: head, eF: eF, hF: hF, eB: eB, hB: hB, kF: kF, fF: fF, tF: tF, kB: kB, fB: fB, tB: tB };
+    var eye = add(add(head, fw, L.head * 0.5), hv, 1), top = add(head, hv, L.head), back = add(head, fw, -L.head);
+    var P = { hip: hip, chest: chest, sh: sh, neck: nk, head: head, eF: eF, hF: hF, eB: eB, hB: hB, kF: kF, fF: fF, tF: tF,
+      kB: kB, fB: fB, tB: tB, eye: eye, top: top, back: back };
     if (p.rot) {
       var c = Math.cos(rad(p.rot)), s = Math.sin(rad(p.rot));
       for (k in P) { var v = P[k], x = v[0] - hip[0], y = v[1]; P[k] = [hip[0] + x * c - y * s, x * s + y * c]; }
+      hv = [hv[0] * c - hv[1] * s, hv[0] * s + hv[1] * c]; // the head's up direction turns with the body (for features)
     }
     var low = -1e9;
     ['fF', 'fB', 'tF', 'tB', 'kF', 'kB', 'hF', 'hB', 'eF', 'eB'].forEach(function (n) { low = Math.max(low, P[n][1] + 2); });
     low = Math.max(low, P.head[1] + L.head + 1);
-    var out = { low: low };
-    ['hip', 'neck', 'head', 'hF', 'hB', 'tF', 'tB', 'eF', 'eB', 'kF', 'kB'].forEach(function (n) { out[n] = { x: P[n][0], y: P[n][1] }; });
+    // gy: how far to lift the rig so its lowest point sits on the ground (prototype P.gy); ang: body rotation.
+    var out = { low: low, gy: -low - p.air, ang: p.rot, hv: { x: hv[0], y: hv[1] } };
+    for (k in P) out[k] = { x: P[k][0], y: P[k][1] };
     return out;
   }
 
