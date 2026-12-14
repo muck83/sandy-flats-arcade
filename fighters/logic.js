@@ -9,7 +9,9 @@
   F.RULES = {
     HP: 100, MATCH_MS: 75000, PIPS: 3,
     tiers: [[0.6, 'launcher', 11], [1, 'heavy', 9], [1.6, 'medium', 7], [2.5, 'light', 5]],
-    blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7
+    blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7,
+    // the board: wait this long after the bell for late answers; hold the featured fight; how long a special stays fresh
+    GRACE_MS: 2000, HOLD_MS: 8000, FRESH_MS: 3000
   };
   var R = F.RULES;
 
@@ -199,6 +201,40 @@
       }
     });
     return { right: right, total: total };
+  };
+
+  /* ---------- the board ---------- */
+  function finished(sim, now) {
+    var r = F.result(sim, now >= R.MATCH_MS + R.GRACE_MS);
+    return !!(r.winner || r.draw);
+  }
+
+  /* Every match in the round has a result. sims: simulate() outputs; now: ms since the round's start. */
+  F.roundOver = function (sims, now) {
+    return !!(sims && sims.length) && sims.every(function (s) { return finished(s, now); });
+  };
+
+  /* Which match to show large. list: [{ id, sim }] (sim cut at now); last: the previous pick { id, at } or null;
+     now: ms since the round's start. Keeps last for HOLD_MS. Then a match where a special fired in the last FRESH_MS
+     (the newest), else the unfinished match with the smallest health gap (first in the list on a tie).
+     Returns last itself when the pick is unchanged, so the hold runs from the last real switch. */
+  F.featured = function (list, last, now) {
+    if (!list || !list.length) return null;
+    var has = last && list.some(function (x) { return x.id === last.id; });
+    if (has && now - last.at < R.HOLD_MS) return last;
+    var pick = null, fresh = -1, gap = Infinity;
+    list.forEach(function (x) {
+      x.sim.events.forEach(function (e) {
+        if (e.move === 'special' && e.at <= now && now - e.at <= R.FRESH_MS && e.at > fresh) { fresh = e.at; pick = x.id; }
+      });
+    });
+    if (pick === null) list.forEach(function (x) {
+      if (finished(x.sim, now)) return;
+      var g = Math.abs(x.sim.hp.A - x.sim.hp.B);
+      if (g < gap) { gap = g; pick = x.id; }
+    });
+    if (pick === null) pick = has ? last.id : list[0].id;
+    return has && pick === last.id ? last : { id: pick, at: now };
   };
 
   F.canCheer = function (lastAt, now) { return !num(lastAt) || now - lastAt >= 5000; };
