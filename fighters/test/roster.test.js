@@ -31,7 +31,7 @@ test('every move key names a pose that exists', function () {
 test('moves fit their time budgets', function () {
   R.forEach(function (f) {
     Object.keys(SK.BUDGET).forEach(function (tier) {
-      var t = sum(f.moves[tier]);
+      var t = sum(f.moves[tier]) + (tier === 'special' ? SK.SPECIAL_FREEZE : 0);
       var b = SK.BUDGET[tier];
       assert.ok(t >= b[0] && t <= b[1], f.key + ' ' + tier + ' is ' + t + ' ms, budget ' + b);
     });

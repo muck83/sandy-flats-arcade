@@ -36,7 +36,8 @@
     kdFly:mk({lean:-30,head:-30,aF:[-60,30],aB:[-96,20],lF:[50,-30],lB:[20,-44],air:18,rot:-40}),
     kdLie:mk({lean:0,head:-6,aF:[168,0],aB:[150,12],lF:[8,0],lB:[-6,-6],rot:-88}),
     kdBounce:mk({lean:0,head:-14,aF:[150,30],aB:[130,40],lF:[30,-20],lB:[10,-30],rot:-80,air:5}),
-    crouch:mk({lean:22,head:-12,aF:[40,120],aB:[20,128],lF:[56,-100],lB:[-24,-78]}),  };
+    crouch:mk({lean:22,head:-12,aF:[40,120],aB:[20,128],lF:[56,-100],lB:[-24,-78]}),
+  };
 
   var EASE = {
     lin: function (t) { return t; },
@@ -86,12 +87,13 @@
     return out;
   }
 
+  var SPECIAL_FREEZE = 850; // ms the special freezes the screen; counts inside the special budget
   var BUDGET = {
     light: [300, 450], medium: [400, 550], heavy: [500, 650], launcher: [600, 800],
     chain: [900, 1200], special: [0, 2200], stumble: [1000, 1400], blocked: [400, 600]
   };
 
-  var SKELETON = { SC: SC, GY: GY, PO: PO, BUDGET: BUDGET, mix: mix, ease: ease, pose: pose, fk: fk };
+  var SKELETON = { SC: SC, GY: GY, PO: PO, BUDGET: BUDGET, SPECIAL_FREEZE: SPECIAL_FREEZE, mix: mix, ease: ease, pose: pose, fk: fk };
   if (typeof module !== 'undefined' && module.exports) module.exports = SKELETON;
   else root.SFA_SKELETON = SKELETON;
 })(this);
