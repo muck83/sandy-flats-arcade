@@ -76,52 +76,53 @@
   function belowZero(b, end) { return b <= 0 && end <= 0; }          // submarine, diver, miner stay at or below 0
   function liftFloors(b, end) { return b >= -5 && b <= 30 && end >= -5 && end <= 30; }
   function anyValue() { return true; }                                // temperatures and balances may go negative
+  var DOWN = { m: -2, b: -4 }, LIFT_UP = { m: 2, b: 3 };
   var WORDS = [
     { // submarine (sea level is 0)
-      ok: belowZero,
+      ok: belowZero, fallback: DOWN,
       setup: function (p) { return 'A submarine at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a minute'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      invShort: function (p) { return 'how many minutes to reach ' + u(p.y, 'metre'); },
       inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
       solve: walk
     },
     { // temperature
-      ok: anyValue,
-      setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ' and rises ' : ' and drops ') + pl(abs(p.m), 'degree') + ' an hour'; },
+      ok: anyValue, fallback: DOWN,
+      setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ', rising ' : ', dropping ') + pl(abs(p.m), 'degree') + ' an hour'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'hour'); },
-      invShort: function (p) { return 'when is it ' + u(p.y, 'degree'); },
+      invShort: function (p) { return 'how many hours to reach ' + u(p.y, 'degree'); },
       inv: function (p) { return 'after how many hours is it ' + u(p.y, 'degree'); },
       solve: walk
     },
     { // money owed is negative
-      ok: anyValue,
-      setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ' and rises ' : ' and falls ') + pl(abs(p.m), 'dollar') + ' a week'; },
+      ok: anyValue, fallback: DOWN,
+      setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ', rising ' : ', falling ') + pl(abs(p.m), 'dollar') + ' a week'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'week'); },
-      invShort: function (p) { return 'when is it ' + u(p.y, 'dollar'); },
+      invShort: function (p) { return 'how many weeks to reach ' + u(p.y, 'dollar'); },
       inv: function (p) { return 'after how many weeks is it ' + u(p.y, 'dollar'); },
       solve: walk
     },
     { // a miner in a shaft (ground is 0)
-      ok: belowZero,
+      ok: belowZero, fallback: DOWN,
       setup: function (p) { return 'A miner at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' drops ') + pl(abs(p.m), 'metre') + ' a minute'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      invShort: function (p) { return 'how many minutes to reach ' + u(p.y, 'metre'); },
       inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
       solve: walk
     },
     { // a lift
-      ok: liftFloors,
+      ok: liftFloors, fallback: LIFT_UP,
       setup: function (p) { return 'A lift at floor ' + sgn(p.b) + (p.m > 0 ? ' climbs ' : ' drops ') + pl(abs(p.m), 'floor') + ' a minute'; },
       ask: function (p) { return 'where is it after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'when is it on floor ' + sgn(p.y); },
+      invShort: function (p) { return 'how many minutes to reach floor ' + sgn(p.y); },
       inv: function (p) { return 'after how many minutes is it on floor ' + sgn(p.y); },
       solve: walk
     },
     { // a diver (surface is 0)
-      ok: belowZero,
+      ok: belowZero, fallback: DOWN,
       setup: function (p) { return 'A diver at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a second'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'second'); },
-      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      invShort: function (p) { return 'how many seconds to reach ' + u(p.y, 'metre'); },
       inv: function (p) { return 'after how many seconds is it at ' + u(p.y, 'metre'); },
       solve: walk
     }
@@ -131,7 +132,11 @@
 
   function wordQuestion(r, level, bonus) {
     var tpl = pick(r, WORDS), rule, x;
-    do { rule = newRule(r, level); x = int(r, 1, 10); } while (!tpl.ok(rule.b, out(rule, x)));
+    for (var tries = 0; tries < 200; tries++) {
+      rule = newRule(r, level); x = int(r, 1, 10);
+      if (tpl.ok(rule.b, out(rule, x))) break;
+    }
+    if (tries === 200) { rule = tpl.fallback; x = 3; }   // a known-good rule, so this always ends
     var p = { b: rule.b, m: rule.m, x: x }, text, answer, check2, c;
     var tail;
     if (bonus) {
