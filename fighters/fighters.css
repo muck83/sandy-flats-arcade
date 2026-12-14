@@ -1,0 +1,116 @@
+/* Integer Fighters: student and practice screens (on top of sfa-kit.css). Phones portrait first; wide screens put the
+   fight on the left and the question and pad on the right. The rig styles its own overlay (sfr- classes). */
+body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg));--pix:"Pixelify Sans",system-ui,sans-serif;--maths:"Atkinson Hyperlegible",var(--ui)}
+.ffwrap{max-width:1280px;margin:0 auto;padding:10px 16px 32px}
+.fftop{justify-content:space-between;padding-bottom:8px}
+.fftop .brand{font-size:22px}
+@media (max-width:520px){.fftop{flex-wrap:nowrap}.fftop .brand{font-size:18px}.fftop .ffsub{font-size:13px;white-space:nowrap}}
+.ffsub{font:700 15px var(--pix);color:var(--muted)}
+.muted{color:var(--muted)}
+
+/* message cards */
+.ffcard{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:24px;margin:18px auto;max-width:560px;text-align:center}
+.ffcard h2,.ffchoose h2,.ffresult h2{font-family:var(--display);font-weight:400;letter-spacing:.02em;color:var(--marquee);margin:4px 0 10px;line-height:1.1}
+.ffcard h2{font-size:28px}
+
+/* the fight: the rig keeps it 16:9 */
+.fffight{border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #30284f,0 14px 40px rgba(0,0,0,.45);background:#000}
+
+/* ---------- setup ---------- */
+.ffsetup{display:grid;gap:16px;margin-top:12px}
+.ffpreview{display:flex;flex-direction:column;gap:8px}
+.ffvs{margin:0;text-align:center;font:400 18px var(--pix);color:var(--muted)}
+.ffvs b{color:var(--ink);font-weight:700}
+.ffchoose h2{font-size:clamp(24px,4vw,32px)}
+.ffchoose fieldset{border:0;margin:0 0 14px;padding:0;min-width:0}
+.ffchoose legend{font-weight:700;margin-bottom:8px;padding:0}
+.ffpicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ffpick{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer;min-height:56px}
+.ffpick i{grid-row:1/3;width:14px;height:36px;border-radius:4px;background:linear-gradient(var(--c) 0 60%,var(--a) 60%)}
+.ffpick b{font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffpick small{color:var(--muted);font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffpick:hover{border-color:var(--c)}
+.ffpick[aria-pressed="true"]{border-color:var(--c);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--c)}
+.ffseg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ffseg .chip{font-size:15px;padding:7px 16px}
+.fflevels{display:grid;gap:6px}
+.fflevel{display:flex;flex-direction:column;text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.fflevel small{color:var(--muted);font-size:13px;line-height:1.3}
+.fflevel:hover{border-color:var(--marquee)}
+.fflevel[aria-pressed="true"]{border-color:var(--marquee);background:var(--panel2)}
+.ffgo{display:block;width:100%;font-size:20px;padding:14px 24px;margin-top:4px}
+@media (min-width:900px){
+  .ffsetup{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:24px}
+  .ffpreview{position:sticky;top:12px}
+}
+
+/* ---------- a match ---------- */
+.ffgame{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ffside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ffq{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.ffq.bonus{border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}
+.ffq.wrong{border-color:var(--red);background:#2A1820}
+.ffbonus{margin:0;font:700 15px var(--pix);color:var(--violet)}
+.ffready{margin:0;font:700 clamp(26px,6vw,40px) var(--pix);color:var(--marquee)}
+.ffwrong{margin:0;font:700 clamp(22px,5vw,32px) var(--maths);color:#FFB3AB}
+.ffhint{margin:0;font-size:17px;color:var(--ink)}
+.fftag{position:absolute;right:10px;top:8px;font:700 14px var(--pix);color:var(--green);opacity:0;transition:opacity .3s}
+.fftag.on{opacity:1;transition:none}
+
+/* question card (fighters/ui.js) */
+.qtext{margin:0;font:700 clamp(22px,6.4vw,38px)/1.25 var(--maths);color:var(--ink);overflow-wrap:anywhere}
+.qtab{border-collapse:collapse;font:700 clamp(17px,4.4vw,24px) var(--maths)}
+.qtab th,.qtab td{border:2px solid var(--line);padding:4px 10px;min-width:2.2em;text-align:center}
+.qtab th{color:var(--muted);background:var(--panel2);font-weight:700}
+.qtab .ask{color:var(--marquee);background:rgba(255,201,74,.12)}
+.qgraph{width:100%;max-width:300px;max-height:28vh;background:#16131F;border-radius:10px}
+.ffq.long .qtext{font-size:clamp(18px,4.8vw,30px)}
+/* a graph sits beside its question so the pad stays on screen */
+.ffq.graph{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;text-align:left;gap:6px 10px}
+.ffq.graph .ffbonus{grid-column:1/-1;line-height:1}
+.ffq.graph .qtext{font-size:clamp(17px,4.6vw,24px)}
+.ffq.graph .qgraph{max-height:none}
+.ggrid{stroke:#2C2740;stroke-width:.6}
+.gaxis{stroke:#8F88A6;stroke-width:1.2}
+.glabel{fill:var(--muted);font:700 8px var(--maths)}
+.gline{stroke:var(--teal);stroke-width:2.2;stroke-linecap:round}
+.gpt{fill:var(--marquee);stroke:#16131F;stroke-width:1}
+
+/* number pad (fighters/ui.js) */
+.ffpad{display:flex;flex-direction:column;gap:6px}
+.padval{font:700 clamp(28px,7vw,40px)/1 var(--mono);text-align:center;padding:6px 10px;border-radius:12px;background:var(--bg);border:2px solid var(--line);min-height:1.6em;letter-spacing:.06em;white-space:pre}
+.padgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.padkey{font:700 clamp(22px,5.6vw,30px) var(--mono);padding:0;min-height:clamp(42px,6.6vh,64px);border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0A0910}
+.padkey:hover{border-color:var(--marquee)}
+.padkey:active{transform:translateY(2px);box-shadow:0 1px 0 #0A0910}
+.padkey[data-key="−"],.padkey[data-key="⌫"]{color:var(--marquee)}
+.padenter{grid-column:1/-1;background:var(--marquee);border-color:var(--marquee);color:#231800;font:700 22px var(--ui);box-shadow:0 4px 0 #B88A1A}
+
+/* result */
+.ffwait{min-height:140px}
+.ffresult{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px;text-align:center}
+.ffresult.win{border-color:var(--green)}
+.ffresult.win h2{color:var(--green)}
+.ffresult h2{font-size:clamp(28px,6vw,38px)}
+.ffresult p{margin:6px 0}
+.ffstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.ffstats div{background:var(--panel2);border-radius:10px;padding:8px}
+.ffstats dt{font-size:13px;color:var(--muted)}
+.ffstats dd{margin:0;font:700 24px var(--pix)}
+.ffxp{color:var(--teal);font-weight:700}
+.fflv{color:var(--marquee);font-weight:700}
+.ffbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.ffbtns .btn{font-size:17px;padding:12px 22px}
+
+@media (min-width:900px){
+  .ffgame{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start;gap:18px}
+  .ffq{min-height:150px;padding:18px}
+  .qtext{font-size:clamp(28px,2.8vw,44px)}
+  .qgraph{max-height:34vh}
+  .ffq.graph{grid-template-columns:minmax(0,1fr) 54%}
+  .ffq.graph .qtext{font-size:clamp(20px,1.9vw,28px)}
+  .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){.padkey:active{transform:none}}
+/* Pixelify Sans joins "fi" into one glyph that reads badly; every font shorthand resets this, so force it. */
+body.ff, body.ff * { font-variant-ligatures: none !important; }

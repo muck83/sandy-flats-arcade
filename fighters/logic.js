@@ -1,0 +1,217 @@
+/* Integer Fighters: the fight rules, with no page or network code, so they run in the browser and in Node (tests).
+   Each device writes only its own answer log. simulate() turns two logs into the fight, so every screen agrees.
+   Log entry: [i, ok, at, took]  (question index, 1 or 0, ms since match start, ms the question was on screen). */
+(function (root) {
+  'use strict';
+  var F = {};
+
+  /* ---------- the rules table: every tunable number ---------- */
+  F.RULES = {
+    HP: 100, MATCH_MS: 75000, PIPS: 3,
+    tiers: [[0.6, 'launcher', 11], [1, 'heavy', 9], [1.6, 'medium', 7], [2.5, 'light', 5]],
+    blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7
+  };
+  var R = F.RULES;
+
+  /* ---------- answer logs ---------- */
+  function num(v) { return typeof v === 'number' && isFinite(v); }
+
+  /* Accepts an array or a Firebase object. Drops malformed entries, keeps one entry per i (the smallest by at, then took, then ok, so
+     the result never depends on input order), sorts by at then i.
+     Never mutates its input. */
+  F.normLog = function (raw) {
+    var list = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (raw && typeof raw === 'object') list = Object.keys(raw).map(function (k) { return raw[k]; });
+    var best = {}, out = [];
+    list.forEach(function (e) {
+      if (!Array.isArray(e) || e.length !== 4) return;
+      var ok = e[1] === true ? 1 : e[1] === false ? 0 : e[1];
+      if (!num(e[0]) || !num(e[2]) || !num(e[3]) || (ok !== 0 && ok !== 1)) return;
+      if (e[0] < 0 || Math.floor(e[0]) !== e[0] || e[2] < 0) return;
+      var cur = best[e[0]];
+      if (cur && (cur[2] - e[2] || cur[3] - e[3] || cur[1] - ok) <= 0) return;
+      best[e[0]] = [e[0], ok, e[2], e[3]];
+    });
+    Object.keys(best).forEach(function (k) { out.push(best[k]); });
+    out.sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; });
+    return out;
+  };
+
+  /* ---------- speed tiers (strict <) ---------- */
+  F.tier = function (took, T) {
+    for (var k = 0; k < R.tiers.length; k++) if (took < R.tiers[k][0] * T) return R.tiers[k][1];
+    return 'blocked';
+  };
+  function tierDmg(name) {
+    for (var k = 0; k < R.tiers.length; k++) if (R.tiers[k][1] === name) return R.tiers[k][2];
+    return R.blocked;
+  }
+
+  /* ---------- the fight ---------- */
+  F.simulate = function (logA, logB, quiz, upTo) {
+    var cap = Math.min(typeof upTo === 'number' && isFinite(upTo) ? upTo : R.MATCH_MS, R.MATCH_MS);
+    var all = [];
+    F.normLog(logA).forEach(function (e) { all.push({ side: 'A', e: e }); });
+    F.normLog(logB).forEach(function (e) { all.push({ side: 'B', e: e }); });
+    all.sort(function (x, y) {
+      return x.e[2] - y.e[2] || (x.side === y.side ? x.e[0] - y.e[0] : x.side === 'A' ? -1 : 1);
+    });
+
+    var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 };
+    var events = [], ko = null, endAt = cap;
+
+    for (var n = 0; n < all.length; n++) {
+      var side = all[n].side, e = all[n].e, i = e[0], ok = e[1], at = e[2];
+      if (at > cap) break;
+      var foe = side === 'A' ? 'B' : 'A';
+      var q = quiz(i) || {};
+      var move, dmg = 0;
+      took[side] += e[3];
+      if (q.bonus) {
+        if (ok) { move = 'bonus'; dmg = R.bonus; meter[side] = Math.min(R.PIPS, meter[side] + 1); }
+        else move = 'bonusMiss';
+      } else if (!ok) {
+        move = 'stumble'; streak[side] = 0; meter[side] = Math.max(0, meter[side] - 1);
+      } else {
+        var t = F.tier(e[3], q.T);
+        if (t === 'blocked') move = 'blocked';
+        else {
+          streak[side] += 1;
+          if (meter[side] >= R.PIPS) { move = 'special'; dmg = R.special; meter[side] = 0; }
+          else if (streak[side] % R.chainEvery === 0) { move = 'chain'; dmg = R.chain; meter[side] += 1; }
+          else { move = t; dmg = tierDmg(t); }
+        }
+      }
+      hp[foe] = Math.max(0, hp[foe] - dmg);
+      events.push({
+        at: at, side: side, i: i, move: move, dmg: dmg,
+        hp: { A: hp.A, B: hp.B }, meter: { A: meter.A, B: meter.B }, streak: { A: streak.A, B: streak.B }
+      });
+      if (hp[foe] === 0) { ko = foe; endAt = at; break; }
+    }
+    return { events: events, hp: hp, meter: meter, streak: streak, took: took, ko: ko, endAt: endAt };
+  };
+
+  /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. */
+  F.result = function (sim, over) {
+    if (sim.ko) return { winner: sim.ko === 'A' ? 'B' : 'A', draw: false, reason: 'ko' };
+    if (!over) return { winner: null, draw: false, reason: null };
+    if (sim.hp.A !== sim.hp.B) return { winner: sim.hp.A > sim.hp.B ? 'A' : 'B', draw: false, reason: 'hp' };
+    if (sim.took.A !== sim.took.B) return { winner: sim.took.A < sim.took.B ? 'A' : 'B', draw: false, reason: 'time' };
+    return { winner: null, draw: true, reason: 'draw' };
+  };
+
+  /* ---------- tournament, Bob, crowd and XP ---------- */
+  function showdown() {
+    if (typeof module !== 'undefined' && module.exports && typeof require === 'function') return require('../showdown/logic.js');
+    return root.SD_LOGIC;
+  }
+
+  /* Deterministic uint32 from the game seed, the round and an index. */
+  F.seedFor = function (gameSeed, round, idx) {
+    var h = (gameSeed >>> 0) ^ Math.imul((round | 0) + 1, 0x9E3779B1) ^ Math.imul((idx | 0) + 1, 0x85EBCA6B);
+    h = Math.imul(h ^ (h >>> 16), 0x7FEB352D);
+    h = Math.imul(h ^ (h >>> 15), 0x846CA68B);
+    return (h ^ (h >>> 16)) >>> 0;
+  };
+
+  /* players { uid: {...} }, results { round: { uid: { w: 1|0.5|0, dmg } } } → sorted by wins, dmg, id. Bob never appears. */
+  F.standings = function (players, results) {
+    var rows = {};
+    Object.keys(players || {}).forEach(function (id) { rows[id] = { id: id, wins: 0, dmg: 0, played: 0 }; });
+    Object.keys(results || {}).forEach(function (rd) {
+      var one = results[rd] || {};
+      Object.keys(one).forEach(function (id) {
+        if (!rows[id] || !one[id]) return;
+        rows[id].wins += num(one[id].w) ? one[id].w : 0;
+        rows[id].dmg += num(one[id].dmg) ? one[id].dmg : 0;
+        rows[id].played += 1;
+      });
+    });
+    return Object.keys(rows).map(function (id) { return rows[id]; }).sort(function (a, b) {
+      return b.wins - a.wins || b.dmg - a.dmg || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    });
+  };
+
+  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out. */
+  F.pairRound = function (players, results, roundsSoFar, r) {
+    var list = F.standings(players, results).map(function (s) {
+      return { id: s.id, wins: s.wins, pts: s.dmg, gone: !!(players[s.id] && players[s.id].gone) };
+    });
+    return showdown().pair(list, roundsSoFar || [], r);
+  };
+
+  F.finalists = function (standings) {
+    return standings && standings.length >= 2 ? [standings[0].id, standings[1].id] : null;
+  };
+
+  /* roundResults: 'A', 'B' or 'D' per finals round. Best of three, draws replay, at most 5 rounds.
+     Edge: after 5 rounds with nobody on 2 wins (needs draws), the side with more wins takes it, or 'A' if level. */
+  F.finalWinner = function (list) {
+    var w = { A: 0, B: 0 }, n = Math.min((list || []).length, 5);
+    for (var k = 0; k < n; k++) {
+      if (list[k] === 'A' || list[k] === 'B') w[list[k]] += 1;
+      if (w.A >= 2) return 'A';
+      if (w.B >= 2) return 'B';
+    }
+    if (n < 5) return null;
+    return w.B > w.A ? 'B' : 'A';
+  };
+
+  /* Bob's full 75 s log, deterministic from seed. quiz(i) gives { T, bonus } for the level already bound. */
+  F.botPlan = function (seed, level, wins, quiz) {
+    var r = showdown().rng(F.seedFor(seed, level | 0, 0)), log = [], t = 0, i = 0;
+    var speed = 1 - 0.05 * Math.min(wins || 0, 4);
+    while (i < 1000) {
+      var q = quiz(i) || {}, T = num(q.T) ? q.T : 5000;
+      var took = Math.round(T * (0.75 + 0.6 * r()) * speed);
+      var wrong = r() < 0.12;
+      t += took;
+      if (t > R.MATCH_MS) break;
+      log.push([i, wrong ? 0 : 1, t, took]);
+      if (wrong) t += 1500;
+      i++;
+    }
+    return log;
+  };
+
+  F.crowdIndex = function (logA, logB) { return Math.max(F.normLog(logA).length, F.normLog(logB).length); };
+
+  /* The answer to question i can be shown once both finalists have answered it (or a later one), or the match is over. */
+  F.revealable = function (logA, logB, i, over) {
+    if (over) return true;
+    function has(log) { return F.normLog(log).some(function (e) { return e[0] >= i; }); }
+    return has(logA) && has(logB);
+  };
+
+  /* crowd { uid: [[i, ok], ...] }: each spectator counts once for i, by their first answer for it. */
+  F.crowdTally = function (crowd, i) {
+    var right = 0, total = 0;
+    Object.keys(crowd || {}).forEach(function (uid) {
+      var raw = crowd[uid], list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : [];
+      for (var k = 0; k < list.length; k++) {
+        var e = list[k];
+        if (!Array.isArray(e) || e[0] !== i) continue;
+        total += 1;
+        if (e[1] === 1 || e[1] === true) right += 1;
+        return;
+      }
+    });
+    return { right: right, total: total };
+  };
+
+  F.canCheer = function (lastAt, now) { return !num(lastAt) || now - lastAt >= 5000; };
+
+  F.XP = { win: 40, draw: 25, loss: 15, crowdRight: 2, perGame: 150, practiceWin: 30, practicePerDay: 150 };
+
+  /* got { day, xp } (may be missing), today 'YYYY-MM-DD'. Resets on a new day; never goes past practicePerDay. */
+  F.practiceXp = function (got, today, amount) {
+    var used = got && got.day === today && num(got.xp) ? got.xp : 0;
+    var give = Math.max(0, Math.min(amount || 0, F.XP.practicePerDay - used));
+    return { give: give, got: { day: today, xp: used + give } };
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.SFA_FIGHT = F;
+})(this);
