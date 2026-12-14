@@ -70,3 +70,16 @@ test('update writes several paths in one go; leave stops my writes to that game'
   assert.strictEqual(await host.get('333333'), null);
   stop(); host.close(); kid.close();
 });
+
+test('local backend: prefix keeps games apart', async function () {
+  var shared = Store();
+  var sd = await NET.open({ backend: 'local', env: env(shared) });
+  var ff = await NET.open({ backend: 'local', env: env(shared), root: 'fights', prefix: 'ff' });
+  assert.strictEqual(await ff.createRoom('222222', { host: ff.uid, created: Date.now() }), true);
+  assert.ok(shared.getItem('ff.room.222222'));
+  assert.strictEqual(shared.getItem('sd.room.222222'), null);
+  assert.strictEqual(await sd.get('222222'), null);
+  assert.strictEqual(await sd.createRoom('222222', { host: sd.uid, created: Date.now() }), true);
+  assert.strictEqual(ff.serverOffset(), 0);
+  sd.close(); ff.close();
+});
