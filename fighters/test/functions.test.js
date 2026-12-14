@@ -12,15 +12,14 @@ test('forms rotate and quiz matches make', function () {
     for (var s = 0; s < 200; s++) {
       for (var i = 0; i <= 40; i++) {
         var q = P.make(s, level, i), z = P.quiz(level, i);
-        assert.strictEqual(q.form, FORM_SEQ[i % 4]);
+        assert.strictEqual(q.form, FORM_SEQ[(i + Math.floor(i / 4)) % 4]);
         assert.strictEqual(q.form, z.form);
         assert.strictEqual(q.bonus, z.bonus);
         assert.strictEqual(q.T, z.T);
       }
     }
   }
-  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return P.quiz(1, i).form; }),
-    ['equation', 'table', 'graph', 'word', 'equation', 'table', 'graph', 'word']);
+  assert.deepStrictEqual([0, 1, 2, 3].map(function (i) { return P.quiz(1, i).form; }), FORM_SEQ);
 });
 
 test('same seed same question', function () {
@@ -42,7 +41,16 @@ test('T by form', function () {
   }
   assert.strictEqual(P.quiz(1, 0).T, 6000);
   assert.strictEqual(P.quiz(1, 3).T, 10000);
-  assert.ok(Object.keys(seenBonus).length > 0);
+  assert.ok(Object.keys(seenBonus).length === 4);
+  assert.strictEqual(seenBonus.equation, 9000);
+});
+
+test('bonus reaches every form', function () {
+  for (var level = 1; level <= 3; level++) {
+    var forms = {};
+    for (var i = 0; i < 400; i++) if (P.quiz(level, i).bonus) forms[P.quiz(level, i).form] = true;
+    assert.deepStrictEqual(Object.keys(forms).sort(), ['equation', 'graph', 'table', 'word']);
+  }
 });
 
 test('answers check a second way', function () {
@@ -60,9 +68,9 @@ test('answers check a second way', function () {
 
 test('graph points fit the grid', function () {
   var n = 0;
-  for (var level = 1; level <= 3; level++) for (var s = 0; s < 500; s++) for (var i = 2; i < 40; i += 4) {
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 500; s++) for (var i = 0; i < 40; i++) {
     var q = P.make(s, level, i), g = q.show.graph;
-    assert.strictEqual(q.form, 'graph');
+    if (q.form !== 'graph') continue;
     assert.ok(g.pts.length >= 3 && g.pts.length <= 4);
     g.pts.forEach(function (p) {
       assert.ok(Math.abs(p[0]) <= 10 && Math.abs(p[1]) <= 10, JSON.stringify(g));
@@ -78,8 +86,9 @@ test('graph points fit the grid', function () {
 });
 
 test('table cells are numbers except the asked one', function () {
-  for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 1; i < 40; i += 4) {
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 0; i < 40; i++) {
     var q = P.make(s, level, i), t = q.show.table;
+    if (q.form !== 'table') continue;
     assert.strictEqual(t.x.length, 4);
     assert.strictEqual(t.y.length, 4);
     for (var k = 1; k < 4; k++) if (typeof t.x[k] === 'number' && typeof t.x[k - 1] === 'number') assert.strictEqual(t.x[k] - t.x[k - 1], 1);
@@ -91,8 +100,9 @@ test('table cells are numbers except the asked one', function () {
 });
 
 test('level 3 extends the pattern', function () {
-  for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 1; i < 40; i += 4) {
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 0; i < 40; i++) {
     var q = P.make(s, level, i), t = q.show.table;
+    if (q.form !== 'table') continue;
     if (level === 3) {
       var x = q.bonus ? q.answer : parseInt(/x = (−?\d+)\./.exec(q.show.text)[1].replace(M, '-'), 10);
       assert.ok(t.x.indexOf(x) < 0, q.show.text);
@@ -145,9 +155,9 @@ function sentences(t) { return t.split(/(?<=[.?])\s+/); }
 
 test('word problems use no names', function () {
   var seenTpl = {};
-  for (var level = 1; level <= 3; level++) for (var s = 0; s < 600; s++) for (var i = 3; i < 40; i += 4) {
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 600; s++) for (var i = 0; i < 40; i++) {
     var q = P.make(s, level, i);
-    assert.strictEqual(q.form, 'word');
+    if (q.form !== 'word') continue;
     var parts = sentences(q.show.text);
     assert.strictEqual(parts.length, level === 3 ? 2 : 1, q.show.text);
     parts.forEach(function (sent) {
@@ -159,6 +169,20 @@ test('word problems use no names', function () {
     seenTpl[q.show.text.split(' ').slice(0, 2).join(' ')] = true;
   }
   assert.ok(Object.keys(seenTpl).length >= 6, Object.keys(seenTpl).join('|'));
+});
+
+test('word sentences stay short', function () {
+  var worst = { 1: 0, 2: 0, 3: 0 };
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 600; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, level, i);
+    if (q.form !== 'word') continue;
+    sentences(q.show.text).forEach(function (sent) {
+      var n = sent.split(/\s+/).length;
+      worst[level] = Math.max(worst[level], n);
+      assert.ok(n <= (level === 3 ? 22 : 18), n + ' words: ' + sent);
+    });
+  }
+  assert.ok(worst[1] > 0);
 });
 
 test('word problems use units in words and have no hyphens', function () {

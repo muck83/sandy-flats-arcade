@@ -30,7 +30,7 @@
   function pl(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
   P.quiz = function (level, i) {
-    var form = FORMS[i % 4], bonus = FMT.isBonus(i, EVERY);
+    var form = FORMS[(i + Math.floor(i / 4)) % 4], bonus = FMT.isBonus(i, EVERY);
     return { form: form, bonus: bonus, T: BASE_T[form] + (bonus ? BONUS_T : 0) };
   };
 
@@ -71,63 +71,53 @@
   /* ---------- word problems ---------- */
   // Each template: params {b, m, x} (start, change each step, steps), setup/ask/inv text, and its own solve.
   function walk(p) { var v = p.b, k; for (k = 0; k < p.x; k++) v += p.m; return v; }
+  function u(n, word) { return sgn(n) + ' ' + word + (abs(n) === 1 ? '' : 's'); }   // a signed amount in words
   var WORDS = [
-    { // submarine
-      setup: function (p) {
-        var at = p.b === 0 ? 'at sea level' : pl(abs(p.b), 'metre') + (p.b > 0 ? ' above' : ' below') + ' sea level';
-        return 'A submarine starts ' + at + ' and ' + (p.m > 0 ? 'rises ' : 'dives ') + pl(abs(p.m), 'metre') + ' every minute';
-      },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute') + ', with below sea level as negative'; },
-      inv: function (p) { return 'after how many minutes is its height ' + sgn(p.y) + ' metres'; },
+    { // submarine (sea level is 0)
+      setup: function (p) { return 'A submarine at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a minute'; },
+      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
+      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
       solve: walk
     },
     { // temperature
-      setup: function (p) {
-        return 'The temperature starts at ' + sgn(p.b) + ' ' + (abs(p.b) === 1 ? 'degree' : 'degrees') + ' and ' +
-          (p.m > 0 ? 'rises ' : 'drops ') + pl(abs(p.m), 'degree') + ' every hour';
-      },
-      ask: function (p) { return 'what is the temperature after ' + pl(p.x, 'hour'); },
-      inv: function (p) { return 'after how many hours is the temperature ' + sgn(p.y) + ' degrees'; },
+      setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ' and rises ' : ' and drops ') + pl(abs(p.m), 'degree') + ' an hour'; },
+      ask: function (p) { return 'what is it after ' + pl(p.x, 'hour'); },
+      invShort: function (p) { return 'when is it ' + u(p.y, 'degree'); },
+      inv: function (p) { return 'after how many hours is it ' + u(p.y, 'degree'); },
       solve: walk
     },
-    { // money owed
-      setup: function (p) {
-        var has = p.b === 0 ? 'You have no money' : p.b > 0 ? 'You have ' + pl(p.b, 'dollar') : 'You owe ' + pl(-p.b, 'dollar');
-        return has + ' and ' + (p.m > 0 ? 'save ' : 'spend ') + pl(abs(p.m), 'dollar') + ' every week';
-      },
-      ask: function (p) { return 'what is your balance after ' + pl(p.x, 'week') + ', with money owed as negative'; },
-      inv: function (p) { return 'after how many weeks is your balance ' + sgn(p.y) + ' dollars'; },
+    { // money owed is negative
+      setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ' and rises ' : ' and falls ') + pl(abs(p.m), 'dollar') + ' a week'; },
+      ask: function (p) { return 'what is it after ' + pl(p.x, 'week'); },
+      invShort: function (p) { return 'when is it ' + u(p.y, 'dollar'); },
+      inv: function (p) { return 'after how many weeks is it ' + u(p.y, 'dollar'); },
       solve: walk
     },
-    { // height above or below a marker
-      setup: function (p) {
-        var at = p.b === 0 ? 'level with the ledge' : pl(abs(p.b), 'metre') + (p.b > 0 ? ' above' : ' below') + ' the ledge';
-        return 'A drone is ' + at + ' and ' + (p.m > 0 ? 'climbs ' : 'descends ') + pl(abs(p.m), 'metre') + ' every second';
-      },
-      ask: function (p) { return 'what is its height above the ledge after ' + pl(p.x, 'second') + ', with below as negative'; },
-      inv: function (p) { return 'after how many seconds is its height above the ledge ' + sgn(p.y) + ' metres'; },
+    { // a miner in a shaft (ground is 0)
+      setup: function (p) { return 'A miner at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' drops ') + pl(abs(p.m), 'metre') + ' a minute'; },
+      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
+      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
       solve: walk
     },
     { // a lift
-      setup: function (p) {
-        return 'A lift starts at floor ' + sgn(p.b) + ' and goes ' + (p.m > 0 ? 'up ' : 'down ') + pl(abs(p.m), 'floor') + ' every minute';
-      },
-      ask: function (p) { return 'which floor is it on after ' + pl(p.x, 'minute'); },
+      setup: function (p) { return 'A lift at floor ' + sgn(p.b) + (p.m > 0 ? ' climbs ' : ' drops ') + pl(abs(p.m), 'floor') + ' a minute'; },
+      ask: function (p) { return 'where is it after ' + pl(p.x, 'minute'); },
+      invShort: function (p) { return 'when is it on floor ' + sgn(p.y); },
       inv: function (p) { return 'after how many minutes is it on floor ' + sgn(p.y); },
       solve: walk
     },
-    { // a diver
-      setup: function (p) {
-        var at = p.b === 0 ? 'at the surface' : pl(abs(p.b), 'metre') + (p.b > 0 ? ' above' : ' below') + ' the surface';
-        return 'A diver starts ' + at + ' and swims ' + (p.m > 0 ? 'up ' : 'down ') + pl(abs(p.m), 'metre') + ' every second';
-      },
-      ask: function (p) { return 'what is the diver\'s height after ' + pl(p.x, 'second') + ', with below the surface as negative'; },
-      inv: function (p) { return 'after how many seconds is the diver\'s height ' + sgn(p.y) + ' metres'; },
+    { // a diver (surface is 0)
+      setup: function (p) { return 'A diver at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a second'; },
+      ask: function (p) { return 'what is its height after ' + pl(p.x, 'second'); },
+      invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
+      inv: function (p) { return 'after how many seconds is it at ' + u(p.y, 'metre'); },
       solve: walk
     }
   ];
   // the sentence-start words the templates use (the name test allows only these)
-  P.START_WORDS = ['A', 'The', 'You', 'What', 'Which', 'After'];
+  P.START_WORDS = ['A', 'The', 'Your', 'What', 'Which', 'Where', 'After'];
 
   function wordQuestion(r, level, bonus) {
     var tpl = pick(r, WORDS), rule = newRule(r, level), x = int(r, 1, 10);
@@ -135,7 +125,7 @@
     var tail;
     if (bonus) {
       p.y = out(rule, x);
-      tail = tpl.inv(p);
+      tail = level === 3 ? tpl.inv(p) : tpl.invShort(p);
       answer = x;
       for (c = -30; c <= 30; c++) if (tpl.solve({ b: p.b, m: p.m, x: c }) === p.y) { check2 = c; break; }
     } else {
