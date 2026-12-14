@@ -112,3 +112,5 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){.padkey:active{transform:none}}
+/* Pixelify Sans joins "fi" into one glyph that reads badly; every font shorthand resets this, so force it. */
+body.ff, body.ff * { font-variant-ligatures: none !important; }
