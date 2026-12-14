@@ -11,6 +11,12 @@
   var A = window.SFA_LESSON_API, L = window.SFA_LANES, SP = window.SFA_SPRITES, SFA = window.SFA, esc = SFA.esc;
   if (!A || !L || !SP) return;
   var H = A.H, el = A.el, fmt = A.fmt;
+  // how long a placement waits in its gate (ticks of 0.1 s): long enough for it to reach every screen. With fast sync on
+  // (sfa-relay.js) the lesson can ask for less (clashDeploy); a page without it keeps the full wait
+  function dep() {
+    var c = A.LES().clashDeploy; if (!c || !A.relayState) return L.DEPLOY;
+    return (A.MODE === 'teach' ? !!A.relayState().room : A.relayFresh()) ? c : L.DEPLOY;
+  }
   var COOL_MS = 5000, BOARD_CAP = 70, PUSH_MS = 1000, BRIEF = 40, RALLY_FIRST = 600, RALLY_EVERY = 900, RALLY_WIN = 200, RALLY_SHOW = 70, RALLY_NEED = 0.6;   // rallies: in ticks (0.1 s). BRIEF: seconds of rules on every screen before the battle clock starts
   var TEAMS = [['Team Llama', '🦙', '#FFC94A'], ['Team Toaster', '🍞', '#5CC8FF'], ['The Wobbly Penguins', '🐧', '#FFC94A'], ['The Angry Croissants', '🥐', '#5CC8FF'], ['The Pickle Pirates', '🥒', '#FFC94A'], ['Captain Noodle\'s Crew', '🍜', '#5CC8FF'], ['The Disco Cats', '🐱', '#FFC94A'], ['The Grumpy Clouds', '☁️', '#5CC8FF']];
   var TC = ['#FFC94A', '#5CC8FF'];   // team colours: gold on the left, sky on the right
@@ -57,6 +63,12 @@
       else if (k === 'X:') { var px = v.split('~'); o.x = { seq: +px[0], la: px[1] || '', lb: px[2] || '' }; }   // the newest partner combo's two avatars
       else if (k === 'H:') o.heroes = v.split(';').map(function (x) { var p = x.split('~'); return { name: p[0], team: +p[1], gold: +p[2], right: +p[3], lv: +p[4] || 1 }; }).filter(function (a) { return a.name; });
     });
+    // the whole looks, when the live state carries them (clk, from looksFull on the console)
+    var X = Lv && Lv.clk, okL = function (a) { return Array.isArray(a) && a.length === 2 && a.every(Array.isArray); };
+    if (X && okL(X.v) && okL(X.n)) {
+      o.looks = X.v.map(function (l) { return l.slice(0, 60).map(function (k) { k = String(k || ''); return /^[0-9a-z]{1,52}$/.test(k) ? k : ''; }); });
+      o.names = X.n.map(function (l) { return l.slice(0, 60).map(function (k) { return String(k || '').slice(0, 14); }); });
+    }
     return o;
   }
   // what a student did in today's lesson: main questions answered and right, and go-further extras done
@@ -203,9 +215,10 @@
     keep(); clearTimeout(saveT);
     // the newest placements and how many came before them (n): the results script keeps 600 characters of an answer
     var p = CL.places.map(function (x) { return x.l + '.' + x.t + '.' + x.d + '.' + x.v; }).join(',');
-    A.record({ id: 'zclash', k: 'open' }, 'c3;id:' + Math.round(CL.id / 1000) + ';r:' + CL.right + ';w:' + (CL.wr || 0) + ';e:' + CL.earned + ';b:' + CL.bonus + ';v:' + CL.boost + ';sk:' + (CL.best || 0) + (CL.ping ? ';g:' + CL.ping.l + '.' + CL.ping.t : '') + (CL.raN ? ';ra:' + CL.raN + '.' + CL.raOk : '') + (CL.em ? ';em:' + CL.em + '.' + CL.emi : '') + (CL.pr ? ';pr:' + CL.pr.s + '.' + CL.pr.i : '') + (CL.pa ? ';pa:' + CL.pa.n + '.' + CL.pa.v : '') + (CL.pq ? ';pq:' + CL.pq.n + '.' + CL.pq.v : '') + ';n:' + (CL.total - CL.places.length) + ';p:' + p, null);
+    var row = 'c3;id:' + Math.round(CL.id / 1000) + ';r:' + CL.right + ';w:' + (CL.wr || 0) + ';e:' + CL.earned + ';b:' + CL.bonus + ';v:' + CL.boost + ';sk:' + (CL.best || 0) + (CL.ping ? ';g:' + CL.ping.l + '.' + CL.ping.t : '') + (CL.raN ? ';ra:' + CL.raN + '.' + CL.raOk : '') + (CL.em ? ';em:' + CL.em + '.' + CL.emi : '') + (CL.pr ? ';pr:' + CL.pr.s + '.' + CL.pr.i : '') + (CL.pa ? ';pa:' + CL.pa.n + '.' + CL.pa.v : '') + (CL.pq ? ';pq:' + CL.pq.n + '.' + CL.pq.v : '') + ';n:' + (CL.total - CL.places.length) + ';p:' + p;
+    A.record({ id: 'zclash', k: 'open' }, row, null); if (A.relaySend) A.relaySend(row);   // ⚡ fast sync: straight to the console too
   }
-  function sendSoon() { clearTimeout(saveT); saveT = setTimeout(send, 4000); }
+  function sendSoon() { clearTimeout(saveT); saveT = setTimeout(send, A.relayFresh && A.relayFresh() ? 400 : 4000); }   // with fast sync, at once
   function pool_() {
     var out = (A.LES().pool || []).slice();   // the standalone Clash (L99): questions from the Unit 3 Check, no slides
     A.LES().slides.forEach(function (s) {
@@ -241,7 +254,7 @@
     var U = L.UNITS[t], T0 = Math.floor(nowT(V.c));
     CL.coins -= U.cost; CL.cd[t] = T0 + U.cd; CL.sent++;
     var p = { l: l, t: t, d: T0, v: U.hero ? heroLvMine() : lv() }; if (U.hero) { CL.heroUsed = true; xp(5); }
-    sfx('pop'); CL.places.push(p); CL.temps.push({ k: CL.total, l: l, t: t, at: T0 + L.DEPLOY, made: Date.now() }); CL.total++;
+    sfx('pop'); CL.places.push(p); CL.temps.push({ k: CL.total, l: l, t: t, at: T0 + dep(), made: Date.now() }); CL.total++;
     if (CL.places.length > 30) CL.places = CL.places.slice(-30);
     send();
     V.sel = -1; drawCards();
@@ -932,12 +945,12 @@
       var U = L.UNITS[p.type], left = Math.max(0, (p.at - T0) / 10), gx = p.team ? w - G.vw - 18 : G.vw + 18, gy = laneY(G, p.lane) - G.lh * 0.5;
       if (p.team === me || A.MODE === 'screen') {
         c.save(); c.globalAlpha = 0.55 + 0.2 * Math.sin(now / 150); var sp2 = SP.get(U.who); if (sp2) drawSprite(sp2, gx, laneY(G, p.lane), sizeOf(U.who, G) * 0.7, p.team, 0); c.restore();
-        ring(c, gx, gy - G.lh * 0.12, 11, 1 - left / (L.DEPLOY / 10), TC[p.team], Math.ceil(left));
+        ring(c, gx, gy - G.lh * 0.12, 11, 1 - left / (dep() / 10), TC[p.team], Math.ceil(left));
       } else {
         c.font = 'bold ' + Math.round(G.lh * 0.28) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ff5a4a'; c.fillText('⚠', gx, gy + Math.sin(now / 120) * 3);
       }
     });
-    if (CL) CL.temps.forEach(function (x) { if (T0 > x.at + 40) return; var gx = me ? w - G.vw - 18 : G.vw + 18, left = Math.max(0, (x.at - T0) / 10); c.save(); c.globalAlpha = 0.45; var sp3 = L.UNITS[x.t].hero ? heroSp(myLook()) : SP.get(L.UNITS[x.t].who); if (sp3) drawSprite(sp3, gx, laneY(G, x.l), sizeOf(L.UNITS[x.t].who, G) * 0.7, me, 0); c.restore(); ring(c, gx, laneY(G, x.l) - G.lh * 0.62, 11, 1 - left / (L.DEPLOY / 10), TC[me], Math.ceil(left)); });
+    if (CL) CL.temps.forEach(function (x) { if (T0 > x.at + 40) return; var gx = me ? w - G.vw - 18 : G.vw + 18, left = Math.max(0, (x.at - T0) / 10); c.save(); c.globalAlpha = 0.45; var sp3 = L.UNITS[x.t].hero ? heroSp(myLook()) : SP.get(L.UNITS[x.t].who); if (sp3) drawSprite(sp3, gx, laneY(G, x.l), sizeOf(L.UNITS[x.t].who, G) * 0.7, me, 0); c.restore(); ring(c, gx, laneY(G, x.l) - G.lh * 0.62, 11, 1 - left / (dep() / 10), TC[me], Math.ceil(left)); });
     // the units: march bob, lunge when fighting, flash when hit, a health bar, level stars, a "You" tag
     var alive = {};
     S.units.slice().sort(function (a, b) { return a.lane - b.lane; }).forEach(function (u) {
@@ -1054,12 +1067,14 @@
     // the team lists, with 💤 by anyone quiet for a while (a partner for them earns a wake-up bonus) and 🤝 by pairs answering
     var PRs = V.pairs || (V.watch ? pairsOf(A.live()) : null), qk = {}, pk = {};
     if (PRs) { PRs.idle.forEach(function (x) { qk[x.t + ':' + x.i] = 1; }); PRs.list.forEach(function (e) { if (e.st === 2 || e.st === 1) { pk[e.t + ':' + e.a] = 1; pk[e.t + ':' + e.b] = 1; } }); }
-    var NMs = V.names || (CL && CL.names), nk = NMs ? JSON.stringify(NMs) + me + Object.keys(qk).join() + '/' + Object.keys(pk).join() : '';
+    var NMs = V.names || (CL && CL.names), LKr = A.MODE === 'screen' && window.SFA_AVATAR ? V.looks : null, nk = NMs ? JSON.stringify(NMs) + (LKr ? JSON.stringify(LKr) : '') + me + Object.keys(qk).join() + '/' + Object.keys(pk).join() : '';
     var nmTag = function (t, n, i) { return (qk[t + ':' + i] ? '<span class="lcquiet" title="Quiet for a while: partner up with them for a wake-up bonus">💤 ' + esc(n) + '</span>' : pk[t + ':' + i] ? '<span class="lcpaired">🤝 ' + esc(n) + '</span>' : esc(n)); };
     if (nk && nk !== V.namesShown) {
       V.namesShown = nk;
       if (hud.mates && me >= 0) hud.mates.innerHTML = '<b style="color:' + TC[me] + '">' + T[me].e + ' Your team</b> ' + NMs[me].map(function (n, i) { return nmTag(me, n, i); }).join(', ');
-      if (hud.rosters) hud.rosters.innerHTML = [0, 1].map(function (t) { return '<p><b style="color:' + TC[t] + '">' + T[t].e + ' ' + esc(T[t].name) + ':</b> ' + NMs[t].map(function (n, i) { return nmTag(t, n, i); }).join(', ') + '</p>'; }).join('') + (Object.keys(qk).length ? '<p class="lcqhint">💤 = quiet for a while: partner up with them for a <b>wake-up bonus</b>!</p>' : '');
+      // on the class screen, each name with that student's avatar, dressed as in their Wardrobe
+      var avR = function (t, i) { var lk = LKr && LKr[t] && LKr[t][i] ? fullLk(LKr[t][i]) : ''; return lk ? '<i class="lcrav">' + SFA_AVATAR.svg(lk, { size: NMs[0].length + NMs[1].length > 30 ? 30 : 38 }) + '</i>' : ''; };
+      if (hud.rosters) hud.rosters.innerHTML = [0, 1].map(function (t) { return '<p' + (LKr ? ' class="withav"' : '') + '><b style="color:' + TC[t] + '">' + T[t].e + ' ' + esc(T[t].name) + ':</b> ' + NMs[t].map(function (n, i) { return LKr ? '<span class="lcrn">' + avR(t, i) + nmTag(t, n, i) + '</span>' : nmTag(t, n, i); }).join(LKr ? ' ' : ', ') + '</p>'; }).join('') + (Object.keys(qk).length ? '<p class="lcqhint">💤 = quiet for a while: partner up with them for a <b>wake-up bonus</b>!</p>' : '');
     }
     if (V.watch && V.sp) shoutsFromSpot(V.sp, V.c);
     if (hud.heroes && V.sp) hud.heroes.innerHTML = V.sp.heroes.length ? '<b>Top heroes</b>' + V.sp.heroes.map(function (h, i) { return '<span>' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + T[h.team].e + ' ' + esc(h.name) + ' <small>Lv ' + h.lv + ' · ' + h.gold + ' gold · ' + h.right + ' right</small></span>'; }).join('') : '';
@@ -1332,7 +1347,7 @@
         if (U.kind === 'd' && L.planted(K.S, team, l) >= L.TILES.length) { turn('spots taken', k, 's'); continue; }
         D.placed++;
         acc.spent += U.cost; acc.cd[t] = d + U.cd; if (U.kind === 'd') H0.def++; if (U.hero) acc.hero = 1;
-        var at = Math.max(Math.ceil(T0) + 5, Math.min(d + L.DEPLOY, Math.ceil(T0) + L.DEPLOY + 20)), id = 0;
+        var at = Math.max(Math.ceil(T0) + 5, Math.min(d + dep(), Math.ceil(T0) + dep() + 20)), id = 0;
         for (var j = 0; j < 6 && !id; j++) { var c0 = pid(sid, K.id, k, j); if (!busy[c0]) id = c0; }
         if (id) busy[id] = 1;
         L.place(K.S, { id: id || undefined, team: team, lane: l, type: t, lv: U.hero ? Math.min(Math.max(1, v || 1), L.heroLv(lookLvOf(sid))) : Math.min(v || 1, lvMax), at: at, owner: H0.name, sid: sid, d: d });
@@ -1516,6 +1531,16 @@
     (A.consoleAnswers() || []).forEach(function (a) { if (a.q !== 'zlookx1') return; var m = String(a.answer).match(/^lk1;([0-9a-z]{1,12})/); if (m && (!t[a.sid] || String(a.time) >= t[a.sid])) { t[a.sid] = String(a.time); out[a.sid] = m[1]; } });
     return out;
   }
+  // 👗 every student's whole look (hair, outfit, title…), by team in the same order as the names (N:). The spotlight's
+  // 600 characters can't hold a class's looks, so these ride beside it in the live state (clk): the class screen in the
+  // console's browser and fast sync (sfa-relay.js) get them; a page on the Sheet alone keeps the spotlight's short looks
+  function looksFull() {
+    var K = C(); if (!K || !K.team) return null;
+    var out = {}, t = {}, AV = window.SFA_AVATAR;
+    (A.consoleAnswers() || []).forEach(function (a) { if (a.q !== 'zlookx1') return; var m = String(a.answer).match(/^lk1;([0-9a-z]{1,12})/); if (m && (!t[a.sid] || String(a.time) >= t[a.sid])) { t[a.sid] = String(a.time); out[a.sid] = (AV && AV.fromWire && AV.fromWire(a.answer)) || m[1]; } });
+    var TLs = teamLists(K);
+    return { n: TLs.map(function (l) { return l.map(function (x) { return x.n.replace(/[~,#|;]/g, ''); }); }), v: TLs.map(function (l) { return l.map(function (x) { return String(out[x.sid] || (AV ? AV.defLook(x.sid) : '')).slice(0, 52); }); }) };
+  }
   function teamLists(K) {
     var R = A.rosterIn().filter(function (r) { return K.team && K.team[r.sid] != null; }), cnt = {};
     var fn = function (r) { return String(A.first(r.name) || '').replace(/[^A-Za-zÀ-ÿ' -]/g, ''); };
@@ -1593,6 +1618,7 @@
     // diagnostics: are students' placements arriving, and are any being turned away?
     var dd = H('div');
     var D = K.diag || { students: {}, placed: 0, turned: {}, last: 0 }, nStu = Object.keys(D.students).length, turned = Object.keys(D.turned).map(function (k) { return D.turned[k] + ' ' + k; }).join(', ');
+    if (A.relayState && A.relayState().on) { var rs = A.relayState(); dd.appendChild(H('p', 'state' + (rs.fail ? ' bad' : ''), rs.room ? '⚡ Fast sync on: placements reach every screen in under a second.' : rs.fail ? '⚠️ Fast sync couldn\'t start (Firebase), so the battle runs through the Sheet: expect a few seconds of delay.' : '⚡ Fast sync starting…')); }
     dd.appendChild(H('p', 'state' + (K.S.t > 300 && !D.placed ? ' bad' : ''), '📡 ' + (nStu ? nStu + ' student' + (nStu === 1 ? '' : 's') + ' sending · ' + D.placed + ' character' + (D.placed === 1 ? '' : 's') + ' placed' + (turned ? ' · turned away: ' + esc(turned) : '') + (D.last ? ' · newest ' + Math.max(0, Math.round((Date.now() - D.last) / 1000)) + ' s ago' : '') : K.S.t > 200 ? 'No placements have arrived from students yet. Their answers reach this console every few seconds; if this stays empty, check they\'re signed in and on this lesson.' : 'Waiting for the first placements…') + ' · battle clock ' + Math.floor(K.S.t / 10) + ' s'));
     var heroes = Object.keys(K.hero).map(function (s) { return K.hero[s]; }).sort(function (a, b) { return (b.gold + 3 * b.right) - (a.gold + 3 * a.right); }).slice(0, 6);
     if (heroes.length) dd.appendChild(H('p', 'muted', 'Top heroes: ' + heroes.map(function (h) { return esc(h.name) + ' ' + T[h.team].e + ' ' + h.gold + 'g/' + h.right + '✓'; }).join(', ')));
@@ -1676,5 +1702,5 @@
     '@media (prefers-reduced-motion:reduce){.lc.last30 .lcclock,.lc.last30::after,.lccd.beat,.lccount.beat,.lcparade span{animation:none!important}}'
   ].join('\n');
   document.head.appendChild(emCss);
-  window.SFA_CLASH = { sync: sync, agg: agg, section: section, start: start, counts: counts, spot: spot, restore: restore, clashOf: clashOf, peek: peek };
+  window.SFA_CLASH = { sync: sync, agg: agg, section: section, start: start, counts: counts, spot: spot, restore: restore, clashOf: clashOf, peek: peek, looks: looksFull };
 })();
