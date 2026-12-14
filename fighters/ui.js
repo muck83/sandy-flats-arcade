@@ -27,7 +27,7 @@
   function gy(y) { return +((11 - y) * 10).toFixed(2); }
 
   function graphHtml(g) {
-    var s = '<svg class="qgraph" viewBox="0 0 220 220" role="img" aria-label="Graph on a grid from -10 to 10">', k, v;
+    var s = '<svg class="qgraph" viewBox="0 0 220 220" role="img" aria-label="Graph on a grid from −10 to 10">', k, v;
     for (k = -10; k <= 10; k++) {
       var axis = k === 0;
       s += '<line class="' + (axis ? 'gaxis' : 'ggrid') + '" x1="' + gx(k) + '" y1="10" x2="' + gx(k) + '" y2="210"/>';
@@ -40,6 +40,7 @@
     }
     // the line y = m x + b, cut where it leaves the -10..10 box
     var m = g.m, b = g.b, x1 = -10, x2 = 10;
+    if (g.seg) { x1 = Math.max(x1, g.seg[0]); x2 = Math.min(x2, g.seg[1]); }   // only across the marked points
     if (m !== 0) {
       var xa = (-10 - b) / m, xb = (10 - b) / m;
       x1 = Math.max(x1, Math.min(xa, xb));

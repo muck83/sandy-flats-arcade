@@ -7,7 +7,7 @@
   var MINUS = '−';
   var FORMS = ['equation', 'table', 'graph', 'word'];
   var BASE_T = { equation: 6000, table: 5000, graph: 7000, word: 10000 };
-  var BONUS_T = 3000, EVERY = 4;
+  var BONUS_T = 3000;
 
   var P = {
     id: 'functions',
@@ -29,8 +29,16 @@
   function sgn(n) { return n < 0 ? MINUS + (-n) : String(n); }   // a number given in a sentence, never bracketed
   function pl(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
+  // One bonus in each block of 4 questions, at position 1 or 2. The position is one choice per run of 16
+  // (four blocks), so the bonus lands on each of the four forms once per 16. The first run uses position 2,
+  // so there is no bonus before question 2. Depends on i only.
+  function isBonus(i) {
+    var p = i < 16 ? 2 : 1 + FMT.hash(Math.floor(i / 16) + 1) % 2;
+    return i % 4 === p;
+  }
+
   P.quiz = function (level, i) {
-    var form = FORMS[(i + Math.floor(i / 4)) % 4], bonus = FMT.isBonus(i, EVERY);
+    var form = FORMS[(i + Math.floor(i / 4)) % 4], bonus = isBonus(i);
     return { form: form, bonus: bonus, T: BASE_T[form] + (bonus ? BONUS_T : 0) };
   };
 
@@ -75,7 +83,8 @@
   // plausibility: the start and the end value of the walk must both be believable for the context
   function belowZero(b, end) { return b <= 0 && end <= 0; }          // submarine, diver, miner stay at or below 0
   function liftFloors(b, end) { return b >= -5 && b <= 30 && end >= -5 && end <= 30; }
-  function anyValue() { return true; }                                // temperatures and balances may go negative
+  function temperature(b, end) { return b >= -30 && b <= 40 && end >= -30 && end <= 40; }
+  function balance(b, end) { return b >= -60 && b <= 200 && end >= -60 && end <= 200; }   // money owed may go negative
   var DOWN = { m: -2, b: -4 }, LIFT_UP = { m: 2, b: 3 };
   var WORDS = [
     { // submarine (sea level is 0)
@@ -87,7 +96,7 @@
       solve: walk
     },
     { // temperature
-      ok: anyValue, fallback: DOWN,
+      ok: temperature, fallback: DOWN,
       setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ', rising ' : ', dropping ') + pl(abs(p.m), 'degree') + ' an hour'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'hour'); },
       invShort: function (p) { return 'how many hours to reach ' + u(p.y, 'degree'); },
@@ -95,7 +104,7 @@
       solve: walk
     },
     { // money owed is negative
-      ok: anyValue, fallback: DOWN,
+      ok: balance, fallback: DOWN,
       setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ', rising ' : ', falling ') + pl(abs(p.m), 'dollar') + ' a week'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'week'); },
       invShort: function (p) { return 'how many weeks to reach ' + u(p.y, 'dollar'); },
@@ -105,9 +114,9 @@
     { // a miner in a shaft (ground is 0)
       ok: belowZero, fallback: DOWN,
       setup: function (p) { return 'A miner at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' drops ') + pl(abs(p.m), 'metre') + ' a minute'; },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
+      ask: function (p) { return 'where are they after ' + pl(p.x, 'minute'); },
       invShort: function (p) { return 'how many minutes to reach ' + u(p.y, 'metre'); },
-      inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
+      inv: function (p) { return 'after how many minutes are they at ' + u(p.y, 'metre'); },
       solve: walk
     },
     { // a lift
@@ -121,9 +130,9 @@
     { // a diver (surface is 0)
       ok: belowZero, fallback: DOWN,
       setup: function (p) { return 'A diver at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a second'; },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'second'); },
+      ask: function (p) { return 'what is their height after ' + pl(p.x, 'second'); },
       invShort: function (p) { return 'how many seconds to reach ' + u(p.y, 'metre'); },
-      inv: function (p) { return 'after how many seconds is it at ' + u(p.y, 'metre'); },
+      inv: function (p) { return 'after how many seconds are they at ' + u(p.y, 'metre'); },
       solve: walk
     }
   ];
@@ -159,20 +168,22 @@
   /* ---------- table ---------- */
   function tableQuestion(r, level, bonus) {
     var rule = newRule(r, level), x0, xs = [], ys = [], k, ask, text, answer, check2, show;
+    // a bonus table skips x values (steps of 2 or 3), so the missing x can't be found by counting
+    var step = bonus ? 2 + int(r, 0, 1) : 1;
     if (level === 3) {
-      x0 = int(r, -10, 5);
-      for (k = 0; k < 4; k++) { xs.push(x0 + k); ys.push(out(rule, x0 + k)); }
-      ask = x0 + 4 + int(r, 0, 1);                          // beyond the shown columns
-      text = bonus ? 'Extend the pattern. Which x gives y = ' + sgn(out(rule, ask)) + '?'
-                   : 'Extend the pattern. Find y when x = ' + sgn(ask) + '.';
+      x0 = int(r, -10, 8 - 3 * step);
+      for (k = 0; k < 4; k++) { xs.push(x0 + k * step); ys.push(out(rule, x0 + k * step)); }
+      ask = xs[3] + 1 + int(r, 0, 1);                       // beyond the shown columns
+      text = bonus ? 'Extend the pattern. Which x gives f(x) = ' + sgn(out(rule, ask)) + '?'
+                   : 'Extend the pattern. Find f(x) when x = ' + sgn(ask) + '.';
       answer = bonus ? ask : out(rule, ask);
     } else {
-      x0 = int(r, -10, 7);
-      for (k = 0; k < 4; k++) { xs.push(x0 + k); ys.push(out(rule, x0 + k)); }
+      x0 = int(r, -10, 7 - 3 * (step - 1));
+      for (k = 0; k < 4; k++) { xs.push(x0 + k * step); ys.push(out(rule, x0 + k * step)); }
       k = int(r, 0, 3);
       answer = bonus ? xs[k] : ys[k];
       if (bonus) xs[k] = '?'; else ys[k] = '?';
-      text = bonus ? 'Find the missing value of x.' : 'Find the missing value of y.';
+      text = bonus ? 'Find the missing value of x.' : 'Find the missing value of f(x).';
     }
     show = { text: text, table: { x: xs, y: ys } };
     return { show: show, answer: answer, check2: checkTable(show) };
@@ -183,9 +194,9 @@
     for (k = 0; k < 4; k++) if (typeof t.x[k] === 'number' && typeof t.y[k] === 'number') cols.push([t.x[k], t.y[k]]);
     m = (cols[1][1] - cols[0][1]) / (cols[1][0] - cols[0][0]);
     b = cols[0][1] - m * cols[0][0];
-    g = /^Extend the pattern\. Find y when x = (−?\d+)\.$/.exec(show.text);
+    g = /^Extend the pattern\. Find f\(x\) when x = (−?\d+)\.$/.exec(show.text);
     if (g) return m * toInt(g[1]) + b;
-    g = /^Extend the pattern\. Which x gives y = (−?\d+)\?$/.exec(show.text);
+    g = /^Extend the pattern\. Which x gives f\(x\) = (−?\d+)\?$/.exec(show.text);
     if (g) return inputFor(m, b, toInt(g[1]));
     k = t.y.indexOf('?');
     if (k >= 0) return m * t.x[k] + b;
@@ -222,6 +233,7 @@
                  : 'The line shows f(x). Find f(' + sgn(ask) + ').';
     answer = bonus ? ask : out(rule, ask);
     show = { text: text, graph: { m: rule.m, b: rule.b, pts: pts } };
+    if (level === 3) show.graph.seg = [marked[0], marked[marked.length - 1]];   // the card draws the line across the marked points only
     return { show: show, answer: answer, check2: checkGraph(show) };
   }
   // the slope from the first two plotted points, then the asked number
@@ -252,6 +264,7 @@
 
   P.hint = function (q, given) {
     if (given !== -q.answer || q.answer === 0) return '';
+    if (q.bonus) return 'Undo the steps in reverse order.';
     return q.form === 'table' || q.form === 'graph' ? 'Check the sign of the slope.' : 'Multiply first, then add or subtract.';
   };
 

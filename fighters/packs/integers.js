@@ -14,8 +14,8 @@
     name: 'Integers',
     answerType: 'number',
     levels: [
-      { id: 1, name: 'Add and subtract', blurb: 'Adding and subtracting whole numbers, positive and negative.' },
-      { id: 2, name: 'Subtract negatives', blurb: 'Subtracting negatives, plus times and divide up to 10.' },
+      { id: 1, name: 'Add and subtract', blurb: 'Adding and subtracting positive and negative numbers.' },
+      { id: 2, name: 'Subtract negatives', blurb: 'Subtracting negatives, and multiplying and dividing up to 10 × 10.' },
       { id: 3, name: 'All four', blurb: 'Add, subtract, multiply and divide with negatives.' }
     ]
   };
@@ -26,10 +26,19 @@
   function signed(r, n) { return r() < 0.5 ? -n : n; }
 
   // the form of question i: depends on (level, i) only
+  // The ordinary questions go through every form once per block (a shuffled block), so the mix is even.
+  // The shuffle comes from the block number and level, never the seed. Bonus slots are not counted.
   function formOf(level, i) {
     if (FMT.isBonus(i, EVERY)) return 'missing';
-    var list = FORMS[level];
-    return list[FMT.hash(i * 4 + level) % list.length];
+    var list = FORMS[level], n = list.length, k = 0, j, block, order, swap, h;
+    for (j = 0; j < i; j++) if (!FMT.isBonus(j, EVERY)) k++;
+    block = Math.floor(k / n);
+    order = list.slice();
+    for (j = n - 1; j > 0; j--) {
+      h = FMT.hash(block * 16 + level * 4 + j) % (j + 1);
+      swap = order[j]; order[j] = order[h]; order[h] = swap;
+    }
+    return order[k % n];
   }
 
   P.quiz = function (level, i) {
@@ -119,8 +128,9 @@
     if (given !== -q.answer || q.answer === 0) return '';
     var k = parse(q.show.text);
     if (q.form === 'mul' || q.form === 'div') {
-      if (k[0] < 0 && k[2] < 0) return 'Negative ' + TIMES + ' negative is positive.';
-      if (k[0] < 0 || k[2] < 0) return 'Negative ' + TIMES + ' positive is negative.';
+      var sym = q.form === 'div' ? DIV : TIMES;
+      if (k[0] < 0 && k[2] < 0) return 'Negative ' + sym + ' negative is positive.';
+      if (k[0] < 0 || k[2] < 0) return 'Negative ' + sym + ' positive is negative.';
     }
     if (q.form === 'sub' && k[2] < 0) return 'Subtracting a negative is the same as adding.';
     return 'Check the sign.';

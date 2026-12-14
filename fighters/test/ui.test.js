@@ -29,6 +29,15 @@ test('graph line is clipped to the grid', function () {
   nums.forEach(function (n) { assert.ok(n >= 0 && n <= 220, String(n)); });
 });
 
+test('a segment limits the line to the marked points', function () {
+  var full = UI.cardHtml({ text: 't', graph: { m: 1, b: 0, pts: [] } });
+  var seg = UI.cardHtml({ text: 't', graph: { m: 1, b: 0, pts: [], seg: [-2, 3] } });
+  var line = function (h) { return h.match(/<line class="gline"[^>]*>/)[0]; };
+  assert.ok(line(full).indexOf('x1="10"') >= 0 && line(full).indexOf('x2="210"') >= 0, 'full grid without seg');
+  assert.ok(line(seg).indexOf('x1="90"') >= 0 && line(seg).indexOf('x2="140"') >= 0, line(seg));
+  assert.ok(seg.indexOf('aria-label="Graph on a grid from −10 to 10"') >= 0);
+});
+
 test('pad parses awkward input', function () {
   assert.equal(UI.parse(''), null);
   assert.equal(UI.parse('−'), null);

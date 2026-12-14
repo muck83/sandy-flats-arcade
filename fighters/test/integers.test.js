@@ -141,6 +141,38 @@ test('hint on sign slip', function () {
   assert.strictEqual(P.hint(sub, -sub.answer), 'Subtracting a negative is the same as adding.');
 });
 
+test('forms cycle evenly within every block', function () {
+  for (var level = 1; level <= 3; level++) {
+    var list = level === 1 ? ['add', 'sub'] : ['add', 'sub', 'mul', 'div'], n = list.length;
+    for (var blk = 0; blk < 60; blk++) {
+      var seen = {}, count = 0, i = 0, k;
+      // walk the ordinary (non-bonus) questions; each run of n has every form once
+      for (k = 0; count < (blk + 1) * n; i++) {
+        var z = P.quiz(level, i);
+        if (z.bonus) continue;
+        if (count >= blk * n) seen[z.form] = (seen[z.form] || 0) + 1;
+        count++;
+      }
+      assert.deepStrictEqual(Object.keys(seen).sort(), list.slice().sort(), 'level ' + level + ' block ' + blk);
+      list.forEach(function (f) { assert.strictEqual(seen[f], 1); });
+    }
+  }
+  // the first 18 questions at level 3 are not lopsided
+  var c = {};
+  for (var j = 0; j < 18; j++) { var f = P.quiz(3, j).form; c[f] = (c[f] || 0) + 1; }
+  ['add', 'sub', 'mul', 'div'].forEach(function (f) { assert.ok(c[f] >= 3 && c[f] <= 4, f + ' ' + c[f]); });
+});
+
+test('the division hint says divide', function () {
+  var q = null;
+  for (var s = 0; s < 500 && !q; s++) for (var i = 0; i < 12 && !q; i++) {
+    var c = P.make(s, 2, i);
+    if (c.form === 'div' && /^−\d+ ÷ \(−/.test(c.show.text)) q = c;
+  }
+  assert.ok(q);
+  assert.strictEqual(P.hint(q, -q.answer), 'Negative ÷ negative is positive.');
+});
+
 test('no em dashes in the pack files', function () {
   var fs = require('fs');
   ['../packs/fmt.js', '../packs/integers.js'].forEach(function (f) {

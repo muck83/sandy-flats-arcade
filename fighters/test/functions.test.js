@@ -91,7 +91,11 @@ test('table cells are numbers except the asked one', function () {
     if (q.form !== 'table') continue;
     assert.strictEqual(t.x.length, 4);
     assert.strictEqual(t.y.length, 4);
-    for (var k = 1; k < 4; k++) if (typeof t.x[k] === 'number' && typeof t.x[k - 1] === 'number') assert.strictEqual(t.x[k] - t.x[k - 1], 1);
+    // ordinary tables count up by 1; a bonus table skips (steps of 2 or 3)
+    for (var k = 1; k < 4; k++) if (typeof t.x[k] === 'number' && typeof t.x[k - 1] === 'number') {
+      if (!q.bonus) assert.strictEqual(t.x[k] - t.x[k - 1], 1);
+      else assert.ok(t.x[k] - t.x[k - 1] >= 2, JSON.stringify(t));
+    }
     var qs = t.y.filter(function (v) { return v === '?'; }).length + t.x.filter(function (v) { return v === '?'; }).length;
     assert.strictEqual(qs, level === 3 ? 0 : 1);
     t.y.forEach(function (v) { assert.ok(v === '?' || typeof v === 'number'); });
@@ -104,7 +108,7 @@ test('level 3 extends the pattern', function () {
     var q = P.make(s, level, i), t = q.show.table;
     if (q.form !== 'table') continue;
     if (level === 3) {
-      var x = q.bonus ? q.answer : parseInt(/x = (−?\d+)\./.exec(q.show.text)[1].replace(M, '-'), 10);
+      var x = q.bonus ? q.answer : parseInt(/when x = (−?\d+)\./.exec(q.show.text)[1].replace(M, '-'), 10);
       assert.ok(t.x.indexOf(x) < 0, q.show.text);
       assert.ok(x > t.x[3] && x <= 10);
     } else if (!q.bonus) {
@@ -115,6 +119,62 @@ test('level 3 extends the pattern', function () {
       assert.ok(t.x.indexOf('?') >= 0);
     }
   }
+});
+
+test('bonus table x rows are never four consecutive integers', function () {
+  var n = 0;
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 400; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, level, i);
+    if (q.form !== 'table' || !q.bonus) continue;
+    var xs = q.show.table.x.map(function (v) { return v === '?' ? q.answer : v; });   // the row with the gap filled in
+    var d = [xs[1] - xs[0], xs[2] - xs[1], xs[3] - xs[2]];
+    assert.ok(d[0] >= 2 && d[0] === d[1] && d[1] === d[2], JSON.stringify(xs));
+    xs.forEach(function (v) { assert.ok(Math.abs(v) <= 10, JSON.stringify(xs)); });
+    n++;
+  }
+  assert.ok(n > 0);
+});
+
+test('table and graph wording uses f(x)', function () {
+  var seen = {};
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 100; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, level, i);
+    if (q.form !== 'table') continue;
+    assert.ok(!/\by\b/.test(q.show.text), q.show.text);
+    seen[q.show.text.replace(/−?\d+/, 'N')] = true;
+  }
+  assert.ok(seen['Find the missing value of f(x).'] && seen['Find the missing value of x.']);
+  assert.ok(seen['Extend the pattern. Find f(x) when x = N.'] && seen['Extend the pattern. Which x gives f(x) = N?']);
+});
+
+test('level 3 graphs draw a segment across the marked points only', function () {
+  var n = 0;
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, level, i);
+    if (q.form !== 'graph') continue;
+    var g = q.show.graph, xs = g.pts.map(function (p) { return p[0]; });
+    if (level === 3) {
+      assert.deepStrictEqual(g.seg, [Math.min.apply(null, xs), Math.max.apply(null, xs)]);
+      n++;
+    } else assert.strictEqual(g.seg, undefined);
+  }
+  assert.ok(n > 0);
+});
+
+test('forms and bonuses are balanced within every block', function () {
+  // bonus slots land on each form equally often within every 16 questions
+  for (var level = 1; level <= 3; level++) for (var g = 0; g < 50; g++) {
+    var c = {}, total = 0;
+    for (var i = g * 16; i < g * 16 + 16; i++) {
+      var z = P.quiz(level, i);
+      if (z.bonus) { c[z.form] = (c[z.form] || 0) + 1; total++; }
+    }
+    assert.strictEqual(total, 4);
+    assert.deepStrictEqual(c, { equation: 1, table: 1, graph: 1, word: 1 }, 'run ' + g);
+  }
+  assert.ok(!P.quiz(1, 0).bonus && !P.quiz(1, 1).bonus);
+  var prev = false;
+  for (i = 0; i < 800; i++) { var b = P.quiz(1, i).bonus; assert.ok(!(b && prev), 'two in a row at ' + i); prev = b; }
 });
 
 test('equation text is tidy', function () {
@@ -196,6 +256,9 @@ test('word contexts stay plausible', function () {
     var nums = (t.match(/−?\d+/g) || []).map(function (v) { return parseInt(v.replace(M, '-'), 10); });
     var start = nums[0], end = q.bonus ? nums[nums.length - 1] : q.answer;
     if (/^A (submarine|diver|miner)/.test(t)) assert.ok(start <= 0 && end <= 0, t + ' => ' + end);
+    if (key === 'The temperature') assert.ok(start >= -30 && start <= 40 && end >= -30 && end <= 40, t + ' => ' + end);
+    if (key === 'Your balance') assert.ok(start >= -60 && start <= 200 && end >= -60 && end <= 200, t + ' => ' + end);
+    if (/^A (miner|diver)/.test(t)) assert.ok(!/\bits\b|\bit\b/.test(t), t);
     if (key === 'A lift') assert.ok(start >= -5 && start <= 30 && end >= -5 && end <= 30, t + ' => ' + end);
     n++;
   }
@@ -224,6 +287,9 @@ test('hints', function () {
   assert.strictEqual(P.hint({ form: 'graph', answer: 5 }, -5), 'Check the sign of the slope.');
   assert.strictEqual(P.hint(eq, -5), 'Multiply first, then add or subtract.');
   assert.strictEqual(P.hint({ form: 'word', answer: 5 }, -5), 'Multiply first, then add or subtract.');
+  var bonusQ = { form: 'equation', bonus: true, answer: 2 };
+  assert.strictEqual(P.hint(bonusQ, -2), 'Undo the steps in reverse order.');
+  assert.strictEqual(P.hint({ form: 'table', bonus: true, answer: 2 }, -2), 'Undo the steps in reverse order.');
   assert.strictEqual(P.hint(eq, 4), '');
   assert.strictEqual(P.hint({ form: 'equation', answer: 0 }, 0), '');
 });
