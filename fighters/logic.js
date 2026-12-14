@@ -16,21 +16,24 @@
   /* ---------- answer logs ---------- */
   function num(v) { return typeof v === 'number' && isFinite(v); }
 
-  /* Accepts an array or a Firebase object. Drops malformed entries, keeps the first per i, sorts by at then i.
+  /* Accepts an array or a Firebase object. Drops malformed entries, keeps one entry per i (the smallest by at, then took, then ok, so
+     the result never depends on input order), sorts by at then i.
      Never mutates its input. */
   F.normLog = function (raw) {
     var list = [];
     if (Array.isArray(raw)) list = raw;
     else if (raw && typeof raw === 'object') list = Object.keys(raw).map(function (k) { return raw[k]; });
-    var seen = {}, out = [];
+    var best = {}, out = [];
     list.forEach(function (e) {
       if (!Array.isArray(e) || e.length !== 4) return;
       var ok = e[1] === true ? 1 : e[1] === false ? 0 : e[1];
-      if (!num(e[0]) || !num(e[2]) || !num(e[3]) || (ok !== 0 && ok !== 1) || e[0] < 0) return;
-      if (seen[e[0]]) return;
-      seen[e[0]] = true;
-      out.push([e[0], ok, e[2], e[3]]);
+      if (!num(e[0]) || !num(e[2]) || !num(e[3]) || (ok !== 0 && ok !== 1)) return;
+      if (e[0] < 0 || Math.floor(e[0]) !== e[0] || e[2] < 0) return;
+      var cur = best[e[0]];
+      if (cur && (cur[2] - e[2] || cur[3] - e[3] || cur[1] - ok) <= 0) return;
+      best[e[0]] = [e[0], ok, e[2], e[3]];
     });
+    Object.keys(best).forEach(function (k) { out.push(best[k]); });
     out.sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; });
     return out;
   };

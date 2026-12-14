@@ -102,10 +102,7 @@ test('edges: bell, same ms, after KO', function () {
   assert.equal(sim([[0, 1, 75001, 1000]], []).events.length, 0);
   assert.equal(sim([[0, 1, 75000, 1000]], [], q, 999999).events.length, 1);
   var a = [[0, 1, 5000, 1000]], b = [[0, 1, 5000, 1000]];
-  var s1 = sim(a, b), s2 = sim(b, a);
-  assert.deepEqual(s1.events.map(function (e) { return e.side; }), ['A', 'B']);
-  // sides come from argument position, so swapping gives the same A-first order
-  assert.deepEqual(s2.events.map(function (e) { return e.side; }), ['A', 'B']);
+  assert.deepEqual(sim(a, b).events.map(function (e) { return e.side; }), ['A', 'B']);
   var same = [[1, 1, 3000, 1000], [0, 1, 3000, 1000]];
   assert.deepEqual(sim(same, []).events.map(function (e) { return e.i; }), [0, 1]);
 });
@@ -136,6 +133,7 @@ test('normLog cleans Firebase shapes', function () {
   var out = F.normLog(raw);
   assert.deepEqual(out, [[3, 1, 200, 100], [0, 1, 500, 400]]);
   assert.equal(JSON.stringify(raw), copy);
+  assert.deepEqual(F.normLog([[1.5, 1, 5, 5], [0, 1, -1, 5]]), []);
   assert.deepEqual(F.normLog(null), []);
   assert.deepEqual(F.normLog([[1, 1, 5, 5], null, [0, 0, 5, 5]]), [[0, 0, 5, 5], [1, 1, 5, 5]]);
 });
@@ -157,4 +155,31 @@ test('event snapshots and no negative hp', function () {
   var big = [];
   for (var k = 0; k < 30; k++) big.push([k, 1, 1000 + k, 1]);
   assert.equal(sim(big, []).hp.B, 0);
+});
+
+function perms(a) {
+  if (a.length <= 1) return [a];
+  var out = [];
+  a.forEach(function (x, k) {
+    perms(a.slice(0, k).concat(a.slice(k + 1))).forEach(function (r) { out.push([x].concat(r)); });
+  });
+  return out;
+}
+
+test('conflicting duplicates and same-at ties are order invariant', function () {
+  var dup = [[0, 1, 100, 1000], [0, 0, 50, 1000], [1, 1, 300, 2000], [1, 1, 300, 1000], [1, 0, 300, 1000], [2, 1, 300, 500]];
+  var base = F.normLog(dup);
+  assert.deepEqual(base, [[0, 0, 50, 1000], [1, 0, 300, 1000], [2, 1, 300, 500]]);
+  var baseSim = sim(dup, []);
+  perms(dup).forEach(function (p) {
+    assert.deepEqual(F.normLog(p), base);
+    assert.deepEqual(sim(p, []), baseSim);
+  });
+  var tied = [[3, 1, 700, 1000], [1, 1, 700, 1000], [2, 0, 700, 1000], [0, 1, 700, 1000]];
+  var tb = [[2, 1, 700, 1000], [0, 1, 700, 2000], [1, 1, 700, 1000]];
+  var ref = sim(tied, tb);
+  perms(tied).forEach(function (pa) {
+    perms(tb).forEach(function (pb) { assert.deepEqual(sim(pa, pb), ref); });
+  });
+  assert.deepEqual(ref.events.slice(0, 4).map(function (e) { return e.side + e.i; }), ['A0', 'A1', 'A2', 'A3']);
 });
