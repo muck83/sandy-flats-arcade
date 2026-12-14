@@ -197,7 +197,7 @@
       if (mv.one) g.sc.wobble(mv.one === 'left' ? 0 : 1);
       push(); updateHead();
       var t = setInterval(function () { left--; var s = fb.querySelector('.sdlock'); if (s) s.textContent = left > 0 ? left : ''; if (left <= 0) clearInterval(t); }, 1000);
-      setTimeout(function () { fb.innerHTML = 'The right move: <b>' + esc(right.label) + '</b>'; proceed(right); }, LG.LOCK_MS);
+      setTimeout(function () { if (game !== g) return; fb.innerHTML = 'The right move: <b>' + esc(right.label) + '</b>'; proceed(right); }, LG.LOCK_MS);
     }
   }
 
@@ -232,14 +232,14 @@
       if (tries < 2) {
         fb.innerHTML = '<b>Not quite.</b> Check the red boxes and try again.';
         var first = ins.filter(function (i, j) { return !res[j]; })[0]; if (first) { first.focus(); first.select(); }
-        push(); updateHead(); return;
+        updateHead(); return; // saved with the new equation in doMove, so a reload can't score this step twice
       }
       g.ms += Date.now() - shown;
       var vals = parts.filter(function (p) { return p.t === 'b'; });
       ins.forEach(function (i, j) { i.value = vals[j].v; i.disabled = true; i.classList.remove('bad'); i.classList.add('shown'); });
       go.disabled = true;
       fb.innerHTML = 'Here are the right numbers.';
-      push(); updateHead();
+      updateHead();
       setTimeout(function () { if (game === g) { fb.textContent = ''; doMove(mv); } }, LG.FILL_SHOW_MS);
     };
   }
