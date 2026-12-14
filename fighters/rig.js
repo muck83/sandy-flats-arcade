@@ -5,10 +5,14 @@
    and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it.
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
-   page has had a user gesture (a tap or key press). */
+   page has had a user gesture (a tap or key press).
+   In Node only plan() is usable (the director's pure decisions), for tests. */
 (function (root) {
   'use strict';
-  var SK = root.SFA_SKELETON, ROSTER = root.SFA_FIGHTERS, MV = root.SFA_MOVES;
+  var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
+  var SK = root.SFA_SKELETON || (isNode ? require('./skeleton.js') : null);
+  var ROSTER = root.SFA_FIGHTERS || (isNode ? require('./roster.js') : null);
+  var MV = root.SFA_MOVES || (isNode ? require('./moves.js') : null);
   var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXQ = 3;
   var HOME = [108, 276];
   function rad(d) { return d * Math.PI / 180; }
@@ -358,7 +362,8 @@
       var ep = epoch, done = cb ? function () { if (ep === epoch && !dead) cb(); } : null;
       if (keys.length) f.play(keys, done); else if (done) done();
     }
-    function free(f, cb) { if (!f.keys) cb(); else wait(30, function () { free(f, cb); }); }
+    // a winner loops its victory keys for good, so it counts as free
+    function free(f, cb) { if (!f.keys || f.win) cb(); else wait(30, function () { free(f, cb); }); }
     function sfx(k) { if (!muted) synth(k); }
 
     /* particles: capped at MAXP live squares; the oldest go first */
@@ -450,10 +455,11 @@
       run(d, keys);
     }
     function knockOut(d) {
-      if (over) return; over = true; d.down = true; react(d, 'knockdown', 0, true);
+      if (over) return; over = true; d.down = true; d.win = null; react(d, 'knockdown', 0, true);
       slowT = 1100; flash = 0.9; shake = 6; sfx('ko'); callout(MV.CALLOUT.ko);
     }
-    function winLoop(f) { var keys = keysOf(f, 'victory'); f.win = keys; free(f, function () { run(f, keys); }); }
+    // the victory keys start once the current move ends (Fighter.update loops them)
+    function winLoop(f) { var keys = keysOf(f, 'victory'); f.win = keys; if (!f.keys) run(f, keys); }
     function hitFx(a, d, ptName, o) {
       var p = a.pts[ptName] || a.pts.chest || [a.x, GY - 40];
       if (d.guard) { spark(p[0], p[1], '#7fd8ff', false); sfx('block'); stop = 60; shake = 1.5; d.x -= 4 * d.face; return; }
@@ -471,7 +477,7 @@
       F.forEach(function (f) {
         free(f, function () {
           var dx = (f.home - f.x) * f.face;
-          if (!f.down && Math.abs(dx) > 4) run(f, [{ p: 'hop', t: 220, e: 'io', dx: dx, raw: true }, { p: 'st1', t: 120 }], function () { if (--n === 0) cb(); });
+          if (!f.down && !f.win && Math.abs(dx) > 4) run(f, [{ p: 'hop', t: 220, e: 'io', dx: dx, raw: true }, { p: 'st1', t: 120 }], function () { if (--n === 0) cb(); });
           else if (--n === 0) cb();
         });
       });
@@ -484,11 +490,19 @@
       sc.drawImage(a.off, 45, 80, 140, 140, 0, 0, 160, 160); sc.restore(); void s.offsetWidth; s.classList.add('go');
     }
     function evHp(then) { return then && then.hp ? [then.hp.A, then.hp.B] : null; }
+    /* then.live (from the director) gives the fight as it stands now; an event's own snapshot can be stale when an
+       earlier answer arrived late, so it is only used when there is no live state */
     function settle(then) {
       if (!then) return;
-      if (then.hp) { hpv = [then.hp.A, then.hp.B]; }
-      if (then.meter) { mtv = [then.meter.A, then.meter.B]; }
+      var s = then.live ? then.live() : then;
+      if (s.hp) { hpv = [s.hp.A, s.hp.B]; }
+      if (s.meter) { mtv = [s.meter.A, s.meter.B]; }
       drawHud();
+    }
+    // a knockout only when this event is the knockout and the newest fight still knocks this defender out
+    function isKo(then, tgt, ds) {
+      if (then && then.live) return !!then.ko && then.live().ko === (ds ? 'B' : 'A');
+      return !!tgt && tgt[ds] <= 0;
     }
     /* One queued attack: approach, the roster keys with contacts and effects, the defender's reactions, then step apart. */
     function attack(it, done) {
@@ -504,7 +518,7 @@
             n++;
             if (move === 'chain' && n > 1) callout(MV.chainText(n));
             var ko = false;
-            if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (tgt[ds] - h0) * n / hits); drawHud(); ko = n === hits && tgt[ds] <= 0; }
+            if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (Math.min(h0, tgt[ds]) - h0) * n / hits); drawHud(); ko = n === hits && isKo(then, tgt, ds); }
             hitFx(a, d, k.hit, { push: k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko });
           }
         };
@@ -606,7 +620,7 @@
         queue.push({ side: i, move: move, then: then || null }); pump(); return api;
       },
       busy: function () { return busy || queue.length > 0; },
-      stats: function () { var n = 0; parts.forEach(function (p) { n += cost(p); }); return { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice() }; },
+      stats: function () { var n = 0; parts.forEach(function (p) { n += cost(p); }); return { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }) }; },
       fighter: function (s) { return F[sideIx(s)] ? F[sideIx(s)].d : null; },
       hp: function (s, n) { hpv[sideIx(s)] = n; drawHud(); return api; },
       meter: function (s, n) { mtv[sideIx(s)] = n; drawHud(); return api; },
@@ -636,29 +650,58 @@
   }
 
   /* ---------- the director: simulate() events in, moves out, each event once and in order ---------- */
+  var START = { hp: { A: 100, B: 100 }, meter: { A: 0, B: 0 } };
+  function stateOf(e, ko) { return e ? { hp: e.hp, meter: e.meter, ko: ko || null } : { hp: START.hp, meter: START.meter, ko: null }; }
+  /* Pure: what the screen should do with the newest sim at now. mem ({ seen, ko }) is what was already sent to the
+     stage; plan() updates it. Returns { live, play, reset, before }:
+     - live: the fight at now (the latest event at or before now), which bars and meters always show;
+     - play: events not yet shown, in order, each { e, ko } (ko: this is the knockout the newest sim has at now);
+     - reset: a knockout was shown that the newest sim does not have (a late answer changed the finish). The stage is
+       reset, everything before now is marked seen without playing (before: the state to show), and only the true
+       knockout, if there is one, is played. Lag only delays when a move appears, never what happens. */
+  function plan(mem, sim, now) {
+    var vis = (sim && sim.events || []).filter(function (e) { return typeof now !== 'number' || e.at <= now; });
+    var last = vis[vis.length - 1] || null, all = sim && sim.events || [];
+    var koEv = sim && sim.ko && last && last === all[all.length - 1] ? last : null, ko = koEv ? sim.ko : null;
+    var out = { live: stateOf(last, ko), play: [], reset: false, before: null };
+    function id(e) { return e.side + ':' + e.i; }
+    if (mem.ko && mem.ko !== ko) {
+      out.reset = true; mem.seen = {};
+      vis.forEach(function (e) { if (e !== koEv) mem.seen[id(e)] = true; });
+      out.before = koEv ? stateOf(vis[vis.length - 2] || null) : out.live;
+    }
+    vis.forEach(function (e) {
+      if (mem.seen[id(e)]) return;
+      mem.seen[id(e)] = true;
+      out.play.push({ e: e, ko: e === koEv });
+    });
+    mem.ko = ko;
+    return out;
+  }
   function director(st) {
-    var seen = {};
+    var mem = { seen: {}, ko: null }, live = stateOf(null);
+    function now() { return live; }
     function line(f, move) { var l = f && f.lines && f.lines[move]; return l && l.length ? pick(l) : null; }
+    function show(s) { st.hp('A', s.hp.A).hp('B', s.hp.B).meter('A', s.meter.A).meter('B', s.meter.B); }
     return {
-      feed: function (sim, now) {
+      feed: function (sim, t) {
         if (!sim || !sim.events) return;
-        var shown = null; // the latest event up to now: what the screen should show once the queue is empty
-        sim.events.forEach(function (e) {
-          if (typeof now === 'number' && e.at > now) return;
-          shown = e;
-          var id = e.side + ':' + e.i;
-          if (seen[id]) return;
-          seen[id] = true;
-          var m = MV.EVENTS[e.move], f = st.fighter(e.side), ko = sim.ko && e === sim.events[sim.events.length - 1];
+        var p = plan(mem, sim, t);
+        live = p.live;
+        if (p.reset) { st.reset(); show(p.before); }
+        p.play.forEach(function (x) {
+          var e = x.e, m = MV.EVENTS[e.move], f = st.fighter(e.side);
           if (!m) return; // a missed bonus: nothing to show, and the meter is unchanged
-          st.play(e.side, m.move, { hp: e.hp, meter: e.meter, line: ko ? line(f, 'victory') : line(f, e.move === 'bonus' ? 'medium' : e.move) });
+          st.play(e.side, m.move, { hp: e.hp, meter: e.meter, ko: x.ko, live: now, line: x.ko ? line(f, 'victory') : line(f, e.move === 'bonus' ? 'medium' : e.move) });
         });
-        // late, out-of-order answers: once idle, match the fight as of now (never events still in the future)
-        if (shown && !st.busy() && !sim.ko) st.hp('A', shown.hp.A).hp('B', shown.hp.B).meter('A', shown.meter.A).meter('B', shown.meter.B);
+        // once idle, match the fight as of now (never events still in the future)
+        if (!st.busy()) show(live);
       },
-      reset: function () { seen = {}; st.reset(); }
+      reset: function () { mem = { seen: {}, ko: null }; live = stateOf(null); st.reset(); }
     };
   }
 
-  root.SFA_RIG = { stage: stage, director: director, W: W, H: H };
+  var RIG = { stage: stage, director: director, plan: plan, W: W, H: H };
+  if (isNode) module.exports = RIG;
+  else root.SFA_RIG = RIG;
 })(this);
