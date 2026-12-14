@@ -70,9 +70,17 @@ test('hits land', function () {
 
 function keyPoses(f, m) { return f.moves[m].map(function (k) { return { key: k, pose: SK.pose(f, k.p) }; }); }
 
-test('launchers leave the ground', function () {
+// air is in pixels; a fighter stands about 95 to 100 px tall, so 46 px is close to half their height
+var JUMP = 46, FLIP = 40;
+
+test('launchers jump in an arc', function () {
   R.forEach(function (f) {
-    assert.ok(keyPoses(f, 'launcher').some(function (e) { return e.pose.air >= 20; }), f.key + ' launcher stays below 20 air');
+    var ks = keyPoses(f, 'launcher'), peak = 0, top = -1, hit = -1;
+    ks.forEach(function (e, i) { if (e.pose.air > peak) { peak = e.pose.air; top = i; } if (e.key.hit) hit = i; });
+    assert.ok(peak >= JUMP, f.key + ' launcher peaks at ' + peak);
+    assert.ok(ks[hit].pose.air >= peak * 0.85, f.key + ' launcher contact is below the peak');
+    assert.ok(ks.slice(0, top).some(function (e) { return e.pose.air > 0 && e.pose.air < peak; }), f.key + ' launcher has no rise key');
+    assert.ok(ks.slice(top + 1).some(function (e) { return e.pose.air < peak; }), f.key + ' launcher never comes down');
   });
 });
 
@@ -81,6 +89,17 @@ test('heavy hits spin for most fighters', function () {
     return keyPoses(f, 'heavy').some(function (e) { return Math.abs(e.pose.rot) >= 300; });
   });
   assert.ok(spinners.length >= 6, 'only ' + spinners.length + ' heavy hits spin');
+});
+
+test('flips turn high in the air', function () {
+  R.forEach(function (f) {
+    ['heavy', 'chain'].forEach(function (m) {
+      keyPoses(f, m).forEach(function (e) {
+        var r = Math.abs(e.pose.rot) % 360;
+        if (r > 0) assert.ok(e.pose.air >= FLIP, f.key + ' ' + m + ' turns at rot ' + e.pose.rot + ' with air ' + e.pose.air);
+      });
+    });
+  });
 });
 
 test('chains finish in the air', function () {

@@ -193,37 +193,37 @@ Stumble · A stuck tick repeats until a reset hop. Victory · The arms become cl
 
 ## Jumps and spins
 
-Air is how far the rig lifts off the sand, in rig units. Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. Each spin turns most of the way in a tucked wind-up, so the contact pose is upright and every contact keeps its reach. Launchers jump on the contact key and hang there before landing. Lights jump highest and spin fastest; heavies spin slower and lower. Times are unchanged.
+Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 to 100 px tall). Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. A flip lifts off in a tuck (rot 60), turns high in the air to rot 300 and finishes upright on the contact key, so every contact keeps its reach. Launchers arc: a rise key eases out, the contact is at the peak, and the fall eases in. Lights jump highest and spin fastest; heavies are slower and lower. Move totals are unchanged.
 
-- Kes heavy · Forward flip from a tuck (air 24) into the level kick (air 10).
-- Kes launcher · The rising kick leaves the ground (air 28).
-- Kes chain · The last kick is a forward air flip (tuck air 24, kick air 20).
-- Tansy heavy · Back flip from a tuck (air 24) into the heel (air 10), her reversal.
-- Tansy launcher · The rising heel leaves the ground (air 28).
-- Tansy chain · The last heel is a back air flip (tuck air 24, heel air 20).
-- Pip heavy · Forward flip on the beat into the back kick (tuck air 20, kick air 8).
-- Pip launcher · The rising kick leaves the ground (air 24).
-- Pip chain · The last kick is a forward air flip (tuck air 20, kick air 16).
-- Bea heavy · Forward flip off strong legs into the front kick (tuck air 20, kick air 8).
-- Bea launcher · The rising kick leaves the ground (air 24).
-- Bea chain · The last kick is a forward air flip (tuck air 20, kick air 16).
-- Vee heavy · Forward flip that draws a curve into the front kick (tuck air 20, kick air 8).
-- Vee launcher · The rising kick leaves the ground (air 24).
-- Vee chain · The last kick is a forward air flip (tuck air 20, kick air 16).
+- Kes heavy · A high forward flip (lift 52, tuck 56) into an upright level kick (air 30).
+- Kes launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
+- Kes chain · The last hit is a high air forward flip (lift 52, tuck 56, kick air 34).
+- Tansy heavy · A high back flip (lift 52, tuck 56) into an upright heel (air 30), her reversal.
+- Tansy launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
+- Tansy chain · The last hit is a high air back flip (lift 52, tuck 56, kick air 34).
+- Pip heavy · A high forward flip (lift 46, tuck 50) into an upright back kick (air 24).
+- Pip launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Pip chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Bea heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
+- Bea launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Bea chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Vee heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
+- Vee launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Vee chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
 - Vee special · Vee leaps between the two strokes (air 18) and lands on the second.
-- Rhonda heavy · No spin: a planted hop (air 12) that stamps down into the back kick.
-- Rhonda launcher · The rising kick leaves the ground (air 22).
-- Rhonda chain · The last kick is a slow, low forward air flip (tuck air 14, kick air 12).
-- Bram heavy · A slow, low forward flip into the back kick (tuck air 14, kick air 6).
-- Bram launcher · The rising kick leaves the ground (air 20).
-- Bram chain · The last kick is a slow, low forward air flip (tuck air 14, kick air 12).
+- Rhonda heavy · No spin: a hop (air 30) that falls and stamps into the back kick.
+- Rhonda launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Rhonda chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+- Bram heavy · A high forward flip (lift 40, tuck 44) into an upright back kick (air 18), slow and low.
+- Bram launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Bram chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
 - Moss heavy · Unchanged: Moss stays low in the shell.
-- Moss launcher · The rising kick leaves the ground (air 20).
-- Moss chain · The last kick is a slow shell roll in the air (tuck air 14, kick air 12).
+- Moss launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Moss chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
 - Moss special · Moss pops up for the second peek (air 16) and lands on it.
-- Bob heavy · An even, clockwork forward flip into the level kick (tuck air 14, kick air 6).
-- Bob launcher · The rising kick leaves the ground (air 20).
-- Bob chain · The last kick is an even, clockwork air flip (tuck air 14, kick air 12).
+- Bob heavy · A high forward flip (lift 40, tuck 44) into an upright level kick (air 18), turning evenly like a clock.
+- Bob launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Bob chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
 
 ## Timing and reach
 
