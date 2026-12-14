@@ -342,6 +342,10 @@ a.btn{text-decoration:none;display:inline-block}
 @keyframes sqfBob{50%{transform:translateY(-6px) rotate(-8deg)}}
 @media (max-width:640px){.sqfeat{grid-template-columns:auto minmax(0,1fr)}.sqfeat .acts{grid-column:1 / -1;flex-direction:row}.sqfeat .acts a{flex:1}}
 @media (prefers-reduced-motion:reduce){.sqfeat .lem{animation:none}.sqfeat:hover{transform:none}}
+/* Equation Showdown: the same card in teal */
+.sqfeat.sdfeat{background:linear-gradient(120deg,#C8F7EA,#5CE0B8 55%,#3BA7D9);box-shadow:0 8px 0 #1F7F6B}
+.sqfeat.sdfeat .k{color:#0B4F44}
+.sqfeat.sdfeat .play{color:#C8F7EA}
 /* the Show-Off banner: the same shape as Squeeze Street's, in stage colours, with the student's own avatar */
 .sofeat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin:0 0 22px;padding:16px 20px;border-radius:16px;background:radial-gradient(120% 160% at 0% 0%,#FF8FD1 0%,#B34BC9 45%,#5B2A86 100%);color:#fff;box-shadow:0 8px 0 #3A1660,0 14px 30px rgba(0,0,0,.35);overflow:hidden}
 .sofeat:hover,.sofeat:focus-within{transform:translateY(-2px)}
@@ -557,6 +561,7 @@ body.out .marquee{border-bottom:0}
     <div class="nextup" id="gameNext"></div>
     <div class="sqfeat" id="sqFeat"><span class="lem" aria-hidden="true">🍋</span><div><span class="k">Leaderboard</span><b>Squeeze Street</b><p>Run a lemonade stand for 10 days. Every day the prices and rules are inequalities: read them right and rake in the money.</p><span class="lead" id="sqLead" data-sq-lead hidden></span></div><div class="acts"><a class="play" href="squeeze.html">Play ▶</a><a class="board" href="squeeze.html#board">🏆 Leaderboard</a></div></div>
     <div class="sofeat" id="soFeat"><span class="sostar" id="soStar" data-so-star aria-hidden="true">🌟</span><div><span class="k">Your avatar is the star</span><b>Show-Off</b><p>Ten looks, three acts: walk the number-line runway, solve fast, then pose on the coordinate plane. Right answers make your avatar strike a pose; the best show takes the podium.</p><span class="lead" id="soLead" data-so-lead hidden></span></div><div class="acts"><a class="play" href="showoff-u2.html">Play ▶</a><a class="board" href="showoff-u2.html#board">🏆 Podium</a></div></div>
+    <div class="sqfeat sdfeat" id="sdFeat"><span class="lem" aria-hidden="true">⚖️</span><div><span class="k">Live in class</span><b>Equation Showdown</b><p>Go head to head with a classmate. Pick the next step, watch the balance scale do it, and solve for x first. Join with the game PIN on the board.</p></div><div class="acts"><a class="play" href="showdown.html">Join a game ▶</a></div></div>
     <div class="myres" id="myRes" hidden></div>
     <h3 class="gh3">All the games</h3>
     <div id="seasons"></div>
