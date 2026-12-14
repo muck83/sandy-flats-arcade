@@ -774,3 +774,8 @@ button.ordstep:hover{border-color:var(--marquee)}
 .estmark{position:absolute;top:0;bottom:1.3em;transform:translateX(-50%);border-left:.15em dashed var(--marquee);font:700 .72em var(--ui);color:var(--marquee);padding-left:.25em;white-space:nowrap;pointer-events:none}
 .estmark.ans{border-color:var(--green);color:var(--green);top:.9em}
 @media (max-width:700px){.oddg,.opts.asn{grid-template-columns:1fr}}
+/* Lane Clash class screen: the team lists with each student's avatar */
+.lcrosters p.withav{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 12px}
+.lcrosters p.withav>b{flex:0 0 100%}
+.lcrn{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.85em}
+.lcrav{display:block;font-style:normal;line-height:0}
