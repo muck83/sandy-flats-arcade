@@ -365,30 +365,38 @@
   }
   function play(sc, S, op, v, dec, Hk) {
     var sfx = function (n) { try { Hk.sfx && Hk.sfx(n); } catch (e) { } }, steps = [], lines = [], after = apply(S, op, v), draw = Hk.draw;
+    // optional: Hk.pace stretches every pause (Showdown plays moves slower), Hk.say(text) captions each stage
+    var pace = Hk.pace || 1, say = function (t) { try { Hk.say && Hk.say(t); } catch (e) { } }, fin = eqTxt(after, dec), num = function (q) { return qtxt(q, dec); };
     function pulse() { [].forEach.call(sc.trays, function (tr) { [].forEach.call(tr.querySelectorAll('.at'), function (t) { t.classList.add('pulse'); }); }); }
     function wrapM(l) { return '<span class="anw">' + qtxt(v, dec) + '</span>(' + side(l, dec, true) + ')'; }
     if (op === 'add' || op === 'sub') {
       var t = { k: v.k, q: op === 'sub' ? qm(v.q, Q(-1)) : v.q }, mid = { L: addTerm(S.L, t), R: addTerm(S.R, t) };
       lines.push({ h: eqHtml(mid, dec), m: tagOf(op, v, dec), mid: true }, { h: eqHtml(after, dec), m: 'tidy up' });
+      var w1 = side([{ k: v.k, q: v.q }], dec), w2 = side([{ k: t.k, q: qabs(t.q) }], dec);
+      say(op === 'add' ? 'Add ' + w1 + ' to both sides' : 'Subtract ' + w1 + ' from both sides');
       draw(mid, { drop: true }); sfx('tick');
       var z = [zaps(mid.L), zaps(mid.R)], any = Object.keys(z[0]).length || Object.keys(z[1]).length;
-      steps.push([650, function () { if (any) { sc.draw(mid, { zap: z, dec: dec }); sfx('coin'); } }]);
-      steps.push([any ? 750 : 250, function () { draw(after); }]);
+      steps.push([650, function () { if (any) { say('+' + w2 + ' and −' + w2 + ' make zero'); sc.draw(mid, { zap: z, dec: dec }); sfx('coin'); } }]);
+      steps.push([any ? 750 : 250, function () { say(fin); draw(after); }]);
     } else if (op === 'mul' || op === 'div') {
       var lineMid = op === 'mul' ? wrapM(S.L) + ' = ' + wrapM(S.R) : '<span class="afrac"><span>' + side(S.L, dec, true) + '</span><span class="anw">' + qtxt(v, dec) + '</span></span> = <span class="afrac"><span>' + side(S.R, dec, true) + '</span><span class="anw">' + qtxt(v, dec) + '</span></span>';
       lines.push({ h: lineMid, m: tagOf(op, v, dec), mid: true }, { h: eqHtml(after, dec), m: op === 'mul' ? 'multiply every term' : 'divide every term' });
-      if (op === 'div' && canSplit(S.L, v) && canSplit(S.R, v)) { sc.draw(S, { split: qv(v), dec: dec }); sfx('tick'); steps.push([1300, function () { draw(after); }]); }
-      else if (op === 'mul' && qint(v) && qv(v) >= 2 && qv(v) <= 4) { var w = { L: [{ k: 'g', q: v, in: cp(S.L), nw: true }], R: [{ k: 'g', q: v, in: cp(S.R), nw: true }] }; sc.draw(w, { drop: true, dec: dec }); sfx('tick'); steps.push([1100, function () { sc.draw(w, { burst: true, dec: dec }); }]); steps.push([600, function () { draw(after); }]); }
-      else { draw(after); pulse(); sfx('tick'); }
+      if (op === 'div' && canSplit(S.L, v) && canSplit(S.R, v)) { say('Split each side into ' + num(v) + ' equal groups'); sc.draw(S, { split: qv(v), dec: dec }); sfx('tick'); steps.push([1300, function () { say('Keep one group: ' + fin); draw(after); }]); }
+      else if (op === 'mul' && qint(v) && qv(v) >= 2 && qv(v) <= 4) { var w = { L: [{ k: 'g', q: v, in: cp(S.L), nw: true }], R: [{ k: 'g', q: v, in: cp(S.R), nw: true }] }; say('Make ' + num(v) + ' copies of each side'); sc.draw(w, { drop: true, dec: dec }); sfx('tick'); steps.push([1100, function () { say('Open the copies'); sc.draw(w, { burst: true, dec: dec }); }]); steps.push([600, function () { say(fin); draw(after); }]); }
+      else if (pace > 1) { say((op === 'mul' ? 'Multiply both sides by ' : 'Divide both sides by ') + num(v)); sc.draw(S, { dec: dec }); pulse(); sfx('tick'); steps.push([700, function () { say(fin); draw(after); pulse(); }]); }
+      else { say((op === 'mul' ? 'Multiply both sides by ' : 'Divide both sides by ') + num(v)); draw(after); pulse(); sfx('tick'); say(fin); }
     } else if (op === 'open') {
       lines.push({ h: eqHtml(after, dec), m: 'open the brackets' });
-      draw(S, { burst: true }); sfx('tick'); steps.push([600, function () { draw(after); pulse(); }]);
+      say('Open the brackets: multiply each term inside');
+      draw(S, { burst: true }); sfx('tick'); steps.push([600, function () { say(fin); draw(after); pulse(); }]);
     } else if (op === 'collect') {
       lines.push({ h: eqHtml(after, dec), m: 'collect like terms' });
-      sc.draw(S, { zap: [collectZaps(S.L), collectZaps(S.R)], dec: dec }); sfx('tick'); steps.push([700, function () { draw(after); pulse(); }]);
+      say('Collect like terms: opposites make zero');
+      sc.draw(S, { zap: [collectZaps(S.L), collectZaps(S.R)], dec: dec }); sfx('tick'); steps.push([700, function () { say(fin); draw(after); pulse(); }]);
     }
+    if (pace > 1) steps.push([400, function () { }]);   // a moment to read the new equation before moving on
     var gen = sc.gen = (sc.gen || 0) + 1;
-    (function run() { var st = steps.shift(); if (!st) { Hk.end && Hk.end(after); return; } setTimeout(function () { if (sc.gen !== gen) return; st[1](); run(); }, st[0]); })();
+    (function run() { var st = steps.shift(); if (!st) { Hk.end && Hk.end(after); return; } setTimeout(function () { if (sc.gen !== gen) return; st[1](); run(); }, st[0] * pace); })();
     return { after: after, lines: lines };
   }
 

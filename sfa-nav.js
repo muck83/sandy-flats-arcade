@@ -2,14 +2,14 @@
    Students: five tabs, Home · Warm-up · Homework · Films · Arcade (and, on a game, a link to that game's lesson), plus a
    red "Live now" link whenever the teacher is running a lesson. Films and Arcade are views of the front page
    (index.html#films, index.html#arcade); the pages under them (lessons, pathway, the games, Squeeze Street, Show-Off,
-   Climb) light up their tab. The Wardrobe opens from the avatar and My Results from the coin and streak chips. Teacher pages: Lessons · Planner · Class Results ·
-   Participation · Trophies · Climb · Unit 2 Review · Unit 2 Check · Student day · Report · Teacher guide ·
-   Scaffolds guide · Student view. */
+   Climb) light up their tab. The Wardrobe opens from the avatar and My Results from the coin and streak chips. Teacher pages: a short daily strip, Dashboard ·
+   Lessons · Lane Clash · Class Results · Participation · Student view · Copy student link. Every other teacher page
+   is linked from the dashboard (teacher.html). */
 (function () {
   'use strict';
   var CFG = window.SFA_CONFIG || {}, Q = location.search, page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (/[?&]screen/.test(Q)) return;   // the class screen stays clean for screen sharing
-  var teach = /^(class|participation|teacher|climb-teacher|day|report|review-u2-teacher|check-u2-teacher|summative-u2-teacher|summative-u2-tasksheet|planner|scaffold-guide|trophies)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
+  var teach = /^(class|participation|teacher|climb-teacher|day|report|review-u2-teacher|check-u2-teacher|summative-u2-teacher|summative-u2-tasksheet|check-u3-teacher|planner|scaffold-guide|trophies)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
   var PLAN = [   // film order: lesson file number, the number students see (= film), its game
     { l: 10, n: 1, game: 'g9-try-zero-first.html' },
     { l: 1, n: 2, game: 'g1-crack-the-fair.html' },
@@ -102,22 +102,11 @@
   var nav = document.createElement('nav'); nav.className = 'sfanav'; nav.setAttribute('aria-label', 'Sandy Flats');
   var liveSlot = document.createElement('span'); liveSlot.style.display = 'contents';
   if (teach) {
+    nav.appendChild(link('teacher.html', '🧭 Dashboard', page === 'teacher.html'));
     nav.appendChild(link('lessons.html?teach', '📚 Lessons', /^lessons?\.html$/.test(page)));
-    nav.appendChild(link('planner.html', '🗓️ Planner', page === 'planner.html'));
+    nav.appendChild(link('clash.html?teach', '⚔️ Lane Clash', false));
     nav.appendChild(link('class.html', '🏆 Class Results', page === 'class.html'));
     nav.appendChild(link('participation.html', '✋ Participation', page === 'participation.html'));
-    nav.appendChild(link('trophies.html', '🏆 Trophies', page === 'trophies.html'));
-    nav.appendChild(link('climb-teacher.html', '🧗 Climb', page === 'climb-teacher.html'));
-    nav.appendChild(link('review-u2-teacher.html', '📝 Unit 2 Review', page === 'review-u2-teacher.html'));
-    nav.appendChild(link('check-u2-teacher.html', '🎯 Unit 2 Check', page === 'check-u2-teacher.html'));
-    nav.appendChild(link('warmup-teacher.html', '🔥 Warm-up', page === 'warmup-teacher.html'));
-    nav.appendChild(link('summative-u2-teacher.html', '📄 Unit 2 Summative', page === 'summative-u2-teacher.html'));
-    nav.appendChild(link('squeeze.html?screen#board', '🍋 Squeeze board', false));
-    nav.appendChild(link('showoff-u2.html?screen#board', '🌟 Show-Off podium', false));
-    nav.appendChild(link('day.html', '📅 Student day', page === 'day.html'));
-    nav.appendChild(link('report.html', '🧾 Report', page === 'report.html'));
-    nav.appendChild(link('teacher.html', '🧭 Teacher guide', page === 'teacher.html'));
-    nav.appendChild(link('scaffold-guide.html', '🪜 Scaffolds guide', page === 'scaffold-guide.html'));
     nav.appendChild(link('index.html', '👀 Student view', false));
     nav.appendChild(studentLink());
   } else {

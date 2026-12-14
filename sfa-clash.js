@@ -11,6 +11,12 @@
   var A = window.SFA_LESSON_API, L = window.SFA_LANES, SP = window.SFA_SPRITES, SFA = window.SFA, esc = SFA.esc;
   if (!A || !L || !SP) return;
   var H = A.H, el = A.el, fmt = A.fmt;
+  // how long a placement waits in its gate (ticks of 0.1 s): long enough for it to reach every screen. With fast sync on
+  // (sfa-relay.js) the lesson can ask for less (clashDeploy); a page without it keeps the full wait
+  function dep() {
+    var c = A.LES().clashDeploy; if (!c || !A.relayState) return L.DEPLOY;
+    return (A.MODE === 'teach' ? !!A.relayState().room : A.relayFresh()) ? c : L.DEPLOY;
+  }
   var COOL_MS = 5000, BOARD_CAP = 70, PUSH_MS = 1000, BRIEF = 40, RALLY_FIRST = 600, RALLY_EVERY = 900, RALLY_WIN = 200, RALLY_SHOW = 70, RALLY_NEED = 0.6;   // rallies: in ticks (0.1 s). BRIEF: seconds of rules on every screen before the battle clock starts
   var TEAMS = [['Team Llama', '🦙', '#FFC94A'], ['Team Toaster', '🍞', '#5CC8FF'], ['The Wobbly Penguins', '🐧', '#FFC94A'], ['The Angry Croissants', '🥐', '#5CC8FF'], ['The Pickle Pirates', '🥒', '#FFC94A'], ['Captain Noodle\'s Crew', '🍜', '#5CC8FF'], ['The Disco Cats', '🐱', '#FFC94A'], ['The Grumpy Clouds', '☁️', '#5CC8FF']];
   var TC = ['#FFC94A', '#5CC8FF'];   // team colours: gold on the left, sky on the right
@@ -57,6 +63,12 @@
       else if (k === 'X:') { var px = v.split('~'); o.x = { seq: +px[0], la: px[1] || '', lb: px[2] || '' }; }   // the newest partner combo's two avatars
       else if (k === 'H:') o.heroes = v.split(';').map(function (x) { var p = x.split('~'); return { name: p[0], team: +p[1], gold: +p[2], right: +p[3], lv: +p[4] || 1 }; }).filter(function (a) { return a.name; });
     });
+    // the whole looks, when the live state carries them (clk, from looksFull on the console)
+    var X = Lv && Lv.clk, okL = function (a) { return Array.isArray(a) && a.length === 2 && a.every(Array.isArray); };
+    if (X && okL(X.v) && okL(X.n)) {
+      o.looks = X.v.map(function (l) { return l.slice(0, 60).map(function (k) { k = String(k || ''); return /^[0-9a-z]{1,52}$/.test(k) ? k : ''; }); });
+      o.names = X.n.map(function (l) { return l.slice(0, 60).map(function (k) { return String(k || '').slice(0, 14); }); });
+    }
     return o;
   }
   // what a student did in today's lesson: main questions answered and right, and go-further extras done
@@ -138,7 +150,7 @@
   }
   function close() {
     if (!root) return;
-    cancelAnimationFrame(raf); root.remove(); root = null; document.body.classList.remove('clashing'); seen = null; V = null; shoutQ = []; shoutSeen = -1;
+    cancelAnimationFrame(raf); root.remove(); root = null; musicStop(); document.body.classList.remove('clashing'); seen = null; V = null; shoutQ = []; shoutSeen = -1;
   }
 
   function open(c) {
@@ -155,7 +167,10 @@
       if (t === 0) { var mid = H('div', 'lcmid', '<button type="button" class="lcsound" title="Sound effects">' + (soundOn() ? '🔊' : '🔇') + '</button><div class="lcclock">5:00</div><div class="lcwave"><i class="lcbar"></i><span class="lcflag1" title="A wave">⚑</span><span class="lcflag2" title="The final wave">🚩</span><span class="lchead">🧟</span></div><div class="lcwavet">Battle!</div>'); hud.mid = mid; top.appendChild(mid); }
     });
     root.appendChild(top);
-    hud.mid.querySelector('.lcsound').onclick = function () { if (window.SFA_FX) SFA_FX.mute(!SFA_FX.muted()); this.textContent = soundOn() ? '🔊' : '🔇'; sfx('coin'); };
+    hud.mid.querySelector('.lcsound').onclick = function () { if (window.SFA_FX) SFA_FX.mute(!SFA_FX.muted()); this.textContent = soundOn() ? '🔊' : '🔇'; sfx('coin'); musicSync(); };
+    var mb = el('button', { type: 'button', 'class': 'lcmusic' }); hud.mid.appendChild(mb);
+    mb.onclick = function () { var on = musicWanted() && soundOn(); SFA.store.set(musicKey(), on ? 0 : 1); if (!on && window.SFA_FX && SFA_FX.muted()) { SFA_FX.mute(false); hud.mid.querySelector('.lcsound').textContent = '🔊'; } musicSync(); };
+    paintMusic();
     var stage = H('div', 'lcstage'); cvs = document.createElement('canvas'); cvs.className = 'lcboard'; stage.appendChild(cvs); root.appendChild(stage);
     ctx = cvs.getContext('2d');
     function laneAt(e) { var r = cvs.getBoundingClientRect(), G = geo(); return Math.max(0, Math.min(L.LANES - 1, Math.floor((e.clientY - r.top - G.top) / G.lh))); }
@@ -179,11 +194,34 @@
       hud.heroes = H('div', 'lcheroes'); root.appendChild(hud.heroes);
       hud.rosters = H('div', 'lcrosters'); root.appendChild(hud.rosters);
       var leg = H('div', 'lclegend'); L.ORDER.forEach(function (t) { var U = L.UNITS[t]; leg.appendChild(H('span', '', '<img alt="" src="' + thumb(U.who) + '"><b>' + esc(U.name) + '</b> ' + esc(U.role))); }); root.appendChild(leg);
+      // the class screen can show just the lanes (the clock floats over the board): from ?lanes, the corner button or
+      // the L key, remembered on this computer
+      if (A.MODE === 'screen') {
+        var tg = el('button', { type: 'button', 'class': 'lclo', title: 'Show only the lanes on this screen (key: L)' });
+        tg.onclick = function () { lanesOnly(!root.classList.contains('lanesonly')); };
+        root.appendChild(tg);
+        var q0 = new URLSearchParams(location.search);
+        lanesOnly(q0.has('lanes') ? q0.get('lanes') !== '0' : !!SFA.store.get('clash.lanesonly', 0));
+      }
     }
     document.body.appendChild(root);
     if (c.state === 3) { V.briefEnd = performance.now() + (c.brief || 0) * 1000; brief(c, T); } else intro(c, T);
     raf = requestAnimationFrame(frame);
   }
+
+  function lanesOnly(on) {
+    if (!root) return;
+    root.classList.toggle('lanesonly', on);
+    var tg = root.querySelector('.lclo'); if (tg) tg.textContent = on ? '☰ Show everything' : '⛶ Lanes only';
+    SFA.store.set('clash.lanesonly', on ? 1 : 0);
+  }
+  // the console's Big screen switch: a class screen in the same browser hears the setting change
+  window.addEventListener('storage', function (e) { if (root && A.MODE === 'screen' && e.key && /clash\.lanesonly$/.test(e.key)) lanesOnly(!!SFA.store.get('clash.lanesonly', 0)); });
+  window.addEventListener('keydown', function (e) {
+    if (!root || A.MODE !== 'screen' || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'l' && e.key !== 'L')) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    lanesOnly(!root.classList.contains('lanesonly'));
+  });
 
   /* ---------- the student's own battle: coins, hero level, cooldowns, placements ---------- */
   function initMine(c) {
@@ -203,9 +241,10 @@
     keep(); clearTimeout(saveT);
     // the newest placements and how many came before them (n): the results script keeps 600 characters of an answer
     var p = CL.places.map(function (x) { return x.l + '.' + x.t + '.' + x.d + '.' + x.v; }).join(',');
-    A.record({ id: 'zclash', k: 'open' }, 'c3;id:' + Math.round(CL.id / 1000) + ';r:' + CL.right + ';w:' + (CL.wr || 0) + ';e:' + CL.earned + ';b:' + CL.bonus + ';v:' + CL.boost + ';sk:' + (CL.best || 0) + (CL.ping ? ';g:' + CL.ping.l + '.' + CL.ping.t : '') + (CL.raN ? ';ra:' + CL.raN + '.' + CL.raOk : '') + (CL.em ? ';em:' + CL.em + '.' + CL.emi : '') + (CL.pr ? ';pr:' + CL.pr.s + '.' + CL.pr.i : '') + (CL.pa ? ';pa:' + CL.pa.n + '.' + CL.pa.v : '') + (CL.pq ? ';pq:' + CL.pq.n + '.' + CL.pq.v : '') + ';n:' + (CL.total - CL.places.length) + ';p:' + p, null);
+    var row = 'c3;id:' + Math.round(CL.id / 1000) + ';r:' + CL.right + ';w:' + (CL.wr || 0) + ';e:' + CL.earned + ';b:' + CL.bonus + ';v:' + CL.boost + ';sk:' + (CL.best || 0) + (CL.ping ? ';g:' + CL.ping.l + '.' + CL.ping.t : '') + (CL.raN ? ';ra:' + CL.raN + '.' + CL.raOk : '') + (CL.em ? ';em:' + CL.em + '.' + CL.emi : '') + (CL.pr ? ';pr:' + CL.pr.s + '.' + CL.pr.i : '') + (CL.pa ? ';pa:' + CL.pa.n + '.' + CL.pa.v : '') + (CL.pq ? ';pq:' + CL.pq.n + '.' + CL.pq.v : '') + ';n:' + (CL.total - CL.places.length) + ';p:' + p;
+    A.record({ id: 'zclash', k: 'open' }, row, null); if (A.relaySend) A.relaySend(row);   // ⚡ fast sync: straight to the console too
   }
-  function sendSoon() { clearTimeout(saveT); saveT = setTimeout(send, 4000); }
+  function sendSoon() { clearTimeout(saveT); saveT = setTimeout(send, A.relayFresh && A.relayFresh() ? 400 : 4000); }   // with fast sync, at once
   function pool_() {
     var out = (A.LES().pool || []).slice();   // the standalone Clash (L99): questions from the Unit 3 Check, no slides
     A.LES().slides.forEach(function (s) {
@@ -241,7 +280,7 @@
     var U = L.UNITS[t], T0 = Math.floor(nowT(V.c));
     CL.coins -= U.cost; CL.cd[t] = T0 + U.cd; CL.sent++;
     var p = { l: l, t: t, d: T0, v: U.hero ? heroLvMine() : lv() }; if (U.hero) { CL.heroUsed = true; xp(5); }
-    sfx('pop'); CL.places.push(p); CL.temps.push({ k: CL.total, l: l, t: t, at: T0 + L.DEPLOY, made: Date.now() }); CL.total++;
+    sfx('pop'); CL.places.push(p); CL.temps.push({ k: CL.total, l: l, t: t, at: T0 + dep(), made: Date.now() }); CL.total++;
     if (CL.places.length > 30) CL.places = CL.places.slice(-30);
     send();
     V.sel = -1; drawCards();
@@ -712,7 +751,7 @@
   }
   function heroOf(u) { return (V.heroLooks && V.heroLooks[u.id % 10000]) || (CL && CL.mineIds[u.id] ? { look: myLook(), n: '' } : null); }
   function spOf(u) { var U = L.UNITS[u.type]; if (U.hero) { var hh = heroOf(u); return heroSp(hh ? hh.look : ''); } return SP.get(U.who); }
-  function heroLvMine() { var AV = window.SFA_AVATAR; return L.heroLv(AV ? AV.level(AV.profile().xp || 0) : 1); }
+  function heroLvMine() { var AV = window.SFA_AVATAR; return L.heroLv(AV ? (AV.levelOf ? AV.levelOf(AV.profile()) : AV.level(AV.profile().xp || 0)) : 1); }
   function heroRight() { return CL ? (CL.right || 0) + (CL.wr || 0) : 0; }
   function lookByName(n) { var NM = V.names || (CL && CL.names), LK = V.looks || (CL && CL.looks); if (!NM || !LK) return ''; for (var t = 0; t < 2; t++) { var i = (NM[t] || []).indexOf(n); if (i >= 0 && LK[t]) return LK[t][i] || ''; } return ''; }
   function drawCards() {
@@ -740,9 +779,86 @@
     [].forEach.call(hud.lanes.children, function (b, l) {
       var foes = V.S.units.filter(function (u) { return u.team !== me && u.lane === l && L.UNITS[u.type].kind === 'a'; }), near = foes.filter(function (u) { return Math.abs(u.x - (me ? L.LEN : 0)) < L.LEN / 2; }).length, coming = V.S.pend.filter(function (u) { return u.team !== me && u.lane === l; }).length;
       b.className = 'lclane' + (V.sel >= 0 ? ' ready' : '') + (near ? ' danger' : '');
-      b.innerHTML = '<span class="lcping" title="Ask your team for help in this lane">📣</span><b>Lane ' + (l + 1) + '</b><small>' + (near ? '⚠️ ' + near + ' attacking' : coming ? '⚠️ ' + coming + ' incoming' : 'quiet') + (V.S.mow[me] && !V.S.mow[me][l] ? ' · Mux recharging' : '') + '</small>';
+      b.innerHTML = '<span class="lcping" title="Ask your team for help in this lane">📣</span><b>Lane ' + (l + 1) + '</b><small>' + (near ? '⚠️ ' + near + ' attacking' : coming ? '⚠️ ' + coming + ' incoming' : 'quiet') + (L.MUX && V.S.mow[me] && !V.S.mow[me][l] ? ' · Mux recharging' : '') + '</small>';
     });
   }
+
+  /* ---------- music: a light march made on the fly with Web Audio (no audio files, nothing to license) ----------
+     On by default on the class screen, off on a student's device (a room of phones playing at once is noise) until they
+     turn it on with the 🎵 button. It plays only while game sound is on (the 🔊 button), after the first tap or key
+     press (the browser's rule), and while the tab is showing. The mood follows the battle: calm during the rules, a
+     bouncy march in the battle, faster with a backbeat in the final wave, and it fades out when the battle ends. The
+     console's Big screen music switch sets the same setting, which a class screen in the same browser follows. */
+  var MU = { ac: null, out: null, timer: 0, nextT: 0, step: 0, mood: 'calm', playing: false, nbuf: null };
+  function musicKey() { return A.MODE === 'screen' ? 'clash.music' : 'clash.music.me'; }   // the class screen's own setting, and this device's
+  function musicWanted() { return !!SFA.store.get(musicKey(), A.MODE === 'screen' ? 1 : 0); }
+  function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  // C major: C - G - Am - F, then C - G - Am - G (bass root, chord tones)
+  var MBARS = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [57, 60, 64]], [41, [57, 60, 65]], [48, [60, 64, 67]], [43, [59, 62, 67]], [45, [57, 60, 64]], [43, [59, 62, 67]]];
+  // the tune: 8 eighth notes a bar, 0 = rest
+  var MTUNE = [72, 0, 76, 79, 76, 0, 72, 74, 74, 0, 79, 0, 77, 76, 74, 0, 72, 0, 76, 0, 81, 79, 76, 0, 77, 0, 76, 74, 72, 0, 0, 0,
+    79, 0, 79, 81, 79, 76, 72, 0, 74, 0, 74, 76, 74, 71, 67, 0, 69, 72, 76, 0, 77, 0, 76, 74, 74, 0, 72, 0, 71, 0, 0, 0];
+  function mnote(f, t, dur, type, vol) {
+    var ac = MU.ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(MU.out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function mnoise(t, vol, hp, len) {
+    var ac = MU.ac;
+    if (!MU.nbuf) { MU.nbuf = ac.createBuffer(1, ac.sampleRate / 4, ac.sampleRate); var d = MU.nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = MU.nbuf; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f); f.connect(g); g.connect(MU.out); s.start(t); s.stop(t + len + 0.02);
+  }
+  function mschedule() {
+    if (!MU.ac) return;
+    var md = MU.mood, e = 60 / (md === 'rush' ? 138 : md === 'battle' ? 116 : 96) / 2;
+    while (MU.nextT < MU.ac.currentTime + 0.25) {
+      var st = MU.step, bar = Math.floor(st / 8) % 8, i = st % 8, B = MBARS[bar], t = MU.nextT;
+      if (md === 'rush') { if (i % 2 === 0) mnote(hz(B[0] - 12), t, e * 0.9, 'triangle', 0.45); }
+      else { if (i === 0 || i === 4) mnote(hz(B[0] - 12), t, e * 1.8, 'triangle', 0.45); if (i === 2 || i === 6) mnote(hz(B[0] - 5), t, e * 0.9, 'triangle', 0.25); }
+      if (i % 2 === 0) mnote(hz(B[1][(i / 2) % 3]), t, e * 1.5, 'sine', md === 'calm' ? 0.1 : 0.08);
+      var m = MTUNE[st % 64]; if (m && md !== 'calm') mnote(hz(m), t, e * 1.5, 'square', md === 'rush' ? 0.06 : 0.045);
+      if (m && md === 'calm' && i % 4 === 0) mnote(hz(m), t, e * 3, 'sine', 0.12);
+      if (md !== 'calm' && i % 2) mnoise(t, md === 'rush' ? 0.1 : 0.05, 7000, 0.04);
+      if (md === 'rush' && (i === 2 || i === 6)) mnoise(t, 0.18, 1800, 0.12);
+      MU.nextT += e; MU.step++;
+    }
+  }
+  function musicStart() {
+    if (MU.playing) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      if (!MU.ac) { MU.ac = new AC(); MU.out = MU.ac.createGain(); MU.out.gain.value = 0; MU.out.connect(MU.ac.destination); }
+      if (MU.ac.state === 'suspended') MU.ac.resume();
+      if (MU.ac.state !== 'running') { MU.ac.resume().then(function () { musicSync(); }, function () { }); return; }   // waits for a tap
+    } catch (e) { return; }
+    MU.playing = true; MU.nextT = MU.ac.currentTime + 0.1; MU.step = 0;
+    MU.out.gain.cancelScheduledValues(MU.ac.currentTime); MU.out.gain.setTargetAtTime(0.07, MU.ac.currentTime, 0.5);
+    MU.timer = setInterval(mschedule, 80); mschedule();
+  }
+  function musicStop() {
+    if (!MU.playing) return;
+    MU.playing = false; clearInterval(MU.timer); MU.timer = 0;
+    try { MU.out.gain.cancelScheduledValues(MU.ac.currentTime); MU.out.gain.setTargetAtTime(0, MU.ac.currentTime, 0.3); } catch (e) { }
+  }
+  // the battle's state sets the mood; no battle on screen, battle over, sound off or music off: silence
+  function musicSync() {
+    var c = root && V && V.c, on = !!c && c.state !== 2 && !V.over && musicWanted() && soundOn() && !document.hidden;
+    if (c) MU.mood = c.state === 3 ? 'calm' : L.frenzy(nowT(c), c.dur) ? 'rush' : 'battle';
+    if (on) musicStart(); else musicStop();
+    paintMusic();
+  }
+  function paintMusic() {
+    var b = root && root.querySelector('.lcmusic'); if (!b) return;
+    var on = musicWanted() && soundOn(); b.textContent = '🎵'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? 'Music is on. Tap to turn it off.' : 'Music is off. Tap to turn it on (it turns sound on too).';
+  }
+  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (root) setTimeout(musicSync, 0); }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (root) musicSync(); });
+  window.addEventListener('storage', function (e) { if (root && e.key && /clash\.music(\.me)?$|fx\.mute/.test(e.key)) musicSync(); });
 
   /* ---------- sound: tiny synthesized effects, off until someone turns them on ---------- */
   // the shared kit (sfa-fx.js) makes the sounds: on for the class screen, off on a student's device until they turn it on
@@ -769,6 +885,7 @@
     if (e.k === 'hit') { var R = V.units[e.u.id]; if (R) R.flash = 1; return; }
     if (e.k === 'spawn') { var R2 = V.units[e.u.id] = V.units[e.u.id] || {}; R2.born = performance.now(); dust(e.u); return; }
     if (e.k === 'die') { die(e.u, e.mowed); sfx('bonk'); return; }
+    if (e.k === 'evolve') { evolve(e.u, e.evo); return; }
     if (e.k === 'grab') { grab(e.u, e.gold); return; }
     if (e.k === 'zero') {
       V.rollers.push({ lane: e.p.lane, team: e.p.team, t0: performance.now() }); if (e.hits.length) V.shake = Math.max(V.shake, 6); sfx('zero');
@@ -792,6 +909,16 @@
     for (var i = 0; i < 10; i++) V.parts.push({ k: 'poof', x: G.X(u.x), y: laneY(G, u.lane) - sizeOf(L.UNITS[u.type].who, G) / 2, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.7) * 160, life: 0.5 + Math.random() * 0.3, t: 0, r: 4 + Math.random() * 7 });
     V.parts.push({ k: 'text', s: ['BONK!', 'POW!', 'POOF!', 'ZAP!'][u.id % 4], col: '#fff', x: G.X(u.x), y: laneY(G, u.lane) - sizeOf(L.UNITS[u.type].who, G), vy: -50, life: 0.7, t: 0 });
     delete V.units[u.id];
+  }
+  // 🧬 a defender evolves: a burst of sparks in its stage colour, a label, and a shout if it's yours
+  var EVOCOL = ['#fff', '#5CE0B8', '#5CC8FF', '#C98BFF'];
+  function evolve(u, evo) {
+    var G = geo(), R = V.units[u.id] || (V.units[u.id] = {}), x = R.dx != null ? R.dx : G.X(u.x), sz = sizeOf(L.UNITS[u.type].who, G), y = laneY(G, u.lane) - sz * 0.5, col = EVOCOL[Math.min(3, evo)];
+    R.evoT = performance.now();
+    for (var i = 0; i < 16; i++) { var an = i / 16 * Math.PI * 2; V.parts.push({ k: 'spark', col: col, x: x, y: y, vx: Math.cos(an) * 150, vy: Math.sin(an) * 150 - 40, life: 0.7, t: 0 }); }
+    V.parts.push({ k: 'text', s: evo >= L.EVOMAX ? 'MAX EVOLVED!' : 'EVOLVED!', col: col, big: evo >= L.EVOMAX, x: x, y: y - sz * 0.7, vy: -45, life: 1.2, t: 0 });
+    sfx('pop');
+    if (CL && CL.mineIds[u.id]) shout({ e: L.UNITS[u.type].who, who: '🧬 YOUR ' + L.UNITS[u.type].name.toUpperCase(), text: 'held on for ' + (evo * 30) + ' seconds and <b>evolved</b> to stage ' + (evo + 1) + ': stronger and healed!', team: me, mine: true });
   }
   function grab(u, gold) {
     var G = geo(), x = u.team ? G.vw * 0.5 : G.w - G.vw * 0.5, y = laneY(G, u.lane) - G.lh * 0.35;
@@ -827,56 +954,78 @@
     draw(dt, T0);
     if (Math.floor(ts / 500) !== V.tick) { V.tick = Math.floor(ts / 500); hudTick(); if (CL && A.MODE === 'student') { drawCards(); drawPairPanel(); } }
   }
-  /* a team's fort, drawn as a status board: the banner (gold grabbed, a crown for the leader), and for each lane a gate
-     that shows Mux (parked, or a ring counting down while he recharges), red alarm lights when enemy attackers are close,
-     and two pips for this team's planting spots. Cracks and smoke grow with the gold the other team has taken. */
+  /* a team's fort: a sandstone castle for the gold team, an ice castle for the sky team. Each road ends at a gatehouse:
+     two towers with flags and torches, and double doors that shake and glow red when enemy attackers are close (with
+     how many). Behind the gates sits the team's treasure, which grows with the gold it has grabbed; the pips under a
+     gate are this team's planting spots in that lane. Cracks and smoke grow with the gold the other team has taken.
+     (Mux, when L.MUX is on, has no picture here: he only appears when he charges.) */
   function fort(c, G, t, S, TN, now, fz) {
     var w = G.w, h = G.h, x0 = t ? w - G.vw : 0, vw = G.vw, inner = t ? x0 : x0 + vw, dir = t ? -1 : 1, px = x0 + vw / 2;
-    var g = c.createLinearGradient(x0, 0, x0 + vw, 0);
-    if (t) { g.addColorStop(0, '#3a4f72'); g.addColorStop(1, '#22304a'); } else { g.addColorStop(0, '#6b4a1a'); g.addColorStop(1, '#8a6224'); }
+    var ice = t === 1, g = c.createLinearGradient(x0, 0, x0 + vw, 0);
+    if (ice) { g.addColorStop(0, fz ? '#6d5f86' : '#9fd3e6'); g.addColorStop(1, fz ? '#4a3f62' : '#6aa7c4'); } else { g.addColorStop(0, fz ? '#8a4f22' : '#b07a36'); g.addColorStop(1, fz ? '#a5622c' : '#d2a058'); }
     c.fillStyle = g; c.fillRect(x0, 0, vw, h);
-    // stone courses
-    c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1;
-    for (var row = 0; row < h; row += 14) { c.beginPath(); c.moveTo(x0, row); c.lineTo(x0 + vw, row); c.stroke(); for (var col = (row / 14) % 2 ? 0 : 10; col < vw; col += 20) { c.beginPath(); c.moveTo(x0 + col, row); c.lineTo(x0 + col, row + 14); c.stroke(); } }
+    // the wall's texture: sandstone blocks, or ice facets
+    c.lineWidth = 1;
+    if (!ice) { c.strokeStyle = 'rgba(90,50,15,.3)'; for (var row = G.top; row < h; row += 13) { c.beginPath(); c.moveTo(x0, row); c.lineTo(x0 + vw, row); c.stroke(); for (var col = ((row - G.top) / 13) % 2 ? 0 : 11; col < vw; col += 22) { c.beginPath(); c.moveTo(x0 + col, row); c.lineTo(x0 + col, row + 13); c.stroke(); } } }
+    else { c.strokeStyle = 'rgba(255,255,255,.35)'; for (var fy = G.top; fy < h + 30; fy += 26) { c.beginPath(); c.moveTo(x0, fy); c.lineTo(x0 + vw * 0.4, fy - 14); c.lineTo(x0 + vw, fy + 6); c.stroke(); } }
     // battlements along the field side, in the team colour
     var mw = 7; c.fillStyle = TC[t];
-    c.fillRect(t ? inner : inner - 4, 0, 4, h);
-    for (var my = G.top; my < h; my += 18) c.fillRect(t ? inner - mw : inner, my, mw, 10);
+    c.fillRect(t ? inner : inner - 4, G.top, 4, h - G.top);
+    for (var my = G.top + 4; my < h; my += 18) c.fillRect(t ? inner - mw : inner, my, mw, 10);
     // cracks: one for every 60 gold the other team has grabbed (at most 8), always in the same places
     var foe = S ? S.score[1 - t] : 0, mine = S ? S.score[t] : 0, cracks = Math.min(8, Math.floor(foe / 60));
-    c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
-    for (var k = 0; k < cracks; k++) { var cx = x0 + vw * (0.2 + 0.6 * ((k * 37 % 10) / 10)), cy = G.top + (h - G.top) * ((k * 53 % 10) / 10 + 0.05); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 6, cy + 9); c.lineTo(cx - 2, cy + 16); c.lineTo(cx + 5, cy + 24); c.stroke(); }
+    c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2;
+    for (var k = 0; k < cracks; k++) { var cx = x0 + vw * (0.15 + 0.3 * ((k * 37 % 10) / 10)) + (t ? vw * 0.5 : 0), cy = G.top + (h - G.top) * ((k * 53 % 10) / 10 + 0.05); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 6, cy + 9); c.lineTo(cx - 2, cy + 16); c.lineTo(cx + 5, cy + 24); c.stroke(); }
     // well behind: smoke rises from the fort
     if (S && foe > 50 && foe > mine * 1.3) for (var sm = 0; sm < 3; sm++) { var ph = (now / 1400 + sm / 3) % 1; c.fillStyle = 'rgba(90,90,96,' + (0.5 * (1 - ph)) + ')'; c.beginPath(); c.arc(px + Math.sin(ph * 6 + sm) * 8, G.top + 10 - ph * 40, 6 + ph * 12, 0, 7); c.fill(); }
-    // the gates
+    var stone = ice ? '#d6f1fa' : '#e2b56a', stoneD = ice ? '#7fb3cb' : '#a8742f', door = ice ? '#3f6f98' : '#7a4a22', band = ice ? '#cdeefb' : '#3a2412';
     for (var ln = 0; ln < L.LANES; ln++) {
-      var gy = laneY(G, ln), gh = G.lh * 0.62, gw = Math.min(vw * 0.62, gh * 0.8), gx = px + dir * vw * 0.08;
+      var gy = laneY(G, ln) + G.lh * 0.08, gh = G.lh * 0.58, gw = Math.max(16, Math.min(vw * 0.5, gh * 0.8)), tw = gw * 0.34, th = gh * 1.12;
+      var gx = inner - dir * (gw / 2 + tw + 3);
       var near = S ? S.units.filter(function (u) { return u.team !== t && u.lane === ln && L.UNITS[u.type].kind === 'a' && Math.abs(u.x - (t ? L.LEN : 0)) < 320; }).length : 0;
-      var arch = function () { c.beginPath(); c.moveTo(gx - gw / 2, gy); c.lineTo(gx - gw / 2, gy - gh + gw / 2); c.arc(gx, gy - gh + gw / 2, gw / 2, Math.PI, 0); c.lineTo(gx + gw / 2, gy); c.closePath(); };
-      c.fillStyle = '#15171d'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 2; arch(); c.fill(); c.stroke();
-      // the portcullis
-      c.strokeStyle = 'rgba(160,160,170,.45)'; c.lineWidth = 1.5;
-      for (var bx = -1; bx <= 1; bx++) { c.beginPath(); c.moveTo(gx + bx * gw / 4, gy - gh + 4); c.lineTo(gx + bx * gw / 4, gy); c.stroke(); }
-      c.beginPath(); c.moveTo(gx - gw / 2, gy - gh * 0.45); c.lineTo(gx + gw / 2, gy - gh * 0.45); c.stroke();
-      // enemies close: the gate flashes red, with how many
-      if (near) {
-        c.fillStyle = 'rgba(255,60,50,' + (0.35 + 0.35 * Math.max(0, Math.sin(now / 110))) + ')'; arch(); c.fill();
-        c.font = 'bold ' + Math.round(Math.max(11, G.lh * 0.24)) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('!' + (near > 1 ? near : ''), gx, gy - gh * 0.25);
-      }
-      // Mux: a green light while he's parked, or a ring counting down to when he's back
-      var ready = !S || S.mow[t][ln], charging = V.mowers.some(function (m) { return m.team === t && m.lane === ln && now - m.t0 < 900; });
-      var lx = gx, ly = gy - gh - Math.max(7, G.lh * 0.1);
-      if (ready) { c.fillStyle = '#3BFF8A'; c.shadowColor = '#3BFF8A'; c.shadowBlur = 8; c.beginPath(); c.arc(lx, ly, Math.max(4, G.lh * 0.06), 0, 7); c.fill(); c.shadowBlur = 0; }
-      else {
-        var back = S && S.mowAt && S.mowAt[t] ? S.mowAt[t][ln] : 0, left = back ? Math.max(0, (back - S.t) / 10) : 0, frac = back ? 1 - left / (L.MOWBACK / 10) : 0, r0 = Math.max(6, G.lh * 0.1);
-        c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 3; c.beginPath(); c.arc(lx, ly, r0, 0, 7); c.stroke();
-        c.strokeStyle = '#FFC94A'; c.beginPath(); c.arc(lx, ly, r0, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); c.stroke();
-        if (left) { c.font = 'bold ' + Math.round(Math.max(9, G.lh * 0.15)) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#FFC94A'; c.fillText(String(Math.ceil(left)), lx + dir * (r0 + 12), ly + 4); }
-      }
-      var sp = SP.get('mux'), sz = sizeOf('mux', G) * 0.55, mx = t ? w - vw - sz * 0.45 : vw + sz * 0.45;
-      if (sp && !charging) { c.save(); c.globalAlpha = ready ? 1 : 0.25; drawSprite(sp, mx, gy, sz, t, 0); c.restore(); }
+      var shake = near ? Math.sin(now / 45 + ln) * Math.min(3, 1 + near) : 0;
+      // the treasure behind the gate: a heap of coins that grows with this team's gold
+      var heap = Math.min(5, 1 + Math.floor(mine / 60)), hx = gx - dir * (gw / 2 + tw + 2), cr = Math.max(4, gw * 0.15);
+      if (Math.abs(hx - px) < vw * 0.5) for (var hr = 0; hr < heap; hr++) for (var hc = 0; hc < heap - hr; hc++) { var cxh = hx + (hc - (heap - hr - 1) / 2) * cr * 1.5 * 0.6, cyh = gy - hr * cr * 1.1; c.fillStyle = '#B8860B'; c.beginPath(); c.ellipse(cxh, cyh + 1, cr, cr * 0.55, 0, 0, 7); c.fill(); c.fillStyle = '#FFD54A'; c.beginPath(); c.ellipse(cxh, cyh, cr, cr * 0.55, 0, 0, 7); c.fill(); }
+      // the wall between the towers, with a crenellated top
+      var wl = gx - gw / 2 - 1, wt = gy - gh * 1.0;
+      c.fillStyle = stoneD; c.fillRect(wl, wt, gw + 2, gh);
+      for (var cr2 = 0; cr2 < 3; cr2++) c.fillRect(wl + cr2 * (gw + 2) / 2.5, wt - gh * 0.1, (gw + 2) / 5, gh * 0.1);
+      // the arch and its doors
+      var arch = function (inset) { var aw = gw * 0.78 - inset * 2, ah = gh * 0.82 - inset; c.beginPath(); c.moveTo(gx - aw / 2, gy); c.lineTo(gx - aw / 2, gy - ah + aw / 2); c.arc(gx, gy - ah + aw / 2, aw / 2, Math.PI, 0); c.lineTo(gx + aw / 2, gy); c.closePath(); };
+      c.fillStyle = '#120d0a'; arch(0); c.fill();
+      c.save(); arch(2); c.clip(); c.translate(shake, 0);
+      var dw = gw * 0.78, dtop = gy - gh * 0.82;
+      c.fillStyle = door; c.fillRect(gx - dw / 2, dtop, dw, gh);
+      c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1; for (var pl = 1; pl < 4; pl++) { c.beginPath(); c.moveTo(gx - dw / 2 + pl * dw / 4, dtop); c.lineTo(gx - dw / 2 + pl * dw / 4, gy); c.stroke(); }
+      c.strokeStyle = '#000'; c.lineWidth = 2; c.beginPath(); c.moveTo(gx, dtop); c.lineTo(gx, gy); c.stroke();
+      c.fillStyle = band; [0.3, 0.72].forEach(function (f) { c.fillRect(gx - dw / 2, dtop + gh * 0.82 * f, dw, Math.max(2, gh * 0.06)); for (var st = 0; st < 4; st++) { c.beginPath(); c.arc(gx - dw / 2 + (st + 0.5) * dw / 4, dtop + gh * 0.82 * f + Math.max(1, gh * 0.03), Math.max(1.2, gh * 0.025), 0, 7); c.fillStyle = ice ? '#fff' : '#d9a441'; c.fill(); c.fillStyle = band; } });
+      c.fillStyle = ice ? '#fff' : '#FFC94A'; c.beginPath(); c.arc(gx - dw * 0.08, gy - gh * 0.38, Math.max(1.5, gh * 0.035), 0, 7); c.arc(gx + dw * 0.08, gy - gh * 0.38, Math.max(1.5, gh * 0.035), 0, 7); c.fill();
+      if (near) { c.fillStyle = 'rgba(255,50,40,' + (0.3 + 0.3 * Math.max(0, Math.sin(now / 110))) + ')'; c.fillRect(gx - dw / 2, dtop, dw, gh); }
+      c.restore();
+      c.strokeStyle = stoneD; c.lineWidth = 2; arch(0); c.stroke();
+      // the two towers, with domes (sand) or spires (ice), a flag each and a torch on the front
+      [-1, 1].forEach(function (sd) {
+        var tx = gx + sd * (gw / 2 + tw / 2), ttop = gy - th;
+        var tg = c.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0); tg.addColorStop(0, stone); tg.addColorStop(1, stoneD);
+        c.fillStyle = tg; c.fillRect(tx - tw / 2, ttop, tw, th);
+        c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(tx - tw * 0.12, ttop + th * 0.25, tw * 0.24, th * 0.14);
+        var tipY;
+        if (ice) { c.fillStyle = '#eefbff'; c.strokeStyle = '#7fb3cb'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tx - tw * 0.62, ttop); c.lineTo(tx, ttop - tw * 1.3); c.lineTo(tx + tw * 0.62, ttop); c.closePath(); c.fill(); c.stroke(); tipY = ttop - tw * 1.3; }
+        else { c.fillStyle = '#f0c25a'; c.strokeStyle = '#a8742f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tx - tw * 0.6, ttop); c.quadraticCurveTo(tx - tw * 0.6, ttop - tw * 1.1, tx, ttop - tw * 1.05); c.quadraticCurveTo(tx + tw * 0.6, ttop - tw * 1.1, tx + tw * 0.6, ttop); c.closePath(); c.fill(); c.stroke(); tipY = ttop - tw * 1.05; }
+        var pTop = tipY - Math.max(6, tw * 0.9), pl0 = Math.max(7, tw * 0.9), wv = Math.sin(now / 240 + ln + sd);
+        c.strokeStyle = '#2a1a0c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tx, tipY + 1); c.lineTo(tx, pTop); c.stroke();
+        c.fillStyle = TC[t]; c.beginPath(); c.moveTo(tx, pTop); c.quadraticCurveTo(tx + dir * pl0 * 0.5, pTop + 2 + wv * 2.5, tx + dir * pl0, pTop + pl0 * 0.3 + wv * 1.5); c.quadraticCurveTo(tx + dir * pl0 * 0.5, pTop + pl0 * 0.45 - wv * 1.5, tx, pTop + pl0 * 0.6); c.closePath(); c.fill();
+        var fl = 0.75 + 0.25 * Math.sin(now / 70 + ln * 3 + sd), fs = Math.max(3, tw * 0.22), fx0 = tx, fy0 = gy - gh * 0.5;
+        c.fillStyle = 'rgba(255,170,60,' + (0.28 * fl) + ')'; c.beginPath(); c.arc(fx0, fy0 - fs * 0.4, fs * 2.4, 0, 7); c.fill();
+        c.fillStyle = '#4a2c14'; c.fillRect(fx0 - 1.5, fy0, 3, fs * 2);
+        c.fillStyle = '#FFB13B'; c.beginPath(); c.ellipse(fx0, fy0 - fs * 0.6 * fl, fs * 0.7, fs * 1.2 * fl, 0, 0, 7); c.fill();
+        c.fillStyle = '#FFF1A8'; c.beginPath(); c.ellipse(fx0, fy0 - fs * 0.3, fs * 0.3, fs * 0.6 * fl, 0, 0, 7); c.fill();
+      });
+      // enemies close: a red badge with how many
+      if (near) { var by = gy - gh * 1.25, br = Math.max(8, G.lh * 0.11); c.fillStyle = '#E0463C'; c.beginPath(); c.arc(gx, by + Math.sin(now / 120) * 2, br, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.font = 'bold ' + Math.round(br * 1.3) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('!' + (near > 1 ? near : ''), gx, by + 1 + Math.sin(now / 120) * 2); c.textBaseline = 'alphabetic'; }
       // this team's planting spots in the lane
-      if (S) { var pl = L.planted(S, t, ln); for (var q = 0; q < L.TILES.length; q++) { c.fillStyle = q < pl ? '#7CFF6B' : 'rgba(255,255,255,.18)'; c.fillRect(gx - 9 + q * 11, gy + 2, 8, 4); } }
+      if (S) { var plt = L.planted(S, t, ln), pw = Math.max(5, gw * 0.22); for (var q = 0; q < L.TILES.length; q++) { c.fillStyle = q < plt ? '#7CFF6B' : 'rgba(0,0,0,.3)'; c.fillRect(gx - (pw + 2) * 1.5 + q * (pw + 2), gy + 3, pw, 4); } }
     }
     // the banner: flag, gold grabbed, a crown on the leader; torches in the final wave
     var bw = vw + 18, bx0 = t ? w - bw : 0;
@@ -889,6 +1038,108 @@
     c.textBaseline = 'alphabetic';
     if (fz) for (var tc = 0; tc < 2; tc++) { var ty = G.top + (h - G.top) * (tc ? 0.66 : 0.33), tx = inner - dir * 6; c.fillStyle = '#FFB02E'; c.beginPath(); c.ellipse(tx, ty - 6 + Math.sin(now / 60 + tc) * 1.5, 4, 8, 0, 0, 7); c.fill(); c.fillStyle = '#FFF3B0'; c.beginPath(); c.ellipse(tx, ty - 4, 2, 4, 0, 0, 7); c.fill(); }
   }
+  /* the field: each team's half is its own country (sand and sandstone for the gold team on the left, frost and slate for
+     the sky team on the right). Every lane is a road with three stone plinths for that side's defenders, and a river runs
+     down the middle with a bridge on each road. The still parts are painted once into a cached canvas, so a frame only
+     copies it. The scenery is seeded, so every screen shows the same field. */
+  var BG = { key: '', cv: null };
+  function seeded(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+  function roadOf(G, l) { var y = laneY(G, l); return { a: y - G.lh * 0.3, b: y + G.lh * 0.1 }; }
+  function paintField(G, fz, dpr) {
+    var key = [G.w, G.h, dpr, fz ? 1 : 0, L.LANES].join();
+    if (BG.key === key && BG.cv) return BG.cv;
+    var cv = BG.cv || document.createElement('canvas'); cv.width = Math.max(1, Math.round(G.w * dpr)); cv.height = Math.max(1, Math.round(G.h * dpr));
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, G.w, G.h);
+    var w = G.w, h = G.h, x0 = G.vw, x1 = w - G.vw, mid = w / 2, rv = Math.max(16, (x1 - x0) * 0.045), R = seeded(4242), l, k;
+    c.fillStyle = '#1d2230'; c.fillRect(0, 0, w, G.top);
+    // the two countries, warmer and darker in the final wave
+    var gl = c.createLinearGradient(x0, 0, mid, 0); gl.addColorStop(0, fz ? '#9a5a26' : '#c8964a'); gl.addColorStop(1, fz ? '#b8703a' : '#e6c47c');
+    c.fillStyle = gl; c.fillRect(x0, G.top, mid - x0, h - G.top);
+    var gr = c.createLinearGradient(mid, 0, x1, 0); gr.addColorStop(0, fz ? '#6a5470' : '#a9cfd8'); gr.addColorStop(1, fz ? '#45365a' : '#6d9db2');
+    c.fillStyle = gr; c.fillRect(mid, G.top, x1 - mid, h - G.top);
+    // dune ripples on the left, frost speckles on the right
+    c.lineWidth = 1.5;
+    for (k = 0; k < 70; k++) {
+      var rx = x0 + R() * (mid - x0 - rv), ry = G.top + R() * (h - G.top), rl = 10 + R() * 26;
+      c.strokeStyle = 'rgba(120,70,20,.18)'; c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx + rl / 2, ry - 4, rx + rl, ry); c.stroke();
+      var fx2 = mid + rv / 2 + R() * (x1 - mid - rv / 2), fy = G.top + R() * (h - G.top);
+      c.fillStyle = 'rgba(255,255,255,' + (0.25 + R() * 0.35) + ')'; c.beginPath(); c.arc(fx2, fy, 1 + R() * 1.8, 0, 7); c.fill();
+    }
+    // scenery in the strips between the roads: cacti and rocks in the sand, snowy pines and ice in the frost
+    var strips = [];
+    for (l = 0; l <= L.LANES; l++) { var top0 = l ? roadOf(G, l - 1).b : G.top, bot0 = l < L.LANES ? roadOf(G, l).a : h; if (bot0 - top0 > 14) strips.push([top0, bot0]); }
+    strips.forEach(function (st) {
+      var sh = st[1] - st[0], n = Math.max(3, Math.round((x1 - x0) / 70));
+      for (var q = 0; q < n; q++) {
+        var left = q % 2 === 0, x = left ? x0 + 12 + R() * (mid - x0 - rv - 30) : mid + rv + 12 + R() * (x1 - mid - rv - 30), s = Math.min(sh * 0.8, 10 + R() * 18), y = st[0] + s + R() * Math.max(1, sh - s - 2);
+        c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x, y, s * 0.45, s * 0.12, 0, 0, 7); c.fill();
+        if (left) {
+          if (R() < 0.55) {   // a cactus
+            c.fillStyle = '#4f9a4a'; c.strokeStyle = '#2f6a32'; c.lineWidth = 1.5;
+            c.beginPath(); c.roundRect ? c.roundRect(x - s * 0.13, y - s, s * 0.26, s, s * 0.13) : c.rect(x - s * 0.13, y - s, s * 0.26, s); c.fill(); c.stroke();
+            c.beginPath(); c.roundRect ? c.roundRect(x - s * 0.42, y - s * 0.7, s * 0.18, s * 0.42, s * 0.09) : c.rect(x - s * 0.42, y - s * 0.7, s * 0.18, s * 0.42); c.fill(); c.stroke();
+            c.fillRect(x - s * 0.3, y - s * 0.36, s * 0.2, s * 0.1);
+          } else { c.fillStyle = '#a27146'; c.beginPath(); c.ellipse(x, y - s * 0.22, s * 0.42, s * 0.26, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(x - s * 0.12, y - s * 0.32, s * 0.16, s * 0.08, 0, 0, 7); c.fill(); }
+        } else {
+          if (R() < 0.6) {   // a snowy pine
+            c.fillStyle = '#5a3a24'; c.fillRect(x - s * 0.06, y - s * 0.22, s * 0.12, s * 0.22);
+            for (var tr = 0; tr < 3; tr++) { var ty = y - s * 0.18 - tr * s * 0.26, tw = s * (0.42 - tr * 0.1); c.fillStyle = '#2f6b55'; c.beginPath(); c.moveTo(x - tw, ty); c.lineTo(x, ty - s * 0.38); c.lineTo(x + tw, ty); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(x - tw * 0.35, ty - s * 0.25); c.lineTo(x, ty - s * 0.38); c.lineTo(x + tw * 0.35, ty - s * 0.25); c.closePath(); c.fill(); }
+          } else { c.fillStyle = '#c8ecf6'; c.strokeStyle = '#7fb6c8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - s * 0.3, y); c.lineTo(x - s * 0.12, y - s * 0.7); c.lineTo(x + s * 0.05, y - s * 0.35); c.lineTo(x + s * 0.2, y - s * 0.85); c.lineTo(x + s * 0.34, y); c.closePath(); c.fill(); c.stroke(); }
+        }
+      }
+    });
+    // the roads: sandstone pavers on the left, cobbles on the right
+    for (l = 0; l < L.LANES; l++) {
+      var rd = roadOf(G, l), rh = rd.b - rd.a;
+      c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(x0, rd.b, x1 - x0, 3);
+      c.fillStyle = fz ? '#8f5a2c' : '#b98448'; c.fillRect(x0, rd.a, mid - x0, rh);
+      c.fillStyle = fz ? '#4b3f5c' : '#5f7286'; c.fillRect(mid, rd.a, x1 - mid, rh);
+      c.strokeStyle = 'rgba(90,50,15,.35)'; c.lineWidth = 1;
+      for (var py = 0; py < 3; py++) { var yy = rd.a + rh * (py + 1) / 4; c.beginPath(); c.moveTo(x0, yy); c.lineTo(mid, yy); c.stroke(); for (var px = x0 + (py % 2) * 14; px < mid; px += 28) { c.beginPath(); c.moveTo(px, yy - rh / 4); c.lineTo(px, yy); c.stroke(); } }
+      for (k = 0; k < (x1 - mid) / 9; k++) { c.fillStyle = 'rgba(255,255,255,' + (0.06 + R() * 0.1) + ')'; c.beginPath(); c.ellipse(mid + R() * (x1 - mid), rd.a + 3 + R() * (rh - 6), 3 + R() * 4, 2 + R() * 2, 0, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x0, rd.a, x1 - x0, 2);
+      // stone plinths where each side's defenders stand, rimmed in the team colour
+      [0, 1].forEach(function (t) { L.TILES.forEach(function (tx) { var x = G.X(t ? L.LEN - tx : tx), y = laneY(G, l), rx2 = G.lh * 0.24, ry2 = G.lh * 0.075;
+        c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y + 3, rx2, ry2, 0, 0, 7); c.fill();
+        c.fillStyle = t ? '#8aa0b4' : '#d8b07a'; c.beginPath(); c.ellipse(x, y, rx2, ry2, 0, 0, 7); c.fill();
+        c.strokeStyle = TC[t]; c.globalAlpha = 0.75; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; }); });
+    }
+    // the river down the middle, with a wooden bridge on each road
+    var wg = c.createLinearGradient(mid - rv, 0, mid + rv, 0); wg.addColorStop(0, fz ? '#7a2a1a' : '#2a7fc0'); wg.addColorStop(0.5, fz ? '#c2482a' : '#4fb0e6'); wg.addColorStop(1, fz ? '#7a2a1a' : '#2a7fc0');
+    c.fillStyle = wg; c.beginPath(); c.moveTo(mid - rv / 2, G.top);
+    for (var yv = G.top; yv <= h; yv += 8) c.lineTo(mid - rv / 2 + Math.sin(yv / 17) * 3, yv);
+    for (yv = h; yv >= G.top; yv -= 8) c.lineTo(mid + rv / 2 + Math.sin(yv / 19 + 1) * 3, yv);
+    c.closePath(); c.fill();
+    for (l = 0; l < L.LANES; l++) {
+      var bd = roadOf(G, l), bw = rv + 18, bh = bd.b - bd.a + 6, bx = mid - bw / 2, by = bd.a - 3;
+      c.fillStyle = '#8a5a30'; c.fillRect(bx, by, bw, bh);
+      c.strokeStyle = 'rgba(50,25,8,.55)'; c.lineWidth = 1; for (var pl = bx + 5; pl < bx + bw; pl += 6) { c.beginPath(); c.moveTo(pl, by); c.lineTo(pl, by + bh); c.stroke(); }
+      c.fillStyle = '#5a3418'; c.fillRect(bx - 2, by - 3, bw + 4, 3); c.fillRect(bx - 2, by + bh, bw + 4, 3);
+      c.fillRect(bx - 3, by - 6, 4, bh + 12); c.fillRect(bx + bw - 1, by - 6, 4, bh + 12);
+    }
+    // a signpost with the lane number at each end of each road (not on a phone: the field is too narrow)
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (x1 - x0 > 520) for (l = 0; l < L.LANES; l++) [0, 1].forEach(function (t) {
+      var sx = t ? x1 - 16 : x0 + 16, sy = roadOf(G, l).a - G.lh * 0.12, ss = Math.max(12, G.lh * 0.14);
+      c.fillStyle = '#5a3418'; c.fillRect(sx - 1.5, sy, 3, G.lh * 0.12);
+      c.fillStyle = t ? '#d9eef5' : '#f3dfae'; c.strokeStyle = '#5a3418'; c.lineWidth = 2; c.beginPath(); c.rect(sx - ss * 0.7, sy - ss * 0.6, ss * 1.4, ss * 1.1); c.fill(); c.stroke();
+      c.fillStyle = '#3a2412'; c.font = '400 ' + Math.round(ss) + 'px "Luckiest Guy", system-ui'; c.fillText(String(l + 1), sx, sy - ss * 0.02);
+    });
+    c.textBaseline = 'alphabetic';
+    BG.cv = cv; BG.key = key; return cv;
+  }
+  function field(c, G, fz, now, dpr) {
+    var w = G.w, h = G.h, mid = w / 2, rv = Math.max(16, (w - 2 * G.vw) * 0.045);
+    c.drawImage(paintField(G, fz, dpr), 0, 0, w, h);
+    // the river glints as it flows
+    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5;
+    for (var k = 0; k < 7; k++) { var y = G.top + ((now / 40 + k * 97) % (h - G.top)), xo = Math.sin(k * 2.1) * rv * 0.25; c.beginPath(); c.moveTo(mid + xo, y); c.lineTo(mid + xo, y + 8); c.stroke(); }
+    // a picked card lights up every road; the hovered one glows gold
+    for (var l = 0; l < L.LANES; l++) {
+      var rd = roadOf(G, l);
+      if (V.lane === l || (A.MODE === 'student' && V.sel >= 0)) { c.fillStyle = 'rgba(255,255,255,' + (0.08 + 0.05 * Math.sin(now / 200)) + ')'; c.fillRect(G.vw, rd.a, w - 2 * G.vw, rd.b - rd.a); }
+    }
+  }
   function draw(dt, T0) {
     var dpr = Math.min(2, window.devicePixelRatio || 1), w = cvs.clientWidth, h = cvs.clientHeight;
     if (cvs.width !== Math.round(w * dpr) || cvs.height !== Math.round(h * dpr)) { cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); }
@@ -896,33 +1147,14 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     V.shake *= Math.pow(0.02, dt);
     if (V.shake > 0.3) c.translate((Math.random() - 0.5) * V.shake, (Math.random() - 0.5) * V.shake);
-    // the lawn: checker stripes, warmer in the final wave
-    c.fillStyle = '#2a2f3a'; c.fillRect(0, 0, w, G.top);
-    for (var l = 0; l < L.LANES; l++) {
-      var y0 = G.top + l * G.lh, cols = 12;
-      for (var k = 0; k < cols; k++) {
-        var x0 = G.vw + k * (w - 2 * G.vw) / cols, odd = (k + l) % 2;
-        c.fillStyle = fz ? (odd ? '#5c4a23' : '#6a5528') : (odd ? '#3f7a3a' : '#4a8a42');
-        c.fillRect(x0, y0, (w - 2 * G.vw) / cols + 1, G.lh);
-      }
-      c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(G.vw, y0 + G.lh - 3, w - 2 * G.vw, 3);
-      if (V.lane === l || (A.MODE === 'student' && V.sel >= 0)) { c.fillStyle = 'rgba(255,255,255,' + (0.06 + 0.04 * Math.sin(now / 200)) + ')'; c.fillRect(G.vw, y0, w - 2 * G.vw, G.lh); }
-      // planting spots (dirt patches)
-      [0, 1].forEach(function (t) { L.TILES.forEach(function (tx) { var x = G.X(t ? L.LEN - tx : tx); c.fillStyle = 'rgba(90,60,30,.35)'; c.beginPath(); c.ellipse(x, y0 + G.lh * 0.84, G.lh * 0.28, G.lh * 0.08, 0, 0, 7); c.fill(); }); });
-    }
-    // lane numbers, faint
-    c.font = '400 ' + Math.round(G.lh * 0.5) + 'px "Luckiest Guy", system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.07)';
-    for (var ln0 = 0; ln0 < L.LANES; ln0++) c.fillText(String(ln0 + 1), w / 2, G.top + G.lh * (ln0 + 0.5));
-    c.textBaseline = 'alphabetic';
+    field(c, G, fz, now, dpr);
     // where the picked card would go: a ghost in the lane under the mouse
     if (A.MODE === 'student' && V.sel >= 0 && V.hover >= 0 && me >= 0) {
       var GU = L.UNITS[V.sel], gsp = SP.get(GU.who), gx0 = GU.kind === 'd' ? G.X(me ? L.LEN - L.TILES[GU.wall ? 0 : L.TILES.length - 1] : L.TILES[GU.wall ? 0 : L.TILES.length - 1]) : me ? w - G.vw - 30 : G.vw + 30;
-      c.fillStyle = 'rgba(255,201,74,.16)'; c.fillRect(G.vw, G.top + V.hover * G.lh, w - 2 * G.vw, G.lh);
+      var hr = roadOf(G, V.hover); c.fillStyle = 'rgba(255,201,74,.3)'; c.fillRect(G.vw, hr.a, w - 2 * G.vw, hr.b - hr.a);
       if (gsp) { c.save(); c.globalAlpha = 0.5 + 0.15 * Math.sin(now / 120); drawSprite(gsp, gx0, laneY(G, V.hover), sizeOf(GU.who, G), me, 0); c.restore(); }
     }
-    // halfway line
-    c.strokeStyle = 'rgba(255,255,255,.18)'; c.setLineDash([6, 8]); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); c.setLineDash([]);
-    // the forts: one gate per lane with its Mux, and the battle's state on them
+    // the forts: one gate per lane, and the battle's state on them
     var S = V.S, T0n = teamNames(V.c.id);
     [0, 1].forEach(function (t) { fort(c, G, t, S, T0n[t], now, fz); });
     if (!S) return;
@@ -932,24 +1164,26 @@
       var U = L.UNITS[p.type], left = Math.max(0, (p.at - T0) / 10), gx = p.team ? w - G.vw - 18 : G.vw + 18, gy = laneY(G, p.lane) - G.lh * 0.5;
       if (p.team === me || A.MODE === 'screen') {
         c.save(); c.globalAlpha = 0.55 + 0.2 * Math.sin(now / 150); var sp2 = SP.get(U.who); if (sp2) drawSprite(sp2, gx, laneY(G, p.lane), sizeOf(U.who, G) * 0.7, p.team, 0); c.restore();
-        ring(c, gx, gy - G.lh * 0.12, 11, 1 - left / (L.DEPLOY / 10), TC[p.team], Math.ceil(left));
+        ring(c, gx, gy - G.lh * 0.12, 11, 1 - left / (dep() / 10), TC[p.team], Math.ceil(left));
       } else {
         c.font = 'bold ' + Math.round(G.lh * 0.28) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ff5a4a'; c.fillText('⚠', gx, gy + Math.sin(now / 120) * 3);
       }
     });
-    if (CL) CL.temps.forEach(function (x) { if (T0 > x.at + 40) return; var gx = me ? w - G.vw - 18 : G.vw + 18, left = Math.max(0, (x.at - T0) / 10); c.save(); c.globalAlpha = 0.45; var sp3 = L.UNITS[x.t].hero ? heroSp(myLook()) : SP.get(L.UNITS[x.t].who); if (sp3) drawSprite(sp3, gx, laneY(G, x.l), sizeOf(L.UNITS[x.t].who, G) * 0.7, me, 0); c.restore(); ring(c, gx, laneY(G, x.l) - G.lh * 0.62, 11, 1 - left / (L.DEPLOY / 10), TC[me], Math.ceil(left)); });
+    if (CL) CL.temps.forEach(function (x) { if (T0 > x.at + 40) return; var gx = me ? w - G.vw - 18 : G.vw + 18, left = Math.max(0, (x.at - T0) / 10); c.save(); c.globalAlpha = 0.45; var sp3 = L.UNITS[x.t].hero ? heroSp(myLook()) : SP.get(L.UNITS[x.t].who); if (sp3) drawSprite(sp3, gx, laneY(G, x.l), sizeOf(L.UNITS[x.t].who, G) * 0.7, me, 0); c.restore(); ring(c, gx, laneY(G, x.l) - G.lh * 0.62, 11, 1 - left / (dep() / 10), TC[me], Math.ceil(left)); });
     // the units: march bob, lunge when fighting, flash when hit, a health bar, level stars, a "You" tag
     var alive = {};
     S.units.slice().sort(function (a, b) { return a.lane - b.lane; }).forEach(function (u) {
       alive[u.id] = 1;
       var U = L.UNITS[u.type], R = V.units[u.id] || (V.units[u.id] = { born: now }), tx = G.X(u.x);
       R.dx = R.dx == null ? tx : R.dx + (tx - R.dx) * Math.min(1, dt * 10);
-      var sz = sizeOf(U.who, G), y = laneY(G, u.lane), dirn = u.team ? -1 : 1, sp = spOf(u), age = (now - (R.born || 0)) / 1000;
+      var evo = L.evoOf(u, S.t), sz = sizeOf(U.who, G) * (1 + 0.1 * evo), y = laneY(G, u.lane), dirn = u.team ? -1 : 1, sp = spOf(u), age = (now - (R.born || 0)) / 1000;
       var bob = U.kind === 'a' && !u.fight ? -Math.abs(Math.sin(now / 130 + u.id)) * sz * 0.06 : 0;
       var lunge = u.fight ? Math.max(0, Math.sin(now / 90 + u.id)) * sz * 0.12 * dirn : 0;
       var drop = age < 0.35 ? -(1 - age / 0.35) * G.lh * 0.6 : 0, squash = age < 0.5 ? 1 + Math.sin(age * 18) * 0.12 * (1 - age / 0.5) : 1;
       // shadow
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(R.dx, y + 2, sz * 0.32, sz * 0.07, 0, 0, 7); c.fill();
+      // 🧬 an evolved defender glows in its stage colour, brighter for a moment just after it evolves
+      if (evo) { var fresh = R.evoT ? Math.max(0, 1 - (now - R.evoT) / 900) : 0; c.save(); c.globalAlpha = 0.28 + 0.1 * Math.sin(now / 260 + u.id) + 0.5 * fresh; c.fillStyle = EVOCOL[evo]; c.beginPath(); c.ellipse(R.dx, y - sz * 0.45, sz * (0.42 + 0.25 * fresh), sz * (0.55 + 0.25 * fresh), 0, 0, 7); c.fill(); c.restore(); }
       if (CL && CL.mineIds[u.id]) { c.save(); c.shadowColor = TC[u.team]; c.shadowBlur = 14; }
       var sway = U.kind === 'a' && !u.fight ? Math.sin(now / 130 + u.id) * 0.06 : u.fight ? Math.sin(now / 90 + u.id) * 0.05 : 0;
       if (sp) drawSprite(sp, R.dx + lunge, y + bob + drop, sz * squash, u.team, Math.floor(now / 180 + u.id) % sp.frames.length, R.flash, sway);
@@ -958,6 +1192,7 @@
       // health
       if (u.hp < u.max) { var bw = Math.max(26, sz * 0.5); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw, 5); c.fillStyle = u.hp / u.max > 0.5 ? '#3BFF8A' : u.hp / u.max > 0.25 ? '#FFC94A' : '#E0463C'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw * Math.max(0, u.hp / u.max), 5); }
       if (u.lv > 1) { c.font = Math.round(Math.max(9, sz * 0.13)) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#FFC94A'; c.fillText('★'.repeat(Math.min(5, u.lv - 1)), R.dx, y - sz - 14); }
+      if (evo) { c.font = 'bold ' + Math.round(Math.max(10, sz * 0.15)) + 'px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.6)'; var et = '▲'.repeat(evo); c.strokeText(et, R.dx, y - sz - (u.lv > 1 ? 26 : 14)); c.fillStyle = EVOCOL[evo]; c.fillText(et, R.dx, y - sz - (u.lv > 1 ? 26 : 14)); }
       if (CL && CL.mineIds[u.id]) { c.font = 'bold 11px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText('YOU', R.dx, y + 14); }
       else if (U.hero) { var hn = heroOf(u); if (hn && hn.n) { c.font = 'bold 11px sans-serif'; c.fillStyle = '#FFE14D'; c.textAlign = 'center'; c.fillText(hn.n, R.dx, y + 14); } }
       // peas from pigeons
@@ -1027,6 +1262,7 @@
       b.querySelector('.lccb').hidden = !(S && L.comeback(S, t) && c.state === 1);
     });
     V.goldSeen = true;
+    musicSync();
     var left = Math.max(0, (c.dur - T0) / 10), m = hud.mid;
     if (V.lastState === 3 && c.state === 1) started();
     V.lastState = c.state;
@@ -1049,17 +1285,19 @@
     m.querySelector('.lcwavet').textContent = c.state === 3 ? 'Starts in ' + Math.max(0, Math.ceil(((V.briefEnd || 0) - performance.now()) / 1000)) + ' s' : c.state === 2 ? 'Battle over' : fz ? '🔥 FINAL WAVE: faster, double gold!' : wave ? '⚑ Wave 2' : 'Battle!';
     root.classList.toggle('frenzy', fz);
     if (wave > V.wave && c.state === 1) { V.wave = wave; sfx('wave'); shout({ e: wave === 2 ? 'max' : 'one', who: wave === 2 ? 'THE FINAL WAVE!' : 'A WAVE IS COMING!', text: wave === 2 ? 'Everyone moves faster. <b>Double gold</b> (triple for the team behind)!' : 'Halfway! Defend your lanes.', team: -1, mine: true, gold: true }); }
-    if (S && me >= 0 && c.state === 1) { var cb = L.comeback(S, me); if (cb && !V.cb) shout({ e: 'one', who: '⚡ COMEBACK!', text: 'Your team is behind: <b>bonus coins</b> on every right answer, tougher characters and a faster Mux!', team: me, mine: true }); V.cb = cb; }
+    if (S && me >= 0 && c.state === 1) { var cb = L.comeback(S, me); if (cb && !V.cb) shout({ e: 'one', who: '⚡ COMEBACK!', text: 'Your team is behind: <b>bonus coins</b> on every right answer, and tougher characters!', team: me, mine: true }); V.cb = cb; }
     if (A.MODE === 'student') laneButtons();
     // the team lists, with 💤 by anyone quiet for a while (a partner for them earns a wake-up bonus) and 🤝 by pairs answering
     var PRs = V.pairs || (V.watch ? pairsOf(A.live()) : null), qk = {}, pk = {};
     if (PRs) { PRs.idle.forEach(function (x) { qk[x.t + ':' + x.i] = 1; }); PRs.list.forEach(function (e) { if (e.st === 2 || e.st === 1) { pk[e.t + ':' + e.a] = 1; pk[e.t + ':' + e.b] = 1; } }); }
-    var NMs = V.names || (CL && CL.names), nk = NMs ? JSON.stringify(NMs) + me + Object.keys(qk).join() + '/' + Object.keys(pk).join() : '';
+    var NMs = V.names || (CL && CL.names), LKr = A.MODE === 'screen' && window.SFA_AVATAR ? V.looks : null, nk = NMs ? JSON.stringify(NMs) + (LKr ? JSON.stringify(LKr) : '') + me + Object.keys(qk).join() + '/' + Object.keys(pk).join() : '';
     var nmTag = function (t, n, i) { return (qk[t + ':' + i] ? '<span class="lcquiet" title="Quiet for a while: partner up with them for a wake-up bonus">💤 ' + esc(n) + '</span>' : pk[t + ':' + i] ? '<span class="lcpaired">🤝 ' + esc(n) + '</span>' : esc(n)); };
     if (nk && nk !== V.namesShown) {
       V.namesShown = nk;
       if (hud.mates && me >= 0) hud.mates.innerHTML = '<b style="color:' + TC[me] + '">' + T[me].e + ' Your team</b> ' + NMs[me].map(function (n, i) { return nmTag(me, n, i); }).join(', ');
-      if (hud.rosters) hud.rosters.innerHTML = [0, 1].map(function (t) { return '<p><b style="color:' + TC[t] + '">' + T[t].e + ' ' + esc(T[t].name) + ':</b> ' + NMs[t].map(function (n, i) { return nmTag(t, n, i); }).join(', ') + '</p>'; }).join('') + (Object.keys(qk).length ? '<p class="lcqhint">💤 = quiet for a while: partner up with them for a <b>wake-up bonus</b>!</p>' : '');
+      // on the class screen, each name with that student's avatar, dressed as in their Wardrobe
+      var avR = function (t, i) { var lk = LKr && LKr[t] && LKr[t][i] ? fullLk(LKr[t][i]) : ''; return lk ? '<i class="lcrav">' + SFA_AVATAR.svg(lk, { size: NMs[0].length + NMs[1].length > 30 ? 30 : 38 }) + '</i>' : ''; };
+      if (hud.rosters) hud.rosters.innerHTML = [0, 1].map(function (t) { return '<p' + (LKr ? ' class="withav"' : '') + '><b style="color:' + TC[t] + '">' + T[t].e + ' ' + esc(T[t].name) + ':</b> ' + NMs[t].map(function (n, i) { return LKr ? '<span class="lcrn">' + avR(t, i) + nmTag(t, n, i) + '</span>' : nmTag(t, n, i); }).join(LKr ? ' ' : ', ') + '</p>'; }).join('') + (Object.keys(qk).length ? '<p class="lcqhint">💤 = quiet for a while: partner up with them for a <b>wake-up bonus</b>!</p>' : '');
     }
     if (V.watch && V.sp) shoutsFromSpot(V.sp, V.c);
     if (hud.heroes && V.sp) hud.heroes.innerHTML = V.sp.heroes.length ? '<b>Top heroes</b>' + V.sp.heroes.map(function (h, i) { return '<span>' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + T[h.team].e + ' ' + esc(h.name) + ' <small>Lv ' + h.lv + ' · ' + h.gold + ' gold · ' + h.right + ' right</small></span>'; }).join('') : '';
@@ -1081,11 +1319,11 @@
     if (CL && A.MODE === 'student') bans.push('<span class="lcbig">🎁</span><b class="lckick">Your lesson bonus</b><p class="lcyours">You start with <b>' + CL.bonus + ' coins</b>' + (CL.boost ? ' at <b>hero level ' + (1 + CL.boost) + '</b>' : '') + ' for your work in today\'s lesson. Effort counts most!</p>');
     bans.push('<span class="lcbig">🧠</span><b class="lckick">Answer to earn coins</b><p class="lcyours">Five quick integer warm-ups first (1 coin each), then the lesson questions: a right first try earns <b>3 coins</b>. Three in a row earns a bonus. Every 3 right levels up your hero and unlocks new characters.</p>');
     bans.push(pics(['gus', 'rita', 'one', 'max', 'undef']) + '<b class="lckick">Send attackers</b><p class="lcyours">Pick a card, then a lane. Attackers march to the other fort and grab its gold. The bigger ones cost more but grab far more: worth saving up for!</p>');
-    bans.push(pics(['sam', 'dunmore', 'pigeon', 'priya', 'zero']) + '<b class="lckick">Defend your lanes</b><p class="lcyours">Each lane has 3 planting spots. <b>Sam</b> and <b>Mr. Dunmore</b> block, <b>Pea Pigeon</b> and <b>Priya</b> shoot, and <b>Zero</b> erases every enemy in a lane.</p>');
+    bans.push(pics(['sam', 'dunmore', 'pigeon', 'priya', 'zero']) + '<b class="lckick">Defend your lanes</b><p class="lcyours">Each lane has 3 planting spots. <b>Sam</b> and <b>Mr. Dunmore</b> block, <b>Pea Pigeon</b> and <b>Priya</b> shoot, and <b>Zero</b> erases every enemy in a lane. 🧬 A defender that survives <b>evolves every 30 seconds</b>: bigger, stronger and fully healed, up to 3 times. Plant early!</p>');
     bans.push('<span class="lcbig">⚔️</span><b class="lckick">Counters win battles</b><p class="lcyours">🎯 <b>Shooters</b> beat 🏃 <b>runners</b>. 🦍 <b>Giants</b> shrug off shooters. 🧱 <b>Walls</b> beat giants. 💥 <b>Breakers</b> smash walls and shooters. ⭕ <b>Zero</b> clears a whole lane. Pick a card to see what it\'s good against.</p>');
     bans.push(pics(['hero']) + '<b class="lckick">🌟 Your avatar and 📣 rallies</b><p class="lcyours">After 5 right answers you can send <b>your own Wardrobe avatar</b> down a lane, free, once a battle: the higher your arcade level, the stronger it is. Every 90 seconds a <b>team rally</b> question pops up: if 60% of your team gets it right, you win a free character.</p>');
     bans.push('<span class="lcbig">🤝</span><b class="lckick">Partner up</b><p class="lcyours">Ask a teammate to partner up. You both get the same question: if you\'re <b>both right</b>, you pull off a silly <b>combo attack</b> that blasts a lane and grabs bonus gold. Partner with a 💤 quiet teammate for a <b>wake-up bonus</b>.</p>');
-    bans.push('<span class="lcbig">🏰</span><b class="lckick">Watch your fort</b><p class="lcyours">A red <b>!</b> at a gate means enemies are close. <b>Mux</b> charges the first one to reach a gate. 📣 Call your team for help.</p>');
+    bans.push('<span class="lcbig">🏰</span><b class="lckick">Watch your fort</b><p class="lcyours">A red <b>!</b> at a gate means enemies are close. Nothing else guards the gate: only <b>your defenders</b> stop them. 📣 Call your team for help.</p>');
     bans.push('<span class="lcbig">🔥</span><b class="lckick">Never give up</b><p class="lcyours">The last minute is the <b>final wave</b>: double gold. A team that falls behind gets bonus coins and tougher characters.</p>');
     var words = bans.map(function (h) { return /lcrost/.test(h) ? 14 : h.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length; });
     var b = H('div', 'lcend lcbrief'), box = H('div', 'lcban'), dots = H('div', 'lcdots'), tmr = 0, cdT = 0;
@@ -1124,7 +1362,7 @@
     var b = H('div', 'lcintro');
     var bonus = CL && A.MODE === 'student' ? '<p class="lcbonus">🎁 Lesson bonus: <b>' + CL.bonus + ' coins</b>' + (CL.boost ? ' and you start at <b>hero level ' + (1 + CL.boost) + '</b>' : '') + ', for today\'s lesson (' + CL.stats.answered + ' answered' + (CL.stats.extras ? ', ' + CL.stats.extras + ' go-further' : '') + (CL.stats.probed ? ', ' + CL.stats.probed + ' machine' + (CL.stats.probed === 1 ? '' : 's') + ' probed' : '') + ', ' + CL.stats.correct + ' right). Effort counts most!</p>' : '';
     b.innerHTML = '<div class="lcintro-in"><h1>⚔️ LANE CLASH</h1><div class="lcvs"><span style="color:' + TC[0] + '">' + T[0].e + ' ' + esc(T[0].name) + '</span><b>VS</b><span style="color:' + TC[1] + '">' + T[1].e + ' ' + esc(T[1].name) + '</span></div>' + bonus +
-      '<p>Answer questions → earn coins → pick a character card → pick a lane.<br>Get to their vault and grab their gold. Mux guards each lane once.</p><div class="lcintro-cast">' + L.ORDER.map(function (t) { return '<img alt="" src="' + thumb(L.UNITS[t].who) + '">'; }).join('') + '</div></div>';
+      '<p>Answer questions → earn coins → pick a character card → pick a lane.<br>Get to their vault and grab their gold. Only your defenders guard your lanes.</p><div class="lcintro-cast">' + L.ORDER.map(function (t) { return '<img alt="" src="' + thumb(L.UNITS[t].who) + '">'; }).join('') + '</div></div>';
     root.appendChild(b);
     setTimeout(function () { b.classList.add('out'); }, A.MODE === 'screen' ? 6000 : 4500);
     setTimeout(function () { b.remove(); }, A.MODE === 'screen' ? 6600 : 5100);
@@ -1332,7 +1570,7 @@
         if (U.kind === 'd' && L.planted(K.S, team, l) >= L.TILES.length) { turn('spots taken', k, 's'); continue; }
         D.placed++;
         acc.spent += U.cost; acc.cd[t] = d + U.cd; if (U.kind === 'd') H0.def++; if (U.hero) acc.hero = 1;
-        var at = Math.max(Math.ceil(T0) + 5, Math.min(d + L.DEPLOY, Math.ceil(T0) + L.DEPLOY + 20)), id = 0;
+        var at = Math.max(Math.ceil(T0) + 5, Math.min(d + dep(), Math.ceil(T0) + dep() + 20)), id = 0;
         for (var j = 0; j < 6 && !id; j++) { var c0 = pid(sid, K.id, k, j); if (!busy[c0]) id = c0; }
         if (id) busy[id] = 1;
         L.place(K.S, { id: id || undefined, team: team, lane: l, type: t, lv: U.hero ? Math.min(Math.max(1, v || 1), L.heroLv(lookLvOf(sid))) : Math.min(v || 1, lvMax), at: at, owner: H0.name, sid: sid, d: d });
@@ -1516,6 +1754,16 @@
     (A.consoleAnswers() || []).forEach(function (a) { if (a.q !== 'zlookx1') return; var m = String(a.answer).match(/^lk1;([0-9a-z]{1,12})/); if (m && (!t[a.sid] || String(a.time) >= t[a.sid])) { t[a.sid] = String(a.time); out[a.sid] = m[1]; } });
     return out;
   }
+  // 👗 every student's whole look (hair, outfit, title…), by team in the same order as the names (N:). The spotlight's
+  // 600 characters can't hold a class's looks, so these ride beside it in the live state (clk): the class screen in the
+  // console's browser and fast sync (sfa-relay.js) get them; a page on the Sheet alone keeps the spotlight's short looks
+  function looksFull() {
+    var K = C(); if (!K || !K.team) return null;
+    var out = {}, t = {}, AV = window.SFA_AVATAR;
+    (A.consoleAnswers() || []).forEach(function (a) { if (a.q !== 'zlookx1') return; var m = String(a.answer).match(/^lk1;([0-9a-z]{1,12})/); if (m && (!t[a.sid] || String(a.time) >= t[a.sid])) { t[a.sid] = String(a.time); out[a.sid] = (AV && AV.fromWire && AV.fromWire(a.answer)) || m[1]; } });
+    var TLs = teamLists(K);
+    return { n: TLs.map(function (l) { return l.map(function (x) { return x.n.replace(/[~,#|;]/g, ''); }); }), v: TLs.map(function (l) { return l.map(function (x) { return String(out[x.sid] || (AV ? AV.defLook(x.sid) : '')).slice(0, 52); }); }) };
+  }
   function teamLists(K) {
     var R = A.rosterIn().filter(function (r) { return K.team && K.team[r.sid] != null; }), cnt = {};
     var fn = function (r) { return String(A.first(r.name) || '').replace(/[^A-Za-zÀ-ÿ' -]/g, ''); };
@@ -1577,6 +1825,11 @@
     var r = H('div', 'row');
     if (K.state === 3) r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '⏭ Skip the rules', title: 'Start the battle now', onclick: function () { K.go = Date.now(); tick(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '👁 Watch the battle', title: 'The whole board, live, on this screen', onclick: function () { watch(); } }));
+    // the class screen (in this browser) follows this switch at once
+    var mu0 = !!SFA.store.get('clash.music', 1);
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: mu0 ? '🔇 Big screen music off' : '🎵 Big screen music on', title: 'Light background music on the class screen (game sound must be on there too)', onclick: function () { SFA.store.set('clash.music', mu0 ? 0 : 1); A.consolePanel(); } }));
+    var lo0 = !!SFA.store.get('clash.lanesonly', 0);
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: lo0 ? '🖥️ Big screen: show everything' : '🛣️ Big screen: lanes only', title: 'Show only the lanes on the class screen, or everything again (the class screen\'s L key does the same)', onclick: function () { SFA.store.set('clash.lanesonly', lo0 ? 0 : 1); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: '⏰ +1 minute', title: 'Add a minute to the battle (the final wave moves with it)', onclick: function () { K.S.dur = Math.min(9999, K.S.dur + 600); ev(K, 't', '', 0, 0, 0, 1); A.pushLive(); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: 'End the battle now', onclick: function () { end(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: 'Back to the lesson', onclick: function () { A.console_().clash = null; A.pushLive(); A.consolePanel(); } }));
@@ -1593,6 +1846,7 @@
     // diagnostics: are students' placements arriving, and are any being turned away?
     var dd = H('div');
     var D = K.diag || { students: {}, placed: 0, turned: {}, last: 0 }, nStu = Object.keys(D.students).length, turned = Object.keys(D.turned).map(function (k) { return D.turned[k] + ' ' + k; }).join(', ');
+    if (A.relayState && A.relayState().on) { var rs = A.relayState(); dd.appendChild(H('p', 'state' + (rs.fail ? ' bad' : ''), rs.room ? '⚡ Fast sync on: placements reach every screen in under a second.' : rs.fail ? '⚠️ Fast sync couldn\'t start (Firebase), so the battle runs through the Sheet: expect a few seconds of delay.' : '⚡ Fast sync starting…')); }
     dd.appendChild(H('p', 'state' + (K.S.t > 300 && !D.placed ? ' bad' : ''), '📡 ' + (nStu ? nStu + ' student' + (nStu === 1 ? '' : 's') + ' sending · ' + D.placed + ' character' + (D.placed === 1 ? '' : 's') + ' placed' + (turned ? ' · turned away: ' + esc(turned) : '') + (D.last ? ' · newest ' + Math.max(0, Math.round((Date.now() - D.last) / 1000)) + ' s ago' : '') : K.S.t > 200 ? 'No placements have arrived from students yet. Their answers reach this console every few seconds; if this stays empty, check they\'re signed in and on this lesson.' : 'Waiting for the first placements…') + ' · battle clock ' + Math.floor(K.S.t / 10) + ' s'));
     var heroes = Object.keys(K.hero).map(function (s) { return K.hero[s]; }).sort(function (a, b) { return (b.gold + 3 * b.right) - (a.gold + 3 * a.right); }).slice(0, 6);
     if (heroes.length) dd.appendChild(H('p', 'muted', 'Top heroes: ' + heroes.map(function (h) { return esc(h.name) + ' ' + T[h.team].e + ' ' + h.gold + 'g/' + h.right + '✓'; }).join(', ')));
@@ -1609,7 +1863,7 @@
   function peek() {
     if (!V || !V.c) return null;
     return { t: nowT(V.c), state: V.c.state, snapT: V.snapT, over: V.over, units: V.S ? V.S.units.map(function (u) { return [u.id, Math.round(u.x), u.team]; }) : [], score: V.S ? V.S.score.slice() : [0, 0],
-      me: me, coins: CL ? CL.coins : 0, right: CL ? CL.right : 0, sent: CL ? CL.sent : 0, mine: CL ? Object.keys(CL.mineIds).length : 0, waiting: CL ? CL.temps.length : 0, refunds: CL ? CL.refunds || 0 : 0 };
+      me: me, coins: CL ? CL.coins : 0, right: CL ? CL.right : 0, sent: CL ? CL.sent : 0, mine: CL ? Object.keys(CL.mineIds).length : 0, waiting: CL ? CL.temps.length : 0, refunds: CL ? CL.refunds || 0 : 0, music: MU.playing ? MU.mood : '' };
   }
   var emCss = document.createElement('style');
   emCss.textContent = [
@@ -1676,5 +1930,5 @@
     '@media (prefers-reduced-motion:reduce){.lc.last30 .lcclock,.lc.last30::after,.lccd.beat,.lccount.beat,.lcparade span{animation:none!important}}'
   ].join('\n');
   document.head.appendChild(emCss);
-  window.SFA_CLASH = { sync: sync, agg: agg, section: section, start: start, counts: counts, spot: spot, restore: restore, clashOf: clashOf, peek: peek };
+  window.SFA_CLASH = { sync: sync, agg: agg, section: section, start: start, counts: counts, spot: spot, restore: restore, clashOf: clashOf, peek: peek, looks: looksFull };
 })();

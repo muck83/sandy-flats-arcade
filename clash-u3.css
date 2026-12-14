@@ -47,3 +47,28 @@
 .m-screen .joinsteps li{font-size:1.35em}
 .joinsteps li>span{flex:1 1 auto;min-width:0}
 .joinsteps li b{white-space:nowrap}
+
+/* Bigger questions on students' screens (the class screen is unchanged): in the standalone Clash the questions are the
+   game, so the board gives up some height, the question box gets the wider column, and a figure sits beside the text */
+.lc:not(.screen) .lcboard{height:clamp(170px,31vh,330px)}
+.lc:not(.screen) .lclow{gap:14px}
+.lc:not(.screen) .lcq{flex:3 1 540px;padding:16px 20px;gap:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-content:start}
+.lc:not(.screen) .lcq>*{grid-column:1}
+.lc:not(.screen) .lcq>.cfig{grid-column:2;grid-row:1/span 12;align-self:start}
+.lc:not(.screen) .lcside{flex:2 1 340px}
+.lc:not(.screen) .lcq .kick{font-size:15px}
+.lc:not(.screen) .lcq .q{font-size:clamp(19px,1.9vw,25px);line-height:1.35;font-weight:600}
+.lc:not(.screen) .lcq .opts{gap:8px}
+.lc:not(.screen) .lcq .opt{font-size:clamp(17px,1.6vw,21px);padding:11px 14px}
+.lc:not(.screen) .lcq input{font-size:22px;padding:10px 14px;min-width:0;max-width:260px}
+.lc:not(.screen) .lcq .btn{font-size:18px}
+.lc:not(.screen) .lcq .fb{font-size:18px;line-height:1.4}
+.lc:not(.screen) .lcq .cfig,.lc:not(.screen) .lcq .cfig.u3fig{max-width:320px;max-height:none;overflow:visible}
+.lc:not(.screen) .lcq .cfig svg,.lc:not(.screen) .lcq .cfig.u3fig svg{max-height:300px;width:100%;height:auto}
+.lc:not(.screen) .u3fig .gr,.lc:not(.screen) .u3fig .mapg{max-width:320px}
+.lc:not(.screen) .u3fig table.tb{font-size:19px}
+@media (max-width:700px){
+  .lc:not(.screen) .lcq{grid-template-columns:minmax(0,1fr)}
+  .lc:not(.screen) .lcq>.cfig{grid-column:1;grid-row:auto}
+  .lc:not(.screen) .lcq .q{font-size:19px}
+}

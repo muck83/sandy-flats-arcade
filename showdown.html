@@ -3,8 +3,8 @@
 <title>Equation Showdown · Sandy Flats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Luckiest+Guy&display=swap">
-<link rel="stylesheet" href="sfa-kit.css?v=20261214b">
-<link rel="stylesheet" href="showdown/showdown.css?v=20261214b">
+<link rel="stylesheet" href="sfa-kit.css?v=20261214e">
+<link rel="stylesheet" href="showdown/showdown.css?v=20261214e">
 </head><body class="sd">
 <div class="sdwrap">
   <header class="topbar sdtop">
@@ -14,14 +14,14 @@
   <div id="sfaAccount" hidden></div>
   <main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
 </div>
-<script src="config.js?v=20261214b"></script>
-<script src="sfa-kit.js?v=20261214b"></script>
+<script src="config.js?v=20261214e"></script>
+<script src="sfa-kit.js?v=20261214e"></script>
 <script src="sfa-sync.js?v=20261130b"></script>
-<script src="sfa-account.js?v=20261214b"></script>
-<script src="sfa-avatar.js?v=20261125w"></script>
-<script src="sfa-algebra.js?v=20261214b"></script>
-<script src="showdown/logic.js?v=20261214b"></script>
-<script src="showdown/net.js?v=20261214b"></script>
+<script src="sfa-account.js?v=20261214e"></script>
+<script src="sfa-avatar.js?v=20261214w"></script>
+<script src="sfa-algebra.js?v=20261214e"></script>
+<script src="showdown/logic.js?v=20261214e"></script>
+<script src="showdown/net.js?v=20261214e"></script>
 <script>
 /* Which mode (?host: the board; otherwise a student), which backend (?local: this browser only, for testing), then load. */
 (function () {
@@ -30,7 +30,7 @@
   var files = [];
   if (!local && CFG.firebase) ['app', 'auth', 'database'].forEach(function (k) { files.push('https://www.gstatic.com/firebasejs/10.14.1/firebase-' + k + '-compat.js'); });
   if (Q.has('host')) files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
-  files.push('showdown/' + (Q.has('host') ? 'host' : 'play') + '.js?v=20261214c');
+  files.push('showdown/' + (Q.has('host') ? 'host' : 'play') + '.js?v=20261214e');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;

@@ -169,6 +169,8 @@
 
   /* ---------- scoring ---------- */
   L.CLEAN_BONUS = 100; L.LOCK_MS = 3000; L.SPEED_MS = 10000; L.FILL_SHOW_MS = 2500;
+  // students watch each move about 2.2 times slower than the other games; the bot waits about as long, so it stays fair
+  L.ANIM_PACE = 2.2; L.BOT_ANIM_MS = 3000;
   L.stepPoints = function (ms, ok) { return ok ? 100 + Math.round(50 * Math.max(0, 1 - ms / L.SPEED_MS)) : 0; };
   // a, b: { pts, ms } (ms = total time); missing progress loses
   L.matchWinner = function (a, b) {
@@ -212,6 +214,13 @@
 
   /* ---------- Balance Bot: a steady player who sometimes slips ---------- */
   // per equation, per step: { ms: thinking time, ok: right first time }
+  /* ---------- a new game on the same PIN ---------- */
+  // the multi-path update that sends a finished room back to the lobby with new settings: the players stay
+  // joined, the last game's pairs, progress and scores go, and a new created time gives a new XP key
+  L.again = function (settings, now) {
+    return { settings: settings, phase: 'lobby', round: 0, matches: null, progress: null, score: null, created: now };
+  };
+
   /* ---------- fill-in mode: the new equation with a box for every number ---------- */
   // parts in the order side() in sfa-algebra.js prints them: {t:'s', s} is text, {t:'b', v, one} a box.
   // one marks an x coefficient or bracket multiplier, which may be left empty for 1.
