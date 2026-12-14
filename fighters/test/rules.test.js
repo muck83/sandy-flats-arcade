@@ -8,14 +8,20 @@ var cp = require('child_process');
 var root = path.join(__dirname, '..', '..');
 var rules = JSON.parse(fs.readFileSync(path.join(root, 'showdown', 'database.rules.json'), 'utf8')).rules;
 
-test('Showdown rooms branch is unchanged from main', function () {
+test('every top-level section of main rules is kept unchanged', function () {
   var base;
   try {
     base = cp.execSync('git show origin/main:showdown/database.rules.json', { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   } catch (e) {
     base = cp.execSync('git show main:showdown/database.rules.json', { cwd: root, encoding: 'utf8' });
   }
-  assert.deepStrictEqual(rules.rooms, JSON.parse(base).rules.rooms);
+  var mainRules = JSON.parse(base).rules;
+  var keys = Object.keys(mainRules);
+  assert.ok(keys.indexOf('rooms') >= 0);
+  keys.forEach(function (k) {
+    assert.ok(k in rules, 'rules lost the "' + k + '" section from main');
+    assert.deepStrictEqual(rules[k], mainRules[k], 'rules section "' + k + '" differs from main');
+  });
 });
 
 test('fights branch exists and cannot be listed', function () {

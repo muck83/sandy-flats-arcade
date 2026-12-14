@@ -212,11 +212,11 @@ Keep the board tab in front while a game runs: browsers slow down timers in back
 
 Each student answers quick maths questions and their pixel fighter fights the opponent's. Every device writes only its own answers; the same fight is worked out from both logs, so the board and both players always agree. The final is streamed on the board. The page is `fighters.html`. It reuses the Equation Showdown Firebase project, with its games under `fights/<PIN>` (Showdown stays under `rooms/<PIN>`).
 
-- **Run a game:** open `fighters.html?host` (the **🥊 Integer Fighters** shelf on the teacher page) and enter your teacher PIN. Pick the pack, the level and the number of rounds, then press **Create game**. The board shows a PIN and a QR code. Students join at `fighters.html` with the PIN (or from the **Join Integer Fighters** banner on the arcade home page and the warm-up). Press **Start** when everyone is in.
+- **Run a game:** open `fighters.html?host` (the **🥊 Integer Fighters** shelf on the teacher page) and enter your teacher PIN. Pick the pack, the level and the number of rounds, then press **Create game**. The board shows a PIN and a QR code. Students join at `fighters.html` with the PIN (or from the **Integer Fighters: join the fight** banner on the arcade home page, or the **🥊 Integer Fighters** button in the warm-up header). Press **Start** when everyone is in.
 - **Practice:** `fighters.html?practice` is a solo fight against Bob. It needs no PIN and no Firebase.
 - **End the game** from the board to delete it from Firebase. Games older than a day can be cleared by anyone signed in.
 
-**One-time step: publish the updated rules.** `showdown/database.rules.json` now has a `fights` branch beside `rooms`. Until it is published, Integer Fighters can't create games. In the Firebase console open **Realtime Database**, then **Rules**, paste the whole contents of `showdown/database.rules.json`, and press **Publish**. The `rooms` branch is unchanged, so Equation Showdown keeps working.
+**One-time step: publish the updated rules.** `showdown/database.rules.json` now has a `fights` branch beside `rooms`. Until it is published, Integer Fighters can't create games. In the Firebase console open **Realtime Database**, then **Rules**, paste the whole contents of `showdown/database.rules.json`, and press **Publish**. The `rooms` and `clash` branches are unchanged, so Equation Showdown keeps working.
 
 **Testing without Firebase:** add `?local` to try it in one browser: `fighters.html?host&local` in one tab and `fighters.html?local&name=Test%20Student` in others. Unit tests: `node --test fighters/test/*.test.js`.
 
