@@ -1,0 +1,40 @@
+/* The standalone Lane Clash (lessons/L99.js): the Unit 3 Check's graphs, mappings, number lines and tables inside the
+   Clash question box. The same look as review-u2.css and review-u3.css, kept to .u3fig so the lesson page is untouched. */
+.u3fig .m{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.lcq .cfig.u3fig,.clash .cfig.u3fig{max-width:260px;max-height:none;overflow:visible}
+.lcq .cfig.u3fig svg,.clash .cfig.u3fig svg{max-height:240px;width:100%;height:auto}
+.u3fig .gr{width:100%;max-width:260px;height:auto;display:block;border-radius:10px}
+.u3fig .gr .gbg{fill:#FFFDF5}.u3fig .gr .gl{stroke:#E2DCC8;stroke-width:1}.u3fig .gr .ax{stroke:#2B2A33;stroke-width:1.6}
+.u3fig .gr .tk{font:500 10px var(--mono);fill:#6B6676;text-anchor:middle}
+.u3fig .gr .ln{stroke:#2456D6;stroke-width:3;fill:none}.u3fig .gr .ln.d{stroke-dasharray:9 7}.u3fig .gr .ln.g{stroke:#8C8799;stroke-width:2}
+.u3fig .gr .sh{fill:#2456D6;fill-opacity:.16}
+.u3fig .gr .pt{fill:#E8584C;stroke:#fff;stroke-width:2}.u3fig .gr .pt.u{fill:#7A3FD0}
+.u3fig .gr .pl{font:700 12px var(--ui);fill:#1B1A22;paint-order:stroke;stroke:#FFFDF5;stroke-width:4px}
+.u3fig .gr.g3 .cv{stroke:#2456D6;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.u3fig .gr.g3 .ah,.u3fig .nl .ah{fill:#2456D6}
+.u3fig .gr.g3 .cd,.u3fig .nl .cd{fill:#2456D6;stroke:#2456D6;stroke-width:2}
+.u3fig .gr.g3 .od,.u3fig .nl .od{fill:#FFFDF5;stroke:#2456D6;stroke-width:2.5}
+.u3fig .gr.g3 .vl{stroke:#E8584C;stroke-width:2;stroke-dasharray:6 5}
+.u3fig .mapg{width:100%;max-width:260px;height:auto;display:block;background:#FFFDF5;border-radius:10px}
+.u3fig .mapg .mo{fill:none;stroke:#2B2A33;stroke-width:1.6}
+.u3fig .mapg .mt{font:700 13px var(--ui);fill:#2B2A33;text-anchor:middle}
+.u3fig .mapg .mv{font:600 16px var(--mono);fill:#1B1A22;text-anchor:middle}
+.u3fig .mapg .ma{stroke:#2456D6;stroke-width:2}
+.u3fig .mapg .mh{fill:#2456D6}
+.u3fig .nl{width:100%;max-width:300px;height:auto;display:block;background:#FFFDF5;border-radius:10px}
+.u3fig .nl .nla{stroke:#2B2A33;stroke-width:1.6}.u3fig .nl .nlt{stroke:#2B2A33;stroke-width:1.2}.u3fig .nl .nls{stroke:#2456D6;stroke-width:5}
+.u3fig .nl .tk{font:500 11px var(--mono);fill:#6B6676;text-anchor:middle}
+.u3fig table.tb{border-collapse:collapse;font-family:var(--mono);font-size:15px;background:#FFFDF5;color:#1B1A22}
+.u3fig table.tb th,.u3fig table.tb td{border:2px solid #C9C1A8;padding:4px 12px;text-align:center}
+.u3fig table.tb th{background:#EFE7CF}
+.u3fig .scroll{overflow-x:auto;max-width:100%}
+
+/* joining with a PIN: the console's line, the class screen's badge and the student's PIN box */
+.pingate{z-index:62}
+.pingate .pinin{font:600 1.8em var(--mono);letter-spacing:.3em;text-align:center;width:6em!important}
+.pinjoin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;padding:8px 12px;border:2px dashed var(--marquee);border-radius:12px}
+.pinbig{font:400 1.5em var(--display,inherit);color:var(--marquee);letter-spacing:.05em}
+.pinbadge{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;max-width:calc(100% - 32px);padding:10px 22px;background:var(--panel);border:3px solid var(--marquee);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:1.15em}
+.pinbadge[hidden]{display:none}
+.pinbadge .pinbig{font-size:1.7em}
+.m-teach .pinbadge{display:none}

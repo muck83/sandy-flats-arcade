@@ -160,3 +160,13 @@ fig: { kind: 'graph', x: [0, 10], y: [0, 20], xl: 'minutes', yl: 'litres',
 fig: { kind: 'map', pairs: [[1, 4], [2, 4], [3, 9]] }        // mapping diagram, inputs left, outputs right
 fig: { kind: 'table', head: ['x', 'y'], rows: [[0, 1], [1, 3], [2, 5]] }   // in/out table (any number of columns)
 ```
+
+## The standalone Lane Clash (L99)
+
+`lessons/L99.js` is not a lesson: it is just the Lane Clash, with the Unit 3 Check's questions and a PIN to join.
+Students open `clash.html` (the home page has a Join the Lane Clash button), type the 4-digit PIN and sign in. The
+teacher opens `clash.html?teach`, presses Go live (the PIN and the join link show at the top of the console and on the
+class screen), picks a battle length from 1 to 10 minutes and starts. The lesson fields that make this work:
+`pin: true` (students type the PIN, carried in `live.counts.zpin`), `only: 'clash'` (the games tray offers just the
+Clash), `clashMins` (the lengths on offer), and `libs` / `css` (files loaded before the lesson starts; `clash-u3.js`
+sets `window.SFA_LESSON_POOL`, which fills `LES.pool`, and the Clash takes its questions from there).

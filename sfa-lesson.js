@@ -8,7 +8,8 @@
   var SFA = window.SFA, el = SFA.el, esc = SFA.esc, CFG = window.SFA_CONFIG || {}, S = SFA.sync;
   var Q = new URLSearchParams(location.search);
   var MODE = Q.has('teach') ? 'teach' : Q.has('screen') ? 'screen' : 'student';
-  var N = Math.max(1, Math.min(38, parseInt(Q.get('l'), 10) || 1)), LID = 'L' + N;
+  // L99 is the standalone Lane Clash (clash.html): no slides to teach, the Unit 3 Check's questions, a PIN to join
+  var N = parseInt(Q.get('l'), 10) === 99 ? 99 : Math.max(1, Math.min(38, parseInt(Q.get('l'), 10) || 1)), LID = 'L' + N;
   var TEACHER = 'Mr. Crowell';
   var LIVE_FRESH = 10 * 60 * 1000;   // a live session counts as running while the console has checked in within 10 minutes
   document.body.classList.add('lesson', 'm-' + MODE);
@@ -1216,7 +1217,7 @@
   }
 
   /* ---------------- ⚔️ Lane Clash: the game lives in sfa-clash.js, loaded with the character art when a battle starts ---------------- */
-  var CLASH_V = '20261122c', clashLoading = null, srvSkewV = null;
+  var CLASH_V = '20261214a', clashLoading = null, srvSkewV = null;
   function clashAssets(cb) {
     if (window.SFA_CLASH) return cb();
     if (clashLoading) { clashLoading.push(cb); return; }
@@ -1264,6 +1265,7 @@
   }
 
   function clashSync() {
+    pinDraw(); pinBadge();
     if (MODE === 'teach') return;
     if (window.SFA_WB) SFA_WB.sync(live, MODE);   // the teacher's whiteboard, over the slide while it is open
     noteSkew();
@@ -1782,6 +1784,7 @@
   /* ---------------- top bar ---------------- */
   var topChips, liveChip, acctChip, banner;
   function drawTop() {
+    pinDraw(); pinBadge();
     if (!liveChip) return;
     if (MODE === 'student') {
       liveChip.hidden = !isLive();
@@ -1793,6 +1796,59 @@
       banner.hidden = !other;
       if (other) { banner.innerHTML = ''; banner.appendChild(H('span', '', '<b>' + TEACHER + ' is teaching ' + esc(((window.SFA_LESSON_LABEL || {})[String(live.lesson).slice(1)]) || 'Lesson ' + shownNum(live.lesson)) + ' right now.</b>')); var a = H('a', 'btn primary small', 'Join it'); a.href = 'lesson.html?l=' + live.lesson.slice(1); banner.appendChild(a); }
     }
+  }
+  /* 🔢 A lesson with pin: true (the standalone Clash, clash.html) asks for the PIN shown on the console and the class
+     screen before anything else. The PIN rides in live.counts.zpin. A student keeps it on this device until the teacher
+     makes a new one. ?pin=1234 in the address fills it in. */
+  function joinUrl(full) { var u = location.origin + location.pathname.replace(/lesson\.html$/, 'clash.html'); return full ? u : u.replace(/^https?:\/\//, ''); }
+  function pinFresh(force) {
+    var k = 'teacher.pin.' + LID, o = SFA.store.get(k, null);
+    if (!force && o && o.pin >= 1000 && Date.now() - o.at < 12 * 3600 * 1000) return o.pin;
+    var p; do p = 1000 + Math.floor(Math.random() * 9000); while (o && p === o.pin);
+    SFA.store.set(k, { pin: p, at: Date.now() }); return p;
+  }
+  function livePin() { return live && live.lesson === LID && !ended(live) && live.counts && Array.isArray(live.counts.zpin) ? live.counts.zpin[0] : 0; }
+  var pinBar = null, pinKey = '', pinMsg = '', pinPolled = false;
+  (function () { var u = (Q.get('pin') || '').replace(/\D/g, ''); if (u.length === 4 && MODE === 'student') { SFA.store.set('les.pin.' + LID, +u); history.replaceState(null, '', location.pathname + '?l=' + N); } })();
+  function pinOk() { var p = livePin(); return !LES || !LES.pin || MODE !== 'student' || (!!p && SFA.store.get('les.pin.' + LID, 0) === p); }
+  function pinDraw() {
+    if (!LES || !LES.pin || MODE !== 'student') return;
+    if (!pinBar) { pinBar = H('div', 'gate pingate'); pinBar.hidden = true; document.body.appendChild(pinBar); }
+    var ok = pinOk(), key = ok ? 'ok' : 'need:' + pinMsg;
+    if (key === pinKey) return; pinKey = key;
+    pinBar.hidden = ok; pinBar.innerHTML = ''; document.body.classList.toggle('pinned', !ok); if (ok) return;
+    var card = H('div', 'gatecard');
+    card.appendChild(H('div', 'bigicon', '⚔️'));
+    card.appendChild(H('h2', '', 'Join the Lane Clash'));
+    card.appendChild(H('p', 'sub', 'Type the 4-digit <b>PIN</b> on the class screen.'));
+    var inp = el('input', { type: 'text', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: '0000', 'aria-label': 'Game PIN', 'class': 'pinin' });
+    var go = el('button', { type: 'button', 'class': 'btn primary', text: 'Join ▶' });
+    var row = H('div', 'row codebox'); row.appendChild(inp); row.appendChild(go); card.appendChild(row);
+    var msg = H('p', 'state', pinMsg ? esc(pinMsg) : ''); card.appendChild(msg);
+    var tryPin = function () {
+      var v = inp.value.replace(/\D/g, ''); if (v.length !== 4) { msg.textContent = 'The PIN has 4 digits.'; return inp.focus(); }
+      SFA.store.set('les.pin.' + LID, +v); go.disabled = true; msg.textContent = 'Checking…';
+      var judge = function () {
+        go.disabled = false; pinKey = '';
+        if (pinOk()) { pinMsg = ''; pinDraw(); SFA.toast('You\'re in! Wait for the battle to start.', 3500); upd(); return; }
+        pinMsg = livePin() ? 'That PIN doesn\'t match. Check the class screen and try again.' : 'No game is open yet. Wait for ' + TEACHER + ' to start it, then try again.';
+        pinDraw();
+      };
+      if (!CFG.endpoint) return judge();
+      post({ op: 'live' }).then(function (j) { live = j.live || null; noteLive(live); judge(); drawTop(); clashSync(); }, judge);
+    };
+    go.onclick = tryPin; inp.onkeydown = function (e) { if (e.key === 'Enter') tryPin(); };
+    var saved = SFA.store.get('les.pin.' + LID, 0); if (saved && !pinMsg) inp.value = String(saved);
+    pinBar.appendChild(card);
+    setTimeout(function () { inp.focus(); }, 50);
+  }
+  // the class screen and the console show how to join
+  function pinBadge() {
+    if (!LES || !LES.pin || MODE === 'student') return;
+    var b = document.getElementById('pinbadge'), p = MODE === 'teach' ? console_ && console_.pin : livePin();
+    if (!b) { b = H('div', 'pinbadge'); b.id = 'pinbadge'; document.body.appendChild(b); }
+    b.hidden = !p || document.body.classList.contains('clashing');
+    if (p) b.innerHTML = '<span>Join at <b>' + esc(joinUrl()) + '</b></span><span class="pinbig">PIN <b>' + p + '</b></span>';
   }
   // A sign-in bar under the top bar on every slide, so students can sign in even while the teacher has locked the slides
   var signBar = null, signKey = '';
@@ -1921,6 +1977,7 @@
 
   function consoleInit() {
     console_ = { on: false, lock: SFA.store.get('teacher.lesson.lock', true) !== false, reveal: {}, spot: null, timer: null, cls: SFA.store.get('teacher.lesson.cls', ''), names: true, peek: false, data: null, since: 0, picked: '', run: 0, auto: SFA.store.get('teacher.lesson.auto', true) !== false, skew: 0 };
+    if (LES.pin) console_.pin = pinFresh();
     if (!CFG.endpoint) { console_.offline = true; }
     else if (!Key.get()) return askKey(), false;
     // the whiteboard: a finished stroke, undo, clear or a grid change goes to everyone; the pen mid-stroke only repaints the class screen
@@ -1960,7 +2017,7 @@
     }, 15000);
     if (!console_.offline) tpost('live').then(function (j) {
       console_.climb = j.climb || null;
-      if (j.live && j.live.lesson === LID && !ended(j.live) && Date.now() - j.live.at < LIVE_FRESH) { console_.on = true; console_.claim = true; console_.reveal = j.live.reveal || {}; console_.spot = j.live.spot; if (window.SFA_WB) SFA_WB.restore(j.live.wb); console_.timer = j.live.timer; console_.since = Date.now(); console_.lock = liveLock(j.live); var r0 = decRun(j.live.counts && j.live.counts.zrun); if (r0) console_.run = r0; if (console_.spot && (console_.spot.q === 'zlobby' || console_.spot.q === 'zclash' || console_.spot.q === 'zboard' || console_.spot.q === 'zraid' || console_.spot.q === 'zshow' || console_.spot.q === 'zsumo' || console_.spot.q === 'zstand' || console_.spot.q === 'zduel')) console_.spot = null; crewRestore(j.live); if (hasDuel(j.live)) { var jd = j.live; duelAssets(function () { if (!SFA_DUEL.restore(jd)) pushLive(); consolePanel(); }); } if (hasStand(j.live)) { var jt = j.live; standAssets(function () { if (!SFA_STAND.restore(jt)) pushLive(); consolePanel(); }); } if (hasSumo(j.live)) { var js2 = j.live; sumoAssets(function () { if (!SFA_SUMO.restore(js2)) pushLive(); consolePanel(); }); } if (hasRaid(j.live)) { var jr = j.live; raidAssets(function () { if (!SFA_RAID.restore(jr)) pushLive(); consolePanel(); }); } if (hasBoard(j.live)) { var jb = j.live; boardAssets(function () { if (!SFA_BOARD.restore(jb)) pushLive(); consolePanel(); }); } if (hasClash(j.live)) { var jl = j.live; clashAssets(function () { if (!SFA_CLASH.restore(jl)) pushLive(); consolePanel(); }); } if (j.live.slide !== cur) render(j.live.slide, 1); pushLive(); computeFeed(); consolePanel(); }
+      if (j.live && j.live.lesson === LID && !ended(j.live) && Date.now() - j.live.at < LIVE_FRESH) { console_.on = true; console_.claim = true; console_.reveal = j.live.reveal || {}; console_.spot = j.live.spot; if (window.SFA_WB) SFA_WB.restore(j.live.wb); console_.timer = j.live.timer; console_.since = Date.now(); console_.lock = liveLock(j.live); var r0 = decRun(j.live.counts && j.live.counts.zrun); if (r0) console_.run = r0; if (LES.pin && j.live.counts && Array.isArray(j.live.counts.zpin) && j.live.counts.zpin[0] >= 1000) { console_.pin = j.live.counts.zpin[0]; SFA.store.set('teacher.pin.' + LID, { pin: console_.pin, at: Date.now() }); } if (console_.spot && (console_.spot.q === 'zlobby' || console_.spot.q === 'zclash' || console_.spot.q === 'zboard' || console_.spot.q === 'zraid' || console_.spot.q === 'zshow' || console_.spot.q === 'zsumo' || console_.spot.q === 'zstand' || console_.spot.q === 'zduel')) console_.spot = null; crewRestore(j.live); if (hasDuel(j.live)) { var jd = j.live; duelAssets(function () { if (!SFA_DUEL.restore(jd)) pushLive(); consolePanel(); }); } if (hasStand(j.live)) { var jt = j.live; standAssets(function () { if (!SFA_STAND.restore(jt)) pushLive(); consolePanel(); }); } if (hasSumo(j.live)) { var js2 = j.live; sumoAssets(function () { if (!SFA_SUMO.restore(js2)) pushLive(); consolePanel(); }); } if (hasRaid(j.live)) { var jr = j.live; raidAssets(function () { if (!SFA_RAID.restore(jr)) pushLive(); consolePanel(); }); } if (hasBoard(j.live)) { var jb = j.live; boardAssets(function () { if (!SFA_BOARD.restore(jb)) pushLive(); consolePanel(); }); } if (hasClash(j.live)) { var jl = j.live; clashAssets(function () { if (!SFA_CLASH.restore(jl)) pushLive(); consolePanel(); }); } if (j.live.slide !== cur) render(j.live.slide, 1); pushLive(); computeFeed(); consolePanel(); }
       // opened from the Climb dashboard ("End Climb → Lesson N"): go live straight away, so students' pages move into this lesson
       else if (/[?&]golive/.test(location.search)) { console_.on = true; console_.claim = true; console_.since = Date.now(); pushLive(); consolePanel(); liveChip.hidden = false; SFA.toast('Live. Students coming from Climb join by themselves.', 4000); history.replaceState(null, '', location.pathname + location.search.replace(/&golive/, '')); }
       else consolePanel();
@@ -2045,6 +2102,7 @@
     // the results script keeps the first 60 counts keys: the run, the lock and the battle go first, the slides' tallies last
     var counts = {}, spot = console_.spot || lobbySpot();
     if (console_.run) counts.zrun = encRun(console_.run);
+    if (console_.pin) counts.zpin = [console_.pin];
     if (console_.lock) counts.zlock = [1];
     var prs = SFA.store.get('teacher.priceScale', 0); if (prs > 0) counts.zpr = [Math.min(9999, prs)];
     if (console_.board && window.SFA_BOARD) { SFA_BOARD.counts(counts); spot = SFA_BOARD.spot(); }
@@ -2131,6 +2189,14 @@
     if (console_.data) line.appendChild(H('span', 'pill', '👋 ' + nHere + ' of ' + ros.length + ' here'));
     if (!console_.offline) { var fr2 = H('span', 'pill fresh'); fr2.id = 'fresh'; line.appendChild(fr2); }
     bar.appendChild(line);
+    if (console_.pin) {
+      var pj = H('div', 'pinjoin', '<span>Students join at <b>' + esc(joinUrl()) + '</b></span><span class="pinbig">PIN <b>' + console_.pin + '</b></span>');
+      var cp = el('button', { type: 'button', 'class': 'btn small', text: '📋 Copy link with PIN', title: 'A link that fills the PIN in for students' });
+      cp.onclick = function () { var u = joinUrl(true) + '?pin=' + console_.pin; try { navigator.clipboard.writeText(u).then(function () { SFA.toast('Copied: ' + u, 3500); }, function () { window.prompt('Copy this link:', u); }); } catch (e) { window.prompt('Copy this link:', u); } };
+      var np = el('button', { type: 'button', 'class': 'btn small', text: '🔄 New PIN', title: 'Students who joined with the old PIN have to type the new one' });
+      np.onclick = function () { if (!window.confirm('Make a new PIN? Everyone has to type the new PIN to keep playing.')) return; console_.pin = pinFresh(true); pushLive(); consolePanel(); };
+      pj.appendChild(cp); pj.appendChild(np); bar.appendChild(pj);
+    }
     var row = H('div', 'row cbtns');
     var golive = function () { console_.on = true; console_.claim = true; console_.since = Date.now(); pushLive(); SFA.toast('Live. Students\' screens now follow your slides.'); consolePanel(); liveChip.hidden = false; };
     var endit = function () { console_.on = false; endLive(); consolePanel(); liveChip.hidden = true; };
@@ -2210,6 +2276,7 @@
       { id: 'sure', e: '🎩', n: 'Sure Thing!', len: '~' + SFA.store.get('teacher.sure.n', 7) + ' min', sug: atEnd, one: 'Quiz show with Gary the goat: everyone answers the same question, then bets on how sure they are. A careful bet never loses, nobody drops below 10 chips, and the class pot pays everyone when enough of the class answers.', build: buildSure },
       { id: 'show', e: '👗', n: 'Fashion show', len: '~' + Math.max(1, Math.ceil(Math.max(1, rosterIn().length) * SFA.store.get('teacher.show.secs', 5) / 60)) + ' min', sug: cur === 0, one: 'Every student\'s avatar walks the catwalk, one after another.', build: buildShow }
     ];
+    if (LES.only) G = G.filter(function (g) { return g.id === LES.only; });
     var sec = H('div', 'sect games');
     sec.appendChild(H('h3', '', '🎮 Games'));
     var tiles = H('div', 'gtiles'); sec.appendChild(tiles);
@@ -2255,7 +2322,7 @@
     var r = H('div', 'row'); r.appendChild(md); r.appendChild(bs); r.appendChild(len); r.appendChild(sb); box.appendChild(r);
   }
   function buildClash(box) {
-    var len = pickSel('Battle length', [[3, '3 minutes'], [5, '5 minutes'], [8, '8 minutes']], SFA.store.get('teacher.clash.mins', 5), 'teacher.clash.mins');
+    var mins = LES.clashMins || [3, 5, 8], len = pickSel('Battle length', mins.map(function (m) { return [m, m + ' minute' + (m === 1 ? '' : 's')]; }), SFA.store.get('teacher.clash.mins', 5), 'teacher.clash.mins');
     var sb = startBtn('⚔️ Start a Lane Clash', 'Loading the characters and picking fair teams…', function () { clashAssets(function () { SFA_CLASH.start(+len.value).then(function () { SFA.toast('Lane Clash on! Students\' screens switch within a few seconds.', 3500); }); }); });
     var r = H('div', 'row'); r.appendChild(len); r.appendChild(sb); box.appendChild(r);
   }
@@ -2293,6 +2360,7 @@
   setInterval(freshTick, 1000);
   function consolePanel() {
     var p = document.getElementById('tpanel'); if (!p || !LES) return;
+    pinBadge();
     var s = LES.slides[cur], keep = p.scrollTop, whoSec = null; p.innerHTML = '';
     // what's needed mid-lesson comes first: the status bar, a running game, then this slide's controls and answers
     statusBar(p);
@@ -2438,6 +2506,7 @@
     document.body.insertBefore(top, document.body.firstChild);
     banner = H('div', 'banner'); banner.hidden = true; top.after(banner);
     if (MODE === 'student') { signBar = H('div', 'gate'); signBar.hidden = true; document.body.appendChild(signBar); }
+    pinDraw();
     var main = document.querySelector('.lmain');
     var col = H('div'); col.style.width = '100%'; col.style.display = 'flex'; col.style.flexDirection = 'column'; col.style.alignItems = 'center';
     deck = H('div', 'deck'); deck.setAttribute('aria-live', 'polite'); col.appendChild(deck);
@@ -2478,7 +2547,7 @@
     LID: LID, MODE: MODE, TEACHER: TEACHER, S: S, every: every, standV2: true, pushNow: function () { clearTimeout(pushT); var L = liveObj(); live = L; broadcast(); if (!console_.on || console_.offline) return; lastCounts = JSON.stringify(L.counts); lastPush = Date.now(); var t0 = Date.now(); tpost('setLive', { live: L }).then(function (j) { if (j && j.live && j.live.at) console_.skew = j.live.at - Math.round((t0 + Date.now()) / 2); }).catch(function () { }); }, H: H, el: el, fmt: fmt, figure: figure, confetti: confetti, numOf: numOf, numTxt: numTxt, letter: letter, first: first, nice: nice, xid: xid,
     decRun: decRun, encRun: encRun, record: record, beforeRun: beforeRun, tpost: tpost, pushLive: pushLive, consolePanel: consolePanel, rosterIn: rosterIn,
     hero: HERO, trophy: trophy, fold: fold, fullLook: fullLook, gameForms: gameForms, live: function () { return live; }, isLive: isLive, saving: function () { return saving; }, mine: function () { return mine; }, LES: function () { return LES; },
-    srvSkew: function () { return MODE === 'screen' ? 0 : srvSkewV || 0; }, console_: function () { return console_; }, consoleAnswers: function () { return console_ && console_.data && console_.data.answers; }
+    srvSkew: function () { return MODE === 'screen' ? 0 : srvSkewV || 0; }, pinOk: function () { return pinOk(); }, console_: function () { return console_; }, consoleAnswers: function () { return console_ && console_.data && console_.data.answers; }
   };
   window.SFA_LESSON_API.tg = { cur: function () { return cur; }, feed: function () { return feed; }, liveRun: liveRun, upd: upd, broadcast: function () { broadcast(); }, go: go, reveal: reveal, heroLv: heroLv, pushCounts: function () { pushCountsIfChanged(); },
     busy: function () { return !!(console_ && lobbyBusy()); },
@@ -2492,7 +2561,17 @@
   window.SFA_LESSON = function (L) { LES = L; };
   var sc = document.createElement('script');
   sc.src = 'lessons/' + LID + '.js?v=20261126a';   // bump when lesson files change
-  sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; boot(); };
+  sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; libs(boot); };
+  // a lesson may name extra files to load before it starts (the standalone Clash loads the Unit 3 Check's question bank).
+  // A file that sets window.SFA_LESSON_POOL gives the games their questions (LES.pool) instead of the slides
+  function libs(done) {
+    (LES.css || []).forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+    var k = 0, list = LES.libs || [];
+    (function next() {
+      if (k >= list.length) { if (typeof window.SFA_LESSON_POOL === 'function') try { LES.pool = window.SFA_LESSON_POOL(LES) || []; } catch (e) { console.warn(e); LES.pool = []; } return done(); }
+      var s2 = document.createElement('script'); s2.src = list[k++]; s2.onload = next; s2.onerror = fail; document.head.appendChild(s2);
+    })();
+  }
   sc.onerror = fail;
   function fail() { document.querySelector('.lmain').innerHTML = '<div class="card keybox"><h2>That lesson isn\'t here</h2><p class="muted">Go back to <a href="lessons.html">all lessons</a>.</p></div>'; }
   var tgs = document.createElement('script'); tgs.src = 'sfa-together.js?v=20261125w';

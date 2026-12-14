@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane Clash · Sandy Flats</title>
+<!-- The standalone Lane Clash (Unit 3 Functions): the short link to share. It opens lessons/L99.js in the lesson player.
+     clash.html            students: type the PIN, sign in, play
+     clash.html?pin=1234   students, with the PIN filled in
+     clash.html?teach      the teacher console (Go live, the PIN, the battle length, Start)
+     clash.html?screen     the class screen to share -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), to = 'lesson.html?l=99';
+  if (q.has('teach')) to += '&teach'; else if (q.has('screen')) to += '&screen';
+  var pin = (q.get('pin') || '').replace(/\D/g, ''); if (pin.length === 4) to += '&pin=' + pin;
+  location.replace(to);
+})();
+</script>
+</head><body style="background:#14121A;color:#F7F3E3;font:18px system-ui,sans-serif;padding:24px">
+<p>Opening the Lane Clash… <a href="lesson.html?l=99" style="color:#FFC94A">Tap here if nothing happens.</a></p>
+</body></html>

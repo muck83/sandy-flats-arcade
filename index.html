@@ -456,6 +456,15 @@ body.out .marquee{border-bottom:0}
 .hm-today .qcwk summary{cursor:pointer;font:800 12px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .hm-h{margin:28px 0 10px;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.03em;color:var(--muted)}
 .explore{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.clashjoin{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:14px 18px;border-radius:18px;background:linear-gradient(90deg,rgba(255,201,74,.16),rgba(92,200,255,.16));border:3px solid var(--marquee);color:var(--ink);text-decoration:none}
+.clashjoin:hover,.clashjoin:focus-visible{transform:translateY(-2px);box-shadow:0 6px 20px rgba(255,201,74,.25)}
+.clashjoin .cji{font-size:40px;line-height:1;flex:0 0 auto}
+.clashjoin>span:nth-child(2){flex:1 1 auto;min-width:0}
+.clashjoin small{display:block;font:800 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.clashjoin b{display:block;font:400 24px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
+.clashjoin em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+.clashjoin .cjgo{flex:0 0 auto;padding:10px 18px;border-radius:999px;background:var(--marquee);color:#1B1A22;font:800 16px var(--ui)}
+@media (max-width:480px){.clashjoin .cjgo{display:none}.clashjoin b{font-size:20px}}
 .ex{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--panel);border:2px solid var(--line);color:var(--ink);text-decoration:none;min-width:0}
 .ex:hover,.ex:focus-visible{border-color:var(--marquee);transform:translateY(-2px)}
 .ex .exi{font-size:34px;line-height:0;flex:0 0 auto}.ex .exi svg{width:52px;height:auto}
@@ -486,10 +495,12 @@ body.out .marquee{border-bottom:0}
       <h2 id="wakeH">Your avatar is asleep</h2>
       <p>Type your student code to wake it up.</p>
     </div>
+    <a class="clashjoin" href="clash.html"><span class="cji" aria-hidden="true">⚔️</span><span><small>In class · team battle</small><b>Join the Lane Clash</b><em>Got a PIN from the class screen? Tap here and type it in.</em></span><span class="cjgo">Join ▶</span></a>
   </section>
 
   <!-- Home: the avatar and today's work -->
   <section class="view" data-view="home" aria-label="Home">
+    <a class="clashjoin" href="clash.html"><span class="cji" aria-hidden="true">⚔️</span><span><small>In class · team battle</small><b>Join the Lane Clash</b><em>Got a PIN from the class screen? Tap here and type it in.</em></span><span class="cjgo">Join ▶</span></a>
     <section class="u3feat" aria-labelledby="u3H1">
       <span class="k">Unit 3 · Functions · test prep</span>
       <b class="t" id="u3H1">Get ready for the Unit 3 test</b>
