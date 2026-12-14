@@ -790,3 +790,4 @@ button.ordstep:hover{border-color:var(--marquee)}
 .lc.lanesonly .lcclock{font-size:clamp(26px,4.2vh,44px)!important;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .lc.lanesonly .lcstage{flex:1 1 auto}
 .lc.lanesonly .lcboard{height:calc(100vh - 12px)!important;border-radius:12px}
+.lcmusic{position:absolute;left:-6px;top:-4px;border:0;background:rgba(255,255,255,.1);color:inherit;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:15px}.lcmusic.off{opacity:.4;text-decoration:line-through}
