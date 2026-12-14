@@ -34,8 +34,13 @@
         kesB: { lean: 6, head: -3, aF: [38, 109], aB: [99, 0], lF: [30, -30], lB: [-25, -18], air: 0, rot: 0, sx: 6.53 },
         kesK: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: -3.56 },
         kesR: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: -3.56 },
-        kesU: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 0.77 },
-        kesV: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 0.77 }
+        kesU: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [111, -6], lB: [-18, -15], air: 58, rot: 0, sx: 0.77 },
+        kesV: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 0.77 },
+        kesRise: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [70, -100], lB: [-18, -15], air: 46, rot: 0, sx: 0.77 },
+        kesLift: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 52, rot: 60, sx: 0 },
+        kesTuck: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 56, rot: 300, sx: 0 },
+        kesFly: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [111, -6], lB: [-18, -15], air: 34, rot: 360, sx: 0.77 },
+        kesSpun: { lean: 6, head: -3, aF: [38, 109], aB: [8, 111], lF: [96, -6], lB: [-9, 0], air: 30, rot: 360, sx: -3.56 }
       },
       moves: {
         light: [
@@ -51,16 +56,20 @@
           { p: "st1", t: 185, e: "io" }
         ],
         heavy: [
-          { p: "dash", t: 120, e: "io" },
-          { p: "kesK", t: 50, dx: 13, hit: "tF", push: 12 },
-          { p: "kesK", t: 198 },
-          { p: "st1", t: 232, e: "io" }
+          { p: "kesLift", t: 110, e: "out" },
+          { p: "kesTuck", t: 120, e: "lin" },
+          { p: "kesSpun", t: 50, dx: 13, hit: "tF", push: 12 },
+          { p: "kesSpun", t: 100 },
+          { p: "home", t: 220, e: "in" }
         ],
         launcher: [
-          { p: "crouch", t: 140, e: "io" },
+          { p: "crouch", t: 120, e: "io" },
+          { p: "kesRise", t: 130, e: "out" },
           { p: "kesU", t: 50, dx: 13, hit: "tF", knock: true },
-          { p: "kesU", t: 231 },
-          { p: "st1", t: 279, e: "io" }
+          { p: "kesU", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 90, e: "io" }
         ],
         blocked: [
           { p: "jabW", t: 100, e: "io" },
@@ -78,10 +87,11 @@
           { p: "dash", t: 40 },
           { p: "kesK", t: 55, dx: 1, hit: "tF", push: 1 },
           { p: "kesK", t: 35 },
-          { p: "crouch", t: 40 },
-          { p: "kesU", t: 55, dx: 1, hit: "tF", knock: true },
-          { p: "kesU", t: 90 },
-          { p: "st1", t: 385, e: "io" }
+          { p: "kesLift", t: 80, e: "out" },
+          { p: "kesTuck", t: 120, e: "lin" },
+          { p: "kesFly", t: 55, dx: 1, hit: "tF", knock: true },
+          { p: "kesFly", t: 75 },
+          { p: "home", t: 240, e: "in" }
         ],
         special: [
           { p: "coil", t: 100 },
@@ -182,7 +192,12 @@
         tansyK: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: -3.56 },
         tansyR: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: -3.56 },
         tansyU: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 0.77 },
-        tansyV: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 0.77 }
+        tansyV: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-18, -15], lB: [111, -6], air: 58, rot: 0, sx: 0.77 },
+        tansyRise: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-18, -15], lB: [70, -100], air: 46, rot: 0, sx: 0.77 },
+        tansyLift: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 52, rot: -60, sx: 0 },
+        tansyTuck: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 56, rot: -300, sx: 0 },
+        tansyFly: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-18, -15], lB: [111, -6], air: 34, rot: -360, sx: 0.77 },
+        tansySpun: { lean: 6, head: -3, aF: [14, 133], aB: [-39, 158], lF: [-9, 0], lB: [96, -6], air: 30, rot: -360, sx: -3.56 }
       },
       moves: {
         light: [
@@ -198,16 +213,20 @@
           { p: "st1", t: 185, e: "io" }
         ],
         heavy: [
-          { p: "kickW", t: 120, e: "io" },
-          { p: "tansyR", t: 50, dx: 13, hit: "tB", push: 12 },
-          { p: "tansyR", t: 198 },
-          { p: "st1", t: 232, e: "io" }
+          { p: "tansyLift", t: 110, e: "out" },
+          { p: "tansyTuck", t: 120, e: "lin" },
+          { p: "tansySpun", t: 50, dx: 13, hit: "tB", push: 12 },
+          { p: "tansySpun", t: 100 },
+          { p: "rest", t: 220, e: "in" }
         ],
         launcher: [
-          { p: "stW", t: 140, e: "io" },
+          { p: "stW", t: 120, e: "io" },
+          { p: "tansyRise", t: 130, e: "out" },
           { p: "tansyV", t: 50, dx: 13, hit: "tB", knock: true },
-          { p: "tansyV", t: 231 },
-          { p: "st1", t: 279, e: "io" }
+          { p: "tansyV", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 90, e: "io" }
         ],
         blocked: [
           { p: "hop", t: 100, e: "io" },
@@ -225,10 +244,11 @@
           { p: "kickW", t: 40 },
           { p: "tansyR", t: 55, dx: 1, hit: "tB", push: 1 },
           { p: "tansyR", t: 35 },
-          { p: "stW", t: 40 },
-          { p: "tansyV", t: 55, dx: 1, hit: "tB", knock: true },
-          { p: "tansyV", t: 90 },
-          { p: "st1", t: 385, e: "io" }
+          { p: "tansyLift", t: 80, e: "out" },
+          { p: "tansyTuck", t: 120, e: "lin" },
+          { p: "tansyFly", t: 55, dx: 1, hit: "tB", knock: true },
+          { p: "tansyFly", t: 75 },
+          { p: "rest", t: 240, e: "in" }
         ],
         special: [
           { p: "ready", t: 110 },
@@ -327,8 +347,14 @@
         pipB: { lean: 16, head: -8, aF: [61, 86], aB: [89, 0], lF: [20, -20], lB: [-15, -18], air: 0, rot: 0, sx: 11.41 },
         pipK: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 6.24 },
         pipR: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 6.24 },
-        pipU: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 10.57 },
-        pipV: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 10.57 }
+        pipU: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [111, -6], lB: [-18, -15], air: 52, rot: 0, sx: 10.57 },
+        pipV: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 10.57 },
+        pipRise: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [70, -100], lB: [-18, -15], air: 42, rot: 0, sx: 10.57 },
+        pipLift: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 46, rot: 60, sx: 0 },
+        pipTuck: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 50, rot: 300, sx: 0 },
+        pipFly: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [111, -6], lB: [-18, -15], air: 28, rot: 360, sx: 10.57 },
+        pipHome: { lean: -7, head: 3.5, aF: [61, 86], aB: [34, 85], lF: [20, -20], lB: [-15, -18], air: 0, rot: 360, sx: 0 },
+        pipSpun: { lean: 16, head: -8, aF: [61, 86], aB: [34, 85], lF: [-9, 0], lB: [96, -6], air: 24, rot: 360, sx: 6.24 }
       },
       moves: {
         light: [
@@ -344,16 +370,20 @@
           { p: "st1", t: 85, e: "io" }
         ],
         heavy: [
-          { p: "stW", t: 216, e: "io" },
-          { p: "pipR", t: 45, dx: 7, hit: "tB", push: 12 },
-          { p: "pipR", t: 228 },
-          { p: "st1", t: 111, e: "io" }
+          { p: "pipLift", t: 100, e: "out" },
+          { p: "pipTuck", t: 130, e: "lin" },
+          { p: "pipSpun", t: 45, dx: 7, hit: "tB", push: 12 },
+          { p: "pipSpun", t: 120 },
+          { p: "pipHome", t: 205, e: "in" }
         ],
         launcher: [
-          { p: "hop", t: 252, e: "io" },
+          { p: "hop", t: 150, e: "io" },
+          { p: "pipRise", t: 130, e: "out" },
           { p: "pipU", t: 45, dx: 7, hit: "tF", knock: true },
-          { p: "pipU", t: 266 },
-          { p: "st1", t: 137, e: "io" }
+          { p: "pipU", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 65, e: "io" }
         ],
         blocked: [
           { p: "taunt1", t: 180, e: "io" },
@@ -362,7 +392,7 @@
           { p: "st1", t: 85, e: "io" }
         ],
         chain: [
-          { p: "taunt1", t: 395, e: "io" },
+          { p: "taunt1", t: 295, e: "io" },
           { p: "pipF", t: 45, dx: 7, hit: "hF", push: 1 },
           { p: "pipF", t: 35 },
           { p: "crossW", t: 40 },
@@ -371,10 +401,11 @@
           { p: "stW", t: 40 },
           { p: "pipR", t: 45, dx: 1, hit: "tB", push: 1 },
           { p: "pipR", t: 35 },
-          { p: "hop", t: 40 },
-          { p: "pipU", t: 45, dx: 1, hit: "tF", knock: true },
-          { p: "pipU", t: 90 },
-          { p: "st1", t: 210, e: "io" }
+          { p: "pipLift", t: 80, e: "out" },
+          { p: "pipTuck", t: 120, e: "lin" },
+          { p: "pipFly", t: 45, dx: 1, hit: "tF", knock: true },
+          { p: "pipFly", t: 60 },
+          { p: "pipHome", t: 180, e: "in" }
         ],
         special: [
           { p: "listen", t: 200 },
@@ -474,7 +505,13 @@
         beaK: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 6.24 },
         beaR: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 6.24 },
         beaU: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 10.57 },
-        beaV: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 10.57 }
+        beaV: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [-18, -15], lB: [111, -6], air: 52, rot: 0, sx: 10.57 },
+        beaRise: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [-18, -15], lB: [70, -100], air: 42, rot: 0, sx: 10.57 },
+        beaLift: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 46, rot: 60, sx: 0 },
+        beaTuck: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 50, rot: 300, sx: 0 },
+        beaFly: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [-18, -15], lB: [111, -6], air: 28, rot: 360, sx: 10.57 },
+        beaHome: { lean: 19, head: -9.5, aF: [25, 122], aB: [-16, 135], lF: [47, -47], lB: [-42, -18], air: 0, rot: 360, sx: 0 },
+        beaSpun: { lean: 16, head: -8, aF: [25, 122], aB: [-16, 135], lF: [96, -6], lB: [-9, 0], air: 24, rot: 360, sx: 6.24 }
       },
       moves: {
         light: [
@@ -490,16 +527,20 @@
           { p: "st1", t: 85, e: "io" }
         ],
         heavy: [
-          { p: "hop", t: 216, e: "io" },
-          { p: "beaK", t: 45, dx: 7, hit: "tF", push: 12 },
-          { p: "beaK", t: 228 },
-          { p: "st1", t: 111, e: "io" }
+          { p: "beaLift", t: 100, e: "out" },
+          { p: "beaTuck", t: 130, e: "lin" },
+          { p: "beaSpun", t: 45, dx: 7, hit: "tF", push: 12 },
+          { p: "beaSpun", t: 120 },
+          { p: "beaHome", t: 205, e: "in" }
         ],
         launcher: [
-          { p: "kickW", t: 252, e: "io" },
+          { p: "kickW", t: 150, e: "io" },
+          { p: "beaRise", t: 130, e: "out" },
           { p: "beaV", t: 45, dx: 7, hit: "tB", knock: true },
-          { p: "beaV", t: 266 },
-          { p: "st1", t: 137, e: "io" }
+          { p: "beaV", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 65, e: "io" }
         ],
         blocked: [
           { p: "crouch", t: 180, e: "io" },
@@ -508,7 +549,7 @@
           { p: "st1", t: 85, e: "io" }
         ],
         chain: [
-          { p: "crouch", t: 395, e: "io" },
+          { p: "crouch", t: 295, e: "io" },
           { p: "beaB", t: 45, dx: 7, hit: "hB", push: 1 },
           { p: "beaB", t: 35 },
           { p: "stW", t: 40 },
@@ -517,10 +558,11 @@
           { p: "hop", t: 40 },
           { p: "beaK", t: 45, dx: 1, hit: "tF", push: 1 },
           { p: "beaK", t: 35 },
-          { p: "kickW", t: 40 },
-          { p: "beaV", t: 45, dx: 1, hit: "tB", knock: true },
-          { p: "beaV", t: 90 },
-          { p: "st1", t: 210, e: "io" }
+          { p: "beaLift", t: 80, e: "out" },
+          { p: "beaTuck", t: 120, e: "lin" },
+          { p: "beaFly", t: 45, dx: 1, hit: "tB", knock: true },
+          { p: "beaFly", t: 60 },
+          { p: "beaHome", t: 180, e: "in" }
         ],
         special: [
           { p: "kickW", t: 175 },
@@ -618,7 +660,14 @@
         veeK: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 6.24 },
         veeR: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 6.24 },
         veeU: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 10.57 },
-        veeV: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 10.57 }
+        veeV: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [-18, -15], lB: [111, -6], air: 52, rot: 0, sx: 10.57 },
+        veeRise: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [-18, -15], lB: [70, -100], air: 42, rot: 0, sx: 10.57 },
+        veeLift: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 46, rot: 60, sx: 0 },
+        veeTuck: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 50, rot: 300, sx: 0 },
+        veeFly: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [-18, -15], lB: [111, -6], air: 28, rot: 360, sx: 10.57 },
+        veeHome: { lean: 3, head: -1.5, aF: [77, 70], aB: [-28, 147], lF: [33, -33], lB: [-28, -18], air: 0, rot: 360, sx: 0 },
+        veeSpun: { lean: 16, head: -8, aF: [77, 70], aB: [-28, 147], lF: [96, -6], lB: [-9, 0], air: 24, rot: 360, sx: 6.24 },
+        veeLeap: { lean: 3, head: -1.5, aF: [90, 90], aB: [45, 90], lF: [33, -33], lB: [-28, -18], air: 18, rot: 0, sx: 0 }
       },
       moves: {
         light: [
@@ -634,16 +683,20 @@
           { p: "st1", t: 85, e: "io" }
         ],
         heavy: [
-          { p: "crossW", t: 216, e: "io" },
-          { p: "veeK", t: 45, dx: 7, hit: "tF", push: 12 },
-          { p: "veeK", t: 228 },
-          { p: "st1", t: 111, e: "io" }
+          { p: "veeLift", t: 100, e: "out" },
+          { p: "veeTuck", t: 130, e: "lin" },
+          { p: "veeSpun", t: 45, dx: 7, hit: "tF", push: 12 },
+          { p: "veeSpun", t: 120 },
+          { p: "veeHome", t: 205, e: "in" }
         ],
         launcher: [
-          { p: "dash", t: 252, e: "io" },
+          { p: "dash", t: 150, e: "io" },
+          { p: "veeRise", t: 130, e: "out" },
           { p: "veeV", t: 45, dx: 7, hit: "tB", knock: true },
-          { p: "veeV", t: 266 },
-          { p: "st1", t: 137, e: "io" }
+          { p: "veeV", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 65, e: "io" }
         ],
         blocked: [
           { p: "block", t: 180, e: "io" },
@@ -652,7 +705,7 @@
           { p: "st1", t: 85, e: "io" }
         ],
         chain: [
-          { p: "block", t: 395, e: "io" },
+          { p: "block", t: 295, e: "io" },
           { p: "veeF", t: 45, dx: 7, hit: "hF", push: 1 },
           { p: "veeF", t: 35 },
           { p: "taunt2", t: 40 },
@@ -661,16 +714,17 @@
           { p: "crossW", t: 40 },
           { p: "veeK", t: 45, dx: 1, hit: "tF", push: 1 },
           { p: "veeK", t: 35 },
-          { p: "dash", t: 40 },
-          { p: "veeV", t: 45, dx: 1, hit: "tB", knock: true },
-          { p: "veeV", t: 90 },
-          { p: "st1", t: 210, e: "io" }
+          { p: "veeLift", t: 80, e: "out" },
+          { p: "veeTuck", t: 120, e: "lin" },
+          { p: "veeFly", t: 45, dx: 1, hit: "tB", knock: true },
+          { p: "veeFly", t: 60 },
+          { p: "veeHome", t: 180, e: "in" }
         ],
         special: [
           { p: "frame", t: 190 },
           { p: "slide", t: 310, dx: 29, fx: "ring" },
           { p: "veeF", t: 85, dx: 5, hit: "hF", push: 1, fx: "pair" },
-          { p: "frame", t: 150 },
+          { p: "veeLeap", t: 150 },
           { p: "veeB", t: 85, dx: 1, hit: "hB", knock: true },
           { p: "veeB", t: 160 },
           { p: "st1", t: 320 }
@@ -764,8 +818,14 @@
         rhoB: { lean: 30, head: -15, aF: [26, 121], aB: [75, 0], lF: [40, -40], lB: [-35, -18], air: 0, rot: 0, sx: 16.14 },
         rhoK: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
         rhoR: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
-        rhoU: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 25.82 },
-        rhoV: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 }
+        rhoU: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        rhoV: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        rhoRise: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        rhoLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        rhoTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        rhoFly: { lean: 30, head: -15, aF: [26, 121], aB: [15, 104], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        rhoHome: { lean: 6, head: -3, aF: [26, 121], aB: [15, 104], lF: [40, -40], lB: [-35, -18], air: 0, rot: 360, sx: 0 },
+        rhoHop: { lean: -6, head: -10, aF: [72, 138], aB: [64, 148], lF: [24, -38], lB: [-26, -26], air: 30, rot: 0, sx: 0 }
       },
       moves: {
         light: [
@@ -781,16 +841,20 @@
           { p: "st1", t: 90, e: "io" }
         ],
         heavy: [
-          { p: "block", t: 312, e: "io" },
+          { p: "rhoHop", t: 200, e: "out" },
+          { p: "block", t: 112, e: "in" },
           { p: "rhoR", t: 35, dx: 2, hit: "tB", push: 12 },
           { p: "rhoR", t: 138 },
           { p: "st1", t: 115, e: "io" }
         ],
         launcher: [
-          { p: "upW", t: 364, e: "io" },
+          { p: "upW", t: 180, e: "io" },
+          { p: "rhoRise", t: 150, e: "out" },
           { p: "rhoU", t: 35, dx: 2, hit: "tF", knock: true },
-          { p: "rhoU", t: 161 },
-          { p: "st1", t: 140, e: "io" }
+          { p: "rhoU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
         ],
         blocked: [
           { p: "crossW", t: 260, e: "io" },
@@ -799,7 +863,7 @@
           { p: "st1", t: 90, e: "io" }
         ],
         chain: [
-          { p: "crossW", t: 560, e: "io" },
+          { p: "crossW", t: 360, e: "io" },
           { p: "rhoB", t: 35, dx: 2, hit: "hB", push: 1 },
           { p: "rhoB", t: 35 },
           { p: "crouch", t: 40 },
@@ -808,10 +872,11 @@
           { p: "block", t: 40 },
           { p: "rhoR", t: 35, dx: 1, hit: "tB", push: 1 },
           { p: "rhoR", t: 35 },
-          { p: "upW", t: 40 },
-          { p: "rhoU", t: 35, dx: 1, hit: "tF", knock: true },
-          { p: "rhoU", t: 90 },
-          { p: "st1", t: 85, e: "io" }
+          { p: "rhoLift", t: 90, e: "out" },
+          { p: "rhoTuck", t: 140, e: "lin" },
+          { p: "rhoFly", t: 35, dx: 1, hit: "tF", knock: true },
+          { p: "rhoFly", t: 40 },
+          { p: "rhoHome", t: 145, e: "in" }
         ],
         special: [
           { p: "wide", t: 330 },
@@ -911,7 +976,13 @@
         bramK: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
         bramR: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
         bramU: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 25.82 },
-        bramV: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 }
+        bramV: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-18, -15], lB: [111, -6], air: 46, rot: 0, sx: 25.82 },
+        bramRise: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-18, -15], lB: [70, -100], air: 37, rot: 0, sx: 25.82 },
+        bramLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        bramTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        bramFly: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-18, -15], lB: [111, -6], air: 22, rot: 360, sx: 25.82 },
+        bramHome: { lean: -4, head: 2, aF: [54, 93], aB: [53, 66], lF: [36, -36], lB: [-31, -18], air: 0, rot: 360, sx: 0 },
+        bramSpun: { lean: 30, head: -15, aF: [54, 93], aB: [53, 66], lF: [-9, 0], lB: [96, -6], air: 18, rot: 360, sx: 21.64 }
       },
       moves: {
         light: [
@@ -927,16 +998,20 @@
           { p: "st1", t: 90, e: "io" }
         ],
         heavy: [
-          { p: "dash", t: 312, e: "io" },
-          { p: "bramR", t: 35, dx: 2, hit: "tB", push: 12 },
-          { p: "bramR", t: 138 },
-          { p: "st1", t: 115, e: "io" }
+          { p: "bramLift", t: 140, e: "out" },
+          { p: "bramTuck", t: 170, e: "lin" },
+          { p: "bramSpun", t: 35, dx: 2, hit: "tB", push: 12 },
+          { p: "bramSpun", t: 90 },
+          { p: "bramHome", t: 165, e: "in" }
         ],
         launcher: [
-          { p: "taunt1", t: 364, e: "io" },
+          { p: "taunt1", t: 180, e: "io" },
+          { p: "bramRise", t: 150, e: "out" },
           { p: "bramV", t: 35, dx: 2, hit: "tB", knock: true },
-          { p: "bramV", t: 161 },
-          { p: "st1", t: 140, e: "io" }
+          { p: "bramV", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
         ],
         blocked: [
           { p: "stW", t: 260, e: "io" },
@@ -945,7 +1020,7 @@
           { p: "st1", t: 90, e: "io" }
         ],
         chain: [
-          { p: "stW", t: 560, e: "io" },
+          { p: "stW", t: 360, e: "io" },
           { p: "bramF", t: 35, dx: 2, hit: "hF", push: 1 },
           { p: "bramF", t: 35 },
           { p: "block", t: 40 },
@@ -954,10 +1029,11 @@
           { p: "dash", t: 40 },
           { p: "bramR", t: 35, dx: 1, hit: "tB", push: 1 },
           { p: "bramR", t: 35 },
-          { p: "taunt1", t: 40 },
-          { p: "bramV", t: 35, dx: 1, hit: "tB", knock: true },
-          { p: "bramV", t: 90 },
-          { p: "st1", t: 85, e: "io" }
+          { p: "bramLift", t: 90, e: "out" },
+          { p: "bramTuck", t: 140, e: "lin" },
+          { p: "bramFly", t: 35, dx: 1, hit: "tB", knock: true },
+          { p: "bramFly", t: 40 },
+          { p: "bramHome", t: 145, e: "in" }
         ],
         special: [
           { p: "bow", t: 350 },
@@ -1054,8 +1130,14 @@
         mossB: { lean: 30, head: -15, aF: [70, 77], aB: [75, 0], lF: [51, -51], lB: [-46, -18], air: 0, rot: 0, sx: 16.14 },
         mossK: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
         mossR: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
-        mossU: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 25.82 },
-        mossV: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 }
+        mossU: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        mossV: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        mossRise: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        mossLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        mossTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        mossFly: { lean: 30, head: -15, aF: [70, 77], aB: [40, 79], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        mossHome: { lean: 27, head: -13.5, aF: [70, 77], aB: [40, 79], lF: [51, -51], lB: [-46, -18], air: 0, rot: 360, sx: 0 },
+        mossPop: { lean: 30, head: -15, aF: [45, 0], aB: [40, 79], lF: [51, -51], lB: [-46, -18], air: 16, rot: 0, sx: 16.14 }
       },
       moves: {
         light: [
@@ -1077,10 +1159,13 @@
           { p: "st1", t: 115, e: "io" }
         ],
         launcher: [
-          { p: "block", t: 364, e: "io" },
+          { p: "block", t: 180, e: "io" },
+          { p: "mossRise", t: 150, e: "out" },
           { p: "mossU", t: 35, dx: 2, hit: "tF", knock: true },
-          { p: "mossU", t: 161 },
-          { p: "st1", t: 140, e: "io" }
+          { p: "mossU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
         ],
         blocked: [
           { p: "hide", t: 260, e: "io" },
@@ -1089,7 +1174,7 @@
           { p: "st1", t: 90, e: "io" }
         ],
         chain: [
-          { p: "hide", t: 560, e: "io" },
+          { p: "hide", t: 360, e: "io" },
           { p: "mossB", t: 35, dx: 2, hit: "hB", push: 1 },
           { p: "mossB", t: 35 },
           { p: "upW", t: 40 },
@@ -1098,17 +1183,18 @@
           { p: "crouch", t: 40 },
           { p: "mossK", t: 35, dx: 1, hit: "tF", push: 1 },
           { p: "mossK", t: 35 },
-          { p: "block", t: 40 },
-          { p: "mossU", t: 35, dx: 1, hit: "tF", knock: true },
-          { p: "mossU", t: 90 },
-          { p: "st1", t: 85, e: "io" }
+          { p: "mossLift", t: 90, e: "out" },
+          { p: "mossTuck", t: 140, e: "lin" },
+          { p: "mossFly", t: 35, dx: 1, hit: "tF", knock: true },
+          { p: "mossFly", t: 40 },
+          { p: "mossHome", t: 145, e: "in" }
         ],
         special: [
           { p: "hide", t: 360 },
           { p: "sink", t: 300, dx: 15, fx: "ring" },
           { p: "low", t: 55, hit: "hB", push: 1 },
           { p: "hide", t: 145, dx: 1, fx: "ring" },
-          { p: "mossF", t: 55, hit: "hF", knock: true },
+          { p: "mossPop", t: 55, hit: "hF", knock: true },
           { p: "mossF", t: 150 },
           { p: "st1", t: 235 }
         ],
@@ -1200,8 +1286,14 @@
         bobB: { lean: 30, head: -15, aF: [90, 57], aB: [75, 0], lF: [25, -25], lB: [-20, -18], air: 0, rot: 0, sx: 16.14 },
         bobK: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
         bobR: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
-        bobU: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 25.82 },
-        bobV: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 }
+        bobU: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        bobV: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        bobRise: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        bobLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        bobTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        bobFly: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        bobHome: { lean: 0, head: 0, aF: [90, 57], aB: [0, 119], lF: [25, -25], lB: [-20, -18], air: 0, rot: 360, sx: 0 },
+        bobSpun: { lean: 30, head: -15, aF: [90, 57], aB: [0, 119], lF: [96, -6], lB: [-9, 0], air: 18, rot: 360, sx: 21.64 }
       },
       moves: {
         light: [
@@ -1217,16 +1309,20 @@
           { p: "st1", t: 90, e: "io" }
         ],
         heavy: [
-          { p: "taunt2", t: 312, e: "io" },
-          { p: "bobK", t: 35, dx: 2, hit: "tF", push: 12 },
-          { p: "bobK", t: 138 },
-          { p: "st1", t: 115, e: "io" }
+          { p: "bobLift", t: 140, e: "out" },
+          { p: "bobTuck", t: 170, e: "lin" },
+          { p: "bobSpun", t: 35, e: "lin", dx: 2, hit: "tF", push: 12 },
+          { p: "bobSpun", t: 90 },
+          { p: "bobHome", t: 165, e: "in" }
         ],
         launcher: [
-          { p: "crossW", t: 364, e: "io" },
+          { p: "crossW", t: 180, e: "io" },
+          { p: "bobRise", t: 150, e: "out" },
           { p: "bobU", t: 35, dx: 2, hit: "tF", knock: true },
-          { p: "bobU", t: 161 },
-          { p: "st1", t: 140, e: "io" }
+          { p: "bobU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
         ],
         blocked: [
           { p: "st1", t: 260, e: "io" },
@@ -1235,7 +1331,7 @@
           { p: "st1", t: 90, e: "io" }
         ],
         chain: [
-          { p: "st1", t: 560, e: "io" },
+          { p: "st1", t: 360, e: "io" },
           { p: "bobF", t: 35, dx: 2, hit: "hF", push: 1 },
           { p: "bobF", t: 35 },
           { p: "dash", t: 40 },
@@ -1244,10 +1340,11 @@
           { p: "taunt2", t: 40 },
           { p: "bobK", t: 35, dx: 1, hit: "tF", push: 1 },
           { p: "bobK", t: 35 },
-          { p: "crossW", t: 40 },
-          { p: "bobU", t: 35, dx: 1, hit: "tF", knock: true },
-          { p: "bobU", t: 90 },
-          { p: "st1", t: 85, e: "io" }
+          { p: "bobLift", t: 90, e: "out" },
+          { p: "bobTuck", t: 140, e: "lin" },
+          { p: "bobFly", t: 35, e: "lin", dx: 1, hit: "tF", knock: true },
+          { p: "bobFly", t: 40 },
+          { p: "bobHome", t: 145, e: "in" }
         ],
         special: [
           { p: "tick", t: 310 },

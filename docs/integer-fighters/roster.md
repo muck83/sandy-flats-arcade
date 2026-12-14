@@ -191,6 +191,40 @@ Stumble · A stuck tick repeats until a reset hop. Victory · The arms become cl
 - Victory · Time for another! / Back to zero!
 - Taunt · Tick along? / Set your watch? / Same time tomorrow?
 
+## Jumps and spins
+
+Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 to 100 px tall). Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. A flip lifts off in a tuck (rot 60), turns high in the air to rot 300 and finishes upright on the contact key, so every contact keeps its reach. Launchers arc: a rise key eases out, the contact is at the peak, and the fall eases in. Lights jump highest and spin fastest; heavies are slower and lower. Move totals are unchanged.
+
+- Kes heavy · A high forward flip (lift 52, tuck 56) into an upright level kick (air 30).
+- Kes launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
+- Kes chain · The last hit is a high air forward flip (lift 52, tuck 56, kick air 34).
+- Tansy heavy · A high back flip (lift 52, tuck 56) into an upright heel (air 30), her reversal.
+- Tansy launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
+- Tansy chain · The last hit is a high air back flip (lift 52, tuck 56, kick air 34).
+- Pip heavy · A high forward flip (lift 46, tuck 50) into an upright back kick (air 24).
+- Pip launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Pip chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Bea heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
+- Bea launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Bea chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Vee heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
+- Vee launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
+- Vee chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Vee special · Vee leaps between the two strokes (air 18) and lands on the second.
+- Rhonda heavy · No spin: a hop (air 30) that falls and stamps into the back kick.
+- Rhonda launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Rhonda chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+- Bram heavy · A high forward flip (lift 40, tuck 44) into an upright back kick (air 18), slow and low.
+- Bram launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Bram chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+- Moss heavy · Unchanged: Moss stays low in the shell.
+- Moss launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Moss chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+- Moss special · Moss pops up for the second peek (air 16) and lands on it.
+- Bob heavy · A high forward flip (lift 40, tuck 44) into an upright level kick (air 18), turning evenly like a clock.
+- Bob launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
+- Bob chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+
 ## Timing and reach
 
 Entries are reach in rig units / signed pixel error, rounded to four decimals. Negative means short. Positive means beyond the hip. The largest absolute error represents a multi-hit move. L covers Kes and Tansy, M covers Pip, Bea and Vee, H covers Rhonda, Bram, Moss and Bob.
@@ -212,10 +246,10 @@ Entries are reach in rig units / signed pixel error, rounded to four decimals. N
 |Tansy|64|+.0049|38|34|1|
 |Pip|65|+.0035|40|29|2|
 |Bea|69|+.0035|31|32|1|
-|Vee|71|+.0035|0, ring|35|2|
+|Vee|71|+.0035|18, ring|35|2|
 |Rhonda|64|−.0049|40|18|1|
 |Bram|66|−.0049|22|20|1|
-|Moss|61|−.0049|0, rings|16|2|
+|Moss|61|−.0049|16, rings|16|2|
 |Bob|62|+.0030|35|16|1|
 
 Hit 370, knockdown 1020, block 820, taunt 690 and victory loop 600 have no attack reach, contact or specified timing budget.

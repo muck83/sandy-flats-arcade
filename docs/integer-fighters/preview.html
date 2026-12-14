@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Integer Fighters preview</title>
+<!-- A dev page for checking the fighters' drawing: every fighter, each move, slow speed, mirror matches and a zoomed
+     stage. Not linked from the site. Serve the repo root (python3 -m http.server) and open
+     /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 (zoom takes any number) -->
+<style>
+  :root { --bg: #120d1f; --panel: #1c1630; --line: #30284f; --ink: #f6f0e4; --dim: #b3a9cf; --hot: #ffc94a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 16px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--panel); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 0 0 1px var(--line); }
+  .bar label { display: flex; gap: 6px; align-items: center; color: var(--dim); }
+  .bar b { color: var(--ink); font-weight: 600; min-width: 3.2em; display: inline-block; }
+  select, button { font: inherit; color: var(--ink); background: #2a2245; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+  button:hover { background: #3a2f5f; }
+  button.hot { border-color: var(--hot); color: var(--hot); }
+  #wrap { width: calc(384px * var(--z, 3)); max-width: 100%; }
+  #wrap canvas { image-rendering: pixelated; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 8px; }
+</style>
+<script>
+  /* Speed control: the stage times everything from requestAnimationFrame and performance.now, so slowing this page's
+     clock slows the whole fight (moves, waits, hit-stop) without touching the rig. Installed before rig.js loads. */
+  (function () {
+    var realRaf = window.requestAnimationFrame.bind(window), realNow = performance.now.bind(performance);
+    var vt = realNow(), lastReal = vt;
+    window.PV_SPEED = 1;
+    function adv(now) { vt += Math.max(0, now - lastReal) * window.PV_SPEED; lastReal = Math.max(lastReal, now); return vt; }
+    window.__realRaf = realRaf;
+    performance.now = function () { return adv(realNow()); };
+    window.requestAnimationFrame = function (cb) { return realRaf(function (now) { cb(adv(now)); }); };
+  })();
+</script>
+<script src="../../fighters/skeleton.js"></script>
+<script src="../../fighters/roster.js"></script>
+<script src="../../fighters/moves.js"></script>
+<script src="../../fighters/rig.js"></script>
+</head>
+<body>
+<h1>Integer Fighters preview</h1>
+<div class="bar">
+  <label>Left <select id="a"></select></label>
+  <label>Right <select id="b"></select></label>
+  <label><input type="checkbox" id="mirror"> Mirror match</label>
+  <label>Speed <input type="range" id="speed" min="0.1" max="1" step="0.05" value="1"> <b id="speedv">1×</b></label>
+  <label><input type="checkbox" id="pause"> Pause</label>
+  <label>Zoom <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option></select></label>
+</div>
+<div class="bar">
+  <label>Attacker <select id="side"><option value="A">Left</option><option value="B">Right</option></select></label>
+  <span id="moves"></span>
+</div>
+<div class="bar">
+  <button data-do="hit">Hit the defender</button>
+  <button data-do="ko">Knock out the defender</button>
+  <button data-do="win">Attacker wins</button>
+  <button data-do="guard">Defender guards</button>
+  <button data-do="reset" class="hot">Reset</button>
+</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<p class="note">Dev page, not linked from the site. Faces: fighting, hurt (just hit), win (victory loop) and knocked out.</p>
+<script>
+  (function () {
+    var R = window.SFA_FIGHTERS, $ = function (id) { return document.getElementById(id); };
+    var MOVES = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special', 'stumble', 'blocked'];
+    var qs = new URLSearchParams(location.search);
+    R.forEach(function (f) { ['a', 'b'].forEach(function (s) { var o = document.createElement('option'); o.value = f.key; o.textContent = f.name; $(s).appendChild(o); }); });
+    $('a').value = qs.get('a') || R[0].key; $('b').value = qs.get('b') || R[R.length > 5 ? 5 : 1].key;
+    $('mirror').checked = qs.get('mirror') === '1';
+    if (qs.get('speed')) $('speed').value = qs.get('speed');
+    if (qs.get('zoom')) { // any number, e.g. 0.93 for a phone-width stage
+      var zq = qs.get('zoom');
+      if (!$('zoom').querySelector('option[value="' + zq + '"]')) { var zo = document.createElement('option'); zo.value = zq; zo.textContent = zq + '×'; $('zoom').appendChild(zo); }
+      $('zoom').value = zq;
+    }
+    MOVES.forEach(function (m) { var b = document.createElement('button'); b.textContent = m; b.dataset.move = m; $('moves').appendChild(b); $('moves').appendChild(document.createTextNode(' ')); });
+
+    var st = window.SFA_RIG.stage($('cv'), { hud: 'mini' }), guard = false;
+    function att() { return $('side').value; }
+    function def() { return att() === 'A' ? 'B' : 'A'; }
+    function setUp() {
+      var m = $('mirror').checked;
+      $('b').disabled = m;
+      st.set($('a').value, m ? $('a').value : $('b').value, { mirror: m });
+      guard = false;
+    }
+    function speed() {
+      var v = $('pause').checked ? 0 : +$('speed').value;
+      window.PV_SPEED = v; $('speedv').textContent = (+$('speed').value).toFixed(2).replace(/0$/, '') + '×';
+    }
+    function zoom() { $('wrap').style.setProperty('--z', $('zoom').value); }
+    ['a', 'b', 'mirror'].forEach(function (id) { $(id).addEventListener('change', setUp); });
+    $('speed').addEventListener('input', speed); $('pause').addEventListener('change', speed);
+    $('zoom').addEventListener('change', zoom);
+    $('moves').addEventListener('click', function (e) { var m = e.target.dataset && e.target.dataset.move; if (m) st.play(att(), m); });
+    document.querySelectorAll('[data-do]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.do;
+        if (k === 'hit') st.play(def(), 'hit');
+        else if (k === 'ko') st.ko(def());
+        else if (k === 'win') st.win(att());
+        else if (k === 'guard') { guard = !guard; st.guard(def(), guard); }
+        else if (k === 'reset') setUp();
+      });
+    });
+    setUp(); speed(); zoom();
+    // for scripted checks (Playwright): the stage and the same controls
+    window.PV = { stage: st, set: function (a, b, mirror) { $('a').value = a; $('b').value = b || a; $('mirror').checked = !!mirror; setUp(); }, speed: function (v) { $('speed').value = v; speed(); }, pause: function (on) { $('pause').checked = !!on; speed(); } };
+  })();
+</script>
+</body>
+</html>
