@@ -4,13 +4,15 @@
    project: clash.html?screen, or the console's 📺 button. It shows how to join and who is in.
    join: the console shows the join link (pin: true would also ask students for a 4-digit PIN; it is off).
    only: the games tray offers just this game.
-   clashMins: the battle lengths on offer.   clashWarm: false: no integer warm-ups, straight into the Unit 3 questions. */
+   clashMins: the battle lengths on offer.   clashWarm: false: no integer warm-ups, straight into the Unit 3 questions.
+   relay: ⚡ fast sync through Firebase beside the Sheet (sfa-relay.js), and with it clashDeploy: 30, a 3 s wait in the
+   gate instead of 6 s. clash-u3.css also makes the questions bigger on students' screens. */
 window.SFA_R3_LIB = 1;   // review-u3.js as a library: its generators only, no review page
 SFA_LESSON({
   id: 'L99', n: 99, label: 'Lane Clash', title: 'Unit 3 Functions',
-  join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false,
-  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261214a'],
-  css: ['clash-u3.css?v=20261214c'],
+  join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false, relay: true, clashDeploy: 30,
+  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261214a', 'sfa-relay.js?v=20261214a'],
+  css: ['clash-u3.css?v=20261214d'],
   big: 'A function gives every input exactly one output.',
   slides: [
     { k: 'title', min: 1, kicker: 'Unit 3 · Functions · team battle', title: 'Lane Clash', art: '⚔️',

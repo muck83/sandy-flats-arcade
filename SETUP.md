@@ -206,6 +206,8 @@ Keep the board tab in front while a game runs: browsers slow down timers in back
 
 **Setup (done once):** a free Firebase project (Spark plan) with Anonymous sign-in, a Realtime Database, and the rules in `showdown/database.rules.json`. The project's public `firebaseConfig` is in `config.js` as `firebase` (it isn't a secret; the rules protect the data). Without it the page says the game isn't set up yet.
 
+**⚡ Lane Clash fast sync** uses the same Firebase project. The standalone Lane Clash (`clash.html`, lesson L99) also sends its live state and students' placements through Firebase (`sfa-relay.js`), so they reach every screen in under a second instead of about 10. The Google Sheet still records everything and takes over if Firebase is unavailable. It needs the `clash` part of `showdown/database.rules.json`: paste the whole file into Firebase console → Realtime Database → Rules and press Publish. The console's Games panel says whether fast sync is on.
+
 **Testing without Firebase:** add `?local` to try it in one browser: `showdown.html?host&local` in one tab and `showdown.html?local&name=Test%20Student` in others. Unit tests: `node --test showdown/test/*.test.js`.
 
 ## ⭐ Arcade level (one level for everything)
