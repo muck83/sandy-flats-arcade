@@ -20,7 +20,7 @@
 <script src="sfa-account.js?v=20261214b"></script>
 <script src="sfa-avatar.js?v=20261125w"></script>
 <script src="sfa-algebra.js?v=20261214b"></script>
-<script src="showdown/logic.js?v=20261214b"></script>
+<script src="showdown/logic.js?v=20261214d"></script>
 <script src="showdown/net.js?v=20261214b"></script>
 <script>
 /* Which mode (?host: the board; otherwise a student), which backend (?local: this browser only, for testing), then load. */
@@ -30,7 +30,7 @@
   var files = [];
   if (!local && CFG.firebase) ['app', 'auth', 'database'].forEach(function (k) { files.push('https://www.gstatic.com/firebasejs/10.14.1/firebase-' + k + '-compat.js'); });
   if (Q.has('host')) files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
-  files.push('showdown/' + (Q.has('host') ? 'host' : 'play') + '.js?v=20261214c');
+  files.push('showdown/' + (Q.has('host') ? 'host' : 'play') + '.js?v=20261214d');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;

@@ -38,18 +38,22 @@
   }
 
   /* ---------- settings and a new game ---------- */
-  function settings() {
-    view = 'settings'; sub.textContent = 'Teacher board';
-    var hard = /(^|[?&])mode=fill(&|$)/.test(location.search); // showdown.html?host&mode=fill opens with Harder picked
-    var c = screen('<h2>New game</h2><div class="sdset">' +
-      '<label for="sr">Rounds</label><input id="sr" type="number" min="1" max="8" value="3">' +
-      '<label for="se">Equations per match</label><input id="se" type="number" min="1" max="5" value="3">' +
-      '<label for="sl">Level</label><select id="sl">' + LEVELS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === 'two' ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+  // again: the finished game's settings, to start a new game with the same PIN and the same players
+  function settings(again) {
+    view = 'settings'; if (!again) sub.textContent = 'Teacher board';
+    var hard = again ? again.mode === 'fill' : /(^|[?&])mode=fill(&|$)/.test(location.search); // showdown.html?host&mode=fill opens with Harder picked
+    var lv = (again && again.level) || 'two';
+    var c = screen('<h2>' + (again ? 'New game, same PIN' : 'New game') + '</h2>' + (again ? '<p class="muted">Everyone stays joined with PIN <b>' + pin + '</b>. Change the rules, then start.</p>' : '') + '<div class="sdset">' +
+      '<label for="sr">Rounds</label><input id="sr" type="number" min="1" max="8" value="' + ((again && again.rounds) || 3) + '">' +
+      '<label for="se">Equations per match</label><input id="se" type="number" min="1" max="5" value="' + ((again && again.eqs) || 3) + '">' +
+      '<label for="sl">Level</label><select id="sl">' + LEVELS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === lv ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
       '<label for="smode">Mode</label><select id="smode"><option value="std"' + (hard ? '' : ' selected') + '>Standard: pick the step</option><option value="fill"' + (hard ? ' selected' : '') + '>Harder: pick the step, then fill in the numbers</option></select>' +
-      '</div><button class="btn primary sdgo" id="sgo" type="button">Create game</button><p class="sdmsg" id="sm" role="alert"></p>');
+      '</div><button class="btn primary sdgo" id="sgo" type="button">' + (again ? 'Open the new game' : 'Create game') + '</button>' + (again ? ' <button class="btn" id="sback" type="button">Back to the results</button>' : '') + '<p class="sdmsg" id="sm" role="alert"></p>');
+    if (again) c.querySelector('#sback').onclick = function () { view = ''; over(); };
     c.querySelector('#sgo').onclick = function () {
       var s = { rounds: clamp(+c.querySelector('#sr').value, 1, 8, 3), eqs: clamp(+c.querySelector('#se').value, 1, 5, 3), level: c.querySelector('#sl').value, mode: c.querySelector('#smode').value === 'fill' ? 'fill' : 'std' };
-      this.disabled = true; c.querySelector('#sm').textContent = 'Creating…';
+      this.disabled = true; c.querySelector('#sm').textContent = again ? 'Opening…' : 'Creating…';
+      if (again) return net.update(pin, LG.again(s, Date.now())).catch(function () { c.querySelector('#sm').textContent = 'Couldn\'t start the new game. Check the internet connection.'; c.querySelector('#sgo').disabled = false; });
       create(s, 0).catch(function () { c.querySelector('#sm').textContent = 'Couldn\'t create the game. Check the internet connection.'; c.querySelector('#sgo').disabled = false; });
     };
   }
@@ -77,7 +81,7 @@
     if (r.phase === 'lobby') return lobby();
     if (r.phase === 'play') { runBots(r.round); return board(); }
     if (r.phase === 'between') return between();
-    if (r.phase === 'over') return over();
+    if (r.phase === 'over') return view === 'settings' ? null : over(); // stay on the same-PIN settings while they are open
   }
 
   /* ---------- lobby ---------- */
@@ -201,9 +205,11 @@
     var ps = players(), sc = score();
     return LG.ranked(room).map(function (id) { var s = sc[id] || {}; return { id: id, p: { n: ps[id].n, look: ps[id].look, wins: s.wins || 0, pts: s.pts || 0 } }; });
   }
+  // the top 10 only; everyone sees their own place on their device
   function table() {
+    var all = ranked(), more = all.length - 10;
     return '<table class="sdtable"><thead><tr><th>Place</th><th></th><th>Name</th><th>Wins</th><th>Points</th></tr></thead><tbody>' +
-      ranked().map(function (x, i) { return '<tr><td class="n">' + (i + 1) + '</td><td>' + av(x.p.look, 40) + '</td><td>' + esc(x.p.n || 'Player') + '</td><td class="n">' + (x.p.wins || 0) + '</td><td class="n">' + (x.p.pts || 0) + '</td></tr>'; }).join('') + '</tbody></table>';
+      all.slice(0, 10).map(function (x, i) { return '<tr><td class="n">' + (i + 1) + '</td><td>' + av(x.p.look, 40) + '</td><td>' + esc(x.p.n || 'Player') + '</td><td class="n">' + (x.p.wins || 0) + '</td><td class="n">' + (x.p.pts || 0) + '</td></tr>'; }).join('') + '</tbody></table>' + (more > 0 ? '<p class="muted">Top 10 of ' + all.length + '. Everyone can see their own place on their screen.</p>' : '');
   }
   function between() {
     var r = room.round, key = 'between' + r + JSON.stringify(players()).length + JSON.stringify(score()); if (view === key) return; view = key;
@@ -217,7 +223,8 @@
     var pod = '<div class="sdpodium">' + order.filter(function (i) { return top[i]; }).map(function (i) {
       return '<div class="sdpod p' + (i + 1) + '">' + av(top[i].p.look, i ? 80 : 110) + '<span>' + esc(top[i].p.n || 'Player') + '</span><div class="blk">' + (i + 1) + '</div></div>';
     }).join('') + '</div>';
-    var c = screen('<h2>Champions!</h2>' + pod + table() + '<div class="sdbar"><button class="btn primary" id="hend" type="button">End game</button></div><p class="muted">End game deletes this game\'s names and scores from Firebase.</p>');
+    var c = screen('<h2>Champions!</h2>' + pod + table() + '<div class="sdbar"><button class="btn primary" id="hagain" type="button">New game, same PIN</button><button class="btn" id="hend" type="button">End game</button></div><p class="muted">New game keeps everyone joined and lets you change the rules. End game deletes this game\'s names and scores from Firebase.</p>');
+    c.querySelector('#hagain').onclick = function () { stopBots(); ending = false; settings(room.settings || {}); };
     c.style.maxWidth = '760px';
     c.querySelector('#hend').onclick = function () { endGame(); };
   }
