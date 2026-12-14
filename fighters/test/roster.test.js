@@ -68,6 +68,37 @@ test('hits land', function () {
   assert.deepEqual(fails, []);
 });
 
+function keyPoses(f, m) { return f.moves[m].map(function (k) { return { key: k, pose: SK.pose(f, k.p) }; }); }
+
+test('launchers leave the ground', function () {
+  R.forEach(function (f) {
+    assert.ok(keyPoses(f, 'launcher').some(function (e) { return e.pose.air >= 20; }), f.key + ' launcher stays below 20 air');
+  });
+});
+
+test('heavy hits spin for most fighters', function () {
+  var spinners = R.filter(function (f) {
+    return keyPoses(f, 'heavy').some(function (e) { return Math.abs(e.pose.rot) >= 300; });
+  });
+  assert.ok(spinners.length >= 6, 'only ' + spinners.length + ' heavy hits spin');
+});
+
+test('chains finish in the air', function () {
+  R.forEach(function (f) {
+    var ks = keyPoses(f, 'chain'), last = -1;
+    ks.forEach(function (e, i) { if (e.key.hit) last = i; });
+    assert.ok(last > 0, f.key + ' chain has no hit');
+    var hit = ks[last].pose, before = ks[last - 1].pose;
+    assert.ok(hit.air >= 10 || (Math.abs(before.rot) >= 300 && before.air >= 10), f.key + ' chain finishes on the ground');
+  });
+});
+
+test('specials leave the ground', function () {
+  R.forEach(function (f) {
+    assert.ok(keyPoses(f, 'special').some(function (e) { return e.pose.air >= 15; }), f.key + ' special stays below 15 air');
+  });
+});
+
 test('fk follows the prototype: a plain stance on a known fighter', function () {
   var f = byKey('rho');
   var p = SK.fk(SK.pose(f, 'st1'), f);

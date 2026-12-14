@@ -191,6 +191,40 @@ Stumble · A stuck tick repeats until a reset hop. Victory · The arms become cl
 - Victory · Time for another! / Back to zero!
 - Taunt · Tick along? / Set your watch? / Same time tomorrow?
 
+## Jumps and spins
+
+Air is how far the rig lifts off the sand, in rig units. Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. Each spin turns most of the way in a tucked wind-up, so the contact pose is upright and every contact keeps its reach. Launchers jump on the contact key and hang there before landing. Lights jump highest and spin fastest; heavies spin slower and lower. Times are unchanged.
+
+- Kes heavy · Forward flip from a tuck (air 24) into the level kick (air 10).
+- Kes launcher · The rising kick leaves the ground (air 28).
+- Kes chain · The last kick is a forward air flip (tuck air 24, kick air 20).
+- Tansy heavy · Back flip from a tuck (air 24) into the heel (air 10), her reversal.
+- Tansy launcher · The rising heel leaves the ground (air 28).
+- Tansy chain · The last heel is a back air flip (tuck air 24, heel air 20).
+- Pip heavy · Forward flip on the beat into the back kick (tuck air 20, kick air 8).
+- Pip launcher · The rising kick leaves the ground (air 24).
+- Pip chain · The last kick is a forward air flip (tuck air 20, kick air 16).
+- Bea heavy · Forward flip off strong legs into the front kick (tuck air 20, kick air 8).
+- Bea launcher · The rising kick leaves the ground (air 24).
+- Bea chain · The last kick is a forward air flip (tuck air 20, kick air 16).
+- Vee heavy · Forward flip that draws a curve into the front kick (tuck air 20, kick air 8).
+- Vee launcher · The rising kick leaves the ground (air 24).
+- Vee chain · The last kick is a forward air flip (tuck air 20, kick air 16).
+- Vee special · Vee leaps between the two strokes (air 18) and lands on the second.
+- Rhonda heavy · No spin: a planted hop (air 12) that stamps down into the back kick.
+- Rhonda launcher · The rising kick leaves the ground (air 22).
+- Rhonda chain · The last kick is a slow, low forward air flip (tuck air 14, kick air 12).
+- Bram heavy · A slow, low forward flip into the back kick (tuck air 14, kick air 6).
+- Bram launcher · The rising kick leaves the ground (air 20).
+- Bram chain · The last kick is a slow, low forward air flip (tuck air 14, kick air 12).
+- Moss heavy · Unchanged: Moss stays low in the shell.
+- Moss launcher · The rising kick leaves the ground (air 20).
+- Moss chain · The last kick is a slow shell roll in the air (tuck air 14, kick air 12).
+- Moss special · Moss pops up for the second peek (air 16) and lands on it.
+- Bob heavy · An even, clockwork forward flip into the level kick (tuck air 14, kick air 6).
+- Bob launcher · The rising kick leaves the ground (air 20).
+- Bob chain · The last kick is an even, clockwork air flip (tuck air 14, kick air 12).
+
 ## Timing and reach
 
 Entries are reach in rig units / signed pixel error, rounded to four decimals. Negative means short. Positive means beyond the hip. The largest absolute error represents a multi-hit move. L covers Kes and Tansy, M covers Pip, Bea and Vee, H covers Rhonda, Bram, Moss and Bob.
@@ -212,10 +246,10 @@ Entries are reach in rig units / signed pixel error, rounded to four decimals. N
 |Tansy|64|+.0049|38|34|1|
 |Pip|65|+.0035|40|29|2|
 |Bea|69|+.0035|31|32|1|
-|Vee|71|+.0035|0, ring|35|2|
+|Vee|71|+.0035|18, ring|35|2|
 |Rhonda|64|−.0049|40|18|1|
 |Bram|66|−.0049|22|20|1|
-|Moss|61|−.0049|0, rings|16|2|
+|Moss|61|−.0049|16, rings|16|2|
 |Bob|62|+.0030|35|16|1|
 
 Hit 370, knockdown 1020, block 820, taunt 690 and victory loop 600 have no attack reach, contact or specified timing budget.
