@@ -7,11 +7,11 @@
 <title>Integer Fighters preview</title>
 <!-- A dev page for checking the fighters' drawing: every fighter, each move, slow speed, mirror matches and a zoomed
      stage. Not linked from the site. Serve the repo root (python3 -m http.server) and open
-     /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 -->
+     /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 (zoom takes any number) -->
 <style>
   :root { --bg: #120d1f; --panel: #1c1630; --line: #30284f; --ink: #f6f0e4; --dim: #b3a9cf; --hot: #ffc94a; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  body { margin: 0; padding: 16px 16px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
   h1 { font-size: 18px; margin: 0 0 10px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--panel); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 0 0 1px var(--line); }
   .bar label { display: flex; gap: 6px; align-items: center; color: var(--dim); }
@@ -73,7 +73,11 @@
     $('a').value = qs.get('a') || R[0].key; $('b').value = qs.get('b') || R[R.length > 5 ? 5 : 1].key;
     $('mirror').checked = qs.get('mirror') === '1';
     if (qs.get('speed')) $('speed').value = qs.get('speed');
-    if (qs.get('zoom')) $('zoom').value = qs.get('zoom');
+    if (qs.get('zoom')) { // any number, e.g. 0.93 for a phone-width stage
+      var zq = qs.get('zoom');
+      if (!$('zoom').querySelector('option[value="' + zq + '"]')) { var zo = document.createElement('option'); zo.value = zq; zo.textContent = zq + '×'; $('zoom').appendChild(zo); }
+      $('zoom').value = zq;
+    }
     MOVES.forEach(function (m) { var b = document.createElement('button'); b.textContent = m; b.dataset.move = m; $('moves').appendChild(b); $('moves').appendChild(document.createTextNode(' ')); });
 
     var st = window.SFA_RIG.stage($('cv'), { hud: 'mini' }), guard = false;

@@ -28,6 +28,10 @@
     var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * f); });
     return '#' + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
   }
+  function mixHex(a, b, t) {
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), c = [16, 8, 0].map(function (s) { return Math.round(lerp((x >> s) & 255, (y >> s) & 255, t)); });
+    return '#' + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
+  }
   function mid(a, b, t) { return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }; }
   function off2(a, v, l) { return { x: a.x + v.x * l, y: a.y + v.y * l }; }
 
@@ -175,6 +179,19 @@
   }
   // the face to draw: knocked out, winning, just hit (hurtT counts down in ms) or fighting
   function mood(f) { return f.down ? 'ko' : f.win ? 'win' : f.hurtT > 0 ? 'hurt' : 'fight'; }
+  /* Face sprites, one character per pixel at head size 7 (scaled with len.head), facing right (the nose side).
+     k ink, B brow ink (left out under goggles), w white, h a pale rim from the skin, p mouth pink, b sweat blue.
+     Light pixels (white, rim, pink) in every mood, so each one reads on the darkest skin in the roster. */
+  var FACE = {
+    fight: { eye: ['BBB...', '.BBBB.', '......', '.wwkk.', '.wwkk.', '.wwww.'],
+      mouth: ['kkkkk', 'hhhh.'] },
+    hurt: { eye: ['....BB', '..BBB.', 'hh....', 'hkkh..', '.hkkkh', 'hkkh..', 'hh....'],
+      mouth: ['.kkk.', 'kwwwk', 'kkkkk', 'kpppk', '.kkk.'], sweat: ['.b', 'bb', 'bw'] },
+    win: { eye: ['.BBBB.', '......', '..kk..', '.kkkk.', 'kkhhkk', 'hh..hh'],
+      mouth: ['k....k', 'kkkkkk', 'kwwwwk', 'kkpppk', '.kkkk.'] },
+    ko: { eye: ['hh...hh', 'hkh.hkh', '.hkhkh.', '..hkh..', '.hkhkh.', 'hkh.hkh', 'hh...hh'],
+      mouth: ['.hhh.', 'hkkkh', 'hkpkh', 'hkkkh', '.hhh.'] }
+  };
   var HURT = 400, SHADE = 0.38, BOX = 34; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach
 
   /* ---------- a fighter: pose playback, then drawing into its own small canvas with hard pixel edges ---------- */
@@ -189,6 +206,7 @@
     var C = this.col;
     this.sh = { leg: darken(C.leg, 0.62), legB: darken(C.leg, 0.5), topB: darken(C.topD, 0.72), skinB: darken(C.skinD, 0.72),
       glove: darken(C.glove, 0.72), shoe: darken(C.shoe, 0.72) };
+    this.sh.hi = mixHex(C.skin, '#ffffff', 0.6); // a pale rim so face marks show on the darkest skin
     this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
     this.feat = def.features || {};
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
@@ -257,18 +275,12 @@
       if (out) { dot(a, r + out / 2, C.out); return; }
       dot(a, r, shade); dot({ x: a.x + LX * r * 0.15, y: a.y + LY * r * 0.15 }, r * 0.85, base);
     }
-    // whole-pixel marks for the face (hy is whole, so local whole numbers are screen pixels)
-    function px(a, wd, ht, c) { o.fillStyle = c; o.fillRect(Math.round(a.x - wd / 2), Math.round(a.y - ht / 2), wd, ht); }
-    function pl(a, b, c, ht) {
-      o.fillStyle = c; var n = Math.max(1, Math.round(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))));
-      for (var i = 0; i <= n; i++) o.fillRect(Math.round(lerp(a.x, b.x, i / n)), Math.round(lerp(a.y, b.y, i / n)), 1, ht || 1);
-    }
     // features use rig units from the head centre: f forwards, u up, turned with the head
     var hv = P.hv, fw = { x: -hv.y, y: hv.x };
     function Hd(f, u) { return { x: P.head.x + (fw.x * f + hv.x * u) * SC, y: P.head.y + (fw.y * f + hv.y * u) * SC }; }
     var tl = Math.hypot(P.chest.x - P.hip.x, P.chest.y - P.hip.y) || 1, tv = { x: (P.chest.x - P.hip.x) / tl, y: (P.chest.y - P.hip.y) / tl }, bf = { x: -tv.y, y: tv.x };
     function Bd(a, f, u) { return { x: a.x + (bf.x * f + tv.x * u) * SC, y: a.y + (bf.y * f + tv.y * u) * SC }; }
-    var eyeF = this.d.len.head * 0.5, eyeU = 1 / SC, face = mood(this);
+    var me = this, eyeF = this.d.len.head * 0.5, eyeU = 1 / SC, face = mood(this);
     // the shapes: shoulders 1.3 x the torso width, hips 0.9 x; fists 1.3 x the glove; boots longer than the old shoe line
     var wS = w.tor * 1.3, wH = w.tor * 0.9, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
     function toe(f, t) { return { x: f.x + (t.x - f.x) * 1.3, y: f.y + (t.y - f.y) * 1.3 }; }
@@ -353,31 +365,24 @@
         }
       }
     }
-    /* Faces in profile, a few whole pixels each: focused when fighting, a wince when hit, a grin on a win, dazed when
-       knocked out. brow: false where goggles sit over the brow. */
+    /* Faces in profile from the FACE sprites, scaled with the head and drawn in whole pixels at the eye and mouth.
+       brow: false where goggles sit over the brow. */
     function faceOf(m, brow) {
-      var E = function (f, u) { return Hd(eyeF + f, eyeU + u); }, M = function (f, u) { return Hd(eyeF + f, u); }, ink = C.out;
-      if (m === 'ko') {
-        pl(E(-1.2, 1.2), E(1.2, -1.2), ink); pl(E(-1.2, -1.2), E(1.2, 1.2), ink);
-        pl(M(0.3, -3.1), M(1.3, -3.8), ink); pl(M(1.3, -3.8), M(2.5, -3.1), ink);
-        return;
+      var F = FACE[m], sc = me.d.len.head / 7, pal = { k: C.out, B: brow ? C.out : null, w: '#ffffff', h: S.hi, p: '#ff7a8a', b: '#bfe9ff' };
+      sprite(Hd(eyeF - 0.2, eyeU + 0.8), F.eye, sc, pal);
+      sprite(Hd(eyeF + 0.9, -3.9), F.mouth, sc, pal);
+      if (F.sweat) sprite(Hd(9, 4.5), F.sweat, sc, pal);
+    }
+    function sprite(A, rows, sc, pal) {
+      var ax = Math.round(A.x), ay = Math.round(A.y), hh = rows.length / 2, ww = rows[0].length / 2, last = null;
+      for (var r = 0; r < rows.length; r++) {
+        var y0 = ay + Math.round((r - hh) * sc), y1 = ay + Math.round((r + 1 - hh) * sc);
+        for (var c = 0; c < rows[r].length; c++) {
+          var col = pal[rows[r][c]]; if (!col) continue;
+          if (col !== last) { o.fillStyle = col; last = col; }
+          var x0 = ax + Math.round((c - ww) * sc); o.fillRect(x0, y0, ax + Math.round((c + 1 - ww) * sc) - x0, y1 - y0);
+        }
       }
-      if (m === 'hurt') {
-        pl(E(-1.2, 1.3), E(0.9, 0), ink); pl(E(0.9, 0), E(-1.2, -1.3), ink);
-        if (brow) pl(E(-2, 2.2), E(1.5, 3.2), ink, 2);
-        px(M(1.8, -3.5), 3, 3, ink); px(M(1.8, -2.6), 2, 1, '#ffffff');
-        px(Hd(8.8, 4.5), 2, 3, '#bfe9ff'); // a bead of sweat, readable on any skin
-        return;
-      }
-      if (m === 'win') {
-        pl(E(-1.4, -0.5), E(0, 0.9), ink); pl(E(0, 0.9), E(1.4, -0.5), ink);
-        if (brow) pl(E(-1.8, 3), E(1.4, 3.2), ink);
-        px(M(1.9, -3.4), 4, 3, ink); px(M(2.1, -2.9), 3, 1, '#ffffff');
-        return;
-      }
-      px(E(-0.3, 0), 2, 2, '#ffffff'); px(E(0.5, 0), 1, 2, ink);
-      if (brow) pl(E(-1.8, 2.7), E(1.6, 1.7), ink, 2);
-      pl(M(0.6, -3.4), M(2.6, -3), ink);
     }
     function front(out) {
       part(P.sh, P.eF, w.ua, w.fa, C.top, C.topD, out, w.ua * 0.6, w.fa / 2);
@@ -397,7 +402,7 @@
       for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
       o.putImageData(img, bx0, by0);
     }
-    var me = this; this.pts = {};
+    this.pts = {};
     ['hF', 'hB', 'tF', 'tB', 'fB', 'head', 'chest', 'hip', 'neck'].forEach(function (k) { me.pts[k] = [me.x + P[k].x * me.face, GY - OGY + hy + P[k].y]; });
   };
 
