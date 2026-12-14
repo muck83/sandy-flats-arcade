@@ -36,3 +36,15 @@ test('mixed moves up a level each equation', function () {
   var m = L.makeEquations(3, 'mixed', 4);
   assert.ok(m[3].indexOf('(') >= 0, m[3]);
 });
+
+test('numbers stay small enough to show as tiles', function () {
+  ALL.forEach(function (lv) {
+    for (var s = 1; s <= 300; s++) L.makeEquations(s, lv, 3).forEach(function (e) {
+      var S = ALG.parseEq(e);
+      S.L.concat(S.R).forEach(function f(t) {
+        var v = Math.abs(t.q.n / t.q.d);
+        if (t.k === 'c') assert.ok(v <= 20, e); if (t.k === 'x') assert.ok(v <= 8, e); if (t.in) t.in.forEach(f);
+      });
+    });
+  });
+});

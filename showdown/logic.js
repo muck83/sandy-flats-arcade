@@ -53,9 +53,19 @@
     return g + ' = ' + txt([[c, 'x'], [a * (x + b) - c * x, '']]);
   }
   var MAKE = { one: one, two: two, both: both, brackets: brackets };
+  // the balance scale draws up to 8 x tiles and 20 unit tiles a term; bigger numbers become a single block
+  function fits(e) {
+    var S = A.parseEq(e), ok = true;
+    S.L.concat(S.R).forEach(function f(t) { var v = Math.abs(t.q.n / t.q.d); if ((t.k === 'c' && v > 20) || (t.k !== 'c' && v > 8)) ok = false; if (t.in) t.in.forEach(f); });
+    return ok;
+  }
   L.makeEquations = function (seed, level, n) {
     var r = L.rng(seed), out = [];
-    for (var i = 0; i < n; i++) out.push(MAKE[level === 'mixed' ? L.LEVELS[Math.min(i, 3)] : (MAKE[level] ? level : 'two')](r));
+    for (var i = 0; i < n; i++) {
+      var mk = MAKE[level === 'mixed' ? L.LEVELS[Math.min(i, 3)] : (MAKE[level] ? level : 'two')], e, k = 0;
+      do { e = mk(r); } while (!fits(e) && ++k < 500);
+      out.push(e);
+    }
     return out;
   };
 
