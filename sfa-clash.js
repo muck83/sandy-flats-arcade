@@ -712,7 +712,7 @@
   }
   function heroOf(u) { return (V.heroLooks && V.heroLooks[u.id % 10000]) || (CL && CL.mineIds[u.id] ? { look: myLook(), n: '' } : null); }
   function spOf(u) { var U = L.UNITS[u.type]; if (U.hero) { var hh = heroOf(u); return heroSp(hh ? hh.look : ''); } return SP.get(U.who); }
-  function heroLvMine() { var AV = window.SFA_AVATAR; return L.heroLv(AV ? AV.level(AV.profile().xp || 0) : 1); }
+  function heroLvMine() { var AV = window.SFA_AVATAR; return L.heroLv(AV ? (AV.levelOf ? AV.levelOf(AV.profile()) : AV.level(AV.profile().xp || 0)) : 1); }
   function heroRight() { return CL ? (CL.right || 0) + (CL.wr || 0) : 0; }
   function lookByName(n) { var NM = V.names || (CL && CL.names), LK = V.looks || (CL && CL.looks); if (!NM || !LK) return ''; for (var t = 0; t < 2; t++) { var i = (NM[t] || []).indexOf(n); if (i >= 0 && LK[t]) return LK[t][i] || ''; } return ''; }
   function drawCards() {

@@ -7,6 +7,11 @@
    tap; coin parts are tried on first and bought from the bar at the bottom; effort parts (🎯) are never sold: the bar
    says what earns them and how far along the student is.
 
+   ⭐ Levels (2026-12): one level for everything. Every coin earned also brings 5 XP; XP never goes down, so spending is
+   never a step back. The "How to level up" guide (button under the coins, or avatar.html#levelup) lists every way to earn,
+   what each pays, what the next level opens and the kinds of item. The ❄️ Winter group shows the Frost collection
+   (sfa-avatar.js, rarity 5): earned by effort from 1 December to the end of February, two bought then at a high level.
+
    The wallet counts everything done so far. Lesson answers made on another computer are fetched once per lesson
    (myAnswers) and kept in the profile, so they count everywhere from then on. */
 (function () {
@@ -65,9 +70,31 @@
       '.wd .wdbuy{position:sticky;bottom:0;z-index:4;margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#2a2140;border:2px solid #FFC94A;box-shadow:0 -6px 18px rgba(0,0,0,.4)}',
       '.wd .wdbuy span{flex:1 1 200px;font-weight:700}.wd .wdbuy em{font-style:normal;font-weight:800}.wd .wdbar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}.wd .wdbar i{display:block;height:100%;background:#7CC8FF}',
       '.wd .wdcardprev{margin:0 0 12px}',
+      // ⭐ the level line under the coins, and the How to level up button
+      '.wd .wdxpt{font:600 12px "IBM Plex Mono",ui-monospace,monospace;color:#ABA5BC}.wd .wdxpt b{color:#FFE14D}',
+      '.wd .wdbtn.lvup{background:#2f2450;color:#FFE14D;border:2px solid #FFE14D}',
+      // frost: the winter collection's cards shimmer
+      '.wd .wdit.r5{background:linear-gradient(160deg,rgba(143,227,255,.28),#1d2a40 55%,#24202F);border-color:#5fbfe0}.wd .wdit.r5::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;animation:wdfr 3.2s linear infinite}',
+      '@keyframes wdfr{from{background-position:120% 0}to{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.wd .wdit.r5::after{animation:none}}',
+      '.wd .wdit small.fr{color:#8FE3FF}.wd .wdkind{font-size:11px;color:#ABA5BC;font-weight:700}',
+      '.wd .wdwin{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#123052,#1d1840);border:2px solid #5fbfe0;color:#E3F9FF;font-size:14px;line-height:1.4}',
+      '.wd .wdwin h4{margin:0 0 4px;font:400 22px "Luckiest Guy",system-ui;color:#BFF1FF;letter-spacing:.02em}.wd .wdwin p{margin:4px 0 0}.wd .wdwin b{color:#fff}',
+      // the guide: a panel over the page
+      '.wdgd{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(8,6,16,.72);overflow-y:auto;color:#F3EFE7;font-family:"Bricolage Grotesque",system-ui,sans-serif}',
+      '.wdgd *{box-sizing:border-box}.wdgd .gdbox{position:relative;width:100%;max-width:760px;margin:auto 0;background:#1B1824;border:2px solid #FFE14D;border-radius:20px;padding:18px 18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}',
+      '.wdgd h2{margin:0 40px 6px 0;font:400 30px "Luckiest Guy",system-ui;color:#FFE14D;letter-spacing:.02em}.wdgd h3{margin:18px 0 8px;font:800 13px "Bricolage Grotesque",system-ui;letter-spacing:.1em;text-transform:uppercase;color:#ABA5BC}',
+      '.wdgd p{margin:6px 0;line-height:1.45;font-size:15px}.wdgd .gdx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:2px solid #3A3550;background:#24202F;color:#F3EFE7;font-size:18px;cursor:pointer}',
+      '.wdgd .gdnow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 14px;border-radius:14px;background:#24202F;border:2px solid #3A3550}',
+      '.wdgd .gdlv{font:400 40px/1 "Luckiest Guy",system-ui;color:#FFE14D}.wdgd .gdnow>div{flex:1 1 220px;min-width:0}.wdgd .gdbar{display:block;height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 4px}.wdgd .gdbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC94A,#FFE14D)}',
+      '.wdgd .gdnext{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wdgd .gdnext span{padding:4px 10px;border-radius:99px;background:#2f2450;font-size:13px;font-weight:700}',
+      '.wdgd table{width:100%;border-collapse:collapse;font-size:14px}.wdgd td{padding:7px 6px;border-top:1px solid #3A3550;vertical-align:top}.wdgd td small{display:block;color:#ABA5BC;font-size:12.5px;line-height:1.35}',
+      '.wdgd td.n{white-space:nowrap;text-align:right;font-weight:800}.wdgd td.n.c{color:#FFC94A}.wdgd td.n.x{color:#FFE14D}.wdgd th{text-align:right;font-size:12px;color:#ABA5BC;padding:0 6px 4px}.wdgd th:first-child{text-align:left}',
+      '.wdgd .gdkinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.wdgd .gdkinds div{padding:10px 12px;border-radius:12px;background:#24202F;border:2px solid #3A3550;font-size:14px;line-height:1.4}.wdgd .gdkinds b{display:block;font-size:15px}',
+      '.wdgd .gdrar{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.wdgd .gdrar i{display:inline-block;width:10px;height:10px;border-radius:3px;transform:rotate(45deg);margin-right:6px}',
+      '@media (max-width:760px){.wdgd{padding:8px}.wdgd .gdbox{padding:14px 12px 16px}.wdgd h2{font-size:24px}.wdgd td{padding:6px 3px}}',
       '@media (max-width:760px){.wd{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "shop" "side";gap:10px}',
       '.wd .wdme{position:sticky;top:0;z-index:6;flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:left;gap:4px 10px;padding:8px 10px;border-radius:0 0 18px 18px;box-shadow:0 8px 18px rgba(0,0,0,.45)}',
-      '.wd .wdme>.av{width:92px;margin:0}.wd .wdinfo{align-items:flex-start;flex:1 1 150px}.wd .wdname{font-size:22px}.wd .wdcoins{font-size:22px}.wd .wdph,.wd .wdxp{display:none}',
+      '.wd .wdme>.av{width:92px;margin:0}.wd .wdinfo{align-items:flex-start;flex:1 1 150px}.wd .wdname{font-size:22px}.wd .wdcoins{font-size:22px}.wd .wdph{display:none}',
       '.wd .wdacts{flex:1 1 100%;margin-top:2px}.wd .wdacts .wdbtn{flex:1 1 auto;padding:7px 8px;font-size:13px;min-height:36px}',
       '.wd .wdgrp{flex-wrap:wrap;overflow:visible;gap:5px}.wd .wdg{flex:1 1 56px;min-width:0;padding:5px 2px;font-size:11.5px}.wd .wdg span{font-size:20px}',
       '.wd .wdcard{padding:10px}.wd .wdgrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.wd .wdgrid.tx{grid-template-columns:1fr}.wd .wdit b{font-size:12px}}'
@@ -97,6 +124,8 @@
   }
   function wallet(P) {
     var e = AV.earned({ games: DATA.games || AV.localGames(), climb: DATA.climb, xp: P.xp || 0, les: AV.lessons(P), ef: P.ef });
+    // the server's numbers are the fullest count: keep them as XP, so the level is right on every page (only ever goes up)
+    if (DATA.games && AV.noteEarned && AV.noteEarned(P, e)) AV.save(P);
     return { parts: e.parts, earned: e.total, spent: P.spent || 0, left: Math.max(0, e.total - (P.spent || 0)) };
   }
 
@@ -104,8 +133,58 @@
   var GROUPS = [
     { e: '🙂', n: 'Body', tabs: ['k', 'b', 'f'] }, { e: '💇', n: 'Hair', tabs: ['r', 'c'] }, { e: '👀', n: 'Face', tabs: ['e', 'm'] },
     { e: '👕', n: 'Outfit', tabs: ['o', 'q', 'w'] }, { e: '🎩', n: 'Head', tabs: ['h'] }, { e: '🎒', n: 'Extras', tabs: ['a'] },
-    { e: '🐾', n: 'Friends', tabs: ['p', 't'] }, { e: '🕺', n: 'Moves', tabs: ['j', 'g'] }, { e: '🏷️', n: 'Card', tabs: ['u', 'y', 'n', 'fav'] }
+    { e: '🐾', n: 'Friends', tabs: ['p', 't'] }, { e: '🕺', n: 'Moves', tabs: ['j', 'g'] }, { e: '🏷️', n: 'Card', tabs: ['u', 'y', 'n', 'fav'] },
+    { e: '❄️', n: 'Winter', tabs: ['win'] }
   ];
+  var WINGRP = GROUPS.length - 1;
+  function num(n) { return Math.round(n).toLocaleString('en-GB'); }
+  // every Frost item, in the order the Winter group shows them
+  function frost() { var out = []; AV.ALL.forEach(function (k) { AV.CAT[k].items.forEach(function (it, i) { if (it.win) out.push({ k: k, i: i, it: it }); }); }); return out; }
+  // days of winter left (to the end of February), or days until it starts (1 December)
+  function winterDays() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), day = 86400000;
+    if (AV.isWinter()) { var end = new Date(m === 11 ? y + 1 : y, 2, 1); return { on: true, n: Math.max(1, Math.ceil((end - now) / day)) }; }
+    return { on: false, n: Math.max(1, Math.ceil((new Date(y, 11, 1) - now) / day)) };
+  }
+
+  /* ⭐ How to level up: a panel over the page (avatar.html#levelup opens it straight away) */
+  function guide(P, W) {
+    var I = AV.xpInfo(P), old = document.querySelector('.wdgd'); if (old) old.remove();
+    var nx = null; for (var n = I.lv + 1; n <= 30 && !nx; n++) { var its = AV.levelItems(n); if (its.length) nx = { lv: n, its: its }; }
+    var R = AV.RARE, X = AV.XPC;
+    function amt(c, k) { return Array.isArray(c) ? num(c[0] * k) + '–' + num(c[1] * k) : num(c * k); }
+    var rows = AV.ways().map(function (w) {
+      return '<tr><td>' + w.e + ' <b>' + esc(w.n) + '</b><small>' + esc(w.d) + '</small></td>' +
+        (w.live ? '<td class="n c">1 per ' + AV.RATE.xpPer + ' XP</td><td class="n x">5–150</td>' : '<td class="n c">🪙 ' + amt(w.c, 1) + '</td><td class="n x">⭐ ' + amt(w.c, X) + '</td>') + '</tr>';
+    }).join('');
+    var wd = winterDays();
+    var box = mk('div', { 'class': 'wdgd', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'How to level up' });
+    box.innerHTML = '<div class="gdbox"><button type="button" class="gdx" aria-label="Close">✕</button>' +
+      '<h2>⭐ How to level up</h2>' +
+      '<p>Everything you do in the arcade earns <b>🪙 coins</b> and <b>⭐ XP</b> at the same time. Every coin you earn brings ' + X + ' XP.</p>' +
+      '<p><b>Coins are for spending</b> in the Wardrobe. <b>XP never goes down</b>, even when you spend, and it fills your level bar. A higher level opens up better items to buy.</p>' +
+      '<h3>Where you are</h3><div class="gdnow"><span class="gdlv">' + I.lv + '</span><div><b>Level ' + I.lv + ' · ' + esc(I.title) + '</b><i class="gdbar"><i style="width:' + I.pct + '%"></i></i>' +
+      '<small>' + (I.top ? num(I.xp) + ' XP. Top level!' : num(I.xp) + ' XP. <b>' + num(I.left) + ' more XP</b> to Level ' + (I.lv + 1) + ' (about ' + num(Math.ceil(I.left / X)) + ' coins of work).') + '</small>' +
+      (nx ? '<div class="gdnext"><small style="flex:1 1 100%">Level ' + nx.lv + ' opens up:</small>' + nx.its.slice(0, 8).map(function (o) { return '<span>' + esc(o.it.n) + '</span>'; }).join('') + (nx.its.length > 8 ? '<span>+' + (nx.its.length - 8) + ' more</span>' : '') + '</div>' : '') +
+      '</div></div>' +
+      '<h3>Ways to earn</h3><p style="font-size:13px;color:#ABA5BC;margin-top:0">Right or wrong, every try counts. Coming back after a mistake pays too.</p>' +
+      '<table><thead><tr><th>What you do</th><th>Coins</th><th>XP</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<h3>Four kinds of item</h3><div class="gdkinds">' +
+      '<div><b>🆓 Free</b>Wear it any time. Lots of hair, faces, colours and outfits are free.</div>' +
+      '<div><b>🪙 Coins</b>Tap to try it on, then buy it from the bar at the bottom. It\'s yours for good.</div>' +
+      '<div><b>🔒 Level</b>The best coin items also need a level. Earn XP to reach it, then buy.</div>' +
+      '<div><b>🎯 Effort</b>Never sold. Earned by showing up, trying and trying again. The card shows how close you are.</div>' +
+      '<div style="border-color:#5fbfe0"><b>❄️ Frost</b>The rarest items of all, winter only. ' + (wd.on ? '<b>' + wd.n + ' days of winter left.</b> ' : 'Back on 1 December. ') + '<a href="#winter" style="color:#8FE3FF">See the Winter group.</a></div>' +
+      '</div><h3>Rarity</h3><div class="gdrar">' + R.map(function (r) { return '<span><i style="background:' + r.c + '"></i>' + esc(r.n) + '</span>'; }).join('') + '</div>' +
+      '<p style="margin-top:14px;font-size:13px;color:#ABA5BC">You have 🪙 ' + num(W.left) + ' to spend (' + num(W.earned) + ' earned, ' + num(W.spent) + ' spent).</p></div>';
+    function close() { box.remove(); document.removeEventListener('keydown', key); if (location.hash === '#levelup') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+    function key(e) { if (e.key === 'Escape') close(); }
+    box.onclick = function (e) { if (e.target === box) close(); };
+    box.querySelector('.gdx').onclick = close;
+    box.querySelector('a[href="#winter"]').addEventListener('click', function () { close(); if (location.hash === '#winter') { location.hash = ''; } });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(box); box.querySelector('.gdx').focus();
+  }
   var TABNAME = { b: 'Skin and colour', fav: 'Favourite badges', q: 'Colour', c: 'Colour', f: 'Details' };
   var HINT = {
     q: 'Every colour is free. It also colours a hijab, turban, head wrap or hair bow.', w: 'A pattern shows on your outfit.', c: 'Pick a hair style first, then its colour.',
@@ -116,7 +195,8 @@
 
   function mount(box, opt) {
     opt = opt || {};
-    var grp = 0, cat = 'k', tryLook = null, undo = [];
+    var grp = 0, cat = 'k', tryLook = null, undo = [], wantGuide = location.hash === '#levelup';
+    if (location.hash === '#winter') { grp = WINGRP; cat = 'win'; }
     function first() { return AV.firstName(); }
     function seed() { return S && S.me ? S.me.sid : 'me'; }
     function clone(L) { var t = {}; AV.ALL.forEach(function (k) { t[k] = L[k]; }); t.x = L.x.slice(); t.fav = L.fav.slice(); t.dh = L.dh; t.dx = L.dx; t.dp = L.dp; return t; }
@@ -150,7 +230,7 @@
     }
     function paint() {
       var P = AV.profile(), look = AV.myLook(P, seed()), show = tryLook || look, W = wallet(P);
-      var lv = AV.level(P.xp || 0), a = AV.need(lv), b = AV.need(lv + 1), keepScroll = box.querySelector('.wdgrp') ? box.querySelector('.wdgrp').scrollLeft : 0;
+      var XI = AV.xpInfo(P), lv = XI.lv, keepScroll = box.querySelector('.wdgrp') ? box.querySelector('.wdgrp').scrollLeft : 0;
       box.innerHTML = '';
       var wd = mk('div', { 'class': 'wd' }); box.appendChild(wd);
 
@@ -159,15 +239,20 @@
       var ph = AV.phraseOf(show);
       me.innerHTML = AV.svg(show, { size: 190, walk: true, bg: true, label: 'Your avatar' }) +
         '<div class="wdinfo"><div class="wdname ' + AV.nameCls(show) + '">' + esc(first()) + '</div><div class="wdlv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(show, lv)) + '</div>' +
-        (ph ? '<div class="wdph">“' + esc(ph) + '”</div>' : '') + '<div class="wdxp"><i style="width:' + Math.round(100 * ((P.xp || 0) - a) / (b - a)) + '%"></i></div>' +
-        '<div class="wdcoins">🪙 ' + W.left + '</div></div>';
+        (ph ? '<div class="wdph">“' + esc(ph) + '”</div>' : '') + '<div class="wdxp" role="progressbar" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + XI.pct + '"><i style="width:' + XI.pct + '%"></i></div>' +
+        '<div class="wdxpt">' + (XI.top ? num(XI.xp) + ' XP · top level' : '<b>' + num(XI.xp) + ' XP</b> · ' + num(XI.left) + ' more to Level ' + (lv + 1)) + '</div>' +
+        '<div class="wdcoins">🪙 ' + num(W.left) + '</div></div>';
       var acts = mk('div', { 'class': 'wdacts' }); me.appendChild(acts);
+      var bL = mk('button', { type: 'button', 'class': 'wdbtn lvup', text: '⭐ How to level up' }); bL.onclick = function () { guide(AV.profile(), wallet(AV.profile())); }; acts.appendChild(bL);
       var bR = mk('button', { type: 'button', 'class': 'wdbtn fun', text: '🎲 Surprise me', title: 'A random look from everything you own' }); bR.onclick = surprise; acts.appendChild(bR);
       var bU = mk('button', { type: 'button', 'class': 'wdbtn ghost', text: '↩ Undo' }); bU.disabled = !undo.length; bU.onclick = function () { var c = undo.pop(); if (c) { wearIt(c, true); draw(); } }; acts.appendChild(bU);
       var fits = (P.fits || []).filter(function (c) { return typeof c === 'string'; });
       var bS = mk('button', { type: 'button', 'class': 'wdbtn ghost', text: '💾 Save look' }); bS.disabled = fits.indexOf(look) >= 0;
       bS.onclick = function () { var Q = AV.profile(), f = (Q.fits || []).filter(function (c) { return c !== look; }); f.push(look); if (f.length > 5) f.shift(); Q.fits = f; AV.save(Q); toast('💾 Look saved. Find it under Saved looks.'); draw(); };
       acts.appendChild(bS);
+
+      var news = AV.levelNews ? AV.levelNews(P) : null;
+      if (news) toast('⭐ Level ' + news.lv + '! ' + (news.items.length ? news.items.length + ' new item' + (news.items.length === 1 ? '' : 's') + ' opened up: ' + news.items.slice(0, 3).map(function (o) { return o.it.n; }).join(', ') + (news.items.length > 3 ? '…' : '.') : 'Keep going.'), 5000);
 
       /* side: saved looks, where the coins came from */
       var side = mk('div', { 'class': 'wdside' }); wd.appendChild(side);
@@ -182,7 +267,7 @@
         });
       }
       var cn = mk('details', { 'class': 'wdcard' }); side.appendChild(cn);
-      cn.innerHTML = '<summary>🪙 ' + W.earned + ' earned · ' + W.spent + ' spent</summary><ul class="wdparts">' + W.parts.map(function (p) { return '<li><span>' + p.e + ' ' + esc(p.label) + '<small>' + esc(p.txt) + '</small></span><b>' + p.c + '</b></li>'; }).join('') + '</ul>' +
+      cn.innerHTML = '<summary>🪙 ' + num(W.earned) + ' earned · ' + num(W.spent) + ' spent</summary><ul class="wdparts">' + W.parts.map(function (p) { return '<li><span>' + p.e + ' ' + esc(p.label) + '<small>' + esc(p.txt) + '</small></span><b>' + p.c + '</b></li>'; }).join('') + '</ul>' +
         (DATA.lesMsg ? '<p class="wdstate">' + esc(DATA.lesMsg) + '</p>' : '') + (S && S.on && !S.me ? '<p class="wdstate">Sign in so your coins count everything you\'ve done and follow you to any computer.</p>' : '');
       if (!matchMedia('(max-width:760px)').matches) cn.open = true;
       if (opt.extra) { var ex = opt.extra(P, W); if (ex) side.appendChild(ex); }
@@ -233,28 +318,41 @@
         return;
       }
 
-      AV.CAT[cat].items.forEach(function (it, i) {
-        var own = AV.owns(P, cat, i), lock = !it.u && (it.lv || 0) > lv, pr = AV.itemPrice(cat, i), rar = AV.rarity(cat, i);
-        var on = multi ? (i ? cur.x.indexOf(i) >= 0 : !cur.x.length) : cur[cat] === i, tr = !on && (multi ? i > 0 && L.x.indexOf(i) >= 0 : L[cat] === i);
-        var t = clone(cur); if (multi) t.x = AV.wear(cur.x, i); else t[cat] = i;
+      if (cat === 'win') {
+        var wd = winterDays();
+        shop.insertBefore(mk('div', { 'class': 'wdwin', html: '<h4>❄️ The Frost collection</h4><p>The rarest items in the arcade. <b>Earn them by showing up and having a go between 1 December and the end of February.</b> Two can be bought in winter, at a high level. Whatever you get, you keep for good.</p>' +
+          '<p>' + (wd.on ? '⏳ <b>' + wd.n + ' day' + (wd.n === 1 ? '' : 's') + ' of winter left.</b> Winter days, goes and quests count from now.' : '💤 Winter is over. Frost items come back on 1 December (in ' + wd.n + ' days).') + '</p>' }), grid);
+        grid.className = 'wdgrid';
+        frost().forEach(function (o) { grid.appendChild(itemBtn(o.k, o.i, true)); });
+      } else AV.CAT[cat].items.forEach(function (it, i) { grid.appendChild(itemBtn(cat, i)); });
+
+      // one item card: wear it, try it on, or see what it takes. k is its list; mix: the Winter group (show what kind of part it is)
+      function itemBtn(k, i, mix) {
+        var it = AV.CAT[k].items[i], multi = k === 'a';
+        var own = AV.owns(P, k, i), lock = !it.u && (it.lv || 0) > lv, pr = AV.itemPrice(k, i), rar = AV.rarity(k, i);
+        var on = multi ? (i ? cur.x.indexOf(i) >= 0 : !cur.x.length) : cur[k] === i, tr = !on && (multi ? i > 0 && L.x.indexOf(i) >= 0 : L[k] === i);
+        var t = clone(cur); if (multi) t.x = AV.wear(cur.x, i); else t[k] = i;
         // a hair colour or a pattern is easier to judge with something to show it on
-        if (cat === 'c' && !t.r) t.r = 1; if ((cat === 'q' || cat === 'w') && !t.o && !(cat === 'q' && t.h >= 31)) t.o = 1;
-        var code = AV.encode(t);
+        if (k === 'c' && !t.r) t.r = 1; if ((k === 'q' || k === 'w') && !t.o && !(k === 'q' && t.h >= 31)) t.o = 1;
+        var code = AV.encode(t), txt = TEXT[k] && !mix;
         var c = mk('button', { type: 'button', 'class': 'wdit r' + rar + (on ? ' on' : '') + (tr ? ' try' : '') + (!own ? ' lock' : ''), 'aria-label': it.n + (rar ? ', ' + AV.RARE[rar].n : ''), 'aria-pressed': on ? 'true' : 'false' });
-        var pic = cat === 'n' ? '<span class="wdnm ' + AV.nameCls(code) + '">' + esc(first()) + '</span>'
-          : SWATCH[cat] ? '<span class="wdsw" style="background:' + (it.g ? 'linear-gradient(180deg,' + it.g.map(function (s) { return s[1]; }).join(',') + ')' : it.c) + '"></span>'
-          : TEXT[cat] ? '' : AV.svg(code, { size: 72, bg: cat === 'g', still: cat !== 'j' });
-        var stt = on ? '<small class="own">✓ ' + (TEXT[cat] || SWATCH[cat] ? 'On' : 'Wearing') + '</small>' : own ? (TEXT[cat] || SWATCH[cat] ? '' : '<small class="own">' + (it.u ? 'Earned' : it.p ? 'Owned' : 'Free') + '</small>')
-          : it.u ? '<small class="ef">🎯 ' + Math.min(AV.stat(P, it.u[0]), it.u[1]) + ' / ' + it.u[1] + '</small>' : lock ? '<small class="lk">🔒 Level ' + it.lv + '</small>' : '<small>🪙 ' + pr + '</small>';
-        c.innerHTML = (rar ? '<i class="wdrar" style="background:' + AV.RARE[rar].c + '" title="' + AV.RARE[rar].n + '"></i>' : '') + pic + '<b>' + esc(it.n) + '</b>' + stt;
+        var pic = k === 'n' ? '<span class="wdnm ' + AV.nameCls(code) + '">' + esc(first()) + '</span>'
+          : SWATCH[k] ? '<span class="wdsw" style="background:' + (it.g ? 'linear-gradient(180deg,' + it.g.map(function (s) { return s[1]; }).join(',') + ')' : it.c) + '"></span>'
+          : TEXT[k] ? (mix ? '<span class="wdbg">' + (k === 'u' ? '🏷️' : '💬') + '</span>' : '') : AV.svg(code, { size: 72, bg: k === 'g', still: k !== 'j' });
+        var has = it.u ? Math.min(AV.stat(P, it.u[0]), it.u[1]) : 0;
+        var stt = on ? '<small class="own">✓ ' + (txt || SWATCH[k] ? 'On' : 'Wearing') + '</small>' : own ? (txt || SWATCH[k] ? '' : '<small class="own">' + (it.u ? 'Earned' : it.p ? 'Owned' : 'Free') + '</small>')
+          : it.u ? '<small class="' + (it.win ? 'fr' : 'ef') + '">' + (it.win ? '❄️ ' : '🎯 ') + has + ' / ' + it.u[1] + '</small>'
+          : lock ? '<small class="lk">🔒 Level ' + it.lv + '</small>' : '<small>🪙 ' + pr + '</small>';
+        c.innerHTML = (rar ? '<i class="wdrar" style="background:' + AV.RARE[rar].c + '" title="' + AV.RARE[rar].n + '"></i>' : '') + pic + '<b>' + esc(it.n) + '</b>' +
+          (mix ? '<span class="wdkind">' + esc(TABNAME[k] || AV.CAT[k].name) + '</span>' : '') + stt;
         c.onclick = function () {
           if (own) {
-            var w = clone(cur); if (multi) w.x = on ? AV.wear(cur.x, i, 'toggle') : AV.wear(cur.x, i); else w[cat] = i;
+            var w = clone(cur); if (multi) w.x = on ? AV.wear(cur.x, i, 'toggle') : AV.wear(cur.x, i); else w[k] = i;
             wearIt(AV.encode(w)); draw();
-          } else { var z = clone(cur); if (multi) z.x = AV.wear(cur.x, i); else z[cat] = i; tryLook = AV.encode(z); draw(); }
+          } else { var z = clone(cur); if (multi) z.x = AV.wear(cur.x, i); else z[k] = i; tryLook = AV.encode(z); draw(); }
         };
-        grid.appendChild(c);
-      });
+        return c;
+      }
 
       /* trying on something not owned yet: buy it, see how to earn it, or put it back */
       if (tryLook) {
@@ -264,18 +362,24 @@
           else if (TL[q] !== cur[q] && !AV.owns(P, q, TL[q])) { k = q; idx = TL[q]; }
         });
         if (k) {
-          var it = AV.CAT[k].items[idx], pr = AV.itemPrice(k, idx), lock = (it.lv || 0) > lv, short = pr - W.left, R = AV.RARE[AV.rarity(k, idx)];
+          var it = AV.CAT[k].items[idx], pr = AV.itemPrice(k, idx), lock = (it.lv || 0) > lv, short = pr - W.left, R = AV.RARE[AV.rarity(k, idx)], wOff = it.win && !AV.isWinter();
           var bar = mk('div', { 'class': 'wdbuy' }), nm = '<em style="color:' + R.c + '">' + esc(it.n) + '</em> <small>(' + R.n + ')</small>';
           var back = mk('button', { type: 'button', 'class': 'wdbtn ghost', text: 'Put it back' }); back.onclick = function () { tryLook = null; draw(); };
           if (it.u) {
             var have = Math.min(AV.stat(P, it.u[0]), it.u[1]);
-            bar.appendChild(mk('span', { html: '🎯 ' + nm + ' can\'t be bought. You earn it: ' + esc(AV.needText(it.u)) + '. You\'re at ' + have + ' of ' + it.u[1] + '.<i class="wdbar"><i style="width:' + Math.round(100 * have / it.u[1]) + '%"></i></i>' }));
+            bar.appendChild(mk('span', { html: (it.win ? '❄️ ' : '🎯 ') + nm + ' can\'t be bought. You earn it: ' + esc(AV.needText(it.u)) + '. You\'re at ' + have + ' of ' + it.u[1] + '.' +
+              (it.win ? (wOff ? ' Winter is over, so this waits until 1 December. Your progress is kept.' : ' Only winter counts: 1 December to the end of February.') : '') +
+              '<i class="wdbar"><i style="width:' + Math.round(100 * have / it.u[1]) + '%"></i></i>' }));
             bar.appendChild(back);
           } else {
-            bar.appendChild(mk('span', { html: lock ? '🔒 ' + nm + ' unlocks at level ' + it.lv + ' (you\'re level ' + lv + ').' : short > 0 ? nm + ': 🪙 ' + pr + '. You need ' + short + ' more coins.' : nm + ' for 🪙 ' + pr + '?' }));
-            var buy = mk('button', { type: 'button', 'class': 'wdbtn', text: 'Buy and wear' }); buy.disabled = lock || short > 0;
+            var lvGap = lock ? Math.max(0, AV.need(it.lv) - XI.xp) : 0;
+            bar.appendChild(mk('span', { html: wOff ? '❄️ ' + nm + ' is sold in winter only (1 December to the end of February).'
+              : lock ? '🔒 ' + nm + ' (🪙 ' + num(pr) + ') opens at <b>Level ' + it.lv + '</b>. You\'re Level ' + lv + ': <b>' + num(lvGap) + ' more XP</b> to go. Every coin you earn brings ' + AV.XPC + ' XP.'
+              : short > 0 ? nm + ': 🪙 ' + num(pr) + '. You need ' + num(short) + ' more coins.' : nm + ' for 🪙 ' + num(pr) + '?' }));
+            if (lock || short > 0) { var hw = mk('button', { type: 'button', 'class': 'wdbtn lvup', text: lock ? '⭐ How to level up' : '🪙 How to earn coins' }); hw.onclick = function () { guide(AV.profile(), wallet(AV.profile())); }; bar.appendChild(hw); }
+            var buy = mk('button', { type: 'button', 'class': 'wdbtn', text: 'Buy and wear' }); buy.disabled = lock || short > 0 || wOff;
             buy.onclick = function () {
-              var Q = AV.profile(), W2 = wallet(Q); if (W2.left < pr) return;
+              var Q = AV.profile(), W2 = wallet(Q); if (W2.left < pr || (it.win && !AV.isWinter())) return;
               Q.spent = (Q.spent || 0) + pr; Q.own[k + idx] = 1; AV.save(Q); var code = tryLook; wearIt(code);
               toast('🛍️ ' + it.n + ' is yours!'); draw();
             };
@@ -286,7 +390,12 @@
       }
     }
     draw(); fetchAll(draw);
-    return { draw: draw };
+    if (wantGuide) setTimeout(function () { guide(AV.profile(), wallet(AV.profile())); }, 50);
+    window.addEventListener('hashchange', function () {
+      if (location.hash === '#levelup') guide(AV.profile(), wallet(AV.profile()));
+      else if (location.hash === '#winter') { grp = WINGRP; cat = 'win'; draw(); }
+    });
+    return { draw: draw, guide: function () { guide(AV.profile(), wallet(AV.profile())); } };
   }
   window.SFA_WARDROBE = { mount: mount, wallet: wallet, refresh: function () { DATA.fetched = false; }, load: fetchAll };
 })();
