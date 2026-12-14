@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Luckiest+Guy&family=Pixelify+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261214b">
-<link rel="stylesheet" href="fighters/fighters.css?v=20261214a">
+<link rel="stylesheet" href="fighters/fighters.css?v=20261214c">
 </head><body class="ff">
 <div class="ffwrap">
   <header class="topbar fftop">
@@ -20,16 +20,16 @@
 <script src="sfa-account.js?v=20261214b"></script>
 <script src="sfa-avatar.js?v=20261125w"></script>
 <script src="showdown/logic.js?v=20261214b"></script>
-<script src="fighters/skeleton.js?v=20261214a"></script>
-<script src="fighters/roster.js?v=20261214a"></script>
-<script src="fighters/packs/fmt.js?v=20261214a"></script>
-<script src="fighters/packs/integers.js?v=20261214a"></script>
-<script src="fighters/packs/functions.js?v=20261214a"></script>
-<script src="fighters/logic.js?v=20261214a"></script>
-<script src="fighters/moves.js?v=20261214a"></script>
-<script src="fighters/match.js?v=20261214a"></script>
-<script src="fighters/ui.js?v=20261214a"></script>
-<script src="fighters/rig.js?v=20261214a"></script>
+<script src="fighters/skeleton.js?v=20261214c"></script>
+<script src="fighters/roster.js?v=20261214c"></script>
+<script src="fighters/packs/fmt.js?v=20261214c"></script>
+<script src="fighters/packs/integers.js?v=20261214c"></script>
+<script src="fighters/packs/functions.js?v=20261214c"></script>
+<script src="fighters/logic.js?v=20261214c"></script>
+<script src="fighters/moves.js?v=20261214c"></script>
+<script src="fighters/match.js?v=20261214c"></script>
+<script src="fighters/ui.js?v=20261214c"></script>
+<script src="fighters/rig.js?v=20261214c"></script>
 <script>
 /* Which mode (?host: the board; ?practice: fight Bob, no PIN and no network; otherwise a student in a class game),
    which backend (?local: this browser only, for testing), then load. ?test exposes the answer for automated runs. */
@@ -37,8 +37,6 @@
   var Q = new URLSearchParams(location.search), CFG = window.SFA_CONFIG || {}, local = Q.has('local');
   var host = Q.has('host'), practice = !host && Q.has('practice');
   window.FF_MODE = { host: host, practice: practice, local: local, backend: local ? 'local' : 'firebase', config: CFG.firebase || null, test: Q.has('test') };
-  // the board arrives with Task 11: set this to 'fighters/host.js?v=...' then
-  var HOST_FILE = null;
   var files = [];
   if (!practice) {
     if (!local && CFG.firebase) ['app', 'auth', 'database'].forEach(function (k) { files.push('https://www.gstatic.com/firebasejs/10.14.1/firebase-' + k + '-compat.js'); });
@@ -46,12 +44,20 @@
   }
   var app = document.getElementById('app');
   function card(html) { app.innerHTML = '<div class="ffcard ffmsg">' + html + '</div>'; }
-  if (host && !HOST_FILE) { card('<h2>The board is coming soon</h2><p>For now, students can practise against Bob.</p><p><a class="btn primary" href="fighters.html?practice">Practise against Bob</a></p>'); return; }
-  files.push(host ? HOST_FILE : 'fighters/play.js?v=20261214a');
+  if (host) {
+    // the board draws its own top bar and has its own styles: drop the student header and frame
+    var top = document.querySelector('.fftop'), acct = document.getElementById('sfaAccount'), wrap = document.querySelector('.ffwrap'), css = document.querySelector('link[href^="fighters/fighters.css"]');
+    if (top) top.remove(); if (acct) acct.remove(); if (css) css.remove();
+    document.body.className = ''; if (wrap) wrap.className = '';
+    app.removeAttribute('aria-live'); // the board redraws #app every 250 ms
+    var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261214c'; document.head.appendChild(hl);
+    files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+  }
+  files.push(host ? 'fighters/host.js?v=20261214c' : 'fighters/play.js?v=20261214c');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;
-    s.onerror = function () { card('<h2>Integer Fighters can\'t load</h2><p>Check the internet connection, then reload the page.</p>'); };
+    s.onerror = function () { if (/qrcode/.test(f)) return next(); card('<h2>Integer Fighters can\'t load</h2><p>Check the internet connection, then reload the page.</p>'); };
     document.body.appendChild(s);
   })();
 })();

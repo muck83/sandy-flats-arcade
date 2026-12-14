@@ -1,0 +1,117 @@
+'use strict';
+var test = require('node:test');
+var assert = require('node:assert/strict');
+var F = require('../logic.js');
+var P = require('../packs/integers.js');
+var RIG = require('../rig.js');
+
+function quiz(i) { return P.quiz(1, i); }
+
+/* A stand-in stage: records what the director sends. Bars change through hp()/meter() and when a queued move ends
+   (finish()), which settles the way rig.js does: from then.live() when the director gives it. */
+function fakeStage() {
+  var st = {
+    bars: { A: 100, B: 100 }, pips: { A: 0, B: 0 }, history: [], queue: [], played: [], resets: 0, busyFlag: false,
+    fighter: function () { return null; },
+    play: function (s, move, then) { st.queue.push(then); st.played.push({ side: s, move: move, then: then }); return st; },
+    busy: function () { return st.busyFlag || st.queue.length > 0; },
+    hp: function (s, n) { st.bars[s] = n; st.history.push({ A: st.bars.A, B: st.bars.B }); return st; },
+    meter: function (s, n) { st.pips[s] = n; return st; },
+    reset: function () { st.resets++; st.queue = []; st.bars = { A: 100, B: 100 }; st.pips = { A: 0, B: 0 }; return st; },
+    finish: function () {
+      var then = st.queue.shift(), s = then.live ? then.live() : then;
+      st.hp('A', s.hp.A).hp('B', s.hp.B).meter('A', s.meter.A).meter('B', s.meter.B);
+    }
+  };
+  return st;
+}
+function neverRises(history) {
+  for (var k = 1; k < history.length; k++) {
+    assert.ok(history[k].A <= history[k - 1].A, 'A bar rose at step ' + k);
+    assert.ok(history[k].B <= history[k - 1].B, 'B bar rose at step ' + k);
+  }
+}
+
+/* I1: A answers at 12 000 ms; B's answer at 10 000 ms reaches this screen 500 ms later. */
+var A1 = [[0, 1, 12000, 1500]], B1 = [[0, 1, 10000, 1500]];
+
+test('plan: a late answer is played, and live is the fight now, not its stale snapshot', function () {
+  var mem = { seen: {}, ko: null };
+  var p1 = RIG.plan(mem, F.simulate(A1, [], quiz, 12000), 12000);
+  assert.deepEqual(p1.play.map(function (x) { return x.e.side + '@' + x.e.at; }), ['A@12000']);
+  assert.deepEqual(p1.live.hp, { A: 100, B: 89 });
+  var p2 = RIG.plan(mem, F.simulate(A1, B1, quiz, 12500), 12500);
+  assert.equal(p2.reset, false);
+  assert.deepEqual(p2.play.map(function (x) { return x.e.side + '@' + x.e.at; }), ['B@10000']);
+  assert.deepEqual(p2.play[0].e.hp, { A: 89, B: 100 }, 'the event snapshot predates A\'s hit');
+  assert.deepEqual(p2.live.hp, { A: 89, B: 89 });
+  assert.equal(RIG.plan(mem, F.simulate(A1, B1, quiz, 12500), 12600).play.length, 0, 'each event once');
+});
+
+test('I1: bars never heal when the opponent\'s answer arrives late', function () {
+  var st = fakeStage(), dir = RIG.director(st);
+  st.busyFlag = true; // a busy fight: nothing is idle-synced, every bar comes from settling moves
+  dir.feed(F.simulate(A1, [], quiz, 12000), 12000);
+  st.finish();
+  assert.equal(st.bars.B, 89);
+  dir.feed(F.simulate(A1, B1, quiz, 12500), 12500);
+  st.finish();
+  assert.deepEqual(st.bars, { A: 89, B: 89 });
+  neverRises(st.history);
+});
+
+/* I2: a close finish. B answers 300 ms before A every time, with the same damage, so B knocks A out first. On A's
+   screen B's last answer arrives 500 ms late, after A's finishing hit has been shown. */
+function closeFinish() {
+  var A = [], B = [];
+  for (var k = 0; k < 20; k++) { A.push([k, 1, 1000 + 4000 * k, 2000]); B.push([k, 1, 700 + 4000 * k, 2000]); }
+  var full = F.simulate(A, B, quiz);
+  assert.equal(full.ko, 'A', 'B knocks A out in the true fight');
+  var bLast = full.events[full.events.length - 1];
+  var Bearly = B.filter(function (e) { return e[2] < bLast.at; }); // B's finishing answer is still on its way
+  var early = F.simulate(A, Bearly, quiz, bLast.at + 400);
+  assert.equal(early.ko, 'B', 'without it, A knocks B out');
+  return { A: A, B: B, early: early, tEarly: bLast.at + 400, tLate: bLast.at + 900, bKoAt: bLast.at };
+}
+
+test('plan: a late answer that flips the knockout resets and plays only the true knockout', function () {
+  var c = closeFinish(), mem = { seen: {}, ko: null };
+  var p1 = RIG.plan(mem, c.early, c.tEarly);
+  var last = p1.play[p1.play.length - 1];
+  assert.equal(last.ko, true); assert.equal(last.e.side, 'A');
+  var late = F.simulate(c.A, c.B, quiz, c.tLate), p2 = RIG.plan(mem, late, c.tLate);
+  assert.equal(p2.reset, true);
+  assert.deepEqual(p2.play.map(function (x) { return [x.e.side, x.e.at, x.ko]; }), [['B', c.bKoAt, true]], 'no replayed moves');
+  assert.equal(p2.live.ko, 'A');
+  var before = late.events[late.events.length - 2];
+  assert.deepEqual(p2.before.hp, before.hp, 'the bars start just before the knockout');
+  var p3 = RIG.plan(mem, late, c.tLate + 1000);
+  assert.equal(p3.reset, false); assert.equal(p3.play.length, 0, 'settled: nothing more to do');
+});
+
+test('I2: the shown knockout ends equal to the newest sim, and a stale queued knockout is refused', function () {
+  var c = closeFinish(), st = fakeStage(), dir = RIG.director(st);
+  dir.feed(c.early, c.tEarly);
+  var staleKo = st.played[st.played.length - 1].then;
+  assert.equal(staleKo.ko, true); assert.equal(staleKo.live().ko, 'B');
+  dir.feed(F.simulate(c.A, c.B, quiz, c.tLate), c.tLate);
+  assert.equal(st.resets, 1);
+  // a move still animating from before the reset sees that B is no longer knocked out (rig.js isKo)
+  assert.equal(staleKo.live().ko, 'A');
+  var koMove = st.played[st.played.length - 1];
+  assert.equal(koMove.side, 'B'); assert.equal(koMove.then.ko, true);
+  st.queue = [koMove.then]; st.finish();
+  assert.equal(st.bars.A, 0); assert.ok(st.bars.B > 0);
+});
+
+test('without lag every event plays once, in order, and the bars never rise', function () {
+  var c = closeFinish(), st = fakeStage(), dir = RIG.director(st), full = F.simulate(c.A, c.B, quiz);
+  for (var t = 0; t <= full.endAt + 1000; t += 250) {
+    dir.feed(F.simulate(c.A, c.B, quiz, t), t);
+    while (st.queue.length) st.finish();
+  }
+  assert.equal(st.resets, 0);
+  assert.equal(st.played.length, full.events.length);
+  assert.equal(st.played.filter(function (m) { return m.then.ko; }).length, 1);
+  neverRises(st.history);
+});

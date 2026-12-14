@@ -6,7 +6,7 @@
    progress/<round>/<uid> (see showdown/database.rules.json). Nothing here touches the arcade's Google Sheet. */
 (function (root) {
   'use strict';
-  var DAY = 86400000, MINE = 'sd.mine';
+  var DAY = 86400000;
   var N = {};
 
   // still in the game? on: false when Firebase saw them disconnect; hb: the local backend's heartbeat
@@ -18,22 +18,25 @@
     for (var i = 0; i < ks.length - 1; i++) { if (!cur[ks[i]] || typeof cur[ks[i]] !== 'object') cur[ks[i]] = {}; cur = cur[ks[i]]; }
     if (v === null || v === undefined) delete cur[ks[ks.length - 1]]; else cur[ks[ks.length - 1]] = v;
   }
-  function mineList(ls) { try { return JSON.parse(ls.getItem(MINE) || '[]'); } catch (e) { return []; } }
-  function remember(ls, pin) { var a = mineList(ls).filter(function (p) { return p !== pin; }); a.push(pin); ls.setItem(MINE, JSON.stringify(a.slice(-20))); }
-  function forget(ls, pin) { ls.setItem(MINE, JSON.stringify(mineList(ls).filter(function (p) { return p !== pin; }))); }
+  // the games this device created, kept under <mine> (e.g. 'sd.mine') so clearOld can tidy them
+  function mineList(ls, mine) { try { return JSON.parse(ls.getItem(mine) || '[]'); } catch (e) { return []; } }
+  function remember(ls, mine, pin) { var a = mineList(ls, mine).filter(function (p) { return p !== pin; }); a.push(pin); ls.setItem(mine, JSON.stringify(a.slice(-20))); }
+  function forget(ls, mine, pin) { ls.setItem(mine, JSON.stringify(mineList(ls, mine).filter(function (p) { return p !== pin; }))); }
 
   /* ---------- local ---------- */
-  function local(env) {
-    var ls = env.localStorage, ss = env.sessionStorage, ch = new env.BroadcastChannel('sd'), subs = [], hbT = null, hbPin = null;
-    var uid = ss.getItem('sd.uid'); if (!uid) { uid = 'L' + rid(); ss.setItem('sd.uid', uid); }
-    function k(pin) { return 'sd.room.' + pin; }
+  function local(env, prefix) {
+    var MINE = prefix + '.mine';
+    var ls = env.localStorage, ss = env.sessionStorage, ch = new env.BroadcastChannel(prefix), subs = [], hbT = null, hbPin = null;
+    var uid = ss.getItem(prefix + '.uid'); if (!uid) { uid = 'L' + rid(); ss.setItem(prefix + '.uid', uid); }
+    function k(pin) { return prefix + '.room.' + pin; }
     function read(pin) { try { var v = ls.getItem(k(pin)); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
     function tell(pin) { ch.postMessage(pin); subs.forEach(function (s) { if (s.pin === pin) s.cb(read(pin)); }); }
     ch.onmessage = function (e) { subs.forEach(function (s) { if (s.pin === e.data) s.cb(read(s.pin)); }); };
     function write(pin, path, v) { var r = read(pin); if (!r) return Promise.resolve(false); setPath(r, path, v); ls.setItem(k(pin), JSON.stringify(r)); tell(pin); return Promise.resolve(true); }
     return {
       uid: uid, backend: 'local',
-      createRoom: function (pin, room) { if (read(pin)) return Promise.resolve(false); ls.setItem(k(pin), JSON.stringify(room)); remember(ls, pin); tell(pin); return Promise.resolve(true); },
+      serverOffset: function () { return 0; },
+      createRoom: function (pin, room) { if (read(pin)) return Promise.resolve(false); ls.setItem(k(pin), JSON.stringify(room)); remember(ls, MINE, pin); tell(pin); return Promise.resolve(true); },
       get: function (pin) { return Promise.resolve(read(pin)); },
       watch: function (pin, cb) { var s = { pin: pin, cb: cb }; subs.push(s); setTimeout(function () { if (subs.indexOf(s) >= 0) cb(read(pin)); }, 0); return function () { subs = subs.filter(function (x) { return x !== s; }); }; },
       set: write,
@@ -49,20 +52,22 @@
         }
         return write(pin, path + '/' + uid, v);
       },
-      removeRoom: function (pin) { ls.removeItem(k(pin)); forget(ls, pin); tell(pin); return Promise.resolve(); },
-      clearOld: function (now) { mineList(ls).forEach(function (pin) { var r = read(pin); if (!r || r.created < now - DAY) { ls.removeItem(k(pin)); forget(ls, pin); } }); return Promise.resolve(); },
+      removeRoom: function (pin) { ls.removeItem(k(pin)); forget(ls, MINE, pin); tell(pin); return Promise.resolve(); },
+      clearOld: function (now) { mineList(ls, MINE).forEach(function (pin) { var r = read(pin); if (!r || r.created < now - DAY) { ls.removeItem(k(pin)); forget(ls, MINE, pin); } }); return Promise.resolve(); },
       close: function () { clearInterval(hbT); ch.close(); subs = []; }
     };
   }
 
   /* ---------- Firebase ---------- */
-  function fire(cfg, env) {
-    var fb = root.firebase, ls = env.localStorage;
+  function fire(cfg, env, base, prefix) {
+    var fb = root.firebase, ls = env.localStorage, MINE = prefix + '.mine';
     if (!fb.apps.length) fb.initializeApp(cfg);
     var auth = fb.auth(), db = fb.database();
     return auth.signInAnonymously().then(function (cred) {
       var uid = cred.user.uid;
-      function ref(pin, path) { return db.ref('rooms/' + pin + (path ? '/' + path : '')); }
+      function ref(pin, path) { return db.ref(base + '/' + pin + (path ? '/' + path : '')); }
+      var offset = 0;   // server clock minus this device's clock, kept current
+      db.ref('.info/serverTimeOffset').on('value', function (s) { offset = s.val() || 0; });
       var conn = null;   // { pin, f }: the presence handler for the game this device is in
       function leave() {
         if (!conn) return;
@@ -72,10 +77,11 @@
       }
       return {
         uid: uid, backend: 'firebase',
+        serverOffset: function () { return offset; },
         createRoom: function (pin, room) {
           return ref(pin).once('value').then(function (s) {
             if (s.exists()) return false;
-            return ref(pin).set(room).then(function () { remember(ls, pin); return true; });
+            return ref(pin).set(room).then(function () { remember(ls, MINE, pin); return true; });
           }).catch(function () { return false; });   // someone else's game with that PIN can't be read as ours: treat as taken
         },
         get: function (pin) { return ref(pin).once('value').then(function (s) { return s.val(); }).catch(function () { return null; }); },
@@ -95,22 +101,23 @@
           }
           return r.set(v);
         },
-        removeRoom: function (pin) { forget(ls, pin); return ref(pin).remove(); },
+        removeRoom: function (pin) { forget(ls, MINE, pin); return ref(pin).remove(); },
         clearOld: function (now) {
-          return Promise.all(mineList(ls).map(function (pin) {
-            return ref(pin).once('value').then(function (s) { var r = s.val(); if (!r || r.created < now - DAY) { forget(ls, pin); return r ? ref(pin).remove() : null; } }).catch(function () { forget(ls, pin); });
+          return Promise.all(mineList(ls, MINE).map(function (pin) {
+            return ref(pin).once('value').then(function (s) { var r = s.val(); if (!r || r.created < now - DAY) { forget(ls, MINE, pin); return r ? ref(pin).remove() : null; } }).catch(function () { forget(ls, MINE, pin); });
           }));
         },
-        close: function () { leave(); db.goOffline(); }
+        close: function () { leave(); db.ref('.info/serverTimeOffset').off('value'); db.goOffline(); }
       };
     });
   }
 
   N.open = function (o) {
     var env = o.env || { localStorage: root.localStorage, sessionStorage: root.sessionStorage, BroadcastChannel: root.BroadcastChannel };
-    if (o.backend === 'local') return Promise.resolve(local(env));
+    var base = o.root || 'rooms', prefix = o.prefix || 'sd';
+    if (o.backend === 'local') return Promise.resolve(local(env, prefix));
     if (!root.firebase || !o.config) return Promise.reject(new Error('Firebase is not set up'));
-    return fire(o.config, env);
+    return fire(o.config, env, base, prefix);
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = N;

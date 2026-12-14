@@ -14,7 +14,7 @@ test('card text, table and graph', function () {
   assert.equal((bonus.match(/class="ask"/g) || []).length, 1);
   var g = UI.cardHtml({ text: 'Read the graph', graph: { m: 1, b: 0, pts: [[-2, -2], [0, 0], [3, 3], [5, 5]] } });
   assert.equal((g.match(/<circle/g) || []).length, 4);
-  assert.ok(g.indexOf('<svg class="qgraph" viewBox="0 0 220 220"') >= 0);
+  assert.ok(g.indexOf('<svg class="qgraph" viewBox="0 0 284 284"') >= 0);
   assert.ok(g.indexOf(' style=') < 0 && g.indexOf('stroke="#') < 0, 'classes, not inline colours');
   assert.ok(UI.cardHtml({ text: '−4 − (−9) = ?' }).indexOf('−4 − (−9) = ?') >= 0);
   var e = UI.cardHtml({ text: 'a < b & "c" > d' });
@@ -26,7 +26,16 @@ test('graph line is clipped to the grid', function () {
   var g = UI.cardHtml({ text: 't', graph: { m: 3, b: 5, pts: [] } });
   assert.ok(/<line class="gline"/.test(g));
   var nums = (g.match(/<line class="gline"[^>]*>/)[0].match(/-?\d+(\.\d+)?/g) || []).map(Number);
-  nums.forEach(function (n) { assert.ok(n >= 0 && n <= 220, String(n)); });
+  nums.forEach(function (n) { assert.ok(n >= 0 && n <= 284, String(n)); });
+});
+
+test('a segment limits the line to the marked points', function () {
+  var full = UI.cardHtml({ text: 't', graph: { m: 1, b: 0, pts: [] } });
+  var seg = UI.cardHtml({ text: 't', graph: { m: 1, b: 0, pts: [], seg: [-2, 3] } });
+  var line = function (h) { return h.match(/<line class="gline"[^>]*>/)[0]; };
+  assert.ok(line(full).indexOf('x1="22"') >= 0 && line(full).indexOf('x2="262"') >= 0, 'full grid without seg');
+  assert.ok(line(seg).indexOf('x1="102"') >= 0 && line(seg).indexOf('x2="202"') >= 0, line(seg));
+  assert.ok(seg.indexOf('aria-label="Graph on a grid from −6 to 6"') >= 0);
 });
 
 test('pad parses awkward input', function () {
@@ -45,4 +54,12 @@ test('pad parses awkward input', function () {
   assert.equal(UI.press('−', '⌫'), '');
   assert.equal(UI.press('12', '⌫'), '1');
   assert.equal(UI.press('1', 'x'), '1');
+});
+
+test('graph labels every 2 and uses big marks', function () {
+  var g = UI.cardHtml({ text: 't', graph: { m: 1, b: 0, pts: [[1, 1]] } });
+  var labels = (g.match(/<text class="glabel"[^>]*>[^<]*</g) || []).map(function (t) { return t.replace(/^.*>([^<]*)<$/, '$1'); });
+  assert.deepEqual(labels.filter(function (v, i) { return i % 2 === 0; }), ['−6', '−4', '−2', '2', '4', '6']);
+  assert.equal(labels.length, 12, 'six on each axis');
+  assert.ok(/<circle[^>]*r="6.5"/.test(g));
 });

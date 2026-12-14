@@ -1,258 +1,212 @@
-/* Integer Fighters: the Functions question pack (linear rules f(x) = mx + b as an equation, a table, a graph or a word problem).
+/* Integer Fighters: the Functions question pack. Three quick ideas, each an equation, a table or a graph:
+   level 1 reads an output off the representation, level 2 finds the rate of change and the start value,
+   level 3 mixes them (two-step evaluation, rate from a table that goes up in twos, negative slopes).
    Question i of a match comes from the seed and level alone. `form`, `bonus` and `T` depend on level and i only. */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
   var FMT = isNode ? require('./fmt.js') : root.SFA_PACKFMT;
   var MINUS = '−';
-  var FORMS = ['equation', 'table', 'graph', 'word'];
-  var BASE_T = { equation: 6000, table: 5000, graph: 7000, word: 10000 };
-  var BONUS_T = 3000, EVERY = 4;
+  var FORMS = ['equation', 'table', 'graph'];
+  var BASE_T = { equation: 5000, table: 5000, graph: 5000 };
+  var TWO_STEP_T = 1000;     // level 3 equations and tables need a second step
+  var BONUS_T = 3000;
 
   var P = {
     id: 'functions',
     name: 'Functions',
     answerType: 'number',
     levels: [
-      { id: 1, name: 'One step', blurb: 'Find outputs of one-step rules like f(x) = x + 3 or f(x) = −2x.' },
-      { id: 2, name: 'Two steps', blurb: 'Multiply, then add or subtract, from equations, tables, graphs and words.' },
-      { id: 3, name: 'Extend the pattern', blurb: 'Bigger slopes, and tables and graphs that go beyond what is shown.' }
+      { id: 1, name: 'Inputs and outputs', blurb: 'Read f(x) from an equation, a table or a graph.' },
+      { id: 2, name: 'Rate and start', blurb: 'Find the rate of change and the start value, f(0).' },
+      { id: 3, name: 'Mixed', blurb: 'Two-step rules, tables that go up in twos, and graphs that fall.' }
     ]
   };
 
   function lv(level) { return level === 2 || level === 3 ? level : 1; }
   function int(r, lo, hi) { return lo + Math.floor(r() * (hi - lo + 1)); }
   function nz(r, lo, hi) { var v; do { v = int(r, lo, hi); } while (v === 0); return v; }
-  function pick(r, list) { return list[Math.floor(r() * list.length)]; }
-  function signed(r, n, pNeg) { return r() < (pNeg === undefined ? 0.5 : pNeg) ? -n : n; }
-  function abs(n) { return n < 0 ? -n : n; }
   function sgn(n) { return n < 0 ? MINUS + (-n) : String(n); }   // a number given in a sentence, never bracketed
-  function pl(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function abs(n) { return n < 0 ? -n : n; }
+  function toInt(s) { return parseInt(s.replace(MINUS, '-'), 10); }
+
+  // One bonus in each block of 4 questions, at position 1 or 2. The form is FORMS[i % 3] and 12 is a whole number
+  // of blocks and of form cycles, so the bonus lands on each of the three forms once per run of 12. The position
+  // is one choice per run of 12; the first run uses position 2, so there is no bonus before question 2.
+  // Depends on i only.
+  function isBonus(i) {
+    var p = i < 12 ? 2 : 1 + FMT.hash(Math.floor(i / 12) + 1) % 2;
+    return i % 4 === p;
+  }
 
   P.quiz = function (level, i) {
-    var form = FORMS[(i + Math.floor(i / 4)) % 4], bonus = FMT.isBonus(i, EVERY);
-    return { form: form, bonus: bonus, T: BASE_T[form] + (bonus ? BONUS_T : 0) };
+    level = lv(level);
+    var form = FORMS[i % 3], bonus = isBonus(i);
+    var T = BASE_T[form] + (level === 3 && form !== 'graph' ? TWO_STEP_T : 0) + (bonus ? BONUS_T : 0);
+    return { form: form, bonus: bonus, T: T };
   };
 
-  // the rule {m, b} for a level
-  function newRule(r, level) {
-    if (level === 1) return r() < 0.5 ? { m: 1, b: nz(r, -9, 9) } : { m: signed(r, int(r, 2, 5)), b: 0 };
-    if (level === 2) return { m: signed(r, int(r, 1, 5)), b: nz(r, -9, 9) };
-    return { m: signed(r, int(r, 2, 7)), b: int(r, -12, 12) };
+  // the rule {m, b}. neg: true for a negative slope, false for a positive one, anything else for either.
+  function newRule(r, level, neg) {
+    var m;
+    if (level === 1) return r() < 0.5 ? { m: 1, b: int(r, 1, 5) } : { m: int(r, 2, 3), b: 0 };
+    m = level === 2 ? int(r, 1, 4) : int(r, 2, 4);
+    if (neg === true || (neg !== false && r() < 0.5)) m = -m;
+    return { m: m, b: nz(r, -6, 6) };
   }
   function out(rule, x) { return rule.m * x + rule.b; }
+  function inputFor(m, b, y) {
+    for (var x = -30; x <= 30; x++) if (m * x + b === y) return x;
+    return NaN;
+  }
 
-  /* ---------- equation text ---------- */
+  /* ---------- equation ---------- */
   function ruleText(m, b) {
     var s = m === 1 ? 'x' : m === -1 ? MINUS + 'x' : sgn(m) + 'x';
     if (b > 0) s += ' + ' + b;
     else if (b < 0) s += ' ' + MINUS + ' ' + (-b);
     return 'f(x) = ' + s;
   }
-  var RE_FWD = /^f\(x\) = (−?)(\d*)x(?: ([+−]) (\d+))?\. Find f\((−?\d+)\)\.$/;
-  var RE_INV = /^f\(x\) = (−?)(\d*)x(?: ([+−]) (\d+))?\. Which input gives (−?\d+)\?$/;
-  function toInt(s) { return parseInt(s.replace(MINUS, '-'), 10); }
-  // the rule and the asked number, read back from the shown text
-  function readEquation(text) {
-    var bonus = false, g = RE_FWD.exec(text);
-    if (!g) { g = RE_INV.exec(text); bonus = true; }
-    var m = g[2] === '' ? 1 : parseInt(g[2], 10);
+  var RE_EQ = /^f\(x\) = (−?)(\d*)x(?: ([+−]) (\d+))?\. (.+)$/;
+  // the answer worked out again from the shown text alone
+  function checkEquation(text) {
+    var g = RE_EQ.exec(text), m = g[2] === '' ? 1 : parseInt(g[2], 10), b = g[4] ? parseInt(g[4], 10) : 0, q = g[5], h;
     if (g[1]) m = -m;
-    var b = g[4] ? parseInt(g[4], 10) : 0;
     if (g[3] === MINUS) b = -b;
-    return { m: m, b: b, asked: toInt(g[5]), bonus: bonus };
+    if (q === 'What is the rate of change?') return m;
+    if (q === 'What is the start value, f(0)?') return b;
+    h = /^Find f\((−?\d+)\)\.$/.exec(q);
+    if (h) return m * toInt(h[1]) + b;
+    h = /^Which x gives f\(x\) = (−?\d+)\?$/.exec(q);
+    return inputFor(m, b, toInt(h[1]));
   }
-  // the input whose output is y, found by trying inputs (-30..30)
-  function inputFor(m, b, y) {
-    for (var x = -30; x <= 30; x++) if (m * x + b === y) return x;
-    return NaN;
-  }
-
-  /* ---------- word problems ---------- */
-  // Each template: params {b, m, x} (start, change each step, steps), setup/ask/inv text, and its own solve.
-  function walk(p) { var v = p.b, k; for (k = 0; k < p.x; k++) v += p.m; return v; }
-  function u(n, word) { return sgn(n) + ' ' + word + (abs(n) === 1 ? '' : 's'); }   // a signed amount in words
-  // plausibility: the start and the end value of the walk must both be believable for the context
-  function belowZero(b, end) { return b <= 0 && end <= 0; }          // submarine, diver, miner stay at or below 0
-  function liftFloors(b, end) { return b >= -5 && b <= 30 && end >= -5 && end <= 30; }
-  function anyValue() { return true; }                                // temperatures and balances may go negative
-  var DOWN = { m: -2, b: -4 }, LIFT_UP = { m: 2, b: 3 };
-  var WORDS = [
-    { // submarine (sea level is 0)
-      ok: belowZero, fallback: DOWN,
-      setup: function (p) { return 'A submarine at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a minute'; },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'how many minutes to reach ' + u(p.y, 'metre'); },
-      inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
-      solve: walk
-    },
-    { // temperature
-      ok: anyValue, fallback: DOWN,
-      setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ', rising ' : ', dropping ') + pl(abs(p.m), 'degree') + ' an hour'; },
-      ask: function (p) { return 'what is it after ' + pl(p.x, 'hour'); },
-      invShort: function (p) { return 'how many hours to reach ' + u(p.y, 'degree'); },
-      inv: function (p) { return 'after how many hours is it ' + u(p.y, 'degree'); },
-      solve: walk
-    },
-    { // money owed is negative
-      ok: anyValue, fallback: DOWN,
-      setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ', rising ' : ', falling ') + pl(abs(p.m), 'dollar') + ' a week'; },
-      ask: function (p) { return 'what is it after ' + pl(p.x, 'week'); },
-      invShort: function (p) { return 'how many weeks to reach ' + u(p.y, 'dollar'); },
-      inv: function (p) { return 'after how many weeks is it ' + u(p.y, 'dollar'); },
-      solve: walk
-    },
-    { // a miner in a shaft (ground is 0)
-      ok: belowZero, fallback: DOWN,
-      setup: function (p) { return 'A miner at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' drops ') + pl(abs(p.m), 'metre') + ' a minute'; },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'how many minutes to reach ' + u(p.y, 'metre'); },
-      inv: function (p) { return 'after how many minutes is it at ' + u(p.y, 'metre'); },
-      solve: walk
-    },
-    { // a lift
-      ok: liftFloors, fallback: LIFT_UP,
-      setup: function (p) { return 'A lift at floor ' + sgn(p.b) + (p.m > 0 ? ' climbs ' : ' drops ') + pl(abs(p.m), 'floor') + ' a minute'; },
-      ask: function (p) { return 'where is it after ' + pl(p.x, 'minute'); },
-      invShort: function (p) { return 'how many minutes to reach floor ' + sgn(p.y); },
-      inv: function (p) { return 'after how many minutes is it on floor ' + sgn(p.y); },
-      solve: walk
-    },
-    { // a diver (surface is 0)
-      ok: belowZero, fallback: DOWN,
-      setup: function (p) { return 'A diver at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a second'; },
-      ask: function (p) { return 'what is its height after ' + pl(p.x, 'second'); },
-      invShort: function (p) { return 'how many seconds to reach ' + u(p.y, 'metre'); },
-      inv: function (p) { return 'after how many seconds is it at ' + u(p.y, 'metre'); },
-      solve: walk
-    }
-  ];
-  // the sentence-start words the templates use (the name test allows only these)
-  P.START_WORDS = ['A', 'The', 'Your', 'What', 'Which', 'Where', 'After'];
-
-  function wordQuestion(r, level, bonus) {
-    var tpl = pick(r, WORDS), rule, x;
-    for (var tries = 0; tries < 200; tries++) {
-      rule = newRule(r, level); x = int(r, 1, 10);
-      if (tpl.ok(rule.b, out(rule, x))) break;
-    }
-    if (tries === 200) { rule = tpl.fallback; x = 3; }   // a known-good rule, so this always ends
-    var p = { b: rule.b, m: rule.m, x: x }, text, answer, check2, c;
-    var tail;
-    if (bonus) {
-      p.y = out(rule, x);
-      tail = level === 3 ? tpl.inv(p) : tpl.invShort(p);
-      answer = x;
-      for (c = -30; c <= 30; c++) if (tpl.solve({ b: p.b, m: p.m, x: c }) === p.y) { check2 = c; break; }
+  function equationQuestion(r, level, bonus) {
+    var rule, x, text, answer, kind;
+    if (level === 1) {
+      rule = newRule(r, 1); x = int(r, 0, 5);
+      kind = bonus ? 'inv' : 'eval';
+    } else if (level === 2) {
+      rule = newRule(r, 2, bonus ? true : undefined);
+      kind = bonus || r() < 0.5 ? 'rate' : 'start';
+      if (kind === 'rate' && !bonus) rule.m = abs(rule.m);   // only the bonus asks for a negative rate
     } else {
-      tail = tpl.ask(p);
-      answer = out(rule, x);
-      check2 = tpl.solve(p);
+      rule = newRule(r, 3); x = nz(r, -3, 3);
+      kind = bonus ? 'inv' : 'eval';
     }
-    // one sentence at levels 1 and 2, two at level 3
-    text = level === 3
-      ? tpl.setup(p) + '. ' + tail.charAt(0).toUpperCase() + tail.slice(1) + '?'
-      : tpl.setup(p) + ', so ' + tail + '?';
-    return { show: { text: text }, answer: answer, check2: check2 };
+    text = ruleText(rule.m, rule.b) + '. ';
+    if (kind === 'rate') { text += 'What is the rate of change?'; answer = rule.m; }
+    else if (kind === 'start') { text += 'What is the start value, f(0)?'; answer = rule.b; }
+    else if (kind === 'inv') { text += 'Which x gives f(x) = ' + sgn(out(rule, x)) + '?'; answer = x; }
+    else { text += 'Find f(' + sgn(x) + ').'; answer = out(rule, x); }
+    return { show: { text: text }, answer: answer, check2: checkEquation(text), kind: kind };
   }
 
   /* ---------- table ---------- */
-  function tableQuestion(r, level, bonus) {
-    var rule = newRule(r, level), x0, xs = [], ys = [], k, ask, text, answer, check2, show;
-    if (level === 3) {
-      x0 = int(r, -10, 5);
-      for (k = 0; k < 4; k++) { xs.push(x0 + k); ys.push(out(rule, x0 + k)); }
-      ask = x0 + 4 + int(r, 0, 1);                          // beyond the shown columns
-      text = bonus ? 'Extend the pattern. Which x gives y = ' + sgn(out(rule, ask)) + '?'
-                   : 'Extend the pattern. Find y when x = ' + sgn(ask) + '.';
-      answer = bonus ? ask : out(rule, ask);
-    } else {
-      x0 = int(r, -10, 7);
-      for (k = 0; k < 4; k++) { xs.push(x0 + k); ys.push(out(rule, x0 + k)); }
-      k = int(r, 0, 3);
-      answer = bonus ? xs[k] : ys[k];
-      if (bonus) xs[k] = '?'; else ys[k] = '?';
-      text = bonus ? 'Find the missing value of x.' : 'Find the missing value of y.';
-    }
-    show = { text: text, table: { x: xs, y: ys } };
-    return { show: show, answer: answer, check2: checkTable(show) };
-  }
-  // the rule from the first two complete columns, then the asked cell
   function checkTable(show) {
     var t = show.table, cols = [], k, m, b, g;
-    for (k = 0; k < 4; k++) if (typeof t.x[k] === 'number' && typeof t.y[k] === 'number') cols.push([t.x[k], t.y[k]]);
-    m = (cols[1][1] - cols[0][1]) / (cols[1][0] - cols[0][0]);
+    for (k = 0; k < t.x.length; k++) if (typeof t.y[k] === 'number') cols.push([t.x[k], t.y[k]]);
+    m = (cols[cols.length - 1][1] - cols[0][1]) / (cols[cols.length - 1][0] - cols[0][0]);
     b = cols[0][1] - m * cols[0][0];
-    g = /^Extend the pattern\. Find y when x = (−?\d+)\.$/.exec(show.text);
-    if (g) return m * toInt(g[1]) + b;
-    g = /^Extend the pattern\. Which x gives y = (−?\d+)\?$/.exec(show.text);
-    if (g) return inputFor(m, b, toInt(g[1]));
-    k = t.y.indexOf('?');
-    if (k >= 0) return m * t.x[k] + b;
-    return inputFor(m, b, t.y[t.x.indexOf('?')]);
+    if (/^How much does f\(x\) change when x goes up 1\?$/.test(show.text)) return m;
+    if (show.text === 'What is f(0)?') return b;
+    if (show.text === 'Find the missing value of f(x).') return m * t.x[t.y.indexOf('?')] + b;
+    g = /^Which x gives f\(x\) = (−?\d+)\?$/.exec(show.text);
+    return t.x[t.y.indexOf(toInt(g[1]))];
+  }
+  function tableQuestion(r, level, bonus) {
+    var rule, x0, n = 4, step = 1, xs = [], ys = [], k, kind, text, answer, show;
+    if (level === 1) {
+      rule = newRule(r, 1); x0 = int(r, 0, 2);
+      kind = bonus ? 'inv' : 'read';
+    } else if (level === 2) {
+      kind = bonus || r() < 0.5 ? 'rate' : 'start';
+      rule = newRule(r, 2, bonus ? true : kind === 'rate' ? false : undefined);
+      x0 = kind === 'rate' ? int(r, -2, 2) : (r() < 0.3 ? 0 : 1);   // f(0) is one step back unless the 0 column shows
+    } else {
+      n = 3; step = 2; rule = newRule(r, 3);
+      kind = bonus ? 'start' : 'rate';
+      x0 = kind === 'rate' ? int(r, -4, 2) : 2;                    // f(0) is one step back
+    }
+    for (k = 0; k < n; k++) { xs.push(x0 + k * step); ys.push(out(rule, xs[k])); }
+    if (kind === 'read') { k = int(r, 1, 2); answer = ys[k]; ys[k] = '?'; text = 'Find the missing value of f(x).'; }
+    else if (kind === 'inv') { k = int(r, 0, 3); answer = xs[k]; text = 'Which x gives f(x) = ' + sgn(ys[k]) + '?'; }
+    else if (kind === 'rate') { answer = rule.m; text = 'How much does f(x) change when x goes up 1?'; }
+    else { answer = rule.b; text = 'What is f(0)?'; }
+    show = { text: text, table: { x: xs, y: ys } };
+    return { show: show, answer: answer, check2: checkTable(show), kind: kind };
   }
 
   /* ---------- graph ---------- */
-  // the longest run of consecutive inputs whose points sit inside the grid, as [lo, hi]
+  // the longest run of consecutive inputs in -5..5 whose points sit inside the -6..6 grid, as [lo, hi]
   function gridRun(rule) {
     var best = [0, -1], lo = null, x, ok;
-    for (x = -10; x <= 11; x++) {
-      ok = x <= 10 && abs(out(rule, x)) <= 10;
+    for (x = -5; x <= 6; x++) {
+      ok = x <= 5 && abs(out(rule, x)) <= 6;
       if (ok && lo === null) lo = x;
       if (!ok && lo !== null) { if (x - 1 - lo > best[1] - best[0]) best = [lo, x - 1]; lo = null; }
     }
     return best;
   }
-  function graphQuestion(r, level, bonus) {
-    var rule, run, len, k, ask, marked = [], xs = [], pts, x, text, answer, show;
-    do { rule = newRule(r, level); run = gridRun(rule); len = run[1] - run[0] + 1; } while (len < 4);
-    k = len >= 5 && r() < 0.5 ? 4 : 3;
-    if (level === 3) {
-      x = run[0] + int(r, 0, len - k - 1);                  // marked points run x .. x+k-1, the asked one is next
-      for (ask = 0; ask < k; ask++) marked.push(x + ask);
-      ask = x + k;
-    } else {
-      ask = run[0] + int(r, 0, len - 1);
-      for (x = run[0]; x <= run[1]; x++) if (x !== ask) xs.push(x);
-      while (marked.length < k) marked.push(xs.splice(int(r, 0, xs.length - 1), 1)[0]);
-      marked.sort(function (a, b) { return a - b; });
-    }
-    pts = marked.map(function (v) { return [v, out(rule, v)]; });
-    text = bonus ? 'The line shows f(x). Which input gives ' + sgn(out(rule, ask)) + '?'
-                 : 'The line shows f(x). Find f(' + sgn(ask) + ').';
-    answer = bonus ? ask : out(rule, ask);
-    show = { text: text, graph: { m: rule.m, b: rule.b, pts: pts } };
-    return { show: show, answer: answer, check2: checkGraph(show) };
-  }
-  // the slope from the first two plotted points, then the asked number
+  // the answer worked out again from the dots alone
   function checkGraph(show) {
-    var p = show.graph.pts, m = (p[1][1] - p[0][1]) / (p[1][0] - p[0][0]), b = p[0][1] - m * p[0][0];
-    var g = /^The line shows f\(x\)\. Find f\((−?\d+)\)\.$/.exec(show.text);
-    if (g) return m * toInt(g[1]) + b;
-    g = /^The line shows f\(x\)\. Which input gives (−?\d+)\?$/.exec(show.text);
-    return inputFor(m, b, toInt(g[1]));
+    var p = show.graph.pts, g, x, k, m = (p[p.length - 1][1] - p[0][1]) / (p[p.length - 1][0] - p[0][0]);
+    if (show.text === 'What is the slope?') return m;
+    if (/^It crosses the y-axis/.test(show.text)) return p[0][1] - m * p[0][0];
+    g = /^Find f\((−?\d+)\)\.$/.exec(show.text);
+    if (g) { x = toInt(g[1]); for (k = 0; k < p.length; k++) if (p[k][0] === x) return p[k][1]; return NaN; }
+    g = /^Which x gives f\(x\) = (−?\d+)\?$/.exec(show.text);
+    for (k = 0; k < p.length; k++) if (p[k][1] === toInt(g[1])) return p[k][0];
+    return NaN;
+  }
+  function graphQuestion(r, level, bonus) {
+    var rule, run, len, kind, marked = [], pool = [], x, d, ask, text, answer, show;
+    if (level === 1) {
+      kind = bonus ? 'inv' : 'read';
+      do { rule = newRule(r, 1); run = gridRun(rule); len = run[1] - run[0] + 1; } while (len < 4);
+      for (x = run[0]; x <= run[1]; x++) pool.push(x);
+      while (marked.length < (len >= 5 && r() < 0.5 ? 4 : 3)) marked.push(pool.splice(int(r, 0, pool.length - 1), 1)[0]);
+      marked.sort(function (a, b) { return a - b; });
+      ask = marked[int(r, 0, marked.length - 1)];
+      text = bonus ? 'Which x gives f(x) = ' + sgn(out(rule, ask)) + '?' : 'Find f(' + sgn(ask) + ').';
+      answer = bonus ? ask : out(rule, ask);
+    } else {
+      // two clear dots one or two steps apart; a start-value graph keeps the y-axis crossing unmarked
+      kind = level === 3 ? (bonus ? 'start' : 'rate') : bonus ? 'rate' : (r() < 0.5 ? 'rate' : 'start');
+      var neg = level === 3 || bonus ? true : kind === 'rate' ? false : undefined;
+      do {
+        rule = newRule(r, level, neg); run = gridRun(rule); d = int(r, 1, 2);
+        pool = [];
+        for (x = run[0]; x + d <= run[1]; x++) if (kind === 'rate' || (x !== 0 && x + d !== 0)) pool.push(x);
+      } while (!pool.length);
+      x = pool[int(r, 0, pool.length - 1)];
+      marked = [x, x + d];
+      text = kind === 'rate' ? 'What is the slope?' : 'It crosses the y-axis at y = ?';
+      answer = kind === 'rate' ? rule.m : rule.b;
+    }
+    show = { text: text, graph: { m: rule.m, b: rule.b, pts: marked.map(function (v) { return [v, out(rule, v)]; }) } };
+    return { show: show, answer: answer, check2: checkGraph(show), kind: kind };
   }
 
-  /* ---------- equation ---------- */
-  function equationQuestion(r, level, bonus) {
-    var rule = newRule(r, level), x = nz(r, -10, 10), text;
-    text = ruleText(rule.m, rule.b) + (bonus ? '. Which input gives ' + sgn(out(rule, x)) + '?' : '. Find f(' + sgn(x) + ').');
-    var read = readEquation(text);
-    return { show: { text: text }, answer: bonus ? x : out(rule, x),
-      check2: read.bonus ? inputFor(read.m, read.b, read.asked) : read.m * read.asked + read.b };
-  }
-
-  var BUILD = { equation: equationQuestion, table: tableQuestion, graph: graphQuestion, word: wordQuestion };
+  var BUILD = { equation: equationQuestion, table: tableQuestion, graph: graphQuestion };
 
   P.make = function (seed, level, i) {
     level = lv(level);
     var z = P.quiz(level, i), q = BUILD[z.form](FMT.qrng(seed, i), level, z.bonus);
-    return { form: z.form, bonus: z.bonus, T: z.T, show: q.show, answer: q.answer, check2: q.check2 };
+    return { form: z.form, bonus: z.bonus, kind: q.kind, T: z.T, show: q.show, answer: q.answer, check2: q.check2 };
   };
 
+  var HINT = {
+    rate: 'Rate of change: how much f(x) changes when x goes up 1.',
+    start: 'The start value is f(0), where the line crosses the y-axis.',
+    eval: 'Multiply first, then add or subtract.',
+    read: 'Read the value straight from the table or graph.'
+  };
   P.hint = function (q, given) {
     if (given !== -q.answer || q.answer === 0) return '';
-    return q.form === 'table' || q.form === 'graph' ? 'Check the sign of the slope.' : 'Multiply first, then add or subtract.';
+    var kind = q.kind;
+    if (!kind) kind = q.bonus ? 'inv' : 'eval';
+    if (kind === 'inv') return q.form === 'equation' ? 'Undo the steps in reverse order.' : 'Find that f(x) value, then read its x.';
+    return HINT[kind] || '';
   };
 
   if (isNode) module.exports = P;

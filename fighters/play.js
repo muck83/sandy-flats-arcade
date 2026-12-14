@@ -1,6 +1,8 @@
-/* Integer Fighters: the student's device. ?practice: pick a fighter, a pack and a level, then fight Bob Loop on this
-   device (no PIN, no network). The class game (live, with a PIN) arrives with Task 10 in live() below.
-   The fight comes from F.simulate(my log, Bob's plan), the same rules as the class game. */
+/* Integer Fighters: the student's device.
+   ?practice: pick a fighter, a pack and a level, then fight Bob Loop on this device (no PIN, no network).
+   Otherwise the class game: join with the PIN, pick a fighter, fight each round's match, watch and play along when
+   not fighting, and the final (live() below; the room shape is described there).
+   Every fight comes from F.simulate(two answer logs), so this device, the opponent's and the board always agree. */
 (function () {
   'use strict';
   var SFA = window.SFA, F = window.SFA_FIGHT, M = window.FF_MODE, MATCH = window.SFA_MATCH, UI = window.SFA_FUI;
@@ -62,6 +64,21 @@
 
   /* ---------- screens ---------- */
   var cleanup = [];
+  // practice music: off unless the student turns it on (a classroom of phones gets loud); plays during a fight only
+  var music = null, musicPref = false;
+  try { musicPref = localStorage.getItem('ff.music') === '1'; } catch (e) { }
+  function musicPlay(on) {
+    try {
+      if (!music) { music = new Audio('fighters/music.mp3?v=20261214c'); music.loop = true; music.volume = 0.4; }
+      if (on) { var p = music.play(); if (p && p.catch) p.catch(function () { }); } else music.pause();
+    } catch (e) { /* music is optional */ }
+  }
+  function musicButton() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ffmusic';
+    var set = function () { b.textContent = musicPref ? '🎵 Music on' : '🎵 Music off'; b.setAttribute('aria-pressed', musicPref ? 'true' : 'false'); };
+    b.onclick = function () { musicPref = !musicPref; try { localStorage.setItem('ff.music', musicPref ? '1' : '0'); } catch (e) { } set(); musicPlay(musicPref); };
+    set(); return b;
+  }
   function clear() { cleanup.splice(0).forEach(function (f) { try { f(); } catch (e) { } }); app.innerHTML = ''; expose(null); }
   function message(html) { clear(); app.appendChild(H('div', 'ffcard ffmsg', html)); }
 
@@ -129,6 +146,9 @@
       '<div class="ffside"><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div></div>';
     app.appendChild(game);
     var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), side = game.querySelector('.ffside');
+    game.querySelector('.fffight').appendChild(musicButton());
+    if (musicPref) musicPlay(true);
+    cleanup.push(function () { musicPlay(false); });
 
     var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini' });
     stage.set(mine, bob().key, { names: ['You', null] });
@@ -199,8 +219,9 @@
     var why = {
       ko: r.outcome === 'win' ? 'You knocked Bob out.' : 'Bob knocked you out.',
       hp: r.outcome === 'win' ? 'You had more health at the bell.' : 'Bob had more health at the bell.',
-      time: 'Same health, so the quicker answers won.',
-      draw: 'Same health and the same time.'
+      right: r.outcome === 'win' ? 'Same health, and you got more right.' : 'Same health, and Bob got more right.',
+      time: 'Same health and right answers, so the quicker answers won.',
+      draw: 'Same health, right answers and time.'
     }[r.reason] || '';
     var xpLine = r.outcome !== 'win' ? 'Win a fight to earn XP.'
       : xp.give > 0 ? '+' + xp.give + ' XP for your arcade coins.'
@@ -225,10 +246,586 @@
     el.querySelector('#ffAgain').focus();
   }
 
-  /* ---------- the class game (Task 10) ---------- */
+  /* ---------- the class game ----------
+     Room at fights/<PIN> (the board writes everything except players, answers, crowd and cheers):
+     { host, created, settings: { pack, level, rounds }, seed, phase: 'lobby'|'round'|'results'|'final'|'podium', round,
+       players: { uid: { n, look, f, on, hb } }            each player writes its own
+       matches: { r: { start, pairs: [[a, b|'bot']], seeds: [..] } }
+       answers: { r: { uid: log }, f<k>: { uid: log } }     each player writes its own (f<k>: final round k)
+       results: { r: { uid: { w: 1|0.5|0, dmg } } }
+       final: { a, b, crowdSeed, rounds: { k: { start, seed } }, won: ['A'|'B'|'D'] }
+       crowd: { uid: [[i, ok, key]] }                       each spectator writes its own (key: String(r) or 'f' + k)
+       cheers: { uid: { c, at, f } } }                      each spectator writes its own (c: an F.CHEERS id)
+     Times are server time: Date.now() + net.serverOffset(). This page never writes anything but its own paths. */
+  var NET = window.SD_NET, AV = window.SFA_AVATAR;
+  var net = null, room = null, pin = null, unwatch = null, who_ = null, look = '', myF = null, view = '';
+  var myCrowd = [], cheerAt = null, done = {}, xpGiven = null, writing = false, playing = null;
+  var RESULT_MS = 4000, CROWD_SEED = 999;
+
+  function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sset(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { } }
+  function serverNow() { return Date.now() + (net ? net.serverOffset() : 0); }
+  // Firebase turns { 0: x, 1: y } into arrays and drops empty ones: read either shape, in index order
+  function arr(v) {
+    if (Array.isArray(v)) return v.filter(function (x) { return x != null; });
+    if (!v || typeof v !== 'object') return [];
+    return Object.keys(v).sort(function (a, b) { return a - b; }).map(function (k) { return v[k]; });
+  }
+  // roster names are "Last, First Middle": show "First L."
+  function shortName(n) {
+    n = String(n || '').trim(); if (!n) return 'Player';
+    if (n.indexOf(',') < 0) { var w = n.split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[w.length - 1][0] + '.' : w[0]; }
+    var p = n.split(','), first = (p[1] || '').trim().split(/\s+/)[0], last = p[0].trim();
+    return (first || last) + (first && last ? ' ' + last[0] + '.' : '');
+  }
+  function av(lk, size) { try { return AV ? AV.svg(lk || '', { size: size || 72 }) : ''; } catch (e) { return ''; } }
+  function who() {
+    if (M.local && Q.get('name')) return { sid: 'local-' + Q.get('name'), name: Q.get('name'), local: true };
+    var S = SFA.sync; return S && S.me ? S.me : null;
+  }
+  function myLook() {
+    if (!AV) return '';
+    if (who_ && who_.local) return AV.myLook({}, who_.name);
+    try { return AV.myLook(); } catch (e) { return ''; }
+  }
+  function uid() { return net.uid; }
+  function players() { return (room && room.players) || {}; }
+  function settingsOf() { return (room && room.settings) || {}; }
+  function livePack() { return PACKS[settingsOf().pack] || PACKS.integers; }
+  function liveLevel() { return settingsOf().level || 1; }
+  function liveQuiz(i) { return livePack().quiz(liveLevel(), i); }
+  function nameOf(id) { if (id === 'bot') return bob().name; var p = players()[id]; return (p && p.n) || 'Player'; }
+  function fighterOf(id) { if (id === 'bot') return bob().key; var p = players()[id]; return (p && p.f) || playable()[0].key; }
+  function firstName(key) { var f = fighter(key); return f ? f.name.split(' ')[0] : null; }
+  function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
+  function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
+  function resultsBefore(r) { var out = {}, res = (room && room.results) || {}; Object.keys(res).forEach(function (k) { if (+k < r && res[k]) out[k] = res[k]; }); return out; }
+  function winsBefore(r, id) { var row = F.standings(players(), resultsBefore(r)).filter(function (s) { return s.id === id; })[0]; return row ? row.wins : 0; }
+  // Bob's whole log for match idx of round r, as the board works it out
+  var plans = {};
+  function bobPlan(r, idx) {
+    var k = pin + ':' + r + ':' + idx;
+    if (!plans[k]) { var m = room.matches[r]; plans[k] = F.botPlan(arr(m.seeds)[idx], liveLevel(), winsBefore(r, arr(m.pairs)[idx][0]), liveQuiz); }
+    return plans[k];
+  }
+  function finalRound(fn) { var rs = (fn && fn.rounds) || {}, k = 0; Object.keys(rs).forEach(function (x) { if (rs[x] && +x > k) k = +x; }); return k; }
+  function ready(p) { return NET.isOn(p) && !!(p && p.f); }
+  function standings() { return F.standings(players(), (room && room.results) || {}); }
+  function flipSide(s) { return s === 'A' ? 'B' : 'A'; }
+  function swap(o) { return o ? { A: o.B, B: o.A } : o; }
+  // the same fight with the sides swapped, so this student's fighter is drawn on the left (display only)
+  function flip(sim) {
+    return {
+      events: sim.events.map(function (e) { return { at: e.at, side: flipSide(e.side), i: e.i, move: e.move, dmg: e.dmg, hp: swap(e.hp), meter: swap(e.meter), streak: swap(e.streak) }; }),
+      hp: swap(sim.hp), meter: swap(sim.meter), streak: swap(sim.streak), took: swap(sim.took), ko: sim.ko ? flipSide(sim.ko) : null, endAt: sim.endAt
+    };
+  }
+
+  /* results this page has shown, for automated checks (kept for the tab, so a reload keeps them) */
+  function resKey() { return 'ff.res.' + pin; }
+  function record(round, opp, outcome) {
+    if (!exposed) return;
+    var list = []; try { list = JSON.parse(sget(resKey()) || '[]'); } catch (e) { list = []; }
+    if (list.some(function (x) { return x.round === round; })) return;
+    list.push({ round: round, opp: opp, outcome: outcome });
+    sset(resKey(), JSON.stringify(list)); window.__ffResults = list;
+  }
+
+  /* ---------- joining ---------- */
+  function setSub() {
+    if (!room || !pin) { sub.textContent = ''; return; }
+    var s = settingsOf(), bits = ['PIN ' + pin];
+    if (room.phase === 'round' || room.phase === 'results') bits.push('Round ' + room.round + ' of ' + (s.rounds || 4));
+    if (room.phase === 'final') bits.push('The final');
+    sub.textContent = bits.join(' · ');
+  }
+  function notSetUp() { message('<h2>Integer Fighters isn\'t set up yet.</h2><p class="muted">Your teacher needs to finish setting it up.</p>'); }
+
+  function joinScreen(msg) {
+    view = 'join'; sub.textContent = ''; clear();
+    who_ = who(); var acct = document.getElementById('sfaAccount');
+    var c = H('div', 'ffcard ffjoin', '<h2>Join a game</h2>' +
+      (who_ ? '<div class="ffme">' + av(myLook(), 64) + '<b>' + esc(shortName(who_.name)) + '</b></div>' : '<p class="ffwarn">Sign in with your arcade code first, so your avatar comes too.</p>') +
+      '<label class="fflab" for="ffPin">Game PIN</label><input id="ffPin" class="ffpin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">' +
+      '<button type="button" class="btn primary ffgo" id="ffJoin">Join</button><p class="ffmsgline" id="ffMsg" role="alert"></p>' +
+      '<p class="muted ffsmall">No game on? <a href="fighters.html?practice">Practise against Bob</a>.</p>');
+    app.appendChild(c);
+    if (acct) acct.hidden = !!who_;
+    var inp = c.querySelector('#ffPin'), go = c.querySelector('#ffJoin'), m = c.querySelector('#ffMsg');
+    inp.value = (Q.get('pin') || '').replace(/\D/g, '').slice(0, 6); if (msg) m.textContent = msg;
+    go.disabled = !who_;
+    inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    go.onclick = function () {
+      var p = inp.value.trim();
+      if (!/^\d{6}$/.test(p)) { m.textContent = 'The PIN has 6 digits.'; return; }
+      go.disabled = true; m.textContent = 'Joining…';
+      join(p).then(function (err) { if (err) { m.textContent = err; go.disabled = false; } });
+    };
+    if (who_) inp.focus();
+  }
+
+  function entry() { var e = { n: shortName(who_.name), look: look }; if (myF) e.f = myF; return e; }
+  function writeMe() {
+    writing = true;
+    return net.setMine(pin, 'players', entry()).then(function () { writing = false; }, function () { writing = false; });
+  }
+  function join(p) {
+    return net.get(p).then(function (r) {
+      if (!r) return 'No game with that PIN. Check the board.';
+      if (r.phase === 'podium') return 'That game has finished.';
+      if (pin !== p) { done = {}; xpGiven = null; plans = {}; }
+      pin = p; sset('ff.pin', p); look = myLook();
+      var mine = r.players && r.players[uid()];
+      myF = mine && fighter(mine.f) && !fighter(mine.f).cpu ? mine.f : null;
+      myCrowd = arr(r.crowd && r.crowd[uid()]).filter(Array.isArray);
+      cheerAt = r.cheers && r.cheers[uid()] && typeof r.cheers[uid()].at === 'number' ? r.cheers[uid()].at : null;
+      if (exposed) { try { window.__ffResults = JSON.parse(sget(resKey()) || '[]'); } catch (e) { window.__ffResults = []; } }
+      return writeMe().then(function () {
+        if (unwatch) unwatch();
+        unwatch = net.watch(p, onRoom);
+        return null;
+      });
+    }).catch(function () { return 'Couldn\'t reach the game. Check the internet connection.'; });
+  }
+
+  function onRoom(r) {
+    room = r;
+    if (!r) { if (net.leave) net.leave(pin); sset('ff.pin', null); if (view !== 'join') joinScreen('That game has ended.'); return; }
+    var mine = r.players && r.players[uid()];
+    if (!mine && !writing && r.phase !== 'podium') writeMe();
+    setSub();
+    route();
+  }
+
+  function route() {
+    var r = room;
+    if (!r) return;
+    if (r.phase === 'podium') return podiumView();
+    if (!myF) return pickView();
+    if (r.phase === 'lobby') return lobbyView();
+    if (r.phase === 'round') return roundPhase();
+    if (r.phase === 'results') return resultsView();
+    if (r.phase === 'final') return finalPhase();
+  }
+
+  /* ---------- picking a fighter ---------- */
+  function pickView() {
+    if (view === 'pick') return; view = 'pick'; clear();
+    var choice = myF || playable()[0].key;
+    var wrap = H('div', 'ffsetup');
+    wrap.innerHTML = '<div class="ffpreview"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffVs"></p></div>' +
+      '<div class="ffchoose"><h2>Pick your fighter</h2><p class="muted">Every fighter is equally strong. Your answers win the fight.</p>' +
+      '<fieldset><legend>Your fighter</legend><div class="ffpicks">' + playable().map(function (f) {
+        return '<button type="button" class="ffpick" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
+          '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + '</small></button>';
+      }).join('') + '</div></fieldset>' +
+      '<button type="button" class="btn primary ffgo" id="ffReady">I\'m ready</button></div>';
+    app.appendChild(wrap);
+    var stage = RIG.stage(wrap.querySelector('canvas'), { hud: 'none' });
+    cleanup.push(function () { stage.destroy(); });
+    function show() {
+      [].forEach.call(wrap.querySelectorAll('.ffpick'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === choice)); });
+      wrap.querySelector('#ffVs').innerHTML = '<b>' + esc(fighter(choice).name) + '</b>, ' + esc(fighter(choice).title);
+      stage.set(choice, bob().key); stage.win('A');
+    }
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-key')) { choice = b.getAttribute('data-key'); show(); }
+      else if (b.id === 'ffReady') { myF = choice; b.disabled = true; writeMe(); view = ''; route(); }
+    });
+    show();
+  }
+
+  function lobbyView() {
+    if (view === 'lobby') return; view = 'lobby'; clear();
+    var f = fighter(myF);
+    var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(shortName(who_.name)) + '</b></div>' +
+      '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '"><i aria-hidden="true"></i>Your fighter: <b>' + esc(f.name) + '</b></p>' +
+      '<h2>You\'re in! Watch the board.</h2><p class="muted">The game starts when your teacher presses Start.</p>' +
+      '<button type="button" class="btn" id="ffChange">Change fighter</button>');
+    app.appendChild(c);
+    c.querySelector('#ffChange').onclick = function () { view = ''; pickView(); };
+  }
+
+  /* ---------- a round: my match, then the spectator view ---------- */
+  function roundPhase() {
+    var r = room.round, m = room.matches && room.matches[r];
+    if (!m) return waitCard('wait' + r, 'Get ready', 'The next round is about to start.');
+    var pairs = arr(m.pairs), idx = -1;
+    pairs.forEach(function (p, i) { if (p[0] === uid() || p[1] === uid()) idx = i; });
+    if (idx >= 0 && !done[String(r)]) return matchView({ key: String(r), round: r, pair: pairs[idx], seed: arr(m.seeds)[idx], start: m.start, bot: pairs[idx][1] === 'bot' ? function () { return bobPlan(r, idx); } : null });
+    spectateRound(r, idx < 0);
+  }
+  function waitCard(key, head, text) {
+    if (view === key) return; view = key;
+    message('<p class="ffready">' + esc(head) + '</p><p class="muted">' + esc(text) + '</p>');
+  }
+
+  function matchView(o) {
+    var key = 'm' + o.key; if (view === key) return; view = key; clear();
+    var pack = livePack(), level = liveLevel(), quiz = liveQuiz;
+    var side = o.pair[0] === uid() ? 'A' : 'B', opp = o.pair[side === 'A' ? 1 : 0], flipped = side === 'B';
+    // resume from what is saved (match.js cleans it with F.normLog and goes on from the highest index)
+    var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: logOf(o.key, uid()) });
+    var bobLog = o.bot ? o.bot() : null, label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round);
+    var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0;
+    playing = o.key;
+
+    var game = H('div', 'ffgame');
+    game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs">' + (o.final ? 'The final, round ' + o.final + '. ' : '') +
+      '<b>You</b> against <b>' + esc(nameOf(opp)) + '</b>' + (o.final ? finalStars(side) : '') + '</p></div>' +
+      '<div class="ffside"><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div></div>';
+    app.appendChild(game);
+    var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside');
+    var kMe = fighterOf(uid()), kOpp = fighterOf(opp);
+    var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini' });
+    stage.set(kMe, kOpp, { names: ['You', nameOf(opp)], mirror: kMe === kOpp });
+    var dir = RIG.director(stage);
+    stage.clock(F.RULES.MATCH_MS / 1000);
+    var pad = UI.pad(padEl, onAnswer);
+    cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
+
+    function oppLog() { return bobLog || logOf(o.key, opp); }
+    function sim(t) { var mine = runner.log, other = oppLog(); return F.simulate(side === 'A' ? mine : other, side === 'A' ? other : mine, quiz, t); }
+    function showQuestion() {
+      var q = runner.question(); if (!q) return;
+      shownI = runner.log.length;
+      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+      qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
+      expose(q.answer);
+    }
+    function tag(text) {
+      var t = qEl.querySelector('#ffTag'); if (!t) return;
+      t.textContent = text; t.className = 'fftag on';
+      clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
+    }
+    function onAnswer(n) {
+      if (ended || Date.now() < pausedUntil || shownI < 0) return;
+      var r = runner.answer(n); if (!r) return;
+      net.setMine(pin, 'answers/' + o.key, runner.log.slice()).catch(function () { });
+      tick();
+      if (ended) return;
+      if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
+      pausedUntil = Date.now() + FEEDBACK_MS; shownI = -1; expose(null);
+      qEl.className = 'ffq wrong';
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
+    }
+    function tick() {
+      if (ended) return;
+      var t = serverNow() - o.start;
+      if (called === 0 && t < -800) { stage.callout(label); called = 1; }
+      if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
+      if (t < 0) return;
+      if (t <= F.RULES.MATCH_MS && shownI < 0 && Date.now() >= pausedUntil) {
+        if (pausedUntil) { runner.shown(); pausedUntil = 0; }
+        showQuestion();
+      }
+      var cut = Math.min(t, F.RULES.MATCH_MS), s = sim(cut);
+      dir.feed(flipped ? flip(s) : s, cut);
+      stage.clock((F.RULES.MATCH_MS - cut) / 1000);
+      if (s.ko) return finish(s);
+      if (t > F.RULES.MATCH_MS) {
+        if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); expose(null); shownI = -1; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
+        // late answers from the other device can still arrive: decide as the board does, after the grace time
+        if (t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS) finish(s);
+      }
+    }
+    function finish(s) {
+      ended = true; clearInterval(timer); expose(null); pad.destroy(); // playing stays set: the result card holds until rest
+      var res = F.result(s, true), outcome = res.draw ? 'draw' : res.winner === side ? 'win' : 'lose';
+      if (!s.ko && res.winner) stage.win(flipped ? flipSide(res.winner) : res.winner);
+      record(o.final ? 'f' + o.final : o.round, opp, outcome);
+      var mine = side === 'A' ? 'A' : 'B', other = flipSide(mine);
+      var on = nameOf(opp), head = outcome === 'win' ? 'You win!' : outcome === 'lose' ? on + ' wins this one.' : 'It\'s a draw.';
+      var why = {
+        ko: outcome === 'win' ? 'You knocked ' + on + ' out.' : on + ' knocked you out.',
+        hp: outcome === 'win' ? 'You had more health at the bell.' : on + ' had more health at the bell.',
+        right: outcome === 'win' ? 'Same health, and you got more right.' : 'Same health, and ' + on + ' got more right.',
+        time: 'Same health and right answers, so the quicker answers won.', draw: 'Same health, right answers and time.'
+      }[res.reason] || '';
+      var right = runner.log.filter(function (e) { return e[1]; }).length;
+      sideEl.innerHTML = '<div class="ffresult ' + outcome + '"><h2>' + esc(head) + '</h2>' + (why ? '<p>' + esc(why) + '</p>' : '') +
+        '<dl class="ffstats"><div><dt>Damage dealt</dt><dd>' + (F.RULES.HP - s.hp[other]) + '</dd></div><div><dt>Damage taken</dt><dd>' + (F.RULES.HP - s.hp[mine]) + '</dd></div>' +
+        '<div><dt>Right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : F.RULES.MATCH_MS) + '</dd></div></dl>' +
+        '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
+      rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
+    }
+    tick();
+    timer = setInterval(tick, 50);
+  }
+
+  /* ---------- watching: the featured fight (rounds) or the final, play-along questions and cheers ---------- */
+  // one canvas and a director that can catch up quietly, so a switch never replays old moves (as on the board)
+  function watchStage(canvas, o) {
+    var st = RIG.stage(canvas, o), quiet = false;
+    var px = {
+      fighter: function (s) { return st.fighter(s); },
+      play: function (s, m, then) { if (!quiet) st.play(s, m, then); return px; },
+      busy: function () { return !quiet && st.busy(); },
+      hp: function (s, n) { st.hp(s, n); return px; },
+      meter: function (s, n) { st.meter(s, n); return px; },
+      reset: function () { st.reset(); return px; },
+      ko: function (s) { st.ko(s); return px; },
+      win: function (s) { st.win(s); return px; }
+    };
+    var dir = RIG.director(px);
+    return {
+      stage: st,
+      feed: function (sim, t) { dir.feed(sim, t); },
+      jump: function (sim, t) {
+        quiet = true; dir.reset(); dir.feed(sim, t); quiet = false;
+        st.hp('A', sim.hp.A).hp('B', sim.hp.B).meter('A', sim.meter.A).meter('B', sim.meter.B);
+        // the catch-up played nothing, so a knockout already over is shown as it stands: down and the winner's loop
+        if (sim.ko) { px.ko(sim.ko); px.win(sim.ko === 'A' ? 'B' : 'A'); }
+      }
+    };
+  }
+
+  // the spectator screen: fight on the left (or top), play-along card, pad and cheers on the right (or below)
+  function watchScreen(hud, intro) {
+    clear();
+    var game = H('div', 'ffgame ffwatching');
+    game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffWho"></p>' + (hud === 'stream' ? '<ul class="sfr-chat ffchat" id="ffChat" aria-live="off"></ul>' : '') + '</div>' +
+      '<div class="ffside"><p class="ffintro">' + esc(intro) + '</p><div class="ffq ffcrowd" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div>' +
+      '<div class="ffcheers" id="ffCheers" role="group" aria-label="Cheers">' + F.CHEERS.map(function (c) { return '<button type="button" class="ffcheer" data-c="' + c.id + '"></button>'; }).join('') + '</div></div>';
+    app.appendChild(game);
+    var w = { el: game, qEl: game.querySelector('#ffQ'), chat: game.querySelector('#ffChat'), pair: null };
+    w.live = watchStage(game.querySelector('canvas'), w.chat ? { hud: hud, chat: w.chat } : { hud: hud });
+    w.crowd = crowdBox(w.qEl, game.querySelector('#ffPad'));
+    w.cheers = cheerRow(game.querySelector('#ffCheers'), function () { return w.pair; });
+    cleanup.push(function () { clearInterval(w.timer); w.crowd.destroy(); w.cheers.destroy(); w.live.stage.destroy(); });
+    return w;
+  }
+  function showPair(w, pair, t, sim) {
+    var ka = fighterOf(pair[0]), kb = fighterOf(pair[1]);
+    w.pair = pair;
+    w.live.stage.set(ka, kb, { names: [nameOf(pair[0]), nameOf(pair[1])], mirror: ka === kb });
+    w.live.jump(sim, t);
+    w.el.querySelector('#ffWho').innerHTML = '<b>' + esc(nameOf(pair[0])) + '</b> against <b>' + esc(nameOf(pair[1])) + '</b>';
+    w.cheers.label();
+  }
+
+  /* play-along: one question at a time from the crowd seed; each index is answered at most once per round key */
+  function answeredCrowd(key, i) { return myCrowd.some(function (e) { return e[0] === i && e[2] === key; }); }
+  function crowdBox(qEl, padEl) {
+    var cur = null, until = 0, pad = UI.pad(padEl, onAnswer), back = 0;
+    function waitMsg(text) { cur = cur && cur.q ? Object.assign(cur, { q: null }) : cur; expose(null); qEl.className = 'ffq ffcrowd ffwait'; qEl.innerHTML = '<p class="ffready">' + esc(text) + '</p>'; }
+    function onAnswer(n) {
+      if (!cur || !cur.q || Date.now() < until) return;
+      var q = cur.q, ok = n === q.answer;
+      myCrowd.push([cur.i, ok ? 1 : 0, cur.key]);
+      net.setMine(pin, 'crowd', myCrowd.slice()).catch(function () { });
+      cur.q = null; expose(null);
+      if (ok) { qEl.className = 'ffq ffcrowd right'; qEl.innerHTML = '<p class="ffready">Right!' + (!M.local && SFA.sync && SFA.sync.me ? ' +' + F.XP.crowdRight + ' XP' : '') + '</p><p class="muted">Wait for the next question.</p>'; return; }
+      until = Date.now() + FEEDBACK_MS;
+      var hint = livePack().hint ? livePack().hint(q, n) || '' : '';
+      qEl.className = 'ffq ffcrowd wrong';
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(q.answer, true)) + '.</p>' + (hint ? '<p class="ffhint">' + esc(hint) + '</p>' : '');
+      clearTimeout(back); back = setTimeout(function () { if (cur && !cur.q && qEl.isConnected && qEl.classList.contains('wrong')) waitMsg('Wait for the next question.'); }, FEEDBACK_MS);
+    }
+    return {
+      // key: the round key; seed: the crowd seed; i: the crowd index now (null: nothing to answer yet)
+      ask: function (key, seed, i, idle) {
+        if (i == null) { if (!cur || cur.key !== key || cur.i !== null) { cur = { key: key, i: null, q: null }; waitMsg(idle || 'Get ready'); } return; }
+        if (cur && cur.key === key && cur.i === i) return;
+        if (Date.now() < until) return; // the wrong-answer feedback stays up for 1.5 s first
+        cur = { key: key, i: i, q: null };
+        if (answeredCrowd(key, i)) return waitMsg('Wait for the next question.');
+        var q = livePack().make(seed, liveLevel(), i); cur.q = q;
+        qEl.className = 'ffq ffcrowd' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+        qEl.innerHTML = '<p class="ffbonus">Play along</p>' + UI.cardHtml(q.show);
+        expose(q.answer);
+      },
+      destroy: function () { clearTimeout(back); pad.destroy(); }
+    };
+  }
+
+  /* cheers: the presets only, at most one every 5 seconds */
+  function cheerRow(el, pairNow) {
+    var t = 0;
+    function names() { var p = pairNow(); return p ? [firstName(fighterOf(p[0])), firstName(fighterOf(p[1]))] : [null, null]; }
+    function label() {
+      var n = names();
+      [].forEach.call(el.children, function (b) { var w = F.cheerText(b.getAttribute('data-c'), n[0], n[1]); b.textContent = w || ''; b.hidden = !w; });
+    }
+    function cool() {
+      var left = cheerAt == null ? 0 : 5000 - (serverNow() - cheerAt);
+      el.classList.toggle('cool', left > 0);
+      [].forEach.call(el.children, function (b) { b.disabled = left > 0; });
+      clearTimeout(t); if (left > 0) t = setTimeout(cool, left + 50);
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-c]'); if (!b) return;
+      var now = serverNow(), id = b.getAttribute('data-c'), p = pairNow();
+      if (!F.canCheer(cheerAt, now) || !p) return;
+      var c = { c: id, at: now };
+      if (id === 'goA' || id === 'goB') c.f = fighterOf(id === 'goA' ? p[0] : p[1]);
+      cheerAt = now; net.setMine(pin, 'cheers', c).catch(function () { });
+      b.classList.add('sent'); setTimeout(function () { b.classList.remove('sent'); }, 600);
+      cool();
+    });
+    label(); cool();
+    return { label: label, destroy: function () { clearTimeout(t); } };
+  }
+
+  function spectateRound(r, late) {
+    var key = 'sr' + r; if (view === key) return; view = key;
+    var w = watchScreen('mini', late ? 'You\'ll fight next round. Watch, play along and cheer.' : 'Watch the featured fight, play along and cheer.');
+    var m = room.matches[r], feat = null, shown = null, won = null, called = 0;
+    function tick() {
+      if (!room || room.phase !== 'round' || room.round !== r) return;
+      var t = serverNow() - m.start, pairs = arr(m.pairs);
+      var list = pairs.map(function (p, idx) {
+        var la = logOf(r, p[0]), lb = p[1] === 'bot' ? bobPlan(r, idx) : logOf(r, p[1]);
+        return { id: idx, p: p, la: la, lb: lb, sim: F.simulate(la, lb, liveQuiz, t) };
+      });
+      if (!list.length) return;
+      feat = F.featured(list, feat, t);
+      var x = list[feat.id];
+      if (shown !== feat.id) { shown = feat.id; won = null; showPair(w, x.p, t, x.sim); }
+      if (called === 0 && t < 0) { w.live.stage.callout(MV.CALLOUT.round(r)); called = 1; }
+      if (called < 2 && t >= 0 && t < 2000) { w.live.stage.callout(MV.CALLOUT.live); called = 2; }
+      var over = t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS, res = F.result(x.sim, over);
+      w.live.feed(x.sim, t);
+      w.live.stage.clock(res.winner || res.draw ? 0 : t < 0 ? F.RULES.MATCH_MS / 1000 : Math.max(0, (F.RULES.MATCH_MS - t) / 1000));
+      if (res.winner && res.reason !== 'ko' && won !== feat.id) { won = feat.id; w.live.stage.win(res.winner); }
+      w.crowd.ask(String(r), F.seedFor(room.seed, r, CROWD_SEED), t < 0 || t > F.RULES.MATCH_MS ? null : F.crowdIndex(upTo(x.la, t), upTo(x.lb, t)), t < 0 ? 'Get ready' : 'Time! Wait for the results.');
+    }
+    w.timer = setInterval(tick, 250); tick();
+  }
+
+  /* ---------- the final ---------- */
+  function finalPhase() {
+    var fn = room.final; if (!fn) return waitCard('waitf', 'The final', 'It starts in a moment.');
+    var k = finalRound(fn), rd = fn.rounds[k], mine = fn.a === uid() || fn.b === uid();
+    if (!mine) return spectateFinal();
+    if (playing && view === 'm' + playing) return; // a final round on screen, and then its result card, stay until done, even once the board has moved on
+    if (rd && !done['f' + k] && !arr(fn.won)[k - 1]) return matchView({ key: 'f' + k, final: k, pair: [fn.a, fn.b], seed: rd.seed, start: rd.start, bot: null });
+    finalWait();
+  }
+  function stars(n) { return '★'.repeat(n) + '☆'.repeat(Math.max(0, 2 - n)); }
+  // round wins so far in the final, mine first: ' · You ★☆ Ana B. ☆☆'
+  function finalStars(side) {
+    var w = { A: 0, B: 0 }; arr(room.final && room.final.won).forEach(function (x) { if (w[x] != null) w[x]++; });
+    return ' <span class="ffminstars">You ' + stars(w[side]) + ' · ' + stars(w[flipSide(side)]) + '</span>';
+  }
+  function finalWait() {
+    var fn = room.final, won = arr(fn.won), side = fn.a === uid() ? 'A' : 'B', w = { A: 0, B: 0 };
+    won.forEach(function (x) { if (w[x] != null) w[x]++; });
+    var fw = F.finalWinner(won), key = 'fw' + won.join('') + finalRound(fn);
+    if (view === key) return; view = key;
+    var opp = side === 'A' ? fn.b : fn.a;
+    var head = fw ? (fw === side ? 'You win the final!' : nameOf(opp) + ' wins the final.') : 'Round ' + (won.length + 1) + ' starts soon';
+    message('<p class="ffready">' + esc(head) + '</p><p class="ffstars"><span>You ' + stars(w[side]) + '</span><span>' + esc(nameOf(opp)) + ' ' + stars(w[flipSide(side)]) + '</span></p>' +
+      '<p class="muted">' + (fw ? 'Well fought, both of you. Watch the board.' : 'Best of three. Get ready.') + '</p>');
+  }
+  function spectateFinal() {
+    if (view === 'sf') return; view = 'sf';
+    var w = watchScreen('stream', 'The final. Play along and cheer.'), cur = 0, called = 0, won = false, seen = {};
+    var fn0 = room.final;
+    showPair(w, [fn0.a, fn0.b], 0, F.simulate([], [], liveQuiz, 0));
+    (function () { var cs = room.cheers || {}; Object.keys(cs).forEach(function (id) { if (cs[id]) seen[id + ':' + cs[id].at] = 1; }); })();
+    function tick() {
+      if (!room || room.phase !== 'final' || !room.final) return;
+      var fn = room.final, k = finalRound(fn), rd = fn.rounds[k]; if (!rd) return;
+      var t = serverNow() - rd.start, la = upTo(logOf('f' + k, fn.a), t), lb = upTo(logOf('f' + k, fn.b), t), sim = F.simulate(la, lb, liveQuiz, t);
+      var res = F.result(sim, t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS), fin = !!(res.winner || res.draw), st = w.live.stage;
+      if (cur !== k) { cur = k; called = 0; won = false; w.live.jump(sim, t); }
+      if (called === 0 && t < 0) { st.callout(MV.CALLOUT.round(k)); called = 1; }
+      if (called < 2 && t >= 0 && t < 2000) { st.callout(MV.CALLOUT.live); called = 2; }
+      w.live.feed(sim, t);
+      st.clock(fin ? 0 : t < 0 ? F.RULES.MATCH_MS / 1000 : Math.max(0, (F.RULES.MATCH_MS - t) / 1000));
+      if (res.winner && res.reason !== 'ko' && !won) { won = true; st.win(res.winner); }
+      var ps = players(); st.viewers(Object.keys(ps).filter(function (id) { return id !== fn.a && id !== fn.b && NET.isOn(ps[id]); }).length);
+      // cheers in this stream's chat (presets only, as on the board)
+      var cs = room.cheers || {};
+      Object.keys(cs).forEach(function (id) {
+        var c = cs[id]; if (!c || typeof c !== 'object' || seen[id + ':' + c.at]) return; seen[id + ':' + c.at] = 1;
+        var nA = firstName(fighterOf(fn.a)), nB = firstName(fighterOf(fn.b)), own = firstName(c.f);
+        if (own) { if (c.c === 'goA') nA = own; else nB = own; }
+        var words = F.cheerText(c.c, nA, nB); if (words) st.chat({ who: nameOf(id).split(' ')[0] + ':', text: words });
+      });
+      var decided = F.finalWinner(arr(fn.won));
+      w.crowd.ask('f' + k, fn.crowdSeed, decided || t < 0 || fin ? null : F.crowdIndex(la, lb), decided ? 'What a final! Watch the board.' : t < 0 ? 'Get ready' : 'Round over. Wait for the next one.');
+    }
+    w.timer = setInterval(tick, 250); tick();
+  }
+
+  /* ---------- between rounds and the end ---------- */
+  function finalists() { var ps = players(); return F.finalists(standings().filter(function (s) { return ready(ps[s.id]); })); }
+  function resultsView() {
+    var r = room.round, s = settingsOf(), mine = room.results && room.results[r] && room.results[r][uid()];
+    var key = 'res' + r + JSON.stringify((room.results || {})[r] || null) + (r >= s.rounds ? JSON.stringify(finalists()) : '');
+    if (view === key) return; view = key;
+    var m = room.matches && room.matches[r], pair = m ? arr(m.pairs).filter(function (p) { return p[0] === uid() || p[1] === uid(); })[0] : null;
+    var opp = pair ? (pair[0] === uid() ? pair[1] : pair[0]) : null;
+    var head = !mine ? 'Round ' + r + ' is over.' : mine.w === 1 ? 'You won round ' + r + '!' : mine.w === 0.5 ? 'Round ' + r + ' was a draw.' : esc(nameOf(opp)) + ' won round ' + r + '.';
+    var order = standings(), place = 0, row = null;
+    order.forEach(function (x, i) { if (x.id === uid()) { place = i + 1; row = x; } });
+    var w = row ? (row.wins % 1 ? String(row.wins).replace('.5', '½') : String(row.wins)) : '0';
+    var next;
+    if (r < s.rounds) next = 'Watch the board for round ' + (r + 1) + '.';
+    else { var fin = finalists(); next = fin && fin.indexOf(uid()) >= 0 ? 'You\'re in the final! Get ready.' : 'Next: the final. Play along and cheer on your device.'; }
+    message('<h2>' + head + '</h2>' + (mine ? '<p>You dealt ' + mine.dmg + ' damage.</p>' : '') +
+      (place ? '<p class="ffplace">You\'re in place ' + place + ' of ' + order.length + '.</p><p class="muted">' + w + (row && row.wins === 1 ? ' win' : ' wins') + ' · ' + (row ? row.dmg : 0) + ' damage</p>' : '') +
+      '<p class="ffnext">' + esc(next) + '</p>');
+  }
+
+  // XP for this game: each finished match and each right play-along answer, capped, once per game, into the arcade profile
+  function gameXp() {
+    var total = 0, res = (room && room.results) || {}, X = F.XP;
+    Object.keys(res).forEach(function (r) { var e = res[r] && res[r][uid()]; if (e && typeof e.w === 'number') total += e.w === 1 ? X.win : e.w === 0.5 ? X.draw : X.loss; });
+    var fn = room.final;
+    if (fn && (fn.a === uid() || fn.b === uid())) {
+      var side = fn.a === uid() ? 'A' : 'B';
+      arr(fn.won).forEach(function (x) { total += x === 'D' ? X.draw : x === side ? X.win : X.loss; });
+    }
+    total += X.crowdRight * myCrowd.filter(function (e) { return e[1] === 1; }).length;
+    return Math.min(X.perGame, total);
+  }
+  function giveGameXp() {
+    if (xpGiven) return xpGiven;
+    if (M.local) return (xpGiven = { give: 0, why: 'local' });
+    if (!SFA.sync || !SFA.sync.me) return (xpGiven = { give: 0, why: 'signedout' });
+    var amt = gameXp(), P = SFA.store.get('g99', null), k = 'f' + Math.round((room.created || 0) / 1000);
+    if (!P || typeof P.xp !== 'number') P = { xp: 0, games: {}, got: {} };
+    P.games = P.games || {}; P.got = P.got || {};
+    if (P.got[k] || amt <= 0) return (xpGiven = { give: 0, why: P.got[k] ? 'had' : 'none' });
+    P.got[k] = amt; P.games.f = (P.games.f || 0) + 1; P.xp += amt; P.at = Date.now();
+    SFA.store.set('g99', P);
+    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    return (xpGiven = { give: amt, why: '' });
+  }
+  function podiumView() {
+    var fn = room.final, fw = fn ? F.finalWinner(arr(fn.won)) : null, all = standings(), order = all;
+    var key = 'podium' + JSON.stringify(room.results || {}) + JSON.stringify(fn && fn.won || null);
+    if (view === key) return; view = key;
+    if (fw) {
+      var top = [fw === 'A' ? fn.a : fn.b, fw === 'A' ? fn.b : fn.a];
+      order = top.map(function (id) { return all.filter(function (s) { return s.id === id; })[0] || { id: id, wins: 0, dmg: 0 }; })
+        .concat(all.filter(function (s) { return top.indexOf(s.id) < 0; }));
+    }
+    var place = 0; order.forEach(function (x, i) { if (x.id === uid()) place = i + 1; });
+    sset('ff.pin', null);
+    var xp = giveGameXp();
+    var head = place === 1 ? 'You\'re the champion!' : place === 2 ? 'You came second!' : place === 3 ? 'You came third!' : place ? 'You finished in place ' + place + '.' : 'Game over';
+    var xpLine = xp.give > 0 ? '+' + xp.give + ' XP for your arcade coins.' : xp.why === 'signedout' ? 'Sign in with your arcade code to earn XP in class games.' : '';
+    message('<div class="ffme big">' + av(look, 110) + '<b>' + esc(who_ ? shortName(who_.name) : '') + '</b></div><h2>' + esc(head) + '</h2>' +
+      (order[0] && place !== 1 ? '<p>' + esc(nameOf(order[0].id)) + ' is the champion.</p>' : '') + '<p>Thanks for playing!</p>' + (xpLine ? '<p class="ffxp">' + esc(xpLine) + '</p>' : ''));
+  }
+
   function live() {
     sub.textContent = '';
-    message('<h2>Class games are coming soon</h2><p>You can practise against Bob now.</p><p><a class="btn primary" href="fighters.html?practice">Practise against Bob</a></p>');
+    if (!M.local && !M.config) return notSetUp();
+    if (!NET) return message('<h2>Integer Fighters can\'t load</h2><p>Check the internet connection, then reload the page.</p>');
+    NET.open({ backend: M.backend, config: M.config, root: 'fights', prefix: 'ff' }).then(function (n) {
+      net = n; who_ = who();
+      var again = sget('ff.pin');
+      if (who_ && again) return join(again).then(function (err) { if (err) { sset('ff.pin', null); joinScreen(); } });
+      joinScreen();
+      if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (view === 'join' && !who_ && who()) joinScreen(); });
+    }).catch(function () { message('<h2>Can\'t connect</h2><p>Check the internet connection, then reload the page.</p>'); });
   }
 
   if (M.practice) setup(); else live();

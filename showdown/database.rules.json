@@ -34,6 +34,34 @@
           }
         }
       }
+    },
+    "fights": {
+      "$pin": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid && newData.child('created').isNumber()) || (data.exists() && data.child('host').val() === auth.uid) || (data.exists() && !newData.exists() && (!data.child('created').exists() || data.child('created').val() < now - 86400000)))",
+        "players": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('fights/' + $pin + '/host').exists()"
+          }
+        },
+        "answers": {
+          "$r": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('fights/' + $pin + '/host').exists()"
+            }
+          }
+        },
+        "crowd": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('fights/' + $pin + '/host').exists()"
+          }
+        },
+        "cheers": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('fights/' + $pin + '/host').exists()"
+          }
+        }
+      }
     }
   }
 }

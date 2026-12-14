@@ -22,26 +22,29 @@
     return '<table class="qtab"><tr><th>x</th>' + xs + '</tr><tr><th>f(x)</th>' + ys + '</tr></table>';
   }
 
-  // grid space: 10 px per unit, 10 px margin; x and y both run -10..10
-  function gx(x) { return +((x + 11) * 10).toFixed(2); }
-  function gy(y) { return +((11 - y) * 10).toFixed(2); }
+  // grid space: 20 px per unit, 22 px margin (room for the axis numbers); x and y both run -6..6
+  var GN = 6, GU = 20, GM = 22, GSIZE = 2 * GN * GU + 2 * GM;
+  function gx(x) { return +((x + GN) * GU + GM).toFixed(2); }
+  function gy(y) { return +((GN - y) * GU + GM).toFixed(2); }
 
   function graphHtml(g) {
-    var s = '<svg class="qgraph" viewBox="0 0 220 220" role="img" aria-label="Graph on a grid from -10 to 10">', k, v;
-    for (k = -10; k <= 10; k++) {
+    var lo = GM, hi = GSIZE - GM;
+    var s = '<svg class="qgraph" viewBox="0 0 ' + GSIZE + ' ' + GSIZE + '" role="img" aria-label="Graph on a grid from −6 to 6">', k, v;
+    for (k = -GN; k <= GN; k++) {
       var axis = k === 0;
-      s += '<line class="' + (axis ? 'gaxis' : 'ggrid') + '" x1="' + gx(k) + '" y1="10" x2="' + gx(k) + '" y2="210"/>';
-      s += '<line class="' + (axis ? 'gaxis' : 'ggrid') + '" x1="10" y1="' + gy(k) + '" x2="210" y2="' + gy(k) + '"/>';
+      s += '<line class="' + (axis ? 'gaxis' : 'ggrid') + '" x1="' + gx(k) + '" y1="' + lo + '" x2="' + gx(k) + '" y2="' + hi + '"/>';
+      s += '<line class="' + (axis ? 'gaxis' : 'ggrid') + '" x1="' + lo + '" y1="' + gy(k) + '" x2="' + hi + '" y2="' + gy(k) + '"/>';
     }
-    for (k = -10; k <= 10; k += 5) {
+    for (k = -GN; k <= GN; k += 2) {
       if (k === 0) continue;
-      s += '<text class="glabel" x="' + gx(k) + '" y="' + (gy(0) + 9) + '" text-anchor="middle">' + esc(FMT.num(k, true)) + '</text>';
-      s += '<text class="glabel" x="' + (gx(0) - 3) + '" y="' + (gy(k) + 3) + '" text-anchor="end">' + esc(FMT.num(k, true)) + '</text>';
+      s += '<text class="glabel" x="' + gx(k) + '" y="' + (gy(0) + 16) + '" text-anchor="middle">' + esc(FMT.num(k, true)) + '</text>';
+      s += '<text class="glabel" x="' + (gx(0) - 5) + '" y="' + (gy(k) + 5) + '" text-anchor="end">' + esc(FMT.num(k, true)) + '</text>';
     }
-    // the line y = m x + b, cut where it leaves the -10..10 box
-    var m = g.m, b = g.b, x1 = -10, x2 = 10;
+    // the line y = m x + b, cut where it leaves the -6..6 box
+    var m = g.m, b = g.b, x1 = -GN, x2 = GN;
+    if (g.seg) { x1 = Math.max(x1, g.seg[0]); x2 = Math.min(x2, g.seg[1]); }   // only across the marked points
     if (m !== 0) {
-      var xa = (-10 - b) / m, xb = (10 - b) / m;
+      var xa = (-GN - b) / m, xb = (GN - b) / m;
       x1 = Math.max(x1, Math.min(xa, xb));
       x2 = Math.min(x2, Math.max(xa, xb));
     }
@@ -51,7 +54,7 @@
     var pts = g.pts || [];
     for (var i = 0; i < pts.length; i++) {
       v = pts[i];
-      s += '<circle class="gpt" cx="' + gx(v[0]) + '" cy="' + gy(v[1]) + '" r="3.5"/>';
+      s += '<circle class="gpt" cx="' + gx(v[0]) + '" cy="' + gy(v[1]) + '" r="6.5"/>';
     }
     return s + '</svg>';
   }

@@ -9,7 +9,9 @@
   F.RULES = {
     HP: 100, MATCH_MS: 75000, PIPS: 3,
     tiers: [[0.6, 'launcher', 11], [1, 'heavy', 9], [1.6, 'medium', 7], [2.5, 'light', 5]],
-    blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7
+    blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7,
+    // the board: wait this long after the bell for late answers; hold the featured fight; how long a special stays fresh
+    GRACE_MS: 2000, HOLD_MS: 8000, FRESH_MS: 3000
   };
   var R = F.RULES;
 
@@ -58,7 +60,7 @@
       return x.e[2] - y.e[2] || (x.side === y.side ? x.e[0] - y.e[0] : x.side === 'A' ? -1 : 1);
     });
 
-    var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 };
+    var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 }, right = { A: 0, B: 0 };
     var events = [], ko = null, endAt = cap;
 
     for (var n = 0; n < all.length; n++) {
@@ -68,6 +70,7 @@
       var q = quiz(i) || {};
       var move, dmg = 0;
       took[side] += e[3];
+      if (ok) right[side] += 1;
       if (q.bonus) {
         if (ok) { move = 'bonus'; dmg = R.bonus; meter[side] = Math.min(R.PIPS, meter[side] + 1); }
         else move = 'bonusMiss';
@@ -90,7 +93,7 @@
       });
       if (hp[foe] === 0) { ko = foe; endAt = at; break; }
     }
-    return { events: events, hp: hp, meter: meter, streak: streak, took: took, ko: ko, endAt: endAt };
+    return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, ko: ko, endAt: endAt };
   };
 
   /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. */
@@ -98,6 +101,10 @@
     if (sim.ko) return { winner: sim.ko === 'A' ? 'B' : 'A', draw: false, reason: 'ko' };
     if (!over) return { winner: null, draw: false, reason: null };
     if (sim.hp.A !== sim.hp.B) return { winner: sim.hp.A > sim.hp.B ? 'A' : 'B', draw: false, reason: 'hp' };
+    // same health at the bell: more right answers wins, then less time (teacher ruling). Edge: with no right answers on
+    // either side, a player who never answered beats one who only answered wrongly (0 time against some).
+    var ra = sim.right ? sim.right.A : 0, rb = sim.right ? sim.right.B : 0;
+    if (ra !== rb) return { winner: ra > rb ? 'A' : 'B', draw: false, reason: 'right' };
     if (sim.took.A !== sim.took.B) return { winner: sim.took.A < sim.took.B ? 'A' : 'B', draw: false, reason: 'time' };
     return { winner: null, draw: true, reason: 'draw' };
   };
@@ -134,12 +141,40 @@
     });
   };
 
-  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out. */
+  /* r is an rng function; roundsSoFar is the array of earlier rounds' pairs. Players marked gone are left out.
+     Showdown's pairing first (round 1 random, then neighbours in the standings, the odd one out against Bob, never Bob
+     twice in a row). If that repeats an earlier match, the same players are paired again in standings order, each with
+     the nearest player they haven't met (a small backtracking search), so there is no rematch whenever one can be
+     avoided. Bob's pair is kept. Deterministic for the same inputs and rng. */
   F.pairRound = function (players, results, roundsSoFar, r) {
+    var done = roundsSoFar || [], rows = {};
     var list = F.standings(players, results).map(function (s) {
+      rows[s.id] = s;
       return { id: s.id, wins: s.wins, pts: s.dmg, gone: !!(players[s.id] && players[s.id].gone) };
     });
-    return showdown().pair(list, roundsSoFar || [], r);
+    var greedy = showdown().pair(list, done, r), met = {};
+    done.forEach(function (rd) { (rd || []).forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; }); });
+    function again(p) { return p[1] !== 'bot' && met[p[0] + '|' + p[1]]; }
+    if (!greedy.some(again)) return greedy;
+    var bye = greedy.filter(function (p) { return p[1] === 'bot'; });
+    var order = [];
+    greedy.forEach(function (p) { if (p[1] !== 'bot') order.push(p[0], p[1]); });
+    // standings order (wins, then damage); the greedy order breaks ties, so the result stays deterministic
+    var pos = {}; order.forEach(function (id, k) { pos[id] = k; });
+    order.sort(function (a, b) { return rows[b].wins - rows[a].wins || rows[b].dmg - rows[a].dmg || pos[a] - pos[b]; });
+    var budget = 20000;
+    function go(rest) {
+      if (!rest.length) return [];
+      for (var k = 1; k < rest.length; k++) {
+        if (--budget < 0) return null;
+        if (met[rest[0] + '|' + rest[k]]) continue;
+        var tail = go(rest.slice(1, k).concat(rest.slice(k + 1)));
+        if (tail) return [[rest[0], rest[k]]].concat(tail);
+      }
+      return null;
+    }
+    var fresh = go(order);
+    return fresh ? fresh.concat(bye) : greedy;
   };
 
   F.finalists = function (standings) {
@@ -185,20 +220,74 @@
     return has(logA) && has(logB);
   };
 
-  /* crowd { uid: [[i, ok], ...] }: each spectator counts once for i, by their first answer for it. */
-  F.crowdTally = function (crowd, i) {
+  /* crowd { uid: [[i, ok, key], ...] }, key the round key (String(r) in round r, 'f' + k in final round k, where the crowd
+     index starts again at 0): each spectator counts once for i in that round, by their first answer for it. */
+  F.crowdTally = function (crowd, i, key) {
     var right = 0, total = 0;
     Object.keys(crowd || {}).forEach(function (uid) {
       var raw = crowd[uid], list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : [];
       for (var k = 0; k < list.length; k++) {
         var e = list[k];
-        if (!Array.isArray(e) || e[0] !== i) continue;
+        if (!Array.isArray(e) || e[0] !== i || e[2] !== key) continue;
         total += 1;
         if (e[1] === 1 || e[1] === true) right += 1;
         return;
       }
     });
     return { right: right, total: total };
+  };
+
+  /* ---------- the board ---------- */
+  function finished(sim, now) {
+    var r = F.result(sim, now >= R.MATCH_MS + R.GRACE_MS);
+    return !!(r.winner || r.draw);
+  }
+
+  /* Every match in the round has a result. sims: simulate() outputs; now: ms since the round's start. */
+  F.roundOver = function (sims, now) {
+    return !!(sims && sims.length) && sims.every(function (s) { return finished(s, now); });
+  };
+
+  /* Which match to show large. list: [{ id, sim }] (sim cut at now); last: the previous pick { id, at } or null;
+     now: ms since the round's start. Keeps last for HOLD_MS. Then a match where a special fired in the last FRESH_MS
+     (the newest), else the unfinished match with the smallest health gap (first in the list on a tie).
+     Returns last itself when the pick is unchanged, so the hold runs from the last real switch. */
+  F.featured = function (list, last, now) {
+    if (!list || !list.length) return null;
+    var has = last && list.some(function (x) { return x.id === last.id; });
+    if (has && now - last.at < R.HOLD_MS) return last;
+    var pick = null, fresh = -1, gap = Infinity;
+    list.forEach(function (x) {
+      x.sim.events.forEach(function (e) {
+        if (e.move === 'special' && e.at <= now && now - e.at <= R.FRESH_MS && e.at > fresh) { fresh = e.at; pick = x.id; }
+      });
+    });
+    if (pick === null) list.forEach(function (x) {
+      if (finished(x.sim, now)) return;
+      var g = Math.abs(x.sim.hp.A - x.sim.hp.B);
+      if (g < gap) { gap = g; pick = x.id; }
+    });
+    if (pick === null) pick = has ? last.id : list[0].id;
+    return has && pick === last.id ? last : { id: pick, at: now };
+  };
+
+  /* The preset cheers, the only ones there are. A device writes cheers/<uid> = { c: id, at } (plus f: the fighter's roster key
+     for 'goA' and 'goB'); each page turns the id into words with cheerText, which gives null for anything else. */
+  F.CHEERS = [
+    { id: 'fire', text: '🔥' }, { id: 'clap', text: '👏' },
+    { id: 'goA', text: 'Go {A}!' }, { id: 'goB', text: 'Go {B}!' }, { id: 'chain', text: 'What a chain!' }
+  ];
+  /* id: a cheer id; nameA, nameB: the first names of the two fighters it is about. Unknown ids, or a "Go" cheer with no
+     name to put in it, give null (drop it). */
+  F.cheerText = function (id, nameA, nameB) {
+    var c = F.CHEERS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return null;
+    if (id === 'goA' || id === 'goB') {
+      var n = id === 'goA' ? nameA : nameB;
+      if (typeof n !== 'string' || !n) return null;
+      return c.text.replace(id === 'goA' ? '{A}' : '{B}', n);
+    }
+    return c.text;
   };
 
   F.canCheer = function (lastAt, now) { return !num(lastAt) || now - lastAt >= 5000; };

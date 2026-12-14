@@ -210,6 +210,18 @@ Keep the board tab in front while a game runs: browsers slow down timers in back
 
 **Testing without Firebase:** add `?local` to try it in one browser: `showdown.html?host&local` in one tab and `showdown.html?local&name=Test%20Student` in others. Unit tests: `node --test showdown/test/*.test.js`.
 
+## 🥊 Integer Fighters (a fighting-game tournament, Firebase)
+
+Each student answers quick maths questions and their pixel fighter fights the opponent's. Every device writes only its own answers; the same fight is worked out from both logs, so the board and both players always agree. The final is streamed on the board. The page is `fighters.html`. It reuses the Equation Showdown Firebase project, with its games under `fights/<PIN>` (Showdown stays under `rooms/<PIN>`).
+
+- **Run a game:** open `fighters.html?host` (the **🥊 Integer Fighters board** tile under Run a class on the teacher page) and enter your teacher PIN. Pick the pack, the level and the number of rounds, then press **Create game**. The board shows a PIN and a QR code. Students join at `fighters.html` with the PIN (or from the **Integer Fighters: join the fight** banner on the arcade home page, or the **🥊 Integer Fighters** button in the warm-up header). Press **Start** when everyone is in.
+- **Practice:** `fighters.html?practice` is a solo fight against Bob. It needs no PIN and no Firebase.
+- **End the game** from the board to delete it from Firebase. Games older than a day can be cleared by anyone signed in.
+
+**Firebase rules:** the `fights` branch of `showdown/database.rules.json` was published on 14 December 2026. If the file changes again, paste the whole file into Firebase console → Realtime Database → Rules and press **Publish**. The `rooms` and `clash` branches are unchanged.
+
+**Testing without Firebase:** add `?local` to try it in one browser: `fighters.html?host&local` in one tab and `fighters.html?local&name=Test%20Student` in others. Unit tests: `node --test fighters/test/*.test.js`.
+
 ## ⭐ Arcade level (one level for everything)
 
 Since December 2026 there is one level, shown in the Wardrobe, on the front page and in the live games. **Everything a student does earns XP:** 5 XP for every coin earned anywhere (arcade game levels, lessons, Climb, quests, showing up, retries), plus the class-game XP below. XP never goes down, so spending coins is never a step back. Levels: 2 at 300 XP (60 coins earned), 5 at 3,000, 10 at 13,500. Nobody drops a level: the old class-game-only level is a floor. The Wardrobe's **⭐ How to level up** button (or `avatar.html#levelup`) shows students every way to earn, what each pays in coins and XP, what their next level opens up, and the kinds of item.

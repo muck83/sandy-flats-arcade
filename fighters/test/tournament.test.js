@@ -44,18 +44,42 @@ test('pairing: odd number fights Bob, never twice in a row', function () {
   });
 });
 
-test('pairing avoids rematches', function () {
-  /* 6 players, 2 rounds: always avoidable. Later rounds can run out of fresh opponents with L.pair's greedy pairing. */
-  for (var seed = 1; seed <= 30; seed++) {
-    var rounds = play(mk(6), 2, seed), seen = {};
-    rounds.forEach(function (pairs) {
-      pairs.forEach(function (p) {
-        var key = [p[0], p[1]].sort().join('|');
-        assert.ok(!seen[key], 'rematch ' + key + ' seed ' + seed);
-        seen[key] = 1;
-      });
-    });
+// is there a pairing of these ids with no repeat of an earlier round? (brute force, for the test)
+function freePairing(ids, met) {
+  if (!ids.length) return true;
+  for (var k = 1; k < ids.length; k++) {
+    if (met[ids[0] + '|' + ids[k]]) continue;
+    if (freePairing(ids.slice(1, k).concat(ids.slice(k + 1)), met)) return true;
   }
+  return false;
+}
+
+test('pairing avoids rematches whenever it can', function () {
+  /* 6 players, 4 rounds, the winners' results from play(). Showdown's greedy pairing repeats a match for some seeds;
+     pairRound must not, whenever a pairing with no rematch exists. */
+  var greedyRepeats = 0;
+  for (var seed = 1; seed <= 40; seed++) {
+    var players = mk(6), results = {}, done = [], r = SD.rng(seed);
+    for (var k = 0; k < 4; k++) {
+      var met = {};
+      done.forEach(function (rd) { rd.forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; }); });
+      var greedy = SD.pair(F.standings(players, results).map(function (x) { return { id: x.id, wins: x.wins, pts: x.dmg }; }), done, SD.rng(seed * 31 + k));
+      if (greedy.some(function (p) { return met[p[0] + '|' + p[1]]; })) greedyRepeats++;
+      var pairs = F.pairRound(players, results, done, r);
+      var ids = [].concat.apply([], pairs);
+      assert.equal(pairs.length, 3); assert.equal(new Set(ids).size, 6);
+      var repeat = pairs.some(function (p) { return met[p[0] + '|' + p[1]]; });
+      if (repeat) assert.ok(!freePairing(Object.keys(players), met), 'avoidable rematch, seed ' + seed + ' round ' + (k + 1));
+      done.push(pairs); results[k] = {};
+      pairs.forEach(function (p) { results[k][p[0]] = { w: 1, dmg: 20 }; results[k][p[1]] = { w: 0, dmg: 5 }; });
+    }
+  }
+  assert.ok(greedyRepeats > 0, 'the greedy pairing does repeat here, so the test means something');
+});
+
+test('pairing is the same for the same seed', function () {
+  var a = play(mk(7), 4, 11), b = play(mk(7), 4, 11);
+  assert.deepEqual(a, b);
 });
 
 test('gone players are not paired', function () {
@@ -134,10 +158,34 @@ test('reveal waits for both finalists', function () {
 });
 
 test('crowd tally counts once per spectator per index', function () {
-  var crowd = { s1: [[3, 1], [3, 0]], s2: [[3, 0], [3, 1]], s3: [[2, 1]], s4: { 0: [3, 1] } };
-  assert.deepEqual(F.crowdTally(crowd, 3), { right: 2, total: 3 });
-  assert.deepEqual(F.crowdTally(crowd, 2), { right: 1, total: 1 });
-  assert.deepEqual(F.crowdTally({}, 0), { right: 0, total: 0 });
+  var crowd = { s1: [[3, 1, '2'], [3, 0, '2']], s2: [[3, 0, '2'], [3, 1, '2']], s3: [[2, 1, '2']], s4: { 0: [3, 1, '2'] } };
+  assert.deepEqual(F.crowdTally(crowd, 3, '2'), { right: 2, total: 3 });
+  assert.deepEqual(F.crowdTally(crowd, 2, '2'), { right: 1, total: 1 });
+  assert.deepEqual(F.crowdTally({}, 0, '1'), { right: 0, total: 0 });
+});
+
+test('crowd tally keeps final rounds apart', function () {
+  // index 0 comes round again in every final round: each round counts only its own answers
+  var crowd = { s1: [[0, 1, 'f1'], [1, 1, 'f1'], [0, 0, 'f2']], s2: [[0, 0, 'f1'], [0, 1, 'f2'], [0, 0, 'f2']], s3: [[0, 1, '3']], s4: [[0, 1]] };
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f1'), { right: 1, total: 2 });
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f2'), { right: 1, total: 2 });
+  assert.deepEqual(F.crowdTally(crowd, 1, 'f1'), { right: 1, total: 1 });
+  assert.deepEqual(F.crowdTally(crowd, 0, 'f3'), { right: 0, total: 0 });
+  assert.deepEqual(F.crowdTally(crowd, 0, '3'), { right: 1, total: 1 });
+});
+
+test('unknown cheers are dropped', function () {
+  assert.deepEqual(F.CHEERS.map(function (c) { return c.id; }), ['fire', 'clap', 'goA', 'goB', 'chain']);
+  assert.equal(F.cheerText('fire', 'Kes', 'Pip'), '🔥');
+  assert.equal(F.cheerText('clap'), '👏');
+  assert.equal(F.cheerText('goA', 'Kes', 'Pip'), 'Go Kes!');
+  assert.equal(F.cheerText('goB', 'Kes', 'Pip'), 'Go Pip!');
+  assert.equal(F.cheerText('chain', 'Kes', 'Pip'), 'What a chain!');
+  assert.equal(F.cheerText('You are rubbish', 'Kes', 'Pip'), null);
+  assert.equal(F.cheerText('Go Kes!', 'Kes', 'Pip'), null, 'words are not ids');
+  assert.equal(F.cheerText('goA', null, 'Pip'), null, 'a Go cheer needs a name');
+  assert.equal(F.cheerText(undefined), null);
+  assert.equal(F.cheerText({ id: 'fire' }), null);
 });
 
 test('cheer every 5 seconds', function () {
@@ -156,4 +204,60 @@ test('practice XP caps per day and resets', function () {
   r = F.practiceXp(r.got, '2026-12-15', 30);
   assert.deepEqual(r, { give: 30, got: { day: '2026-12-15', xp: 30 } });
   assert.equal(F.XP.practicePerDay, 150);
+});
+
+/* ---------- the board: featured fight and round end ---------- */
+function ev(at, side, move, hp) { return { at: at, side: side, i: 0, move: move, dmg: 0, hp: hp, meter: { A: 0, B: 0 }, streak: { A: 0, B: 0 } }; }
+function sim(hpA, hpB, events, ko) { return { events: events || [], hp: { A: hpA, B: hpB }, meter: { A: 0, B: 0 }, streak: { A: 0, B: 0 }, took: { A: 0, B: 0 }, ko: ko || null, endAt: 75000 }; }
+
+test('featured prefers a fresh special, then the closest match', function () {
+  var sims = [
+    { id: 0, sim: sim(100, 40) },
+    { id: 1, sim: sim(60, 55) },
+    { id: 2, sim: sim(80, 50, [ev(19000, 'A', 'special', { A: 80, B: 50 })]) }
+  ];
+  // a special 1 s ago wins over the closest match
+  assert.deepEqual(F.featured(sims, null, 20000), { id: 2, at: 20000 });
+  // the special is stale after 3 s: the closest unfinished match (hp gap 5) wins
+  assert.deepEqual(F.featured(sims, null, 22001), { id: 1, at: 22001 });
+  // a special exactly 3 s ago still counts
+  assert.equal(F.featured(sims, null, 22000).id, 2);
+  // a special still in the future (Bob's plan) does not count
+  assert.equal(F.featured(sims, null, 18000).id, 1);
+  // a knocked-out match is finished, so it is not the closest
+  var withKo = sims.concat([{ id: 3, sim: sim(0, 2, [], 'A') }]);
+  assert.equal(F.featured(withKo, null, 30000).id, 1);
+  assert.deepEqual(F.featured([], null, 1000), null);
+});
+
+test('featured switches at most every 8 seconds', function () {
+  var sims = [{ id: 0, sim: sim(100, 40) }, { id: 1, sim: sim(60, 55) }];
+  var last = { id: 0, at: 10000 };
+  assert.equal(F.featured(sims, last, 17999), last);
+  assert.deepEqual(F.featured(sims, last, 18000), { id: 1, at: 18000 });
+  // a fresh special waits for the hold too
+  var sp = [{ id: 0, sim: sim(100, 40) }, { id: 1, sim: sim(60, 55, [ev(15000, 'B', 'special', { A: 60, B: 55 })]) }];
+  assert.equal(F.featured(sp, last, 16000), last);
+  // staying on the same match keeps the old time, so a better one can take over straight away
+  var same = { id: 1, at: 1000 };
+  assert.equal(F.featured(sims, same, 20000), same);
+  // the held match vanished (a new round): choose again
+  assert.deepEqual(F.featured(sims, { id: 9, at: 19000 }, 20000), { id: 1, at: 20000 });
+  // everything finished: stay where we are
+  var done = [{ id: 0, sim: sim(0, 50, [], 'A') }, { id: 1, sim: sim(20, 0, [], 'B') }];
+  assert.equal(F.featured(done, { id: 1, at: 0 }, 50000).id, 1);
+  assert.equal(F.featured(done, null, 50000).id, 0);
+});
+
+test('round over when every match has a result', function () {
+  var grace = F.RULES.MATCH_MS + F.RULES.GRACE_MS;
+  var ko = sim(0, 30, [], 'A'), live = sim(50, 60), level = sim(50, 50);
+  assert.equal(F.roundOver([ko, ko], 1000), true);
+  assert.equal(F.roundOver([ko, live], 74000), false);
+  // the bell, then a short grace for late answers to arrive
+  assert.equal(F.roundOver([ko, live], grace - 1), false);
+  assert.equal(F.roundOver([ko, live], grace), true);
+  // a dead heat on health and time is a draw, which is a result
+  assert.equal(F.roundOver([level], grace), true);
+  assert.equal(F.roundOver([], grace), false);
 });

@@ -63,18 +63,21 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .qtab th,.qtab td{border:2px solid var(--line);padding:4px 10px;min-width:2.2em;text-align:center}
 .qtab th{color:var(--muted);background:var(--panel2);font-weight:700}
 .qtab .ask{color:var(--marquee);background:rgba(255,201,74,.12)}
-.qgraph{width:100%;max-width:300px;max-height:28vh;background:#16131F;border-radius:10px}
+.qgraph{display:block;width:100%;max-width:340px;max-height:25vh;background:#16131F;border-radius:10px}
 .ffq.long .qtext{font-size:clamp(18px,4.8vw,30px)}
-/* a graph sits beside its question so the pad stays on screen */
-.ffq.graph{display:grid;grid-template-columns:minmax(0,1fr) 46%;align-items:center;text-align:left;gap:6px 10px}
-.ffq.graph .ffbonus{grid-column:1/-1;line-height:1}
-.ffq.graph .qtext{font-size:clamp(17px,4.6vw,24px)}
-.ffq.graph .qgraph{max-height:none}
-.ggrid{stroke:#2C2740;stroke-width:.6}
-.gaxis{stroke:#8F88A6;stroke-width:1.2}
-.glabel{fill:var(--muted);font:700 8px var(--maths)}
-.gline{stroke:var(--teal);stroke-width:2.2;stroke-linecap:round}
-.gpt{fill:var(--marquee);stroke:#16131F;stroke-width:1}
+/* a graph sits under its question, as wide as the card allows, so the numbers can be read from the back of the room */
+.ffq.graph{gap:6px}
+.ffq.graph .ffbonus{line-height:1}
+.ffq.graph .qtext{font-size:clamp(18px,5vw,26px)}
+.ffq.graph .qgraph{width:auto;height:21vh;max-width:100%;max-height:none;aspect-ratio:1}
+/* the number pad stays on screen under a graph: shorter keys */
+.ffgame:has(.ffq.graph) .padkey{min-height:clamp(38px,5.2vh,52px)}
+.ffgame:has(.ffq.graph) .padval{padding:3px 10px}
+.ggrid{stroke:#3A3456;stroke-width:1}
+.gaxis{stroke:#B5AECB;stroke-width:2.2}
+.glabel{fill:#E6E1F5;font:700 14px var(--maths)}
+.gline{stroke:var(--teal);stroke-width:4;stroke-linecap:round}
+.gpt{fill:var(--marquee);stroke:#16131F;stroke-width:2}
 
 /* number pad (fighters/ui.js) */
 .ffpad{display:flex;flex-direction:column;gap:6px}
@@ -106,11 +109,67 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .ffgame{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start;gap:18px}
   .ffq{min-height:150px;padding:18px}
   .qtext{font-size:clamp(28px,2.8vw,44px)}
-  .qgraph{max-height:34vh}
-  .ffq.graph{grid-template-columns:minmax(0,1fr) 54%}
   .ffq.graph .qtext{font-size:clamp(20px,1.9vw,28px)}
+  .ffq.graph .qgraph{height:36vh}
+  .ffgame:has(.ffq.graph) .padkey{min-height:clamp(38px,5.6vh,56px)}
   .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
 }
+
+/* ---------- the class game: join, lobby, watching, between rounds ---------- */
+.ffjoin{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ffme{display:flex;align-items:center;justify-content:center;gap:12px;font:700 20px var(--ui)}
+.ffme.big{flex-direction:column;gap:6px;font-size:24px}
+.ffme svg{border-radius:14px}
+.ffwarn{margin:0;color:var(--marquee);font-weight:700}
+.fflab{font-weight:700;text-align:left}
+.ffpin{font:700 34px var(--mono);letter-spacing:.2em;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.ffpin:focus-visible{outline:3px solid var(--marquee);outline-offset:2px}
+.ffmsgline{margin:0;min-height:1.4em;color:#FFB3AB;font-weight:700}
+.ffsmall{font-size:14px;margin:0}
+.ffsmall a{color:var(--teal)}
+.ffpicked{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px}
+.ffpicked i{width:12px;height:28px;border-radius:4px;background:linear-gradient(var(--c) 0 60%,var(--a) 60%)}
+.ffin .btn{margin-top:6px}
+.ffleft{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ffleft .ffvs{font-size:16px}
+.ffintro{margin:0;font:700 16px var(--pix);color:var(--teal);text-align:center}
+.ffcrowd{min-height:84px}
+.ffcrowd .ffbonus{color:var(--teal)}
+.ffcrowd.right{border-color:var(--green)}
+.ffcrowd.right .ffready{color:var(--green)}
+.ffcrowd.ffwait .ffready,.ffq.ffwait .ffready{font-size:clamp(20px,5vw,30px)}
+.ffcheers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ffcheer{font:700 15px var(--ui);padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:40px;touch-action:manipulation}
+.ffcheer:hover{border-color:var(--marquee)}
+.ffcheer.sent{border-color:var(--green);background:#173226}
+.ffcheers.cool .ffcheer{opacity:.45;cursor:default}
+.ffchat{max-height:22vh;min-height:64px;background:var(--panel);border:2px solid var(--line);border-radius:12px;color:var(--ink)}
+.ffwatching .padkey{min-height:clamp(36px,5vh,58px)}
+/* a phone watching: everything on one screen (fight, play-along card, pad, one row of cheers) */
+@media (max-width:899px){
+  .ffwatching{gap:6px}
+  .ffwatching .ffside{gap:6px}
+  .ffwatching .ffintro{font-size:14px}
+  .ffwatching .ffleft .ffvs{font-size:14px}
+  .ffwatching .ffq{min-height:72px;padding:8px 12px}
+  .ffwatching .ffq.graph .qgraph{height:19vh}
+  .ffwatching .padval{font-size:26px;padding:4px 10px}
+  .ffwatching .padgrid{gap:5px}
+  .ffwatching .padenter{font-size:19px}
+  .ffcheers{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}
+  .ffcheer{flex:none;font-size:14px;padding:6px 11px;min-height:36px}
+  .ffchat{max-height:15vh;font-size:13px}
+}
+.ffstars{display:flex;justify-content:center;gap:18px;font:700 20px var(--pix);color:var(--marquee);flex-wrap:wrap}
+.ffplace{font:700 24px var(--pix);color:var(--marquee);margin:8px 0 0}
+.ffnext{font-weight:700;color:var(--teal)}
+@media (min-width:900px){.ffchat{max-height:30vh}}
 @media (prefers-reduced-motion:reduce){.padkey:active{transform:none}}
 /* Pixelify Sans joins "fi" into one glyph that reads badly; every font shorthand resets this, so force it. */
 body.ff, body.ff * { font-variant-ligatures: none !important; }
+/* the final's round stars beside the match header */
+.ffminstars{font:700 15px var(--pix);color:var(--marquee);letter-spacing:1px;white-space:nowrap}
+/* the practice music switch, in the fight's top right corner so the pad keeps its room */
+.fffight{position:relative}
+.ffmusic{position:absolute;top:8px;right:8px;z-index:3;background:rgba(22,19,31,.75);border:1px solid var(--line);border-radius:999px;color:var(--muted);font:700 12px var(--pix);padding:3px 10px;cursor:pointer}
+.ffmusic[aria-pressed="true"]{color:var(--marquee);border-color:var(--marquee)}

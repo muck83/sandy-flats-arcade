@@ -76,3 +76,33 @@ test('resume picks up at the next question', function () {
   assert.equal(r.log.length, 6);
   assert.equal(old.length, 5, 'the given log is not changed');
 });
+
+test('live clock uses the server offset', function () {
+  // a device whose clock is off by offset reads server time as now() + offset; start is in server time
+  [0, 250000].forEach(function (offset) {
+    var t = 1000, now = function () { return t + offset; };
+    var r = M.create({ pack: INT, level: 2, seed: 7, start: 4000 + offset, now: now });
+    assert.equal(r.answer(0), null, 'nothing counts before the start');
+    t = 6500;
+    var q0 = r.question(), a = r.answer(q0.answer);
+    assert.deepEqual(a.entry, [0, 1, 2500, 2500]);
+    t = 9000;
+    var b = r.answer(r.question().answer + 1);
+    assert.deepEqual(b.entry, [1, 0, 5000, 2500]);
+    t = 4000 + 75001;
+    assert.equal(r.question(), null, 'the bell is the same on every device');
+  });
+});
+
+test('resume after a duplicate write', function () {
+  // Firebase can give the log back as an object, and a retried write can repeat an index
+  var old = { 0: [0, 1, 2000, 2000], 1: [1, 1, 4000, 2000], 2: [1, 1, 4000, 2000], 3: [2, 0, 6000, 2000], 4: 'junk' };
+  var c = clock(20000), r = M.create({ pack: INT, level: 2, seed: 5, start: 0, now: c.now, log: old });
+  assert.deepEqual(r.question(), INT.make(5, 2, 3), 'next question is max(i) + 1');
+  var a = r.answer(r.question().answer);
+  assert.equal(a.entry[0], 3);
+  assert.deepEqual(r.log.map(function (e) { return e[0]; }), [0, 1, 2, 3]);
+  // a gap (a lost write in the middle) still moves on past the highest index
+  var g = M.create({ pack: INT, level: 2, seed: 5, start: 0, now: c.now, log: [[0, 1, 2000, 2000], [2, 1, 6000, 2000]] });
+  assert.deepEqual(g.question(), INT.make(5, 2, 3));
+});
