@@ -259,6 +259,7 @@ Target times by form: equation 6 s, table 5 s, graph 7 s, word problem 10 s, and
 - **Between rounds:** their result and their place in the standings.
 - **The final:** the stream view of the fight (smaller), the play-along question and pad, and the cheer buttons. The finalists themselves get the normal match view.
 - **Sound** is off by default on student devices, as with `sfa-fx`.
+- **Music:** an original 90s arcade loop, synthesised in `fighters/music.js` with no audio files. It is off until the student taps "🎵 Music" in the header, and the choice is remembered in that browser.
 
 ### Practice (`?practice`)
 

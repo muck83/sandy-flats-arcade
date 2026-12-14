@@ -4,12 +4,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Luckiest+Guy&family=Pixelify+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261214b">
-<link rel="stylesheet" href="fighters/fighters.css?v=20261214a">
+<link rel="stylesheet" href="fighters/fighters.css?v=20261214b">
 </head><body class="ff">
 <div class="ffwrap">
   <header class="topbar fftop">
     <a class="brand" href="index.html" aria-label="Sandy Flats Arcade home">🥊 Integer Fighters</a>
-    <span class="ffsub" id="ffSub"></span>
+    <span class="fftools"><span class="ffsub" id="ffSub"></span><span id="ffMusic"></span></span>
   </header>
   <div id="sfaAccount" hidden></div>
   <main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
@@ -30,6 +30,8 @@
 <script src="fighters/match.js?v=20261214a"></script>
 <script src="fighters/ui.js?v=20261214a"></script>
 <script src="fighters/rig.js?v=20261214a"></script>
+<script src="fighters/music.js?v=20261214a"></script>
+<script>SFA_FF_MUSIC.mountToggle(document.getElementById('ffMusic'));</script>
 <script>
 /* Which mode (?host: the board; ?practice: fight Bob, no PIN and no network; otherwise a student in a class game),
    which backend (?local: this browser only, for testing), then load. ?test exposes the answer for automated runs. */
