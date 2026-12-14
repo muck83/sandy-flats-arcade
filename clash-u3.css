@@ -38,3 +38,12 @@
 .pinbadge[hidden]{display:none}
 .pinbadge .pinbig{font-size:1.7em}
 .m-teach .pinbadge{display:none}
+
+/* the class screen before the battle: how to join, in big steps */
+.joinsteps{margin:10px auto 4px;padding:0;list-style:none;counter-reset:js;display:grid;gap:8px;text-align:left;max-width:900px;width:100%}
+.joinsteps li{counter-increment:js;display:flex;align-items:center;gap:14px;padding:8px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid var(--line,#3a3550);font-size:1.25em;line-height:1.25}
+.joinsteps li::before{content:counter(js);flex:0 0 auto;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--marquee);color:#1B1A22;font:400 1.1em var(--display)}
+.m-screen .joinsteps{grid-template-columns:1fr 1fr;max-width:1180px}
+.m-screen .joinsteps li{font-size:1.35em}
+.joinsteps li>span{flex:1 1 auto;min-width:0}
+.joinsteps li b{white-space:nowrap}
