@@ -109,6 +109,12 @@
   - **Idle bounce:** while idle and not holding guard, add a small hop of 0 to 3 `air` on every second idle cycle.
   - **Knockout spin:** the loser's knock-down flight rotates a full turn (`kdFly` reached with `rot` −400 → lie at −88 after wrap) before landing.
   - **Director:** keep its decisions unchanged (`director.test.js` stays green).
+  - **Hit effects (teacher's request, 14 December: "when there is a hit, add a bit of a visual effect"):** every landed hit in `hitFx` adds:
+    - an impact burst at the contact point: a white-and-yellow pixel starburst that pops large and shrinks over about 150 ms, bigger and pink-gold for big hits;
+    - the defender's sprite flashing white for about 2 frames;
+    - 3 to 5 short speed lines in the direction of the push.
+
+    Big hits (knock, special, launcher) also add a shockwave ring and a short colour pulse on the whole screen. Blocked hits keep a smaller blue spark. Nothing red or liquid. The effects respect `prefers-reduced-motion`: there is no screen pulse, and the burst still shows. Pure helper: `RIG.hitLook(o)` takes `{big, guard}` and returns `{burst: 'small'|'big'|'block', flashMs, lines, ring, pulse}`, tested in `slowmo.test.js` (`hit looks scale with the hit`).
 - [ ] **Step 4:** Run the full suite. Expected: all pass.
 - [ ] **Step 5: Playwright check.**
   - Feed a stage a sim with a special and nothing after it. Capture frames during it: zoom visible, slow motion, then a snap.
