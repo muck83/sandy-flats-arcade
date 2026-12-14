@@ -64,7 +64,7 @@ Decisions marked **(teacher)** were made by the teacher in the design conversati
   - live-stream overlay: LIVE badge, viewers, segmented health bars and meter pips in the bottom corners
   - its own vocabulary: "4 HIT CHAIN", "FLATTENED!", "GO LIVE!"
 - **Character brief:** `docs/integer-fighters/character-brief.md`.
-- **The roster:** `docs/integer-fighters/fighters.js` (plain data) and `docs/integer-fighters/roster.md` (stories, lines, drawing notes for features and effects).
+- **The roster:** `fighters/roster.js` (plain data) and `docs/integer-fighters/roster.md` (stories, lines, drawing notes for features and effects).
   - 8 playable fighters: Kes Vane, Tansy Track, Pip Dial, Bea Ripple, Vee Vale, Rhonda Rivet, Bram Bellow and Moss Mere.
   - Bob Loop is the computer sparring partner.
   - Their poses, moves, reach and lines are checked against the rig.
@@ -128,7 +128,7 @@ Each question comes with a target time **T** for its form, set by the pack (see 
 - With T = 5 s, the times work out at 3, 5, 8 and 12.5 seconds, matching the table agreed with the teacher.
 - **The balance** (teacher: accuracy outweighs speed): a steady, accurate student lands about 13 to 15 hits in 75 seconds, which is about a knockout. A fast but careless student keeps losing their streak and meter. All these numbers live in one table in the logic file so they can be tuned after playtesting.
 
-**The fighters only change how a move looks.** Damage, the chain and the meter come from this table. Each fighter's move data decides only the animation (`fighters.js`).
+**The fighters only change how a move looks.** Damage, the chain and the meter come from this table. Each fighter's move data decides only the animation (`fighters/roster.js`).
 
 ## Question packs
 
@@ -311,7 +311,7 @@ The answer logs disappear with the game.
   - Use them as they are if they load without the algebra engine. If not, move them into a small shared file that both games load, keeping Showdown's tests green.
 - **`sfa-account.js`, `sfa-sync.js`, `sfa-avatar.js`, `sfa-kit.js`:** sign-in, XP and avatars.
 - **`sfa-fx.js`:** sound muting conventions.
-- **The animation test's rig and arena** become the game's renderer, generalised to draw any fighter from `fighters.js`, including the feature styles and new effects described in `roster.md`.
+- **The animation test's rig and arena** become the game's renderer, generalised to draw any fighter from `fighters/roster.js`, including the feature styles and new effects described in `roster.md`.
 
 ## Where students find it
 
@@ -337,7 +337,7 @@ Following Showdown:
 **Node tests, written before the code:**
 - **Packs:** every question's answer equals its independent second working, over thousands of seeds per level and form. The same seed always gives the same question. Brackets and minus signs are formatted correctly. All answers are whole numbers within a sensible range.
 - **Logic:** every row of the damage table. Chain every 3rd right answer. Meter fill and loss. The special. Bonus questions. A knockout stops the fight. Timer and tie-breaks. Two logs merged in time order. `simulate` gives the same result whatever order the answers arrive in.
-- **Fairness:** every fighter in `fighters.js` produces identical damage for the same answer log.
+- **Fairness:** every fighter in `fighters/roster.js` produces identical damage for the same answer log.
 - **Pairing and final:** pairing with odd numbers, final selection, and the best of three.
 - **Bob's plan** is the same for the same seed.
 - **Roster checks:** move budgets, pose names, and hits landing, as in the roster review.

@@ -242,7 +242,7 @@ Write in plain, short sentences with British spelling. No em dashes. No slang th
    - stance, special name and stumble gag
    - all their lines (section 7)
    - a short originality note: what it might be mistaken for, and why it isn't that
-2. **`docs/integer-fighters/fighters.js`:** the roster as plain data, with no drawing code. A browser global plus `module.exports`, in the style of `showdown/logic.js`:
+2. **`fighters/roster.js`:** the roster as plain data, with no drawing code. A browser global plus `module.exports`, in the style of `showdown/logic.js`:
    ```js
    { key, name, title, special, len, w, col, features, po: { /* pose overrides */ },
      moves: { light, medium, heavy, launcher, chain, special, stumble, blocked, taunt, victory },
