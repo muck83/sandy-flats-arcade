@@ -203,13 +203,14 @@
             return;
           }
           if (!on) return;
-          var id = L.lesson.slice(1), n = NUM[id] || id, href = 'lesson.html?l=' + id;
-          liveSlot.appendChild(link(href, '🔴 Live now: Lesson ' + n, false, 'live'));
+          var id = L.lesson.slice(1), n = NUM[id] || id, href = 'lesson.html?l=' + id, clash = id === '99';   // L99: the standalone Lane Clash
+          if (clash) href = 'clash.html';
+          liveSlot.appendChild(link(href, clash ? '🔴 Live now: ⚔️ Lane Clash' : '🔴 Live now: Lesson ' + n, false, 'live'));
           var anchor = document.getElementById('nextUp') || document.getElementById('grid');
           if (anchor) {
             var box = document.createElement('div'); box.id = 'sfaLive'; box.className = 'sfalive';
-            box.innerHTML = '<span><b>Mr. Crowell is teaching Lesson ' + n + ' right now.</b></span>';
-            var a = document.createElement('a'); a.href = href; a.textContent = '▶ Join the lesson'; box.appendChild(a);
+            box.innerHTML = clash ? '<span><b>⚔️ The Lane Clash is on right now.</b></span>' : '<span><b>Mr. Crowell is teaching Lesson ' + n + ' right now.</b></span>';
+            var a = document.createElement('a'); a.href = href; a.textContent = clash ? '▶ Join the battle' : '▶ Join the lesson'; box.appendChild(a);
             anchor.parentNode.insertBefore(box, anchor);
           }
         }, function () { });

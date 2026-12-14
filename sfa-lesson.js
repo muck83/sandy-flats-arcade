@@ -475,7 +475,10 @@
       if (s.art) w.appendChild(H('div', 'art')).appendChild(art(s.art));
       if (s.kicker) w.appendChild(H('p', 'kick', fmt(s.kicker)));
       w.appendChild(H('h1', '', fmt(s.title || LES.title)));
-      if (s.sub) w.appendChild(H('p', 'sub', fmt(s.sub)));
+      var sub = MODE === 'student' && s.mine ? s.mine : s.sub;   // mine: what a student's own device says instead
+      if (sub) w.appendChild(H('p', 'sub', fmt(sub)));
+      // steps: big numbered how-to-join steps for the class screen and the console (the standalone Clash)
+      if (s.steps && MODE !== 'student') { var ol = H('ol', 'joinsteps'); s.steps.forEach(function (t) { ol.appendChild(H('li', '', '<span>' + fmt(t) + '</span>')); }); w.appendChild(ol); }
       if (LES.slides[0] === s) lobbyPanel(d);
     },
     signin: function (s, d, show) {
@@ -2189,6 +2192,12 @@
     if (console_.data) line.appendChild(H('span', 'pill', '👋 ' + nHere + ' of ' + ros.length + ' here'));
     if (!console_.offline) { var fr2 = H('span', 'pill fresh'); fr2.id = 'fresh'; line.appendChild(fr2); }
     bar.appendChild(line);
+    if (!console_.pin && LES.join) {
+      var jj = H('div', 'pinjoin', '<span>Students: open the arcade and tap <b>⚔️ Join the Lane Clash</b>, or go to <b>' + esc(joinUrl()) + '</b></span>');
+      var cs = el('button', { type: 'button', 'class': 'btn small', text: '📋 Copy join link' });
+      cs.onclick = function () { var u = joinUrl(true); try { navigator.clipboard.writeText(u).then(function () { SFA.toast('Copied: ' + u, 3500); }, function () { window.prompt('Copy this link:', u); }); } catch (e) { window.prompt('Copy this link:', u); } };
+      jj.appendChild(cs); bar.appendChild(jj);
+    }
     if (console_.pin) {
       var pj = H('div', 'pinjoin', '<span>Students join at <b>' + esc(joinUrl()) + '</b></span><span class="pinbig">PIN <b>' + console_.pin + '</b></span>');
       var cp = el('button', { type: 'button', 'class': 'btn small', text: '📋 Copy link with PIN', title: 'A link that fills the PIN in for students' });
@@ -2560,7 +2569,7 @@
     numTxt: numTxt, slideEl: function () { return slideEl; }, cur: function () { return cur; } };
   window.SFA_LESSON = function (L) { LES = L; };
   var sc = document.createElement('script');
-  sc.src = 'lessons/' + LID + '.js?v=20261214b';   // bump when lesson files change
+  sc.src = 'lessons/' + LID + '.js?v=20261214c';   // bump when lesson files change
   sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; libs(boot); };
   // a lesson may name extra files to load before it starts (the standalone Clash loads the Unit 3 Check's question bank).
   // A file that sets window.SFA_LESSON_POOL gives the games their questions (LES.pool) instead of the slides

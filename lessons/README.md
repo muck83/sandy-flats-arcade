@@ -163,10 +163,13 @@ fig: { kind: 'table', head: ['x', 'y'], rows: [[0, 1], [1, 3], [2, 5]] }   // in
 
 ## The standalone Lane Clash (L99)
 
-`lessons/L99.js` is not a lesson: it is just the Lane Clash, with the Unit 3 Check's questions and a PIN to join.
-Students open `clash.html` (the home page has a Join the Lane Clash button), type the 4-digit PIN and sign in. The
-teacher opens `clash.html?teach`, presses Go live (the PIN and the join link show at the top of the console and on the
-class screen), picks a battle length from 1 to 10 minutes and starts. The lesson fields that make this work:
-`pin: true` (students type the PIN, carried in `live.counts.zpin`), `only: 'clash'` (the games tray offers just the
-Clash), `clashMins` (the lengths on offer), `clashWarm: false` (no integer warm-ups), and `libs` / `css` (files loaded before the lesson starts; `clash-u3.js`
-sets `window.SFA_LESSON_POOL`, which fills `LES.pool`, and the Clash takes its questions from there).
+`lessons/L99.js` is not a lesson: it is just the Lane Clash, with the Unit 3 Check's questions.
+Students tap **Join the Lane Clash** on the arcade home page (`clash.html`) and sign in if they aren't already. The
+teacher opens `clash.html?teach`, presses Go live, projects the class screen (`clash.html?screen` or the 📺 button: it
+shows how to join and every student who is in), picks a battle length from 1 to 10 minutes and starts. The lesson
+fields that make this work: `join: true` (the console shows the join link), `pin: true` (optional, off: students would
+also type a 4-digit PIN, carried in `live.counts.zpin`), `only: 'clash'` (the games tray offers just the Clash),
+`clashMins` (the lengths on offer), `clashWarm: false` (no integer warm-ups), and `libs` / `css` (files loaded before
+the lesson starts; `clash-u3.js` sets `window.SFA_LESSON_POOL`, which fills `LES.pool`, and the Clash takes its
+questions from there). A `title` slide's `steps` are big numbered steps on the class screen and console only; `mine`
+replaces `sub` on a student's own device.
