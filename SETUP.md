@@ -200,7 +200,9 @@ Students play head to head. Both get the same equations; each one picks the next
 - **Rounds:** round 1 is random. After each round, winners play winners and the rest play each other, avoiding rematches. An odd student out plays 🤖 Balance Bot, which the board runs. A round ends by itself when every match is done, or press **End round**. A student who joins mid-round plays from the next round.
 - **The end:** a podium and the standings. **End game** deletes the game from Firebase. Signed-in students get class-game XP (points ÷ 20, up to 150), which turns into wardrobe coins like the other live games.
 
-**What Firebase holds:** only the running game: first name and last initial, avatar look, wins, points and each step's progress. Arcade data (avatars, coins, results) stays in the Google Sheet. Games older than a day are cleared when you create a new one.
+**What Firebase holds:** only the running game: first name and last initial, avatar look, wins, points and each step's progress. Arcade data (avatars, coins, results) stays in the Google Sheet. Press **End game** at the end of each game to delete it. A game you leave without ending is cleared the next time you create a game on the same computer, once it is a day old; one left on another computer stays until you delete it in the Firebase console (Realtime Database, `rooms`). Scores are kept where only the board can write them.
+
+Keep the board tab in front while a game runs: browsers slow down timers in background tabs, so Balance Bot and the automatic end of a round can stall if you switch tabs.
 
 **Setup (done once):** a free Firebase project (Spark plan) with Anonymous sign-in, a Realtime Database, and the rules in `showdown/database.rules.json`. The project's public `firebaseConfig` is in `config.js` as `firebase` (it isn't a secret; the rules protect the data). Without it the page says the game isn't set up yet.
 

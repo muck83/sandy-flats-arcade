@@ -37,6 +37,9 @@
       get: function (pin) { return Promise.resolve(read(pin)); },
       watch: function (pin, cb) { var s = { pin: pin, cb: cb }; subs.push(s); setTimeout(function () { if (subs.indexOf(s) >= 0) cb(read(pin)); }, 0); return function () { subs = subs.filter(function (x) { return x !== s; }); }; },
       set: write,
+      // several paths at once (one write, one notice), like Firebase's multi-path update
+      update: function (pin, map) { var r = read(pin); if (!r) return Promise.resolve(false); Object.keys(map).forEach(function (p) { setPath(r, p, map[p]); }); ls.setItem(k(pin), JSON.stringify(r)); tell(pin); return Promise.resolve(true); },
+      leave: function () { clearInterval(hbT); hbT = null; hbPin = null; },
       setMine: function (pin, path, v) {
         if (path === 'players' && v) {
           v.hb = Date.now();
@@ -60,6 +63,13 @@
     return auth.signInAnonymously().then(function (cred) {
       var uid = cred.user.uid;
       function ref(pin, path) { return db.ref('rooms/' + pin + (path ? '/' + path : '')); }
+      var conn = null;   // { pin, f }: the presence handler for the game this device is in
+      function leave() {
+        if (!conn) return;
+        db.ref('.info/connected').off('value', conn.f);
+        ref(conn.pin, 'players/' + uid + '/on').onDisconnect().cancel().catch(function () { });
+        conn = null;
+      }
       return {
         uid: uid, backend: 'firebase',
         createRoom: function (pin, room) {
@@ -71,13 +81,17 @@
         get: function (pin) { return ref(pin).once('value').then(function (s) { return s.val(); }).catch(function () { return null; }); },
         watch: function (pin, cb) { var r = ref(pin), f = function (s) { cb(s.val()); }; r.on('value', f, function () { cb(null); }); return function () { r.off('value', f); }; },
         set: function (pin, path, v) { return ref(pin, path).set(v === undefined ? null : v); },
+        update: function (pin, map) { return ref(pin).update(map); },
+        leave: leave,
         setMine: function (pin, path, v) {
           var r = ref(pin, path + '/' + uid);
           if (path === 'players' && v) {
             v.on = true;
-            // when this device drops off, mark it gone; when it comes back, mark it here again
-            db.ref('.info/connected').on('value', function (s) { if (s.val() === true) { r.child('on').onDisconnect().set(false); r.child('on').set(true).catch(function () { }); } });
-            r.child('on').onDisconnect().set(false);
+            // when this device drops off, mark it gone; when it comes back, mark it here again (one game at a time)
+            leave();
+            var f = function (s) { if (s.val() === true) { r.child('on').onDisconnect().set(false); r.child('on').set(true).catch(function () { }); } };
+            conn = { pin: pin, f: f };
+            db.ref('.info/connected').on('value', f);
           }
           return r.set(v);
         },
@@ -87,7 +101,7 @@
             return ref(pin).once('value').then(function (s) { var r = s.val(); if (!r || r.created < now - DAY) { forget(ls, pin); return r ? ref(pin).remove() : null; } }).catch(function () { forget(ls, pin); });
           }));
         },
-        close: function () { db.goOffline(); }
+        close: function () { leave(); db.goOffline(); }
       };
     });
   }

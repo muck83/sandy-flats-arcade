@@ -51,3 +51,22 @@ test('isOn: gone when marked off or silent', function () {
   assert.strictEqual(NET.isOn({ on: true, hb: now - 3000 }, now), true);
   assert.strictEqual(NET.isOn({ on: true, hb: now - 20000 }, now), false);
 });
+
+test('update writes several paths in one go; leave stops my writes to that game', async function () {
+  var shared = Store(), sess = Store();
+  var host = await NET.open({ backend: 'local', env: env(shared) }), kid = await NET.open({ backend: 'local', env: env(shared, sess) });
+  await host.createRoom('333333', { host: host.uid, created: Date.now(), phase: 'play' });
+  var seen = 0, stop = kid.watch('333333', function () { seen++; });
+  await wait(20); seen = 0;
+  await host.update('333333', { 'matches/1/m0/w': 'a', 'score/a': { wins: 1, pts: 9 }, phase: 'between' });
+  await wait(20);
+  var r = await kid.get('333333');
+  assert.strictEqual(r.matches['1'].m0.w, 'a'); assert.strictEqual(r.score.a.pts, 9); assert.strictEqual(r.phase, 'between');
+  assert.strictEqual(seen, 1);
+  await kid.setMine('333333', 'players', { n: 'Ana B' });
+  await host.removeRoom('333333');
+  kid.leave('333333');
+  await kid.setMine('333333', 'players', { n: 'Ana B' });
+  assert.strictEqual(await host.get('333333'), null);
+  stop(); host.close(); kid.close();
+});

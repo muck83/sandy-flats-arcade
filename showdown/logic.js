@@ -225,6 +225,36 @@
     });
   };
 
+  /* ---------- picking up after a reload, and the running scores ---------- */
+  // a saved equation to carry on from; null when there is none, it can't be read, or it is already solved
+  L.resume = function (cur) {
+    if (!cur) return null;
+    try { var S = L.parse(cur); return L.solved(S) === null && L.rightMoves(S).length ? S : null; } catch (e) { return null; }
+  };
+  // wins and points worked out from every finished round (a match with its winner w recorded), so it is safe to repeat
+  L.tally = function (room) {
+    var out = {}, ms = (room && room.matches) || {}, pr = (room && room.progress) || {};
+    Object.keys((room && room.players) || {}).forEach(function (id) { out[id] = { wins: 0, pts: 0 }; });
+    Object.keys(ms).forEach(function (r) {
+      Object.keys(ms[r] || {}).forEach(function (k) {
+        var m = ms[r][k]; if (!m || !m.w) return;
+        [m.a, m.b].forEach(function (id) {
+          if (id === 'bot' || !out[id]) return;
+          var p = pr[r] && pr[r][id];
+          out[id].pts += (p && p.pts) || 0; if (m.w === id) out[id].wins++;
+        });
+      });
+    });
+    return out;
+  };
+  // player ids, best first: wins, then points (from room.score when the host has written it)
+  L.ranked = function (room) {
+    var sc = (room && room.score) || L.tally(room);
+    return Object.keys((room && room.players) || {}).sort(function (a, b) {
+      var x = sc[a] || {}, y = sc[b] || {}; return (y.wins || 0) - (x.wins || 0) || (y.pts || 0) - (x.pts || 0);
+    });
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else { root.SD_LOGIC = L; if (root.SFA_ALG) L.use(root.SFA_ALG); }
 })(this);

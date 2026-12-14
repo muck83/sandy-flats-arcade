@@ -17,6 +17,7 @@
   function av(lk, size) { return AV ? AV.svg(lk || '', { size: size || 64 }) : '🙂'; }
   function screen(html) { app.innerHTML = ''; var c = H('div', 'sdcard', html); app.appendChild(c); return c; }
   function players() { return (room && room.players) || {}; }
+  function score() { return (room && room.score) || {}; }
   function prog(r, id) { return room && room.progress && room.progress[r] && room.progress[r][id]; }
   function botId(m) { return 'bot-' + m.a; }
 
@@ -114,7 +115,7 @@
     return out;
   }
   function startRound(r) {
-    var ps = players(), list = Object.keys(ps).filter(function (id) { return NET.isOn(ps[id]); }).map(function (id) { return { id: id, wins: ps[id].wins || 0, pts: ps[id].pts || 0 }; });
+    var ps = players(), list = Object.keys(ps).filter(function (id) { return NET.isOn(ps[id]); }).map(function (id) { var sc = score()[id] || {}; return { id: id, wins: sc.wins || 0, pts: sc.pts || 0 }; });
     if (!list.length) return;
     var rand = LG.rng((room.created || 1) % 100000 + r * 7919), pairs = LG.pair(list, history(r), rand), ms = {};
     pairs.forEach(function (p, i) { ms['m' + i] = { a: p[0], b: p[1], seed: 1 + Math.floor(rand() * 999999) }; });
@@ -178,42 +179,37 @@
 
   function endRound() {
     if (ending || !room || room.phase !== 'play') return; ending = true;
-    var r = room.round, ms = (room.matches && room.matches[r]) || {}, ps = players(), writes = [];
+    var r = room.round, ms = (room.matches && room.matches[r]) || {}, map = {};
     stopBots();
-    var tally = {};
+    // each match's winner, then every score worked out again from all finished rounds (safe to repeat after a reload),
+    // all in one update; scores live in score/<uid>, which only the host can write
+    var after = JSON.parse(JSON.stringify(room)), am = after.matches[r];
     Object.keys(ms).forEach(function (k) {
-      var m = ms[k], pa = prog(r, m.a), pb = prog(r, m.b === 'bot' ? botId(m) : m.b);
-      var w = LG.matchWinner(pa, pb) === 'a' ? m.a : m.b;
-      writes.push(['matches/' + r + '/' + k + '/w', w]);
-      [m.a, m.b].forEach(function (id) {
-        if (id === 'bot' || !ps[id]) return;
-        var p = id === m.a ? pa : pb;
-        tally[id] = { wins: (ps[id].wins || 0) + (w === id ? 1 : 0), pts: (ps[id].pts || 0) + ((p && p.pts) || 0) };
-      });
+      var m = ms[k], w = LG.matchWinner(prog(r, m.a), prog(r, m.b === 'bot' ? botId(m) : m.b)) === 'a' ? m.a : m.b;
+      map['matches/' + r + '/' + k + '/w'] = w; am[k].w = w;
     });
-    Object.keys(tally).forEach(function (id) { writes.push(['players/' + id + '/wins', tally[id].wins]); writes.push(['players/' + id + '/pts', tally[id].pts]); });
-    var last = r >= ((room.settings || {}).rounds || 3);
-    writes.push(['phase', last ? 'over' : 'between']);
-    writes.reduce(function (pr, w) { return pr.then(function () { return net.set(pin, w[0], w[1]); }); }, Promise.resolve()).then(function () { ending = false; }, function () { ending = false; });
+    map.score = LG.tally(after);
+    map.phase = r >= ((room.settings || {}).rounds || 3) ? 'over' : 'between';
+    net.update(pin, map).then(function () { ending = false; }, function () { ending = false; });
   }
 
   /* ---------- standings ---------- */
   function ranked() {
-    var ps = players();
-    return Object.keys(ps).sort(function (a, b) { return (ps[b].wins || 0) - (ps[a].wins || 0) || (ps[b].pts || 0) - (ps[a].pts || 0); }).map(function (id) { return { id: id, p: ps[id] }; });
+    var ps = players(), sc = score();
+    return LG.ranked(room).map(function (id) { var s = sc[id] || {}; return { id: id, p: { n: ps[id].n, look: ps[id].look, wins: s.wins || 0, pts: s.pts || 0 } }; });
   }
   function table() {
     return '<table class="sdtable"><thead><tr><th>Place</th><th></th><th>Name</th><th>Wins</th><th>Points</th></tr></thead><tbody>' +
       ranked().map(function (x, i) { return '<tr><td class="n">' + (i + 1) + '</td><td>' + av(x.p.look, 40) + '</td><td>' + esc(x.p.n || 'Player') + '</td><td class="n">' + (x.p.wins || 0) + '</td><td class="n">' + (x.p.pts || 0) + '</td></tr>'; }).join('') + '</tbody></table>';
   }
   function between() {
-    var r = room.round, key = 'between' + r + JSON.stringify(players()).length; if (view === key) return; view = key;
+    var r = room.round, key = 'between' + r + JSON.stringify(players()).length + JSON.stringify(score()); if (view === key) return; view = key;
     var c = screen('<h2>Round ' + r + ' of ' + room.settings.rounds + ' done</h2><p class="muted">Next round: winners play winners.</p>' + table() + '<div class="sdbar"><button class="btn primary sdgo" id="hn" type="button">Next round</button></div>');
     c.style.maxWidth = '760px';
     c.querySelector('#hn').onclick = function () { this.disabled = true; startRound(r + 1); };
   }
   function over() {
-    var key = 'over' + JSON.stringify(players()).length; if (view === key) return; view = key;
+    var key = 'over' + JSON.stringify(players()).length + JSON.stringify(score()); if (view === key) return; view = key;
     var top = ranked().slice(0, 3), order = [1, 0, 2];
     var pod = '<div class="sdpodium">' + order.filter(function (i) { return top[i]; }).map(function (i) {
       return '<div class="sdpod p' + (i + 1) + '">' + av(top[i].p.look, i ? 80 : 110) + '<span>' + esc(top[i].p.n || 'Player') + '</span><div class="blk">' + (i + 1) + '</div></div>';

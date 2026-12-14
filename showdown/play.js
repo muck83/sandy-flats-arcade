@@ -72,7 +72,6 @@
       pin = p; sset('sd.pin', p); look = myLook();
       var mine = r.players && r.players[net.uid];
       var entry = { n: shortName(me.name), look: look, at: Date.now() };
-      if (mine) { entry.wins = mine.wins || 0; entry.pts = mine.pts || 0; }
       return net.setMine(p, 'players', entry).then(function () {
         if (unwatch) unwatch();
         unwatch = net.watch(p, onRoom);
@@ -83,7 +82,7 @@
 
   function onRoom(r) {
     room = r;
-    if (!r) { sset('sd.pin', null); if (view !== 'join') joinScreen('That game has ended.'); return; }
+    if (!r) { if (net.leave) net.leave(pin); sset('sd.pin', null); if (view !== 'join') joinScreen('That game has ended.'); return; }
     if (!r.players || !r.players[net.uid]) { if (r.phase !== 'over') net.setMine(pin, 'players', { n: shortName(me.name), look: look, at: Date.now() }); }
     var round = r.round || 0, s = r.settings || {};
     sub.textContent = 'PIN ' + pin + (round ? ' · Round ' + round + ' of ' + (s.rounds || 3) : '');
@@ -124,7 +123,7 @@
     game = { round: round, mid: m.id, m: m, eqs: eqs, n: n, eq: 0, step: 0, pts: 0, ms: 0, wrongs: 0, wrongEq: 0, done: false, S: null, r: LG.rng(m.seed + 99 + (net.uid.charCodeAt(0) || 0)), busy: false, lines: [] };
     if (saved) {
       game.eq = saved.eq || 0; game.pts = saved.pts || 0; game.ms = saved.ms || 0; game.wrongs = saved.wrongs || 0; game.wrongEq = saved.wrongEq || 0; game.step = saved.step || 0; game.done = !!saved.done;
-      if (saved.cur && !game.done) { try { game.S = LG.parse(saved.cur); } catch (e) { game.S = null; } }
+      if (!game.done) game.S = LG.resume(saved.cur);   // null (a solved or missing equation): start equation game.eq afresh
     }
     app.innerHTML = '';
     var wrap = H('div', 'sdgame');
@@ -154,7 +153,7 @@
 
   function push() {
     var g = game; if (!g) return;
-    net.setMine(pin, 'progress/' + g.round, { eq: g.eq, step: g.step, cur: g.S && !g.done ? ALG.eqTxt(g.S) : '', pts: g.pts, ms: g.ms, wrongs: g.wrongs, wrongEq: g.wrongEq, done: g.done, at: Date.now() });
+    net.setMine(pin, 'progress/' + g.round, { eq: g.eq, step: g.step, cur: g.S && !g.done && LG.solved(g.S) === null ? ALG.eqTxt(g.S) : '', pts: g.pts, ms: g.ms, wrongs: g.wrongs, wrongEq: g.wrongEq, done: g.done, at: Date.now() });
   }
 
   function startEq(resume) {
@@ -239,9 +238,7 @@
 
   /* ---------- between rounds and the end ---------- */
   function standings() {
-    var ps = room.players || {}, ids = Object.keys(ps);
-    ids.sort(function (a, b) { return (ps[b].wins || 0) - (ps[a].wins || 0) || (ps[b].pts || 0) - (ps[a].pts || 0); });
-    return ids;
+    return LG.ranked(room);
   }
   function resultLine(round) {
     var m = myMatch(round); if (!m) return '';
@@ -249,14 +246,15 @@
     if (won === null) return '';
     return won ? '<h2 class="sdwin">You won! 🎉</h2>' : '<h2>Close one. ' + esc(o.n) + ' won this time.</h2>';
   }
+  function myScore() { return ((room.score || LG.tally(room))[net.uid]) || {}; }
   function between(round) {
     var key = 'between' + round + JSON.stringify((room.matches || {})[round] || {}).length; if (view === key) return; view = key; game = null;
-    var place = standings().indexOf(net.uid) + 1, p = (room.players || {})[net.uid] || {};
+    var place = standings().indexOf(net.uid) + 1, p = myScore();
     screen(resultLine(round) + '<p>Round ' + round + ' of ' + ((room.settings || {}).rounds || 3) + ' done. You\'re in place ' + place + '.</p><p class="muted">' + (p.wins || 0) + ' wins · ' + (p.pts || 0) + ' points</p><p class="muted">Watch the board for the next round.</p>');
   }
   function over() {
     if (view === 'over') return; view = 'over'; game = null; sset('sd.pin', null);
-    var place = standings().indexOf(net.uid) + 1, p = (room.players || {})[net.uid] || {};
+    var place = standings().indexOf(net.uid) + 1, p = myScore();
     var c = screen(resultLine(room.round) + '<div class="sdme big">' + av(look, 120) + '<b>' + esc(shortName(me.name)) + '</b></div><h2>You finished in place ' + place + '.</h2><p class="muted">' + (p.wins || 0) + ' wins · ' + (p.pts || 0) + ' points</p><p>Thanks for playing!</p><p class="sdxp" id="sdXp"></p>');
     giveXp(p.pts || 0, c.querySelector('#sdXp'));
   }
