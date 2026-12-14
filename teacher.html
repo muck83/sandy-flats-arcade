@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>
-<title>Teacher corner · Sandy Flats Arcade</title>
+<title>Teacher dashboard · Sandy Flats Arcade</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
 <style>/* Sandy Flats Arcade: shared kit styles.
    Layout: a 16:9 cut-paper stage on top, a fairground control desk under it; one deliberate dark look, matching the films' cinema.
@@ -312,36 +312,104 @@ a.btn{text-decoration:none;display:inline-block}
 .seq th,.seq td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .seq th{font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .seq tr.g td{color:var(--marquee);font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
+.dc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--panel);border:2px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.dc:hover,.dc:focus-visible{border-color:var(--marquee);transform:translateY(-1px)}
+.dc i{font-style:normal;font-size:28px;line-height:1;flex:0 0 auto}
+.dc b{display:block;font:800 16px var(--ui);color:var(--ink)}
+.dc small{display:block;font-size:13px;line-height:1.3;color:var(--muted)}
+.dc.hot{border-color:var(--marquee);background:linear-gradient(135deg,rgba(255,201,74,.14),var(--panel))}
+.dc.next{border-style:dashed}
+.dhow{font-size:14px;margin-top:10px!important}
+details.dmore{border-top:2px dashed var(--line);padding-top:14px}
+details.dmore>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+details.dmore>summary::-webkit-details-marker{display:none}
+details.dmore>summary h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.03em;display:inline}
+details.dmore>summary h2::before{content:'▸ ';color:var(--marquee)}
+details.dmore[open]>summary h2::before{content:'▾ '}
+details.dmore>summary span{color:var(--muted);font-size:14px}
 </style>
 
 <div class="wrap">
   <header class="marquee">
     <div>
-      <h1>Teacher corner</h1>
-      <p>Teacher mode, the Keeper's Ledger, class results and the lesson guide. <a href="index.html">Back to the arcade</a></p>
+      <h1>Teacher dashboard</h1>
+      <p>Everything you run, check and plan, in one place. <a href="index.html">Student view</a></p>
     </div>
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </header>
 
   <div id="games" hidden></div><div id="vault" hidden></div>
 
-  <section class="shelf" aria-labelledby="lcH">
-    <h2 id="lcH">⚔️ Lane Clash: Unit 3</h2>
-    <p>The team battle on its own, with the Unit 3 Check's questions. <b>1.</b> Launch it and press <b>Go live</b>. <b>2.</b> Open the class screen and project it: it shows students how to join and every avatar that's in. <b>3.</b> Students tap <b>Join the Lane Clash</b> on the arcade home page. <b>4.</b> Under Games, pick 1 to 10 minutes and press <b>Start a Lane Clash</b>.</p>
-    <div class="row" style="margin-top:10px"><a class="btn primary" href="clash.html?teach" target="_blank" rel="noopener">⚔️ Launch the Lane Clash</a><a class="btn" href="clash.html?screen" target="sfa-screen-L99">📺 Class screen</a></div>
+  <!-- The teacher dashboard: every teacher page, grouped by what you're doing. The teacher nav strip (sfa-nav.js) keeps
+       only the daily few and links back here. Unit 2 sits in Earlier units; the game guides are collapsed at the bottom. -->
+  <section class="shelf" aria-labelledby="runH">
+    <h2 id="runH">🎬 Run a class</h2>
+    <p>Live in the room: open one of these on your laptop, then project the class screen.</p>
+    <div class="dgrid">
+      <a class="dc hot" href="clash.html?teach" target="_blank" rel="noopener"><i aria-hidden="true">⚔️</i><span><b>Launch the Lane Clash</b><small>Unit 3 team battle: Go live, project the class screen, pick 1 to 10 minutes, Start</small></span></a>
+      <a class="dc" href="clash.html?screen" target="sfa-screen-L99"><i aria-hidden="true">📺</i><span><b>Lane Clash class screen</b><small>Project this: how to join, and every avatar that's in</small></span></a>
+      <a class="dc hot" href="showdown.html?host" target="_blank" rel="noopener"><i aria-hidden="true">⚖️</i><span><b>Equation Showdown board</b><small>Head to head: create a game, project the PIN and QR code</small></span></a>
+      <a class="dc" href="showdown.html?host&amp;mode=fill" target="_blank" rel="noopener"><i aria-hidden="true">🔥</i><span><b>Showdown, harder mode</b><small>Students fill in the numbers of each new equation</small></span></a>
+      <a class="dc" href="lessons.html?teach"><i aria-hidden="true">📺</i><span><b>Lesson slideshows</b><small>Every lesson's teacher console: Go live, polls, games</small></span></a>
+      <a class="dc" href="slides.html"><i aria-hidden="true">📝</i><span><b>Unit 3 notes slides</b><small>Notes decks and the class games for Unit 3</small></span></a>
+      <a class="dc" href="warmup-teacher.html"><i aria-hidden="true">🔥</i><span><b>Warm-up dashboard</b><small>The daily MAP warm-up: class progress and family reports</small></span></a>
+      <a class="dc" href="climb-teacher.html"><i aria-hidden="true">🧗</i><span><b>Climb check-in</b><small>Open and run the linear functions check-in</small></span></a>
+    </div>
+    <p class="dhow"><b>Lane Clash:</b> Launch, press <b>Go live</b>, project the class screen, students tap <b>Join the Lane Clash</b> on the arcade home page, then under Games pick a length and press <b>Start a Lane Clash</b>.
+    <b>Showdown:</b> open the board, enter your teacher PIN, pick rounds, level and mode, press <b>Create game</b>, project the PIN, press <b>Start</b> when everyone is in. Student link: <a href="showdown.html">showdown.html</a>.</p>
   </section>
 
-  <section class="shelf" aria-labelledby="sdH">
-    <h2 id="sdH">⚖️ Equation Showdown</h2>
-    <p>Head-to-head equation solving. <b>1.</b> Open the board, enter your teacher PIN, pick rounds, level and mode (<b>Harder</b> makes students fill in the numbers of each new equation), and press <b>Create game</b>. <b>2.</b> Project the board: it shows the game PIN and a QR code. <b>3.</b> Students tap <b>Join Equation Showdown</b> on the arcade home page or the warm-up, or go to the student link below, and type the PIN. <b>4.</b> Press <b>Start</b> when everyone is in. Keep the board tab in front while it runs.</p>
-    <div class="row" style="margin-top:10px"><a class="btn primary" href="showdown.html?host" target="_blank" rel="noopener">⚖️ Open the Showdown board</a><a class="btn primary" href="showdown.html?host&amp;mode=fill" target="_blank" rel="noopener">🔥 Harder mode: fill in the numbers</a><a class="btn" href="showdown.html" target="_blank" rel="noopener">🎮 Student join page</a></div>
-    <p style="margin-top:10px">Student link: <a href="showdown.html"><b>muck83.github.io/sandy-flats-arcade/showdown.html</b></a></p>
+  <section class="shelf" aria-labelledby="unitH">
+    <h2 id="unitH">📐 Unit 3 now · Unit 4 next</h2>
+    <div class="dgrid">
+      <a class="dc hot" href="check-u3-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 3 Check dashboard</b><small>Levels on every success criterion, class by class</small></span></a>
+      <a class="dc" href="check-u3-quick-teacher.html"><i aria-hidden="true">⏱️</i><span><b>Unit 3 quick check results</b><small>The 20-minute check students take themselves</small></span></a>
+      <a class="dc" href="review-u3.html"><i aria-hidden="true">📝</i><span><b>Unit 3 Review (student view)</b><small>What students practise: 10 skills, guided and independent</small></span></a>
+      <a class="dc next" href="check-u4-teacher.html"><i aria-hidden="true">🔜</i><span><b>Unit 4 Check results</b><small>Coming up next: the Unit 4 check</small></span></a>
+      <a class="dc next" href="review-u4.html"><i aria-hidden="true">🔜</i><span><b>Unit 4 Review (student view)</b><small>Coming up next: what students will practise</small></span></a>
+    </div>
   </section>
 
-  <section class="shelf" aria-labelledby="tH">
-    <h2 id="tH">Tools</h2>
-    <p>Check a certificate in the <a href="ledger.html">Keeper's Ledger</a>. Open teacher mode with the button below (or <b>Ctrl+Shift+K</b> in any game) and your teacher PIN to switch reels, timers, hints or voices, show level-skip buttons, or run a Class Unlock.</p>
-    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="btnTeacher">Teacher mode</button><a class="btn" href="ledger.html">Keeper's Ledger</a><a class="btn" href="co-teacher.html">Co-teacher page</a><a class="btn" href="class.html">Class results</a><a class="btn primary" href="homework-missing.html">Missing homework</a><a class="btn" href="pathway-teacher.html">Pathway Progress</a><a class="btn primary" href="lessons.html?teach">Lesson slideshows</a><a class="btn primary" href="showdown.html?host">⚖️ Equation Showdown</a><a class="btn primary" href="slides.html">Unit 3 notes slides + class games</a><a class="btn" href="participation.html">Lesson participation</a><a class="btn" href="planner.html">Lesson planner</a><a class="btn" href="scaffold-guide.html">Scaffolds guide</a><a class="btn primary" href="check-u3-teacher.html">Unit 3 Check dashboard</a><a class="btn" href="check-u3-quick-teacher.html">Unit 3 quick check results</a><a class="btn" href="check-u4-teacher.html">Unit 4 Check results</a><a class="btn" href="climb-teacher.html">Climb check-in</a><a class="btn" href="squeeze.html?screen#board">Squeeze Street leaderboard</a><a class="btn" href="summative-u2-teacher.html">Unit 2 Summative key</a><a class="btn" href="summative-u2-tasksheet.html">Summative task sheet</a></div>
+  <section class="shelf" aria-labelledby="resH">
+    <h2 id="resH">📊 Results and follow-up</h2>
+    <div class="dgrid">
+      <a class="dc" href="class.html"><i aria-hidden="true">🏆</i><span><b>Class results</b><small>Every game and certificate, by class</small></span></a>
+      <a class="dc" href="participation.html"><i aria-hidden="true">✋</i><span><b>Lesson participation</b><small>Who answered in each live lesson</small></span></a>
+      <a class="dc" href="homework-missing.html"><i aria-hidden="true">🎒</i><span><b>Missing homework</b><small>Who hasn't finished each lesson's homework game</small></span></a>
+      <a class="dc" href="pathway-teacher.html"><i aria-hidden="true">🧭</i><span><b>Pathway progress</b><small>Who watched, took notes and played, lesson by lesson</small></span></a>
+      <a class="dc" href="report.html"><i aria-hidden="true">🧾</i><span><b>Report</b><small>A short report per student for the last three lessons</small></span></a>
+      <a class="dc" href="day.html"><i aria-hidden="true">📅</i><span><b>Student day</b><small>One student's day across Climb, lessons and games</small></span></a>
+      <a class="dc" href="trophies.html"><i aria-hidden="true">🥇</i><span><b>Trophy shelf</b><small>Bosses beaten, Big Boards cleared, Lane Clash battles</small></span></a>
+    </div>
+  </section>
+
+  <section class="shelf" aria-labelledby="planH">
+    <h2 id="planH">🗓️ Plan and set up</h2>
+    <div class="dgrid">
+      <a class="dc" href="planner.html"><i aria-hidden="true">🗓️</i><span><b>Lesson planner</b><small>The sequence of lessons, films and games</small></span></a>
+      <a class="dc" href="scaffold-guide.html"><i aria-hidden="true">🪜</i><span><b>Scaffolds guide</b><small>Which supports each game offers and when to use them</small></span></a>
+      <a class="dc" href="co-teacher.html"><i aria-hidden="true">👥</i><span><b>My students</b><small>Add students, print their codes (co-teachers too)</small></span></a>
+      <a class="dc" href="ledger.html"><i aria-hidden="true">🔏</i><span><b>Keeper's Ledger</b><small>Check that a certificate is genuine</small></span></a>
+      <button type="button" class="dc" id="btnTeacher"><i aria-hidden="true">🔐</i><span><b>Teacher mode</b><small>Reels, timers, hints, voices, level skips, Class Unlock (or Ctrl+Shift+K in any game)</small></span></button>
+      <a class="dc" href="index.html"><i aria-hidden="true">👀</i><span><b>Student view</b><small>The arcade as students see it</small></span></a>
+    </div>
+  </section>
+
+  <details class="shelf dmore">
+    <summary><h2>📦 Earlier units: Unit 2</h2><span>Review, Check, Summative and the Unit 2 games</span></summary>
+    <div class="dgrid">
+      <a class="dc" href="review-u2-teacher.html"><i aria-hidden="true">📝</i><span><b>Unit 2 Review dashboard</b><small>Progress on the Unit 2 review skills</small></span></a>
+      <a class="dc" href="check-u2-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 2 Check dashboard</b><small>The Unit 2 formative check results</small></span></a>
+      <a class="dc" href="summative-u2-teacher.html"><i aria-hidden="true">📄</i><span><b>Unit 2 Summative key</b><small>The Pop-Up Arcade task: answers and marking</small></span></a>
+      <a class="dc" href="summative-u2-tasksheet.html"><i aria-hidden="true">📋</i><span><b>Summative task sheet</b><small>The Unit 2 task sheet to print or project</small></span></a>
+      <a class="dc" href="squeeze.html?screen#board"><i aria-hidden="true">🍋</i><span><b>Squeeze Street leaderboard</b><small>Project the lemonade-stand leaderboard</small></span></a>
+      <a class="dc" href="showoff-u2.html?screen#board"><i aria-hidden="true">🌟</i><span><b>Show-Off podium</b><small>Project the Show-Off podium</small></span></a>
+    </div>
+  </details>
+
+  <details class="shelf dmore">
+    <summary><h2>📖 Game guides</h2><span>When and how to run the early games, certificates and the reels</span></summary>
     <div class="guide">
       <div class="card">
         <h2>Crack the Fair: when and how</h2>
@@ -459,7 +527,7 @@ a.btn{text-decoration:none;display:inline-block}
         </ul>
       </div>
     </div>
-  </section>
+  </details>
 
   <footer class="footer"><span>Teacher settings are saved in this browser only. Lock teacher mode before you leave a shared computer.</span><button type="button" class="btn small" id="btnClear" hidden>Clear</button></footer>
 </div>

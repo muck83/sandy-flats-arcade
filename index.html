@@ -328,6 +328,17 @@ a.btn{text-decoration:none;display:inline-block}
 .u3feat .u3pdf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font:700 13px var(--ui)}
 .u3feat .u3pdf a{color:#06141A;background:rgba(255,255,255,.55);border-radius:999px;padding:4px 11px;text-decoration:none}
 .u3feat .u3pdf a:hover{background:#fff}
+.u3feat .u4next{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:2px dashed rgba(6,20,26,.25);font:800 13px var(--ui)}
+.u3feat .u4next a{color:#06141A;background:rgba(255,255,255,.55);border-radius:999px;padding:4px 11px;text-decoration:none}
+.u3feat .u4next a:hover{background:#fff}
+.unitrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--panel);border:2px solid #5CE0B8}
+.unitrow a.btn{font-size:14px;padding:8px 14px}
+.ur-k{font:800 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#5CE0B8}
+.ur-k.next{color:var(--muted);margin-left:8px}
+details.earlier{margin-top:18px;border-top:2px dashed var(--line);padding-top:12px}
+details.earlier>summary{cursor:pointer;font:400 22px var(--display);letter-spacing:.03em;color:var(--ink)}
+details.earlier>summary small{font:600 13px var(--ui);color:var(--muted);letter-spacing:0;margin-left:6px}
+details.earlier[open]>summary{margin-bottom:12px}
 .sqfeat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin:0 0 22px;padding:16px 20px;border-radius:16px;background:linear-gradient(120deg,#FFE27A,#FFC94A 55%,#FF9F43);color:#231800;text-decoration:none;box-shadow:0 8px 0 #B88A1A,0 14px 30px rgba(0,0,0,.35);overflow:hidden}
 .sqfeat:hover,.sqfeat:focus-within{transform:translateY(-2px)}
 .sqfeat .lem{font-size:clamp(46px,7vw,68px);line-height:1;animation:sqfBob 2.4s ease-in-out infinite}
@@ -522,14 +533,15 @@ body.out .marquee{border-bottom:0}
         <a class="u3a" href="review-u3b.html"><i aria-hidden="true">📈</i><span><b>Unit 3 Review · Part 2</b><small>Lessons 6 to 15: linear models, transformations, inverses</small></span></a>
       </div>
       <div class="u3pdf"><span>🖨 Paper practice:</span><a href="print/pdf/unit3-review-emerging.pdf" target="_blank" rel="noopener">Emerging</a><a href="print/pdf/unit3-review-developed.pdf" target="_blank" rel="noopener">Developed</a><a href="print/pdf/unit3-review-deep.pdf" target="_blank" rel="noopener">Deep</a><a href="print/pdf/unit3-review-answer-key.pdf" target="_blank" rel="noopener">✅ Answer key</a></div>
+      <div class="u4next"><span>🔜 Coming up · Unit 4:</span><a href="review-u4.html">📝 Unit 4 Review</a><a href="check-u4.html">🎯 Unit 4 Check</a></div>
     </section>
     <div id="nextUp"></div>
     <div class="hm-grid"><div id="meCard"></div><div id="todayCard"></div></div>
     <h2 class="hm-h">Keep exploring</h2>
     <div class="explore" id="explore">
       <a class="ex film" id="exFilm" href="index.html#films"><span class="exi" aria-hidden="true">🎬</span><span><small>Up next</small><b id="exFilmT">Films</b><em id="exFilmS"></em></span></a>
-      <a class="ex sq" href="squeeze.html"><span class="exi" aria-hidden="true">🍋</span><span><small>Leaderboard</small><b>Squeeze Street</b><em data-sq-lead>Run a lemonade stand for 10 days.</em></span></a>
-      <a class="ex so" href="showoff-u2.html"><span class="exi" data-so-star aria-hidden="true">🌟</span><span><small>Podium</small><b>Show-Off</b><em data-so-lead>Your avatar is the star.</em></span></a>
+      <a class="ex" href="pathway.html"><span class="exi" aria-hidden="true">🧭</span><span><small>My learning</small><b>Learning Pathway</b><em>Watch, take notes and play, lesson by lesson.</em></span></a>
+      <a class="ex" href="climb.html"><span class="exi" aria-hidden="true">🧗</span><span><small>Check-in</small><b>Climb</b><em>The linear functions check-in.</em></span></a>
       <a class="ex reel" href="index.html#films"><span class="exi" aria-hidden="true">🎞️</span><span><small>Effie's Lost Reels</small><b id="exReelN">Reels</b><em>Rare clips you earn by trying.</em></span></a>
     </div>
     <div id="signin"><div id="sfaAccount" data-wake></div></div>
@@ -549,29 +561,24 @@ body.out .marquee{border-bottom:0}
   <!-- Arcade: every game, a season at a time, and the other games -->
   <section class="view shelf" data-view="arcade" aria-labelledby="gH">
     <h2 id="gH">Arcade</h2>
-    <section class="u3feat" aria-labelledby="u3H2">
-      <span class="k">Unit 3 · Functions · test prep</span>
-      <b class="t" id="u3H2">Get ready for the Unit 3 test</b>
-      <p>Is it a function? Evaluate f(x). Domain and range in interval notation. Practise each skill to Developed, then take the 15-minute Check to see your level on every success criterion of the task sheet.</p>
-      <div class="dates"><span>📝 Formative · Wed 9 Dec · on paper</span><span>📄 Summative · Wed 16 Dec · on paper</span></div>
-      <div class="u3acts">
-        <a class="u3a" href="review-u3.html"><i aria-hidden="true">📝</i><span><b>Unit 3 Review</b><small data-u3rev>Learn, guided practice and mastery for 10 skills</small></span></a>
-        <a class="u3a" href="check-u3-quick.html"><i aria-hidden="true">🎯</i><span><b>Unit 3 Check · 20 min</b><small data-u3chk>See your level on each success criterion</small></span></a>
-        <a class="u3a alt" href="review-u3.html#quest"><i aria-hidden="true">🗺️</i><span><b>Mastery Quest</b><small>Your next step, one skill at a time</small></span></a>
-        <a class="u3a" href="review-u3b.html"><i aria-hidden="true">📈</i><span><b>Unit 3 Review · Part 2</b><small>Lessons 6 to 15: linear models, transformations, inverses</small></span></a>
-      </div>
-      <div class="u3pdf"><span>🖨 Paper practice:</span><a href="print/pdf/unit3-review-emerging.pdf" target="_blank" rel="noopener">Emerging</a><a href="print/pdf/unit3-review-developed.pdf" target="_blank" rel="noopener">Developed</a><a href="print/pdf/unit3-review-deep.pdf" target="_blank" rel="noopener">Deep</a><a href="print/pdf/unit3-review-answer-key.pdf" target="_blank" rel="noopener">✅ Answer key</a></div>
-    </section>
+    <div class="unitrow" aria-label="This unit">
+      <span class="ur-k">Unit 3 now</span><a class="btn" href="review-u3.html">📝 Unit 3 Review</a><a class="btn" href="review-u3b.html">📈 Review, Part 2</a><a class="btn" href="check-u3-quick.html">🎯 Unit 3 Check</a>
+      <span class="ur-k next">Coming up</span><a class="btn" href="review-u4.html">📝 Unit 4 Review</a><a class="btn" href="check-u4.html">🎯 Unit 4 Check</a>
+    </div>
     <p>One game for each film. Play the game for the film you just watched. Each one starts easy and takes about 30 minutes.</p>
     <div class="nextup" id="gameNext"></div>
-    <div class="sqfeat" id="sqFeat"><span class="lem" aria-hidden="true">🍋</span><div><span class="k">Leaderboard</span><b>Squeeze Street</b><p>Run a lemonade stand for 10 days. Every day the prices and rules are inequalities: read them right and rake in the money.</p><span class="lead" id="sqLead" data-sq-lead hidden></span></div><div class="acts"><a class="play" href="squeeze.html">Play ▶</a><a class="board" href="squeeze.html#board">🏆 Leaderboard</a></div></div>
-    <div class="sofeat" id="soFeat"><span class="sostar" id="soStar" data-so-star aria-hidden="true">🌟</span><div><span class="k">Your avatar is the star</span><b>Show-Off</b><p>Ten looks, three acts: walk the number-line runway, solve fast, then pose on the coordinate plane. Right answers make your avatar strike a pose; the best show takes the podium.</p><span class="lead" id="soLead" data-so-lead hidden></span></div><div class="acts"><a class="play" href="showoff-u2.html">Play ▶</a><a class="board" href="showoff-u2.html#board">🏆 Podium</a></div></div>
     <div class="sqfeat sdfeat" id="sdFeat"><span class="lem" aria-hidden="true">⚖️</span><div><span class="k">Live in class</span><b>Equation Showdown</b><p>Go head to head with a classmate. Pick the next step, watch the balance scale do it, and solve for x first. Join with the game PIN on the board.</p></div><div class="acts"><a class="play" href="showdown.html">Join a game ▶</a></div></div>
     <div class="myres" id="myRes" hidden></div>
     <h3 class="gh3">All the games</h3>
     <div id="seasons"></div>
     <ol class="glist" id="games"></ol>
-    <p style="margin-top:14px"><a class="btn" href="review-u3.html">📝 Unit 3 Review</a> <a class="btn" href="review-u3b.html">📈 Unit 3 Review, Part 2</a> <a class="btn" href="check-u3-quick.html">🎯 Unit 3 Check</a> <a class="btn" href="review-u4.html">📝 Unit 4 Review</a> <a class="btn" href="check-u4.html">🎯 Unit 4 Check</a> <a class="btn" href="climb.html">🧗 Climb: the linear functions check-in</a> <a class="btn" href="review-u2.html">📝 Unit 2 Review: get ready for the formative</a> <a class="btn" href="check-u2.html">🎯 Unit 2 Check: the formative (opens in class)</a> <a class="btn" href="summative-u2.html">📄 Unit 2 Summative: the Pop-Up Arcade task</a> <a class="btn" href="summative-u2-planner.html">🏖️ Boathouse Planner</a> <a class="btn" href="summative-u2-support.html">🧰 Summative support pack</a></p>
+    <p style="margin-top:14px"><a class="btn" href="climb.html">🧗 Climb: the linear functions check-in</a></p>
+    <details class="earlier">
+      <summary>📦 Earlier units: Unit 2 <small>Squeeze Street, Show-Off, Review, Check and Summative</small></summary>
+    <div class="sqfeat" id="sqFeat"><span class="lem" aria-hidden="true">🍋</span><div><span class="k">Leaderboard</span><b>Squeeze Street</b><p>Run a lemonade stand for 10 days. Every day the prices and rules are inequalities: read them right and rake in the money.</p><span class="lead" id="sqLead" data-sq-lead hidden></span></div><div class="acts"><a class="play" href="squeeze.html">Play ▶</a><a class="board" href="squeeze.html#board">🏆 Leaderboard</a></div></div>
+    <div class="sofeat" id="soFeat"><span class="sostar" id="soStar" data-so-star aria-hidden="true">🌟</span><div><span class="k">Your avatar is the star</span><b>Show-Off</b><p>Ten looks, three acts: walk the number-line runway, solve fast, then pose on the coordinate plane. Right answers make your avatar strike a pose; the best show takes the podium.</p><span class="lead" id="soLead" data-so-lead hidden></span></div><div class="acts"><a class="play" href="showoff-u2.html">Play ▶</a><a class="board" href="showoff-u2.html#board">🏆 Podium</a></div></div>
+      <p><a class="btn" href="review-u2.html">📝 Unit 2 Review</a> <a class="btn" href="check-u2.html">🎯 Unit 2 Check</a> <a class="btn" href="summative-u2.html">📄 Unit 2 Summative: the Pop-Up Arcade task</a> <a class="btn" href="summative-u2-planner.html">🏖️ Boathouse Planner</a> <a class="btn" href="summative-u2-support.html">🧰 Summative support pack</a></p>
+    </details>
   </section>
 
   <footer class="footer">
