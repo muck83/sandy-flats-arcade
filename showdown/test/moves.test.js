@@ -6,7 +6,7 @@ function res(S, m) { return ALG.eqTxt(ALG.apply(S, m.op, m.v)); }
 test('choices are distinct and exactly the right ones are marked', function () {
   ALL.forEach(function (lv) {
     for (var s = 1; s <= 200; s++) L.makeEquations(s, lv, 3).forEach(function (e, i) {
-      var S = ALG.parseEq(e), want = ALG.kind(S).v.n || 0, r = L.rng(s * 10 + i), n = 0;
+      var S = L.parse(e), want = ALG.kind(S).v.n || 0, r = L.rng(s * 10 + i), n = 0;
       while (L.solved(S) === null) {
         assert.ok(++n <= 6, 'too many steps for ' + e);
         var right = L.rightMoves(S), ch = L.choices(S, r), labels = ch.map(function (m) { return m.label; });
@@ -56,11 +56,20 @@ test('labels read plainly', function () {
 test('never asks to add or subtract a negative number', function () {
   ALL.forEach(function (lv) {
     for (var s = 1; s <= 100; s++) L.makeEquations(s, lv, 3).forEach(function (e) {
-      var S = ALG.parseEq(e), k = 0;
+      var S = L.parse(e), k = 0;
       while (L.solved(S) === null && k++ < 6) {
         L.choices(S, L.rng(s)).forEach(function (m) { assert.ok(!/^(Add|Subtract) −/.test(m.label), e + ': ' + m.label); });
         var m = L.rightMoves(S)[0]; S = ALG.apply(S, m.op, m.v);
       }
+    });
+  });
+});
+
+test('an equation with 0 on one side starts with a real move, not "collect"', function () {
+  assert.strictEqual(L.rightMoves(L.parse('2x − 6 = 0'))[0].label, 'Add 6 to both sides');
+  ALL.forEach(function (lv) {
+    for (var s = 1; s <= 300; s++) L.makeEquations(s, lv, 3).forEach(function (e) {
+      assert.notStrictEqual(L.rightMoves(L.parse(e))[0].label, 'Collect like terms', e);
     });
   });
 });

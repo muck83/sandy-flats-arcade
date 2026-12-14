@@ -191,6 +191,21 @@ Teams of two wrestle with straight-line graphs. Tap **🤼 Sumo Graphing** in th
 
 The console shows the fight, the bout timer and **Details**: every match, each student's graphs, their percentage of steps right first time, and their misses by step (table / plotting / line / finding), plus the step the class missed most. **📋 Copy results** gives a spreadsheet, and **👁 Show the arena** shows the class-screen view. Sound (taiko drums, boings, the crowd) is on for the class screen and the arena view, and off on student devices unless they tap 🔊. Each film is about 7 seconds: the salt throw, the stomp, the referee's call, a slow-motion zoom as the bellies collide, the move, then sunglasses for the winner and dizzy eyes for the loser.
 
+## ⚖️ Equation Showdown (a solving-equations tournament, Firebase)
+
+Students play head to head. Both get the same equations; each one picks the next step ("Subtract 3 from both sides"), the balance scale shows it happen, and they pick again until x is found. A right step is worth 100 points plus up to 50 for speed (timed on their own device, so the network doesn't decide who wins). A wrong pick shows a hint, locks the buttons for 3 seconds, then plays the right move. An equation with no wrong picks earns 100 more.
+
+- **Run a game:** open **⚖️ Equation Showdown** on the teacher page (`showdown.html?host`) and enter your teacher PIN. Choose the rounds (1 to 8), the equations per match (1 to 5) and the level (one-step, two-step, x on both sides, brackets, or mixed, which gets harder each equation). **Create game** shows a 6-digit PIN and a QR code for the board.
+- **Students join** at `showdown.html` with the PIN. Their avatar comes from the arcade sign-in on that device; a student who isn't signed in types their code first.
+- **Rounds:** round 1 is random. After each round, winners play winners and the rest play each other, avoiding rematches. An odd student out plays 🤖 Balance Bot, which the board runs. A round ends by itself when every match is done, or press **End round**. A student who joins mid-round plays from the next round.
+- **The end:** a podium and the standings. **End game** deletes the game from Firebase. Signed-in students get class-game XP (points ÷ 20, up to 150), which turns into wardrobe coins like the other live games.
+
+**What Firebase holds:** only the running game: first name and last initial, avatar look, wins, points and each step's progress. Arcade data (avatars, coins, results) stays in the Google Sheet. Games older than a day are cleared when you create a new one.
+
+**Setup (done once):** a free Firebase project (Spark plan) with Anonymous sign-in, a Realtime Database, and the rules in `showdown/database.rules.json`. The project's public `firebaseConfig` is in `config.js` as `firebase` (it isn't a secret; the rules protect the data). Without it the page says the game isn't set up yet.
+
+**Testing without Firebase:** add `?local` to try it in one browser: `showdown.html?host&local` in one tab and `showdown.html?local&name=Test%20Student` in others. Unit tests: `node --test showdown/test/*.test.js`.
+
 ## ⭐ Arcade level (all three live games)
 
 Every Boss Raid, Lane Clash and Big Board earns XP that adds up over the term. Effort counts: 1 XP for any try, 4 for a right warm-up, 10 for a right answer (5 on a second try), 10 for a dodge or a right boss-attack answer, 20 for cracking your Big Board word, and 30 for finishing a game (60 if the class won). One game can give at most 600, plus its finishing bonus. Each gain shows as a small chip in the corner, and each new level gets a card.

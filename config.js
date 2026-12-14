@@ -5,5 +5,14 @@ window.SFA_CONFIG = {
   clientId: '851228870233-dr1f8g7506dr873ij27ehb4o84is17tv.apps.googleusercontent.com',
   domain: 'aisr.org',
   teacherPin: 'hd0396f8c',       // teacher mode PIN, stored scrambled (ask Claude to change it)
-  firebase: null                // Equation Showdown: paste the firebaseConfig object from the Firebase console here (it isn't secret; showdown/database.rules.json protects the data)
+  // Equation Showdown's Firebase project (public web config, not a secret: showdown/database.rules.json protects the data)
+  firebase: {
+    apiKey: 'AIzaSyBgBMbbo8-djjHvMSCamXjZ1hiN9bij7TE',
+    authDomain: 'sandy-flats-showdown.firebaseapp.com',
+    databaseURL: 'https://sandy-flats-showdown-default-rtdb.europe-west1.firebasedatabase.app',
+    projectId: 'sandy-flats-showdown',
+    storageBucket: 'sandy-flats-showdown.firebasestorage.app',
+    messagingSenderId: '971265621402',
+    appId: '1:971265621402:web:962bcdb979e5ab5e1c4e23'
+  }
 };

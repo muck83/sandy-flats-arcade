@@ -124,7 +124,7 @@
     game = { round: round, mid: m.id, m: m, eqs: eqs, n: n, eq: 0, step: 0, pts: 0, ms: 0, wrongs: 0, wrongEq: 0, done: false, S: null, r: LG.rng(m.seed + 99 + (net.uid.charCodeAt(0) || 0)), busy: false, lines: [] };
     if (saved) {
       game.eq = saved.eq || 0; game.pts = saved.pts || 0; game.ms = saved.ms || 0; game.wrongs = saved.wrongs || 0; game.wrongEq = saved.wrongEq || 0; game.step = saved.step || 0; game.done = !!saved.done;
-      if (saved.cur && !game.done) { try { game.S = ALG.parseEq(saved.cur); } catch (e) { game.S = null; } }
+      if (saved.cur && !game.done) { try { game.S = LG.parse(saved.cur); } catch (e) { game.S = null; } }
     }
     app.innerHTML = '';
     var wrap = H('div', 'sdgame');
@@ -159,8 +159,8 @@
 
   function startEq(resume) {
     var g = game;
-    if (!resume) { g.S = ALG.parseEq(g.eqs[g.eq]); g.wrongEq = 0; g.step = 0; }
-    g.S0 = ALG.parseEq(g.eqs[g.eq]); g.lines = [];
+    if (!resume) { g.S = LG.parse(g.eqs[g.eq]); g.wrongEq = 0; g.step = 0; }
+    g.S0 = LG.parse(g.eqs[g.eq]); g.lines = [];
     document.getElementById('sdEqN').textContent = 'Equation ' + (g.eq + 1) + ' of ' + g.n;
     document.getElementById('sdLines').innerHTML = '';
     document.getElementById('sdFb').textContent = '';
@@ -224,7 +224,7 @@
     setTimeout(function () { if (game === g) startEq(false); }, 1800);
   }
   function check(S0, x) {
-    var v = ALG.Q(x), l = ALG.subst(S0.L, v), lv = ALG.qtxt(ALG.ev(S0.L, v)), rConst = S0.R.length === 1 && S0.R[0].k === 'c';
+    var v = ALG.Q(x), l = ALG.subst(S0.L, v), lv = ALG.qtxt(ALG.ev(S0.L, v)), rConst = !S0.R.length || (S0.R.length === 1 && S0.R[0].k === 'c');
     return esc(l) + ' = ' + lv + (rConst ? '' : ' and ' + esc(ALG.subst(S0.R, v)) + ' = ' + ALG.qtxt(ALG.ev(S0.R, v))) + ' ✓';
   }
   function pop(t) { var b = document.querySelector('.sdboard'); if (!b) return; var p = H('span', 'sdpop', esc(t)); b.appendChild(p); setTimeout(function () { p.remove(); }, 1200); }

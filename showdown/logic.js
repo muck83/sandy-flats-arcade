@@ -69,6 +69,12 @@
     return out;
   };
 
+  // an equation as the scale's state; a lone 0 side becomes empty (the engine would otherwise want to "collect" it)
+  L.parse = function (e) {
+    var S = A.parseEq(e), nz0 = function (l) { return l.filter(function (t) { return t.k !== 'c' || t.q.n !== 0; }); };
+    return { L: nz0(S.L), R: nz0(S.R) };
+  };
+
   /* ---------- moves ---------- */
   var HINT = {
     opp: "That doesn't undo it. Do the opposite of what is there.",
@@ -210,7 +216,7 @@
     var r = L.rng(seed * 7 + 13), eqs = L.makeEquations(seed, level, n);
     return eqs.map(function (e, i) {
       var lv = level === 'mixed' ? L.LEVELS[Math.min(i, 3)] : level, hard = lv === 'both' || lv === 'brackets';
-      var S = A.parseEq(e), out = [], k = 0;
+      var S = L.parse(e), out = [], k = 0;
       while (L.solved(S) === null && k++ < 8) {
         out.push({ ms: hard ? int(r, 5000, 10000) : int(r, 4000, 8000), ok: r() >= 0.15 });
         var m = L.rightMoves(S)[0]; S = A.apply(S, m.op, m.v);
