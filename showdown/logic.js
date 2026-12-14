@@ -151,6 +151,64 @@
     return shuffle(out, r);
   };
 
+  /* ---------- scoring ---------- */
+  L.CLEAN_BONUS = 100; L.LOCK_MS = 3000; L.SPEED_MS = 10000;
+  L.stepPoints = function (ms, ok) { return ok ? 100 + Math.round(50 * Math.max(0, 1 - ms / L.SPEED_MS)) : 0; };
+  // a, b: { pts, ms } (ms = total time); missing progress loses
+  L.matchWinner = function (a, b) {
+    if (!a) return b ? 'b' : 'a'; if (!b) return 'a';
+    if ((a.pts || 0) !== (b.pts || 0)) return (a.pts || 0) > (b.pts || 0) ? 'a' : 'b';
+    return (b.ms || 0) < (a.ms || 0) ? 'b' : 'a';
+  };
+
+  /* ---------- pairing: round 1 random, then winners meet winners (Swiss), odd one out plays Balance Bot ---------- */
+  // players [{ id, wins, pts, gone }], rounds: earlier rounds' pairs [[[a, b], ...], ...] → [[a, b or 'bot'], ...]
+  L.pair = function (players, rounds, r) {
+    rounds = rounds || [];
+    var met = {}, last = rounds.length ? rounds[rounds.length - 1] : [], hadBot = {}, bots = {};
+    rounds.forEach(function (rd) { rd.forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; if (p[1] === 'bot') bots[p[0]] = (bots[p[0]] || 0) + 1; }); });
+    last.forEach(function (p) { if (p[1] === 'bot') hadBot[p[0]] = 1; });
+    var list = shuffle(players.filter(function (p) { return !p.gone; }).slice(), r);
+    if (rounds.length) list.sort(function (a, b) { return (b.wins || 0) - (a.wins || 0) || (b.pts || 0) - (a.pts || 0); });
+    var out = [], botPair = null;
+    if (list.length % 2) {
+      // lowest-ranked player who didn't just play the bot (and has had it least)
+      var best = -1;
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (hadBot[list[i].id]) continue;
+        if (best < 0 || (bots[list[i].id] || 0) < (bots[list[best].id] || 0)) best = i;
+      }
+      if (best < 0) best = list.length - 1;
+      botPair = [list[best].id, 'bot']; list.splice(best, 1);
+    }
+    var used = {};
+    for (var a = 0; a < list.length; a++) {
+      if (used[a]) continue; used[a] = 1;
+      var pick = -1;
+      for (var b = a + 1; b < list.length; b++) if (!used[b] && !met[list[a].id + '|' + list[b].id]) { pick = b; break; }
+      if (pick < 0) for (b = a + 1; b < list.length; b++) if (!used[b]) { pick = b; break; }
+      if (pick < 0) break;
+      used[pick] = 1; out.push([list[a].id, list[pick].id]);
+    }
+    if (botPair) out.push(botPair);
+    return out;
+  };
+
+  /* ---------- Balance Bot: a steady player who sometimes slips ---------- */
+  // per equation, per step: { ms: thinking time, ok: right first time }
+  L.botPlan = function (seed, level, n) {
+    var r = L.rng(seed * 7 + 13), eqs = L.makeEquations(seed, level, n);
+    return eqs.map(function (e, i) {
+      var lv = level === 'mixed' ? L.LEVELS[Math.min(i, 3)] : level, hard = lv === 'both' || lv === 'brackets';
+      var S = A.parseEq(e), out = [], k = 0;
+      while (L.solved(S) === null && k++ < 8) {
+        out.push({ ms: hard ? int(r, 5000, 10000) : int(r, 4000, 8000), ok: r() >= 0.15 });
+        var m = L.rightMoves(S)[0]; S = A.apply(S, m.op, m.v);
+      }
+      return out;
+    });
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else { root.SD_LOGIC = L; if (root.SFA_ALG) L.use(root.SFA_ALG); }
 })(this);
