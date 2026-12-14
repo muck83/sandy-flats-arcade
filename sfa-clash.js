@@ -150,7 +150,7 @@
   }
   function close() {
     if (!root) return;
-    cancelAnimationFrame(raf); root.remove(); root = null; document.body.classList.remove('clashing'); seen = null; V = null; shoutQ = []; shoutSeen = -1;
+    cancelAnimationFrame(raf); root.remove(); root = null; musicStop(); document.body.classList.remove('clashing'); seen = null; V = null; shoutQ = []; shoutSeen = -1;
   }
 
   function open(c) {
@@ -167,7 +167,10 @@
       if (t === 0) { var mid = H('div', 'lcmid', '<button type="button" class="lcsound" title="Sound effects">' + (soundOn() ? '🔊' : '🔇') + '</button><div class="lcclock">5:00</div><div class="lcwave"><i class="lcbar"></i><span class="lcflag1" title="A wave">⚑</span><span class="lcflag2" title="The final wave">🚩</span><span class="lchead">🧟</span></div><div class="lcwavet">Battle!</div>'); hud.mid = mid; top.appendChild(mid); }
     });
     root.appendChild(top);
-    hud.mid.querySelector('.lcsound').onclick = function () { if (window.SFA_FX) SFA_FX.mute(!SFA_FX.muted()); this.textContent = soundOn() ? '🔊' : '🔇'; sfx('coin'); };
+    hud.mid.querySelector('.lcsound').onclick = function () { if (window.SFA_FX) SFA_FX.mute(!SFA_FX.muted()); this.textContent = soundOn() ? '🔊' : '🔇'; sfx('coin'); musicSync(); };
+    var mb = el('button', { type: 'button', 'class': 'lcmusic' }); hud.mid.appendChild(mb);
+    mb.onclick = function () { var on = musicWanted() && soundOn(); SFA.store.set(musicKey(), on ? 0 : 1); if (!on && window.SFA_FX && SFA_FX.muted()) { SFA_FX.mute(false); hud.mid.querySelector('.lcsound').textContent = '🔊'; } musicSync(); };
+    paintMusic();
     var stage = H('div', 'lcstage'); cvs = document.createElement('canvas'); cvs.className = 'lcboard'; stage.appendChild(cvs); root.appendChild(stage);
     ctx = cvs.getContext('2d');
     function laneAt(e) { var r = cvs.getBoundingClientRect(), G = geo(); return Math.max(0, Math.min(L.LANES - 1, Math.floor((e.clientY - r.top - G.top) / G.lh))); }
@@ -191,11 +194,34 @@
       hud.heroes = H('div', 'lcheroes'); root.appendChild(hud.heroes);
       hud.rosters = H('div', 'lcrosters'); root.appendChild(hud.rosters);
       var leg = H('div', 'lclegend'); L.ORDER.forEach(function (t) { var U = L.UNITS[t]; leg.appendChild(H('span', '', '<img alt="" src="' + thumb(U.who) + '"><b>' + esc(U.name) + '</b> ' + esc(U.role))); }); root.appendChild(leg);
+      // the class screen can show just the lanes (the clock floats over the board): from ?lanes, the corner button or
+      // the L key, remembered on this computer
+      if (A.MODE === 'screen') {
+        var tg = el('button', { type: 'button', 'class': 'lclo', title: 'Show only the lanes on this screen (key: L)' });
+        tg.onclick = function () { lanesOnly(!root.classList.contains('lanesonly')); };
+        root.appendChild(tg);
+        var q0 = new URLSearchParams(location.search);
+        lanesOnly(q0.has('lanes') ? q0.get('lanes') !== '0' : !!SFA.store.get('clash.lanesonly', 0));
+      }
     }
     document.body.appendChild(root);
     if (c.state === 3) { V.briefEnd = performance.now() + (c.brief || 0) * 1000; brief(c, T); } else intro(c, T);
     raf = requestAnimationFrame(frame);
   }
+
+  function lanesOnly(on) {
+    if (!root) return;
+    root.classList.toggle('lanesonly', on);
+    var tg = root.querySelector('.lclo'); if (tg) tg.textContent = on ? '☰ Show everything' : '⛶ Lanes only';
+    SFA.store.set('clash.lanesonly', on ? 1 : 0);
+  }
+  // the console's Big screen switch: a class screen in the same browser hears the setting change
+  window.addEventListener('storage', function (e) { if (root && A.MODE === 'screen' && e.key && /clash\.lanesonly$/.test(e.key)) lanesOnly(!!SFA.store.get('clash.lanesonly', 0)); });
+  window.addEventListener('keydown', function (e) {
+    if (!root || A.MODE !== 'screen' || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'l' && e.key !== 'L')) return;
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+    lanesOnly(!root.classList.contains('lanesonly'));
+  });
 
   /* ---------- the student's own battle: coins, hero level, cooldowns, placements ---------- */
   function initMine(c) {
@@ -757,6 +783,83 @@
     });
   }
 
+  /* ---------- music: a light march made on the fly with Web Audio (no audio files, nothing to license) ----------
+     On by default on the class screen, off on a student's device (a room of phones playing at once is noise) until they
+     turn it on with the 🎵 button. It plays only while game sound is on (the 🔊 button), after the first tap or key
+     press (the browser's rule), and while the tab is showing. The mood follows the battle: calm during the rules, a
+     bouncy march in the battle, faster with a backbeat in the final wave, and it fades out when the battle ends. The
+     console's Big screen music switch sets the same setting, which a class screen in the same browser follows. */
+  var MU = { ac: null, out: null, timer: 0, nextT: 0, step: 0, mood: 'calm', playing: false, nbuf: null };
+  function musicKey() { return A.MODE === 'screen' ? 'clash.music' : 'clash.music.me'; }   // the class screen's own setting, and this device's
+  function musicWanted() { return !!SFA.store.get(musicKey(), A.MODE === 'screen' ? 1 : 0); }
+  function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  // C major: C - G - Am - F, then C - G - Am - G (bass root, chord tones)
+  var MBARS = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [57, 60, 64]], [41, [57, 60, 65]], [48, [60, 64, 67]], [43, [59, 62, 67]], [45, [57, 60, 64]], [43, [59, 62, 67]]];
+  // the tune: 8 eighth notes a bar, 0 = rest
+  var MTUNE = [72, 0, 76, 79, 76, 0, 72, 74, 74, 0, 79, 0, 77, 76, 74, 0, 72, 0, 76, 0, 81, 79, 76, 0, 77, 0, 76, 74, 72, 0, 0, 0,
+    79, 0, 79, 81, 79, 76, 72, 0, 74, 0, 74, 76, 74, 71, 67, 0, 69, 72, 76, 0, 77, 0, 76, 74, 74, 0, 72, 0, 71, 0, 0, 0];
+  function mnote(f, t, dur, type, vol) {
+    var ac = MU.ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(MU.out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function mnoise(t, vol, hp, len) {
+    var ac = MU.ac;
+    if (!MU.nbuf) { MU.nbuf = ac.createBuffer(1, ac.sampleRate / 4, ac.sampleRate); var d = MU.nbuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = MU.nbuf; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f); f.connect(g); g.connect(MU.out); s.start(t); s.stop(t + len + 0.02);
+  }
+  function mschedule() {
+    if (!MU.ac) return;
+    var md = MU.mood, e = 60 / (md === 'rush' ? 138 : md === 'battle' ? 116 : 96) / 2;
+    while (MU.nextT < MU.ac.currentTime + 0.25) {
+      var st = MU.step, bar = Math.floor(st / 8) % 8, i = st % 8, B = MBARS[bar], t = MU.nextT;
+      if (md === 'rush') { if (i % 2 === 0) mnote(hz(B[0] - 12), t, e * 0.9, 'triangle', 0.45); }
+      else { if (i === 0 || i === 4) mnote(hz(B[0] - 12), t, e * 1.8, 'triangle', 0.45); if (i === 2 || i === 6) mnote(hz(B[0] - 5), t, e * 0.9, 'triangle', 0.25); }
+      if (i % 2 === 0) mnote(hz(B[1][(i / 2) % 3]), t, e * 1.5, 'sine', md === 'calm' ? 0.1 : 0.08);
+      var m = MTUNE[st % 64]; if (m && md !== 'calm') mnote(hz(m), t, e * 1.5, 'square', md === 'rush' ? 0.06 : 0.045);
+      if (m && md === 'calm' && i % 4 === 0) mnote(hz(m), t, e * 3, 'sine', 0.12);
+      if (md !== 'calm' && i % 2) mnoise(t, md === 'rush' ? 0.1 : 0.05, 7000, 0.04);
+      if (md === 'rush' && (i === 2 || i === 6)) mnoise(t, 0.18, 1800, 0.12);
+      MU.nextT += e; MU.step++;
+    }
+  }
+  function musicStart() {
+    if (MU.playing) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try {
+      if (!MU.ac) { MU.ac = new AC(); MU.out = MU.ac.createGain(); MU.out.gain.value = 0; MU.out.connect(MU.ac.destination); }
+      if (MU.ac.state === 'suspended') MU.ac.resume();
+      if (MU.ac.state !== 'running') { MU.ac.resume().then(function () { musicSync(); }, function () { }); return; }   // waits for a tap
+    } catch (e) { return; }
+    MU.playing = true; MU.nextT = MU.ac.currentTime + 0.1; MU.step = 0;
+    MU.out.gain.cancelScheduledValues(MU.ac.currentTime); MU.out.gain.setTargetAtTime(0.07, MU.ac.currentTime, 0.5);
+    MU.timer = setInterval(mschedule, 80); mschedule();
+  }
+  function musicStop() {
+    if (!MU.playing) return;
+    MU.playing = false; clearInterval(MU.timer); MU.timer = 0;
+    try { MU.out.gain.cancelScheduledValues(MU.ac.currentTime); MU.out.gain.setTargetAtTime(0, MU.ac.currentTime, 0.3); } catch (e) { }
+  }
+  // the battle's state sets the mood; no battle on screen, battle over, sound off or music off: silence
+  function musicSync() {
+    var c = root && V && V.c, on = !!c && c.state !== 2 && !V.over && musicWanted() && soundOn() && !document.hidden;
+    if (c) MU.mood = c.state === 3 ? 'calm' : L.frenzy(nowT(c), c.dur) ? 'rush' : 'battle';
+    if (on) musicStart(); else musicStop();
+    paintMusic();
+  }
+  function paintMusic() {
+    var b = root && root.querySelector('.lcmusic'); if (!b) return;
+    var on = musicWanted() && soundOn(); b.textContent = '🎵'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? 'Music is on. Tap to turn it off.' : 'Music is off. Tap to turn it on (it turns sound on too).';
+  }
+  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (root) setTimeout(musicSync, 0); }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (root) musicSync(); });
+  window.addEventListener('storage', function (e) { if (root && e.key && /clash\.music(\.me)?$|fx\.mute/.test(e.key)) musicSync(); });
+
   /* ---------- sound: tiny synthesized effects, off until someone turns them on ---------- */
   // the shared kit (sfa-fx.js) makes the sounds: on for the class screen, off on a student's device until they turn it on
   var lastSfx = {}, SFXMAP = { coin: 'coin', bonk: 'tap', pop: 'tap', zero: 'whoosh', mow: 'boom', level: 'levelup', wave: 'whoosh', ping: 'tick', win: 'win', lose: 'lose', right: 'right', wrong: 'wrong', combo: 'combo', tick: 'tick', go: 'levelup' };
@@ -1159,6 +1262,7 @@
       b.querySelector('.lccb').hidden = !(S && L.comeback(S, t) && c.state === 1);
     });
     V.goldSeen = true;
+    musicSync();
     var left = Math.max(0, (c.dur - T0) / 10), m = hud.mid;
     if (V.lastState === 3 && c.state === 1) started();
     V.lastState = c.state;
@@ -1721,6 +1825,11 @@
     var r = H('div', 'row');
     if (K.state === 3) r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '⏭ Skip the rules', title: 'Start the battle now', onclick: function () { K.go = Date.now(); tick(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '👁 Watch the battle', title: 'The whole board, live, on this screen', onclick: function () { watch(); } }));
+    // the class screen (in this browser) follows this switch at once
+    var mu0 = !!SFA.store.get('clash.music', 1);
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: mu0 ? '🔇 Big screen music off' : '🎵 Big screen music on', title: 'Light background music on the class screen (game sound must be on there too)', onclick: function () { SFA.store.set('clash.music', mu0 ? 0 : 1); A.consolePanel(); } }));
+    var lo0 = !!SFA.store.get('clash.lanesonly', 0);
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: lo0 ? '🖥️ Big screen: show everything' : '🛣️ Big screen: lanes only', title: 'Show only the lanes on the class screen, or everything again (the class screen\'s L key does the same)', onclick: function () { SFA.store.set('clash.lanesonly', lo0 ? 0 : 1); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: '⏰ +1 minute', title: 'Add a minute to the battle (the final wave moves with it)', onclick: function () { K.S.dur = Math.min(9999, K.S.dur + 600); ev(K, 't', '', 0, 0, 0, 1); A.pushLive(); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: 'End the battle now', onclick: function () { end(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: 'Back to the lesson', onclick: function () { A.console_().clash = null; A.pushLive(); A.consolePanel(); } }));
@@ -1754,7 +1863,7 @@
   function peek() {
     if (!V || !V.c) return null;
     return { t: nowT(V.c), state: V.c.state, snapT: V.snapT, over: V.over, units: V.S ? V.S.units.map(function (u) { return [u.id, Math.round(u.x), u.team]; }) : [], score: V.S ? V.S.score.slice() : [0, 0],
-      me: me, coins: CL ? CL.coins : 0, right: CL ? CL.right : 0, sent: CL ? CL.sent : 0, mine: CL ? Object.keys(CL.mineIds).length : 0, waiting: CL ? CL.temps.length : 0, refunds: CL ? CL.refunds || 0 : 0 };
+      me: me, coins: CL ? CL.coins : 0, right: CL ? CL.right : 0, sent: CL ? CL.sent : 0, mine: CL ? Object.keys(CL.mineIds).length : 0, waiting: CL ? CL.temps.length : 0, refunds: CL ? CL.refunds || 0 : 0, music: MU.playing ? MU.mood : '' };
   }
   var emCss = document.createElement('style');
   emCss.textContent = [

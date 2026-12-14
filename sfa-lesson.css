@@ -779,3 +779,15 @@ button.ordstep:hover{border-color:var(--marquee)}
 .lcrosters p.withav>b{flex:0 0 100%}
 .lcrn{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.85em}
 .lcrav{display:block;font-style:normal;line-height:0}
+
+/* the class screen, lanes only: the board fills the screen and the clock floats in the strip over it */
+.lclo{position:fixed;right:12px;bottom:12px;z-index:6;opacity:.4;font:600 14px system-ui,sans-serif;color:#F3EFE7;background:rgba(20,18,26,.8);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;cursor:pointer}
+.lclo:hover,.lclo:focus-visible{opacity:1}
+.lc.lanesonly{padding:6px;gap:0}
+.lc.lanesonly .lcteam,.lc.lanesonly .lcheroes,.lc.lanesonly .lcrosters,.lc.lanesonly .lclegend{display:none!important}
+.lc.lanesonly .lctop{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none}
+.lc.lanesonly .lcmid{flex:none;width:min(30vw,380px);gap:0;pointer-events:auto}
+.lc.lanesonly .lcclock{font-size:clamp(26px,4.2vh,44px)!important;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.lc.lanesonly .lcstage{flex:1 1 auto}
+.lc.lanesonly .lcboard{height:calc(100vh - 12px)!important;border-radius:12px}
+.lcmusic{position:absolute;left:-6px;top:-4px;border:0;background:rgba(255,255,255,.1);color:inherit;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:15px}.lcmusic.off{opacity:.4;text-decoration:line-through}
