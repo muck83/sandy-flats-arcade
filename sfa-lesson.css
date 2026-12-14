@@ -357,7 +357,7 @@ body.clashing{overflow:hidden}
 .lccard.locked{filter:grayscale(1) brightness(.6)}
 .lclock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:rgba(0,0,0,.45)}
 .lccd{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.6) calc(var(--p)*1%),transparent 0)}
-.lclanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lclanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .lclane{display:flex;flex-direction:column;align-items:center;padding:6px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}
 .lclane small{font-size:11px;opacity:.85}
 .lclane.ready{border-color:#FFC94A;background:rgba(255,201,74,.15);animation:lcpulse 1s infinite}

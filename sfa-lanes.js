@@ -1,32 +1,42 @@
 /* Lane Clash: the battle rules. Shared by the teacher console (which runs the real battle), every student page and the
    class screen (which play it forward between the console's snapshots), and the playtest page. No DOM in here.
 
-   Plants vs Zombies, but both teams attack and defend. Five lanes. Team 0's vault is on the left (x = 0), team 1's on
+   Plants vs Zombies, but both teams attack and defend. Three lanes. Team 0's vault is on the left (x = 0), team 1's on
    the right (x = LEN). Attackers march at the enemy vault and grab gold if they get through. Defenders are planted on
    tiles in your own half and never move: Squaring Sam is a wall, Priya's Pea Pigeon shoots down the lane. Zero rolls
-   down a lane erasing every enemy. Each vault has a Mux the Machine in every lane: the first enemy to reach it sets
-   Mux charging down the lane, flattening every attacker in it. Once per lane, like a lawnmower.
+   down a lane erasing every enemy. There is no lawnmower: Mux the Machine is switched off (L.MUX), so the defenders
+   are the whole defence. With Mux gone the field is three lanes, and the defenders were retuned for both in the
+   playtest (climb/dev/clash-playtest.html, Dec 2026): Sam 230/13, Pea Pigeon 60/12, Priya 85/19, Mr. Dunmore 460/18.
 
    Anything placed waits DEPLOY ticks in its gate, so the placement reaches every screen before it moves. Time is in
    ticks of 0.1 s from the start of the battle. */
 (function () {
   'use strict';
   var L = window.SFA_LANES = {};
-  L.LEN = 1000; L.LANES = 5; L.DUR = 3000; L.DEPLOY = 60; L.FRENZY = 600; L.RANGE = 45; L.MOW = 40; L.MOWBACK = 900; L.MOWHIT = 400; L.MOWPUSH = 220; L.GRABCAP = 160; L.CATCHGOLD = 0.5;   // Mux parks again 90 s after charging; his charge hits for 400 and knocks back; one grab is at most 160 gold
+  L.LEN = 1000; L.LANES = 3; L.DUR = 3000; L.DEPLOY = 60; L.FRENZY = 600; L.RANGE = 45; L.MOW = 40; L.MOWBACK = 900; L.MOWHIT = 400; L.MOWPUSH = 220; L.GRABCAP = 160; L.CATCHGOLD = 0.5;   // Mux parks again 90 s after charging; his charge hits for 400 and knocks back; one grab is at most 160 gold
+  // 🧬 defenders evolve: every 30 s a planted defender survives (EVOLVE ticks), it grows a stage, up to EVOMAX. Each stage:
+  // +35% of its starting health (and it heals to full), +30% damage. The stage comes from the tick it was planted (born),
+  // which travels in the snapshot, so every screen works out the same stage at the same moment
+  L.EVOLVE = 300; L.EVOMAX = 3; L.EVOHP = 0.35; L.EVODPS = 0.3;
+  L.evoOf = function (u, t) { return u && u.born != null && L.UNITS[u.type] && L.UNITS[u.type].kind === 'd' ? Math.max(0, Math.min(L.EVOMAX, Math.floor((t - u.born) / L.EVOLVE))) : 0; };
+  L.evoMax = function (u, evo) { return (L.UNITS[u.type].hp || 1) * L.mul(u.lv) * (1 + L.EVOHP * evo); };
+  // Mux the Machine (the once-a-lane lawnmower at each vault) is switched off: your planted defenders are the only thing
+  // between the enemy and your gold. The code stays so he can come back (L.MUX = true)
+  L.MUX = false;
   L.TILES = [400, 280, 160];   // your planted defenders' spots in each lane, front to back (team 1 mirrors them)
   // kind: a = attacker (marches), d = defender (planted), s = special (instant). cost in coins; hp; damage per second;
   // speed in lane units per second; gold grabbed at the vault; reach for shooters; hero level needed; cooldown in ticks
   // Better characters cost more and grab more gold for every coin spent, so saving up pays. A right answer earns 3 coins.
   L.UNITS = [
     { id: 'gus', cls: 'run', kind: 'a', who: 'gus', name: 'Gus', role: 'Sneaky runner', cost: 3, hp: 45, dps: 11, spd: 135, gold: 8, lv: 1, cd: 40, say: 'Fast and cheap. Slips through empty lanes.' },
-    { id: 'sam', cls: 'wall', kind: 'd', who: 'sam', name: 'Squaring Sam', role: 'Wall', wall: true, cost: 6, hp: 160, dps: 9, lv: 1, cd: 100, say: 'Plants himself in your half and blocks the lane.' },
+    { id: 'sam', cls: 'wall', kind: 'd', who: 'sam', name: 'Squaring Sam', role: 'Wall', wall: true, cost: 6, hp: 230, dps: 13, lv: 1, cd: 100, say: 'Plants himself in your half and blocks the lane. Evolves every 30 s he survives.' },
     { id: 'one', cls: 'brk', kind: 'a', who: 'one', name: 'One', role: 'Superhero', cost: 9, hp: 170, dps: 30, spd: 85, gold: 24, lv: 3, cd: 80, breaker: 2, say: 'Smashes walls and shooters: double damage to defenders.' },
     { id: 'zero', cls: 'spell', kind: 's', who: 'zero', name: 'Zero', role: 'Eraser', cost: 9, pie: 90, lv: 3, cd: 200, say: 'Rolls down a lane and erases every enemy in it.' },
     { id: 'max', cls: 'giant', kind: 'a', who: 'max', name: 'Maximus Million', role: 'Giant', cost: 16, hp: 480, dps: 38, spd: 55, gold: 50, lv: 4, cd: 250, say: 'Huge and slow. Grabs loads of gold.' },
-    { id: 'pigeon', cls: 'shoot', kind: 'd', who: 'pigeon', name: 'Pea Pigeon', role: 'Shooter', cost: 5, hp: 40, dps: 8, reach: 300, lv: 1, cd: 60, say: 'Perches in your half and pelts attackers from afar.' },
+    { id: 'pigeon', cls: 'shoot', kind: 'd', who: 'pigeon', name: 'Pea Pigeon', role: 'Shooter', cost: 5, hp: 60, dps: 12, reach: 310, lv: 1, cd: 60, say: 'Perches in your half and pelts attackers from afar. Evolves every 30 s it survives.' },
     { id: 'rita', cls: 'run', kind: 'a', who: 'rita', name: 'Rental Rita', role: 'Speedy courier', cost: 5, hp: 80, dps: 9, spd: 175, gold: 16, lv: 2, cd: 60, say: 'Zooms down the lane on her scooter. Fragile, but she carries a big bag.' },
-    { id: 'priya', cls: 'shoot', kind: 'd', who: 'priya', name: 'Priya', role: 'Sharpshooter', cost: 11, hp: 60, dps: 13, reach: 420, lv: 2, cd: 120, say: 'Hits attackers from almost halfway down the lane.' },
-    { id: 'dunmore', cls: 'wall', kind: 'd', who: 'dunmore', name: 'Mr. Dunmore', role: 'Fortress', wall: true, cost: 14, hp: 320, dps: 13, lv: 4, cd: 200, say: 'Stands in the lane like a closed door. Very hard to get past.' },
+    { id: 'priya', cls: 'shoot', kind: 'd', who: 'priya', name: 'Priya', role: 'Sharpshooter', cost: 11, hp: 85, dps: 19, reach: 420, lv: 2, cd: 120, say: 'Hits attackers from almost halfway down the lane. Evolves every 30 s she survives.' },
+    { id: 'dunmore', cls: 'wall', kind: 'd', who: 'dunmore', name: 'Mr. Dunmore', role: 'Fortress', wall: true, cost: 14, hp: 460, dps: 18, lv: 4, cd: 200, say: 'Stands in the lane like a closed door. Evolves every 30 s he survives.' },
     { id: 'undef', cls: 'giant', kind: 'a', who: 'undef', name: 'The Undefined', role: 'Boss', cost: 24, hp: 820, dps: 50, spd: 40, gold: 90, lv: 5, cd: 400, breaker: 1.5, say: 'The biggest thing on the Grid. Slow, terrifying, and worth a fortune.' },
     { id: 'hero', cls: 'hero', hero: true, kind: 'a', who: 'hero', name: 'Your avatar', role: 'Hero · once a battle', cost: 0, hp: 200, dps: 24, spd: 95, gold: 28, lv: 1, cd: 30000, need: 5, say: 'Free, once a battle: send YOUR Wardrobe avatar down a lane. The higher your arcade level, the stronger it is. Unlocks after 5 right answers.' }
   ];
@@ -34,9 +44,9 @@
   // counters: every character has a class, and some classes hit others harder (L.vs). The cards print it.
   L.CLS = {
     run: { e: '🏃', n: 'Runner', good: 'empty lanes: fast gold', bad: '🎯 shooters hit runners twice as hard' },
-    shoot: { e: '🎯', n: 'Shooter', good: '🏃 runners: double damage', bad: '🦍 giants take half; 💥 breakers smash shooters' },
+    shoot: { e: '🎯', n: 'Shooter', good: '🏃 runners: double damage; 🧬 evolves every 30 s', bad: '🦍 giants take half; 💥 breakers smash shooters' },
     giant: { e: '🦍', n: 'Giant', good: '🎯 shooters barely scratch it (half damage)', bad: '🧱 walls hit giants twice as hard' },
-    wall: { e: '🧱', n: 'Wall', good: '🦍 giants: double damage; stops 🏃 runners', bad: '💥 breakers smash walls (double damage)' },
+    wall: { e: '🧱', n: 'Wall', good: '🦍 giants: double damage; stops 🏃 runners; 🧬 evolves every 30 s', bad: '💥 breakers smash walls (double damage)' },
     brk: { e: '💥', n: 'Breaker', good: '🧱 walls and 🎯 shooters: double damage', bad: '⭕ Zero and crowds of attackers' },
     spell: { e: '⭕', n: 'Spell', good: 'a whole lane at once: best on crowds', bad: 'slow to recharge' },
     hero: { e: '🌟', n: 'Hero', good: 'grows with your arcade level', bad: 'only once a battle' }
@@ -68,12 +78,12 @@
     return (hard ? 4 : 3) + (streak % 3 === 0 ? 2 : 0) + (streak >= 5 ? 1 : 0);
   };
   // catch-up for the team that's behind, in two steps. Behind (25 gold and 20%): a bonus coin on every right answer,
-  // 25% tougher characters, half as much gold again on every grab (L.CATCHGOLD), and Mux parks again twice as fast. Far
+  // 25% tougher characters and half as much gold again on every grab (L.CATCHGOLD). Far
   // behind (60 gold and 40%): two bonus coins, 50% tougher, double gold on every grab, Mux three times as fast. So a weaker team stays in the game and the final wave can still turn it
   L.behind = function (S, team) { var me = S.score[team], them = S.score[1 - team]; return them - me > 60 && me < them * 0.6 ? 2 : them - me > 25 && me < them * 0.8 ? 1 : 0; };
   L.comeback = function (S, team) { return L.behind(S, team) > 0; };
   function row(v) { var a = []; for (var i = 0; i < L.LANES; i++) a.push(v); return a; }   // one value per lane
-  L.newState = function (dur) { return { dur: dur || L.DUR, t: 0, units: [], pend: [], score: [0, 0], next: 1, mow: [row(1), row(1)], mowAt: [row(0), row(0)] }; };
+  L.newState = function (dur) { var m = L.MUX ? 1 : 0; return { dur: dur || L.DUR, t: 0, units: [], pend: [], score: [0, 0], next: 1, mow: [row(m), row(m)], mowAt: [row(0), row(0)] }; };
   function vaultX(team) { return team ? L.LEN : 0; }
   function tileX(team, k) { return team ? L.LEN - L.TILES[k] : L.TILES[k]; }
 
@@ -122,10 +132,19 @@
           x = tileX(p.team, tile);
         }
         var u = { id: p.id, team: p.team, lane: p.lane, type: p.type, lv: p.lv, x: x, hp: U.hp * L.mul(p.lv) * (1 + 0.25 * L.behind(S, p.team)), owner: p.owner, sid: p.sid, tile: U.kind === 'd' ? tile : null };
+        if (U.kind === 'd') u.born = S.t;
         u.max = u.hp; S.units.push(u);
         if (fx) fx({ k: 'spawn', u: u });
       }
       S.pend = still;
+    }
+    // 🧬 evolve: a defender that has survived another 30 s grows a stage and heals to full
+    for (i = 0; i < S.units.length; i++) {
+      var ev = S.units[i];
+      if (ev.born == null || ev.hp <= 0 || S.t <= ev.born || (S.t - ev.born) % L.EVOLVE) continue;
+      var stg = (S.t - ev.born) / L.EVOLVE; if (stg > L.EVOMAX) continue;
+      ev.max = L.evoMax(ev, stg); ev.hp = Math.max(ev.hp, ev.max);
+      if (fx) fx({ k: 'evolve', u: ev, evo: stg });
     }
     // fight, shoot or march (everyone decides first, then damage lands at once: the same answer on every screen)
     S.units.sort(function (a, b) { return a.id - b.id; });
@@ -138,7 +157,7 @@
         if (M.reach && L.UNITS[o.type].kind !== 'a') continue;   // shooters only aim at attackers
         var d = (o.x - me.x) * dir; if (d >= -5 && d <= reach && d < bd) { bd = d; best = o; }
       }
-      if (best) { dmg[best.id] = (dmg[best.id] || 0) + M.dps * L.mul(me.lv) * 0.1 * L.vs(M, L.UNITS[best.type]); me.fight = best.id; }
+      if (best) { dmg[best.id] = (dmg[best.id] || 0) + M.dps * L.mul(me.lv) * (1 + L.EVODPS * L.evoOf(me, S.t)) * 0.1 * L.vs(M, L.UNITS[best.type]); me.fight = best.id; }
       else { me.fight = 0; if (M.kind === 'a') me.x += dir * M.spd * 0.1 * (fz ? 1.5 : 1); }
     }
     var keep = [];
@@ -155,7 +174,7 @@
     for (i = 0; i < S.units.length; i++) {
       var a = S.units[i], foe = 1 - a.team;
       if (L.UNITS[a.type].kind !== 'a' || Math.abs(a.x - vaultX(foe)) > L.MOW) { keep.push(a); continue; }
-      if (S.mow[foe][a.lane]) { S.mow[foe][a.lane] = 0; S.mowAt[foe][a.lane] = S.t + Math.round(L.MOWBACK / (1 + L.behind(S, foe))); mowed[foe + ':' + a.lane] = 1; if (fx) fx({ k: 'mow', team: foe, lane: a.lane, by: a }); }
+      if (L.MUX && S.mow[foe][a.lane]) { S.mow[foe][a.lane] = 0; S.mowAt[foe][a.lane] = S.t + Math.round(L.MOWBACK / (1 + L.behind(S, foe))); mowed[foe + ':' + a.lane] = 1; if (fx) fx({ k: 'mow', team: foe, lane: a.lane, by: a }); }
       if (mowed[foe + ':' + a.lane]) { keep.push(a); continue; }   // Mux deals with it below
       if ((a.team === 0 && a.x >= L.LEN) || (a.team === 1 && a.x <= 0)) {
         // the final wave: double gold, triple for the team behind; a team behind also grabs more (catch-up), one grab at most GRABCAP
@@ -181,32 +200,36 @@
   L.advance = function (S, toT, fx) { var n = 0; toT = Math.min(toT, S.dur || L.DUR); while (S.t < toT && n++ < 4000) L.step(S, fx); return S; };
 
   // the snapshot the console sends out with the live state: 4 numbers a unit (id, x or leave-tick, code, hp; hp 0 = in
-  // the gate), 3 units per counts key (zu0, zu1, …), plus zcs = [tick, gold 0, gold 1, state, Mux bits, length in ticks]
+  // the gate; for a planted defender the tick it was planted, since its tile gives its x), 3 units per counts key (zu0, zu1, …), plus zcs = [tick, gold 0, gold 1, state, Mux bits, length in ticks]
   // and zcm = the tick each charged Mux parks again (team 0's lanes, then team 1's). Every number 0..9999.
-  function code(u) { return u.lane * 2000 + u.type * 100 + u.lv * 10 + u.team; }   // types 0-19, levels 1-9, lanes 0-4: at most 9999
+  // types 0-19, levels 1-9, lanes 0-4: at most 9999. The last digit is the team, plus 2 x the tile for a planted defender
+  function code(u) { return u.lane * 2000 + u.type * 100 + u.lv * 10 + u.team + (u.tile != null && u.born != null ? 2 * u.tile : 0); }
   L.encode = function (S, state, maxKeys) {
     var bits = 0; for (var tm = 0; tm < 2; tm++) for (var ln = 0; ln < L.LANES; ln++) if (S.mow[tm][ln]) bits |= 1 << (tm * L.LANES + ln);
     var out = { zcs: [S.t, Math.min(9999, S.score[0]), Math.min(9999, S.score[1]), state || 1, bits, Math.min(9999, S.dur || L.DUR)] }, nums = [];
     if (S.mowAt) out.zcm = S.mowAt[0].concat(S.mowAt[1]).map(function (v) { return Math.max(0, Math.min(9999, v || 0)); });
     S.pend.forEach(function (p) { nums.push(p.id % 10000, Math.max(0, Math.min(9999, p.at)), code(p), 0); });
-    S.units.forEach(function (u) { nums.push(u.id % 10000, Math.round(Math.max(0, Math.min(L.LEN, u.x))), code(u), Math.max(1, Math.min(9999, Math.round(u.hp)))); });
+    S.units.forEach(function (u) { var pl = u.born != null && u.tile != null; nums.push(u.id % 10000, pl ? Math.max(0, Math.min(9999, u.born)) : Math.round(Math.max(0, Math.min(L.LEN, u.x))), code(u), Math.max(1, Math.min(9999, Math.round(u.hp)))); });
     for (var k = 0; k * 12 < nums.length && k < (maxKeys || 48); k++) out['zu' + k] = nums.slice(k * 12, k * 12 + 12);
     return out;
   };
   L.decode = function (counts) {
     if (!counts || !Array.isArray(counts.zcs)) return null;
-    var z = counts.zcs, bits = z[4] == null ? (1 << 2 * L.LANES) - 1 : z[4], m = counts.zcm || [];
+    var z = counts.zcs, bits = z[4] == null ? (L.MUX ? (1 << 2 * L.LANES) - 1 : 0) : z[4], m = counts.zcm || [];
     var S = { dur: z[5] || L.DUR, t: z[0], units: [], pend: [], score: [z[1], z[2]], next: 1, state: z[3], mow: [[], []], mowAt: [[], []] };
     for (var tm = 0; tm < 2; tm++) for (var ln = 0; ln < L.LANES; ln++) { S.mow[tm].push(bits >> (tm * L.LANES + ln) & 1); S.mowAt[tm].push(m[tm * L.LANES + ln] || 0); }
     for (var k = 0; Array.isArray(counts['zu' + k]); k++) {
       var a = counts['zu' + k];
       for (var i = 0; i + 3 < a.length; i += 4) {
-        var c = a[i + 2], o = { id: a[i], lane: Math.floor(c / 2000), type: Math.floor((c % 2000) / 100), lv: Math.floor(c / 10) % 10 || 1, team: c % 10 };
+        var c = a[i + 2], d = c % 10, o = { id: a[i], lane: Math.floor(c / 2000), type: Math.floor((c % 2000) / 100), lv: Math.floor(c / 10) % 10 || 1, team: d % 2 };
         if (!L.UNITS[o.type]) continue;
         if (a[i + 3] === 0) { o.at = a[i + 1]; S.pend.push(o); }
         else {
           o.x = a[i + 1]; o.hp = a[i + 3]; o.max = (L.UNITS[o.type].hp || 1) * L.mul(o.lv);
-          if (L.UNITS[o.type].kind === 'd') { var off = o.team ? L.LEN - o.x : o.x; o.tile = L.TILES.indexOf(off); if (o.tile < 0) o.tile = null; }
+          if (L.UNITS[o.type].kind === 'd') {   // a planted defender: its tile, its x from the tile, and the tick it was planted
+            o.tile = Math.floor(d / 2); if (o.tile >= L.TILES.length) o.tile = 0;
+            o.born = a[i + 1]; o.x = tileX(o.team, o.tile); o.max = L.evoMax(o, L.evoOf(o, S.t));
+          }
           S.units.push(o);
         }
       }
