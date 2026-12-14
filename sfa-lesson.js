@@ -1916,7 +1916,7 @@
     }, function (e) { relay.starting = false; relay.fail = true; console.warn('Fast sync is off; the Sheet carries the game.', e); consolePanel(); });
   }
   // the console: every live state goes to the room as well (at most about 8 a second), stamped in server time
-  function relayPush(L) {
+  function relayPush() {
     if (MODE !== 'teach' || !console_ || !console_.on || console_.offline || !relayOn()) return;
     if (!relay.d) { relayHost(); return; }
     if (relay.pushT) return;
@@ -1926,6 +1926,7 @@
       SFA_RELAY.push(relay.d, o).catch(function () { });
     }, 120);
   }
+  every(function () { if (relay.d) relayPush(); }, 2000);
   // students and other screens: follow the room named in the live state
   function relayJoin(L) {
     if (MODE === 'teach' || !relayOn() || !L || L.lesson !== LID) return;
@@ -2257,6 +2258,7 @@
     line.appendChild(H('span', 'pill ' + (console_.on ? 'on' : 'off'), console_.on ? '🔴 Live · ' + Math.round((Date.now() - console_.since) / 60000) + ' min' : '⚪ Not live'));
     if (console_.data) line.appendChild(H('span', 'pill', '👋 ' + nHere + ' of ' + ros.length + ' here'));
     if (!console_.offline) { var fr2 = H('span', 'pill fresh'); fr2.id = 'fresh'; line.appendChild(fr2); }
+    if (relayOn() && console_.on) line.appendChild(H('span', 'pill' + (relay.fail ? ' off' : ' on'), relay.d ? '⚡ Fast sync on' : relay.fail ? '⚠️ Fast sync off: using the Sheet' : '⚡ Fast sync starting…'));
     bar.appendChild(line);
     if (!console_.pin && LES.join) {
       var jj = H('div', 'pinjoin', '<span>Students: open the arcade and tap <b>⚔️ Join the Lane Clash</b>, or go to <b>' + esc(joinUrl()) + '</b></span>');
@@ -2273,7 +2275,8 @@
       pj.appendChild(cp); pj.appendChild(np); bar.appendChild(pj);
     }
     var row = H('div', 'row cbtns');
-    var golive = function () { console_.on = true; console_.claim = true; console_.since = Date.now(); pushLive(); SFA.toast('Live. Students\' screens now follow your slides.'); consolePanel(); liveChip.hidden = false; };
+    var golive = function () { if (LES.freshOnLive && (!console_.run || Date.now() - console_.run > 3 * 3600000)) { console_.run = Date.now(); console_.showOld = false; computeFeed(); }   // the standalone Clash: an earlier day's students aren't "here"
+      console_.on = true; console_.claim = true; console_.since = Date.now(); pushLive(); SFA.toast('Live. Students\' screens now follow your slides.'); consolePanel(); liveChip.hidden = false; };
     var endit = function () { console_.on = false; endLive(); consolePanel(); liveChip.hidden = true; };
     var fresh = function () {
       if (!window.confirm('Start this lesson fresh?\n\nEveryone goes back to slide 1, reveals and the timer are cleared, and students\' earlier answers are hidden here and cleared on their devices. Nothing is deleted from your Sheet.')) return;
@@ -2635,7 +2638,7 @@
     numTxt: numTxt, slideEl: function () { return slideEl; }, cur: function () { return cur; } };
   window.SFA_LESSON = function (L) { LES = L; };
   var sc = document.createElement('script');
-  sc.src = 'lessons/' + LID + '.js?v=20261214d';   // bump when lesson files change
+  sc.src = 'lessons/' + LID + '.js?v=20261214e';   // bump when lesson files change
   sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; libs(boot); };
   // a lesson may name extra files to load before it starts (the standalone Clash loads the Unit 3 Check's question bank).
   // A file that sets window.SFA_LESSON_POOL gives the games their questions (LES.pool) instead of the slides

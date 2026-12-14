@@ -6,11 +6,12 @@
    only: the games tray offers just this game.
    clashMins: the battle lengths on offer.   clashWarm: false: no integer warm-ups, straight into the Unit 3 questions.
    relay: ⚡ fast sync through Firebase beside the Sheet (sfa-relay.js), and with it clashDeploy: 30, a 3 s wait in the
-   gate instead of 6 s. clash-u3.css also makes the questions bigger on students' screens. */
+   gate instead of 6 s. freshOnLive: Go live starts a new run when the last is over 3 hours old, so students from an
+   earlier day aren't counted as here or put on a team. clash-u3.css also makes the questions bigger on students' screens. */
 window.SFA_R3_LIB = 1;   // review-u3.js as a library: its generators only, no review page
 SFA_LESSON({
   id: 'L99', n: 99, label: 'Lane Clash', title: 'Unit 3 Functions',
-  join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false, relay: true, clashDeploy: 30,
+  join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false, relay: true, clashDeploy: 30, freshOnLive: true,
   libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261214a', 'sfa-relay.js?v=20261214a'],
   css: ['clash-u3.css?v=20261214d'],
   big: 'A function gives every input exactly one output.',
