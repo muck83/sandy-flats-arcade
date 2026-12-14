@@ -75,8 +75,8 @@
     v = operands(r, level, op);
     var hideFirst = r() < 0.5, answer = hideFirst ? v[0] : v[1];
     t = hideFirst
-      ? text(['?', SYM[op], FMT.num(v[1], false), '=', FMT.num(v[2], false)])
-      : text([FMT.num(v[0], true), SYM[op], '?', '=', FMT.num(v[2], false)]);
+      ? text(['?', SYM[op], FMT.num(v[1], false), '=', FMT.num(v[2], true)])
+      : text([FMT.num(v[0], true), SYM[op], '?', '=', FMT.num(v[2], true)]);
     return { form: 'missing', bonus: true, T: T, show: { text: t }, answer: answer, check2: solveMissing(t) };
   };
 

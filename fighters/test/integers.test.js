@@ -110,14 +110,20 @@ test('text style', function () {
   for (var level = 1; level <= 3; level++) for (var s = 0; s < 300; s++) for (var i = 0; i < 30; i++) {
     var t = P.make(s, level, i).show.text;
     assert.ok(t.indexOf('-') < 0 && t.indexOf('\u2014') < 0, t);
-    assert.ok(!/[^(]−\d/.test(t.replace(/^−/, '')), t);
+    assert.ok(!/[^(]−\d/.test(t.split('=')[0].replace(/^−/, '')), t);
   }
+  var neg = 0;
+  for (s = 0; s < 300; s++) for (i = 0; i < 30; i++) {
+    t = P.make(s, 3, i).show.text;
+    assert.ok(t.indexOf('= (') < 0, t);
+    if (t.indexOf('= −') >= 0) neg++;
+  }
+  assert.ok(neg > 0, 'some result shows = −');
 });
 
 test('hint on sign slip', function () {
   var q = null, s, both = null;
   for (s = 0; s < 500 && !both; s++) {
-    q = P.make(s, 2, 1);
     for (var i = 0; i < 12 && !both; i++) {
       q = P.make(s, 2, i);
       if (q.form === 'mul' && /^−\d+ × \(−/.test(q.show.text)) both = q;
@@ -131,6 +137,7 @@ test('hint on sign slip', function () {
     q = P.make(s, 2, i);
     if (q.form === 'sub' && /− \(−/.test(q.show.text) && q.answer !== 0) sub = q;
   }
+  assert.ok(sub, 'found a subtract-a-negative');
   assert.strictEqual(P.hint(sub, -sub.answer), 'Subtracting a negative is the same as adding.');
 });
 
