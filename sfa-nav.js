@@ -105,6 +105,7 @@
     nav.appendChild(link('teacher.html', '🧭 Dashboard', page === 'teacher.html'));
     nav.appendChild(link('lessons.html?teach', '📚 Lessons', /^lessons?\.html$/.test(page)));
     nav.appendChild(link('clash.html?teach', '⚔️ Lane Clash', false));
+    nav.appendChild(link('fighters.html?host', '🥊 Fighters', false));
     nav.appendChild(link('class.html', '🏆 Class Results', page === 'class.html'));
     nav.appendChild(link('participation.html', '✋ Participation', page === 'participation.html'));
     nav.appendChild(link('index.html', '👀 Student view', false));
