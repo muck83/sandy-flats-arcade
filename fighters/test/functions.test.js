@@ -185,6 +185,24 @@ test('word sentences stay short', function () {
   assert.ok(worst[1] > 0);
 });
 
+test('word contexts stay plausible', function () {
+  var seen = {}, n = 0;
+  for (var level = 1; level <= 3; level++) for (var s = 0; s < 1500; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, level, i);
+    if (q.form !== 'word') continue;
+    var t = q.show.text, key = /^(A submarine|A diver|A miner|A lift|The temperature|Your balance)/.exec(t)[1];
+    seen[key] = true;
+    // the first signed number is the start; a bonus states the output, a forward question's output is the answer
+    var nums = (t.match(/−?\d+/g) || []).map(function (v) { return parseInt(v.replace(M, '-'), 10); });
+    var start = nums[0], end = q.bonus ? nums[nums.length - 1] : q.answer;
+    if (/^A (submarine|diver|miner)/.test(t)) assert.ok(start <= 0 && end <= 0, t + ' => ' + end);
+    if (key === 'A lift') assert.ok(start >= -5 && start <= 30 && end >= -5 && end <= 30, t + ' => ' + end);
+    n++;
+  }
+  assert.ok(n > 0);
+  assert.strictEqual(Object.keys(seen).length, 6);
+});
+
 test('word problems use units in words and have no hyphens', function () {
   for (var s = 0; s < 400; s++) {
     var t = P.make(s, 3, 3).show.text;

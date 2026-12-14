@@ -72,8 +72,13 @@
   // Each template: params {b, m, x} (start, change each step, steps), setup/ask/inv text, and its own solve.
   function walk(p) { var v = p.b, k; for (k = 0; k < p.x; k++) v += p.m; return v; }
   function u(n, word) { return sgn(n) + ' ' + word + (abs(n) === 1 ? '' : 's'); }   // a signed amount in words
+  // plausibility: the start and the end value of the walk must both be believable for the context
+  function belowZero(b, end) { return b <= 0 && end <= 0; }          // submarine, diver, miner stay at or below 0
+  function liftFloors(b, end) { return b >= -5 && b <= 30 && end >= -5 && end <= 30; }
+  function anyValue() { return true; }                                // temperatures and balances may go negative
   var WORDS = [
     { // submarine (sea level is 0)
+      ok: belowZero,
       setup: function (p) { return 'A submarine at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a minute'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
       invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
@@ -81,6 +86,7 @@
       solve: walk
     },
     { // temperature
+      ok: anyValue,
       setup: function (p) { return 'The temperature is ' + u(p.b, 'degree') + (p.m > 0 ? ' and rises ' : ' and drops ') + pl(abs(p.m), 'degree') + ' an hour'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'hour'); },
       invShort: function (p) { return 'when is it ' + u(p.y, 'degree'); },
@@ -88,6 +94,7 @@
       solve: walk
     },
     { // money owed is negative
+      ok: anyValue,
       setup: function (p) { return 'Your balance is ' + u(p.b, 'dollar') + (p.m > 0 ? ' and rises ' : ' and falls ') + pl(abs(p.m), 'dollar') + ' a week'; },
       ask: function (p) { return 'what is it after ' + pl(p.x, 'week'); },
       invShort: function (p) { return 'when is it ' + u(p.y, 'dollar'); },
@@ -95,6 +102,7 @@
       solve: walk
     },
     { // a miner in a shaft (ground is 0)
+      ok: belowZero,
       setup: function (p) { return 'A miner at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' drops ') + pl(abs(p.m), 'metre') + ' a minute'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'minute'); },
       invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
@@ -102,6 +110,7 @@
       solve: walk
     },
     { // a lift
+      ok: liftFloors,
       setup: function (p) { return 'A lift at floor ' + sgn(p.b) + (p.m > 0 ? ' climbs ' : ' drops ') + pl(abs(p.m), 'floor') + ' a minute'; },
       ask: function (p) { return 'where is it after ' + pl(p.x, 'minute'); },
       invShort: function (p) { return 'when is it on floor ' + sgn(p.y); },
@@ -109,6 +118,7 @@
       solve: walk
     },
     { // a diver (surface is 0)
+      ok: belowZero,
       setup: function (p) { return 'A diver at ' + u(p.b, 'metre') + (p.m > 0 ? ' rises ' : ' dives ') + pl(abs(p.m), 'metre') + ' a second'; },
       ask: function (p) { return 'what is its height after ' + pl(p.x, 'second'); },
       invShort: function (p) { return 'when is it at ' + u(p.y, 'metre'); },
@@ -120,7 +130,8 @@
   P.START_WORDS = ['A', 'The', 'Your', 'What', 'Which', 'Where', 'After'];
 
   function wordQuestion(r, level, bonus) {
-    var tpl = pick(r, WORDS), rule = newRule(r, level), x = int(r, 1, 10);
+    var tpl = pick(r, WORDS), rule, x;
+    do { rule = newRule(r, level); x = int(r, 1, 10); } while (!tpl.ok(rule.b, out(rule, x)));
     var p = { b: rule.b, m: rule.m, x: x }, text, answer, check2, c;
     var tail;
     if (bonus) {
