@@ -1220,7 +1220,7 @@
   }
 
   /* ---------------- ⚔️ Lane Clash: the game lives in sfa-clash.js, loaded with the character art when a battle starts ---------------- */
-  var CLASH_V = '20261214b', clashLoading = null, srvSkewV = null;
+  var CLASH_V = '20261214x', clashLoading = null, srvSkewV = null;
   function clashAssets(cb) {
     if (window.SFA_CLASH) return cb();
     if (clashLoading) { clashLoading.push(cb); return; }
@@ -1291,18 +1291,25 @@
   // 👹 Boss Raid (sfa-raid.js): the whole class against one boss; review at the start, exit ticket at the end
   /* ⭐ Arcade level: XP from every Boss Raid, Lane Clash and Big Board, kept for the whole term. It saves with the
      student's arcade results (as the reserved game 'g99', so it follows them to another computer) and unlocks small
-     Boss Raid perks. Effort counts: every try earns a little, right answers more, finishing a game a bonus. */
+     Boss Raid perks. Effort counts: every try earns a little, right answers more, finishing a game a bonus.
+     Since 2026-12 the level is the same one the Wardrobe shows: sfa-avatar.js adds 5 XP for every coin earned anywhere
+     else (arcade games, lessons, Climb, quests…) to this class-game XP. heroTot() is that total. */
   var HERO_KEY = 'g99', HERO_CAP = 600, heroSent = 0;
   var HERO_TITLES = ['Rookie', 'Scout', 'Brawler', 'Ranger', 'Knight', 'Champion', 'Hero', 'Captain', 'Legend', 'Mythic'];
   var HERO_UNLOCK = { 2: 'Boss Raid: your special hits 5 harder', 3: 'Boss Raid: start with 1 charge on your special', 4: 'A new title: Ranger', 5: 'Boss Raid: your special hits 10 harder', 6: 'Boss Raid: start with 2 charges', 7: 'A new title: Hero', 8: 'Boss Raid: more loot drops', 9: 'A new title: Legend', 10: 'Boss Raid: your special hits 20 harder' };
-  function heroNeed(n) { return 75 * n * (n - 1); }   // XP to reach level n: 2 at 150, 3 at 450, 4 at 900, 5 at 1500, 10 at 6750
+  function heroAV() { var A = window.SFA_AVATAR; return A && A.xpInfo ? A : null; }
+  function heroNeed(n) { var A = heroAV(); return A ? A.need(n) : 150 * n * (n - 1); }   // XP to reach level n: 2 at 300, 5 at 3,000, 10 at 13,500
   function heroLv(xp) { var n = 1; while (n < 30 && xp >= heroNeed(n + 1)) n++; return n; }
+  function heroTot(P) { var A = heroAV(); return A ? A.totalXp(P) : P.xp || 0; }
+  function heroLvOf(P) { var A = heroAV(); return A ? A.levelOf(P) : heroLv(P.xp || 0); }
   function heroTitle(n) { return HERO_TITLES[Math.min(n, HERO_TITLES.length) - 1] + (n > HERO_TITLES.length ? ' ' + '★'.repeat(Math.min(5, n - HERO_TITLES.length)) : ''); }
   function heroP() { var P = SFA.store.get(HERO_KEY, null); if (!P || typeof P.xp !== 'number') P = { xp: 0, games: {}, got: {} }; P.games = P.games || {}; P.got = P.got || {}; return P; }
-  function heroInfo(xp) {
-    if (xp == null) xp = heroP().xp;
-    var n = heroLv(xp), a = heroNeed(n), b = heroNeed(n + 1);
-    return { lv: n, xp: xp, title: heroTitle(n), into: xp - a, span: b - a, pct: Math.round(100 * (xp - a) / (b - a)), perks: { sp: n >= 10 ? 20 : n >= 5 ? 10 : n >= 2 ? 5 : 0, ch: n >= 6 ? 2 : n >= 3 ? 1 : 0, loot: n >= 8 ? 1.3 : 1 } };
+  function heroInfo() {
+    var P = heroP(), A = heroAV(), I;
+    if (A) I = A.xpInfo(P);
+    else { var xp = P.xp || 0, n0 = heroLv(xp), a = heroNeed(n0), b = heroNeed(n0 + 1); I = { lv: n0, xp: xp, into: xp - a, span: b - a, pct: Math.round(100 * (xp - a) / (b - a)) }; }
+    var n = I.lv;
+    return { lv: n, xp: I.xp, title: heroTitle(n), into: I.into, span: I.span, pct: I.pct, perks: { sp: n >= 10 ? 20 : n >= 5 ? 10 : n >= 2 ? 5 : 0, ch: n >= 6 ? 2 : n >= 3 ? 1 : 0, loot: n >= 8 ? 1.3 : 1 } };
   }
   // game: 'r' raid, 'c' clash, 'b' board. gid: that game's id (plus 'e' for its finishing bonus, given once)
   function heroAdd(game, gid, amt, once) {
@@ -1313,9 +1320,9 @@
     if (!had && !once) P.games[game] = (P.games[game] || 0) + 1;
     P.got[k] = had + amt;
     var ks = Object.keys(P.got); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach(function (x) { delete P.got[x]; });
-    var lv0 = heroLv(P.xp); P.xp += amt; P.at = Date.now();
+    var lv0 = heroLvOf(P); P.xp += amt; P.at = Date.now();
     SFA.store.set(HERO_KEY, P);
-    var I = heroInfo(P.xp);
+    var I = heroInfo();
     // to the Sheet only now and then (a level, a finishing bonus, or every 90 s), so a busy class doesn't add a save per answer
     heroReport(P, once || I.lv > lv0);
     heroChip(amt, I);
@@ -1339,7 +1346,7 @@
   var lookKey = '';
   function lookSync() {
     if (MODE !== 'student' || !S || !S.me || !saving || !isLive() || !window.SFA_AVATAR) return;
-    var P = heroP(), look = P.look || SFA_AVATAR.defLook(S.me.sid), lv = heroLv(P.xp || 0), lx = String(P.lx || '').replace(/[^0-9a-z]/g, '').slice(0, 40), k = liveRun() + ':' + look + ':' + lv + ':' + lx;
+    var P = heroP(), look = P.look || SFA_AVATAR.defLook(S.me.sid), lv = heroLvOf(P), lx = String(P.lx || '').replace(/[^0-9a-z]/g, '').slice(0, 40), k = liveRun() + ':' + look + ':' + lv + ':' + lx;
     if (k === lookKey) return; lookKey = k;
     record({ id: 'zlookx1', k: 'open' }, 'lk1;' + look + ';' + lv + (lx ? ';' + lx : ''), null);   // the 4th part is the extended look (hair, outfit, title…)
   }
@@ -1363,10 +1370,12 @@
     c.classList.remove('out'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     clearTimeout(chipT); chipT = setTimeout(function () { c.classList.add('out'); }, 1800);
   }
+  // "👕 3 new items in the Wardrobe" when this level opens up coin items there
+  function heroNewItems(lv) { var A = heroAV(), n = A && A.levelItems ? A.levelItems(lv).length : 0; return n ? '<p>👕 ' + n + ' new item' + (n === 1 ? '' : 's') + ' in the Wardrobe</p>' : ''; }
   function heroLevelUp(I) {
     var u = HERO_UNLOCK[I.lv];
     var o = el('div', { 'class': 'xplvup', role: 'status' });
-    o.innerHTML = '<div class="card"><small>⭐ ARCADE LEVEL UP!</small><span>' + I.lv + '</span><b>' + esc(I.title) + '</b>' + (u ? '<p>🔓 ' + esc(u) + '</p>' : '<p>Keep going: next level at ' + heroNeed(I.lv + 1) + ' XP.</p>') + '</div>';
+    o.innerHTML = '<div class="card"><small>⭐ ARCADE LEVEL UP!</small><span>' + I.lv + '</span><b>' + esc(I.title) + '</b>' + (u ? '<p>🔓 ' + esc(u) + '</p>' : '<p>Keep going: next level at ' + heroNeed(I.lv + 1) + ' XP.</p>') + heroNewItems(I.lv) + '</div>';
     o.onclick = function () { o.remove(); };
     document.body.appendChild(o); confetti();
     setTimeout(function () { o.classList.add('out'); }, 3200); setTimeout(function () { o.remove(); }, 3700);
@@ -1442,7 +1451,7 @@
     var P = SFA_AVATAR.profile(), W = SFA_WARDROBE.wallet(P), pr = SFA_AVATAR.strutPrice(); if (W.left < pr) return;
     P.spent = (P.spent || 0) + pr; P.struts = (P.struts || 0) + 1; SFA_AVATAR.save(P); lobby.strutAt = Date.now();
     var look = SFA_AVATAR.myLook(P, S.me.sid);
-    record({ id: 'zstrutx1', k: 'open' }, 'st1;' + P.struts + ';' + look + ';' + heroLv(P.xp || 0), null);
+    record({ id: 'zstrutx1', k: 'open' }, 'st1;' + P.struts + ';' + look + ';' + heroLvOf(P), null);
     SFA.toast('🕺 You\'re up! Your avatar struts across every screen in a few seconds.', 3500);
     if (slideEl && slideEl._upd) slideEl._upd();
   }
@@ -1885,6 +1894,57 @@
     else { acctChip.textContent = 'Not signed in: answers won\'t count'; acctChip.className = 'chip warn'; acctChip.onclick = function () { var i = signBar && signBar.querySelector('input'); if (i) { i.focus(); i.scrollIntoView({ block: 'nearest' }); } }; }
   }
 
+  /* ---------------- ⚡ fast sync (sfa-relay.js): Firebase beside the Sheet, for lessons with relay: true ----------------
+     The console makes a room, hands its digits out in counts.zfb and writes every live state there too; students and
+     other screens follow the room and write their Clash row to it. The Sheet still carries everything, so if Firebase
+     can't load (or its rules refuse), nothing changes but the speed. */
+  var relay = { d: null, starting: false, fail: false, stopAns: null, stopLive: null, room: '', got: 0, ans: {}, pushT: null, aggT: null };
+  function relayOn() { return !!(LES && LES.relay && window.SFA_RELAY && SFA_RELAY.on && (!window.CLIMB_MOCK || SFA_RELAY.mock)); }   // the practice backend only with a practice relay
+  function relayFresh() { return !!relay.got && Date.now() - relay.got < 6000; }
+  function relayHost() {
+    if (relay.starting || relay.fail || relay.d || !relayOn()) return;
+    relay.starting = true;
+    var kept = SFA.store.get('teacher.relay.' + LID, null), keep = kept && Date.now() - kept.at < 12 * 3600000 ? kept.d : null;
+    SFA_RELAY.host(keep).then(function (d) {
+      relay.starting = false; relay.d = d; SFA.store.set('teacher.relay.' + LID, { d: d, at: Date.now() });
+      relay.stopAns = SFA_RELAY.watchAns(d, function (rows) {
+        var m = {}; rows.forEach(function (r) { var o = m[r.sid]; if (!o || r.time > o.time) m[r.sid] = { time: r.time, sid: r.sid, lesson: LID, q: 'zclash', kind: 'open', answer: r.answer, correct: '' }; });
+        relay.ans = m; relay.got = Date.now();
+        clearTimeout(relay.aggT); relay.aggT = setTimeout(clashAgg, 150);
+      });
+      pushLive(); consolePanel();
+    }, function (e) { relay.starting = false; relay.fail = true; console.warn('Fast sync is off; the Sheet carries the game.', e); consolePanel(); });
+  }
+  // the console: every live state goes to the room as well (at most about 8 a second), stamped in server time
+  function relayPush(L) {
+    if (MODE !== 'teach' || !console_ || !console_.on || console_.offline || !relayOn()) return;
+    if (!relay.d) { relayHost(); return; }
+    if (relay.pushT) return;
+    relay.pushT = setTimeout(function () {
+      relay.pushT = null; if (!console_.on || !relay.d) return;
+      var o = JSON.parse(JSON.stringify(liveObj())); o.at = Date.now() + (console_.skew || 0);
+      SFA_RELAY.push(relay.d, o).catch(function () { });
+    }, 120);
+  }
+  // students and other screens: follow the room named in the live state
+  function relayJoin(L) {
+    if (MODE === 'teach' || !relayOn() || !L || L.lesson !== LID) return;
+    var d = L.counts && L.counts.zfb, room = SFA_RELAY.roomOf(d);
+    if (!room || room === relay.room) return;
+    if (relay.stopLive) relay.stopLive();
+    relay.room = room; relay.d = d; relay.got = 0;
+    relay.stopLive = SFA_RELAY.join(d, function (L2) {
+      if (!L2 || L2.lesson !== LID) return;
+      if (live && live.at && L2.at && L2.at < live.at - 1500 && relayFresh()) return;   // an older state arriving late
+      relay.got = Date.now(); gotLive(L2);
+    });
+  }
+  // a student's Clash row: to the room as well as the Sheet
+  function relaySend(answer) {
+    if (MODE !== 'student' || !relay.d || !S.me || !S.me.sid) return;
+    SFA_RELAY.send(relay.d, S.me.sid, answer, new Date(Date.now() + (srvSkewV || 0)).toISOString()).catch(function () { });
+  }
+
   /* ---------------- live: students check what the teacher is showing ---------------- */
   var pollT = null;
   function sameLive(a, beforeJson) { var b = beforeJson ? JSON.parse(beforeJson) : null; function k(x) { if (!x) return 'null'; var c = {}; Object.keys(x).forEach(function (n) { if (n !== 'at') c[n] = x[n]; }); return JSON.stringify(c); } return k(a) === k(b); }
@@ -1896,28 +1956,33 @@
     polling = true; lastPoll = Date.now();
     post({ op: 'live' }).then(function (j) {
       polling = false; pollFails = 0;
-      var was = isLive(), before = JSON.stringify(live);
-      live = j.live || null; noteLive(live);
-      var dropped = MODE === 'student' ? dropOldRun() : 0;
-      if (dropped) { render(isLive() && follow ? live.slide : cur, 0, true); if (dropped === 2 && before && JSON.parse(before || 'null')) SFA.toast(TEACHER + ' started the lesson fresh.', 3500); }
-      if (locked()) follow = true;
-      if (isLive() && follow && live.slide !== cur) render(live.slide, live.slide > cur ? 1 : -1);
-      else if (sameLive(live, before) === false) upd();   // ignore the heartbeat time, so typing isn't redrawn for nothing
-      if (!was && isLive()) { follow = true; SFA.toast(TEACHER + ' is live. Your screen will follow the lesson.', 3500); }
-      // the teacher ended the lesson with "everyone plays the game": students who were in it move on by themselves
-      if (MODE === 'student' && was && live && live.lesson === LID && ended(live) && live.counts && live.counts.zgame && LES && LES.game && LES.game.file && !toGame) {
-        toGame = true; SFA.toast('Lesson over. Opening ' + LES.game.title + '…', 3000);
-        setTimeout(function () { location.href = LES.game.file; }, 2500);
-      }
-      drawTop(); refreshDots(); if (dropped || liveRun()) sayHere();
-      clashSync();
-      pollT = setTimeout(pollLive, isLive() ? 3000 + Math.random() * 1000 : 8000 + Math.random() * 2000);
+      if (relayFresh()) relayJoin(j.live || null);   // fast sync is carrying the lesson: the Sheet only checks the room
+      else gotLive(j.live || null);
+      pollT = setTimeout(pollLive, relayFresh() ? 10000 + Math.random() * 2000 : isLive() ? 3000 + Math.random() * 1000 : 8000 + Math.random() * 2000);
     }, function (e) {
       polling = false;
       if (/unknown op/.test(e.message)) return;   // older results script: no live mode
       pollFails++;
       pollT = setTimeout(pollLive, Math.min(20000, 5000 * pollFails) + Math.random() * 2000);
     });
+  }
+  // a new live state, from the Sheet's poll or from fast sync
+  function gotLive(L) {
+    var was = isLive(), before = JSON.stringify(live);
+    live = L || null; noteLive(live);
+    var dropped = MODE === 'student' ? dropOldRun() : 0;
+    if (dropped) { render(isLive() && follow ? live.slide : cur, 0, true); if (dropped === 2 && before && JSON.parse(before || 'null')) SFA.toast(TEACHER + ' started the lesson fresh.', 3500); }
+    if (locked()) follow = true;
+    if (isLive() && follow && live.slide !== cur) render(live.slide, live.slide > cur ? 1 : -1);
+    else if (sameLive(live, before) === false) upd();   // ignore the heartbeat time, so typing isn't redrawn for nothing
+    if (!was && isLive()) { follow = true; SFA.toast(TEACHER + ' is live. Your screen will follow the lesson.', 3500); }
+    // the teacher ended the lesson with "everyone plays the game": students who were in it move on by themselves
+    if (MODE === 'student' && was && live && live.lesson === LID && ended(live) && live.counts && live.counts.zgame && LES && LES.game && LES.game.file && !toGame) {
+      toGame = true; SFA.toast('Lesson over. Opening ' + LES.game.title + '…', 3000);
+      setTimeout(function () { location.href = LES.game.file; }, 2500);
+    }
+    drawTop(); refreshDots(); if (dropped || liveRun()) sayHere();
+    clashSync(); relayJoin(live);
   }
   var lastPoll = 0;
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && MODE === 'student' && Date.now() - lastPoll > 3000) pollLive(); });
@@ -2105,6 +2170,7 @@
     // the results script keeps the first 60 counts keys: the run, the lock and the battle go first, the slides' tallies last
     var counts = {}, spot = console_.spot || lobbySpot();
     if (console_.run) counts.zrun = encRun(console_.run);
+    if (relay.d && MODE === 'teach') counts.zfb = relay.d;
     if (console_.pin) counts.zpin = [console_.pin];
     if (console_.lock) counts.zlock = [1];
     var prs = SFA.store.get('teacher.priceScale', 0); if (prs > 0) counts.zpr = [Math.min(9999, prs)];
@@ -2118,11 +2184,11 @@
     var crewSp = crewCounts(counts); if (crewSp) spot = crewSp;   // crew games: All Aboard, Splash Squad
     if (window.SFA_TOGETHER) SFA_TOGETHER.counts(counts);   // Everybody In, the mural, nudges, the spin, think-pair-share
     Object.keys(console_.reveal).forEach(function (q) { if (console_.reveal[q] && feed && feed.per[q] && feed.per[q].counts.length && Object.keys(counts).length < 60) counts[q] = feed.per[q].counts; });
-    return { lesson: LID, slide: cur, at: Date.now(), reveal: console_.reveal, counts: counts, spot: spot, timer: console_.timer, lock: console_.lock, auto: console_.auto, wb: window.SFA_WB ? SFA_WB.live() : null, ex: LES.slides[cur] && LES.slides[cur].k === 'ex' ? { s: cur, n: exN[cur] || 0 } : null, x: window.SFA_TOGETHER ? SFA_TOGETHER.x() : undefined };
+    return { lesson: LID, slide: cur, at: Date.now(), reveal: console_.reveal, counts: counts, spot: spot, timer: console_.timer, lock: console_.lock, auto: console_.auto, wb: window.SFA_WB ? SFA_WB.live() : null, ex: LES.slides[cur] && LES.slides[cur].k === 'ex' ? { s: cur, n: exN[cur] || 0 } : null, x: window.SFA_TOGETHER ? SFA_TOGETHER.x() : undefined, clk: console_.clash && window.SFA_CLASH && SFA_CLASH.looks ? SFA_CLASH.looks() || undefined : undefined };
   }
   var pushT = null, lastCounts = '', lastPush = 0;
   function pushLive() {
-    live = liveObj(); upd(); broadcast();
+    live = liveObj(); upd(); broadcast(); relayPush(live);
     if (!console_.on || console_.offline) return;
     clearTimeout(pushT);
     pushT = setTimeout(function () { if (!console_.on) return; var L = liveObj(); lastCounts = JSON.stringify(L.counts); lastPush = Date.now(); var t0 = Date.now(); tpost('setLive', { live: L }).then(function (j) { if (j && j.live && window.SFA_TOGETHER) SFA_TOGETHER.pushed(L, j.live); if (j && j.live && j.live.at) { var sk = j.live.at - Math.round((t0 + Date.now()) / 2), moved = Math.abs(sk - (console_.skew || 0)) > 3000; console_.skew = sk; if (moved && console_.data) { computeFeed(); consolePanel(); upd(); broadcast(); } } }).catch(function (e) { SFA.toast('Couldn\'t update the class: ' + e.message, 4000); }); }, 300);
@@ -2553,10 +2619,10 @@
   }
 
   window.SFA_LESSON_API = {
-    LID: LID, MODE: MODE, TEACHER: TEACHER, S: S, every: every, standV2: true, pushNow: function () { clearTimeout(pushT); var L = liveObj(); live = L; broadcast(); if (!console_.on || console_.offline) return; lastCounts = JSON.stringify(L.counts); lastPush = Date.now(); var t0 = Date.now(); tpost('setLive', { live: L }).then(function (j) { if (j && j.live && j.live.at) console_.skew = j.live.at - Math.round((t0 + Date.now()) / 2); }).catch(function () { }); }, H: H, el: el, fmt: fmt, figure: figure, confetti: confetti, numOf: numOf, numTxt: numTxt, letter: letter, first: first, nice: nice, xid: xid,
+    LID: LID, MODE: MODE, TEACHER: TEACHER, S: S, every: every, standV2: true, pushNow: function () { clearTimeout(pushT); var L = liveObj(); live = L; broadcast(); relayPush(L); if (!console_.on || console_.offline) return; lastCounts = JSON.stringify(L.counts); lastPush = Date.now(); var t0 = Date.now(); tpost('setLive', { live: L }).then(function (j) { if (j && j.live && j.live.at) console_.skew = j.live.at - Math.round((t0 + Date.now()) / 2); }).catch(function () { }); }, H: H, el: el, fmt: fmt, figure: figure, confetti: confetti, numOf: numOf, numTxt: numTxt, letter: letter, first: first, nice: nice, xid: xid,
     decRun: decRun, encRun: encRun, record: record, beforeRun: beforeRun, tpost: tpost, pushLive: pushLive, consolePanel: consolePanel, rosterIn: rosterIn,
     hero: HERO, trophy: trophy, fold: fold, fullLook: fullLook, gameForms: gameForms, live: function () { return live; }, isLive: isLive, saving: function () { return saving; }, mine: function () { return mine; }, LES: function () { return LES; },
-    srvSkew: function () { return MODE === 'screen' ? 0 : srvSkewV || 0; }, pinOk: function () { return pinOk(); }, console_: function () { return console_; }, consoleAnswers: function () { return console_ && console_.data && console_.data.answers; }
+    srvSkew: function () { return MODE === 'screen' ? 0 : srvSkewV || 0; }, pinOk: function () { return pinOk(); }, console_: function () { return console_; }, consoleAnswers: function () { var a = console_ && console_.data && console_.data.answers, x = Object.keys(relay.ans).map(function (k) { return relay.ans[k]; }); return x.length ? (a || []).concat(x) : a; }, relaySend: relaySend, relayFresh: function () { return relayFresh(); }, relayState: function () { return { on: relayOn(), room: relay.room || SFA_RELAY && relay.d && SFA_RELAY.roomOf(relay.d) || '', fail: relay.fail, got: relay.got }; }
   };
   window.SFA_LESSON_API.tg = { cur: function () { return cur; }, feed: function () { return feed; }, liveRun: liveRun, upd: upd, broadcast: function () { broadcast(); }, go: go, reveal: reveal, heroLv: heroLv, pushCounts: function () { pushCountsIfChanged(); },
     busy: function () { return !!(console_ && lobbyBusy()); },
@@ -2569,7 +2635,7 @@
     numTxt: numTxt, slideEl: function () { return slideEl; }, cur: function () { return cur; } };
   window.SFA_LESSON = function (L) { LES = L; };
   var sc = document.createElement('script');
-  sc.src = 'lessons/' + LID + '.js?v=20261214c';   // bump when lesson files change
+  sc.src = 'lessons/' + LID + '.js?v=20261214d';   // bump when lesson files change
   sc.onload = function () { if (!LES) return fail(); document.title = (LES.label || 'Lesson ' + LES.n) + ': ' + LES.title + ' · Sandy Flats'; libs(boot); };
   // a lesson may name extra files to load before it starts (the standalone Clash loads the Unit 3 Check's question bank).
   // A file that sets window.SFA_LESSON_POOL gives the games their questions (LES.pool) instead of the slides
