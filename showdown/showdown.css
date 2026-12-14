@@ -41,7 +41,27 @@ body.sd{background:radial-gradient(1200px 600px at 50% -200px,#2A2140,var(--bg))
 .sdpts{font-family:var(--mono)}
 .sdeq{font:700 clamp(26px,5vw,40px) var(--mono);text-align:center;margin:6px 0}
 .sdeq .q{color:#8E5BD6}
-.sdscale{max-width:520px;margin:0 auto}
+/* the scale: big, with a caption for each stage of a move, and slower tile animations than the other games */
+.sdscalebox{position:relative}
+.sdscale{width:100%;margin:0 auto}
+.sdcap{min-height:1.4em;text-align:center;font:800 clamp(19px,2.4vw,28px)/1.25 var(--ui);color:#3B2F6B;margin:2px 0 6px}
+.sdcap.new{animation:sdcap .45s ease-out}
+@keyframes sdcap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sdscale .at.drop,.sdscale .abag.drop{animation-duration:1.1s}
+.sdscale .at.zap{animation-duration:1.2s;animation-delay:.4s}
+.sdscale .abag.burst{animation-duration:1.1s}
+.sdscale .at.pulse{animation-duration:1.2s}
+.sdscale .arow.gone{transition-duration:1.2s}
+.sdscale .asc .abeam,.sdscale .asc .apan{transition-duration:1.2s}
+@media (min-width:1000px){
+  .sdwrap:has(.sdgame){max-width:1500px}
+  .sdstage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);grid-template-areas:"sc eq" "sc ln" "sc fb" "sc ch";grid-template-rows:auto auto auto 1fr;column-gap:28px;align-items:start}
+  .sdeq{grid-area:eq}
+  .sdscalebox{grid-area:sc;align-self:center}
+  .sdlines{grid-area:ln;max-width:none;width:100%}
+  .sdfb{grid-area:fb}
+  .sdchoices{grid-area:ch;grid-template-columns:1fr;width:100%}
+}
 .sdlines{list-style:none;margin:8px auto;padding:0;max-width:560px;max-height:150px;overflow:auto;font-family:var(--mono)}
 .sdlines li{display:flex;justify-content:space-between;gap:10px;padding:3px 8px;border-bottom:1px dashed #D8CFB4}
 .sdlines li:last-child{background:#FFF3C4;border-radius:6px}
