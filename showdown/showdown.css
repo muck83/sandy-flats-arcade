@@ -53,6 +53,16 @@ body.sd{background:radial-gradient(1200px 600px at 50% -200px,#2A2140,var(--bg))
 .sdmv{font:700 18px var(--ui);padding:16px 12px;border-radius:14px;border:3px solid #1B1A22;background:#fff;color:#1B1A22;cursor:pointer;box-shadow:0 4px 0 #1B1A22;min-height:64px}
 .sdmv:hover:not(:disabled){background:#FFF3C4}
 .sdmv:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1B1A22}
+.sdfill{grid-column:1/-1;text-align:center}
+.sdfq{margin:0 0 10px;font-size:17px}
+.sdfrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;font:700 clamp(24px,5vw,36px) var(--mono);margin:0 0 12px}
+.sdfrow span{white-space:pre}
+.sdbox{width:2.4ch;font:inherit;text-align:center;padding:4px 2px;border:3px solid #1B1A22;border-radius:10px;background:#fff;color:#1B1A22}
+.sdbox:focus{outline:3px solid #3BA7D9;outline-offset:1px}
+.sdbox.bad{border-color:#D8434A;background:#FFE1DE}
+.sdbox.ok{border-color:#2E9E6B;background:#DDF7E9}
+.sdbox.shown{border-color:#3BA7D9;background:#E3F3FC}
+.sdfgo{min-width:140px}
 .sdmv:disabled{cursor:default;opacity:.55}
 .sdmv.ok{background:#C9F7DD;opacity:1}
 .sdmv.bad{background:#FFD5D0;opacity:1}

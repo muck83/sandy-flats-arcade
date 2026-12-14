@@ -44,9 +44,10 @@
       '<label for="sr">Rounds</label><input id="sr" type="number" min="1" max="8" value="3">' +
       '<label for="se">Equations per match</label><input id="se" type="number" min="1" max="5" value="3">' +
       '<label for="sl">Level</label><select id="sl">' + LEVELS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === 'two' ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+      '<label for="smode">Mode</label><select id="smode"><option value="std" selected>Standard: pick the step</option><option value="fill">Harder: pick the step, then fill in the numbers</option></select>' +
       '</div><button class="btn primary sdgo" id="sgo" type="button">Create game</button><p class="sdmsg" id="sm" role="alert"></p>');
     c.querySelector('#sgo').onclick = function () {
-      var s = { rounds: clamp(+c.querySelector('#sr').value, 1, 8, 3), eqs: clamp(+c.querySelector('#se').value, 1, 5, 3), level: c.querySelector('#sl').value };
+      var s = { rounds: clamp(+c.querySelector('#sr').value, 1, 8, 3), eqs: clamp(+c.querySelector('#se').value, 1, 5, 3), level: c.querySelector('#sl').value, mode: c.querySelector('#smode').value === 'fill' ? 'fill' : 'std' };
       this.disabled = true; c.querySelector('#sm').textContent = 'Creating…';
       create(s, 0).catch(function () { c.querySelector('#sm').textContent = 'Couldn\'t create the game. Check the internet connection.'; c.querySelector('#sgo').disabled = false; });
     };
@@ -71,7 +72,7 @@
     room = r;
     if (!r) { sset('sd.hostPin', null); pin = null; stopBots(); return settings(); }
     var s = r.settings || {};
-    sub.textContent = 'PIN ' + pin + (r.round ? ' · Round ' + r.round + ' of ' + s.rounds : '');
+    sub.textContent = 'PIN ' + pin + (s.mode === 'fill' ? ' · Harder: fill in' : '') + (r.round ? ' · Round ' + r.round + ' of ' + s.rounds : '');
     if (r.phase === 'lobby') return lobby();
     if (r.phase === 'play') { runBots(r.round); return board(); }
     if (r.phase === 'between') return between();
@@ -130,7 +131,7 @@
     var ms = (room.matches && room.matches[r]) || {}, s = room.settings || {};
     Object.keys(ms).forEach(function (k) {
       var m = ms[k], key = r + ':' + k; if (m.b !== 'bot' || bots[key]) return;
-      var plan = LG.botPlan(m.seed, s.level || 'two', s.eqs || 3), saved = prog(r, botId(m)) || {};
+      var plan = LG.botPlan(m.seed, s.level || 'two', s.eqs || 3, s.mode), saved = prog(r, botId(m)) || {};
       var st = { eq: saved.eq || 0, step: saved.done ? 0 : (saved.step || 0), pts: saved.pts || 0, ms: saved.ms || 0, wrongEq: saved.wrongEq || 0, done: !!saved.done };
       if (st.done) { bots[key] = -1; return; }
       function tick() {
@@ -139,12 +140,13 @@
         bots[key] = setTimeout(function () {
           if (!room || room.round !== r || room.phase !== 'play') return;
           st.ms += stp.ms; st.pts += LG.stepPoints(stp.ms, stp.ok); if (!stp.ok) st.wrongEq++;
+          if (stp.fms) { st.ms += stp.fms; st.pts += LG.stepPoints(stp.fms, stp.fok); if (!stp.fok) st.wrongEq++; }
           st.step++;
           if (st.step >= eq.length) { if (!st.wrongEq) st.pts += LG.CLEAN_BONUS; st.eq++; st.step = 0; st.wrongEq = 0; }
           if (st.eq >= plan.length) st.done = true;
           net.set(pin, 'progress/' + r + '/' + botId(m), { eq: st.eq, step: st.step, pts: st.pts, ms: st.ms, wrongEq: st.wrongEq, done: st.done, at: Date.now() });
           if (!st.done) tick();
-        }, stp.ms + (stp.ok ? 0 : LG.LOCK_MS) + (st.step === 0 && st.eq ? 1800 : 0));
+        }, stp.ms + (stp.ok ? 0 : LG.LOCK_MS) + (stp.fms ? stp.fms + (stp.fok ? 0 : LG.FILL_SHOW_MS) : 0) + (st.step === 0 && st.eq ? 1800 : 0));
       }
       tick();
     });

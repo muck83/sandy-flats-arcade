@@ -168,7 +168,7 @@
   };
 
   /* ---------- scoring ---------- */
-  L.CLEAN_BONUS = 100; L.LOCK_MS = 3000; L.SPEED_MS = 10000;
+  L.CLEAN_BONUS = 100; L.LOCK_MS = 3000; L.SPEED_MS = 10000; L.FILL_SHOW_MS = 2500;
   L.stepPoints = function (ms, ok) { return ok ? 100 + Math.round(50 * Math.max(0, 1 - ms / L.SPEED_MS)) : 0; };
   // a, b: { pts, ms } (ms = total time); missing progress loses
   L.matchWinner = function (a, b) {
@@ -212,13 +212,45 @@
 
   /* ---------- Balance Bot: a steady player who sometimes slips ---------- */
   // per equation, per step: { ms: thinking time, ok: right first time }
-  L.botPlan = function (seed, level, n) {
+  /* ---------- fill-in mode: the new equation with a box for every number ---------- */
+  // parts in the order side() in sfa-algebra.js prints them: {t:'s', s} is text, {t:'b', v, one} a box.
+  // one marks an x coefficient or bracket multiplier, which may be left empty for 1.
+  L.template = function (S) {
+    var out = [];
+    function txt(s) { var l = out[out.length - 1]; if (l && l.t === 's') l.s += s; else out.push({ t: 's', s: s }); }
+    function box(q, one) { out.push({ t: 'b', v: Math.abs(q.n / q.d), one: !!one }); }
+    function side(l) {
+      if (!l.length) return box({ n: 0, d: 1 });
+      l.forEach(function (t, i) {
+        var neg = t.q.n < 0;
+        if (i) txt(neg ? ' − ' : ' + '); else if (neg) txt('−');
+        if (t.k === 'x') { box(t.q, true); txt('x'); }
+        else if (t.k === 'c') box(t.q);
+        else { box(t.q, true); txt('('); side(t.in); txt(')'); }
+      });
+    }
+    side(S.L); txt(' = '); side(S.R);
+    return out;
+  };
+  // one true/false per box; an empty x coefficient or multiplier box counts as 1
+  L.checkFill = function (S, answers) {
+    return L.template(S).filter(function (p) { return p.t === 'b'; }).map(function (p, i) {
+      var a = String(answers[i] == null ? '' : answers[i]).trim();
+      if (a === '') return p.one && p.v === 1;
+      return /^\d+$/.test(a) && +a === p.v;
+    });
+  };
+
+  L.botPlan = function (seed, level, n, mode) {
     var r = L.rng(seed * 7 + 13), eqs = L.makeEquations(seed, level, n);
     return eqs.map(function (e, i) {
       var lv = level === 'mixed' ? L.LEVELS[Math.min(i, 3)] : level, hard = lv === 'both' || lv === 'brackets';
       var S = L.parse(e), out = [], k = 0;
       while (L.solved(S) === null && k++ < 8) {
-        out.push({ ms: hard ? int(r, 5000, 10000) : int(r, 4000, 8000), ok: r() >= 0.15 });
+        var st = { ms: hard ? int(r, 5000, 10000) : int(r, 4000, 8000), ok: r() >= 0.15 };
+        // fill-in mode: time to type the new equation, and whether it is right first time
+        if (mode === 'fill') { st.fms = int(r, 4000, 9000); st.fok = r() >= 0.15; }
+        out.push(st);
         var m = L.rightMoves(S)[0]; S = A.apply(S, m.op, m.v);
       }
       return out;

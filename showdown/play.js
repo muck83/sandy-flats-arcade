@@ -189,7 +189,7 @@
     if (mv.ok) {
       btn.classList.add('ok');
       var p = LG.stepPoints(ms, true); g.pts += p; pop('+' + p); sfx('coin'); fb.textContent = '';
-      doMove(mv);
+      proceed(mv);
     } else {
       btn.classList.add('bad'); g.wrongs++; g.wrongEq++; sfx('bad');
       var right = LG.rightMoves(g.S)[0], left = Math.round(LG.LOCK_MS / 1000);
@@ -197,8 +197,51 @@
       if (mv.one) g.sc.wobble(mv.one === 'left' ? 0 : 1);
       push(); updateHead();
       var t = setInterval(function () { left--; var s = fb.querySelector('.sdlock'); if (s) s.textContent = left > 0 ? left : ''; if (left <= 0) clearInterval(t); }, 1000);
-      setTimeout(function () { fb.innerHTML = 'The right move: <b>' + esc(right.label) + '</b>'; doMove(right); }, LG.LOCK_MS);
+      setTimeout(function () { if (game !== g) return; fb.innerHTML = 'The right move: <b>' + esc(right.label) + '</b>'; proceed(right); }, LG.LOCK_MS);
     }
+  }
+
+  // fill-in mode: carry the step out before the scale shows it
+  function proceed(mv) { if (((room && room.settings) || {}).mode === 'fill') askFill(mv); else doMove(mv); }
+  function askFill(mv) {
+    var g = game, T = ALG.apply(g.S, mv.op, mv.v), parts = LG.template(T), box = document.getElementById('sdCh'), fb = document.getElementById('sdFb'), k = 0;
+    var row = parts.map(function (p) {
+      if (p.t === 's') return '<span>' + esc(p.s) + '</span>';
+      return '<input class="sdbox" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" aria-label="Number ' + (++k) + '">';
+    }).join('');
+    box.innerHTML = '<div class="sdfill"><p class="sdfq">You did: <b>' + esc(mv.label) + '</b>. Fill in the new equation.</p>' +
+      '<div class="sdfrow">' + row + '</div><button class="btn primary sdfgo" type="button">Check</button></div>';
+    var ins = [].slice.call(box.querySelectorAll('.sdbox')), go = box.querySelector('.sdfgo'), tries = 0, shown = Date.now();
+    ins.forEach(function (inp, i) {
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/[^0-9]/g, ''); inp.classList.remove('bad'); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (ins[i + 1] && !ins[i + 1].value) ins[i + 1].focus(); else go.click(); } });
+    });
+    if (ins[0]) ins[0].focus();
+    go.onclick = function () {
+      if (game !== g) return;
+      var res = LG.checkFill(T, ins.map(function (i) { return i.value; }));
+      if (res.every(Boolean)) {
+        var ms = Date.now() - shown; g.ms += ms;
+        ins.forEach(function (i) { i.classList.add('ok'); i.disabled = true; }); go.disabled = true;
+        if (!tries) { var p = LG.stepPoints(ms, true); g.pts += p; pop('+' + p); sfx('coin'); }
+        fb.textContent = '';
+        return doMove(mv);
+      }
+      tries++; g.wrongs++; g.wrongEq++; sfx('bad');
+      res.forEach(function (ok, i) { ins[i].classList.toggle('bad', !ok); });
+      if (tries < 2) {
+        fb.innerHTML = '<b>Not quite.</b> Check the red boxes and try again.';
+        var first = ins.filter(function (i, j) { return !res[j]; })[0]; if (first) { first.focus(); first.select(); }
+        updateHead(); return; // saved with the new equation in doMove, so a reload can't score this step twice
+      }
+      g.ms += Date.now() - shown;
+      var vals = parts.filter(function (p) { return p.t === 'b'; });
+      ins.forEach(function (i, j) { i.value = vals[j].v; i.disabled = true; i.classList.remove('bad'); i.classList.add('shown'); });
+      go.disabled = true;
+      fb.innerHTML = 'Here are the right numbers.';
+      updateHead();
+      setTimeout(function () { if (game === g) { fb.textContent = ''; doMove(mv); } }, LG.FILL_SHOW_MS);
+    };
   }
 
   function doMove(mv) {
