@@ -120,7 +120,7 @@ body.wu-light .badge{color:#1A1500}
 /* the warm-up's own header: no arcade menu */
 .wu-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 10px;border-bottom:2px solid var(--line)}
 .wu-top .gtitle{margin:0;font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.03em}
-.wu-topbtns{display:flex;gap:8px}
+.wu-topbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 body.wu-light #sfaAccount .acct a[href="results.html"]{display:none}
 body.wu-fs .wu{max-width:1100px}
 /* a finished note, folded to one line */
