@@ -6,7 +6,7 @@
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
    page has had a user gesture (a tap or key press).
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces). */
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -14,6 +14,8 @@
   var ROSTER = root.SFA_FIGHTERS || (isNode ? require('./roster.js') : null);
   var MV = root.SFA_MOVES || (isNode ? require('./moves.js') : null);
   var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXQ = 3;
+  var KO_AIR = 36; // px of air at the top of a knockout's spinning flight
+  var HUDTOP = 24, HEADROOM = 24; // px: the HUD's top bar at its tallest (phone width), and how far hair and hats reach above a head's centre
   var HOME = [108, 276];
   function rad(d) { return d * Math.PI / 180; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -192,7 +194,47 @@
     ko: { eye: ['hh...hh', 'hkh.hkh', '.hkhkh.', '..hkh..', '.hkhkh.', 'hkh.hkh', 'hh...hh'],
       mouth: ['.hhh.', 'hkkkh', 'hkpkh', 'hkkkh', '.hhh.'] }
   };
+  /* ---------- slow motion and hit looks (pure, so Node can test them) ---------- */
+  /* A special's slow motion after its freeze, from how many moves wait behind it: the game clock runs at factor for ms
+     (screen time) and the camera zooms to zoom. Two or more waiting: none, so the screen never falls behind. */
+  function slowmo(queued, reduce) {
+    var s = queued <= 0 ? { factor: 0.33, ms: 1200, zoom: 1.35 } : queued === 1 ? { factor: 0.6, ms: 500, zoom: 1.15 } : { factor: 1, ms: 0, zoom: 1 };
+    if (reduce) { s.ms = s.ms / 2; s.zoom = 1; }
+    return s;
+  }
+  var NOSLOW = { kind: null, factor: 1, left: 0 }, KOSLOW = { kind: 'ko', factor: 0.3, left: 1100 };
+  /* The slow motion running ({kind, factor, left}: left in screen ms) after an event:
+     'ko' always takes over; 'special' (with its slowmo(), default the full one) never replaces a running knockout and
+     only ever shortens a running special; 'snap' ends a special at once. */
+  function slowState(cur, ev, sm) {
+    var c = cur && cur.left > 0 && cur.kind ? cur : NOSLOW;
+    if (ev === 'ko') return { kind: KOSLOW.kind, factor: KOSLOW.factor, left: KOSLOW.left };
+    if (ev === 'snap') return c.kind === 'special' ? { kind: null, factor: 1, left: 0 } : copy(c);
+    if (ev === 'special') {
+      if (c.kind === 'ko') return copy(c);
+      sm = sm || slowmo(0);
+      var left = c.kind === 'special' ? Math.min(c.left, sm.ms) : sm.ms, factor = c.kind === 'special' ? Math.max(c.factor, sm.factor) : sm.factor;
+      return left > 0 && factor < 1 ? { kind: 'special', factor: factor, left: left } : { kind: null, factor: 1, left: 0 };
+    }
+    return copy(c);
+    function copy(s) { return { kind: s.kind, factor: s.factor, left: s.left }; }
+  }
+  /* How a landed hit looks: the burst at the contact ('small', 'big' or 'block'), ms the defender flashes white,
+     speed lines along the push, and for big hits a shockwave ring and a screen pulse (none with reduced motion). */
+  function hitLook(o) {
+    o = o || {};
+    if (o.guard) return { burst: 'block', flashMs: 0, lines: 0, ring: false, pulse: false };
+    return o.big ? { burst: 'big', flashMs: 50, lines: 5, ring: true, pulse: !o.reduce } : { burst: 'small', flashMs: 34, lines: 3, ring: false, pulse: false };
+  }
+
   var HURT = 400, SHADE = 0.38, BOX = 34; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach
+
+  /* The idle hop: 0 to 3 px of air over every second idle cycle (a cycle is one st1-st2-st1 sway, from idleT). */
+  var IDLE = 170, HOP = 3;
+  function bounce(idleT) {
+    var ph = idleT / IDLE + Math.PI / 2, n = Math.floor(ph / (2 * Math.PI));
+    return n % 2 === 1 ? HOP * Math.sin(Math.PI * (ph / (2 * Math.PI) - n)) : 0;
+  }
 
   /* ---------- a fighter: pose playback, then drawing into its own small canvas with hard pixel edges ---------- */
   function Fighter(def, side, mirror) {
@@ -210,7 +252,7 @@
     this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
     this.feat = def.features || {};
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
-    this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.pts = {};
+    this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.flashT = 0; this.pts = {};
     this.off = document.createElement('canvas'); this.off.width = OFF; this.off.height = OFF;
     this.oc = this.off.getContext('2d', { willReadFrequently: true });
   }
@@ -222,7 +264,6 @@
     this.ki = 0; this.kt = 0; var f = cl(this.cur); f.rot = wrapRot(f.rot); this.from = f; this.cur = cl(f); this.done = cb || null;
   };
   Fighter.prototype.update = function (dt) {
-    if (this.hurtT > 0) this.hurtT = Math.max(0, this.hurtT - dt);
     if (this.keys) {
       var k = this.keys[this.ki]; this.kt += dt;
       var t = Math.min(1, this.kt / k.t), e = SK.ease(k.e || 'out', t);
@@ -240,6 +281,7 @@
     } else if (!this.down) {
       this.idleT += dt; var s = (Math.sin(this.idleT / 170) + 1) / 2;
       this.cur = this.hold ? cl(this.P('block')) : SK.mix(this.P('st1'), this.P('st2'), s);
+      if (!this.hold) this.cur.air += bounce(this.idleT);
     }
     var edge = 40 + 30 * Math.abs(Math.sin(rad(this.cur.rot))); // a fighter lying down needs more room to stay on screen
     this.x = Math.max(edge, Math.min(W - edge, this.x));
@@ -374,6 +416,8 @@
       if (F.sweat) sprite(Hd(9, 4.5), F.sweat, sc, pal);
     }
     function sprite(A, rows, sc, pal) {
+      // turned with the body in spins and flips (P.ang), about its own anchor
+      var turn = Math.abs(P.ang || 0) >= 1; if (turn) { o.save(); o.translate(Math.round(A.x), Math.round(A.y)); o.rotate(rad(P.ang)); A = { x: 0, y: 0 }; }
       var ax = Math.round(A.x), ay = Math.round(A.y), hh = rows.length / 2, ww = rows[0].length / 2, last = null;
       for (var r = 0; r < rows.length; r++) {
         var y0 = ay + Math.round((r - hh) * sc), y1 = ay + Math.round((r + 1 - hh) * sc);
@@ -383,6 +427,7 @@
           var x0 = ax + Math.round((c - ww) * sc); o.fillRect(x0, y0, ax + Math.round((c + 1 - ww) * sc) - x0, y1 - y0);
         }
       }
+      if (turn) o.restore();
     }
     function front(out) {
       part(P.sh, P.eF, w.ua, w.fa, C.top, C.topD, out, w.ua * 0.6, w.fa / 2);
@@ -401,6 +446,8 @@
       var img = o.getImageData(bx0, by0, bx1 - bx0, by1 - by0), d = img.data;
       for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
       o.putImageData(img, bx0, by0);
+      // just hit: the whole sprite flashes white for a frame or two (flashT counts down in screen ms)
+      if (this.flashT > 0) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.fillStyle = '#ffffff'; o.fillRect(bx0, by0, bx1 - bx0, by1 - by0); o.globalCompositeOperation = 'source-over'; }
     }
     this.pts = {};
     ['hF', 'hB', 'tF', 'tB', 'fB', 'head', 'chest', 'hip', 'neck'].forEach(function (k) { me.pts[k] = [me.x + P[k].x * me.face, GY - OGY + hy + P[k].y]; });
@@ -413,7 +460,7 @@
     var muted = !opts.sound, dead = false, raf = 0, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     canvas.width = W; canvas.height = H;
     var cx = canvas.getContext('2d'), bg = background();
-    var stop = 0, slowT = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
+    var stop = 0, slow = slowState(null), slowNext = null, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
     var crowd = [], bulbs = [], x;
     for (x = -4; x < W + 6; x += 7) crowd.push({ x: x + ri(-2, 2), h: ri(8, 12), ph: Math.random() * 6, c: pick(['#2b1236', '#341640', '#25102f']) });
@@ -485,6 +532,12 @@
     function dust(x, n, dir) { for (var i = 0; i < n; i++) add({ k: 'puff', x: x + rnd(-4, 4), y: GY - 1, vx: rnd(0.005, 0.04) * (dir || pick([-1, 1])), vy: -rnd(0.005, 0.025), g: 0, life: rnd(300, 600), max: 600, col: pick(['#fff1d0', '#e8cf9a', '#d9bb85']), sz: ri(2, 4) }); }
     function stars(f) { for (var i = 0; i < 3; i++) add({ k: 'star', f: f, ph: i * 2.1, life: 1100, max: 1100 }); }
     function ring(x) { add({ k: 'ring', x: x, life: 520, max: 520 }); }
+    // hit effects: a pixel starburst that pops large and shrinks, a shockwave ring in the air, speed lines along the push
+    function pop(x, y, kind) { add({ k: 'pop', x: x, y: y, big: kind === 'big', r: kind === 'big' ? 17 : 11, life: 150, max: 150 }); }
+    function shock(x, y) { add({ k: 'shock', x: x, y: y, life: 260, max: 260 }); }
+    function lines(x, y, dir, n) {
+      for (var i = 0; i < n; i++) add({ k: 'line', x: x - dir * rnd(2, 10), y: y + rnd(-10, 10), vx: dir * rnd(0.18, 0.26), len: ri(6, 11), life: rnd(110, 160), max: 160 });
+    }
     function bolts(x) { for (var i = 0; i < 14; i++) add({ k: 'sq', x: x + rnd(-8, 8), y: GY - 4, vx: rnd(-0.12, 0.12), vy: -rnd(0.1, 0.22), g: 0.0006, life: rnd(600, 900), max: 900, col: pick(['#9aa3b5', '#c9d0de', '#ffd24a', '#6b7385']), sz: 2, bounce: true }); }
     function tornado(f) { for (var i = 0; i < 26; i++) add({ k: 'orbit', f: f, a: Math.random() * 6.28, r: rnd(10, 20), y: rnd(-40, 0), vy: -rnd(0.01, 0.03), life: rnd(400, 700), max: 700, col: pick(['#f3d79c', '#e2bb76', '#fff1d0']) }); }
     function echo(f) { var p = f.pts.hB || f.pts.chest; [24, 44, 64].forEach(function (v) { add({ k: 'echo', x: p[0], y: p[1], v: v, life: 400, max: 400 }); }); }
@@ -507,6 +560,7 @@
           if (p.ground && p.y > GY) p.life = 0;
         }
         if (p.k === 'orbit') { p.a += dt * 0.02; p.y += p.vy * dt; }
+        if (p.k === 'line') p.x += p.vx * dt;
         if (p.k === 'pair') p.n = p.max - p.life < 250 ? 30 : 12;
       });
       parts = parts.filter(function (p) { return p.life > 0; });
@@ -526,6 +580,17 @@
           var len = p.r * (g < 0.4 ? g / 0.4 : 1), inner = p.r * Math.max(0, (g - 0.3) / 0.7);
           for (i = 0; i < p.n; i++) { a = i / p.n * 6.283 + (i % 2 ? 0.2 : 0); var l = i % 2 ? len * 0.6 : len; pxLine(p.x + Math.cos(a) * inner, p.y + Math.sin(a) * inner, p.x + Math.cos(a) * l, p.y + Math.sin(a) * l, i % 3 ? p.col : '#fff', g < 0.5 ? 2 : 1); }
           if (g < 0.25) { cx.fillStyle = '#fff'; cx.fillRect(Math.round(p.x) - 3, Math.round(p.y) - 3, 7, 7); }
+        } else if (p.k === 'pop') {
+          // up to full size in the first fifth, then shrinking away: white core, yellow rays (pink and gold when big)
+          var rr = p.r * (g < 0.2 ? lerp(0.7, 1.1, g / 0.2) : 1.1 * (1 - (g - 0.2) / 0.8)), px = Math.round(p.x), py = Math.round(p.y), th = rr > 6 ? 2 : 1;
+          for (i = 0; i < 8; i++) { a = i / 8 * 6.283; var rl = i % 2 ? rr * 0.55 : rr; pxLine(px, py, px + Math.cos(a) * rl, py + Math.sin(a) * rl, i % 2 ? (p.big ? '#ffc94a' : '#ffe27a') : (p.big ? '#ff8fb4' : '#ffd24a'), th); }
+          var cr = Math.max(1, Math.round(rr * 0.35)); cx.fillStyle = '#ffffff'; cx.fillRect(px - cr, py - cr, cr * 2 + 1, cr * 2 + 1);
+        } else if (p.k === 'shock') {
+          var sr = 4 + g * 24; cx.fillStyle = g < 0.45 ? '#ffffff' : '#ffd24a';
+          for (i = 0; i < 28; i++) { a = i / 28 * 6.283; cx.fillRect(Math.round(p.x + Math.cos(a) * sr), Math.round(p.y + Math.sin(a) * sr), 1, 1); }
+        } else if (p.k === 'line') {
+          cx.fillStyle = f > 0.5 ? '#ffffff' : '#ffe9b0'; var lx = Math.round(Math.min(p.x, p.x - Math.sign(p.vx) * p.len));
+          cx.fillRect(lx, Math.round(p.y), p.len, 1);
         } else if (p.k === 'star') {
           var h = p.f.pts.head; if (!h) return; a = t / 160 + p.ph; cx.fillStyle = '#ffe27a';
           var sx = Math.round(h[0] + Math.cos(a) * 9), sy = Math.round(h[1] - 12 + Math.sin(a) * 3); cx.fillRect(sx, sy - 1, 1, 3); cx.fillRect(sx - 1, sy, 3, 1);
@@ -548,11 +613,16 @@
 
     /* moves */
     function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock }; }); }
-    function react(d, move, push, stay) {
+    function react(d, move, push, stay, spin) {
       var keys = keysOf(d, move);
       if (move === MV.REACT.hit || move === MV.REACT.knock) d.hurtT = HURT; // the face winces
       if (move === 'hit') keys[0].dx = -(push || 7);
       if (stay) { var last = 0; keys.forEach(function (k, i) { if (k.p === 'kdLie') last = i; }); keys = keys.slice(0, last + 1); }
+      if (spin) { // a full extra backward turn from the flight on (kdFly at rot -400), so the fighter lies at -88 after the wrap;
+        // the flight goes higher (KO_AIR) so the turn happens in the air, not as a cartwheel along the ground
+        var from = -1; keys.forEach(function (k, i) { if (from < 0 && k.p === 'kdFly') from = i; });
+        if (from >= 0) keys.forEach(function (k, i) { if (i >= from) { var p = cl(d.P(k.p)); p.rot -= 360; if (i === from) p.air = Math.max(p.air, KO_AIR); k.p = p; } });
+      }
       keys.forEach(function (k) {
         if (k.fx === 'dust' && move === 'knockdown') k.on = function (f) { dust(f.x, 10); shake = 3; sfx('thud'); };
         else if (k.fx && FX[k.fx]) k.on = function (f) { FX[k.fx](f); };
@@ -560,15 +630,19 @@
       run(d, keys);
     }
     function knockOut(d) {
-      if (over) return; over = true; d.down = true; d.win = null; react(d, 'knockdown', 0, true);
-      slowT = 1100; flash = 0.9; shake = 6; sfx('ko'); callout(MV.CALLOUT.ko);
+      if (over) return; over = true; d.down = true; d.win = null; react(d, 'knockdown', 0, true, true);
+      slow = slowState(slow, 'ko'); slowNext = null; cam.goal = null; flash = 0.9; shake = 6; sfx('ko'); callout(MV.CALLOUT.ko);
     }
     // the victory keys start once the current move ends (Fighter.update loops them)
     function winLoop(f) { var keys = keysOf(f, 'victory'); f.win = keys; if (!f.keys) run(f, keys); }
     function hitFx(a, d, ptName, o) {
       var p = a.pts[ptName] || a.pts.chest || [a.x, GY - 40];
       if (d.guard) { spark(p[0], p[1], '#7fd8ff', false); sfx('block'); stop = 60; shake = 1.5; d.x -= 4 * d.face; return; }
+      var look = hitLook({ big: !!o.big, guard: false, reduce: reduce });
       spark(p[0], p[1], o.big ? '#ff5d8f' : '#ffc94a', !!o.big); sfx(o.big ? 'big' : 'hit');
+      pop(p[0], p[1], look.burst); lines(p[0], p[1], a.face, look.lines); d.flashT = look.flashMs;
+      if (look.ring) shock(p[0], p[1]);
+      if (look.pulse) pulse = 1;
       stop = o.big ? 150 : 80; shake = o.big ? 4 : 2; hype = Math.min(1, hype + 0.25);
       if (o.ko) knockOut(d); else react(d, o.knock ? MV.REACT.knock : MV.REACT.hit, o.push);
     }
@@ -616,7 +690,7 @@
       var keys = keysOf(a, move), hits = keys.filter(function (k) { return k.hit; }).length, n = 0, ds = d.side, h0 = hpv[ds], tgt = evHp(then);
       keys.forEach(function (k, i) {
         k.on = function (f) {
-          if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a); stop = SK.SPECIAL_FREEZE; sfx('whoosh'); }
+          if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a); stop = SK.SPECIAL_FREEZE; slowNext = a; sfx('whoosh'); }
           if (move === 'stumble' && i === 0) { sfx('stumble'); dust(f.x + 10 * f.face, 4); }
           if (k.fx && FX[k.fx]) FX[k.fx](f);
           if (k.hit) {
@@ -625,6 +699,9 @@
             var ko = false;
             if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (Math.min(h0, tgt[ds]) - h0) * n / hits); drawHud(); ko = n === hits && isKo(then, tgt, ds); }
             hitFx(a, d, k.hit, { push: k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko });
+            if (move === 'special' && n === hits) { // the final hit snaps back to full speed (a knockout's slow motion stays)
+              slowNext = null; slow = slowState(slow, 'snap'); cam.goal = null; flash = 1; shake = 8;
+            }
           }
         };
       });
@@ -668,9 +745,24 @@
     }
 
     /* drawing */
+    /* The camera: during a special's slow motion it eases in to the zoom, centred between the attacker and the middle of
+       the two fighters, with the ground kept where it is; otherwise it eases back to 1 (about 300 ms). The zoom is held
+       down so that no head rises under the top of the HUD. */
+    function aim(dt) {
+      var g = cam.goal, tz = 1, tx = W / 2;
+      if (g && F.length) { tz = g.z; tx = (g.f.x + (F[0].x + F[1].x) / 2) / 2; }
+      var k = 1 - Math.exp(-dt / (tz > cam.z ? 160 : 100));
+      cam.z += (tz - cam.z) * k; cam.x += (tx - cam.x) * k;
+      var top = GY;
+      F.forEach(function (f) { if (f.pts.head) top = Math.min(top, f.pts.head[1] - HEADROOM); });
+      var room = hud ? HUDTOP : 2;
+      if (top < GY) cam.z = Math.min(cam.z, Math.max(1, (GY - room) / (GY - top)));
+      if (cam.z < 1.002) cam.z = 1;
+    }
     function drawScene(t) {
       cx.save();
       if (shake > 0.2 && !reduce) cx.translate(Math.round(rnd(-shake, shake)), Math.round(rnd(-shake, shake)));
+      if (cam.z > 1) { var hx = W / 2 / cam.z; cx.translate(W / 2, GY); cx.scale(cam.z, cam.z); cx.translate(-Math.max(hx, Math.min(W - hx, cam.x)), -GY); }
       cx.drawImage(bg, 0, 0);
       for (var x = 0; x < W; x++) { cx.fillStyle = '#2c1438'; cx.fillRect(x, Math.round(52 + Math.sin((x % 128) / 128 * Math.PI) * 12), 1, 1); }
       bulbs.forEach(function (b) { cx.fillStyle = Math.sin(t / 300 + b.ph) > -0.6 ? b.c : '#4b2a52'; cx.fillRect(b.x, Math.round(53 + Math.sin((b.x % 128) / 128 * Math.PI) * 12), 2, 2); });
@@ -680,6 +772,7 @@
       if (dark > 0) { cx.fillStyle = 'rgba(12,4,24,' + Math.min(0.7, dark) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
       drawParts(t);
+      if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.22 * pulse).toFixed(3) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       if (flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, flash) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       cx.restore();
     }
@@ -687,22 +780,30 @@
     function frame(now) {
       if (dead) return;
       var dt = Math.min(50, now - last); last = now;
-      if (slowT > 0) slowT -= dt;
-      shake *= Math.pow(0.86, dt / 16); flash = Math.max(0, flash - dt / 350); hype = Math.max(0, hype - dt / 4000);
+      if (slow.left > 0) { slow.left -= dt; if (slow.left <= 0) { slow = slowState(null); cam.goal = null; } }
+      shake *= Math.pow(0.86, dt / 16); flash = Math.max(0, flash - dt / 350); hype = Math.max(0, hype - dt / 4000); pulse = Math.max(0, pulse - dt / 180);
+      // the wince and the white hit flash count in screen time, so slow motion does not stretch them
+      F.forEach(function (f) { f.hurtT = Math.max(0, f.hurtT - dt); f.flashT = Math.max(0, f.flashT - dt); });
       if (stop > 0) stop -= dt;
       else {
-        var g = dt * (slowT > 0 ? 0.3 : 1); clock += g;
+        if (slowNext) { // the special's freeze is over: its slow motion, as long as nothing much waits behind it
+          var sm = slowmo(queue.length, reduce); slow = slowState(slow, 'special', sm);
+          cam.goal = slow.kind === 'special' && sm.zoom > 1 ? { f: slowNext, z: sm.zoom } : null; slowNext = null;
+        }
+        var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
         for (var i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].t <= clock) { var tm = timers[i]; timers.splice(i, 1); tm.r(); }
         F.forEach(function (f) { f.update(g); }); stepParts(g);
       }
       F.forEach(function (f) { f.render(now); });
+      aim(dt);
       drawScene(now);
       raf = requestAnimationFrame(frame);
     }
 
     function reset() {
-      epoch++; timers = []; queue = []; parts = []; busy = false; over = false; stop = slowT = shake = flash = dark = hype = 0;
-      F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.cur = cl(f.P('st1')); });
+      epoch++; timers = []; queue = []; parts = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
+      slow = slowState(null); slowNext = null; cam = { z: 1, x: W / 2, goal: null };
+      F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
       hpv = [100, 100]; mtv = [0, 0]; drawHud();
     }
     var api = {
@@ -722,10 +823,15 @@
       play: function (s, move, then) {
         var i = sideIx(s); if (dead || !F.length) return api;
         if (MV.REACT.win === move || ['hit', 'knockdown', 'block', 'taunt'].indexOf(move) >= 0) { react(F[i], move); settle(then); return api; }
-        queue.push({ side: i, move: move, then: then || null }); pump(); return api;
+        queue.push({ side: i, move: move, then: then || null });
+        if (slow.kind === 'special') { // a move waiting behind a special's slow motion shortens it (or ends it)
+          var sm = slowmo(queue.length, reduce); slow = slowState(slow, 'special', sm);
+          if (slow.kind !== 'special') cam.goal = null; else if (cam.goal) cam.goal.z = Math.min(cam.goal.z, sm.zoom);
+        }
+        pump(); return api;
       },
       busy: function () { return busy || queue.length > 0; },
-      stats: function () { var n = 0; parts.forEach(function (p) { n += cost(p); }); return { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }) }; },
+      stats: function () { var n = 0; parts.forEach(function (p) { n += cost(p); }); return { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }), slow: slow.left > 0 ? slow.kind : null, zoom: cam.z }; },
       fighter: function (s) { return F[sideIx(s)] ? F[sideIx(s)].d : null; },
       hp: function (s, n) { hpv[sideIx(s)] = n; drawHud(); return api; },
       meter: function (s, n) { mtv[sideIx(s)] = n; drawHud(); return api; },
@@ -806,7 +912,7 @@
     };
   }
 
-  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, W: W, H: H };
+  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
 })(this);
