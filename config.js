@@ -4,7 +4,7 @@ window.SFA_CONFIG = {
   auth: 'code',                 // students sign in with the code Mr. Crowell emailed them ('google' or 'both' bring back Google sign-in)
   clientId: '851228870233-dr1f8g7506dr873ij27ehb4o84is17tv.apps.googleusercontent.com',
   domain: 'aisr.org',
-  teacherPin: 'hd0396f8c',       // teacher mode PIN, stored scrambled (ask Claude to change it)
+  teacherPin: 'h81e9a47',       // teacher mode PIN, stored scrambled (ask Claude to change it)
   // Equation Showdown's Firebase project (public web config, not a secret: showdown/database.rules.json protects the data)
   firebase: {
     apiKey: 'AIzaSyBgBMbbo8-djjHvMSCamXjZ1hiN9bij7TE',
