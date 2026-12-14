@@ -108,7 +108,7 @@
         o.appendChild(mk('div', {}, [mk('h3', { text: 'Your avatar, quests and streak start here' }), mk('p', { 'class': 'qcsub', style: 'margin:4px 0 0;font-size:14px', text: 'Sign in above to dress your avatar, earn coins for having a go, and keep a streak that follows you to any computer.' })]));
         box.appendChild(o); return;
       }
-      var P = AV.profile(), look = AV.myLook(P, seed()), lv = AV.level(P.xp || 0), Q = AV.quests(P), ph = AV.phraseOf(look), c = coins(P), st = Q.streak;
+      var P = AV.profile(), look = AV.myLook(P, seed()), lv = AV.levelOf ? AV.levelOf(P) : AV.level(P.xp || 0), Q = AV.quests(P), ph = AV.phraseOf(look), c = coins(P), st = Q.streak;
       var qc = mk('section', { 'class': 'qc', 'aria-label': 'Your quests' }); box.appendChild(qc);
 
       // me
@@ -205,12 +205,14 @@
     li.appendChild(r);
     return li;
   }
+  function num(n) { return Math.round(n).toLocaleString('en-GB'); }
+  // ⭐ a level reached since the student last looked: a toast that points at the Wardrobe
+  function toastUp(N) { if (SFA.toast) SFA.toast('⭐ Level ' + N.lv + '! ' + (N.items.length ? N.items.length + ' new item' + (N.items.length === 1 ? '' : 's') + ' to unlock in the Wardrobe.' : 'Keep going: more items open up at higher levels.'), 5000); }
   function home(meBox, todayBox) {
     function draw() {
       meBox.innerHTML = ''; todayBox.innerHTML = '';
       if (S && S.on && !S.me) return;
-      var P = AV.profile(), look = AV.myLook(P, seed()), xp = P.xp || 0, lv = AV.level(xp), Q = AV.quests(P), ph = AV.phraseOf(look), c = coins(P), st = Q.streak;
-      var lo = AV.need(lv), hi = AV.need(lv + 1), pct = lv >= 30 ? 100 : Math.max(0, Math.min(100, Math.round(100 * (xp - lo) / Math.max(1, hi - lo))));
+      var P = AV.profile(), look = AV.myLook(P, seed()), I = AV.xpInfo(P), xp = I.xp, lv = I.lv, Q = AV.quests(P), ph = AV.phraseOf(look), c = coins(P), st = Q.streak, pct = I.pct;
 
       // the avatar card: the avatar opens the Wardrobe, the coin and streak chips open My Results
       var me = mk('section', { 'class': 'hm-me', 'aria-label': 'You' }); meBox.appendChild(me);
@@ -219,7 +221,9 @@
       info.innerHTML = '<div class="hm-name ' + AV.nameCls(look) + '">' + esc(AV.firstName()) + '</div>' +
         '<div class="hm-lv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(look, lv)) + '</div>' + (ph ? '<div class="hm-ph">“' + esc(ph) + '”</div>' : '') +
         '<div class="hm-xp" role="progressbar" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
-        '<small class="hm-xpt">' + (lv >= 30 ? xp + ' XP · top level' : xp + ' XP · ' + (hi - xp) + ' to Level ' + (lv + 1)) + '</small>';
+        '<small class="hm-xpt">' + (I.top ? num(xp) + ' XP · top level' : num(xp) + ' XP · ' + num(I.left) + ' more to Level ' + (lv + 1)) + ' · <a href="avatar.html#levelup">How do I level up?</a></small>';
+      var news = AV.levelNews ? AV.levelNews(P) : null;
+      if (news) toastUp(news);
       var chips = mk('div', { 'class': 'hm-chips' }); info.appendChild(chips);
       if (c != null) chips.appendChild(mk('a', { 'class': 'hm-chip coin', href: 'results.html', title: 'My Results', html: '🪙 <b>' + c + '</b> coins' }));
       chips.appendChild(mk('a', { 'class': 'hm-chip streak', href: 'results.html#badges', title: 'My Results: badges and streak', html: st.n >= 1 ? '🔥 <b>' + st.n + '</b>-day streak' : '✨ Start a streak' }));

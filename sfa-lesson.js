@@ -1220,7 +1220,7 @@
   }
 
   /* ---------------- ⚔️ Lane Clash: the game lives in sfa-clash.js, loaded with the character art when a battle starts ---------------- */
-  var CLASH_V = '20261214c', clashLoading = null, srvSkewV = null;
+  var CLASH_V = '20261214x', clashLoading = null, srvSkewV = null;
   function clashAssets(cb) {
     if (window.SFA_CLASH) return cb();
     if (clashLoading) { clashLoading.push(cb); return; }
@@ -1291,18 +1291,25 @@
   // 👹 Boss Raid (sfa-raid.js): the whole class against one boss; review at the start, exit ticket at the end
   /* ⭐ Arcade level: XP from every Boss Raid, Lane Clash and Big Board, kept for the whole term. It saves with the
      student's arcade results (as the reserved game 'g99', so it follows them to another computer) and unlocks small
-     Boss Raid perks. Effort counts: every try earns a little, right answers more, finishing a game a bonus. */
+     Boss Raid perks. Effort counts: every try earns a little, right answers more, finishing a game a bonus.
+     Since 2026-12 the level is the same one the Wardrobe shows: sfa-avatar.js adds 5 XP for every coin earned anywhere
+     else (arcade games, lessons, Climb, quests…) to this class-game XP. heroTot() is that total. */
   var HERO_KEY = 'g99', HERO_CAP = 600, heroSent = 0;
   var HERO_TITLES = ['Rookie', 'Scout', 'Brawler', 'Ranger', 'Knight', 'Champion', 'Hero', 'Captain', 'Legend', 'Mythic'];
   var HERO_UNLOCK = { 2: 'Boss Raid: your special hits 5 harder', 3: 'Boss Raid: start with 1 charge on your special', 4: 'A new title: Ranger', 5: 'Boss Raid: your special hits 10 harder', 6: 'Boss Raid: start with 2 charges', 7: 'A new title: Hero', 8: 'Boss Raid: more loot drops', 9: 'A new title: Legend', 10: 'Boss Raid: your special hits 20 harder' };
-  function heroNeed(n) { return 75 * n * (n - 1); }   // XP to reach level n: 2 at 150, 3 at 450, 4 at 900, 5 at 1500, 10 at 6750
+  function heroAV() { var A = window.SFA_AVATAR; return A && A.xpInfo ? A : null; }
+  function heroNeed(n) { var A = heroAV(); return A ? A.need(n) : 150 * n * (n - 1); }   // XP to reach level n: 2 at 300, 5 at 3,000, 10 at 13,500
   function heroLv(xp) { var n = 1; while (n < 30 && xp >= heroNeed(n + 1)) n++; return n; }
+  function heroTot(P) { var A = heroAV(); return A ? A.totalXp(P) : P.xp || 0; }
+  function heroLvOf(P) { var A = heroAV(); return A ? A.levelOf(P) : heroLv(P.xp || 0); }
   function heroTitle(n) { return HERO_TITLES[Math.min(n, HERO_TITLES.length) - 1] + (n > HERO_TITLES.length ? ' ' + '★'.repeat(Math.min(5, n - HERO_TITLES.length)) : ''); }
   function heroP() { var P = SFA.store.get(HERO_KEY, null); if (!P || typeof P.xp !== 'number') P = { xp: 0, games: {}, got: {} }; P.games = P.games || {}; P.got = P.got || {}; return P; }
-  function heroInfo(xp) {
-    if (xp == null) xp = heroP().xp;
-    var n = heroLv(xp), a = heroNeed(n), b = heroNeed(n + 1);
-    return { lv: n, xp: xp, title: heroTitle(n), into: xp - a, span: b - a, pct: Math.round(100 * (xp - a) / (b - a)), perks: { sp: n >= 10 ? 20 : n >= 5 ? 10 : n >= 2 ? 5 : 0, ch: n >= 6 ? 2 : n >= 3 ? 1 : 0, loot: n >= 8 ? 1.3 : 1 } };
+  function heroInfo() {
+    var P = heroP(), A = heroAV(), I;
+    if (A) I = A.xpInfo(P);
+    else { var xp = P.xp || 0, n0 = heroLv(xp), a = heroNeed(n0), b = heroNeed(n0 + 1); I = { lv: n0, xp: xp, into: xp - a, span: b - a, pct: Math.round(100 * (xp - a) / (b - a)) }; }
+    var n = I.lv;
+    return { lv: n, xp: I.xp, title: heroTitle(n), into: I.into, span: I.span, pct: I.pct, perks: { sp: n >= 10 ? 20 : n >= 5 ? 10 : n >= 2 ? 5 : 0, ch: n >= 6 ? 2 : n >= 3 ? 1 : 0, loot: n >= 8 ? 1.3 : 1 } };
   }
   // game: 'r' raid, 'c' clash, 'b' board. gid: that game's id (plus 'e' for its finishing bonus, given once)
   function heroAdd(game, gid, amt, once) {
@@ -1313,9 +1320,9 @@
     if (!had && !once) P.games[game] = (P.games[game] || 0) + 1;
     P.got[k] = had + amt;
     var ks = Object.keys(P.got); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach(function (x) { delete P.got[x]; });
-    var lv0 = heroLv(P.xp); P.xp += amt; P.at = Date.now();
+    var lv0 = heroLvOf(P); P.xp += amt; P.at = Date.now();
     SFA.store.set(HERO_KEY, P);
-    var I = heroInfo(P.xp);
+    var I = heroInfo();
     // to the Sheet only now and then (a level, a finishing bonus, or every 90 s), so a busy class doesn't add a save per answer
     heroReport(P, once || I.lv > lv0);
     heroChip(amt, I);
@@ -1339,7 +1346,7 @@
   var lookKey = '';
   function lookSync() {
     if (MODE !== 'student' || !S || !S.me || !saving || !isLive() || !window.SFA_AVATAR) return;
-    var P = heroP(), look = P.look || SFA_AVATAR.defLook(S.me.sid), lv = heroLv(P.xp || 0), lx = String(P.lx || '').replace(/[^0-9a-z]/g, '').slice(0, 40), k = liveRun() + ':' + look + ':' + lv + ':' + lx;
+    var P = heroP(), look = P.look || SFA_AVATAR.defLook(S.me.sid), lv = heroLvOf(P), lx = String(P.lx || '').replace(/[^0-9a-z]/g, '').slice(0, 40), k = liveRun() + ':' + look + ':' + lv + ':' + lx;
     if (k === lookKey) return; lookKey = k;
     record({ id: 'zlookx1', k: 'open' }, 'lk1;' + look + ';' + lv + (lx ? ';' + lx : ''), null);   // the 4th part is the extended look (hair, outfit, title…)
   }
@@ -1363,10 +1370,12 @@
     c.classList.remove('out'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
     clearTimeout(chipT); chipT = setTimeout(function () { c.classList.add('out'); }, 1800);
   }
+  // "👕 3 new items in the Wardrobe" when this level opens up coin items there
+  function heroNewItems(lv) { var A = heroAV(), n = A && A.levelItems ? A.levelItems(lv).length : 0; return n ? '<p>👕 ' + n + ' new item' + (n === 1 ? '' : 's') + ' in the Wardrobe</p>' : ''; }
   function heroLevelUp(I) {
     var u = HERO_UNLOCK[I.lv];
     var o = el('div', { 'class': 'xplvup', role: 'status' });
-    o.innerHTML = '<div class="card"><small>⭐ ARCADE LEVEL UP!</small><span>' + I.lv + '</span><b>' + esc(I.title) + '</b>' + (u ? '<p>🔓 ' + esc(u) + '</p>' : '<p>Keep going: next level at ' + heroNeed(I.lv + 1) + ' XP.</p>') + '</div>';
+    o.innerHTML = '<div class="card"><small>⭐ ARCADE LEVEL UP!</small><span>' + I.lv + '</span><b>' + esc(I.title) + '</b>' + (u ? '<p>🔓 ' + esc(u) + '</p>' : '<p>Keep going: next level at ' + heroNeed(I.lv + 1) + ' XP.</p>') + heroNewItems(I.lv) + '</div>';
     o.onclick = function () { o.remove(); };
     document.body.appendChild(o); confetti();
     setTimeout(function () { o.classList.add('out'); }, 3200); setTimeout(function () { o.remove(); }, 3700);
@@ -1442,7 +1451,7 @@
     var P = SFA_AVATAR.profile(), W = SFA_WARDROBE.wallet(P), pr = SFA_AVATAR.strutPrice(); if (W.left < pr) return;
     P.spent = (P.spent || 0) + pr; P.struts = (P.struts || 0) + 1; SFA_AVATAR.save(P); lobby.strutAt = Date.now();
     var look = SFA_AVATAR.myLook(P, S.me.sid);
-    record({ id: 'zstrutx1', k: 'open' }, 'st1;' + P.struts + ';' + look + ';' + heroLv(P.xp || 0), null);
+    record({ id: 'zstrutx1', k: 'open' }, 'st1;' + P.struts + ';' + look + ';' + heroLvOf(P), null);
     SFA.toast('🕺 You\'re up! Your avatar struts across every screen in a few seconds.', 3500);
     if (slideEl && slideEl._upd) slideEl._upd();
   }

@@ -887,10 +887,18 @@
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
 
-  /* ---------- levels (the same curve as the arcade level in sfa-lesson.js) ---------- */
+  /* ---------- levels ----------
+     Since 2026-12 there is ONE level for everything (the Wardrobe, the front page, the live games' perks). XP comes from
+     everything a student does, at 5 XP for every coin earned (the class games already paid 5 XP a coin), and it never goes
+     down: spending coins doesn't touch it. P.xp is still the class-game XP (sfa-lesson.js adds to it); P.xo is the best
+     count of XP from everything else (the Wardrobe sets it from the server's numbers; other pages count what's saved here).
+     Level 2 at 300 XP (60 coins earned), 5 at 3,000, 10 at 13,500. Nobody ever drops a level: the old class-game-only
+     level (75 n(n-1)) is a floor. */
   var TITLES = ['Rookie', 'Scout', 'Brawler', 'Ranger', 'Knight', 'Champion', 'Hero', 'Captain', 'Legend', 'Mythic'];
-  function need(n) { return 75 * n * (n - 1); }
+  var XPC = 5;   // XP for each coin earned
+  function need(n) { return 150 * n * (n - 1); }
   function level(xp) { var n = 1; while (n < 30 && (xp || 0) >= need(n + 1)) n++; return n; }
+  function oldLevel(xp) { var n = 1; while (n < 30 && (xp || 0) >= 75 * (n + 1) * n) n++; return n; }
   function title(n) { return TITLES[Math.min(n, TITLES.length) - 1] + (n > TITLES.length ? ' ' + '★'.repeat(Math.min(5, n - TITLES.length)) : ''); }
 
   /* ---------- the profile ---------- */
@@ -914,7 +922,8 @@
     return !it.p || !!(P.own || {})[k + i];
   }
   // 0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary
-  var RARE = [{ n: 'Common', c: '#9AA4B2' }, { n: 'Uncommon', c: '#4FD97A' }, { n: 'Rare', c: '#53B7FF' }, { n: 'Epic', c: '#B48CFF' }, { n: 'Legendary', c: '#FFC94A' }];
+  // 5 is Frost: the winter collection (win: 1), the rarest of all
+  var RARE = [{ n: 'Common', c: '#9AA4B2' }, { n: 'Uncommon', c: '#4FD97A' }, { n: 'Rare', c: '#53B7FF' }, { n: 'Epic', c: '#B48CFF' }, { n: 'Legendary', c: '#FFC94A' }, { n: 'Frost', c: '#8FE3FF' }];
   function rarity(k, i) { var it = CAT[k] && CAT[k].items[i]; if (!it) return 0; if (it.r != null) return it.r; var p = it.p || 0; return !p ? 0 : p <= 60 ? 1 : p <= 120 ? 2 : p <= 200 ? 3 : 4; }
 
   /* ---------- effort: showing up, having a go, retrying, improving, joining in ----------
@@ -923,6 +932,8 @@
        up review-skill level-ups   gl arcade levels   days days with at least one go   st / bst streak now / best
        ld the last active day   qd quests finished   hp partner helps (see note())   c coins earned by effort
        day / wk: this day's and this week's counts and claimed quests   sn: the totals last seen, so new work is counted once
+       winter only (December to February, for the Frost items): wd days shown up   wt tries   wq quests   ws best winter streak
+         (wst / wld the winter streak now and its last day). They add up over every winter and never reset.
      Work is noticed two ways: the page's storage is watched (a lesson answer changing is seen the moment it is saved),
      and the saved totals are compared with the last ones seen (so arcade levels and review problems done on pages
      that don't load this file are counted the next time any page does). */
@@ -931,7 +942,7 @@
   var GRACE = 4;   // a streak carries on if you come back within 4 days: a weekend plus one missed day never breaks it
   function ef(P) {
     var E = P.ef = P.ef || {};
-    ['t', 'rt', 'fx', 'up', 'gl', 'days', 'st', 'bst', 'ld', 'qd', 'hp', 'c'].forEach(function (k) { E[k] = +E[k] || 0; });
+    ['t', 'rt', 'fx', 'up', 'gl', 'days', 'st', 'bst', 'ld', 'qd', 'hp', 'c', 'wd', 'wt', 'wq', 'ws', 'wst', 'wld'].forEach(function (k) { E[k] = +E[k] || 0; });
     E.day = E.day || { id: 0 }; E.wk = E.wk || { id: 0 }; E.day.c = E.day.c || {}; E.wk.c = E.wk.c || {};
     return E;
   }
@@ -941,14 +952,19 @@
       case 'tries': return E.t || 0; case 'days': return E.days || 0; case 'streak': return E.bst || 0; case 'retry': return E.rt || 0; case 'fix': return E.fx || 0;
       case 'quests': return E.qd || 0; case 'ups': return E.up || 0; case 'glv': return E.gl || 0; case 'sty': return E.sty ? 1 : 0;
       case 'team': return (g.r || 0) + (g.c || 0) + (g.b || 0) + 2 * (E.hp || 0);
+      case 'wdays': return E.wd || 0; case 'wtries': return E.wt || 0; case 'wquests': return E.wq || 0; case 'wstreak': return E.ws || 0;
     }
     return 0;
   }
   var STAT = { tries: ['go at anything', 'goes at anything'], days: ['day shown up', 'days shown up'], streak: ['-day streak', '-day streak'], retry: ['retry after a mistake', 'retries after a mistake'],
     fix: ['wrong answer turned right', 'wrong answers turned right'], quests: ['quest', 'quests'], ups: ['review level-up', 'review level-ups'], team: ['class game joined', 'class games joined'],
-    glv: ['arcade level', 'arcade levels'], sty: ['look of your own', 'look of your own'] };
+    glv: ['arcade level', 'arcade levels'], sty: ['look of your own', 'look of your own'],
+    wdays: ['winter day shown up', 'winter days shown up'], wtries: ['winter go at anything', 'winter goes at anything'], wquests: ['winter quest', 'winter quests'], wstreak: ['-day winter streak', '-day winter streak'] };
   // "5 retries after a mistake", "a 3-day streak"
-  function needText(u) { var s = STAT[u[0]] || ['', '']; return u[0] === 'streak' ? 'a ' + u[1] + s[0] : u[1] + ' ' + s[u[1] === 1 ? 0 : 1]; }
+  function needText(u) { var s = STAT[u[0]] || ['', '']; return /streak$/.test(u[0]) ? 'a ' + u[1] + s[0] : u[1] + ' ' + s[u[1] === 1 ? 0 : 1]; }
+  /* winter: 1 December to the end of February. Frost items are earned (or, for two of them, bought) only then; anything
+     earned or bought stays for good. */
+  function isWinter(t) { var m = new Date(t || Date.now()).getMonth(); return m === 11 || m <= 1; }
 
   /* quests: three small ones a day (about ten minutes for anyone), two a week. Finished quests are claimed with a tap;
      one left unclaimed is paid out by itself when the day or week turns over, so nothing is ever lost. */
@@ -974,7 +990,7 @@
     return [{ id: 'w3', e: '📅', n: 'Show up on 3 days this week', d: 'Any 3 days. A day counts when you try one question or level.', have: W.d || 0, need: 3, c: 40 }, alt]
       .map(function (q) { q.done = q.have >= q.need; q.got = !!(W.c || {})[q.id]; q.have = Math.min(q.have, q.need); q.week = true; return q; });
   }
-  function pay(E, box, q) { if (!q.done || box.c[q.id]) return 0; box.c[q.id] = 1; E.c += q.c; E.qd++; return q.c; }
+  function pay(E, box, q) { if (!q.done || box.c[q.id]) return 0; box.c[q.id] = 1; E.c += q.c; E.qd++; if (isWinter()) E.wq = (E.wq || 0) + 1; return q.c; }
   function triple(E) { var D = E.day; if (D.c.all || !dayQuests(D).every(function (q) { return q.got; })) return 0; D.c.all = 1; E.c += TRIPLE; return TRIPLE; }
   // a new day or week: pay out anything finished but unclaimed, then start fresh
   function roll(E) {
@@ -988,13 +1004,14 @@
     var d = E.day.id; if (E.ld === d) return;
     E.st = E.ld && d - E.ld <= GRACE ? E.st + 1 : 1; E.bst = Math.max(E.bst, E.st); E.ld = d; E.days++; E.wk.d = (E.wk.d || 0) + 1; E.c += 5;
     E.log = (E.log || []).filter(function (x) { return x > d - 21; }); E.log.push(d);
+    if (isWinter()) { E.wd = (E.wd || 0) + 1; E.wst = E.wld && d - E.wld <= GRACE ? (E.wst || 0) + 1 : 1; E.wld = d; E.ws = Math.max(E.ws || 0, E.wst); }
   }
   var DAYKEY = { les: 'l', game: 'g', prac: 'p' };
   function credit(E, kind, n) {
     n = Math.round(+n) || 0; if (n <= 0) return;
     roll(E);
     var D = E.day, W = E.wk;
-    if (DAYKEY[kind]) { E.t += n; D.t += n; W.t += n; D[DAYKEY[kind]] = (D[DAYKEY[kind]] || 0) + n; if (kind === 'game') E.gl += n; active(E); }
+    if (DAYKEY[kind]) { E.t += n; D.t += n; W.t += n; if (isWinter()) E.wt = (E.wt || 0) + n; D[DAYKEY[kind]] = (D[DAYKEY[kind]] || 0) + n; if (kind === 'game') E.gl += n; active(E); }
     else if (kind === 'retry') { E.rt += n; D.r += n; W.r += n; var p = Math.min(n, Math.max(0, 5 - (D.rc || 0))); D.rc = (D.rc || 0) + p; E.c += 3 * p; active(E); }   // 3 coins a retry, for the first 5 of a day
     else if (kind === 'fix') E.fx += n;
     else if (kind === 'up') { E.up += n; D.u += n; E.c += 10 * n; }
@@ -1027,7 +1044,7 @@
   function send(P) { if (!dirty) return; dirty = false; sentAt = Date.now(); P = P || profile(); try { if (SFA.sync && SFA.sync.report) SFA.sync.report(KEY, P, SUMMARY(P)); } catch (e) { } }
   function SUMMARY(P) { return { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }; }
   var listeners = [];
-  function changed() { listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
+  function changed() { xoMemo = null; listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
   // compare what is saved with what was last seen, and count the new work
   function tick() {
     if (!tracking()) return null;
@@ -1103,7 +1120,7 @@
   function nextUnlock(P) {
     P = P || profile(); var best = null;
     ALL.forEach(function (k) { CAT[k].items.forEach(function (it, i) {
-      if (!it.u) return; var have = stat(P, it.u[0]), need = it.u[1]; if (have >= need) return;
+      if (!it.u || (it.win && !isWinter())) return; var have = stat(P, it.u[0]), need = it.u[1]; if (have >= need) return;
       var r = have / need; if (!best || r > best.r || (r === best.r && need < best.need)) best = { k: k, i: i, it: it, have: have, need: need, left: need - have, r: r };
     }); });
     if (best) best.text = needText(best.it.u);
@@ -1125,7 +1142,7 @@
   function card(o) {
     o = o || {};
     var mine = !o.look, P = mine ? profile() : null, m = me(), look = o.look || myLook(P, m ? m.sid : 'me');
-    var L = decode(look), lv = o.lv || (mine ? level(P.xp || 0) : 0), sz = o.size === 's' ? 56 : o.size === 'l' ? 150 : 100, ph = phraseOf(look), pt = L.p ? CAT.p.items[L.p] : null;
+    var L = decode(look), lv = o.lv || (mine ? levelOf(P) : 0), sz = o.size === 's' ? 56 : o.size === 'l' ? 150 : 100, ph = phraseOf(look), pt = L.p ? CAT.p.items[L.p] : null;
     var E = mine && o.stats ? quests(P).streak : null;
     return '<div class="pfc pfc-' + (o.size || 'm') + '">' + (o.tag ? '<span class="pfctag">' + escH(o.tag) + '</span>' : '') +
       '<div class="pfcav">' + svg(look, { size: sz, bg: true, walk: !!o.walk, label: (o.name || (mine ? firstName() : 'Avatar')) + '\'s avatar' }) + '</div>' +
@@ -1171,6 +1188,67 @@
       { k: 'effort', e: '💪', label: 'Effort', txt: (E.days || 0) + ' days shown up, ' + (E.rt || 0) + ' retries, ' + (E.qd || 0) + ' quests', c: Math.max(0, Math.round(E.c || 0)) }
     ];
     return { parts: parts, total: parts.reduce(function (a, p) { return a + p.c; }, 0) };
+  }
+
+  /* ---------- XP and the level, from everything ----------
+     totalXp(P): class-game XP + 5 XP for every coin earned anywhere else. The non-class part is the larger of P.xo (kept
+     by the Wardrobe, which has the server's numbers) and what this computer can count (worked out at most every 3 s). */
+  var xoMemo = null;
+  function liveCoins(xp) { return Math.floor((xp || 0) / RATE.xpPer); }
+  function otherXp(P) {
+    var now = Date.now();
+    if (!xoMemo || now - xoMemo.t > 3000) {
+      var v = 0; try { var e = earned({ games: localGames(), xp: P.xp || 0, les: lessons(P), ef: P.ef }); v = XPC * Math.max(0, e.total - liveCoins(P.xp)); } catch (x) { }
+      xoMemo = { t: now, v: v };
+    }
+    return Math.max(+P.xo || 0, xoMemo.v);
+  }
+  function totalXp(P) { P = P || profile(); return (P.xp || 0) + otherXp(P); }
+  function levelOf(P) { P = P || profile(); return Math.max(level(totalXp(P)), oldLevel(P.xp || 0)); }
+  // { xp, lv, title, lo, hi, into, span, pct, left }: where this student is on the way to the next level
+  function xpInfo(P) {
+    P = P || profile(); var xp = totalXp(P), lv = Math.max(level(xp), oldLevel(P.xp || 0)), lo = need(lv), hi = need(lv + 1);
+    var top = lv >= 30, pct = top ? 100 : Math.max(0, Math.min(100, Math.round(100 * (xp - lo) / Math.max(1, hi - lo))));
+    return { xp: xp, lv: lv, title: title(lv), lo: lo, hi: hi, into: Math.max(0, xp - lo), span: hi - lo, pct: pct, left: top ? 0 : Math.max(0, hi - xp), top: top };
+  }
+  // the Wardrobe passes earned() with the server's numbers: keep the best count of XP from outside the class games
+  function noteEarned(P, e) {
+    var xo = XPC * Math.max(0, (e.total || 0) - liveCoins(P.xp));
+    if (xo > (+P.xo || 0)) { P.xo = xo; return true; }
+    return false;
+  }
+  /* a level-up noticed outside the live games (the Wardrobe or the front page): once per new level.
+     Returns { lv, items } the first time a page sees a new level, else null. P.lvs is the last level celebrated. */
+  function levelNews(P) {
+    P = P || profile(); var lv = levelOf(P), seen = +P.lvs || 0;
+    if (!seen) { P.lvs = lv; keep(P); return null; }   // first visit since levels changed: just remember where they are
+    if (lv <= seen) return null;
+    var items = []; for (var n = seen + 1; n <= lv; n++) items = items.concat(levelItems(n));
+    P.lvs = lv; keep(P, true);
+    return { lv: lv, from: seen, items: items };
+  }
+  // the coin items that a level opens up: [{ k, i, it }]
+  function levelItems(n) {
+    var out = []; ALL.forEach(function (k) { CAT[k].items.forEach(function (it, i) { if (it.lv === n && !it.u) out.push({ k: k, i: i, it: it }); }); });
+    return out;
+  }
+  /* ---------- how to earn: what the Wardrobe's level-up guide shows ----------
+     c: coins (a number, or [low, high]); XP is always XPC times the coins, except the class games, which pay XP first. */
+  function ways() {
+    return [
+      { e: '🕹️', n: 'Arcade game levels', d: 'Every level you finish. Warm-up skill levels count too.', c: RATE.level },
+      { e: '🏅', n: 'Certificates', d: 'Finish a whole game, or one of its special challenges.', c: [RATE.special, RATE.std] },
+      { e: '📚', n: 'Lesson answers', d: 'Every answer, right or wrong. A right answer adds 1 more coin.', c: RATE.answer },
+      { e: '🙋', n: 'Joining a lesson', d: 'Each lesson you answer in.', c: RATE.lesson },
+      { e: '⚔️', n: 'Class games', d: 'Boss Raid, Lane Clash, the Big Board, Showdown and more. You get XP for every try, and 1 coin for every ' + RATE.xpPer + ' XP.', live: 1 },
+      { e: '🧗', n: 'Climb', d: 'Each skill you make secure. Each session adds ' + RATE.session + ' more.', c: RATE.secure },
+      { e: '📅', n: 'Showing up', d: 'Your first go on any day.', c: 5 },
+      { e: '↩️', n: 'Trying again after a mistake', d: 'Up to 5 times a day.', c: 3 },
+      { e: '📈', n: 'Moving up a review level', d: 'For example from Limited to Emerging.', c: 10 },
+      { e: '🤝', n: 'Helping a partner', d: 'In a class game. Up to 5 times a day.', c: 5 },
+      { e: '🧭', n: 'Quests', d: 'Three small ones a day and two a week, on the front page.', c: [5, 40] },
+      { e: '🎉', n: 'Daily triple', d: 'Finish all three daily quests.', c: TRIPLE }
+    ];
   }
 
   /* ---------- prices ----------
@@ -2583,6 +2661,83 @@ MORE.css.j =
   '.av .avp27{animation:avp27 2.4s ease-in-out infinite}@keyframes avp27{0%,100%{transform:translateY(0) scale(1.05,.95)}12%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) rotate(3deg)}88%{transform:translateY(0) scale(1)}}';
 // add to the prefers-reduced-motion rule (animation:none!important)
 MORE.css.jReduce = '.av .avp14,.av .avp15,.av .avp16,.av .avp17,.av .avp18,.av .avp19,.av .avp20,.av .avp21,.av .avp22,.av .avp23,.av .avp24,.av .avp25,.av .avp26,.av .avp27,.av .avp14 .avft,.av .avp17 .avbod,.av .avp18 .avft';
+  /* --- frag-winter --- */
+/* ❄️ The Frost collection (2026-12): the rarest items, rarity 5. win: 1 marks them. Eight are EARNED by winter effort
+   (the winter stats only grow from 1 December to the end of February, see isWinter()); two can be BOUGHT, but only in
+   winter, and they need a high level. Anything earned or bought stays for good. Same rule: they go on the END of each list. */
+MORE.items.f = MORE.items.f.concat([{ n: 'Frosty cheeks', u: ['wdays', 3], r: 5, win: 1 }]);                                     // f 36
+MORE.items.y = MORE.items.y.concat([{ n: 'Cold outside, warm brain.', u: ['wtries', 50], r: 5, win: 1 }]);                       // y 66
+MORE.items.c = (MORE.items.c || []).concat([
+  { n: 'Frostbite', c: '#9BE7FF', g: [[0, '#FFFFFF'], [.45, '#9BE7FF'], [1, '#3B8BFF']], u: ['wdays', 8], r: 5, win: 1 },        // c 36
+  { n: 'Aurora', c: '#4FFFB0', g: [[0, '#4FFFB0'], [.5, '#3BC8FF'], [1, '#B48CFF']], p: 350, lv: 6, r: 5, win: 1 }]);          // c 37
+MORE.items.w = MORE.items.w.concat([{ n: 'Snowflakes', u: ['wquests', 10], r: 5, win: 1 }]);                                    // w 32
+MORE.items.j = MORE.items.j.concat([{ n: 'Ice skate', u: ['wstreak', 5], r: 5, win: 1 }]);                                      // j 28
+MORE.items.u = MORE.items.u.concat([{ n: 'Winter Legend', u: ['wdays', 15], r: 5, win: 1 }]);                                   // u 60
+MORE.items.g = MORE.items.g.concat([{ n: 'Snow globe', u: ['wquests', 25], r: 5, win: 1 },                                      // g 32
+  { n: 'Northern lights', p: 450, lv: 8, r: 5, win: 1 }]);                                                                      // g 33
+MORE.items.n = (MORE.items.n || []).concat([{ n: 'Frozen', u: ['wtries', 300], r: 5, win: 1 }]);                               // n 40
+// a six-armed snowflake centred on (x, y)
+function flake(x, y, r, col, sw) {
+  var o = '';
+  for (var a = 0; a < 3; a++) {
+    var t = a * Math.PI / 3, dx = (r * Math.cos(t)).toFixed(1), dy = (r * Math.sin(t)).toFixed(1);
+    o += 'M' + (x - dx) + ' ' + (y - dy) + ' L' + (x + +dx) + ' ' + (y + +dy) + ' ';
+    [1, -1].forEach(function (s) {
+      var bx = x + s * r * .55 * Math.cos(t), by = y + s * r * .55 * Math.sin(t), q = r * .32;
+      o += 'M' + (bx + q * Math.cos(t + s * 2.4)).toFixed(1) + ' ' + (by + q * Math.sin(t + s * 2.4)).toFixed(1) + ' L' + bx.toFixed(1) + ' ' + by.toFixed(1) +
+        ' L' + (bx + q * Math.cos(t - s * 2.4)).toFixed(1) + ' ' + (by + q * Math.sin(t - s * 2.4)).toFixed(1) + ' ';
+    });
+  }
+  return '<path d="' + o + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+(function () {
+  var f0 = MORE.draw.f, w0 = MORE.draw.w, g0 = MORE.draw.g;
+  MORE.draw.f = function (v, fill) {
+    if (v === 36) return '<ellipse cx="34" cy="98" rx="9" ry="5.5" fill="#7CC8FF" opacity=".45"/><ellipse cx="86" cy="98" rx="9" ry="5.5" fill="#7CC8FF" opacity=".45"/>' +   // frosty cheeks
+      flake(30, 97, 4.6, '#fff', 1.6) + flake(90, 97, 3.6, '#fff', 1.4) + '<circle cx="38" cy="93" r="1.2" fill="#fff"/><circle cx="83" cy="102" r="1" fill="#fff"/>';
+    return f0 ? f0(v, fill) : '';
+  };
+  MORE.draw.w = function (v) {
+    if (v === 32) {   // snowflakes: big and small, a little see-through
+      return '<g opacity=".7">' + [[20, 114, 6], [44, 126, 4], [64, 112, 5], [86, 124, 6.5], [104, 112, 4], [30, 138, 4.5], [56, 142, 6], [80, 142, 4], [100, 136, 5]]
+        .map(function (q) { return flake(q[0], q[1], q[2], '#fff', 1.6); }).join('') + '</g>';
+    }
+    return w0 ? w0(v) : '';
+  };
+  MORE.draw.g = function (v, id) {
+    var g = '', d = '', i, h;
+    function specks(n, salt, y0, yr, cls) { var o = '<g fill="#fff"' + (cls ? ' class="' + cls + '"' : '') + '>'; for (var q = 0; q < n; q++) { var hh = hash(q + salt + 'frost'); o += '<circle cx="' + (-8 + hh % 136) + '" cy="' + (y0 + (hh >>> 8) % yr) + '" r="' + (0.8 + (hh >>> 4) % 3 * 0.6).toFixed(1) + '" opacity="' + (0.5 + (hh >>> 6) % 5 * 0.1).toFixed(1) + '"/>'; } return o + '</g>'; }
+    if (v === 32) {   // snow globe: a cosy cabin under falling snow, inside the glass
+      d = '<radialGradient id="' + id + 'wg" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#5B7FD6"/><stop offset=".7" stop-color="#22306E"/><stop offset="1" stop-color="#0E143A"/></radialGradient>';
+      g = '<rect x="-14" y="0" width="148" height="150" fill="url(#' + id + 'wg)"/>' + specks(14, 'st', 4, 60) +
+        '<path d="M-14 118 Q30 98 70 112 Q104 100 134 112 L134 150 L-14 150 Z" fill="#DDEBFF"/>' +
+        '<path d="M8 112 L20 92 L32 112 Z M14 100 L20 86 L26 100 Z" fill="#1F6B4E"/><path d="M98 108 L110 86 L122 108 Z M104 96 L110 80 L116 96 Z" fill="#1F6B4E"/>' +
+        '<path d="M14 98 L20 88 L26 98 Q20 95 14 98 Z M104 92 L110 82 L116 92 Q110 89 104 92 Z" fill="#fff"/>' +
+        '<path d="M-14 128 Q60 116 134 128 L134 150 L-14 150 Z" fill="#fff"/>' +
+        '<g class="avsn">' + specks(22, 'fa', 0, 120) + '</g><g class="avsn avsn2">' + specks(16, 'fb', 0, 120) + '</g>' +
+        '<path d="M2 40 A62 62 0 0 1 40 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/><path d="M14 30 A50 50 0 0 1 24 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>';
+      return [d + '<clipPath id="' + id + 'd"><circle cx="60" cy="74" r="72"/></clipPath>', '<g clip-path="url(#' + id + 'd)">' + g + '</g><circle cx="60" cy="74" r="72" fill="none" stroke="#BFEFFF" stroke-width="4" opacity=".8"/>'];
+    }
+    if (v === 33) {   // northern lights over snowy hills
+      d = '<linearGradient id="' + id + 'wn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050A22"/><stop offset=".7" stop-color="#10234A"/><stop offset="1" stop-color="#1D3A63"/></linearGradient>' +
+        '<linearGradient id="' + id + 'wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B48CFF" stop-opacity="0"/><stop offset=".45" stop-color="#3BC8FF" stop-opacity=".7"/><stop offset="1" stop-color="#4FFFB0" stop-opacity=".95"/></linearGradient>';
+      g = '<rect x="-14" y="0" width="148" height="150" fill="url(#' + id + 'wn)"/>' + specks(24, 'nl', 2, 90);
+      for (i = 0; i < 3; i++) { h = 14 + i * 16; g += '<path class="avlz" d="M-14 ' + (h + 44) + ' C20 ' + (h + 4) + ' 44 ' + (h + 60) + ' 70 ' + (h + 26) + ' S110 ' + (h - 4) + ' 134 ' + (h + 30) + ' L134 ' + (h + 52) + ' C110 ' + (h + 22) + ' 92 ' + (h + 70) + ' 66 ' + (h + 50) + ' S20 ' + (h + 30) + ' -14 ' + (h + 66) + ' Z" fill="url(#' + id + 'wa)" opacity="' + (0.85 - i * 0.2).toFixed(2) + '"/>'; }
+      g += '<path d="M-14 126 L14 104 L34 118 L60 96 L88 120 L110 102 L134 118 L134 150 L-14 150 Z" fill="#2A3F66"/><path d="M14 104 L8 110 L20 109 Z M60 96 L52 104 L68 104 Z M110 102 L104 108 L116 108 Z" fill="#fff"/>' +
+        '<path d="M-14 134 Q60 122 134 134 L134 150 L-14 150 Z" fill="#E9F4FF"/>';
+      return [d + '<clipPath id="' + id + 'd"><circle cx="60" cy="74" r="72"/></clipPath>', '<g clip-path="url(#' + id + 'd)">' + g + '</g><circle cx="60" cy="74" r="72" fill="none" stroke="#8FE3FF" stroke-width="3" opacity=".7"/>'];
+    }
+    return g0 ? g0(v, id) : ['', ''];
+  };
+})();
+MORE.css.winter =
+  // frozen name: an icy shimmer
+  '.avn40{background-image:linear-gradient(90deg,#fff,#9BE7FF,#E3F9FF,#7CC8FF,#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:avholo 4s linear infinite;filter:drop-shadow(0 0 5px rgba(143,227,255,.65))}' +
+  // ice skate: long glides side to side, leaning into each one
+  '.av .avp28{animation:avp28 2.6s ease-in-out infinite}@keyframes avp28{0%,100%{transform:translateX(-11px) rotate(-6deg)}50%{transform:translateX(11px) rotate(6deg)}}' +
+  // the snow globe's snow falls
+  '.av .avsn{animation:avsn 4s linear infinite}.av .avsn2{animation-duration:6s;animation-delay:-2s}@keyframes avsn{from{transform:translateY(-24px)}to{transform:translateY(24px)}}';
+MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
 /*@MORE-END@*/
   ALL.forEach(function (k) { BASE[k] = CAT[k].items.length; if (MORE.items[k]) CAT[k].items = CAT[k].items.concat(MORE.items[k]); });
   [['TALL', TALL], ['HATCOVER', HATCOVER], ['HATOPEN', HATOPEN], ['OFIX', OFIX], ['OSLEEVE', OSLEEVE], ['ARMS', ARMS]].forEach(function (t) {
@@ -2596,5 +2751,6 @@ MORE.css.jReduce = '.av .avp14,.av .avp15,.av .avp16,.av .avp17,.av .avp18,.av .
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
     CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
     profile: profile, save: save, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
-    scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); } };
+    scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
+    XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
 })();
