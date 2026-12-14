@@ -13,6 +13,17 @@
   var net = null, pin = null, room = null, unwatch = null, view = '', live = null, tickT = 0;
   var sent = {}, plans = {}, cheerSeen = null, resultsUntil = {};
   var muted = sget('ff.mute') === '1';
+  // the game music: loops on the board while a game is on screen and sound is on. Browsers only allow it after a
+  // click or key press, so a board reopened mid-game starts it on the first one.
+  var music = null, musicWanted = false;
+  function musicOn(on) {
+    musicWanted = on;
+    try {
+      if (!music) { music = new Audio('fighters/music.mp3?v=20261214c'); music.loop = true; music.volume = 0.35; }
+      if (on) { var p = music.play(); if (p && p.catch) p.catch(function () { }); } else music.pause();
+    } catch (e) { /* music is optional */ }
+  }
+  ['pointerdown', 'keydown'].forEach(function (e) { document.addEventListener(e, function () { if (musicWanted && music && music.paused) musicOn(true); }, true); });
   var RESULTS_MS = 15000, NEXT_FINAL_MS = 9000, PODIUM_WAIT = 7000, TICKER_MAX = 6;
   document.body.classList.add('ffhost');
 
@@ -85,9 +96,10 @@
     var tools = bar.querySelector('.ffh-tools');
     (o.tools || []).forEach(function (b) { tools.appendChild(b); });
     if (o.game) {
+      musicOn(!muted);
       var snd = H('button', 'ffh-btn', ''); snd.type = 'button';
       var setSnd = function () { snd.textContent = muted ? '🔇 Sound off' : '🔊 Sound on'; snd.setAttribute('aria-pressed', muted ? 'false' : 'true'); };
-      snd.onclick = function () { muted = !muted; sset('ff.mute', muted ? '1' : null); setSnd(); if (live && live.stage) live.stage.mute(muted); };
+      snd.onclick = function () { muted = !muted; sset('ff.mute', muted ? '1' : null); setSnd(); musicOn(!muted); if (live && live.stage) live.stage.mute(muted); };
       setSnd(); tools.appendChild(snd);
       var end = H('button', 'ffh-btn', 'End game'); end.type = 'button';
       end.onclick = function () { if (room && room.phase === 'podium' || window.confirm('End this game? It is deleted for everyone.')) endGame(); };
@@ -553,6 +565,7 @@
   }
 
   function endGame() {
+    musicOn(false);
     var p = pin; clearLive();
     sset('ff.hostPin', null);
     net.removeRoom(p).then(function () { if (unwatch) unwatch(); unwatch = null; pin = null; room = null; view = ''; setup(); }).catch(function () {

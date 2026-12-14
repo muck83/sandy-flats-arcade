@@ -64,6 +64,21 @@
 
   /* ---------- screens ---------- */
   var cleanup = [];
+  // practice music: off unless the student turns it on (a classroom of phones gets loud); plays during a fight only
+  var music = null, musicPref = false;
+  try { musicPref = localStorage.getItem('ff.music') === '1'; } catch (e) { }
+  function musicPlay(on) {
+    try {
+      if (!music) { music = new Audio('fighters/music.mp3?v=20261214c'); music.loop = true; music.volume = 0.4; }
+      if (on) { var p = music.play(); if (p && p.catch) p.catch(function () { }); } else music.pause();
+    } catch (e) { /* music is optional */ }
+  }
+  function musicButton() {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ffmusic';
+    var set = function () { b.textContent = musicPref ? '🎵 Music on' : '🎵 Music off'; b.setAttribute('aria-pressed', musicPref ? 'true' : 'false'); };
+    b.onclick = function () { musicPref = !musicPref; try { localStorage.setItem('ff.music', musicPref ? '1' : '0'); } catch (e) { } set(); musicPlay(musicPref); };
+    set(); return b;
+  }
   function clear() { cleanup.splice(0).forEach(function (f) { try { f(); } catch (e) { } }); app.innerHTML = ''; expose(null); }
   function message(html) { clear(); app.appendChild(H('div', 'ffcard ffmsg', html)); }
 
@@ -131,6 +146,9 @@
       '<div class="ffside"><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div></div>';
     app.appendChild(game);
     var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), side = game.querySelector('.ffside');
+    game.querySelector('.fffight').appendChild(musicButton());
+    if (musicPref) musicPlay(true);
+    cleanup.push(function () { musicPlay(false); });
 
     var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini' });
     stage.set(mine, bob().key, { names: ['You', null] });
