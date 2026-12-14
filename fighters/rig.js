@@ -700,7 +700,7 @@
             if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (Math.min(h0, tgt[ds]) - h0) * n / hits); drawHud(); ko = n === hits && isKo(then, tgt, ds); }
             hitFx(a, d, k.hit, { push: k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko });
             if (move === 'special' && n === hits) { // the final hit snaps back to full speed (a knockout's slow motion stays)
-              slowNext = null; slow = slowState(slow, 'snap'); cam.goal = null; flash = reduce ? 0 : 0.35; shake = 8; // a soft flash: a full white screen is harsh on a projector
+              slowNext = null; slow = slowState(slow, 'snap'); cam.goal = null; flash = Math.max(flash, reduce ? 0 : 0.35); shake = 8; // a soft flash: a full white screen is harsh on a projector
             }
           }
         };
