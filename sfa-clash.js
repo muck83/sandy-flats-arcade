@@ -88,6 +88,7 @@
   function sync() {
     var Lv = A.live(), c = A.isLive() || A.MODE === 'screen' ? clashOf(Lv) : null;
     if (A.MODE === 'student' && A.saving() && !A.S.me) c = null;   // sign in first: the battle would cover the sign-in box
+    if (A.MODE === 'student' && A.pinOk && !A.pinOk()) c = null;   // the standalone Clash: the PIN first
     if (!c) { close(); return; }
     if (!root || seen !== c.id) open(c);
     if (c.state === 3 && (!V.c || V.c.brief !== c.brief || V.c.state !== 3)) V.briefEnd = performance.now() + c.brief * 1000;
@@ -206,7 +207,7 @@
   }
   function sendSoon() { clearTimeout(saveT); saveT = setTimeout(send, 4000); }
   function pool_() {
-    var out = [];
+    var out = (A.LES().pool || []).slice();   // the standalone Clash (L99): questions from the Unit 3 Check, no slides
     A.LES().slides.forEach(function (s) {
       if (s.k === 'number' && s.ans != null) out.push({ k: 'number', q: s.q, ans: s.ans, tol: s.tol, fig: s.fig, why: s.why, hint: s.hint || s.help, hard: false });
       if (s.k === 'poll' && s.ans != null && !s.warm) out.push({ k: 'poll', q: s.q, opts: s.opts, ans: s.ans, fig: s.fig, why: s.why, hint: s.hint || s.help, hard: false });
@@ -214,6 +215,11 @@
       (s.more || []).forEach(function (m, i) { if ((m.k === 'number' || m.k === 'poll') && m.ans != null) out.push(Object.assign({}, m, { hard: i >= 1 })); });
     });
     return out;
+  }
+  // a question's picture: a lesson figure, or ready-made HTML from the Unit 3 Check (figHtml, our own generators' output)
+  function figOf(box, q) {
+    if (q.figHtml) { var g = H('div', 'cfig u3fig'); g.innerHTML = q.figHtml; box.appendChild(g); return; }
+    if (q.fig) { var f = H('div', 'cfig'); try { f.appendChild(A.figure(q.fig)); box.appendChild(f); } catch (e) { } }
   }
   function canPlace(t, l) {
     var U = L.UNITS[t], c = V.c, T0 = nowT(c);
@@ -310,7 +316,7 @@
     box.appendChild(H('p', 'kick', '📣 TEAM RALLY · ' + T[me].e + ' ' + esc(T[me].name) + ' · <span class="lcrallyt">' + rallyLeft(c) + ' s</span>'));
     box.appendChild(H('p', 'lcrule', 'Everyone on your team gets this one, one try. If 60% get it right, your team gets a free character!'));
     box.appendChild(H('p', 'q', A.fmt(q.q)));
-    if (q.fig) { var f = H('div', 'cfig'); try { f.appendChild(A.figure(q.fig)); box.appendChild(f); } catch (e) { } }
+    figOf(box, q);
     var answer = function (ok) { CL.ra[R.no] = ok ? 1 : 0; CL.raN = R.no; CL.raOk = ok ? 1 : 0; xp(ok ? 10 : 1); if (ok) A.confetti(); keep(); send(); drawQ(); };
     if (q.k === 'number') {
       var inp = el('input', { type: 'text', inputmode: 'decimal', placeholder: 'Type a number', 'aria-label': 'Rally answer', autocomplete: 'off' }), go = el('button', { type: 'button', 'class': 'btn primary', text: '📣 Answer' }), row = H('div', 'row');
@@ -441,7 +447,7 @@
     box.classList.toggle('fx-glow', tier === 'hot' || tier === 'fire'); box.classList.toggle('stk-hot', tier === 'hot'); box.classList.toggle('stk-fire', tier === 'fire');
     box.appendChild(H('p', 'q', fmt(q.q)));
     if (V.juice) { var jj = V.juice; V.juice = null; setTimeout(function () { juice(jj); }, 0); }
-    if (q.fig) { var f = H('div', 'cfig'); f.appendChild(A.figure(q.fig)); box.appendChild(f); }
+    figOf(box, q);
     if (CL.fb) {
       box.appendChild(H('div', CL.fb.ok ? 'fb good' : 'fb try', CL.fb.html));
       var wait = Math.max(0, CL.cool - Date.now());
@@ -624,7 +630,7 @@
     box.appendChild(H('p', 'kick', '🤝 PARTNER QUESTION · with ' + mate + (e.idle ? ' · 💤 wake-up bonus' : '')));
     box.appendChild(H('p', 'lcrule', 'You and ' + mate + ' both get this one, one try each. Both right = a combo attack!'));
     box.appendChild(H('p', 'q', A.fmt(q.q)));
-    if (q.fig) { var f = H('div', 'cfig'); try { f.appendChild(A.figure(q.fig)); box.appendChild(f); } catch (er) { } }
+    figOf(box, q);
     var answer = function (ok) { CL.pq = { n: e.n, v: ok ? 1 : 0 }; xp(ok ? 5 : 1); keep(); send(); sfx(ok ? 'coin' : 'bonk'); box.classList.remove('pairon'); V.noFocus = true; drawQ(); };
     if (q.k === 'number') {
       var inp = el('input', { type: 'text', inputmode: q.ans < 0 ? 'text' : 'decimal', placeholder: 'Type a number', 'aria-label': 'Partner answer', autocomplete: 'off' }), go = el('button', { type: 'button', 'class': 'btn primary', text: '🤝 Answer' }), r2 = H('div', 'row');
