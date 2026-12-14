@@ -2,7 +2,10 @@
    test (docs/integer-fighters/prototype/pixel-fighter-test.html), with the feature styles and special effects described
    in docs/integer-fighters/roster.md, the stream overlay, a tiny synth, and a director that turns simulate() events into
    moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
-   and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it. */
+   and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it.
+   HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
+   Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
+   page has had a user gesture (a tap or key press). */
 (function (root) {
   'use strict';
   var SK = root.SFA_SKELETON, ROSTER = root.SFA_FIGHTERS, MV = root.SFA_MOVES;
@@ -319,9 +322,10 @@
     if (mode !== 'none') {
       hud = document.createElement('div'); hud.className = 'sfr-hud';
       var plate = function (s) { return '<div class="sfr-plate sfr-' + s + '"><div class="sfr-nm"><span></span><small></small></div><div class="sfr-hp">' + new Array(21).join('<i></i>') + '</div><div class="sfr-pips"><i></i><i></i><i></i></div></div>'; };
-      hud.innerHTML = (mode === 'stream' ? '<div class="sfr-live"><b>LIVE</b><span class="sfr-viewers"></span></div><div class="sfr-top"><span class="sfr-round"></span><span class="sfr-clock"></span></div>' : '') +
+      hud.innerHTML = (mode === 'stream' ? '<div class="sfr-live"><b>LIVE</b><span class="sfr-viewers"></span></div>' : '') +
+        '<div class="sfr-top"><span class="sfr-round"></span><span class="sfr-clock"></span></div>' +
         plate('l') + plate('r') +
-        (mode === 'stream' ? '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div>' : '');
+        '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div>';
       wrap.appendChild(hud);
     }
     if (mode === 'stream') {
@@ -530,7 +534,7 @@
 
     /* overlay text */
     function callout(text) {
-      if (mode !== 'stream') return;
+      if (mode === 'none') return;
       var chain = /HIT CHAIN/.test(text), el = q(chain ? '.sfr-call.chain' : '.sfr-call:not(.chain)');
       el.className = 'sfr-call' + (chain ? ' chain' : /^ROUND/.test(text) ? ' small' : ''); el.textContent = text; void el.offsetWidth; el.classList.add('go');
       if (/^ROUND/.test(text)) q('.sfr-round').textContent = text;
@@ -597,7 +601,7 @@
         return api;
       },
       play: function (s, move, then) {
-        var i = sideIx(s); if (!F.length) return api;
+        var i = sideIx(s); if (dead || !F.length) return api;
         if (MV.REACT.win === move || ['hit', 'knockdown', 'block', 'taunt'].indexOf(move) >= 0) { react(F[i], move); settle(then); return api; }
         queue.push({ side: i, move: move, then: then || null }); pump(); return api;
       },
@@ -638,15 +642,19 @@
     return {
       feed: function (sim, now) {
         if (!sim || !sim.events) return;
+        var shown = null; // the latest event up to now: what the screen should show once the queue is empty
         sim.events.forEach(function (e) {
+          if (typeof now === 'number' && e.at > now) return;
+          shown = e;
           var id = e.side + ':' + e.i;
-          if (seen[id] || (typeof now === 'number' && e.at > now)) return;
+          if (seen[id]) return;
           seen[id] = true;
           var m = MV.EVENTS[e.move], f = st.fighter(e.side), ko = sim.ko && e === sim.events[sim.events.length - 1];
-          if (!m) { st.meter('A', e.meter.A).meter('B', e.meter.B); return; } // a missed bonus: nothing to show
+          if (!m) return; // a missed bonus: nothing to show, and the meter is unchanged
           st.play(e.side, m.move, { hp: e.hp, meter: e.meter, line: ko ? line(f, 'victory') : line(f, e.move === 'bonus' ? 'medium' : e.move) });
         });
-        if (!st.busy() && !sim.ko) st.hp('A', sim.hp.A).hp('B', sim.hp.B).meter('A', sim.meter.A).meter('B', sim.meter.B);
+        // late, out-of-order answers: once idle, match the fight as of now (never events still in the future)
+        if (shown && !st.busy() && !sim.ko) st.hp('A', shown.hp.A).hp('B', shown.hp.B).meter('A', shown.meter.A).meter('B', shown.meter.B);
       },
       reset: function () { seen = {}; st.reset(); }
     };
