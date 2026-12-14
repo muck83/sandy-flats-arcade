@@ -168,5 +168,5 @@ Students open `clash.html` (the home page has a Join the Lane Clash button), typ
 teacher opens `clash.html?teach`, presses Go live (the PIN and the join link show at the top of the console and on the
 class screen), picks a battle length from 1 to 10 minutes and starts. The lesson fields that make this work:
 `pin: true` (students type the PIN, carried in `live.counts.zpin`), `only: 'clash'` (the games tray offers just the
-Clash), `clashMins` (the lengths on offer), and `libs` / `css` (files loaded before the lesson starts; `clash-u3.js`
+Clash), `clashMins` (the lengths on offer), `clashWarm: false` (no integer warm-ups), and `libs` / `css` (files loaded before the lesson starts; `clash-u3.js`
 sets `window.SFA_LESSON_POOL`, which fills `LES.pool`, and the Clash takes its questions from there).
