@@ -59,6 +59,98 @@
     return out;
   };
 
+  /* ---------- moves ---------- */
+  var HINT = {
+    opp: "That doesn't undo it. Do the opposite of what is there.",
+    one: "That only changes one side, so it's no longer balanced.",
+    first: 'Undo the adding or subtracting first, then divide.',
+    num: 'Look again at the number you need to undo.',
+    br: 'That number is inside the brackets. Open the brackets first.',
+    any: "That doesn't get x on its own. Look for what is stuck to x."
+  };
+  L.HINT = HINT;
+  function num(q) { return A.qtxt(q); }
+  function label(m) {
+    var where = m.one ? ' on the ' + m.one + ' only' : ' both sides';
+    if (m.op === 'open') return 'Open the brackets';
+    if (m.op === 'collect') return 'Collect like terms';
+    if (m.op === 'add') return 'Add ' + A.side([m.v]) + ' to' + (m.one ? ' the ' + m.one + ' only' : ' both sides');
+    if (m.op === 'sub') return 'Subtract ' + A.side([m.v]) + ' from' + (m.one ? ' the ' + m.one + ' only' : ' both sides');
+    return (m.op === 'mul' ? 'Multiply' : 'Divide') + (m.one ? ' the ' + m.one + ' only' : ' both sides') + ' by ' + num(m.v);
+  }
+  function mv(op, v, ok, hint, one) { var m = { op: op, v: v, ok: ok }; if (hint) m.hint = hint; if (one) m.one = one; m.label = label(m); return m; }
+  function sum(l, k) { return l.reduce(function (s, t) { return t.k === k ? s + t.q.n / t.q.d : s; }, 0); }
+  function isInt(S) { return S.L.concat(S.R).every(function f(t) { return t.q.d === 1 && (!t.in || t.in.every(f)); }); }
+  function key(S) { return A.eqTxt(S); }
+
+  L.solved = function (S) { var st = A.status(S); return st && st.end === 'one' ? (st.v.n / st.v.d) || 0 : null; };
+
+  L.rightMoves = function (S) {
+    var n = A.next(S); if (!n) return [];
+    var out = [mv(n.op, n.v, true)];
+    var xl = sum(S.L, 'x'), xr = sum(S.R, 'x');
+    // x on both sides: taking the number away from the side x will stay on is right too
+    if (n.op !== 'open' && n.op !== 'collect' && xl && xr) {
+      var keep = Math.abs(xl) >= Math.abs(xr) ? S.L : S.R, c = sum(keep, 'c');
+      if (c && xl !== xr) out.push(mv(c > 0 ? 'sub' : 'add', { k: 'c', q: A.Q(Math.abs(c)) }, true));
+    }
+    // a(x + b) = ...: dividing by a first is right when everything stays whole
+    if (n.op === 'open') {
+      var g = S.L.concat(S.R).filter(function (t) { return t.k === 'g'; })[0];
+      if (g && g.q.d === 1 && Math.abs(g.q.n) > 1) { var D = A.apply(S, 'div', g.q); if (isInt(D) && !A.status(D)) out.push(mv('div', g.q, true)); }
+    }
+    return out;
+  };
+
+  function distractors(S, m) {
+    var out = [], Q = A.Q;
+    if (m.op === 'open') {
+      var g = S.L.concat(S.R).filter(function (t) { return t.k === 'g'; })[0], c = g ? sum(g.in, 'c') : 0;
+      if (c) { out.push(mv('sub', { k: 'c', q: Q(Math.abs(c)) }, false, HINT.br)); out.push(mv('add', { k: 'c', q: Q(Math.abs(c)) }, false, HINT.br)); }
+      if (g && Math.abs(g.q.n) > 1) out.push(mv('mul', Q(Math.abs(g.q.n)), false, HINT.opp));
+      return out;
+    }
+    if (m.op === 'add' || m.op === 'sub') {
+      var other = m.op === 'add' ? 'sub' : 'add', q = m.v.q.n;
+      out.push(mv(other, m.v, false, HINT.opp));
+      out.push(mv(m.op, m.v, false, HINT.one, sum(S.L, 'x') ? 'left' : 'right'));
+      out.push(mv(m.op, { k: m.v.k, q: Q(q + 1) }, false, HINT.num));
+      if (q > 1) out.push(mv(m.op, { k: m.v.k, q: Q(q - 1) }, false, HINT.num));
+      if (m.v.k === 'c') {
+        var co = sum(S.L, 'x') || sum(S.R, 'x');
+        if (co && Math.abs(co) !== 1) out.push(mv('div', Q(co), false, HINT.first));
+      }
+      return out;
+    }
+    if (m.op === 'div' || m.op === 'mul') {
+      out.push(mv(m.op === 'div' ? 'mul' : 'div', m.v, false, HINT.opp));
+      out.push(mv(m.op, m.v, false, HINT.one, sum(S.L, 'x') ? 'left' : 'right'));
+      var c2 = sum(S.L, 'x') ? sum(S.R, 'c') : sum(S.L, 'c');
+      if (c2) out.push(mv(c2 > 0 ? 'sub' : 'add', { k: 'c', q: Q(Math.abs(c2)) }, false, HINT.any));
+      var w = m.v.n + (m.v.n > 0 ? 1 : -1); out.push(mv(m.op, Q(w), false, HINT.num));
+      return out;
+    }
+    out.push(mv('div', Q(2), false, HINT.any)); out.push(mv('add', { k: 'c', q: Q(1) }, false, HINT.any));
+    return out;
+  }
+  function shuffle(a, r) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  // 3 or 4 buttons: the right move(s) (at most 2) and wrong ones, none of which does the same as a right one
+  L.choices = function (S, r) {
+    var right = L.rightMoves(S).slice(0, 2), seen = {}, res = {}, out = [];
+    right.forEach(function (m) { seen[m.label] = 1; res[key(A.apply(S, m.op, m.v))] = 1; out.push(m); });
+    var bad = shuffle(distractors(S, right[0]), r).filter(function (m) {
+      if (seen[m.label]) return false;
+      if (!m.one && res[key(A.apply(S, m.op, m.v))]) return false;
+      seen[m.label] = 1; return true;
+    });
+    var want = Math.min(4, Math.max(3, out.length + 2));
+    out = out.concat(bad.slice(0, want - out.length));
+    var fill = [mv('div', A.Q(2), false, HINT.any), mv('add', { k: 'c', q: A.Q(1) }, false, HINT.any), mv('sub', { k: 'c', q: A.Q(1) }, false, HINT.any)];
+    for (var i = 0; out.length < 3 && i < fill.length; i++) if (!seen[fill[i].label] && !res[key(A.apply(S, fill[i].op, fill[i].v))]) { seen[fill[i].label] = 1; out.push(fill[i]); }
+    return shuffle(out, r);
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = L;
   else { root.SD_LOGIC = L; if (root.SFA_ALG) L.use(root.SFA_ALG); }
 })(this);
