@@ -88,11 +88,10 @@
   }
 
   /* ---------- XP: practice wins only, capped per day, into the arcade profile like Showdown ---------- */
-  // the summary every g99 report sends: XP as tickets, and the Path to Glory badge as a special (teacher dashboard)
+  // the g99 summary every page sends (sfa-avatar.js): XP as tickets, and the Path to Glory badge as a special
   function report(P) {
-    if (!GM.sync) return;
-    var badge = G.badgeName(P.glory && G.load(P.glory).badge);
-    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: badge ? [badge] : [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    if (!GM.sync || !window.SFA_AVATAR || !SFA_AVATAR.g99Summary) return;
+    try { SFA.sync.report('g99', P, SFA_AVATAR.g99Summary(P)); } catch (e) { }
   }
   function giveXp() {
     if (!me()) return { give: 0, why: GM.sync ? 'signedout' : 'local' };

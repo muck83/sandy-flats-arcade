@@ -1332,7 +1332,8 @@
   function heroReport(P, force) {
     if (!force && Date.now() - heroSent < 90000) return;
     heroSent = Date.now();
-    try { if (S && S.report) S.report(HERO_KEY, P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    // the shared g99 summary (sfa-avatar.js), so the Path to Glory badge stays on the report
+    try { if (S && S.report && window.SFA_AVATAR && SFA_AVATAR.g99Summary) S.report(HERO_KEY, P, SFA_AVATAR.g99Summary(P)); } catch (e) { }
   }
   // 👕 lesson answers count towards the wardrobe's coins on any computer: keep this lesson's count in the profile
   function heroLes() {

@@ -318,7 +318,8 @@
     var k = 'q' + Math.round((room.created || 0) / 1000); if (P.got[k]) return;
     P.got[k] = amt; P.games.q = (P.games.q || 0) + 1; P.xp += amt; P.at = Date.now();
     SFA.store.set('g99', P);
-    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    // the shared g99 summary (sfa-avatar.js), so the Path to Glory badge stays on the report
+    try { if (window.SFA_AVATAR && SFA_AVATAR.g99Summary) SFA.sync.report('g99', P, SFA_AVATAR.g99Summary(P)); } catch (e) { }
     if (out) out.textContent = '+' + amt + ' XP for your arcade coins.';
   }
 
