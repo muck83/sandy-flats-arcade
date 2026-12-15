@@ -1,0 +1,123 @@
+/* Path to Glory banner on the student home (index.html #ptgFeat).
+   The scene is a 240x120 pixel canvas painted once by glory-banner.js and scaled up with crisp pixels.
+   Everything that moves (the fighter, bursts, sparkles, rays, the title shine, hearts, medal glints) is an overlay
+   animated with transform and opacity only. Animations pause off screen (.ptg-off) and stop for reduced motion. */
+.ptg{--gold:#FFD84A;--gold2:#FFB347;--night:#1a0f35;--plum:#3b1d5e;
+  position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;
+  margin:0 0 22px;border-radius:16px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 0% 0%,#3b1d5e 0%,#24164a 55%,#1a0f35 100%);color:#FFF4DE;
+  border:3px solid var(--gold);box-shadow:0 8px 0 #7a3a12,0 14px 30px rgba(0,0,0,.4);transition:transform .2s}
+.ptg:hover,.ptg:focus-within{transform:translateY(-2px)}
+.ptg *{box-sizing:border-box}
+
+/* the text side */
+.ptg-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 22px 20px 12px;min-width:0}
+.ptg-k{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#7ff5e6;background:rgba(127,245,230,.12);border:1px solid rgba(127,245,230,.4);border-radius:999px;padding:2px 10px}
+.ptg-t{margin:2px 0 0;font-family:var(--display);font-weight:400;font-size:clamp(34px,4.2vw,54px);line-height:.95;letter-spacing:.04em;color:var(--gold);
+  text-shadow:0 3px 0 #D2691E,0 6px 0 #6b1f4a,0 10px 18px rgba(0,0,0,.45)}
+.ptg-t .ptg-w{display:inline-block;white-space:nowrap}
+.ptg-t .ptg-l{position:relative;display:inline-block}
+.ptg-t .ptg-l::after{content:attr(data-l);position:absolute;left:0;top:0;color:#FFFBE6;text-shadow:0 0 10px rgba(255,240,170,.9);opacity:0;
+  animation:ptgShine 4.2s ease-in-out infinite;animation-delay:calc(var(--i) * 70ms + 1s)}
+@keyframes ptgShine{0%,100%{opacity:0}6%{opacity:1}14%{opacity:0}}
+.ptg-sub{margin:0;font:800 clamp(17px,1.9vw,21px)/1.25 var(--ui);color:#FFF4DE}
+.ptg-more{margin:0;max-width:44ch;font-weight:600;color:#E4D6F5;line-height:1.4}
+.ptg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:2px 0}
+.ptg-lives,.ptg-badges{display:inline-flex;align-items:center;gap:6px;font:700 14px var(--ui);color:#E4D6F5}
+.ptg-hearts{display:inline-flex;gap:4px}
+.ptg-hearts svg{width:22px;height:20px;display:block;shape-rendering:crispEdges;animation:ptgBeat 2.4s ease-in-out infinite}
+.ptg-hearts svg:nth-child(2){animation-delay:.18s}.ptg-hearts svg:nth-child(3){animation-delay:.36s}
+@keyframes ptgBeat{0%,30%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(.96)}}
+.ptg-medals{display:inline-flex;gap:4px}
+.ptg-m{position:relative;width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--c);box-shadow:inset 0 -3px 0 var(--d),0 0 0 2px var(--d)}
+.ptg-m::before{content:"";position:absolute;inset:5px;border-radius:50%;border:2px solid rgba(255,255,255,.45)}
+.ptg-m::after{content:"";position:absolute;top:-6px;bottom:-6px;left:0;width:7px;background:rgba(255,255,255,.85);transform:translateX(-14px) rotate(20deg);
+  animation:ptgGlint 3.6s ease-in-out infinite}
+.ptg-m.g{--c:#FFD84A;--d:#B8741A}.ptg-m.s{--c:#DDE3EE;--d:#7E8AA0}.ptg-m.b{--c:#E59A5C;--d:#8A4A22}
+.ptg-m.s::after{animation-delay:.25s}.ptg-m.b::after{animation-delay:.5s}
+@keyframes ptgGlint{0%,62%{transform:translateX(-14px) rotate(20deg)}82%,100%{transform:translateX(30px) rotate(20deg)}}
+.ptg-go{position:static;margin-top:6px;display:inline-flex;align-items:center;gap:10px;font:800 19px var(--ui);color:#2A1300;text-decoration:none;
+  background:linear-gradient(180deg,#FFE680,#FFC23F 60%,#FF9F2E);padding:13px 26px;border-radius:999px;box-shadow:0 5px 0 #8A3B00,0 0 0 3px #2A1300;white-space:nowrap}
+.ptg-go::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit} /* the whole banner opens the path */
+.ptg-go .ptg-arr{display:inline-block;animation:ptgNudge 1.6s ease-in-out infinite}
+@keyframes ptgNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.ptg-go:hover{filter:brightness(1.06)}
+.ptg-go:focus-visible{outline:3px solid #7ff5e6;outline-offset:4px}
+
+/* the scene */
+/* the art cell: night sky above, the scene sits on the bottom edge, so a taller text side never shows a seam */
+.ptg-art{position:relative;z-index:1;display:flex;align-items:flex-end;min-width:0;background:linear-gradient(180deg,#120a28,#1a0f35 60%);
+  -webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
+.ptg-scene{position:relative;width:100%;aspect-ratio:2 / 1;overflow:hidden}
+.ptg-scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.ptg-scene svg{display:block;width:100%;height:auto;shape-rendering:crispEdges;overflow:visible}
+.ptg-lay{position:absolute;inset:0;pointer-events:none}
+/* a point on the scene: the layer is the scene's size, so translate(x%, y%) lands on scene coordinates */
+.ptg-at{position:absolute;inset:0;transform:translate(var(--x),var(--y))}
+.ptg-at>*{position:absolute;left:0;top:0}
+.ptg-rays{width:46%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.ptg-rays i{position:absolute;inset:0;border-radius:50%;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,122,.55) 0 9deg,rgba(255,226,122,0) 9deg 30deg);
+  -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%);
+  animation:ptgSpin 24s linear infinite}
+@keyframes ptgSpin{to{transform:rotate(360deg)}}
+.ptg-trophy{width:6.2%;transform:translate(-50%,-100%)}
+.ptg-trophy svg{animation:ptgFloat 3s ease-in-out infinite}
+@keyframes ptgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.ptg-burst{width:9%;aspect-ratio:1;transform:translate(-50%,-75%)}
+.ptg-burst i{position:absolute;inset:0;opacity:0;animation:ptgPop 16s linear infinite;animation-delay:var(--d)}
+.ptg-burst.big{width:20%}
+@keyframes ptgPop{0%{opacity:0;transform:scale(.3)}1.5%{opacity:1;transform:scale(1.1)}6%{opacity:0;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
+
+/* the fighter: walk (16 s round trip), then the jump and facing, then the little step bob */
+.ptg-walk{animation:ptgWalk 16s linear infinite}
+.ptg-hero{width:5.4%;transform:translate(-50%,-96%)}
+.ptg-face{animation:ptgFace 16s step-end infinite}
+.ptg-jump{animation:ptgJump 16s ease-in-out infinite}
+.ptg-bob{animation:ptgBob .34s steps(2,jump-none) infinite alternate}
+@keyframes ptgBob{from{transform:translateY(0)}to{transform:translateY(-7%)}}
+/* stops (feet): 1 (11.67,90) 2 (38.33,83.33) 3 (26.67,75) 4 (54.17,66.67) 5 (41.67,55) 6 (66.67,43.33) 7 (79.17,13.33) */
+@keyframes ptgWalk{
+  0%,6%{transform:translate(11.67%,90%);opacity:1}
+  13%,18%{transform:translate(38.33%,83.33%)}
+  25%,30%{transform:translate(26.67%,75%)}
+  37%,42%{transform:translate(54.17%,66.67%)}
+  49%,54%{transform:translate(41.67%,55%)}
+  61%,66%{transform:translate(66.67%,43.33%)}
+  75%,92%{transform:translate(79.17%,13.33%);opacity:1}
+  96%{transform:translate(79.17%,13.33%);opacity:0}
+  97%{transform:translate(11.67%,90%);opacity:0}
+  100%{transform:translate(11.67%,90%);opacity:1}}
+@keyframes ptgFace{0%{transform:scaleX(1)}16%{transform:scaleX(-1)}28%{transform:scaleX(1)}40%{transform:scaleX(-1)}52%{transform:scaleX(1)}97%{transform:scaleX(1)}}
+@keyframes ptgJump{
+  0%,13%{transform:translateY(0)}14.5%{transform:translateY(-14%)}16%,25%{transform:translateY(0)}26.5%{transform:translateY(-14%)}28%,37%{transform:translateY(0)}
+  38.5%{transform:translateY(-14%)}40%,49%{transform:translateY(0)}50.5%{transform:translateY(-14%)}52%,61%{transform:translateY(0)}62.5%{transform:translateY(-14%)}64%,75%{transform:translateY(0)}
+  78%{transform:translateY(-34%)}81%{transform:translateY(0)}84%{transform:translateY(-34%)}87%,100%{transform:translateY(0)}}
+
+/* sparkles */
+.ptg-spk{position:absolute;width:var(--s,10px);height:var(--s,10px);transform:scale(0);animation:ptgTwinkle 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+.ptg-spk::before{content:"";position:absolute;inset:0;background:#FFF6C8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes ptgTwinkle{0%,100%{transform:scale(0);opacity:0}40%{transform:scale(1);opacity:1}70%{transform:scale(.2);opacity:0}}
+
+/* paused off screen */
+.ptg.ptg-off *,.ptg.ptg-off *::before,.ptg.ptg-off *::after{animation-play-state:paused!important}
+
+/* phones: the scene on top, edge to edge; the text under it */
+@media (max-width:760px){
+  .ptg{grid-template-columns:minmax(0,1fr)}
+  .ptg-art{order:-1;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
+  .ptg-txt{padding:2px 16px 18px;margin-top:-4px}
+  .ptg-go{align-self:stretch;justify-content:center;font-size:20px;padding:14px 20px}
+}
+
+/* reduced motion: a still picture, the fighter half way up with a sparkle by the trophy */
+@media (prefers-reduced-motion:reduce){
+  .ptg,.ptg:hover,.ptg:focus-within{transition:none;transform:none}
+  .ptg *,.ptg *::before,.ptg *::after{animation:none!important}
+  .ptg-walk{transform:translate(54.17%,66.67%)}
+  .ptg-face{transform:scaleX(1)}
+  .ptg-burst i{opacity:0}
+  .ptg-spk{transform:scale(.8);opacity:.9}
+  .ptg-spk:nth-child(even){opacity:0}
+  .ptg-m::after{transform:translateX(3px) rotate(20deg);opacity:.6}
+}
