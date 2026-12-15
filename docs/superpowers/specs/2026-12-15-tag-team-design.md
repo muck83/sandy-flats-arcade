@@ -34,6 +34,7 @@ A second mode for the live class game where students fight in pairs. It gets par
 - With an odd number of students, one student gets **Bob Loop** as a partner. Bob answers and fights by his bot plan; the student decides when to tag.
 - With an odd number of teams, the team left over fights a team of two bots (Bob and one other bot fighter), and no team gets the bot team twice in a row.
 - Teams stay the same for the whole game.
+- The bot team is Bob plus one other bot fighter (teacher: "that makes sense").
 
 ## The fight
 
@@ -49,7 +50,7 @@ A second mode for the live class game where students fight in pairs. It gets par
 - The first correct answer wins it for that student's team. A wrong answer locks that student out of that question; their partner can still answer.
 - **The winning team does its signature move:** slow motion and a dimmed stage, a team banner with both fighters' names, and both partners rushing in together for a combined finisher. It does big damage: enough to finish a hurt fighter, never enough to knock out a fighter at full health on its own.
 - If nobody answers in 10 seconds, nothing happens.
-- While a tag team question is open, the ordinary fight pauses for everyone.
+- While a tag team question is open, the ordinary fight pauses for everyone. The teacher asked for a simple animation: the fighters back off from each other while the question is open, then step back in.
 
 ## Rounds, standings and the final
 
