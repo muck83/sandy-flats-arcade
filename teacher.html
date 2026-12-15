@@ -328,6 +328,25 @@ details.dmore>summary h2{margin:0;font-family:var(--display);font-weight:400;fon
 details.dmore>summary h2::before{content:'▸ ';color:var(--marquee)}
 details.dmore[open]>summary h2::before{content:'▾ '}
 details.dmore>summary span{color:var(--muted);font-size:14px}
+/* The Function Depths: a Unit 3 riddle hunt (a public claude.ai artifact), in its own dark, lamp-lit colours */
+.fdfeat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 22px;align-items:center;margin:0 0 22px;padding:18px 22px;border-radius:16px;background:radial-gradient(90% 140% at 8% 50%,rgba(255,200,97,.22),transparent 60%),linear-gradient(120deg,#1d1a17,#12100e 70%);border:2px solid #3a342f;color:#ece5d8;box-shadow:0 8px 0 #000,0 14px 30px rgba(0,0,0,.45);overflow:hidden}
+.fdfeat:hover,.fdfeat:focus-within{transform:translateY(-2px);border-color:#ffc861}
+.fdfeat .fdlamp{width:clamp(58px,9vw,78px);height:auto;filter:drop-shadow(0 0 14px rgba(255,200,97,.55));animation:fdSway 3.2s ease-in-out infinite;transform-origin:50% 0}
+.fdfeat .fdlamp .fl{animation:fdFlick 1.6s ease-in-out infinite}
+.fdfeat .k{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#ff5a3c}
+.fdfeat b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(26px,3.6vw,36px);letter-spacing:.03em;line-height:1.05;color:#ffc861;text-shadow:0 0 18px rgba(255,200,97,.35)}
+.fdfeat p{margin:4px 0 0;max-width:58ch;font-weight:600;color:#cfc6b8}
+.fdfeat .fdaddr{display:inline-flex;align-items:center;margin-top:8px;padding:5px 14px;border-radius:999px;background:#0b0a09;border:1px solid #3a342f;font:600 14px var(--mono);color:#a39a8c}
+.fdfeat .fdaddr i{font-style:normal;color:#ece5d8}
+.fdfeat .fdaddr i::after{content:"";display:inline-block;width:.55em;height:1.05em;margin-left:2px;vertical-align:-.15em;background:#ffc861;animation:fdCaret 1s steps(1) infinite}
+.fdfeat .acts{display:flex;flex-direction:column;gap:8px}
+.fdfeat .play{font:800 18px var(--ui);padding:12px 24px;border-radius:999px;text-align:center;text-decoration:none;white-space:nowrap;background:#ff5a3c;color:#1a0d08;box-shadow:0 4px 0 #7a2414}
+.fdfeat .play:focus-visible{outline:3px solid #ffc861;outline-offset:3px}
+@keyframes fdSway{50%{transform:rotate(4deg)}}
+@keyframes fdFlick{50%{opacity:.72}}
+@keyframes fdCaret{50%{opacity:0}}
+@media (max-width:640px){.fdfeat{grid-template-columns:auto minmax(0,1fr)}.fdfeat .acts{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){.fdfeat .fdlamp,.fdfeat .fdlamp .fl,.fdfeat .fdaddr i::after{animation:none}.fdfeat:hover{transform:none}}
 </style>
 
 <div class="wrap">
@@ -366,6 +385,7 @@ details.dmore>summary span{color:var(--muted);font-size:14px}
 
   <section class="shelf" aria-labelledby="unitH">
     <h2 id="unitH">📐 Unit 3 now · Unit 4 next</h2>
+    <div class="fdfeat"><svg class="fdlamp" viewBox="0 0 64 96" aria-hidden="true"><path d="M32 0v10" stroke="#a39a8c" stroke-width="3"/><circle cx="32" cy="14" r="5" fill="none" stroke="#a39a8c" stroke-width="3"/><path d="M18 26h28l-4-8H22z" fill="#3a342f"/><rect x="16" y="26" width="32" height="46" rx="6" fill="#262220" stroke="#a39a8c" stroke-width="3"/><rect x="22" y="32" width="20" height="34" rx="4" fill="#ffc861" opacity=".25"/><path class="fl" d="M32 38c6 8 7 13 7 17a7 7 0 0 1-14 0c0-4 2-9 7-17z" fill="#ffc861"/><path class="fl" d="M32 48c3 4 3 6 3 8a3 3 0 0 1-6 0c0-2 1-4 3-8z" fill="#ff5a3c"/><path d="M14 72h36l-4 10H18z" fill="#3a342f"/></svg><div><span class="k">Unit 3 · riddle hunt</span><b>The Function Depths</b><p>Every dark page hides the name of the next one. Solve the function puzzle, type the answer into the address bar and go deeper. Turn up the lamp, look for hidden ink, and peek at the source.</p><span class="fdaddr" aria-hidden="true">depths/<i></i></span></div><div class="acts"><a class="play" href="https://claude.ai/artifact/QUY9yt38VvpcADVuGgS2Ae" target="_blank" rel="noopener">Enter the depths ▶</a></div></div>
     <div class="dgrid">
       <a class="dc hot" href="check-u3-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 3 Check dashboard</b><small>Levels on every success criterion, class by class</small></span></a>
       <a class="dc" href="check-u3-quick-teacher.html"><i aria-hidden="true">⏱️</i><span><b>Unit 3 quick check results</b><small>The 20-minute check students take themselves</small></span></a>
