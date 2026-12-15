@@ -7,7 +7,10 @@
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
    page has had a user gesture (a tap or key press).
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects). */
+   Tag team: stage(canvas, { team: true }) takes two fighters a side, set([a1, a2], [b1, b2], { names: [[..], [..]] }) (the
+   first of each pair starts fighting), and adds tag(side), bar(side, n), benchHp(side, n), tagQuestion(open) and
+   signature(side, onHit, { ko }). Solo stages never touch the team section.
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -79,6 +82,32 @@
   function injectCss() {
     if (document.getElementById('sfr-css')) return;
     var s = document.createElement('style'); s.id = 'sfr-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  /* tag team overlay: the Tag bar and the benched partner's row under each plate, the tag question sign and the
+     signature banner (injected only by a team stage) */
+  var TEAM_CSS = '.sfr-tag{display:flex;gap:.5cqw;align-items:center;height:1.3cqw}.sfr-r .sfr-tag{flex-direction:row-reverse}' +
+    '.sfr-tag b{font-size:.6em;line-height:1;color:#ffc94a;letter-spacing:.08em}' +
+    '.sfr-tag i{width:3cqw;height:1.1cqw;background:#3a2f4d;border-radius:.2cqw}.sfr-tag i.on{background:#ffc94a}' +
+    '.sfr-tag.full i{background:#ffe27a;box-shadow:0 0 1.2cqw #ffc94a;animation:sfr-pulse .45s ease-in-out infinite alternate}' +
+    '.sfr-bn{display:flex;gap:.6em;align-items:center;font-size:.62em;color:#d8d0ee}.sfr-r .sfr-bn{flex-direction:row-reverse}' +
+    '.sfr-bn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;text-shadow:0 1px 0 #000}' +
+    '.sfr-bhp{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:.2cqw;background:rgba(10,6,20,.75);padding:.25cqw;border-radius:.3cqw;height:1.3cqw}' +
+    '.sfr-r .sfr-bhp{direction:rtl}.sfr-bhp i{background:var(--bc);opacity:.75;border-radius:.1cqw}.sfr-bhp i.gone{background:#3a2f4d;opacity:1}' +
+    '.sfr-tq{position:absolute;left:50%;top:13%;transform:translateX(-50%);padding:.35em .9em;border-radius:.5em;background:rgba(18,10,34,.86);box-shadow:0 0 0 .3cqw #ffc94a;' +
+    'color:#ffc94a;font-weight:700;font-size:clamp(11px,3cqw,40px);white-space:nowrap;letter-spacing:.04em;opacity:0;transition:opacity .2s}' +
+    '.sfr-tq.on{opacity:1;animation:sfr-tqp .8s ease-in-out infinite alternate}@keyframes sfr-tqp{to{box-shadow:0 0 0 .3cqw #fff,0 0 2cqw #ffc94a}}' +
+    '.sfr-sig{position:absolute;left:0;right:0;top:3%;height:30%;display:flex;align-items:center;justify-content:center;gap:2cqw;padding:0 5cqw;opacity:0;transform:translateX(-100%);' +
+    'background:linear-gradient(100deg,transparent 0 3%,var(--ca) 3% 50%,var(--cb) 50% 97%,transparent 97%)}' +
+    '.sfr-sig.go{animation:sfr-sweep var(--d,1s) cubic-bezier(.2,.9,.2,1) forwards}.sfr-sig.r.go{animation-name:sfr-sweepr}' +
+    '@keyframes sfr-sweepr{0%{opacity:1;transform:translateX(100%)}18%{transform:translateX(0)}82%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-100%)}}' +
+    '.sfr-sig canvas{width:17cqw;height:17cqw;image-rendering:pixelated;flex:none}.sfr-sig div{text-align:center;min-width:0}' +
+    '.sfr-sig b{display:block;font-size:5.4cqw;line-height:1;color:#fff;text-shadow:.45cqw .45cqw 0 #2a0f3a;white-space:nowrap}' +
+    '.sfr-sig small{display:block;font-size:2.2cqw;color:#fff6c8;text-shadow:.25cqw .25cqw 0 #2a0f3a;margin-top:.7cqw;letter-spacing:.08em;white-space:nowrap}.sfr-sig small:empty{display:none}' +
+    '@keyframes sfr-fade{0%,100%{opacity:0;transform:none}12%,80%{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion: reduce){.sfr-tq.on,.sfr-tag.full i{animation:none}.sfr-sig.go,.sfr-sig.r.go{animation:sfr-fade var(--d,1s) linear forwards}}';
+  function injectTeamCss() {
+    if (document.getElementById('sfr-team-css')) return;
+    var s = document.createElement('style'); s.id = 'sfr-team-css'; s.textContent = TEAM_CSS; document.head.appendChild(s);
   }
 
   /* ---------- arena background: drawn once, shared by every stage ---------- */
@@ -227,6 +256,25 @@
     if (o.guard) return { burst: 'block', flashMs: 0, lines: 0, ring: false, pulse: false };
     return o.big ? { burst: 'big', flashMs: 50, lines: 5, ring: true, pulse: !o.reduce } : { burst: 'small', flashMs: 34, lines: 3, ring: false, pulse: false };
   }
+
+  /* ---------- tag team: layout and signature timing (pure, so Node can test them) ---------- */
+  /* x positions across a stage `width` wide (the rig uses W): the two fighting in the middle, the benched partners small
+     at the outer edges, and where the fighters back off to while a tag team question is open. Mirror-symmetric. */
+  var BENCH_SCALE = 0.6;
+  function teamLayout(width) {
+    width = width || W;
+    function pair(f) { var l = Math.round(width * f); return [l, width - l]; }
+    return { active: pair(0.34), back: pair(0.27), bench: pair(0.12), scale: BENCH_SCALE };
+  }
+  /* The signature team move's phases in screen ms: the banner and the partner running in (intro), both rushing in
+     (rush), the combined strike in slow motion (strike, ending at the impact) and the landing (out). Reduced motion:
+     shorter, with no slow motion and no zoom. */
+  function signatureTiming(reduce) {
+    var t = reduce ? { intro: 400, rush: 300, strike: 200, out: 600, slow: 1, zoom: 1 } : { intro: 650, rush: 400, strike: 450, out: 1000, slow: 0.4, zoom: 1.22 };
+    t.impact = t.intro + t.rush + t.strike; t.total = t.impact + t.out;
+    return t;
+  }
+  var SIGNATURE_MS = signatureTiming(false).total;
 
   var HURT = 400, SHADE = 0.38, BOX = 34, BOXL = 40; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach (BOXL for a boss's long scarf, 7 links of 3.8 units: 37 px)
 
@@ -513,6 +561,7 @@
     var cx = canvas.getContext('2d'), bg = background();
     var stop = 0, slow = slowState(null), slowNext = null, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
+    var T = null, BN = []; // tag team only (opts.team): the team section below, and BN the benched partners by side
     var crowd = [], bulbs = [], x;
     for (x = -4; x < W + 6; x += 7) crowd.push({ x: x + ri(-2, 2), h: ri(8, 12), ph: Math.random() * 6, c: pick(['#2b1236', '#341640', '#25102f']) });
     for (x = 6; x < W; x += 9) bulbs.push({ x: x, c: pick(['#ffc94a', '#35d0ba', '#ff5d8f', '#ffffff']), ph: Math.random() * 6 });
@@ -556,6 +605,7 @@
         Array.prototype.forEach.call(pips.children, function (p, k) { p.classList.toggle('on', k < mtv[i]); });
         pips.classList.toggle('ready', mtv[i] >= 3);
       });
+      if (T) T.hud();
     }
 
     /* game clock: waits and hit-stop use game time; a reset cancels everything pending */
@@ -712,6 +762,7 @@
     function hitFx(a, d, ptName, o) {
       var p = a.pts[ptName] || a.pts.chest || [a.x, GY - 40];
       if (d.guard) { spark(p[0], p[1], '#7fd8ff', false); sfx('block'); stop = 60; shake = 1.5; d.x -= 4 * d.face; return; }
+      if (T) T.cheer(a.side);
       var look = hitLook({ big: !!o.big, guard: false, reduce: reduce });
       spark(p[0], p[1], o.big ? '#ff5d8f' : '#ffc94a', !!o.big); sfx(o.big ? 'big' : 'hit');
       pop(p[0], p[1], look.burst); lines(p[0], p[1], a.face, look.lines); d.flashT = look.flashMs;
@@ -795,12 +846,14 @@
     }
     function pump() {
       if (busy || dead || !F.length) return;
-      while (queue.length > MAXQ) settle(queue.shift().then); // falling behind: keep the score, skip the oldest animations
+      while (queue.length > MAXQ) skip(queue.shift()); // falling behind: keep the score, skip the oldest animations
       var it = queue.shift(); if (!it) return;
-      if (over) { settle(it.then); return pump(); }
-      busy = true; var ep = epoch;
-      attack(it, function () { if (ep !== epoch) return; busy = false; pump(); });
+      if (over) { skip(it); return pump(); }
+      busy = true; var ep = epoch, next = function () { if (ep !== epoch) return; busy = false; pump(); };
+      if (it.team) T.run(it, next); else attack(it, next);
     }
+    // an item played no further: an attack keeps its score, a tag team item its end state (and the signature its hit)
+    function skip(it) { if (it.team) T.skip(it); else settle(it.then); }
 
     /* overlay text */
     function callout(text) {
@@ -843,9 +896,11 @@
       crowd.forEach(function (p) { var by = Math.round(150 - Math.max(0, Math.sin(t / (140 - hype * 60) + p.ph)) * (1 + hype * 3)); cx.fillStyle = p.c; cx.fillRect(p.x, by - p.h + 4, 6, p.h); cx.fillRect(p.x + 1, by - p.h, 4, 4); });
       cx.fillStyle = '#ff5d8f'; cx.fillRect(0, 151, W, 1); cx.fillStyle = '#2c1438'; for (x = 8; x < W; x += 48) cx.fillRect(x, 144, 2, 8);
       F.forEach(function (f) { var hip = f.pts.hip, h = hip ? Math.max(0, GY - hip[1] - 44) : 0, wd = Math.max(10, 30 - h * 0.3); cx.fillStyle = 'rgba(90,50,40,.35)'; cx.fillRect(Math.round(f.x - wd / 2), GY - 1, Math.round(wd), 3); });
-      if (dark > 0) { cx.fillStyle = 'rgba(12,4,24,' + Math.min(0.7, dark) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
+      var dk = T ? Math.max(dark, T.dim()) : dark;
+      if (dk > 0) { cx.fillStyle = 'rgba(12,4,24,' + Math.min(0.7, dk) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       drawGhosts(t);
-      F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
+      if (T) T.draw();
+      else F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
       drawParts(t);
       if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.22 * pulse).toFixed(3) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       if (flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, flash) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
@@ -859,6 +914,7 @@
       shake *= Math.pow(0.86, dt / 16); flash = Math.max(0, flash - dt / 350); hype = Math.max(0, hype - dt / 4000); pulse = Math.max(0, pulse - dt / 180);
       // the wince and the white hit flash count in screen time, so slow motion does not stretch them
       F.forEach(function (f) { f.hurtT = Math.max(0, f.hurtT - dt); f.flashT = Math.max(0, f.flashT - dt); });
+      if (T) T.tick(dt); // the signature's timeline runs in screen time, through hit-stops
       if (stop > 0) stop -= dt;
       else {
         if (slowNext) { // the special's freeze is over: its slow motion, as long as nothing much waits behind it
@@ -868,8 +924,10 @@
         var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
         for (var i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].t <= clock) { var tm = timers[i]; timers.splice(i, 1); tm.r(); }
         F.forEach(function (f) { f.update(g); }); stepParts(g);
+        if (T) T.step(g);
       }
       F.forEach(function (f) { f.render(now); });
+      if (T) T.render(now);
       aim(dt);
       drawScene(now);
       raf = requestAnimationFrame(frame);
@@ -879,12 +937,274 @@
       epoch++; timers = []; queue = []; parts = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
       slow = slowState(null); slowNext = null; cam = { z: 1, x: W / 2, goal: null };
       F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
-      hpv = [100, 100]; mtv = [0, 0]; drawHud();
+      hpv = [100, 100]; mtv = [0, 0];
+      if (T) T.reset();
+      drawHud();
     }
+    /* ---------- tag team (opts.team only) ----------
+       Four fighters: F holds the one fighting for each side (so every move above works unchanged) and BN the benched
+       partner, drawn small and dimmed at the outer edge. Each fighter's tp is how far on stage it is (1 fighting, 0
+       benched): it sets the drawn size, the dimming and how far back it stands. Tags, the tag question's back-off and
+       step-in, and the signature move go through the move queue as team items, so they play in order with the moves. */
+    function teamStage() {
+      injectTeamCss(); wrap.classList.add('sfr-team');
+      var L = teamLayout(W), BGY = GY - 28, TIM = signatureTiming(reduce), DIM = 0.45;
+      var mem = [[], []], bhp = [100, 100], bmt = [0, 0], bar = [0, 0], open = false, qd = 0, tl = null, tws = [], parity = 0, tq = null, sign = null;
+      if (hud) {
+        ['l', 'r'].forEach(function (s) {
+          var pl = q('.sfr-' + s), tg = document.createElement('div'), bn = document.createElement('div');
+          tg.className = 'sfr-tag'; tg.innerHTML = '<b>TAG</b>' + new Array(6).join('<i></i>');
+          bn.className = 'sfr-bn'; bn.innerHTML = '<span></span><div class="sfr-bhp">' + new Array(11).join('<i></i>') + '</div>';
+          pl.appendChild(tg); pl.appendChild(bn);
+        });
+        tq = document.createElement('div'); tq.className = 'sfr-tq'; tq.textContent = 'TAG TEAM QUESTION!'; hud.appendChild(tq);
+        sign = document.createElement('div'); sign.className = 'sfr-sig';
+        sign.innerHTML = '<canvas width="160" height="160"></canvas><div><b></b><small></small><small></small></div><canvas width="160" height="160"></canvas>';
+        hud.appendChild(sign);
+      }
+      function faceOf(f) { return f.side ? -1 : 1; }
+      function who(f) { var m = mem[f.side]; return m[0] && m[0].f === f ? m[0] : m[1] && m[1].f === f ? m[1] : {}; }
+      function first(f) { return f.d.name.split(' ')[0].toUpperCase(); }
+      function tween(f, to, ms) { tws = tws.filter(function (w) { return w.f !== f; }); tws.push({ f: f, a: f.tp, b: to, ms: Math.max(1, ms), t: 0 }); }
+      function place(f, active) {
+        tws = tws.filter(function (w) { return w.f !== f; });
+        f.tp = active ? 1 : 0; f.x = f.home; f.face = faceOf(f); f.keys = null; f.done = null; f.hold = active && open; f.cur = cl(f.P('st1'));
+      }
+      // each fighter's own special: its wind-up pose, its contact pose and its effects
+      function special(f) { return f.d.moves.special || []; }
+      function windUp(f) { var k = special(f)[0]; return k ? k.p : 'crouch'; }
+      function contact(f) { var h = special(f).filter(function (k) { return k.hit; })[0]; return h ? h.p : 'jab'; }
+      function effects(f) { var out = []; special(f).forEach(function (k) { if (k.fx && FX[k.fx] && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
+      function names() {
+        if (!hud || !F.length) return;
+        [0, 1].forEach(function (i) {
+          var pl = q('.sfr-' + (i ? 'r' : 'l')), a = F[i], b = BN[i], ma = who(a), mb = who(b);
+          pl.style.setProperty('--c', a.col.top); pl.style.setProperty('--bc', b.col.top);
+          pl.querySelector('.sfr-nm span').textContent = ma.name || a.d.name;
+          pl.querySelector('.sfr-nm small').textContent = ma.name ? a.d.name : a.d.title;
+          pl.querySelector('.sfr-bn span').textContent = mb.name ? mb.name + ' · ' + b.d.name : b.d.name;
+        });
+      }
+      function drawTeamHud() {
+        if (!hud || !F.length) return;
+        [0, 1].forEach(function (i) {
+          var pl = q('.sfr-' + (i ? 'r' : 'l')), n = Math.ceil(Math.max(0, bhp[i]) / 10), tg = pl.querySelector('.sfr-tag');
+          Array.prototype.forEach.call(pl.querySelector('.sfr-bhp').children, function (s, k) { s.classList.toggle('gone', k >= n); });
+          Array.prototype.forEach.call(tg.querySelectorAll('i'), function (s, k) { s.classList.toggle('on', k < bar[i]); });
+          tg.classList.toggle('full', bar[i] >= 5);
+        });
+      }
+      // the benched partner jumps for joy when the team lands a hit
+      function cheer(side) {
+        var b = BN[side]; if (!b || b.keys || b.tp > 0 || b.down) return;
+        run(b, [{ p: 'cheer', t: 150, e: 'io' }, { p: 'cheer2', t: 150, e: 'io' }, { p: 'cheer', t: 150, e: 'io' }, { p: 'st1', t: 200 }]);
+      }
+      // who fights and who rests: the fighters, each one's health and special meter, and where each stands
+      function swap(i) {
+        var O = F[i], N = BN[i], h = hpv[i], m = mtv[i];
+        F[i] = N; BN[i] = O; hpv[i] = bhp[i]; bhp[i] = h; mtv[i] = bmt[i]; bmt[i] = m;
+        N.home = (open ? L.back : L.active)[i]; O.home = L.bench[i]; O.hold = false; O.guard = false;
+        names(); drawHud();
+        return [O, N];
+      }
+      // a tag: the fighter turns and runs out to the bench as the partner runs in with a short slide (about 600 ms)
+      function tagRun(i, done) {
+        var on = swap(i), O = on[0], N = on[1];
+        sfx('swish'); callout('TAG!');
+        O.face = -faceOf(O); tween(O, 0, 300);
+        run(O, [{ p: 'dash', t: 300, e: 'io', dx: Math.abs(O.home - O.x), raw: true }], function () { O.face = faceOf(O); run(O, [{ p: 'st1', t: 120 }]); });
+        N.face = faceOf(N);
+        wait(100, function () {
+          sfx('step'); tween(N, 1, 300);
+          run(N, [{ p: 'dash', t: 300, e: 'io', dx: (N.home - N.x) * N.face - 6, raw: true, on: function (f) { dust(f.x, 4, -f.face); } },
+            { p: 'st1', t: 160, e: 'out', dx: 6, raw: true }], function () { N.hold = open; done(); });
+        });
+      }
+      /* The tag question: both fighters hop back to their own side and hold a guard, watching each other (on: true), then
+         hop back in (on: false). Reduced motion: a plain slide. */
+      function backOff(on, done) {
+        var spot = on ? L.back : L.active, n = F.length;
+        F.forEach(function (f, i) {
+          f.home = spot[i]; f.hold = false;
+          if (f.down) { if (--n === 0) done(); return; }
+          var d = (spot[i] - f.x) * f.face, end = on ? 'block' : 'st1', keys = [], hops = on ? 3 : 2, k;
+          if (reduce) keys.push({ p: end, t: 450, e: 'io', dx: d, raw: true });
+          else for (k = 0; k < hops; k++) keys.push({ p: 'hop', t: 150, e: 'out', dx: d / hops, raw: true }, { p: end, t: 80, e: 'in' });
+          run(f, keys, function () { f.hold = on; if (--n === 0) done(); });
+        });
+      }
+      function banner(i, A, P) {
+        if (!sign) return;
+        var nm = [who(A).name, who(P).name].filter(Boolean), sm = sign.querySelectorAll('small'), cv = sign.querySelectorAll('canvas');
+        sign.className = 'sfr-sig' + (i ? ' r' : '');
+        sign.style.setProperty('--ca', mixHex(A.col.top, '#2a0f3a', 0.3)); sign.style.setProperty('--cb', mixHex(P.col.top, '#2a0f3a', 0.3));
+        sign.style.setProperty('--d', Math.round(TIM.intro + TIM.rush / 2) + 'ms');
+        sign.querySelector('b').textContent = first(A) + ' + ' + first(P);
+        sm[0].textContent = 'SIGNATURE TEAM MOVE'; sm[1].textContent = nm.length === 2 ? nm.join(' and ') : '';
+        // portraits facing each other: the left one looks right, the right one looks left
+        [A, P].forEach(function (f, k) {
+          var c = cv[k].getContext('2d'), flip = k === 0 ? f.face < 0 : f.face > 0;
+          c.imageSmoothingEnabled = false; c.clearRect(0, 0, 160, 160); c.save();
+          if (flip) { c.translate(160, 0); c.scale(-1, 1); }
+          c.drawImage(f.off, 45, 80, 140, 140, 0, 0, 160, 160); c.restore();
+        });
+        void sign.offsetWidth; sign.classList.add('go');
+      }
+      function aura(f) {
+        for (var k = 0; k < 8; k++) add({ k: 'sq', x: f.x + rnd(-10, 10), y: GY - rnd(4, 56), vx: 0, vy: -rnd(0.03, 0.07), g: 0, life: rnd(400, 700), max: 700, col: pick([f.col.top, f.col.acc, '#ffffff']), sz: 2 });
+      }
+      /* The signature team move, on a screen-time timeline (signatureTiming): the banner and the partner running in from the
+         bench, both rushing in, a combined strike in slow motion with each partner's own special pose and effects, then
+         the impact (onHit), the defender knocked down (or out with o.ko) and the partner running back to the bench. */
+      function sigRun(it, done) {
+        var i = it.side, A = F[i], P = BN[i], D = F[1 - i], fc = A.face, tm = TIM, o = it.o || {}, ev = [];
+        function at(ms, fn) { ev.push({ at: ms, fn: fn }); }
+        if (open) { open = false; if (tq) tq.classList.remove('on'); }
+        F.forEach(function (f, k) { f.home = L.active[k]; f.hold = false; });
+        at(0, function () {
+          dark = 0.7; hype = 1; banner(i, A, P); sfx('special'); sfx('whoosh');
+          P.face = fc; P.hold = false; tween(P, 1, tm.intro * 0.8);
+          run(P, [{ p: 'dash', t: tm.intro * 0.8, e: 'io', dx: (A.x - 24 * fc - P.x) * fc, raw: true }, { p: windUp(P), t: tm.intro * 0.2 }]);
+          run(A, [{ p: windUp(A), t: 260 }]);
+          if (tm.zoom > 1) cam.goal = { f: { x: (A.x + D.x) / 2 }, z: tm.zoom };
+        });
+        at(tm.intro, function () {
+          var ax = D.x - ((A.d.reach && A.d.reach.special) || 46) * SC * fc, pd = cl(P.P('dash'));
+          pd.air += 40; aura(A); aura(P); sfx('swish'); // the partner leaps high behind the fighter
+          run(A, [{ p: 'dash', t: tm.rush, e: 'in', dx: (ax - A.x) * fc, raw: true }]);
+          run(P, [{ p: pd, t: tm.rush, e: 'out', dx: (ax - 56 * fc - P.x) * fc, raw: true }]);
+        });
+        at(tm.intro + tm.rush, function () {
+          var gt = tm.strike * tm.slow, cp = cl(P.P(contact(P))), ax = A.x;
+          if (tm.slow < 1) slow = { kind: 'special', factor: tm.slow, left: tm.strike };
+          cp.air += 34; // the partner dives over the fighter's punch and strikes from above
+          run(A, [{ p: contact(A), t: gt, e: 'out', dx: 4, raw: true }]);
+          run(P, [{ p: cp, t: gt, e: 'out', dx: (ax + 30 * fc - P.x) * fc, raw: true }]);
+          effects(A).forEach(function (k) { FX[k](A); }); effects(P).forEach(function (k) { FX[k](P); });
+        });
+        at(tm.impact, function () {
+          var h = it.onHit, p = D.pts.chest || [D.x, GY - 40]; it.onHit = null;
+          if (h) h();
+          slow = slowState(slow, 'snap'); cam.goal = null;
+          pop(p[0], p[1], 'big'); shock(p[0], p[1]); ring(D.x); lines(p[0], p[1], fc, 5);
+          spark(p[0], p[1], A.col.top, true); spark(p[0], p[1] - 6, P.col.top, true);
+          add({ k: 'burst', x: p[0], y: p[1], col: A.col.acc, life: 320, max: 320, n: 16, r: 30 }); add({ k: 'burst', x: p[0], y: p[1] - 4, col: P.col.acc, life: 380, max: 380, n: 12, r: 40 });
+          D.flashT = 60; hype = 1; flash = reduce ? 0 : 0.35; shake = reduce ? 0 : 9; pulse = reduce ? 0 : 1; stop = reduce ? 0 : 140;
+          sfx('big'); sfx('thud'); callout('TAG TEAM!');
+          if (o.ko) knockOut(D); else react(D, MV.REACT.knock);
+          run(A, [{ p: 'st1', t: 180 }]); run(P, [{ p: 'st1', t: 180 }]);
+        });
+        at(tm.impact + tm.out * 0.3, function () {
+          if (over) { winLoop(A); winLoop(P); return; }
+          P.face = -fc; tween(P, 0, tm.out * 0.45);
+          run(P, [{ p: 'dash', t: tm.out * 0.45, e: 'io', dx: Math.abs(P.home - P.x), raw: true }], function () { P.face = fc; run(P, [{ p: 'st1', t: 100 }]); });
+          run(A, [{ p: 'hop', t: tm.out * 0.35, e: 'io', dx: (A.home - A.x) * fc, raw: true }, { p: 'st1', t: 120 }]);
+        });
+        at(tm.impact + tm.out * 0.6, function () { dark = 0; });
+        at(tm.total, function () { dark = 0; tl = null; if (over || queue.length) done(); else spaceOut(done); });
+        tl = { t: 0, ev: ev, ep: epoch };
+      }
+      function paintDim(f) {
+        if (!f.dimC) { f.dimC = document.createElement('canvas'); f.dimC.width = f.dimC.height = OFF; f.dimX = f.dimC.getContext('2d'); }
+        var d = f.dimX, a = DIM * (1 - f.tp);
+        d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, OFF, OFF); d.drawImage(f.off, 0, 0);
+        if (a > 0.01) { d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(26,14,48,' + a.toFixed(3) + ')'; d.fillRect(0, 0, OFF, OFF); d.globalCompositeOperation = 'source-over'; }
+      }
+      var team = {
+        set: function (ka, kb, o) {
+          var keys = [ka, kb].map(function (k) { return Array.isArray(k) ? k : [k, k]; }), nm = o.names || [];
+          F = []; BN = [];
+          [0, 1].forEach(function (i) {
+            // the same fighter twice: the later one wears the mirrored palette, as in a Solo mirror match
+            function mk(j) { var k = keys[i][j]; return new Fighter(byKey(k), i, (j === 1 && k === keys[i][0]) || (i === 1 && keys[0].indexOf(k) >= 0)); }
+            var a = mk(0), b = mk(1), n = nm[i] || [];
+            a.calm = b.calm = !!reduce; F[i] = a; BN[i] = b; mem[i] = [{ f: a, name: n[0] }, { f: b, name: n[1] }];
+          });
+          reset(); names(); drawHud();
+        },
+        reset: function () {
+          tl = null; tws = []; open = false; qd = 0; bhp = [100, 100]; bmt = [0, 0]; bar = [0, 0];
+          F.forEach(function (f, i) { f.home = L.active[i]; place(f, true); f.down = false; f.win = null; f.hurtT = f.flashT = 0; });
+          BN.forEach(function (b, i) { b.home = L.bench[i]; place(b, false); b.down = false; b.guard = false; b.win = null; b.hurtT = b.flashT = 0; });
+          if (tq) tq.classList.remove('on');
+          if (sign) sign.className = 'sfr-sig';
+        },
+        hud: drawTeamHud,
+        cheer: cheer,
+        dim: function () { return qd; },
+        run: function (it, done) {
+          if (it.team === 'tag') tagRun(it.side, done);
+          else if (it.team === 'q') backOff(it.open, done);
+          else sigRun(it, done);
+        },
+        skip: function (it) {
+          if (it.team === 'tag') { var on = swap(it.side); place(on[0], false); place(on[1], true); }
+          else if (it.team === 'q') F.forEach(function (f, i) { f.home = (it.open ? L.back : L.active)[i]; if (!f.down) { f.x = f.home; f.hold = it.open; } });
+          else {
+            var h = it.onHit; it.onHit = null; if (h) h();
+            if (it.o && it.o.ko && !over) knockOut(F[1 - it.side]);
+          }
+        },
+        // screen time: the tag question's dimming and the signature's timeline
+        tick: function (dt) {
+          parity++;
+          qd += ((open ? 0.3 : 0) - qd) * (1 - Math.exp(-dt / 150));
+          if (tl && tl.ep !== epoch) tl = null;
+          while (tl && tl.ev.length && tl.ev[0].at <= tl.t + dt) tl.ev.shift().fn();
+          if (tl) tl.t += dt;
+        },
+        // game time: the benched partners' poses and everyone's way on or off stage
+        step: function (g) {
+          BN.forEach(function (b) { b.update(g); });
+          tws.forEach(function (w) { w.t += g; w.f.tp = lerp(w.a, w.b, Math.min(1, w.t / w.ms)); });
+          tws = tws.filter(function (w) { return w.t < w.ms; });
+        },
+        /* A benched partner standing still is redrawn every fourth frame (the two benches on different frames), to keep
+           the frame close to a Solo stage's; anyone moving, or on the way on or off, every frame. */
+        render: function (now) {
+          BN.forEach(function (b, i) { b.fresh = !!(b.keys || b.tp > 0 || !b.dimC || parity % 4 === i * 2); if (b.fresh) b.render(now); });
+          F.forEach(function (f) { if (f.tp < 1) paintDim(f); });
+          BN.forEach(function (b) { if (b.fresh) paintDim(b); });
+        },
+        // further back is smaller: the benched first, then whoever is moving on top
+        draw: function () {
+          F.concat(BN).sort(function (a, b) { return (a.tp - b.tp) || ((a.keys ? 1 : 0) - (b.keys ? 1 : 0)); }).forEach(function (f) {
+            if (f.tp >= 1) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); return; }
+            var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), sz = Math.round(OFF * s), wd = Math.round(26 * s), sm = cx.imageSmoothingEnabled;
+            cx.fillStyle = 'rgba(90,50,40,.3)'; cx.fillRect(Math.round(f.x - wd / 2), Math.round(gy) - 1, wd, 2);
+            cx.imageSmoothingEnabled = false;
+            cx.drawImage(f.dimC || f.off, Math.round(f.x - sz / 2), Math.round(gy - OGY * s), sz, sz);
+            cx.imageSmoothingEnabled = sm;
+          });
+        },
+        stats: function () {
+          return { active: [0, 1].map(function (i) { return mem[i][0] && mem[i][0].f === F[i] ? 0 : 1; }), bar: bar.slice(), benchHp: bhp.slice(), question: open,
+            signature: !!tl, onStage: F.concat(BN).map(function (f) { return Math.round(f.tp * 100) / 100; }) };
+        },
+        // the team calls on the stage
+        api: function (a) {
+          a.tag = function (s) { if (F.length) { queue.push({ team: 'tag', side: sideIx(s) }); pump(); } return a; };
+          a.bar = function (s, n) { bar[sideIx(s)] = Math.max(0, Math.min(5, Math.floor(n) || 0)); drawTeamHud(); return a; };
+          a.benchHp = function (s, n) { bhp[sideIx(s)] = n; drawTeamHud(); return a; };
+          a.tagQuestion = function (on) {
+            on = !!on; if (on === open || !F.length) return a;
+            open = on; if (tq) tq.classList.toggle('on', on);
+            queue.push({ team: 'q', open: on }); pump(); return a;
+          };
+          a.signature = function (s, onHit, o) {
+            if (!F.length) { if (onHit) onHit(); return a; }
+            queue.push({ team: 'sig', side: sideIx(s), onHit: onHit || null, o: o || {} }); pump(); return a;
+          };
+        }
+      };
+      return team;
+    }
+
     var api = {
       el: wrap,
       set: function (keyA, keyB, o) {
         o = o || {};
+        if (T) { T.set(keyA, keyB, o); return api; } // tag team: two keys a side
         F = [new Fighter(byKey(keyA), 0, false), new Fighter(byKey(keyB), 1, !!o.mirror)];
         F.forEach(function (f) { f.calm = !!reduce; });
         reset();
@@ -907,7 +1227,12 @@
         pump(); return api;
       },
       busy: function () { return busy || queue.length > 0; },
-      stats: function () { var n = 0; parts.forEach(function (p) { n += cost(p); }); return { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }), slow: slow.left > 0 ? slow.kind : null, zoom: cam.z }; },
+      stats: function () {
+        var n = 0; parts.forEach(function (p) { n += cost(p); });
+        var s = { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }), slow: slow.left > 0 ? slow.kind : null, zoom: cam.z };
+        if (T) s.team = T.stats();
+        return s;
+      },
       fighter: function (s) { return F[sideIx(s)] ? F[sideIx(s)].d : null; },
       hp: function (s, n) { hpv[sideIx(s)] = n; drawHud(); return api; },
       meter: function (s, n) { mtv[sideIx(s)] = n; drawHud(); return api; },
@@ -931,6 +1256,7 @@
         if (wrap.parentNode) wrap.parentNode.replaceChild(canvas, wrap);
       }
     };
+    if (opts.team) { T = teamStage(); T.api(api); }
     api.viewers(0); drawHud();
     raf = requestAnimationFrame(frame);
     return api;
@@ -988,7 +1314,8 @@
     };
   }
 
-  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H };
+  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+    teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
 })(this);

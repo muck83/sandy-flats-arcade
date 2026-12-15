@@ -7,7 +7,8 @@
 <title>Integer Fighters preview</title>
 <!-- A dev page for checking the fighters' drawing: every fighter and boss, each move, slow speed, mirror matches and a zoomed
      stage. Not linked from the site. Serve the repo root (python3 -m http.server) and open
-     /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 (zoom takes any number) -->
+     /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 (zoom takes any number);
+     for the Tag team stage below it, ta0, ta1, tb0 and tb1 pick its four fighters -->
 <style>
   :root { --bg: #120d1f; --panel: #1c1630; --line: #30284f; --ink: #f6f0e4; --dim: #b3a9cf; --hot: #ffc94a; }
   * { box-sizing: border-box; }
@@ -19,8 +20,9 @@
   select, button { font: inherit; color: var(--ink); background: #2a2245; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
   button:hover { background: #3a2f5f; }
   button.hot { border-color: var(--hot); color: var(--hot); }
-  #wrap { width: calc(384px * var(--z, 3)); max-width: 100%; }
-  #wrap canvas { image-rendering: pixelated; }
+  #wrap, #twrap { width: calc(384px * var(--z, 3)); max-width: 100%; }
+  #wrap canvas, #twrap canvas { image-rendering: pixelated; }
+  h1#team { margin-top: 22px; }
   .note { color: var(--dim); font-size: 12px; margin-top: 8px; }
 </style>
 <script>
@@ -64,6 +66,27 @@
 </div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <p class="note">Dev page, not linked from the site. Faces: fighting, hurt (just hit), win (victory loop) and knocked out.</p>
+<h1 id="team">Tag team</h1>
+<div class="bar">
+  <label>Left <select id="ta0"></select></label>
+  <label>+ <select id="ta1"></select></label>
+  <label>Right <select id="tb0"></select></label>
+  <label>+ <select id="tb1"></select></label>
+</div>
+<div class="bar">
+  <button data-t="tagA">Tag left</button>
+  <button data-t="tagB">Tag right</button>
+  <button data-t="hitA">Left hits</button>
+  <button data-t="hitB">Right hits</button>
+  <button data-t="fill">Fill bars</button>
+  <button data-t="q">Tag question open / closed</button>
+  <button data-t="sigA" class="hot">Signature left</button>
+  <button data-t="sigB" class="hot">Signature right</button>
+  <button data-t="koA">Signature left, knockout</button>
+  <button data-t="reset">Reset</button>
+</div>
+<div id="twrap"><canvas id="tcv"></canvas></div>
+<p class="note">The team stage: the benched partners stand small at the edges and cheer when their team lands a hit. A signature hit takes 30 health off the other fighter.</p>
 <script>
   (function () {
     var R = window.SFA_FIGHTERS, $ = function (id) { return document.getElementById(id); };
@@ -100,7 +123,7 @@
       var v = $('pause').checked ? 0 : +$('speed').value;
       window.PV_SPEED = v; $('speedv').textContent = (+$('speed').value).toFixed(2).replace(/0$/, '') + '×';
     }
-    function zoom() { $('wrap').style.setProperty('--z', $('zoom').value); }
+    function zoom() { $('wrap').style.setProperty('--z', $('zoom').value); $('twrap').style.setProperty('--z', $('zoom').value); }
     ['a', 'b', 'mirror'].forEach(function (id) { $(id).addEventListener('change', setUp); });
     $('speed').addEventListener('input', speed); $('pause').addEventListener('change', speed);
     $('zoom').addEventListener('change', zoom);
@@ -115,9 +138,33 @@
         else if (k === 'reset') setUp();
       });
     });
+    // the tag team stage: two fighters a side, with the team calls (tag, Tag bar, tag question, signature move)
+    var ts = window.SFA_RIG.stage($('tcv'), { hud: 'mini', team: true }), bars = [0, 0], tqOpen = false, tdef = ['kes', 'vee', 'nova', 'tex'];
+    ['ta0', 'ta1', 'tb0', 'tb1'].forEach(function (id, k) { $(id).innerHTML = $('a').innerHTML; $(id).value = qs.get(id) || tdef[k]; $(id).addEventListener('change', teamUp); });
+    function teamUp() { ts.set([$('ta0').value, $('ta1').value], [$('tb0').value, $('tb1').value], { names: [['Ana', 'Ben'], ['Cleo', 'Dev']] }); bars = [0, 0]; tqOpen = false; }
+    function sig(s, ko) {
+      var d = s === 'A' ? 'B' : 'A';
+      if (tqOpen) { tqOpen = false; ts.tagQuestion(false); }
+      bars[s === 'A' ? 0 : 1] = 0; ts.bar(s, 0);
+      ts.signature(s, function () { var hp = ko ? 0 : Math.max(0, ts.stats().hp[d === 'A' ? 0 : 1] - 30); ts.hp(d, hp); }, { ko: !!ko });
+      if (ko) setTimeout(function () { ts.win(s); }, window.SFA_RIG.SIGNATURE_MS);
+    }
+    document.querySelectorAll('[data-t]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.t;
+        if (k === 'tagA' || k === 'tagB') ts.tag(k.slice(3));
+        else if (k === 'hitA' || k === 'hitB') { var s = k.slice(3), i = s === 'A' ? 1 : 0; ts.play(s, 'medium', { hp: i ? { A: ts.stats().hp[0], B: ts.stats().hp[1] - 8 } : { A: ts.stats().hp[0] - 8, B: ts.stats().hp[1] } }); bars[1 - i] = Math.min(5, bars[1 - i] + 1); ts.bar(s, bars[1 - i]); }
+        else if (k === 'fill') { bars = [5, 5]; ts.bar('A', 5).bar('B', 5); }
+        else if (k === 'q') { tqOpen = !tqOpen; ts.tagQuestion(tqOpen); }
+        else if (k === 'sigA' || k === 'sigB') sig(k.slice(3));
+        else if (k === 'koA') sig('A', true);
+        else if (k === 'reset') teamUp();
+      });
+    });
+    teamUp();
     setUp(); speed(); zoom();
     // for scripted checks (Playwright): the stage and the same controls
-    window.PV = { stage: st, set: function (a, b, mirror) { $('a').value = a; $('b').value = b || a; $('mirror').checked = !!mirror; setUp(); }, speed: function (v) { $('speed').value = v; speed(); }, pause: function (on) { $('pause').checked = !!on; speed(); } };
+    window.PV = { stage: st, set: function (a, b, mirror) { $('a').value = a; $('b').value = b || a; $('mirror').checked = !!mirror; setUp(); }, speed: function (v) { $('speed').value = v; speed(); }, pause: function (on) { $('pause').checked = !!on; speed(); }, team: ts, teamUp: teamUp, sig: sig };
   })();
 </script>
 </body>
