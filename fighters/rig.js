@@ -949,7 +949,7 @@
     function teamStage() {
       injectTeamCss(); wrap.classList.add('sfr-team');
       var L = teamLayout(W), BGY = GY - 28, TIM = signatureTiming(reduce), DIM = 0.45;
-      var mem = [[], []], bhp = [100, 100], bmt = [0, 0], bar = [0, 0], open = false, qd = 0, tl = null, tws = [], parity = 0, tq = null, sign = null;
+      var mem = [[], []], bhp = [100, 100], bmt = [0, 0], bar = [0, 0], open = false, want = false, qd = 0, tl = null, tws = [], parity = 0, tq = null, sign = null;
       if (hud) {
         ['l', 'r'].forEach(function (s) {
           var pl = q('.sfr-' + s), tg = document.createElement('div'), bn = document.createElement('div');
@@ -1023,6 +1023,7 @@
       /* The tag question: both fighters hop back to their own side and hold a guard, watching each other (on: true), then
          hop back in (on: false). Reduced motion: a plain slide. */
       function backOff(on, done) {
+        show(on);
         var spot = on ? L.back : L.active, n = F.length;
         F.forEach(function (f, i) {
           f.home = spot[i]; f.hold = false;
@@ -1033,6 +1034,10 @@
           run(f, keys, function () { f.hold = on; if (--n === 0) done(); });
         });
       }
+      /* The tag question has one owner: `open` (the sign, the dimming, where the fighters stand) changes only when its
+         queue item plays or is skipped, so every device ends in the same state whatever its queue held. `want` is the
+         last state asked for, so that asking twice queues nothing. */
+      function show(on) { open = on; if (tq) tq.classList.toggle('on', on); }
       function banner(i, A, P) {
         if (!sign) return;
         var nm = [who(A).name, who(P).name].filter(Boolean), sm = sign.querySelectorAll('small'), cv = sign.querySelectorAll('canvas');
@@ -1059,8 +1064,7 @@
       function sigRun(it, done) {
         var i = it.side, A = F[i], P = BN[i], D = F[1 - i], fc = A.face, tm = TIM, o = it.o || {}, ev = [];
         function at(ms, fn) { ev.push({ at: ms, fn: fn }); }
-        if (open) { open = false; if (tq) tq.classList.remove('on'); }
-        F.forEach(function (f, k) { f.home = L.active[k]; f.hold = false; });
+        F.forEach(function (f, k) { f.home = L.active[k]; f.hold = false; }); // a question still showing: back off again at the end
         at(0, function () {
           dark = 0.7; hype = 1; banner(i, A, P); sfx('special'); sfx('whoosh');
           P.face = fc; P.hold = false; tween(P, 1, tm.intro * 0.8);
@@ -1101,7 +1105,7 @@
           run(A, [{ p: 'hop', t: tm.out * 0.35, e: 'io', dx: (A.home - A.x) * fc, raw: true }, { p: 'st1', t: 120 }]);
         });
         at(tm.impact + tm.out * 0.6, function () { dark = 0; });
-        at(tm.total, function () { dark = 0; tl = null; if (over || queue.length) done(); else spaceOut(done); });
+        at(tm.total, function () { dark = 0; tl = null; if (over) done(); else if (open) backOff(true, done); else if (queue.length) done(); else spaceOut(done); });
         tl = { t: 0, ev: ev, ep: epoch };
       }
       function paintDim(f) {
@@ -1123,7 +1127,7 @@
           reset(); names(); drawHud();
         },
         reset: function () {
-          tl = null; tws = []; open = false; qd = 0; bhp = [100, 100]; bmt = [0, 0]; bar = [0, 0];
+          tl = null; tws = []; open = want = false; qd = 0; bhp = [100, 100]; bmt = [0, 0]; bar = [0, 0];
           F.forEach(function (f, i) { f.home = L.active[i]; place(f, true); f.down = false; f.win = null; f.hurtT = f.flashT = 0; });
           BN.forEach(function (b, i) { b.home = L.bench[i]; place(b, false); b.down = false; b.guard = false; b.win = null; b.hurtT = b.flashT = 0; });
           if (tq) tq.classList.remove('on');
@@ -1139,7 +1143,10 @@
         },
         skip: function (it) {
           if (it.team === 'tag') { var on = swap(it.side); place(on[0], false); place(on[1], true); }
-          else if (it.team === 'q') F.forEach(function (f, i) { f.home = (it.open ? L.back : L.active)[i]; if (!f.down) { f.x = f.home; f.hold = it.open; } });
+          else if (it.team === 'q') {
+            show(it.open);
+            F.forEach(function (f, i) { f.home = (it.open ? L.back : L.active)[i]; if (!f.down) { f.x = f.home; f.hold = it.open; } });
+          }
           else {
             var h = it.onHit; it.onHit = null; if (h) h();
             if (it.o && it.o.ko && !over) knockOut(F[1 - it.side]);
@@ -1179,7 +1186,8 @@
         },
         stats: function () {
           return { active: [0, 1].map(function (i) { return mem[i][0] && mem[i][0].f === F[i] ? 0 : 1; }), bar: bar.slice(), benchHp: bhp.slice(), question: open,
-            signature: !!tl, onStage: F.concat(BN).map(function (f) { return Math.round(f.tp * 100) / 100; }) };
+            signature: !!tl, onStage: F.concat(BN).map(function (f) { return Math.round(f.tp * 100) / 100; }),
+            guard: F.map(function (f) { return !!f.hold; }), x: F.map(function (f) { return Math.round(f.x); }) };
         },
         // the team calls on the stage
         api: function (a) {
@@ -1187,9 +1195,8 @@
           a.bar = function (s, n) { bar[sideIx(s)] = Math.max(0, Math.min(5, Math.floor(n) || 0)); drawTeamHud(); return a; };
           a.benchHp = function (s, n) { bhp[sideIx(s)] = n; drawTeamHud(); return a; };
           a.tagQuestion = function (on) {
-            on = !!on; if (on === open || !F.length) return a;
-            open = on; if (tq) tq.classList.toggle('on', on);
-            queue.push({ team: 'q', open: on }); pump(); return a;
+            on = !!on; if (on === want || !F.length) return a;
+            want = on; queue.push({ team: 'q', open: on }); pump(); return a;
           };
           a.signature = function (s, onHit, o) {
             if (!F.length) { if (onHit) onHit(); return a; }
