@@ -2,16 +2,20 @@
    level and the rounds, create a game with a 6-digit PIN, watch students join, then run the tournament. The board is
    the referee: it writes the pairings and match starts, works out every fight from the two answer logs (Bob's log
    comes from F.botPlan, so Bob never writes), ends each round, runs the best-of-three final as a stream, shows the
-   podium, and deletes the game from Firebase when the teacher presses End game. Room shape: see fighters/play.js. */
+   podium, and deletes the game from Firebase when the teacher presses End game. Room shape: see fighters/play.js.
+   Tag team (settings.mode 'tag', switched in the lobby): Start shows the teams (T.pairTeams, tap two students to swap
+   them), Fight writes them; teams of two then fight teams of two (T.simulate on four logs, fighters/team.js), the
+   featured fight is a team stage driven by RIG.teamDirector (the devices' own director), and standings, the final and
+   the podium are by team. See the Tag team part below. */
 (function () {
   'use strict';
   var SFA = window.SFA || {}, AV = window.SFA_AVATAR, LG = window.SD_LOGIC, NET = window.SD_NET, F = window.SFA_FIGHT;
   var PACKS = window.SFA_PACKS || {}, FMT = window.SFA_PACKFMT, RIG = window.SFA_RIG, ROSTER = window.SFA_FIGHTERS || [], MV = window.SFA_MOVES;
-  var M = window.FF_MODE || {}, CFG = window.SFA_CONFIG || {}, R = F.RULES;
+  var M = window.FF_MODE || {}, CFG = window.SFA_CONFIG || {}, R = F.RULES, T = window.SFA_TEAM;
   var app = document.getElementById('app');
   var esc = SFA.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var net = null, pin = null, room = null, unwatch = null, view = '', live = null, tickT = 0;
-  var sent = {}, plans = {}, cheerSeen = null, resultsUntil = {};
+  var sent = {}, plans = {}, cheerSeen = null, resultsUntil = {}, draft = null, picked = null, teamPlans = {};
   var muted = sget('ff.mute') === '1';
   // the game music: loops on the board while a game is on screen and sound is on. Browsers only allow it after a
   // click or key press, so a board reopened mid-game starts it on the first one.
@@ -45,13 +49,13 @@
   function pack() { var s = settingsOf(); return PACKS[s.pack] || PACKS.integers; }
   function quiz(i) { return pack().quiz(settingsOf().level, i); }
   function ready(p) { return NET.isOn(p) && !!(p && p.f); }
-  function nameOf(id) { if (id === 'bot') return byKey('bob').name; var p = players()[id]; return (p && p.n) || 'Player'; }
-  function fighterOf(id) { if (id === 'bot') return 'bob'; var p = players()[id]; return (p && p.f) || ROSTER[0].key; }
+  function nameOf(id) { if (id === 'bot') return byKey('bob').name; if (id === 'botmate') return byKey(botMate()).name; var p = players()[id]; return (p && p.n) || 'Player'; }
+  function fighterOf(id) { if (id === 'bot') return 'bob'; if (id === 'botmate') return botMate(); var p = players()[id]; return (p && p.f) || ROSTER[0].key; }
   // in a mirror match the right-hand fighter wears the alternative palette (main and accent swapped), as in the rig
   function mirrored(p) { return fighterOf(p[0]) === fighterOf(p[1]); }
   function pairCol(p, s) { var c = byKey(fighterOf(s === 'A' ? p[0] : p[1])).col; return s === 'B' && mirrored(p) ? c.acc : c.top; }
   function avatar(id, size) {
-    if (id === 'bot') return face('bob', size);
+    if (id === 'bot' || id === 'botmate') return face(fighterOf(id), size);
     try { return AV ? AV.svg((players()[id] || {}).look || '', { size: size }) : ''; } catch (e) { return ''; }
   }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
@@ -61,6 +65,21 @@
   function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
   function secsLeft(t) { return t < 0 ? null : Math.max(0, Math.ceil((R.MATCH_MS - t) / 1000)); }
 
+  /* ---------- Tag team helpers (the same rules as the devices, fighters/play.js) ---------- */
+  function tagMode() { return settingsOf().mode === 'tag'; }
+  function teamsOf() { return arr(room && room.teams).map(arr); }
+  // the bot team is Bob and one ordinary fighter, picked from the game seed, as on every device (display only)
+  function botMate() { return T.botMateKey(ROSTER, (room && room.seed) || 0); }
+  function membersOf(ti) { return ti === 'botteam' ? ['bot', 'botmate'] : teamsOf()[ti] || []; }
+  function teamName(ti) { return membersOf(ti).map(nameOf).join(' and '); }
+  function teamCol(ti) { return byKey(fighterOf(membersOf(ti)[0])).col.top; }
+  function teamFaces(ti, size) { return '<span class="ffh-duo">' + membersOf(ti).map(function (id) { return face(fighterOf(id), size); }).join('') + '</span>'; }
+  // one pair's team fight in round key rk: the bots' plans worked out once (T.matchFight), the students' logs as they stand
+  function teamFight(rk, pair, seed, first) {
+    var ck = pin + ':' + rk + ':' + pair.join('-') + ':' + seed, base = teamPlans[ck];
+    if (!base) base = teamPlans[ck] = T.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: settingsOf().level, quiz: quiz, log: function () { return []; } });
+    return T.liveFight(base, function (id) { return logOf(rk, id); });
+  }
   /* A fighter's face as pixels, from the roster's colours (no canvas, so a grid of cards stays cheap). */
   function face(key, size, mirror) {
     var d = byKey(key), c = d.col, ft = d.features || {}, r = '';
@@ -163,7 +182,7 @@
     });
   }
   function attach(p) {
-    pin = p; sset('ff.hostPin', p); sent = {}; plans = {}; cheerSeen = null; resultsUntil = {}; view = '';
+    pin = p; sset('ff.hostPin', p); sent = {}; plans = {}; teamPlans = {}; cheerSeen = null; resultsUntil = {}; draft = null; picked = null; view = '';
     if (unwatch) unwatch();
     unwatch = net.watch(p, onRoom);
   }
@@ -171,8 +190,9 @@
     room = r;
     if (!r) { sset('ff.hostPin', null); pin = null; view = ''; return setup(); }
     if (cheerSeen === null) { cheerSeen = {}; seenCheers(); }
+    if (r.phase !== 'lobby') { draft = null; picked = null; }
     var bar = app.querySelector('.ffh-info'); if (bar) bar.textContent = info();
-    if (r.phase === 'lobby') return lobby();
+    if (r.phase === 'lobby') return draft && tagMode() ? teamSetup() : lobby();
     if (r.phase === 'round') return roundView();
     if (r.phase === 'results') return resultsView();
     if (r.phase === 'final') return finalView();
@@ -186,14 +206,24 @@
       view = 'lobby';
       var shown = (location.host + location.pathname).replace(/^www\./, '');
       var c = screen('<div class="ffh-lobby"><div class="ffh-joinbox"><div class="ffh-join">Join at <b>' + esc(shown) + '</b></div><div class="ffh-muted">Game PIN</div><div class="ffh-pin">' + pin + '</div></div><div class="ffh-qr" id="qr"></div></div>' +
-        '<div class="ffh-count" id="hc"></div><div class="ffh-crowd" id="crowd"></div>', { game: true, cls: 'ffh-lobbyscreen', tools: [button('Start', function () { this.disabled = true; startRound(1); }, 'go ffh-start')] });
+        '<div class="ffh-mode" role="group" aria-label="Game mode"><button type="button" class="ffh-btn" data-mode="solo">Solo</button><button type="button" class="ffh-btn" data-mode="tag">Tag team</button></div>' +
+        '<div class="ffh-count" id="hc"></div><div class="ffh-crowd" id="crowd"></div>', { game: true, cls: 'ffh-lobbyscreen', tools: [button('Start', function () {
+          if (tagMode()) { draft = newTeams(F.seedFor(room.seed, 0, 991)); picked = null; return teamSetup(); }
+          this.disabled = true; startRound(1);
+        }, 'go ffh-start')] });
+      c.querySelector('.ffh-mode').onclick = function (e) {
+        var b = e.target.closest('button[data-mode]'); if (!b || b.dataset.mode === (tagMode() ? 'tag' : 'solo')) return;
+        net.update(pin, { 'settings/mode': b.dataset.mode }).catch(function () { });
+      };
       try {
         if (window.qrcode) { var q = window.qrcode(0, 'M'); q.addData(joinUrl()); q.make(); c.querySelector('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
         else c.querySelector('#qr').hidden = true;
       } catch (e) { c.querySelector('#qr').hidden = true; }
     }
     var ps = players(), ids = Object.keys(ps), on = ids.filter(function (id) { return NET.isOn(ps[id]); }), set = on.filter(function (id) { return ready(ps[id]); });
-    document.getElementById('hc').textContent = (on.length === 1 ? '1 player' : on.length + ' players') + (on.length ? ', ' + set.length + ' ready to fight' : '. Waiting for players to join.');
+    document.getElementById('hc').textContent = (on.length === 1 ? '1 player' : on.length + ' players') + (on.length ? ', ' + set.length + ' ready to fight' : '. Waiting for players to join.') +
+      (tagMode() && set.length ? ' · ' + Math.ceil(set.length / 2) + (set.length > 2 ? ' teams of two' : set.length === 2 ? ' team of two' : ' team (with Bob)') : '');
+    [].forEach.call(app.querySelectorAll('.ffh-mode button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === (tagMode() ? 'tag' : 'solo'))); });
     app.querySelector('.ffh-start').disabled = !set.length;
     var crowd = document.getElementById('crowd'), have = {};
     [].forEach.call(crowd.children, function (k) { have[k.dataset.id] = k; });
@@ -207,21 +237,69 @@
     Object.keys(have).forEach(function (id) { have[id].remove(); });
   }
 
+  /* ---------- Tag team: the teams, before the game ---------- */
+  // everyone ready now, in random teams of two (Bob partners the odd one out)
+  function newTeams(seed) {
+    var pl = {}, ps = players();
+    Object.keys(ps).forEach(function (id) { pl[id] = { gone: !ready(ps[id]) }; });
+    return T.pairTeams(pl, LG.rng(seed >>> 0));
+  }
+  function teamSetup() {
+    var ps = players(), inTeam = {}, c;
+    draft.forEach(function (tm) { tm.forEach(function (id) { inTeam[id] = 1; }); });
+    var extra = Object.keys(ps).filter(function (id) { return ready(ps[id]) && !inTeam[id]; }).length;
+    var key = 'teams' + JSON.stringify(draft) + picked + extra + draft.map(function (tm) { return tm.map(function (id) { return id === 'bot' || ready(ps[id]) ? 1 : 0; }).join(''); }).join('');
+    if (view === key) return;
+    var fresh = view.indexOf('teams') !== 0;
+    view = key;
+    function kid(id) {
+      var p = ps[id] || {}, bot = id === 'bot', f = fighterOf(id);
+      return '<button type="button" class="ffh-member' + (picked === id ? ' on' : '') + (bot || ready(p) ? '' : ' off') + '"' + (bot ? ' disabled' : ' data-id="' + esc(id) + '" aria-pressed="' + (picked === id) + '"') + '>' +
+        '<span class="ffh-kidpic">' + avatar(id, 56) + '<span class="ffh-kidf">' + face(f, 26) + '</span></span><b>' + esc(nameOf(id)) + '</b><small>' + (bot ? 'Bob partners the odd one out' : esc(byKey(f).name) + (ready(p) ? '' : ' (away)')) + '</small></button>';
+    }
+    var html = '<div class="ffh-teamsetup"><h2>Tag team: the teams</h2><p class="ffh-muted" id="tsHelp">' + (picked ? 'Now tap the student to swap with ' + esc(nameOf(picked)) + ', or tap them again to cancel.' : 'Tap two students to swap them. Then press Fight.') + '</p>' +
+      (extra ? '<p class="ffh-msg">' + extra + (extra === 1 ? ' player is' : ' players are') + ' not in a team yet. Shuffle to add them.</p>' : '') +
+      '<div class="ffh-teams">' + draft.map(function (tm, k) { return '<div class="ffh-team"><span class="ffh-teamno">Team ' + (k + 1) + '</span>' + tm.map(kid).join('') + '</div>'; }).join('') + '</div></div>';
+    if (fresh) {
+      c = screen(html, { game: true, cls: 'ffh-teamscreen', tools: [
+        button('Back', function () { draft = null; picked = null; view = ''; lobby(); }),
+        button('Shuffle', function () { draft = newTeams((Math.random() * 4294967296) >>> 0); picked = null; teamSetup(); }),
+        button('Fight', function () {
+          if (!draft.length) return;
+          this.disabled = true;
+          // the write failed: let the teacher press Fight again
+          startRound(1, draft, function () { var go = app.querySelector('.ffh-fight'); if (go) go.disabled = false; });
+        }, 'go ffh-fight')] });
+    } else { c = app.querySelector('.ffh-screen'); c.innerHTML = html; }
+    c.onclick = function (e) {
+      var b = e.target.closest('button[data-id]'); if (!b) return;
+      var id = b.dataset.id;
+      if (!picked) picked = id;
+      else { if (picked !== id) draft = T.swapStudents(draft, picked, id); picked = null; }
+      teamSetup();
+    };
+    var go = app.querySelector('.ffh-fight'); if (go && !sent.start1) go.disabled = !draft.length;
+  }
+
   /* ---------- pairing and starting a round ---------- */
   function resultsBefore(r) { var out = {}, res = (room && room.results) || {}; Object.keys(res).forEach(function (k) { if (+k < r && res[k]) out[k] = res[k]; }); return out; }
   function history(r) { var out = []; for (var k = 1; k < r; k++) { var m = room.matches && room.matches[k]; if (m) out.push(arr(m.pairs)); } return out; }
   function nextPairs(r) {
+    if (tagMode()) return T.pairRound(teamsOf(), resultsBefore(r), history(r).map(function (rd) { return rd.map(arr); }), LG.rng(F.seedFor(room.seed, r, 997)));
     var pl = {}, ps = players();
     Object.keys(ps).forEach(function (id) { pl[id] = { gone: !ready(ps[id]) }; });
     return F.pairRound(pl, resultsBefore(r), history(r), LG.rng(F.seedFor(room.seed, r, 997)));
   }
-  function startRound(r) {
-    var pairs = nextPairs(r);
+  // teams: Tag team round 1 only, the teams to write with it (the room has none yet); fail: called if the write fails
+  function startRound(r, teams, fail) {
+    var pairs = teams ? T.pairRound(teams, {}, [], LG.rng(F.seedFor(room.seed, r, 997))) : nextPairs(r);
     if (!pairs.length) return; // nobody ready yet: the lobby's Start stays off; between rounds the countdown keeps trying
-    var map = {};
-    map['matches/' + r] = { start: serverNow() + 3000, pairs: pairs, seeds: pairs.map(function (p, i) { return F.seedFor(room.seed, r, i); }) };
+    var map = {}, m = { start: serverNow() + 3000, pairs: pairs, seeds: pairs.map(function (p, i) { return F.seedFor(room.seed, r, i); }) };
+    if (teams || tagMode()) m.first = pairs.map(function (p, i) { return T.firsts(room.seed, r, i); });
+    if (teams) map.teams = teams;
+    map['matches/' + r] = m;
     map.round = r; map.phase = 'round';
-    once('start' + r, function () { return net.update(pin, map); });
+    once('start' + r, function () { return net.update(pin, map); }, fail);
   }
   // Bob's whole log for a match, from its seed and that student's wins before this round
   function bobPlan(r, idx) {
@@ -232,9 +310,16 @@
     }
     return plans[key];
   }
-  // every match of round r as simulated up to t (ms since the start)
+  // every match of round r as simulated up to t (ms since the start). Tag team: { id, p, b (teamFight), sim (T.simulate) }
   function roundSims(r, t) {
     var m = room.matches[r];
+    if (tagMode()) {
+      var seeds = arr(m.seeds), first = arr(m.first);
+      return arr(m.pairs).map(function (p, idx) {
+        p = arr(p); var b = teamFight(String(r), p, seeds[idx], arr(first[idx]));
+        return b ? { id: idx, p: p, b: b, sim: T.simulate(b.fight, quiz, t) } : null;
+      }).filter(Boolean);
+    }
     return arr(m.pairs).map(function (p, idx) {
       return { id: idx, p: p, sim: F.simulate(logOf(r, p[0]), p[1] === 'bot' ? bobPlan(r, idx) : logOf(r, p[1]), quiz, t) };
     });
@@ -285,14 +370,15 @@
     if (!m) return;
     if (view === key) return;
     view = key;
-    var c = screen('<div class="ffh-round"><section class="ffh-feat"><div class="ffh-feathead"><span class="ffh-tag">Featured fight</span><b id="fhTitle"></b></div><div class="ffh-stagebox"><canvas aria-label="The featured fight"></canvas></div></section>' +
+    var tm = tagMode();
+    var c = screen('<div class="ffh-round' + (tm ? ' ffh-taground' : '') + '"><section class="ffh-feat"><div class="ffh-feathead"><span class="ffh-tag">Featured fight</span><b id="fhTitle"></b></div><div class="ffh-stagebox"><canvas aria-label="The featured fight"></canvas></div></section>' +
       '<section class="ffh-side"><div class="ffh-sidehead"><span id="fhDone"></span></div><div class="ffh-cards" id="fhCards"></div></section>' +
-      '<ul class="ffh-ticker" id="fhTick" aria-live="off"></ul></div>', { game: true, cls: 'ffh-roundscreen', tools: [button('End round', function () { if (window.confirm('End this round now? The fighter with more health wins each match.')) endRound(); })] });
+      '<ul class="ffh-ticker" id="fhTick" aria-live="off"></ul></div>', { game: true, cls: 'ffh-roundscreen', tools: [button('End round', function () { if (window.confirm(tm ? 'End this round now? The team with more health wins each match.' : 'End this round now? The fighter with more health wins each match.')) endRound(); })] });
     var sims = roundSims(r, serverNow() - m.start);
-    c.querySelector('#fhCards').innerHTML = sims.map(card).join('');
-    live = featuredStage(c.querySelector('canvas'), 'mini');
+    c.querySelector('#fhCards').innerHTML = sims.map(tm ? teamCard : card).join('');
+    live = tm ? teamStage(c.querySelector('canvas'), 'mini') : featuredStage(c.querySelector('canvas'), 'mini');
     live.r = r; live.feat = null; live.shown = null; live.seen = {}; live.first = true; live.called = 0; live.bell = {};
-    tickT = setInterval(tickRound, 250); tickRound();
+    tickT = setInterval(tm ? tickTagRound : tickRound, 250); (tm ? tickTagRound : tickRound)();
   }
   function tickRound() {
     if (!room || room.phase !== 'round' || !live || live.r !== room.round) return;
@@ -358,6 +444,94 @@
     if (res.draw) tick({ who: nameOf(x.p[0]) + ' and ' + nameOf(x.p[1]), text: 'draw at the bell.' });
     else { var id = res.winner === 'A' ? x.p[0] : x.p[1]; tick({ who: nameOf(id), text: 'wins at the bell!', color: pairCol(x.p, res.winner) }); }
   }
+  /* ---------- Tag team rounds: team cards, the featured team fight and its ticker ---------- */
+  // the featured fight on a team stage, drawn by the devices' own director (RIG.teamDirector)
+  function teamStage(canvas, hud, chat) {
+    var o = { hud: hud, sound: !muted, team: true }; if (chat) o.chat = chat;
+    var st = RIG.stage(canvas, o), dir = RIG.teamDirector(st, { key: fighterOf, name: nameOf });
+    return { stage: st, team: true, feed: function (sim, t) { dir.feed(sim, t); }, jump: function (sim, t, members) { dir.jump(sim, t, members); } };
+  }
+  // a team card: per side both students (the one fighting first and bright), each one's health, and the Tag bar
+  function teamCard(x) {
+    function side(s) {
+      var ti = x.p[s === 'A' ? 0 : 1], ids = x.b.members[s];
+      return '<div class="ffh-trow" data-s="' + s + '" style="--c:' + teamCol(ti) + '">' + ids.map(function (id, k) {
+        return '<div class="ffh-mem" data-k="' + k + '">' + face(fighterOf(id), 22) + '<span class="ffh-nm">' + esc(nameOf(id)) + '<small>' + (id === 'bot' || id === 'botmate' || NET.isOn(players()[id]) ? '' : ' (away)') + '</small></span><span class="ffh-hp"><i></i></span></div>';
+      }).join('') + '<span class="ffh-tbar" aria-hidden="true">' + new Array(T.RULES.BAR + 1).join('<i></i>') + '</span></div>';
+    }
+    return '<div class="ffh-mc ffh-tc" data-id="' + x.id + '"><div class="ffh-rows">' + side('A') + side('B') + '</div><span class="ffh-clock"></span></div>';
+  }
+  function tickTagRound() {
+    if (!room || room.phase !== 'round' || !live || live.r !== room.round) return;
+    var r = live.r, m = room.matches[r], t = serverNow() - m.start, sims = roundSims(r, t), over = t >= R.MATCH_MS + R.GRACE_MS, done = 0, all = true;
+    sims.forEach(function (x) {
+      var el = document.querySelector('.ffh-mc[data-id="' + x.id + '"]'); if (!el) return;
+      var res = T.result(x.sim, over), fin = !!(res.winner || res.draw), left = secsLeft(t);
+      if (fin) done++; else all = false;
+      ['A', 'B'].forEach(function (s) {
+        var row = el.querySelector('.ffh-trow[data-s="' + s + '"]');
+        [0, 1].forEach(function (k) {
+          var mem = row.querySelector('.ffh-mem[data-k="' + k + '"]');
+          mem.querySelector('.ffh-hp i').style.width = (x.sim.hp[s][k] / R.HP * 100) + '%';
+          mem.classList.toggle('on', x.sim.active[s] === k);
+          mem.classList.toggle('down', !!x.sim.ko && x.sim.ko.team === s && x.sim.ko.idx === k);
+        });
+        [].forEach.call(row.querySelectorAll('.ffh-tbar i'), function (n, k) { n.classList.toggle('on', k < x.sim.bar[s]); });
+        row.classList.toggle('full', x.sim.bar[s] >= T.RULES.BAR);
+        row.classList.toggle('won', res.winner === s); row.classList.toggle('lost', !!res.winner && res.winner !== s);
+      });
+      el.querySelector('.ffh-clock').textContent = res.reason === 'ko' ? 'KO' : res.draw ? 'Draw' : fin ? 'Time' : x.sim.open ? 'Tag Q' : left === null ? 'Ready' : left + ' s';
+      el.classList.toggle('fin', fin); el.classList.toggle('tq', !!x.sim.open);
+      if (fin && !live.bell[x.id] && !live.first) teamBellNotice(x, res);
+      if (fin) live.bell[x.id] = 1;
+    });
+    document.getElementById('fhDone').textContent = done + ' of ' + sims.length + (sims.length === 1 ? ' match' : ' matches') + ' finished';
+    // the featured fight
+    var f = T.featured(sims, live.feat, t), fx = null; live.feat = f;
+    if (f) fx = sims.filter(function (x) { return x.id === f.id; })[0] || null;
+    if (fx && live.shown !== fx.id) {
+      live.shown = fx.id; live.won = null;
+      live.jump(fx.sim, Math.max(0, Math.min(t, R.MATCH_MS)), fx.b.members);
+      document.getElementById('fhTitle').textContent = teamName(fx.p[0]) + ' vs ' + teamName(fx.p[1]);
+      [].forEach.call(document.querySelectorAll('.ffh-mc'), function (el) { el.classList.toggle('on', +el.dataset.id === fx.id); });
+    }
+    if (fx) {
+      var fr = T.result(fx.sim, over), cut = Math.max(0, Math.min(t, R.MATCH_MS));
+      if (live.called === 0 && t < 0) { live.stage.callout(MV.CALLOUT.round(r)); live.called = 1; }
+      if (live.called < 2 && t >= 0 && t < 2000) { live.stage.callout(MV.CALLOUT.live); live.called = 2; }
+      live.feed(fx.sim, cut); live.stage.clock(fr.winner || fr.draw ? 0 : secsLeft(t) === null ? R.MATCH_MS / 1000 : secsLeft(t));
+      if (fr.winner && fr.reason !== 'ko' && live.won !== fx.id) { live.won = fx.id; live.stage.win(fr.winner); }
+    }
+    // the ticker: big moments from every match, then cheers
+    sims.forEach(function (x) {
+      x.sim.events.forEach(function (e, n) {
+        var id = x.id + ':' + e.move + ':' + e.team + e.idx + ':' + e.at + ':' + (e.i == null ? e.k : e.i); if (live.seen[id]) return; live.seen[id] = 1;
+        if (!live.first) teamNotice(x, e, x.sim.ko && n === x.sim.events.length - 1);
+      });
+    });
+    cheers(function (who, c) { tick({ who: who, text: c }); }, fx ? [fx.b.members.A[fx.sim.active.A], fx.b.members.B[fx.sim.active.B]] : null);
+    live.first = false;
+    if (sims.length && all) {
+      var lr = live;
+      if (!lr.timer) lr.timer = setTimeout(function () { endRound(function () { lr.timer = 0; }); }, 2500); // let a knockout play out first
+    }
+  }
+  function teamNotice(x, e, ko) {
+    var s = e.team, ti = x.p[s === 'A' ? 0 : 1], id = e.idx == null ? null : x.b.members[s][e.idx], col = teamCol(ti), text = null, who = id ? nameOf(id) : teamName(ti), cast = null;
+    if (ko) { who = teamName(ti); text = 'win by knockout!'; cast = id ? pickLine(id, 'victory') : null; }
+    else if (e.move === 'signature') { who = teamName(ti); text = 'land their signature team move!'; }
+    else if (e.move === 'tagq') { who = teamName(ti); text = 'call the tag team question!'; }
+    else if (e.move === 'tag' && ti !== 'botteam') { who = nameOf(x.b.members[s][e.active[s]]); text = 'tags in!'; }
+    else if (e.move === 'special') { text = 'unleashes ' + byKey(fighterOf(id)).special + '!'; cast = pickLine(id, 'special'); }
+    else if (e.move === 'chain') text = 'lands a 4 hit chain!';
+    if (text) tick({ who: who, text: text, color: col });
+    if (cast) tick({ who: MV.CALLOUT.cast, text: cast, cls: 'cast' });
+  }
+  function teamBellNotice(x, res) {
+    if (res.reason === 'ko') return;
+    if (res.draw) tick({ who: teamName(x.p[0]) + ' and ' + teamName(x.p[1]), text: 'draw at the bell.' });
+    else { var ti = x.p[res.winner === 'A' ? 0 : 1]; tick({ who: teamName(ti), text: 'win at the bell!', color: teamCol(ti) }); }
+  }
   function tick(line) {
     var ul = document.getElementById('fhTick'); if (!ul) return;
     var li = H('li', line.cls || ''), b = H('b'); b.textContent = line.who; if (line.color) b.style.color = line.color;
@@ -385,7 +559,8 @@
   function endRound(fail) {
     if (!room || room.phase !== 'round') return;
     var r = room.round, m = room.matches[r], t = serverNow() - m.start, res = {};
-    roundSims(r, t).forEach(function (x) {
+    if (tagMode()) roundSims(r, t).forEach(function (x) { Object.assign(res, T.roundResults(x.p, x.sim)); });
+    else roundSims(r, t).forEach(function (x) {
       var out = F.result(x.sim, true), wA = out.draw ? 0.5 : out.winner === 'A' ? 1 : 0;
       res[x.p[0]] = { w: wA, dmg: R.HP - x.sim.hp.B };
       if (x.p[1] !== 'bot') res[x.p[1]] = { w: 1 - wA, dmg: R.HP - x.sim.hp.A };
@@ -410,8 +585,23 @@
     }).join('') + '</ul>';
   }
   function finalists() {
+    if (tagMode()) return T.finalists(teamsOf(), (room && room.results) || {}); // the top two teams, as every device reckons it
     var ps = players();
     return F.finalists(standings().filter(function (s) { return ready(ps[s.id]); }));
+  }
+  // Tag team: the standings by team (rows from T.standings or T.podium); a team is dimmed when nobody in it is connected
+  function teamTable(order) {
+    return '<div class="ffh-tablewrap"><table class="ffh-table"><thead><tr><th>Place</th><th></th><th>Team</th><th>Wins</th><th>Right</th></tr></thead><tbody>' +
+      order.map(function (x, i) {
+        var ids = membersOf(x.team), on = ids.some(function (id) { return id !== 'bot' && NET.isOn(players()[id]); });
+        return '<tr' + (on ? '' : ' class="off"') + '><td class="n">' + (i + 1) + '</td><td class="ffh-avc"><span class="ffh-duo">' + ids.map(function (id) { return avatar(id, 32); }).join('') + '</span></td><td>' + esc(teamName(x.team)) +
+          '<small class="ffh-tfs">' + teamFaces(x.team, 20) + ids.map(function (id) { return esc(byKey(fighterOf(id)).name); }).join(' and ') + '</small></td><td class="n">' + wins(x.w) + '</td><td class="n">' + x.right + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function teamPairList(pairs) {
+    return '<ul class="ffh-pairs ffh-tpairs">' + pairs.map(function (p) {
+      return '<li>' + teamFaces(p[0], 24) + '<span>' + esc(teamName(p[0])) + '</span><b>vs</b><span>' + esc(teamName(p[1])) + '</span>' + teamFaces(p[1], 24) + '</li>';
+    }).join('') + '</ul>';
   }
 
   /* ---------- between rounds: standings and the next matchups, about 15 seconds ---------- */
@@ -422,8 +612,9 @@
     view = key;
     if (!resultsUntil[r]) resultsUntil[r] = Date.now() + RESULTS_MS;
     var fin = last ? finalists() : null, next = last ? null : nextPairs(r + 1);
-    var nextHtml = last ? (fin ? '<h3>The final: best of three</h3>' + pairList([fin]) : '<h3>Not enough fighters for a final</h3>') : '<h3>Round ' + (r + 1) + '</h3>' + (next.length ? pairList(next) : '<p class="ffh-muted">Nobody is ready to fight.</p>');
-    var c = screen('<div class="ffh-results"><section><h2>Round ' + r + ' of ' + s.rounds + ' done</h2>' + table(standings()) + '</section><section class="ffh-next"><h2>Up next</h2>' + nextHtml + '<p class="ffh-wait" id="rw"></p></section></div>',
+    var tm = tagMode(), pl = tm ? teamPairList : pairList;
+    var nextHtml = last ? (fin ? '<h3>The final: best of three</h3>' + pl([fin]) : '<h3>' + (tm ? 'Not enough teams for a final' : 'Not enough fighters for a final') + '</h3>') : '<h3>Round ' + (r + 1) + '</h3>' + (next.length ? pl(next) : '<p class="ffh-muted">Nobody is ready to fight.</p>');
+    var c = screen('<div class="ffh-results"><section><h2>Round ' + r + ' of ' + s.rounds + ' done</h2>' + (tm ? teamTable(T.standings(teamsOf(), room.results || {})) : table(standings())) + '</section><section class="ffh-next"><h2>Up next</h2>' + nextHtml + '<p class="ffh-wait" id="rw"></p></section></div>',
       { game: true, cls: 'ffh-resultsscreen', tools: [button(last ? (fin ? 'Start the final' : 'Show the podium') : 'Next round now', function () { this.disabled = true; advance(); }, 'go')] });
     live = { kind: 'results' };
     function count() {
@@ -440,11 +631,17 @@
     var fin = finalists();
     if (!fin) return once('podium', function () { return net.update(pin, { phase: 'podium' }); });
     var map = { phase: 'final' };
-    map.final = { a: fin[0], b: fin[1], crowdSeed: F.seedFor(room.seed, 0, 999), rounds: { 1: { start: serverNow() + 3000, seed: F.seedFor(room.seed, 0, 101) } } };
+    map.final = { a: fin[0], b: fin[1], crowdSeed: F.seedFor(room.seed, 0, 999), rounds: { 1: finalRoundOf(1, serverNow() + 3000) } };
     once('final', function () { return net.update(pin, map); });
   }
 
   /* ---------- the final: best of three, full screen, as a stream ---------- */
+  // final round k: its start and seed, and in Tag team who starts for each team
+  function finalRoundOf(k, start) {
+    var rd = { start: start, seed: F.seedFor(room.seed, 0, 100 + k) };
+    if (tagMode()) rd.first = T.firsts(room.seed, 100 + k, 0);
+    return rd;
+  }
   function finalRound(fn) {
     var rs = fn.rounds || {}, k = 0;
     Object.keys(rs).forEach(function (x) { if (rs[x] && +x > k) k = +x; });
@@ -467,14 +664,94 @@
     var fn = room.final; if (!fn) return;
     if (view !== 'final') {
       view = 'final';
-      var c = screen('<div class="ffh-final"><div class="ffh-plates">' + plate(fn, 'A') + '<div class="ffh-mid"><b>THE FINAL</b><span id="fRound"></span><span class="ffh-tally" id="fTally"></span></div>' + plate(fn, 'B') + '</div>' +
+      var tm = tagMode(), pf = tm ? teamPlate : plate;
+      var c = screen('<div class="ffh-final"><div class="ffh-plates">' + pf(fn, 'A') + '<div class="ffh-mid"><b>THE FINAL</b><span id="fRound"></span><span class="ffh-tally" id="fTally"></span></div>' + pf(fn, 'B') + '</div>' +
         '<div class="ffh-stream"><canvas aria-label="The final"></canvas></div></div>', { game: true, cls: 'ffh-finalscreen' });
-      live = featuredStage(c.querySelector('canvas'), 'stream');
-      setFighters(live.stage, fn.a, fn.b);
+      live = tm ? teamStage(c.querySelector('canvas'), 'stream') : featuredStage(c.querySelector('canvas'), 'stream');
+      if (!tm) setFighters(live.stage, fn.a, fn.b);
       live.k = 0; live.ci = -1; live.first = true;
-      tickT = setInterval(tickFinal, 250);
+      tickT = setInterval(tm ? tickTagFinal : tickFinal, 250);
     }
-    tickFinal();
+    (tagMode() ? tickTagFinal : tickFinal)();
+  }
+  // Tag team: a plate per team, both students' avatars and fighters
+  function teamPlate(fn, s) {
+    var ti = s === 'A' ? fn.a : fn.b, ids = membersOf(ti);
+    return '<div class="ffh-plate ffh-plate' + s + ' ffh-tplate" style="--c:' + teamCol(ti) + '"><span class="ffh-duo">' + ids.map(function (id) { return avatar(id, 52); }).join('') + '</span><div><b>' + esc(teamName(ti)) + '</b><small>' +
+      ids.map(function (id) { return esc(byKey(fighterOf(id)).name); }).join(' and ') + '</small></div><span class="ffh-stars" id="fs' + s + '"></span></div>';
+  }
+  // the text of tag question k of a final round, with its answer
+  function tagQuestionText(seed, k, answer) {
+    var q = T.tagQuestion(pack(), seed, settingsOf().level, k), t = q.show && q.show.text;
+    t = typeof t === 'string' ? t : 'Tag team question';
+    return answer ? t + ' Answer: ' + (typeof q.answer === 'number' ? FMT.num(q.answer, true) : q.answer) : t;
+  }
+  function tickTagFinal() {
+    if (!room || room.phase !== 'final' || !room.final || !live) return;
+    var fn = room.final, k = finalRound(fn), rd = fn.rounds[k], won = arr(fn.won), st = live.stage;
+    if (!rd) return;
+    var t = serverNow() - rd.start, cut = Math.max(0, Math.min(t, R.MATCH_MS)), b = teamFight('f' + k, [fn.a, fn.b], rd.seed, arr(rd.first));
+    if (!b) return;
+    var sim = T.simulate(b.fight, quiz, cut), res = T.result(sim, t >= R.MATCH_MS + R.GRACE_MS), fin = !!(res.winner || res.draw);
+    function say(who, text, cls, color) { st.chat({ who: who, text: text, cls: cls, color: color }); }
+    if (live.k !== k) {
+      var fresh = live.k === 0 && t < 3000;
+      live.k = k; live.posted = {}; live.ci = -1; live.called = 0; live.won = false; live.closed = false; live.finAt = 0;
+      live.jump(sim, cut, b.members);
+      if (k === 1 && fresh) { say(MV.CALLOUT.cast, pickLine(b.members.A[sim.active.A], 'intro') || 'Here we go!', 'cast'); say(MV.CALLOUT.cast, pickLine(b.members.B[sim.active.B], 'intro') || 'Ready!', 'cast'); }
+      // after a reload, don't re-post what is past
+      if (!fresh) sim.events.forEach(function (e) { live.posted[e.move + e.at + e.team] = 1; });
+    }
+    if (live.called === 0 && t < 0) { st.callout(MV.CALLOUT.round(k)); live.called = 1; }
+    if (live.called < 2 && t >= 0 && t < 2000) { st.callout(MV.CALLOUT.live); live.called = 2; }
+    live.feed(sim, cut);
+    st.clock(fin ? 0 : secsLeft(t) === null ? R.MATCH_MS / 1000 : secsLeft(t));
+    if (res.winner && res.reason !== 'ko' && !live.won) { live.won = true; st.win(res.winner); }
+    // viewers: everyone still connected except the four finalists
+    var ps = players(), inFinal = b.members.A.concat(b.members.B);
+    st.viewers(Object.keys(ps).filter(function (id) { return inFinal.indexOf(id) < 0 && NET.isOn(ps[id]); }).length);
+    // the tag team questions in the chat: the question when it opens, then who won it or the answer nobody found
+    sim.events.forEach(function (e) {
+      var id = e.move + e.at + e.team; if (live.posted[id]) return;
+      var ti = e.team === 'A' ? fn.a : fn.b;
+      if (e.move === 'tagq') say(teamName(ti), 'Tag team question! ' + tagQuestionText(rd.seed, e.k, false), 'ans', teamCol(ti));
+      else if (e.move === 'signature') say(nameOf(b.members[e.team][e.idx]), 'got it first: ' + tagQuestionText(rd.seed, e.k, true) + ' ✓', 'ans', teamCol(ti));
+      else if (e.move === 'tagqMiss') say(MV.CALLOUT.cast, 'Nobody got it. ' + tagQuestionText(rd.seed, e.k, true), 'cast');
+      else return;
+      live.posted[id] = 1;
+    });
+    // the crowd's play-along: a live tally, and the final count in chat when the question moves on
+    var ck = 'f' + k, ci = T.crowdAt(b.fight, t), tal = F.crowdTally(room.crowd, ci, ck);
+    if (live.ci >= 0 && ci !== live.ci && !live.closed) {
+      var prev = F.crowdTally(room.crowd, live.ci, ck);
+      if (prev.total) say('Crowd', prev.right + ' of ' + prev.total + ' got theirs', 'cast');
+    }
+    live.ci = ci;
+    if (fin && !live.closed && t >= (live.finAt || (live.finAt = t)) + 1500) {
+      live.closed = true;
+      var lastT = F.crowdTally(room.crowd, ci, ck);
+      if (lastT.total) say('Crowd', lastT.right + ' of ' + lastT.total + ' got theirs', 'cast');
+    }
+    document.getElementById('fTally').textContent = tal.total ? 'Crowd: ' + tal.right + ' of ' + tal.total + ' got theirs' : 'Crowd: play along on your device';
+    cheers(function (who, c) { say(who, c); }, [b.members.A[sim.active.A], b.members.B[sim.active.B]]);
+    var fw = F.finalWinner(won), w = { A: 0, B: 0 };
+    won.forEach(function (x) { if (w[x] != null) w[x]++; });
+    document.getElementById('fsA').textContent = '★'.repeat(w.A) + '☆'.repeat(Math.max(0, 2 - w.A));
+    document.getElementById('fsB').textContent = '★'.repeat(w.B) + '☆'.repeat(Math.max(0, 2 - w.B));
+    document.getElementById('fRound').textContent = fw ? teamName(fw === 'A' ? fn.a : fn.b) + ' win the final!' : 'Round ' + k + ' · Best of three';
+    if (fin && won.length < k) {
+      var next = won.concat([res.draw ? 'D' : res.winner]), map = {};
+      map['final/won'] = next;
+      if (!F.finalWinner(next)) map['final/rounds/' + (k + 1)] = finalRoundOf(k + 1, serverNow() + NEXT_FINAL_MS);
+      once('fwon' + k, function () { return net.update(pin, map); });
+    }
+    if (fw && !live.timer) {
+      if (!live.hailed) say(MV.CALLOUT.cast, pickLine(b.members[fw][sim.active[fw]], 'victory') || 'What a final!', 'cast');
+      live.hailed = true;
+      var lf = live;
+      lf.timer = setTimeout(function () { once('podium', function () { return net.update(pin, { phase: 'podium' }); }, function () { lf.timer = 0; }); }, PODIUM_WAIT);
+    }
+    live.first = false;
   }
   function tickFinal() {
     if (!room || room.phase !== 'final' || !room.final || !live) return;
@@ -532,7 +809,7 @@
     if (fin && won.length < k) {
       var next = won.concat([res.draw ? 'D' : res.winner]), map = {};
       map['final/won'] = next;
-      if (!F.finalWinner(next)) map['final/rounds/' + (k + 1)] = { start: serverNow() + NEXT_FINAL_MS, seed: F.seedFor(room.seed, 0, 101 + k) };
+      if (!F.finalWinner(next)) map['final/rounds/' + (k + 1)] = finalRoundOf(k + 1, serverNow() + NEXT_FINAL_MS);
       once('fwon' + k, function () { return net.update(pin, map); });
     }
     if (fw && !live.timer) {
@@ -549,6 +826,7 @@
     var key = 'podium' + JSON.stringify(room.results || {}) + JSON.stringify((room.final || {}).won || null);
     if (view === key) return;
     view = key;
+    if (tagMode()) return teamPodium();
     var all = standings(), fn = room.final, fw = fn ? F.finalWinner(arr(fn.won)) : null, order = all;
     if (fw) {
       var top = [fw === 'A' ? fn.a : fn.b, fw === 'A' ? fn.b : fn.a];
@@ -561,6 +839,19 @@
       return '<div class="ffh-pod p' + (i + 1) + '">' + '<div class="ffh-podpic">' + avatar(id, i ? 84 : 116) + '<span class="ffh-kidf">' + face(fighterOf(id), i ? 36 : 46) + '</span></div><span>' + esc(nameOf(id)) + '</span><div class="blk">' + (i + 1) + '</div></div>';
     }).join('') + '</div>';
     screen('<div class="ffh-podiumwrap"><h2>' + (three[0] ? esc(nameOf(three[0].id)) + ' is the champion!' : 'Game over') + '</h2>' + pod + table(order) +
+      '<p class="ffh-muted">End game deletes this game\'s names and answers from Firebase.</p></div>', { game: true, cls: 'ffh-podiumscreen' });
+  }
+
+  // Tag team: the teams on the podium (T.podium: the final's winner, the runner-up, then the standings)
+  function teamPodium() {
+    var order = T.podium(teamsOf(), room.results || {}, room.final), three = order.slice(0, 3), show = [1, 0, 2];
+    var pod = '<div class="ffh-podium ffh-tpodium">' + show.filter(function (i) { return three[i]; }).map(function (i) {
+      var ti = three[i].team;
+      return '<div class="ffh-pod p' + (i + 1) + '"><div class="ffh-duo">' + membersOf(ti).map(function (id) {
+        return '<div class="ffh-podpic">' + avatar(id, i ? 64 : 88) + '<span class="ffh-kidf">' + face(fighterOf(id), i ? 28 : 36) + '</span></div>';
+      }).join('') + '</div><span>' + esc(teamName(ti)) + '</span><div class="blk">' + (i + 1) + '</div></div>';
+    }).join('') + '</div>';
+    screen('<div class="ffh-podiumwrap"><h2>' + (three[0] ? esc(teamName(three[0].team)) + ' are the champions!' : 'Game over') + '</h2>' + pod + teamTable(order) +
       '<p class="ffh-muted">End game deletes this game\'s names and answers from Firebase.</p></div>', { game: true, cls: 'ffh-podiumscreen' });
   }
 

@@ -197,3 +197,63 @@ test('conflicting duplicates and same-at ties are order invariant', function () 
   });
   assert.deepEqual(ref.events.slice(0, 4).map(function (e) { return e.side + e.i; }), ['A0', 'A1', 'A2', 'A3']);
 });
+
+/* F.simulate's per-answer rules now live in F.step, shared with Tag team. This is the rule as it was written inline in
+   F.simulate before that, frozen here, to prove Solo's results didn't change. */
+function oldSimulate(logA, logB, quiz) {
+  var R = F.RULES, all = [];
+  function tierDmg(name) { for (var k = 0; k < R.tiers.length; k++) if (R.tiers[k][1] === name) return R.tiers[k][2]; return R.blocked; }
+  F.normLog(logA).forEach(function (e) { all.push({ side: 'A', e: e }); });
+  F.normLog(logB).forEach(function (e) { all.push({ side: 'B', e: e }); });
+  all.sort(function (x, y) { return x.e[2] - y.e[2] || (x.side === y.side ? x.e[0] - y.e[0] : x.side === 'A' ? -1 : 1); });
+  var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 }, right = { A: 0, B: 0 };
+  var events = [], ko = null, endAt = R.MATCH_MS;
+  for (var n = 0; n < all.length; n++) {
+    var side = all[n].side, e = all[n].e, i = e[0], ok = e[1], at = e[2];
+    if (at > R.MATCH_MS) break;
+    var foe = side === 'A' ? 'B' : 'A', q = quiz(i) || {}, move, dmg = 0;
+    took[side] += e[3];
+    if (ok) right[side] += 1;
+    if (q.bonus) {
+      if (ok) { move = 'bonus'; dmg = R.bonus; meter[side] = Math.min(R.PIPS, meter[side] + 1); } else move = 'bonusMiss';
+    } else if (!ok) {
+      move = 'stumble'; streak[side] = 0; meter[side] = Math.max(0, meter[side] - 1);
+    } else {
+      var t = F.tier(e[3], q.T);
+      if (t === 'blocked') move = 'blocked';
+      else {
+        streak[side] += 1;
+        if (meter[side] >= R.PIPS) { move = 'special'; dmg = R.special; meter[side] = 0; }
+        else if (streak[side] % R.chainEvery === 0) { move = 'chain'; dmg = R.chain; meter[side] += 1; }
+        else { move = t; dmg = tierDmg(t); }
+      }
+    }
+    hp[foe] = Math.max(0, hp[foe] - dmg);
+    events.push({ at: at, side: side, i: i, move: move, dmg: dmg, hp: { A: hp.A, B: hp.B }, meter: { A: meter.A, B: meter.B }, streak: { A: streak.A, B: streak.B } });
+    if (hp[foe] === 0) { ko = foe; endAt = at; break; }
+  }
+  return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, ko: ko, endAt: endAt };
+}
+
+test('shared step: 300 random fights match the old Solo rules', function () {
+  var rng = require('../../showdown/logic.js').rng, seen = {};
+  function quiz(i) { return { T: 3000 + (i % 4) * 1000, bonus: i % 7 === 6 }; }
+  function log(r) {
+    var out = [], at = 0;
+    for (var i = 0; at < 80000; i++) {
+      var T = quiz(i).T, took = Math.round(T * (0.3 + 2.7 * r()));
+      at += took;
+      out.push([i, r() < 0.15 ? 0 : 1, at, took]);
+    }
+    return out;
+  }
+  for (var s = 1; s <= 300; s++) {
+    var r = rng(s), a = log(r), b = log(r);
+    var now = F.simulate(a, b, quiz), was = oldSimulate(a, b, quiz);
+    assert.deepEqual(now, was, 'fight ' + s);
+    now.events.forEach(function (e) { seen[e.move] = 1; });
+  }
+  ['bonus', 'bonusMiss', 'special', 'chain', 'stumble', 'blocked', 'launcher', 'heavy', 'medium', 'light'].forEach(function (m) {
+    assert.ok(seen[m], 'the fights include ' + m);
+  });
+});
