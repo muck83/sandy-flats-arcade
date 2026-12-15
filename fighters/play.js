@@ -156,13 +156,22 @@
     stage.callout(MV.CALLOUT.round(1)); stage.clock(F.RULES.MATCH_MS / 1000);
     var goTimer = setTimeout(function () { stage.callout(MV.CALLOUT.live); }, COUNTDOWN_MS - 700);
 
-    var pad = UI.pad(padEl, onAnswer);
-    cleanup.push(function () { clearInterval(timer); clearTimeout(goTimer); clearTimeout(tagTimer); pad.destroy(); stage.destroy(); });
+    // the number pad, or big option buttons when the question carries choices (the answer is then the option's index)
+    var input = UI.pad(padEl, onAnswer), inputKind = 'pad', curQ = null;
+    function useInput(kind, opts) {
+      if (kind === 'choices' || kind !== inputKind) {
+        input.destroy();
+        input = kind === 'choices' ? UI.choices(padEl, opts, onAnswer) : UI.pad(padEl, onAnswer);
+        inputKind = kind;
+      }
+    }
+    cleanup.push(function () { clearInterval(timer); clearTimeout(goTimer); clearTimeout(tagTimer); input.destroy(); stage.destroy(); });
 
     function showQuestion() {
       var q = runner.question(); if (!q) return;
-      shownI = runner.log.length;
-      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+      shownI = runner.log.length; curQ = q;
+      useInput(q.show.choices ? 'choices' : 'pad', q.show.choices);
+      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.figHtml ? ' fig' : '') + (q.show.text.length > 60 ? ' long' : '');
       qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
       expose(q.answer);
     }
@@ -179,7 +188,8 @@
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
-      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
+      var said = curQ && curQ.show.choices ? curQ.show.choices[r.answer] : FMT.num(r.answer, true);
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(said) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function tick() {
       if (ended) return;
@@ -195,7 +205,7 @@
       if (sim.ko || t > F.RULES.MATCH_MS) finish(sim);
     }
     function finish(sim) {
-      ended = true; clearInterval(timer); expose(null); pad.destroy();
+      ended = true; clearInterval(timer); expose(null); input.destroy();
       var res = F.result(sim, true), outcome = res.draw ? 'draw' : res.winner === 'A' ? 'win' : 'lose';
       if (!sim.ko) { stage.callout('TIME!'); if (res.winner) stage.win(res.winner); }
       if (outcome === 'win') winsAt[wk] = (winsAt[wk] || 0) + 1;

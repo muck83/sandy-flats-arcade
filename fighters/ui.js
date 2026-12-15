@@ -63,7 +63,43 @@
     var h = '<p class="qtext">' + esc(show.text) + '</p>';
     if (show.table) h += tableHtml(show.table);
     if (show.graph) h += graphHtml(show.graph);
+    if (show.figHtml) h += '<div class="qfig">' + show.figHtml + '</div>';   // trusted SVG/HTML from the Unit 3 Check generators
     return h;
+  };
+
+  // '1'..'4' pick that option (0..n-1) when it exists; anything else is -1
+  UI.choiceKey = function (key, n) {
+    if (!/^[1-4]$/.test(String(key))) return -1;
+    var i = parseInt(key, 10) - 1;
+    return i < n ? i : -1;
+  };
+
+  // tap-one answers: big option buttons plus keys 1..4; onPick gets the index of the option
+  UI.choices = function (el, opts, onPick) {
+    var h = '<div class="ffchoices">';
+    opts.forEach(function (o, i) {
+      h += '<button type="button" class="ffchoice" data-i="' + i + '"><span class="ffchoicen">' + (i + 1) + '</span><span class="ffchoicet">' + esc(o) + '</span></button>';
+    });
+    el.innerHTML = h + '</div>';
+    function onClick(e) {
+      var b = e.target.closest ? e.target.closest('button[data-i]') : null;
+      if (b && el.contains(b)) onPick(parseInt(b.getAttribute('data-i'), 10));
+    }
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var i = UI.choiceKey(e.key, opts.length);
+      if (i < 0) return;
+      e.preventDefault();
+      onPick(i);
+    }
+    el.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    return {
+      destroy: function () {
+        document.removeEventListener('keydown', onKey);
+        el.removeEventListener('click', onClick);
+      }
+    };
   };
 
   // '' and a lone minus are not answers; '−0' is 0, never -0

@@ -79,6 +79,22 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .gline{stroke:var(--teal);stroke-width:4;stroke-linecap:round}
 .gpt{fill:var(--marquee);stroke:#16131F;stroke-width:2}
 
+/* a Check figure (graph or table from the Unit 3 generators) scales to the card width */
+.qfig{width:100%;display:flex;justify-content:center;overflow:hidden}
+.qfig svg,.qfig img{display:block;width:auto;max-width:100%;height:auto;max-height:24vh}
+.qfig table{max-width:100%}
+.ffq.fig{gap:6px}
+.ffq.fig .qtext{font-size:clamp(18px,5vw,26px)}
+
+/* tap-one answers (fighters/ui.js): big buttons, one column on narrow screens */
+.ffchoices{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ffchoice{display:flex;align-items:center;gap:12px;text-align:left;font:700 clamp(18px,5vw,24px)/1.25 var(--maths);min-height:clamp(52px,8vh,72px);padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0A0910;overflow-wrap:anywhere}
+.ffchoice:hover,.ffchoice:focus-visible{border-color:var(--marquee);outline:none}
+.ffchoice:active{transform:translateY(2px);box-shadow:0 1px 0 #0A0910}
+.ffchoicen{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--marquee);color:#231800;font:700 .8em var(--mono)}
+.ffchoicet{min-width:0}
+@media (min-width:421px){.ffchoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* number pad (fighters/ui.js) */
 .ffpad{display:flex;flex-direction:column;gap:6px}
 .padval{font:700 clamp(28px,7vw,40px)/1 var(--mono);text-align:center;padding:6px 10px;border-radius:12px;background:var(--bg);border:2px solid var(--line);min-height:1.6em;letter-spacing:.06em;white-space:pre}
@@ -111,6 +127,8 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
   .qtext{font-size:clamp(28px,2.8vw,44px)}
   .ffq.graph .qtext{font-size:clamp(20px,1.9vw,28px)}
   .ffq.graph .qgraph{height:36vh}
+  .ffq.fig .qtext{font-size:clamp(20px,1.9vw,28px)}
+  .qfig svg,.qfig img{max-height:34vh}
   .ffgame:has(.ffq.graph) .padkey{min-height:clamp(38px,5.6vh,56px)}
   .padkey{min-height:clamp(48px,7.4vh,72px);font-size:28px}
 }
