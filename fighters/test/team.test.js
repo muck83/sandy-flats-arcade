@@ -300,12 +300,18 @@ test('botLog: answers as Solo, tags as the plan says', function () {
   assert.notDeepEqual(T.botLog(8, 1, q, 'team'), member);
   // tag-question answers come in when a question opens, by plan
   var bots = [T.botLog(11, 1, q, 'team'), T.botLog(12, 1, q, 'team')];
-  var s = T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 } }, q, 16000);
+  var marked = { A: [false, false], B: [true, true] };
+  var s = T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 }, bots: marked }, q, 16000);
   var tq = s.events.filter(function (e) { return e.move === 'signature' || e.move === 'tqWrong'; });
   assert.ok(tq.length >= 1 && tq.every(function (e) { return e.team === 'B' && e.at > 6000 && e.at < 16000; }));
-  assert.deepEqual(T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 } }, q, 16000), s);
+  assert.deepEqual(T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 }, bots: marked }, q, 16000), s);
+  // the same logs not marked as bots: their planned answers are ignored
+  var unmarked = T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 } }, q, 16000);
+  assert.equal(unmarked.events.filter(function (e) { return e.move === 'signature' || e.move === 'tqWrong'; }).length, 0);
   // a whole bot fight runs and the bot team sets off its own questions
-  var full = T.simulate({ A: [T.botLog(1, 1, q, 'team'), T.botLog(2, 1, q, 'team')], B: [T.botLog(3, 1, q, 'team'), T.botLog(4, 1, q, 'team')], first: { A: 0, B: 1 } }, q);
+  var full = T.simulate({ A: [T.botLog(1, 1, q, 'team'), T.botLog(2, 1, q, 'team')], B: [T.botLog(3, 1, q, 'team'), T.botLog(4, 1, q, 'team')], first: { A: 0, B: 1 },
+    bots: { A: [true, true], B: [true, true] } }, q);
+  assert.ok(moves(full).indexOf('signature') >= 0 || moves(full).indexOf('tqWrong') >= 0);
   assert.ok(moves(full).indexOf('tagq') >= 0);
   assert.ok(moves(full).indexOf('tag') >= 0);
 });
@@ -323,6 +329,43 @@ test('deterministic', function () {
     assert.deepEqual(other, base);
   }
   assert.ok(moves(base).indexOf('signature') >= 0, 'the test fight has a signature');
+});
+
+test('a student log cannot use bot answers', function () {
+  // a hand-written 'tqd' in a student's Firebase log would answer every question 1 ms after it opens
+  var s = sim([[['tt', 6000]], filler()], [[['tqd', 0, 1, 1]], []]);
+  assert.deepEqual(moves(s).filter(function (m) { return m !== 'notch'; }), ['tagq', 'tagqMiss']);
+  // first given as a string (as Firebase might) still counts
+  assert.equal(sim([[], []], [[], []], undefined, { A: '1', B: 0 }).active.A, 1);
+});
+
+test('random fights with an idle bench match Solo', function () {
+  var seen = {};
+  function quiz(i) { return { T: 3000 + (i % 4) * 1000, bonus: i % 7 === 6 }; }
+  function log(r) {
+    var out = [], at = 0;
+    for (var i = 0; at < 80000; i++) {
+      var took = Math.round(quiz(i).T * (0.3 + 2.7 * r()));
+      at += took;
+      out.push([i, r() < 0.15 ? 0 : 1, at, took]);
+    }
+    return out;
+  }
+  function strip(e) { return [e.at, e.side || e.team, e.i, e.move, e.dmg]; }
+  for (var s = 1; s <= 300; s++) {
+    var r = SD.rng(s), a = log(r), b = log(r), first = { A: s % 2, B: (s >> 1) % 2 };
+    var la = [[], []], lb = [[], []];
+    la[first.A] = a; lb[first.B] = b;
+    var solo = F.simulate(a, b, quiz), team = T.simulate({ A: la, B: lb, first: first }, quiz);
+    assert.deepEqual(team.events.map(strip), solo.events.map(strip), 'fight ' + s);
+    assert.equal(team.endAt, solo.endAt);
+    assert.deepEqual([team.hp.A[first.A], team.hp.B[first.B]], [solo.hp.A, solo.hp.B]);
+    assert.deepEqual([team.meter.A[first.A], team.streak.B[first.B]], [solo.meter.A, solo.streak.B]);
+    // the idle partners add 100 health to each side, so the result is Solo's
+    assert.deepEqual(T.result(team, true), F.result(solo, true));
+    solo.events.forEach(function (e) { seen[e.move] = 1; });
+  }
+  ['bonus', 'bonusMiss', 'special', 'chain', 'stumble', 'blocked'].forEach(function (m) { assert.ok(seen[m], 'the fights include ' + m); });
 });
 
 test('solo unchanged', function () {

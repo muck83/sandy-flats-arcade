@@ -4,7 +4,8 @@
      ['tt', at]           a Tag Team! press (a full bar sets off the tag question)
      ['tq', k, ok, at]    an answer to tag question k (k counts this fight's tag questions from 0)
    Bot logs (worked out on every device, never written) may also hold ['tqd', k, ok, after]: Bob answers tag question k
-   `after` ms after it opens, since his plan can't know when that will be.
+   `after` ms after it opens, since his plan can't know when that will be. simulate() honours them only from logs the
+   fight marks as bots (fight.bots), never from a student's log.
    simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries. */
 (function (root) {
   'use strict';
@@ -63,13 +64,16 @@
   };
 
   /* ---------- the team fight ---------- */
-  // one order for everything: time, then team A, then log order (index in the pair), then tag events before answers
+  /* one order for everything: time, then team A, then log order (the index in the pair, fixed by T.pairTeams; this is the
+     spec's "then student id" tie-break), then tag events before answers */
   function cmp(x, y) {
     return x.at - y.at || (x.team === y.team ? 0 : x.team === 'A' ? -1 : 1) || x.idx - y.idx || x.rank - y.rank || x.n - y.n;
   }
   function pair(v) { return { A: [v, v], B: [v, v] }; }
 
-  /* fight { A: [log, log], B: [log, log], first: { A: 0|1, B: 0|1 } }, quiz(i) → { T, bonus }, upTo: ms (the fight so far).
+  /* fight { A: [log, log], B: [log, log], first: { A: 0|1, B: 0|1 }, bots: { A: [bool, bool], B: [bool, bool] } },
+     quiz(i) → { T, bonus }, upTo: ms (the fight so far). bots marks the logs that are bot plans (T.botLog): only those may
+     hold 'tqd' answers; a 'tqd' in a student's log is ignored.
      The active fighter's answers fight exactly as in Solo, with each fighter's own health, streak and meter. A benched
      fighter's right answer adds a notch to the team's bar (at most 5); wrong ones do nothing. A Tag swaps the team's
      fighters unless it comes within 3 s of the team's last swap (so presses together count once). A Tag Team! with a
@@ -86,10 +90,10 @@
     var items = [], later = [];
     ['A', 'B'].forEach(function (team) {
       [0, 1].forEach(function (idx) {
-        var raw = (fight[team] || [])[idx];
+        var raw = (fight[team] || [])[idx], bot = !!(fight.bots && fight.bots[team] && fight.bots[team][idx]);
         F.normLog(raw).forEach(function (e) { items.push({ at: e[2], team: team, idx: idx, rank: 4, n: e[0], e: e }); });
         T.events(raw).forEach(function (ev) {
-          if (ev.t === 'tqd') later.push({ team: team, idx: idx, ev: ev });
+          if (ev.t === 'tqd') { if (bot) later.push({ team: team, idx: idx, ev: ev }); }
           else items.push({ at: ev.at, team: team, idx: idx, rank: RANK[ev.t], n: ev.k || 0, ev: ev });
         });
       });
@@ -97,7 +101,7 @@
     items.sort(cmp);
 
     var first = fight.first || {};
-    var active = { A: first.A === 1 ? 1 : 0, B: first.B === 1 ? 1 : 0 };
+    var active = { A: +first.A === 1 ? 1 : 0, B: +first.B === 1 ? 1 : 0 };
     var hp = pair(R.HP), meter = pair(0), streak = pair(0), rightBy = pair(0), tookBy = pair(0);
     var bar = { A: 0, B: 0 }, lastSwap = { A: null, B: null };
     var open = null, nextK = 0, locked = {}, events = [], ko = null, endAt = cap;
@@ -138,7 +142,7 @@
 
       if (it.e) {
         if (open) continue;
-        var e = it.e, i = e[0], ok = e[1], q = quiz(i) || {};
+        var e = it.e, i = e[0], ok = e[1], q = quiz(i);
         tookBy[team][idx] += e[3];
         if (ok) rightBy[team][idx] += 1;
         if (idx !== active[team]) {
@@ -146,24 +150,11 @@
           emit({ at: at, team: team, idx: idx, i: i, move: ok ? 'notch' : 'benchWrong', dmg: 0 });
           continue;
         }
-        var move, dmg = 0, m = meter[team], s = streak[team];
-        if (q.bonus) {
-          if (ok) { move = 'bonus'; dmg = R.bonus; m[idx] = Math.min(R.PIPS, m[idx] + 1); }
-          else move = 'bonusMiss';
-        } else if (!ok) {
-          move = 'stumble'; s[idx] = 0; m[idx] = Math.max(0, m[idx] - 1);
-        } else {
-          var t = F.tier(e[3], q.T);
-          if (t === 'blocked') move = 'blocked';
-          else {
-            s[idx] += 1;
-            if (m[idx] >= R.PIPS) { move = 'special'; dmg = R.special; m[idx] = 0; }
-            else if (s[idx] % R.chainEvery === 0) { move = 'chain'; dmg = R.chain; m[idx] += 1; }
-            else { move = t; dmg = tierDmg(R, t); }
-          }
-        }
-        var h = hit(team, dmg);
-        emit({ at: at, team: team, idx: idx, i: i, move: move, dmg: dmg, target: h.target });
+        // Solo's own step, on this fighter's streak and meter
+        var st = { meter: meter[team][idx], streak: streak[team][idx] }, step = F.step(st, e, q);
+        meter[team][idx] = st.meter; streak[team][idx] = st.streak;
+        var h = hit(team, step.dmg);
+        emit({ at: at, team: team, idx: idx, i: i, move: step.move, dmg: step.dmg, target: h.target });
         knocked(h, at);
       } else if (it.ev.t === 'tag') {
         if (open || (lastSwap[team] !== null && at - lastSwap[team] < TR.TAG_GAP)) continue;
@@ -202,10 +193,6 @@
       ko: ko, endAt: endAt
     };
   };
-  function tierDmg(R, name) {
-    for (var k = 0; k < R.tiers.length; k++) if (R.tiers[k][1] === name) return R.tiers[k][2];
-    return R.blocked;
-  }
 
   /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. A knockout of either fighter loses;
      at the bell more total health wins, then more right answers (bench included), then less total time. */
@@ -277,7 +264,7 @@
   /* A bot's whole log, deterministic from seed: the answers are Bob's Solo plan (F.botPlan), and every tag question k is
      answered by plan ('tqd', a few seconds after it opens, sometimes wrong). role 'team' (a bot team member) also tags
      every 15 s and presses Tag Team! every 5 s (it only counts with a full bar). role 'partner' (Bob with a student) has
-     no tags of its own: his student decides. */
+     no tags of its own: his student decides. Mark the log in fight.bots so simulate() takes its 'tqd' answers. */
   T.botLog = function (seed, level, quiz, role) {
     var F = logic(), log = F.botPlan(seed, level, 0, quiz).slice();
     var r = showdown().rng(F.seedFor(seed, level | 0, 1));

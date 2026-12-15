@@ -51,6 +51,29 @@
   }
 
   /* ---------- the fight ---------- */
+  /* One answer by the fighting player: st { meter, streak } is that fighter's own state and is updated in place;
+     e is a log entry [i, ok, at, took], q = quiz(i). → { move, dmg } (the damage to the opponent). Tag team uses it too. */
+  F.step = function (st, e, q) {
+    var ok = e[1], move, dmg = 0;
+    q = q || {};
+    if (q.bonus) {
+      if (ok) { move = 'bonus'; dmg = R.bonus; st.meter = Math.min(R.PIPS, st.meter + 1); }
+      else move = 'bonusMiss';
+    } else if (!ok) {
+      move = 'stumble'; st.streak = 0; st.meter = Math.max(0, st.meter - 1);
+    } else {
+      var t = F.tier(e[3], q.T);
+      if (t === 'blocked') move = 'blocked';
+      else {
+        st.streak += 1;
+        if (st.meter >= R.PIPS) { move = 'special'; dmg = R.special; st.meter = 0; }
+        else if (st.streak % R.chainEvery === 0) { move = 'chain'; dmg = R.chain; st.meter += 1; }
+        else { move = t; dmg = tierDmg(t); }
+      }
+    }
+    return { move: move, dmg: dmg };
+  };
+
   F.simulate = function (logA, logB, quiz, upTo) {
     var cap = Math.min(typeof upTo === 'number' && isFinite(upTo) ? upTo : R.MATCH_MS, R.MATCH_MS);
     var all = [];
@@ -67,25 +90,11 @@
       var side = all[n].side, e = all[n].e, i = e[0], ok = e[1], at = e[2];
       if (at > cap) break;
       var foe = side === 'A' ? 'B' : 'A';
-      var q = quiz(i) || {};
-      var move, dmg = 0;
       took[side] += e[3];
       if (ok) right[side] += 1;
-      if (q.bonus) {
-        if (ok) { move = 'bonus'; dmg = R.bonus; meter[side] = Math.min(R.PIPS, meter[side] + 1); }
-        else move = 'bonusMiss';
-      } else if (!ok) {
-        move = 'stumble'; streak[side] = 0; meter[side] = Math.max(0, meter[side] - 1);
-      } else {
-        var t = F.tier(e[3], q.T);
-        if (t === 'blocked') move = 'blocked';
-        else {
-          streak[side] += 1;
-          if (meter[side] >= R.PIPS) { move = 'special'; dmg = R.special; meter[side] = 0; }
-          else if (streak[side] % R.chainEvery === 0) { move = 'chain'; dmg = R.chain; meter[side] += 1; }
-          else { move = t; dmg = tierDmg(t); }
-        }
-      }
+      var st = { meter: meter[side], streak: streak[side] }, step = F.step(st, e, quiz(i));
+      var move = step.move, dmg = step.dmg;
+      meter[side] = st.meter; streak[side] = st.streak;
       hp[foe] = Math.max(0, hp[foe] - dmg);
       events.push({
         at: at, side: side, i: i, move: move, dmg: dmg,
