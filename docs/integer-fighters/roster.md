@@ -231,7 +231,7 @@ He keeps the old drive-in cinema and loves the shimmer over the road at noon. A 
 
 HEAT HAZE STEP · Otto sways back, glides forward and floats up, leaving shimmering copies behind, then kicks out of the haze.
 
-Boss detail · A shimmer afterimage on specials: the `mirage` effect leaves a gold-tinted copy of Otto at three keys, which ripples sideways in 3 px strips and fades over 460 ms behind both fighters. Victory · Arms folded, chin up.
+Boss detail · A shimmer afterimage on specials: the `mirage` effect leaves a gold-tinted copy of Otto at three keys, which ripples sideways in 3 px strips and fades over 460 ms behind both fighters. With reduced motion it is one faint, still copy for 300 ms. Victory · Arms folded, chin up.
 
 #8c5636 #5c3220 #ffd166 #a8701a #ff8a5c #2b3a55 #ffe3b3 #ffb38a #ffe08a
 
@@ -264,7 +264,7 @@ Boss detail · A short cape from the shoulders to the waist, its hem flaring in 
 |Tex|68|44|20|1|
 |Nova|68|42|21|2|
 
-Other moves use their class's reach (43 light, 44 middle, 48 heavy), contact poses and times, so the "hits land", jump, flip and budget tests run over the bosses as they do over the cast. Lines:
+Otto's special starts from further away (77) because his glide covers the most ground; Juno's starts closest (59) because it is two quick strikes. Reach only sets where the special starts, so neither changes the fight. Other moves use their class's reach (43 light, 44 middle, 48 heavy), contact poses and times, so the "hits land", jump, flip and budget tests run over the bosses as they do over the cast. Lines:
 
 - Dusty · Dusty rides in on the wind! / Dusty draws a line in the sand! / The dust settles. Dusty stands! / Taunts: Feel the breeze? Hold on to your hat! Catch me in the haze!
 - Juno · Juno lights up the flats! / Lights on! / Brightest on the flats! / Taunts: Too bright? Can you keep up? Watch the gloves!
@@ -359,4 +359,4 @@ Use local rig units, forward and up from head centre. Mirror and rotate with the
 |Zero|111 101 101 101 111|
 |Three|111 001 111 001 111|
 
-Boss details (Path to Glory only; drawn by the rig from `features` and `col.trim`): `trail: longscarf` is two scarves from the neck, 4 and 7 links of length 3.8, lifted 4 and 22 degrees. `trail: cape` is a quad from the back of the shoulder ellipse to 7 units behind the hip, waving 1.5 units, in acc with a darker fold. `gloves: glow` adds a trim halo 2.5 px outside the fist ink, pulsing 0.8 px, and two white sparks. `gloves: stone` draws a cuff over the outer forearm and a fist 1.2 times larger, with two trim crack lines. `torso: apron` covers the front of the torso from 0.72 up the torso to 8 units below the hip, in trim with its own ink, a neck strap and a pocket seam. `boots: heavy` adds a shaft from mid-shin, a cuff and a broader toe. `belt: gold` is a width 3 trim band at the waist with a pale plate. `mirage` is the afterimage effect described under Otto. The rig reads 40 px around the joints so the long scarf is never cut.
+Boss details (Path to Glory only; drawn by the rig from `features` and `col.trim`): `trail: longscarf` is two scarves from the neck, 4 and 7 links of length 3.8, lifted 4 and 22 degrees. `trail: cape` is a quad from the back of the shoulder ellipse to 7 units behind the hip, waving 1.5 units, in acc with a darker fold. `gloves: glow` adds a trim halo 2.5 px outside the fist ink, pulsing 0.8 px, and two white sparks circling (both steady with reduced motion). `gloves: stone` draws a cuff over the outer forearm and a fist 1.2 times larger, with two trim crack lines. `torso: apron` covers the front of the torso from 0.72 up the torso to 8 units below the hip (0.42 of the shoulders wide at the top, 0.6 of the hips at the hem), in trim with its own ink, a neck strap and a pocket seam. `boots: heavy` adds a shaft from mid-shin, a cuff and a broader toe. `belt: gold` is an inked width 4 trim band over the sash, 0.24 up the torso, with a pale radius 3 plate. `mirage` is the afterimage effect described under Otto. The rig reads 40 px around the joints for a long-scarf wearer (34 px for everyone else), so the scarf is never cut.
