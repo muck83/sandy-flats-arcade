@@ -21,7 +21,9 @@
   // with fractions, solving equations and the big-number contexts stay out (a battle is no place for a calculator);
   // the concept bank below covers those ideas with small numbers
   var KEEP = { f1: [1, 2, 3, 4], f2: [1, 2, 3, 4], f3: [1, 2, 3, 4], e2: [1, 2, 4], e3: [1, 2], d1: [1, 2, 3, 4], d2: [1, 2, 3, 4] };
-  window.SFA_LESSON_POOL = function () {
+  // the pool builder: Lane Clash takes it as the lesson's pool, and Integer Fighters' Path to Glory as its Unit 3
+  // battle questions (fighters/packs/unit3.js). Both get the same list, in the same order.
+  function buildPool() {
     if (!CU || !R3) return [];
     var out = [], seen = {};
     CU.IDS.forEach(function (sk) {
@@ -43,7 +45,9 @@
     // mix skills and levels so the list doesn't run f1, f1, f1… (the same mix on every device)
     var r = CU.rng(CU.hash('clash-u3-order'));
     return r.shuffle(out);
-  };
+  }
+  window.SFA_LESSON_POOL = function () { return buildPool(); };
+  window.SFA_U3_BATTLE = { items: buildPool };
 
   // the Check's HTML into the lesson's text: *bold*, maths spans and [[ink]] as plain characters
   function plain(h) {

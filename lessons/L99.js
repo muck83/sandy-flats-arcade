@@ -12,7 +12,7 @@ window.SFA_R3_LIB = 1;   // review-u3.js as a library: its generators only, no r
 SFA_LESSON({
   id: 'L99', n: 99, label: 'Lane Clash', title: 'Unit 3 Functions',
   join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false, relay: true, clashDeploy: 30, freshOnLive: true,
-  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261216a', 'sfa-relay.js?v=20261214a'],
+  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261215a', 'sfa-relay.js?v=20261214a'],
   css: ['clash-u3.css?v=20261214d'],
   big: 'A function gives every input exactly one output.',
   slides: [
