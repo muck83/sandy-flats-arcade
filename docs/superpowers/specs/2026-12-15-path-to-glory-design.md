@@ -1,0 +1,105 @@
+# Integer Fighters: Path to Glory (design)
+
+Approved by the teacher on 15 December 2026 ("that sounds right, 7 fights, run with it").
+
+## Intent
+
+A single-player mode for Integer Fighters. A student fights a series of seven opponents, ending with a Champion. Each fight's questions are harder than the one before. Winning the whole path should feel like a real accomplishment. Beating a boss unlocks that boss as a fighter the student can choose everywhere else in the game.
+
+It sits beside practice (`fighters.html?practice`), which already runs a fight against Bob Loop on one device, with no network.
+
+## Goals
+
+- A 7-fight path per pack (Integers, Functions), with a clear map, a "Boss" title card before each boss and a big finish.
+- Questions get harder fight by fight, ending in a new, harder Level 4 for the Champion.
+- Three lives for the whole run. A badge for finishing: Gold (no lives lost), Silver (one lost), Bronze (two lost).
+- Unlocks: beating a boss makes that fighter choosable in practice, Path to Glory and the live class game.
+
+## Non-goals
+
+- No leaderboard and no time limit on the whole run. It is a personal achievement, not a race against classmates.
+- No changes to the live class game's rules or the board. The live game only changes which fighters a student may pick.
+- Tag team mode is separate work and comes later.
+
+## Anti-goals (a failure even if it works)
+
+- A Champion most students can never beat. A good Grade 8 student should win about half the time on a first try.
+- A boss that wins by different rules: more health, more damage or hidden advantages. Bosses get tougher only by answering faster and making fewer mistakes.
+- Students losing unlocks or badges they earned, or a run they are in the middle of, by reloading.
+- Frightening or harsh content. The same tone as the rest of the game.
+
+## The path
+
+| Fight | Opponent | Questions | Boss strength |
+|---|---|---|---|
+| 1 | Bob Loop | Level 1 | as practice Bob |
+| 2 | Pip Dial | Level 1 | quicker, fewer mistakes |
+| 3 | Vee Vale | Level 2 | as fight 1's strength |
+| 4 | Bea Ripple | Level 2 | quicker, fewer mistakes |
+| 5 | Moss Mere | Level 3 | as fight 1's strength |
+| 6 | Bram Bellow | Level 3 | quicker, fewer mistakes |
+| 7 | Rhonda Rivet, the Champion | Level 4 (new) | quickest, fewest mistakes |
+
+- The two starter fighters, Kes Vane and Tansy Track, are always available. All others start locked.
+- Beating a fight's opponent unlocks that fighter. Beating fight 1 unlocks Bob Loop as a playable fighter.
+- If the student is playing as the fighter they would face (only possible once unlocked, on a later run), the boss for that fight is the next fighter in this list not in use; the builder picks a deterministic rule.
+- Boss strength comes from the existing bot answer plan (`F.botPlan` in `fighters/logic.js`): answer time and wrong-answer rate. Builder's call on exact values, tuned so a student answering correctly in about 60 to 70 percent of the question time wins fight 7 about half the time. Tests pin the tuning.
+
+## Level 4 (new, both packs)
+
+Short, one-idea questions in the same style as Levels 1 to 3 (quick, no word problems, graphs on the −6..6 grid). Answer times may be a little longer than Level 3.
+
+- **Integers:** bigger numbers (up to about ±20, products up to about ±100) and two-step expressions with negatives, such as −3 × 4 + 7 or (−12) ÷ 3 − 5.
+- **Functions:** rules with negative rates, and working backwards from an output (f(x) = −2x + 3, f(x) = 9, find x).
+
+Level 4 appears only in Path to Glory. The practice level picker stays at Levels 1 to 3.
+
+## Lives, retries and badges
+
+- A run starts with 3 lives, shown as hearts on the map.
+- Losing a fight, or a draw, costs a life. The student then fights the same opponent again.
+- Losing the last life ends the run. The next run starts from fight 1 with 3 lives.
+- Beating fight 7 finishes the run and earns a badge for that pack: Gold, Silver or Bronze by lives lost. A better badge replaces a worse one; a worse one never replaces a better one.
+- Unlocks stay unlocked even if the run is lost.
+
+## What the student sees
+
+1. **Start:** a "Path to Glory" button on the practice setup screen and on the home page's Fighters card, next to "Practise against Bob". It opens `fighters.html?glory`.
+2. **Path screen:** pick a pack and a fighter (unlocked fighters only; locked fighters show as silhouettes with "Beat them on the Path to Glory"). The map shows the seven fights, which are beaten, the next one, the hearts left and any badges earned.
+3. **Before each boss:** a title card with the boss's name, "Boss" (or "Champion") and the fight number.
+4. **The fight:** the same fight screen and rules as practice.
+5. **After a fight:** won: "Pip Dial unlocked!" when that is new, then back to the map. Lost: a heart breaks, then back to the map, or "Run over" when the last life is gone.
+6. **Finish:** a full victory scene with the fighter, the badge and "Path to Glory: Integers, Gold".
+
+British spelling, no em dashes in student-facing text.
+
+## Saving
+
+- The run in progress, unlocks and badges are saved on the device (localStorage), so closing the tab keeps the student's place.
+- When the student is signed in, unlocks and badges are also saved in their arcade profile (`SFA.store`, key `g99`, as practice XP is), so they follow the student to another device. Merging device and profile takes the union of unlocks and the better badge per pack.
+- Whether the teacher dashboard can show badges is to be checked during planning. Showing them there is wanted if the existing report can carry them, and not required otherwise.
+
+## Unlocks in the rest of the game
+
+- Practice and the live class game's fighter pickers show only unlocked fighters; locked ones are shown as silhouettes.
+- A student whose saved fighter is now locked (because they picked it before unlocks existed) is moved to Kes Vane.
+- Bob Loop, once unlocked, is playable. In live games the board's bot opponent stays Bob as now.
+
+## Constraints
+
+- Works on school Chromebooks and phones and looks good projected.
+- Display and flow only around the existing fight engine: fights still come from `F.simulate` and the director, unchanged.
+- The repository is public: no student data in it.
+- Tests in `fighters/test/` run with `node --test fighters/test/*.test.js showdown/test/*.test.js`.
+
+## Approaches
+
+1. **A new mode in the practice page (chosen).** `?glory` on `fighters.html`, reusing practice's fight code with a path, lives and boss plans around it. Cheapest and keeps one fight engine.
+2. **A separate page.** Cleaner separation but duplicates the setup and fight screens.
+3. **Extend practice's level ladder.** Practice already moves up and down levels; turning it into the path would change practice for everyone and has no clear finish.
+
+## Left to the builder
+
+- Exact boss timing and mistake rates (within the tuning goal above).
+- Level 4 question forms and times, following the packs' existing structure.
+- The map and title card layout, in the game's existing style.
