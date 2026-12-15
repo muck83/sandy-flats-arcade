@@ -1,0 +1,165 @@
+'use strict';
+var test = require('node:test');
+var assert = require('node:assert/strict');
+var G = require('../glory.js');
+var F = require('../logic.js');
+var SD = require('../../showdown/logic.js');
+
+function play(st, outcomes) {
+  var last;
+  outcomes.forEach(function (o) { last = G.result(st, o); st = last.st; });
+  return last;
+}
+function run(n) { var o = []; for (var k = 0; k < n; k++) o.push('win'); return o; }
+
+test('three lives', function () {
+  var st = G.start(G.fresh());
+  var a = G.result(st, 'lose');
+  assert.equal(a.st.run.lives, 2); assert.equal(a.over, false);
+  var b = G.result(a.st, 'lose');
+  var c = G.result(b.st, 'lose');
+  assert.equal(c.over, true); assert.equal(c.st.run, null); assert.equal(c.finished, false);
+  assert.deepEqual(G.start(c.st).run, { fight: 0, lives: 3, lost: 0 });
+});
+
+test('a win moves on to the next fight', function () {
+  var r = G.result(G.start(G.fresh()), 'win');
+  assert.deepEqual(r.st.run, { fight: 1, lives: 3, lost: 0 });
+  assert.equal(G.bossFor(r.st).boss, 'dusty');
+});
+
+test('draw costs a life', function () {
+  var r = G.result(G.start(G.fresh()), 'draw');
+  assert.deepEqual(r.st.run, { fight: 0, lives: 2, lost: 1 });
+  assert.equal(r.unlocked, null);
+});
+
+test('each win unlocks that fight\'s boss; Bob is not unlocked', function () {
+  var st = G.start(G.fresh()), got = [];
+  for (var k = 0; k < 7; k++) { var r = G.result(st, 'win'); st = r.st; got.push(r.unlocked); }
+  assert.deepEqual(got, [null, 'dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
+  assert.deepEqual(st.unlocked, ['dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
+  var again = G.result(G.start(st), 'win');
+  assert.equal(again.unlocked, null);
+});
+
+test('badges', function () {
+  var gold = play(G.start(G.fresh()), run(7));
+  assert.equal(gold.finished, true); assert.equal(gold.badge, 'gold'); assert.equal(gold.st.badge, 'gold'); assert.equal(gold.st.run, null);
+  var silver = play(G.start(G.fresh()), ['lose'].concat(run(7)));
+  assert.equal(silver.badge, 'silver'); assert.equal(silver.st.badge, 'silver');
+  var bronze = play(G.start(G.fresh()), ['lose', 'draw'].concat(run(7)));
+  assert.equal(bronze.badge, 'bronze'); assert.equal(bronze.st.badge, 'bronze');
+  var after = play(G.start(gold.st), ['lose', 'lose'].concat(run(7)));
+  assert.equal(after.finished, true); assert.equal(after.st.badge, 'gold');
+  var up = play(G.start(bronze.st), run(7));
+  assert.equal(up.st.badge, 'gold');
+});
+
+test('unlocks survive a lost run', function () {
+  var st = play(G.start(G.fresh()), ['win', 'win', 'win']).st;
+  assert.deepEqual(st.unlocked, ['dusty', 'juno']);
+  var over = play(st, ['lose', 'lose', 'lose']);
+  assert.equal(over.over, true);
+  assert.deepEqual(over.st.unlocked, ['dusty', 'juno']);
+  assert.deepEqual(G.choosable(over.st), G.STARTERS.concat(['dusty', 'juno']));
+});
+
+test('starters are the eight non-boss roster fighters', function () {
+  var R = require('../roster.js');
+  var keys = R.filter(function (f) { return !f.cpu; }).map(function (f) { return f.key; });
+  assert.deepEqual(G.STARTERS, keys.filter(function (k) { return G.STARTERS.indexOf(k) >= 0; }));
+  assert.equal(G.STARTERS.length, 8);
+  assert.equal(G.PATH.length, 7);
+  assert.deepEqual(G.PATH.map(function (p) { return p.level; }), [1, 1, 2, 2, 3, 3, 4]);
+});
+
+test('merge keeps the best of both', function () {
+  var a = { v: 1, run: { fight: 2, lives: 2, lost: 1 }, unlocked: ['juno', 'dusty'], badge: 'bronze' };
+  var b = { v: 1, run: { fight: 5, lives: 3, lost: 0 }, unlocked: ['tex', 'dusty'], badge: 'silver' };
+  var m = G.merge(a, b);
+  assert.deepEqual(m.unlocked, ['dusty', 'juno', 'tex']);
+  assert.equal(m.badge, 'silver');
+  assert.deepEqual(m.run, a.run);
+  assert.deepEqual(G.merge(b, a).run, b.run);
+  assert.equal(G.merge(G.fresh(), a).badge, 'bronze');
+  assert.equal(G.merge(a, null).badge, 'bronze');
+  assert.deepEqual(a.unlocked, ['juno', 'dusty']);
+});
+
+test('load repairs bad data', function () {
+  [null, undefined, 'x', 7, [], true, {}].forEach(function (bad) { assert.deepEqual(G.load(bad), G.fresh()); });
+  var s = G.load({ v: 9, run: { fight: 99, lives: 3, lost: 0 }, unlocked: ['dusty', 'dusty', 'bob', 'zed', 4, null, 'nova'], badge: 'platinum' });
+  assert.equal(s.run, null); assert.deepEqual(s.unlocked, ['dusty', 'nova']); assert.equal(s.badge, null);
+  assert.equal(G.load({ run: 'x', unlocked: 'dusty' }).run, null);
+  assert.deepEqual(G.load({ run: 'x', unlocked: 'dusty' }).unlocked, []);
+  assert.equal(G.load({ run: { fight: 1, lives: 0, lost: 3 } }).run, null);
+  assert.equal(G.load({ run: { fight: 1.5, lives: 3, lost: 0 } }).run, null);
+  var good = { v: 1, run: { fight: 3, lives: 2, lost: 1 }, unlocked: ['dusty'], badge: 'gold' };
+  assert.deepEqual(G.load(good), good);
+  assert.deepEqual(G.result(null, 'win').st, G.fresh());
+});
+
+/* botPlan: logs recorded from the code before opts existed */
+function oldQuiz(i) { return { T: 5000 + (i % 3) * 1000, bonus: i % 4 === 3 }; }
+test('botPlan unchanged without opts', function () {
+  var rec = [
+    [[3, 1, 0], [[0,1,5599,5599],[1,1,13312,7713],[2,1,20965,7653],[3,0,26411,5446],[4,1,34682,6771],[5,1,42011,7329],[6,0,48300,6289],[7,1,57312,7512],[8,1,62887,5575],[9,1,67605,4718]]],
+    [[17, 2, 2], [[0,1,3442,3442],[1,1,9443,6001],[2,0,15972,6529],[3,1,22832,5360],[4,1,28356,5524],[5,1,34596,6240],[6,0,38427,3831],[7,1,45075,5148],[8,0,51781,6706],[9,0,59102,5821],[10,1,65978,5376],[11,1,74381,8403]]],
+    [[99, 3, 4], [[0,0,3694,3694],[1,1,9616,4422],[2,1,16848,7232],[3,1,20752,3904],[4,1,25493,4741],[5,1,30066,4573],[6,0,35416,5350],[7,1,41204,4288],[8,1,46423,5219],[9,1,50655,4232],[10,1,56148,5493],[11,1,60604,4456],[12,1,63721,3117],[13,1,67614,3893],[14,1,74286,6672]]]
+  ];
+  rec.forEach(function (r) {
+    var a = r[0];
+    assert.deepEqual(F.botPlan(a[0], a[1], a[2], oldQuiz), r[1]);
+    assert.deepEqual(F.botPlan(a[0], a[1], a[2], oldQuiz, {}), r[1]);
+    assert.deepEqual(F.botPlan(a[0], a[1], a[2], oldQuiz, undefined), r[1]);
+  });
+});
+
+test('botPlan opts change the pace and the mistakes', function () {
+  var q = function () { return { T: 6000 }; }, fast = 0, slow = 0, w0 = 0, w1 = 0, nf = 0, ns = 0;
+  for (var s = 1; s <= 40; s++) {
+    F.botPlan(s, 1, 0, q).forEach(function (e) { slow += e[3]; ns++; if (!e[1]) w0++; });
+    F.botPlan(s, 1, 0, q, { speed: 0.8, wrong: 0.03 }).forEach(function (e) { fast += e[3]; nf++; if (!e[1]) w1++; });
+  }
+  assert.ok(fast / nf < slow / ns);
+  assert.ok(w1 / nf < w0 / ns);
+});
+
+/* Stand-in for the Unit 3 pack (not in this branch): the plan's timing rule, half tap-one and half typed, no figures. */
+function standIn(level) {
+  return function (i) {
+    var tap = i % 2 === 0;
+    return { T: (tap ? 6000 : 7000) + 1000 * (level - 1), bonus: false };
+  };
+}
+/* A student who answers right `acc` of the time, each question in `frac` of its T, with the same 1.5 s pause after a miss. */
+function student(seed, quiz, acc, frac) {
+  var r = SD.rng(seed * 7919 + 13), log = [], t = 0, i = 0;
+  while (i < 1000) {
+    var took = Math.round(quiz(i).T * frac), ok = r() < acc;
+    t += took;
+    if (t > F.RULES.MATCH_MS) break;
+    log.push([i, ok ? 1 : 0, t, took]);
+    if (!ok) t += 1500;
+    i++;
+  }
+  return log;
+}
+function winRate(fight, acc, frac, n) {
+  var p = G.PATH[fight], quiz = standIn(p.level), wins = 0;
+  for (var s = 1; s <= n; s++) {
+    var mine = student(s, quiz, acc, frac);
+    var bot = F.botPlan(s * 31 + fight, p.level, 0, quiz, { speed: p.speed, wrong: p.wrong });
+    var res = F.result(F.simulate(mine, bot, quiz), true);
+    if (res.winner === 'A') wins++;
+  }
+  return wins / n;
+}
+
+test('champion tuning', function () {
+  var champ = winRate(6, 0.9, 0.65, 200);
+  assert.ok(champ >= 0.35 && champ <= 0.65, 'champion win rate ' + champ);
+  var first = winRate(0, 0.9, 0.85, 200);
+  assert.ok(first >= 0.7, 'fight 1 win rate ' + first);
+});
