@@ -104,6 +104,14 @@
     if (!c) { close(); return; }
     if (!root || seen !== c.id) open(c);
     if (c.state === 3 && (!V.c || V.c.brief !== c.brief || V.c.state !== 3)) V.briefEnd = performance.now() + c.brief * 1000;
+    // the console's Big screen switches (zcs[7]), followed when they change. The first time this screen hears them it only
+    // turns lanes only on, so a screen opened with ?lanes keeps it; the L key and the corner button still work here.
+    var vb = A.MODE === 'screen' ? Lv.counts.zcs[7] : null;
+    if (vb != null && vb !== V.vb) {
+      var first = V.vb == null; V.vb = vb;
+      if (!first || (vb & 1)) lanesOnly(!!(vb & 1));
+      if (!!SFA.store.get('clash.music', 1) !== !!(vb & 2)) { SFA.store.set('clash.music', vb & 2 ? 1 : 0); musicSync(); }
+    }
     var sp = clashSpot(Lv);
     me = A.MODE === 'student' && A.S.me ? teamOf(A.S.me.sid, c.id, sp.t0) : -1;
     // the newest snapshot of the board: play it forward from its own time to now
@@ -1790,6 +1798,9 @@
     out.zcid = A.encRun(K.id); out.zcst = A.encRun(K.id + (A.console_().skew || 0));
     Object.assign(out, L.encode(K.S, K.state, 46));
     out.zcs.push(briefLeft(K));   // zcs[6]: seconds of rules left
+    // zcs[7]: the console's Big screen switches, so a class screen on another computer follows them too
+    // (4: the switches are sent · 1: lanes only · 2: music on)
+    out.zcs.push(4 | (SFA.store.get('clash.lanesonly', 0) ? 1 : 0) | (SFA.store.get('clash.music', 1) ? 2 : 0));
     // 🤝 partners: open pairs first, then the newest finished ones; and the quiet students (two to a number)
     var PR = K.pr;
     if (PR && K.state === 1) {
@@ -1890,9 +1901,9 @@
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: '👁 Watch the battle', title: 'The whole board, live, on this screen', onclick: function () { watch(); } }));
     // the class screen (in this browser) follows this switch at once
     var mu0 = !!SFA.store.get('clash.music', 1);
-    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: mu0 ? '🔇 Big screen music off' : '🎵 Big screen music on', title: 'Light background music on the class screen (game sound must be on there too)', onclick: function () { SFA.store.set('clash.music', mu0 ? 0 : 1); A.consolePanel(); } }));
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: mu0 ? '🔇 Big screen music off' : '🎵 Big screen music on', title: 'Light background music on the class screen (game sound must be on there too)', onclick: function () { SFA.store.set('clash.music', mu0 ? 0 : 1); (A.pushNow || A.pushLive)(); A.consolePanel(); } }));
     var lo0 = !!SFA.store.get('clash.lanesonly', 0);
-    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: lo0 ? '🖥️ Big screen: show everything' : '🛣️ Big screen: lanes only', title: 'Show only the lanes on the class screen, or everything again (the class screen\'s L key does the same)', onclick: function () { SFA.store.set('clash.lanesonly', lo0 ? 0 : 1); A.consolePanel(); } }));
+    r.appendChild(el('button', { type: 'button', 'class': 'btn', text: lo0 ? '🖥️ Big screen: show everything' : '🛣️ Big screen: lanes only', title: 'Show only the lanes on the class screen, or everything again (the class screen\'s L key does the same)', onclick: function () { SFA.store.set('clash.lanesonly', lo0 ? 0 : 1); (A.pushNow || A.pushLive)(); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: '⏰ +1 minute', title: 'Add a minute to the battle (the final wave moves with it)', onclick: function () { K.S.dur = Math.min(9999, K.S.dur + 600); ev(K, 't', '', 0, 0, 0, 1); A.pushLive(); A.consolePanel(); } }));
     if (K.state === 1) r.appendChild(el('button', { type: 'button', 'class': 'btn', text: 'End the battle now', onclick: function () { end(); } }));
     r.appendChild(el('button', { type: 'button', 'class': 'btn primary', text: 'Back to the lesson', onclick: function () { A.console_().clash = null; A.pushLive(); A.consolePanel(); } }));
