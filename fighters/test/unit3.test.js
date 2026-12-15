@@ -7,6 +7,10 @@ var P = require('../packs/unit3.js');
 var EMDASH = String.fromCharCode(0x2014);
 var SEEDS = [1, 7, 42, 2026, 99999];
 
+// what a student reads: the text, and the options at half weight (they are short or read once)
+function readLen(q) { return q.show.text.length + Math.ceil((q.show.choices || []).join('').length / 2); }
+function numbers(t) { return (t.match(/\d+(\.\d+)?/g) || []).map(parseFloat); }
+
 function each(fn) {
   for (var level = 1; level <= 4; level++) SEEDS.forEach(function (s) {
     for (var i = 0; i < 60; i++) fn(P.make(s, level, i), level, i, s);
@@ -34,13 +38,83 @@ test('every unit3 question is answerable', function () {
     } else {
       assert.ok(Number.isInteger(q.answer) && q.answer >= -20 && q.answer <= 20, 'typed answer ' + q.answer + ': ' + s.text);
     }
-    // a fraction input like f(1/2) from level 3; fraction options only at level 4; no quadratics
-    if (q.lv < 3) assert.ok(!/\d\s*\/\s*\(?[−-]?\d/.test(s.text), 'no fraction in text below level 3: ' + s.text);
     assert.ok(!/²/.test(s.text), 'no quadratics: ' + s.text);
-    assert.ok(s.text.length <= 140, 'short text: ' + s.text);
-    if (q.lv < 4 && s.choices) s.choices.forEach(function (c) { assert.ok(!/\d\s*\/\s*\(?[−-]?\d/.test(c), 'fraction below level 4: ' + c); });
+    assert.ok(s.text.length <= MAX_TEXT[q.lv], 'text within ' + MAX_TEXT[q.lv] + ' characters at level ' + q.lv + ': ' + s.text);
     assert.ok(typeof q.why === 'string' && q.why.length > 0 && !/[.!?]\s+\S/.test(q.why), 'why is one sentence: ' + q.why);
     assert.strictEqual(q.bonus, false);
+  });
+});
+
+var MAX_TEXT = { 1: 90, 2: 110, 3: 140, 4: 140 };
+var FRAC = /\d\s*\/\s*\(?[−-]?\d/, FRAC_INPUT = /[A-Za-z]\(−?\d+\/\d+\)/g;
+
+test('fractions: inputs from level 3, answers only as level 4 options', function () {
+  each(function (q, level) {
+    var s = q.show, opts = s.choices || [];
+    if (!s.choices) assert.ok(Number.isInteger(q.answer), 'typed answers are whole');
+    if (level <= 2) {
+      // no fraction anywhere at levels 1 and 2
+      [s.text, q.why].concat(opts).forEach(function (t) { assert.ok(!FRAC.test(t), 'fraction at level ' + level + ': ' + t); });
+    } else {
+      // from level 3 a fraction in the text is only ever an input, like f(5/2)
+      assert.ok(!FRAC.test(s.text.replace(FRAC_INPUT, '')), 'fraction in text that is not an input: ' + s.text);
+      if (level === 3) opts.forEach(function (o) { assert.ok(!FRAC.test(o), 'fraction option at level 3: ' + o); });
+      // level 4 options: halves at most (no 420 ÷ 25)
+      else opts.forEach(function (o) { (o.match(/\/\d+/g) || []).forEach(function (d) { assert.strictEqual(d, '/2', 'calculator fraction: ' + o); }); });
+    }
+  });
+});
+
+test('reading time: no faster than 15 characters a second, and no faster at higher levels', function () {
+  var p90 = [1, 2, 3, 4].map(function (level) {
+    var cps = [];
+    for (var s = 0; s < 10; s++) for (var i = 0; i < 40; i++) { var q = P.make(s, level, i); cps.push(readLen(q) / (q.T / 1000)); }
+    cps.sort(function (a, b) { return a - b; });
+    return cps[Math.floor(cps.length * 0.9)];
+  });
+  p90.forEach(function (v, k) {
+    assert.ok(v <= 15, 'level ' + (k + 1) + ' reads ' + v.toFixed(1) + ' chars/s');
+    if (k) assert.ok(v <= p90[k - 1] + 1e-9, 'level ' + (k + 1) + ' (' + v.toFixed(1) + ') faster than level ' + k + ' (' + p90[k - 1].toFixed(1) + ')');
+  });
+});
+
+test('level 1 numbers stay small', function () {
+  each(function (q, level) {
+    if (level !== 1) return;
+    var ns = numbers(q.show.text);
+    // within 20, apart from one fixed total of at most 100 ("A candle is 24 cm tall")
+    assert.ok(ns.every(function (n) { return n <= 100 && n === Math.round(n); }), 'level 1 text: ' + q.show.text);
+    assert.ok(ns.filter(function (n) { return n > 20; }).length <= 1, 'level 1 text: ' + q.show.text);
+    (q.show.choices || []).forEach(function (o) { numbers(o).forEach(function (n) { assert.ok(n <= 100, 'level 1 option: ' + o); }); });
+    if (q.show.choices && q.show.choices.every(function (o) { return /^−?\d+$/.test(o); })) q.show.choices.forEach(function (o) { assert.ok(Math.abs(parseInt(o.replace('−', '-'), 10)) <= 20, 'level 1 answer option: ' + o); });
+  });
+});
+
+test('mental maths: no big or decimal numbers in number questions', function () {
+  each(function (q) {
+    var numeric = !q.show.choices || q.show.choices.every(function (o) { return /^−?\d+$/.test(o); });
+    if (!numeric) return;
+    assert.ok(!/\d\.\d/.test(q.show.text), 'decimal: ' + q.show.text);
+    (q.show.choices || []).forEach(function (o) { assert.ok(o.replace('−', '').length <= 2, 'three-digit option: ' + o); });
+  });
+});
+
+test('banned patterns', function () {
+  var BANNED = [
+    /\d\. \d/,                                        // a decimal split as if a sentence ended ("2. 5d")
+    /for this GB/,                                    // the adapter's "each" turned into "this"
+    /^Is each line a function/, /\(the (vertical|horizontal) line\)/,   // the two-line Check question split badly
+    /Use the (table|graph) of [a-z]\(x\)\. Use the/,   // said twice
+    /Find the height .* read x/,                      // a hint, not the question
+    /Which input gives the output/,                   // the same question twice
+    /The number line\./, /Write the domain and range/, /Use set brackets/
+  ];
+  each(function (q, level) {
+    [q.show.text].concat(q.show.choices || []).forEach(function (t) { BANNED.forEach(function (re) { assert.ok(!re.test(t), re + ' in ' + t); }); });
+    // an interval option from a number to itself, like [1, 1]
+    (q.show.choices || []).forEach(function (o) { assert.ok(!/^[([](−?\d+), \1[)\]]$/.test(o), 'empty interval: ' + o); });
+    // level 4 is not level 2 again: one plain interval from an inequality
+    if (level === 4) assert.ok(!(/^Write this (set|inequality) in interval notation\..*[<≤]/.test(q.show.text) && !(q.show.choices || []).some(function (o) { return /∪|∞/.test(o); })), 'too easy for level 4: ' + q.show.text);
   });
 });
 
@@ -90,8 +164,9 @@ test('quiz agrees with make', function () {
     assert.strictEqual(q.form, z.form);
     assert.strictEqual(q.T, z.T);
     assert.strictEqual(z.bonus, false);
-    var tap = !!q.show.choices, fig = !!q.show.figHtml;
-    assert.strictEqual(z.T, (tap ? 6000 : 7000) + 1000 * (level - 1) + (fig ? 2000 : 0));
+    // time to think plus time to read: at least the reading length at 15 characters a second, within 5 to 12 s
+    assert.ok(z.T >= 5000 && z.T <= 12000, 'T ' + z.T);
+    assert.ok(z.T >= readLen(q) / 15 * 1000 + 2000, 'reading time for ' + q.show.text);
   });
 });
 
