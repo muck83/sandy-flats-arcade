@@ -1,4 +1,4 @@
-/* Path to Glory banner on the student home (index.html #ptgFeat).
+/* Path to Glory banner on the student home (index.html #ptgHome and #ptgFeat).
    The scene is a 240x120 pixel canvas painted once by glory-banner.js and scaled up with crisp pixels.
    Everything that moves (the fighter, bursts, sparkles, rays, the title shine, hearts, medal glints) is an overlay
    animated with transform and opacity only. Animations pause off screen (.ptg-off) and stop for reduced motion. */
