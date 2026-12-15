@@ -584,8 +584,6 @@
     if (!base) base = teamPlans[ck] = TEAM.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: liveLevel(), quiz: liveQuiz, log: function () { return []; } });
     return TEAM.liveFight(base, function (id) { return logOf(rk, id); });
   }
-  // a team fight in Solo's shape (total health a side), for F.featured and F.result
-  function soloish(s) { return { events: s.events, hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt }; }
   function firstName(key) { var f = fighter(key); return f ? f.name.split(' ')[0] : null; }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
   function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
@@ -957,10 +955,11 @@
       var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide)) return;
       extra.push(['tt', t]); write(); tick();
     }
-    function setRole(active) {
-      var r = active ? 'on' : 'bench'; if (r === role) return; role = r;
+    // while a tag question is open both partners answer it, so the pill names that instead of the role
+    function setRole(active, open) {
+      var r = open ? 'tq' : active ? 'on' : 'bench'; if (r === role) return; role = r;
       roleEl.className = 'ffrole ' + r;
-      roleEl.textContent = active ? 'You\'re fighting. Answer to hit.' : 'Bench: fill the Tag bar';
+      roleEl.textContent = open ? 'Tag team question!' : active ? 'You\'re fighting. Answer to hit.' : 'Bench: fill the Tag bar';
       game.classList.toggle('ffbench', !active);
     }
     function tick() {
@@ -970,7 +969,7 @@
       if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
       var cut = Math.max(0, Math.min(t, R.MATCH_MS)), s = sim(cut);
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
-      setRole(s.active[mySide] === myIdx);
+      setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
       if (t < 0) { btns.set({}); return; }
       var inPlay = t <= R.MATCH_MS && !s.ko, last = TEAM.lastTag(s, mySide);
       btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,
@@ -1027,7 +1026,7 @@
       }).filter(Boolean);
       if (!list.length) return;
       if (lastRk !== c.rk) { lastRk = c.rk; feat = null; shownId = null; called = 0; won = null; }
-      feat = F.featured(list.map(function (x) { return { id: x.id, sim: soloish(x.sim) }; }), feat, t);
+      feat = TEAM.featured(list, feat, t);
       var x = list.filter(function (y) { return y.id === feat.id; })[0] || list[0], st = w.live.stage;
       if (shownId !== x.id) {
         shownId = x.id; won = null;
@@ -1049,7 +1048,7 @@
     w.timer = setInterval(tick, 250); tick();
   }
   function spectateTagRound(r, late) {
-    spectateTag('sr' + r, late ? 'You\'ll fight next round. Watch, play along and cheer.' : 'Watch the featured fight, play along and cheer.', 'mini', function () {
+    spectateTag('sr' + r, late ? 'Teams are set for this game. Watch, play along and cheer.' : 'Watch the featured fight, play along and cheer.', 'mini', function () {
       if (!room || room.phase !== 'round' || room.round !== r) return null;
       var m = room.matches && room.matches[r]; if (!m) return null;
       var seeds = arr(m.seeds), first = arr(m.first);

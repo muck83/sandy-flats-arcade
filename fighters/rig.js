@@ -105,7 +105,7 @@
     '.sfr-sig b{display:block;font-size:5.4cqw;line-height:1;color:#fff;text-shadow:.45cqw .45cqw 0 #2a0f3a;white-space:nowrap}' +
     '.sfr-sig small{display:block;font-size:2.2cqw;color:#fff6c8;text-shadow:.25cqw .25cqw 0 #2a0f3a;margin-top:.7cqw;letter-spacing:.08em;white-space:nowrap}.sfr-sig small:empty{display:none}' +
     '@keyframes sfr-fade{0%,100%{opacity:0;transform:none}12%,80%{opacity:1;transform:none}}' +
-    '@media (prefers-reduced-motion: reduce){.sfr-tq.on,.sfr-tag.full i{animation:none}.sfr-sig.go,.sfr-sig.r.go{animation:sfr-fade var(--d,1s) linear forwards}}';
+    '@media (prefers-reduced-motion: reduce){.sfr-tq.on,.sfr-tag.full i{animation:none}.sfr-sig.go,.sfr-sig.r.go{animation:sfr-fade var(--d,1s) linear forwards!important}}';
   function injectTeamCss() {
     if (document.getElementById('sfr-team-css')) return;
     var s = document.createElement('style'); s.id = 'sfr-team-css'; s.textContent = TEAM_CSS; document.head.appendChild(s);

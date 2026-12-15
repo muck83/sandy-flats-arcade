@@ -80,13 +80,6 @@
     if (!base) base = teamPlans[ck] = T.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: settingsOf().level, quiz: quiz, log: function () { return []; } });
     return T.liveFight(base, function (id) { return logOf(rk, id); });
   }
-  // a team fight in Solo's shape (total health a side) for F.featured; a tag question counts as a special, so the board
-  // features the fights where one has just opened
-  function soloish(s) {
-    return { events: s.events.map(function (e) { return e.move === 'tagq' || e.move === 'signature' ? { at: e.at, move: 'special' } : e; }),
-      hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt };
-  }
-
   /* A fighter's face as pixels, from the roster's colours (no canvas, so a grid of cards stays cheap). */
   function face(key, size, mirror) {
     var d = byKey(key), c = d.col, ft = d.features || {}, r = '';
@@ -494,7 +487,7 @@
     });
     document.getElementById('fhDone').textContent = done + ' of ' + sims.length + (sims.length === 1 ? ' match' : ' matches') + ' finished';
     // the featured fight
-    var f = F.featured(sims.map(function (x) { return { id: x.id, sim: soloish(x.sim) }; }), live.feat, t), fx = null; live.feat = f;
+    var f = T.featured(sims, live.feat, t), fx = null; live.feat = f;
     if (f) fx = sims.filter(function (x) { return x.id === f.id; })[0] || null;
     if (fx && live.shown !== fx.id) {
       live.shown = fx.id; live.won = null;

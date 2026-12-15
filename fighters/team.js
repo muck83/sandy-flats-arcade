@@ -335,6 +335,17 @@
     return { fight: fight, members: base.members };
   };
 
+  /* Which team fight to show large, by Solo's rule (F.featured) on each fight in Solo's shape (total health a side).
+     A tag question or a signature counts as a special, so every screen features the fight where one has just happened.
+     list: [{ id, sim }] (T.simulate outputs cut at now); last, now: as F.featured. The board and the devices both use it. */
+  T.featured = function (list, last, now) {
+    return logic().featured((list || []).map(function (x) {
+      var s = x.sim;
+      return { id: x.id, sim: { events: s.events.map(function (e) { return e.move === 'tagq' || e.move === 'signature' ? { at: e.at, move: 'special' } : e; }),
+        hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt } };
+    }), last, now);
+  };
+
   /* The play-along index of a team fight at t: the most answers any of its four logs (bots' plans included) holds by t.
      The devices ask that crowd question and the board tallies it, so both count the same way. */
   T.crowdAt = function (fight, t) {

@@ -589,3 +589,23 @@ test('crowdAt: the play-along index, the most answers any of the four logs holds
   assert.equal(T.crowdAt(fight, 9000), 3, 'tag entries are not answers');
   assert.equal(T.crowdAt({ A: [], B: [] }, 5000), 0);
 });
+
+test('featured: the board and the devices pick the same team fight; tag questions and signatures count as specials', function () {
+  // fight 0 is close (small health gap); fight 1 is lopsided but has just had a signature or a tag question
+  function ts(hpA, hpB, ev) { return { events: ev, hp: { A: hpA, B: hpB }, ko: null, right: { A: 0, B: 0 }, took: { A: 0, B: 0 }, endAt: null }; }
+  var close = ts([50, 50], [50, 50], [{ at: 1000, move: 'jab' }]);
+  ['signature', 'tagq'].forEach(function (mv) {
+    var hot = ts([100, 100], [20, 20], [{ at: 1000, move: 'jab' }, { at: 9000, move: mv }]);
+    var f = T.featured([{ id: 0, sim: close }, { id: 1, sim: hot }], null, 10000);
+    assert.equal(f.id, 1, mv + ' counts as a special');
+    // after FRESH_MS it is old news: the closer fight wins
+    assert.equal(T.featured([{ id: 0, sim: close }, { id: 1, sim: hot }], null, 20000).id, 0, mv + ' stale');
+  });
+  // a held pick is returned as is
+  var last = { id: 0, at: 9500 };
+  assert.equal(T.featured([{ id: 0, sim: close }, { id: 1, sim: ts([100, 100], [20, 20], [{ at: 9000, move: 'signature' }]) }], last, 10000), last);
+  // a knockout counts by team, and the fight is skipped when it is over
+  var ko = ts([0, 0], [100, 100], []); ko.ko = { team: 'A', at: 500 };
+  assert.equal(T.featured([{ id: 0, sim: ko }, { id: 1, sim: ts([100, 100], [20, 20], []) }], null, 10000).id, 1);
+  assert.equal(T.featured([], null, 0), null);
+});
