@@ -34,8 +34,10 @@ test('every unit3 question is answerable', function () {
     } else {
       assert.ok(Number.isInteger(q.answer) && q.answer >= -20 && q.answer <= 20, 'typed answer ' + q.answer + ': ' + s.text);
     }
-    // fractions only as options, and only at level 4
-    assert.ok(!/\d\s*\/\s*\(?[−-]?\d/.test(s.text), 'no fraction in text: ' + s.text);
+    // a fraction input like f(1/2) from level 3; fraction options only at level 4; no quadratics
+    if (q.lv < 3) assert.ok(!/\d\s*\/\s*\(?[−-]?\d/.test(s.text), 'no fraction in text below level 3: ' + s.text);
+    assert.ok(!/²/.test(s.text), 'no quadratics: ' + s.text);
+    assert.ok(s.text.length <= 140, 'short text: ' + s.text);
     if (q.lv < 4 && s.choices) s.choices.forEach(function (c) { assert.ok(!/\d\s*\/\s*\(?[−-]?\d/.test(c), 'fraction below level 4: ' + c); });
     assert.ok(typeof q.why === 'string' && q.why.length > 0 && !/[.!?]\s+\S/.test(q.why), 'why is one sentence: ' + q.why);
     assert.strictEqual(q.bonus, false);
@@ -48,6 +50,22 @@ test('levels differ', function () {
 
 test('deterministic', function () {
   each(function (q, level, i, s) { assert.deepStrictEqual(P.make(s, level, i), q); });
+});
+
+test('every level covers the skills', function () {
+  [1, 2, 3, 4].forEach(function (level) {
+    var skills = new Set(), texts = new Set();
+    for (var s = 0; s < 10; s++) for (var i = 0; i < 40; i++) { var q = P.make(s, level, i); skills.add(q.skill); texts.add(q.show.text); }
+    assert.ok(skills.size >= 8, 'level ' + level + ' skills: ' + Array.from(skills).sort().join(' '));
+    assert.ok(texts.size >= 60, 'level ' + level + ' distinct texts: ' + texts.size);
+    if (level === 3) ['e1', 'e3', 'e4'].forEach(function (sk) { assert.ok(skills.has(sk), 'level 3 has ' + sk); });
+  });
+});
+
+test('a fight rotates across the three success criteria', function () {
+  [1, 2, 3, 4].forEach(function (level) {
+    for (var i = 0; i < 30; i++) assert.strictEqual(P.make(3, level, i).skill.charAt(0), 'fed'.charAt(i % 3), 'level ' + level + ' slot ' + i);
+  });
 });
 
 test('seeds change the questions', function () {

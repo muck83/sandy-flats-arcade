@@ -47,7 +47,9 @@
     return r.shuffle(out);
   }
   window.SFA_LESSON_POOL = function () { return buildPool(); };
-  window.SFA_U3_BATTLE = { items: buildPool };
+  // fromItem: one Check question (CU3.make) into battle questions, for Integer Fighters' Path to Glory, which builds
+  // its own questions for all ten skills
+  window.SFA_U3_BATTLE = { items: buildPool, fromItem: function (it, sk, d, k) { return fromItem(it, sk, d, k); } };
 
   // the Check's HTML into the lesson's text: *bold*, maths spans and [[ink]] as plain characters
   function plain(h) {
