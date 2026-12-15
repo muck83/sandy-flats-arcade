@@ -104,3 +104,18 @@ British spelling, no em dashes in student-facing text.
 - Exact boss timing and mistake rates (within the tuning goal above).
 - Level 4 question forms and times, following the packs' existing structure.
 - The map and title card layout, in the game's existing style.
+
+## Calls settled after the builder check (controller's calls)
+
+- **Builds:** new bosses stay within the existing weight range (no lighter than Tansy, no heavier than Rhonda), so the roster's "hits land" tests hold. Tex and Cass sit at the heavy end, Dusty at the light end.
+- **Roster flags:** bosses carry `boss: true`. Bob counts as the fight 1 boss for unlocking: he becomes playable once unlocked, and the live game's bot stays Bob through an explicit key, not the `cpu` filter. Roster tests are updated for the new count.
+- **Storage:** localStorage key `ff.glory` (unlocks, badges, run in progress), plus a `glory` field in the `g99` profile when signed in. Merge: union of unlocks, better badge per pack; the run in progress stays per device.
+- **Live game:** locked bosses can't be picked; any boss already in a room still renders. No migration.
+- **Reload mid-fight:** restarts that fight at no cost, with a new seed. A life is lost only when a fight finishes as a loss or draw.
+- **Teacher dashboard:** badges go into the existing report's `specials` list, as "Path to Glory: Integers, Gold". If that doesn't show cleanly, skip it and say so.
+- **Level 4 times:** Level 3's times plus 1000 ms for the new two-step forms. A test checks every Level 4 question has one integer answer.
+- **Draws:** use the engine's existing result as is.
+- **Boss strength:** `F.botPlan` gets an optional options argument (speed factor, wrong rate) whose default is today's behaviour, so live games and practice don't change.
+- **Playing as the boss you face:** a mirror match with the boss's alternate colours.
+- **Art references:** `docs/integer-fighters/character-brief.md` and `roster.md`; a new roster.md section describes the six bosses.
+- **Home page:** the Fighters card in `index.html` (`#fjFeat`) gets a Path to Glory link.
