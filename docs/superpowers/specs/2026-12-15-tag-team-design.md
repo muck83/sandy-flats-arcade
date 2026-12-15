@@ -82,3 +82,17 @@ A second mode for the live class game where students fight in pairs. It gets par
 - The exact signature move choreography per pair (it should use both fighters' own looks and feel bigger than any special).
 - The tag question's damage value within the rule above.
 - How the bot team and Bob as a partner tag (simple rules are fine).
+
+## Calls settled after the builder check (controller's calls)
+
+- **"Pause" during a tag team question:** the match clock keeps running (a tag question lasts 10 s at most). While it is open, every device in that fight shows the tag question instead of ordinary questions, so no ordinary answers are made and no ordinary moves start; moves already queued finish. No clock freeze and no shifted times.
+- **Who wins a tag team question:** the lowest `at` among correct answers, by the same server-offset clocks as Solo; a fixed tie-break (left team, then student id). Every device and the board decide it the same way from the logs.
+- **Tag and Tag Team! events:** each student records their own presses in their own log, as extra entries in their existing answer path where the database rules allow it, so that no new rule paths are needed. If the rules must change, the teacher has to publish new rules in Firebase, as for the first Fighters release: the builder says so plainly and updates `showdown/database.rules.json` and the setup notes. The fight logic merges both partners' events, drops a tag that comes within 3 s of the team's last tag, and treats simultaneous presses as one.
+- **Question streams:** one continuous question stream per student across active and bench stints. Any correct bench answer gives one notch, whatever its speed. A wrong bench answer does nothing.
+- **Per-fighter state:** each fighter keeps their own health, streak and special meter through swaps. Streaks count only active answers.
+- **Hits and the bench:** damage only hits the active fighter. The bench is safe and there is no healing, so tagging out a hurt fighter is a real tactic.
+- **Signature move damage:** 30 (a special is 20, health is 100), to the other team's active fighter.
+- **Team standings:** wins, then both partners' right answers (bench included), then the lower total time. Bob's answers don't count toward a team's totals.
+- **Bob and the bot team:** fixed seeded plans as in Solo. Bob as a partner tags only when his student partner does and fills the bar with his own right answers while benched. The bot team tags about every 15 s and answers tag questions by its plan.
+- **Leaving:** a partner who drops out mid-fight stops answering; the team carries on. Students marked gone before Start are left out of pairing.
+- **Unlocked bosses** can be picked in Tag team as in Solo.
