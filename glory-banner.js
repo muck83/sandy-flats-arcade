@@ -1,8 +1,8 @@
-/* Path to Glory banner (index.html #ptgFeat): paints the pixel scene once, adds the moving overlays,
+/* Path to Glory banners (index.html, every .ptg: #ptgHome and #ptgFeat): paints the pixel scene once, adds the moving overlays,
    splits the title for its shine, and pauses the animations while the banner is off screen. No animation loop. */
 (function () {
-  var root = document.getElementById('ptgFeat');
-  if (!root) return;
+  [].forEach.call(document.querySelectorAll('.ptg'), build);
+  function build(root) {
   var scene = root.querySelector('.ptg-scene'), W = 240, H = 120;
   // the seven stops (feet positions on the 240x120 scene) and each opponent's pennant colour
   var STOPS = [[28, 108], [92, 100], [64, 90], [130, 80], [100, 66], [160, 52], [190, 16]];
@@ -208,5 +208,6 @@
   // pause while off screen
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { es.forEach(function (e) { root.classList.toggle('ptg-off', !e.isIntersecting); }); }).observe(root);
+  }
   }
 })();
