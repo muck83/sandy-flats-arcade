@@ -118,6 +118,20 @@ test('banned patterns', function () {
   });
 });
 
+test('level 4 is the Champion fight: reasons, not YES / NO, and a wide mix', function () {
+  var n = 0, yesNo = 0, by = {};
+  for (var s = 0; s < 10; s++) for (var i = 0; i < 40; i++) {
+    var q = P.make(s, 4, i); n++;
+    by[q.skill] = (by[q.skill] || 0) + 1;
+    if (q.show.choices && q.show.choices.join() === 'YES,NO') yesNo++;
+    // a "which reason" option at level 4 is one short line
+    if (/Which reason is right\?$/.test(q.show.text)) q.show.choices.forEach(function (o) { assert.ok(o.length <= 45, 'long reason: ' + o); });
+  }
+  assert.ok(yesNo / n <= 0.15, 'YES / NO at level 4: ' + yesNo + ' of ' + n);
+  var wide = Object.keys(by).filter(function (k) { return by[k] / n >= 0.08; });
+  assert.ok(wide.length >= 6, 'skills with at least 8%: ' + wide.join(' '));
+});
+
 test('levels differ', function () {
   each(function (q, level) { assert.strictEqual(q.lv, level); });
 });
@@ -165,7 +179,7 @@ test('quiz agrees with make', function () {
     assert.strictEqual(q.T, z.T);
     assert.strictEqual(z.bonus, false);
     // time to think plus time to read: at least the reading length at 15 characters a second, within 5 to 12 s
-    assert.ok(z.T >= 5000 && z.T <= 12000, 'T ' + z.T);
+    assert.ok(z.T >= 5000 && z.T <= (level === 4 ? 14000 : 12000), 'T ' + z.T);
     assert.ok(z.T >= readLen(q) / 15 * 1000 + 2000, 'reading time for ' + q.show.text);
   });
 });

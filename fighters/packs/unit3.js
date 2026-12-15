@@ -19,6 +19,9 @@
   // Answer time = time to think + time to read. Reading: 15 characters a second, the options counting half (they are
   // short or are read once). The reading length is fixed per slot as a band, so `quiz` knows T without the seed.
   var READ_CPS = 15, BANDS = [40, 60, 80, 100, 120, 140, 160, 180], MAX_T = 12000;
+  // the Champion fight (level 4) has the hardest questions: up to 14 s
+  function maxT(level) { return level === 4 ? 14000 : MAX_T; }
+  var SHORT_OPT = 45;   // level 4 reasons, cut to a short line each
   var SAMPLE = 40;      // Check questions per skill and level used to learn which forms a skill gives
   var TRIES = 40;
   var FRACTION = /\d\s*\/\s*\(?[−-]?\d/, FRACTION_G = /\d\s*\/\s*\(?[−-]?\d/g;
@@ -68,6 +71,11 @@
       .replace(/\s*Find the height −?\d+ on the y-axis, go across to the line, and read x\.$/, '')
       .replace(/(Find x when [a-z]\(x\) = −?\d+\.)\s*Which input gives the output −?\d+\?$/, '$1');
     // the Check's two-line question split in two: "Is each line a function? x = 5 and y = −2. x = 5 (the vertical line). Function?"
+    // the Deep "break the function" question, shorter: "A function passes through (−3, 0), (−1, 1) and (2, −1).
+    // You replace (2, −1) with a new point so that no function could pass through all three. Which new point works?"
+    var br = /^A function passes through (.+?)\. You replace (\(.*?\)) with a new point so that no function could pass through all three\. Which new point works\?$/.exec(t);
+    if (br) return 'A function passes through ' + br[1] + '. Swap ' + br[2] + ' for which point, so that no function fits?';
+    if (/so that no function could pass through all three/.test(t)) return '';   // its other part needs part a's answer
     var ln = /^Is each line a function\? .+?\. ([xy] = −?\d+) \(the (vertical|horizontal) line\)\. Function\?$/.exec(t);
     if (ln) return 'Is the line ' + ln[1] + ' a function?';
     var s = sentences(t);
@@ -144,7 +152,32 @@
       if ((sk === 'f1' || sk === 'f2') && b.opts && b.opts.join() === 'YES,NO' && it.parts.length > 1) yesNo.push(q);
       else { out.push(q); if (/Which reason is right\?$/.test(q.show.text)) reason = true; }
     });
-    return reason ? out : out.concat(yesNo);
+    // level 4, the Champion fight, asks for the reason (short options) and never just YES / NO
+    return reason || level === 4 ? out : out.concat(yesNo);
+  }
+  // level 4: the Check's reasons as short lines, so the "prove it fails" questions can be read in a fight
+  var SHORTER = [
+    [/^Input (−?\d+) has two outputs: (\(.*?\)) and (\(.*?\))\. Not a function\.$/, '$2 and $3 share input $1'],
+    [/^Input (−?\d+) has two arrows, to (−?\d+) and (−?\d+)\. Not a function\.$/, 'Input $1 goes to $2 and $3'],
+    [/^Input (−?\d+) has two arrows, so it is not a function\.$/, 'Input $1 has two arrows: not a function'],
+    [/^Every input has exactly one output\. It is a function\.$/, 'Each input has one output: a function'],
+    [/^Each input has exactly one arrow\. It is a function\.$/, 'Each input has one arrow: a function'],
+    [/^Every vertical line crosses the graph at most once\. It is a function\.$/, 'No vertical line crosses twice: a function'],
+    [/^The vertical line (x = −?\d+) crosses it at (\(.*?\)) and (\(.*?\))\. Not a function\.$/, '$1 meets it at $2 and $3'],
+    [/^The vertical line (x = −?\d+) crosses it twice, so it is not a function\.$/, '$1 crosses it twice: not a function'],
+    [/^The horizontal line (y = [−\d.]+) crosses it.*?, so it is (not )?a function\.$/, '$1 crosses it, so it is $2a function'],
+    [/^Output (−?\d+) appears twice, so it is not a function\.$/, 'Output $1 repeats, so not a function'],
+    [/^Output (−?\d+) has two arrows landing on it, so it is not a function\.$/, 'Output $1 has two arrows: not a function'],
+    [/^Input (−?\d+) appears twice, so it is still a function\.$/, 'Input $1 repeats, but it is a function'],
+    [/^The inputs are not in order, so it is not a function\.$/, 'Inputs out of order: not a function'],
+    [/^The outputs are bigger than the inputs, so it is not a function\.$/, 'Outputs bigger than inputs: not a function'],
+    [/^It goes off the edge of the grid, so it is not a function\.$/, 'It goes off the grid: not a function'],
+    [/^It is not a straight line going up, so it is not a function\.$/, 'Not a straight line: not a function'],
+    [/^It is curved, so it is a function\.$/, 'It is curved, so it is a function']
+  ];
+  function shortReason(o) {
+    for (var k = 0; k < SHORTER.length; k++) if (SHORTER[k][0].test(o)) return o.replace(SHORTER[k][0], SHORTER[k][1]).replace(/\s+/g, ' ');
+    return o;
   }
   function numbersIn(t) { return (t.replace(FRACTION_INPUT_G, '').match(/\d+(\.\d+)?/g) || []).map(parseFloat); }
   // level 1 keeps to small numbers: everything within 20, apart from one fixed total of at most 100 ("holds 80 litres")
@@ -189,6 +222,10 @@
       if (!optionOK(right0, level)) return null;
       opts = opts.filter(function (o, k) { return k === ans || optionOK(o, level); }); ans = opts.indexOf(right0);
       if (opts.length < 2) return null;
+      if (level === 4 && /Which reason is right\?$/.test(text)) {
+        opts = opts.map(shortReason);
+        if (opts.some(function (o) { return o.length > SHORT_OPT; }) || opts.filter(function (o, k) { return opts.indexOf(o) === k; }).length !== opts.length) return null;
+      }
       // long options (a reason each): the right one and two wrong ones, so it can be read in time
       if (opts.length === 4 && opts.join('').length > 120) { var right = opts[ans]; opts = opts.filter(function (o, k) { return k === ans || k !== (ans + 3) % 4; }); ans = opts.indexOf(right); }
       q = { show: { text: text, choices: opts }, answer: ans };
@@ -216,7 +253,7 @@
     q.band = bandOf(readLen(text, ch));
     if (!q.band) return null;
     q.T = timeFor(level, q.form, q.band);
-    if (q.T > MAX_T) return null;
+    if (q.T > maxT(level)) return null;
     q.kind = q.form + '@' + q.band;
     return q;
   }
