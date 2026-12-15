@@ -453,6 +453,18 @@ test('botMate: one of the keys, from the seed', function () {
   assert.equal(T.botMate([], 5), null);
 });
 
+test('botMateKey: ordinary fighters only, same pick as botMate, bob when none', function () {
+  var roster = [{ key: 'a' }, { key: 'cpu1', cpu: true }, { key: 'boss1', boss: true }, { key: 'b' }, { key: 'c' }];
+  var keys = ['a', 'b', 'c'];
+  for (var s = 0; s < 20; s++) {
+    assert.equal(T.botMateKey(roster, s), T.botMate(keys, s));
+    assert.ok(keys.indexOf(T.botMateKey(roster, s)) >= 0);
+  }
+  assert.equal(T.botMateKey([{ key: 'x', cpu: true }, { key: 'y', boss: true }], 5), 'bob');
+  assert.equal(T.botMateKey([], 5), 'bob');
+  assert.equal(T.botMateKey(roster), T.botMateKey(roster, 0), 'no seed is seed 0');
+});
+
 test('swapStudents: any two students change places, the teams are copied', function () {
   var teams = [['a', 'b'], ['c', 'd'], ['e', 'bot']];
   var out = T.swapStudents(teams, 'b', 'e');

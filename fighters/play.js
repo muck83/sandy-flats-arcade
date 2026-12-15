@@ -568,7 +568,7 @@
   // a pair's entry is me: a team index (Firebase may hand it back as a string; never the bot team) or a uid
   function isMe(x, me) { return tagMode() ? x !== 'botteam' && x != null && x !== '' && +x === me : x === me; }
   // the bot team is Bob and one other fighter, picked from the game seed (display only: the fight is the plans)
-  function botMate() { return fighter(TEAM.botMate(playable().filter(function (f) { return !f.boss; }).map(function (f) { return f.key; }), (room && room.seed) || 0)); }
+  function botMate() { return fighter(TEAM.botMateKey(ROSTER, (room && room.seed) || 0)); }
   function membersOf(ti) { return ti === 'botteam' ? ['bot', 'botmate'] : teamsOf()[ti] || []; }
   // "Ana B. and Bob Loop"; this student's own team: "You and Ana B."
   function teamName(ti) {

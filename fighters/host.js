@@ -69,7 +69,7 @@
   function tagMode() { return settingsOf().mode === 'tag'; }
   function teamsOf() { return arr(room && room.teams).map(arr); }
   // the bot team is Bob and one ordinary fighter, picked from the game seed, as on every device (display only)
-  function botMate() { return T.botMate(ROSTER.filter(function (f) { return !f.cpu && !f.boss; }).map(function (f) { return f.key; }), (room && room.seed) || 0) || 'bob'; }
+  function botMate() { return T.botMateKey(ROSTER, (room && room.seed) || 0); }
   function membersOf(ti) { return ti === 'botteam' ? ['bot', 'botmate'] : teamsOf()[ti] || []; }
   function teamName(ti) { return membersOf(ti).map(nameOf).join(' and '); }
   function teamCol(ti) { return byKey(fighterOf(membersOf(ti)[0])).col.top; }

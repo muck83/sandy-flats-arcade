@@ -26,7 +26,7 @@
 <script src="fighters/packs/integers.js?v=20261214c"></script>
 <script src="fighters/packs/functions.js?v=20261214c"></script>
 <script src="fighters/logic.js?v=20261216b"></script>
-<script src="fighters/team.js?v=20261216c"></script>
+<script src="fighters/team.js?v=20261216d"></script>
 <script src="fighters/moves.js?v=20261214c"></script>
 <script src="fighters/match.js?v=20261214c"></script>
 <script src="fighters/ui.js?v=20261216b"></script>
@@ -60,7 +60,7 @@
     var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261216a'; document.head.appendChild(hl);
     files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
   }
-  files.push(host ? 'fighters/host.js?v=20261216b' : 'fighters/play.js?v=20261216d');
+  files.push(host ? 'fighters/host.js?v=20261216c' : 'fighters/play.js?v=20261216e');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;

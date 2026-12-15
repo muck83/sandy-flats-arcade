@@ -390,6 +390,13 @@
      picked from the game seed, so every device and the board draw the same one. Display only. */
   T.botMate = function (keys, seed) { return keys && keys.length ? keys[logic().seedFor(seed, 0, 60) % keys.length] : null; };
 
+  /* The same pick from a roster of fighters ({ key, cpu, boss }): ordinary fighters only, 'bob' if there are none.
+     The board and every device call this, so they cannot drift apart. */
+  T.botMateKey = function (roster, seed) {
+    var keys = (roster || []).filter(function (f) { return !f.cpu && !f.boss; }).map(function (f) { return f.key; });
+    return T.botMate(keys, seed || 0) || 'bob';
+  };
+
   /* One pair of a round as T.simulate's fight. o { teams: [[uid, uid|'bot'], ...], pair: [teamIndex, teamIndex|'botteam'],
      seed: the pair's seed, first: [a, b] (who starts, 0 or 1), level, quiz, log(uid) → that student's raw log }.
      → { fight, members: { A: [id, id], B: [id, id] } }, ids being uids, 'bot' (Bob) and, in the bot team, 'botmate'.
