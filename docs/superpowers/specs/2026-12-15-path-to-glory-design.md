@@ -13,7 +13,7 @@ It sits beside practice (`fighters.html?practice`), which already runs a fight a
 - A 7-fight path per pack (Integers, Functions), with a clear map, a "Boss" title card before each boss and a big finish.
 - Questions get harder fight by fight, ending in a new, harder Level 4 for the Champion.
 - Three lives for the whole run. A badge for finishing: Gold (no lives lost), Silver (one lost), Bronze (two lost).
-- Unlocks: beating a boss makes that fighter choosable in practice, Path to Glory and the live class game.
+- Six new boss characters. Unlocks: beating a boss makes that boss choosable in practice, Path to Glory and the live class game.
 
 ## Non-goals
 
@@ -33,16 +33,17 @@ It sits beside practice (`fighters.html?practice`), which already runs a fight a
 | Fight | Opponent | Questions | Boss strength |
 |---|---|---|---|
 | 1 | Bob Loop | Level 1 | as practice Bob |
-| 2 | Pip Dial | Level 1 | quicker, fewer mistakes |
-| 3 | Vee Vale | Level 2 | as fight 1's strength |
-| 4 | Bea Ripple | Level 2 | quicker, fewer mistakes |
-| 5 | Moss Mere | Level 3 | as fight 1's strength |
-| 6 | Bram Bellow | Level 3 | quicker, fewer mistakes |
-| 7 | Rhonda Rivet, the Champion | Level 4 (new) | quickest, fewest mistakes |
+| 2 | Dusty Gale, the Dust Devil (new) | Level 1 | quicker, fewer mistakes |
+| 3 | Juno Spark, the Neon Flicker (new) | Level 2 | as fight 1's strength |
+| 4 | Cass Quarry, the Rockbreaker (new) | Level 2 | quicker, fewer mistakes |
+| 5 | Otto Mirage, the Heat Haze (new) | Level 3 | as fight 1's strength |
+| 6 | Tex Anvil, the Ironworker (new) | Level 3 | quicker, fewer mistakes |
+| 7 | Nova Crown, the Champion (new) | Level 4 (new) | quickest, fewest mistakes |
 
-- The two starter fighters, Kes Vane and Tansy Track, are always available. All others start locked.
-- Beating a fight's opponent unlocks that fighter. Beating fight 1 unlocks Bob Loop as a playable fighter.
-- If the student is playing as the fighter they would face (only possible once unlocked, on a later run), the boss for that fight is the next fighter in this list not in use; the builder picks a deterministic rule.
+- Teacher's ruling (15 Dec): the bosses are **new characters**, not existing roster fighters. All eight existing fighters stay available to everyone, as now.
+- Beating a boss unlocks that boss as a playable fighter. Beating fight 1 unlocks Bob Loop as a playable fighter.
+- The six new bosses are original characters built in the existing rig and roster format (`fighters/roster.js`): their own colours, build, face, idle, moves and a named special, plus one boss look detail each (Dusty: a long scarf; Juno: glowing gloves; Cass: stone gauntlets; Otto: a shimmer afterimage on specials; Tex: a leather apron and heavy boots; Nova: a short cape and a gold belt). Mixed genders and skin tones, readable at board size, same tone as the cast. Names above are the controller's call; the builder may adjust looks within the rig's means.
+- Bosses fight by the same rules as everyone: their builds and moves use the same budgets as roster fighters of their weight class.
 - Boss strength comes from the existing bot answer plan (`F.botPlan` in `fighters/logic.js`): answer time and wrong-answer rate. Builder's call on exact values, tuned so a student answering correctly in about 60 to 70 percent of the question time wins fight 7 about half the time. Tests pin the tuning.
 
 ## Level 4 (new, both packs)
@@ -65,10 +66,10 @@ Level 4 appears only in Path to Glory. The practice level picker stays at Levels
 ## What the student sees
 
 1. **Start:** a "Path to Glory" button on the practice setup screen and on the home page's Fighters card, next to "Practise against Bob". It opens `fighters.html?glory`.
-2. **Path screen:** pick a pack and a fighter (unlocked fighters only; locked fighters show as silhouettes with "Beat them on the Path to Glory"). The map shows the seven fights, which are beaten, the next one, the hearts left and any badges earned.
+2. **Path screen:** pick a pack and a fighter (the eight fighters and any unlocked bosses; locked bosses show as silhouettes). The map shows the seven fights, which are beaten, the next one, the hearts left and any badges earned.
 3. **Before each boss:** a title card with the boss's name, "Boss" (or "Champion") and the fight number.
 4. **The fight:** the same fight screen and rules as practice.
-5. **After a fight:** won: "Pip Dial unlocked!" when that is new, then back to the map. Lost: a heart breaks, then back to the map, or "Run over" when the last life is gone.
+5. **After a fight:** won: "Dusty Gale unlocked!" when that is new, then back to the map. Lost: a heart breaks, then back to the map, or "Run over" when the last life is gone.
 6. **Finish:** a full victory scene with the fighter, the badge and "Path to Glory: Integers, Gold".
 
 British spelling, no em dashes in student-facing text.
@@ -81,9 +82,9 @@ British spelling, no em dashes in student-facing text.
 
 ## Unlocks in the rest of the game
 
-- Practice and the live class game's fighter pickers show only unlocked fighters; locked ones are shown as silhouettes.
-- A student whose saved fighter is now locked (because they picked it before unlocks existed) is moved to Kes Vane.
-- Bob Loop, once unlocked, is playable. In live games the board's bot opponent stays Bob as now.
+- The eight existing fighters are always available, as now.
+- Practice, Path to Glory and the live class game's fighter pickers also show the bosses: unlocked ones are choosable; locked ones show as silhouettes with "Beat them on the Path to Glory".
+- In live games the board's bot opponent stays Bob as now.
 
 ## Constraints
 
