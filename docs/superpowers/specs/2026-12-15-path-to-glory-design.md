@@ -10,8 +10,8 @@ It sits beside practice (`fighters.html?practice`), which already runs a fight a
 
 ## Goals
 
-- A 7-fight path per pack (Integers, Functions), with a clear map, a "Boss" title card before each boss and a big finish.
-- Questions get harder fight by fight, ending in a new, harder Level 4 for the Champion.
+- A 7-fight path on the Unit 3 Functions content, with a clear map, a "Boss" title card before each boss and a big finish.
+- Questions get harder fight by fight, from Unit 3 level 1 to level 4 (Deep) for the Champion.
 - Three lives for the whole run. A badge for finishing: Gold (no lives lost), Silver (one lost), Bronze (two lost).
 - Six new boss characters. Unlocks: beating a boss makes that boss choosable in practice, Path to Glory and the live class game.
 
@@ -38,7 +38,7 @@ It sits beside practice (`fighters.html?practice`), which already runs a fight a
 | 4 | Cass Quarry, the Rockbreaker (new) | Level 2 | quicker, fewer mistakes |
 | 5 | Otto Mirage, the Heat Haze (new) | Level 3 | as fight 1's strength |
 | 6 | Tex Anvil, the Ironworker (new) | Level 3 | quicker, fewer mistakes |
-| 7 | Nova Crown, the Champion (new) | Level 4 (new) | quickest, fewest mistakes |
+| 7 | Nova Crown, the Champion (new) | Level 4 (Deep) | quickest, fewest mistakes |
 
 - Teacher's ruling (15 Dec): the bosses are **new characters**, not existing roster fighters. All eight existing fighters stay available to everyone, as now.
 - Beating a boss unlocks that boss as a playable fighter. Beating fight 1 unlocks Bob Loop as a playable fighter.
@@ -46,38 +46,56 @@ It sits beside practice (`fighters.html?practice`), which already runs a fight a
 - Bosses fight by the same rules as everyone: their builds and moves use the same budgets as roster fighters of their weight class.
 - Boss strength comes from the existing bot answer plan (`F.botPlan` in `fighters/logic.js`): answer time and wrong-answer rate. Builder's call on exact values, tuned so a student answering correctly in about 60 to 70 percent of the question time wins fight 7 about half the time. Tests pin the tuning.
 
-## Level 4 (new, both packs)
+## The questions: Unit 3, Functions (teacher's content, 15 Dec)
 
-Short, one-idea questions in the same style as Levels 1 to 3 (quick, no word problems, graphs on the −6..6 grid). Answer times may be a little longer than Level 3.
+The path uses the Unit 3 Check content (Unit 3 Part 1, Functions, Criterion C1): three success criteria, ten skills, four levels (1 Foundation, 2 Emerging, 3 Developed, 4 Deep). Questions come from the Unit 3 Review's own question makers, through the Unit 3 Check's `CU3.make(skill, level, seed)` (`check-u3.js`, `review-u3.js`), the same way Lane Clash already adapts them for a battle (`clash-u3.js`).
 
-- **Integers:** bigger numbers (up to about ±20, products up to about ±100) and two-step expressions with negatives, such as −3 × 4 + 7 or (−12) ÷ 3 − 5.
-- **Functions:** rules with negative rates, and working backwards from an output (f(x) = −2x + 3, f(x) = 9, find x).
+- SC1 Identify functions: f1 ordered pairs and tables, f2 mappings and graphs, f3 context and missing values.
+- SC2 Evaluate f(x): e1 from a rule, e2 from a table or graph, e3 find x when f(x) = a value, e4 notation in context.
+- SC3 Domain and range: d1 interval notation, d2 from a graph, d3 real-world situation.
 
-Level 4 appears only in Path to Glory. The practice level picker stays at Levels 1 to 3.
+**Fast-paced, as the teacher asked:** every question is one quick idea, answered in seconds.
+- Two answer forms only: a typed whole number (on the existing pad), or tap one of 2 to 4 options (big buttons; keys 1 to 4 also work).
+- A Check question with several parts becomes one quick question per part, as Lane Clash does: interval notation and lists become tap-one options (the right answer, the other box's answer, the same numbers with brackets wrong).
+- Typed answers are whole numbers between −20 and 20. Fractions appear only as tap-one options, and only at level 4.
+- Left out: parts that need two numbers or have several right answers, long word contexts, and anything that needs a calculator. Lane Clash's hand-written concept bank (`clash-u3.js`, BANK) may be used too.
+- Graphs and tables are shown on the question card, readable on a phone and on the board.
+- Feedback on a wrong answer uses the Check's own explanation, kept to one short line, aimed at the common traps (repeated outputs, brackets for negative inputs, input or output, interval brackets).
+
+| Fights | Unit 3 level |
+|---|---|
+| 1 and 2 | 1 Foundation |
+| 3 and 4 | 2 Emerging |
+| 5 and 6 | 3 Developed |
+| 7 (Champion) | 4 Deep |
+
+Each fight mixes skills across all three success criteria. Answer time per question depends on the level and the answer form (tap-one is quicker than typed, graphs a little longer); exact times are the builder's call, between 5 and 12 seconds.
+
+The path is Unit 3 Functions only. The Integers and Functions packs stay in practice and the live game; an Integers path can come later.
 
 ## Lives, retries and badges
 
 - A run starts with 3 lives, shown as hearts on the map.
 - Losing a fight, or a draw, costs a life. The student then fights the same opponent again.
 - Losing the last life ends the run. The next run starts from fight 1 with 3 lives.
-- Beating fight 7 finishes the run and earns a badge for that pack: Gold, Silver or Bronze by lives lost. A better badge replaces a worse one; a worse one never replaces a better one.
+- Beating fight 7 finishes the run and earns the Path to Glory badge: Gold, Silver or Bronze by lives lost. A better badge replaces a worse one; a worse one never replaces a better one.
 - Unlocks stay unlocked even if the run is lost.
 
 ## What the student sees
 
 1. **Start:** a "Path to Glory" button on the practice setup screen and on the home page's Fighters card, next to "Practise against Bob". It opens `fighters.html?glory`.
-2. **Path screen:** pick a pack and a fighter (the eight fighters and any unlocked bosses; locked bosses show as silhouettes). The map shows the seven fights, which are beaten, the next one, the hearts left and any badges earned.
+2. **Path screen:** pick a fighter (the eight fighters and any unlocked bosses; locked bosses show as silhouettes). The map shows the seven fights, which are beaten, the next one, the hearts left and any badges earned.
 3. **Before each boss:** a title card with the boss's name, "Boss" (or "Champion") and the fight number.
 4. **The fight:** the same fight screen and rules as practice.
 5. **After a fight:** won: "Dusty Gale unlocked!" when that is new, then back to the map. Lost: a heart breaks, then back to the map, or "Run over" when the last life is gone.
-6. **Finish:** a full victory scene with the fighter, the badge and "Path to Glory: Integers, Gold".
+6. **Finish:** a full victory scene with the fighter, the badge and "Path to Glory: Functions, Gold".
 
 British spelling, no em dashes in student-facing text.
 
 ## Saving
 
 - The run in progress, unlocks and badges are saved on the device (localStorage), so closing the tab keeps the student's place.
-- When the student is signed in, unlocks and badges are also saved in their arcade profile (`SFA.store`, key `g99`, as practice XP is), so they follow the student to another device. Merging device and profile takes the union of unlocks and the better badge per pack.
+- When the student is signed in, unlocks and badges are also saved in their arcade profile (`SFA.store`, key `g99`, as practice XP is), so they follow the student to another device. Merging device and profile takes the union of unlocks and the better badge.
 - Whether the teacher dashboard can show badges is to be checked during planning. Showing them there is wanted if the existing report can carry them, and not required otherwise.
 
 ## Unlocks in the rest of the game
@@ -109,11 +127,10 @@ British spelling, no em dashes in student-facing text.
 
 - **Builds:** new bosses stay within the existing weight range (no lighter than Tansy, no heavier than Rhonda), so the roster's "hits land" tests hold. Tex and Cass sit at the heavy end, Dusty at the light end.
 - **Roster flags:** bosses carry `boss: true`. Bob counts as the fight 1 boss for unlocking: he becomes playable once unlocked, and the live game's bot stays Bob through an explicit key, not the `cpu` filter. Roster tests are updated for the new count.
-- **Storage:** localStorage key `ff.glory` (unlocks, badges, run in progress), plus a `glory` field in the `g99` profile when signed in. Merge: union of unlocks, better badge per pack; the run in progress stays per device.
+- **Storage:** localStorage key `ff.glory` (unlocks, badges, run in progress), plus a `glory` field in the `g99` profile when signed in. Merge: union of unlocks, better badge; the run in progress stays per device.
 - **Live game:** locked bosses can't be picked; any boss already in a room still renders. No migration.
 - **Reload mid-fight:** restarts that fight at no cost, with a new seed. A life is lost only when a fight finishes as a loss or draw.
-- **Teacher dashboard:** badges go into the existing report's `specials` list, as "Path to Glory: Integers, Gold". If that doesn't show cleanly, skip it and say so.
-- **Level 4 times:** Level 3's times plus 1000 ms for the new two-step forms. A test checks every Level 4 question has one integer answer.
+- **Teacher dashboard:** badges go into the existing report's `specials` list, as "Path to Glory: Functions, Gold". If that doesn't show cleanly, skip it and say so.
 - **Draws:** use the engine's existing result as is.
 - **Boss strength:** `F.botPlan` gets an optional options argument (speed factor, wrong rate) whose default is today's behaviour, so live games and practice don't change.
 - **Playing as the boss you face:** a mirror match with the boss's alternate colours.
