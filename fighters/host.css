@@ -144,6 +144,56 @@ body.ffhost #app { min-height: 100vh; display: flex; flex-direction: column; }
 .ffh-podiumwrap .ffh-table { text-align: left; }
 @keyframes ffh-rise { from { opacity: 0; transform: translateY(40px); } }
 
+/* ---------- Tag team: the mode switch, the teams before the game, team cards, plates and the podium ---------- */
+.ffh-mode { display: flex; justify-content: center; gap: 0; margin: 0 auto 12px; }
+.ffh-mode .ffh-btn { font-size: 17px; padding: 10px 18px; border-radius: 0; }
+.ffh-mode .ffh-btn:first-child { border-radius: 8px 0 0 8px; }
+.ffh-mode .ffh-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -2px; }
+.ffh-mode .ffh-btn[aria-pressed="true"] { background: var(--ffh-teal); border-color: var(--ffh-teal); color: #08201c; }
+.ffh-duo { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.ffh-teamsetup { max-width: 1320px; margin: 0 auto; }
+.ffh-teamsetup > p { margin: 0 0 10px; }
+.ffh-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.ffh-team { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--ffh-panel); border: 2px solid var(--ffh-line); border-radius: 12px; padding: 22px 8px 8px; }
+.ffh-teamno { position: absolute; top: 4px; left: 10px; font: 700 13px/1 "Pixelify Sans", system-ui, sans-serif; color: var(--ffh-gold); letter-spacing: .04em; }
+.ffh-member { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; background: var(--ffh-panel2); border: 2px solid transparent; border-radius: 10px; padding: 6px 4px; color: var(--ffh-ink); cursor: pointer; font: inherit; }
+.ffh-member b { font-size: 15px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.ffh-member small { color: var(--ffh-muted); font-size: 12px; line-height: 1.2; }
+.ffh-member:hover:not(:disabled) { border-color: var(--ffh-muted); }
+.ffh-member.on { border-color: var(--ffh-gold); box-shadow: 0 0 0 2px rgba(255, 201, 74, .35); }
+.ffh-member.off { opacity: .45; }
+.ffh-member:disabled { cursor: default; background: transparent; border-style: dashed; border-color: var(--ffh-line); }
+.ffh-member:focus-visible { outline: 3px solid var(--ffh-teal); outline-offset: 2px; }
+.ffh-tc .ffh-rows { gap: 6px; }
+.ffh-trow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding-left: 6px; border-left: 3px solid var(--c); }
+.ffh-mem { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto 7px; align-items: center; gap: 1px 5px; opacity: .55; min-width: 0; }
+.ffh-mem.on { opacity: 1; }
+.ffh-mem.on .ffh-nm { color: var(--ffh-ink); }
+.ffh-mem .ffh-face { grid-row: 1 / 3; }
+.ffh-mem .ffh-nm { font-size: 13px; color: var(--ffh-muted); }
+.ffh-mem .ffh-hp { height: 7px; }
+.ffh-mem .ffh-hp i { background: var(--c); }
+.ffh-mem.down .ffh-hp i { width: 0 !important; }
+.ffh-tbar { display: grid; grid-template-columns: repeat(5, 7px); gap: 2px; }
+.ffh-tbar i { height: 12px; border-radius: 2px; background: #3a2f4d; }
+.ffh-tbar i.on { background: var(--ffh-gold); }
+.ffh-trow.full .ffh-tbar i { background: var(--ffh-gold); box-shadow: 0 0 6px rgba(255, 201, 74, .7); }
+.ffh-trow.won .ffh-mem.on .ffh-nm { color: var(--ffh-gold); }
+.ffh-trow.won .ffh-mem.on .ffh-nm::after { content: " ★"; }
+.ffh-trow.lost { opacity: .55; }
+.ffh-tc.tq { border-color: var(--ffh-gold); }
+.ffh-taground .ffh-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ffh-round.ffh-taground { grid-template-columns: minmax(0, 1fr) minmax(330px, 36%); }
+.ffh-tfs { display: flex; align-items: center; gap: 6px; color: var(--ffh-muted); font-weight: 400; font-size: 13px; white-space: nowrap; }
+.ffh-table tr:first-child td .ffh-tfs { color: var(--ffh-muted); font-weight: 400; }
+.ffh-avc .ffh-duo svg { display: block; }
+.ffh-tpairs li { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+.ffh-tplate b { font-size: 21px; }
+.ffh-tplate .ffh-duo svg + svg { margin-left: -14px; }
+.ffh-tpodium .ffh-pod { width: 230px; }
+.ffh-tpodium .ffh-duo { gap: 14px; }
+.ffh-tpodium .ffh-pod > span { font-size: 18px; text-align: center; }
+
 @media (prefers-reduced-motion: reduce) {
   .ffh-kid, .ffh-ticker li, .ffh-pod { animation: none; }
   .ffh-hp i { transition: none; }
@@ -172,4 +222,8 @@ body.ffhost #app { min-height: 100vh; display: flex; flex-direction: column; }
   .ffh-table { font-size: 15px; }
   .ffh-lobby { gap: 16px; }
   .ffh-pod > span { font-size: 16px; }
+  .ffh-round.ffh-taground { grid-template-columns: minmax(0, 1fr); }
+  .ffh-teams { grid-template-columns: minmax(0, 1fr); }
+  .ffh-tpodium .ffh-pod { width: 32%; }
+  .ffh-tpodium .ffh-duo { gap: 4px; }
 }

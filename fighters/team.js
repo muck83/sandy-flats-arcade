@@ -8,7 +8,8 @@
    fight marks as bots (fight.bots), never from a student's log.
    simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries.
    For the devices and the board: matchFight() builds a round's pair from the room, tagQuestion() gives tag question k,
-   canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. */
+   canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. For the board:
+   swapStudents() (the teacher's swaps), firsts() (who starts), roundResults(), finalists() and podium(). */
 (function (root) {
   'use strict';
   var T = {};
@@ -260,6 +261,55 @@
     var done = (roundsSoFar || []).map(function (rd) { return (rd || []).map(toSolo); });
     var pairs = F.pairRound(players, { 0: sum }, done, rngOf(r));
     return pairs.map(function (p) { return [+p[0], p[1] === 'bot' ? 'botteam' : +p[1]]; });
+  };
+
+  /* ---------- the board's bookkeeping ---------- */
+  /* teams with students a and b swapped (the teacher's tap-to-swap before the game). Always a new array; Bob, an
+     unknown id or a twice-named id change nothing. */
+  T.swapStudents = function (teams, a, b) {
+    var out = (teams || []).map(function (tm) { return tm.slice(); });
+    if (a === b || a === 'bot' || b === 'bot') return out;
+    var pa = null, pb = null;
+    out.forEach(function (tm, k) { tm.forEach(function (id, m) { if (id === a) pa = [k, m]; if (id === b) pb = [k, m]; }); });
+    if (pa && pb) { out[pa[0]][pa[1]] = b; out[pb[0]][pb[1]] = a; }
+    return out;
+  };
+
+  /* The final's two teams: the top two in the standings ([teamIndex, teamIndex]), or null with fewer than two teams.
+     Connection doesn't count: the devices decide it the same way from the room alone. */
+  T.finalists = function (teams, results) {
+    var s = T.standings(teams, results);
+    return s.length >= 2 ? [s[0].team, s[1].team] : null;
+  };
+
+  /* One finished team fight as the board records it: { teamIndex: { w: 1|0.5|0, right: [n, n], took: [ms, ms] } }, per
+     member in team order (T.standings leaves Bob's out). pair: [teamIndex, teamIndex|'botteam']; the bot team gets no row. */
+  T.roundResults = function (pair, sim) {
+    var res = T.result(sim, true), wA = res.draw ? 0.5 : res.winner === 'A' ? 1 : 0, out = {};
+    ['A', 'B'].forEach(function (side, s) {
+      var ti = pair[s];
+      if (ti === 'botteam' || ti == null) return;
+      out[+ti] = { w: side === 'A' ? wA : 1 - wA, right: sim.rightBy[side].slice(), took: sim.tookBy[side].slice() };
+    });
+    return out;
+  };
+
+  /* The podium's order: T.standings rows, with the final's winner first and the runner-up second once the final is
+     decided (final { a, b, won }, won as F.finalWinner reads it, array or Firebase object). */
+  T.podium = function (teams, results, final) {
+    var all = T.standings(teams, results), won = final && final.won;
+    won = Array.isArray(won) ? won : won && typeof won === 'object' ? Object.keys(won).sort(function (x, y) { return x - y; }).map(function (k) { return won[k]; }) : [];
+    var fw = final ? logic().finalWinner(won) : null;
+    if (!fw) return all;
+    var top = fw === 'A' ? [+final.a, +final.b] : [+final.b, +final.a];
+    function row(ti) { return all.filter(function (x) { return x.team === ti; })[0] || { team: ti, w: 0, right: 0, took: 0 }; }
+    return top.map(row).concat(all.filter(function (x) { return top.indexOf(x.team) < 0; }));
+  };
+
+  /* Who starts fighting for each team of pair i in round r: [0|1, 0|1], from the game seed (matches/r.first). */
+  T.firsts = function (seed, r, i) {
+    var F = logic();
+    return [0, 1].map(function (s) { return F.seedFor(seed, r, 400 + 2 * i + s) % 2; });
   };
 
   /* ---------- Bob and the bot team ---------- */

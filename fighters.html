@@ -26,11 +26,11 @@
 <script src="fighters/packs/integers.js?v=20261214c"></script>
 <script src="fighters/packs/functions.js?v=20261214c"></script>
 <script src="fighters/logic.js?v=20261216a"></script>
-<script src="fighters/team.js?v=20261216a"></script>
+<script src="fighters/team.js?v=20261216b"></script>
 <script src="fighters/moves.js?v=20261214c"></script>
 <script src="fighters/match.js?v=20261214c"></script>
 <script src="fighters/ui.js?v=20261216a"></script>
-<script src="fighters/rig.js?v=20261216a"></script>
+<script src="fighters/rig.js?v=20261216b"></script>
 <script>
 /* Which mode (?host: the board; ?practice: fight Bob, no PIN and no network; otherwise a student in a class game),
    which backend (?local: this browser only, for testing), then load. ?test exposes the answer for automated runs. */
@@ -51,10 +51,10 @@
     if (top) top.remove(); if (acct) acct.remove(); if (css) css.remove();
     document.body.className = ''; if (wrap) wrap.className = '';
     app.removeAttribute('aria-live'); // the board redraws #app every 250 ms
-    var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261214c'; document.head.appendChild(hl);
+    var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261216a'; document.head.appendChild(hl);
     files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
   }
-  files.push(host ? 'fighters/host.js?v=20261214c' : 'fighters/play.js?v=20261216a');
+  files.push(host ? 'fighters/host.js?v=20261216a' : 'fighters/play.js?v=20261216b');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;

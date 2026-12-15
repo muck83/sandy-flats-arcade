@@ -10,7 +10,8 @@
    Tag team: stage(canvas, { team: true }) takes two fighters a side, set([a1, a2], [b1, b2], { names: [[..], [..]] }) (the
    first of each pair starts fighting), and adds tag(side), bar(side, n), benchHp(side, n), tagQuestion(open) and
    signature(side, onHit, { ko }). Solo stages never touch the team section.
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
+   teamDirector(stage, o) is the director for a team stage (devices and board alike).
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -1321,7 +1322,86 @@
     };
   }
 
-  var RIG = { stage: stage, director: director, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  /* ---------- the team director: T.simulate events in, team stage calls out, each event once and in order ----------
+     Shared by the devices and the board, so they always show a team fight the same way. st: a team stage (or a stand-in
+     with the same calls); o: { flipped: draw team B on the left (a device on team B), key(id) → roster key,
+     name(id) → the name to show }. Health is kept per student: a move carries the fighting partners' health as of its
+     event, then.live() the fight as it stands now, and once the stage is idle every fighter is set from the newest sim.
+     Who is where comes from the stage itself (stats().team.active), because a tag swaps only when its queue item plays.
+     jump(sim, t, members) draws the fight as it stands without playing anything (a reload, a switch of fight, or a late
+     answer that changed the finish); members: { A: [id, id], B: [id, id] } in team order. */
+  function teamDirector(st, o) {
+    o = o || {};
+    var flipped = !!o.flipped, keyOf = o.key || function (id) { return id; }, nameOf = o.name || function () { return ''; };
+    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null;
+    function other(s) { return s === 'A' ? 'B' : 'A'; }
+    function sideOf(team) { return flipped ? other(team) : team; }
+    function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
+    function live() {
+      var out = { hp: {}, meter: {}, ko: cur.ko ? sideOf(cur.ko.team) : null };
+      ['A', 'B'].forEach(function (tm) { var m = fighting(tm); out.hp[sideOf(tm)] = cur.hp[tm][m]; out.meter[sideOf(tm)] = cur.meter[tm][m]; });
+      return out;
+    }
+    // an event's own snapshot of the two fighting (as of the event: the stage plays it after the tags before it)
+    function snap(e, field) { var out = {}; ['A', 'B'].forEach(function (tm) { out[sideOf(tm)] = e[field][tm][e.active[tm]]; }); return out; }
+    function id(e) { return e.i != null ? e.team + e.idx + ':' + e.i : e.move + e.team + e.at + ':' + (e.k == null ? '' : e.k); }
+    function settle(s) {
+      ['A', 'B'].forEach(function (tm) {
+        var sd = sideOf(tm), m = fighting(tm);
+        st.hp(sd, s.hp[tm][m]).benchHp(sd, s.hp[tm][1 - m]).meter(sd, s.meter[tm][m]).bar(sd, s.bar[tm]);
+      });
+    }
+    function jump(s, t, mem) {
+      if (mem) members = mem;
+      cur = s;
+      var keys = {}, names = {};
+      ['A', 'B'].forEach(function (tm) {
+        var a = s.active[tm]; order[tm] = [a, 1 - a];
+        keys[sideOf(tm)] = order[tm].map(function (m) { return keyOf(members[tm][m]); });
+        names[sideOf(tm)] = order[tm].map(function (m) { return nameOf(members[tm][m]); });
+      });
+      st.set(keys.A, keys.B, { names: [names.A, names.B] }); // the fighting partner first: slot 0 is fighting
+      seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
+      settle(s);
+      shownKo = s.ko ? s.ko.team + s.ko.idx : null;
+      if (s.ko) { st.ko(sideOf(s.ko.team)); st.win(other(sideOf(s.ko.team))); }
+      else if (s.open) st.tagQuestion(true);
+    }
+    function feed(s, t) {
+      if (!members) return;
+      var ko = s.ko ? s.ko.team + s.ko.idx : null, last = s.events[s.events.length - 1];
+      if (shownKo && shownKo !== ko) return jump(s, t); // a late answer changed the finish
+      cur = s;
+      s.events.forEach(function (e) {
+        var k = id(e); if (e.at > t || seen[k]) return; seen[k] = 1;
+        var sd = sideOf(e.team), isKo = !!s.ko && e === last;
+        if (e.move === 'tag') st.tag(sd);
+        else if (e.move === 'tagq') st.tagQuestion(true);
+        else if (e.move === 'tagqMiss') st.tagQuestion(false);
+        else if (e.move === 'signature') {
+          var foe = other(e.team), h = e.hp[foe][e.target];
+          st.tagQuestion(false);
+          st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
+        } else if (e.i != null && e.idx === e.active[e.team]) {
+          var m = MV.EVENTS[e.move]; if (!m) return; // a missed bonus: nothing to show
+          st.play(sd, m.move, { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live });
+        }
+        // bench answers ('notch', 'benchWrong') and locked-out tag answers only change the bars
+      });
+      shownKo = ko;
+      if (!st.busy()) {
+        if (!s.ko) {
+          // a press that arrived late can change which tags counted: bring the right partner in
+          ['A', 'B'].forEach(function (tm) { if (fighting(tm) !== s.active[tm]) st.tag(sideOf(tm)); });
+          st.tagQuestion(!!s.open);
+        }
+        if (!st.busy()) settle(s);
+      } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
+    }
+    return { jump: jump, feed: feed, side: sideOf };
+  }
+
+  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

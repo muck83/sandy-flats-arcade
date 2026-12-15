@@ -452,3 +452,66 @@ test('botMate: one of the keys, from the seed', function () {
   assert.ok(Object.keys(seen).length > 1, 'different seeds, different fighters');
   assert.equal(T.botMate([], 5), null);
 });
+
+test('swapStudents: any two students change places, the teams are copied', function () {
+  var teams = [['a', 'b'], ['c', 'd'], ['e', 'bot']];
+  var out = T.swapStudents(teams, 'b', 'e');
+  assert.deepEqual(out, [['a', 'e'], ['c', 'd'], ['b', 'bot']]);
+  assert.deepEqual(teams, [['a', 'b'], ['c', 'd'], ['e', 'bot']], 'the input is unchanged');
+  // partners in one team swap order; Bob, an unknown id or the same id twice change nothing
+  assert.deepEqual(T.swapStudents(teams, 'a', 'b'), [['b', 'a'], ['c', 'd'], ['e', 'bot']]);
+  assert.deepEqual(T.swapStudents(teams, 'a', 'bot'), teams);
+  assert.deepEqual(T.swapStudents(teams, 'a', 'zz'), teams);
+  assert.deepEqual(T.swapStudents(teams, 'a', 'a'), teams);
+  assert.notEqual(T.swapStudents(teams, 'a', 'zz')[0], teams[0], 'always a copy');
+});
+
+test('finalists: the top two teams in the standings, whoever is connected', function () {
+  var teams = [['a', 'b'], ['c', 'd'], ['e', 'bot']];
+  var results = { 1: { 0: { w: 0, right: [1, 1], took: [0, 0] }, 1: { w: 1, right: [2, 2], took: [0, 0] }, 2: { w: 1, right: [3, 0], took: [0, 0] } } };
+  assert.deepEqual(T.finalists(teams, results), [1, 2]);
+  assert.deepEqual(T.finalists(teams, {}), [0, 1]);
+  assert.equal(T.finalists([['a', 'b']], {}), null);
+  assert.equal(T.finalists([], {}), null);
+});
+
+test('roundResults: by team index, per member, nothing for the bot team', function () {
+  var a = rights([1000, 1000, 1000]), b = [[0, 0, 2000, 2000]];
+  var s = sim([a, rights([500], 0, 10)], [b, []]);
+  var out = T.roundResults([2, 0], s);
+  assert.deepEqual(Object.keys(out).sort(), ['0', '2']);
+  assert.equal(out[2].w, 1); assert.equal(out[0].w, 0);
+  assert.deepEqual(out[2].right, s.rightBy.A); assert.deepEqual(out[2].took, s.tookBy.A);
+  assert.deepEqual(out[0].right, s.rightBy.B); assert.deepEqual(out[0].took, s.tookBy.B);
+  // a draw is half a win each; the bot team gets no row; string indices from Firebase read as numbers
+  var d = T.roundResults(['1', 'botteam'], sim([[], []], [[], []]));
+  assert.deepEqual(d, { 1: { w: 0.5, right: [0, 0], took: [0, 0] } });
+});
+
+test('podium: the final\'s winner, then the runner-up, then the standings', function () {
+  var teams = [['a', 'b'], ['c', 'd'], ['e', 'f'], ['g', 'bot']];
+  var results = { 1: { 0: { w: 1, right: [5, 5], took: [0, 0] }, 1: { w: 0, right: [1, 1], took: [0, 0] }, 2: { w: 1, right: [2, 2], took: [0, 0] }, 3: { w: 0, right: [0, 0], took: [0, 0] } } };
+  var st = T.standings(teams, results).map(function (x) { return x.team; });
+  assert.deepEqual(st, [0, 2, 1, 3]);
+  function order(fn) { return T.podium(teams, results, fn).map(function (x) { return x.team; }); }
+  assert.deepEqual(order({ a: 0, b: 2, won: ['B', 'B'] }), [2, 0, 1, 3]);
+  assert.deepEqual(order({ a: 0, b: 2, won: ['A', 'D', 'A'] }), [0, 2, 1, 3]);
+  // no final, or an undecided one: the standings as they are
+  assert.deepEqual(order(null), st);
+  assert.deepEqual(order({ a: 0, b: 2, won: ['B'] }), st);
+  // Firebase's object shape for won, and string team indices
+  assert.deepEqual(order({ a: '0', b: '2', won: { 0: 'B', 1: 'B' } }), [2, 0, 1, 3]);
+  assert.deepEqual(T.podium(teams, results, { a: 0, b: 2, won: ['B', 'B'] })[0], { team: 2, w: 1, right: 4, took: 0 });
+});
+
+test('firsts: who starts for each team of a pair, 0 or 1, from the seed', function () {
+  var seen = {};
+  for (var r = 1; r <= 10; r++) for (var i = 0; i < 4; i++) {
+    var f = T.firsts(123, r, i);
+    assert.equal(f.length, 2);
+    f.forEach(function (x) { assert.ok(x === 0 || x === 1); });
+    assert.deepEqual(T.firsts(123, r, i), f, 'seeded');
+    seen[f.join('')] = 1;
+  }
+  assert.equal(Object.keys(seen).length, 4, 'every combination turns up');
+});

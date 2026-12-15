@@ -316,6 +316,8 @@
   function tagMode() { return settingsOf().mode === 'tag'; }
   function teamsOf() { return arr(room && room.teams).map(arr); }
   function myTeam() { var t = teamsOf(); for (var k = 0; k < t.length; k++) if (t[k].indexOf(uid()) >= 0) return k; return -1; }
+  // a pair's entry is me: a team index (Firebase may hand it back as a string; never the bot team) or a uid
+  function isMe(x, me) { return tagMode() ? x !== 'botteam' && x != null && x !== '' && +x === me : x === me; }
   // the bot team is Bob and one other fighter, picked from the game seed (display only: the fight is the plans)
   function botMate() { return fighter(TEAM.botMate(playable().filter(function (f) { return !f.boss; }).map(function (f) { return f.key; }), (room && room.seed) || 0)); }
   function membersOf(ti) { return ti === 'botteam' ? ['bot', 'botmate'] : teamsOf()[ti] || []; }
@@ -503,7 +505,7 @@
     if (!m) return waitCard('wait' + r, 'Get ready', 'The next round is about to start.');
     if (tagMode()) {
       var ti = myTeam(), tp = arr(m.pairs).map(arr), at = -1;
-      tp.forEach(function (p, i) { if (ti >= 0 && (+p[0] === ti || +p[1] === ti)) at = i; });
+      tp.forEach(function (p, i) { if (ti >= 0 && (isMe(p[0], ti) || isMe(p[1], ti))) at = i; });
       if (at >= 0 && !done[String(r)]) return teamMatchView({ key: String(r), round: r, pair: tp[at], seed: arr(m.seeds)[at], start: m.start, first: arr(arr(m.first)[at]) });
       return spectateTagRound(r, at < 0);
     }
@@ -611,79 +613,10 @@
   }
 
   /* ---------- Tag team: the team stage, a team match and watching ---------- */
-  /* The team director: T.simulate events in, team stage calls out, each event once and in order (as RIG.director does
-     for Solo). flipped: this device's team is B, so the sides are swapped to draw it on the left. Health is kept per
-     student: a move carries the fighting partners' health as of its event, then.live() the fight as it stands now, and
-     once the stage is idle every fighter is set from the newest sim. Who is where comes from the stage itself
-     (stats().team.active), because a tag swaps only when its queue item plays. jump() draws the fight as it stands
-     without playing anything (a reload, a switch of fight, or a late answer that changed the finish). */
+  /* The team director (RIG.teamDirector, shared with the board): this device's team on the left when it is team B,
+     and "You" for this student. */
   function teamDirector(st, flipped) {
-    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null;
-    function sideOf(team) { return flipped ? flipSide(team) : team; }
-    function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
-    function live() {
-      var o = { hp: {}, meter: {}, ko: cur.ko ? sideOf(cur.ko.team) : null };
-      ['A', 'B'].forEach(function (tm) { var m = fighting(tm); o.hp[sideOf(tm)] = cur.hp[tm][m]; o.meter[sideOf(tm)] = cur.meter[tm][m]; });
-      return o;
-    }
-    // an event's own snapshot of the two fighting (as of the event: the stage plays it after the tags before it)
-    function snap(e, field) { var o = {}; ['A', 'B'].forEach(function (tm) { o[sideOf(tm)] = e[field][tm][e.active[tm]]; }); return o; }
-    function id(e) { return e.i != null ? e.team + e.idx + ':' + e.i : e.move + e.team + e.at + ':' + (e.k == null ? '' : e.k); }
-    function settle(s) {
-      ['A', 'B'].forEach(function (tm) {
-        var sd = sideOf(tm), m = fighting(tm);
-        st.hp(sd, s.hp[tm][m]).benchHp(sd, s.hp[tm][1 - m]).meter(sd, s.meter[tm][m]).bar(sd, s.bar[tm]);
-      });
-    }
-    function name(x) { return x === uid() ? 'You' : nameOf(x); }
-    function jump(s, t, mem) {
-      if (mem) members = mem;
-      cur = s;
-      var keys = {}, names = {};
-      ['A', 'B'].forEach(function (tm) {
-        var a = s.active[tm]; order[tm] = [a, 1 - a];
-        keys[sideOf(tm)] = order[tm].map(function (m) { return fighterOf(members[tm][m]); });
-        names[sideOf(tm)] = order[tm].map(function (m) { return name(members[tm][m]); });
-      });
-      st.set(keys.A, keys.B, { names: [names.A, names.B] }); // the fighting partner first: slot 0 is fighting
-      seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
-      settle(s);
-      shownKo = s.ko ? s.ko.team + s.ko.idx : null;
-      if (s.ko) { st.ko(sideOf(s.ko.team)); st.win(flipSide(sideOf(s.ko.team))); }
-      else if (s.open) st.tagQuestion(true);
-    }
-    function feed(s, t) {
-      if (!members) return;
-      var ko = s.ko ? s.ko.team + s.ko.idx : null, last = s.events[s.events.length - 1];
-      if (shownKo && shownKo !== ko) return jump(s, t); // a late answer changed the finish
-      cur = s;
-      s.events.forEach(function (e) {
-        var k = id(e); if (e.at > t || seen[k]) return; seen[k] = 1;
-        var sd = sideOf(e.team), isKo = !!s.ko && e === last;
-        if (e.move === 'tag') st.tag(sd);
-        else if (e.move === 'tagq') st.tagQuestion(true);
-        else if (e.move === 'tagqMiss') st.tagQuestion(false);
-        else if (e.move === 'signature') {
-          var foe = flipSide(e.team), h = e.hp[foe][e.target];
-          st.tagQuestion(false);
-          st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
-        } else if (e.i != null && e.idx === e.active[e.team]) {
-          var m = MV.EVENTS[e.move]; if (!m) return; // a missed bonus: nothing to show
-          st.play(sd, m.move, { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live });
-        }
-        // bench answers ('notch', 'benchWrong') and locked-out tag answers only change the bars
-      });
-      shownKo = ko;
-      if (!st.busy()) {
-        if (!s.ko) {
-          // a press that arrived late can change which tags counted: bring the right partner in
-          ['A', 'B'].forEach(function (tm) { if (fighting(tm) !== s.active[tm]) st.tag(sideOf(tm)); });
-          st.tagQuestion(!!s.open);
-        }
-        if (!st.busy()) settle(s);
-      } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
-    }
-    return { jump: jump, feed: feed, side: sideOf };
+    return RIG.teamDirector(st, { flipped: flipped, key: fighterOf, name: function (x) { return x === uid() ? 'You' : nameOf(x); } });
   }
 
   /* A Tag team match on this device. The fight on the stage (both teams, this student's team on the left); the active
@@ -855,12 +788,13 @@
       var x = list.filter(function (y) { return y.id === feat.id; })[0] || list[0], st = w.live.stage;
       if (shownId !== x.id) {
         shownId = x.id; won = null;
-        w.pair = [x.b.members.A[x.sim.active.A], x.b.members.B[x.sim.active.B]];
         w.dir.jump(x.sim, cut, x.b.members);
         w.el.querySelector('#ffWho').innerHTML = '<b>' + esc(teamName(x.x.pair[0])) + '</b> against <b>' + esc(teamName(x.x.pair[1])) + '</b>';
-        w.cheers.label();
+        w.pair = null;
       } else w.dir.feed(x.sim, cut);
-      w.pair = [x.b.members.A[x.sim.active.A], x.b.members.B[x.sim.active.B]]; // "Go" cheers name who is fighting
+      // "Go" cheers name who is fighting, so a tag relabels them
+      var now = [x.b.members.A[x.sim.active.A], x.b.members.B[x.sim.active.B]];
+      if (!w.pair || w.pair[0] !== now[0] || w.pair[1] !== now[1]) { w.pair = now; w.cheers.label(); }
       if (called === 0 && t < 0) { st.callout(c.label); called = 1; }
       if (called < 2 && t >= 0 && t < 2000) { st.callout(MV.CALLOUT.live); called = 2; }
       var res = TEAM.result(x.sim, t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS), fin = !!(res.winner || res.draw);
@@ -1100,15 +1034,15 @@
 
   /* ---------- between rounds and the end ---------- */
   function finalists() {
-    if (tagMode()) return F.finalists(standings());
+    if (tagMode()) return TEAM.finalists(teamsOf(), (room && room.results) || {}); // the board's rule, connected or not
     var ps = players(); return F.finalists(standings().filter(function (s) { return ready(ps[s.id]); }));
   }
   function resultsView() {
     var r = room.round, s = settingsOf(), me = meKey(), tm = tagMode(), mine = room.results && room.results[r] && room.results[r][me];
     var key = 'res' + r + JSON.stringify((room.results || {})[r] || null) + (r >= s.rounds ? JSON.stringify(finalists()) : '');
     if (view === key) return; view = key;
-    var m = room.matches && room.matches[r], pair = m ? arr(m.pairs).map(arr).filter(function (p) { return p[0] === me || p[1] === me; })[0] : null;
-    var opp = pair ? (pair[0] === me ? pair[1] : pair[0]) : null;
+    var m = room.matches && room.matches[r], pair = m ? arr(m.pairs).map(arr).filter(function (p) { return isMe(p[0], me) || isMe(p[1], me); })[0] : null;
+    var opp = pair ? (isMe(pair[0], me) ? pair[1] : pair[0]) : null;
     var head = !mine ? 'Round ' + r + ' is over.' : mine.w === 1 ? (tm ? 'Your team won round ' : 'You won round ') + r + '!' : mine.w === 0.5 ? 'Round ' + r + ' was a draw.' : whoName(opp) + ' won round ' + r + '.';
     var order = standings(), place = 0, row = null;
     order.forEach(function (x, i) { if (x.id === me) { place = i + 1; row = x; } });
