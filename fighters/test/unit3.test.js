@@ -179,7 +179,7 @@ test('quiz agrees with make', function () {
     assert.strictEqual(q.T, z.T);
     assert.strictEqual(z.bonus, false);
     // time to think plus time to read: at least the reading length at 15 characters a second, within 5 to 12 s
-    assert.ok(z.T >= 5000 && z.T <= (level === 4 ? 14000 : 12000), 'T ' + z.T);
+    assert.ok(z.T >= 5000 && z.T <= 12000, 'T ' + z.T);
     assert.ok(z.T >= readLen(q) / 15 * 1000 + 2000, 'reading time for ' + q.show.text);
   });
 });

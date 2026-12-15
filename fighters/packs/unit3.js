@@ -18,9 +18,8 @@
   var MENTAL = 30;      // a typed question's numbers stay this small
   // Answer time = time to think + time to read. Reading: 15 characters a second, the options counting half (they are
   // short or are read once). The reading length is fixed per slot as a band, so `quiz` knows T without the seed.
+  // At most 12 s at every level, the Champion's included: a level 4 question too long to read in that is not used.
   var READ_CPS = 15, BANDS = [40, 60, 80, 100, 120, 140, 160, 180], MAX_T = 12000;
-  // the Champion fight (level 4) has the hardest questions: up to 14 s
-  function maxT(level) { return level === 4 ? 14000 : MAX_T; }
   var SHORT_OPT = 45;   // level 4 reasons, cut to a short line each
   var SAMPLE = 40;      // Check questions per skill and level used to learn which forms a skill gives
   var TRIES = 40;
@@ -74,8 +73,10 @@
     // the Deep "break the function" question, shorter: "A function passes through (−3, 0), (−1, 1) and (2, −1).
     // You replace (2, −1) with a new point so that no function could pass through all three. Which new point works?"
     var br = /^A function passes through (.+?)\. You replace (\(.*?\)) with a new point so that no function could pass through all three\. Which new point works\?$/.exec(t);
-    if (br) return 'A function passes through ' + br[1] + '. Swap ' + br[2] + ' for which point, so that no function fits?';
+    if (br) return 'A function goes through ' + br[1] + '. Swap ' + br[2] + ' for which point so no function fits?';
     if (/so that no function could pass through all three/.test(t)) return '';   // its other part needs part a's answer
+    // level 4 asks for the reason with the table or graph on screen: a short stem, so it can be read in 12 s
+    if (level === 4 && /^Is (the relation in this table|this graph) a function\? Which reason is right\?$/.test(t)) return 'Is it a function? Which reason is right?';
     var ln = /^Is each line a function\? .+?\. ([xy] = −?\d+) \(the (vertical|horizontal) line\)\. Function\?$/.exec(t);
     if (ln) return 'Is the line ' + ln[1] + ' a function?';
     var s = sentences(t);
@@ -253,7 +254,7 @@
     q.band = bandOf(readLen(text, ch));
     if (!q.band) return null;
     q.T = timeFor(level, q.form, q.band);
-    if (q.T > maxT(level)) return null;
+    if (q.T > MAX_T) return null;
     q.kind = q.form + '@' + q.band;
     return q;
   }

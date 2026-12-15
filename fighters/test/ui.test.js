@@ -83,3 +83,18 @@ test('choice keys', function () {
   assert.equal(UI.choiceKey('Enter', 4), -1);
   assert.equal(UI.choiceKey('12', 4), -1);
 });
+
+test('a held key answers a tap-one question once', function () {
+  var handlers = {}, picks = [];
+  var doc = { addEventListener: function (t, f) { handlers[t] = f; }, removeEventListener: function (t) { delete handlers[t]; } };
+  var el = { innerHTML: '', addEventListener: function () { }, removeEventListener: function () { }, contains: function () { return true; } };
+  var had = global.document; global.document = doc;
+  try {
+    var c = UI.choices(el, ['a', 'b', 'c'], function (i) { picks.push(i); });
+    var key = function (k, repeat) { handlers.keydown({ key: k, repeat: !!repeat, preventDefault: function () { } }); };
+    key('2'); key('2', true); key('2', true); key('3');
+    assert.deepEqual(picks, [1, 2]);
+    c.destroy();
+    assert.equal(handlers.keydown, undefined);
+  } finally { global.document = had; }
+});
