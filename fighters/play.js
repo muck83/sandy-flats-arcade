@@ -24,17 +24,19 @@
   function expose(v) { if (exposed) window.__ffq = v; }
 
   /* ---------- who a student may pick: the starters and the bosses they have beaten on the Path to Glory ---------- */
-  // where the path is kept and whether it may sync: ?local keeps its own key and allows the ?jump test hook; ?local and
-  // ?test never write to the arcade profile or the teacher report (G.mode)
+  // where the path is kept and whether it may sync: ?local and ?test each keep their own key (?local also allows the
+  // ?jump test hook) and never write to the arcade profile or the teacher report (G.mode)
   var GM = G.mode({ local: M.local, test: M.test, jump: Q.get('jump') });
   var LS = G.under((function () { try { return window.localStorage || null; } catch (e) { return null; } })() || { getItem: function () { return null; }, setItem: function () { } }, GM.key);
   function me() { return GM.sync && SFA.sync && SFA.sync.me ? SFA.sync.me : null; }
   function g99() { var P = SFA.store.get('g99', null); return P && typeof P.xp === 'number' ? P : { xp: 0, games: {}, got: {} }; }
-  // this device's Path to Glory, with the signed-in profile's unlocks and badge merged in (the run stays this device's)
+  // whose Path to Glory this is: the signed-in student, or null (signed out, ?local, ?test). A state saved for anyone
+  // else reads as fresh (G.read), so a shared computer never hands one student's run or badge to the next.
+  function owner() { var m = me(); return m ? m.sid : null; }
+  // this student's Path to Glory, with their profile's unlocks and badge merged in (the run stays this device's)
   function gloryNow() {
-    var st = G.read(LS), P = me() ? SFA.store.get('g99', null) : null;
-    if (P && P.glory) { var m = G.merge(st, P.glory); if (JSON.stringify(m) !== JSON.stringify(st)) G.write(LS, m); st = m; }
-    return st;
+    var P = me() ? SFA.store.get('g99', null) : null;
+    return G.current(LS, owner(), P && P.glory);
   }
   function choosable() { return G.choosable(gloryNow()); }
   // the fighter buttons: every fighter the student may pick, then the locked bosses as dark silhouettes
@@ -352,8 +354,8 @@
   function gloryPath(note) {
     clear(); sub.textContent = 'Path to Glory';
     if (GM.jump != null && !jumped) { // automated checks, ?local only: start a run at fight ?jump=n (0-6) in the local key
-      jumped = true; var s0 = G.read(LS);
-      G.write(LS, { v: 1, run: { fight: GM.jump, lives: LIVES, lost: 0 }, unlocked: s0.unlocked, badge: s0.badge });
+      jumped = true; var s0 = G.read(LS, owner());
+      G.write(LS, { v: 1, run: { fight: GM.jump, lives: LIVES, lost: 0 }, unlocked: s0.unlocked, badge: s0.badge }, owner());
     }
     var gs = gloryNow(), ok = G.choosable(gs), p = G.bossFor(gs), boss = fighter(p.boss), n = gs.run ? gs.run.fight : 0;
     wanted();
@@ -390,13 +392,13 @@
   }
 
   function gloryFight() {
-    var gs = G.begin(LS), n = gs.run.fight, p = G.PATH[n], mine = st.fighter;
+    var gs = G.begin(LS, owner()), n = gs.run.fight, p = G.PATH[n], mine = st.fighter;
     var lead = reduced() ? 1600 : isChamp(n) ? CHAMP_TITLE_MS : TITLE_MS;
     fight({
       fight: n, boss: p.boss, level: p.level, speed: p.speed, wrong: p.wrong, mine: mine, delay: lead,
       onStage: function (stage) { titleCard(n, lead, stage); },
       done: function (outcome) { // the fight just ended: save now; the scene comes after the knockout or the bell
-        var r = G.finish(LS, outcome);
+        var r = G.finish(LS, outcome, owner());
         syncGlory(r.st);
         return function (out) { gloryAfter(n, r, mine, out); };
       }

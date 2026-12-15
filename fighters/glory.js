@@ -95,37 +95,57 @@
 
   /* ---------- saving on the device (ls: localStorage or anything with getItem and setItem) ----------
      A state is written only when a run begins (G.begin, and only if there is none) or a fight ends (G.finish). Nothing is
-     written while a fight is on, so a reload mid-fight finds the run as it was: same fight, same lives. */
-  G.KEY = 'ff.glory';
-  G.read = function (ls) {
-    try { return G.load(JSON.parse(ls.getItem(G.KEY) || 'null')); } catch (e) { return G.fresh(); }
+     written while a fight is on, so a reload mid-fight finds the run as it was: same fight, same lives.
+     The state belongs to one student. It is kept in the arcade's student namespace (sfa.), so signing out or another
+     student signing in on a shared computer wipes it (SFA.store.clearStudent), and it is stamped with its owner: the
+     signed-in student's sid, or null when nobody is signed in. A state stamped for anyone else reads as a fresh one, so
+     one student's run, unlocks and badge never reach another student, and a signed-out player's never reach a profile. */
+  G.KEY = 'sfa.glory';
+  function who(owner) { return owner == null ? null : String(owner); }
+  G.read = function (ls, owner) {
+    try {
+      var raw = JSON.parse(ls.getItem(G.KEY) || 'null');
+      return raw && typeof raw === 'object' && who(raw.owner) === who(owner) ? G.load(raw) : G.fresh();
+    } catch (e) { return G.fresh(); }
   };
-  G.write = function (ls, st) { try { ls.setItem(G.KEY, JSON.stringify(G.load(st))); } catch (e) { /* storage full or blocked */ } };
+  G.write = function (ls, st, owner) {
+    var out = G.load(st); out.owner = who(owner);
+    try { ls.setItem(G.KEY, JSON.stringify(out)); } catch (e) { /* storage full or blocked */ }
+  };
   /* The state to fight from: the run in progress, or a new run (saved) when there is none. */
-  G.begin = function (ls) {
-    var st = G.read(ls);
-    if (!st.run) { st = G.start(st); G.write(ls, st); }
+  G.begin = function (ls, owner) {
+    var st = G.read(ls, owner);
+    if (!st.run) { st = G.start(st); G.write(ls, st, owner); }
     return st;
   };
   /* A fight that ended: 'win', 'lose' or 'draw' (anything else changes nothing). Saves and returns G.result's answer. */
-  G.finish = function (ls, outcome) {
-    var st = G.read(ls);
+  G.finish = function (ls, outcome, owner) {
+    var st = G.read(ls, owner);
     if (outcome !== 'win' && outcome !== 'lose' && outcome !== 'draw') return { st: st, unlocked: null, over: false, finished: false, badge: null };
     var res = G.result(st, outcome);
-    G.write(ls, res.st);
+    G.write(ls, res.st, owner);
     return res;
+  };
+  /* The owner's state with their arcade profile's unlocks and badge merged in (prof: g99.glory, or null when signed
+     out). The run stays this device's. Saved when the merge added something. */
+  G.current = function (ls, owner, prof) {
+    var st = G.read(ls, owner);
+    if (prof) { var m = G.merge(st, prof); if (JSON.stringify(m) !== JSON.stringify(st)) G.write(ls, m, owner); st = m; }
+    return st;
   };
 
   /* Where this page's Path to Glory lives and whether it may reach the arcade profile and the teacher report, from the
      page's flags { local, test, jump } (jump: the ?jump=n value or null). Only a real page syncs. ?local (this browser
-     only, for testing) keeps its own key, so a real run in progress is never touched, and is the only place the
-     ?jump test hook works: a jumped run can never become a badge in a profile or on the teacher's report. */
+     only, for testing) and ?test (answers shown in devtools) each keep their own key, so a real run in progress is
+     never touched and nothing they win can reach a profile. ?local is the only place the ?jump test hook works: a jumped
+     run can never become a badge in a profile or on the teacher's report. */
   G.LOCAL_KEY = 'ff.glory.local';
+  G.TEST_KEY = 'ff.glory.test';
   G.mode = function (o) {
     o = o || {};
     var local = !!o.local, n = parseInt(o.jump, 10);
     return {
-      key: local ? G.LOCAL_KEY : G.KEY,
+      key: local ? G.LOCAL_KEY : o.test ? G.TEST_KEY : G.KEY,
       sync: !local && !o.test,
       jump: local && isFinite(n) ? Math.max(0, Math.min(LAST, n)) : null
     };
