@@ -12,13 +12,13 @@ window.SFA_R3_LIB = 1;   // review-u3.js as a library: its generators only, no r
 SFA_LESSON({
   id: 'L99', n: 99, label: 'Lane Clash', title: 'Unit 3 Functions',
   join: true, only: 'clash', clashMins: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], clashWarm: false, relay: true, clashDeploy: 30, freshOnLive: true,
-  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261214a', 'sfa-relay.js?v=20261214a'],
+  libs: ['review-u3.js?v=20261206a', 'check-u3.js?v=20261213a', 'clash-u3.js?v=20261216a', 'sfa-relay.js?v=20261214a'],
   css: ['clash-u3.css?v=20261214d'],
   big: 'A function gives every input exactly one output.',
   slides: [
     { k: 'title', min: 1, kicker: 'Unit 3 · Functions · team battle', title: 'Lane Clash', art: '⚔️',
       steps: ['Open the *Sandy Flats Arcade*: muck83.github.io/sandy-flats-arcade', 'Tap ⚔️ *Join the Lane Clash*', 'Not signed in? Type your *student code*', 'Find your avatar below, then wait: the battle starts on every screen at once'],
       mine: 'You\'re in! Wait here: the battle starts on every screen at once. Answer Unit 3 questions for coins, then send characters down the lanes.' },
-    { k: 'text', min: 1, title: 'How the Clash works', points: ['Right answers earn *coins*: 3 for a first try, 4 for a ★★ question.', 'Spend coins on *cards*: attackers march at the other team\'s vault, defenders guard yours. *Nothing else guards your gate*, so plant some early.', '🧬 Defenders that survive *evolve every 30 seconds*: bigger, stronger and fully healed, up to 3 times.', 'Every *3 right answers* levels up your hero and unlocks stronger characters.', 'The questions are from the *Unit 3 Check*: functions, f(x), domain and range.'] }
+    { k: 'text', min: 1, title: 'How the Clash works', points: ['Right answers earn *coins*: 3 for a first try, 4 for a ★★ question.', 'Spend coins on *cards*: attackers march at the other team\'s vault, defenders guard yours. *Nothing else guards your gate*, so plant some early.', '🧬 Defenders that survive *evolve every 30 seconds*: bigger, stronger and fully healed, up to 3 times. Each stage adds gear: a helmet or scarf, then a shield or wings, then a crown.', 'Every *3 right answers* levels up your hero and unlocks stronger characters.', 'The questions are from the *Unit 3 Check*: functions, f(x), domain and range.'] }
   ]
 });
