@@ -373,3 +373,82 @@ test('solo unchanged', function () {
   assert.equal(F.RULES.special, 20); assert.equal(F.RULES.HP, 100);
   assert.equal(typeof F.simulate, 'function');
 });
+
+test('canTag: 3 s after the team\'s last swap, never with a question open or after a knockout', function () {
+  var s0 = sim([[], []], [[], []], 0);
+  assert.equal(T.canTag(s0, 'A', 0), true, 'a fresh fight');
+  assert.equal(T.lastTag(s0, 'A'), null);
+  var s = sim([[['tag', 4000]], []], [[], []], 5000);
+  assert.equal(T.lastTag(s, 'A'), 4000);
+  assert.equal(T.canTag(s, 'A', 5000), false, 'within 3 s of the swap');
+  assert.equal(T.canTag(s, 'A', 6999), false);
+  assert.equal(T.canTag(s, 'A', 7000), true, '3 s on');
+  assert.equal(T.canTag(s, 'B', 5000), true, 'the other team is not held up');
+  // a dropped press (inside the gap) does not restart the wait
+  var s2 = sim([[['tag', 4000]], [['tag', 5000]]], [[], []], 7000);
+  assert.equal(T.lastTag(s2, 'A'), 4000);
+  assert.equal(T.canTag(s2, 'A', 7000), true);
+  // a tag question open: no Tag for anyone
+  var open = sim([[['tt', 6000]], filler()], [[], []], 7000);
+  assert.ok(open.open);
+  assert.equal(T.canTag(open, 'A', 7000), false); assert.equal(T.canTag(open, 'B', 7000), false);
+  // knocked out: nothing more
+  var ko = sim([rights(n(1000, 30)), []], [[], []]);
+  assert.ok(ko.ko);
+  assert.equal(T.canTag(ko, 'B', ko.endAt + 5000), false);
+});
+
+test('canTagTeam: a full bar and no question open', function () {
+  assert.equal(T.canTagTeam(sim([[], filler()], [[], []], 4000), 'A'), false, 'four notches');
+  var full = sim([[], filler()], [[], []], 5000);
+  assert.equal(full.bar.A, 5);
+  assert.equal(T.canTagTeam(full, 'A'), true);
+  assert.equal(T.canTagTeam(full, 'B'), false);
+  // pressed: the bar empties and the question is open
+  var open = sim([[['tt', 6000]], filler()], [[], filler()], 7000);
+  assert.equal(T.canTagTeam(open, 'A'), false);
+  assert.equal(T.canTagTeam(open, 'B'), false, 'B is full but a question is open');
+  assert.equal(T.canTagTeam(sim([[['tt', 6000]], filler()], [[], filler()], 17000), 'B'), true, 'closed again');
+});
+
+test('tagQuestion: the same question k for all four, from the match seed', function () {
+  var pack = require('../packs/integers.js');
+  var a = T.tagQuestion(pack, 1234, 2, 0), b = T.tagQuestion(pack, 1234, 2, 0), c = T.tagQuestion(pack, 1234, 2, 1);
+  assert.deepEqual(a, b);
+  assert.ok(typeof a.answer === 'number' && a.show && a.show.text);
+  assert.notDeepEqual(a.show.text + c.show.text, a.show.text + a.show.text, 'question 1 is another question');
+  // not the ordinary question 0 of the same seed
+  assert.notEqual(a.show.text, pack.make(1234, 2, 0).show.text);
+});
+
+test('matchFight: the four logs of a pair, Bob and the bot team planned and marked', function () {
+  var teams = [['u1', 'u2'], ['u3', 'bot'], ['u5', 'u6']];
+  var logs = { u1: [[0, 1, 1000, 900]], u2: [['tag', 3000]], u3: [], u5: [], u6: [] };
+  function log(id) { return logs[id]; }
+  var m = T.matchFight({ teams: teams, pair: [0, 1], seed: 99, first: [1, 0], level: 1, quiz: q, log: log });
+  assert.deepEqual(m.members, { A: ['u1', 'u2'], B: ['u3', 'bot'] });
+  assert.deepEqual(m.fight.first, { A: 1, B: 0 });
+  assert.deepEqual(m.fight.bots, { A: [false, false], B: [false, true] });
+  assert.equal(m.fight.A[0], logs.u1); assert.equal(m.fight.A[1], logs.u2);
+  assert.equal(T.events(m.fight.B[1]).filter(function (e) { return e.t === 'tag'; }).length, 0, 'Bob as a partner never tags');
+  assert.ok(F.normLog(m.fight.B[1]).length > 3, 'Bob answers');
+  var bt = T.matchFight({ teams: teams, pair: [2, 'botteam'], seed: 99, first: ['0', '1'], level: 1, quiz: q, log: log });
+  assert.deepEqual(bt.members.B, ['bot', 'botmate']);
+  assert.deepEqual(bt.fight.bots.B, [true, true]);
+  assert.deepEqual(bt.fight.first, { A: 0, B: 1 });
+  assert.ok(T.events(bt.fight.B[0]).some(function (e) { return e.t === 'tag'; }), 'the bot team tags');
+  assert.notDeepEqual(bt.fight.B[0], bt.fight.B[1], 'two different plans');
+  assert.deepEqual(T.matchFight({ teams: teams, pair: [2, 'botteam'], seed: 99, first: [0, 1], level: 1, quiz: q, log: log }).fight.B, bt.fight.B, 'seeded');
+  // a missing log is an empty one; a missing pair gives null
+  assert.deepEqual(T.matchFight({ teams: teams, pair: [0, 2], seed: 1, level: 1, quiz: q, log: function () { return undefined; } }).fight.A, [[], []]);
+  assert.equal(T.matchFight({ teams: teams, pair: [0, 7], seed: 1, level: 1, quiz: q, log: log }), null);
+});
+
+test('botMate: one of the keys, from the seed', function () {
+  var keys = ['a', 'b', 'c', 'd'];
+  assert.ok(keys.indexOf(T.botMate(keys, 5)) >= 0);
+  assert.equal(T.botMate(keys, 5), T.botMate(keys.slice(), 5));
+  var seen = {}; for (var s = 0; s < 40; s++) seen[T.botMate(keys, s)] = 1;
+  assert.ok(Object.keys(seen).length > 1, 'different seeds, different fighters');
+  assert.equal(T.botMate([], 5), null);
+});

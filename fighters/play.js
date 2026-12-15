@@ -2,11 +2,13 @@
    ?practice: pick a fighter, a pack and a level, then fight Bob Loop on this device (no PIN, no network).
    Otherwise the class game: join with the PIN, pick a fighter, fight each round's match, watch and play along when
    not fighting, and the final (live() below; the room shape is described there).
-   Every fight comes from F.simulate(two answer logs), so this device, the opponent's and the board always agree. */
+   Every fight comes from F.simulate(two answer logs), so this device, the opponent's and the board always agree.
+   Tag team (settings.mode 'tag'): teams of two fight teams of two, from T.simulate(four logs) (fighters/team.js);
+   see teamMatchView and the Tag team part of the room below. */
 (function () {
   'use strict';
   var SFA = window.SFA, F = window.SFA_FIGHT, M = window.FF_MODE, MATCH = window.SFA_MATCH, UI = window.SFA_FUI;
-  var RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES;
+  var TEAM = window.SFA_TEAM, RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES;
   var esc = SFA.esc, app = document.getElementById('app'), sub = document.getElementById('ffSub');
   var Q = new URLSearchParams(location.search), exposed = M.test || M.local;
   var PACK_ORDER = ['integers', 'functions'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
@@ -266,6 +268,10 @@
        final: { a, b, crowdSeed, rounds: { k: { start, seed } }, won: ['A'|'B'|'D'] }
        crowd: { uid: [[i, ok, key]] }                       each spectator writes its own (key: String(r) or 'f' + k)
        cheers: { uid: { c, at, f } } }                      each spectator writes its own (c: an F.CHEERS id)
+     Tag team (settings.mode 'tag'): teams: [[uid, uid|'bot'], ...]; matches/r = { start, pairs: [[team, team|'botteam']],
+     seeds, first: [[a, b], ...] } (team indices; first: who starts for each team, 0 or 1); answers/r/uid also holds this
+     student's Tag, Tag Team! and tag question entries; results/r and the standings are by team index; final.a and final.b
+     are team indices (final rounds may carry first: [a, b]).
      Times are server time: Date.now() + net.serverOffset(). This page never writes anything but its own paths. */
   var NET = window.SD_NET, AV = window.SFA_AVATAR;
   var net = null, room = null, pin = null, unwatch = null, who_ = null, look = '', myF = null, view = '';
@@ -304,8 +310,34 @@
   function livePack() { return PACKS[settingsOf().pack] || PACKS.integers; }
   function liveLevel() { return settingsOf().level || 1; }
   function liveQuiz(i) { return livePack().quiz(liveLevel(), i); }
-  function nameOf(id) { if (id === 'bot') return bob().name; var p = players()[id]; return (p && p.n) || 'Player'; }
-  function fighterOf(id) { if (id === 'bot') return bob().key; var p = players()[id]; return (p && p.f) || playable()[0].key; }
+  function nameOf(id) { if (id === 'bot') return bob().name; if (id === 'botmate') return botMate().name; var p = players()[id]; return (p && p.n) || 'Player'; }
+  function fighterOf(id) { if (id === 'bot') return bob().key; if (id === 'botmate') return botMate().key; var p = players()[id]; return (p && p.f) || playable()[0].key; }
+  /* ---------- Tag team helpers ---------- */
+  function tagMode() { return settingsOf().mode === 'tag'; }
+  function teamsOf() { return arr(room && room.teams).map(arr); }
+  function myTeam() { var t = teamsOf(); for (var k = 0; k < t.length; k++) if (t[k].indexOf(uid()) >= 0) return k; return -1; }
+  // the bot team is Bob and one other fighter, picked from the game seed (display only: the fight is the plans)
+  function botMate() { return fighter(TEAM.botMate(playable().filter(function (f) { return !f.boss; }).map(function (f) { return f.key; }), (room && room.seed) || 0)); }
+  function membersOf(ti) { return ti === 'botteam' ? ['bot', 'botmate'] : teamsOf()[ti] || []; }
+  // "Ana B. and Bob Loop"; this student's own team: "You and Ana B."
+  function teamName(ti) {
+    var m = membersOf(ti), me = m.indexOf(uid());
+    if (me >= 0) return 'You and ' + nameOf(m[1 - me]);
+    return m.map(nameOf).join(' and ');
+  }
+  var teamPlans = {};
+  // one pair's team fight in round key rk, as every device and the board build it: the bots' plans worked out once,
+  // the students' logs as they stand now
+  function teamFight(rk, pair, seed, first) {
+    var ck = pin + ':' + rk + ':' + pair.join('-') + ':' + seed, base = teamPlans[ck];
+    if (!base) base = teamPlans[ck] = TEAM.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: liveLevel(), quiz: liveQuiz, log: function () { return []; } });
+    if (!base) return null;
+    var f = base.fight, fight = { first: f.first, bots: f.bots, A: [], B: [] };
+    ['A', 'B'].forEach(function (sd) { base.members[sd].forEach(function (id, k) { fight[sd][k] = f.bots[sd][k] ? f[sd][k] : (logOf(rk, id) || []); }); });
+    return { fight: fight, members: base.members };
+  }
+  // a team fight in Solo's shape (total health a side), for F.featured and F.result
+  function soloish(s) { return { events: s.events, hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt }; }
   function firstName(key) { var f = fighter(key); return f ? f.name.split(' ')[0] : null; }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
   function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
@@ -320,7 +352,14 @@
   }
   function finalRound(fn) { var rs = (fn && fn.rounds) || {}, k = 0; Object.keys(rs).forEach(function (x) { if (rs[x] && +x > k) k = +x; }); return k; }
   function ready(p) { return NET.isOn(p) && !!(p && p.f); }
-  function standings() { return F.standings(players(), (room && room.results) || {}); }
+  // Solo: rows { id: uid, wins, dmg }; Tag team: rows by team { id: team index, wins, right }
+  function standings() {
+    if (tagMode()) return TEAM.standings(teamsOf(), (room && room.results) || {}).map(function (x) { return { id: x.team, wins: x.w, right: x.right }; });
+    return F.standings(players(), (room && room.results) || {});
+  }
+  // who this device counts as in results, standings and the final: the student, or in Tag team their team
+  function meKey() { return tagMode() ? myTeam() : uid(); }
+  function whoName(id) { return tagMode() ? teamName(id) : nameOf(id); }
   function flipSide(s) { return s === 'A' ? 'B' : 'A'; }
   function swap(o) { return o ? { A: o.B, B: o.A } : o; }
   // the same fight with the sides swapped, so this student's fighter is drawn on the left (display only)
@@ -384,7 +423,7 @@
     return net.get(p).then(function (r) {
       if (!r) return 'No game with that PIN. Check the board.';
       if (r.phase === 'podium') return 'That game has finished.';
-      if (pin !== p) { done = {}; xpGiven = null; plans = {}; }
+      if (pin !== p) { done = {}; xpGiven = null; plans = {}; teamPlans = {}; }
       pin = p; sset('ff.pin', p); look = myLook();
       var mine = r.players && r.players[uid()];
       myF = mine && fighter(mine.f) && !fighter(mine.f).cpu ? mine.f : null;
@@ -462,6 +501,12 @@
   function roundPhase() {
     var r = room.round, m = room.matches && room.matches[r];
     if (!m) return waitCard('wait' + r, 'Get ready', 'The next round is about to start.');
+    if (tagMode()) {
+      var ti = myTeam(), tp = arr(m.pairs).map(arr), at = -1;
+      tp.forEach(function (p, i) { if (ti >= 0 && (+p[0] === ti || +p[1] === ti)) at = i; });
+      if (at >= 0 && !done[String(r)]) return teamMatchView({ key: String(r), round: r, pair: tp[at], seed: arr(m.seeds)[at], start: m.start, first: arr(arr(m.first)[at]) });
+      return spectateTagRound(r, at < 0);
+    }
     var pairs = arr(m.pairs), idx = -1;
     pairs.forEach(function (p, i) { if (p[0] === uid() || p[1] === uid()) idx = i; });
     if (idx >= 0 && !done[String(r)]) return matchView({ key: String(r), round: r, pair: pairs[idx], seed: arr(m.seeds)[idx], start: m.start, bot: pairs[idx][1] === 'bot' ? function () { return bobPlan(r, idx); } : null });
@@ -565,6 +610,286 @@
     timer = setInterval(tick, 50);
   }
 
+  /* ---------- Tag team: the team stage, a team match and watching ---------- */
+  /* The team director: T.simulate events in, team stage calls out, each event once and in order (as RIG.director does
+     for Solo). flipped: this device's team is B, so the sides are swapped to draw it on the left. Health is kept per
+     student: a move carries the fighting partners' health as of its event, then.live() the fight as it stands now, and
+     once the stage is idle every fighter is set from the newest sim. Who is where comes from the stage itself
+     (stats().team.active), because a tag swaps only when its queue item plays. jump() draws the fight as it stands
+     without playing anything (a reload, a switch of fight, or a late answer that changed the finish). */
+  function teamDirector(st, flipped) {
+    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null;
+    function sideOf(team) { return flipped ? flipSide(team) : team; }
+    function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
+    function live() {
+      var o = { hp: {}, meter: {}, ko: cur.ko ? sideOf(cur.ko.team) : null };
+      ['A', 'B'].forEach(function (tm) { var m = fighting(tm); o.hp[sideOf(tm)] = cur.hp[tm][m]; o.meter[sideOf(tm)] = cur.meter[tm][m]; });
+      return o;
+    }
+    // an event's own snapshot of the two fighting (as of the event: the stage plays it after the tags before it)
+    function snap(e, field) { var o = {}; ['A', 'B'].forEach(function (tm) { o[sideOf(tm)] = e[field][tm][e.active[tm]]; }); return o; }
+    function id(e) { return e.i != null ? e.team + e.idx + ':' + e.i : e.move + e.team + e.at + ':' + (e.k == null ? '' : e.k); }
+    function settle(s) {
+      ['A', 'B'].forEach(function (tm) {
+        var sd = sideOf(tm), m = fighting(tm);
+        st.hp(sd, s.hp[tm][m]).benchHp(sd, s.hp[tm][1 - m]).meter(sd, s.meter[tm][m]).bar(sd, s.bar[tm]);
+      });
+    }
+    function name(x) { return x === uid() ? 'You' : nameOf(x); }
+    function jump(s, t, mem) {
+      if (mem) members = mem;
+      cur = s;
+      var keys = {}, names = {};
+      ['A', 'B'].forEach(function (tm) {
+        var a = s.active[tm]; order[tm] = [a, 1 - a];
+        keys[sideOf(tm)] = order[tm].map(function (m) { return fighterOf(members[tm][m]); });
+        names[sideOf(tm)] = order[tm].map(function (m) { return name(members[tm][m]); });
+      });
+      st.set(keys.A, keys.B, { names: [names.A, names.B] }); // the fighting partner first: slot 0 is fighting
+      seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
+      settle(s);
+      shownKo = s.ko ? s.ko.team + s.ko.idx : null;
+      if (s.ko) { st.ko(sideOf(s.ko.team)); st.win(flipSide(sideOf(s.ko.team))); }
+      else if (s.open) st.tagQuestion(true);
+    }
+    function feed(s, t) {
+      if (!members) return;
+      var ko = s.ko ? s.ko.team + s.ko.idx : null, last = s.events[s.events.length - 1];
+      if (shownKo && shownKo !== ko) return jump(s, t); // a late answer changed the finish
+      cur = s;
+      s.events.forEach(function (e) {
+        var k = id(e); if (e.at > t || seen[k]) return; seen[k] = 1;
+        var sd = sideOf(e.team), isKo = !!s.ko && e === last;
+        if (e.move === 'tag') st.tag(sd);
+        else if (e.move === 'tagq') st.tagQuestion(true);
+        else if (e.move === 'tagqMiss') st.tagQuestion(false);
+        else if (e.move === 'signature') {
+          var foe = flipSide(e.team), h = e.hp[foe][e.target];
+          st.tagQuestion(false);
+          st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
+        } else if (e.i != null && e.idx === e.active[e.team]) {
+          var m = MV.EVENTS[e.move]; if (!m) return; // a missed bonus: nothing to show
+          st.play(sd, m.move, { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live });
+        }
+        // bench answers ('notch', 'benchWrong') and locked-out tag answers only change the bars
+      });
+      shownKo = ko;
+      if (!st.busy()) {
+        if (!s.ko) {
+          // a press that arrived late can change which tags counted: bring the right partner in
+          ['A', 'B'].forEach(function (tm) { if (fighting(tm) !== s.active[tm]) st.tag(sideOf(tm)); });
+          st.tagQuestion(!!s.open);
+        }
+        if (!st.busy()) settle(s);
+      } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
+    }
+    return { jump: jump, feed: feed, side: sideOf };
+  }
+
+  /* A Tag team match on this device. The fight on the stage (both teams, this student's team on the left); the active
+     partner answers and fights as in Solo; the benched partner answers to fill the Tag bar. Tag swaps (3 s between a
+     team's swaps); Tag Team! with a full bar sets off the tag question for all four. Everything this student presses
+     goes in their own log (answers/<key>/<uid>), so a reload rebuilds the same fight. o: { key, round | final, pair,
+     seed, start, first } */
+  function teamMatchView(o) {
+    var key = 'm' + o.key; if (view === key) return; view = key; clear();
+    var pack = livePack(), level = liveLevel(), quiz = liveQuiz, R = F.RULES, TR = TEAM.RULES;
+    var built = teamFight(o.key, o.pair, o.seed, o.first);
+    if (!built) return message('<p class="ffready">Get ready</p><p class="muted">Your team isn\'t in this round.</p>');
+    var members = built.members, mySide = members.A.indexOf(uid()) >= 0 ? 'A' : 'B', myIdx = members[mySide].indexOf(uid());
+    var foeSide = flipSide(mySide), mate = members[mySide][1 - myIdx], flipped = mySide === 'B';
+    var saved = logOf(o.key, uid());
+    // resume: the answers through match.js, the tag entries as they were
+    var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: saved });
+    var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; });
+    var label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round), foeName = teamName(o.pair[mySide === 'A' ? 1 : 0]);
+    var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false;
+    playing = o.key;
+
+    var game = H('div', 'ffgame fftagmode');
+    game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs">' + (o.final ? 'The final, round ' + o.final + '. ' : '') +
+      '<b>You</b> and <b>' + esc(nameOf(mate)) + '</b> against <b>' + esc(foeName) + '</b>' + (o.final ? finalStars(mySide) : '') + '</p></div>' +
+      '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div>' +
+      '<div class="fftagbtns" id="ffTagBtns"></div></div>';
+    app.appendChild(game);
+    var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside'), roleEl = game.querySelector('#ffRole');
+    var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini', team: true });
+    var dir = teamDirector(stage, flipped);
+    if (exposed) window.__ffStage = stage;
+    stage.clock(R.MATCH_MS / 1000);
+    var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam);
+    cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); btns.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
+
+    function myLog() { return runner.log.concat(extra); }
+    function write() { net.setMine(pin, 'answers/' + o.key, myLog()).catch(function () { }); }
+    function sim(t) { var f = teamFight(o.key, o.pair, o.seed, o.first).fight; f[mySide][myIdx] = myLog(); return TEAM.simulate(f, quiz, t); }
+    function at() { return Math.round(serverNow() - o.start); }
+    function myTq(k) { return extra.filter(function (e) { return e[0] === 'tq' && e[1] === k; })[0] || null; }
+
+    function showQuestion() {
+      var q = runner.question(); if (!q) return;
+      shown = { kind: 'q', i: runner.log.length };
+      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+      qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
+      expose(q.answer);
+    }
+    // the tag question card: open to answer, or locked after this student's answer
+    function showTagQuestion(open, s) {
+      var mine = myTq(open.k), mateLocked = s.events.some(function (e) { return e.move === 'tqWrong' && e.k === open.k && e.team === mySide && e.idx !== myIdx; });
+      var state = mine ? (mine[2] ? 'right' : mateLocked ? 'both' : 'locked') : 'open';
+      if (shown && shown.kind === 'tq' && shown.k === open.k && shown.state === state) return;
+      var q = TEAM.tagQuestion(pack, o.seed, level, open.k);
+      shown = { kind: 'tq', k: open.k, state: state, q: q };
+      qEl.className = 'ffq fftq' + (state === 'open' ? '' : ' locked') + (q.show.text.length > 60 ? ' long' : '');
+      var head = '<p class="fftqhead">Tag team question!</p>';
+      if (state === 'open') { qEl.innerHTML = head + UI.cardHtml(q.show) + '<p class="fftqsub">First right answer wins the team move.</p>'; expose(q.answer); return; }
+      expose(null);
+      qEl.innerHTML = head + UI.cardHtml(q.show) + (state === 'right' ? '<p class="fftqsub">Right! Wait for the result.</p>'
+        : state === 'both' ? '<p class="fflock">You are both locked out. Wait for the other team.</p>'
+          : '<p class="fflock">Locked out. Your partner can still answer.</p>');
+    }
+    function tag(text) {
+      var t = qEl.querySelector('#ffTag'); if (!t) return;
+      t.textContent = text; t.className = 'fftag on';
+      clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
+    }
+    function onPad(n) { if (shown && shown.kind === 'tq') onTagAnswer(n); else onAnswer(n); }
+    function onAnswer(n) {
+      if (ended || Date.now() < pausedUntil || !shown || shown.kind !== 'q') return;
+      var r = runner.answer(n); if (!r) return;
+      write();
+      tick();
+      if (ended) return;
+      if (shown && shown.kind === 'tq') return; // a tag question opened meanwhile: it has the card now
+      if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
+      pausedUntil = Date.now() + FEEDBACK_MS; shown = null; expose(null);
+      qEl.className = 'ffq wrong';
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
+    }
+    function onTagAnswer(n) {
+      if (ended || !shown || shown.kind !== 'tq' || shown.state !== 'open' || myTq(shown.k)) return;
+      var t = at(), s = sim(t);
+      if (!s.open || s.open.k !== shown.k || t >= s.open.to) return;
+      extra.push(['tq', shown.k, n === shown.q.answer ? 1 : 0, t]);
+      write(); tick();
+    }
+    function onTag() {
+      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTag(sim(t), mySide, t)) return;
+      extra.push(['tag', t]); write(); tick();
+    }
+    function onTagTeam() {
+      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide)) return;
+      extra.push(['tt', t]); write(); tick();
+    }
+    function setRole(active) {
+      var r = active ? 'on' : 'bench'; if (r === role) return; role = r;
+      roleEl.className = 'ffrole ' + r;
+      roleEl.textContent = active ? 'You\'re fighting. Answer to hit.' : 'Bench: fill the Tag bar';
+      game.classList.toggle('ffbench', !active);
+    }
+    function tick() {
+      if (ended) return;
+      var t = serverNow() - o.start;
+      if (called === 0 && t < -800) { stage.callout(label); called = 1; }
+      if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
+      var cut = Math.max(0, Math.min(t, R.MATCH_MS)), s = sim(cut);
+      if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
+      setRole(s.active[mySide] === myIdx);
+      if (t < 0) { btns.set({}); return; }
+      var inPlay = t <= R.MATCH_MS && !s.ko, last = TEAM.lastTag(s, mySide);
+      btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,
+        tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open, ttOn: inPlay && TEAM.canTagTeam(s, mySide) });
+      if (inPlay && s.open) showTagQuestion(s.open, s);
+      else if (inPlay && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
+        // back from the tag question or the wrong-answer feedback: the question clock starts again now
+        if (pausedUntil || shown) runner.shown();
+        pausedUntil = 0; showQuestion();
+      }
+      stage.clock((R.MATCH_MS - cut) / 1000);
+      if (s.ko) return finish(s);
+      if (t > R.MATCH_MS) {
+        if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); btns.set({}); expose(null); shown = { kind: 'end' }; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
+        if (t >= R.MATCH_MS + R.GRACE_MS) finish(s);
+      }
+    }
+    function finish(s) {
+      ended = true; clearInterval(timer); expose(null); pad.destroy(); btns.destroy();
+      var res = TEAM.result(s, true), outcome = res.draw ? 'draw' : res.winner === mySide ? 'win' : 'lose';
+      if (!s.ko && res.winner && !won) { won = true; stage.win(dir.side(res.winner)); }
+      record(o.final ? 'f' + o.final : o.round, o.pair[mySide === 'A' ? 1 : 0], outcome);
+      var koName = s.ko ? (members[s.ko.team][s.ko.idx] === uid() ? 'You' : nameOf(members[s.ko.team][s.ko.idx])) : '';
+      var head = outcome === 'win' ? 'Your team wins!' : outcome === 'lose' ? foeName + ' win this one.' : 'It\'s a draw.';
+      var why = {
+        ko: outcome === 'win' ? 'Your team knocked out ' + koName + '.' : koName === 'You' ? 'You were knocked out.' : koName + ' was knocked out.',
+        hp: outcome === 'win' ? 'Your team had more health at the bell.' : 'They had more health at the bell.',
+        right: outcome === 'win' ? 'Same health, and your team got more right.' : 'Same health, and they got more right.',
+        time: 'Same health and right answers, so the quicker answers won.', draw: 'Same health, right answers and time.'
+      }[res.reason] || '';
+      var hpOf = function (sd) { return s.hp[sd][0] + s.hp[sd][1]; }, right = runner.log.filter(function (e) { return e[1]; }).length;
+      sideEl.innerHTML = '<div class="ffresult ' + outcome + '"><h2>' + esc(head) + '</h2>' + (why ? '<p>' + esc(why) + '</p>' : '') +
+        '<dl class="ffstats"><div><dt>Damage dealt</dt><dd>' + (2 * R.HP - hpOf(foeSide)) + '</dd></div><div><dt>Damage taken</dt><dd>' + (2 * R.HP - hpOf(mySide)) + '</dd></div>' +
+        '<div><dt>Your right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : R.MATCH_MS) + '</dd></div></dl>' +
+        '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
+      rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
+    }
+    tick();
+    timer = setInterval(tick, 50);
+  }
+
+  /* Watching in Tag team: the featured team fight of a round, or the final, with play-along and cheers.
+     src() → null (nothing yet) or { list: [{ id, pair, seed, first }], rk (answers key), start, label, crowdKey,
+     crowdSeed, idle (text when there is nothing to answer), over (the board has decided) }. */
+  function spectateTag(viewKey, intro, hud, src) {
+    if (view === viewKey) return; view = viewKey;
+    var w = watchScreen(hud, intro, true), feat = null, shownId = null, called = 0, won = null, lastRk = null;
+    function tick() {
+      var c = src(); if (!c || !c.list.length) return;
+      var t = serverNow() - c.start, cut = Math.max(0, Math.min(t, F.RULES.MATCH_MS));
+      var list = c.list.map(function (x) {
+        var b = teamFight(c.rk, x.pair, x.seed, x.first);
+        return b ? { id: x.id, x: x, b: b, sim: TEAM.simulate(b.fight, liveQuiz, cut) } : null;
+      }).filter(Boolean);
+      if (!list.length) return;
+      if (lastRk !== c.rk) { lastRk = c.rk; feat = null; shownId = null; called = 0; won = null; }
+      feat = F.featured(list.map(function (x) { return { id: x.id, sim: soloish(x.sim) }; }), feat, t);
+      var x = list.filter(function (y) { return y.id === feat.id; })[0] || list[0], st = w.live.stage;
+      if (shownId !== x.id) {
+        shownId = x.id; won = null;
+        w.pair = [x.b.members.A[x.sim.active.A], x.b.members.B[x.sim.active.B]];
+        w.dir.jump(x.sim, cut, x.b.members);
+        w.el.querySelector('#ffWho').innerHTML = '<b>' + esc(teamName(x.x.pair[0])) + '</b> against <b>' + esc(teamName(x.x.pair[1])) + '</b>';
+        w.cheers.label();
+      } else w.dir.feed(x.sim, cut);
+      w.pair = [x.b.members.A[x.sim.active.A], x.b.members.B[x.sim.active.B]]; // "Go" cheers name who is fighting
+      if (called === 0 && t < 0) { st.callout(c.label); called = 1; }
+      if (called < 2 && t >= 0 && t < 2000) { st.callout(MV.CALLOUT.live); called = 2; }
+      var res = TEAM.result(x.sim, t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS), fin = !!(res.winner || res.draw);
+      st.clock(fin ? 0 : t < 0 ? F.RULES.MATCH_MS / 1000 : Math.max(0, (F.RULES.MATCH_MS - t) / 1000));
+      if (res.winner && res.reason !== 'ko' && won !== x.id) { won = x.id; st.win(res.winner); }
+      var most = 0; ['A', 'B'].forEach(function (sd) { x.b.fight[sd].forEach(function (l) { most = Math.max(most, upTo(l, t).length); }); });
+      w.crowd.ask(c.crowdKey, c.crowdSeed, c.over || t < 0 || fin ? null : most, c.over ? c.idle : t < 0 ? 'Get ready' : c.idle);
+    }
+    w.timer = setInterval(tick, 250); tick();
+  }
+  function spectateTagRound(r, late) {
+    spectateTag('sr' + r, late ? 'You\'ll fight next round. Watch, play along and cheer.' : 'Watch the featured fight, play along and cheer.', 'mini', function () {
+      if (!room || room.phase !== 'round' || room.round !== r) return null;
+      var m = room.matches && room.matches[r]; if (!m) return null;
+      var seeds = arr(m.seeds), first = arr(m.first);
+      return { list: arr(m.pairs).map(function (p, idx) { return { id: idx, pair: arr(p), seed: seeds[idx], first: arr(first[idx]) }; }), rk: String(r), start: m.start,
+        label: MV.CALLOUT.round(r), crowdKey: String(r), crowdSeed: F.seedFor(room.seed, r, CROWD_SEED), idle: 'Time! Wait for the results.', over: false };
+    });
+  }
+  function spectateTagFinal() {
+    spectateTag('sf', 'The final. Play along and cheer.', 'stream', function () {
+      if (!room || room.phase !== 'final' || !room.final) return null;
+      var fn = room.final, k = finalRound(fn), rd = fn.rounds && fn.rounds[k]; if (!rd) return null;
+      var decided = F.finalWinner(arr(fn.won));
+      return { list: [{ id: 0, pair: [fn.a, fn.b], seed: rd.seed, first: arr(rd.first) }], rk: 'f' + k, start: rd.start, label: MV.CALLOUT.round(k),
+        crowdKey: 'f' + k, crowdSeed: fn.crowdSeed, idle: decided ? 'What a final! Watch the board.' : 'Round over. Wait for the next one.', over: !!decided };
+    });
+  }
+
   /* ---------- watching: the featured fight (rounds) or the final, play-along questions and cheers ---------- */
   // one canvas and a director that can catch up quietly, so a switch never replays old moves (as on the board)
   function watchStage(canvas, o) {
@@ -592,8 +917,9 @@
     };
   }
 
-  // the spectator screen: fight on the left (or top), play-along card, pad and cheers on the right (or below)
-  function watchScreen(hud, intro) {
+  // the spectator screen: fight on the left (or top), play-along card, pad and cheers on the right (or below);
+  // team: a Tag team stage, driven by w.dir (teamDirector) instead of w.live's Solo director
+  function watchScreen(hud, intro, team) {
     clear();
     var game = H('div', 'ffgame ffwatching');
     game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffWho"></p>' + (hud === 'stream' ? '<ul class="sfr-chat ffchat" id="ffChat" aria-live="off"></ul>' : '') + '</div>' +
@@ -601,7 +927,9 @@
       '<div class="ffcheers" id="ffCheers" role="group" aria-label="Cheers">' + F.CHEERS.map(function (c) { return '<button type="button" class="ffcheer" data-c="' + c.id + '"></button>'; }).join('') + '</div></div>';
     app.appendChild(game);
     var w = { el: game, qEl: game.querySelector('#ffQ'), chat: game.querySelector('#ffChat'), pair: null };
-    w.live = watchStage(game.querySelector('canvas'), w.chat ? { hud: hud, chat: w.chat } : { hud: hud });
+    var so = w.chat ? { hud: hud, chat: w.chat } : { hud: hud };
+    if (team) { so.team = true; w.live = { stage: RIG.stage(game.querySelector('canvas'), so) }; w.dir = teamDirector(w.live.stage, false); }
+    else w.live = watchStage(game.querySelector('canvas'), so);
     w.crowd = crowdBox(w.qEl, game.querySelector('#ffPad'));
     w.cheers = cheerRow(game.querySelector('#ffCheers'), function () { return w.pair; });
     cleanup.push(function () { clearInterval(w.timer); w.crowd.destroy(); w.cheers.destroy(); w.live.stage.destroy(); });
@@ -708,11 +1036,19 @@
   /* ---------- the final ---------- */
   function finalPhase() {
     var fn = room.final; if (!fn) return waitCard('waitf', 'The final', 'It starts in a moment.');
-    var k = finalRound(fn), rd = fn.rounds[k], mine = fn.a === uid() || fn.b === uid();
-    if (!mine) return spectateFinal();
+    var k = finalRound(fn), rd = fn.rounds[k], mine = finalSide() !== null;
+    if (!mine) return tagMode() ? spectateTagFinal() : spectateFinal();
     if (playing && view === 'm' + playing) return; // a final round on screen, and then its result card, stay until done, even once the board has moved on
+    if (rd && !done['f' + k] && !arr(fn.won)[k - 1] && tagMode()) return teamMatchView({ key: 'f' + k, final: k, pair: [fn.a, fn.b], seed: rd.seed, start: rd.start, first: arr(rd.first) });
     if (rd && !done['f' + k] && !arr(fn.won)[k - 1]) return matchView({ key: 'f' + k, final: k, pair: [fn.a, fn.b], seed: rd.seed, start: rd.start, bot: null });
     finalWait();
+  }
+  // this student's side in the final ('A', 'B'), or null; in Tag team the final is between teams
+  function finalSide() {
+    var fn = room && room.final; if (!fn) return null;
+    var me = tagMode() ? myTeam() : uid();
+    if (tagMode() && me < 0) return null;
+    return fn.a === me ? 'A' : fn.b === me ? 'B' : null;
   }
   function stars(n) { return '★'.repeat(n) + '☆'.repeat(Math.max(0, 2 - n)); }
   // round wins so far in the final, mine first: ' · You ★☆ Ana B. ☆☆'
@@ -721,13 +1057,13 @@
     return ' <span class="ffminstars">You ' + stars(w[side]) + ' · ' + stars(w[flipSide(side)]) + '</span>';
   }
   function finalWait() {
-    var fn = room.final, won = arr(fn.won), side = fn.a === uid() ? 'A' : 'B', w = { A: 0, B: 0 };
+    var fn = room.final, won = arr(fn.won), side = finalSide() || 'A', w = { A: 0, B: 0 };
     won.forEach(function (x) { if (w[x] != null) w[x]++; });
     var fw = F.finalWinner(won), key = 'fw' + won.join('') + finalRound(fn);
     if (view === key) return; view = key;
-    var opp = side === 'A' ? fn.b : fn.a;
-    var head = fw ? (fw === side ? 'You win the final!' : nameOf(opp) + ' wins the final.') : 'Round ' + (won.length + 1) + ' starts soon';
-    message('<p class="ffready">' + esc(head) + '</p><p class="ffstars"><span>You ' + stars(w[side]) + '</span><span>' + esc(nameOf(opp)) + ' ' + stars(w[flipSide(side)]) + '</span></p>' +
+    var opp = side === 'A' ? fn.b : fn.a, oppName = tagMode() ? teamName(opp) : nameOf(opp);
+    var head = fw ? (fw === side ? (tagMode() ? 'Your team wins the final!' : 'You win the final!') : oppName + (tagMode() ? ' win the final.' : ' wins the final.')) : 'Round ' + (won.length + 1) + ' starts soon';
+    message('<p class="ffready">' + esc(head) + '</p><p class="ffstars"><span>' + (tagMode() ? 'Your team ' : 'You ') + stars(w[side]) + '</span><span>' + esc(oppName) + ' ' + stars(w[flipSide(side)]) + '</span></p>' +
       '<p class="muted">' + (fw ? 'Well fought, both of you. Watch the board.' : 'Best of three. Get ready.') + '</p>');
   }
   function spectateFinal() {
@@ -763,32 +1099,42 @@
   }
 
   /* ---------- between rounds and the end ---------- */
-  function finalists() { var ps = players(); return F.finalists(standings().filter(function (s) { return ready(ps[s.id]); })); }
+  function finalists() {
+    if (tagMode()) return F.finalists(standings());
+    var ps = players(); return F.finalists(standings().filter(function (s) { return ready(ps[s.id]); }));
+  }
   function resultsView() {
-    var r = room.round, s = settingsOf(), mine = room.results && room.results[r] && room.results[r][uid()];
+    var r = room.round, s = settingsOf(), me = meKey(), tm = tagMode(), mine = room.results && room.results[r] && room.results[r][me];
     var key = 'res' + r + JSON.stringify((room.results || {})[r] || null) + (r >= s.rounds ? JSON.stringify(finalists()) : '');
     if (view === key) return; view = key;
-    var m = room.matches && room.matches[r], pair = m ? arr(m.pairs).filter(function (p) { return p[0] === uid() || p[1] === uid(); })[0] : null;
-    var opp = pair ? (pair[0] === uid() ? pair[1] : pair[0]) : null;
-    var head = !mine ? 'Round ' + r + ' is over.' : mine.w === 1 ? 'You won round ' + r + '!' : mine.w === 0.5 ? 'Round ' + r + ' was a draw.' : esc(nameOf(opp)) + ' won round ' + r + '.';
+    var m = room.matches && room.matches[r], pair = m ? arr(m.pairs).map(arr).filter(function (p) { return p[0] === me || p[1] === me; })[0] : null;
+    var opp = pair ? (pair[0] === me ? pair[1] : pair[0]) : null;
+    var head = !mine ? 'Round ' + r + ' is over.' : mine.w === 1 ? (tm ? 'Your team won round ' : 'You won round ') + r + '!' : mine.w === 0.5 ? 'Round ' + r + ' was a draw.' : whoName(opp) + ' won round ' + r + '.';
     var order = standings(), place = 0, row = null;
-    order.forEach(function (x, i) { if (x.id === uid()) { place = i + 1; row = x; } });
+    order.forEach(function (x, i) { if (x.id === me) { place = i + 1; row = x; } });
     var w = row ? (row.wins % 1 ? String(row.wins).replace('.5', '½') : String(row.wins)) : '0';
     var next;
     if (r < s.rounds) next = 'Watch the board for round ' + (r + 1) + '.';
-    else { var fin = finalists(); next = fin && fin.indexOf(uid()) >= 0 ? 'You\'re in the final! Get ready.' : 'Next: the final. Play along and cheer on your device.'; }
-    message('<h2>' + head + '</h2>' + (mine ? '<p>You dealt ' + mine.dmg + ' damage.</p>' : '') +
-      (place ? '<p class="ffplace">You\'re in place ' + place + ' of ' + order.length + '.</p><p class="muted">' + w + (row && row.wins === 1 ? ' win' : ' wins') + ' · ' + (row ? row.dmg : 0) + ' damage</p>' : '') +
+    else { var fin = finalists(); next = fin && fin.indexOf(me) >= 0 ? (tm ? 'Your team is in the final! Get ready.' : 'You\'re in the final! Get ready.') : 'Next: the final. Play along and cheer on your device.'; }
+    var got = !mine ? '' : tm ? '<p>Your team got ' + teamRight(mine) + ' right.</p>' : '<p>You dealt ' + mine.dmg + ' damage.</p>';
+    message('<h2>' + esc(head) + '</h2>' + got +
+      (place ? '<p class="ffplace">' + (tm ? 'Your team is' : 'You\'re') + ' in place ' + place + ' of ' + order.length + '.</p><p class="muted">' + w + (row && row.wins === 1 ? ' win' : ' wins') + ' · ' +
+        (tm ? (row ? row.right : 0) + ' right' : (row ? row.dmg : 0) + ' damage') + '</p>' : '') +
       '<p class="ffnext">' + esc(next) + '</p>');
   }
 
+  // a team's right answers in one round's result (both members as the board wrote them; Bob's are not counted)
+  function teamRight(res) {
+    var t = teamsOf()[meKey()] || [], n = 0;
+    arr(res && res.right).forEach(function (v, k) { if (t[k] !== 'bot' && typeof v === 'number') n += v; });
+    return n;
+  }
   // XP for this game: each finished match and each right play-along answer, capped, once per game, into the arcade profile
   function gameXp() {
     var total = 0, res = (room && room.results) || {}, X = F.XP;
-    Object.keys(res).forEach(function (r) { var e = res[r] && res[r][uid()]; if (e && typeof e.w === 'number') total += e.w === 1 ? X.win : e.w === 0.5 ? X.draw : X.loss; });
-    var fn = room.final;
-    if (fn && (fn.a === uid() || fn.b === uid())) {
-      var side = fn.a === uid() ? 'A' : 'B';
+    Object.keys(res).forEach(function (r) { var e = res[r] && res[r][meKey()]; if (e && typeof e.w === 'number') total += e.w === 1 ? X.win : e.w === 0.5 ? X.draw : X.loss; });
+    var fn = room.final, side = finalSide();
+    if (fn && side) {
       arr(fn.won).forEach(function (x) { total += x === 'D' ? X.draw : x === side ? X.win : X.loss; });
     }
     total += X.crowdRight * myCrowd.filter(function (e) { return e[1] === 1; }).length;
@@ -816,13 +1162,13 @@
       order = top.map(function (id) { return all.filter(function (s) { return s.id === id; })[0] || { id: id, wins: 0, dmg: 0 }; })
         .concat(all.filter(function (s) { return top.indexOf(s.id) < 0; }));
     }
-    var place = 0; order.forEach(function (x, i) { if (x.id === uid()) place = i + 1; });
+    var me = meKey(), place = 0; order.forEach(function (x, i) { if (x.id === me) place = i + 1; });
     sset('ff.pin', null);
-    var xp = giveGameXp();
-    var head = place === 1 ? 'You\'re the champion!' : place === 2 ? 'You came second!' : place === 3 ? 'You came third!' : place ? 'You finished in place ' + place + '.' : 'Game over';
+    var xp = giveGameXp(), y = tagMode() ? 'Your team' : 'You';
+    var head = place === 1 ? (tagMode() ? 'Your team is the champion!' : 'You\'re the champion!') : place === 2 ? y + ' came second!' : place === 3 ? y + ' came third!' : place ? y + ' finished in place ' + place + '.' : 'Game over';
     var xpLine = xp.give > 0 ? '+' + xp.give + ' XP for your arcade coins.' : xp.why === 'signedout' ? 'Sign in with your arcade code to earn XP in class games.' : '';
     message('<div class="ffme big">' + av(look, 110) + '<b>' + esc(who_ ? shortName(who_.name) : '') + '</b></div><h2>' + esc(head) + '</h2>' +
-      (order[0] && place !== 1 ? '<p>' + esc(nameOf(order[0].id)) + ' is the champion.</p>' : '') + '<p>Thanks for playing!</p>' + (xpLine ? '<p class="ffxp">' + esc(xpLine) + '</p>' : ''));
+      (order[0] && place !== 1 ? '<p>' + esc(whoName(order[0].id)) + (tagMode() ? ' are the champions.' : ' is the champion.') + '</p>' : '') + '<p>Thanks for playing!</p>' + (xpLine ? '<p class="ffxp">' + esc(xpLine) + '</p>' : ''));
   }
 
   function live() {

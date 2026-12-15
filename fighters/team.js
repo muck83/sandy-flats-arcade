@@ -6,7 +6,9 @@
    Bot logs (worked out on every device, never written) may also hold ['tqd', k, ok, after]: Bob answers tag question k
    `after` ms after it opens, since his plan can't know when that will be. simulate() honours them only from logs the
    fight marks as bots (fight.bots), never from a student's log.
-   simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries. */
+   simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries.
+   For the devices and the board: matchFight() builds a round's pair from the room, tagQuestion() gives tag question k,
+   canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. */
 (function (root) {
   'use strict';
   var T = {};
@@ -274,6 +276,54 @@
       for (t = TR.BOT_TT_EVERY; t < F.RULES.MATCH_MS; t += TR.BOT_TT_EVERY) log.push(['tt', t]);
     }
     return log;
+  };
+
+  /* ---------- what a device may press, and what the four players see ---------- */
+  /* when the team's last swap happened (ms), or null; only swaps that counted */
+  T.lastTag = function (sim, team) {
+    var at = null;
+    (sim && sim.events || []).forEach(function (e) { if (e.move === 'tag' && e.team === team) at = e.at; });
+    return at;
+  };
+  /* the Tag button: no question open, no knockout, and 3 s since the team's last swap (sim: T.simulate up to `at`) */
+  T.canTag = function (sim, team, at) {
+    if (!sim || sim.open || sim.ko) return false;
+    var last = T.lastTag(sim, team);
+    return last === null || at - last >= TR.TAG_GAP;
+  };
+  /* the Tag Team! button: the team's bar is full and no question is open */
+  T.canTagTeam = function (sim, team) { return !!sim && !sim.open && !sim.ko && sim.bar[team] >= TR.BAR; };
+
+  /* Tag question k of a fight: the same for all four players (and the board), from the pair's seed, on a stream of its
+     own so it is never one of the ordinary questions. pack.make(seed, level, i) as in the packs. */
+  T.TQ_SALT = 77;
+  T.tagQuestion = function (pack, seed, level, k) { return pack.make(logic().seedFor(seed, T.TQ_SALT, 0), level, k); };
+
+  /* The bot team's second fighter (Bob is the first): one of `keys` (the roster's ordinary fighters, in roster order),
+     picked from the game seed, so every device and the board draw the same one. Display only. */
+  T.botMate = function (keys, seed) { return keys && keys.length ? keys[logic().seedFor(seed, 0, 60) % keys.length] : null; };
+
+  /* One pair of a round as T.simulate's fight. o { teams: [[uid, uid|'bot'], ...], pair: [teamIndex, teamIndex|'botteam'],
+     seed: the pair's seed, first: [a, b] (who starts, 0 or 1), level, quiz, log(uid) → that student's raw log }.
+     → { fight, members: { A: [id, id], B: [id, id] } }, ids being uids, 'bot' (Bob) and, in the bot team, 'botmate'.
+     Bob and the bot team play seeded plans (T.botLog, member slot k = 0..3 seeded F.seedFor(seed, 50, k)), marked in
+     fight.bots. null when a team is missing. Every device and the board build the same fight from the same room. */
+  T.matchFight = function (o) {
+    var F = logic(), teams = o.teams || [], first = o.first || [], members = {}, fight = { first: {}, bots: {} };
+    var ok = true;
+    ['A', 'B'].forEach(function (side, s) {
+      var ti = (o.pair || [])[s], ids = ti === 'botteam' ? ['bot', 'botmate'] : teams[ti];
+      if (!ids || ids.length !== 2) { ok = false; return; }
+      members[side] = ids.slice();
+      fight.first[side] = +first[s] === 1 ? 1 : 0;
+      fight.bots[side] = ids.map(function (id) { return id === 'bot' || id === 'botmate'; });
+      fight[side] = ids.map(function (id, k) {
+        if (id === 'bot' || id === 'botmate') return T.botLog(F.seedFor(o.seed, 50, s * 2 + k), o.level, o.quiz, ti === 'botteam' ? 'team' : 'partner');
+        var l = o.log ? o.log(id) : null;
+        return l == null ? [] : l;
+      });
+    });
+    return ok ? { fight: fight, members: members } : null;
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = T;

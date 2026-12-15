@@ -1,5 +1,5 @@
 /* Integer Fighters: question card (text, table, graph) and the number pad.
-   cardHtml, parse and press are pure; pad needs a DOM and is only called in the browser. */
+   cardHtml, parse and press are pure; pad and tagButtons (Tag team) need a DOM and are only called in the browser. */
 (function (root) {
   'use strict';
   var FMT = (typeof module !== 'undefined' && module.exports) ? require('./packs/fmt.js') : root.SFA_PACKFMT;
@@ -169,6 +169,32 @@
         document.removeEventListener('keydown', onKey);
         el.removeEventListener('click', onClick);
       }
+    };
+  };
+
+  /* Tag team: the Tag button and the Tag Team! button under the pad. set({ tag, wait, tt, ttOn }) shows them: tag (can
+     press Tag), wait (whole seconds still to wait, shown on the button), tt (show Tag Team!) and ttOn (can press it).
+     Only what changed is redrawn, so a 50 ms tick never steals a press. */
+  UI.tagButtons = function (el, onTag, onTagTeam) {
+    el.innerHTML = '<button type="button" class="fftagb" data-b="tag" disabled>Tag</button>' +
+      '<button type="button" class="fftagb fftt" data-b="tt" hidden disabled>Tag Team!</button>';
+    var tag = el.querySelector('[data-b="tag"]'), tt = el.querySelector('[data-b="tt"]'), was = '';
+    function onClick(e) {
+      var b = e.target.closest ? e.target.closest('button[data-b]') : null;
+      if (!b || !el.contains(b) || b.disabled) return;
+      if (b === tag) onTag(); else onTagTeam();
+    }
+    el.addEventListener('click', onClick);
+    return {
+      set: function (o) {
+        var key = [!!o.tag, o.wait | 0, !!o.tt, !!o.ttOn].join();
+        if (key === was) return;
+        was = key;
+        tag.disabled = !o.tag;
+        tag.textContent = o.wait > 0 ? 'Tag in ' + (o.wait | 0) : 'Tag';
+        tt.hidden = !o.tt; tt.disabled = !o.ttOn;
+      },
+      destroy: function () { el.removeEventListener('click', onClick); el.innerHTML = ''; }
     };
   };
 
