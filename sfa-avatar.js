@@ -907,7 +907,7 @@
   function save(P) {
     quiet = true; SFA.store.set(KEY, P); quiet = false;
     dirty = false; sentAt = Date.now();
-    try { if (SFA.sync && SFA.sync.report) SFA.sync.report(KEY, P, SUMMARY(P)); } catch (e) { }
+    try { if (SFA.sync && SFA.sync.report) SFA.sync.report(KEY, P, g99Summary(P)); } catch (e) { }
     changed();
   }
   /* The look is kept in two parts: P.look is the classic look (at most 12 characters: what the live lesson sends to the
@@ -1041,8 +1041,17 @@
     quiet = true; SFA.store.set(KEY, P); quiet = false; dirty = true;
     if (now || Date.now() - sentAt > 90000) send(P);
   }
-  function send(P) { if (!dirty) return; dirty = false; sentAt = Date.now(); P = P || profile(); try { if (SFA.sync && SFA.sync.report) SFA.sync.report(KEY, P, SUMMARY(P)); } catch (e) { } }
-  function SUMMARY(P) { return { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }; }
+  function send(P) { if (!dirty) return; dirty = false; sentAt = Date.now(); P = P || profile(); try { if (SFA.sync && SFA.sync.report) SFA.sync.report(KEY, P, g99Summary(P)); } catch (e) { } }
+  /* The g99 summary for the teacher report, the one every page that reports g99 sends (this file, the lesson's hero XP,
+     Showdown, Integer Fighters): XP as tickets, and the Path to Glory badge kept in the profile (P.glory, from Integer
+     Fighters) as a special. A report from any page keeps the badge, so it isn't dropped and then logged again as new.
+     The badge names are fighters/glory.js's (G.badgeName; a test keeps the two the same). */
+  var GLORY = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+  function g99Summary(P) {
+    P = P || {};
+    var b = P.glory && typeof P.glory === 'object' ? P.glory.badge : null, badge = typeof b === 'string' && Object.prototype.hasOwnProperty.call(GLORY, b) ? 'Path to Glory: Functions, ' + GLORY[b] : '';
+    return { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: badge ? [badge] : [], assisted: 0, tickets: Math.min(9999, P.xp || 0) };
+  }
   var listeners = [];
   function changed() { xoMemo = null; listeners.forEach(function (f) { try { f(); } catch (e) { } }); }
   // compare what is saved with what was last seen, and count the new work
@@ -2750,7 +2759,7 @@ MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
   window.SFA_AVATAR = { XORDER: XORDER, ALL: ALL, BADGES: BADGES, RARE: RARE, rarity: rarity, join: join, setLook: setLook, fromWire: fromWire, card: card, titleOf: titleOf, phraseOf: phraseOf,
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
     CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
-    profile: profile, save: save, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
+    profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
     scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
     XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
 })();

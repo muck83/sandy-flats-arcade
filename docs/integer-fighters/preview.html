@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Integer Fighters preview</title>
-<!-- A dev page for checking the fighters' drawing: every fighter, each move, slow speed, mirror matches and a zoomed
+<!-- A dev page for checking the fighters' drawing: every fighter and boss, each move, slow speed, mirror matches and a zoomed
      stage. Not linked from the site. Serve the repo root (python3 -m http.server) and open
      /docs/integer-fighters/preview.html. Optional query: ?a=kes&b=bram&mirror=1&speed=0.25&zoom=3 (zoom takes any number) -->
 <style>
@@ -69,7 +69,14 @@
     var R = window.SFA_FIGHTERS, $ = function (id) { return document.getElementById(id); };
     var MOVES = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special', 'stumble', 'blocked'];
     var qs = new URLSearchParams(location.search);
-    R.forEach(function (f) { ['a', 'b'].forEach(function (s) { var o = document.createElement('option'); o.value = f.key; o.textContent = f.name; $(s).appendChild(o); }); });
+    // the cast first, then the Path to Glory bosses (Bob, then the six new ones)
+    ['a', 'b'].forEach(function (s) {
+      [['Fighters', R.filter(function (f) { return !f.boss; })], ['Bosses', R.filter(function (f) { return f.boss; })]].forEach(function (g) {
+        var og = document.createElement('optgroup'); og.label = g[0];
+        g[1].forEach(function (f) { var o = document.createElement('option'); o.value = f.key; o.textContent = f.name + (f.boss ? ', ' + f.title : ''); og.appendChild(o); });
+        $(s).appendChild(og);
+      });
+    });
     $('a').value = qs.get('a') || R[0].key; $('b').value = qs.get('b') || R[R.length > 5 ? 5 : 1].key;
     $('mirror').checked = qs.get('mirror') === '1';
     if (qs.get('speed')) $('speed').value = qs.get('speed');

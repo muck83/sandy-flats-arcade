@@ -194,14 +194,16 @@
     return w.B > w.A ? 'B' : 'A';
   };
 
-  /* Bob's full 75 s log, deterministic from seed. quiz(i) gives { T, bonus } for the level already bound. */
-  F.botPlan = function (seed, level, wins, quiz) {
+  /* Bob's full 75 s log, deterministic from seed. quiz(i) gives { T, bonus } for the level already bound.
+     opts { speed, wrong } (both optional) replace the speed factor and the wrong rate; without them, the plan is as it always was. */
+  F.botPlan = function (seed, level, wins, quiz, opts) {
     var r = showdown().rng(F.seedFor(seed, level | 0, 0)), log = [], t = 0, i = 0;
-    var speed = 1 - 0.05 * Math.min(wins || 0, 4);
+    var speed = opts && num(opts.speed) ? opts.speed : 1 - 0.05 * Math.min(wins || 0, 4);
+    var wrongRate = opts && num(opts.wrong) ? opts.wrong : 0.12;
     while (i < 1000) {
       var q = quiz(i) || {}, T = num(q.T) ? q.T : 5000;
       var took = Math.round(T * (0.75 + 0.6 * r()) * speed);
-      var wrong = r() < 0.12;
+      var wrong = r() < wrongRate;
       t += took;
       if (t > R.MATCH_MS) break;
       log.push([i, wrong ? 0 : 1, t, took]);

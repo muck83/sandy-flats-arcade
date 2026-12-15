@@ -1,6 +1,6 @@
 # Integer Fighters | Sandy Flats
 
-Eight playable fighters and one practice partner. Only Bob is CPU. All times are ms. The 850 ms name freeze is included once. Each palette lists skin, shade, top, shadow, accent, leg, shoe and glove. Hair, leg shadow and outline use #140c1c.
+Eight playable fighters, one practice partner and six Path to Glory bosses (see below). Only Bob is CPU. All times are ms. The 850 ms name freeze is included once. Each palette lists skin, shade, top, shadow, accent, leg, shoe and glove. Hair, leg shadow and outline use #140c1c.
 
 ## Kes Vane | the Wind Scout | Light
 
@@ -191,6 +191,88 @@ Stumble · A stuck tick repeats until a reset hop. Victory · The arms become cl
 - Victory · Time for another! / Back to zero!
 - Taunt · Tick along? / Set your watch? / Same time tomorrow?
 
+## Path to Glory bosses
+
+Six bosses for the single-player Path to Glory, with Bob as the fight 1 boss. Beating a boss unlocks them as a fighter. They fight by the same rules as the cast: the move times, reach and lengths of their weight class, one knockdown in the special and no extra health or damage. What makes them bosses is their look: a bigger stance, more swagger and one boss detail each. All six are in `fighters/roster.js` with `boss: true` and `cpu: false`; Bob also has `boss: true` and stays `cpu: true`. Each palette lists skin, shade, top, shadow, accent, leg, shoe, glove and trim (the colour of the boss detail; it stays the same in a mirror match).
+
+### Dusty Gale | the Dust Devil | Light
+
+He rides the dust storms that cross the flats and always knows which way the wind will turn. Desert goggles, a sand-gold vest and a long turquoise scarf with two ends streaming behind. Dusty runs low and forwards on bent knees.
+
+DRIFT LINE · Dusty skids low through the sand, soars with the scarf streaming and drifts down into one level kick.
+
+Boss detail · A long scarf: seven links and a short second end, lifted as if streaming in the wind. Victory · One arm points ahead, scarf flying.
+
+#d39a68 #93583a #f6bd4f #9a6420 #3fd8c8 #3a2a5a #ffe9c4 #ff8a4c #fff1d0
+
+### Juno Spark | the Neon Flicker | Middle
+
+She repairs the neon signs on the square and tests every one by night. A pink jacket with an aqua sash, spiky hair and gloves that glow. Juno bounces upright with both gloves high.
+
+LIGHTS ON · Juno throws her gloves up, leaps and lands a jab in the air, then a cross on landing.
+
+Boss detail · Glowing gloves: an aqua halo that pulses round each glove, with two white sparks circling. Victory · Both gloves overhead.
+
+#6b3a28 #45231a #ff6bd6 #8f2079 #6dffe8 #2a1a4a #7dfcff #e4feff #5ff0ff
+
+### Cass Quarry | the Rockbreaker | Heavy
+
+She runs the quarry at the edge of town and can tell granite from sandstone by the sound. A coral top with yellow straps, a bun and a band. Cass stands wide, gauntlets forward like a wall.
+
+LANDSLIDE · Cass raises both gauntlets, stomps, surges forward off the ground and pushes with both fists.
+
+Boss detail · Stone gauntlets: big grey fists on stone cuffs, with crack lines. Victory · She knocks the gauntlets together, then raises one.
+
+#f1c8a0 #b37d55 #ff9eb0 #a24a64 #ffe07a #3b3046 #ffd98a #b3a99b #5f564e
+
+### Otto Mirage | the Heat Haze | Middle
+
+He keeps the old drive-in cinema and loves the shimmer over the road at noon. A yellow vest, square glasses and a laid-back lean. Otto never seems to hurry.
+
+HEAT HAZE STEP · Otto sways back, glides forward and floats up, leaving shimmering copies behind, then kicks out of the haze.
+
+Boss detail · A shimmer afterimage on specials: the `mirage` effect leaves a gold-tinted copy of Otto at three keys, which ripples sideways in 3 px strips and fades over 460 ms behind both fighters. With reduced motion it is one faint, still copy for 300 ms. Victory · Arms folded, chin up.
+
+#8c5636 #5c3220 #ffd166 #a8701a #ff8a5c #2b3a55 #ffe3b3 #ffb38a #ffe08a
+
+### Tex Anvil | the Ironworker | Heavy
+
+He mends gates, wheels and water pumps at the town forge. A blue work shirt, a yellow sweatband, a leather apron and steel-grey work boots. Tex stands square with his chest out.
+
+ANVIL DROP · Tex braces, jumps high and drops onto the opponent with both boots, then plants them in a ring of dust.
+
+Boss detail · A leather apron (with a neck strap and a pocket seam) and heavy boots (a shaft up the shin, a cuff and a broad toe). His heavy is a hop and stamp, not a flip. Victory · A double flex.
+
+#b07048 #774428 #8fd0ff #3d6b98 #ffcf4a #3a2c26 #9aa2b4 #ffd9a0 #a8673f
+
+### Nova Crown | the Champion | Heavy
+
+She has won every tournament on the flats and still trains at dawn. A violet top with a pink sash, a short pink cape and a gold belt. Nova stands tall, chin up, one hand on her hip.
+
+GOLD STANDARD · Nova salutes the crowd, soars with the cape flying, kicks in the air and finishes with a cross on landing.
+
+Boss detail · A short cape from the shoulders to the waist, its hem flaring in the wind, and a gold belt with a bright plate. Victory · One fist high, then both.
+
+#4a2a1e #2d1711 #b99aff #5b3fa8 #ff6a86 #2a1840 #ffd75e #fff1c2 #ffc83a
+
+|Special owner|Reach|Peak air px|Travel|Hits|
+|---|---:|---:|---:|---:|
+|Dusty|72|42|40|1|
+|Juno|59|34|21|2|
+|Cass|66|22|18|1|
+|Otto|77|32|38|1|
+|Tex|68|44|20|1|
+|Nova|68|42|21|2|
+
+Otto's special starts from further away (77) because his glide covers the most ground; Juno's starts closest (59) because it is two quick strikes. Reach only sets where the special starts, so neither changes the fight. Other moves use their class's reach (43 light, 44 middle, 48 heavy), contact poses and times, so the "hits land", jump, flip and budget tests run over the bosses as they do over the cast. Lines:
+
+- Dusty · Dusty rides in on the wind! / Dusty draws a line in the sand! / The dust settles. Dusty stands! / Taunts: Feel the breeze? Hold on to your hat! Catch me in the haze!
+- Juno · Juno lights up the flats! / Lights on! / Brightest on the flats! / Taunts: Too bright? Can you keep up? Watch the gloves!
+- Cass · Cass rolls in from the quarry! / Landslide! / Solid as bedrock! / Taunts: Rock or paper? Bring a shovel? Feeling solid?
+- Otto · Otto shimmers into view. / Which one is real? / Cool as a desert night. / Taunts: Seeing double? Over here! Hot out today?
+- Tex · Tex clocks in at the forge! / Anvil drop! / Built to last! / Taunts: Need a hand? Hot enough? Clock in?
+- Nova · The Champion takes the stage! / The gold standard! / Still the Champion! / Taunts: Want the title? Ready for the final? Earn it!
+
 ## Jumps and spins
 
 Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 to 100 px tall). Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. A flip lifts off in a tuck (rot 60), turns high in the air to rot 300 and finishes upright on the contact key, so every contact keeps its reach. Launchers arc: a rise key eases out, the contact is at the peak, and the fall eases in. Lights jump highest and spin fastest; heavies are slower and lower. Move totals are unchanged.
@@ -276,3 +358,5 @@ Use local rig units, forward and up from head centre. Mirror and rotate with the
 |Minus|000 000 111 000 000|
 |Zero|111 101 101 101 111|
 |Three|111 001 111 001 111|
+
+Boss details (Path to Glory only; drawn by the rig from `features` and `col.trim`): `trail: longscarf` is two scarves from the neck, 4 and 7 links of length 3.8, lifted 4 and 22 degrees. `trail: cape` is a quad from the back of the shoulder ellipse to 7 units behind the hip, waving 1.5 units, in acc with a darker fold. `gloves: glow` adds a trim halo 2.5 px outside the fist ink, pulsing 0.8 px, and two white sparks circling (both steady with reduced motion). `gloves: stone` draws a cuff over the outer forearm and a fist 1.2 times larger, with two trim crack lines. `torso: apron` covers the front of the torso from 0.72 up the torso to 8 units below the hip (0.42 of the shoulders wide at the top, 0.6 of the hips at the hem), in trim with its own ink, a neck strap and a pocket seam. `boots: heavy` adds a shaft from mid-shin, a cuff and a broader toe. `belt: gold` is an inked width 4 trim band over the sash, 0.24 up the torso, with a pale radius 3 plate. `mirage` is the afterimage effect described under Otto. The rig reads 40 px around the joints for a long-scarf wearer (34 px for everyone else), so the scarf is never cut.

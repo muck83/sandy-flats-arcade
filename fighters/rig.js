@@ -1,6 +1,7 @@
 /* Integer Fighters: the pixel rig. Draws any fighter from fighters/roster.js in the dusk arena of the approved animation
    test (docs/integer-fighters/prototype/pixel-fighter-test.html), with the feature styles and special effects described
-   in docs/integer-fighters/roster.md, the stream overlay, a tiny synth, and a director that turns simulate() events into
+   in docs/integer-fighters/roster.md (and the Path to Glory bosses' details: long scarf, glowing or stone gloves, apron and
+   heavy boots, cape and gold belt, the mirage afterimage), the stream overlay, a tiny synth, and a director that turns simulate() events into
    moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
    and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it.
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
@@ -227,7 +228,7 @@
     return o.big ? { burst: 'big', flashMs: 50, lines: 5, ring: true, pulse: !o.reduce } : { burst: 'small', flashMs: 34, lines: 3, ring: false, pulse: false };
   }
 
-  var HURT = 400, SHADE = 0.38, BOX = 34; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach
+  var HURT = 400, SHADE = 0.38, BOX = 34, BOXL = 40; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach (BOXL for a boss's long scarf, 7 links of 3.8 units: 37 px)
 
   /* The idle hop: 0 to 3 px of air over every second idle cycle (a cycle is one st1-st2-st1 sway, from idleT). */
   var IDLE = 170, HOP = 3;
@@ -251,6 +252,9 @@
     this.sh.hi = mixHex(C.skin, '#ffffff', 0.6); // a pale rim so face marks show on the darkest skin
     this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
     this.feat = def.features || {};
+    this.box = (this.feat.trail || {}).style === 'longscarf' ? BOXL : BOX;
+    this.calm = false; // reduced motion: boss details hold still (set by the stage)
+    this.ghosts = null; this.gi = 0; // the mirage's afterimage canvases, made on first use and reused
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
     this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.flashT = 0; this.pts = {};
     this.off = document.createElement('canvas'); this.off.width = OFF; this.off.height = OFF;
@@ -289,6 +293,7 @@
   Fighter.prototype.render = function (t) {
     var o = this.oc, C = this.col, S = this.sh, w = this.w, L = this.L, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2;
     var ft = this.feat, hair = (ft.hair || {}).style, hat = (ft.headwear || {}).style, trail = (ft.trail || {}).style, torso = (ft.torso || {}).style;
+    var gloves = (ft.gloves || {}).style, boots = (ft.boots || {}).style, belt = (ft.belt || {}).style; // boss details
     o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OFF, OFF); o.setTransform(this.face, 0, 0, 1, ox, hy);
     o.lineCap = 'round'; o.lineJoin = 'round';
     function seg(a, b, wd, c) { o.strokeStyle = c; o.lineWidth = wd; o.beginPath(); o.moveTo(a.x, a.y); o.lineTo(b.x, b.y); o.stroke(); }
@@ -326,7 +331,30 @@
     // the shapes: shoulders 1.3 x the torso width, hips 0.9 x; fists 1.3 x the glove; boots longer than the old shoe line
     var wS = w.tor * 1.3, wH = w.tor * 0.9, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
     function toe(f, t) { return { x: f.x + (t.x - f.x) * 1.3, y: f.y + (t.y - f.y) * 1.3 }; }
-    function boot(f, t, out, c, s) { part(f, toe(f, t), w.sh * 0.85, w.sh * 0.6, c, s, out, w.sh * 0.42, w.sh * 0.3); }
+    function boot(f, t, out, c, s, k) {
+      if (boots === 'heavy') { // work boots: a shaft up the shin and a broad toe
+        part(mid(k, f, 0.5), f, w.sh * 1.05, w.sh * 1.1, c, s, out, 0, w.sh * 0.55);
+        part(f, toe(f, t), w.sh * 1.15, w.sh * 0.95, c, s, out, w.sh * 0.55, w.sh * 0.48);
+        if (!out) part(mid(k, f, 0.5), mid(k, f, 0.6), w.sh * 1.2, w.sh * 1.2, s, null, 0, 0, 0); // the turned-down cuff
+        return;
+      }
+      part(f, toe(f, t), w.sh * 0.85, w.sh * 0.6, c, s, out, w.sh * 0.42, w.sh * 0.3);
+    }
+    /* A fist, with the boss gloves: 'glow' rings it in a pulsing halo (drawn in the outline pass, so it sits round the
+       ink); 'stone' is a bigger block-like fist on a stone cuff with crack lines. e: the elbow, for the cuff. */
+    function fistAt(h, e, base, shade, out) {
+      if (gloves === 'glow' && out) dot(h, fist + out / 2 + 2.5 + (me.calm ? 0 : Math.sin(t / 110) * 0.8), C.trim || C.acc);
+      if (gloves === 'stone') {
+        part(mid(e, h, 0.45), h, w.fa * 1.25, w.fa * 1.45, base, shade, out, 0, 0);
+        ball(h, fist * 1.2, base, shade, out);
+        if (!out) { var v = { x: (h.x - e.x) / (Math.hypot(h.x - e.x, h.y - e.y) || 1), y: (h.y - e.y) / (Math.hypot(h.x - e.x, h.y - e.y) || 1) }, n = { x: -v.y, y: v.x };
+          seg(off2(mid(e, h, 0.62), n, -w.fa * 0.5), off2(mid(e, h, 0.75), n, w.fa * 0.1), 1, C.trim || shade);
+          seg(off2(h, v, -fist * 0.5), off2(off2(h, n, fist * 0.6), v, fist * 0.2), 1, C.trim || shade); }
+        return;
+      }
+      ball(h, fist, base, shade, out);
+      if (gloves === 'glow' && !out) [0, 1].forEach(function (i) { var a = (me.calm ? -0.8 : t / 160) + i * Math.PI; o.fillStyle = '#ffffff'; o.fillRect(Math.round(h.x + Math.cos(a) * (fist + 2)), Math.round(h.y + Math.sin(a) * (fist + 2)), 1, 1); });
+    }
     // the shoulder line: the torso quad stops short of the chest and a flat ellipse rounds it off
     var shR = wS * 0.2, shC = off2(P.chest, tv, -shR), shA = Math.atan2(bf.y, bf.x);
     function shoulders(out) { o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(shC.x, shC.y, wS / 2 + out / 2, shR + out / 2, shA, 0, 7); o.fill(); }
@@ -334,21 +362,38 @@
     function back(out) {
       part(P.hip, P.kB, w.th, w.sh, S.legB, C.legD, out, w.th / 2, w.sh / 2);
       part(P.kB, P.fB, w.sh, w.sh * 0.8, S.legB, C.legD, out, 0, w.sh * 0.4);
-      boot(P.fB, P.tB, out, S.shoe, S.shoeB);
+      boot(P.fB, P.tB, out, S.shoe, S.shoeB, P.kB);
       part(P.sh, P.eB, w.ua, w.fa, C.topD, S.topB, out, w.ua * 0.6, w.fa / 2);
       part(P.eB, P.hB, w.fa, w.fa * 0.8, C.skinD, S.skinB, out, 0, 0);
-      ball(P.hB, fist, S.glove, S.gloveB, out);
+      fistAt(P.hB, P.eB, S.glove, S.gloveB, out);
     }
-    function scarf(base, links, ph, sign, out) {
+    // ln: link length (default 4); lift: degrees the whole scarf is raised, as if streaming in the wind (default 0)
+    function scarf(base, links, ph, sign, out, ln, lift) {
       var a = base;
       for (var i = 0; i < links; i++) {
-        var ang = rad(18 + sign * Math.sin(t / 90 + i * 1.3 + ph) * 14 + i * 6) + rad(P.ang || 0), b = { x: a.x - Math.cos(ang) * 4 * SC, y: a.y + Math.sin(ang) * 4 * SC };
+        var ang = rad(18 - (lift || 0) + sign * Math.sin(t / 90 + i * 1.3 + ph) * 14 + i * 6) + rad(P.ang || 0), b = { x: a.x - Math.cos(ang) * (ln || 4) * SC, y: a.y + Math.sin(ang) * (ln || 4) * SC };
         seg(a, b, 2 * SC + out, out ? C.out : C.acc); a = b;
       }
+    }
+    /* Boss details on the body. The apron is drawn in the colour pass with its own ink, so it sits over the front leg. */
+    function apron() {
+      var top = off2(mid(P.hip, P.chest, 0.72), bf, wS * 0.12), hem = off2(off2(P.hip, tv, -8 * SC), bf, wH * 0.12);
+      [2, 0].forEach(function (k) { part(top, hem, wS * 0.42, wH * 0.6, C.trim, darken(C.trim, 0.7), k, 0, 0); });
+      seg(off2(top, bf, -wS * 0.31), off2(P.neck, bf, -1), 1.5, darken(C.trim, 0.6)); // the neck strap
+      var pk = mid(top, hem, 0.55); seg(off2(pk, bf, -wH * 0.3), off2(pk, bf, wH * 0.3), 1, darken(C.trim, 0.6)); // a pocket seam
+    }
+    function cape(out) { // a short cape from the back of the shoulders to the waist, its hem flaring back in the wind
+      var wv = Math.sin(t / 130) * 1.5 * SC, low = mid(P.hip, P.chest, 0.1);
+      var pts = [off2(shC, bf, -wS * 0.12), off2(shC, bf, -wS * 0.5), off2(off2(low, bf, -wH * 0.5 - 7 * SC - wv), tv, -2 * SC), off2(low, bf, -wH * 0.15)];
+      o.fillStyle = out ? C.out : C.acc; o.strokeStyle = C.out; o.lineWidth = out;
+      o.beginPath(); o.moveTo(pts[0].x, pts[0].y); for (var i = 1; i < 4; i++) o.lineTo(pts[i].x, pts[i].y); o.closePath(); o.fill(); if (out) o.stroke();
+      if (!out) seg(mid(pts[1], pts[2], 0.15), mid(pts[1], pts[2], 0.9), 2 * SC, darken(C.acc, 0.7)); // the fold on the far side
     }
     function body(out) {
       var c = function (x) { return out ? C.out : x; };
       if (trail === 'scarf') scarf(P.neck, 4, 0, 1, out);
+      else if (trail === 'longscarf') { scarf(P.neck, 4, 1.7, -1, out, 3.8, 4); scarf(P.neck, 7, 0, 1, out, 3.8, 22); if (!out) dot(P.neck, 2 * SC, C.acc); } // two long ends
+      else if (trail === 'cape') cape(out);
       else if (trail === 'tails') { var tb = Hd(-6, hair === 'bun' ? 6 : 3); scarf(tb, 3, 0, 1, out); scarf(off2(tb, hv, -3 * SC), 3, 0, -1, out); } // ribbons from the bun
       else if (trail === 'tail') {
         var end = Bd(P.hip, -17, 7), ctl = Bd(P.hip, -15, -3);
@@ -371,10 +416,16 @@
         if (torso === 'vest') seg(off2(waist, bf, w.tor * 0.22), off2(P.chest, bf, w.tor * 0.26), 2 * SC, C.topD);
         else if (torso === 'bib') [-3, 3].forEach(function (d) { seg(Bd(P.chest, d, 0), Bd(mid(P.hip, P.chest, 0.5), d, 0), 2 * SC, C.acc); });
         else if (torso === 'sash') seg(off2(P.chest, bf, -wS / 2 + 1.5), off2(waist, bf, wW / 2 - 1.5), 3 * SC, C.acc);
+        if (belt === 'gold') { // a champion's belt over the sash: an inked gold band, 4 units, with a bright plate at the front
+          var bw = mid(P.hip, P.chest, 0.24), bl = off2(bw, bf, -wW / 2), br = off2(bw, bf, wW / 2);
+          o.lineCap = 'butt'; seg(bl, br, 4 * SC + 2, C.out); seg(bl, br, 4 * SC, C.trim); o.lineCap = 'round';
+          var bk = off2(bw, bf, wW * 0.2); dot(bk, 3 * SC, C.out); dot(bk, 2.3 * SC, '#fff6c8'); dot(bk, 1.1 * SC, C.trim);
+        }
       }
       part(P.hip, P.kF, w.th, w.sh, C.leg, S.leg, out, w.th / 2, w.sh / 2);
       part(P.kF, P.fF, w.sh, w.sh * 0.8, C.leg, S.leg, out, 0, w.sh * 0.4);
-      boot(P.fF, P.tF, out, C.shoe, S.shoe);
+      boot(P.fF, P.tF, out, C.shoe, S.shoe, P.kF);
+      if (torso === 'apron' && !out) apron();
       // behind the head
       if (hair === 'spikes') [-5, -1, 3].forEach(function (x) { seg(Hd(x, 5), Hd(x - 3, 10), 3 * SC + out, c(C.hair)); });
       if (hair === 'bun') dot(Hd(-6, 6), 4 * SC + out / 2, c(C.hair));
@@ -432,16 +483,16 @@
     function front(out) {
       part(P.sh, P.eF, w.ua, w.fa, C.top, C.topD, out, w.ua * 0.6, w.fa / 2);
       part(P.eF, P.hF, w.fa, w.fa * 0.8, C.skin, C.skinD, out, 0, 0);
-      ball(P.hF, fist, C.glove, S.glove, out);
+      fistAt(P.hF, P.eF, C.glove, S.glove, out);
     }
     // knocked out, the front arm is flung behind the head so the dazed face shows
     (this.down ? [back, front, body] : [back, body, front]).forEach(function (g) { g(2); g(0); });
     // hard pixel edges: every pixel is fully on or off. Only the box around the body (plus room for the largest
-    // feature: ears, shell, tail or scarf reach under 34 px from a joint) is read back, to keep the frame cheap.
+    // feature: ears, shell, tail or scarf reach under 34 px from a joint, a long scarf under 40) is read back, to keep the frame cheap.
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, k;
     for (k in P) if (P[k] && typeof P[k].x === 'number' && k !== 'hv') { x0 = Math.min(x0, P[k].x); x1 = Math.max(x1, P[k].x); y0 = Math.min(y0, P[k].y); y1 = Math.max(y1, P[k].y); }
-    var bx0 = Math.max(0, Math.floor(ox + Math.min(x0 * this.face, x1 * this.face) - BOX)), bx1 = Math.min(OFF, Math.ceil(ox + Math.max(x0 * this.face, x1 * this.face) + BOX));
-    var by0 = Math.max(0, Math.floor(hy + y0 - BOX)), by1 = Math.min(OFF, Math.ceil(hy + y1 + BOX));
+    var bx0 = Math.max(0, Math.floor(ox + Math.min(x0 * this.face, x1 * this.face) - this.box)), bx1 = Math.min(OFF, Math.ceil(ox + Math.max(x0 * this.face, x1 * this.face) + this.box));
+    var by0 = Math.max(0, Math.floor(hy + y0 - this.box)), by1 = Math.min(OFF, Math.ceil(hy + y1 + this.box));
     if (bx1 > bx0 && by1 > by0) {
       var img = o.getImageData(bx0, by0, bx1 - bx0, by1 - by0), d = img.data;
       for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
@@ -549,7 +600,18 @@
       }
     }
     function pair(f) { var p = f.pts.chest; add({ k: 'pair', x: p[0], y: p[1] - 18, life: 600, max: 600, n: 30 }); }
-    var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair,
+    /* mirage: a shimmering afterimage of the fighter as it is now, tinted with its trim colour, left behind to fade */
+    /* Three canvases per fighter, made once and reused in turn (a special leaves at most three). With reduced motion
+       the afterimage holds still, faint and short, with no ripple. */
+    function mirage(f) {
+      if (!f.ghosts) f.ghosts = [0, 1, 2].map(function () { var g = document.createElement('canvas'); g.width = OFF; g.height = OFF; return g; });
+      var g = f.ghosts[f.gi++ % 3], gc = g.getContext('2d');
+      parts = parts.filter(function (p) { return p.img !== g; }); // a canvas is only ever shown by one afterimage
+      gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1; gc.clearRect(0, 0, OFF, OFF); gc.drawImage(f.off, 0, 0);
+      gc.globalCompositeOperation = 'source-atop'; gc.globalAlpha = 0.6; gc.fillStyle = f.col.trim || f.col.acc; gc.fillRect(0, 0, OFF, OFF);
+      add(reduce ? { k: 'ghost', img: g, x: f.x, vx: 0, life: 300, max: 300, ph: 0, still: true } : { k: 'ghost', img: g, x: f.x, vx: -f.face * 0.012, life: 460, max: 460, ph: rnd(0, 6) });
+    }
+    var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair, mirage: mirage,
       dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); }, bolts: function (f) { bolts(f.x + 14 * f.face); } };
     function stepParts(dt) {
       parts.forEach(function (p) {
@@ -560,7 +622,7 @@
           if (p.ground && p.y > GY) p.life = 0;
         }
         if (p.k === 'orbit') { p.a += dt * 0.02; p.y += p.vy * dt; }
-        if (p.k === 'line') p.x += p.vx * dt;
+        if (p.k === 'line' || p.k === 'ghost') p.x += p.vx * dt;
         if (p.k === 'pair') p.n = p.max - p.life < 250 ? 30 : 12;
       });
       parts = parts.filter(function (p) { return p.life > 0; });
@@ -571,9 +633,21 @@
       var x0 = Math.round(cxp - (s.length * 4 - 1) / 2); cx.fillStyle = col;
       s.split('').forEach(function (ch, i) { TILE[ch].forEach(function (row, r) { for (var k = 0; k < 3; k++) if (row[k] === '1') cx.fillRect(x0 + i * 4 + k, Math.round(y) - 2 + r, 1, 1); }); });
     }
+    // afterimages go behind the fighters, in 6 px strips that ripple sideways like heat over sand (still: one faint copy)
+    function drawGhosts(t) {
+      parts.forEach(function (p) {
+        if (p.k !== 'ghost') return;
+        var f = p.life / p.max, x0 = Math.round(p.x - OFF / 2);
+        if (p.still) { cx.globalAlpha = 0.3 * f; cx.drawImage(p.img, x0, GY - OGY); cx.globalAlpha = 1; return; }
+        cx.globalAlpha = 0.55 * f;
+        for (var y = 0; y < OFF; y += 6) cx.drawImage(p.img, 0, y, OFF, 6, x0 + Math.round(Math.sin(y / 9 + t / 70 + p.ph) * 2 * (1.5 - f)), GY - OGY + y, OFF, 6);
+        cx.globalAlpha = 1;
+      });
+    }
     function drawParts(t) {
       parts.forEach(function (p) {
         var f = p.life / p.max, g = 1 - f, i, a;
+        if (p.k === 'ghost') return;
         if (p.k === 'sq') { cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, p.sz); }
         else if (p.k === 'puff') { cx.globalAlpha = f; cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y - (1 - f) * 4), p.sz, p.sz); cx.globalAlpha = 1; }
         else if (p.k === 'burst') {
@@ -770,6 +844,7 @@
       cx.fillStyle = '#ff5d8f'; cx.fillRect(0, 151, W, 1); cx.fillStyle = '#2c1438'; for (x = 8; x < W; x += 48) cx.fillRect(x, 144, 2, 8);
       F.forEach(function (f) { var hip = f.pts.hip, h = hip ? Math.max(0, GY - hip[1] - 44) : 0, wd = Math.max(10, 30 - h * 0.3); cx.fillStyle = 'rgba(90,50,40,.35)'; cx.fillRect(Math.round(f.x - wd / 2), GY - 1, Math.round(wd), 3); });
       if (dark > 0) { cx.fillStyle = 'rgba(12,4,24,' + Math.min(0.7, dark) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
+      drawGhosts(t);
       F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
       drawParts(t);
       if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.22 * pulse).toFixed(3) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
@@ -811,6 +886,7 @@
       set: function (keyA, keyB, o) {
         o = o || {};
         F = [new Fighter(byKey(keyA), 0, false), new Fighter(byKey(keyB), 1, !!o.mirror)];
+        F.forEach(function (f) { f.calm = !!reduce; });
         reset();
         if (hud) [0, 1].forEach(function (i) {
           var pl = q('.sfr-' + (i ? 'r' : 'l')), f = F[i], nm = o.names && o.names[i];

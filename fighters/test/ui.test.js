@@ -63,3 +63,38 @@ test('graph labels every 2 and uses big marks', function () {
   assert.equal(labels.length, 12, 'six on each axis');
   assert.ok(/<circle[^>]*r="6.5"/.test(g));
 });
+
+test('cardHtml with figHtml', function () {
+  var fig = '<svg class="u3fig"><circle r="3"/></svg>';
+  var h = UI.cardHtml({ text: 'Which graph?', figHtml: fig });
+  assert.equal(h.split(fig).length - 1, 1, 'figure appears once');
+  assert.ok(h.indexOf('<div class="qfig">' + fig + '</div>') > h.indexOf('class="qtext"'), 'inside qfig, after the text');
+  assert.ok(UI.cardHtml({ text: 'plain' }).indexOf('qfig') < 0, 'no qfig without a figure');
+});
+
+test('choice keys', function () {
+  assert.equal(UI.choiceKey('1', 3), 0);
+  assert.equal(UI.choiceKey('3', 3), 2);
+  assert.equal(UI.choiceKey('4', 3), -1, 'beyond the options');
+  assert.equal(UI.choiceKey('4', 4), 3);
+  assert.equal(UI.choiceKey('0', 4), -1);
+  assert.equal(UI.choiceKey('5', 4), -1);
+  assert.equal(UI.choiceKey('a', 4), -1);
+  assert.equal(UI.choiceKey('Enter', 4), -1);
+  assert.equal(UI.choiceKey('12', 4), -1);
+});
+
+test('a held key answers a tap-one question once', function () {
+  var handlers = {}, picks = [];
+  var doc = { addEventListener: function (t, f) { handlers[t] = f; }, removeEventListener: function (t) { delete handlers[t]; } };
+  var el = { innerHTML: '', addEventListener: function () { }, removeEventListener: function () { }, contains: function () { return true; } };
+  var had = global.document; global.document = doc;
+  try {
+    var c = UI.choices(el, ['a', 'b', 'c'], function (i) { picks.push(i); });
+    var key = function (k, repeat) { handlers.keydown({ key: k, repeat: !!repeat, preventDefault: function () { } }); };
+    key('2'); key('2', true); key('2', true); key('3');
+    assert.deepEqual(picks, [1, 2]);
+    c.destroy();
+    assert.equal(handlers.keydown, undefined);
+  } finally { global.document = had; }
+});

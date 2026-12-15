@@ -1,4 +1,6 @@
-/* Integer Fighters: the roster as plain data (8 playable fighters and Bob Loop, the computer sparring partner).
+/* Integer Fighters: the roster as plain data (8 playable fighters, Bob Loop the computer sparring partner, and six
+   Path to Glory bosses after him: boss: true, unlocked by beating them; Bob is the fight 1 boss and stays cpu: true).
+   Bosses use their weight class's lengths, reach and move times; col.trim colours their boss detail.
    Designed by another AI from docs/integer-fighters/character-brief.md; see roster.md for each fighter's story,
    colours, lines, reach checks and the drawing notes for features and effects. Converted to plain data so any value
    can be edited by hand. No damage, meter or chain numbers here: the game sets those, so every fighter is equally strong.
@@ -1264,6 +1266,7 @@
     {
       key: "bob",
       cpu: true,
+      boss: true,
       name: "Bob Loop",
       title: "the Practice Clock",
       special: "TICK THEN TOCK",
@@ -1415,6 +1418,959 @@
         blocked: ["The guard stops the clock.", "A pause for Bob."],
         victory: ["Time for another!", "Back to zero!"],
         taunt: ["Tick along?", "Set your watch?", "Same time tomorrow?"]
+      }
+    },
+    {
+      key: "dusty",
+      cpu: false,
+      boss: true,
+      name: "Dusty Gale",
+      title: "the Dust Devil",
+      special: "DRIFT LINE",
+      len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
+      w: { th: 7, sh: 6, ua: 5, fa: 5, tor: 12, glove: 3.3 },
+      col: { out: "#140c1c", skin: "#d39a68", skinD: "#93583a", top: "#f6bd4f", topD: "#9a6420", leg: "#3a2a5a", legD: "#140c1c", shoe: "#ffe9c4", glove: "#ff8a4c", hair: "#140c1c", acc: "#3fd8c8", trim: "#fff1d0" },
+      features: { hair: { style: "crop" }, headwear: { style: "goggles" }, trail: { style: "longscarf" }, torso: { style: "vest" } },
+      po: {
+        st1: { lean: 18, head: -8, aF: [34, 100], aB: [-26, 118], lF: [44, -46], lB: [-40, -20], air: 0, rot: 0, sx: 0 },
+        st2: { lean: 22, head: -8, aF: [41, 89], aB: [-26, 118], lF: [50, -62], lB: [-45, -27], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 33, head: -8, aF: [34, 100], aB: [-74, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -20, aF: [-28, 48], aB: [-82, 42], lF: [44, -46], lB: [-40, -20], air: 0, rot: 0, sx: -6 },
+        cheer: { lean: 6, head: -10, aF: [96, 0], aB: [-40, 60], lF: [44, -46], lB: [-40, -20], air: 4, rot: 0, sx: 0 },
+        cheer2: { lean: 2, head: -6, aF: [100, -4], aB: [-60, 40], lF: [30, -30], lB: [-30, -16], air: 0, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        dustyF: { lean: 6, head: -3, aF: [69, 0], aB: [-26, 118], lF: [44, -46], lB: [-40, -20], air: 0, rot: 0, sx: 6.53 },
+        dustyB: { lean: 6, head: -3, aF: [34, 100], aB: [99, 0], lF: [44, -46], lB: [-40, -20], air: 0, rot: 0, sx: 6.53 },
+        dustyK: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: -3.56 },
+        dustyR: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: -3.56 },
+        dustyU: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [111, -6], lB: [-18, -15], air: 58, rot: 0, sx: 0.77 },
+        dustyV: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 0.77 },
+        dustyRise: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [70, -100], lB: [-18, -15], air: 46, rot: 0, sx: 0.77 },
+        dustyLift: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 52, rot: 60, sx: 0 },
+        dustyTuck: { lean: 24, head: 25, aF: [-40, 46], aB: [-68, 30], lF: [66, -112], lB: [-18, -84], air: 56, rot: 300, sx: 0 },
+        dustySpun: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [96, -6], lB: [-9, 0], air: 30, rot: 360, sx: -3.56 },
+        dustyFly: { lean: 6, head: -3, aF: [34, 100], aB: [-26, 118], lF: [111, -6], lB: [-18, -15], air: 34, rot: 360, sx: 0.77 },
+        dustyHome: { lean: 18, head: -8, aF: [34, 100], aB: [-26, 118], lF: [44, -46], lB: [-40, -20], air: 0, rot: 360, sx: 0 },
+        skid: { lean: 36, head: 8, aF: [-40, 60], aB: [-75, 40], lF: [74, -18], lB: [-62, -30], air: 0, rot: 0, sx: 0 },
+        soar: { lean: 18, head: 18, aF: [140, 20], aB: [-120, 30], lF: [62, -112], lB: [-28, -62], air: 42, rot: 0, sx: 0 },
+        drift: { lean: 6, head: -3, aF: [38, 100], aB: [-40, 110], lF: [96, -6], lB: [-9, 0], air: 22, rot: 0, sx: -3.56 },
+        settle: { lean: 22, head: -8, aF: [30, 100], aB: [-30, 110], lF: [56, -100], lB: [-24, -78], air: 0, rot: 0, sx: 0 }
+      },
+      moves: {
+        light: [
+          { p: "hop", t: 80, e: "io" },
+          { p: "dustyF", t: 50, dx: 13, hit: "hF" },
+          { p: "dustyF", t: 132 },
+          { p: "st1", t: 138, e: "io" }
+        ],
+        medium: [
+          { p: "crouch", t: 100, e: "io" },
+          { p: "dustyB", t: 50, dx: 13, hit: "hB" },
+          { p: "dustyB", t: 165 },
+          { p: "st1", t: 185, e: "io" }
+        ],
+        heavy: [
+          { p: "dustyLift", t: 110, e: "out" },
+          { p: "dustyTuck", t: 120, e: "lin" },
+          { p: "dustySpun", t: 50, dx: 13, hit: "tF", push: 12 },
+          { p: "dustySpun", t: 100 },
+          { p: "dustyHome", t: 220, e: "in" }
+        ],
+        launcher: [
+          { p: "crouch", t: 120, e: "io" },
+          { p: "dustyRise", t: 130, e: "out" },
+          { p: "dustyU", t: 50, dx: 13, hit: "tF", knock: true },
+          { p: "dustyU", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        blocked: [
+          { p: "hop", t: 100, e: "io" },
+          { p: "dustyF", t: 50, dx: 13, hit: "hF" },
+          { p: "dustyF", t: 165 },
+          { p: "st1", t: 185, e: "io" }
+        ],
+        chain: [
+          { p: "hop", t: 180, e: "io" },
+          { p: "dustyF", t: 55, dx: 13, hit: "hF", push: 1 },
+          { p: "dustyF", t: 35 },
+          { p: "crouch", t: 40 },
+          { p: "dustyB", t: 55, dx: 1, hit: "hB", push: 1 },
+          { p: "dustyB", t: 35 },
+          { p: "dash", t: 40 },
+          { p: "dustyK", t: 55, dx: 1, hit: "tF", push: 1 },
+          { p: "dustyK", t: 35 },
+          { p: "dustyLift", t: 80, e: "out" },
+          { p: "dustyTuck", t: 120, e: "lin" },
+          { p: "dustyFly", t: 55, dx: 1, hit: "tF", knock: true },
+          { p: "dustyFly", t: 75 },
+          { p: "dustyHome", t: 240, e: "in" }
+        ],
+        special: [
+          { p: "skid", t: 150, dx: 16, fx: "dust" },
+          { p: "soar", t: 175, e: "out", dx: 14 },
+          { p: "drift", t: 95, dx: 10, hit: "tF", knock: true },
+          { p: "drift", t: 200 },
+          { p: "settle", t: 170, e: "in", fx: "dust" },
+          { p: "st1", t: 510, e: "io" }
+        ],
+        stumble: [
+          { p: "stOver", t: 220 },
+          { p: "stW1", t: 230 },
+          { p: "stW2", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 43,
+        medium: 43,
+        heavy: 43,
+        launcher: 43,
+        blocked: 43,
+        chain: 43,
+        special: 72,
+        stumble: 55
+      },
+      effects: {
+        special: ["dust"]
+      },
+      lines: {
+        intro: ["Dusty rides in on the wind!", "Here comes the Dust Devil."],
+        medium: ["Dusty cuts through the haze.", "A quick gust from Dusty!"],
+        heavy: ["Dusty spins up a dust cloud.", "A whirl of sand!"],
+        launcher: ["Up with the dust!", "Dusty lifts off the dunes."],
+        chain: ["Four gusts, one storm!", "Dusty blows straight through."],
+        special: ["Dusty draws a line in the sand!", "The drift lands!"],
+        stumble: ["Sand in the goggles.", "The scarf settles.", "Wait for the next wind."],
+        blocked: ["The dust clears on a guard.", "That wall holds the wind."],
+        victory: ["The dust settles. Dusty stands!", "Nothing but blue sky!"],
+        taunt: ["Feel the breeze?", "Hold on to your hat!", "Catch me in the haze!"]
+      }
+    },
+    {
+      key: "juno",
+      cpu: false,
+      boss: true,
+      name: "Juno Spark",
+      title: "the Neon Flicker",
+      special: "LIGHTS ON",
+      len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
+      w: { th: 8, sh: 7, ua: 6, fa: 5, tor: 14, glove: 3.8 },
+      col: { out: "#140c1c", skin: "#6b3a28", skinD: "#45231a", top: "#ff6bd6", topD: "#8f2079", leg: "#2a1a4a", legD: "#140c1c", shoe: "#7dfcff", glove: "#e4feff", hair: "#140c1c", acc: "#6dffe8", trim: "#5ff0ff" },
+      features: { hair: { style: "spikes" }, headwear: { style: "none" }, trail: { style: "none" }, torso: { style: "sash" }, gloves: { style: "glow" } },
+      po: {
+        st1: { lean: 4, head: -4, aF: [72, 96], aB: [58, 104], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: 0 },
+        st2: { lean: 8, head: -4, aF: [79, 85], aB: [58, 104], lF: [36, -48], lB: [-31, -25], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 19, head: -4, aF: [72, 96], aB: [10, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -16, aF: [10, 48], aB: [2, 42], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: -6 },
+        cheer: { lean: -4, head: 6, aF: [160, 10], aB: [150, 20], lF: [30, -32], lB: [-26, -18], air: 4, rot: 0, sx: 0 },
+        cheer2: { lean: -2, head: 4, aF: [120, 60], aB: [170, 6], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        junoF: { lean: 16, head: -8, aF: [59, 0], aB: [58, 104], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: 11.41 },
+        junoB: { lean: 16, head: -8, aF: [72, 96], aB: [89, 0], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: 11.41 },
+        junoK: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 6.24 },
+        junoR: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 6.24 },
+        junoU: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [111, -6], lB: [-18, -15], air: 52, rot: 0, sx: 10.57 },
+        junoV: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 10.57 },
+        junoRise: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [70, -100], lB: [-18, -15], air: 42, rot: 0, sx: 10.57 },
+        junoLift: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 46, rot: 60, sx: 0 },
+        junoTuck: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 50, rot: 300, sx: 0 },
+        junoSpun: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [96, -6], lB: [-9, 0], air: 24, rot: 360, sx: 6.24 },
+        junoFly: { lean: 16, head: -8, aF: [72, 96], aB: [58, 104], lF: [111, -6], lB: [-18, -15], air: 28, rot: 360, sx: 10.57 },
+        junoHome: { lean: 4, head: -4, aF: [72, 96], aB: [58, 104], lF: [30, -32], lB: [-26, -18], air: 0, rot: 360, sx: 0 },
+        flick: { lean: -10, head: 10, aF: [165, 20], aB: [150, 30], lF: [30, -32], lB: [-26, -18], air: 0, rot: 0, sx: 0 },
+        leap: { lean: 18, head: -6, aF: [70, 110], aB: [50, 120], lF: [62, -105], lB: [-22, -75], air: 34, rot: 0, sx: 0 },
+        jabAir: { lean: 16, head: -8, aF: [59, 0], aB: [58, 104], lF: [62, -105], lB: [-22, -75], air: 26, rot: 0, sx: 11.41 },
+        snap: { lean: 16, head: -8, aF: [72, 96], aB: [89, 0], lF: [46, -46], lB: [-40, -20], air: 0, rot: 0, sx: 11.41 }
+      },
+      moves: {
+        light: [
+          { p: "jabW", t: 144, e: "io" },
+          { p: "junoF", t: 45, dx: 7, hit: "hF" },
+          { p: "junoF", t: 152 },
+          { p: "st1", t: 59, e: "io" }
+        ],
+        medium: [
+          { p: "crossW", t: 180, e: "io" },
+          { p: "junoB", t: 45, dx: 7, hit: "hB" },
+          { p: "junoB", t: 190 },
+          { p: "st1", t: 85, e: "io" }
+        ],
+        heavy: [
+          { p: "junoLift", t: 100, e: "out" },
+          { p: "junoTuck", t: 130, e: "lin" },
+          { p: "junoSpun", t: 45, dx: 7, hit: "tF", push: 12 },
+          { p: "junoSpun", t: 120 },
+          { p: "junoHome", t: 205, e: "in" }
+        ],
+        launcher: [
+          { p: "hop", t: 150, e: "io" },
+          { p: "junoRise", t: 130, e: "out" },
+          { p: "junoU", t: 45, dx: 7, hit: "tF", knock: true },
+          { p: "junoU", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 65, e: "io" }
+        ],
+        blocked: [
+          { p: "jabW", t: 180, e: "io" },
+          { p: "junoF", t: 45, dx: 7, hit: "hF" },
+          { p: "junoF", t: 190 },
+          { p: "st1", t: 85, e: "io" }
+        ],
+        chain: [
+          { p: "jabW", t: 295, e: "io" },
+          { p: "junoF", t: 45, dx: 7, hit: "hF", push: 1 },
+          { p: "junoF", t: 35 },
+          { p: "crossW", t: 40 },
+          { p: "junoB", t: 45, dx: 1, hit: "hB", push: 1 },
+          { p: "junoB", t: 35 },
+          { p: "hop", t: 40 },
+          { p: "junoK", t: 45, dx: 1, hit: "tF", push: 1 },
+          { p: "junoK", t: 35 },
+          { p: "junoLift", t: 80, e: "out" },
+          { p: "junoTuck", t: 120, e: "lin" },
+          { p: "junoFly", t: 45, dx: 1, hit: "tF", knock: true },
+          { p: "junoFly", t: 60 },
+          { p: "junoHome", t: 180, e: "in" }
+        ],
+        special: [
+          { p: "flick", t: 180 },
+          { p: "leap", t: 150, e: "out", dx: 14 },
+          { p: "jabAir", t: 70, dx: 6, hit: "hF", push: 1 },
+          { p: "jabAir", t: 110 },
+          { p: "snap", t: 80, dx: 1, hit: "hB", knock: true, fx: "ring" },
+          { p: "snap", t: 200 },
+          { p: "st1", t: 510, e: "io" }
+        ],
+        stumble: [
+          { p: "taunt1", t: 220 },
+          { p: "hit", t: 230 },
+          { p: "stW", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 44,
+        medium: 44,
+        heavy: 44,
+        launcher: 44,
+        blocked: 44,
+        chain: 44,
+        special: 59,
+        stumble: 55
+      },
+      effects: {
+        special: ["ring"]
+      },
+      lines: {
+        intro: ["Juno lights up the flats!", "The Neon Flicker is here."],
+        medium: ["A bright jab from Juno.", "Juno flicks it on."],
+        heavy: ["Juno flips the switch!", "A glowing kick!"],
+        launcher: ["Up into the lights!", "Juno sends it sky high."],
+        chain: ["Four flashes in a row!", "Juno blinks through the chain."],
+        special: ["Lights on!", "Juno signs it in neon!"],
+        stumble: ["A flicker in the wiring.", "Back to full glow.", "Lights coming back."],
+        blocked: ["The guard dims it.", "That one stays dark."],
+        victory: ["Brightest on the flats!", "Juno is still glowing!"],
+        taunt: ["Too bright?", "Can you keep up?", "Watch the gloves!"]
+      }
+    },
+    {
+      key: "cass",
+      cpu: false,
+      boss: true,
+      name: "Cass Quarry",
+      title: "the Rockbreaker",
+      special: "LANDSLIDE",
+      len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
+      w: { th: 11, sh: 9, ua: 8, fa: 8, tor: 19, glove: 4.4 },
+      col: { out: "#140c1c", skin: "#f1c8a0", skinD: "#b37d55", top: "#ff9eb0", topD: "#a24a64", leg: "#3b3046", legD: "#140c1c", shoe: "#ffd98a", glove: "#b3a99b", hair: "#140c1c", acc: "#ffe07a", trim: "#5f564e" },
+      features: { hair: { style: "bun" }, headwear: { style: "band" }, trail: { style: "none" }, torso: { style: "bib" }, gloves: { style: "stone" } },
+      po: {
+        st1: { lean: 10, head: -6, aF: [62, 82], aB: [50, 88], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: 0 },
+        st2: { lean: 14, head: -6, aF: [69, 71], aB: [50, 88], lF: [48, -58], lB: [-43, -25], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 25, head: -6, aF: [62, 82], aB: [2, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -18, aF: [0, 48], aB: [-6, 42], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: -7 },
+        cheer: { lean: 4, head: 2, aF: [100, 120], aB: [80, 130], lF: [42, -42], lB: [-38, -18], air: 3, rot: 0, sx: 0 },
+        cheer2: { lean: -2, head: 4, aF: [170, 10], aB: [80, 130], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        cassF: { lean: 30, head: -15, aF: [45, 0], aB: [50, 88], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: 16.14 },
+        cassB: { lean: 30, head: -15, aF: [62, 82], aB: [75, 0], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: 16.14 },
+        cassK: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
+        cassR: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
+        cassU: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        cassV: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        cassRise: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        cassLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        cassTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        cassSpun: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [-9, 0], lB: [96, -6], air: 18, rot: 360, sx: 21.64 },
+        cassFly: { lean: 30, head: -15, aF: [62, 82], aB: [50, 88], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        cassHome: { lean: 10, head: -6, aF: [62, 82], aB: [50, 88], lF: [42, -42], lB: [-38, -18], air: 0, rot: 360, sx: 0 },
+        raise: { lean: -4, head: 6, aF: [168, 14], aB: [160, 20], lF: [42, -42], lB: [-38, -18], air: 0, rot: 0, sx: 0 },
+        stomp: { lean: 30, head: -10, aF: [60, 40], aB: [50, 40], lF: [44, -44], lB: [-40, -20], air: 0, rot: 0, sx: 4 },
+        surge: { lean: 34, head: -14, aF: [50, 10], aB: [40, 20], lF: [62, -100], lB: [-26, -70], air: 22, rot: 0, sx: 12 },
+        shove: { lean: 30, head: -15, aF: [45, 0], aB: [45, 0], lF: [62, -96], lB: [-26, -70], air: 18, rot: 0, sx: 16.14 }
+      },
+      moves: {
+        light: [
+          { p: "crossW", t: 208, e: "io" },
+          { p: "cassB", t: 35, dx: 2, hit: "hB" },
+          { p: "cassB", t: 92 },
+          { p: "st1", t: 65, e: "io" }
+        ],
+        medium: [
+          { p: "crouch", t: 260, e: "io" },
+          { p: "cassF", t: 35, dx: 2, hit: "hF" },
+          { p: "cassF", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        heavy: [
+          { p: "cassLift", t: 140, e: "out" },
+          { p: "cassTuck", t: 170, e: "lin" },
+          { p: "cassSpun", t: 35, dx: 2, hit: "tB", push: 12 },
+          { p: "cassSpun", t: 90 },
+          { p: "cassHome", t: 165, e: "in" }
+        ],
+        launcher: [
+          { p: "upW", t: 180, e: "io" },
+          { p: "cassRise", t: 150, e: "out" },
+          { p: "cassU", t: 35, dx: 2, hit: "tF", knock: true },
+          { p: "cassU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
+        ],
+        blocked: [
+          { p: "crossW", t: 260, e: "io" },
+          { p: "cassB", t: 35, dx: 2, hit: "hB" },
+          { p: "cassB", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        chain: [
+          { p: "crossW", t: 360, e: "io" },
+          { p: "cassB", t: 35, dx: 2, hit: "hB", push: 1 },
+          { p: "cassB", t: 35 },
+          { p: "crouch", t: 40 },
+          { p: "cassF", t: 35, dx: 1, hit: "hF", push: 1 },
+          { p: "cassF", t: 35 },
+          { p: "block", t: 40 },
+          { p: "cassR", t: 35, dx: 1, hit: "tB", push: 1 },
+          { p: "cassR", t: 35 },
+          { p: "cassLift", t: 90, e: "out" },
+          { p: "cassTuck", t: 140, e: "lin" },
+          { p: "cassFly", t: 35, dx: 1, hit: "tF", knock: true },
+          { p: "cassFly", t: 40 },
+          { p: "cassHome", t: 145, e: "in" }
+        ],
+        special: [
+          { p: "raise", t: 300 },
+          { p: "stomp", t: 160, dx: 6, fx: "dust" },
+          { p: "surge", t: 120, e: "out", dx: 10 },
+          { p: "shove", t: 55, dx: 2, hit: "hF", knock: true, fx: "bolts" },
+          { p: "shove", t: 285 },
+          { p: "st1", t: 380, e: "io" }
+        ],
+        stumble: [
+          { p: "crossW", t: 220 },
+          { p: "block", t: 230 },
+          { p: "hop", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 48,
+        medium: 48,
+        heavy: 48,
+        launcher: 48,
+        blocked: 48,
+        chain: 48,
+        special: 66,
+        stumble: 55
+      },
+      effects: {
+        special: ["dust", "bolts"]
+      },
+      lines: {
+        intro: ["Cass rolls in from the quarry!", "Stand back, Rockbreaker on the sand."],
+        medium: ["Cass chips away.", "A solid knock from Cass."],
+        heavy: ["Cass breaks new ground!", "A heavy stone kick!"],
+        launcher: ["Up like a loose boulder!", "Cass splits the rock."],
+        chain: ["Four blows, one wall down!", "Cass digs through the chain."],
+        special: ["Landslide!", "The whole hill comes down!"],
+        stumble: ["A pebble in the boot.", "Dust off the gauntlets.", "Back to the rock face."],
+        blocked: ["Rock meets a wall.", "That guard is solid too."],
+        victory: ["Solid as bedrock!", "Another rock broken!"],
+        taunt: ["Rock or paper?", "Bring a shovel?", "Feeling solid?"]
+      }
+    },
+    {
+      key: "otto",
+      cpu: false,
+      boss: true,
+      name: "Otto Mirage",
+      title: "the Heat Haze",
+      special: "HEAT HAZE STEP",
+      len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
+      w: { th: 9, sh: 7, ua: 6, fa: 6, tor: 15, glove: 3.6 },
+      col: { out: "#140c1c", skin: "#8c5636", skinD: "#5c3220", top: "#ffd166", topD: "#a8701a", leg: "#2b3a55", legD: "#140c1c", shoe: "#ffe3b3", glove: "#ffb38a", hair: "#140c1c", acc: "#ff8a5c", trim: "#ffe08a" },
+      features: { hair: { style: "crop" }, headwear: { style: "frames" }, trail: { style: "none" }, torso: { style: "vest" } },
+      po: {
+        st1: { lean: -6, head: 4, aF: [48, 74], aB: [22, 94], lF: [24, -24], lB: [-18, -18], air: 0, rot: 0, sx: 0 },
+        st2: { lean: -2, head: 4, aF: [55, 63], aB: [22, 94], lF: [30, -40], lB: [-23, -25], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 9, head: 4, aF: [48, 74], aB: [-26, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -8, aF: [-14, 48], aB: [-34, 42], lF: [24, -24], lB: [-18, -18], air: 0, rot: 0, sx: -6 },
+        cheer: { lean: -8, head: 8, aF: [20, 70], aB: [10, 80], lF: [24, -24], lB: [-18, -18], air: 6, rot: 0, sx: 0 },
+        cheer2: { lean: -10, head: 12, aF: [20, 70], aB: [10, 80], lF: [24, -24], lB: [-18, -18], air: 2, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        ottoF: { lean: 16, head: -8, aF: [59, 0], aB: [22, 94], lF: [24, -24], lB: [-18, -18], air: 0, rot: 0, sx: 11.41 },
+        ottoB: { lean: 16, head: -8, aF: [48, 74], aB: [89, 0], lF: [24, -24], lB: [-18, -18], air: 0, rot: 0, sx: 11.41 },
+        ottoK: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 6.24 },
+        ottoR: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 6.24 },
+        ottoU: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [111, -6], lB: [-18, -15], air: 6, rot: 0, sx: 10.57 },
+        ottoV: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-18, -15], lB: [111, -6], air: 52, rot: 0, sx: 10.57 },
+        ottoRise: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-18, -15], lB: [70, -100], air: 42, rot: 0, sx: 10.57 },
+        ottoLift: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 46, rot: 60, sx: 0 },
+        ottoTuck: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 50, rot: 300, sx: 0 },
+        ottoSpun: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-9, 0], lB: [96, -6], air: 24, rot: 360, sx: 6.24 },
+        ottoFly: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-18, -15], lB: [111, -6], air: 28, rot: 360, sx: 10.57 },
+        ottoHome: { lean: -6, head: 4, aF: [48, 74], aB: [22, 94], lF: [24, -24], lB: [-18, -18], air: 0, rot: 360, sx: 0 },
+        sway: { lean: -22, head: 10, aF: [20, 60], aB: [-20, 40], lF: [24, -24], lB: [-18, -18], air: 0, rot: 0, sx: 0 },
+        glide: { lean: 30, head: -10, aF: [40, 100], aB: [-60, 60], lF: [60, -40], lB: [-60, -20], air: 6, rot: 0, sx: 0 },
+        float: { lean: 22, head: 25, aF: [-36, 50], aB: [-65, 34], lF: [62, -105], lB: [-22, -75], air: 32, rot: 0, sx: 0 },
+        haze: { lean: 16, head: -8, aF: [48, 74], aB: [22, 94], lF: [-9, 0], lB: [96, -6], air: 20, rot: 0, sx: 6.24 },
+        cool: { lean: 22, head: -8, aF: [48, 74], aB: [22, 94], lF: [56, -100], lB: [-24, -78], air: 0, rot: 0, sx: 0 }
+      },
+      moves: {
+        light: [
+          { p: "stW", t: 144, e: "io" },
+          { p: "ottoF", t: 45, dx: 7, hit: "hF" },
+          { p: "ottoF", t: 152 },
+          { p: "st1", t: 59, e: "io" }
+        ],
+        medium: [
+          { p: "taunt2", t: 180, e: "io" },
+          { p: "ottoB", t: 45, dx: 7, hit: "hB" },
+          { p: "ottoB", t: 190 },
+          { p: "st1", t: 85, e: "io" }
+        ],
+        heavy: [
+          { p: "ottoLift", t: 100, e: "out" },
+          { p: "ottoTuck", t: 130, e: "lin" },
+          { p: "ottoSpun", t: 45, dx: 7, hit: "tB", push: 12 },
+          { p: "ottoSpun", t: 120 },
+          { p: "ottoHome", t: 205, e: "in" }
+        ],
+        launcher: [
+          { p: "kickW", t: 150, e: "io" },
+          { p: "ottoRise", t: 130, e: "out" },
+          { p: "ottoV", t: 45, dx: 7, hit: "tB", knock: true },
+          { p: "ottoV", t: 80 },
+          { p: "st1", t: 170, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 65, e: "io" }
+        ],
+        blocked: [
+          { p: "stW", t: 180, e: "io" },
+          { p: "ottoF", t: 45, dx: 7, hit: "hF" },
+          { p: "ottoF", t: 190 },
+          { p: "st1", t: 85, e: "io" }
+        ],
+        chain: [
+          { p: "stW", t: 295, e: "io" },
+          { p: "ottoF", t: 45, dx: 7, hit: "hF", push: 1 },
+          { p: "ottoF", t: 35 },
+          { p: "taunt2", t: 40 },
+          { p: "ottoB", t: 45, dx: 1, hit: "hB", push: 1 },
+          { p: "ottoB", t: 35 },
+          { p: "stW", t: 40 },
+          { p: "ottoR", t: 45, dx: 1, hit: "tB", push: 1 },
+          { p: "ottoR", t: 35 },
+          { p: "ottoLift", t: 80, e: "out" },
+          { p: "ottoTuck", t: 120, e: "lin" },
+          { p: "ottoFly", t: 45, dx: 1, hit: "tB", knock: true },
+          { p: "ottoFly", t: 60 },
+          { p: "ottoHome", t: 180, e: "in" }
+        ],
+        special: [
+          { p: "sway", t: 200, fx: "mirage" },
+          { p: "glide", t: 200, dx: 24, fx: "mirage" },
+          { p: "float", t: 140, e: "out", dx: 8, fx: "mirage" },
+          { p: "haze", t: 95, dx: 6, hit: "tB", knock: true },
+          { p: "haze", t: 200 },
+          { p: "cool", t: 165, e: "in" },
+          { p: "st1", t: 300, e: "io" }
+        ],
+        stumble: [
+          { p: "stW", t: 220 },
+          { p: "dash", t: 230 },
+          { p: "stW", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 44,
+        medium: 44,
+        heavy: 44,
+        launcher: 44,
+        blocked: 44,
+        chain: 44,
+        special: 77,
+        stumble: 55
+      },
+      effects: {
+        special: ["mirage"]
+      },
+      lines: {
+        intro: ["Otto shimmers into view.", "Is that Otto, or the heat?"],
+        medium: ["Otto was never there!", "A cool tap from Otto."],
+        heavy: ["Otto ripples through.", "A kick out of the haze!"],
+        launcher: ["Up on the hot air!", "Otto rises like a heat wave."],
+        chain: ["Four hits from four Ottos!", "Otto melts through the chain."],
+        special: ["Which one is real?", "Otto steps out of the haze!"],
+        stumble: ["The heat fades.", "Otto finds his feet.", "Too warm for that."],
+        blocked: ["The guard sees through it.", "The mirage meets a wall."],
+        victory: ["Cool as a desert night.", "Otto never broke a sweat."],
+        taunt: ["Seeing double?", "Over here!", "Hot out today?"]
+      }
+    },
+    {
+      key: "tex",
+      cpu: false,
+      boss: true,
+      name: "Tex Anvil",
+      title: "the Ironworker",
+      special: "ANVIL DROP",
+      len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
+      w: { th: 11, sh: 10, ua: 8, fa: 8, tor: 19, glove: 4.6 },
+      col: { out: "#140c1c", skin: "#b07048", skinD: "#774428", top: "#8fd0ff", topD: "#3d6b98", leg: "#3a2c26", legD: "#140c1c", shoe: "#9aa2b4", glove: "#ffd9a0", hair: "#140c1c", acc: "#ffcf4a", trim: "#a8673f" },
+      features: { hair: { style: "crop" }, headwear: { style: "band" }, trail: { style: "none" }, torso: { style: "apron" }, boots: { style: "heavy" } },
+      po: {
+        st1: { lean: 2, head: -2, aF: [40, 104], aB: [28, 100], lF: [36, -34], lB: [-32, -18], air: 0, rot: 0, sx: 0 },
+        st2: { lean: 6, head: -2, aF: [47, 93], aB: [28, 100], lF: [42, -50], lB: [-37, -25], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 17, head: -2, aF: [40, 104], aB: [-20, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -14, aF: [-22, 48], aB: [-28, 42], lF: [36, -34], lB: [-32, -18], air: 0, rot: 0, sx: -7 },
+        cheer: { lean: -4, head: 6, aF: [90, 90], aB: [-90, -90], lF: [36, -34], lB: [-32, -18], air: 3, rot: 0, sx: 0 },
+        cheer2: { lean: -2, head: 4, aF: [96, 78], aB: [-96, -78], lF: [36, -34], lB: [-32, -18], air: 0, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        texF: { lean: 30, head: -15, aF: [45, 0], aB: [28, 100], lF: [36, -34], lB: [-32, -18], air: 0, rot: 0, sx: 16.14 },
+        texB: { lean: 30, head: -15, aF: [40, 104], aB: [75, 0], lF: [36, -34], lB: [-32, -18], air: 0, rot: 0, sx: 16.14 },
+        texK: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
+        texR: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
+        texU: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        texV: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        texRise: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        texHop: { lean: -6, head: -10, aF: [72, 138], aB: [64, 148], lF: [24, -38], lB: [-26, -26], air: 30, rot: 0, sx: 0 },
+        texLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        texTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        texFly: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        texHome: { lean: 2, head: -2, aF: [40, 104], aB: [28, 100], lF: [36, -34], lB: [-32, -18], air: 0, rot: 360, sx: 0 },
+        brace: { lean: 30, head: 10, aF: [-20, 60], aB: [-40, 50], lF: [56, -100], lB: [-24, -78], air: 0, rot: 0, sx: 0 },
+        jump: { lean: 10, head: 10, aF: [150, 40], aB: [140, 50], lF: [50, -90], lB: [-10, -70], air: 44, rot: 0, sx: 0 },
+        drop: { lean: 30, head: -15, aF: [40, 104], aB: [28, 100], lF: [96, -6], lB: [84, -12], air: 20, rot: 0, sx: 21.64 },
+        plant: { lean: 26, head: -10, aF: [40, 104], aB: [28, 100], lF: [56, -100], lB: [-24, -78], air: 0, rot: 0, sx: 0 }
+      },
+      moves: {
+        light: [
+          { p: "crossW", t: 208, e: "io" },
+          { p: "texF", t: 35, dx: 2, hit: "hF" },
+          { p: "texF", t: 92 },
+          { p: "st1", t: 65, e: "io" }
+        ],
+        medium: [
+          { p: "dash", t: 260, e: "io" },
+          { p: "texB", t: 35, dx: 2, hit: "hB" },
+          { p: "texB", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        heavy: [
+          { p: "texHop", t: 200, e: "out" },
+          { p: "block", t: 112, e: "in" },
+          { p: "texR", t: 35, dx: 2, hit: "tB", push: 12, fx: "dust" },
+          { p: "texR", t: 138 },
+          { p: "st1", t: 115, e: "io" }
+        ],
+        launcher: [
+          { p: "upW", t: 180, e: "io" },
+          { p: "texRise", t: 150, e: "out" },
+          { p: "texU", t: 35, dx: 2, hit: "tF", knock: true },
+          { p: "texU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
+        ],
+        blocked: [
+          { p: "crossW", t: 260, e: "io" },
+          { p: "texF", t: 35, dx: 2, hit: "hF" },
+          { p: "texF", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        chain: [
+          { p: "crossW", t: 360, e: "io" },
+          { p: "texF", t: 35, dx: 2, hit: "hF", push: 1 },
+          { p: "texF", t: 35 },
+          { p: "dash", t: 40 },
+          { p: "texB", t: 35, dx: 1, hit: "hB", push: 1 },
+          { p: "texB", t: 35 },
+          { p: "crouch", t: 40 },
+          { p: "texR", t: 35, dx: 1, hit: "tB", push: 1 },
+          { p: "texR", t: 35 },
+          { p: "texLift", t: 90, e: "out" },
+          { p: "texTuck", t: 140, e: "lin" },
+          { p: "texFly", t: 35, dx: 1, hit: "tF", knock: true },
+          { p: "texFly", t: 40 },
+          { p: "texHome", t: 145, e: "in" }
+        ],
+        special: [
+          { p: "brace", t: 260 },
+          { p: "jump", t: 230, e: "out", dx: 14 },
+          { p: "drop", t: 100, dx: 6, hit: "tF", knock: true, fx: "bolts" },
+          { p: "drop", t: 230 },
+          { p: "plant", t: 160, e: "in", fx: "ring" },
+          { p: "st1", t: 320, e: "io" }
+        ],
+        stumble: [
+          { p: "taunt2", t: 220 },
+          { p: "block", t: 230 },
+          { p: "hop", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 48,
+        medium: 48,
+        heavy: 48,
+        launcher: 48,
+        blocked: 48,
+        chain: 48,
+        special: 68,
+        stumble: 55
+      },
+      effects: {
+        special: ["bolts", "ring"]
+      },
+      lines: {
+        intro: ["Tex clocks in at the forge!", "The Ironworker steps up."],
+        medium: ["Tex hammers it home.", "A clang from Tex!"],
+        heavy: ["Tex stamps the anvil!", "Those boots mean business."],
+        launcher: ["Up goes the hot iron!", "Tex strikes while it is hot."],
+        chain: ["Four strikes on the anvil!", "Tex forges the whole chain."],
+        special: ["Anvil drop!", "Both boots on the anvil!"],
+        stumble: ["Tex wipes the soot off.", "Back to the forge.", "Let the iron cool."],
+        blocked: ["Iron meets iron.", "The guard takes the heat."],
+        victory: ["Built to last!", "Shift done, job done!"],
+        taunt: ["Need a hand?", "Hot enough?", "Clock in?"]
+      }
+    },
+    {
+      key: "nova",
+      cpu: false,
+      boss: true,
+      name: "Nova Crown",
+      title: "the Champion",
+      special: "GOLD STANDARD",
+      len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
+      w: { th: 10, sh: 9, ua: 7, fa: 7, tor: 17, glove: 4.4 },
+      col: { out: "#140c1c", skin: "#4a2a1e", skinD: "#2d1711", top: "#b99aff", topD: "#5b3fa8", leg: "#2a1840", legD: "#140c1c", shoe: "#ffd75e", glove: "#fff1c2", hair: "#140c1c", acc: "#ff6a86", trim: "#ffc83a" },
+      features: { hair: { style: "bun" }, headwear: { style: "band" }, trail: { style: "cape" }, torso: { style: "sash" }, belt: { style: "gold" } },
+      po: {
+        st1: { lean: 2, head: 6, aF: [58, 92], aB: [-36, 150], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: 0 },
+        st2: { lean: 6, head: 6, aF: [65, 81], aB: [-36, 150], lF: [42, -52], lB: [-35, -25], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 17, head: 6, aF: [58, 92], aB: [-84, 65], lF: [56, -67], lB: [-47, -22], air: 0, rot: 0, sx: 0 },
+        hit: { lean: -27, head: -6, aF: [-4, 48], aB: [-92, 42], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: -7 },
+        cheer: { lean: -6, head: 10, aF: [175, 4], aB: [-36, 150], lF: [36, -36], lB: [-30, -18], air: 4, rot: 0, sx: 0 },
+        cheer2: { lean: -4, head: 8, aF: [160, 20], aB: [170, 10], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: 0 },
+        hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
+        novaF: { lean: 30, head: -15, aF: [45, 0], aB: [-36, 150], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: 16.14 },
+        novaB: { lean: 30, head: -15, aF: [58, 92], aB: [75, 0], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: 16.14 },
+        novaK: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [96, -6], lB: [-9, 0], air: 0, rot: 0, sx: 21.64 },
+        novaR: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [-9, 0], lB: [96, -6], air: 0, rot: 0, sx: 21.64 },
+        novaU: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [111, -6], lB: [-18, -15], air: 46, rot: 0, sx: 25.82 },
+        novaV: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [-18, -15], lB: [111, -6], air: 6, rot: 0, sx: 25.82 },
+        novaRise: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [70, -100], lB: [-18, -15], air: 37, rot: 0, sx: 25.82 },
+        novaLift: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 40, rot: 60, sx: 0 },
+        novaTuck: { lean: 18, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 44, rot: 300, sx: 0 },
+        novaSpun: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [96, -6], lB: [-9, 0], air: 18, rot: 360, sx: 21.64 },
+        novaFly: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [111, -6], lB: [-18, -15], air: 22, rot: 360, sx: 25.82 },
+        novaHome: { lean: 2, head: 6, aF: [58, 92], aB: [-36, 150], lF: [36, -36], lB: [-30, -18], air: 0, rot: 360, sx: 0 },
+        salute: { lean: -6, head: 10, aF: [175, 4], aB: [-36, 150], lF: [36, -36], lB: [-30, -18], air: 0, rot: 0, sx: 0 },
+        soar: { lean: 20, head: 22, aF: [-30, 60], aB: [-55, 44], lF: [56, -96], lB: [-20, -66], air: 42, rot: 0, sx: 0 },
+        kickAir: { lean: 30, head: -15, aF: [58, 92], aB: [-36, 150], lF: [111, -6], lB: [-18, -15], air: 24, rot: 0, sx: 25.82 },
+        land: { lean: 30, head: -15, aF: [58, 92], aB: [20, 100], lF: [56, -80], lB: [-30, -40], air: 0, rot: 0, sx: 16.14 },
+        finish: { lean: 30, head: -15, aF: [58, 92], aB: [75, 0], lF: [40, -40], lB: [-35, -18], air: 0, rot: 0, sx: 16.14 }
+      },
+      moves: {
+        light: [
+          { p: "jabW", t: 208, e: "io" },
+          { p: "novaF", t: 35, dx: 2, hit: "hF" },
+          { p: "novaF", t: 92 },
+          { p: "st1", t: 65, e: "io" }
+        ],
+        medium: [
+          { p: "crossW", t: 260, e: "io" },
+          { p: "novaB", t: 35, dx: 2, hit: "hB" },
+          { p: "novaB", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        heavy: [
+          { p: "novaLift", t: 140, e: "out" },
+          { p: "novaTuck", t: 170, e: "lin" },
+          { p: "novaSpun", t: 35, dx: 2, hit: "tF", push: 12 },
+          { p: "novaSpun", t: 90 },
+          { p: "novaHome", t: 165, e: "in" }
+        ],
+        launcher: [
+          { p: "crouch", t: 180, e: "io" },
+          { p: "novaRise", t: 150, e: "out" },
+          { p: "novaU", t: 35, dx: 2, hit: "tF", knock: true },
+          { p: "novaU", t: 70 },
+          { p: "st1", t: 160, e: "in" },
+          { p: "crouch", t: 60, e: "out" },
+          { p: "st1", t: 45, e: "io" }
+        ],
+        blocked: [
+          { p: "jabW", t: 260, e: "io" },
+          { p: "novaF", t: 35, dx: 2, hit: "hF" },
+          { p: "novaF", t: 115 },
+          { p: "st1", t: 90, e: "io" }
+        ],
+        chain: [
+          { p: "jabW", t: 360, e: "io" },
+          { p: "novaF", t: 35, dx: 2, hit: "hF", push: 1 },
+          { p: "novaF", t: 35 },
+          { p: "crossW", t: 40 },
+          { p: "novaB", t: 35, dx: 1, hit: "hB", push: 1 },
+          { p: "novaB", t: 35 },
+          { p: "dash", t: 40 },
+          { p: "novaK", t: 35, dx: 1, hit: "tF", push: 1 },
+          { p: "novaK", t: 35 },
+          { p: "novaLift", t: 90, e: "out" },
+          { p: "novaTuck", t: 140, e: "lin" },
+          { p: "novaFly", t: 35, dx: 1, hit: "tF", knock: true },
+          { p: "novaFly", t: 40 },
+          { p: "novaHome", t: 145, e: "in" }
+        ],
+        special: [
+          { p: "salute", t: 260 },
+          { p: "soar", t: 180, e: "out", dx: 14, fx: "dust" },
+          { p: "kickAir", t: 90, dx: 6, hit: "tF", push: 1 },
+          { p: "land", t: 120, e: "in" },
+          { p: "finish", t: 55, dx: 1, hit: "hB", knock: true, fx: "ring" },
+          { p: "finish", t: 250 },
+          { p: "st1", t: 345, e: "io" }
+        ],
+        stumble: [
+          { p: "cheer", t: 220 },
+          { p: "block", t: 230 },
+          { p: "hop", t: 250 },
+          { p: "st2", t: 300 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        hit: [
+          { p: "hit", t: 60 },
+          { p: "hit", t: 110 },
+          { p: "st1", t: 200, e: "io" }
+        ],
+        knockdown: [
+          { p: "kdFly", t: 240, dx: -30 },
+          { p: "kdLie", t: 170, e: "in", dx: -10, fx: "dust" },
+          { p: "kdBounce", t: 110, dx: -4 },
+          { p: "kdLie", t: 120 },
+          { p: "crouch", t: 210 },
+          { p: "st1", t: 170, e: "io" }
+        ],
+        block: [
+          { p: "block", t: 120 },
+          { p: "block", t: 520 },
+          { p: "st1", t: 180 }
+        ],
+        taunt: [
+          { p: "taunt1", t: 150 },
+          { p: "taunt2", t: 120 },
+          { p: "taunt1", t: 120 },
+          { p: "taunt2", t: 120 },
+          { p: "st1", t: 180 }
+        ],
+        victory: [
+          { p: "cheer", t: 300, e: "io" },
+          { p: "cheer2", t: 300, e: "io" }
+        ]
+      },
+      reach: {
+        light: 48,
+        medium: 48,
+        heavy: 48,
+        launcher: 48,
+        blocked: 48,
+        chain: 48,
+        special: 68,
+        stumble: 55
+      },
+      effects: {
+        special: ["dust", "ring"]
+      },
+      lines: {
+        intro: ["The Champion takes the stage!", "Nova Crown, the one to beat."],
+        medium: ["A champion jab.", "Nova makes it look easy."],
+        heavy: ["A title-winning kick!", "Nova flips for the crowd."],
+        launcher: ["Nova lifts the trophy!", "Up to the top step!"],
+        chain: ["Four in a row, champion style!", "Nova runs the whole chain."],
+        special: ["The gold standard!", "That is how a champion finishes!"],
+        stumble: ["Even champions slip.", "Nova fixes the cape.", "Back to the top."],
+        blocked: ["The guard holds the champion.", "Not this time, Nova."],
+        victory: ["Still the Champion!", "The crown stays on!"],
+        taunt: ["Want the title?", "Ready for the final?", "Earn it!"]
       }
     }
   ];
