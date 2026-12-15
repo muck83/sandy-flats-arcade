@@ -57,7 +57,7 @@ The path uses the Unit 3 Check content (Unit 3 Part 1, Functions, Criterion C1):
 **Fast-paced, as the teacher asked:** every question is one quick idea, answered in seconds.
 - Two answer forms only: a typed whole number (on the existing pad), or tap one of 2 to 4 options (big buttons; keys 1 to 4 also work).
 - A Check question with several parts becomes one quick question per part, as Lane Clash does: interval notation and lists become tap-one options (the right answer, the other box's answer, the same numbers with brackets wrong).
-- Typed answers are whole numbers between −20 and 20. Fractions appear only as tap-one options, and only at level 4.
+- Typed answers are whole numbers between −20 and 20. Fraction answers appear only as tap-one options, and only at level 4. Fraction inputs such as f(½) are allowed from level 3, as in the Unit 3 Check (teacher's content: "f(½)-style inputs only from Developed").
 - Left out: parts that need two numbers or have several right answers, long word contexts, and anything that needs a calculator. Lane Clash's hand-written concept bank (`clash-u3.js`, BANK) may be used too.
 - Graphs and tables are shown on the question card, readable on a phone and on the board.
 - Feedback on a wrong answer uses the Check's own explanation, kept to one short line, aimed at the common traps (repeated outputs, brackets for negative inputs, input or output, interval brackets).
