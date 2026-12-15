@@ -93,6 +93,35 @@
     return G.PATH[s.run ? s.run.fight : 0];
   };
 
+  /* ---------- saving on the device (ls: localStorage or anything with getItem and setItem) ----------
+     A state is written only when a run begins (G.begin, and only if there is none) or a fight ends (G.finish). Nothing is
+     written while a fight is on, so a reload mid-fight finds the run as it was: same fight, same lives. */
+  G.KEY = 'ff.glory';
+  G.read = function (ls) {
+    try { return G.load(JSON.parse(ls.getItem(G.KEY) || 'null')); } catch (e) { return G.fresh(); }
+  };
+  G.write = function (ls, st) { try { ls.setItem(G.KEY, JSON.stringify(G.load(st))); } catch (e) { /* storage full or blocked */ } };
+  /* The state to fight from: the run in progress, or a new run (saved) when there is none. */
+  G.begin = function (ls) {
+    var st = G.read(ls);
+    if (!st.run) { st = G.start(st); G.write(ls, st); }
+    return st;
+  };
+  /* A fight that ended: 'win', 'lose' or 'draw' (anything else changes nothing). Saves and returns G.result's answer. */
+  G.finish = function (ls, outcome) {
+    var st = G.read(ls);
+    if (outcome !== 'win' && outcome !== 'lose' && outcome !== 'draw') return { st: st, unlocked: null, over: false, finished: false, badge: null };
+    var res = G.result(st, outcome);
+    G.write(ls, res.st);
+    return res;
+  };
+
+  /* What goes in the signed-in arcade profile (g99.glory): unlocks and badge, never the run (it stays per device). */
+  G.profile = function (st) { var s = G.load(st); return { unlocked: s.unlocked.slice(), badge: s.badge }; };
+  var NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+  /* The badge as the student and the teacher report see it. */
+  G.badgeName = function (b) { return NAMES[b] ? 'Path to Glory: Functions, ' + NAMES[b] : ''; };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = G;
   else root.SFA_GLORY = G;
 })(this);

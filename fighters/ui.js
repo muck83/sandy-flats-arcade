@@ -86,7 +86,7 @@
       if (b && el.contains(b)) onPick(parseInt(b.getAttribute('data-i'), 10));
     }
     function onKey(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;   // a held key answers once, not again on the next question
       var i = UI.choiceKey(e.key, opts.length);
       if (i < 0) return;
       e.preventDefault();

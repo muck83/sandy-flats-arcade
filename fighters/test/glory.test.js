@@ -133,13 +133,9 @@ test('botPlan opts change the pace and the mistakes', function () {
   assert.ok(w1 / nf < w0 / ns);
 });
 
-/* Stand-in for the Unit 3 pack (not in this branch): the plan's timing rule, half tap-one and half typed, no figures. */
-function standIn(level) {
-  return function (i) {
-    var tap = i % 2 === 0;
-    return { T: (tap ? 6000 : 7000) + 1000 * (level - 1), bonus: false };
-  };
-}
+/* The real Unit 3 pack: its answer times per level and slot. */
+var U3 = require('../packs/unit3.js');
+function packQuiz(level) { return function (i) { return U3.quiz(level, i); }; }
 /* A student who answers right `acc` of the time, each question in `frac` of its T, with the same 1.5 s pause after a miss. */
 function student(seed, quiz, acc, frac) {
   var r = SD.rng(seed * 7919 + 13), log = [], t = 0, i = 0;
@@ -154,7 +150,7 @@ function student(seed, quiz, acc, frac) {
   return log;
 }
 function winRate(fight, acc, frac, n) {
-  var p = G.PATH[fight], quiz = standIn(p.level), wins = 0;
+  var p = G.PATH[fight], quiz = packQuiz(p.level), wins = 0;
   for (var s = 1; s <= n; s++) {
     var mine = student(s, quiz, acc, frac);
     var bot = F.botPlan(s * 31 + fight, p.level, 0, quiz, { speed: p.speed, wrong: p.wrong });
@@ -169,4 +165,57 @@ test('champion tuning', function () {
   assert.ok(champ >= 0.35 && champ <= 0.65, 'champion win rate ' + champ);
   var first = winRate(0, 0.9, 0.85, 200);
   assert.ok(first >= 0.7, 'fight 1 win rate ' + first);
+});
+
+/* ---------- storage: the page saves only through G.finish (a finished fight) and G.begin (a new run) ---------- */
+function mem() {
+  var d = {};
+  return { getItem: function (k) { return k in d ? d[k] : null; }, setItem: function (k, v) { d[k] = String(v); }, dump: function () { return JSON.stringify(d); } };
+}
+
+test('reload mid-fight costs nothing', function () {
+  var ls = mem();
+  assert.deepEqual(G.begin(ls).run, { fight: 0, lives: 3, lost: 0 });
+  assert.equal(G.finish(ls, 'win').unlocked, 'bob');
+  G.finish(ls, 'lose');
+  var before = ls.dump();
+  // the fight starts: nothing is written
+  var st = G.begin(ls);
+  assert.equal(ls.dump(), before);
+  assert.deepEqual(st.run, { fight: 1, lives: 2, lost: 1 });
+  // a reload mid-fight reads the same state: same fight, same lives, unlocks kept
+  assert.deepEqual(G.read(ls), st);
+  assert.equal(G.bossFor(G.read(ls)).boss, 'dusty');
+  assert.deepEqual(G.read(ls).unlocked, ['bob']);
+  // starting again after the reload still writes nothing
+  G.begin(ls);
+  assert.equal(ls.dump(), before);
+  // only a finished fight changes it
+  G.finish(ls, 'lose');
+  assert.deepEqual(G.read(ls).run, { fight: 1, lives: 1, lost: 2 });
+  // anything but win, lose or draw is not a result
+  var now = ls.dump();
+  assert.equal(G.finish(ls, undefined).st.run.lives, 1);
+  G.finish(ls, 'quit');
+  assert.equal(ls.dump(), now);
+});
+
+test('storage that fails or holds junk', function () {
+  var broken = { getItem: function () { throw new Error('blocked'); }, setItem: function () { throw new Error('full'); } };
+  assert.deepEqual(G.read(broken), G.fresh());
+  assert.deepEqual(G.begin(broken).run, { fight: 0, lives: 3, lost: 0 });
+  assert.equal(G.finish(broken, 'win').unlocked, null);
+  var junk = mem(); junk.setItem(G.KEY, '{not json');
+  assert.deepEqual(G.read(junk), G.fresh());
+  assert.equal(G.KEY, 'ff.glory');
+});
+
+test('profile field and badge name', function () {
+  var st = { v: 1, run: { fight: 2, lives: 3, lost: 0 }, unlocked: ['dusty', 'bob'], badge: 'silver' };
+  assert.deepEqual(G.profile(st), { unlocked: ['bob', 'dusty'], badge: 'silver' });
+  // the profile has no run, so a merge from another device never brings one
+  assert.deepEqual(G.merge(G.fresh(), G.profile(st)).run, null);
+  assert.equal(G.badgeName('gold'), 'Path to Glory: Functions, Gold');
+  assert.equal(G.badgeName('bronze'), 'Path to Glory: Functions, Bronze');
+  assert.equal(G.badgeName(null), '');
 });

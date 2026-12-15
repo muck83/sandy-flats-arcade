@@ -1,32 +1,56 @@
 /* Integer Fighters: the student's device.
    ?practice: pick a fighter, a pack and a level, then fight Bob Loop on this device (no PIN, no network).
+   ?glory: the Path to Glory, seven fights on the Unit 3 questions against Bob and the six bosses, three lives, a badge
+   (gloryPath() below; the rules and saving are in glory.js).
    Otherwise the class game: join with the PIN, pick a fighter, fight each round's match, watch and play along when
    not fighting, and the final (live() below; the room shape is described there).
    Every fight comes from F.simulate(two answer logs), so this device, the opponent's and the board always agree. */
 (function () {
   'use strict';
   var SFA = window.SFA, F = window.SFA_FIGHT, M = window.FF_MODE, MATCH = window.SFA_MATCH, UI = window.SFA_FUI;
-  var RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES;
+  var RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES, G = window.SFA_GLORY;
   var esc = SFA.esc, app = document.getElementById('app'), sub = document.getElementById('ffSub');
   var Q = new URLSearchParams(location.search), exposed = M.test || M.local;
   var PACK_ORDER = ['integers', 'functions'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
 
   function H(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function fighter(key) { for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].key === key) return ROSTER[i]; return null; }
-  function playable() { return ROSTER.filter(function (f) { return !f.cpu; }); }
-  function bob() { return ROSTER.filter(function (f) { return f.cpu; })[0]; }
+  function bob() { return fighter('bob'); }
+  function reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function secs(ms) { return (ms / 1000).toFixed(1) + ' s'; }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function now() { return performance.now(); }
   if (exposed) { window.__ffq = null; window.__ffResults = window.__ffResults || []; }
   function expose(v) { if (exposed) window.__ffq = v; }
 
+  /* ---------- who a student may pick: the starters and the bosses they have beaten on the Path to Glory ---------- */
+  var LS = (function () { try { return window.localStorage || null; } catch (e) { return null; } })() || { getItem: function () { return null; }, setItem: function () { } };
+  function me() { return !M.local && SFA.sync && SFA.sync.me ? SFA.sync.me : null; }
+  function g99() { var P = SFA.store.get('g99', null); return P && typeof P.xp === 'number' ? P : { xp: 0, games: {}, got: {} }; }
+  // this device's Path to Glory, with the signed-in profile's unlocks and badge merged in (the run stays this device's)
+  function gloryNow() {
+    var st = G.read(LS), P = me() ? SFA.store.get('g99', null) : null;
+    if (P && P.glory) { var m = G.merge(st, P.glory); if (JSON.stringify(m) !== JSON.stringify(st)) G.write(LS, m); st = m; }
+    return st;
+  }
+  function choosable() { return G.choosable(gloryNow()); }
+  // the fighter buttons: every fighter the student may pick, then the locked bosses as dark silhouettes
+  function picksHtml(ok) {
+    var open = ok.map(fighter).filter(Boolean), shut = ROSTER.filter(function (f) { return f.boss && ok.indexOf(f.key) < 0; });
+    return open.map(function (f) {
+      return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
+        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + '</small></button>';
+    }).join('') + shut.map(function (f) {
+      return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '"><i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
+    }).join('');
+  }
+
   /* ---------- what this device remembers: fighter, pack, and per pack the level and the run of results ---------- */
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || typeof s !== 'object') s = {};
-    if (!fighter(s.fighter) || fighter(s.fighter).cpu) s.fighter = playable()[0].key;
+    var ok = choosable(); if (ok.indexOf(s.fighter) < 0) s.fighter = ok[0]; // a boss not (yet) unlocked here: the first starter
     if (PACK_ORDER.indexOf(s.pack) < 0) s.pack = PACK_ORDER[0];
     s.levels = s.levels && typeof s.levels === 'object' ? s.levels : {};
     s.runs = s.runs && typeof s.runs === 'object' ? s.runs : {};
@@ -50,15 +74,19 @@
   }
 
   /* ---------- XP: practice wins only, capped per day, into the arcade profile like Showdown ---------- */
-  function me() { return !M.local && SFA.sync && SFA.sync.me ? SFA.sync.me : null; }
+  // the summary every g99 report sends: XP as tickets, and the Path to Glory badge as a special (teacher dashboard)
+  function report(P) {
+    var badge = G.badgeName(P.glory && G.load(P.glory).badge);
+    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: badge ? [badge] : [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+  }
   function giveXp() {
     if (!me()) return { give: 0, why: M.local ? 'local' : 'signedout' };
-    var P = SFA.store.get('g99', null); if (!P || typeof P.xp !== 'number') P = { xp: 0, games: {}, got: {} };
+    var P = g99();
     var r = F.practiceXp(P.ffPractice, today(), F.XP.practiceWin);
     if (r.give <= 0) return { give: 0, why: 'cap' };
     P.ffPractice = r.got; P.xp += r.give; P.at = Date.now();
     SFA.store.set('g99', P);
-    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    report(P);
     return { give: r.give, why: '' };
   }
 
@@ -86,10 +114,7 @@
   function setup() {
     clear(); sub.textContent = 'Practice';
     var wrap = H('div', 'ffsetup');
-    var fighters = playable().map(function (f) {
-      return '<button type="button" class="ffpick" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
-        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + '</small></button>';
-    }).join('');
+    var fighters = picksHtml(choosable());
     wrap.innerHTML =
       '<div class="ffpreview"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffVs"></p></div>' +
       '<div class="ffchoose">' +
@@ -99,6 +124,7 @@
         return '<button type="button" class="chip" data-pack="' + k + '" aria-pressed="false">' + esc(PACKS[k].name) + '</button>';
       }).join('') + '</div><div class="fflevels" id="ffLevels"></div></fieldset>' +
       '<button type="button" class="btn primary ffgo" id="ffGo">Fight Bob</button>' +
+      '<a class="btn ffglorygo" href="fighters.html?glory">🏆 Path to Glory</a>' +
       '</div>';
     app.appendChild(wrap);
 
@@ -106,9 +132,9 @@
     cleanup.push(function () { stage.destroy(); });
     function showFighter() {
       var f = fighter(st.fighter);
-      Array.prototype.forEach.call(wrap.querySelectorAll('.ffpick'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === st.fighter)); });
+      Array.prototype.forEach.call(wrap.querySelectorAll('.ffpick[data-key]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === st.fighter)); });
       wrap.querySelector('#ffVs').innerHTML = '<b>' + esc(f.name) + '</b> against <b>' + esc(bob().name) + '</b>';
-      stage.set(st.fighter, bob().key); stage.win('A');
+      stage.set(st.fighter, bob().key, { mirror: st.fighter === bob().key }); stage.win('A');
     }
     function showLevels() {
       var P = PACKS[st.pack], lv = levelOf(st.pack);
@@ -130,16 +156,18 @@
     showFighter(); showLevels();
   }
 
-  /* ---------- a practice match ---------- */
-  function fight() {
+  /* ---------- a practice match (and a Path to Glory fight: g = { fight, boss, level, speed, wrong, mine, delay, done }) ---------- */
+  function fight(g) {
     clear();
-    var pack = PACKS[st.pack], packId = st.pack, level = levelOf(packId), mine = st.fighter;
+    g = g || null;
+    var packId = g ? 'unit3' : st.pack, pack = PACKS[packId], level = g ? g.level : levelOf(packId), mine = g ? g.mine : st.fighter, opp = g ? g.boss : bob().key;
     var seed = exposed && Q.get('seed') ? (+Q.get('seed') >>> 0) : (Math.random() * 4294967296) >>> 0;
     var quiz = function (i) { return pack.quiz(level, i); };
-    var wk = packId + level, bobLog = F.botPlan(seed, level, winsAt[wk] || 0, quiz);
-    var start = now() + COUNTDOWN_MS, runner = MATCH.create({ pack: pack, level: level, seed: seed, start: start, now: now });
+    // practice: Bob gets a little quicker with this visit's wins; the path: the fight's own pace and mistakes
+    var wk = packId + level, bobLog = g ? F.botPlan(seed, level, 0, quiz, { speed: g.speed, wrong: g.wrong }) : F.botPlan(seed, level, winsAt[wk] || 0, quiz);
+    var lead = g ? g.delay : 0, start = now() + lead + COUNTDOWN_MS, runner = MATCH.create({ pack: pack, level: level, seed: seed, start: start, now: now });
     var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0;
-    sub.textContent = pack.name + ' · Level ' + level;
+    sub.textContent = g ? 'Path to Glory · Fight ' + (g.fight + 1) + ' of ' + G.PATH.length : pack.name + ' · Level ' + level;
 
     var game = H('div', 'ffgame');
     game.innerHTML = '<div class="fffight"><canvas></canvas></div>' +
@@ -151,10 +179,12 @@
     cleanup.push(function () { musicPlay(false); });
 
     var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini' });
-    stage.set(mine, bob().key, { names: ['You', null] });
+    stage.set(mine, opp, { names: ['You', null], mirror: mine === opp }); // playing as the boss you face: the boss in its other colours
     var dir = RIG.director(stage);
-    stage.callout(MV.CALLOUT.round(1)); stage.clock(F.RULES.MATCH_MS / 1000);
-    var goTimer = setTimeout(function () { stage.callout(MV.CALLOUT.live); }, COUNTDOWN_MS - 700);
+    stage.clock(F.RULES.MATCH_MS / 1000);
+    var roundTimer = setTimeout(function () { stage.callout(MV.CALLOUT.round(1)); }, lead);
+    var goTimer = setTimeout(function () { stage.callout(MV.CALLOUT.live); }, lead + COUNTDOWN_MS - 700);
+    if (g && g.onStage) g.onStage(stage);
 
     // the number pad, or big option buttons when the question carries choices (the answer is then the option's index)
     var input = UI.pad(padEl, onAnswer), inputKind = 'pad', curQ = null;
@@ -165,7 +195,7 @@
         inputKind = kind;
       }
     }
-    cleanup.push(function () { clearInterval(timer); clearTimeout(goTimer); clearTimeout(tagTimer); input.destroy(); stage.destroy(); });
+    cleanup.push(function () { clearInterval(timer); clearTimeout(roundTimer); clearTimeout(goTimer); clearTimeout(tagTimer); input.destroy(); stage.destroy(); });
 
     function showQuestion() {
       var q = runner.question(); if (!q) return;
@@ -188,7 +218,7 @@
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
-      var said = curQ && curQ.show.choices ? curQ.show.choices[r.answer] : FMT.num(r.answer, true);
+      var said = String(curQ && curQ.show.choices ? curQ.show.choices[r.answer] : FMT.num(r.answer, true)).replace(/[.!?]+$/, ''); // one full stop, never two
       qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(said) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function tick() {
@@ -208,16 +238,24 @@
       ended = true; clearInterval(timer); expose(null); input.destroy();
       var res = F.result(sim, true), outcome = res.draw ? 'draw' : res.winner === 'A' ? 'win' : 'lose';
       if (!sim.ko) { stage.callout('TIME!'); if (res.winner) stage.win(res.winner); }
+      var base = {
+        outcome: outcome, reason: res.reason, time: sim.ko ? sim.endAt : F.RULES.MATCH_MS,
+        dealt: F.RULES.HP - sim.hp.B, taken: F.RULES.HP - sim.hp.A, answers: runner.log.length,
+        right: runner.log.filter(function (e) { return e[1]; }).length, pack: packId, level: level
+      };
+      side.innerHTML = '<div class="ffq ffwait"><p class="ffready">' + (sim.ko ? 'Knockout!' : 'Time!') + '</p></div>';
+      if (g) { // the path saves the result now, then shows what it means after the knockout or the bell
+        base.fight = g.fight; base.boss = opp;
+        var after = g.done(outcome);
+        if (exposed) window.__ffResults.push(base);
+        setTimeout(function () { if (side.isConnected) after(base); }, sim.ko ? 2400 : 1800);
+        return;
+      }
       if (outcome === 'win') winsAt[wk] = (winsAt[wk] || 0) + 1;
       var xp = outcome === 'win' ? giveXp() : { give: 0, why: 'notwin' };
       var moved = afterMatch(packId, outcome);
-      var out = {
-        outcome: outcome, reason: res.reason, time: sim.ko ? sim.endAt : F.RULES.MATCH_MS,
-        dealt: F.RULES.HP - sim.hp.B, taken: F.RULES.HP - sim.hp.A, answers: runner.log.length,
-        right: runner.log.filter(function (e) { return e[1]; }).length, xp: xp.give, pack: packId, level: level, next: levelOf(packId)
-      };
+      var out = Object.assign(base, { xp: xp.give, next: levelOf(packId) });
       if (exposed) window.__ffResults.push(out);
-      side.innerHTML = '<div class="ffq ffwait"><p class="ffready">' + (sim.ko ? 'Knockout!' : 'Time!') + '</p></div>';
       setTimeout(function () { if (side.isConnected) showResult(side, out, moved, xp, pack); }, sim.ko ? 2200 : 1600);
     }
     tick();
@@ -251,9 +289,204 @@
       (xpLine ? '<p class="ffxp">' + esc(xpLine) + '</p>' : '') + (lvLine ? '<p class="fflv">' + esc(lvLine) + '</p>' : '') +
       '<div class="ffbtns"><button type="button" class="btn primary" id="ffAgain">Fight again</button><button type="button" class="btn" id="ffChange">Change fighter</button></div>' +
       '</div>';
-    el.querySelector('#ffAgain').onclick = fight;
+    el.querySelector('#ffAgain').onclick = function () { fight(); };
     el.querySelector('#ffChange').onclick = setup;
     el.querySelector('#ffAgain').focus();
+  }
+
+  /* ---------- the Path to Glory: the map, a title card before each boss, the fight, then what it means ----------
+     Saving: G.begin writes a new run (only when there is none) and G.finish writes a fight's result when it ends, so a
+     reload mid-fight comes back to the map with the same fight and lives. Signed in, unlocks and badge also go into the
+     arcade profile (g99.glory) and the badge to the teacher report. The fighter choice is shared with practice. */
+  var LIVES = G.start(G.fresh()).run.lives, TITLE_MS = 2300, CHAMP_TITLE_MS = 3000, warmed = {}, jumped = false;
+  var BADGE = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+  var HEART = '<svg viewBox="0 0 11 10" aria-hidden="true"><path class="hf" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1z"/><path class="hs" d="M2 1h2v1H3v1H2z"/></svg>';
+  function bossOf(n) { return fighter(G.PATH[n].boss); }
+  function isChamp(n) { return n === G.PATH.length - 1; }
+  function firstOf(f) { return f.name.split(' ')[0]; }
+  function lives(n) { return n + (n === 1 ? ' life' : ' lives'); }
+  // the hearts: full ones, then the one breaking now (if any), then the ones already gone
+  function heartsHtml(left, breaking) {
+    var h = '';
+    for (var k = 0; k < LIVES; k++) h += '<span class="ffheart' + (k < left ? '' : ' gone') + (k === breaking ? ' breaking' : '') + '">' + HEART + '</span>';
+    return '<span class="ffhearts" role="img" aria-label="' + lives(left) + ' left">' + h + '</span>';
+  }
+  function medalHtml(b, big) { return '<span class="ffmedal ' + b + (big ? ' big' : '') + '" aria-hidden="true"><i>' + (big ? '★' : '') + '</i></span>'; }
+  function mapHtml(gs) {
+    var at = gs.run ? gs.run.fight : -1, L = PACKS.unit3.levels;
+    return '<ol class="ffmap" aria-label="The seven fights">' + G.PATH.map(function (p, n) {
+      var f = fighter(p.boss), state = n < at ? 'beaten' : n === Math.max(0, at) ? 'next' : 'ahead';
+      var tag = state === 'beaten' ? '✓ Beaten' : state === 'next' ? (at < 0 ? 'First' : 'Next') : isChamp(n) ? '👑' : '🔒';
+      return '<li class="ffstop ' + state + (isChamp(n) ? ' champ' : '') + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' +
+        '<span class="ffnum">' + (n + 1) + '</span><span class="ffwho"><b>' + esc(f.name) + '</b><small>' + esc(f.title) + ' · ' + esc(L[p.level - 1].name) + '</small></span>' +
+        '<span class="ffstate">' + tag + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  // the Unit 3 questions learn their shapes the first time a level is used (a moment on a Chromebook): do it on the map
+  function warm(level, then) {
+    if (warmed[level] != null) return then();
+    var t = setTimeout(function () {
+      var t0 = now();
+      for (var i = 0; i < 48; i++) PACKS.unit3.quiz(level, i);
+      warmed[level] = Math.round(now() - t0);
+      if (exposed) window.__ffWarm = warmed;
+      then();
+    }, 60);
+    cleanup.push(function () { clearTimeout(t); });
+  }
+
+  /* the map: hearts, badge, the seven fights, the fighter picker and the Fight button */
+  function gloryPath(note) {
+    clear(); sub.textContent = 'Path to Glory';
+    if (exposed && Q.get('jump') && !jumped) { // automated checks: start a run at fight ?jump=n (0-6)
+      jumped = true; var s0 = G.read(LS);
+      G.write(LS, { v: 1, run: { fight: Math.max(0, Math.min(6, +Q.get('jump') || 0)), lives: LIVES, lost: 0 }, unlocked: s0.unlocked, badge: s0.badge });
+    }
+    var gs = gloryNow(), ok = G.choosable(gs), p = G.bossFor(gs), boss = fighter(p.boss), n = gs.run ? gs.run.fight : 0;
+    if (ok.indexOf(st.fighter) < 0) { st.fighter = ok[0]; save(); }
+    var wrap = H('div', 'ffsetup ffpath');
+    wrap.innerHTML =
+      '<div class="ffpreview"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffVs"></p></div>' +
+      '<div class="ffchoose">' +
+      '<h2>Path to Glory</h2>' +
+      (note ? '<p class="ffnote ' + note.cls + '" role="status">' + esc(note.text) + '</p>' : '') +
+      '<div class="ffrunbar">' + heartsHtml(gs.run ? gs.run.lives : LIVES) +
+      (gs.badge ? '<span class="ffbadge ' + gs.badge + '">' + medalHtml(gs.badge) + BADGE[gs.badge] + ' badge</span>' : '<span class="ffbadge none">Finish for a badge</span>') + '</div>' +
+      mapHtml(gs) +
+      '<button type="button" class="btn primary ffgo" id="ffGo" disabled>Getting the path ready…</button>' +
+      '<p class="muted ffsmall">Three lives for the whole path. Lose a fight and you fight that boss again. Beat a boss and they join your team. <a href="fighters.html?practice">Practise against Bob</a></p>' +
+      '</div>' +
+      '<div class="ffchoose ffpathpicks"><fieldset><legend>Your fighter</legend><div class="ffpicks">' + picksHtml(ok) + '</div></fieldset></div>';
+    app.appendChild(wrap);
+    var stage = RIG.stage(wrap.querySelector('canvas'), { hud: 'none' }), go = wrap.querySelector('#ffGo');
+    cleanup.push(function () { stage.destroy(); });
+    function show() {
+      [].forEach.call(wrap.querySelectorAll('.ffpick[data-key]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === st.fighter)); });
+      wrap.querySelector('#ffVs').innerHTML = '<b>' + esc(fighter(st.fighter).name) + '</b> against <b>' + esc(boss.name) + '</b>, ' + (isChamp(n) ? 'the Champion' : 'fight ' + (n + 1) + ' of ' + G.PATH.length);
+      stage.set(st.fighter, boss.key, { mirror: st.fighter === boss.key }); stage.play('B', 'taunt');
+    }
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-key')) { st.fighter = b.getAttribute('data-key'); save(); show(); }
+      else if (b.id === 'ffGo' && !b.disabled) gloryFight();
+    });
+    show();
+    warm(p.level, function () { go.disabled = false; go.textContent = gs.run ? 'Fight ' + boss.name : 'Start the path'; });
+  }
+
+  function gloryFight() {
+    var gs = G.begin(LS), n = gs.run.fight, p = G.PATH[n], mine = st.fighter;
+    var lead = reduced() ? 1600 : isChamp(n) ? CHAMP_TITLE_MS : TITLE_MS;
+    fight({
+      fight: n, boss: p.boss, level: p.level, speed: p.speed, wrong: p.wrong, mine: mine, delay: lead,
+      onStage: function (stage) { titleCard(n, lead, stage); },
+      done: function (outcome) { // the fight just ended: save now; the scene comes after the knockout or the bell
+        var r = G.finish(LS, outcome);
+        syncGlory(r.st);
+        return function (out) { gloryAfter(n, r, mine, out); };
+      }
+    });
+  }
+
+  /* "Boss" (or "Champion"), the name and title, "Fight 3 of 7", over the stage while the boss shows off */
+  function titleCard(n, ms, stage) {
+    var f = bossOf(n), champ = isChamp(n);
+    var el = H('div', 'fftitle' + (champ ? ' champ' : ''),
+      '<div class="fftitle-band" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' +
+      '<p class="fftitle-k">' + (champ ? '👑 Champion 👑' : 'Boss') + '</p>' +
+      '<h2 class="fftitle-n">' + esc(f.name) + '</h2>' +
+      '<p class="fftitle-t">' + esc(f.title) + '</p>' +
+      '<p class="fftitle-f">Fight ' + (n + 1) + ' of ' + G.PATH.length + '</p></div>');
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+    stage.play('B', 'taunt');
+    var t1 = setTimeout(function () { el.classList.add('out'); }, ms - 380), t2 = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, ms);
+    cleanup.push(function () { clearTimeout(t1); clearTimeout(t2); if (el.parentNode) el.parentNode.removeChild(el); });
+  }
+
+  // signed in: the profile keeps the union of unlocks and the better badge; the report carries the badge
+  function syncGlory(stNow) {
+    if (!me()) return;
+    var P = g99();
+    P.glory = G.profile(G.merge(stNow, P.glory)); P.at = Date.now();
+    SFA.store.set('g99', P);
+    report(P);
+  }
+
+  function statsLine(out) { return '<p class="muted ffsmall">Right answers: ' + out.right + ' of ' + out.answers + ' · Damage dealt: ' + out.dealt + '</p>'; }
+  function gloryAfter(n, r, mine, out) {
+    if (r.finished) return victoryScene(r, mine, out);
+    if (out.outcome === 'win') {
+      if (r.unlocked) return unlockScene(r.unlocked, mine, n);
+      return gloryPath({ cls: 'win', text: 'You beat ' + bossOf(n).name + '! Next: ' + bossOf(n + 1).name + '.' });
+    }
+    heartScene(r, n, out);
+  }
+
+  // a scene with its own stage (callouts on, name plates hidden) above the words
+  function scene(cls, html) {
+    clear();
+    var el = H('div', 'ffscene ' + cls, '<div class="ffscene-art"><div class="ffburst" aria-hidden="true"></div><div class="fffight"><canvas></canvas></div></div><div class="ffscene-txt">' + html + '</div>');
+    app.appendChild(el);
+    var stage = RIG.stage(el.querySelector('canvas'), { hud: 'mini' }), timers = [];
+    cleanup.push(function () { timers.forEach(clearTimeout); stage.destroy(); });
+    var on = el.querySelector('#ffOn'); if (on) { on.onclick = function () { gloryPath(); }; on.focus(); }
+    return { el: el, stage: stage, at: function (ms, f) { timers.push(setTimeout(f, ms)); } };
+  }
+
+  function unlockScene(key, mine, n) {
+    var f = fighter(key), next = bossOf(n + 1);
+    var s = scene('ffunlock',
+      '<p class="ffscene-k">New fighter</p><h2>' + esc(f.name) + ' unlocked!</h2>' +
+      '<p>' + esc(firstOf(f)) + ' joins your team. Pick ' + esc(firstOf(f)) + ' in practice, on the path and in class games.</p>' +
+      '<p class="ffnext">Next on the path: ' + esc(next.name) + ', ' + esc(next.title) + '.</p>' +
+      '<div class="ffbtns"><button type="button" class="btn primary" id="ffOn">On to fight ' + (n + 2) + '</button></div>');
+    s.el.style.setProperty('--c', f.col.top); s.el.style.setProperty('--a', f.col.acc);
+    s.el.querySelector('.ffscene-art').insertAdjacentHTML('beforeend', '<p class="ffribbon" aria-hidden="true">🔓 ' + esc(firstOf(f)) + ' joins your team</p>');
+    sub.textContent = 'Path to Glory';
+    s.stage.set(key, mine, { mirror: key === mine });
+    s.stage.win('A');
+    s.at(350, function () { s.stage.callout('UNLOCKED!'); });
+    s.at(900, function () { s.stage.win('B'); });
+  }
+
+  function heartScene(r, n, out) {
+    var f = bossOf(n), left = r.over ? 0 : r.st.run.lives;
+    var what = out.outcome === 'draw' ? 'It\'s a draw.' : f.name + ' wins this one.';
+    clear();
+    sub.textContent = 'Path to Glory';
+    var c = H('div', 'ffcard ffheartcard' + (r.over ? ' over' : ''),
+      '<h2>' + (r.over ? 'Run over' : esc(what)) + '</h2>' + heartsHtml(left, left) +
+      (r.over
+        ? '<p>' + esc(what) + ' That was your last life.</p><p class="muted">The fighters you unlocked stay yours. A new run starts at fight 1 with three lives.</p>'
+        : '<p>You lost a life. ' + lives(left) + ' left.</p><p class="muted">Fight ' + esc(f.name) + ' again. Right answers land the hits.</p>') +
+      statsLine(out) +
+      '<div class="ffbtns"><button type="button" class="btn primary" id="ffOn">' + (r.over ? 'Back to the start' : 'Back to the path') + '</button></div>');
+    app.appendChild(c);
+    var on = c.querySelector('#ffOn');
+    on.onclick = function () { gloryPath(r.over ? { cls: 'over', text: 'Run over. Your unlocked fighters are safe. Start again when you\'re ready.' } : null); };
+    on.focus();
+  }
+
+  function victoryScene(r, mine, out) {
+    var b = r.badge, lost = { gold: 0, silver: 1, bronze: 2 }[b], champ = bossOf(G.PATH.length - 1), confetti = '';
+    for (var k = 0; k < 28; k++) confetti += '<i style="--x:' + ((k * 37) % 100) + ';--d:' + ((k * 53) % 17) / 10 + ';--h:' + (k * 47) % 360 + '"></i>';
+    var s = scene('ffvictory ' + b,
+      medalHtml(b, true) +
+      '<p class="ffscene-k">Champion</p>' +
+      '<h2>' + esc(G.badgeName(b)) + '</h2>' +
+      '<p>You beat all seven fighters, ' + esc(champ.name) + ' too.</p>' +
+      '<p>' + (lost === 0 ? 'You did not lose a single life. Brilliant.' : 'You lost ' + lives(lost) + ' on the way.') + '</p>' +
+      (r.st.badge !== b ? '<p class="muted">Your best is still ' + BADGE[r.st.badge] + '.</p>' : lost ? '<p class="muted">Win the path without losing a life for Gold.</p>' : '') +
+      statsLine(out) +
+      '<div class="ffbtns"><button type="button" class="btn primary" id="ffOn">Back to the path</button><a class="btn" href="fighters.html?practice">Practise</a></div>');
+    s.el.querySelector('.ffscene-art').insertAdjacentHTML('afterbegin', '<div class="ffconfetti" aria-hidden="true">' + confetti + '</div>');
+    sub.textContent = 'Path to Glory · Champion';
+    // the finish again, bigger: your special in slow motion, the flash and the knockout, then the champion's call
+    s.stage.set(mine, champ.key, { names: ['You', null], mirror: mine === champ.key });
+    s.stage.hp('B', 25);
+    s.at(500, function () { s.stage.play('A', 'special', { hp: { A: 100, B: 0 }, meter: { A: 0, B: 0 } }); });
+    s.at(reduced() ? 3200 : 5200, function () { s.stage.callout('CHAMPION!'); s.el.classList.add('crowned'); });
   }
 
   /* ---------- the class game ----------
@@ -305,7 +538,7 @@
   function liveLevel() { return settingsOf().level || 1; }
   function liveQuiz(i) { return livePack().quiz(liveLevel(), i); }
   function nameOf(id) { if (id === 'bot') return bob().name; var p = players()[id]; return (p && p.n) || 'Player'; }
-  function fighterOf(id) { if (id === 'bot') return bob().key; var p = players()[id]; return (p && p.f) || playable()[0].key; }
+  function fighterOf(id) { if (id === 'bot') return bob().key; var p = players()[id]; return (p && fighter(p.f) && p.f) || G.STARTERS[0]; } // any fighter in the room renders
   function firstName(key) { var f = fighter(key); return f ? f.name.split(' ')[0] : null; }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
   function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
@@ -387,7 +620,7 @@
       if (pin !== p) { done = {}; xpGiven = null; plans = {}; }
       pin = p; sset('ff.pin', p); look = myLook();
       var mine = r.players && r.players[uid()];
-      myF = mine && fighter(mine.f) && !fighter(mine.f).cpu ? mine.f : null;
+      myF = mine && choosable().indexOf(mine.f) >= 0 ? mine.f : null;
       myCrowd = arr(r.crowd && r.crowd[uid()]).filter(Array.isArray);
       cheerAt = r.cheers && r.cheers[uid()] && typeof r.cheers[uid()].at === 'number' ? r.cheers[uid()].at : null;
       if (exposed) { try { window.__ffResults = JSON.parse(sget(resKey()) || '[]'); } catch (e) { window.__ffResults = []; } }
@@ -422,22 +655,19 @@
   /* ---------- picking a fighter ---------- */
   function pickView() {
     if (view === 'pick') return; view = 'pick'; clear();
-    var choice = myF || playable()[0].key;
+    var ok = choosable(), choice = myF && ok.indexOf(myF) >= 0 ? myF : ok[0];
     var wrap = H('div', 'ffsetup');
     wrap.innerHTML = '<div class="ffpreview"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffVs"></p></div>' +
       '<div class="ffchoose"><h2>Pick your fighter</h2><p class="muted">Every fighter is equally strong. Your answers win the fight.</p>' +
-      '<fieldset><legend>Your fighter</legend><div class="ffpicks">' + playable().map(function (f) {
-        return '<button type="button" class="ffpick" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
-          '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + '</small></button>';
-      }).join('') + '</div></fieldset>' +
+      '<fieldset><legend>Your fighter</legend><div class="ffpicks">' + picksHtml(ok) + '</div></fieldset>' +
       '<button type="button" class="btn primary ffgo" id="ffReady">I\'m ready</button></div>';
     app.appendChild(wrap);
     var stage = RIG.stage(wrap.querySelector('canvas'), { hud: 'none' });
     cleanup.push(function () { stage.destroy(); });
     function show() {
-      [].forEach.call(wrap.querySelectorAll('.ffpick'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === choice)); });
+      [].forEach.call(wrap.querySelectorAll('.ffpick[data-key]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-key') === choice)); });
       wrap.querySelector('#ffVs').innerHTML = '<b>' + esc(fighter(choice).name) + '</b>, ' + esc(fighter(choice).title);
-      stage.set(choice, bob().key); stage.win('A');
+      stage.set(choice, bob().key, { mirror: choice === bob().key }); stage.win('A');
     }
     wrap.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -798,13 +1028,12 @@
     if (xpGiven) return xpGiven;
     if (M.local) return (xpGiven = { give: 0, why: 'local' });
     if (!SFA.sync || !SFA.sync.me) return (xpGiven = { give: 0, why: 'signedout' });
-    var amt = gameXp(), P = SFA.store.get('g99', null), k = 'f' + Math.round((room.created || 0) / 1000);
-    if (!P || typeof P.xp !== 'number') P = { xp: 0, games: {}, got: {} };
+    var amt = gameXp(), P = g99(), k = 'f' + Math.round((room.created || 0) / 1000);
     P.games = P.games || {}; P.got = P.got || {};
     if (P.got[k] || amt <= 0) return (xpGiven = { give: 0, why: P.got[k] ? 'had' : 'none' });
     P.got[k] = amt; P.games.f = (P.games.f || 0) + 1; P.xp += amt; P.at = Date.now();
     SFA.store.set('g99', P);
-    try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
+    report(P);
     return (xpGiven = { give: amt, why: '' });
   }
   function podiumView() {
@@ -838,5 +1067,5 @@
     }).catch(function () { message('<h2>Can\'t connect</h2><p>Check the internet connection, then reload the page.</p>'); });
   }
 
-  if (M.practice) setup(); else live();
+  if (M.glory) gloryPath(); else if (M.practice) setup(); else live();
 })();
