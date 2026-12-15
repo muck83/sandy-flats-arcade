@@ -116,6 +116,29 @@
     return res;
   };
 
+  /* Where this page's Path to Glory lives and whether it may reach the arcade profile and the teacher report, from the
+     page's flags { local, test, jump } (jump: the ?jump=n value or null). Only a real page syncs. ?local (this browser
+     only, for testing) keeps its own key, so a real run in progress is never touched, and is the only place the
+     ?jump test hook works: a jumped run can never become a badge in a profile or on the teacher's report. */
+  G.LOCAL_KEY = 'ff.glory.local';
+  G.mode = function (o) {
+    o = o || {};
+    var local = !!o.local, n = parseInt(o.jump, 10);
+    return {
+      key: local ? G.LOCAL_KEY : G.KEY,
+      sync: !local && !o.test,
+      jump: local && isFinite(n) ? Math.max(0, Math.min(LAST, n)) : null
+    };
+  };
+  /* A localStorage view that keeps the Path to Glory under key (the helpers above always use G.KEY). */
+  G.under = function (ls, key) {
+    if (key === G.KEY) return ls;
+    return {
+      getItem: function (k) { return ls.getItem(k === G.KEY ? key : k); },
+      setItem: function (k, v) { return ls.setItem(k === G.KEY ? key : k, v); }
+    };
+  };
+
   /* What goes in the signed-in arcade profile (g99.glory): unlocks and badge, never the run (it stays per device). */
   G.profile = function (st) { var s = G.load(st); return { unlocked: s.unlocked.slice(), badge: s.badge }; };
   var NAMES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };

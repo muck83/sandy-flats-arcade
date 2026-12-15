@@ -24,8 +24,11 @@
   function expose(v) { if (exposed) window.__ffq = v; }
 
   /* ---------- who a student may pick: the starters and the bosses they have beaten on the Path to Glory ---------- */
-  var LS = (function () { try { return window.localStorage || null; } catch (e) { return null; } })() || { getItem: function () { return null; }, setItem: function () { } };
-  function me() { return !M.local && SFA.sync && SFA.sync.me ? SFA.sync.me : null; }
+  // where the path is kept and whether it may sync: ?local keeps its own key and allows the ?jump test hook; ?local and
+  // ?test never write to the arcade profile or the teacher report (G.mode)
+  var GM = G.mode({ local: M.local, test: M.test, jump: Q.get('jump') });
+  var LS = G.under((function () { try { return window.localStorage || null; } catch (e) { return null; } })() || { getItem: function () { return null; }, setItem: function () { } }, GM.key);
+  function me() { return GM.sync && SFA.sync && SFA.sync.me ? SFA.sync.me : null; }
   function g99() { var P = SFA.store.get('g99', null); return P && typeof P.xp === 'number' ? P : { xp: 0, games: {}, got: {} }; }
   // this device's Path to Glory, with the signed-in profile's unlocks and badge merged in (the run stays this device's)
   function gloryNow() {
@@ -50,13 +53,22 @@
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || typeof s !== 'object') s = {};
-    var ok = choosable(); if (ok.indexOf(s.fighter) < 0) s.fighter = ok[0]; // a boss not (yet) unlocked here: the first starter
+    // a boss not unlocked here (or not yet: sign-in may still be loading the profile): the first starter for now, and
+    // the saved choice kept in want until the student picks again (see wanted())
+    var ok = choosable(); if (ok.indexOf(s.fighter) < 0) { if (fighter(s.fighter) && !s.want) s.want = s.fighter; s.fighter = ok[0]; }
     if (PACK_ORDER.indexOf(s.pack) < 0) s.pack = PACK_ORDER[0];
     s.levels = s.levels && typeof s.levels === 'object' ? s.levels : {};
     s.runs = s.runs && typeof s.runs === 'object' ? s.runs : {};
     return s;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
+  // the saved fighter back once it is choosable (a profile that loaded after this page started)
+  function wanted() {
+    var ok = choosable();
+    if (st.want && ok.indexOf(st.want) >= 0) { st.fighter = st.want; delete st.want; save(); }
+    if (ok.indexOf(st.fighter) < 0) st.fighter = ok[0];
+  }
+  function pick(key) { st.fighter = key; delete st.want; save(); }
   function levelOf(pack) { var l = st.levels[pack]; return l === 2 || l === 3 ? l : 1; }
   var st = load();
   var winsAt = {}; // this visit's wins per pack and level: Bob gets a little quicker
@@ -76,11 +88,12 @@
   /* ---------- XP: practice wins only, capped per day, into the arcade profile like Showdown ---------- */
   // the summary every g99 report sends: XP as tickets, and the Path to Glory badge as a special (teacher dashboard)
   function report(P) {
+    if (!GM.sync) return;
     var badge = G.badgeName(P.glory && G.load(P.glory).badge);
     try { SFA.sync.report('g99', P, { levels: [], levelsDone: 0, levelsTotal: 0, coreDone: 0, coreTotal: 0, standard: false, specials: badge ? [badge] : [], assisted: 0, tickets: Math.min(9999, P.xp || 0) }); } catch (e) { }
   }
   function giveXp() {
-    if (!me()) return { give: 0, why: M.local ? 'local' : 'signedout' };
+    if (!me()) return { give: 0, why: GM.sync ? 'signedout' : 'local' };
     var P = g99();
     var r = F.practiceXp(P.ffPractice, today(), F.XP.practiceWin);
     if (r.give <= 0) return { give: 0, why: 'cap' };
@@ -112,7 +125,7 @@
 
   /* setup: fighter, pack and level, with the chosen fighter shown against Bob */
   function setup() {
-    clear(); sub.textContent = 'Practice';
+    clear(); sub.textContent = 'Practice'; wanted();
     var wrap = H('div', 'ffsetup');
     var fighters = picksHtml(choosable());
     wrap.innerHTML =
@@ -145,7 +158,7 @@
     }
     wrap.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-key')) { st.fighter = b.getAttribute('data-key'); save(); showFighter(); }
+      if (b.hasAttribute('data-key')) { pick(b.getAttribute('data-key')); showFighter(); }
       else if (b.hasAttribute('data-pack')) { st.pack = b.getAttribute('data-pack'); save(); showLevels(); }
       else if (b.hasAttribute('data-level')) {
         var lv = +b.getAttribute('data-level');
@@ -338,12 +351,14 @@
   /* the map: hearts, badge, the seven fights, the fighter picker and the Fight button */
   function gloryPath(note) {
     clear(); sub.textContent = 'Path to Glory';
-    if (exposed && Q.get('jump') && !jumped) { // automated checks: start a run at fight ?jump=n (0-6)
+    if (GM.jump != null && !jumped) { // automated checks, ?local only: start a run at fight ?jump=n (0-6) in the local key
       jumped = true; var s0 = G.read(LS);
-      G.write(LS, { v: 1, run: { fight: Math.max(0, Math.min(6, +Q.get('jump') || 0)), lives: LIVES, lost: 0 }, unlocked: s0.unlocked, badge: s0.badge });
+      G.write(LS, { v: 1, run: { fight: GM.jump, lives: LIVES, lost: 0 }, unlocked: s0.unlocked, badge: s0.badge });
     }
     var gs = gloryNow(), ok = G.choosable(gs), p = G.bossFor(gs), boss = fighter(p.boss), n = gs.run ? gs.run.fight : 0;
-    if (ok.indexOf(st.fighter) < 0) { st.fighter = ok[0]; save(); }
+    wanted();
+    // unlocks or a badge earned on this device before signing in reach the profile and the report now, not after the next fight
+    if (me() && JSON.stringify(G.profile(gs)) !== JSON.stringify(G.profile(G.load(g99().glory)))) syncGlory(gs);
     var wrap = H('div', 'ffsetup ffpath');
     wrap.innerHTML =
       '<div class="ffpreview"><div class="fffight"><canvas></canvas></div><p class="ffvs" id="ffVs"></p></div>' +
@@ -367,7 +382,7 @@
     }
     wrap.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-key')) { st.fighter = b.getAttribute('data-key'); save(); show(); }
+      if (b.hasAttribute('data-key')) { pick(b.getAttribute('data-key')); show(); }
       else if (b.id === 'ffGo' && !b.disabled) gloryFight();
     });
     show();
@@ -1026,7 +1041,7 @@
   }
   function giveGameXp() {
     if (xpGiven) return xpGiven;
-    if (M.local) return (xpGiven = { give: 0, why: 'local' });
+    if (!GM.sync) return (xpGiven = { give: 0, why: 'local' }); // ?local and ?test never write to the profile
     if (!SFA.sync || !SFA.sync.me) return (xpGiven = { give: 0, why: 'signedout' });
     var amt = gameXp(), P = g99(), k = 'f' + Math.round((room.created || 0) / 1000);
     P.games = P.games || {}; P.got = P.got || {};

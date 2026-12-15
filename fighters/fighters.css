@@ -320,7 +320,8 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 }
 
 /* the Unit 3 Check's figures (graphs .gr.g3, mapping diagrams .mapg, number lines .nl, tables .tb), styled as in the
-   Check (review-u2.css and review-u3.css) but scoped to the card: those sheets also style whole pages */
+   Check (review-u2.css and review-u3.css) but scoped to the card: those sheets also style whole pages. A copy of
+   review-u2.css's .gr and table.tb rules and review-u3.css's .gr.g3, .mapg and .nl rules: change them together. */
 .qfig .gr,.qfig .mapg,.qfig .nl{background:#FFFDF5;border-radius:10px}
 .qfig .gr .gbg{fill:#FFFDF5}.qfig .gr .gl{stroke:#E2DCC8;stroke-width:1}.qfig .gr .ax{stroke:#2B2A33;stroke-width:1.6}
 .qfig .gr .tk{font:700 13px var(--mono);fill:#6B6676;text-anchor:middle}

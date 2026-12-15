@@ -219,3 +219,23 @@ test('profile field and badge name', function () {
   assert.equal(G.badgeName('bronze'), 'Path to Glory: Functions, Bronze');
   assert.equal(G.badgeName(null), '');
 });
+
+test('only a real page syncs, and jump works only in local', function () {
+  assert.deepEqual(G.mode({}), { key: 'ff.glory', sync: true, jump: null });
+  assert.deepEqual(G.mode({ test: true, jump: '6' }), { key: 'ff.glory', sync: false, jump: null });
+  assert.deepEqual(G.mode({ local: true }), { key: 'ff.glory.local', sync: false, jump: null });
+  assert.deepEqual(G.mode({ local: true, test: true, jump: '6' }), { key: 'ff.glory.local', sync: false, jump: 6 });
+  assert.equal(G.mode({ local: true, jump: '99' }).jump, 6);
+  assert.equal(G.mode({ local: true, jump: 'x' }).jump, null);
+  assert.equal(G.mode({ jump: '6' }).jump, null);
+  // the local key keeps a real run in progress untouched
+  var ls = mem();
+  G.begin(ls); G.finish(ls, 'win');
+  var real = ls.dump(), sand = G.under(ls, G.mode({ local: true }).key);
+  G.write(sand, { v: 1, run: { fight: 6, lives: 3, lost: 0 }, unlocked: [], badge: null });
+  assert.equal(G.finish(sand, 'win').badge, 'gold');
+  assert.deepEqual(G.read(ls).run, { fight: 1, lives: 3, lost: 0 });
+  assert.equal(G.read(ls).badge, null);
+  assert.equal(JSON.parse(ls.dump())['ff.glory'], JSON.parse(real)['ff.glory']);
+  assert.equal(G.under(ls, G.KEY), ls);
+});
