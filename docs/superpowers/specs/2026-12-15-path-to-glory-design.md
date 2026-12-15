@@ -120,7 +120,7 @@ British spelling, no em dashes in student-facing text.
 ## Left to the builder
 
 - Exact boss timing and mistake rates (within the tuning goal above).
-- Level 4 question forms and times, following the packs' existing structure.
+- The Unit 3 adapter details (which parts to keep, answer times), within the rules above.
 - The map and title card layout, in the game's existing style.
 
 ## Calls settled after the builder check (controller's calls)
