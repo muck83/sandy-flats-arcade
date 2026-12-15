@@ -79,7 +79,12 @@
     '.sfr-chat li{animation:sfr-pop .25s ease-out}.sfr-chat b{margin-right:.35em}' +
     '.sfr-chat .cast{background:rgba(255,201,74,.12);border-left:3px solid #ffc94a;padding:3px 7px;border-radius:3px}.sfr-chat .ans{color:#d9fff8}' +
     '@keyframes sfr-pop{from{opacity:0;transform:translateY(6px)}}' +
-    '@media (prefers-reduced-motion: reduce){.sfr-call.go,.sfr-splash.go,.sfr-chat li{animation-duration:.01s}}';
+    /* reduced motion: callouts and the special splash still show, fading in place with no zoom or sweep (!important
+       beats sfa-kit.css, which turns every animation off under reduced motion) */
+    '@keyframes sfr-still{0%,100%{opacity:0;transform:none}12%,80%{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion: reduce){.sfr-chat li{animation:none}' +
+    '.sfr-call.go{animation:sfr-still 1.1s linear forwards!important}' +
+    '.sfr-splash.go{transform:none;animation:sfr-still 1.05s linear forwards!important}}';
   function injectCss() {
     if (document.getElementById('sfr-css')) return;
     var s = document.createElement('style'); s.id = 'sfr-css'; s.textContent = CSS; document.head.appendChild(s);
