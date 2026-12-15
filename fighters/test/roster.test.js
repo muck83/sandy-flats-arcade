@@ -9,14 +9,78 @@ function allKeys(f) {
   return out;
 }
 
-test('roster has 8 players and Bob', function () {
+var BOSSES = ['dusty', 'juno', 'cass', 'otto', 'tex', 'nova'];
+var TIERS = ['light', 'medium', 'heavy', 'launcher', 'blocked', 'chain', 'special', 'stumble', 'hit', 'knockdown', 'block', 'taunt', 'victory'];
+function total(f, m) { return sum(f.moves[m]); }
+
+test('roster has 8 players, Bob and six bosses', function () {
   assert.ok(Array.isArray(R));
-  assert.equal(R.length, 9);
+  assert.equal(R.length, 15);
   var cpu = R.filter(function (f) { return f.cpu; });
   assert.equal(cpu.length, 1);
   assert.equal(cpu[0].key, 'bob');
   var keys = R.map(function (f) { return f.key; });
-  assert.equal(new Set(keys).size, 9);
+  assert.equal(new Set(keys).size, 15);
+});
+
+test('the six new bosses and Bob are the bosses', function () {
+  var bosses = R.filter(function (f) { return f.boss; }).map(function (f) { return f.key; }).sort();
+  assert.deepEqual(bosses, BOSSES.concat('bob').sort());
+  BOSSES.forEach(function (k) { assert.equal(byKey(k).cpu, false, k + ' is not a computer fighter'); });
+  assert.equal(byKey('bob').cpu, true);
+  var names = { dusty: 'Dusty Gale|the Dust Devil', juno: 'Juno Spark|the Neon Flicker', cass: 'Cass Quarry|the Rockbreaker',
+    otto: 'Otto Mirage|the Heat Haze', tex: 'Tex Anvil|the Ironworker', nova: 'Nova Crown|the Champion' };
+  BOSSES.forEach(function (k) { assert.equal(byKey(k).name + '|' + byKey(k).title, names[k]); });
+});
+
+test('bosses are built within the roster: no lighter than Tansy, no heavier than Rhonda', function () {
+  var lo = byKey('tansy').w.tor, hi = byKey('rho').w.tor;
+  BOSSES.forEach(function (k) {
+    var t = byKey(k).w.tor;
+    assert.ok(t > lo && t < hi, k + ' torso ' + t + ' is outside ' + lo + ' to ' + hi);
+  });
+});
+
+test('each boss has a named special, colours, a look and lines like the cast', function () {
+  var kes = byKey('kes');
+  BOSSES.forEach(function (k) {
+    var f = byKey(k);
+    assert.ok(/^[A-Z][A-Z' ]+[A-Z]$/.test(f.special), k + ' special name ' + f.special);
+    Object.keys(kes.col).forEach(function (c) { assert.ok(/^#[0-9a-f]{6}$/.test(f.col[c]), k + ' colour ' + c); });
+    ['hair', 'headwear', 'trail', 'torso'].forEach(function (g) { assert.ok(f.features[g] && f.features[g].style, k + ' feature ' + g); });
+    Object.keys(kes.lines).forEach(function (m) { assert.ok(f.lines[m] && f.lines[m].length >= 2, k + ' lines ' + m); });
+    assert.ok(f.effects && f.effects.special && f.effects.special.length, k + ' special effects');
+    assert.ok(f.po.st1 && f.po.st2 && f.po.cheer && f.po.cheer2, k + ' has its own idle and victory poses');
+  });
+});
+
+test('each boss has its boss detail', function () {
+  var ft = function (k) { return byKey(k).features; };
+  assert.equal(ft('dusty').trail.style, 'longscarf');
+  assert.equal(ft('juno').gloves.style, 'glow');
+  assert.equal(ft('cass').gloves.style, 'stone');
+  assert.ok(byKey('otto').moves.special.filter(function (k) { return k.fx === 'mirage'; }).length >= 2, 'Otto leaves afterimages');
+  assert.equal(ft('tex').torso.style, 'apron');
+  assert.equal(ft('tex').boots.style, 'heavy');
+  assert.equal(ft('nova').trail.style, 'cape');
+  assert.equal(ft('nova').belt.style, 'gold');
+});
+
+test('bosses fight by the same rules: move times and reach of their weight class', function () {
+  BOSSES.forEach(function (k) {
+    var f = byKey(k);
+    var peers = R.filter(function (p) { return !p.boss && p.reach.light === f.reach.light; });
+    assert.ok(peers.length >= 2, k + ' reach ' + f.reach.light + ' matches no weight class');
+    peers.forEach(function (p) {
+      ['th', 'sh', 'tor', 'neck', 'ua', 'fa', 'foot'].forEach(function (l) { assert.equal(f.len[l], p.len[l], k + ' ' + l + ' length differs from ' + p.key); });
+      TIERS.forEach(function (m) { assert.equal(total(f, m), total(p, m), k + ' ' + m + ' time differs from ' + p.key); });
+      ['light', 'medium', 'heavy', 'launcher', 'blocked', 'chain', 'stumble'].forEach(function (m) { assert.equal(f.reach[m], p.reach[m], k + ' ' + m + ' reach'); });
+      var minor = function (x) { return x.moves.chain.filter(function (q) { return q.hit; }).length; };
+      assert.equal(minor(f), minor(p), k + ' chain contacts');
+      var knocks = function (x) { return x.moves.special.filter(function (q) { return q.knock; }).length; };
+      assert.equal(knocks(f), 1, k + ' special knocks down once');
+    });
+  });
 });
 
 test('every move key names a pose that exists', function () {
