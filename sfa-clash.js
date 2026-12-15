@@ -920,6 +920,67 @@
     sfx('pop');
     if (CL && CL.mineIds[u.id]) shout({ e: L.UNITS[u.type].who, who: '🧬 YOUR ' + L.UNITS[u.type].name.toUpperCase(), text: 'held on for ' + (evo * 30) + ' seconds and <b>evolved</b> to stage ' + (evo + 1) + ': stronger and healed!', team: me, mine: true });
   }
+  /* 🧬 what an evolved defender wears, so its stage shows at a glance. Walls (Sam, Mr. Dunmore): a helmet in the team
+     colour, then a shield, then a gold crown. Shooters (Pea Pigeon, Priya): a scarf, then wings, then a crown and halo.
+     Stage 3 also gets slow light rays behind it. gearBack draws behind the sprite, gearFront in front. HEAD is where the
+     head sits: [across, facing forward; up from the feet; head radius], as fractions of the sprite's height. */
+  var HEAD = { sam: [0, 0.55, 0.3], dunmore: [0, 0.73, 0.21], priya: [0, 0.7, 0.24], pigeon: [0.3, 0.72, 0.13] };
+  function headOf(U, x, y, sz, dir) { var h = HEAD[U.who] || [0, 0.8, 0.2]; return { x: x + dir * h[0] * sz, y: y - h[1] * sz, r: h[2] * sz }; }
+  function crown(c, x, y, w) {
+    c.fillStyle = '#FFD54A'; c.strokeStyle = '#8a5a00'; c.lineWidth = Math.max(1, w * 0.06);
+    c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w / 2, y - w * 0.45); c.lineTo(x - w / 4, y - w * 0.2); c.lineTo(x, y - w * 0.55); c.lineTo(x + w / 4, y - w * 0.2); c.lineTo(x + w / 2, y - w * 0.45); c.lineTo(x + w / 2, y); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#E0463C'; c.beginPath(); c.arc(x, y - w * 0.14, w * 0.08, 0, 7); c.fill();
+  }
+  function gearBack(c, U, u, x, y, sz, evo, dir, now) {
+    var wall = U.cls === 'wall', col = TC[u.team];
+    if (evo >= 3) {   // slow light rays
+      c.save(); c.translate(x, y - sz * 0.5); c.rotate(now / 2400 + u.id); c.globalAlpha = 0.14; c.fillStyle = '#FFE58A';
+      for (var k = 0; k < 8; k++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(0, 0); c.lineTo(sz * 0.85, -sz * 0.09); c.lineTo(sz * 0.85, sz * 0.09); c.closePath(); c.fill(); }
+      c.restore();
+    }
+    if (!wall && evo >= 2) {   // wings, flapping
+      var fl = Math.sin(now / 140 + u.id) * 0.25, wx = x - dir * sz * 0.12, wy = y - sz * 0.55;
+      [-1, 1].forEach(function (s) {
+        c.save(); c.translate(wx, wy); c.scale(-dir, 1); c.rotate(s * (0.55 + fl));
+        c.fillStyle = evo >= 3 ? '#FFF3C4' : '#F4FBFF'; c.strokeStyle = evo >= 3 ? '#D9A300' : col; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(sz * 0.28, 0, sz * 0.3, sz * 0.11, 0, 0, 7); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1; for (var f = 1; f < 4; f++) { c.beginPath(); c.moveTo(sz * 0.08 * f, -sz * 0.06); c.lineTo(sz * 0.1 * f + sz * 0.1, sz * 0.06); c.stroke(); }
+        c.restore();
+      });
+    }
+  }
+  function gearFront(c, U, u, x, y, sz, evo, dir, now) {
+    var wall = U.cls === 'wall', col = TC[u.team], H0 = headOf(U, x, y, sz, dir);
+    if (wall) {
+      // a helmet: a dome over the head with a brim and a plume in the stage colour
+      var hr = H0.r * 0.75, hy = H0.y - H0.r * 0.55;
+      c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2;
+      c.beginPath(); c.arc(H0.x, hy, hr, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(H0.x - hr * 0.35, hy - hr * 0.55, hr * 0.22, hr * 0.12, -0.5, 0, 7); c.fill();
+      c.fillStyle = '#5b6470'; c.fillRect(H0.x - hr * 1.1, hy - 2, hr * 2.2, Math.max(3, hr * 0.16));
+      if (evo < 3) { c.fillStyle = EVOCOL[evo]; c.beginPath(); c.ellipse(H0.x, hy - hr * 1.1, hr * 0.16, hr * 0.32, 0, 0, 7); c.fill(); }
+      if (evo >= 2) {   // a shield held out front
+        var sw = sz * 0.26, sh = sz * 0.32, sx = x + dir * sz * 0.3, sy = y - sz * 0.36;
+        c.fillStyle = '#d9dee6'; c.strokeStyle = col; c.lineWidth = Math.max(2, sz * 0.03);
+        c.beginPath(); c.moveTo(sx - sw / 2, sy - sh / 2); c.lineTo(sx + sw / 2, sy - sh / 2); c.lineTo(sx + sw / 2, sy); c.quadraticCurveTo(sx + sw / 2, sy + sh * 0.4, sx, sy + sh / 2); c.quadraticCurveTo(sx - sw / 2, sy + sh * 0.4, sx - sw / 2, sy); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = evo >= 3 ? '#FFD54A' : EVOCOL[evo]; c.beginPath(); c.moveTo(sx, sy - sh * 0.3); c.lineTo(sx + sw * 0.25, sy + sh * 0.05); c.lineTo(sx, sy + sh * 0.3); c.lineTo(sx - sw * 0.25, sy + sh * 0.05); c.closePath(); c.fill();
+      }
+      if (evo >= 3) crown(c, H0.x, hy - hr * 0.9, hr * 1.2);
+    } else {
+      // a scarf round the neck, its tail streaming out behind
+      var ny = H0.y + H0.r * 1.05, wv = Math.sin(now / 120 + u.id);
+      c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = Math.max(3, H0.r * 0.45);
+      c.beginPath(); c.moveTo(H0.x - H0.r * 0.8, ny); c.lineTo(H0.x + H0.r * 0.8, ny); c.stroke();
+      c.lineWidth = Math.max(2, H0.r * 0.35);
+      c.beginPath(); c.moveTo(H0.x - dir * H0.r * 0.6, ny); c.quadraticCurveTo(H0.x - dir * H0.r * 1.6, ny + wv * H0.r * 0.5, H0.x - dir * H0.r * 2.4, ny + H0.r * 0.3 - wv * H0.r * 0.4); c.stroke();
+      c.lineCap = 'butt';
+      if (evo >= 3) {
+        c.strokeStyle = '#FFD54A'; c.lineWidth = Math.max(2, H0.r * 0.18); c.globalAlpha = 0.9;
+        c.beginPath(); c.ellipse(H0.x, H0.y - H0.r * 1.75, H0.r * 0.7, H0.r * 0.2, 0, 0, 7); c.stroke(); c.globalAlpha = 1;
+        crown(c, H0.x, H0.y - H0.r * 0.95, H0.r * 1.0);
+      }
+    }
+  }
   function grab(u, gold) {
     var G = geo(), x = u.team ? G.vw * 0.5 : G.w - G.vw * 0.5, y = laneY(G, u.lane) - G.lh * 0.35;
     for (var i = 0; i < Math.min(26, 6 + gold); i++) V.parts.push({ k: 'coin', x: x, y: y, vx: (u.team ? 1 : -1) * (60 + Math.random() * 180), vy: -180 - Math.random() * 260, life: 1.1, t: 0, g: 520 });
@@ -1176,7 +1237,7 @@
       alive[u.id] = 1;
       var U = L.UNITS[u.type], R = V.units[u.id] || (V.units[u.id] = { born: now }), tx = G.X(u.x);
       R.dx = R.dx == null ? tx : R.dx + (tx - R.dx) * Math.min(1, dt * 10);
-      var evo = L.evoOf(u, S.t), sz = sizeOf(U.who, G) * (1 + 0.1 * evo), y = laneY(G, u.lane), dirn = u.team ? -1 : 1, sp = spOf(u), age = (now - (R.born || 0)) / 1000;
+      var evo = L.evoOf(u, S.t), sz = sizeOf(U.who, G) * (1 + 0.06 * evo), y = laneY(G, u.lane), dirn = u.team ? -1 : 1, sp = spOf(u), age = (now - (R.born || 0)) / 1000;
       var bob = U.kind === 'a' && !u.fight ? -Math.abs(Math.sin(now / 130 + u.id)) * sz * 0.06 : 0;
       var lunge = u.fight ? Math.max(0, Math.sin(now / 90 + u.id)) * sz * 0.12 * dirn : 0;
       var drop = age < 0.35 ? -(1 - age / 0.35) * G.lh * 0.6 : 0, squash = age < 0.5 ? 1 + Math.sin(age * 18) * 0.12 * (1 - age / 0.5) : 1;
@@ -1184,25 +1245,27 @@
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(R.dx, y + 2, sz * 0.32, sz * 0.07, 0, 0, 7); c.fill();
       // 🧬 an evolved defender glows in its stage colour, brighter for a moment just after it evolves
       if (evo) { var fresh = R.evoT ? Math.max(0, 1 - (now - R.evoT) / 900) : 0; c.save(); c.globalAlpha = 0.28 + 0.1 * Math.sin(now / 260 + u.id) + 0.5 * fresh; c.fillStyle = EVOCOL[evo]; c.beginPath(); c.ellipse(R.dx, y - sz * 0.45, sz * (0.42 + 0.25 * fresh), sz * (0.55 + 0.25 * fresh), 0, 0, 7); c.fill(); c.restore(); }
+      if (evo) gearBack(c, U, u, R.dx + lunge, y + bob + drop, sz * squash, evo, dirn, now);
       if (CL && CL.mineIds[u.id]) { c.save(); c.shadowColor = TC[u.team]; c.shadowBlur = 14; }
       var sway = U.kind === 'a' && !u.fight ? Math.sin(now / 130 + u.id) * 0.06 : u.fight ? Math.sin(now / 90 + u.id) * 0.05 : 0;
       if (sp) drawSprite(sp, R.dx + lunge, y + bob + drop, sz * squash, u.team, Math.floor(now / 180 + u.id) % sp.frames.length, R.flash, sway);
       if (CL && CL.mineIds[u.id]) c.restore();
+      if (evo) gearFront(c, U, u, R.dx + lunge, y + bob + drop, sz * squash, evo, dirn, now);
       R.flash = Math.max(0, (R.flash || 0) - dt * 6);
       // health
       if (u.hp < u.max) { var bw = Math.max(26, sz * 0.5); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw, 5); c.fillStyle = u.hp / u.max > 0.5 ? '#3BFF8A' : u.hp / u.max > 0.25 ? '#FFC94A' : '#E0463C'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw * Math.max(0, u.hp / u.max), 5); }
       if (u.lv > 1) { c.font = Math.round(Math.max(9, sz * 0.13)) + 'px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#FFC94A'; c.fillText('★'.repeat(Math.min(5, u.lv - 1)), R.dx, y - sz - 14); }
-      if (evo) { c.font = 'bold ' + Math.round(Math.max(10, sz * 0.15)) + 'px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.6)'; var et = '▲'.repeat(evo); c.strokeText(et, R.dx, y - sz - (u.lv > 1 ? 26 : 14)); c.fillStyle = EVOCOL[evo]; c.fillText(et, R.dx, y - sz - (u.lv > 1 ? 26 : 14)); }
+      // (the stage shows in the defender's gear: gearFront)
       if (CL && CL.mineIds[u.id]) { c.font = 'bold 11px sans-serif'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText('YOU', R.dx, y + 14); }
       else if (U.hero) { var hn = heroOf(u); if (hn && hn.n) { c.font = 'bold 11px sans-serif'; c.fillStyle = '#FFE14D'; c.textAlign = 'center'; c.fillText(hn.n, R.dx, y + 14); } }
       // peas from pigeons
-      if (U.reach && u.fight && Math.random() < dt * 2.2) { var tg = S.units.filter(function (o) { return o.id === u.fight; })[0]; if (tg) V.peas.push({ x0: R.dx + dirn * sz * 0.3, y0: y - sz * 0.5, x1: G.X(tg.x), y1: laneY(G, tg.lane) - sizeOf(L.UNITS[tg.type].who, G) * 0.5, t: 0 }); }
+      if (U.reach && u.fight && Math.random() < dt * 2.2) { var tg = S.units.filter(function (o) { return o.id === u.fight; })[0]; if (tg) V.peas.push({ x0: R.dx + dirn * sz * 0.3, y0: y - sz * 0.5, x1: G.X(tg.x), y1: laneY(G, tg.lane) - sizeOf(L.UNITS[tg.type].who, G) * 0.5, t: 0, evo: evo }); }
       // sparks when fighting
       if (u.fight && Math.random() < dt * 3 && !U.reach) V.parts.push({ k: 'spark', x: R.dx + dirn * sz * 0.35, y: y - sz * 0.5, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 120, life: 0.35, t: 0 });
     });
     Object.keys(V.units).forEach(function (id) { if (!alive[id]) delete V.units[id]; });
     // peas
-    V.peas = V.peas.filter(function (p) { p.t += dt * 3.5; if (p.t >= 1) { V.parts.push({ k: 'spark', x: p.x1, y: p.y1, vx: 0, vy: -40, life: 0.25, t: 0, col: '#7CFF6B' }); return false; } var x = p.x0 + (p.x1 - p.x0) * p.t, y = p.y0 + (p.y1 - p.y0) * p.t - Math.sin(p.t * Math.PI) * 14; c.fillStyle = '#5BD14A'; c.strokeStyle = '#1d5a14'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.stroke(); return true; });
+    V.peas = V.peas.filter(function (p) { p.t += dt * 3.5; if (p.t >= 1) { V.parts.push({ k: 'spark', x: p.x1, y: p.y1, vx: 0, vy: -40, life: 0.25, t: 0, col: '#7CFF6B' }); return false; } var x = p.x0 + (p.x1 - p.x0) * p.t, y = p.y0 + (p.y1 - p.y0) * p.t - Math.sin(p.t * Math.PI) * 14; c.fillStyle = p.evo ? (p.evo >= 3 ? '#FFD54A' : EVOCOL[p.evo]) : '#5BD14A'; c.strokeStyle = p.evo ? 'rgba(0,0,0,.5)' : '#1d5a14'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5 + 1.5 * (p.evo || 0), 0, 7); c.fill(); c.stroke(); return true; });
     // Zero rolling down a lane
     V.rollers = V.rollers.filter(function (r) {
       var u = (now - r.t0) / 900; if (u >= 1) return false;
@@ -1319,7 +1382,7 @@
     if (CL && A.MODE === 'student') bans.push('<span class="lcbig">🎁</span><b class="lckick">Your lesson bonus</b><p class="lcyours">You start with <b>' + CL.bonus + ' coins</b>' + (CL.boost ? ' at <b>hero level ' + (1 + CL.boost) + '</b>' : '') + ' for your work in today\'s lesson. Effort counts most!</p>');
     bans.push('<span class="lcbig">🧠</span><b class="lckick">Answer to earn coins</b><p class="lcyours">Five quick integer warm-ups first (1 coin each), then the lesson questions: a right first try earns <b>3 coins</b>. Three in a row earns a bonus. Every 3 right levels up your hero and unlocks new characters.</p>');
     bans.push(pics(['gus', 'rita', 'one', 'max', 'undef']) + '<b class="lckick">Send attackers</b><p class="lcyours">Pick a card, then a lane. Attackers march to the other fort and grab its gold. The bigger ones cost more but grab far more: worth saving up for!</p>');
-    bans.push(pics(['sam', 'dunmore', 'pigeon', 'priya', 'zero']) + '<b class="lckick">Defend your lanes</b><p class="lcyours">Each lane has 3 planting spots. <b>Sam</b> and <b>Mr. Dunmore</b> block, <b>Pea Pigeon</b> and <b>Priya</b> shoot, and <b>Zero</b> erases every enemy in a lane. 🧬 A defender that survives <b>evolves every 30 seconds</b>: bigger, stronger and fully healed, up to 3 times. Plant early!</p>');
+    bans.push(pics(['sam', 'dunmore', 'pigeon', 'priya', 'zero']) + '<b class="lckick">Defend your lanes</b><p class="lcyours">Each lane has 3 planting spots. <b>Sam</b> and <b>Mr. Dunmore</b> block, <b>Pea Pigeon</b> and <b>Priya</b> shoot, and <b>Zero</b> erases every enemy in a lane. 🧬 A defender that survives <b>evolves every 30 seconds</b>: bigger, stronger and fully healed, up to 3 times. Watch it gear up: a helmet or scarf, then a shield or wings, then a <b>crown</b>. Plant early!</p>');
     bans.push('<span class="lcbig">⚔️</span><b class="lckick">Counters win battles</b><p class="lcyours">🎯 <b>Shooters</b> beat 🏃 <b>runners</b>. 🦍 <b>Giants</b> shrug off shooters. 🧱 <b>Walls</b> beat giants. 💥 <b>Breakers</b> smash walls and shooters. ⭕ <b>Zero</b> clears a whole lane. Pick a card to see what it\'s good against.</p>');
     bans.push(pics(['hero']) + '<b class="lckick">🌟 Your avatar and 📣 rallies</b><p class="lcyours">After 5 right answers you can send <b>your own Wardrobe avatar</b> down a lane, free, once a battle: the higher your arcade level, the stronger it is. Every 90 seconds a <b>team rally</b> question pops up: if 60% of your team gets it right, you win a free character.</p>');
     bans.push('<span class="lcbig">🤝</span><b class="lckick">Partner up</b><p class="lcyours">Ask a teammate to partner up. You both get the same question: if you\'re <b>both right</b>, you pull off a silly <b>combo attack</b> that blasts a lane and grabs bonus gold. Partner with a 💤 quiet teammate for a <b>wake-up bonus</b>.</p>');
