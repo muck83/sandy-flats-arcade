@@ -1,0 +1,332 @@
+'use strict';
+var test = require('node:test');
+var assert = require('node:assert/strict');
+var F = require('../logic.js');
+var T = require('../team.js');
+var SD = require('../../showdown/logic.js');
+
+function q() { return { T: 5000, bonus: false }; }
+function fight(a, b, first) { return { A: a, B: b, first: first || { A: 0, B: 0 } }; }
+function sim(a, b, up, first) { return T.simulate(fight(a, b, first), q, up); }
+// right answers with given took, spaced 1000 ms apart from start
+function rights(tooks, start, i0) {
+  return tooks.map(function (t, k) { return [(i0 || 0) + k, 1, (start || 0) + (k + 1) * 1000, t]; });
+}
+function moves(s) { return s.events.map(function (e) { return e.move; }); }
+function n(x, c) { var a = []; for (var k = 0; k < c; k++) a.push(x); return a; }
+// a log that fills a bar: 5 right bench answers by 5000 ms
+function filler() { return rights(n(1000, 5)); }
+
+test('events: normalised, sorted, malformed and answers dropped', function () {
+  var raw = { x: ['tq', 0, true, 9000], y: ['tag', 5000], z: [0, 1, 1000, 900], w: ['tt', 7000], v: ['tag', -1], u: ['tq', 0.5, 1, 1], t: ['nope', 3] };
+  assert.deepEqual(T.events(raw), [{ t: 'tag', at: 5000 }, { t: 'tt', at: 7000 }, { t: 'tq', k: 0, ok: 1, at: 9000 }]);
+  // one answer per tag question: the earliest (wrong first on a same-time tie)
+  assert.deepEqual(T.events([['tq', 1, 1, 400], ['tq', 1, 0, 400], ['tq', 1, 1, 200]]), [{ t: 'tq', k: 1, ok: 1, at: 200 }]);
+  // the tag entries never reach the Solo log
+  assert.deepEqual(F.normLog(raw), [[0, 1, 1000, 900]]);
+});
+
+test('active answers fight like solo', function () {
+  var a = rights([1000, 2000, 4000, 1000, 1000, 6000, 1000, 1000, 1000, 1000, 1000, 1000]).concat([[12, 0, 14000, 3000]]);
+  var b = [[0, 1, 1500, 2500], [1, 0, 3000, 1000], [2, 1, 5000, 9000], [3, 1, 7000, 13000], [4, 1, 9000, 1000]];
+  var solo = F.simulate(a, b, q);
+  var team = sim([a, []], [b, []]);
+  function strip(e) { return [e.at, e.side || e.team, e.move, e.dmg]; }
+  assert.deepEqual(team.events.map(strip), solo.events.map(strip));
+  assert.deepEqual(team.hp, { A: [solo.hp.A, 100], B: [solo.hp.B, 100] });
+  assert.deepEqual(team.right, solo.right); assert.deepEqual(team.took, solo.took);
+  // also when the second partner starts
+  var t2 = sim([[], a], [[], b], undefined, { A: 1, B: 1 });
+  assert.deepEqual(t2.events.map(strip), solo.events.map(strip));
+  // a knockout the same as Solo
+  var ko = rights(n(1000, 12));
+  assert.equal(F.simulate(ko, [], q).endAt, sim([ko, []], [[], []]).endAt);
+  assert.deepEqual(sim([ko, []], [[], []]).ko, { team: 'B', idx: 0 });
+});
+
+test('bench fills the bar', function () {
+  var bench = rights(n(1000, 4)).concat([[4, 0, 5000, 1000], [5, 1, 6000, 20000], [6, 1, 7000, 1000], [7, 0, 8000, 1000]]);
+  var s = sim([[], bench], [[], []]);
+  assert.equal(s.bar.A, 5);
+  assert.deepEqual(s.hp, { A: [100, 100], B: [100, 100] }, 'bench answers hit nobody');
+  assert.deepEqual(moves(s), ['notch', 'notch', 'notch', 'notch', 'benchWrong', 'notch', 'notch', 'benchWrong']);
+  assert.deepEqual(s.events.map(function (e) { return e.bar.A; }), [1, 2, 3, 4, 4, 5, 5, 5]);
+  assert.equal(s.right.A, 6, 'bench right answers count for the team');
+  assert.deepEqual(sim([[], bench.slice(0, 5)], [[], []]).bar, { A: 4, B: 0 });
+});
+
+test('tag swaps and keeps health', function () {
+  var a1 = rights([1000, 1000]).concat([['tag', 2500]]);
+  var a2 = [[0, 1, 3000, 1000]];
+  var b1 = [[0, 1, 1500, 1000], [1, 1, 4000, 1000]];
+  var s = sim([a1, a2], [b1, []]);
+  assert.deepEqual(moves(s), ['launcher', 'launcher', 'launcher', 'tag', 'launcher', 'launcher']);
+  // the hit before the tag landed on A0, the one after on A1; A1's first hit is a launcher (own streak)
+  assert.deepEqual(s.hp, { A: [89, 89], B: [67, 100] });
+  assert.equal(s.active.A, 1);
+  var tag = s.events[3];
+  assert.equal(tag.team, 'A'); assert.equal(tag.active.A, 1);
+  // A0's answer after the swap is a bench answer
+  var s2 = sim([a1.concat([[2, 1, 3500, 1000]]), a2], [[], []]);
+  assert.equal(s2.bar.A, 1); assert.equal(s2.hp.B[0], 100 - 22 - 11);
+  // a swap back later keeps each fighter's own streak and meter
+  var back = rights([1000, 1000]).concat([['tag', 2500], ['tag', 6000], [2, 1, 7000, 1000]]);
+  var s3 = sim([back, []], [[], []]);
+  assert.equal(s3.events[s3.events.length - 1].move, 'chain');
+  assert.equal(s3.active.A, 0);
+});
+
+test('simultaneous tags', function () {
+  var both = sim([[['tag', 4000]], [['tag', 4000]]], [[], []]);
+  assert.equal(moves(both).filter(function (m) { return m === 'tag'; }).length, 1);
+  assert.equal(both.active.A, 1);
+  var close = sim([[['tag', 4000]], [['tag', 6999]]], [[], []]);
+  assert.equal(close.active.A, 1, 'within 3 s: one swap');
+  var apart = sim([[['tag', 4000]], [['tag', 7000]]], [[], []]);
+  assert.equal(apart.active.A, 0, '3 s later: a second swap');
+  // a dropped press doesn't restart the wait
+  var chain = sim([[['tag', 4000], ['tag', 6000]], [['tag', 7000]]], [[], []]);
+  assert.equal(moves(chain).length, 2);
+  // the other team's tags are its own
+  var two = sim([[['tag', 4000]], []], [[['tag', 4000]], []]);
+  assert.deepEqual(two.active, { A: 1, B: 1 });
+});
+
+test('one tag question at a time', function () {
+  // A's bar is full by 5000; both partners press Tag Team! at 6000, then again while it is open
+  var s = sim([[['tt', 6000], ['tt', 8000]], filler().concat([['tt', 6000]])], [[], []]);
+  var opened = s.events.filter(function (e) { return e.move === 'tagq'; });
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].k, 0);
+  assert.equal(s.bar.A, 0, 'the bar empties');
+  assert.deepEqual(s.open, null, 'closed by 75 s');
+  assert.deepEqual(moves(s).slice(-1), ['tagqMiss']);
+  var mid = sim([[['tt', 6000]], filler()], [[], []], 9000);
+  assert.deepEqual(mid.open, { k: 0, team: 'A', from: 6000, to: 16000 });
+  // the other team at the same moment: team A opens it, team B's press is dropped and B keeps its bar
+  var t = sim([[['tt', 6000]], filler()], [[['tt', 6000]], filler()], 9000);
+  assert.equal(t.events.filter(function (e) { return e.move === 'tagq'; }).length, 1);
+  assert.equal(t.open.team, 'A'); assert.equal(t.bar.B, 5);
+  // a press with the bar not full does nothing
+  assert.equal(sim([[['tt', 3000]], filler()], [[], []]).events.filter(function (e) { return e.move === 'tagq'; }).length, 0);
+  // the next question is k 1
+  var again = filler().concat(rights(n(1000, 5), 20000, 5));
+  var s2 = sim([[['tt', 6000], ['tt', 26000]], again], [[], []], 27000);
+  assert.deepEqual(s2.open, { k: 1, team: 'A', from: 26000, to: 36000 });
+});
+
+test('while a tag question is open the fight pauses', function () {
+  var a = [['tt', 6000], [0, 1, 7000, 1000], ['tag', 8000], [1, 1, 17000, 1000]];
+  var s = sim([a, filler()], [[[0, 1, 9000, 1000]], rights(n(1000, 2), 10000)], 18000);
+  assert.deepEqual(moves(s).filter(function (m) { return m !== 'notch'; }), ['tagq', 'tagqMiss', 'launcher']);
+  assert.equal(s.active.A, 0, 'no swap while open');
+  assert.deepEqual(s.hp.B, [89, 100]);
+  assert.equal(s.bar.B, 0, 'bench answers while open add nothing');
+});
+
+test('first correct wins', function () {
+  var open = [['tt', 6000]];
+  // lowest at wins, even from the other team and in another log
+  var s = sim([open.concat([['tq', 0, 1, 9000]]), filler()], [[['tq', 0, 1, 8000]], []]);
+  var sig = s.events.filter(function (e) { return e.move === 'signature'; });
+  assert.equal(sig.length, 1);
+  assert.equal(sig[0].team, 'B'); assert.equal(sig[0].dmg, 30); assert.equal(sig[0].at, 8000);
+  assert.deepEqual(s.hp.A, [70, 100]);
+  assert.equal(s.open, null);
+  // a tie: team A
+  var tie = sim([open, filler().concat([['tq', 0, 1, 8000]])], [[['tq', 0, 1, 8000]], []]);
+  var e = tie.events.filter(function (x) { return x.move === 'signature'; })[0];
+  assert.equal(e.team, 'A'); assert.equal(e.idx, 1); assert.deepEqual(tie.hp.B, [70, 100]);
+  // a tie inside one team: log order
+  var inTeam = sim([open.concat([['tq', 0, 1, 8000]]), filler().concat([['tq', 0, 1, 8000]])], [[], []]);
+  assert.equal(inTeam.events.filter(function (x) { return x.move === 'signature'; })[0].idx, 0);
+  // the signature hits whoever is active on the other side
+  var hit = sim([open.concat([['tq', 0, 1, 8000]]), filler()], [[['tag', 3000]], []]);
+  assert.deepEqual(hit.hp.B, [100, 70]);
+});
+
+test('late and locked answers', function () {
+  var a = [['tt', 6000], ['tq', 0, 0, 7000], ['tq', 0, 1, 7500]];
+  // A0 answered wrong first: locked, so the later right answer is ignored; B's at 16000 is after the window
+  var s = sim([a, filler()], [[['tq', 0, 1, 16000]], [['tq', 0, 1, 5000]]]);
+  assert.deepEqual(moves(s).filter(function (m) { return m !== 'notch'; }), ['tagq', 'tqWrong', 'tagqMiss']);
+  assert.deepEqual(s.hp, { A: [100, 100], B: [100, 100] });
+  // the partner can still answer
+  var p = sim([a, filler().concat([['tq', 0, 1, 8000]])], [[], []]);
+  assert.equal(p.events.filter(function (x) { return x.move === 'signature'; })[0].idx, 1);
+  // an answer for a question that isn't open, or another k, is ignored
+  var other = sim([[['tt', 6000]], filler().concat([['tq', 1, 1, 7000]])], [[], []]);
+  assert.equal(other.events.filter(function (x) { return x.move === 'signature'; }).length, 0);
+  // the window closes at 10 s
+  assert.equal(sim([[['tt', 6000], ['tq', 0, 1, 15999]], filler()], [[], []]).hp.B[0], 70);
+  assert.equal(sim([[['tt', 6000], ['tq', 0, 1, 16000]], filler()], [[], []]).hp.B[0], 100);
+  // shown so far: before the miss is due the question is still open
+  assert.notEqual(sim([a, filler()], [[], []], 15999).open, null);
+  assert.equal(sim([a, filler()], [[], []], 16000).open, null);
+});
+
+test('signature does 30 and cannot KO from full health', function () {
+  assert.equal(T.RULES.SIGNATURE, 30);
+  assert.ok(T.RULES.SIGNATURE < F.RULES.HP);
+  var s = sim([[['tt', 6000], ['tq', 0, 1, 7000]], filler()], [[], []]);
+  assert.equal(s.ko, null); assert.equal(s.hp.B[0], 70);
+  // it finishes a hurt fighter
+  var hurt = rights(n(1000, 6), 0).concat([['tt', 7000], ['tq', 0, 1, 8000]]);
+  var h = sim([hurt, filler()], [[], []]);
+  // 11 11 14 11 11 14 = 72 damage, 28 left
+  assert.deepEqual(h.ko, { team: 'B', idx: 0 });
+  assert.equal(h.endAt, 8000); assert.equal(h.hp.B[0], 0);
+});
+
+test('any KO ends the fight', function () {
+  var killer = rights(n(1000, 12));
+  var s = sim([killer.concat([[12, 1, 13500, 1000]]), [[0, 1, 13600, 1000]]], [[], rights(n(1000, 3), 12500)]);
+  assert.deepEqual(s.ko, { team: 'B', idx: 0 });
+  // 11 11 14 three times: 108 by the ninth answer
+  assert.equal(s.endAt, 9000);
+  assert.equal(s.events[s.events.length - 1].at, 9000, 'nothing after the KO');
+  assert.deepEqual(T.result(s, false), { winner: 'A', draw: false, reason: 'ko' });
+  // the other team's fresh partner doesn't save it: total health is not asked
+  assert.equal(s.hp.B[1], 100);
+});
+
+test('result at the bell', function () {
+  var hit = [[0, 1, 1000, 1000]];
+  assert.deepEqual(T.result(sim([hit, []], [[], []]), false), { winner: null, draw: false, reason: null });
+  // total health: A tags out after one hit, so both its fighters lose 9 (182); B loses 11 on one fighter (189)
+  var a = sim([[[0, 1, 1000, 1000], ['tag', 2000]], []], [[[0, 1, 1000, 4000], [1, 1, 3000, 4000]], []]);
+  assert.deepEqual(a.hp, { A: [91, 91], B: [89, 100] });
+  assert.deepEqual(T.result(a, true), { winner: 'B', draw: false, reason: 'hp' });
+  var b = sim([[[0, 1, 1000, 4000], [1, 1, 3000, 4000]], []], [[[0, 1, 1000, 1000], ['tag', 2000]], []]);
+  assert.deepEqual(b.hp, { A: [89, 100], B: [91, 91] });
+  assert.deepEqual(T.result(b, true), { winner: 'A', draw: false, reason: 'hp' });
+  // same health: more right answers (bench included)
+  var c = sim([[], [[0, 1, 1000, 1000]]], [[], []]);
+  assert.deepEqual(T.result(c, true), { winner: 'A', draw: false, reason: 'right' });
+  // same right: lower total time
+  var d = sim([[], [[0, 1, 1000, 1000]]], [[], [[0, 1, 2000, 2000]]]);
+  assert.deepEqual(T.result(d, true), { winner: 'A', draw: false, reason: 'time' });
+  assert.deepEqual(T.result(sim([[], []], [[], []]), true), { winner: null, draw: true, reason: 'draw' });
+});
+
+test('pairTeams odd count gives Bob', function () {
+  var players = { a: {}, b: {}, c: {}, d: {}, e: {}, f: { gone: true } };
+  var teams = T.pairTeams(players, SD.rng(4));
+  assert.equal(teams.length, 3);
+  var ids = [].concat.apply([], teams);
+  assert.deepEqual(ids.slice().sort(), ['a', 'b', 'bot', 'c', 'd', 'e']);
+  assert.equal(teams[2][1], 'bot', 'Bob is the last team\'s partner');
+  assert.deepEqual(T.pairTeams(players, SD.rng(4)), teams, 'same seed, same teams');
+  // key order doesn't matter
+  assert.deepEqual(T.pairTeams({ f: { gone: true }, e: {}, d: {}, c: {}, b: {}, a: {} }, SD.rng(4)), teams);
+  // a number works as the seed too
+  assert.deepEqual(T.pairTeams(players, 4), teams);
+  var seen = {};
+  for (var s = 1; s <= 20; s++) seen[JSON.stringify(T.pairTeams({ a: {}, b: {}, c: {}, d: {} }, SD.rng(s)))] = 1;
+  assert.ok(Object.keys(seen).length > 1, 'teams are random');
+  assert.equal(T.pairTeams({ a: {}, b: {}, c: {}, d: {} }, SD.rng(1)).length, 2);
+});
+
+// can these teams all be paired with no rematch?
+function freePairing(ids, met) {
+  if (!ids.length) return true;
+  for (var k = 1; k < ids.length; k++) {
+    if (met[ids[0] + '|' + ids[k]]) continue;
+    if (freePairing(ids.slice(1, k).concat(ids.slice(k + 1)), met)) return true;
+  }
+  return false;
+}
+
+test('pairRound no rematch and no bot team twice in a row', function () {
+  for (var seed = 1; seed <= 30; seed++) {
+    var teams = [['a', 'b'], ['c', 'd'], ['e', 'f'], ['g', 'h'], ['i', 'bot']];
+    var done = [], results = {}, r = SD.rng(seed), botLast = null;
+    for (var k = 0; k < 4; k++) {
+      var pairs = T.pairRound(teams, results, done, r);
+      var flat = [].concat.apply([], pairs);
+      assert.equal(pairs.length, 3);
+      assert.deepEqual(flat.filter(function (x) { return x !== 'botteam'; }).sort(), [0, 1, 2, 3, 4]);
+      var bot = pairs.filter(function (p) { return p[1] === 'botteam'; });
+      assert.equal(bot.length, 1);
+      assert.notEqual(bot[0][0], botLast, 'seed ' + seed + ' round ' + (k + 1));
+      botLast = bot[0][0];
+      var met = {};
+      done.forEach(function (rd) { rd.forEach(function (p) { met[p[0] + '|' + p[1]] = met[p[1] + '|' + p[0]] = 1; }); });
+      var real = pairs.filter(function (p) { return p[1] !== 'botteam'; });
+      if (real.some(function (p) { return met[p[0] + '|' + p[1]]; })) {
+        assert.ok(!freePairing([].concat.apply([], real), met), 'avoidable rematch, seed ' + seed + ' round ' + (k + 1));
+      }
+      done.push(pairs); results[k] = {};
+      pairs.forEach(function (p) {
+        results[k][p[0]] = { w: 1, right: [5, 4], took: [9000, 9000] };
+        if (p[1] !== 'botteam') results[k][p[1]] = { w: 0, right: [2, 2], took: [9000, 9000] };
+      });
+    }
+  }
+  // even: no bot team; same inputs, same pairs
+  var four = [['a', 'b'], ['c', 'd'], ['e', 'f'], ['g', 'h']];
+  var p4 = T.pairRound(four, {}, [], SD.rng(9));
+  assert.equal(p4.length, 2); assert.ok(p4.every(function (p) { return typeof p[1] === 'number'; }));
+  assert.deepEqual(T.pairRound(four, {}, [], SD.rng(9)), p4);
+});
+
+test('standings exclude Bob', function () {
+  var teams = [['a', 'bot'], ['c', 'd'], ['e', 'f']];
+  var results = {
+    0: { 0: { w: 1, right: [3, 40], took: [5000, 100] }, 1: { w: 0, right: [6, 5], took: [8000, 7000] }, 2: { w: 1, right: [2, 2], took: [1000, 1000] } },
+    1: { 0: { w: 0.5, right: [1, 9], took: [1000, 10] }, 1: { w: 0.5, right: [1, 1], took: [1000, 1000] } }
+  };
+  var s = T.standings(teams, results);
+  assert.deepEqual(s, [
+    { team: 0, w: 1.5, right: 4, took: 6000 },
+    { team: 2, w: 1, right: 4, took: 2000 },
+    { team: 1, w: 0.5, right: 13, took: 17000 }
+  ]);
+  // more right answers first, then lower time, then team order
+  var tie = T.standings([['a', 'b'], ['c', 'd'], ['e', 'f']], { 0: {
+    0: { w: 1, right: [2, 2], took: [5000, 5000] }, 1: { w: 1, right: [3, 2], took: [9000, 9000] }, 2: { w: 1, right: [2, 2], took: [4000, 4000] } } });
+  assert.deepEqual(tie.map(function (x) { return x.team; }), [1, 2, 0]);
+  assert.deepEqual(T.standings([['a', 'b']], {}), [{ team: 0, w: 0, right: 0, took: 0 }]);
+});
+
+test('botLog: answers as Solo, tags as the plan says', function () {
+  var partner = T.botLog(7, 1, q, 'partner');
+  assert.deepEqual(F.normLog(partner), F.botPlan(7, 1, 0, q), 'the answers are Bob\'s Solo plan');
+  assert.equal(T.events(partner).filter(function (e) { return e.t === 'tag' || e.t === 'tt'; }).length, 0, 'Bob as a partner never tags');
+  var member = T.botLog(7, 1, q, 'team');
+  var tags = T.events(member).filter(function (e) { return e.t === 'tag'; }).map(function (e) { return e.at; });
+  assert.deepEqual(tags, [15000, 30000, 45000, 60000]);
+  assert.deepEqual(T.botLog(7, 1, q, 'team'), member, 'seeded');
+  assert.notDeepEqual(T.botLog(8, 1, q, 'team'), member);
+  // tag-question answers come in when a question opens, by plan
+  var bots = [T.botLog(11, 1, q, 'team'), T.botLog(12, 1, q, 'team')];
+  var s = T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 } }, q, 16000);
+  var tq = s.events.filter(function (e) { return e.move === 'signature' || e.move === 'tqWrong'; });
+  assert.ok(tq.length >= 1 && tq.every(function (e) { return e.team === 'B' && e.at > 6000 && e.at < 16000; }));
+  assert.deepEqual(T.simulate({ A: [[['tt', 6000]], filler()], B: bots, first: { A: 0, B: 0 } }, q, 16000), s);
+  // a whole bot fight runs and the bot team sets off its own questions
+  var full = T.simulate({ A: [T.botLog(1, 1, q, 'team'), T.botLog(2, 1, q, 'team')], B: [T.botLog(3, 1, q, 'team'), T.botLog(4, 1, q, 'team')], first: { A: 0, B: 1 } }, q);
+  assert.ok(moves(full).indexOf('tagq') >= 0);
+  assert.ok(moves(full).indexOf('tag') >= 0);
+});
+
+test('deterministic', function () {
+  function obj(list, perm) { var o = {}; perm.forEach(function (k) { o['k' + k] = list[k]; }); return o; }
+  var a = rights(n(1000, 6)).concat([['tag', 6500], ['tt', 9000], ['tq', 0, 0, 10000], [6, 1, 20000, 1000]]);
+  var a2 = filler().concat([['tq', 0, 1, 11000], [5, 1, 21000, 1000]]);
+  var b = [[0, 1, 1500, 3000], ['tag', 2500], ['tq', 0, 1, 11000], [1, 0, 22000, 1000]];
+  var b2 = [[0, 1, 3000, 1000], [1, 1, 4000, 1000]];
+  var base = T.simulate({ A: [a, a2], B: [b, b2], first: { A: 0, B: 0 } }, q);
+  function perm(len, s) { var r = SD.rng(s), p = []; for (var k = 0; k < len; k++) p.push(k); for (k = len - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)), t = p[k]; p[k] = p[j]; p[j] = t; } return p; }
+  for (var s = 1; s <= 10; s++) {
+    var other = T.simulate({ A: [obj(a, perm(a.length, s)), obj(a2, perm(a2.length, s + 50))], B: [obj(b, perm(b.length, s + 99)), obj(b2, perm(b2.length, s + 7))], first: { A: 0, B: 0 } }, q);
+    assert.deepEqual(other, base);
+  }
+  assert.ok(moves(base).indexOf('signature') >= 0, 'the test fight has a signature');
+});
+
+test('solo unchanged', function () {
+  // team.js loads without changing the Solo rules object
+  assert.equal(F.RULES.special, 20); assert.equal(F.RULES.HP, 100);
+  assert.equal(typeof F.simulate, 'function');
+});
