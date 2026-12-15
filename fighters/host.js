@@ -78,10 +78,7 @@
   function teamFight(rk, pair, seed, first) {
     var ck = pin + ':' + rk + ':' + pair.join('-') + ':' + seed, base = teamPlans[ck];
     if (!base) base = teamPlans[ck] = T.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: settingsOf().level, quiz: quiz, log: function () { return []; } });
-    if (!base) return null;
-    var f = base.fight, fight = { first: f.first, bots: f.bots, A: [], B: [] };
-    ['A', 'B'].forEach(function (sd) { base.members[sd].forEach(function (id, k) { fight[sd][k] = f.bots[sd][k] ? f[sd][k] : (logOf(rk, id) || []); }); });
-    return { fight: fight, members: base.members };
+    return T.liveFight(base, function (id) { return logOf(rk, id); });
   }
   // a team fight in Solo's shape (total health a side) for F.featured; a tag question counts as a special, so the board
   // features the fights where one has just opened
@@ -89,8 +86,6 @@
     return { events: s.events.map(function (e) { return e.move === 'tagq' || e.move === 'signature' ? { at: e.at, move: 'special' } : e; }),
       hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt };
   }
-  // the most answers any of a fight's four logs holds by t: the play-along index, as the devices count it
-  function crowdAt(fight, t) { var most = 0; ['A', 'B'].forEach(function (sd) { fight[sd].forEach(function (l) { most = Math.max(most, upTo(l, t).length); }); }); return most; }
 
   /* A fighter's face as pixels, from the roster's colours (no canvas, so a grid of cards stays cheap). */
   function face(key, size, mirror) {
@@ -276,7 +271,12 @@
       c = screen(html, { game: true, cls: 'ffh-teamscreen', tools: [
         button('Back', function () { draft = null; picked = null; view = ''; lobby(); }),
         button('Shuffle', function () { draft = newTeams((Math.random() * 4294967296) >>> 0); picked = null; teamSetup(); }),
-        button('Fight', function () { if (!draft.length) return; this.disabled = true; startRound(1, draft); }, 'go ffh-fight')] });
+        button('Fight', function () {
+          if (!draft.length) return;
+          this.disabled = true;
+          // the write failed: let the teacher press Fight again
+          startRound(1, draft, function () { var go = app.querySelector('.ffh-fight'); if (go) go.disabled = false; });
+        }, 'go ffh-fight')] });
     } else { c = app.querySelector('.ffh-screen'); c.innerHTML = html; }
     c.onclick = function (e) {
       var b = e.target.closest('button[data-id]'); if (!b) return;
@@ -297,8 +297,8 @@
     Object.keys(ps).forEach(function (id) { pl[id] = { gone: !ready(ps[id]) }; });
     return F.pairRound(pl, resultsBefore(r), history(r), LG.rng(F.seedFor(room.seed, r, 997)));
   }
-  // teams: Tag team round 1 only, the teams to write with it (the room has none yet)
-  function startRound(r, teams) {
+  // teams: Tag team round 1 only, the teams to write with it (the room has none yet); fail: called if the write fails
+  function startRound(r, teams, fail) {
     var pairs = teams ? T.pairRound(teams, {}, [], LG.rng(F.seedFor(room.seed, r, 997))) : nextPairs(r);
     if (!pairs.length) return; // nobody ready yet: the lobby's Start stays off; between rounds the countdown keeps trying
     var map = {}, m = { start: serverNow() + 3000, pairs: pairs, seeds: pairs.map(function (p, i) { return F.seedFor(room.seed, r, i); }) };
@@ -306,7 +306,7 @@
     if (teams) map.teams = teams;
     map['matches/' + r] = m;
     map.round = r; map.phase = 'round';
-    once('start' + r, function () { return net.update(pin, map); });
+    once('start' + r, function () { return net.update(pin, map); }, fail);
   }
   // Bob's whole log for a match, from its seed and that student's wins before this round
   function bobPlan(r, idx) {
@@ -728,7 +728,7 @@
       live.posted[id] = 1;
     });
     // the crowd's play-along: a live tally, and the final count in chat when the question moves on
-    var ck = 'f' + k, ci = crowdAt(b.fight, t), tal = F.crowdTally(room.crowd, ci, ck);
+    var ck = 'f' + k, ci = T.crowdAt(b.fight, t), tal = F.crowdTally(room.crowd, ci, ck);
     if (live.ci >= 0 && ci !== live.ci && !live.closed) {
       var prev = F.crowdTally(room.crowd, live.ci, ck);
       if (prev.total) say('Crowd', prev.right + ' of ' + prev.total + ' got theirs', 'cast');

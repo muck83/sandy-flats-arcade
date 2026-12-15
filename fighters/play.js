@@ -333,10 +333,7 @@
   function teamFight(rk, pair, seed, first) {
     var ck = pin + ':' + rk + ':' + pair.join('-') + ':' + seed, base = teamPlans[ck];
     if (!base) base = teamPlans[ck] = TEAM.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: liveLevel(), quiz: liveQuiz, log: function () { return []; } });
-    if (!base) return null;
-    var f = base.fight, fight = { first: f.first, bots: f.bots, A: [], B: [] };
-    ['A', 'B'].forEach(function (sd) { base.members[sd].forEach(function (id, k) { fight[sd][k] = f.bots[sd][k] ? f[sd][k] : (logOf(rk, id) || []); }); });
-    return { fight: fight, members: base.members };
+    return TEAM.liveFight(base, function (id) { return logOf(rk, id); });
   }
   // a team fight in Solo's shape (total health a side), for F.featured and F.result
   function soloish(s) { return { events: s.events, hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt }; }
@@ -800,7 +797,7 @@
       var res = TEAM.result(x.sim, t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS), fin = !!(res.winner || res.draw);
       st.clock(fin ? 0 : t < 0 ? F.RULES.MATCH_MS / 1000 : Math.max(0, (F.RULES.MATCH_MS - t) / 1000));
       if (res.winner && res.reason !== 'ko' && won !== x.id) { won = x.id; st.win(res.winner); }
-      var most = 0; ['A', 'B'].forEach(function (sd) { x.b.fight[sd].forEach(function (l) { most = Math.max(most, upTo(l, t).length); }); });
+      var most = TEAM.crowdAt(x.b.fight, t);
       w.crowd.ask(c.crowdKey, c.crowdSeed, c.over || t < 0 || fin ? null : most, c.over ? c.idle : t < 0 ? 'Get ready' : c.idle);
     }
     w.timer = setInterval(tick, 250); tick();

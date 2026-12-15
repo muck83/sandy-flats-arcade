@@ -515,3 +515,65 @@ test('firsts: who starts for each team of a pair, 0 or 1, from the seed', functi
   }
   assert.equal(Object.keys(seen).length, 4, 'every combination turns up');
 });
+
+test('liveFight: the cached bot plans with each student\'s log as it stands', function () {
+  var teams = [['u1', 'bot'], ['u3', 'u4']];
+  var base = T.matchFight({ teams: teams, pair: [0, 'botteam'], seed: 5, first: [0, 1], level: 1, quiz: q, log: function () { return []; } });
+  var logs = { u1: [[0, 1, 1000, 900]] };
+  var live = T.liveFight(base, function (id) { return logs[id]; });
+  assert.deepEqual(live.members, base.members);
+  assert.equal(live.fight.A[0], logs.u1, 'the student\'s log');
+  assert.equal(live.fight.A[1], base.fight.A[1], 'Bob\'s plan, as cached');
+  assert.deepEqual(live.fight.B, base.fight.B, 'the bot team\'s plans');
+  assert.equal(live.fight.first, base.fight.first); assert.equal(live.fight.bots, base.fight.bots);
+  // a missing log is empty; the cached base is never changed; a fresh fight each call (devices write their own slot)
+  var none = T.liveFight(base, function () { return undefined; });
+  assert.deepEqual(none.fight.A[0], []);
+  assert.deepEqual(base.fight.A[0], []);
+  assert.notEqual(none.fight.A, live.fight.A);
+  assert.equal(T.liveFight(null, function () { return []; }), null);
+  // the same fight as matchFight with the logs
+  var direct = T.matchFight({ teams: teams, pair: [0, 'botteam'], seed: 5, first: [0, 1], level: 1, quiz: q, log: function (id) { return logs[id]; } });
+  assert.deepEqual(T.simulate(live.fight, q), T.simulate(direct.fight, q));
+});
+
+test('pairRound: a team with Bob gets the bot team only when no other team can', function () {
+  var isBob = function (teams, k) { return teams[k].indexOf('bot') >= 0; };
+  for (var seed = 1; seed <= 40; seed++) {
+    var teams = [['a', 'b'], ['c', 'd'], ['e', 'bot']];
+    var done = [], results = {}, r = SD.rng(seed), last = null;
+    for (var k = 0; k < 4; k++) {
+      var pairs = T.pairRound(teams, results, done, r), bt = pairs.filter(function (p) { return p[1] === 'botteam'; })[0];
+      assert.ok(bt, 'odd: a bot team');
+      assert.notEqual(bt[0], last, 'never twice in a row, seed ' + seed);
+      // another team could have taken it (not Bob's, not the bot team's last opponent): then Bob's team must not
+      var other = [0, 1].some(function (t) { return t !== last; });
+      if (other) assert.ok(!isBob(teams, bt[0]), 'Bob fights Bob, seed ' + seed + ' round ' + (k + 1));
+      last = bt[0]; done.push(pairs); results[k] = {};
+      pairs.forEach(function (p) { results[k][p[0]] = { w: 1, right: [1, 1], took: [0, 0] }; if (p[1] !== 'botteam') results[k][p[1]] = { w: 0, right: [0, 0], took: [0, 0] }; });
+    }
+  }
+  // only Bob's team can take it (the other team just had it): Bob's team does
+  var one = [['a', 'b'], ['c', 'bot'], ['e', 'f']];
+  var p = T.pairRound(one, {}, [[[0, 2], [1, 'botteam']]], SD.rng(1));
+  // Bob's team (1) just had it: team 0 or 2 takes it
+  assert.notEqual(p.filter(function (x) { return x[1] === 'botteam'; })[0][0], 1);
+  var two = [['a', 'bot'], ['c', 'd']];
+  assert.deepEqual(T.pairRound(two, {}, [], SD.rng(3)), [[0, 1]], 'even: no bot team');
+  var lone = [['a', 'bot']];
+  assert.deepEqual(T.pairRound(lone, {}, [], SD.rng(3)), [[0, 'botteam']], 'Bob\'s team alone takes it');
+  // Bob's team is free to take it, but team 2 can too: team 2 does
+  var tight = [['a', 'b'], ['c', 'bot'], ['e', 'f']];
+  var q2 = T.pairRound(tight, {}, [[[1, 2], [0, 'botteam']]], SD.rng(2));
+  var b2 = q2.filter(function (x) { return x[1] === 'botteam'; })[0][0];
+  assert.equal(b2, 2, 'team 2 can take it, so Bob\'s team does not: ' + JSON.stringify(q2));
+});
+
+test('crowdAt: the play-along index, the most answers any of the four logs holds by t', function () {
+  var fight = { A: [rights([1000, 1000, 1000]), [['tag', 500]]], B: [rights([1000], 2500), { x: [0, 0, 4000, 900], y: [1, 1, 9000, 900] }] };
+  assert.equal(T.crowdAt(fight, 0), 0);
+  assert.equal(T.crowdAt(fight, 2000), 2);
+  assert.equal(T.crowdAt(fight, 5000), 3);
+  assert.equal(T.crowdAt(fight, 9000), 3, 'tag entries are not answers');
+  assert.equal(T.crowdAt({ A: [], B: [] }, 5000), 0);
+});

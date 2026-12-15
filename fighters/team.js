@@ -259,7 +259,24 @@
     });
     function toSolo(p) { return [String(p[0]), p[1] === 'botteam' ? 'bot' : String(p[1])]; }
     var done = (roundsSoFar || []).map(function (rd) { return (rd || []).map(toSolo); });
-    var pairs = F.pairRound(players, { 0: sum }, done, rngOf(r));
+    var rng = rngOf(r), pairs = F.pairRound(players, { 0: sum }, done, rng), bt = pairs.filter(function (p) { return p[1] === 'bot'; })[0];
+    // the bot team never goes to a team with Bob as a partner (Bob against Bob) while another team can take it: the
+    // lowest-ranked team without Bob that didn't just have it (and has had it least); the rest are paired again without it
+    function hasBob(k) { return (teams[k] || []).indexOf('bot') >= 0; }
+    if (bt && hasBob(+bt[0])) {
+      var last = {}, had = {}, take = null;
+      (done[done.length - 1] || []).forEach(function (p) { if (p[1] === 'bot') last[p[0]] = 1; });
+      done.forEach(function (rd) { (rd || []).forEach(function (p) { if (p[1] === 'bot') had[p[0]] = (had[p[0]] || 0) + 1; }); });
+      T.standings(teams, results).forEach(function (row) {
+        var k = row.team;
+        if (hasBob(k) || last[k]) return;
+        if (take === null || (had[k] || 0) <= (had[take] || 0)) take = k; // the standings run best first: later is lower
+      });
+      if (take !== null) {
+        var rest = {}; Object.keys(players).forEach(function (k) { if (+k !== take) rest[k] = players[k]; });
+        pairs = F.pairRound(rest, { 0: sum }, done, rng).concat([[String(take), 'bot']]);
+      }
+    }
     return pairs.map(function (p) { return [+p[0], p[1] === 'bot' ? 'botteam' : +p[1]]; });
   };
 
@@ -304,6 +321,26 @@
     var top = fw === 'A' ? [+final.a, +final.b] : [+final.b, +final.a];
     function row(ti) { return all.filter(function (x) { return x.team === ti; })[0] || { team: ti, w: 0, right: 0, took: 0 }; }
     return top.map(row).concat(all.filter(function (x) { return top.indexOf(x.team) < 0; }));
+  };
+
+  /* The fight every screen shows, as it stands: base is T.matchFight built once with empty logs (the bots' plans
+     worked out once and kept), log(id) a student's raw log now. → { fight, members }, a fresh fight each call (base is
+     never changed), or null when base is. The devices and the board both use it, so they referee the same fight. */
+  T.liveFight = function (base, log) {
+    if (!base) return null;
+    var f = base.fight, fight = { first: f.first, bots: f.bots, A: [], B: [] };
+    ['A', 'B'].forEach(function (sd) {
+      base.members[sd].forEach(function (id, k) { var l = f.bots[sd][k] ? null : log(id); fight[sd][k] = f.bots[sd][k] ? f[sd][k] : (l == null ? [] : l); });
+    });
+    return { fight: fight, members: base.members };
+  };
+
+  /* The play-along index of a team fight at t: the most answers any of its four logs (bots' plans included) holds by t.
+     The devices ask that crowd question and the board tallies it, so both count the same way. */
+  T.crowdAt = function (fight, t) {
+    var F = logic(), most = 0;
+    ['A', 'B'].forEach(function (sd) { (fight[sd] || []).forEach(function (l) { most = Math.max(most, F.normLog(l).filter(function (e) { return e[2] <= t; }).length); }); });
+    return most;
   };
 
   /* Who starts fighting for each team of pair i in round r: [0|1, 0|1], from the game seed (matches/r.first). */
