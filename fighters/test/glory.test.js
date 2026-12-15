@@ -34,11 +34,18 @@ test('draw costs a life', function () {
   assert.equal(r.unlocked, null);
 });
 
-test('each win unlocks that fight\'s boss; Bob is not unlocked', function () {
+test('beating Bob makes him playable', function () {
+  var r = G.result(G.start(G.fresh()), 'win');
+  assert.equal(r.unlocked, 'bob');
+  assert.ok(G.choosable(r.st).indexOf('bob') >= 0);
+  assert.equal(G.choosable(G.fresh()).indexOf('bob'), -1);
+});
+
+test('each win unlocks that fight\'s boss, Bob included', function () {
   var st = G.start(G.fresh()), got = [];
   for (var k = 0; k < 7; k++) { var r = G.result(st, 'win'); st = r.st; got.push(r.unlocked); }
-  assert.deepEqual(got, [null, 'dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
-  assert.deepEqual(st.unlocked, ['dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
+  assert.deepEqual(got, ['bob', 'dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
+  assert.deepEqual(st.unlocked, ['bob', 'dusty', 'juno', 'cass', 'otto', 'tex', 'nova']);
   var again = G.result(G.start(st), 'win');
   assert.equal(again.unlocked, null);
 });
@@ -58,11 +65,11 @@ test('badges', function () {
 
 test('unlocks survive a lost run', function () {
   var st = play(G.start(G.fresh()), ['win', 'win', 'win']).st;
-  assert.deepEqual(st.unlocked, ['dusty', 'juno']);
+  assert.deepEqual(st.unlocked, ['bob', 'dusty', 'juno']);
   var over = play(st, ['lose', 'lose', 'lose']);
   assert.equal(over.over, true);
-  assert.deepEqual(over.st.unlocked, ['dusty', 'juno']);
-  assert.deepEqual(G.choosable(over.st), G.STARTERS.concat(['dusty', 'juno']));
+  assert.deepEqual(over.st.unlocked, ['bob', 'dusty', 'juno']);
+  assert.deepEqual(G.choosable(over.st), G.STARTERS.concat(['bob', 'dusty', 'juno']));
 });
 
 test('starters are the eight non-boss roster fighters', function () {
@@ -90,7 +97,7 @@ test('merge keeps the best of both', function () {
 test('load repairs bad data', function () {
   [null, undefined, 'x', 7, [], true, {}].forEach(function (bad) { assert.deepEqual(G.load(bad), G.fresh()); });
   var s = G.load({ v: 9, run: { fight: 99, lives: 3, lost: 0 }, unlocked: ['dusty', 'dusty', 'bob', 'zed', 4, null, 'nova'], badge: 'platinum' });
-  assert.equal(s.run, null); assert.deepEqual(s.unlocked, ['dusty', 'nova']); assert.equal(s.badge, null);
+  assert.equal(s.run, null); assert.deepEqual(s.unlocked, ['bob', 'dusty', 'nova']); assert.equal(s.badge, null);
   assert.equal(G.load({ run: 'x', unlocked: 'dusty' }).run, null);
   assert.deepEqual(G.load({ run: 'x', unlocked: 'dusty' }).unlocked, []);
   assert.equal(G.load({ run: { fight: 1, lives: 0, lost: 3 } }).run, null);

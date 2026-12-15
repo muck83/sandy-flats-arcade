@@ -21,8 +21,8 @@
   G.STARTERS = ['kes', 'tansy', 'pip', 'bea', 'vee', 'rho', 'bram', 'moss'];
 
   var LIVES = 3, LAST = G.PATH.length - 1, RANK = { bronze: 1, silver: 2, gold: 3 };
-  // Bob is the first opponent, not a prize: the six new bosses are the ones that unlock.
-  var BOSSES = G.PATH.map(function (p) { return p.boss; }).filter(function (k) { return k !== 'bob'; });
+  // Every path boss unlocks as a playable fighter when beaten, Bob (fight 1) included.
+  var BOSSES = G.PATH.map(function (p) { return p.boss; });
 
   function better(a, b) { return (RANK[a] || 0) >= (RANK[b] || 0) ? a : b; }
   function inOrder(list) { return BOSSES.filter(function (k) { return list.indexOf(k) >= 0; }); }
@@ -47,7 +47,7 @@
     var run = out.run;
     if (outcome === 'win') {
       var boss = G.PATH[run.fight].boss;
-      if (boss !== 'bob' && out.unlocked.indexOf(boss) < 0) { out.unlocked = inOrder(out.unlocked.concat(boss)); res.unlocked = boss; }
+      if (out.unlocked.indexOf(boss) < 0) { out.unlocked = inOrder(out.unlocked.concat(boss)); res.unlocked = boss; }
       if (run.fight >= LAST) {
         res.finished = true;
         res.badge = run.lost === 0 ? 'gold' : run.lost === 1 ? 'silver' : 'bronze';
