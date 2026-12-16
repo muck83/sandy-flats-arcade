@@ -198,6 +198,27 @@
     };
   };
 
+  /* Tag team clarity: plain text (the view escapes it). tagHowTo: the card before the bell, with the partner's name
+     (a bot partner's own name). tagRole: the pill, 'on' (with this student's fighter), 'bench' or 'tq'. tagBar: the
+     phone's Tag bar, 5 notches like the stage's, n clamped to 0..5. */
+  var BAR = 5;
+  UI.tagHowTo = function (partner) {
+    return ['You and ' + partner + ' are a team. One fights, one waits on the bench.',
+      'On the bench, every right answer fills your Tag bar.',
+      'Full bar? Press Tag Team! for a team question and a big hit. Press Tag to swap places.'];
+  };
+  UI.tagRole = function (role, fighterName) {
+    if (role === 'tq') return 'Tag team question!';
+    if (role === 'bench') return 'You\'re on the bench. Right answers fill the Tag bar.';
+    return fighterName ? 'You\'re fighting as ' + fighterName + '. Answer to hit.' : 'You\'re fighting. Answer to hit.';
+  };
+  UI.tagBar = function (n) {
+    n = Math.max(0, Math.min(BAR, Math.floor(n) || 0));
+    var notches = [];
+    for (var i = 0; i < BAR; i++) notches.push(i < n);
+    return { notches: notches, full: n >= BAR, text: n >= BAR ? 'Full! Press Tag Team!' : 'Tag bar' };
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = UI;
   else root.SFA_FUI = UI;
 })(typeof window !== 'undefined' ? window : this);

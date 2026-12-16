@@ -198,10 +198,19 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 .ffmusic[aria-pressed="true"]{color:var(--marquee);border-color:var(--marquee)}
 
 /* ---------- Tag team (play.js teamMatchView) ---------- */
-.ffrole{margin:0;font:700 16px var(--pix);text-align:center;padding:4px 10px;border-radius:999px;align-self:center}
+.ffrole{margin:0;font:700 16px var(--pix);text-align:center;padding:4px 12px;border-radius:16px;align-self:center;max-width:100%;overflow-wrap:anywhere}
 .ffrole.on{color:#231800;background:var(--marquee)}
 .ffrole.bench{color:var(--teal);background:rgba(53,208,186,.12);box-shadow:inset 0 0 0 2px var(--teal)}
 .ffrole.tq{color:var(--ink);background:var(--panel2);box-shadow:inset 0 0 0 2px var(--line)}
+/* the how-to card before the bell, and the team's Tag bar under the pill (5 notches, as on the stage) */
+.ffhowto{margin:0;padding:0 0 0 1.1em;display:grid;gap:6px;text-align:left;font:600 16px/1.35 var(--ui);color:var(--ink)}
+.ffhowto li::marker{color:var(--marquee)}
+.fftagbar{display:flex;align-items:center;gap:5px;align-self:center;max-width:100%;min-height:24px}
+.fftagbar i{width:28px;height:12px;border-radius:3px;background:#3a2f4d;flex:none}
+.fftagbar i.on{background:var(--marquee)}
+.fftagbar span{margin-left:6px;font:700 14px var(--pix);color:var(--muted);white-space:nowrap}
+.fftagbar.full i{background:#ffe27a;box-shadow:0 0 8px rgba(255,201,74,.8)}
+.fftagbar.full span{color:var(--marquee)}
 .ffbench .ffq:not(.fftq):not(.wrong){border-color:var(--teal)}
 .fftagbtns{display:flex;gap:8px}
 .fftagb{flex:1;font:700 clamp(18px,4.6vw,22px) var(--pix);min-height:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--teal);background:#173230;color:var(--ink);cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #0A0910}
@@ -225,8 +234,14 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
   .fftagmode .padval{font-size:26px;padding:4px 10px}
   .fftagmode .padenter{font-size:19px}
   .ffrole{font-size:14px;padding:3px 10px}
+  /* the pill keeps two lines' height whatever the role says, so a tag never moves the pad and buttons below it */
+  .fftagmode .ffrole{align-self:stretch;line-height:1.25;min-height:calc(2.5em + 6px);display:flex;align-items:center;justify-content:center}
+  .ffhowto{font-size:15px;gap:4px}
+  .fftagbar i{width:24px;height:10px}
 }
-@media (prefers-reduced-motion:reduce){.fftt{animation:none}.fftagb:not(:disabled):active{transform:none}}
+@media (prefers-reduced-motion:no-preference){.fftagbar.full i{animation:fftt-glow .6s ease-in-out infinite alternate}}
+/* reduced motion: no glow animation; a full bar and a live Tag Team! button get a steady highlight instead */
+@media (prefers-reduced-motion:reduce){.fftt{animation:none}.fftt:not(:disabled){box-shadow:0 0 0 3px #fff6c8,0 0 14px rgba(255,201,74,.75)}.fftagb:not(:disabled):active{transform:none}}
 /* ---------- fighter pickers: bosses and locked bosses ---------- */
 .ffpick.boss i{box-shadow:0 0 0 2px var(--marquee)}
 .ffpick.locked{cursor:not-allowed;background:#100E16;border-style:dashed;border-color:#2A2638}

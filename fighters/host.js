@@ -357,6 +357,9 @@
     st.set(ka, kb, { names: [nameOf(a), nameOf(b)], mirror: ka === kb });
   }
 
+  // Tag team only: one line on the board under the fight, so the class sees how the Tag bar fills
+  var TAG_TIP = '<p class="ffh-tagtip">Bench answers fill the Tag bar. Full bar: Tag Team!</p>';
+
   /* ---------- a round: match cards, the featured fight and the ticker ---------- */
   function card(x) {
     function row(id, s) {
@@ -371,7 +374,7 @@
     if (view === key) return;
     view = key;
     var tm = tagMode();
-    var c = screen('<div class="ffh-round' + (tm ? ' ffh-taground' : '') + '"><section class="ffh-feat"><div class="ffh-feathead"><span class="ffh-tag">Featured fight</span><b id="fhTitle"></b></div><div class="ffh-stagebox"><canvas aria-label="The featured fight"></canvas></div></section>' +
+    var c = screen('<div class="ffh-round' + (tm ? ' ffh-taground' : '') + '"><section class="ffh-feat"><div class="ffh-feathead"><span class="ffh-tag">Featured fight</span><b id="fhTitle"></b></div>' + (tm ? TAG_TIP : '') + '<div class="ffh-stagebox"><canvas aria-label="The featured fight"></canvas></div></section>' +
       '<section class="ffh-side"><div class="ffh-sidehead"><span id="fhDone"></span></div><div class="ffh-cards" id="fhCards"></div></section>' +
       '<ul class="ffh-ticker" id="fhTick" aria-live="off"></ul></div>', { game: true, cls: 'ffh-roundscreen', tools: [button('End round', function () { if (window.confirm(tm ? 'End this round now? The team with more health wins each match.' : 'End this round now? The fighter with more health wins each match.')) endRound(); })] });
     var sims = roundSims(r, serverNow() - m.start);
@@ -665,7 +668,7 @@
     if (view !== 'final') {
       view = 'final';
       var tm = tagMode(), pf = tm ? teamPlate : plate;
-      var c = screen('<div class="ffh-final"><div class="ffh-plates">' + pf(fn, 'A') + '<div class="ffh-mid"><b>THE FINAL</b><span id="fRound"></span><span class="ffh-tally" id="fTally"></span></div>' + pf(fn, 'B') + '</div>' +
+      var c = screen('<div class="ffh-final"><div class="ffh-plates">' + pf(fn, 'A') + '<div class="ffh-mid"><b>THE FINAL</b><span id="fRound"></span><span class="ffh-tally" id="fTally"></span></div>' + pf(fn, 'B') + '</div>' + (tm ? TAG_TIP : '') +
         '<div class="ffh-stream"><canvas aria-label="The final"></canvas></div></div>', { game: true, cls: 'ffh-finalscreen' });
       live = tm ? teamStage(c.querySelector('canvas'), 'stream') : featuredStage(c.querySelector('canvas'), 'stream');
       if (!tm) setFighters(live.stage, fn.a, fn.b);

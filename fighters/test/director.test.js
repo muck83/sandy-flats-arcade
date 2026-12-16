@@ -173,3 +173,20 @@ test('team director: flipped draws team B on the left; jump plays nothing and sh
   assert.deepEqual(st.calls.slice(-2), [['ko', 'A'], ['win', 'B']], 'team B (drawn left) is knocked out');
   assert.equal(dir.side('A'), 'B');
 });
+
+test('team director: you() marks the student\'s own member, whoever is fighting first, flipped or not', function () {
+  var fight = { A: [[], []], B: [[], []], first: { A: 1, B: 0 } };
+  var s = T.simulate(fight, tq, 0);
+  var st = fakeTeamStage(); st.you = function (sd, i) { st.mark = [sd, i]; return st; };
+  var dir = RIG.teamDirector(st, { flipped: true });
+  dir.you('B', 1); // asked for before the first jump: applied at the jump
+  dir.jump(s, 0, { A: ['a', 'b'], B: ['c', 'd'] });
+  assert.deepEqual(st.mark, ['A', 1], 'team B drawn on the left; d is in slot 1 (c fights first)');
+  var st2 = fakeTeamStage(); st2.you = function (sd, i) { st2.mark = [sd, i]; return st2; };
+  var dir2 = RIG.teamDirector(st2, {});
+  dir2.jump(s, 0, { A: ['a', 'b'], B: ['c', 'd'] });
+  dir2.you('A', 1); // after the jump: at once; b fights first, so it is slot 0
+  assert.deepEqual(st2.mark, ['A', 0]);
+  dir2.jump(s, 0); // a later jump keeps it
+  assert.deepEqual(st2.mark, ['A', 0]);
+});
