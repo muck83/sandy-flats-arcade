@@ -196,6 +196,38 @@ test('the dance widget: keys, one onDone, Skip and destroy', function () {
   } finally { global.document = had.d; global.setInterval = had.s; global.clearInterval = had.c; }
 });
 
+test('the pad leaves keys alone while a dance is up; the arrow buttons are named', function () {
+  var handlers = [], timers = [], got = [];
+  var doc = { addEventListener: function (t, f) { if (t === 'keydown') handlers.push(f); }, removeEventListener: function (t, f) { handlers = handlers.filter(function (h) { return h !== f; }); }, activeElement: null };
+  var node = function () { return { className: '', style: {}, textContent: '', classList: { add: function () { }, remove: function () { }, toggle: function () { } }, setAttribute: function () { } }; };
+  var mk = function () {
+    return { innerHTML: '', addEventListener: function () { }, removeEventListener: function () { }, contains: function () { return true; },
+      querySelector: function () { return node(); }, querySelectorAll: function () { return [node(), node(), node(), node()]; } };
+  };
+  var had = { d: global.document, s: global.setInterval, c: global.clearInterval };
+  global.document = doc;
+  global.setInterval = function (f) { timers.push(f); return timers.length; };
+  global.clearInterval = function (id) { timers[id - 1] = null; };
+  try {
+    var pad = UI.pad(mk(), function (n) { got.push(n); });
+    var key = function (k) { var e = { key: k, prevented: false, preventDefault: function () { e.prevented = true; } }; handlers.slice().forEach(function (h) { h(e); }); return e; };
+    key('7'); key('Enter');
+    assert.deepEqual(got, [7]);
+    var box = mk(), w = UI.dance(box, { pattern: ['up', 'down', 'left', 'right'], reduce: true, now: function () { return 0; }, onDone: function () { }, onSkip: function () { } });
+    ['up', 'down', 'left', 'right'].forEach(function (d) {
+      assert.ok(box.innerHTML.indexOf('aria-label="' + d.charAt(0).toUpperCase() + d.slice(1) + ' arrow"') >= 0, d);
+    });
+    key('4');
+    var enter = key('Enter');
+    assert.equal(enter.prevented, false, 'Enter reaches the focused dance button');
+    assert.deepEqual(got, [7], 'no answer typed during the dance');
+    w.destroy();
+    key('5'); key('Enter');
+    assert.deepEqual(got, [7, 5], 'the pad works again after the dance');
+    pad.destroy();
+  } finally { global.document = had.d; global.setInterval = had.s; global.clearInterval = had.c; }
+});
+
 /* ---------- Tag team clarity: the how-to card, the role pill and the phone's Tag bar ---------- */
 test('tagHowTo: the three lines with the partner named', function () {
   assert.deepEqual(UI.tagHowTo('Ana'), [

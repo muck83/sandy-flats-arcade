@@ -21,9 +21,10 @@
             or knocked-down defender is not held; a cut-short move, a tag or a reset always lets go
      throw  units the defender is pushed when the hold ends on this key (with `hit`, it replaces `push`)
    Defaults matter: a key without shot, grab or throw plays exactly as before.
-   Each of the 8 playable fighters also has:
+   All 15 fighters (the 8 playable fighters, Bob and the six bosses, who can be unlocked and played) have:
      dance  the fighter's own 4-arrow dance pattern for the dance bonus: ['up'|'down'|'left'|'right' x4], never the same
             arrow twice in a row, and no two fighters share one (the finisher itself is the fighter's special)
+   Each of the 8 playable fighters also has:
      style  its fighting style tag, shown under the title on the fighter pick buttons: 'Acrobat', 'Kicker', 'Zoner',
             'Counter', 'Grappler', 'Powerhouse' or 'Wall'
      build  its body shape for the rig: { shoulders (x torso width, default 1.3), hips (x torso width, default 0.9),

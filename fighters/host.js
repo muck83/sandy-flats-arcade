@@ -771,7 +771,7 @@
       live.jump(sim, t);
       if (k === 1 && fresh) { say(MV.CALLOUT.cast, pickLine(fn.a, 'intro') || 'Here we go!', 'cast'); say(MV.CALLOUT.cast, pickLine(fn.b, 'intro') || 'Ready!', 'cast'); }
       // after a reload, don't re-post answers already past
-      if (!fresh) sim.events.forEach(function (e) { live.posted[e.side + ':' + e.i] = 1; });
+      if (!fresh) sim.events.forEach(function (e) { if (e.i != null) live.posted[e.side + ':' + e.i] = 1; }); // dances have no i
     }
     if (live.called === 0 && t < 0) { st.callout(MV.CALLOUT.round(k)); live.called = 1; }
     if (live.called < 2 && t >= 0 && t < 2000) { st.callout(MV.CALLOUT.live); live.called = 2; }

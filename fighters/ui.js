@@ -118,6 +118,7 @@
   };
 
   var LABELS = { '−': 'minus', '⌫': 'delete', 'Enter': 'enter' };
+  var dancesUp = 0; // UI.dance widgets on screen: the pad leaves the keyboard to them (Enter clicks the focused button)
 
   // on-screen pad plus real keyboard; onEnter gets the number, then the pad clears
   UI.pad = function (el, onEnter) {
@@ -149,7 +150,7 @@
     }
     function onKey(e) {
       var a = document.activeElement, tag = a && a.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (dancesUp > 0 || tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       var k = e.key, m = null;
       if (/^[0-9]$/.test(k)) m = k;
@@ -238,7 +239,7 @@
       '<p class="ffdhead">Dance bonus!</p><p class="ffdsub">Match the arrows</p><div class="ffdlane" aria-hidden="true"><span class="ffdmark"></span>';
     pattern.forEach(function (d, k) { h += '<span class="ffdarr ' + d + '" data-k="' + k + '" data-d="' + d + '">' + arrowSvg(d) + '</span>'; });
     h += '</div><div class="ffdpad">';
-    ['left', 'up', 'down', 'right'].forEach(function (d) { h += '<button type="button" class="ffdkey ' + d + '" data-d="' + d + '" aria-label="' + d + '">' + arrowSvg(d) + '</button>'; });
+    ['left', 'up', 'down', 'right'].forEach(function (d) { h += '<button type="button" class="ffdkey ' + d + '" data-d="' + d + '" aria-label="' + d.charAt(0).toUpperCase() + d.slice(1) + ' arrow">' + arrowSvg(d) + '</button>'; });
     h += '</div><button type="button" class="ffdskip" data-d="skip">Skip</button></div>';
     el.innerHTML = h;
     var arrows = el.querySelectorAll('.ffdarr');
@@ -261,7 +262,7 @@
       if (k >= 0 && got[k] === undefined) { got[k] = dir === pattern[k]; draw(); }
     }
     function stop() {
-      over = true; clearInterval(timer);
+      over = true; clearInterval(timer); dancesUp -= 1;
       document.removeEventListener('keydown', onKey);
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('click', onClick);
@@ -289,6 +290,7 @@
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
+    dancesUp += 1;
     draw();
     timer = setInterval(tick, 30);
     return { destroy: function () { if (!over) stop(); } };

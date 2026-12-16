@@ -3,6 +3,7 @@ var test = require('node:test');
 var assert = require('node:assert/strict');
 var F = require('../logic.js');
 var R = F.RULES;
+var N = R.DANCE_EVERY, E = N * 1000; // rights(N) earns a dance; its Nth right is at E
 
 function quiz(i) { return { T: 4000, bonus: i % 5 === 4 }; }
 // n right answers 1000 ms apart (at from+1000 ... ), took 1500; indexes start at `from`
@@ -15,7 +16,7 @@ function danceEvents(sim) { return sim.events.filter(function (e) { return e.mov
 function dmgOf(events) { return events.reduce(function (s, e) { return s + e.dmg; }, 0); }
 
 test('rules', function () {
-  assert.equal(R.DANCE_EVERY, 5);
+  assert.equal(R.DANCE_EVERY, 8);
   assert.equal(R.DANCE_ARROWS, 4);
   assert.equal(R.DANCE_MS, 5500);
   assert.equal(R.danceAll, 18);
@@ -33,10 +34,12 @@ test('dances: malformed dropped', function () {
   assert.deepEqual(F.normLog(raw), [[0, 1, 100, 900]]);
 });
 
-test('a dance after 5 correct lands', function () {
-  var base = F.simulate(rights(5), [], quiz);
+test('a dance after DANCE_EVERY (8) correct lands', function () {
+  var slow = rights(N, 0, 9000); // light hits, so the foe is still up after N rights
+  var base = F.simulate(slow, [], quiz);
   var answersDmg = dmgOf(base.events);
-  var sim = F.simulate(rights(5).concat([['dnc', 4, 9000]]), [], quiz);
+  assert.ok(answersDmg + 18 < 100);
+  var sim = F.simulate(slow.concat([['dnc', 4, 9000]]), [], quiz);
   var last = sim.events[sim.events.length - 1];
   assert.equal(last.move, 'dance');
   assert.equal(last.hits, 4);
@@ -46,9 +49,9 @@ test('a dance after 5 correct lands', function () {
   assert.equal(sim.hp.B, 100 - answersDmg - 18);
   assert.equal(sim.dance.A, 0);
   assert.equal('i' in last, false);
-  var three = F.simulate(rights(5).concat([['dnc', 3, 9000]]), [], quiz);
+  var three = F.simulate(slow.concat([['dnc', 3, 9000]]), [], quiz);
   assert.equal(three.events[three.events.length - 1].dmg, 10);
-  var two = F.simulate(rights(5).concat([['dnc', 2, 9000]]), [], quiz);
+  var two = F.simulate(slow.concat([['dnc', 2, 9000]]), [], quiz);
   var l2 = two.events[two.events.length - 1];
   assert.equal(l2.move, 'danceMiss');
   assert.equal(l2.dmg, 0);
@@ -56,25 +59,25 @@ test('a dance after 5 correct lands', function () {
 });
 
 test('not entitled is ignored', function () {
-  var base = F.simulate(rights(4), [], quiz);
-  var sim = F.simulate(rights(4).concat([['dnc', 4, 9000]]), [], quiz);
+  var base = F.simulate(rights(N - 1), [], quiz);
+  var sim = F.simulate(rights(N - 1).concat([['dnc', 4, 9000]]), [], quiz);
   assert.equal(danceEvents(sim).length, 0);
   assert.equal(sim.hp.B, base.hp.B);
-  assert.equal(sim.dance.A, 4);
+  assert.equal(sim.dance.A, N - 1);
   assert.equal(F.danceReady(sim, 'A'), false);
-  var ready = F.simulate(rights(5), [], quiz);
+  var ready = F.simulate(rights(N), [], quiz);
   assert.equal(F.danceReady(ready, 'A'), true);
-  assert.equal(F.danceReady(F.simulate(rights(5).concat([['dnc', 4, 9000]]), [], quiz), 'A'), false);
+  assert.equal(F.danceReady(F.simulate(rights(N).concat([['dnc', 4, 9000]]), [], quiz), 'A'), false);
 });
 
 test('entitlement caps damage', function () {
-  var log = rights(10, 0, 20000).concat([['dnc', 4, 5500], ['dnc', 4, 5600], ['dnc', 4, 12000], ['dnc', 4, 13000]]);
+  var log = rights(2 * N, 0, 20000).concat([['dnc', 4, E + 500], ['dnc', 4, E + 600], ['dnc', 4, 2 * E + 2000], ['dnc', 4, 2 * E + 3000]]);
   var ev = danceEvents(F.simulate(log, [], quiz));
-  assert.deepEqual(ev.map(function (e) { return e.at; }), [5500, 12000]);
+  assert.deepEqual(ev.map(function (e) { return e.at; }), [E + 500, 2 * E + 2000]);
 });
 
 test('a skip resets the count', function () {
-  var sim = F.simulate(rights(5).concat([['dnc', 0, 6000]]), [], quiz);
+  var sim = F.simulate(rights(N).concat([['dnc', 0, E + 1000]]), [], quiz);
   var ev = danceEvents(sim);
   assert.equal(ev.length, 1);
   assert.equal(ev[0].move, 'danceMiss');
@@ -82,22 +85,21 @@ test('a skip resets the count', function () {
 });
 
 test('wrong answers don\'t count, bonus and blocked do', function () {
-  // 4 rights, a wrong, then a blocked right (took 20000): 5 correct only because the blocked one counts
-  var log = rights(4).concat([[4, 0, 5000, 1500], [5, 1, 6000, 20000], ['dnc', 4, 9000].slice()]);
-  log = log.slice(0, 6).concat([['dnc', 4, 9000]]);
+  // N-1 rights, a wrong, then a blocked right (took 20000): N correct only because the blocked one counts
+  var log = rights(N - 1).concat([[N - 1, 0, E, 1500], [N, 1, E + 1000, 20000], ['dnc', 4, E + 4000]]);
   var sim = F.simulate(log, [], quiz);
   assert.equal(danceEvents(sim).length, 1);
-  // without the blocked one it is only 4 correct
-  var no = F.simulate(rights(4).concat([[4, 0, 5000, 1500], ['dnc', 4, 9000]]), [], quiz);
+  // without the blocked one it is only N-1 correct
+  var no = F.simulate(rights(N - 1).concat([[N - 1, 0, E, 1500], ['dnc', 4, E + 4000]]), [], quiz);
   assert.equal(danceEvents(no).length, 0);
-  // bonus questions (i % 5 === 4) count: indexes 0..4 are 4 plain rights plus a bonus right
-  var bonus = F.simulate(rights(5).concat([['dnc', 4, 9000]]), [], quiz);
+  // bonus questions (i % 5 === 4) count: index 4 among the N rights is a bonus right
+  var bonus = F.simulate(rights(N).concat([['dnc', 4, 9000]]), [], quiz);
   assert.equal(bonus.events[4].move, 'bonus');
   assert.equal(danceEvents(bonus).length, 1);
 });
 
 test('results unchanged by dances', function () {
-  var log = rights(5);
+  var log = rights(N);
   var base = F.simulate(log, [], quiz);
   var sim = F.simulate(log.concat([['dnc', 4, 9000]]), [], quiz);
   assert.deepEqual(sim.right, base.right);
@@ -109,9 +111,9 @@ test('results unchanged by dances', function () {
 });
 
 test('ties and late entries', function () {
-  var five = rights(4).concat([[4, 1, 9000, 1500]]);
-  assert.equal(danceEvents(F.simulate(five.concat([['dnc', 4, 9000]]), [], quiz)).length, 1);
-  assert.equal(danceEvents(F.simulate(rights(5).concat([['dnc', 4, R.MATCH_MS + 1]]), [], quiz)).length, 0);
+  var enough = rights(N - 1).concat([[N - 1, 1, 9000, 1500]]);
+  assert.equal(danceEvents(F.simulate(enough.concat([['dnc', 4, 9000]]), [], quiz)).length, 1, 'same ms: the answer first');
+  assert.equal(danceEvents(F.simulate(rights(N).concat([['dnc', 4, R.MATCH_MS + 1]]), [], quiz)).length, 0);
   // B is knocked out by A, then a later dance from A is ignored
   var big = [];
   for (var k = 0; k < 30; k++) big.push([k, 1, (k + 1) * 1000, 500]);
@@ -128,9 +130,29 @@ test('featured counts a dance', function () {
   assert.equal(F.featured(list, null, 10000).id, 'm2');
 });
 
+// Bob pays for his dances: every plan answer after a dance's start comes DANCE_MS later per dance before it
+function shiftedPlan(plan, ds) {
+  var out = [];
+  plan.forEach(function (e) {
+    var at = e[2];
+    for (var k = 0; k < ds.length; k++) if (ds[k].at - R.DANCE_MS < at) at += R.DANCE_MS;
+    if (at <= R.MATCH_MS) out.push([e[0], e[1], at, e[3]]);
+  });
+  return out;
+}
+
+test('danceFits: a dance is offered only if it can land before the bell', function () {
+  assert.equal(F.danceFits(0), true);
+  assert.equal(F.danceFits(R.MATCH_MS - R.DANCE_MS), true);
+  assert.equal(F.danceFits(R.MATCH_MS - R.DANCE_MS + 1), false);
+  assert.equal(F.danceFits(R.MATCH_MS), false);
+});
+
 test('bot dances', function () {
   var plan = F.botPlan(7, 1, 0, quiz);
-  assert.deepEqual(F.normLog(F.botFullLog(7, 1, 0, quiz)), plan);
+  var full = F.botFullLog(7, 1, 0, quiz);
+  assert.notDeepEqual(F.normLog(full), plan, 'Bob pays for his dances');
+  assert.deepEqual(F.normLog(full), shiftedPlan(plan, F.dances(full)));
   assert.deepEqual(F.botFullLog(7, 1, 0, quiz), F.botFullLog(7, 1, 0, quiz));
   assert.notDeepEqual(F.botFullLog(7, 1, 0, quiz), F.botFullLog(8, 1, 0, quiz));
   var four = 0, total = 0;
@@ -139,6 +161,14 @@ test('bot dances', function () {
     ds.forEach(function (d) { total += 1; if (d.hits === 4) four += 1; });
     if (s <= 20) {
       assert.ok(ds.length > 0, 'seed ' + s + ' dances');
+      var bp = F.botPlan(s, 1, 0, quiz), ans = F.normLog(log);
+      assert.deepEqual(ans, shiftedPlan(bp, ds), 'seed ' + s + ': the plan, shifted');
+      ds.forEach(function (d) {
+        assert.ok(F.danceFits(d.at - R.DANCE_MS), 'seed ' + s + ': fits');
+        assert.equal(ans.filter(function (e) { return e[2] > d.at - R.DANCE_MS && e[2] <= d.at; }).length, 0, 'seed ' + s + ': no answer mid-dance');
+        // the dance starts on a right answer, the 5th since the last dance
+        assert.ok(ans.some(function (e) { return e[1] === 1 && e[2] === d.at - R.DANCE_MS; }), 'seed ' + s + ': starts on an answer');
+      });
       // Bob alone can knock the foe out; dances after that are rightly ignored, so count the ones before it
       var sim = F.simulate(log, [], quiz, R.MATCH_MS);
       var before = ds.filter(function (d) { return d.at <= sim.endAt; }).length;
@@ -156,8 +186,9 @@ function tsim(a, b, up, first, bots) { return T.simulate(tfight(a, b, first, bot
 function tDance(s) { return s.events.filter(function (e) { return e.move === 'dance' || e.move === 'danceMiss'; }); }
 
 test('team: a dance on the floor hits the other team\'s fighter', function () {
-  var a0 = rights(5, 0, 1000).concat([['dnc', 4, 9000]]);
-  var base = tsim([rights(5, 0, 1000), []], [[], []]);
+  // took 9000 of 5000: light hits, so the foe is still up after N rights
+  var a0 = rights(N, 0, 9000).concat([['dnc', 4, 9000]]);
+  var base = tsim([rights(N, 0, 9000), []], [[], []]);
   var s = tsim([a0, []], [[], []]);
   var d = tDance(s);
   assert.equal(d.length, 1);
@@ -169,22 +200,21 @@ test('team: a dance on the floor hits the other team\'s fighter', function () {
   assert.equal(d[0].hits, 4);
   assert.equal(s.dance.A[0], 0);
   assert.equal(s.hp.B[0], base.hp.B[0] - 18);
-  assert.equal(base.dance.A[0], 5);
-  var miss = tDance(tsim([rights(5, 0, 1000).concat([['dnc', 2, 9000]]), []], [[], []]));
+  assert.equal(base.dance.A[0], N);
+  var three = tDance(tsim([rights(N, 0, 9000).concat([['dnc', 3, 9000]]), []], [[], []]));
+  assert.equal(three[0].move, 'dance');
+  assert.equal(three[0].dmg, 10);
+  var miss = tDance(tsim([rights(N, 0, 9000).concat([['dnc', 2, 9000]]), []], [[], []]));
   assert.equal(miss[0].move, 'danceMiss');
   assert.equal(miss[0].dmg, 0);
 });
 
 test('team: bench answers don\'t count, the count carries across tags', function () {
-  var log = [
-    [0, 1, 1000, 1000], [1, 1, 2000, 1000], [2, 1, 3000, 1000],
-    ['tag', 3500],
-    [3, 1, 4000, 1000], [4, 1, 5000, 1000],
-    ['tag', 7000],
-    [5, 1, 8000, 1000], [6, 1, 9000, 1000]
-  ];
+  // 3 rights on the floor, 2 on the bench, then N - 3 on the floor again: N on the floor in all
+  var log = [[0, 1, 1000, 1000], [1, 1, 2000, 1000], [2, 1, 3000, 1000], ['tag', 3500], [3, 1, 4000, 1000], [4, 1, 5000, 1000], ['tag', 7000]];
+  for (var k = 0; k < N - 3; k++) log.push([5 + k, 1, 8000 + 1000 * k, 1000]);
   var s = tsim([log, [['tag', 3500], ['tag', 7000]]], [[], []]);
-  assert.equal(s.dance.A[0], 5);
+  assert.equal(s.dance.A[0], N);
   assert.equal(T.danceReady(s, 'A', 0), true);
   assert.equal(T.danceReady(s, 'A', 1), false);
   var early = tsim([log, []], [[], []], 6000);
@@ -193,42 +223,41 @@ test('team: bench answers don\'t count, the count carries across tags', function
 });
 
 test('team: a dance while benched or during a tag question is ignored and the count is kept', function () {
-  // benched: A[0] earns 5, then a tag (written by either partner) swaps them out before the dance lands
-  var five = rights(5, 0, 1000);
-  var s1 = tsim([five.concat([['dnc', 4, 9000]]), [['tag', 6000]]], [[], []]);
+  // benched: A[0] earns a dance, then a tag (written by either partner) swaps them out before the dance lands
+  var earned = rights(N, 0, 1000);
+  var s1 = tsim([earned.concat([['dnc', 4, E + 1000]]), [['tag', E + 500]]], [[], []]);
   assert.equal(s1.active.A, 1);
   assert.equal(tDance(s1).length, 0);
-  assert.ok(s1.dance.A[0] >= 5);
-  // tag question open: B's bench fills the bar and opens question 0 at 6500; A[0]'s dance lands inside it
-  var bLog = rights(5, 0, 1000).concat([['tt', 6500]]);
-  var s2 = tsim([five.concat([['dnc', 4, 8000]]), []], [bLog, []], undefined, { A: 0, B: 1 });
+  assert.equal(s1.dance.A[0], N);
+  // tag question open: B's bench fills the bar and opens question 0 at E + 500; A[0]'s dance lands inside it
+  var bLog = rights(N, 0, 1000).concat([['tt', E + 500]]);
+  var s2 = tsim([earned.concat([['dnc', 4, E + 1000]]), []], [bLog, []], undefined, { A: 0, B: 1 });
   assert.equal(s2.events.filter(function (e) { return e.move === 'tagq'; }).length, 1);
   assert.equal(tDance(s2).length, 0);
-  assert.ok(s2.dance.A[0] >= 5);
+  assert.equal(s2.dance.A[0], N);
 });
 
 test('team: a student\'s dncd is ignored; a bot\'s lands', function () {
-  var five = rights(5, 0, 1000);
-  var log = five.concat([['dncd', 0, 4]]);
+  var log = rights(N, 0, 1000).concat([['dncd', 0, 4]]);
   var asBot = tsim([log, []], [[], []], undefined, undefined, { A: [true, false], B: [false, false] });
   var d = tDance(asBot);
   assert.equal(d.length, 1);
-  assert.equal(d[0].at, 5000 + R.DANCE_MS);
+  assert.equal(d[0].at, E + R.DANCE_MS);
   assert.equal(d[0].hits, 4);
   assert.equal(d[0].dmg, 18);
   assert.equal(asBot.dance.A[0], 0);
   var asStudent = tsim([log, []], [[], []]);
   assert.equal(tDance(asStudent).length, 0);
-  assert.equal(asStudent.dance.A[0], 5);
-  // one dance per 5 right: the second dncd waits for the next 5
-  var ten = rights(5, 0, 90000).concat(rights(5, 12, 90000), [['dncd', 0, 3], ['dncd', 1, 4]]);
-  var two = tDance(tsim([ten, []], [[], []], undefined, undefined, { A: [true, false], B: [false, false] }));
+  assert.equal(asStudent.dance.A[0], N);
+  // one dance per N right: the second dncd waits for the next N
+  var twice = rights(N, 0, 90000).concat(rights(N, 12, 90000), [['dncd', 0, 3], ['dncd', 1, 4]]);
+  var two = tDance(tsim([twice, []], [[], []], undefined, undefined, { A: [true, false], B: [false, false] }));
   assert.deepEqual(two.map(function (e) { return e.hits; }), [3, 4]);
 });
 
-test('team: botLog keeps its answers and tags', function () {
+test('team: botLog holds the plan\'s answers and 20 planned dances', function () {
   var log = T.botLog(7, 1, tq, 'team');
-  assert.deepEqual(T.botDances(log).length, 20);
+  assert.equal(T.botDances(log).length, 20);
   assert.deepEqual(T.botLog(7, 1, tq, 'partner').slice(0, F.botPlan(7, 1, 0, tq).length), F.botPlan(7, 1, 0, tq));
   var ds = T.botDances(log);
   ds.forEach(function (d, k) { assert.equal(d.k, k); assert.ok(d.hits >= 2 && d.hits <= 4); });
@@ -247,9 +276,9 @@ test('team: featured counts a dance', function () {
 
 /* ---------- Task 5: the final's cut, and the offer on resume ---------- */
 test('upTo keeps the answers and the dance entries up to t', function () {
-  var log = rights(5).concat([['dnc', 4, 9000], ['tag', 9500], ['dnc', 3, 'x'], [5, 1, 12000, 1500]]);
-  assert.deepEqual(F.upTo(log, 9000), rights(5).concat([['dnc', 4, 9000]]));
-  assert.deepEqual(F.upTo(log, 8999), rights(5));
+  var log = rights(N).concat([['dnc', 4, 9000], ['tag', 9500], ['dnc', 3, 'x'], [N, 1, 12000, 1500]]);
+  assert.deepEqual(F.upTo(log, 9000), rights(N).concat([['dnc', 4, 9000]]));
+  assert.deepEqual(F.upTo(log, 8999), rights(N));
   // a Firebase object as saved, cut the same way; the simulated fight equals the one from the whole log at that time
   var obj = {}; log.forEach(function (e, k) { obj[k] = e; });
   assert.deepEqual(F.upTo(obj, 9000), F.upTo(log, 9000));
@@ -258,22 +287,62 @@ test('upTo keeps the answers and the dance entries up to t', function () {
   assert.deepEqual(F.upTo(null, 5000), []);
 });
 
-test('resume: a saved log with 5 right and no dance offers it at once; after a skip or a dance it does not', function () {
+test('resume: a saved log with DANCE_EVERY right and no dance offers it at once; after a skip or a dance it does not', function () {
   function saved(log) { var o = {}; log.forEach(function (e, k) { o[k] = e; }); return o; } // as Firebase gives it back
-  assert.equal(F.danceReady(F.simulate(saved(rights(5)), [], quiz, 6000), 'A'), true, 'reload mid-dance: offered again');
-  assert.equal(F.danceReady(F.simulate(saved(rights(5).concat([['dnc', 0, 6000]])), [], quiz, 7000), 'A'), false, 'after a skip');
-  assert.equal(F.danceReady(F.simulate(saved(rights(5).concat([['dnc', 4, 6000]])), [], quiz, 7000), 'A'), false, 'after a dance');
-  assert.equal(F.danceReady(F.simulate(saved(rights(4)), [], quiz, 6000), 'A'), false);
+  assert.equal(F.danceReady(F.simulate(saved(rights(N)), [], quiz, E + 1000), 'A'), true, 'reload mid-dance: offered again');
+  assert.equal(F.danceReady(F.simulate(saved(rights(N).concat([['dnc', 0, E + 1000]])), [], quiz, E + 2000), 'A'), false, 'after a skip');
+  assert.equal(F.danceReady(F.simulate(saved(rights(N).concat([['dnc', 4, E + 1000]])), [], quiz, E + 2000), 'A'), false, 'after a dance');
+  assert.equal(F.danceReady(F.simulate(saved(rights(N - 1)), [], quiz, E + 1000), 'A'), false);
   // side B (the right-hand student in a live match) the same
-  assert.equal(F.danceReady(F.simulate([], saved(rights(5)), quiz, 6000), 'B'), true);
+  assert.equal(F.danceReady(F.simulate([], saved(rights(N)), quiz, E + 1000), 'B'), true);
 });
 
 test('team resume: offered on the floor with no tag question open, not on the bench or during one', function () {
-  var five = rights(5, 0, 1000);
-  assert.equal(T.danceReady(tsim([five, []], [[], []], 6000), 'A', 0), true);
-  assert.equal(T.danceReady(tsim([five, [['tag', 6000]]], [[], []], 6500), 'A', 0), false, 'benched');
-  var bLog = rights(5, 0, 1000).concat([['tt', 6500]]);
-  var open = tsim([five, []], [bLog, []], 7000, { A: 0, B: 1 });
+  var earned = rights(N, 0, 1000);
+  assert.equal(T.danceReady(tsim([earned, []], [[], []], E + 1000), 'A', 0), true);
+  assert.equal(T.danceReady(tsim([earned, [['tag', E + 1000]]], [[], []], E + 1500), 'A', 0), false, 'benched');
+  var bLog = rights(N, 0, 1000).concat([['tt', E + 1500]]);
+  var open = tsim([earned, []], [bLog, []], E + 2000, { A: 0, B: 1 });
   assert.ok(open.open);
   assert.equal(T.danceReady(open, 'A', 0), false, 'tag question open');
+});
+
+test('team: a bot never answers during its own dance, and pays the time', function () {
+  var fights = 0, seen = 0;
+  for (var s = 1; s <= 24; s++) {
+    var fight = { A: [T.botLog(s, 1, tq, 'team'), T.botLog(s + 100, 1, tq, 'team')], B: [T.botLog(s + 200, 1, tq, 'partner'), []],
+      first: { A: s % 2, B: 0 }, bots: { A: [true, true], B: [true, false] } };
+    var sim = T.simulate(fight, tq);
+    fights += 1;
+    tDance(sim).forEach(function (d) {
+      seen += 1;
+      var mid = sim.events.filter(function (e) {
+        return e.team === d.team && e.idx === d.idx && 'i' in e && e.at > d.at - R.DANCE_MS && e.at <= d.at;
+      });
+      assert.equal(mid.length, 0, 'seed ' + s + ': ' + d.team + d.idx + ' answered mid-dance');
+    });
+    assert.deepEqual(T.simulate(fight, tq), sim, 'deterministic');
+  }
+  assert.ok(seen > 5, 'dances seen ' + seen + ' in ' + fights);
+  // one bot alone: its answers after the dance start come DANCE_MS later than its plan
+  var solo = T.botLog(7, 1, tq, 'partner'), plan = F.botPlan(7, 1, 0, tq);
+  var one = T.simulate({ A: [solo, []], B: [[], []], first: { A: 0, B: 0 }, bots: { A: [true, false], B: [false, false] } }, tq);
+  var d1 = tDance(one)[0];
+  assert.ok(d1, 'the bot danced');
+  var answers = one.events.filter(function (e) { return e.team === 'A' && 'i' in e; }).map(function (e) { return [e.i, e.at]; });
+  var want = shiftedPlan(plan, tDance(one)).filter(function (e) { return e[2] <= one.endAt; }).map(function (e) { return [e[0], e[2]]; });
+  assert.deepEqual(answers, want);
+  assert.ok(answers.some(function (e) { return e[1] !== plan[e[0]][2]; }), 'some answers were delayed');
+});
+
+test('team: danceCancelled', function () {
+  var earned = rights(N, 0, 1000);
+  var s = tsim([earned, []], [[], []], E + 1000);
+  assert.equal(T.danceCancelled(s, 'A', 0, E + 1000), false);
+  assert.equal(T.danceCancelled(s, 'A', 0, R.MATCH_MS + 1), true, 'the bell');
+  assert.equal(T.danceCancelled(tsim([earned, [['tag', E + 1000]]], [[], []], E + 1500), 'A', 0, E + 1500), true, 'tagged out');
+  var bLog = rights(N, 0, 1000).concat([['tt', E + 1500]]);
+  assert.equal(T.danceCancelled(tsim([earned, []], [bLog, []], E + 2000, { A: 0, B: 1 }), 'A', 0, E + 2000), true, 'tag question');
+  var ko = { open: null, active: { A: 0, B: 0 }, ko: { team: 'B', idx: 0 } };
+  assert.equal(T.danceCancelled(ko, 'A', 0, E + 2000), true, 'knockout');
 });

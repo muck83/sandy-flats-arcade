@@ -2,15 +2,17 @@
 
 Approved by the teacher on 16 December 2026 ("that sounds right, run with it").
 
+16 December 2026: the teacher changed the dance to every 8 correct answers.
+
 ## Intent
 
-After every five correct answers, a student gets a short arrow-matching moment, in the style of a dance game.
+After every eight correct answers, a student gets a short arrow-matching moment, in the style of a dance game.
 If they match the pattern, their fighter does a big finishing move. Each fighter has its own pattern.
 It is a burst of fun and a goal to chase. Maths must still decide who wins.
 
 ## Goals
 
-- A dance chance after every 5 correct answers since the last dance (not 5 in a row).
+- A dance chance after every 8 correct answers since the last dance (not 8 in a row).
 - 4 arrows scroll past and the student has about 4 seconds to match them.
 - Phones get four big arrow buttons. Chromebooks also take the arrow keys.
 - Each fighter (the 8 playable fighters and the 7 bosses, who can be unlocked and played) has its own 4-arrow pattern.
@@ -30,7 +32,7 @@ It is a burst of fun and a goal to chase. Maths must still decide who wins.
 
 ## Anti-goals
 
-- A fast thumb beating a fast head. The dance is capped (at most 18 per 5 correct answers, and the
+- A fast thumb beating a fast head. The dance is capped (at most 18 per 8 correct answers, and the
   dance takes time away from answering).
 - Any fighter being stronger than another.
 - The board, the two phones and a late-joining viewer showing different fights.
@@ -42,7 +44,7 @@ It is a burst of fun and a goal to chase. Maths must still decide who wins.
   with its time. Tag team already has tagged entries such as `['tag', at]`; the dance uses the same idea.
 - All damage comes from the rules table in `fighters/logic.js` (`F.RULES`). The dance damage goes there.
   `fairness.test.js` must keep passing and gain dance cases.
-- The simulation must ignore a dance entry the player was not entitled to (fewer than 5 correct since the last
+- The simulation must ignore a dance entry the player was not entitled to (fewer than 8 correct since the last
   dance), so a tampered log can't add damage.
 - Works on school Chromebooks and phones, and reads on a projected board.
 - British spelling and no em dashes in student-facing text.
@@ -60,7 +62,7 @@ It is a burst of fun and a goal to chase. Maths must still decide who wins.
 ## Decided
 
 - Counting: correct answers since the last dance offer, whether or not the student danced. Bonus questions count.
-- The offer appears between questions, after the 5th correct answer. The student can tap "Skip".
+- The offer appears between questions, after the 8th correct answer. The student can tap "Skip".
 - If the match clock runs out mid-dance, nothing is written.
 - In Tag team, only the fighter on the floor dances, and the count belongs to that fighter.
 
@@ -69,12 +71,12 @@ It is a burst of fun and a goal to chase. Maths must still decide who wins.
 - **Log entry:** `['dnc', hits, at]`, with hits 0 to 4. A skip writes `['dnc', 0, at]`, so the offer boundary is in
   the log and a reload doesn't offer it again. `F.normLog` keeps accepting only 4-element answers; dance entries
   are read separately.
-- **Entitlement:** each dance entry needs 5 correct answers by that player after their previous dance entry.
-  An entry without that is ignored. This caps it at 18 damage per 5 correct answers.
+- **Entitlement:** each dance entry needs 8 correct answers by that player after their previous dance entry.
+  An entry without that is ignored. This caps it at 18 damage per 8 correct answers.
 - **What counts as correct:** any answer with ok = 1, including bonus questions and slow "blocked" answers.
   In Tag team, only the player's own answers while on the floor count; bench answers (the tag-bar questions) don't.
   A player's count carries across tags.
-- **Timing:** `at` is when the dance ends and the finisher lands. The offer starts after the 5th correct answer.
+- **Timing:** `at` is when the dance ends and the finisher lands. The offer starts after the 8th correct answer.
   The next question's timer starts after the dance, so dance time doesn't count in `took`.
   Past the match clock or after a KO, the entry is ignored, as answers are.
 - **Tag team:** the Tag buttons are hidden during a dance. A dance entry obeys the same rules as an answer:

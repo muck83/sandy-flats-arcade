@@ -6,8 +6,9 @@
    Bot logs (worked out on every device, never written) may also hold ['tqd', k, ok, after]: Bob answers tag question k
    `after` ms after it opens, since his plan can't know when that will be. simulate() honours them only from logs the
    fight marks as bots (fight.bots), never from a student's log.
-   Dances: a student's ['dnc', hits, at] (F.dances) and a bot's ['dncd', k, hits] (its kth dance, timed from the 5th right
-   answer it earns on the floor) land as the fighter's finisher on the other team's fighter on the floor.
+   Dances: a student's ['dnc', hits, at] (F.dances) and a bot's ['dncd', k, hits] (its kth dance, timed from the 8th right
+   answer it earns on the floor; its later answers then come DANCE_MS later, as a dancing student loses that time) land as
+   the fighter's finisher on the other team's fighter on the floor.
    simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries.
    For the devices and the board: matchFight() builds a round's pair from the room, tagQuestion() gives tag question k,
    canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. For the board:
@@ -157,15 +158,22 @@
       });
     }
 
-    // a bot's next planned dance joins the queue, timed from the answer that earned it
+    // a bot's next planned dance joins the queue, timed from the answer that earned it, if it lands before the bell
+    // (F.danceFits, as a student's offer). The bot pays the time as a student does: its later answers come DANCE_MS later.
     function scheduleDance(team, idx, from, p) {
       var d = dlater[team][idx][nextD[team][idx]];
-      if (!d) return;
+      if (!d || !F.danceFits(from)) return;
       nextD[team][idx] += 1; pending[team][idx] = true;
-      var it = { at: from + R.DANCE_MS, team: team, idx: idx, rank: RANK.dnc, n: d.k, dance: { hits: d.hits, bot: true } };
-      var j = p + 1;
-      while (j < items.length && cmp(items[j], it) <= 0) j++;
-      items.splice(j, 0, it);
+      var rest = items.splice(p + 1);
+      rest.forEach(function (x) {
+        if (x.e && x.team === team && x.idx === idx && x.at > from) {
+          x.at += R.DANCE_MS;
+          x.e = [x.e[0], x.e[1], x.at, x.e[3]];
+        }
+      });
+      rest.push({ at: from + R.DANCE_MS, team: team, idx: idx, rank: RANK.dnc, n: d.k, dance: { hits: d.hits, bot: true } });
+      rest.sort(cmp);
+      Array.prototype.push.apply(items, rest);
     }
 
     for (var p = 0; p < items.length; p++) {
@@ -411,7 +419,7 @@
     var F = logic(), log = F.botPlan(seed, level, 0, quiz).slice();
     var r = showdown().rng(F.seedFor(seed, level | 0, 1));
     for (var k = 0; k < 10; k++) log.push(['tqd', k, r() < 0.25 ? 0 : 1, 4000 + Math.round(5000 * r())]);
-    // the dances come from a stream of their own (as F.botDances), after the tag draws, so nothing above changes
+    // the dances come from a stream of their own (as in F.botFullLog), after the tag draws, so nothing above changes
     var rd = showdown().rng(F.seedFor(seed, level | 0, 2));
     for (k = 0; k < 20; k++) log.push(['dncd', k, F.danceHits(rd)]);
     if (role === 'team') {
@@ -434,7 +442,12 @@
     var last = T.lastTag(sim, team);
     return last === null || at - last >= TR.TAG_GAP;
   };
-  /* the dance offer: this fighter is on the floor with 5 correct answers since their last dance, no question open */
+  /* a dance under way on this device stops (nothing is written, the count is kept): a tag question opened, this fighter was
+     tagged out, a knockout, or the bell (t ms since the start) */
+  T.danceCancelled = function (sim, team, idx, t) {
+    return !!(sim.open || sim.active[team] !== idx || sim.ko || t > logic().RULES.MATCH_MS);
+  };
+  /* the dance offer: this fighter is on the floor with 8 (DANCE_EVERY) correct answers since their last dance, no question open */
   T.danceReady = function (sim, team, idx) {
     return !!sim && !sim.open && !sim.ko && sim.active[team] === idx && sim.dance[team][idx] >= logic().RULES.DANCE_EVERY;
   };

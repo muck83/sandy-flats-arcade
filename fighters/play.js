@@ -250,7 +250,7 @@
       t.textContent = text; t.className = 'fftag on';
       clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
     }
-    // the dance bonus after the 5th right answer: the finisher lands when it ends; the next question's clock starts then
+    // the dance bonus after the 8th (DANCE_EVERY) right answer: the finisher lands when it ends; the next question's clock starts then
     function startDance() {
       shownI = -1; expose(null);
       dancing = danceMoment(game, mine, function (hits) {
@@ -268,7 +268,7 @@
       tick();
       if (ended) return;
       // the fight as of this answer (a tick a fraction of a ms earlier could leave the answer out)
-      if (r.ok && F.danceReady(F.simulate(runner.log.concat(dances), bobLog, quiz, Math.min(r.entry[2], F.RULES.MATCH_MS)), 'A')) return startDance();
+      if (r.ok && F.danceFits(r.entry[2]) && F.danceReady(F.simulate(runner.log.concat(dances), bobLog, quiz, Math.min(r.entry[2], F.RULES.MATCH_MS)), 'A')) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
@@ -283,7 +283,7 @@
       if (shownI < 0 && !dancing && now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
         // a dance already earned (on start or resume) is offered before the next question
-        if (!sim.ko && t <= F.RULES.MATCH_MS && F.danceReady(sim, 'A')) startDance(); else showQuestion();
+        if (!sim.ko && F.danceFits(t) && F.danceReady(sim, 'A')) startDance(); else showQuestion();
       }
       dir.feed(sim, upTo);
       stage.clock((F.RULES.MATCH_MS - upTo) / 1000);
@@ -898,7 +898,7 @@
       write();
       tick();
       if (ended) return;
-      if (r.ok && F.danceReady(sim(Math.min(r.entry[2], F.RULES.MATCH_MS)), side)) return startDance();
+      if (r.ok && F.danceFits(r.entry[2]) && F.danceReady(sim(Math.min(r.entry[2], F.RULES.MATCH_MS)), side)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = Date.now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
@@ -914,7 +914,7 @@
       if (t <= F.RULES.MATCH_MS && shownI < 0 && !dancing && Date.now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
         // a dance already earned (after a reload: nothing was written mid-dance) is offered before the next question
-        if (!s.ko && F.danceReady(s, side)) startDance(); else showQuestion();
+        if (!s.ko && F.danceFits(t) && F.danceReady(s, side)) startDance(); else showQuestion();
       }
       dir.feed(flipped ? flip(s) : s, cut);
       stage.clock((F.RULES.MATCH_MS - cut) / 1000);
@@ -1051,7 +1051,7 @@
       tick();
       if (ended) return;
       if (shown && shown.kind === 'tq') return; // a tag question opened meanwhile: it has the card now
-      if (r.ok && TEAM.danceReady(sim(Math.min(r.entry[2], R.MATCH_MS)), mySide, myIdx)) return startDance();
+      if (r.ok && F.danceFits(r.entry[2]) && TEAM.danceReady(sim(Math.min(r.entry[2], R.MATCH_MS)), mySide, myIdx)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = Date.now() + FEEDBACK_MS; shown = null; expose(null);
       qEl.className = 'ffq wrong';
@@ -1094,7 +1094,7 @@
       var cut = Math.max(0, Math.min(t, R.MATCH_MS)), s = sim(cut);
       // tagged out, a tag question, a knockout or the bell mid-dance: the dance is off and nothing is written; the count
       // is kept, so it is offered again after a right answer back on the floor; the next question's clock starts now
-      if (dancing && (s.open || s.active[mySide] !== myIdx || s.ko || t > R.MATCH_MS)) { dancing.cancel(); dancing = null; pad.clear(); runner.shown(); }
+      if (dancing && TEAM.danceCancelled(s, mySide, myIdx, t)) { dancing.cancel(); dancing = null; pad.clear(); runner.shown(); }
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
       setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
       setBar(s.bar[mySide]);
@@ -1108,7 +1108,7 @@
         if (pausedUntil || shown) runner.shown();
         // a dance already earned on the floor (on resume, or after a tag question ended one) is offered first
         pausedUntil = 0;
-        if (TEAM.danceReady(s, mySide, myIdx)) startDance(); else showQuestion();
+        if (F.danceFits(t) && TEAM.danceReady(s, mySide, myIdx)) startDance(); else showQuestion();
       }
       stage.clock((R.MATCH_MS - cut) / 1000);
       if (s.ko) return finish(s);

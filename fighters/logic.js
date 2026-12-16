@@ -12,8 +12,8 @@
     blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7,
     // the board: wait this long after the bell for late answers; hold the featured fight; how long a special stays fresh
     GRACE_MS: 2000, HOLD_MS: 8000, FRESH_MS: 3000,
-    // the dance bonus: every 5 correct answers, 4 arrows; DANCE_MS is offer to landing (1500 lead-in plus 4 arrows of 1000)
-    DANCE_EVERY: 5, DANCE_ARROWS: 4, DANCE_MS: 5500, danceAll: 18, danceThree: 10
+    // the dance bonus: every 8 correct answers, 4 arrows; DANCE_MS is offer to landing (1500 lead-in plus 4 arrows of 1000)
+    DANCE_EVERY: 8, DANCE_ARROWS: 4, DANCE_MS: 5500, danceAll: 18, danceThree: 10
   };
   var R = F.RULES;
 
@@ -160,8 +160,10 @@
     return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, dance: dance, ko: ko, endAt: endAt };
   };
 
-  /* A dance is on offer: 5 correct since the last accepted dance entry, and the match is not over. */
+  /* A dance is on offer: DANCE_EVERY (8) correct since the last accepted dance entry, and the match is not over. */
   F.danceReady = function (sim, side) { return !sim.ko && sim.dance[side] >= R.DANCE_EVERY; };
+  /* A dance offered at t (ms since the start) can land before the bell. If not, it isn't offered and the count is kept. */
+  F.danceFits = function (t) { return R.MATCH_MS - t >= R.DANCE_MS; };
 
   /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. */
   F.result = function (sim, over) {
@@ -280,27 +282,24 @@
     return log;
   };
 
-  /* Bob's dance entries, from their own seeded stream so the answer plan never changes. Mirrors simulate(): the 5th right
-     answer at time c starts a dance that lands at E = c + DANCE_MS; answers up to E are absorbed; counting restarts after E. */
-  F.botDances = function (seed, level, plan) {
-    var r = showdown().rng(F.seedFor(seed, level | 0, 2)), out = [], count = 0, n = 0;
-    for (var k = 0; k < plan.length; k++) {
-      var e = plan[k];
-      if (!e[1]) continue;
-      count += 1;
-      if (count < R.DANCE_EVERY) continue;
-      var end = e[2] + R.DANCE_MS;
-      if (end > R.MATCH_MS) break;
-      out.push(['dnc', F.danceHits(r), end]);
-      count = 0;
-      while (k + 1 < plan.length && plan[k + 1][2] <= end) k++;
-    }
-    return out;
-  };
-
+  /* Bob's full log: his plan (F.botPlan) with his dances, which come from their own seeded stream so the plan's draws never
+     change. Mirrors simulate(): the 8th (DANCE_EVERY) right answer at time c starts a dance that lands at E = c + DANCE_MS, if it fits
+     before the bell (F.danceFits). Bob pays for it as a student does: every later plan answer comes DANCE_MS later, and
+     answers pushed past the bell are dropped. Counting restarts after the dance. */
   F.botFullLog = function (seed, level, wins, quiz, opts) {
     var plan = F.botPlan(seed, level, wins, quiz, opts);
-    return plan.concat(F.botDances(seed, level, plan));
+    var r = showdown().rng(F.seedFor(seed, level | 0, 2)), out = [], dances = [], count = 0, shift = 0;
+    for (var k = 0; k < plan.length; k++) {
+      var e = plan[k], at = e[2] + shift;
+      if (at > R.MATCH_MS) break;
+      out.push([e[0], e[1], at, e[3]]);
+      if (!e[1]) continue;
+      count += 1;
+      if (count < R.DANCE_EVERY || !F.danceFits(at)) continue;
+      dances.push(['dnc', F.danceHits(r), at + R.DANCE_MS]);
+      count = 0; shift += R.DANCE_MS;
+    }
+    return out.concat(dances);
   };
 
   F.crowdIndex = function (logA, logB) { return Math.max(F.normLog(logA).length, F.normLog(logB).length); };

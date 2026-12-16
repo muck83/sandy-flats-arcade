@@ -27,18 +27,18 @@ test('every fighter does the same damage for the same log', function () {
 });
 
 test('every fighter does the same damage for the same log, dances included', function () {
-  var A = LOG_A.concat([['dnc', 3, 18000]]), B = LOG_B.concat([['dnc', 4, 22600]])
-  // (the foe is knocked out at 33000 in these logs, so the dances sit before that);
+  // simulate takes no fighter (checked above), so a loop over fighter pairs could not tell them apart: instead the
+  // dance damage is checked once against the shared rules table, which holds the only dance numbers
+  // each side's DANCE_EVERY-th (8th) right answer earns its dance: A's at 26000, B's (two more rights) at 28000;
+  // the foe is knocked out at 33000 in these logs, so the dances sit before that
+  assert.equal(F.RULES.DANCE_EVERY, 8);
+  var A = LOG_A.concat([['dnc', 3, 26500]]), B = LOG_B.concat([[8, 1, 27000, 3000], [9, 1, 28000, 3000], ['dnc', 4, 28500]]);
   var base = F.simulate(A, B, quiz);
   var dances = base.events.filter(function (e) { return e.move === 'dance'; });
-  assert.deepEqual(dances.map(function (e) { return e.dmg; }), [10, 18]);
-  R.forEach(function (a) {
-    R.forEach(function (b) {
-      var sim = F.simulate(A, B, quiz);
-      assert.deepEqual(sim, base, a.key + ' v ' + b.key);
-      assert.deepEqual(sim.events.filter(function (e) { return e.move === 'dance'; }).map(function (e) { return e.dmg; }), [10, 18]);
-    });
-  });
+  assert.deepEqual(dances.map(function (e) { return e.dmg; }), [F.RULES.danceThree, F.RULES.danceAll]);
+  assert.deepEqual([F.RULES.danceThree, F.RULES.danceAll], [10, 18]);
+  assert.deepEqual(F.simulate(A, B, quiz), base, 'the same logs, the same fight');
+  R.forEach(function (f) { assert.ok(!('dmg' in f) && !('damage' in f) && !('danceDmg' in f), f.key + ' carries no damage of its own'); });
 });
 
 test('move names the director uses exist on every fighter', function () {
