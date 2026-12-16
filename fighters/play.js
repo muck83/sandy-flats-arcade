@@ -13,7 +13,7 @@
   var TEAM = window.SFA_TEAM, RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES, G = window.SFA_GLORY;
   var esc = SFA.esc, app = document.getElementById('app'), sub = document.getElementById('ffSub');
   var Q = new URLSearchParams(location.search), exposed = M.test || M.local;
-  var PACK_ORDER = ['integers', 'functions'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
+  var PACK_ORDER = ['integers', 'functions', 'ratios'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
 
   function H(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function fighter(key) { for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].key === key) return ROSTER[i]; return null; }
@@ -543,6 +543,17 @@
     var p = n.split(','), first = (p[1] || '').trim().split(/\s+/)[0], last = p[0].trim();
     return (first || last) + (first && last ? ' ' + last[0] + '.' : '');
   }
+  // an "Observer" sign-in (a spare code with a PIN) is shared, so its player types a name for this game
+  function isObserver(w) { return !!w && /^\s*observer\b/i.test(String(w.name || '')); }
+  function cleanName(n) { return String(n || '').replace(/[^A-Za-z\u00C0-\u024F' -]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).replace(/(^|[ '-])([a-z\u00DF-\u024F])/g, function (m, b, l) { return b + l.toUpperCase(); }); }
+  function myName() {
+    if (!who_) return '';
+    if (isObserver(who_)) { var c = cleanName(sget('ff.obsName')); if (c) return shortName(c); }
+    return shortName(who_.name);
+  }
+  function nameBox(id) {
+    return '<label class="fflab" for="' + id + '">Your name</label><input id="' + id + '" class="ffname" autocomplete="off" maxlength="20" placeholder="First name and initial" value="' + esc(cleanName(sget('ff.obsName'))) + '">';
+  }
   function av(lk, size) { try { return AV ? AV.svg(lk || '', { size: size || 72 }) : ''; } catch (e) { return ''; } }
   function who() {
     if (M.local && Q.get('name')) return { sid: 'local-' + Q.get('name'), name: Q.get('name'), local: true };
@@ -640,7 +651,8 @@
     view = 'join'; sub.textContent = ''; clear();
     who_ = who(); var acct = document.getElementById('sfaAccount');
     var c = H('div', 'ffcard ffjoin', '<h2>Join a game</h2>' +
-      (who_ ? '<div class="ffme">' + av(myLook(), 64) + '<b>' + esc(shortName(who_.name)) + '</b></div>' : '<p class="ffwarn">Sign in with your arcade code first, so your avatar comes too.</p>') +
+      (who_ ? '<div class="ffme">' + av(myLook(), 64) + '<b>' + esc(myName()) + '</b></div>' : '<p class="ffwarn">Sign in with your arcade code first, so your avatar comes too.</p>') +
+      (isObserver(who_) ? nameBox('ffName') : '') +
       '<label class="fflab" for="ffPin">Game PIN</label><input id="ffPin" class="ffpin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">' +
       '<button type="button" class="btn primary ffgo" id="ffJoin">Join</button><p class="ffmsgline" id="ffMsg" role="alert"></p>' +
       '<p class="muted ffsmall">No game on? <a href="fighters.html?practice">Practise against Bob</a>.</p>');
@@ -651,16 +663,24 @@
     go.disabled = !who_;
     inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+    var nm = c.querySelector('#ffName');
+    if (nm) nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.focus(); });
     go.onclick = function () {
       var p = inp.value.trim();
+      if (nm) {
+        var n = cleanName(nm.value);
+        if (n.length < 2) { m.textContent = 'Type your name first.'; nm.focus(); return; }
+        sset('ff.obsName', n); nm.value = n;
+        var b = c.querySelector('.ffme b'); if (b) b.textContent = myName();
+      }
       if (!/^\d{6}$/.test(p)) { m.textContent = 'The PIN has 6 digits.'; return; }
       go.disabled = true; m.textContent = 'Joining…';
       join(p).then(function (err) { if (err) { m.textContent = err; go.disabled = false; } });
     };
-    if (who_) inp.focus();
+    if (nm && !nm.value) nm.focus(); else if (who_) inp.focus();
   }
 
-  function entry() { var e = { n: shortName(who_.name), look: look }; if (myF) e.f = myF; return e; }
+  function entry() { var e = { n: myName(), look: look }; if (myF) e.f = myF; return e; }
   function writeMe() {
     writing = true;
     return net.setMine(pin, 'players', entry()).then(function () { writing = false; }, function () { writing = false; });
@@ -732,12 +752,26 @@
   function lobbyView() {
     if (view === 'lobby') return; view = 'lobby'; clear();
     var f = fighter(myF);
-    var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(shortName(who_.name)) + '</b></div>' +
+    var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(myName()) + '</b></div>' +
       '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '"><i aria-hidden="true"></i>Your fighter: <b>' + esc(f.name) + '</b></p>' +
       '<h2>You\'re in! Watch the board.</h2><p class="muted">The game starts when your teacher presses Start.</p>' +
-      '<button type="button" class="btn" id="ffChange">Change fighter</button>');
+      '<button type="button" class="btn" id="ffChange">Change fighter</button>' +
+      (isObserver(who_) ? '<div class="ffrename">' + nameBox('ffName2') + '<button type="button" class="btn" id="ffRename">Change name</button><p class="ffmsgline" id="ffNameMsg" role="status"></p></div>' : ''));
     app.appendChild(c);
     c.querySelector('#ffChange').onclick = function () { view = ''; pickView(); };
+    var rn = c.querySelector('#ffRename');
+    if (rn) {
+      var box = c.querySelector('#ffName2'), nmsg = c.querySelector('#ffNameMsg');
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter') rn.click(); });
+      rn.onclick = function () {
+        var n = cleanName(box.value);
+        if (n.length < 2) { nmsg.textContent = 'Type your name first.'; return; }
+        sset('ff.obsName', n); box.value = n;
+        c.querySelector('.ffme b').textContent = myName();
+        rn.disabled = true; nmsg.textContent = 'Saving…';
+        writeMe().then(function () { rn.disabled = false; nmsg.textContent = 'Name changed.'; });
+      };
+    }
   }
 
   /* ---------- a round: my match, then the spectator view ---------- */
@@ -1342,7 +1376,7 @@
     var xp = giveGameXp(), y = tagMode() ? 'Your team' : 'You';
     var head = place === 1 ? (tagMode() ? 'Your team is the champion!' : 'You\'re the champion!') : place === 2 ? y + ' came second!' : place === 3 ? y + ' came third!' : place ? y + ' finished in place ' + place + '.' : 'Game over';
     var xpLine = xp.give > 0 ? '+' + xp.give + ' XP for your arcade coins.' : xp.why === 'signedout' ? 'Sign in with your arcade code to earn XP in class games.' : '';
-    message('<div class="ffme big">' + av(look, 110) + '<b>' + esc(who_ ? shortName(who_.name) : '') + '</b></div><h2>' + esc(head) + '</h2>' +
+    message('<div class="ffme big">' + av(look, 110) + '<b>' + esc(myName()) + '</b></div><h2>' + esc(head) + '</h2>' +
       (order[0] && place !== 1 ? '<p>' + esc(whoName(order[0].id)) + (tagMode() ? ' are the champions.' : ' is the champion.') + '</p>' : '') + '<p>Thanks for playing!</p>' + (xpLine ? '<p class="ffxp">' + esc(xpLine) + '</p>' : ''));
   }
 
