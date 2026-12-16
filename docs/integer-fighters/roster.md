@@ -4,11 +4,15 @@ Eight playable fighters, one practice partner and six Path to Glory bosses (see 
 
 ## Kes Vane | the Wind Scout | Light
 
-They mend lost kites before flying their own. Kite Hill above the western flats. A narrow vest, swept spikes and a long scarf pull the eye backwards. Kes leans forwards on springy knees.
+They mend lost kites before flying their own. Kite Hill above the western flats. A narrow vest, swept spikes and a long scarf pull the eye backwards. Kes bounces on the balls of the feet, knees soft, long arms loose.
 
-CROSSWIND SKIP · A tucked forward turn inside a sand spiral opens into one level kick.
+Build · Lean and wiry: narrow hips, thin limbs and the longest arms in the cast (upper arm 14, forearm 13). Style · Acrobat: flips, cartwheels and handsprings, nearly always turning.
 
-Stumble · A scarf snag sends both arms windmilling. Victory · One arm points skywards before a hop. Originality · A sprinter whose body folds like a kite before the single extended step.
+Moves · Light: a skip kick, hopping in and snapping the front foot up. Medium: a cartwheel kick, hands down and the back heel over the top. Heavy: a front flip that drops the heel. Launcher: a handspring, hands to the sand, then both feet drive up. Chain: a long palm strike, a skip kick, an aerial cartwheel kick, then a flying kick. Blocked: the skip kick bounces off and Kes springs back.
+
+CROSSWIND SKIP · Kes whirls up in a twister, catches the opponent, lifts them on the wind, drops them to the sand and flips away.
+
+Stumble · A scarf snag sends both arms windmilling. Taunt · A handstand, legs scissoring. Victory · A back flip on a loop, arms up on landing. Originality · A kite flyer who turns over and over, and whose wind catches the opponent, lifts them and lets them drop.
 
 #b9784a #83442a #19c5af #116860 #ff495b #253568 #fff6d3 #ff536f
 
@@ -25,11 +29,15 @@ Stumble · A scarf snag sends both arms windmilling. Victory · One arm points s
 
 ## Tansy Track | the Parcel Hare | Light
 
-She remembers every front gate by the sound of its latch. The post office at Marker Nine. Long folded ears point backwards above an ivory courier sash and narrow ankles. One heel lifted, shoulders well ahead of the hips.
+She remembers every front gate by the sound of its latch. The post office at Marker Nine. Long folded ears point backwards above an ivory courier sash and narrow ankles. She stands side-on and upright, front knee raised, guard high.
 
-RETURN ADDRESS · Tansy folds backwards through a full flip and opens one heel on the return.
+Build · Tall and narrow: the longest legs in the cast (thigh 18, shin 18), the narrowest body and short arms. Style · Kicker: she never punches. Every attack is a kick.
 
-Stumble · She checks both sides for a missing address, then remembers the street. Victory · She waves to the next house. Originality · The deliberate wrong turn makes this a courier route with a reversal.
+Moves · Light: a snap kick from the raised knee. Medium: a roundhouse with the back leg. Heavy: an axe kick, the leg straight up and then chopped down. Launcher: a scissor jump kick, the legs switching at the top. Chain: a low kick, a roundhouse, a high kick, then a back flip into a hook kick. Blocked: the snap kick bounces off the guard.
+
+RETURN ADDRESS · Three kicks climbing higher with each step, a back flip at the top and a heel down on the return.
+
+Stumble · She hops on one leg to find her balance. Taunt · She shows the sole of her shoe, high. Victory · One leg kicks to the sky. Originality · A courier who only ever kicks, each kick climbing one step higher, like a run up a hill of front steps.
 
 #c08b69 #805445 #f8eee0 #947d73 #c53265 #542449 #ffd5ad #e62f63
 
@@ -46,17 +54,21 @@ Stumble · She checks both sides for a missing address, then remembers the stree
 
 ## Pip Dial | the Night Host | Middle
 
-He always saves a little airtime for birdsong. Flats Radio beside the water tower. Round headphones frame a compact body with raised elbows. Pip leans back and lets his guard follow the beat.
+He always saves a little airtime for birdsong. Flats Radio beside the water tower. Round headphones frame a compact body with raised elbows. Pip crouches low and listens, one hand on the headphones.
 
-ECHO CHECK · Pip drops from a high cue, rebounds off the sand and answers an airborne jab with a grounded cross.
+Build · Small: a big head on a short body, short arms and short legs. Style · Zoner: sound waves from a distance, then a quick dart in.
 
-Stumble · He hears his own echo and checks the headphones again. Victory · He conducts the audience. Originality · The deliberate delay between call and reply gives this host his rhythm.
+Moves · Light: a hop back and a sound wave from the palm. Medium: a slide back, a listen, then a two-handed wave. Heavy: a dart in and a double shove. Launcher: a spring up with both palms. Chain: two sound waves, a dart-in shove, then a flying push. Blocked: the wave fizzles on the guard.
+
+ECHO CHECK · Pip listens, steps back and sends a big echo burst across the sand, then leaps and dives in head first, rolling out of it.
+
+Stumble · His headphones ring and he holds his head. Taunt · He cups an ear: can you hear me? Victory · He scratches a record and pumps a fist. Originality · The deliberate delay between call and reply gives this host his rhythm.
 
 #794432 #522839 #ad82ff #624394 #ffee72 #301850 #faf081 #afebff
 
 - Intro · Pip is on air! / Turn up the radio.
 - Medium · Pip finds the beat. / A clear signal from Pip.
-- Heavy · Bass from the back row! / Pip kicks on cue.
+- Heavy · Bass from the back row! / Pip shoves on cue.
 - Launcher · Pip hits a high note! / Up past the aerial!
 - Chain · Four beats, one bar. / Pip keeps time.
 - Special · Pip sends an echo! / The reply lands too!
@@ -67,16 +79,20 @@ Stumble · He hears his own echo and checks the headphones again. Victory · He 
 
 ## Bea Ripple | the Gully Guide | Middle
 
-She gives every stepping stone a name. Ripple Gully lookout. A round bun and split ribbons sit above strong legs and a low sash. She shifts weight between widely spaced feet.
+She gives every stepping stone a name. Ripple Gully lookout. A round bun and split ribbons sit above strong legs and a low sash. She wades in a long, low stance, front palm out, back arm trailing like a current.
 
-BANK TO BANK · Bea rocks back, sails across the gully in a split stride and lands a cross.
+Build · Athletic: long legs (thigh 17, shin 17) and long arms on a slim torso with square shoulders. Style · Zoner: water splashes from a distance and long sweeping kicks.
 
-Stumble · An imaginary puddle prompts a hop and a second inspection. Victory · She balances on the last stone. Originality · Careful tests of each foothold distinguish her movement from surfing.
+Moves · Light: she drifts back and flicks a splash from her palm. Medium: a long low sweeping kick. Heavy: a crescent kick, a slide back, then a two-handed scooped splash. Launcher: a dip and a rising crescent kick at the top of the jump. Chain: a sweeping kick, a drift back and a splash, a surge in with a flying kick, then a front flip into an axe kick. Blocked: the splash breaks on the guard and she shakes the water off her hand.
+
+BANK TO BANK · Bea drifts back and scoops a splash, calls the water up behind her, rides the swell high over the opponent and crashes down with a kick.
+
+Stumble · She hops on one foot, shaking water out of her shoe. Taunt · She tests the water with her toe. Victory · She balances on the last stone, arms out. Originality · Careful tests of each foothold distinguish her movement from surfing.
 
 #583126 #371e19 #388aff #204793 #bfff63 #142e55 #aefd71 #bbefff
 
 - Intro · Bea knows the crossing. / Here comes the tide!
-- Medium · Bea changes course. / A cross from the bank!
+- Medium · Bea changes course. / A long sweep from the bank!
 - Heavy · Bea makes a splash. / That kick leaves a wake.
 - Launcher · Bea sends a spray skywards! / Over the bank!
 - Chain · Four stepping stones! / Bea crosses in four.
@@ -88,17 +104,21 @@ Stumble · An imaginary puddle prompts a hop and a second inspection. Victory ·
 
 ## Vee Vale | the Sign Painter | Middle
 
-They paint shop signs and hide a tiny sun inside every round letter. The sign loft above Market Street. A swept fringe, square frames and a cyan diagonal stripe lean over a wide base. Wrists at different heights like the ends of a sign.
+They paint shop signs and hide a tiny sun inside every round letter. The sign loft above Market Street. A swept fringe, square frames and a cyan diagonal stripe sit on a compact, square body. Vee stands upright and very still, both gloves high.
 
-ZERO PAIR · Vee slides along the ground. Two strokes bring opposite threes together at zero.
+Build · Compact and square: short legs and arms (thigh 14, upper arm 11), broad shoulders and wide hips, a thick neck. Style · Counter: Vee waits, catches the attack and turns it back.
 
-Stumble · They lean left and right to inspect a crooked sign, then straighten themselves. Victory · They frame a perfect circle. Originality · The two motions follow painted strokes. Only an opposite pair combines to zero.
+Moves · Light: a slip of the head and a quick jab. Medium: catch the arm, turn it over the shoulder and throw. Heavy: catch the arm, vault over it in a full turn and throw from the air. Launcher: a duck and a jumping uppercut. Chain: a parry, a counter jab, a rear straight, then a jumping double palm. Blocked: the back hand parries the guard aside and the front hand strikes back.
+
+ZERO PAIR · Vee frames the sign, steps back, slides in low and leaps as +3 and −3 meet at zero, landing a mirrored double palm with both hands at once.
+
+Stumble · They lean left and right to inspect a crooked sign, then straighten themselves. Taunt · One palm beckons. Victory · They frame a perfect circle overhead. Originality · Every attack starts as a catch or a parry. Only an opposite pair combines to zero.
 
 #643323 #432118 #16cbea #087590 #ffe248 #3e214c #ffe749 #ffaace
 
 - Intro · Vee opens the sign loft. / Fresh paint on Market Street!
-- Medium · A straight line from Vee. / Vee marks the centre.
-- Heavy · A broad stroke from Vee! / That boot draws a curve.
+- Medium · A straight line from Vee. / Vee turns it round!
+- Heavy · A broad stroke from Vee! / Over and round!
 - Launcher · Vee reaches the top edge! / Up to the sign loft!
 - Chain · Four strokes from Vee. / Every corner covered!
 - Special · Three plus negative three is zero! / Vee makes a zero pair!
@@ -109,17 +129,21 @@ Stumble · They lean left and right to inspect a crooked sign, then straighten t
 
 ## Rhonda Rivet | the Yard Boss | Heavy
 
-She tunes squeaky gates by ear and collects interesting springs. The reclamation yard. A compact bun and goggles sit above the broadest overalls in the original crew. Wide feet and close elbows give her a planted base.
+She tunes squeaky gates by ear and collects interesting springs. The reclamation yard. A compact bun and goggles sit above the broadest overalls in the cast. She stands low and wide, knees bent, both hands open and ready to grab.
 
-YARD AFTERSHOCK · Rhonda lifts both hands, springs up and slams down. A low follow-up drives scrap clear.
+Build · Wide and heavy: the widest body, big shoulders and chest, thick forearms and large fists on short legs (thigh 13, shin 13). Style · Grappler: grabs, lifts and slams, and hammer fists.
 
-Stumble · She brings her gloves up to straighten slipping goggles. Victory · She raises an arm and bounces with satisfaction. Originality · The two-stage compression and aftershock recall a workshop press.
+Moves · Light: an overhead hammer fist. Medium: a clinch and a back-hand hammer that throws. Heavy: a clinch, a hop that hoists the opponent overhead, then a slam. Launcher: a lift and toss, pressing the opponent straight up and heaving them away. Chain: two hammer fists, a clinch, then a jump and a drop. Blocked: the hammer fist jars on the guard and she shakes out her hand.
+
+YARD AFTERSHOCK · Rhonda raises both fists, crouches, jumps high and slams the sand with both hands, sending a shock ring and a low follow-up.
+
+Stumble · She brings her gloves up to straighten slipping goggles. Taunt · She cracks her knuckles and beckons. Victory · She raises an arm and bounces with satisfaction. Originality · Every grab and slam is a workshop lift: clamp, hoist, press and drop.
 
 #f0c39a #b97350 #ff8520 #a94810 #8befff #492441 #83ebff #ffa538
 
 - Intro · The yard gates open! / Rhonda clocks in.
-- Medium · Rhonda leans in. / A solid cross from Rhonda.
-- Heavy · Rhonda shifts the sand. / A big boot from the yard!
+- Medium · Rhonda leans in. / Rhonda gets a grip!
+- Heavy · Rhonda shifts the sand. / Lifted and dropped!
 - Launcher · Rhonda lifts the roof! / Up past the gates!
 - Chain · Four beats from the yard. / Rhonda joins the links.
 - Special · Rhonda shakes the yard! / The sand jumps twice!
@@ -130,17 +154,21 @@ Stumble · She brings her gloves up to straighten slipping goggles. Victory · S
 
 ## Bram Bellow | the Choir Lion | Heavy
 
-He leads a dawn choir and can hold a note longer than the water tower echoes. The sandstone bowl behind Choir Hill. A scalloped mane and tufted tail frame a red bib. Feet spread, elbows high, chest lifted.
+He leads a dawn choir and can hold a note longer than the water tower echoes. The sandstone bowl behind Choir Hill. A scalloped mane and tufted tail frame a red bib. He stands upright with his chest out, elbows high and both paws up in front.
 
-CHORUS STEP · Bram bows, opens his chest and rises behind two parallel paws.
+Build · Powerhouse: the biggest chest and broadest shoulders in the cast, a thick neck and heavy upper arms on a long torso (torso 25). Style · Powerhouse: huge two-handed blows and a roar that pushes back.
 
-Stumble · A tiny hiccup interrupts the long note. He cups his muzzle and tries again. Victory · He conducts the last note with a paw. Originality · The choir warm-up and paired paw press give the lion a musical identity. His voice is decorative.
+Moves · Light: both paws swing up behind the mane and club down together. Medium: he drops his shoulder and charges in chest first. Heavy: he hops back, fills his chest and roars, and the gust pushes the opponent away. Launcher: a squat, a rise with the paws low, and a two-pawed heave up at the top of the jump. Chain: the two-pawed club, the shoulder charge, a hop back and a roar, then a leap and a two-pawed drop. Blocked: the club jars on the guard and he shakes out his paws.
+
+CHORUS STEP · Bram takes a huge breath and roars (a ring rolls out over the sand), crouches, leaps high with both paws over his head and smashes them down together.
+
+Stumble · The roar turns into a cough and he covers his muzzle. Taunt · He thumps his chest, one paw then the other. Victory · Both arms up for a roar, then a proud flex. Originality · A choir leader whose loudest note is a weapon: every blow is two-handed, like conducting the whole choir at once.
 
 #e9aa54 #975222 #ff5260 #871834 #ffd876 #481423 #ffc960 #fff0bd
 
 - Intro · Bram warms up the choir. / Listen to those hills!
 - Medium · Bram comes in on cue. / A clear note from Bram.
-- Heavy · That boot carries! / The front row feels the beat.
+- Heavy · That roar carries! / The front row feels the beat.
 - Launcher · Up to the high notes! / Bram lifts the chorus.
 - Chain · Four notes in tune! / Bram conducts all four.
 - Special · Bram brings in the choir! / Two paws on the last note!
@@ -151,20 +179,24 @@ Stumble · A tiny hiccup interrupts the long note. He cups his muzzle and tries 
 
 ## Moss Mere | the Pond Tortoise | Heavy
 
-They count ripples to find the quietest place for a nap. The settling ponds at the salt works. A dark domed shell rises behind a low green vest and a blunt little snout. Knees bent, chin tucked, hands close.
+They count ripples to find the quietest place for a nap. The settling ponds at the salt works. A dark domed shell rises behind a low green vest and a blunt little snout. They stand low in a tucked guard: knees bent, chin down, both fists up in front of the face.
 
-RIPPLE COUNT · Moss taps low from the shell, ducks back and peeks out again on the second ripple.
+Build · Wall: low, round and wide, with the widest hips, a round belly under the belt and the shortest legs in the cast (thigh 11, shin 11). Style · Wall: shell guard, then low sweeps and rolling shell hits.
 
-Stumble · They tuck in for a quick nap and wake up with a start. Victory · Both arms stretch after a good rest. Originality · The shell stays fixed to the back. The unfolding motion follows two expanding pond ripples.
+Moves · Light: a quick jab from behind the guard. Medium: a slide in, low to the sand, sweeping the front leg through. Heavy: a curl into the shell, a roll over in the air and the shell lands on the opponent. Launcher: Moss rocks back onto the shell, bounces off it and kicks both feet up at the top. Chain: the jab, the low sweep, the rolling shell hit, then a kick out of the roll. Blocked: the jab meets the guard and Moss shuts into the shell.
+
+RIPPLE COUNT · Moss shuts into the shell and spins across the sand, rings rippling out, clips the opponent's feet, then pops up out of the shell with both fists high.
+
+Stumble · They nod off inside the shell and wake with a start. Taunt · They knock on their own shell and beckon. Victory · A long slow stretch, then they settle down for a nap. Originality · The shell is the weapon as well as the guard: it rolls, bounces and spins, like a stone skipping on the pond.
 
 #a8c878 #55723d #47cf85 #095038 #ffd969 #153b31 #ffdf83 #d7fa8a
 
 - Intro · Moss is awake! / Still water at the ponds.
-- Medium · Moss reaches out. / A neat tap from Moss.
-- Heavy · Moss stirs the pond. / A big splash at the bank!
-- Launcher · Up above the reeds! / Moss stretches tall.
+- Medium · Moss sweeps low. / A neat tap from Moss.
+- Heavy · The shell rolls in! / A big splash at the bank!
+- Launcher · Up above the reeds! / Moss bounces off the shell!
 - Chain · Four ripples reach the edge. / Moss keeps count.
-- Special · Moss peeks out twice! / See those circles grow!
+- Special · Moss spins across the pond! / See those circles grow!
 - Stumble · A little rest helps. / Eyes open again. / Take your time.
 - Blocked · The surface stays still. / The guard holds steady.
 - Victory · Time for a nap! / Peace and quiet!
@@ -277,32 +309,39 @@ Otto's special starts from further away (77) because his glide covers the most g
 
 Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 to 100 px tall). Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. A flip lifts off in a tuck (rot 60), turns high in the air to rot 300 and finishes upright on the contact key, so every contact keeps its reach. Launchers arc: a rise key eases out, the contact is at the peak, and the fall eases in. Lights jump highest and spin fastest; heavies are slower and lower. Move totals are unchanged.
 
-- Kes heavy · A high forward flip (lift 52, tuck 56) into an upright level kick (air 30).
-- Kes launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
-- Kes chain · The last hit is a high air forward flip (lift 52, tuck 56, kick air 34).
-- Tansy heavy · A high back flip (lift 52, tuck 56) into an upright heel (air 30), her reversal.
-- Tansy launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
-- Tansy chain · The last hit is a high air back flip (lift 52, tuck 56, kick air 34).
-- Pip heavy · A high forward flip (lift 46, tuck 50) into an upright back kick (air 24).
-- Pip launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Pip chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
-- Bea heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
-- Bea launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Bea chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
-- Vee heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
-- Vee launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Vee chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
-- Vee special · Vee leaps between the two strokes (air 18) and lands on the second.
-- Rhonda heavy · No spin: a hop (air 30) that falls and stamps into the back kick.
-- Rhonda launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Rhonda chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
-- Bram heavy · A high forward flip (lift 40, tuck 44) into an upright back kick (air 18), slow and low.
-- Bram launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Bram chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
-- Moss heavy · Unchanged: Moss stays low in the shell.
-- Moss launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Moss chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
-- Moss special · Moss pops up for the second peek (air 16) and lands on it.
+- Kes medium · A cartwheel on the hands (rot 60, 130, then 210 on the heel), finishing upright at 360.
+- Kes heavy · A tuck (air 46, rot 150) into a front flip heel drop (air 42, rot 300).
+- Kes launcher · Hands to the sand (rot 120), spring over (air 30, rot 220), feet up at the peak (air 50, rot 280).
+- Kes chain · An aerial cartwheel (air 42, rot 180), its kick (air 40, rot 260), then a flying kick (air 30).
+- Kes special · A full turn up into the twister (air 30), the lift (air 28), then a flip away (rot 540 to 720).
+- Tansy heavy · No spin: a hop (air 10 to 18) with the leg straight up, then the axe.
+- Tansy launcher · Dip, rise (air 28), scissor (air 44), kick at the peak (air 48), then drop.
+- Tansy chain · The last hit is a back flip (air 44, rot −180) into a hook kick (air 30, rot −360).
+- Tansy special · Kicks at air 12, 22 and 34, a back flip (air 62), then the heel (air 50).
+- Pip light · A hop back (air 16) before the wave.
+- Pip launcher · Squat, rise (air 26), both palms up at the peak (air 46), then fall.
+- Pip chain · A hop (air 30) into a flying push (air 16).
+- Pip special · A leap (air 44), a dive (air 24, rot 60) and a forward roll to 360.
+- Bea light · A drift back (air 8) before the splash.
+- Bea launcher · Dip, rise (air 30), crescent kick at the peak (air 52), then fall.
+- Bea chain · A surge (air 20) into a flying kick (air 24), then a front flip (air 46, rot 200) into an axe kick (air 40, rot 360).
+- Bea special · A swell (air 34) and a ride high over the opponent (air 76), then the kick down (air 40).
+- Vee heavy · After the catch, a full turn in the air (air 44, rot 180) and the throw at rot 360 (air 40).
+- Vee launcher · Duck, rise (air 30), uppercut at the peak (air 50), then fall.
+- Vee chain · The last hit is a jumping double palm (rise air 30, palm air 34).
+- Vee special · A leap (air 44) as the pair meets, the double palm on the way down (air 22).
+- Rhonda heavy · No spin: a hop (air 20) with the opponent held overhead, then the slam.
+- Rhonda launcher · No jump: a lift and toss. Rhonda stays on the ground and the opponent goes up with her hands.
+- Rhonda chain · The last hit is a jump (air 36) holding the opponent, dropping them at air 14.
+- Rhonda special · A jump (air 58) and a two-handed ground slam with a shock ring.
+- Bram heavy · No spin: a hop back (air 10) before the roar.
+- Bram launcher · Squat, rise (air 28), the two-pawed heave (air 48) and the follow-through at the peak (air 52), then fall.
+- Bram chain · A hop back (air 10) before the roar, then a leap (air 40) and the two-pawed drop at air 20.
+- Bram special · A leap high over the opponent (air 62) and the smash on the way down (air 14).
+- Moss heavy · A curl into the shell (air 40, rot 90), the shell hit upside down (air 44, rot 200), the roll on (air 40, rot 300) and the landing at 360.
+- Moss launcher · Rocks back onto the shell on the sand (rot −50), bounces off it (air 26, rot −20), both feet up at the peak (air 52), then fall.
+- Moss chain · The rolling shell hit (air 44, rot 200), then the kick out of the roll at rot 360 (air 30).
+- Moss special · Two full turns across the sand in the shell (rot 720), then the pop-up hit (air 52).
 - Bob heavy · A high forward flip (lift 40, tuck 44) into an upright level kick (air 18), turning evenly like a clock.
 - Bob launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
 - Bob chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
@@ -322,16 +361,18 @@ Entries are reach in rig units / signed pixel error, rounded to four decimals. N
 |Blocked|500|400–600|43/−.0045|44/+.0035|48/−.0049|
 |Special|2150|≤2200|below|below|below|
 
+The special table is worked out from the roster data: error is the largest signed contact error of the special's contact keys in pixels (a shot has none), peak air is in pixels, travel is the sum of dx in rig units, and hits counts every contact key.
+
 |Special owner|Reach|Error px|Peak air px|Travel|Hits|
 |---|---:|---:|---:|---:|---:|
-|Kes|66|−.0047|34|36|1|
-|Tansy|64|+.0049|38|34|1|
-|Pip|65|+.0035|40|29|2|
-|Bea|69|+.0035|31|32|1|
-|Vee|71|+.0035|18, ring|35|2|
-|Rhonda|64|−.0049|40|18|1|
-|Bram|66|−.0049|22|20|1|
-|Moss|61|−.0049|16, rings|16|2|
+|Kes|50|−6.8|30|12|2|
+|Tansy|46|−10.8|62|6|4|
+|Pip|62|−6.4|44|28|2 (1 wave)|
+|Bea|60|+3.5|76|20|2 (1 splash)|
+|Vee|66|−10.8|44|26|1|
+|Rhonda|60|+4.0|58|18|1|
+|Bram|62|+2.9|62|18|1|
+|Moss|60|−8.0|52|42|2|
 |Bob|62|+.0030|35|16|1|
 
 Hit 370, knockdown 1020, block 820, taunt 690 and victory loop 600 have no attack reach, contact or specified timing budget.

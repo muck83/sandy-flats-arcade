@@ -46,7 +46,7 @@
     var open = ok.map(fighter).filter(Boolean), shut = ROSTER.filter(function (f) { return f.boss && ok.indexOf(f.key) < 0; });
     return open.map(function (f) {
       return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
-        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + '</small></button>';
+        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + (f.style ? ' · <span class="ffstyle">' + esc(f.style) + '</span>' : '') + '</small></button>';
     }).join('') + shut.map(function (f) {
       return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '"><i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
     }).join('');
