@@ -136,7 +136,7 @@ test('the stage lets a held defender go', function () {
    time and whether it hits) are not both the same: two fighters may share a timing if their poses differ. Fighters join
    REDONE as their moves are redrawn; at the end it holds all eight. */
 var SK = require('../skeleton.js');
-var REDONE = ['kes', 'tansy', 'pip', 'bea', 'vee', 'rho'];
+var REDONE = ['kes', 'tansy', 'pip', 'bea', 'vee', 'rho', 'bram', 'moss'];
 var OWN_TIERS = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special'];
 function r(v, n) { return Math.round(v / n) * n; }
 function shape(f, m) {
@@ -220,4 +220,70 @@ test('Rhonda grabs, lifts and slams', function () {
   assert.ok(f.moves.special.some(function (k) { return SK.pose(f, k.p).air >= 40; }), 'a jump before the slam');
   // the heaviest body in the playable roster
   PLAYABLE.forEach(function (o) { if (o !== f) assert.ok(o.w.tor < f.w.tor, o.key + ' is as wide as Rhonda'); });
+});
+
+/* Task 4's styles: Bram (Powerhouse) roars and lands huge two-handed blows, Moss (Wall) shuts into the shell, sweeps low
+   and rolls the shell into the opponent. */
+function both(p) { return Math.abs(p.aF[0] - p.aB[0]) <= 12; }
+
+test('Bram roars from a distance and lands two-handed overhead blows', function () {
+  var f = fighter('bram'), roars = [], close = [], twoHanded = [];
+  ATTACKS.concat('blocked', 'special').forEach(function (m) {
+    var back = 0, overhead = false;
+    f.moves[m].forEach(function (k, i) {
+      var p = SK.pose(f, k.p);
+      back += k.dx || 0;
+      if (p.aF[0] >= 150 && p.aB[0] >= 150) overhead = true;
+      if (k.shot) {
+        assert.equal(k.shot, 'gust', 'bram ' + m + ' shot');
+        if (roars.indexOf(m) < 0) roars.push(m);
+        if (back > -20) close.push(m + ' key ' + i + ' backs off only ' + back);
+      }
+      if (k.hit && !k.shot && /^h/.test(k.hit) && overhead && both(p) && twoHanded.indexOf(m) < 0) twoHanded.push(m);
+      if (k.hit) back = 0;
+    });
+  });
+  assert.ok(roars.length >= 2, 'roars in ' + roars.join(', '));
+  assert.deepEqual(close, []);
+  assert.ok(twoHanded.length >= 3, 'two-handed overhead blows only in ' + twoHanded.join(', '));
+  assert.ok(ATTACKS.some(function (m) { return f.moves[m].some(function (k) { return k.hit === 'chest'; }); }), 'no shoulder charge');
+  // the special is a leaping double-paw smash
+  assert.ok(f.moves.special.some(function (k) { return SK.pose(f, k.p).air >= 60; }), 'bram special leaps only low');
+  assert.ok(twoHanded.indexOf('special') >= 0, 'the special smash is not two-handed');
+  // the biggest chest and shoulders in the playable roster
+  PLAYABLE.forEach(function (o) {
+    if (o === f) return;
+    assert.ok(build(o).chest < build(f).chest || (build(o).chest === build(f).chest && build(o).shoulders < build(f).shoulders), o.key + ' has as big a chest as Bram');
+    assert.ok(build(o).shoulders < build(f).shoulders, o.key + ' has shoulders as broad as Bram');
+  });
+});
+
+test('Moss is low and round, sweeps low, rolls the shell in the air and bounces off it', function () {
+  var f = fighter('moss');
+  function height(k) { var p = SK.pose(f, k.p), P = SK.fk(p, f); return P.low + p.air - P[k.hit].y; }
+  // round and low: a belly, the widest hips and the shortest legs in the playable roster
+  assert.ok(build(f).belly >= 0.5, 'moss belly ' + build(f).belly);
+  PLAYABLE.forEach(function (o) {
+    if (o === f) return;
+    assert.ok(build(o).hips < build(f).hips, o.key + ' has hips as wide as Moss');
+    assert.ok(o.len.th + o.len.sh > f.len.th + f.len.sh, o.key + ' has legs as short as Moss');
+  });
+  var sweeps = ATTACKS.filter(function (m) { return f.moves[m].some(function (k) { return k.hit && /^t/.test(k.hit) && height(k) <= 12; }); });
+  assert.ok(sweeps.length >= 2, 'low sweeps only in ' + sweeps.join(', '));
+  // the rolling shell hit: the contact lands upside down, high in the air
+  assert.ok(f.moves.heavy.some(function (k) { var p = SK.pose(f, k.p), r = ((p.rot % 360) + 360) % 360; return k.hit && r >= 90 && r <= 270 && p.air >= 40; }), 'moss heavy is no shell roll');
+  // the shell bounce: rocks back onto the shell on the sand before the launcher's peak
+  var ks = f.moves.launcher, hit = -1;
+  ks.forEach(function (k, i) { if (k.hit) hit = i; });
+  assert.ok(ks.slice(0, hit).some(function (k) { var p = SK.pose(f, k.p); return p.rot <= -30 && p.air === 0; }), 'moss launcher never rocks on the shell');
+  // the special spins across the sand in the shell, then pops up to hit
+  var sp = f.moves.special, spin = 0, travel = 0, pop = false;
+  sp.forEach(function (k) {
+    var p = SK.pose(f, k.p);
+    if (Math.abs(p.rot) >= 360 && p.air < 10 && !pop) { spin = Math.max(spin, Math.abs(p.rot)); travel += k.dx || 0; }
+    if (k.hit && k.knock && p.air >= 40) pop = true;
+  });
+  assert.ok(spin >= 720, 'moss special spins only to ' + spin);
+  assert.ok(travel >= 20, 'moss special spins only ' + travel + ' across the sand');
+  assert.ok(pop, 'moss special has no pop-up hit');
 });

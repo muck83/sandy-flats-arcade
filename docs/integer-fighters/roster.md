@@ -154,17 +154,21 @@ Stumble · She brings her gloves up to straighten slipping goggles. Taunt · She
 
 ## Bram Bellow | the Choir Lion | Heavy
 
-He leads a dawn choir and can hold a note longer than the water tower echoes. The sandstone bowl behind Choir Hill. A scalloped mane and tufted tail frame a red bib. Feet spread, elbows high, chest lifted.
+He leads a dawn choir and can hold a note longer than the water tower echoes. The sandstone bowl behind Choir Hill. A scalloped mane and tufted tail frame a red bib. He stands upright with his chest out, elbows high and both paws up in front.
 
-CHORUS STEP · Bram bows, opens his chest and rises behind two parallel paws.
+Build · Powerhouse: the biggest chest and broadest shoulders in the cast, a thick neck and heavy upper arms on a long torso (torso 25). Style · Powerhouse: huge two-handed blows and a roar that pushes back.
 
-Stumble · A tiny hiccup interrupts the long note. He cups his muzzle and tries again. Victory · He conducts the last note with a paw. Originality · The choir warm-up and paired paw press give the lion a musical identity. His voice is decorative.
+Moves · Light: both paws swing up behind the mane and club down together. Medium: he drops his shoulder and charges in chest first. Heavy: he hops back, fills his chest and roars, and the gust pushes the opponent away. Launcher: a squat, a rise with the paws low, and a two-pawed heave up at the top of the jump. Chain: the two-pawed club, the shoulder charge, a hop back and a roar, then a leap and a two-pawed drop. Blocked: the club jars on the guard and he shakes out his paws.
+
+CHORUS STEP · Bram takes a huge breath and roars (a ring rolls out over the sand), crouches, leaps high with both paws over his head and smashes them down together.
+
+Stumble · The roar turns into a cough and he covers his muzzle. Taunt · He thumps his chest, one paw then the other. Victory · Both arms up for a roar, then a proud flex. Originality · A choir leader whose loudest note is a weapon: every blow is two-handed, like conducting the whole choir at once.
 
 #e9aa54 #975222 #ff5260 #871834 #ffd876 #481423 #ffc960 #fff0bd
 
 - Intro · Bram warms up the choir. / Listen to those hills!
 - Medium · Bram comes in on cue. / A clear note from Bram.
-- Heavy · That boot carries! / The front row feels the beat.
+- Heavy · That roar carries! / The front row feels the beat.
 - Launcher · Up to the high notes! / Bram lifts the chorus.
 - Chain · Four notes in tune! / Bram conducts all four.
 - Special · Bram brings in the choir! / Two paws on the last note!
@@ -175,20 +179,24 @@ Stumble · A tiny hiccup interrupts the long note. He cups his muzzle and tries 
 
 ## Moss Mere | the Pond Tortoise | Heavy
 
-They count ripples to find the quietest place for a nap. The settling ponds at the salt works. A dark domed shell rises behind a low green vest and a blunt little snout. Knees bent, chin tucked, hands close.
+They count ripples to find the quietest place for a nap. The settling ponds at the salt works. A dark domed shell rises behind a low green vest and a blunt little snout. They stand low in a tucked guard: knees bent, chin down, both fists up in front of the face.
 
-RIPPLE COUNT · Moss taps low from the shell, ducks back and peeks out again on the second ripple.
+Build · Wall: low, round and wide, with the widest hips, a round belly under the belt and the shortest legs in the cast (thigh 11, shin 11). Style · Wall: shell guard, then low sweeps and rolling shell hits.
 
-Stumble · They tuck in for a quick nap and wake up with a start. Victory · Both arms stretch after a good rest. Originality · The shell stays fixed to the back. The unfolding motion follows two expanding pond ripples.
+Moves · Light: a quick jab from behind the guard. Medium: a slide in, low to the sand, sweeping the front leg through. Heavy: a curl into the shell, a roll over in the air and the shell lands on the opponent. Launcher: Moss rocks back onto the shell, bounces off it and kicks both feet up at the top. Chain: the jab, the low sweep, the rolling shell hit, then a kick out of the roll. Blocked: the jab meets the guard and Moss shuts into the shell.
+
+RIPPLE COUNT · Moss shuts into the shell and spins across the sand, rings rippling out, clips the opponent's feet, then pops up out of the shell with both fists high.
+
+Stumble · They nod off inside the shell and wake with a start. Taunt · They knock on their own shell and beckon. Victory · A long slow stretch, then they settle down for a nap. Originality · The shell is the weapon as well as the guard: it rolls, bounces and spins, like a stone skipping on the pond.
 
 #a8c878 #55723d #47cf85 #095038 #ffd969 #153b31 #ffdf83 #d7fa8a
 
 - Intro · Moss is awake! / Still water at the ponds.
-- Medium · Moss reaches out. / A neat tap from Moss.
-- Heavy · Moss stirs the pond. / A big splash at the bank!
-- Launcher · Up above the reeds! / Moss stretches tall.
+- Medium · Moss sweeps low. / A neat tap from Moss.
+- Heavy · The shell rolls in! / A big splash at the bank!
+- Launcher · Up above the reeds! / Moss bounces off the shell!
 - Chain · Four ripples reach the edge. / Moss keeps count.
-- Special · Moss peeks out twice! / See those circles grow!
+- Special · Moss spins across the pond! / See those circles grow!
 - Stumble · A little rest helps. / Eyes open again. / Take your time.
 - Blocked · The surface stays still. / The guard holds steady.
 - Victory · Time for a nap! / Peace and quiet!
@@ -326,13 +334,14 @@ Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 
 - Rhonda launcher · No jump: a lift and toss. Rhonda stays on the ground and the opponent goes up with her hands.
 - Rhonda chain · The last hit is a jump (air 36) holding the opponent, dropping them at air 14.
 - Rhonda special · A jump (air 58) and a two-handed ground slam with a shock ring.
-- Bram heavy · A high forward flip (lift 40, tuck 44) into an upright back kick (air 18), slow and low.
-- Bram launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Bram chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
-- Moss heavy · Unchanged: Moss stays low in the shell.
-- Moss launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Moss chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
-- Moss special · Moss pops up for the second peek (air 16) and lands on it.
+- Bram heavy · No spin: a hop back (air 10) before the roar.
+- Bram launcher · Squat, rise (air 28), the two-pawed heave (air 48) and the follow-through at the peak (air 52), then fall.
+- Bram chain · A hop back (air 10) before the roar, then a leap (air 40) and the two-pawed drop at air 20.
+- Bram special · A leap high over the opponent (air 62) and the smash on the way down (air 14).
+- Moss heavy · A curl into the shell (air 40, rot 90), the shell hit upside down (air 44, rot 200), the roll on (air 40, rot 300) and the landing at 360.
+- Moss launcher · Rocks back onto the shell on the sand (rot −50), bounces off it (air 26, rot −20), both feet up at the peak (air 52), then fall.
+- Moss chain · The rolling shell hit (air 44, rot 200), then the kick out of the roll at rot 360 (air 30).
+- Moss special · Two full turns across the sand in the shell (rot 720), then the pop-up hit (air 52).
 - Bob heavy · A high forward flip (lift 40, tuck 44) into an upright level kick (air 18), turning evenly like a clock.
 - Bob launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
 - Bob chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
@@ -352,16 +361,18 @@ Entries are reach in rig units / signed pixel error, rounded to four decimals. N
 |Blocked|500|400–600|43/−.0045|44/+.0035|48/−.0049|
 |Special|2150|≤2200|below|below|below|
 
+The special table is worked out from the roster data: error is the largest signed contact error of the special's contact keys in pixels (a shot has none), peak air is in pixels, travel is the sum of dx in rig units, and hits counts every contact key.
+
 |Special owner|Reach|Error px|Peak air px|Travel|Hits|
 |---|---:|---:|---:|---:|---:|
-|Kes|66|−.0047|34|36|1|
-|Tansy|64|+.0049|38|34|1|
-|Pip|65|+.0035|40|29|2|
-|Bea|69|+.0035|31|32|1|
-|Vee|71|+.0035|18, ring|35|2|
-|Rhonda|64|−.0049|40|18|1|
-|Bram|66|−.0049|22|20|1|
-|Moss|61|−.0049|16, rings|16|2|
+|Kes|50|−6.8|30|12|2|
+|Tansy|46|−10.8|62|6|4|
+|Pip|62|−6.4|44|28|2 (1 wave)|
+|Bea|60|+3.5|76|20|2 (1 splash)|
+|Vee|66|−10.8|44|26|1|
+|Rhonda|60|+4.0|58|18|1|
+|Bram|62|+2.9|62|18|1|
+|Moss|60|−8.0|52|42|2|
 |Bob|62|+.0030|35|16|1|
 
 Hit 370, knockdown 1020, block 820, taunt 690 and victory loop 600 have no attack reach, contact or specified timing budget.

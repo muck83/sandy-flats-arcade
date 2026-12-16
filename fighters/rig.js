@@ -475,6 +475,21 @@
     }
     /* The build's bulk over the torso: a chest that pushes forwards under the shoulders (chest 0..1) and a round belly
        at the waist (belly 0..1, bulging by up to 0.35 x the torso width). Nothing at 0, so a boss draws as before. */
+    var belly = null; // the belly's ellipse: centre, half width (forwards) and half height (along the torso)
+    if (B.belly > 0) {
+      var bu = B.belly * w.tor * 0.35; belly = off2(mid(P.hip, P.chest, 0.36), bf, bu * 0.6);
+      belly.f = bu * 0.6; belly.rx = lerp(wH, wS, 0.36) / 2 + bu * 0.6; belly.ry = tl * 0.3 + bu * 0.3;
+    }
+    /* The trousers come up over the belly below the waist, so the belt runs right round it and no top shows under it. */
+    function bellyBelt() {
+      var th = Math.atan2(bf.y, bf.x), q = [off2(waist, bf, -wS), off2(waist, bf, wS * 2)];
+      q.push(off2(q[1], tv, -tl), off2(q[0], tv, -tl));
+      o.save(); o.beginPath(); o.moveTo(q[0].x, q[0].y); for (var i = 1; i < 4; i++) o.lineTo(q[i].x, q[i].y); o.closePath(); o.clip();
+      o.fillStyle = C.leg; o.beginPath(); o.ellipse(belly.x, belly.y, belly.rx, belly.ry, th, 0, 7); o.fill();
+      o.restore();
+      var dy = tl * 0.18 / belly.ry, front = dy < 1 ? belly.f + belly.rx * Math.sqrt(1 - dy * dy) : 0;
+      return Math.max(wW / 2, front);
+    }
     function bulk(out) {
       var th = Math.atan2(bf.y, bf.x), e;
       if (B.chest > 0) {
@@ -485,8 +500,8 @@
         }
       }
       if (B.belly > 0) {
-        var bu = B.belly * w.tor * 0.35; e = off2(mid(P.hip, P.chest, 0.36), bf, bu * 0.6);
-        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, lerp(wH, wS, 0.36) / 2 + bu * 0.6 + out / 2, tl * 0.3 + bu * 0.3 + out / 2, th, 0, 7); o.fill();
+        e = belly;
+        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, e.rx + out / 2, e.ry + out / 2, th, 0, 7); o.fill();
         if (!out) { o.fillStyle = C.topD; o.beginPath(); o.ellipse(off2(e, tv, -tl * 0.18).x, off2(e, tv, -tl * 0.18).y, (lerp(wH, wS, 0.36) / 2 + bu * 0.6) * 0.75, tl * 0.08 + 1, th, 0, Math.PI); o.fill(); }
       }
     }
@@ -514,7 +529,8 @@
       bulk(out);
       if (!out) {
         part(P.hip, waist, wH, wW, C.leg, S.leg, 0, wH / 2, 0);
-        seg(off2(waist, bf, -wW / 2 + 0.5), off2(waist, bf, wW / 2 - 0.5), 1.5, C.legD);
+        var beltF = belly ? bellyBelt() : wW / 2;
+        seg(off2(waist, bf, -wW / 2 + 0.5), off2(waist, bf, beltF - 0.5), 1.5, C.legD);
         if (torso === 'vest') seg(off2(waist, bf, w.tor * 0.22), off2(P.chest, bf, w.tor * 0.26), 2 * SC, C.topD);
         else if (torso === 'bib') [-3, 3].forEach(function (d) { seg(Bd(P.chest, d, 0), Bd(mid(P.hip, P.chest, 0.5), d, 0), 2 * SC, C.acc); });
         else if (torso === 'sash') seg(off2(P.chest, bf, -wS / 2 + 1.5), off2(waist, bf, wW / 2 - 1.5), 3 * SC, C.acc);
