@@ -11,7 +11,9 @@
    first of each pair starts fighting), and adds tag(side), bar(side, n), benchHp(side, n), tagQuestion(open) and
    signature(side, onHit, { ko }). Solo stages never touch the team section.
    teamDirector(stage, o) is the director for a team stage (devices and board alike).
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
+   Builds, shots and grabs (see the roster.js header): a fighter's build sets its shoulders, hips, belly, chest and neck;
+   a key's shot flies a projectile to the defender; a grab holds the defender at the attacker's hand until its throw.
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf() and grabSpans() (builds and where a move holds the defender), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -291,6 +293,21 @@
     return n % 2 === 1 ? HOP * Math.sin(Math.PI * (ph / (2 * Math.PI) - n)) : 0;
   }
 
+  /* ---------- builds, shots and grabs (roster.js header) ---------- */
+  var BUILD = { shoulders: 1.3, hips: 0.9, belly: 0, chest: 0, neck: 1 }; // no build (the bosses): the shape every fighter had before
+  function buildOf(def) { var b = def.build || {}, o = {}, k; for (k in BUILD) o[k] = typeof b[k] === 'number' ? b[k] : BUILD[k]; return o; }
+  /* Where a move holds the defender: from each grab key to the first later key with a throw or a knockdown, or else to
+     the move's last key. A grab while one is held starts nothing new. Pure, so the tests can check every roster move. */
+  function grabSpans(keys) {
+    var out = [], from = -1;
+    (keys || []).forEach(function (k, i) {
+      if (from < 0) { if (k.grab) from = i; return; }
+      if (k.throw != null || k.knock) { out.push({ from: from, to: i }); from = -1; }
+    });
+    if (from >= 0) out.push({ from: from, to: keys.length - 1 });
+    return out;
+  }
+
   /* ---------- a fighter: pose playback, then drawing into its own small canvas with hard pixel edges ---------- */
   function Fighter(def, side, mirror) {
     var k;
@@ -305,12 +322,13 @@
       glove: darken(C.glove, 0.72), shoe: darken(C.shoe, 0.72) };
     this.sh.hi = mixHex(C.skin, '#ffffff', 0.6); // a pale rim so face marks show on the darkest skin
     this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
-    this.feat = def.features || {};
+    this.feat = def.features || {}; this.b = buildOf(def);
     this.box = (this.feat.trail || {}).style === 'longscarf' ? BOXL : BOX;
     this.calm = false; // reduced motion: boss details hold still (set by the stage)
     this.ghosts = null; this.gi = 0; // the mirage's afterimage canvases, made on first use and reused
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
     this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.flashT = 0; this.pts = {};
+    this.held = null; // grabbed: { by: the attacker, keys: the attacker's move that holds it, t, from, x0 } (the stage's grab code)
     this.off = document.createElement('canvas'); this.off.width = OFF; this.off.height = OFF;
     this.oc = this.off.getContext('2d', { willReadFrequently: true });
   }
@@ -318,12 +336,14 @@
   Fighter.prototype.play = function (keys, cb) {
     if (this.done) { var r = this.done; this.done = null; r(); }
     var me = this;
-    this.keys = keys.map(function (k) { return { p: me.P(k.p), t: k.t, e: k.e, on: k.on, pe: 0, dx: k.raw ? k.dx : (k.dx || 0) * SC }; });
+    this.keys = keys.map(function (k) { return { p: me.P(k.p), t: k.t, e: k.e, on: k.on, go: k.go, pe: 0, dx: k.raw ? k.dx : (k.dx || 0) * SC }; });
     this.ki = 0; this.kt = 0; var f = cl(this.cur); f.rot = wrapRot(f.rot); this.from = f; this.cur = cl(f); this.done = cb || null;
   };
   Fighter.prototype.update = function (dt) {
     if (this.keys) {
-      var k = this.keys[this.ki]; this.kt += dt;
+      var k = this.keys[this.ki];
+      if (!k.gone) { k.gone = true; if (k.go) k.go(this); } // go: when the key starts (a shot leaves the hand); on: when it ends
+      this.kt += dt;
       var t = Math.min(1, this.kt / k.t), e = SK.ease(k.e || 'out', t);
       this.cur = SK.mix(this.from, k.p, e);
       if (k.dx) { this.x += k.dx * (e - k.pe) * this.face; k.pe = e; }
@@ -382,8 +402,9 @@
     var tl = Math.hypot(P.chest.x - P.hip.x, P.chest.y - P.hip.y) || 1, tv = { x: (P.chest.x - P.hip.x) / tl, y: (P.chest.y - P.hip.y) / tl }, bf = { x: -tv.y, y: tv.x };
     function Bd(a, f, u) { return { x: a.x + (bf.x * f + tv.x * u) * SC, y: a.y + (bf.y * f + tv.y * u) * SC }; }
     var me = this, eyeF = this.d.len.head * 0.5, eyeU = 1 / SC, face = mood(this);
-    // the shapes: shoulders 1.3 x the torso width, hips 0.9 x; fists 1.3 x the glove; boots longer than the old shoe line
-    var wS = w.tor * 1.3, wH = w.tor * 0.9, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
+    // the shapes, from the build (roster.js): shoulders 1.3 x the torso width and hips 0.9 x unless the build says
+    // otherwise; fists 1.3 x the glove; boots longer than the old shoe line
+    var B = this.b, wS = w.tor * B.shoulders, wH = w.tor * B.hips, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
     function toe(f, t) { return { x: f.x + (t.x - f.x) * 1.3, y: f.y + (t.y - f.y) * 1.3 }; }
     function boot(f, t, out, c, s, k) {
       if (boots === 'heavy') { // work boots: a shaft up the shin and a broad toe
@@ -443,6 +464,23 @@
       o.beginPath(); o.moveTo(pts[0].x, pts[0].y); for (var i = 1; i < 4; i++) o.lineTo(pts[i].x, pts[i].y); o.closePath(); o.fill(); if (out) o.stroke();
       if (!out) seg(mid(pts[1], pts[2], 0.15), mid(pts[1], pts[2], 0.9), 2 * SC, darken(C.acc, 0.7)); // the fold on the far side
     }
+    /* The build's bulk over the torso: a chest that pushes forwards under the shoulders (chest 0..1) and a round belly
+       at the waist (belly 0..1, bulging by up to 0.35 x the torso width). Nothing at 0, so a boss draws as before. */
+    function bulk(out) {
+      var th = Math.atan2(bf.y, bf.x), e;
+      if (B.chest > 0) {
+        e = off2(mid(P.hip, P.chest, 0.72), bf, w.tor * 0.16 * B.chest);
+        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, wS * 0.4 + w.tor * 0.12 * B.chest + out / 2, tl * (0.2 + 0.08 * B.chest) + out / 2, th, 0, 7); o.fill();
+        if (!out && B.chest >= 0.3) { // the line under the chest, on the side away from the light
+          var lo = off2(e, tv, -tl * (0.2 + 0.08 * B.chest) * 0.8); seg(off2(lo, bf, -wS * 0.2), off2(lo, bf, wS * 0.3), 1.5, C.topD);
+        }
+      }
+      if (B.belly > 0) {
+        var bu = B.belly * w.tor * 0.35; e = off2(mid(P.hip, P.chest, 0.36), bf, bu * 0.6);
+        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, lerp(wH, wS, 0.36) / 2 + bu * 0.6 + out / 2, tl * 0.3 + bu * 0.3 + out / 2, th, 0, 7); o.fill();
+        if (!out) { o.fillStyle = C.topD; o.beginPath(); o.ellipse(off2(e, tv, -tl * 0.18).x, off2(e, tv, -tl * 0.18).y, (lerp(wH, wS, 0.36) / 2 + bu * 0.6) * 0.75, tl * 0.08 + 1, th, 0, Math.PI); o.fill(); }
+      }
+    }
     function body(out) {
       var c = function (x) { return out ? C.out : x; };
       if (trail === 'scarf') scarf(P.neck, 4, 0, 1, out);
@@ -462,8 +500,9 @@
         }
       }
       // torso: broad rounded shoulders, a neck, trousers up to the waist with a belt line
-      part(P.chest, P.neck, w.tor * 0.42, w.tor * 0.38, C.skin, C.skinD, out, 0, 0);
+      part(P.chest, P.neck, w.tor * 0.42 * B.neck, w.tor * 0.38 * B.neck, C.skin, C.skinD, out, 0, 0);
       part(P.hip, shC, wH, wS, C.top, C.topD, out, wH / 2, 0); shoulders(out);
+      bulk(out);
       if (!out) {
         part(P.hip, waist, wH, wW, C.leg, S.leg, 0, wH / 2, 0);
         seg(off2(waist, bf, -wW / 2 + 0.5), off2(waist, bf, wW / 2 - 0.5), 1.5, C.legD);
@@ -565,6 +604,7 @@
     var muted = !opts.sound, dead = false, raf = 0, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     canvas.width = W; canvas.height = H;
     var cx = canvas.getContext('2d'), bg = background();
+    var shots = []; // flying shots (roster key `shot`), kept apart from the particle cap so a busy screen never loses one
     var stop = 0, slow = slowState(null), slowNext = null, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
     var T = null, BN = []; // tag team only (opts.team): the team section below, and BN the benched partners by side
@@ -669,6 +709,80 @@
     }
     var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair, mirage: mirage,
       dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); }, bolts: function (f) { bolts(f.x + 14 * f.face); } };
+    /* Shots: a small pixel projectile from the attacker's front hand (front foot for a gust), in its accent colour, that
+       reaches the defender's front exactly when the key ends (it lives the key's t in game ms, so slow motion slows it).
+       It flies towards wherever the defender stands now, so it follows face in a mirror match and on the tag team stage. */
+    function aimAt(a, d) {
+      var c = d.pts.chest, hp = d.pts.hip, y = c && hp ? lerp(c[1], hp[1], 0.3) : GY - 40;
+      return [d.x - a.face * d.w.tor * 0.4, y];
+    }
+    function fire(a, d, kind, ms) {
+      var p = a.pts[kind === 'gust' ? 'tF' : 'hF'] || a.pts.chest || [a.x, GY - 40];
+      shots.push({ kind: kind, a: a, d: d, keys: a.keys, x0: p[0], y0: p[1], life: ms, max: ms, col: a.col.acc });
+      sfx('swish');
+    }
+    function shotAt(p) { var e = aimAt(p.a, p.d), g = 1 - Math.max(0, p.life) / p.max; return [lerp(p.x0, e[0], g), lerp(p.y0, e[1], g), e[0] >= p.x0 ? 1 : -1]; }
+    // a shot whose move was cut short or replaced vanishes (its hit never comes)
+    function stepShots(dt) { shots.forEach(function (p) { p.life -= dt; }); shots = shots.filter(function (p) { return p.life > 0 && p.a.keys === p.keys; }); }
+    function px(x, y, c, w, h) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); }
+    var SHOT = { // about 10 px across, so they read on a projector; x, y is the front of the shot
+      wave: function (x, y, dir, c, t) { // a sound wave: three thick arcs opening forwards
+        [4, 8, 12].forEach(function (r, i) {
+          for (var a = -54; a <= 54; a += 9) { var q = rad(a); px(x - dir * (12 - r) + dir * Math.cos(q) * r - 1, y + Math.sin(q) * r * 1.15 - 1, i === 2 ? '#ffffff' : c, 2, 2); }
+        });
+      },
+      splash: function (x, y, dir, c, t) { // a water ball with droplets behind
+        var b = x - dir * 4;
+        px(b - 5, y - 3, '#140c1c', 11, 7); px(b - 3, y - 5, '#140c1c', 7, 11);
+        px(b - 4, y - 2, c, 9, 5); px(b - 2, y - 4, c, 5, 9); px(b + dir * 1 - 1, y - 3, '#ffffff', 3, 2);
+        [9, 14, 18].forEach(function (o, i) { var z = 3 - i; px(b - dir * o, y - 1 + Math.sin(t / 50 + i) * 2, i % 2 ? '#ffffff' : c, z, z); });
+      },
+      stone: function (x, y, dir, c, t) { // a tumbling stone: square and diamond in turn, inked, with an accent chip
+        var b = x - dir * 5, k = Math.floor(t / 70) % 2;
+        if (k) { px(b - 5, y - 5, '#140c1c', 11, 11); px(b - 4, y - 4, '#9a8f80', 9, 9); px(b - 3, y - 3, '#c9bfae', 3, 3); }
+        else { px(b - 2, y - 6, '#140c1c', 5, 13); px(b - 6, y - 2, '#140c1c', 13, 5); px(b - 1, y - 5, '#9a8f80', 3, 11); px(b - 5, y - 1, '#9a8f80', 11, 3); px(b - 3, y - 3, '#9a8f80', 7, 7); px(b - 2, y - 3, '#c9bfae', 2, 2); }
+        px(b + dir * 2 - 1, y + 1, c, 3, 3);
+      },
+      gust: function (x, y, dir, c, t) { // a gust: thick streaks, each with a curl at the front
+        [-6, 0, 6].forEach(function (o, i) {
+          var l = 16 - Math.abs(o), s = Math.round(Math.sin(t / 60 + i) * 1.5), yy = y + o + s;
+          px(dir > 0 ? x - l : x, yy, i === 1 ? '#ffffff' : c, l, 2);
+          px(x + dir * 1 - 1, yy - 2, c, 2, 2); px(x - dir * 2 - 1, yy - 4, c, 2, 2);
+        });
+      }
+    };
+    function drawShots(t) {
+      shots.forEach(function (p) {
+        var q = shotAt(p), f = SHOT[p.kind] || SHOT.wave;
+        if (!reduce) { cx.globalAlpha = 0.3; f(q[0] - q[2] * 9, q[1], q[2], p.col, t); cx.globalAlpha = 1; } // a faint trail
+        f(q[0], q[1], q[2], p.col, t);
+      });
+    }
+    /* Grabs: from a grab key's end the defender is held at the attacker's front hand, playing its hit pose, until the
+       throw (grabSpans), the move's end, a cut-short or replaced move, a tag, a knockdown, a reset or the stage ending.
+       Then it is let go with a push of `throw` px. With reduced motion it follows the hand along the ground only. */
+    function grab(a, d) {
+      if (d.guard || d.down || over || F.indexOf(d) < 0) return;
+      d.held = { by: a, keys: a.keys, t: 0, from: cl(d.cur), x0: d.x };
+    }
+    function release(d, push, quiet) {
+      var h = d.held; d.held = null;
+      if (!h || quiet || d.down || dead || F.indexOf(d) < 0) return;
+      react(d, MV.REACT.hit, push > 0 ? push : 4);
+    }
+    function holdStep(dt) {
+      F.forEach(function (d) {
+        var h = d.held; if (!h) return;
+        var a = h.by;
+        if (a.keys !== h.keys || F.indexOf(a) < 0 || d.down || d.win || over) { release(d, 0, over); return; }
+        var hand = a.pts.hF; if (!hand) return;
+        var p = cl(d.P(MV.REACT.hit)), P = SK.fk(p, d.d), k = Math.min(1, (h.t += dt) / 90);
+        p.air = reduce ? 0 : Math.max(0, Math.min(80, GY - P.low + P.chest.y - hand[1]));
+        d.cur = SK.mix(h.from, p, k);
+        d.x = lerp(h.x0, hand[0] + a.face * d.w.tor * 0.35 - P.chest.x * d.face, k);
+        d.x = Math.max(40, Math.min(W - 40, d.x));
+      });
+    }
     function stepParts(dt) {
       parts.forEach(function (p) {
         p.life -= dt;
@@ -742,7 +856,7 @@
     }
 
     /* moves */
-    function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock }; }); }
+    function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock, shot: k.shot, grab: k.grab, throw: k.throw }; }); }
     function react(d, move, push, stay, spin) {
       var keys = keysOf(d, move);
       if (move === MV.REACT.hit || move === MV.REACT.knock) d.hurtT = HURT; // the face winces
@@ -760,13 +874,13 @@
       run(d, keys);
     }
     function knockOut(d) {
-      if (over) return; over = true; d.down = true; d.win = null; react(d, 'knockdown', 0, true, true);
+      if (over) return; over = true; d.down = true; d.win = null; d.held = null; react(d, 'knockdown', 0, true, true);
       slow = slowState(slow, 'ko'); slowNext = null; cam.goal = null; flash = 0.9; shake = 6; sfx('ko'); callout(MV.CALLOUT.ko);
     }
     // the victory keys start once the current move ends (Fighter.update loops them)
     function winLoop(f) { var keys = keysOf(f, 'victory'); f.win = keys; if (!f.keys) run(f, keys); }
     function hitFx(a, d, ptName, o) {
-      var p = a.pts[ptName] || a.pts.chest || [a.x, GY - 40];
+      var p = o.at || a.pts[ptName] || a.pts.chest || [a.x, GY - 40];
       if (d.guard) { spark(p[0], p[1], '#7fd8ff', false); sfx('block'); stop = 60; shake = 1.5; d.x -= 4 * d.face; return; }
       if (T) T.cheer(a.side);
       var look = hitLook({ big: !!o.big, guard: false, reduce: reduce });
@@ -776,6 +890,7 @@
       if (look.pulse) pulse = 1;
       stop = o.big ? 150 : 80; shake = o.big ? 4 : 2; hype = Math.min(1, hype + 0.25);
       if (o.ko) knockOut(d); else react(d, o.knock ? MV.REACT.knock : MV.REACT.hit, o.push);
+      if (d.held && d.down) d.held = null;
     }
     function approach(a, d, r, cb) {
       var gap = Math.abs(a.x - d.x) - r * SC;
@@ -819,21 +934,27 @@
       var a = F[it.side], d = F[1 - it.side], move = it.move, then = it.then, foe = null, k;
       for (k in MV.EVENTS) if (MV.EVENTS[k] && MV.EVENTS[k].move === move && MV.EVENTS[k].foe) foe = MV.EVENTS[k].foe;
       var keys = keysOf(a, move), hits = keys.filter(function (k) { return k.hit; }).length, n = 0, ds = d.side, h0 = hpv[ds], tgt = evHp(then);
+      var spans = grabSpans(keys), starts = {}, ends = {};
+      spans.forEach(function (s) { starts[s.from] = true; ends[s.to] = true; });
       keys.forEach(function (k, i) {
+        if (k.shot) k.go = function () { fire(a, d, k.shot, k.t); };
         k.on = function (f) {
           if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a); stop = SK.SPECIAL_FREEZE; slowNext = a; sfx('whoosh'); }
           if (move === 'stumble' && i === 0) { sfx('stumble'); dust(f.x + 10 * f.face, 4); }
           if (k.fx && FX[k.fx]) FX[k.fx](f);
+          // the throw: let go first, so the hit below (or the push here) starts from where the hand held the defender
+          if (ends[i] && !starts[i] && d.held) release(d, k.throw != null ? k.throw : 0, !!k.hit);
           if (k.hit) {
             n++;
             if (move === 'chain' && n > 1) callout(MV.chainText(n));
             var ko = false;
             if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (Math.min(h0, tgt[ds]) - h0) * n / hits); drawHud(); ko = n === hits && isKo(then, tgt, ds); }
-            hitFx(a, d, k.hit, { push: k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko });
+            hitFx(a, d, k.hit, { push: k.throw != null ? k.throw : k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko, at: k.shot ? aimAt(a, d) : null });
             if (move === 'special' && n === hits) { // the final hit snaps back to full speed (a knockout's slow motion stays)
               slowNext = null; slow = slowState(slow, 'snap'); cam.goal = null; flash = Math.max(flash, reduce ? 0 : 0.35); shake = 8; // a soft flash: a full white screen is harsh on a projector
             }
           }
+          if (starts[i]) { if (ends[i]) release(d, k.throw != null ? k.throw : 0); else grab(f, d); } // a grab on the last key lets go at once
         };
       });
       if (foe === 'block') { d.guard = true; react(d, 'block'); }
@@ -907,7 +1028,7 @@
       drawGhosts(t);
       if (T) T.draw();
       else F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
-      drawParts(t);
+      drawParts(t); drawShots(t);
       if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.22 * pulse).toFixed(3) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       if (flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, flash) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
       cx.restore();
@@ -929,7 +1050,7 @@
         }
         var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
         for (var i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].t <= clock) { var tm = timers[i]; timers.splice(i, 1); tm.r(); }
-        F.forEach(function (f) { f.update(g); }); stepParts(g);
+        F.forEach(function (f) { f.update(g); }); holdStep(g); stepParts(g); stepShots(g);
         if (T) T.step(g);
       }
       F.forEach(function (f) { f.render(now); });
@@ -940,9 +1061,9 @@
     }
 
     function reset() {
-      epoch++; timers = []; queue = []; parts = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
+      epoch++; timers = []; queue = []; parts = []; shots = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
       slow = slowState(null); slowNext = null; cam = { z: 1, x: W / 2, goal: null };
-      F.forEach(function (f) { f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
+      F.forEach(function (f) { f.held = null; f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
       hpv = [100, 100]; mtv = [0, 0];
       if (T) T.reset();
       drawHud();
@@ -1406,7 +1527,7 @@
     return { jump: jump, feed: feed, side: sideOf };
   }
 
-  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

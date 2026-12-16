@@ -5,7 +5,30 @@
    colours, lines, reach checks and the drawing notes for features and effects. Converted to plain data so any value
    can be edited by hand. No damage, meter or chain numbers here: the game sets those, so every fighter is equally strong.
    Poses use the rig's format (docs/integer-fighters/prototype/pixel-fighter-test.html): angles in degrees, 0 = straight
-   down, + = towards the opponent. A move is a list of keys { p, t, e, dx, hit, push, knock, fx } played in order. */
+   down, + = towards the opponent. A move is a list of keys { p, t, e, dx, hit, push, knock, fx, shot, grab, throw } played
+   in order:
+     p      pose name (this fighter's po, else the shared skeleton poses); t: ms; e: easing ('out' by default, 'in', 'io', 'lin')
+     dx     units the fighter moves forwards during the key
+     hit    the contact point ('hF', 'hB', 'tF', 'tB', ...): when the key ends the defender reacts (counts towards damage
+            only through logic.js); push: units the hit pushes the defender back (default 7); knock: it knocks down
+     fx     an effect when the key ends (the rig's FX table: tornado, echo, spray, pair, mirage, dust, ring, bolts)
+     shot   'wave' | 'splash' | 'stone' | 'gust': a projectile leaves the front hand (the front foot for 'gust') when the
+            key starts and reaches the defender exactly when it ends; the key must also have `hit`, which then lands on
+            the defender wherever they stand (the "hits land" reach check skips shot keys)
+     grab   true: from this key's end the defender is held at the attacker's front hand (in its hit pose, lifted with
+            the hand) until a later key in the same move has `throw` or `knock`, or the move ends. Put the grab on a key
+            with `hit`, and give the move a later throw or knock unless the grab is the move's last contact. A guarding
+            or knocked-down defender is not held; a cut-short move, a tag or a reset always lets go
+     throw  units the defender is pushed when the hold ends on this key (with `hit`, it replaces `push`)
+   Defaults matter: a key without shot, grab or throw plays exactly as before.
+   Each of the 8 playable fighters also has:
+     style  its fighting style tag, shown under the title on the fighter pick buttons: 'Acrobat', 'Kicker', 'Zoner',
+            'Counter', 'Grappler', 'Powerhouse' or 'Wall'
+     build  its body shape for the rig: { shoulders (x torso width, default 1.3), hips (x torso width, default 0.9),
+            belly (0..1, a round belly at the waist, default 0), chest (0..1, a deep chest under the shoulders, default
+            0), neck (x the neck's width, default 1) }. A missing build or field means the default, so the bosses, which
+            have none, draw as before.
+   Lengths (len) and widths (w) shape the body too; in a weight class keep reach and move times equal (test/unique.test.js). */
 (function (root) {
   'use strict';
   var FIGHTERS = [
@@ -15,6 +38,8 @@
       name: "Kes Vane",
       title: "the Wind Scout",
       special: "CROSSWIND SKIP",
+      style: "Acrobat",
+      build: { shoulders: 1.15, hips: 0.8, belly: 0, chest: 0, neck: 0.8 },
       len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
       w: { th: 7, sh: 6, ua: 5, fa: 5, tor: 12, glove: 3.2 },
       col: { out: "#140c1c", skin: "#b9784a", skinD: "#83442a", top: "#19c5af", topD: "#116860", leg: "#253568", legD: "#140c1c", shoe: "#fff6d3", glove: "#ff536f", hair: "#140c1c", acc: "#ff495b" },
@@ -172,6 +197,8 @@
       name: "Tansy Track",
       title: "the Parcel Hare",
       special: "RETURN ADDRESS",
+      style: "Kicker",
+      build: { shoulders: 1.0, hips: 1.0, belly: 0, chest: 0.2, neck: 1.1 },
       len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
       w: { th: 7, sh: 6, ua: 5, fa: 5, tor: 11, glove: 3.4 },
       col: { out: "#140c1c", skin: "#c08b69", skinD: "#805445", top: "#f8eee0", topD: "#947d73", leg: "#542449", legD: "#140c1c", shoe: "#ffd5ad", glove: "#e62f63", hair: "#140c1c", acc: "#c53265" },
@@ -329,6 +356,8 @@
       name: "Pip Dial",
       title: "the Night Host",
       special: "ECHO CHECK",
+      style: "Zoner",
+      build: { shoulders: 1.2, hips: 1.1, belly: 0.3, chest: 0, neck: 0.7 },
       len: { th: 16, sh: 16, tor: 22, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
       w: { th: 8, sh: 7, ua: 6, fa: 5, tor: 14, glove: 3.5 },
       col: { out: "#140c1c", skin: "#794432", skinD: "#522839", top: "#ad82ff", topD: "#624394", leg: "#301850", legD: "#140c1c", shoe: "#faf081", glove: "#afebff", hair: "#140c1c", acc: "#ffee72" },
@@ -488,6 +517,8 @@
       name: "Bea Ripple",
       title: "the Gully Guide",
       special: "BANK TO BANK",
+      style: "Zoner",
+      build: { shoulders: 1.4, hips: 0.85, belly: 0, chest: 0.4, neck: 1 },
       len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
       w: { th: 9, sh: 8, ua: 6, fa: 6, tor: 16, glove: 4 },
       col: { out: "#140c1c", skin: "#583126", skinD: "#371e19", top: "#388aff", topD: "#204793", leg: "#142e55", legD: "#140c1c", shoe: "#aefd71", glove: "#bbefff", hair: "#140c1c", acc: "#bfff63" },
@@ -643,6 +674,8 @@
       name: "Vee Vale",
       title: "the Sign Painter",
       special: "ZERO PAIR",
+      style: "Counter",
+      build: { shoulders: 1.5, hips: 1.2, belly: 0, chest: 0.2, neck: 1.3 },
       len: { th: 16, sh: 16, tor: 22, neck: 3, head: 7, ua: 12, fa: 12, foot: 6 },
       w: { th: 8, sh: 7, ua: 6, fa: 5, tor: 14, glove: 3.5 },
       col: { out: "#140c1c", skin: "#643323", skinD: "#432118", top: "#16cbea", topD: "#087590", leg: "#3e214c", legD: "#140c1c", shoe: "#ffe749", glove: "#ffaace", hair: "#140c1c", acc: "#ffe248" },
@@ -800,6 +833,8 @@
       name: "Rhonda Rivet",
       title: "the Yard Boss",
       special: "YARD AFTERSHOCK",
+      style: "Grappler",
+      build: { shoulders: 1.6, hips: 1.0, belly: 0.2, chest: 0.6, neck: 1.4 },
       len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
       w: { th: 11, sh: 10, ua: 8, fa: 8, tor: 20, glove: 4.6 },
       col: { out: "#140c1c", skin: "#f0c39a", skinD: "#b97350", top: "#ff8520", topD: "#a94810", leg: "#492441", legD: "#140c1c", shoe: "#83ebff", glove: "#ffa538", hair: "#140c1c", acc: "#8befff" },
@@ -957,6 +992,8 @@
       name: "Bram Bellow",
       title: "the Choir Lion",
       special: "CHORUS STEP",
+      style: "Powerhouse",
+      build: { shoulders: 1.8, hips: 0.8, belly: 0, chest: 1, neck: 1.7 },
       len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
       w: { th: 11, sh: 9, ua: 8, fa: 8, tor: 19, glove: 4.8 },
       col: { out: "#140c1c", skin: "#e9aa54", skinD: "#975222", top: "#ff5260", topD: "#871834", leg: "#481423", legD: "#140c1c", shoe: "#ffc960", glove: "#fff0bd", hair: "#140c1c", acc: "#ffd876" },
@@ -1114,6 +1151,8 @@
       name: "Moss Mere",
       title: "the Pond Tortoise",
       special: "RIPPLE COUNT",
+      style: "Wall",
+      build: { shoulders: 1.25, hips: 1.4, belly: 0.9, chest: 0, neck: 1.2 },
       len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
       w: { th: 10, sh: 9, ua: 7, fa: 7, tor: 18, glove: 4 },
       col: { out: "#140c1c", skin: "#a8c878", skinD: "#55723d", top: "#47cf85", topD: "#095038", leg: "#153b31", legD: "#140c1c", shoe: "#ffdf83", glove: "#d7fa8a", hair: "#140c1c", acc: "#ffd969" },
