@@ -173,3 +173,40 @@ test('team director: flipped draws team B on the left; jump plays nothing and sh
   assert.deepEqual(st.calls.slice(-2), [['ko', 'A'], ['win', 'B']], 'team B (drawn left) is knocked out');
   assert.equal(dir.side('A'), 'B');
 });
+
+test('a dance plays the special once, with the dance flag', function () {
+  var log = [[0, 1, 1000, 500], [1, 1, 2000, 500], [2, 1, 3000, 500], [3, 1, 4000, 500], [4, 1, 5000, 500], ['dnc', 4, 10000]];
+  var s = F.simulate(log, [], quiz, 12000), st = fakeStage(), dir = RIG.director(st);
+  assert.ok(s.events.some(function (e) { return e.move === 'dance'; }), 'the sim has an accepted dance');
+  var n0 = 0; s.events.forEach(function (e) { if (e.move === 'special') n0++; });
+  dir.feed(s, 12000);
+  var d = st.played.filter(function (p) { return p.then && p.then.dance; });
+  assert.equal(d.length, 1);
+  assert.equal(d[0].move, 'special');
+  assert.equal(d[0].side, 'A');
+  var n = st.played.length; dir.feed(s, 12000);
+  assert.equal(st.played.length, n, 'nothing plays twice');
+  // a missed dance plays nothing
+  var log2 = log.slice(0, 5).concat([['dnc', 1, 10000]]), s2 = F.simulate(log2, [], quiz, 12000), st2 = fakeStage();
+  assert.ok(s2.events.some(function (e) { return e.move === 'danceMiss'; }));
+  RIG.director(st2).feed(s2, 12000);
+  assert.equal(st2.played.filter(function (p) { return p.then && p.then.dance; }).length, 0);
+  assert.ok(!st2.played.some(function (p) { return p.move === 'special'; }));
+});
+
+test('team director: a dance plays the special with the dance flag, once', function () {
+  var a0 = rightsAt([1000, 2000, 3000, 4000, 5000]).concat([['dnc', 4, 12000]]);
+  var fight = { A: [a0, []], B: [[], []], first: { A: 0, B: 0 } };
+  var st = fakeTeamStage(), thens = [];
+  st.play = function (s, m, then) { st.calls.push(['play', s, m]); thens.push(then); return st; };
+  var dir = RIG.teamDirector(st, { key: function (id) { return id; }, name: function (id) { return id; } });
+  dir.jump(T.simulate(fight, tq, 0), 0, { A: ['u1', 'u2'], B: ['u3', 'u4'] });
+  var s = T.simulate(fight, tq, 14000);
+  assert.ok(s.events.some(function (e) { return e.move === 'dance'; }));
+  dir.feed(s, 14000);
+  var d = thens.filter(function (t) { return t.dance; });
+  assert.equal(d.length, 1);
+  assert.deepEqual(Object.keys(d[0]).sort(), ['dance', 'ko', 'hp', 'live', 'meter'].sort());
+  dir.feed(s, 14000);
+  assert.equal(thens.filter(function (t) { return t.dance; }).length, 1);
+});

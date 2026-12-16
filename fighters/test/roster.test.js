@@ -227,3 +227,16 @@ test('mix and ease', function () {
 test('no em dashes in fighter text', function () {
   assert.ok(JSON.stringify(R).indexOf('—') < 0);
 });
+
+test('every fighter has its own 4-arrow dance', function () {
+  var list = R;
+  assert.equal(list.length, 15);
+  list.forEach(function (f) {
+    assert.equal(f.dance.length, 4, f.key);
+    f.dance.forEach(function (d, k) {
+      assert.ok(['up', 'down', 'left', 'right'].indexOf(d) >= 0, f.key + ' arrow ' + k);
+      if (k) assert.notEqual(d, f.dance[k - 1], f.key + ' repeats an arrow');
+    });
+  });
+  assert.equal(new Set(list.map(function (f) { return f.dance.join(); })).size, 15);
+});

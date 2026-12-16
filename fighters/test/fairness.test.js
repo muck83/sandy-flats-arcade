@@ -52,10 +52,13 @@ test('move names the director uses exist on every fighter', function () {
 });
 
 test('every simulate event has a mapping', function () {
-  ['launcher', 'heavy', 'medium', 'light', 'blocked', 'chain', 'special', 'stumble', 'bonus', 'bonusMiss'].forEach(function (m) {
+  ['launcher', 'heavy', 'medium', 'light', 'blocked', 'chain', 'special', 'stumble', 'bonus', 'bonusMiss', 'dance', 'danceMiss'].forEach(function (m) {
     assert.ok(m in RIG_MOVES.EVENTS, m);
   });
   assert.equal(RIG_MOVES.EVENTS.bonusMiss, null);
+  assert.equal(RIG_MOVES.EVENTS.danceMiss, null);
+  assert.equal(RIG_MOVES.EVENTS.dance.move, 'special');
+  assert.equal(RIG_MOVES.CALLOUT.dance('Kes'), 'Kes is dancing!');
   assert.equal(RIG_MOVES.EVENTS.bonus.move, 'medium');
   assert.equal(RIG_MOVES.EVENTS.stumble.foe, 'taunt');
   assert.equal(RIG_MOVES.EVENTS.chain.callout, '4 HIT CHAIN');
@@ -75,5 +78,5 @@ test('callouts keep the arcade vocabulary and have no em dashes', function () {
   assert.equal(C.ko, 'FLATTENED!');
   assert.equal(C.round(1), 'ROUND 1');
   assert.equal(C.cast, '📣 Flats Cast');
-  assert.ok(!/\u2014/.test(JSON.stringify(RIG_MOVES.EVENTS) + JSON.stringify(C) + C.round(2)));
+  assert.ok(!/\u2014/.test(JSON.stringify(RIG_MOVES.EVENTS) + JSON.stringify(C) + C.round(2) + C.danceBanner + C.dance('x')));
 });

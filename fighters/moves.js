@@ -15,7 +15,9 @@
     special: { move: 'special', splash: true },
     stumble: { move: 'stumble', foe: 'taunt' },
     bonus: { move: 'medium' },
-    bonusMiss: null
+    bonusMiss: null,
+    dance: { move: 'special', dance: true }, // the dance finisher: the fighter's own special, slowed in full
+    danceMiss: null // fewer than 3 arrows: nothing to show
   };
   var REACT = { hit: 'hit', knock: 'knockdown', win: 'victory' };
 
@@ -23,7 +25,9 @@
     round: function (n) { return 'ROUND ' + n; },
     live: 'GO LIVE!',
     ko: 'FLATTENED!',
-    cast: '📣 Flats Cast'
+    cast: '📣 Flats Cast',
+    dance: function (name) { return name + ' is dancing!'; },
+    danceBanner: 'DANCE FINISHER'
   };
 
   /* The running chain callout after the nth contact ("2 HIT CHAIN" ... "4 HIT CHAIN"). */

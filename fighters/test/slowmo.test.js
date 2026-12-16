@@ -16,6 +16,11 @@ test('slowmo shortens when moves are queued', function () {
   assert.deepEqual(RIG.slowmo(3), { factor: 1, ms: 0, zoom: 1 });
 });
 
+test('a dance finisher is always slowed in full', function () {
+  assert.deepEqual(RIG.slowmo(2, false, true), RIG.slowmo(0));
+  assert.deepEqual(RIG.slowmo(3, true, true), RIG.slowmo(0, true));
+});
+
 test('reduced motion has no zoom', function () {
   assert.deepEqual(RIG.slowmo(0, true), { factor: 0.33, ms: 600, zoom: 1 });
   assert.deepEqual(RIG.slowmo(1, true), { factor: 0.6, ms: 250, zoom: 1 });
