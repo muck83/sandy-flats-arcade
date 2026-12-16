@@ -234,6 +234,8 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
   .fftagmode .padval{font-size:26px;padding:4px 10px}
   .fftagmode .padenter{font-size:19px}
   .ffrole{font-size:14px;padding:3px 10px}
+  /* the pill keeps two lines' height whatever the role says, so a tag never moves the pad and buttons below it */
+  .fftagmode .ffrole{align-self:stretch;line-height:1.25;min-height:calc(2.5em + 6px);display:flex;align-items:center;justify-content:center}
   .ffhowto{font-size:15px;gap:4px}
   .fftagbar i{width:24px;height:10px}
 }

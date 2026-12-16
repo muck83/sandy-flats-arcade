@@ -917,7 +917,7 @@
     var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; });
     var label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round), foeName = teamName(o.pair[mySide === 'A' ? 1 : 0]);
     var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false, barN = -1;
-    var myFighter = (fighter(fighterOf(uid())) || {}).name || 'your fighter';
+    var myFighter = (fighter(fighterOf(uid())) || {}).name || '';
     // before the bell (and after a reload before it) the card says how Tag team works, with the partner's name (Bob's too)
     var howTo = '<ul class="ffhowto">' + UI.tagHowTo(nameOf(mate)).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
     playing = o.key;
@@ -925,7 +925,7 @@
     var game = H('div', 'ffgame fftagmode');
     game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs">' + (o.final ? 'The final, round ' + o.final + '. ' : '') +
       '<b>You</b> and <b>' + esc(nameOf(mate)) + '</b> against <b>' + esc(foeName) + '</b>' + (o.final ? finalStars(mySide) : '') + '</p></div>' +
-      '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="fftagbar" id="ffTagBar" aria-live="polite">' + new Array(TR.BAR + 1).join('<i></i>') + '<span></span></div>' +
+      '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="fftagbar" id="ffTagBar">' + new Array(TR.BAR + 1).join('<i></i>') + '<span></span></div>' +
       '<div class="ffq" id="ffQ">' + howTo + '</div><div class="ffpad" id="ffPad"></div>' +
       '<div class="fftagbtns" id="ffTagBtns"></div></div>';
     app.appendChild(game);

@@ -210,7 +210,7 @@
   UI.tagRole = function (role, fighterName) {
     if (role === 'tq') return 'Tag team question!';
     if (role === 'bench') return 'You\'re on the bench. Right answers fill the Tag bar.';
-    return 'You\'re fighting as ' + fighterName + '. Answer to hit.';
+    return fighterName ? 'You\'re fighting as ' + fighterName + '. Answer to hit.' : 'You\'re fighting. Answer to hit.';
   };
   UI.tagBar = function (n) {
     n = Math.max(0, Math.min(BAR, Math.floor(n) || 0));

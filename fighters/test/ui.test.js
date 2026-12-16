@@ -113,6 +113,7 @@ test('tagRole: the pill for fighting, the bench and the tag question', function 
   assert.equal(UI.tagRole('on', 'Kes'), 'You\'re fighting as Kes. Answer to hit.');
   assert.equal(UI.tagRole('bench'), 'You\'re on the bench. Right answers fill the Tag bar.');
   assert.equal(UI.tagRole('tq'), 'Tag team question!');
+  assert.equal(UI.tagRole('on'), 'You\'re fighting. Answer to hit.', 'no fighter name: the plain pill');
 });
 
 test('tagBar: five notches, full at five, clamped', function () {
