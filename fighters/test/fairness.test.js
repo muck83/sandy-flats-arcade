@@ -26,6 +26,21 @@ test('every fighter does the same damage for the same log', function () {
   });
 });
 
+test('every fighter does the same damage for the same log, dances included', function () {
+  var A = LOG_A.concat([['dnc', 3, 18000]]), B = LOG_B.concat([['dnc', 4, 22600]])
+  // (the foe is knocked out at 33000 in these logs, so the dances sit before that);
+  var base = F.simulate(A, B, quiz);
+  var dances = base.events.filter(function (e) { return e.move === 'dance'; });
+  assert.deepEqual(dances.map(function (e) { return e.dmg; }), [10, 18]);
+  R.forEach(function (a) {
+    R.forEach(function (b) {
+      var sim = F.simulate(A, B, quiz);
+      assert.deepEqual(sim, base, a.key + ' v ' + b.key);
+      assert.deepEqual(sim.events.filter(function (e) { return e.move === 'dance'; }).map(function (e) { return e.dmg; }), [10, 18]);
+    });
+  });
+});
+
 test('move names the director uses exist on every fighter', function () {
   var used = RIG_MOVES.used();
   assert.ok(used.indexOf('hit') >= 0 && used.indexOf('knockdown') >= 0 && used.indexOf('taunt') >= 0);

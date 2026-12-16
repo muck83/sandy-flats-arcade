@@ -250,6 +250,7 @@ test('shared step: 300 random fights match the old Solo rules', function () {
   for (var s = 1; s <= 300; s++) {
     var r = rng(s), a = log(r), b = log(r);
     var now = F.simulate(a, b, quiz), was = oldSimulate(a, b, quiz);
+    delete now.dance; // the dance counts are new; every old field must be identical
     assert.deepEqual(now, was, 'fight ' + s);
     now.events.forEach(function (e) { seen[e.move] = 1; });
   }
