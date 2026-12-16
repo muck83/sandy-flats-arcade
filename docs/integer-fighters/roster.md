@@ -12,7 +12,7 @@ Moves · Light: a skip kick, hopping in and snapping the front foot up. Medium: 
 
 CROSSWIND SKIP · Kes whirls up in a twister, catches the opponent, lifts them on the wind, drops them to the sand and flips away.
 
-Stumble · A scarf snag sends both arms windmilling. Taunt · A handstand, legs scissoring. Victory · A back flip on a loop, arms up on landing. Originality · A sprinter whose body folds like a kite before the single extended step.
+Stumble · A scarf snag sends both arms windmilling. Taunt · A handstand, legs scissoring. Victory · A back flip on a loop, arms up on landing. Originality · A kite flyer who turns over and over, and whose wind catches the opponent, lifts them and lets them drop.
 
 #b9784a #83442a #19c5af #116860 #ff495b #253568 #fff6d3 #ff536f
 
@@ -37,7 +37,7 @@ Moves · Light: a snap kick from the raised knee. Medium: a roundhouse with the 
 
 RETURN ADDRESS · Three kicks climbing higher with each step, a back flip at the top and a heel down on the return.
 
-Stumble · She hops on one leg to find her balance. Taunt · She shows the sole of her shoe, high. Victory · One leg kicks to the sky. Originality · The deliberate wrong turn makes this a courier route with a reversal.
+Stumble · She hops on one leg to find her balance. Taunt · She shows the sole of her shoe, high. Victory · One leg kicks to the sky. Originality · A courier who only ever kicks, each kick climbing one step higher, like a run up a hill of front steps.
 
 #c08b69 #805445 #f8eee0 #947d73 #c53265 #542449 #ffd5ad #e62f63
 

@@ -413,17 +413,17 @@
       po: {
         st1: { lean: 18, head: 12, aF: [50, 90], aB: [150, 150], lF: [45, -80], lB: [-25, -55], air: 0, rot: 0, sx: 0 },
         st2: { lean: 22, head: 18, aF: [56, 84], aB: [150, 150], lF: [50, -88], lB: [-28, -60], air: 0, rot: 0, sx: 0 },
-        dash: { lean: 36, head: -6, aF: [40, 90], aB: [-40, 60], lF: [70, -90], lB: [-50, -40], air: 0, rot: 0, sx: 0 },
+        dash: { lean: 22, head: -6, aF: [40, 90], aB: [-40, 60], lF: [70, -90], lB: [-50, -40], air: 0, rot: 0, sx: 0 },
         hit: { lean: -24, head: -6, aF: [-4, 48], aB: [-24, 42], lF: [30, -50], lB: [-20, -40], air: 0, rot: 0, sx: -6 },
         block: { lean: 14, head: 20, aF: [150, 140], aB: [160, 140], lF: [45, -80], lB: [-25, -55], air: 0, rot: 0, sx: 0 },
         cheer: { lean: -2, head: 4, aF: [170, 8], aB: [150, 10], lF: [30, -40], lB: [-20, -30], air: 3, rot: 0, sx: 0 },
         cheer2: { lean: 4, head: 4, aF: [150, 30], aB: [160, 20], lF: [30, -40], lB: [-20, -30], air: 0, rot: 0, sx: 0 },
         hide: { lean: 35, head: 25, aF: [46, 145], aB: [52, 134], lF: [62, -105], lB: [-22, -75], air: 0, rot: 0, sx: 0 },
         pipHopBack: { lean: -6, head: 10, aF: [60, 110], aB: [60, 110], lF: [30, -70], lB: [-10, -60], air: 16, rot: 0, sx: 0 },
-        pipPing: { lean: 20, head: 4, aF: [90, 0], aB: [150, 150], lF: [50, -60], lB: [-40, -30], air: 0, rot: 0, sx: 3 },
+        pipPing: { lean: 20, head: 4, aF: [90, 0], aB: [150, 150], lF: [50, -60], lB: [-40, -30], air: 0, rot: 0, sx: 0 },
         pipSlide: { lean: 30, head: 16, aF: [30, 100], aB: [20, 100], lF: [70, -100], lB: [-60, -40], air: 0, rot: 0, sx: 0 },
         pipCup: { lean: 10, head: 24, aF: [150, 150], aB: [155, 150], lF: [45, -90], lB: [-25, -60], air: 0, rot: 0, sx: 0 },
-        pipBlast: { lean: 24, head: 0, aF: [85, 5], aB: [80, 10], lF: [60, -60], lB: [-50, -20], air: 0, rot: 0, sx: 4 },
+        pipBlast: { lean: 24, head: 0, aF: [85, 5], aB: [80, 10], lF: [60, -60], lB: [-50, -20], air: 0, rot: 0, sx: 0 },
         pipFlinch: { lean: -12, head: -10, aF: [60, 60], aB: [150, 150], lF: [30, -50], lB: [-20, -40], air: 0, rot: 0, sx: -3 },
         pipDart: { lean: 42, head: -10, aF: [60, 100], aB: [50, 100], lF: [80, -90], lB: [-60, -30], air: 0, rot: 0, sx: 0 },
         pipShoveF: { lean: 34, head: -6, aF: [85, 0], aB: [30, 100], lF: [60, -60], lB: [-50, -20], air: 0, rot: 0, sx: 6 },
@@ -450,13 +450,13 @@
       },
       moves: {
         light: [
-          { p: "pipHopBack", t: 110, e: "io", dx: -9 },
+          { p: "pipHopBack", t: 110, e: "io", dx: -24 },
           { p: "pipPing", t: 140, hit: "hF", shot: "wave" },
           { p: "pipPing", t: 70 },
           { p: "st1", t: 80, e: "io" }
         ],
         medium: [
-          { p: "pipSlide", t: 130, e: "io", dx: -11 },
+          { p: "pipSlide", t: 130, e: "io", dx: -24 },
           { p: "pipCup", t: 100 },
           { p: "pipBlast", t: 150, hit: "hF", shot: "wave" },
           { p: "pipBlast", t: 50 },
@@ -481,18 +481,18 @@
           { p: "st1", t: 100, e: "io" }
         ],
         blocked: [
-          { p: "pipHopBack", t: 110, e: "io", dx: -9 },
+          { p: "pipHopBack", t: 110, e: "io", dx: -24 },
           { p: "pipPing", t: 140, hit: "hF", shot: "wave" },
           { p: "pipFlinch", t: 100 },
           { p: "st1", t: 150, e: "io" }
         ],
         chain: [
-          { p: "pipHopBack", t: 100, e: "io", dx: -8 },
-          { p: "pipPing", t: 110, hit: "hF", shot: "wave", push: 1 },
-          { p: "pipPing", t: 30 },
-          { p: "pipBlast", t: 110, hit: "hF", shot: "wave", push: 1 },
-          { p: "pipBlast", t: 30 },
-          { p: "pipDart", t: 90, dx: 14 },
+          { p: "pipHopBack", t: 100, e: "io", dx: -24 },
+          { p: "pipPing", t: 100, hit: "hF", shot: "wave", push: 1 },
+          { p: "pipHopBack", t: 60, e: "io", dx: -10 },
+          { p: "pipBlast", t: 100, hit: "hF", shot: "wave", push: 1 },
+          { p: "pipBlast", t: 20 },
+          { p: "pipDart", t: 90, dx: 40 },
           { p: "pipShoveF", t: 50, dx: 4, hit: "hF", push: 1 },
           { p: "pipShoveF", t: 30 },
           { p: "pipHop", t: 90, dx: 3 },

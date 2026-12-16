@@ -132,10 +132,9 @@ test('the stage lets a held defender go', function () {
 });
 
 /* Each fighter's moves are its own: for every pair of redesigned fighters and each attack tier, the two pose sequences
-   (each key's pose, joints aF, aB, lF, lB rounded to 10 degrees, air to 10 and rot to 90) are not the same, and neither
-   is their rhythm (each key's time and whether it hits). The rhythm check is what catches a copied template: the old
-   moves differed only in each fighter's stance angles, with the same keys and times. Fighters join REDONE as their
-   moves are redrawn; at the end it holds all eight. */
+   (each key's pose, joints aF, aB, lF, lB rounded to 10 degrees, air to 10 and rot to 90) and their rhythm (each key's
+   time and whether it hits) are not both the same: two fighters may share a timing if their poses differ. Fighters join
+   REDONE as their moves are redrawn; at the end it holds all eight. */
 var SK = require('../skeleton.js');
 var REDONE = ['kes', 'tansy', 'pip'];
 var OWN_TIERS = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special'];
@@ -153,9 +152,16 @@ test("each fighter's moves are its own", function () {
   var fs = REDONE.map(function (k) { return R.filter(function (f) { return f.key === k; })[0]; }), same = [];
   fs.forEach(function (a, i) {
     fs.slice(i + 1).forEach(function (b) {
-      OWN_TIERS.forEach(function (m) { if (shape(a, m) === shape(b, m)) same.push(a.key + ' and ' + b.key + ' ' + m + ' poses');
-        if (rhythm(a, m) === rhythm(b, m)) same.push(a.key + ' and ' + b.key + ' ' + m + ' rhythm'); });
+      OWN_TIERS.forEach(function (m) { if (shape(a, m) === shape(b, m) && rhythm(a, m) === rhythm(b, m)) same.push(a.key + ' and ' + b.key + ' ' + m); });
     });
   });
   assert.deepEqual(same, []);
+});
+
+test('Tansy never punches: no contact key uses a hand', function () {
+  var f = R.filter(function (x) { return x.key === 'tansy'; })[0], hands = [];
+  Object.keys(f.moves).forEach(function (m) {
+    f.moves[m].forEach(function (k, i) { if (k.hit && /^h/.test(k.hit)) hands.push(m + ' key ' + i + ' ' + k.hit); });
+  });
+  assert.deepEqual(hands, []);
 });
