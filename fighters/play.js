@@ -543,8 +543,9 @@
     var p = n.split(','), first = (p[1] || '').trim().split(/\s+/)[0], last = p[0].trim();
     return (first || last) + (first && last ? ' ' + last[0] + '.' : '');
   }
-  // an "Observer" sign-in (a spare code with a PIN) is shared, so its player types a name for this game
-  function isObserver(w) { return !!w && /^\s*observer\b/i.test(String(w.name || '')); }
+  /* A student who joins with just the game PIN (a guest), or signs in with a shared "Observer" code, types a name for
+     this game. Guests play and appear on the board like everyone else but earn no XP (they have no profile). */
+  function isObserver(w) { return !!w && (!!w.guest || /^\s*observer\b/i.test(String(w.name || ''))); }
   function cleanName(n) { return String(n || '').replace(/[^A-Za-z\u00C0-\u024F' -]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).replace(/(^|[ '-])([a-z\u00DF-\u024F])/g, function (m, b, l) { return b + l.toUpperCase(); }); }
   function myName() {
     if (!who_) return '';
@@ -557,11 +558,12 @@
   function av(lk, size) { try { return AV ? AV.svg(lk || '', { size: size || 72 }) : ''; } catch (e) { return ''; } }
   function who() {
     if (M.local && Q.get('name')) return { sid: 'local-' + Q.get('name'), name: Q.get('name'), local: true };
-    var S = SFA.sync; return S && S.me ? S.me : null;
+    var S = SFA.sync; return S && S.me ? S.me : { guest: true, sid: 'guest', name: '' };
   }
   function myLook() {
     if (!AV) return '';
     if (who_ && who_.local) return AV.myLook({}, who_.name);
+    if (who_ && who_.guest) { try { return AV.myLook({}, cleanName(sget('ff.obsName')) || 'Guest'); } catch (e) { return ''; } }
     try { return AV.myLook(); } catch (e) { return ''; }
   }
   function uid() { return net.uid; }
@@ -651,16 +653,18 @@
     view = 'join'; sub.textContent = ''; clear();
     who_ = who(); var acct = document.getElementById('sfaAccount');
     var c = H('div', 'ffcard ffjoin', '<h2>Join a game</h2>' +
-      (who_ ? '<div class="ffme">' + av(myLook(), 64) + '<b>' + esc(myName()) + '</b></div>' : '<p class="ffwarn">Sign in with your arcade code first, so your avatar comes too.</p>') +
+      (who_.guest ? '' : '<div class="ffme">' + av(myLook(), 64) + '<b>' + esc(myName()) + '</b></div>') +
       (isObserver(who_) ? nameBox('ffName') : '') +
       '<label class="fflab" for="ffPin">Game PIN</label><input id="ffPin" class="ffpin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">' +
       '<button type="button" class="btn primary ffgo" id="ffJoin">Join</button><p class="ffmsgline" id="ffMsg" role="alert"></p>' +
+      (who_.guest ? '<p class="muted ffsmall">Have a student code? <button type="button" class="fflink" id="ffSignIn">Sign in</button> to keep your avatar and earn XP.</p>' : '') +
       '<p class="muted ffsmall">No game on? <a href="fighters.html?practice">Practise against Bob</a>.</p>');
     app.appendChild(c);
-    if (acct) acct.hidden = !!who_;
+    if (acct) acct.hidden = true; // a guest can open it with the link below
+    var si = c.querySelector('#ffSignIn');
+    if (si) si.onclick = function () { if (!acct) return; acct.hidden = false; si.parentNode.remove(); acct.scrollIntoView({ block: 'start' }); var f = acct.querySelector('input'); if (f) f.focus(); };
     var inp = c.querySelector('#ffPin'), go = c.querySelector('#ffJoin'), m = c.querySelector('#ffMsg');
     inp.value = (Q.get('pin') || '').replace(/\D/g, '').slice(0, 6); if (msg) m.textContent = msg;
-    go.disabled = !who_;
     inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
     var nm = c.querySelector('#ffName');
@@ -677,7 +681,7 @@
       go.disabled = true; m.textContent = 'Joining…';
       join(p).then(function (err) { if (err) { m.textContent = err; go.disabled = false; } });
     };
-    if (nm && !nm.value) nm.focus(); else if (who_) inp.focus();
+    if (nm && !nm.value) nm.focus(); else inp.focus();
   }
 
   function entry() { var e = { n: myName(), look: look }; if (myF) e.f = myF; return e; }
@@ -768,6 +772,7 @@
         if (n.length < 2) { nmsg.textContent = 'Type your name first.'; return; }
         sset('ff.obsName', n); box.value = n;
         c.querySelector('.ffme b').textContent = myName();
+        if (who_.guest) { look = myLook(); var pic = c.querySelector('.ffme'); if (pic.querySelector('svg')) pic.querySelector('svg').outerHTML = av(look, 110); }
         rn.disabled = true; nmsg.textContent = 'Saving…';
         writeMe().then(function () { rn.disabled = false; nmsg.textContent = 'Name changed.'; });
       };
@@ -1387,9 +1392,9 @@
     NET.open({ backend: M.backend, config: M.config, root: 'fights', prefix: 'ff' }).then(function (n) {
       net = n; who_ = who();
       var again = sget('ff.pin');
-      if (who_ && again) return join(again).then(function (err) { if (err) { sset('ff.pin', null); joinScreen(); } });
+      if (again && (!who_.guest || cleanName(sget('ff.obsName')))) return join(again).then(function (err) { if (err) { sset('ff.pin', null); joinScreen(); } });
       joinScreen();
-      if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (view === 'join' && !who_ && who()) joinScreen(); });
+      if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (view === 'join' && who_ && who_.guest && !who().guest) joinScreen(); });
     }).catch(function () { message('<h2>Can\'t connect</h2><p>Check the internet connection, then reload the page.</p>'); });
   }
 
