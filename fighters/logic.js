@@ -11,7 +11,9 @@
     tiers: [[0.6, 'launcher', 11], [1, 'heavy', 9], [1.6, 'medium', 7], [2.5, 'light', 5]],
     blocked: 0, chain: 14, chainEvery: 3, special: 20, bonus: 7,
     // the board: wait this long after the bell for late answers; hold the featured fight; how long a special stays fresh
-    GRACE_MS: 2000, HOLD_MS: 8000, FRESH_MS: 3000
+    GRACE_MS: 2000, HOLD_MS: 8000, FRESH_MS: 3000,
+    // the dance bonus: every 8 correct answers, 4 arrows; DANCE_MS is offer to landing (1500 lead-in plus 4 arrows of 1000)
+    DANCE_EVERY: 8, DANCE_ARROWS: 4, DANCE_MS: 5500, danceAll: 18, danceThree: 10
   };
   var R = F.RULES;
 
@@ -38,6 +40,40 @@
     Object.keys(best).forEach(function (k) { out.push(best[k]); });
     out.sort(function (a, b) { return a[2] - b[2] || a[0] - b[0]; });
     return out;
+  };
+
+  /* Dance entries ['dnc', hits, at], kept apart from the answers (normLog ignores them). Accepts an array or a Firebase object,
+     never mutates it. Keeps whole hits 0..4 and a finite at >= 0, one per at (the lowest hits on a tie), sorted by at. */
+  F.dances = function (raw) {
+    var list = [];
+    if (Array.isArray(raw)) list = raw;
+    else if (raw && typeof raw === 'object') list = Object.keys(raw).map(function (k) { return raw[k]; });
+    var best = {}, out = [];
+    list.forEach(function (e) {
+      if (!Array.isArray(e) || e.length !== 3 || e[0] !== 'dnc') return;
+      var h = e[1], at = e[2];
+      if (!num(h) || !num(at) || Math.floor(h) !== h || h < 0 || h > R.DANCE_ARROWS || at < 0) return;
+      if (best[at] === undefined || h < best[at]) best[at] = h;
+    });
+    Object.keys(best).forEach(function (k) { out.push({ hits: best[k], at: +k }); });
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  };
+
+  /* A log cut at t (ms): its answers (F.normLog) and its dance entries (F.dances, as ['dnc', hits, at]) up to t. The board
+     and the stream use it for the final, so a dance counts there as it does on the finalists' phones. */
+  F.upTo = function (raw, t) {
+    var dn = F.dances(raw).map(function (d) { return ['dnc', d.hits, d.at]; });
+    return F.normLog(raw).concat(dn).filter(function (e) { return e[2] <= t; });
+  };
+
+  /* Damage of a dance: all arrows 18, three of four 10, fewer 0. The same for every fighter. */
+  F.danceDmg = function (hits) { return hits >= R.DANCE_ARROWS ? R.danceAll : hits === R.DANCE_ARROWS - 1 ? R.danceThree : 0; };
+
+  /* A bot's hits from one draw. */
+  F.danceHits = function (r) {
+    var x = r();
+    return x < 0.5 ? 4 : x < 0.83 ? 3 : 2;
   };
 
   /* ---------- speed tiers (strict <) ---------- */
@@ -79,19 +115,38 @@
     var all = [];
     F.normLog(logA).forEach(function (e) { all.push({ side: 'A', e: e }); });
     F.normLog(logB).forEach(function (e) { all.push({ side: 'B', e: e }); });
+    F.dances(logA).forEach(function (d) { all.push({ side: 'A', dance: d, e: [0, 0, d.at, 0] }); });
+    F.dances(logB).forEach(function (d) { all.push({ side: 'B', dance: d, e: [0, 0, d.at, 0] }); });
     all.sort(function (x, y) {
-      return x.e[2] - y.e[2] || (x.side === y.side ? x.e[0] - y.e[0] : x.side === 'A' ? -1 : 1);
+      if (x.e[2] !== y.e[2]) return x.e[2] - y.e[2];
+      if (x.side !== y.side) return x.side === 'A' ? -1 : 1;
+      // same side, same ms: answers first, then the dance
+      if (!x.dance !== !y.dance) return x.dance ? 1 : -1;
+      return x.e[0] - y.e[0];
     });
 
     var hp = { A: R.HP, B: R.HP }, meter = { A: 0, B: 0 }, streak = { A: 0, B: 0 }, took = { A: 0, B: 0 }, right = { A: 0, B: 0 };
+    var dance = { A: 0, B: 0 };
     var events = [], ko = null, endAt = cap;
 
     for (var n = 0; n < all.length; n++) {
       var side = all[n].side, e = all[n].e, i = e[0], ok = e[1], at = e[2];
       if (at > cap) break;
       var foe = side === 'A' ? 'B' : 'A';
+      if (all[n].dance) {
+        if (dance[side] < R.DANCE_EVERY) continue;
+        var dd = all[n].dance, ddmg = F.danceDmg(dd.hits);
+        dance[side] = 0;
+        hp[foe] = Math.max(0, hp[foe] - ddmg);
+        events.push({
+          at: at, side: side, move: ddmg > 0 ? 'dance' : 'danceMiss', hits: dd.hits, dmg: ddmg,
+          hp: { A: hp.A, B: hp.B }, meter: { A: meter.A, B: meter.B }, streak: { A: streak.A, B: streak.B }
+        });
+        if (hp[foe] === 0) { ko = foe; endAt = at; break; }
+        continue;
+      }
       took[side] += e[3];
-      if (ok) right[side] += 1;
+      if (ok) { right[side] += 1; dance[side] += 1; }
       var st = { meter: meter[side], streak: streak[side] }, step = F.step(st, e, quiz(i));
       var move = step.move, dmg = step.dmg;
       meter[side] = st.meter; streak[side] = st.streak;
@@ -102,8 +157,13 @@
       });
       if (hp[foe] === 0) { ko = foe; endAt = at; break; }
     }
-    return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, ko: ko, endAt: endAt };
+    return { events: events, hp: hp, meter: meter, streak: streak, took: took, right: right, dance: dance, ko: ko, endAt: endAt };
   };
+
+  /* A dance is on offer: DANCE_EVERY (8) correct since the last accepted dance entry, and the match is not over. */
+  F.danceReady = function (sim, side) { return !sim.ko && sim.dance[side] >= R.DANCE_EVERY; };
+  /* A dance offered at t (ms since the start) can land before the bell. If not, it isn't offered and the count is kept. */
+  F.danceFits = function (t) { return R.MATCH_MS - t >= R.DANCE_MS; };
 
   /* Winner so far. Undecided (winner null, draw false) until a knockout or `over`. */
   F.result = function (sim, over) {
@@ -222,6 +282,26 @@
     return log;
   };
 
+  /* Bob's full log: his plan (F.botPlan) with his dances, which come from their own seeded stream so the plan's draws never
+     change. Mirrors simulate(): the 8th (DANCE_EVERY) right answer at time c starts a dance that lands at E = c + DANCE_MS, if it fits
+     before the bell (F.danceFits). Bob pays for it as a student does: every later plan answer comes DANCE_MS later, and
+     answers pushed past the bell are dropped. Counting restarts after the dance. */
+  F.botFullLog = function (seed, level, wins, quiz, opts) {
+    var plan = F.botPlan(seed, level, wins, quiz, opts);
+    var r = showdown().rng(F.seedFor(seed, level | 0, 2)), out = [], dances = [], count = 0, shift = 0;
+    for (var k = 0; k < plan.length; k++) {
+      var e = plan[k], at = e[2] + shift;
+      if (at > R.MATCH_MS) break;
+      out.push([e[0], e[1], at, e[3]]);
+      if (!e[1]) continue;
+      count += 1;
+      if (count < R.DANCE_EVERY || !F.danceFits(at)) continue;
+      dances.push(['dnc', F.danceHits(r), at + R.DANCE_MS]);
+      count = 0; shift += R.DANCE_MS;
+    }
+    return out.concat(dances);
+  };
+
   F.crowdIndex = function (logA, logB) { return Math.max(F.normLog(logA).length, F.normLog(logB).length); };
 
   /* The answer to question i can be shown once both finalists have answered it (or a later one), or the match is over. */
@@ -270,7 +350,7 @@
     var pick = null, fresh = -1, gap = Infinity;
     list.forEach(function (x) {
       x.sim.events.forEach(function (e) {
-        if (e.move === 'special' && e.at <= now && now - e.at <= R.FRESH_MS && e.at > fresh) { fresh = e.at; pick = x.id; }
+        if ((e.move === 'special' || e.move === 'dance') && e.at <= now && now - e.at <= R.FRESH_MS && e.at > fresh) { fresh = e.at; pick = x.id; }
       });
     });
     if (pick === null) list.forEach(function (x) {

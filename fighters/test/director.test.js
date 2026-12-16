@@ -174,6 +174,49 @@ test('team director: flipped draws team B on the left; jump plays nothing and sh
   assert.equal(dir.side('A'), 'B');
 });
 
+test('a dance plays the special once, with the dance flag', function () {
+  // DANCE_EVERY right answers, slow enough (light hits) that the foe is still up, then the dance
+  var log = [], N = F.RULES.DANCE_EVERY;
+  for (var k = 0; k < N; k++) log.push([k, 1, (k + 1) * 1000, 2 * quiz(k).T]);
+  log.push(['dnc', 4, 10000]);
+  var s = F.simulate(log, [], quiz, 12000), st = fakeStage(), dir = RIG.director(st);
+  assert.ok(s.events.some(function (e) { return e.move === 'dance'; }), 'the sim has an accepted dance');
+  var n0 = 0; s.events.forEach(function (e) { if (e.move === 'special') n0++; });
+  dir.feed(s, 12000);
+  var d = st.played.filter(function (p) { return p.then && p.then.dance; });
+  assert.equal(d.length, 1);
+  assert.equal(d[0].move, 'special');
+  assert.equal(d[0].side, 'A');
+  var n = st.played.length; dir.feed(s, 12000);
+  assert.equal(st.played.length, n, 'nothing plays twice');
+  // a missed dance plays nothing
+  var log2 = log.slice(0, N).concat([['dnc', 1, 10000]]), s2 = F.simulate(log2, [], quiz, 12000), st2 = fakeStage();
+  assert.ok(s2.events.some(function (e) { return e.move === 'danceMiss'; }));
+  RIG.director(st2).feed(s2, 12000);
+  assert.equal(st2.played.filter(function (p) { return p.then && p.then.dance; }).length, 0);
+  // only the answers' own specials play (N rights earn one), none for the missed dance
+  var specials = s2.events.filter(function (e) { return e.move === 'special'; }).length;
+  assert.equal(st2.played.filter(function (p) { return p.move === 'special'; }).length, specials);
+});
+
+test('team director: a dance plays the special with the dance flag, once', function () {
+  var ats = []; for (var k = 0; k < F.RULES.DANCE_EVERY; k++) ats.push((k + 1) * 1000);
+  var a0 = rightsAt(ats).map(function (e) { return [e[0], e[1], e[2], 9000]; }).concat([['dnc', 4, 12000]]); // light hits: no knockout first
+  var fight = { A: [a0, []], B: [[], []], first: { A: 0, B: 0 } };
+  var st = fakeTeamStage(), thens = [];
+  st.play = function (s, m, then) { st.calls.push(['play', s, m]); thens.push(then); return st; };
+  var dir = RIG.teamDirector(st, { key: function (id) { return id; }, name: function (id) { return id; } });
+  dir.jump(T.simulate(fight, tq, 0), 0, { A: ['u1', 'u2'], B: ['u3', 'u4'] });
+  var s = T.simulate(fight, tq, 14000);
+  assert.ok(s.events.some(function (e) { return e.move === 'dance'; }));
+  dir.feed(s, 14000);
+  var d = thens.filter(function (t) { return t.dance; });
+  assert.equal(d.length, 1);
+  assert.deepEqual(Object.keys(d[0]).sort(), ['dance', 'ko', 'hp', 'live', 'meter'].sort());
+  dir.feed(s, 14000);
+  assert.equal(thens.filter(function (t) { return t.dance; }).length, 1);
+});
+
 test('team director: you() marks the student\'s own member, whoever is fighting first, flipped or not', function () {
   var fight = { A: [[], []], B: [[], []], first: { A: 1, B: 0 } };
   var s = T.simulate(fight, tq, 0);

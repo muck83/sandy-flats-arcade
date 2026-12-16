@@ -26,6 +26,21 @@ test('every fighter does the same damage for the same log', function () {
   });
 });
 
+test('every fighter does the same damage for the same log, dances included', function () {
+  // simulate takes no fighter (checked above), so a loop over fighter pairs could not tell them apart: instead the
+  // dance damage is checked once against the shared rules table, which holds the only dance numbers
+  // each side's DANCE_EVERY-th (8th) right answer earns its dance: A's at 26000, B's (two more rights) at 28000;
+  // the foe is knocked out at 33000 in these logs, so the dances sit before that
+  assert.equal(F.RULES.DANCE_EVERY, 8);
+  var A = LOG_A.concat([['dnc', 3, 26500]]), B = LOG_B.concat([[8, 1, 27000, 3000], [9, 1, 28000, 3000], ['dnc', 4, 28500]]);
+  var base = F.simulate(A, B, quiz);
+  var dances = base.events.filter(function (e) { return e.move === 'dance'; });
+  assert.deepEqual(dances.map(function (e) { return e.dmg; }), [F.RULES.danceThree, F.RULES.danceAll]);
+  assert.deepEqual([F.RULES.danceThree, F.RULES.danceAll], [10, 18]);
+  assert.deepEqual(F.simulate(A, B, quiz), base, 'the same logs, the same fight');
+  R.forEach(function (f) { assert.ok(!('dmg' in f) && !('damage' in f) && !('danceDmg' in f), f.key + ' carries no damage of its own'); });
+});
+
 test('move names the director uses exist on every fighter', function () {
   var used = RIG_MOVES.used();
   assert.ok(used.indexOf('hit') >= 0 && used.indexOf('knockdown') >= 0 && used.indexOf('taunt') >= 0);
@@ -37,10 +52,13 @@ test('move names the director uses exist on every fighter', function () {
 });
 
 test('every simulate event has a mapping', function () {
-  ['launcher', 'heavy', 'medium', 'light', 'blocked', 'chain', 'special', 'stumble', 'bonus', 'bonusMiss'].forEach(function (m) {
+  ['launcher', 'heavy', 'medium', 'light', 'blocked', 'chain', 'special', 'stumble', 'bonus', 'bonusMiss', 'dance', 'danceMiss'].forEach(function (m) {
     assert.ok(m in RIG_MOVES.EVENTS, m);
   });
   assert.equal(RIG_MOVES.EVENTS.bonusMiss, null);
+  assert.equal(RIG_MOVES.EVENTS.danceMiss, null);
+  assert.equal(RIG_MOVES.EVENTS.dance.move, 'special');
+  assert.equal(RIG_MOVES.CALLOUT.dance('Kes'), 'Kes is dancing!');
   assert.equal(RIG_MOVES.EVENTS.bonus.move, 'medium');
   assert.equal(RIG_MOVES.EVENTS.stumble.foe, 'taunt');
   assert.equal(RIG_MOVES.EVENTS.chain.callout, '4 HIT CHAIN');
@@ -60,5 +78,5 @@ test('callouts keep the arcade vocabulary and have no em dashes', function () {
   assert.equal(C.ko, 'FLATTENED!');
   assert.equal(C.round(1), 'ROUND 1');
   assert.equal(C.cast, '📣 Flats Cast');
-  assert.ok(!/\u2014/.test(JSON.stringify(RIG_MOVES.EVENTS) + JSON.stringify(C) + C.round(2)));
+  assert.ok(!/\u2014/.test(JSON.stringify(RIG_MOVES.EVENTS) + JSON.stringify(C) + C.round(2) + C.danceBanner + C.dance('x')));
 });

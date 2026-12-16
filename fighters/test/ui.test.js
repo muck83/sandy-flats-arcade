@@ -99,6 +99,135 @@ test('a held key answers a tap-one question once', function () {
   } finally { global.document = had; }
 });
 
+/* ---------- the dance bonus (UI.dance and its pure helpers) ---------- */
+var F = require('../logic.js');
+
+test('dance timing fills the dance', function () {
+  assert.equal(UI.DANCE.lead + 4 * UI.DANCE.beat, F.RULES.DANCE_MS);
+  assert.equal(UI.danceTarget(0), 2000);
+  assert.equal(UI.danceTarget(3), 5000);
+});
+
+test('danceKey', function () {
+  assert.equal(UI.danceKey('ArrowUp'), 'up');
+  assert.equal(UI.danceKey('ArrowDown'), 'down');
+  assert.equal(UI.danceKey('ArrowLeft'), 'left');
+  assert.equal(UI.danceKey('ArrowRight'), 'right');
+  assert.equal(UI.danceKey('Enter'), null);
+  assert.equal(UI.danceKey('4'), null);
+});
+
+test('danceJudge: all, three and none', function () {
+  var p = ['up', 'right', 'up', 'left'];
+  var at = function (dirs) { return dirs.map(function (d, k) { return { dir: d, t: UI.danceTarget(k) }; }); };
+  assert.equal(UI.danceJudge(p, at(p)), 4);
+  assert.equal(UI.danceJudge(p, at(['up', 'right', 'down', 'left'])), 3);
+  assert.equal(UI.danceJudge(p, []), 0);
+  var off = at(p); off[1] = { dir: 'right', t: UI.danceTarget(1) + 401 };
+  assert.equal(UI.danceJudge(p, off), 3, 'a press 401 ms off a target is ignored');
+  var early = at(p); early[2] = { dir: 'up', t: UI.danceTarget(2) - 401 };
+  assert.equal(UI.danceJudge(p, early), 3);
+  var edge = at(p); edge[0] = { dir: 'up', t: UI.danceTarget(0) + 400 };
+  assert.equal(UI.danceJudge(p, edge), 4, 'exactly on the window edge counts');
+});
+
+test('danceJudge: first press in the window decides', function () {
+  var p = ['up', 'right', 'up', 'left'], presses = [];
+  for (var k = 0; k < 4; k++) ['up', 'down', 'left', 'right'].forEach(function (d, j) { presses.push({ dir: d, t: UI.danceTarget(k) - 300 + j * 100 }); });
+  assert.equal(UI.danceJudge(p, presses), 2);
+});
+
+test('the dance widget: keys, one onDone, Skip and destroy', function () {
+  var handlers = {}, timers = [], clock = 0, done = [], skips = 0;
+  var doc = { addEventListener: function (t, f) { handlers[t] = f; }, removeEventListener: function (t, f) { if (handlers[t] === f) delete handlers[t]; } };
+  var node = function () { return { className: '', style: {}, textContent: '', classList: { add: function () { }, remove: function () { }, toggle: function () { } }, setAttribute: function () { } }; };
+  var clicks = null;
+  var el = {
+    innerHTML: '',
+    addEventListener: function (t, f) { if (t === 'click') clicks = f; }, removeEventListener: function (t) { if (t === 'click') clicks = null; },
+    contains: function () { return true; },
+    querySelector: function () { return node(); }, querySelectorAll: function () { return [node(), node(), node(), node()]; }
+  };
+  var had = { d: global.document, s: global.setInterval, c: global.clearInterval };
+  global.document = doc;
+  global.setInterval = function (f) { timers.push(f); return timers.length; };
+  global.clearInterval = function (id) { timers[id - 1] = null; };
+  try {
+    var p = ['up', 'right', 'up', 'left'];
+    var w = UI.dance(el, { pattern: p, reduce: true, now: function () { return clock; }, onDone: function (h) { done.push(h); }, onSkip: function () { skips++; } });
+    assert.ok(el.innerHTML.indexOf('Dance bonus!') >= 0 && el.innerHTML.indexOf('Match the arrows') >= 0 && el.innerHTML.indexOf('Skip') >= 0);
+    var key = function (k, x) { var e = Object.assign({ key: k, repeat: false, prevented: false, preventDefault: function () { e.prevented = true; } }, x || {}); handlers.keydown(e); return e; };
+    var run = function () { timers.forEach(function (f) { if (f) f(); }); };
+    var keys = { up: 'ArrowUp', right: 'ArrowRight', left: 'ArrowLeft', down: 'ArrowDown' };
+    p.forEach(function (d, k) {
+      clock = UI.danceTarget(k);
+      assert.equal(key(keys[d]).prevented, true);
+      run();
+    });
+    assert.equal(key('ArrowUp', { ctrlKey: true }).prevented, false, 'Ctrl+arrow is left alone');
+    clock = F.RULES.DANCE_MS; run(); run();
+    assert.deepEqual(done, [4], 'onDone once with all four');
+    assert.equal(handlers.keydown, undefined, 'listener gone after the end');
+    w.destroy();
+
+    // a held key repeats: ignored; Skip calls onSkip once and nothing else
+    done = []; clock = 0; timers = [];
+    var w2 = UI.dance(el, { pattern: p, reduce: false, now: function () { return clock; }, onDone: function (h) { done.push(h); }, onSkip: function () { skips++; } });
+    clock = UI.danceTarget(0);
+    assert.equal(key('ArrowUp', { repeat: true }).prevented, false);
+    var skipBtn = { getAttribute: function (a) { return a === 'data-d' ? 'skip' : null; } };
+    var onClick = clicks; // the widget lets go of its click listener on Skip; a second tap on the old one does nothing
+    onClick({ target: { closest: function () { return skipBtn; } } });
+    onClick({ target: { closest: function () { return skipBtn; } } });
+    assert.equal(clicks, null, 'click listener removed');
+    clock = F.RULES.DANCE_MS; run();
+    assert.equal(skips, 1);
+    assert.deepEqual(done, []);
+    w2.destroy();
+
+    // destroy: no callback ever
+    done = []; clock = 0; timers = [];
+    var w3 = UI.dance(el, { pattern: p, reduce: true, now: function () { return clock; }, onDone: function (h) { done.push(h); }, onSkip: function () { skips++; } });
+    w3.destroy();
+    clock = F.RULES.DANCE_MS; run();
+    assert.deepEqual(done, []);
+    assert.equal(skips, 1);
+    assert.equal(handlers.keydown, undefined);
+  } finally { global.document = had.d; global.setInterval = had.s; global.clearInterval = had.c; }
+});
+
+test('the pad leaves keys alone while a dance is up; the arrow buttons are named', function () {
+  var handlers = [], timers = [], got = [];
+  var doc = { addEventListener: function (t, f) { if (t === 'keydown') handlers.push(f); }, removeEventListener: function (t, f) { handlers = handlers.filter(function (h) { return h !== f; }); }, activeElement: null };
+  var node = function () { return { className: '', style: {}, textContent: '', classList: { add: function () { }, remove: function () { }, toggle: function () { } }, setAttribute: function () { } }; };
+  var mk = function () {
+    return { innerHTML: '', addEventListener: function () { }, removeEventListener: function () { }, contains: function () { return true; },
+      querySelector: function () { return node(); }, querySelectorAll: function () { return [node(), node(), node(), node()]; } };
+  };
+  var had = { d: global.document, s: global.setInterval, c: global.clearInterval };
+  global.document = doc;
+  global.setInterval = function (f) { timers.push(f); return timers.length; };
+  global.clearInterval = function (id) { timers[id - 1] = null; };
+  try {
+    var pad = UI.pad(mk(), function (n) { got.push(n); });
+    var key = function (k) { var e = { key: k, prevented: false, preventDefault: function () { e.prevented = true; } }; handlers.slice().forEach(function (h) { h(e); }); return e; };
+    key('7'); key('Enter');
+    assert.deepEqual(got, [7]);
+    var box = mk(), w = UI.dance(box, { pattern: ['up', 'down', 'left', 'right'], reduce: true, now: function () { return 0; }, onDone: function () { }, onSkip: function () { } });
+    ['up', 'down', 'left', 'right'].forEach(function (d) {
+      assert.ok(box.innerHTML.indexOf('aria-label="' + d.charAt(0).toUpperCase() + d.slice(1) + ' arrow"') >= 0, d);
+    });
+    key('4');
+    var enter = key('Enter');
+    assert.equal(enter.prevented, false, 'Enter reaches the focused dance button');
+    assert.deepEqual(got, [7], 'no answer typed during the dance');
+    w.destroy();
+    key('5'); key('Enter');
+    assert.deepEqual(got, [7, 5], 'the pad works again after the dance');
+    pad.destroy();
+  } finally { global.document = had.d; global.setInterval = had.s; global.clearInterval = had.c; }
+});
+
 /* ---------- Tag team clarity: the how-to card, the role pill and the phone's Tag bar ---------- */
 test('tagHowTo: the three lines with the partner named', function () {
   assert.deepEqual(UI.tagHowTo('Ana'), [

@@ -398,3 +398,31 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 .ffribbon{position:absolute;left:50%;top:8%;z-index:2;margin:0;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;font:700 clamp(16px,2.6vw,30px) var(--pix);color:#fff;background:var(--c,#FFC94A);border:3px solid var(--a,#fff);padding:6px 22px;border-radius:8px;box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--c,#FFC94A) 70%,transparent);text-shadow:0 2px 0 rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:no-preference){.ffribbon{animation:ffstamp .5s .2s cubic-bezier(.2,1.6,.4,1) both}}
 @keyframes ffstamp{from{opacity:0;transform:translateX(-50%) rotate(-3deg) scale(2.6)}}
+
+/* ---------- the dance bonus (ui.js UI.dance, mounted by play.js danceMoment over the question and pad) ---------- */
+.ffdance{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:2px solid var(--violet);border-radius:16px;padding:12px 14px;color:#fff;text-align:center;box-shadow:inset 0 0 0 1px var(--violet)}
+.ffdhead{margin:0;font:700 clamp(26px,7vw,40px)/1.05 var(--pix);color:#fff}
+.ffdsub{margin:0;font:700 17px var(--ui);color:#fff}
+.ffdlane{position:relative;height:clamp(64px,10vh,88px);border-radius:12px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
+.ffdmark{position:absolute;left:12%;top:50%;width:clamp(52px,8vh,72px);height:clamp(52px,8vh,72px);margin:calc(clamp(52px,8vh,72px) / -2) 0 0 calc(clamp(52px,8vh,72px) / -2);border-radius:50%;border:3px dashed #fff;opacity:.7}
+.ffdsvg{display:block;width:1em;height:1em;fill:currentColor}
+.ffdarr{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:clamp(36px,6vh,52px);line-height:1;color:var(--c);filter:drop-shadow(0 2px 0 #0A0910)}
+.ffdarr.now{color:#fff;filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 2px 0 #0A0910)}
+.ffdarr.hit{color:var(--green)}
+.ffdarr.miss{color:var(--red)}
+.ffdarr.gone:not(.hit):not(.miss){opacity:.35}
+.ffdarr.up,.ffdkey.up{--c:var(--teal)}
+.ffdarr.down,.ffdkey.down{--c:var(--green)}
+.ffdarr.left,.ffdkey.left{--c:var(--violet)}
+.ffdarr.right,.ffdkey.right{--c:var(--marquee)}
+/* still (reduced motion): the four arrows sit in a row and the one to press now lights up */
+.ffdance.still .ffdmark{display:none}
+.ffdance.still .ffdarr.now{background:rgba(255,255,255,.14);border-radius:10px;padding:2px 10px}
+.ffdpad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ffdkey{display:flex;align-items:center;justify-content:center;min-height:clamp(64px,10vh,88px);font-size:clamp(34px,9vw,44px);color:#fff;background:var(--panel2);border:3px solid var(--c);border-radius:14px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #0A0910;user-select:none;-webkit-user-select:none}
+.ffdkey:hover{background:#2E2840}
+.ffdkey:active{transform:translateY(2px);box-shadow:0 2px 0 #0A0910;background:var(--c);color:#16131F}
+.ffdskip{align-self:center;font:700 16px var(--ui);color:#fff;background:none;border:2px solid var(--line);border-radius:999px;padding:8px 22px;min-height:44px;cursor:pointer}
+.ffdskip:hover{border-color:#fff}
+@media (min-width:900px){.ffdpad{grid-template-columns:repeat(4,minmax(0,1fr))}.ffdance{padding:18px}}
+@media (prefers-reduced-motion:reduce){.ffdkey:active{transform:none}.ffdarr{transition:none;animation:none}}

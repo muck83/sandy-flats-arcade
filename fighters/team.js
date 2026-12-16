@@ -6,6 +6,9 @@
    Bot logs (worked out on every device, never written) may also hold ['tqd', k, ok, after]: Bob answers tag question k
    `after` ms after it opens, since his plan can't know when that will be. simulate() honours them only from logs the
    fight marks as bots (fight.bots), never from a student's log.
+   Dances: a student's ['dnc', hits, at] (F.dances) and a bot's ['dncd', k, hits] (its kth dance, timed from the 8th right
+   answer it earns on the floor; its later answers then come DANCE_MS later, as a dancing student loses that time) land as
+   the fighter's finisher on the other team's fighter on the floor.
    simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries.
    For the devices and the board: matchFight() builds a round's pair from the room, tagQuestion() gives tag question k,
    canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. For the board:
@@ -31,7 +34,7 @@
   var TR = T.RULES;
 
   /* ---------- tag events ---------- */
-  var RANK = { tag: 0, tt: 1, tq: 2, tqd: 3 };
+  var RANK = { tag: 0, tt: 1, tq: 2, tqd: 3, dnc: 5 }; // answers sort with rank 4
 
   /* One raw log (array or Firebase object) → its tag events, never mutating it:
      { t: 'tag'|'tt', at }, { t: 'tq', k, ok, at } and, from bot logs, { t: 'tqd', k, ok, after }.
@@ -66,6 +69,20 @@
     return out;
   };
 
+  /* A bot log's ['dncd', k, hits] entries (array or Firebase object) → [{ k, hits }]: k whole, hits whole 0..4, one per k
+     (the lowest hits), sorted by k. Never mutates the log. simulate() honours them only from logs marked in fight.bots. */
+  T.botDances = function (raw) {
+    var F = logic(), list = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.keys(raw).map(function (k) { return raw[k]; }) : [];
+    var best = {}, out = [];
+    list.forEach(function (e) {
+      if (!Array.isArray(e) || e.length !== 3 || e[0] !== 'dncd' || !whole(e[1]) || !whole(e[2]) || e[2] > F.RULES.DANCE_ARROWS) return;
+      if (best[e[1]] === undefined || e[2] < best[e[1]]) best[e[1]] = e[2];
+    });
+    Object.keys(best).forEach(function (k) { out.push({ k: +k, hits: best[k] }); });
+    out.sort(function (a, b) { return a.k - b.k; });
+    return out;
+  };
+
   /* ---------- the team fight ---------- */
   /* one order for everything: time, then team A, then log order (the index in the pair, fixed by T.pairTeams; this is the
      spec's "then student id" tie-break), then tag events before answers */
@@ -90,11 +107,13 @@
     var F = logic(), R = F.RULES;
     var cap = Math.min(num(upTo) ? upTo : R.MATCH_MS, R.MATCH_MS);
     fight = fight || {};
-    var items = [], later = [];
+    var items = [], later = [], dlater = { A: [[], []], B: [[], []] };
     ['A', 'B'].forEach(function (team) {
       [0, 1].forEach(function (idx) {
         var raw = (fight[team] || [])[idx], bot = !!(fight.bots && fight.bots[team] && fight.bots[team][idx]);
         F.normLog(raw).forEach(function (e) { items.push({ at: e[2], team: team, idx: idx, rank: 4, n: e[0], e: e }); });
+        F.dances(raw).forEach(function (d) { items.push({ at: d.at, team: team, idx: idx, rank: RANK.dnc, n: d.at, dance: { hits: d.hits } }); });
+        if (bot) dlater[team][idx] = T.botDances(raw);
         T.events(raw).forEach(function (ev) {
           if (ev.t === 'tqd') { if (bot) later.push({ team: team, idx: idx, ev: ev }); }
           else items.push({ at: ev.at, team: team, idx: idx, rank: RANK[ev.t], n: ev.k || 0, ev: ev });
@@ -107,6 +126,7 @@
     var active = { A: +first.A === 1 ? 1 : 0, B: +first.B === 1 ? 1 : 0 };
     var hp = pair(R.HP), meter = pair(0), streak = pair(0), rightBy = pair(0), tookBy = pair(0);
     var bar = { A: 0, B: 0 }, lastSwap = { A: null, B: null };
+    var count = pair(0), nextD = { A: [0, 0], B: [0, 0] }, pending = { A: [false, false], B: [false, false] };
     var open = null, nextK = 0, locked = {}, events = [], ko = null, endAt = cap;
 
     function copy(o) { return { A: o.A.slice(), B: o.B.slice() }; }
@@ -138,12 +158,38 @@
       });
     }
 
+    // a bot's next planned dance joins the queue, timed from the answer that earned it, if it lands before the bell
+    // (F.danceFits, as a student's offer). The bot pays the time as a student does: its later answers come DANCE_MS later.
+    function scheduleDance(team, idx, from, p) {
+      var d = dlater[team][idx][nextD[team][idx]];
+      if (!d || !F.danceFits(from)) return;
+      nextD[team][idx] += 1; pending[team][idx] = true;
+      var rest = items.splice(p + 1);
+      rest.forEach(function (x) {
+        if (x.e && x.team === team && x.idx === idx && x.at > from) {
+          x.at += R.DANCE_MS;
+          x.e = [x.e[0], x.e[1], x.at, x.e[3]];
+        }
+      });
+      rest.push({ at: from + R.DANCE_MS, team: team, idx: idx, rank: RANK.dnc, n: d.k, dance: { hits: d.hits, bot: true } });
+      rest.sort(cmp);
+      Array.prototype.push.apply(items, rest);
+    }
+
     for (var p = 0; p < items.length; p++) {
       var it = items[p], team = it.team, idx = it.idx, at = it.at;
       if (at > cap) break;
       if (open && at >= open.to) miss();
 
-      if (it.e) {
+      if (it.dance) {
+        if (it.dance.bot) pending[team][idx] = false;
+        if (open || idx !== active[team] || count[team][idx] < R.DANCE_EVERY) continue;
+        var dmg = F.danceDmg(it.dance.hits);
+        count[team][idx] = 0;
+        var dh = hit(team, dmg);
+        emit({ at: at, team: team, idx: idx, move: dmg > 0 ? 'dance' : 'danceMiss', hits: it.dance.hits, dmg: dmg, target: dh.target });
+        knocked(dh, at);
+      } else if (it.e) {
         if (open) continue;
         var e = it.e, i = e[0], ok = e[1], q = quiz(i);
         tookBy[team][idx] += e[3];
@@ -152,6 +198,10 @@
           if (ok) bar[team] = Math.min(TR.BAR, bar[team] + 1);
           emit({ at: at, team: team, idx: idx, i: i, move: ok ? 'notch' : 'benchWrong', dmg: 0 });
           continue;
+        }
+        if (ok) {
+          count[team][idx] += 1;
+          if (count[team][idx] >= R.DANCE_EVERY && dlater[team][idx].length && !pending[team][idx]) scheduleDance(team, idx, at, p);
         }
         // Solo's own step, on this fighter's streak and meter
         var st = { meter: meter[team][idx], streak: streak[team][idx] }, step = F.step(st, e, q);
@@ -192,7 +242,7 @@
     return {
       events: events, hp: hp, active: active, bar: bar,
       open: open ? { k: open.k, team: open.team, from: open.from, to: open.to } : null,
-      right: sum(rightBy), took: sum(tookBy), meter: meter, streak: streak, rightBy: rightBy, tookBy: tookBy,
+      right: sum(rightBy), dance: count, took: sum(tookBy), meter: meter, streak: streak, rightBy: rightBy, tookBy: tookBy,
       ko: ko, endAt: endAt
     };
   };
@@ -341,7 +391,7 @@
   T.featured = function (list, last, now) {
     return logic().featured((list || []).map(function (x) {
       var s = x.sim;
-      return { id: x.id, sim: { events: s.events.map(function (e) { return e.move === 'tagq' || e.move === 'signature' ? { at: e.at, move: 'special' } : e; }),
+      return { id: x.id, sim: { events: s.events.map(function (e) { return e.move === 'tagq' || e.move === 'signature' || e.move === 'dance' ? { at: e.at, move: 'special' } : e; }),
         hp: { A: s.hp.A[0] + s.hp.A[1], B: s.hp.B[0] + s.hp.B[1] }, ko: s.ko ? s.ko.team : null, right: s.right, took: s.took, endAt: s.endAt } };
     }), last, now);
   };
@@ -369,6 +419,9 @@
     var F = logic(), log = F.botPlan(seed, level, 0, quiz).slice();
     var r = showdown().rng(F.seedFor(seed, level | 0, 1));
     for (var k = 0; k < 10; k++) log.push(['tqd', k, r() < 0.25 ? 0 : 1, 4000 + Math.round(5000 * r())]);
+    // the dances come from a stream of their own (as in F.botFullLog), after the tag draws, so nothing above changes
+    var rd = showdown().rng(F.seedFor(seed, level | 0, 2));
+    for (k = 0; k < 20; k++) log.push(['dncd', k, F.danceHits(rd)]);
     if (role === 'team') {
       for (var t = TR.BOT_TAG_EVERY; t < F.RULES.MATCH_MS; t += TR.BOT_TAG_EVERY) log.push(['tag', t]);
       for (t = TR.BOT_TT_EVERY; t < F.RULES.MATCH_MS; t += TR.BOT_TT_EVERY) log.push(['tt', t]);
@@ -388,6 +441,15 @@
     if (!sim || sim.open || sim.ko) return false;
     var last = T.lastTag(sim, team);
     return last === null || at - last >= TR.TAG_GAP;
+  };
+  /* a dance under way on this device stops (nothing is written, the count is kept): a tag question opened, this fighter was
+     tagged out, a knockout, or the bell (t ms since the start) */
+  T.danceCancelled = function (sim, team, idx, t) {
+    return !!(sim.open || sim.active[team] !== idx || sim.ko || t > logic().RULES.MATCH_MS);
+  };
+  /* the dance offer: this fighter is on the floor with 8 (DANCE_EVERY) correct answers since their last dance, no question open */
+  T.danceReady = function (sim, team, idx) {
+    return !!sim && !sim.open && !sim.ko && sim.active[team] === idx && sim.dance[team][idx] >= logic().RULES.DANCE_EVERY;
   };
   /* the Tag Team! button: the team's bar is full and no question is open */
   T.canTagTeam = function (sim, team) { return !!sim && !sim.open && !sim.ko && sim.bar[team] >= TR.BAR; };

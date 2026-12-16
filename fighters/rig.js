@@ -70,6 +70,8 @@
     '.sfr-call{position:absolute;left:0;right:0;top:34%;text-align:center;font-weight:700;font-size:9cqw;line-height:1;color:#ffc94a;text-shadow:.5cqw .5cqw 0 #2a0f3a,-.2cqw -.2cqw 0 #2a0f3a;opacity:0}' +
     '.sfr-call.go{animation:sfr-callin 1.1s ease-out forwards}.sfr-call.small{font-size:5cqw;color:#fff}' +
     '.sfr-call.chain{top:20%;font-size:4.6cqw;color:#35d0ba}' +
+    /* "<Name> is dancing!": below the special splash (top 22%, height 44%), and on screen through its sweep */
+    '.sfr-call.dnc{top:67%;font-size:4.8cqw;color:#fff;text-shadow:.4cqw .4cqw 0 #2a0f3a,0 0 1.6cqw #9b6bff}.sfr-call.dnc.go{animation-duration:2.4s}' +
     '@keyframes sfr-callin{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.92)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}' +
     '.sfr-splash{position:absolute;left:0;right:0;top:22%;height:44%;background:linear-gradient(100deg,transparent 0 4%,rgba(255,93,143,.92) 4% 96%,transparent 96%);display:flex;align-items:center;gap:3cqw;padding:0 8cqw;opacity:0;transform:translateX(-100%)}' +
     '.sfr-splash.r{flex-direction:row-reverse;text-align:right}.sfr-splash.go{animation:sfr-sweep 1.05s cubic-bezier(.2,.9,.2,1) forwards}' +
@@ -86,7 +88,7 @@
        beats sfa-kit.css, which turns every animation off under reduced motion) */
     '@keyframes sfr-still{0%,100%{opacity:0;transform:none}12%,80%{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion: reduce){.sfr-chat li{animation:none}' +
-    '.sfr-call.go{animation:sfr-still 1.1s linear forwards!important}' +
+    '.sfr-call.go{animation:sfr-still 1.1s linear forwards!important}.sfr-call.dnc.go{animation-duration:2.4s!important}' +
     '.sfr-splash.go{transform:none;animation:sfr-still 1.05s linear forwards!important}}';
   function injectCss() {
     if (document.getElementById('sfr-css')) return;
@@ -235,8 +237,10 @@
   };
   /* ---------- slow motion and hit looks (pure, so Node can test them) ---------- */
   /* A special's slow motion after its freeze, from how many moves wait behind it: the game clock runs at factor for ms
-     (screen time) and the camera zooms to zoom. Two or more waiting: none, so the screen never falls behind. */
-  function slowmo(queued, reduce) {
+     (screen time) and the camera zooms to zoom. Two or more waiting: none, so the screen never falls behind.
+     A dance finisher is always slowed in full, whatever waits. */
+  function slowmo(queued, reduce, dance) {
+    if (dance) queued = 0;
     var s = queued <= 0 ? { factor: 0.33, ms: 1200, zoom: 1.35 } : queued === 1 ? { factor: 0.6, ms: 500, zoom: 1.15 } : { factor: 1, ms: 0, zoom: 1 };
     if (reduce) { s.ms = s.ms / 2; s.zoom = 1; }
     return s;
@@ -631,7 +635,7 @@
     canvas.width = W; canvas.height = H;
     var cx = canvas.getContext('2d'), bg = background();
     var shots = []; // flying shots (roster key `shot`), kept apart from the particle cap so a busy screen never loses one
-    var stop = 0, slow = slowState(null), slowNext = null, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
+    var stop = 0, slow = slowState(null), slowNext = null, slowDance = false, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
     var T = null, BN = []; // tag team only (opts.team): the team section below, and BN the benched partners by side
     var crowd = [], bulbs = [], x;
@@ -652,7 +656,7 @@
       hud.innerHTML = (mode === 'stream' ? '<div class="sfr-live"><b>LIVE</b><span class="sfr-viewers"></span></div>' : '') +
         '<div class="sfr-top"><span class="sfr-round"></span><span class="sfr-clock"></span></div>' +
         plate('l') + plate('r') +
-        '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div>';
+        '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div><div class="sfr-call dnc"></div>';
       wrap.appendChild(hud);
     }
     if (mode === 'stream') {
@@ -935,9 +939,9 @@
         });
       });
     }
-    function splash(a) {
+    function splash(a, dance) {
       var s = q('.sfr-splash'); if (!s) return;
-      s.className = 'sfr-splash' + (a.side ? ' r' : ''); s.querySelector('b').textContent = a.d.special; s.querySelector('small').textContent = a.d.name.toUpperCase();
+      s.className = 'sfr-splash' + (a.side ? ' r' : ''); s.querySelector('b').textContent = a.d.special; s.querySelector('small').textContent = dance ? MV.CALLOUT.danceBanner : a.d.name.toUpperCase();
       var sc = s.querySelector('canvas').getContext('2d'); sc.imageSmoothingEnabled = false; sc.clearRect(0, 0, 160, 160); sc.save();
       if (a.side) { sc.translate(160, 0); sc.scale(-1, 1); }
       sc.drawImage(a.off, 45, 80, 140, 140, 0, 0, 160, 160); sc.restore(); void s.offsetWidth; s.classList.add('go');
@@ -967,7 +971,7 @@
       keys.forEach(function (k, i) {
         if (k.shot) k.go = function () { fire(a, d, k.shot, k.t); };
         k.on = function (f) {
-          if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a); stop = SK.SPECIAL_FREEZE; slowNext = a; sfx('whoosh'); }
+          if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a, then && then.dance); stop = SK.SPECIAL_FREEZE; slowNext = a; slowDance = !!(then && then.dance); sfx('whoosh'); }
           if (move === 'stumble' && i === 0) { sfx('stumble'); dust(f.x + 10 * f.face, 4); }
           if (k.fx && FX[k.fx]) FX[k.fx](f);
           // the throw: let go first, so the hit below (or the push here) starts from where the hand held the defender
@@ -985,6 +989,7 @@
           if (starts[i]) { if (ends[i]) release(d, k.throw != null ? k.throw : 0); else grab(f, d); } // a grab on the last key lets go at once
         };
       });
+      if (move === 'special' && then && then.dance) callout(MV.CALLOUT.dance(a.d.name.split(' ')[0]), 'dance');
       if (foe === 'block') { d.guard = true; react(d, 'block'); }
       if (move === 'stumble') stars(a);
       approach(a, d, (a.d.reach && a.d.reach[move]) || 46, function () {
@@ -1011,10 +1016,10 @@
     function skip(it) { if (it.team) T.skip(it); else settle(it.then); }
 
     /* overlay text */
-    function callout(text) {
+    function callout(text, kind) {
       if (mode === 'none') return;
-      var chain = /HIT CHAIN/.test(text), el = q(chain ? '.sfr-call.chain' : '.sfr-call:not(.chain)');
-      el.className = 'sfr-call' + (chain ? ' chain' : /^ROUND/.test(text) ? ' small' : ''); el.textContent = text; void el.offsetWidth; el.classList.add('go');
+      var cls = calloutClass(text, kind), el = q(/ (chain|dnc)$/.test(cls) ? '.' + cls.replace(' ', '.') : '.sfr-call:not(.chain):not(.dnc)');
+      el.className = cls; el.textContent = text; void el.offsetWidth; el.classList.add('go');
       if (/^ROUND/.test(text)) q('.sfr-round').textContent = text;
     }
     function say(who, text, cls, color) {
@@ -1073,7 +1078,7 @@
       if (stop > 0) stop -= dt;
       else {
         if (slowNext) { // the special's freeze is over: its slow motion, as long as nothing much waits behind it
-          var sm = slowmo(queue.length, reduce); slow = slowState(slow, 'special', sm);
+          var sm = slowmo(queue.length, reduce, slowDance); slow = slowState(slow, 'special', sm);
           cam.goal = slow.kind === 'special' && sm.zoom > 1 ? { f: slowNext, z: sm.zoom } : null; slowNext = null;
         }
         var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
@@ -1090,7 +1095,7 @@
 
     function reset() {
       epoch++; timers = []; queue = []; parts = []; shots = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
-      slow = slowState(null); slowNext = null; cam = { z: 1, x: W / 2, goal: null };
+      slow = slowState(null); slowNext = null; slowDance = false; cam = { z: 1, x: W / 2, goal: null };
       F.forEach(function (f) { f.held = null; f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
       hpv = [100, 100]; mtv = [0, 0];
       if (T) T.reset();
@@ -1396,8 +1401,8 @@
         var i = sideIx(s); if (dead || !F.length) return api;
         if (MV.REACT.win === move || ['hit', 'knockdown', 'block', 'taunt'].indexOf(move) >= 0) { react(F[i], move); settle(then); return api; }
         queue.push({ side: i, move: move, then: then || null });
-        if (slow.kind === 'special') { // a move waiting behind a special's slow motion shortens it (or ends it)
-          var sm = slowmo(queue.length, reduce); slow = slowState(slow, 'special', sm);
+        if (slow.kind === 'special') { // a move waiting behind a special's slow motion shortens it (or ends it), unless it is a dance finisher
+          var sm = slowmo(queue.length, reduce, slowDance); slow = slowState(slow, 'special', sm);
           if (slow.kind !== 'special') cam.goal = null; else if (cam.goal) cam.goal.z = Math.min(cam.goal.z, sm.zoom);
         }
         pump(); return api;
@@ -1453,7 +1458,7 @@
     var last = vis[vis.length - 1] || null, all = sim && sim.events || [];
     var koEv = sim && sim.ko && last && last === all[all.length - 1] ? last : null, ko = koEv ? sim.ko : null;
     var out = { live: stateOf(last, ko), play: [], reset: false, before: null };
-    function id(e) { return e.side + ':' + e.i; }
+    function id(e) { return e.i != null ? e.side + ':' + e.i : e.side + ':' + e.move + '@' + e.at; }
     if (mem.ko && mem.ko !== ko) {
       out.reset = true; mem.seen = {};
       vis.forEach(function (e) { if (e !== koEv) mem.seen[id(e)] = true; });
@@ -1481,7 +1486,9 @@
         p.play.forEach(function (x) {
           var e = x.e, m = MV.EVENTS[e.move], f = st.fighter(e.side);
           if (!m) return; // a missed bonus: nothing to show, and the meter is unchanged
-          st.play(e.side, m.move, { hp: e.hp, meter: e.meter, ko: x.ko, live: now, line: x.ko ? line(f, 'victory') : line(f, e.move === 'bonus' ? 'medium' : e.move) });
+          var then = { hp: e.hp, meter: e.meter, ko: x.ko, live: now, line: x.ko ? line(f, 'victory') : line(f, e.move === 'bonus' ? 'medium' : e.move === 'dance' ? 'special' : e.move) };
+          if (e.move === 'dance') then.dance = true;
+          st.play(e.side, m.move, then);
         });
         // once idle, match the fight as of now (never events still in the future)
         if (!st.busy()) show(live);
@@ -1551,6 +1558,8 @@
           var foe = other(e.team), h = e.hp[foe][e.target];
           st.tagQuestion(false);
           st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
+        } else if (e.move === 'dance') {
+          st.play(sd, 'special', { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live, dance: true });
         } else if (e.i != null && e.idx === e.active[e.team]) {
           var m = MV.EVENTS[e.move]; if (!m) return; // a missed bonus: nothing to show
           st.play(sd, m.move, { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live });
@@ -1574,6 +1583,13 @@
     return { jump: jump, feed: feed, side: sideOf, you: you };
   }
 
+  /* A callout's classes: a chain count and the dance line have their own slots (the dance line below the special splash,
+     so both read); everything else shares the middle one, ROUND n smaller. */
+  function calloutClass(text, kind) {
+    if (kind === 'dance') return 'sfr-call dnc';
+    if (/HIT CHAIN/.test(text)) return 'sfr-call chain';
+    return /^ROUND/.test(text) ? 'sfr-call small' : 'sfr-call';
+  }
   /* Where a shot leaves: the front hand, or for a gust (a roar) the head lowered to the mouth and chest. */
   function shotOrigin(pts, kind, x) {
     if (kind === 'gust' && pts.head) return [pts.head[0], pts.head[1] + 6];
@@ -1586,7 +1602,7 @@
     return h ? h.p : 'jab';
   }
 
-  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
