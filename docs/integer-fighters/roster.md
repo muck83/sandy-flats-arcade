@@ -79,16 +79,20 @@ Stumble · His headphones ring and he holds his head. Taunt · He cups an ear: c
 
 ## Bea Ripple | the Gully Guide | Middle
 
-She gives every stepping stone a name. Ripple Gully lookout. A round bun and split ribbons sit above strong legs and a low sash. She shifts weight between widely spaced feet.
+She gives every stepping stone a name. Ripple Gully lookout. A round bun and split ribbons sit above strong legs and a low sash. She wades in a long, low stance, front palm out, back arm trailing like a current.
 
-BANK TO BANK · Bea rocks back, sails across the gully in a split stride and lands a cross.
+Build · Athletic: long legs (thigh 17, shin 17) and long arms on a slim torso with square shoulders. Style · Zoner: water splashes from a distance and long sweeping kicks.
 
-Stumble · An imaginary puddle prompts a hop and a second inspection. Victory · She balances on the last stone. Originality · Careful tests of each foothold distinguish her movement from surfing.
+Moves · Light: she drifts back and flicks a splash from her palm. Medium: a long low sweeping kick. Heavy: a crescent kick, a slide back, then a two-handed scooped splash. Launcher: a dip and a rising crescent kick at the top of the jump. Chain: a sweeping kick, a drift back and a splash, a surge in with a flying kick, then a front flip into an axe kick. Blocked: the splash breaks on the guard and she shakes the water off her hand.
+
+BANK TO BANK · Bea drifts back and scoops a splash, calls the water up behind her, rides the swell high over the opponent and crashes down with a kick.
+
+Stumble · She hops on one foot, shaking water out of her shoe. Taunt · She tests the water with her toe. Victory · She balances on the last stone, arms out. Originality · Careful tests of each foothold distinguish her movement from surfing.
 
 #583126 #371e19 #388aff #204793 #bfff63 #142e55 #aefd71 #bbefff
 
 - Intro · Bea knows the crossing. / Here comes the tide!
-- Medium · Bea changes course. / A cross from the bank!
+- Medium · Bea changes course. / A long sweep from the bank!
 - Heavy · Bea makes a splash. / That kick leaves a wake.
 - Launcher · Bea sends a spray skywards! / Over the bank!
 - Chain · Four stepping stones! / Bea crosses in four.
@@ -100,17 +104,21 @@ Stumble · An imaginary puddle prompts a hop and a second inspection. Victory ·
 
 ## Vee Vale | the Sign Painter | Middle
 
-They paint shop signs and hide a tiny sun inside every round letter. The sign loft above Market Street. A swept fringe, square frames and a cyan diagonal stripe lean over a wide base. Wrists at different heights like the ends of a sign.
+They paint shop signs and hide a tiny sun inside every round letter. The sign loft above Market Street. A swept fringe, square frames and a cyan diagonal stripe sit on a compact, square body. Vee stands upright and very still, both gloves high.
 
-ZERO PAIR · Vee slides along the ground. Two strokes bring opposite threes together at zero.
+Build · Compact and square: short legs and arms (thigh 14, upper arm 11), broad shoulders and wide hips, a thick neck. Style · Counter: Vee waits, catches the attack and turns it back.
 
-Stumble · They lean left and right to inspect a crooked sign, then straighten themselves. Victory · They frame a perfect circle. Originality · The two motions follow painted strokes. Only an opposite pair combines to zero.
+Moves · Light: a slip of the head and a quick jab. Medium: catch the arm, turn it over the shoulder and throw. Heavy: catch the arm, vault over it in a full turn and throw from the air. Launcher: a duck and a jumping uppercut. Chain: a parry, a counter jab, a rear straight, then a jumping double palm. Blocked: the back hand parries the guard aside and the front hand strikes back.
+
+ZERO PAIR · Vee frames the sign, steps back, slides in low and leaps as +3 and −3 meet at zero, landing a mirrored double palm with both hands at once.
+
+Stumble · They lean left and right to inspect a crooked sign, then straighten themselves. Taunt · One palm beckons. Victory · They frame a perfect circle overhead. Originality · Every attack starts as a catch or a parry. Only an opposite pair combines to zero.
 
 #643323 #432118 #16cbea #087590 #ffe248 #3e214c #ffe749 #ffaace
 
 - Intro · Vee opens the sign loft. / Fresh paint on Market Street!
-- Medium · A straight line from Vee. / Vee marks the centre.
-- Heavy · A broad stroke from Vee! / That boot draws a curve.
+- Medium · A straight line from Vee. / Vee turns it round!
+- Heavy · A broad stroke from Vee! / Over and round!
 - Launcher · Vee reaches the top edge! / Up to the sign loft!
 - Chain · Four strokes from Vee. / Every corner covered!
 - Special · Three plus negative three is zero! / Vee makes a zero pair!
@@ -121,17 +129,21 @@ Stumble · They lean left and right to inspect a crooked sign, then straighten t
 
 ## Rhonda Rivet | the Yard Boss | Heavy
 
-She tunes squeaky gates by ear and collects interesting springs. The reclamation yard. A compact bun and goggles sit above the broadest overalls in the original crew. Wide feet and close elbows give her a planted base.
+She tunes squeaky gates by ear and collects interesting springs. The reclamation yard. A compact bun and goggles sit above the broadest overalls in the cast. She stands low and wide, knees bent, both hands open and ready to grab.
 
-YARD AFTERSHOCK · Rhonda lifts both hands, springs up and slams down. A low follow-up drives scrap clear.
+Build · Wide and heavy: the widest body, big shoulders and chest, thick forearms and large fists on short legs (thigh 13, shin 13). Style · Grappler: grabs, lifts and slams, and hammer fists.
 
-Stumble · She brings her gloves up to straighten slipping goggles. Victory · She raises an arm and bounces with satisfaction. Originality · The two-stage compression and aftershock recall a workshop press.
+Moves · Light: an overhead hammer fist. Medium: a clinch and a back-hand hammer that throws. Heavy: a clinch, a hop that hoists the opponent overhead, then a slam. Launcher: a lift and toss, pressing the opponent straight up and heaving them away. Chain: two hammer fists, a clinch, then a jump and a drop. Blocked: the hammer fist jars on the guard and she shakes out her hand.
+
+YARD AFTERSHOCK · Rhonda raises both fists, crouches, jumps high and slams the sand with both hands, sending a shock ring and a low follow-up.
+
+Stumble · She brings her gloves up to straighten slipping goggles. Taunt · She cracks her knuckles and beckons. Victory · She raises an arm and bounces with satisfaction. Originality · Every grab and slam is a workshop lift: clamp, hoist, press and drop.
 
 #f0c39a #b97350 #ff8520 #a94810 #8befff #492441 #83ebff #ffa538
 
 - Intro · The yard gates open! / Rhonda clocks in.
-- Medium · Rhonda leans in. / A solid cross from Rhonda.
-- Heavy · Rhonda shifts the sand. / A big boot from the yard!
+- Medium · Rhonda leans in. / Rhonda gets a grip!
+- Heavy · Rhonda shifts the sand. / Lifted and dropped!
 - Launcher · Rhonda lifts the roof! / Up past the gates!
 - Chain · Four beats from the yard. / Rhonda joins the links.
 - Special · Rhonda shakes the yard! / The sand jumps twice!
@@ -302,16 +314,18 @@ Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 
 - Pip launcher · Squat, rise (air 26), both palms up at the peak (air 46), then fall.
 - Pip chain · A hop (air 30) into a flying push (air 16).
 - Pip special · A leap (air 44), a dive (air 24, rot 60) and a forward roll to 360.
-- Bea heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
-- Bea launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Bea chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
-- Vee heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
-- Vee launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Vee chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
-- Vee special · Vee leaps between the two strokes (air 18) and lands on the second.
-- Rhonda heavy · No spin: a hop (air 30) that falls and stamps into the back kick.
-- Rhonda launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
-- Rhonda chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).
+- Bea light · A drift back (air 8) before the splash.
+- Bea launcher · Dip, rise (air 30), crescent kick at the peak (air 52), then fall.
+- Bea chain · A surge (air 20) into a flying kick (air 24), then a front flip (air 46, rot 200) into an axe kick (air 40, rot 360).
+- Bea special · A swell (air 34) and a ride high over the opponent (air 76), then the kick down (air 40).
+- Vee heavy · After the catch, a full turn in the air (air 44, rot 180) and the throw at rot 360 (air 40).
+- Vee launcher · Duck, rise (air 30), uppercut at the peak (air 50), then fall.
+- Vee chain · The last hit is a jumping double palm (rise air 30, palm air 34).
+- Vee special · A leap (air 44) as the pair meets, the double palm on the way down (air 22).
+- Rhonda heavy · No spin: a hop (air 20) with the opponent held overhead, then the slam.
+- Rhonda launcher · No jump: a lift and toss. Rhonda stays on the ground and the opponent goes up with her hands.
+- Rhonda chain · The last hit is a jump (air 36) holding the opponent, dropping them at air 14.
+- Rhonda special · A jump (air 58) and a two-handed ground slam with a shock ring.
 - Bram heavy · A high forward flip (lift 40, tuck 44) into an upright back kick (air 18), slow and low.
 - Bram launcher · Crouch, rise (air 37), kick at the peak (air 46), then fall and squat.
 - Bram chain · The last hit is a high air forward flip (lift 40, tuck 44, kick air 22).

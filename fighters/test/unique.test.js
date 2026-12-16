@@ -136,7 +136,7 @@ test('the stage lets a held defender go', function () {
    time and whether it hits) are not both the same: two fighters may share a timing if their poses differ. Fighters join
    REDONE as their moves are redrawn; at the end it holds all eight. */
 var SK = require('../skeleton.js');
-var REDONE = ['kes', 'tansy', 'pip'];
+var REDONE = ['kes', 'tansy', 'pip', 'bea', 'vee', 'rho'];
 var OWN_TIERS = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special'];
 function r(v, n) { return Math.round(v / n) * n; }
 function shape(f, m) {
@@ -164,4 +164,60 @@ test('Tansy never punches: no contact key uses a hand', function () {
     f.moves[m].forEach(function (k, i) { if (k.hit && /^h/.test(k.hit)) hands.push(m + ' key ' + i + ' ' + k.hit); });
   });
   assert.deepEqual(hands, []);
+});
+
+/* Task 3's styles: Bea (Zoner) splashes from a distance and sweeps with long kicks, Vee (Counter) parries, catches and
+   turns, Rhonda (Grappler) grabs, lifts and slams. */
+function fighter(key) { return R.filter(function (x) { return x.key === key; })[0]; }
+var ATTACKS = ['light', 'medium', 'heavy', 'launcher', 'chain'];
+
+test('Bea splashes from a distance, backing off first, and sweeps with long kicks', function () {
+  var f = fighter('bea'), shotTiers = [], kicks = 0, close = [];
+  ATTACKS.concat('blocked', 'special').forEach(function (m) {
+    var back = 0;
+    f.moves[m].forEach(function (k, i) {
+      back += k.dx || 0;
+      if (k.shot) {
+        assert.equal(k.shot, 'splash', 'bea ' + m + ' shot');
+        if (shotTiers.indexOf(m) < 0) shotTiers.push(m);
+        if (back > -20) close.push(m + ' key ' + i + ' backs off only ' + back);
+      }
+      if (k.hit) back = 0;
+      if (k.hit && !k.shot && /^t/.test(k.hit) && ATTACKS.indexOf(m) >= 0) kicks++;
+    });
+  });
+  assert.ok(shotTiers.length >= 3, 'splashes in ' + shotTiers.join(', '));
+  assert.deepEqual(close, []);
+  assert.ok(kicks >= 3, 'only ' + kicks + ' kicks');
+  // her own rhythm: never Pip's light, medium or chain timing
+  var pip = fighter('pip');
+  ['light', 'medium', 'chain', 'blocked'].forEach(function (m) { assert.notEqual(rhythm(f, m), rhythm(pip, m), 'bea ' + m + ' has Pip\'s rhythm'); });
+  // the special rides a wave high over the opponent
+  assert.ok(f.moves.special.some(function (k) { return SK.pose(f, k.p).air >= 50; }), 'bea special stays low');
+});
+
+test('Vee parries and strikes back, and catches and turns', function () {
+  var f = fighter('vee');
+  assert.ok(f.moves.blocked.filter(function (k) { return k.hit; }).length >= 2, 'vee blocked: parry and a strike back');
+  ['medium', 'heavy'].forEach(function (m) {
+    var ks = f.moves[m], g = -1;
+    ks.forEach(function (k, i) { if (k.grab && g < 0) g = i; });
+    assert.ok(g >= 0, 'vee ' + m + ' catches');
+    assert.ok(ks.slice(g + 1).some(function (k) { return k.throw != null; }), 'vee ' + m + ' throws');
+  });
+  // the special pairs two mirror images that hit together: both hands strike in one key, mirrored, with the pair effect
+  var sp = f.moves.special;
+  assert.ok(sp.some(function (k) { return k.fx === 'pair'; }), 'vee special pair');
+  assert.ok(sp.some(function (k) { var p = SK.pose(f, k.p); return k.hit && Math.abs(p.aF[0] - p.aB[0]) < 1 && Math.abs(p.aF[1] - p.aB[1]) < 1; }), 'vee special has no mirrored strike');
+});
+
+test('Rhonda grabs, lifts and slams', function () {
+  var f = fighter('rho');
+  var grabs = ATTACKS.filter(function (m) { return f.moves[m].some(function (k) { return k.grab; }); });
+  assert.ok(grabs.length >= 3, 'grabs only in ' + grabs.join(', '));
+  assert.ok(f.moves.launcher.some(function (k) { return k.grab; }), 'the launcher is a lift and toss');
+  assert.ok(f.moves.special.some(function (k) { return k.fx === 'ring'; }), 'a shock ring');
+  assert.ok(f.moves.special.some(function (k) { return SK.pose(f, k.p).air >= 40; }), 'a jump before the slam');
+  // the heaviest body in the playable roster
+  PLAYABLE.forEach(function (o) { if (o !== f) assert.ok(o.w.tor < f.w.tor, o.key + ' is as wide as Rhonda'); });
 });
