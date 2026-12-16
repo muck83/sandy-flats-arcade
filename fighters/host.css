@@ -184,6 +184,7 @@ body.ffhost #app { min-height: 100vh; display: flex; flex-direction: column; }
 .ffh-tc.tq { border-color: var(--ffh-gold); }
 .ffh-taground .ffh-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .ffh-round.ffh-taground { grid-template-columns: minmax(0, 1fr) minmax(330px, 36%); }
+.ffh-tagtip { margin: 0; text-align: left; font: 700 clamp(16px, 1.6vw, 26px)/1.2 "Pixelify Sans", system-ui, sans-serif; color: var(--ffh-gold); }
 .ffh-tfs { display: flex; align-items: center; gap: 6px; color: var(--ffh-muted); font-weight: 400; font-size: 13px; white-space: nowrap; }
 .ffh-table tr:first-child td .ffh-tfs { color: var(--ffh-muted); font-weight: 400; }
 .ffh-avc .ffh-duo svg { display: block; }

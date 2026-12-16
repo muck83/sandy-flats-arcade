@@ -9,8 +9,9 @@
    page has had a user gesture (a tap or key press).
    Tag team: stage(canvas, { team: true }) takes two fighters a side, set([a1, a2], [b1, b2], { names: [[..], [..]] }) (the
    first of each pair starts fighting), and adds tag(side), bar(side, n), benchHp(side, n), tagQuestion(open) and
-   signature(side, onHit, { ko }). Solo stages never touch the team section.
-   teamDirector(stage, o) is the director for a team stage (devices and board alike).
+   signature(side, onHit, { ko }), and you(side, idx) (a "YOU" marker on member idx of that side, in set order; null hides
+   it). Solo stages never touch the team section.
+   teamDirector(stage, o) is the director for a team stage (devices and board alike); its you(team, idx) marks a student.
    Builds, shots and grabs (see the roster.js header): a fighter's build sets its shoulders, hips, belly, chest and neck;
    a key's shot flies a projectile to the defender; a grab holds the defender at the attacker's hand until its throw.
    In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf(), grabSpans() and holdState() (builds, where a move holds the defender and when a hold lets go), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
@@ -123,7 +124,7 @@
   /* ---------- arena background: drawn once, shared by every stage ---------- */
   var BG = null;
   var FONT = { S: ['111', '100', '111', '001', '111'], A: ['010', '101', '111', '101', '101'], N: ['101', '111', '111', '111', '101'], D: ['110', '101', '101', '101', '110'],
-    Y: ['101', '101', '010', '010', '010'], F: ['111', '100', '110', '100', '100'], L: ['100', '100', '100', '100', '111'], T: ['111', '010', '010', '010', '010'], ' ': ['000', '000', '000', '000', '000'] };
+    Y: ['101', '101', '010', '010', '010'], O: ['111', '101', '101', '101', '111'], U: ['101', '101', '101', '101', '111'], F: ['111', '100', '110', '100', '100'], L: ['100', '100', '100', '100', '111'], T: ['111', '010', '010', '010', '010'], ' ': ['000', '000', '000', '000', '000'] };
   function pxText(c, s, x, y, sz, col) {
     c.fillStyle = col;
     s.split('').forEach(function (ch, i) {
@@ -1109,6 +1110,7 @@
       injectTeamCss(); wrap.classList.add('sfr-team');
       var L = teamLayout(W), BGY = GY - 28, TIM = signatureTiming(reduce), DIM = 0.45;
       var mem = [[], []], bhp = [100, 100], bmt = [0, 0], bar = [0, 0], open = false, want = false, qd = 0, tl = null, tws = [], parity = 0, tq = null, sign = null;
+      var you = null; // the "YOU" marker: { side, idx } of a member in mem (it follows that member through tags), or null
       if (hud) {
         ['l', 'r'].forEach(function (s) {
           var pl = q('.sfr-' + s), tg = document.createElement('div'), bn = document.createElement('div');
@@ -1267,6 +1269,16 @@
         at(tm.total, function () { dark = 0; tl = null; if (over) done(); else if (open) backOff(true, done); else if (queue.length) done(); else spaceOut(done); });
         tl = { t: 0, ev: ev, ep: epoch };
       }
+      // "YOU" above the marked member, wherever they stand (fighting or on the bench), in their colour; never animated
+      function youOf() { var m = you && mem[you.side][you.idx]; return m && m.f ? m.f : null; }
+      function drawYou() {
+        var f = youOf(); if (!f) return;
+        var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), head = f.pts.head ? GY - f.pts.head[1] : 66;
+        var top = Math.round(gy - Math.max(40, head) * s) - 9, x = Math.round(f.x), w = 3 * 4 * 2 + 4;
+        cx.fillStyle = 'rgba(10,6,20,.8)'; cx.fillRect(x - w / 2, top - 16, w, 14);
+        pxText(cx, 'YOU', x - w / 2 + 3, top - 13, 2, f.col.top);
+        cx.fillStyle = f.col.top; cx.fillRect(x - 3, top - 2, 7, 2); cx.fillRect(x - 2, top, 5, 2); cx.fillRect(x - 1, top + 2, 3, 2);
+      }
       function paintDim(f) {
         if (!f.dimC) { f.dimC = document.createElement('canvas'); f.dimC.width = f.dimC.height = OFF; f.dimX = f.dimC.getContext('2d'); }
         var d = f.dimX, a = DIM * (1 - f.tp);
@@ -1342,16 +1354,19 @@
             cx.drawImage(f.dimC || f.off, Math.round(f.x - sz / 2), Math.round(gy - OGY * s), sz, sz);
             cx.imageSmoothingEnabled = sm;
           });
+          drawYou();
         },
         stats: function () {
           return { active: [0, 1].map(function (i) { return mem[i][0] && mem[i][0].f === F[i] ? 0 : 1; }), bar: bar.slice(), benchHp: bhp.slice(), question: open,
             signature: !!tl, onStage: F.concat(BN).map(function (f) { return Math.round(f.tp * 100) / 100; }),
-            guard: F.map(function (f) { return !!f.hold; }), x: F.map(function (f) { return Math.round(f.x); }) };
+            guard: F.map(function (f) { return !!f.hold; }), x: F.map(function (f) { return Math.round(f.x); }),
+            you: youOf() ? { side: you.side, idx: you.idx, onStage: Math.round(youOf().tp * 100) / 100, x: Math.round(youOf().x) } : null };
         },
         // the team calls on the stage
         api: function (a) {
           a.tag = function (s) { if (F.length) { queue.push({ team: 'tag', side: sideIx(s) }); pump(); } return a; };
           a.bar = function (s, n) { bar[sideIx(s)] = Math.max(0, Math.min(5, Math.floor(n) || 0)); drawTeamHud(); return a; };
+          a.you = function (s, i) { you = s == null ? null : { side: sideIx(s), idx: i ? 1 : 0 }; return a; };
           a.benchHp = function (s, n) { bhp[sideIx(s)] = n; drawTeamHud(); return a; };
           a.tagQuestion = function (on) {
             on = !!on; if (on === want || !F.length) return a;
@@ -1493,7 +1508,7 @@
   function teamDirector(st, o) {
     o = o || {};
     var flipped = !!o.flipped, keyOf = o.key || function (id) { return id; }, nameOf = o.name || function () { return ''; };
-    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null;
+    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null, mine = null;
     function other(s) { return s === 'A' ? 'B' : 'A'; }
     function sideOf(team) { return flipped ? other(team) : team; }
     function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
@@ -1521,6 +1536,7 @@
         names[sideOf(tm)] = order[tm].map(function (m) { return nameOf(members[tm][m]); });
       });
       st.set(keys.A, keys.B, { names: [names.A, names.B] }); // the fighting partner first: slot 0 is fighting
+      mark();
       seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
       settle(s);
       shownKo = s.ko ? s.ko.team + s.ko.idx : null;
@@ -1560,7 +1576,11 @@
         if (!st.busy()) settle(s);
       } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
     }
-    return { jump: jump, feed: feed, side: sideOf };
+    /* you(team, idx): the "YOU" marker on this student, member idx of team (members order). The stage numbers members
+       in its own slot order (the one fighting at the last jump first), so it is set again after every jump. */
+    function mark() { if (mine && st.you) st.you(sideOf(mine.team), order[mine.team].indexOf(mine.idx)); }
+    function you(team, idx) { mine = team == null ? null : { team: team, idx: idx ? 1 : 0 }; if (!mine && st.you) st.you(null); else if (members) mark(); }
+    return { jump: jump, feed: feed, side: sideOf, you: you };
   }
 
   /* A callout's classes: a chain count and the dance line have their own slots (the dance line below the special splash,
