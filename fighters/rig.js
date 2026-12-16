@@ -13,7 +13,7 @@
    teamDirector(stage, o) is the director for a team stage (devices and board alike).
    Builds, shots and grabs (see the roster.js header): a fighter's build sets its shoulders, hips, belly, chest and neck;
    a key's shot flies a projectile to the defender; a grab holds the defender at the attacker's hand until its throw.
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf() and grabSpans() (builds and where a move holds the defender), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf(), grabSpans() and holdState() (builds, where a move holds the defender and when a hold lets go), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -306,6 +306,15 @@
     });
     if (from >= 0) out.push({ from: from, to: keys.length - 1 });
     return out;
+  }
+  /* Whether a held defender stays held this frame ('hold') or is let go ('release'): only while the attacker still plays
+     the move that grabbed (the same keys), both fighters are still on the stage (a tag takes one off), the defender is
+     neither down nor winning, and the fight is not over. Reduced motion never changes the answer: it only keeps the hold
+     on the ground. Pure, so the tests can check every case. */
+  function holdState(s) {
+    if (!s || !s.heldKeys || s.attackerKeys !== s.heldKeys) return 'release';
+    if (!s.attackerOn || !s.defenderOn || s.defenderDown || s.defenderWin || s.over) return 'release';
+    return 'hold';
   }
 
   /* ---------- a fighter: pose playback, then drawing into its own small canvas with hard pixel edges ---------- */
@@ -721,7 +730,7 @@
       shots.push({ kind: kind, a: a, d: d, keys: a.keys, x0: p[0], y0: p[1], life: ms, max: ms, col: a.col.acc });
       sfx('swish');
     }
-    function shotAt(p) { var e = aimAt(p.a, p.d), g = 1 - Math.max(0, p.life) / p.max; return [lerp(p.x0, e[0], g), lerp(p.y0, e[1], g), e[0] >= p.x0 ? 1 : -1]; }
+    function shotAt(p) { var e = aimAt(p.a, p.d), g = 1 - Math.max(0, p.life) / p.max; return [lerp(p.x0, e[0], g), lerp(p.y0, e[1], g), p.a.face]; } // drawn facing along the attacker's face
     // a shot whose move was cut short or replaced vanishes (its hit never comes)
     function stepShots(dt) { shots.forEach(function (p) { p.life -= dt; }); shots = shots.filter(function (p) { return p.life > 0 && p.a.keys === p.keys; }); }
     function px(x, y, c, w, h) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); }
@@ -774,7 +783,9 @@
       F.forEach(function (d) {
         var h = d.held; if (!h) return;
         var a = h.by;
-        if (a.keys !== h.keys || F.indexOf(a) < 0 || d.down || d.win || over) { release(d, 0, over); return; }
+        var st = holdState({ heldKeys: h.keys, attackerKeys: a.keys, attackerOn: F.indexOf(a) >= 0, defenderOn: F.indexOf(d) >= 0,
+          defenderDown: d.down, defenderWin: !!d.win, over: over, reduced: reduce });
+        if (st === 'release') { release(d, 0, over); return; }
         var hand = a.pts.hF; if (!hand) return;
         var p = cl(d.P(MV.REACT.hit)), P = SK.fk(p, d.d), k = Math.min(1, (h.t += dt) / 90);
         p.air = reduce ? 0 : Math.max(0, Math.min(80, GY - P.low + P.chest.y - hand[1]));
@@ -1527,7 +1538,7 @@
     return { jump: jump, feed: feed, side: sideOf };
   }
 
-  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

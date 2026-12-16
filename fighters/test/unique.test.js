@@ -105,3 +105,28 @@ test('rig releases a grab', function () {
     });
   });
 });
+
+test('the stage lets a held defender go', function () {
+  assert.equal(typeof RIG.holdState, 'function');
+  var move = [{ p: 'a', t: 1 }], other = [{ p: 'b', t: 1 }];
+  function st(o) {
+    var s = { heldKeys: move, attackerKeys: move, attackerOn: true, defenderOn: true, defenderDown: false, defenderWin: false, over: false, reduced: false }, k;
+    for (k in o) s[k] = o[k];
+    return RIG.holdState(s);
+  }
+  assert.equal(st({}), 'hold', 'the grabbing move is still playing');
+  assert.equal(st({ attackerKeys: other }), 'release', 'the move was replaced');
+  assert.equal(st({ attackerKeys: null }), 'release', 'the move ended or was cut short');
+  assert.equal(st({ attackerOn: false }), 'release', 'the attacker was tagged out');
+  assert.equal(st({ defenderOn: false }), 'release', 'the defender was tagged out');
+  assert.equal(st({ defenderDown: true }), 'release', 'the defender is down');
+  assert.equal(st({ defenderWin: true }), 'release', 'the defender is winning');
+  assert.equal(st({ over: true }), 'release', 'the fight is over');
+  assert.equal(st({ heldKeys: null }), 'release', 'nothing holds');
+  assert.equal(RIG.holdState(null), 'release');
+  // reduced motion only keeps the hold on the ground: it never keeps a defender held longer
+  assert.equal(st({ reduced: true }), 'hold');
+  assert.equal(st({ reduced: true, attackerKeys: null }), 'release', 'reduced motion: the move ended');
+  assert.equal(st({ reduced: true, attackerKeys: other }), 'release', 'reduced motion: the move was replaced');
+  assert.equal(st({ reduced: true, defenderOn: false }), 'release', 'reduced motion: a tag');
+});
