@@ -287,3 +287,16 @@ test('Moss is low and round, sweeps low, rolls the shell in the air and bounces 
   assert.ok(travel >= 20, 'moss special spins only ' + travel + ' across the sand');
   assert.ok(pop, 'moss special has no pop-up hit');
 });
+
+test('a gust leaves from the head, not the foot', function () {
+  var o = RIG.shotOrigin({ head: [100, 80], hip: [100, 140], tF: [130, 190], hF: [140, 120] }, 'gust', 100);
+  assert.ok(o[1] < 140, 'gust origin is above the hips');
+  assert.equal(RIG.shotOrigin({ hF: [140, 120], tF: [130, 190] }, 'wave', 0)[1], 120);
+});
+
+test('contact pose skips grab and shot keys', function () {
+  var keys = [{ p: 'catch', hit: 'hF', grab: true }, { p: 'throw', hit: 'hF', shot: 'wave' }, { p: 'punch', hit: 'hF' }];
+  assert.equal(RIG.contactPose(keys), 'punch');
+  assert.equal(RIG.contactPose(keys.slice(0, 2)), 'catch');
+  assert.equal(RIG.contactPose([]), 'jab');
+});
