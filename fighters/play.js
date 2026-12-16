@@ -916,18 +916,23 @@
     var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: saved });
     var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; });
     var label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round), foeName = teamName(o.pair[mySide === 'A' ? 1 : 0]);
-    var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false;
+    var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false, barN = -1;
+    var myFighter = (fighter(fighterOf(uid())) || {}).name || 'your fighter';
+    // before the bell (and after a reload before it) the card says how Tag team works, with the partner's name (Bob's too)
+    var howTo = '<ul class="ffhowto">' + UI.tagHowTo(nameOf(mate)).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
     playing = o.key;
 
     var game = H('div', 'ffgame fftagmode');
     game.innerHTML = '<div class="ffleft"><div class="fffight"><canvas></canvas></div><p class="ffvs">' + (o.final ? 'The final, round ' + o.final + '. ' : '') +
       '<b>You</b> and <b>' + esc(nameOf(mate)) + '</b> against <b>' + esc(foeName) + '</b>' + (o.final ? finalStars(mySide) : '') + '</p></div>' +
-      '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="ffq" id="ffQ"><p class="ffready">Get ready</p></div><div class="ffpad" id="ffPad"></div>' +
+      '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="fftagbar" id="ffTagBar" aria-live="polite">' + new Array(TR.BAR + 1).join('<i></i>') + '<span></span></div>' +
+      '<div class="ffq" id="ffQ">' + howTo + '</div><div class="ffpad" id="ffPad"></div>' +
       '<div class="fftagbtns" id="ffTagBtns"></div></div>';
     app.appendChild(game);
-    var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside'), roleEl = game.querySelector('#ffRole');
+    var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside'), roleEl = game.querySelector('#ffRole'), barEl = game.querySelector('#ffTagBar');
     var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini', team: true });
     var dir = teamDirector(stage, flipped);
+    dir.you(mySide, myIdx); // "YOU" above this student's fighter, on the left, through every tag
     if (exposed) window.__ffStage = stage;
     stage.clock(R.MATCH_MS / 1000);
     var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam);
@@ -998,8 +1003,15 @@
     function setRole(active, open) {
       var r = open ? 'tq' : active ? 'on' : 'bench'; if (r === role) return; role = r;
       roleEl.className = 'ffrole ' + r;
-      roleEl.textContent = open ? 'Tag team question!' : active ? 'You\'re fighting. Answer to hit.' : 'Bench: fill the Tag bar';
+      roleEl.textContent = UI.tagRole(r, myFighter);
       game.classList.toggle('ffbench', !active);
+    }
+    // the team's Tag bar, notch for notch as on the stage (both from the sim's bar)
+    function setBar(n) {
+      var b = UI.tagBar(n), k = b.notches.filter(Boolean).length; if (k === barN) return; barN = k;
+      Array.prototype.forEach.call(barEl.querySelectorAll('i'), function (el, i) { el.className = b.notches[i] ? 'on' : ''; });
+      barEl.querySelector('span').textContent = b.text;
+      barEl.classList.toggle('full', b.full);
     }
     function tick() {
       if (ended) return;
@@ -1009,6 +1021,7 @@
       var cut = Math.max(0, Math.min(t, R.MATCH_MS)), s = sim(cut);
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
       setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
+      setBar(s.bar[mySide]);
       if (t < 0) { btns.set({}); return; }
       var inPlay = t <= R.MATCH_MS && !s.ko, last = TEAM.lastTag(s, mySide);
       btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,

@@ -98,3 +98,37 @@ test('a held key answers a tap-one question once', function () {
     assert.equal(handlers.keydown, undefined);
   } finally { global.document = had; }
 });
+
+/* ---------- Tag team clarity: the how-to card, the role pill and the phone's Tag bar ---------- */
+test('tagHowTo: the three lines with the partner named', function () {
+  assert.deepEqual(UI.tagHowTo('Ana'), [
+    'You and Ana are a team. One fights, one waits on the bench.',
+    'On the bench, every right answer fills your Tag bar.',
+    'Full bar? Press Tag Team! for a team question and a big hit. Press Tag to swap places.'
+  ]);
+  assert.equal(UI.tagHowTo('Bob Loop')[0], 'You and Bob Loop are a team. One fights, one waits on the bench.');
+});
+
+test('tagRole: the pill for fighting, the bench and the tag question', function () {
+  assert.equal(UI.tagRole('on', 'Kes'), 'You\'re fighting as Kes. Answer to hit.');
+  assert.equal(UI.tagRole('bench'), 'You\'re on the bench. Right answers fill the Tag bar.');
+  assert.equal(UI.tagRole('tq'), 'Tag team question!');
+});
+
+test('tagBar: five notches, full at five, clamped', function () {
+  var b = UI.tagBar(3);
+  assert.deepEqual(b.notches, [true, true, true, false, false]);
+  assert.equal(b.full, false); assert.equal(b.text, 'Tag bar');
+  var f = UI.tagBar(7);
+  assert.deepEqual(f.notches, [true, true, true, true, true]);
+  assert.equal(f.full, true); assert.equal(f.text, 'Full! Press Tag Team!');
+  assert.equal(UI.tagBar(5).full, true);
+  var z = UI.tagBar(-1);
+  assert.deepEqual(z.notches, [false, false, false, false, false]); assert.equal(z.full, false);
+  assert.equal(UI.tagBar(undefined).notches.filter(Boolean).length, 0);
+});
+
+test('Tag team copy has no em dashes', function () {
+  var all = UI.tagHowTo('Ana').concat([UI.tagRole('on', 'Kes'), UI.tagRole('bench'), UI.tagRole('tq'), UI.tagBar(2).text, UI.tagBar(5).text]);
+  all.forEach(function (s) { assert.equal(s.indexOf('—'), -1, s); });
+});

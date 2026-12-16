@@ -77,3 +77,24 @@ test('the end state does not depend on how full the queue was', function () {
   busy.signature('A', null); busy.tagQuestion(true); play(5000); busy.tagQuestion(false); play(2000);
   settled(busy);
 });
+
+test('the YOU marker stays on its member through a tag and back', function () {
+  var st = team();
+  assert.equal(st.stats().team.you, null, 'no marker until asked for');
+  st.you('A', 1); // the benched partner on the left
+  var y = st.stats().team.you;
+  assert.equal(y.side, 0); assert.equal(y.idx, 1);
+  assert.equal(y.onStage, 0, 'on the bench');
+  assert.equal(y.x, Math.round(RIG.teamLayout(RIG.W).bench[0]), 'above the bench spot');
+  st.tag('A'); play(2000);
+  y = st.stats().team.you;
+  assert.equal(y.idx, 1, 'still the same member');
+  assert.equal(y.onStage, 1, 'now fighting');
+  assert.equal(y.x, st.stats().team.x[0], 'and drawn where that member stands');
+  st.tag('A'); play(2000);
+  y = st.stats().team.you;
+  assert.equal(y.onStage, 0, 'back on the bench');
+  assert.ok(Math.abs(y.x - RIG.teamLayout(RIG.W).bench[0]) <= 1, 'above the bench spot again');
+  st.you(null);
+  assert.equal(st.stats().team.you, null, 'null hides it');
+});
