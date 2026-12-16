@@ -180,7 +180,7 @@
     var seed = exposed && Q.get('seed') ? (+Q.get('seed') >>> 0) : (Math.random() * 4294967296) >>> 0;
     var quiz = function (i) { return pack.quiz(level, i); };
     // practice: Bob gets a little quicker with this visit's wins; the path: the fight's own pace and mistakes
-    var wk = packId + level, bobLog = g ? F.botPlan(seed, level, 0, quiz, { speed: g.speed, wrong: g.wrong }) : F.botPlan(seed, level, winsAt[wk] || 0, quiz);
+    var wk = packId + level, bobLog = g ? F.botFullLog(seed, level, 0, quiz, { speed: g.speed, wrong: g.wrong }) : F.botFullLog(seed, level, winsAt[wk] || 0, quiz);
     var lead = g ? g.delay : 0, start = now() + lead + COUNTDOWN_MS, runner = MATCH.create({ pack: pack, level: level, seed: seed, start: start, now: now });
     var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0;
     sub.textContent = g ? 'Path to Glory · Fight ' + (g.fight + 1) + ' of ' + G.PATH.length : pack.name + ' · Level ' + level;
@@ -606,7 +606,7 @@
   var plans = {};
   function bobPlan(r, idx) {
     var k = pin + ':' + r + ':' + idx;
-    if (!plans[k]) { var m = room.matches[r]; plans[k] = F.botPlan(arr(m.seeds)[idx], liveLevel(), winsBefore(r, arr(m.pairs)[idx][0]), liveQuiz); }
+    if (!plans[k]) { var m = room.matches[r]; plans[k] = F.botFullLog(arr(m.seeds)[idx], liveLevel(), winsBefore(r, arr(m.pairs)[idx][0]), liveQuiz); }
     return plans[k];
   }
   function finalRound(fn) { var rs = (fn && fn.rounds) || {}, k = 0; Object.keys(rs).forEach(function (x) { if (rs[x] && +x > k) k = +x; }); return k; }

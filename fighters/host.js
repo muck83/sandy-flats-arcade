@@ -306,7 +306,7 @@
     var key = r + ':' + idx;
     if (!plans[key]) {
       var m = room.matches[r], p = arr(m.pairs)[idx], row = F.standings(players(), resultsBefore(r)).filter(function (s) { return s.id === p[0]; })[0];
-      plans[key] = F.botPlan(arr(m.seeds)[idx], settingsOf().level, row ? row.wins : 0, quiz);
+      plans[key] = F.botFullLog(arr(m.seeds)[idx], settingsOf().level, row ? row.wins : 0, quiz);
     }
     return plans[key];
   }
