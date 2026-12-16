@@ -141,6 +141,7 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .ffwarn{margin:0;color:var(--marquee);font-weight:700}
 .fflab{font-weight:700;text-align:left}
 .ffpin{font:700 34px var(--mono);letter-spacing:.2em;text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.fflink{background:none;border:0;padding:0;font:inherit;color:var(--teal,#35d0ba);text-decoration:underline;cursor:pointer}
 .ffname{font:700 20px var(--ui);text-align:center;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
 .ffname:focus-visible{outline:3px solid var(--marquee);outline-offset:2px}
 .ffrename{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
