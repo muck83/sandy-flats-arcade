@@ -736,7 +736,7 @@
     }
     var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair, mirage: mirage,
       dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); }, bolts: function (f) { bolts(f.x + 14 * f.face); } };
-    /* Shots: a small pixel projectile from the attacker's front hand (front foot for a gust), in its accent colour, that
+    /* Shots: a small pixel projectile from the attacker's front hand (the mouth and chest for a gust), in its accent colour, that
        reaches the defender's front exactly when the key ends (it lives the key's t in game ms, so slow motion slows it).
        It flies towards wherever the defender stands now, so it follows face in a mirror match and on the tag team stage. */
     function aimAt(a, d) {
@@ -744,7 +744,7 @@
       return [d.x - a.face * d.w.tor * 0.4, y];
     }
     function fire(a, d, kind, ms) {
-      var p = a.pts[kind === 'gust' ? 'tF' : 'hF'] || a.pts.chest || [a.x, GY - 40];
+      var p = shotOrigin(a.pts, kind, a.x);
       shots.push({ kind: kind, a: a, d: d, keys: a.keys, x0: p[0], y0: p[1], life: ms, max: ms, col: a.col.acc });
       sfx('swish');
     }
@@ -1130,7 +1130,7 @@
       // each fighter's own special: its wind-up pose, its contact pose and its effects
       function special(f) { return f.d.moves.special || []; }
       function windUp(f) { var k = special(f)[0]; return k ? k.p : 'crouch'; }
-      function contact(f) { var h = special(f).filter(function (k) { return k.hit; })[0]; return h ? h.p : 'jab'; }
+      function contact(f) { return contactPose(special(f)); }
       function effects(f) { var out = []; special(f).forEach(function (k) { if (k.fx && FX[k.fx] && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
       function names() {
         if (!hud || !F.length) return;
@@ -1561,7 +1561,19 @@
     return { jump: jump, feed: feed, side: sideOf };
   }
 
-  var RIG = { stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  /* Where a shot leaves: the front hand, or for a gust (a roar) the head lowered to the mouth and chest. */
+  function shotOrigin(pts, kind, x) {
+    if (kind === 'gust' && pts.head) return [pts.head[0], pts.head[1] + 6];
+    return pts[kind === 'gust' ? 'tF' : 'hF'] || pts.chest || [x, GY - 40];
+  }
+  /* The pose a partner strikes in for a signature move: the first hitting key that is not a grab or a shot. */
+  function contactPose(keys) {
+    var hits = keys.filter(function (k) { return k.hit; });
+    var h = hits.filter(function (k) { return !k.grab && !k.shot; })[0] || hits[0];
+    return h ? h.p : 'jab';
+  }
+
+  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
