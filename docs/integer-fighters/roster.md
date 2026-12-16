@@ -4,11 +4,15 @@ Eight playable fighters, one practice partner and six Path to Glory bosses (see 
 
 ## Kes Vane | the Wind Scout | Light
 
-They mend lost kites before flying their own. Kite Hill above the western flats. A narrow vest, swept spikes and a long scarf pull the eye backwards. Kes leans forwards on springy knees.
+They mend lost kites before flying their own. Kite Hill above the western flats. A narrow vest, swept spikes and a long scarf pull the eye backwards. Kes bounces on the balls of the feet, knees soft, long arms loose.
 
-CROSSWIND SKIP · A tucked forward turn inside a sand spiral opens into one level kick.
+Build · Lean and wiry: narrow hips, thin limbs and the longest arms in the cast (upper arm 14, forearm 13). Style · Acrobat: flips, cartwheels and handsprings, nearly always turning.
 
-Stumble · A scarf snag sends both arms windmilling. Victory · One arm points skywards before a hop. Originality · A sprinter whose body folds like a kite before the single extended step.
+Moves · Light: a skip kick, hopping in and snapping the front foot up. Medium: a cartwheel kick, hands down and the back heel over the top. Heavy: a front flip that drops the heel. Launcher: a handspring, hands to the sand, then both feet drive up. Chain: a long palm strike, a skip kick, an aerial cartwheel kick, then a flying kick. Blocked: the skip kick bounces off and Kes springs back.
+
+CROSSWIND SKIP · Kes whirls up in a twister, catches the opponent, lifts them on the wind, drops them to the sand and flips away.
+
+Stumble · A scarf snag sends both arms windmilling. Taunt · A handstand, legs scissoring. Victory · A back flip on a loop, arms up on landing. Originality · A sprinter whose body folds like a kite before the single extended step.
 
 #b9784a #83442a #19c5af #116860 #ff495b #253568 #fff6d3 #ff536f
 
@@ -25,11 +29,15 @@ Stumble · A scarf snag sends both arms windmilling. Victory · One arm points s
 
 ## Tansy Track | the Parcel Hare | Light
 
-She remembers every front gate by the sound of its latch. The post office at Marker Nine. Long folded ears point backwards above an ivory courier sash and narrow ankles. One heel lifted, shoulders well ahead of the hips.
+She remembers every front gate by the sound of its latch. The post office at Marker Nine. Long folded ears point backwards above an ivory courier sash and narrow ankles. She stands side-on and upright, front knee raised, guard high.
 
-RETURN ADDRESS · Tansy folds backwards through a full flip and opens one heel on the return.
+Build · Tall and narrow: the longest legs in the cast (thigh 18, shin 18), the narrowest body and short arms. Style · Kicker: she never punches. Every attack is a kick.
 
-Stumble · She checks both sides for a missing address, then remembers the street. Victory · She waves to the next house. Originality · The deliberate wrong turn makes this a courier route with a reversal.
+Moves · Light: a snap kick from the raised knee. Medium: a roundhouse with the back leg. Heavy: an axe kick, the leg straight up and then chopped down. Launcher: a scissor jump kick, the legs switching at the top. Chain: a low kick, a roundhouse, a high kick, then a back flip into a hook kick. Blocked: the snap kick bounces off the guard.
+
+RETURN ADDRESS · Three kicks climbing higher with each step, a back flip at the top and a heel down on the return.
+
+Stumble · She hops on one leg to find her balance. Taunt · She shows the sole of her shoe, high. Victory · One leg kicks to the sky. Originality · The deliberate wrong turn makes this a courier route with a reversal.
 
 #c08b69 #805445 #f8eee0 #947d73 #c53265 #542449 #ffd5ad #e62f63
 
@@ -46,17 +54,21 @@ Stumble · She checks both sides for a missing address, then remembers the stree
 
 ## Pip Dial | the Night Host | Middle
 
-He always saves a little airtime for birdsong. Flats Radio beside the water tower. Round headphones frame a compact body with raised elbows. Pip leans back and lets his guard follow the beat.
+He always saves a little airtime for birdsong. Flats Radio beside the water tower. Round headphones frame a compact body with raised elbows. Pip crouches low and listens, one hand on the headphones.
 
-ECHO CHECK · Pip drops from a high cue, rebounds off the sand and answers an airborne jab with a grounded cross.
+Build · Small: a big head on a short body, short arms and short legs. Style · Zoner: sound waves from a distance, then a quick dart in.
 
-Stumble · He hears his own echo and checks the headphones again. Victory · He conducts the audience. Originality · The deliberate delay between call and reply gives this host his rhythm.
+Moves · Light: a hop back and a sound wave from the palm. Medium: a slide back, a listen, then a two-handed wave. Heavy: a dart in and a double shove. Launcher: a spring up with both palms. Chain: two sound waves, a dart-in shove, then a flying push. Blocked: the wave fizzles on the guard.
+
+ECHO CHECK · Pip listens, steps back and sends a big echo burst across the sand, then leaps and dives in head first, rolling out of it.
+
+Stumble · His headphones ring and he holds his head. Taunt · He cups an ear: can you hear me? Victory · He scratches a record and pumps a fist. Originality · The deliberate delay between call and reply gives this host his rhythm.
 
 #794432 #522839 #ad82ff #624394 #ffee72 #301850 #faf081 #afebff
 
 - Intro · Pip is on air! / Turn up the radio.
 - Medium · Pip finds the beat. / A clear signal from Pip.
-- Heavy · Bass from the back row! / Pip kicks on cue.
+- Heavy · Bass from the back row! / Pip shoves on cue.
 - Launcher · Pip hits a high note! / Up past the aerial!
 - Chain · Four beats, one bar. / Pip keeps time.
 - Special · Pip sends an echo! / The reply lands too!
@@ -277,15 +289,19 @@ Otto's special starts from further away (77) because his glide covers the most g
 
 Air is how far the rig lifts off the sand, in pixels (a fighter stands about 95 to 100 px tall). Rot is a turn about the hip: 360 is one forward flip, −360 one back flip. A flip lifts off in a tuck (rot 60), turns high in the air to rot 300 and finishes upright on the contact key, so every contact keeps its reach. Launchers arc: a rise key eases out, the contact is at the peak, and the fall eases in. Lights jump highest and spin fastest; heavies are slower and lower. Move totals are unchanged.
 
-- Kes heavy · A high forward flip (lift 52, tuck 56) into an upright level kick (air 30).
-- Kes launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
-- Kes chain · The last hit is a high air forward flip (lift 52, tuck 56, kick air 34).
-- Tansy heavy · A high back flip (lift 52, tuck 56) into an upright heel (air 30), her reversal.
-- Tansy launcher · Crouch, rise (air 46), kick at the peak (air 58), then fall and squat.
-- Tansy chain · The last hit is a high air back flip (lift 52, tuck 56, kick air 34).
-- Pip heavy · A high forward flip (lift 46, tuck 50) into an upright back kick (air 24).
-- Pip launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
-- Pip chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).
+- Kes medium · A cartwheel on the hands (rot 60, 130, then 210 on the heel), finishing upright at 360.
+- Kes heavy · A tuck (air 46, rot 150) into a front flip heel drop (air 42, rot 300).
+- Kes launcher · Hands to the sand (rot 120), spring over (air 30, rot 220), feet up at the peak (air 50, rot 280).
+- Kes chain · An aerial cartwheel (air 42, rot 180), its kick (air 40, rot 260), then a flying kick (air 30).
+- Kes special · A full turn up into the twister (air 30), the lift (air 28), then a flip away (rot 540 to 720).
+- Tansy heavy · No spin: a hop (air 10 to 18) with the leg straight up, then the axe.
+- Tansy launcher · Dip, rise (air 28), scissor (air 44), kick at the peak (air 48), then drop.
+- Tansy chain · The last hit is a back flip (air 44, rot −180) into a hook kick (air 30, rot −360).
+- Tansy special · Kicks at air 12, 22 and 34, a back flip (air 62), then the heel (air 50).
+- Pip light · A hop back (air 16) before the wave.
+- Pip launcher · Squat, rise (air 26), both palms up at the peak (air 46), then fall.
+- Pip chain · A hop (air 30) into a flying push (air 16).
+- Pip special · A leap (air 44), a dive (air 24, rot 60) and a forward roll to 360.
 - Bea heavy · A high forward flip (lift 46, tuck 50) into an upright front kick (air 24).
 - Bea launcher · Crouch, rise (air 42), kick at the peak (air 52), then fall and squat.
 - Bea chain · The last hit is a high air forward flip (lift 46, tuck 50, kick air 28).

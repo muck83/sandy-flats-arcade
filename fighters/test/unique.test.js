@@ -130,3 +130,32 @@ test('the stage lets a held defender go', function () {
   assert.equal(st({ reduced: true, attackerKeys: other }), 'release', 'reduced motion: the move was replaced');
   assert.equal(st({ reduced: true, defenderOn: false }), 'release', 'reduced motion: a tag');
 });
+
+/* Each fighter's moves are its own: for every pair of redesigned fighters and each attack tier, the two pose sequences
+   (each key's pose, joints aF, aB, lF, lB rounded to 10 degrees, air to 10 and rot to 90) are not the same, and neither
+   is their rhythm (each key's time and whether it hits). The rhythm check is what catches a copied template: the old
+   moves differed only in each fighter's stance angles, with the same keys and times. Fighters join REDONE as their
+   moves are redrawn; at the end it holds all eight. */
+var SK = require('../skeleton.js');
+var REDONE = ['kes', 'tansy', 'pip'];
+var OWN_TIERS = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special'];
+function r(v, n) { return Math.round(v / n) * n; }
+function shape(f, m) {
+  return f.moves[m].map(function (k) {
+    var p = SK.pose(f, k.p);
+    return [p.aF[0], p.aF[1], p.aB[0], p.aB[1], p.lF[0], p.lF[1], p.lB[0], p.lB[1]].map(function (v) { return r(v, 10); })
+      .concat([r(p.air, 10), r(p.rot, 90)]).join(',');
+  }).join(' | ');
+}
+function rhythm(f, m) { return f.moves[m].map(function (k) { return k.t + (k.hit ? 'h' : ''); }).join(','); }
+
+test("each fighter's moves are its own", function () {
+  var fs = REDONE.map(function (k) { return R.filter(function (f) { return f.key === k; })[0]; }), same = [];
+  fs.forEach(function (a, i) {
+    fs.slice(i + 1).forEach(function (b) {
+      OWN_TIERS.forEach(function (m) { if (shape(a, m) === shape(b, m)) same.push(a.key + ' and ' + b.key + ' ' + m + ' poses');
+        if (rhythm(a, m) === rhythm(b, m)) same.push(a.key + ' and ' + b.key + ' ' + m + ' rhythm'); });
+    });
+  });
+  assert.deepEqual(same, []);
+});
