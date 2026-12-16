@@ -126,6 +126,30 @@
   function clear() { cleanup.splice(0).forEach(function (f) { try { f(); } catch (e) { } }); app.innerHTML = ''; expose(null); }
   function message(html) { clear(); app.appendChild(H('div', 'ffcard ffmsg', html)); }
 
+  /* The dance bonus on this device: hides the question card, the pad (and the Tag buttons) and plays UI.dance with this
+     fighter's pattern in their place. cb(hits) when it ends, cb(0) on Skip; cancel() puts the view back with no callback.
+     The caller writes ['dnc', hits, at] (at: when the dance ends) if the match is still on. */
+  function danceMoment(game, key, cb) {
+    var f = fighter(key), side = game.querySelector('.ffside'), hide = ['#ffQ', '#ffPad', '#ffTagBtns'].map(function (s) { return game.querySelector(s); }).filter(Boolean);
+    var box = H('div', 'ffdancebox'), w = null, live = true;
+    hide.forEach(function (e) { e.style.display = 'none'; });
+    side.appendChild(box);
+    function restore() {
+      if (!live) return false;
+      live = false; if (w) w.destroy();
+      if (box.parentNode) box.parentNode.removeChild(box);
+      hide.forEach(function (e) { e.style.display = ''; });
+      return true;
+    }
+    w = UI.dance(box, {
+      pattern: (f && f.dance) || ['up', 'down', 'left', 'right'], reduce: reduced(), now: now,
+      onDone: function (hits) { if (restore()) cb(hits); },
+      onSkip: function () { if (restore()) cb(0); }
+    });
+    cleanup.push(restore);
+    return { cancel: restore };
+  }
+
   /* setup: fighter, pack and level, with the chosen fighter shown against Bob */
   function setup() {
     clear(); sub.textContent = 'Practice'; wanted();
@@ -182,7 +206,7 @@
     // practice: Bob gets a little quicker with this visit's wins; the path: the fight's own pace and mistakes
     var wk = packId + level, bobLog = g ? F.botFullLog(seed, level, 0, quiz, { speed: g.speed, wrong: g.wrong }) : F.botFullLog(seed, level, winsAt[wk] || 0, quiz);
     var lead = g ? g.delay : 0, start = now() + lead + COUNTDOWN_MS, runner = MATCH.create({ pack: pack, level: level, seed: seed, start: start, now: now });
-    var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0;
+    var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, dances = [], dancing = null;
     sub.textContent = g ? 'Path to Glory · Fight ' + (g.fight + 1) + ' of ' + G.PATH.length : pack.name + ' · Level ' + level;
 
     var game = H('div', 'ffgame');
@@ -226,11 +250,25 @@
       t.textContent = text; t.className = 'fftag on';
       clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
     }
+    // the dance bonus after the 5th right answer: the finisher lands when it ends; the next question's clock starts then
+    function startDance() {
+      shownI = -1; expose(null);
+      dancing = danceMoment(game, mine, function (hits) {
+        dancing = null;
+        var at = Math.round(now() - start);
+        if (ended || at > F.RULES.MATCH_MS) return;
+        dances.push(['dnc', hits, at]);
+        if (input.clear) input.clear(); // keys typed during the dance are not an answer
+        runner.shown(); showQuestion(); tick();
+      });
+    }
     function onAnswer(n) {
-      if (ended || now() < pausedUntil || shownI < 0) return;
+      if (ended || dancing || now() < pausedUntil || shownI < 0) return;
       var r = runner.answer(n); if (!r) return;
       tick();
       if (ended) return;
+      // the fight as of this answer (a tick a fraction of a ms earlier could leave the answer out)
+      if (r.ok && F.danceReady(F.simulate(runner.log.concat(dances), bobLog, quiz, Math.min(r.entry[2], F.RULES.MATCH_MS)), 'A')) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
@@ -241,17 +279,18 @@
       if (ended) return;
       var t = now() - start;
       if (t < 0) return;
-      if (shownI < 0 && now() >= pausedUntil) {
+      if (shownI < 0 && !dancing && now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
         showQuestion();
       }
-      var upTo = Math.min(t, F.RULES.MATCH_MS), sim = F.simulate(runner.log, bobLog, quiz, upTo);
+      var upTo = Math.min(t, F.RULES.MATCH_MS), sim = F.simulate(runner.log.concat(dances), bobLog, quiz, upTo);
       dir.feed(sim, upTo);
       stage.clock((F.RULES.MATCH_MS - upTo) / 1000);
       if (sim.ko || t > F.RULES.MATCH_MS) finish(sim);
     }
     function finish(sim) {
       ended = true; clearInterval(timer); expose(null); input.destroy();
+      if (dancing) { dancing.cancel(); dancing = null; } // the bell or a knockout mid-dance: nothing is written
       var res = F.result(sim, true), outcome = res.draw ? 'draw' : res.winner === 'A' ? 'win' : 'lose';
       if (!sim.ko) { stage.callout('TIME!'); if (res.winner) stage.win(res.winner); }
       var base = {
@@ -624,8 +663,8 @@
   // the same fight with the sides swapped, so this student's fighter is drawn on the left (display only)
   function flip(sim) {
     return {
-      events: sim.events.map(function (e) { return { at: e.at, side: flipSide(e.side), i: e.i, move: e.move, dmg: e.dmg, hp: swap(e.hp), meter: swap(e.meter), streak: swap(e.streak) }; }),
-      hp: swap(sim.hp), meter: swap(sim.meter), streak: swap(sim.streak), took: swap(sim.took), ko: sim.ko ? flipSide(sim.ko) : null, endAt: sim.endAt
+      events: sim.events.map(function (e) { return { at: e.at, side: flipSide(e.side), i: e.i, move: e.move, dmg: e.dmg, hits: e.hits, hp: swap(e.hp), meter: swap(e.meter), streak: swap(e.streak) }; }),
+      hp: swap(sim.hp), meter: swap(sim.meter), streak: swap(sim.streak), took: swap(sim.took), dance: swap(sim.dance), ko: sim.ko ? flipSide(sim.ko) : null, endAt: sim.endAt
     };
   }
 
@@ -804,9 +843,10 @@
     var pack = livePack(), level = liveLevel(), quiz = liveQuiz;
     var side = o.pair[0] === uid() ? 'A' : 'B', opp = o.pair[side === 'A' ? 1 : 0], flipped = side === 'B';
     // resume from what is saved (match.js cleans it with F.normLog and goes on from the highest index)
-    var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: logOf(o.key, uid()) });
+    var saved = logOf(o.key, uid()), runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: saved });
+    var dances = F.dances(saved).map(function (d) { return ['dnc', d.hits, d.at]; }); // dance entries live next to the answers
     var bobLog = o.bot ? o.bot() : null, label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round);
-    var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0;
+    var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, dancing = null;
     playing = o.key;
 
     var game = H('div', 'ffgame');
@@ -824,7 +864,9 @@
     cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
 
     function oppLog() { return bobLog || logOf(o.key, opp); }
-    function sim(t) { var mine = runner.log, other = oppLog(); return F.simulate(side === 'A' ? mine : other, side === 'A' ? other : mine, quiz, t); }
+    function myLog() { return runner.log.concat(dances); }
+    function write() { net.setMine(pin, 'answers/' + o.key, myLog()).catch(function () { }); }
+    function sim(t) { var mine = myLog(), other = oppLog(); return F.simulate(side === 'A' ? mine : other, side === 'A' ? other : mine, quiz, t); }
     function showQuestion() {
       var q = runner.question(); if (!q) return;
       shownI = runner.log.length;
@@ -837,12 +879,25 @@
       t.textContent = text; t.className = 'fftag on';
       clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
     }
+    // the dance bonus (as in practice): side is this student's side in the unflipped fight
+    function startDance() {
+      shownI = -1; expose(null);
+      dancing = danceMoment(game, kMe, function (hits) {
+        dancing = null;
+        var at = Math.round(serverNow() - o.start);
+        if (ended || at > F.RULES.MATCH_MS) return;
+        dances.push(['dnc', hits, at]); write();
+        pad.clear(); // keys typed during the dance are not an answer
+        runner.shown(); showQuestion(); tick();
+      });
+    }
     function onAnswer(n) {
-      if (ended || Date.now() < pausedUntil || shownI < 0) return;
+      if (ended || dancing || Date.now() < pausedUntil || shownI < 0) return;
       var r = runner.answer(n); if (!r) return;
-      net.setMine(pin, 'answers/' + o.key, runner.log.slice()).catch(function () { });
+      write();
       tick();
       if (ended) return;
+      if (r.ok && F.danceReady(sim(Math.min(r.entry[2], F.RULES.MATCH_MS)), side)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = Date.now() + FEEDBACK_MS; shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
@@ -854,7 +909,7 @@
       if (called === 0 && t < -800) { stage.callout(label); called = 1; }
       if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
       if (t < 0) return;
-      if (t <= F.RULES.MATCH_MS && shownI < 0 && Date.now() >= pausedUntil) {
+      if (t <= F.RULES.MATCH_MS && shownI < 0 && !dancing && Date.now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
         showQuestion();
       }
@@ -863,6 +918,7 @@
       stage.clock((F.RULES.MATCH_MS - cut) / 1000);
       if (s.ko) return finish(s);
       if (t > F.RULES.MATCH_MS) {
+        if (dancing) { dancing.cancel(); dancing = null; } // the bell mid-dance: nothing is written
         if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); expose(null); shownI = -1; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
         // late answers from the other device can still arrive: decide as the board does, after the grace time
         if (t >= F.RULES.MATCH_MS + F.RULES.GRACE_MS) finish(s);
@@ -870,6 +926,7 @@
     }
     function finish(s) {
       ended = true; clearInterval(timer); expose(null); pad.destroy(); // playing stays set: the result card holds until rest
+      if (dancing) { dancing.cancel(); dancing = null; }
       var res = F.result(s, true), outcome = res.draw ? 'draw' : res.winner === side ? 'win' : 'lose';
       if (!s.ko && res.winner) stage.win(flipped ? flipSide(res.winner) : res.winner);
       record(o.final ? 'f' + o.final : o.round, opp, outcome);
@@ -914,9 +971,10 @@
     var saved = logOf(o.key, uid());
     // resume: the answers through match.js, the tag entries as they were
     var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: saved });
-    var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; });
+    var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; })
+      .concat(F.dances(saved).map(function (d) { return ['dnc', d.hits, d.at]; }));
     var label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round), foeName = teamName(o.pair[mySide === 'A' ? 1 : 0]);
-    var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false;
+    var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false, dancing = null;
     playing = o.key;
 
     var game = H('div', 'ffgame fftagmode');
@@ -966,14 +1024,27 @@
       t.textContent = text; t.className = 'fftag on';
       clearTimeout(tagTimer); tagTimer = setTimeout(function () { t.className = 'fftag'; }, 1200);
     }
-    function onPad(n) { if (shown && shown.kind === 'tq') onTagAnswer(n); else onAnswer(n); }
+    function onPad(n) { if (dancing) return; if (shown && shown.kind === 'tq') onTagAnswer(n); else onAnswer(n); }
+    // the dance bonus on the floor: the Tag buttons hide with the pad; a tag, a tag question or the bell cancels it (tick)
+    function startDance() {
+      shown = null; expose(null);
+      dancing = danceMoment(game, fighterOf(uid()), function (hits) {
+        dancing = null;
+        var t = at();
+        if (ended || t > R.MATCH_MS) return;
+        extra.push(['dnc', hits, t]); write();
+        pad.clear(); // keys typed during the dance are not an answer
+        runner.shown(); showQuestion(); tick();
+      });
+    }
     function onAnswer(n) {
-      if (ended || Date.now() < pausedUntil || !shown || shown.kind !== 'q') return;
+      if (ended || dancing || Date.now() < pausedUntil || !shown || shown.kind !== 'q') return;
       var r = runner.answer(n); if (!r) return;
       write();
       tick();
       if (ended) return;
       if (shown && shown.kind === 'tq') return; // a tag question opened meanwhile: it has the card now
+      if (r.ok && TEAM.danceReady(sim(Math.min(r.entry[2], R.MATCH_MS)), mySide, myIdx)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
       pausedUntil = Date.now() + FEEDBACK_MS; shown = null; expose(null);
       qEl.className = 'ffq wrong';
@@ -1007,6 +1078,9 @@
       if (called === 0 && t < -800) { stage.callout(label); called = 1; }
       if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
       var cut = Math.max(0, Math.min(t, R.MATCH_MS)), s = sim(cut);
+      // tagged out, a tag question, a knockout or the bell mid-dance: the dance is off and nothing is written; the count
+      // is kept, so it is offered again after a right answer back on the floor; the next question's clock starts now
+      if (dancing && (s.open || s.active[mySide] !== myIdx || s.ko || t > R.MATCH_MS)) { dancing.cancel(); dancing = null; pad.clear(); runner.shown(); }
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
       setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
       if (t < 0) { btns.set({}); return; }
@@ -1014,7 +1088,7 @@
       btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,
         tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open, ttOn: inPlay && TEAM.canTagTeam(s, mySide) });
       if (inPlay && s.open) showTagQuestion(s.open, s);
-      else if (inPlay && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
+      else if (inPlay && !dancing && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
         // back from the tag question or the wrong-answer feedback: the question clock starts again now
         if (pausedUntil || shown) runner.shown();
         pausedUntil = 0; showQuestion();
@@ -1028,6 +1102,7 @@
     }
     function finish(s) {
       ended = true; clearInterval(timer); expose(null); pad.destroy(); btns.destroy();
+      if (dancing) { dancing.cancel(); dancing = null; }
       var res = TEAM.result(s, true), outcome = res.draw ? 'draw' : res.winner === mySide ? 'win' : 'lose';
       if (!s.ko && res.winner && !won) { won = true; stage.win(dir.side(res.winner)); }
       record(o.final ? 'f' + o.final : o.round, o.pair[mySide === 'A' ? 1 : 0], outcome);

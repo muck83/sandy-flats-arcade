@@ -198,6 +198,102 @@
     };
   };
 
+  /* ---------- the dance bonus ----------
+     A dance lasts lead + 4 beats (F.RULES.DANCE_MS): a lead-in, then one arrow per beat. Arrow k is due at the middle of
+     its beat (danceTarget); a press within window ms of that decides it, and only the first such press counts, so mashing
+     every arrow is no better than a guess. */
+  UI.DANCE = { lead: 1500, beat: 1000, window: 400 };
+  var DIRS = ['up', 'down', 'left', 'right'], DKEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  // one arrow drawn the same size in every direction (font arrows differ: ← and → come out small)
+  var TURN = { up: 0, right: 90, down: 180, left: 270 };
+  function arrowSvg(d) {
+    return '<svg class="ffdsvg" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(' + TURN[d] + ' 12 12)" d="M12 2 22 12h-6v10H8V12H2z"/></svg>';
+  }
+
+  UI.danceKey = function (key) { return Object.prototype.hasOwnProperty.call(DKEYS, key) ? DKEYS[key] : null; };
+  UI.danceTarget = function (k) { return UI.DANCE.lead + (k + 0.5) * UI.DANCE.beat; };
+  // the arrow (0..n-1) whose window holds t, or -1
+  function danceSlot(n, t) {
+    for (var k = 0; k < n; k++) if (Math.abs(t - UI.danceTarget(k)) <= UI.DANCE.window) return k;
+    return -1;
+  }
+  UI.danceJudge = function (pattern, presses) {
+    var got = {}, hits = 0;
+    (presses || []).forEach(function (p) {
+      var k = danceSlot(pattern.length, p.t);
+      if (k < 0 || got[k] !== undefined) return;
+      got[k] = p.dir === pattern[k];
+      if (got[k]) hits++;
+    });
+    return hits;
+  };
+
+  /* The dance on the phone: heading, a lane where the arrows scroll left to the mark (reduce: they sit still in a row and
+     the current one lights up), four big arrow buttons, Skip. o: { pattern, reduce, now, onDone(hits), onSkip() }.
+     onDone at the end or onSkip, once; destroy() stops everything without a callback. */
+  UI.dance = function (el, o) {
+    var pattern = o.pattern, n = pattern.length, D = UI.DANCE, total = D.lead + n * D.beat;
+    var t0 = o.now(), presses = [], got = {}, over = false, timer = 0;
+    var h = '<div class="ffdance' + (o.reduce ? ' still' : '') + '" role="group" aria-label="Dance bonus">' +
+      '<p class="ffdhead">Dance bonus!</p><p class="ffdsub">Match the arrows</p><div class="ffdlane" aria-hidden="true"><span class="ffdmark"></span>';
+    pattern.forEach(function (d, k) { h += '<span class="ffdarr ' + d + '" data-k="' + k + '" data-d="' + d + '">' + arrowSvg(d) + '</span>'; });
+    h += '</div><div class="ffdpad">';
+    ['left', 'up', 'down', 'right'].forEach(function (d) { h += '<button type="button" class="ffdkey ' + d + '" data-d="' + d + '" aria-label="' + d + '">' + arrowSvg(d) + '</button>'; });
+    h += '</div><button type="button" class="ffdskip" data-d="skip">Skip</button></div>';
+    el.innerHTML = h;
+    var arrows = el.querySelectorAll('.ffdarr');
+
+    function at() { return o.now() - t0; }
+    function draw() {
+      var t = at();
+      for (var k = 0; k < n; k++) {
+        var a = arrows[k]; if (!a) continue;
+        var due = UI.danceTarget(k), live = Math.abs(t - due) <= D.window;
+        a.className = 'ffdarr ' + pattern[k] + (got[k] === true ? ' hit' : got[k] === false ? ' miss' : live ? ' now' : t > due + D.window ? ' gone' : '');
+        // still: evenly spaced; moving: one beat is 22% of the lane, the mark at 12%
+        a.style.left = o.reduce ? (14 + k * 24) + '%' : (12 + (due - t) / D.beat * 22) + '%';
+      }
+    }
+    function press(dir) {
+      if (over || DIRS.indexOf(dir) < 0) return;
+      var t = at(), k = danceSlot(n, t);
+      presses.push({ dir: dir, t: t });
+      if (k >= 0 && got[k] === undefined) { got[k] = dir === pattern[k]; draw(); }
+    }
+    function stop() {
+      over = true; clearInterval(timer);
+      document.removeEventListener('keydown', onKey);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('click', onClick);
+    }
+    function tick() {
+      if (over) return;
+      if (at() >= total) { stop(); draw(); o.onDone(UI.danceJudge(pattern, presses)); return; }
+      draw();
+    }
+    function button(e) { var b = e.target && e.target.closest ? e.target.closest('button[data-d]') : null; return b && el.contains(b) ? b : null; }
+    // arrows land on pointerdown (a tap's release can come late); a keyboard-made click (detail 0) works too
+    function onDown(e) { var b = button(e); if (b && b.getAttribute('data-d') !== 'skip') { if (e.preventDefault) e.preventDefault(); press(b.getAttribute('data-d')); } }
+    function onClick(e) {
+      var b = button(e); if (!b || over) return;
+      var d = b.getAttribute('data-d');
+      if (d === 'skip') { stop(); o.onSkip(); return; }
+      if (!e.detail) press(d);
+    }
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      var d = UI.danceKey(e.key); if (!d) return;
+      e.preventDefault();
+      press(d);
+    }
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey);
+    draw();
+    timer = setInterval(tick, 30);
+    return { destroy: function () { if (!over) stop(); } };
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = UI;
   else root.SFA_FUI = UI;
 })(typeof window !== 'undefined' ? window : this);
