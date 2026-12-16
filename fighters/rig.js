@@ -69,6 +69,8 @@
     '.sfr-call{position:absolute;left:0;right:0;top:34%;text-align:center;font-weight:700;font-size:9cqw;line-height:1;color:#ffc94a;text-shadow:.5cqw .5cqw 0 #2a0f3a,-.2cqw -.2cqw 0 #2a0f3a;opacity:0}' +
     '.sfr-call.go{animation:sfr-callin 1.1s ease-out forwards}.sfr-call.small{font-size:5cqw;color:#fff}' +
     '.sfr-call.chain{top:20%;font-size:4.6cqw;color:#35d0ba}' +
+    /* "<Name> is dancing!": below the special splash (top 22%, height 44%), and on screen through its sweep */
+    '.sfr-call.dnc{top:67%;font-size:4.8cqw;color:#fff;text-shadow:.4cqw .4cqw 0 #2a0f3a,0 0 1.6cqw #9b6bff}.sfr-call.dnc.go{animation-duration:2.4s}' +
     '@keyframes sfr-callin{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(.92)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}' +
     '.sfr-splash{position:absolute;left:0;right:0;top:22%;height:44%;background:linear-gradient(100deg,transparent 0 4%,rgba(255,93,143,.92) 4% 96%,transparent 96%);display:flex;align-items:center;gap:3cqw;padding:0 8cqw;opacity:0;transform:translateX(-100%)}' +
     '.sfr-splash.r{flex-direction:row-reverse;text-align:right}.sfr-splash.go{animation:sfr-sweep 1.05s cubic-bezier(.2,.9,.2,1) forwards}' +
@@ -85,7 +87,7 @@
        beats sfa-kit.css, which turns every animation off under reduced motion) */
     '@keyframes sfr-still{0%,100%{opacity:0;transform:none}12%,80%{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion: reduce){.sfr-chat li{animation:none}' +
-    '.sfr-call.go{animation:sfr-still 1.1s linear forwards!important}' +
+    '.sfr-call.go{animation:sfr-still 1.1s linear forwards!important}.sfr-call.dnc.go{animation-duration:2.4s!important}' +
     '.sfr-splash.go{transform:none;animation:sfr-still 1.05s linear forwards!important}}';
   function injectCss() {
     if (document.getElementById('sfr-css')) return;
@@ -653,7 +655,7 @@
       hud.innerHTML = (mode === 'stream' ? '<div class="sfr-live"><b>LIVE</b><span class="sfr-viewers"></span></div>' : '') +
         '<div class="sfr-top"><span class="sfr-round"></span><span class="sfr-clock"></span></div>' +
         plate('l') + plate('r') +
-        '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div>';
+        '<div class="sfr-splash"><canvas width="160" height="160"></canvas><div><b></b><small></small></div></div><div class="sfr-call"></div><div class="sfr-call chain"></div><div class="sfr-call dnc"></div>';
       wrap.appendChild(hud);
     }
     if (mode === 'stream') {
@@ -986,7 +988,7 @@
           if (starts[i]) { if (ends[i]) release(d, k.throw != null ? k.throw : 0); else grab(f, d); } // a grab on the last key lets go at once
         };
       });
-      if (move === 'special' && then && then.dance) callout(MV.CALLOUT.dance(a.d.name.split(' ')[0]));
+      if (move === 'special' && then && then.dance) callout(MV.CALLOUT.dance(a.d.name.split(' ')[0]), 'dance');
       if (foe === 'block') { d.guard = true; react(d, 'block'); }
       if (move === 'stumble') stars(a);
       approach(a, d, (a.d.reach && a.d.reach[move]) || 46, function () {
@@ -1013,10 +1015,10 @@
     function skip(it) { if (it.team) T.skip(it); else settle(it.then); }
 
     /* overlay text */
-    function callout(text) {
+    function callout(text, kind) {
       if (mode === 'none') return;
-      var chain = /HIT CHAIN/.test(text), el = q(chain ? '.sfr-call.chain' : '.sfr-call:not(.chain)');
-      el.className = 'sfr-call' + (chain ? ' chain' : /^ROUND/.test(text) ? ' small' : ''); el.textContent = text; void el.offsetWidth; el.classList.add('go');
+      var cls = calloutClass(text, kind), el = q(/ (chain|dnc)$/.test(cls) ? '.' + cls.replace(' ', '.') : '.sfr-call:not(.chain):not(.dnc)');
+      el.className = cls; el.textContent = text; void el.offsetWidth; el.classList.add('go');
       if (/^ROUND/.test(text)) q('.sfr-round').textContent = text;
     }
     function say(who, text, cls, color) {
@@ -1561,6 +1563,13 @@
     return { jump: jump, feed: feed, side: sideOf };
   }
 
+  /* A callout's classes: a chain count and the dance line have their own slots (the dance line below the special splash,
+     so both read); everything else shares the middle one, ROUND n smaller. */
+  function calloutClass(text, kind) {
+    if (kind === 'dance') return 'sfr-call dnc';
+    if (/HIT CHAIN/.test(text)) return 'sfr-call chain';
+    return /^ROUND/.test(text) ? 'sfr-call small' : 'sfr-call';
+  }
   /* Where a shot leaves: the front hand, or for a gust (a roar) the head lowered to the mouth and chest. */
   function shotOrigin(pts, kind, x) {
     if (kind === 'gust' && pts.head) return [pts.head[0], pts.head[1] + 6];
@@ -1573,7 +1582,7 @@
     return h ? h.p : 'jab';
   }
 
-  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, hitLook: hitLook, W: W, H: H,
+  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

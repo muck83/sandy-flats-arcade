@@ -62,7 +62,7 @@
   // a write that must happen once; if it fails it may be tried again (and fail() lets a timer re-arm)
   function once(key, fn, fail) { if (sent[key]) return; sent[key] = 1; Promise.resolve().then(fn).catch(function () { delete sent[key]; if (fail) fail(); }); }
   // a log as it stood at t (a device only writes answers already given, so this matters only for hand-made test rooms)
-  function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
+  function upTo(log, t) { return F.upTo(log, t); } // answers and dance entries up to t
   function secsLeft(t) { return t < 0 ? null : Math.max(0, Math.ceil((R.MATCH_MS - t) / 1000)); }
 
   /* ---------- Tag team helpers (the same rules as the devices, fighters/play.js) ---------- */
@@ -417,7 +417,7 @@
     // the ticker: big moments from every match, then cheers
     sims.forEach(function (x) {
       x.sim.events.forEach(function (e, n) {
-        var id = x.id + ':' + e.side + ':' + e.i; if (live.seen[id]) return; live.seen[id] = 1;
+        var id = x.id + ':' + e.side + ':' + (e.i == null ? e.move + '@' + e.at : e.i); if (live.seen[id]) return; live.seen[id] = 1; // a dance has no question index
         if (!live.first) moveNotice(x, e, x.sim.ko && n === x.sim.events.length - 1);
       });
     });
@@ -436,6 +436,7 @@
     else if (e.move === 'chain') text = 'lands a 4 hit chain!';
     else if (e.move === 'launcher') text = 'sends one sky high!';
     else if (e.move === 'bonus') text = 'gets the bonus question!';
+    else if (e.move === 'dance') text = 'is dancing!'; // a danceMiss posts nothing
     if (text) tick({ who: who, text: text, color: col });
     if (cast) tick({ who: MV.CALLOUT.cast, text: cast, cls: 'cast' });
   }
@@ -524,6 +525,7 @@
     else if (e.move === 'tag' && ti !== 'botteam') { who = nameOf(x.b.members[s][e.active[s]]); text = 'tags in!'; }
     else if (e.move === 'special') { text = 'unleashes ' + byKey(fighterOf(id)).special + '!'; cast = pickLine(id, 'special'); }
     else if (e.move === 'chain') text = 'lands a 4 hit chain!';
+    else if (e.move === 'dance' && id) text = 'is dancing!'; // a danceMiss posts nothing
     if (text) tick({ who: who, text: text, color: col });
     if (cast) tick({ who: MV.CALLOUT.cast, text: cast, cls: 'cast' });
   }
@@ -775,8 +777,9 @@
     if (res.winner && res.reason !== 'ko' && !live.won) { live.won = true; st.win(res.winner); }
     // viewers: everyone still connected except the two finalists
     var ps = players(); st.viewers(Object.keys(ps).filter(function (id) { return id !== fn.a && id !== fn.b && NET.isOn(ps[id]); }).length);
-    // the finalists' right answers, once both have passed that question
+    // the finalists' right answers, once both have passed that question (a dance has no question to reveal)
     sim.events.forEach(function (e) {
+      if (e.i == null) return;
       var id = e.side + ':' + e.i;
       if (live.posted[id] || e.move === 'stumble' || e.move === 'bonusMiss') return;
       if (!F.revealable(la, lb, e.i, fin)) return;

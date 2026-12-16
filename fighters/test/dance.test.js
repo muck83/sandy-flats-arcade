@@ -244,3 +244,36 @@ test('team: featured counts a dance', function () {
   var list = [{ id: 'm1', sim: s('light', 1000, 90) }, { id: 'm2', sim: s('dance', 9000, 82) }];
   assert.equal(T.featured(list, null, 10000).id, 'm2');
 });
+
+/* ---------- Task 5: the final's cut, and the offer on resume ---------- */
+test('upTo keeps the answers and the dance entries up to t', function () {
+  var log = rights(5).concat([['dnc', 4, 9000], ['tag', 9500], ['dnc', 3, 'x'], [5, 1, 12000, 1500]]);
+  assert.deepEqual(F.upTo(log, 9000), rights(5).concat([['dnc', 4, 9000]]));
+  assert.deepEqual(F.upTo(log, 8999), rights(5));
+  // a Firebase object as saved, cut the same way; the simulated fight equals the one from the whole log at that time
+  var obj = {}; log.forEach(function (e, k) { obj[k] = e; });
+  assert.deepEqual(F.upTo(obj, 9000), F.upTo(log, 9000));
+  assert.deepEqual(F.simulate(F.upTo(obj, 10000), [], quiz, 10000), F.simulate(log, [], quiz, 10000));
+  assert.equal(danceEvents(F.simulate(F.upTo(log, 10000), [], quiz, 10000)).length, 1);
+  assert.deepEqual(F.upTo(null, 5000), []);
+});
+
+test('resume: a saved log with 5 right and no dance offers it at once; after a skip or a dance it does not', function () {
+  function saved(log) { var o = {}; log.forEach(function (e, k) { o[k] = e; }); return o; } // as Firebase gives it back
+  assert.equal(F.danceReady(F.simulate(saved(rights(5)), [], quiz, 6000), 'A'), true, 'reload mid-dance: offered again');
+  assert.equal(F.danceReady(F.simulate(saved(rights(5).concat([['dnc', 0, 6000]])), [], quiz, 7000), 'A'), false, 'after a skip');
+  assert.equal(F.danceReady(F.simulate(saved(rights(5).concat([['dnc', 4, 6000]])), [], quiz, 7000), 'A'), false, 'after a dance');
+  assert.equal(F.danceReady(F.simulate(saved(rights(4)), [], quiz, 6000), 'A'), false);
+  // side B (the right-hand student in a live match) the same
+  assert.equal(F.danceReady(F.simulate([], saved(rights(5)), quiz, 6000), 'B'), true);
+});
+
+test('team resume: offered on the floor with no tag question open, not on the bench or during one', function () {
+  var five = rights(5, 0, 1000);
+  assert.equal(T.danceReady(tsim([five, []], [[], []], 6000), 'A', 0), true);
+  assert.equal(T.danceReady(tsim([five, [['tag', 6000]]], [[], []], 6500), 'A', 0), false, 'benched');
+  var bLog = rights(5, 0, 1000).concat([['tt', 6500]]);
+  var open = tsim([five, []], [bLog, []], 7000, { A: 0, B: 1 });
+  assert.ok(open.open);
+  assert.equal(T.danceReady(open, 'A', 0), false, 'tag question open');
+});

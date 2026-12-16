@@ -279,11 +279,12 @@
       if (ended) return;
       var t = now() - start;
       if (t < 0) return;
+      var upTo = Math.min(t, F.RULES.MATCH_MS), sim = F.simulate(runner.log.concat(dances), bobLog, quiz, upTo);
       if (shownI < 0 && !dancing && now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
-        showQuestion();
+        // a dance already earned (on start or resume) is offered before the next question
+        if (!sim.ko && t <= F.RULES.MATCH_MS && F.danceReady(sim, 'A')) startDance(); else showQuestion();
       }
-      var upTo = Math.min(t, F.RULES.MATCH_MS), sim = F.simulate(runner.log.concat(dances), bobLog, quiz, upTo);
       dir.feed(sim, upTo);
       stage.clock((F.RULES.MATCH_MS - upTo) / 1000);
       if (sim.ko || t > F.RULES.MATCH_MS) finish(sim);
@@ -638,7 +639,7 @@
   }
   function firstName(key) { var f = fighter(key); return f ? f.name.split(' ')[0] : null; }
   function logOf(rk, id) { return room && room.answers && room.answers[rk] && room.answers[rk][id]; }
-  function upTo(log, t) { return F.normLog(log).filter(function (e) { return e[2] <= t; }); }
+  function upTo(log, t) { return F.upTo(log, t); } // answers and dance entries up to t
   function resultsBefore(r) { var out = {}, res = (room && room.results) || {}; Object.keys(res).forEach(function (k) { if (+k < r && res[k]) out[k] = res[k]; }); return out; }
   function winsBefore(r, id) { var row = F.standings(players(), resultsBefore(r)).filter(function (s) { return s.id === id; })[0]; return row ? row.wins : 0; }
   // Bob's whole log for match idx of round r, as the board works it out
@@ -909,11 +910,12 @@
       if (called === 0 && t < -800) { stage.callout(label); called = 1; }
       if (called < 2 && t >= -700 && t < 2000) { stage.callout(MV.CALLOUT.live); called = 2; }
       if (t < 0) return;
+      var cut = Math.min(t, F.RULES.MATCH_MS), s = sim(cut);
       if (t <= F.RULES.MATCH_MS && shownI < 0 && !dancing && Date.now() >= pausedUntil) {
         if (pausedUntil) { runner.shown(); pausedUntil = 0; }
-        showQuestion();
+        // a dance already earned (after a reload: nothing was written mid-dance) is offered before the next question
+        if (!s.ko && F.danceReady(s, side)) startDance(); else showQuestion();
       }
-      var cut = Math.min(t, F.RULES.MATCH_MS), s = sim(cut);
       dir.feed(flipped ? flip(s) : s, cut);
       stage.clock((F.RULES.MATCH_MS - cut) / 1000);
       if (s.ko) return finish(s);
@@ -1091,7 +1093,9 @@
       else if (inPlay && !dancing && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
         // back from the tag question or the wrong-answer feedback: the question clock starts again now
         if (pausedUntil || shown) runner.shown();
-        pausedUntil = 0; showQuestion();
+        // a dance already earned on the floor (on resume, or after a tag question ended one) is offered first
+        pausedUntil = 0;
+        if (TEAM.danceReady(s, mySide, myIdx)) startDance(); else showQuestion();
       }
       stage.clock((R.MATCH_MS - cut) / 1000);
       if (s.ko) return finish(s);

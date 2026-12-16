@@ -65,3 +65,15 @@ test('hit looks scale with the hit', function () {
   assert.equal(calm.pulse, false, 'reduced motion: no screen pulse');
   assert.equal(calm.burst, 'big', 'reduced motion: the burst still shows');
 });
+
+test('the dance callout has its own slot, clear of the special splash', function () {
+  assert.equal(RIG.calloutClass('Rumi is dancing!', 'dance'), 'sfr-call dnc');
+  assert.equal(RIG.calloutClass('2 HIT CHAIN'), 'sfr-call chain');
+  assert.equal(RIG.calloutClass('ROUND 1'), 'sfr-call small');
+  assert.equal(RIG.calloutClass('TIME!'), 'sfr-call');
+  // the splash band runs from its top for its height; the dance line sits wholly below it
+  var src = require('fs').readFileSync(require('path').join(__dirname, '../rig.js'), 'utf8');
+  var sp = /\.sfr-splash\{position:absolute;[^}]*top:(\d+)%;height:(\d+)%/.exec(src), dn = /\.sfr-call\.dnc\{[^}]*top:(\d+)%/.exec(src);
+  assert.ok(sp && dn, 'splash and dance callout rules found');
+  assert.ok(+dn[1] >= +sp[1] + +sp[2], 'dance callout top ' + dn[1] + '% is below the splash (' + sp[1] + '% + ' + sp[2] + '%)');
+});

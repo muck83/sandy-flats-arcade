@@ -60,6 +60,13 @@
     return out;
   };
 
+  /* A log cut at t (ms): its answers (F.normLog) and its dance entries (F.dances, as ['dnc', hits, at]) up to t. The board
+     and the stream use it for the final, so a dance counts there as it does on the finalists' phones. */
+  F.upTo = function (raw, t) {
+    var dn = F.dances(raw).map(function (d) { return ['dnc', d.hits, d.at]; });
+    return F.normLog(raw).concat(dn).filter(function (e) { return e[2] <= t; });
+  };
+
   /* Damage of a dance: all arrows 18, three of four 10, fewer 0. The same for every fighter. */
   F.danceDmg = function (hits) { return hits >= R.DANCE_ARROWS ? R.danceAll : hits === R.DANCE_ARROWS - 1 ? R.danceThree : 0; };
 
