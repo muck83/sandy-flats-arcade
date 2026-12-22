@@ -118,6 +118,7 @@
     }
     SFA.store.set('sync.sid', student.sid);
     S.me = student;
+    if (S.status === 'signedout') S.status = 'saving';   // signed in now: don't flash "your work isn't saving" until the first flush answers
     // server copy wins when it has at least as many finished levels as this browser
     Object.keys(games || {}).forEach(function (g) {
       if (!GAMEKEY.test(g)) return;
