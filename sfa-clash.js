@@ -17,7 +17,7 @@
     var c = A.LES().clashDeploy; if (!c || !A.relayState) return L.DEPLOY;
     return (A.MODE === 'teach' ? !!A.relayState().room : A.relayFresh()) ? c : L.DEPLOY;
   }
-  var COOL_MS = 5000, BOARD_CAP = 70, PUSH_MS = 1000, BRIEF = 40, RALLY_FIRST = 600, RALLY_EVERY = 900, RALLY_WIN = 200, RALLY_SHOW = 70, RALLY_NEED = 0.6;   // rallies: in ticks (0.1 s). BRIEF: seconds of rules on every screen before the battle clock starts
+  var COOL_MS = 5000, BOARD_CAP = 70, PUSH_MS = 1000, BRIEF = 45, RALLY_FIRST = 600, RALLY_EVERY = 900, RALLY_WIN = 200, RALLY_SHOW = 70, RALLY_NEED = 0.6;   // rallies: in ticks (0.1 s). BRIEF: seconds of rules on every screen before the battle clock starts
   var TEAMS = [['Team Llama', '🦙', '#FFC94A'], ['Team Toaster', '🍞', '#5CC8FF'], ['The Wobbly Penguins', '🐧', '#FFC94A'], ['The Angry Croissants', '🥐', '#5CC8FF'], ['The Pickle Pirates', '🥒', '#FFC94A'], ['Captain Noodle\'s Crew', '🍜', '#5CC8FF'], ['The Disco Cats', '🐱', '#FFC94A'], ['The Grumpy Clouds', '☁️', '#5CC8FF']];
   var TC = ['#FFC94A', '#5CC8FF'];   // team colours: gold on the left, sky on the right
   function teamNames(id) { var k = Math.round(id / 1000) % 4; return [{ name: TEAMS[k * 2][0], e: TEAMS[k * 2][1] }, { name: TEAMS[k * 2 + 1][0], e: TEAMS[k * 2 + 1][1] }]; }
@@ -786,8 +786,9 @@
     if (!hud.lanes || !V.S) return;
     [].forEach.call(hud.lanes.children, function (b, l) {
       var foes = V.S.units.filter(function (u) { return u.team !== me && u.lane === l && L.UNITS[u.type].kind === 'a'; }), near = foes.filter(function (u) { return Math.abs(u.x - (me ? L.LEN : 0)) < L.LEN / 2; }).length, coming = V.S.pend.filter(function (u) { return u.team !== me && u.lane === l; }).length;
+      var gift = L.dropNow(V.S, V.S.t); if (gift && (gift.lane !== l || V.c.state !== 1)) gift = null;
       b.className = 'lclane' + (V.sel >= 0 ? ' ready' : '') + (near ? ' danger' : '');
-      b.innerHTML = '<span class="lcping" title="Ask your team for help in this lane">📣</span><b>Lane ' + (l + 1) + '</b><small>' + (near ? '⚠️ ' + near + ' attacking' : coming ? '⚠️ ' + coming + ' incoming' : 'quiet') + (L.MUX && V.S.mow[me] && !V.S.mow[me][l] ? ' · Mux recharging' : '') + '</small>';
+      b.innerHTML = '<span class="lcping" title="Ask your team for help in this lane">📣</span><b>Lane ' + (l + 1) + '</b><small>' + (near ? '⚠️ ' + near + ' attacking' : gift ? '🎁 ' + L.POWERS[gift.kind].e + ' ' + L.POWERS[gift.kind].n : coming ? '⚠️ ' + coming + ' incoming' : 'quiet') + (L.MUX && V.S.mow[me] && !V.S.mow[me][l] ? ' · Mux recharging' : '') + '</small>';
     });
   }
 
@@ -888,13 +889,14 @@
   /* ---------- animation ---------- */
   function onFx(e) {
     if (!V) return;
-    var key = e.k + ':' + (e.u ? e.u.id : e.p ? e.p.id : e.team + ':' + e.lane + ':' + Math.floor((V.S ? V.S.t : 0) / 50));
+    var key = e.k + ':' + (e.d ? e.d.n : e.u ? e.u.id : e.p ? e.p.id : e.team + ':' + e.lane + ':' + Math.floor((V.S ? V.S.t : 0) / 50));
     if (e.k !== 'hit') { if (V.fxKeys[key]) return; V.fxKeys[key] = 1; }
     if (e.k === 'hit') { var R = V.units[e.u.id]; if (R) R.flash = 1; return; }
     if (e.k === 'spawn') { var R2 = V.units[e.u.id] = V.units[e.u.id] || {}; R2.born = performance.now(); dust(e.u); return; }
     if (e.k === 'die') { die(e.u, e.mowed); sfx('bonk'); return; }
     if (e.k === 'evolve') { evolve(e.u, e.evo); return; }
     if (e.k === 'grab') { grab(e.u, e.gold); return; }
+    if (e.k === 'power') { powerUp(e.u, e.d); return; }
     if (e.k === 'zero') {
       V.rollers.push({ lane: e.p.lane, team: e.p.team, t0: performance.now() }); if (e.hits.length) V.shake = Math.max(V.shake, 6); sfx('zero');
       // damage numbers on everyone Zero erased
@@ -999,6 +1001,49 @@
         crown(c, H0.x, H0.y - H0.r * 0.95, H0.r * 1.0);
       }
     }
+  }
+  /* 🎁 power-ups: the crate comes down on a parachute, waits on its bridge, and whoever reaches it wins it for their team
+     (the rules are in sfa-lanes.js). powerUp plays the moment it's won; crate draws it coming down and waiting; chips
+     shows each team's running powers under its banner. */
+  function powerUp(u, d) {
+    var G = geo(), P = L.POWERS[d.kind], q = G.pt(G.w / 2, laneY(G, d.lane), G.lh * 0.3), i;
+    V.parts.push({ k: 'wave', x: q.x, y: q.y + G.lh * 0.3 * q.m, r: G.lh * 0.9 * q.m, col: P.col, life: 0.8, t: 0 });
+    for (i = 0; i < 26; i++) V.parts.push({ k: 'confetti', x: q.x, y: q.y, vx: (Math.random() - 0.5) * 340, vy: -80 - Math.random() * 260, life: 1.1, t: 0, g: 460, col: [P.col, TC[u.team], '#fff'][i % 3] });
+    V.parts.push({ k: 'text', s: P.n.toUpperCase() + '!', col: P.col, big: true, x: q.x, y: q.y - G.lh * 0.4 * q.m, vy: -40, life: 1.5, t: 0 });
+    if (d.kind === 1 && V.S) V.S.units.forEach(function (o) { if (o.team !== u.team) return; var h = G.pt(G.X(o.x), laneY(G, o.lane), G.lh * 0.4); for (var j = 0; j < 3; j++) V.parts.push({ k: 'text', s: '+', col: P.col, x: h.x + (j - 1) * 14, y: h.y, vy: -40 - j * 14, life: 0.9, t: 0 }); });
+    V.shake = Math.max(V.shake, 5); sfx('level');
+    if (CL && CL.mineIds[u.id]) shout({ e: L.UNITS[u.type].who, who: P.e + ' YOU WON ' + P.n.toUpperCase() + '!', text: 'For your whole team: ' + P.say + '.', team: me, mine: true, gold: true });
+  }
+  function crate(c, G, d, T0, now) {
+    var P = L.POWERS[d.kind], mid = G.w / 2, y0 = laneY(G, d.lane), y = y0 - lift(G, mid), s = G.lh * 0.27, u = Math.max(0, (d.at - T0) / L.PWFALL), left = d.at + L.PWSTAY - T0;
+    if (u <= 0 && left < 50 && Math.floor(now / 140) % 2) return;   // about to sink: it blinks
+    at3(c, G, mid, y0, function () {
+      // where it lands: a target on the deck, tighter as it comes down
+      c.strokeStyle = P.col; c.lineWidth = 3; c.globalAlpha = 0.65 + 0.3 * Math.sin(now / 130); var rr = G.lh * (0.24 + 0.22 * u); c.beginPath(); c.ellipse(mid, y, rr, rr * 0.34, 0, 0, 7); c.stroke(); c.globalAlpha = 1;
+      c.fillStyle = 'rgba(0,0,0,' + (0.32 - 0.2 * u) + ')'; c.beginPath(); c.ellipse(mid, y, s * 0.6, s * 0.18, 0, 0, 7); c.fill();
+      var sway = u > 0 ? Math.sin(now / 420) * 9 * Math.min(1, u * 3) : 0, by = y - (u > 0 ? u * G.lh * 1.5 : 0) - (u > 0 || CALM ? 0 : Math.abs(Math.sin(now / 260)) * s * 0.16), x = mid + sway;
+      if (u > 0) {   // the parachute
+        var cy = by - s * 2.3, cr = s * 1.05; c.strokeStyle = 'rgba(60,40,25,.8)'; c.lineWidth = 1.4;
+        [-1, -0.35, 0.35, 1].forEach(function (f) { c.beginPath(); c.moveTo(x + f * cr, cy); c.lineTo(x + f * s * 0.42, by - s * 0.95); c.stroke(); });
+        for (var g = 0; g < 4; g++) { c.fillStyle = g % 2 ? '#fff' : P.col; c.beginPath(); c.moveTo(x, cy - cr * 0.95); c.quadraticCurveTo(x + (g - 2) * cr * 0.66, cy - cr * 0.95, x + (g - 2) * cr * 0.5, cy); c.lineTo(x + (g - 1) * cr * 0.5, cy); c.quadraticCurveTo(x + (g - 1) * cr * 0.66, cy - cr * 0.95, x, cy - cr * 0.95); c.fill(); }
+      } else { c.globalAlpha = 0.3; c.fillStyle = P.col; c.beginPath(); c.arc(x, by - s * 0.5, s * (1.05 + 0.1 * Math.sin(now / 160)), 0, 7); c.fill(); c.globalAlpha = 1; }
+      // the crate, with a lid and a lit side, and its power on the front
+      var b = s * 0.95, dp = s * 0.28;
+      c.fillStyle = '#7a4a1e'; poly(c, [[x + b / 2, by], [x + b / 2 + dp, by - dp], [x + b / 2 + dp, by - b - dp], [x + b / 2, by - b]]); c.fill();
+      c.fillStyle = '#f0c078'; poly(c, [[x - b / 2, by - b], [x - b / 2 + dp, by - b - dp], [x + b / 2 + dp, by - b - dp], [x + b / 2, by - b]]); c.fill();
+      c.fillStyle = '#c98a42'; c.fillRect(x - b / 2, by - b, b, b); c.strokeStyle = '#5a3414'; c.lineWidth = 2; c.strokeRect(x - b / 2, by - b, b, b);
+      c.fillStyle = '#fff8e4'; c.beginPath(); c.arc(x, by - b / 2, b * 0.4, 0, 7); c.fill(); c.strokeStyle = P.col; c.lineWidth = 3; c.stroke();
+      c.font = Math.round(b * 0.52) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(P.e, x, by - b / 2 + 1); c.textBaseline = 'alphabetic';
+    });
+  }
+  function chips(c, G, t, S, T0) {
+    var x = t ? G.w - 8 : 8, y = G.top + 6, h = Math.max(18, G.top * 0.5);
+    L.POWERS.forEach(function (P, k) {
+      var lf = L.powerOf(S, t, k, T0); if (!lf) return;
+      var s = P.e + ' ' + Math.ceil(lf / 10); c.font = 'bold ' + Math.round(h * 0.66) + 'px system-ui,sans-serif'; var w = c.measureText(s).width + 14, x0 = t ? x - w : x;
+      c.fillStyle = 'rgba(15,14,24,.8)'; c.fillRect(x0, y, w, h); c.strokeStyle = P.col; c.lineWidth = 2; c.strokeRect(x0, y, w, h);
+      c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, x0 + 7, y + h / 2 + 1); c.textBaseline = 'alphabetic'; y += h + 5;
+    });
   }
   function grab(u, gold) {
     var G = geo(), P = G.pt(u.team ? G.vw * 0.56 : G.w - G.vw * 0.56, laneY(G, u.lane), G.lh * 0.35), x = P.x, y = P.y;
@@ -1357,8 +1402,9 @@
     // far lane to near lane, so nearer things cover farther ones: the gates, whoever is waiting at them, the characters
     // on the road, then the bridge's near rail
     var alive = {};
+    var drop = S && V.c.state === 1 ? L.dropNow(S, T0) : null;
     for (var ln = 0; ln < L.LANES; ln++) lane(ln);
-    [0, 1].forEach(function (t) { banner(c, G, t, S, T[t]); });
+    [0, 1].forEach(function (t) { banner(c, G, t, S, T[t]); if (S && V.c.state === 1) chips(c, G, t, S, T0); });
     if (!S) return;
     function lane(ln) {
     [0, 1].forEach(function (t) { var gx = t ? w - G.vw * 0.56 : G.vw * 0.56; at3(c, G, gx, laneY(G, ln), function () { gate(c, G, t, ln, S, now); }); });
@@ -1378,13 +1424,15 @@
     });
     if (CL) CL.temps.forEach(function (x) { if (x.l !== ln || T0 > x.at + 40) return; var gx = me ? w - G.vw - 18 : G.vw + 18, left = Math.max(0, (x.at - T0) / 10); at3(c, G, gx, laneY(G, x.l), function () { c.save(); c.globalAlpha = 0.45; var sp3 = L.UNITS[x.t].hero ? heroSp(myLook()) : SP.get(L.UNITS[x.t].who); if (sp3) drawSprite(sp3, gx, laneY(G, x.l), sizeOf(L.UNITS[x.t].who, G) * 0.7, me, 0); c.restore(); ring(c, gx, laneY(G, x.l) - G.lh * 0.62, 11, 1 - left / (dep() / 10), TC[me], Math.ceil(left)); }); });
     // the units: march bob, lunge when fighting, flash when hit, a health bar, level stars, a "You" tag
+    if (drop && drop.lane === ln) crate(c, G, drop, T0, now);
     S.units.forEach(function (u) {
       if (u.lane !== ln) return;
       alive[u.id] = 1;
       var U = L.UNITS[u.type], R = V.units[u.id] || (V.units[u.id] = { born: now }), tx = G.X(u.x);
       R.dx = R.dx == null ? tx : R.dx + (tx - R.dx) * Math.min(1, dt * 10);
       var evo = L.evoOf(u, S.t), sz = sizeOf(U.who, G) * (1 + 0.06 * evo), y0 = laneY(G, u.lane), y = y0 - (U.kind === 'd' ? G.lh * PLINTH : lift(G, R.dx)), P = G.pt(R.dx, y0), m = P.m, dirn = u.team ? -1 : 1, sp = spOf(u), age = (now - (R.born || 0)) / 1000;
-      var bob = U.kind === 'a' && !u.fight ? -Math.abs(Math.sin(now / 130 + u.id)) * sz * 0.06 : 0;
+      var ice = U.kind === 'a' && L.powerOf(S, 1 - u.team, 3, T0) > 0, zip = U.kind === 'a' && !ice && !u.fight && L.powerOf(S, u.team, 0, T0) > 0;
+      var bob = U.kind === 'a' && !u.fight && !ice ? -Math.abs(Math.sin(now / 130 + u.id)) * sz * 0.06 : 0;
       var lunge = u.fight ? Math.max(0, Math.sin(now / 90 + u.id)) * sz * 0.12 * dirn : 0;
       var drop = age < 0.35 ? -(1 - age / 0.35) * G.lh * 0.6 : 0, squash = age < 0.5 ? 1 + Math.sin(age * 18) * 0.12 * (1 - age / 0.5) : 1;
       // stand it on the board (from here to the restore, the flat board's numbers), over its shadow, cast towards us
@@ -1392,15 +1440,17 @@
       var fr = Math.floor(now / 180 + u.id) % (sp ? sp.frames.length : 1);
       c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(R.dx, y + 1, sz * 0.3, sz * 0.07, 0, 0, 7); c.fill();
       if (sp && !SLOW.on) castShadow(c, sp, R.dx + lunge, y, sz, u.team, fr);
-      if (U.kind === 'a' && !u.fight && Math.random() < dt * 1.6) V.parts.push({ k: 'dust', x: P.x - dirn * sz * 0.2 * m, y: P.y, vx: -dirn * 24, vy: -12, life: 0.5, t: 0, snow: R.dx > w / 2 });
+      if (U.kind === 'a' && !u.fight && !ice && Math.random() < dt * (zip ? 5 : 1.6)) V.parts.push({ k: 'dust', x: P.x - dirn * sz * 0.2 * m, y: P.y, vx: -dirn * 24, vy: -12, life: 0.5, t: 0, snow: R.dx > w / 2 });
       // 🧬 an evolved defender glows in its stage colour, brighter for a moment just after it evolves
       if (evo) { var fresh = R.evoT ? Math.max(0, 1 - (now - R.evoT) / 900) : 0; c.save(); c.globalAlpha = 0.28 + 0.1 * Math.sin(now / 260 + u.id) + 0.5 * fresh; c.fillStyle = EVOCOL[evo]; c.beginPath(); c.ellipse(R.dx, y - sz * 0.45, sz * (0.42 + 0.25 * fresh), sz * (0.55 + 0.25 * fresh), 0, 0, 7); c.fill(); c.restore(); }
       if (evo) gearBack(c, U, u, R.dx + lunge, y + bob + drop, sz * squash, evo, dirn, now);
       if (CL && CL.mineIds[u.id]) { c.save(); c.shadowColor = TC[u.team]; c.shadowBlur = 14; }
-      var sway = U.kind === 'a' && !u.fight ? Math.sin(now / 130 + u.id) * 0.06 : u.fight ? Math.sin(now / 90 + u.id) * 0.05 : 0;
+      if (zip) { c.strokeStyle = 'rgba(255,225,80,.85)'; c.lineWidth = 3; for (var zl = 0; zl < 3; zl++) { var zy = y - sz * (0.2 + zl * 0.25), zx = R.dx - dirn * sz * (0.42 + ((now / 160 + zl * 0.4) % 1) * 0.25); c.beginPath(); c.moveTo(zx, zy); c.lineTo(zx - dirn * sz * 0.32, zy); c.stroke(); } }
+      var sway = ice ? 0 : U.kind === 'a' && !u.fight ? Math.sin(now / 130 + u.id) * 0.06 : u.fight ? Math.sin(now / 90 + u.id) * 0.05 : 0;
       if (sp) drawSprite(sp, R.dx + lunge, y + bob + drop, sz * squash, u.team, fr, R.flash, sway, true);
       if (CL && CL.mineIds[u.id]) c.restore();
       if (evo) gearFront(c, U, u, R.dx + lunge, y + bob + drop, sz * squash, evo, dirn, now);
+      if (ice) { c.fillStyle = 'rgba(150,225,255,.5)'; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; poly(c, [[R.dx - sz * 0.42, y + 3], [R.dx - sz * 0.46, y - sz * 0.72], [R.dx - sz * 0.2, y - sz * 1.06], [R.dx + sz * 0.26, y - sz * 1.02], [R.dx + sz * 0.46, y - sz * 0.66], [R.dx + sz * 0.42, y + 3]]); c.fill(); c.stroke(); c.beginPath(); c.moveTo(R.dx - sz * 0.28, y - sz * 0.75); c.lineTo(R.dx - sz * 0.12, y - sz * 0.3); c.stroke(); }
       R.flash = Math.max(0, (R.flash || 0) - dt * 6);
       // health
       if (u.hp < u.max) { var bw = Math.max(26, sz * 0.5); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw, 5); c.fillStyle = u.hp / u.max > 0.5 ? '#3BFF8A' : u.hp / u.max > 0.25 ? '#FFC94A' : '#E0463C'; c.fillRect(R.dx - bw / 2, y - sz - 8, bw * Math.max(0, u.hp / u.max), 5); }
@@ -1517,6 +1567,9 @@
     m.querySelector('.lcwavet').textContent = c.state === 3 ? 'Starts in ' + Math.max(0, Math.ceil(((V.briefEnd || 0) - performance.now()) / 1000)) + ' s' : c.state === 2 ? 'Battle over' : fz ? '🔥 FINAL WAVE: faster, double gold!' : wave ? '⚑ Wave 2' : 'Battle!';
     root.classList.toggle('frenzy', fz);
     if (wave > V.wave && c.state === 1) { V.wave = wave; sfx('wave'); shout({ e: wave === 2 ? 'max' : 'one', who: wave === 2 ? 'THE FINAL WAVE!' : 'A WAVE IS COMING!', text: wave === 2 ? 'Everyone moves faster. <b>Double gold</b> (triple for the team behind)!' : 'Halfway! Defend your lanes.', team: -1, mine: true, gold: true }); }
+    // 🎁 a power-up is on its way down: say so once
+    var dn = S && c.state === 1 ? L.dropNow(S, T0) : null;
+    if (dn && dn.n !== V.dropN) { V.dropN = dn.n; if (T0 < dn.at) { var DP = L.POWERS[dn.kind]; sfx('ping'); shout({ e: 'gus', who: '🎁 LANE ' + (dn.lane + 1) + ' BRIDGE!', text: '<b>' + DP.e + ' ' + esc(DP.n.toUpperCase()) + '</b> is dropping in. First attacker there wins it!', team: -1, mine: true, gold: true }); } }
     if (S && me >= 0 && c.state === 1) { var cb = L.comeback(S, me); if (cb && !V.cb) shout({ e: 'one', who: '⚡ COMEBACK!', text: 'Your team is behind: <b>bonus coins</b> on every right answer, and tougher characters!', team: me, mine: true }); V.cb = cb; }
     if (A.MODE === 'student') laneButtons();
     // the team lists, with 💤 by anyone quiet for a while (a partner for them earns a wake-up bonus) and 🤝 by pairs answering
@@ -1552,6 +1605,7 @@
     bans.push('<span class="lcbig">🧠</span><b class="lckick">Answer to earn coins</b><p class="lcyours">Five quick integer warm-ups first (1 coin each), then the lesson questions: a right first try earns <b>3 coins</b>. Three in a row earns a bonus. Every 3 right levels up your hero and unlocks new characters.</p>');
     bans.push(pics(['gus', 'rita', 'one', 'max', 'undef']) + '<b class="lckick">Send attackers</b><p class="lcyours">Pick a card, then a lane. Attackers march to the other fort and grab its gold. The bigger ones cost more but grab far more: worth saving up for!</p>');
     bans.push(pics(['sam', 'dunmore', 'pigeon', 'priya', 'zero']) + '<b class="lckick">Defend your lanes</b><p class="lcyours">Each lane has 3 planting spots. <b>Sam</b> and <b>Mr. Dunmore</b> block, <b>Pea Pigeon</b> and <b>Priya</b> shoot, and <b>Zero</b> erases every enemy in a lane. 🧬 A defender that survives <b>evolves every 30 seconds</b>: bigger, stronger and fully healed, up to 3 times. Watch it gear up: a helmet or scarf, then a shield or wings, then a <b>crown</b>. Plant early!</p>');
+    if (L.POWER) bans.push('<span class="lcbig">🎁</span><b class="lckick">Race for the power-ups</b><p class="lcyours">Crates parachute onto the <b>bridges</b>. The <b>first attacker</b> to reach one wins it for the whole team: ⚡ <b>Turbo</b>, 💚 <b>Team heal</b>, 💰 <b>Double gold</b> or ❄️ <b>Freeze</b>. A team that\'s behind keeps its power longer.</p>');
     bans.push('<span class="lcbig">⚔️</span><b class="lckick">Counters win battles</b><p class="lcyours">🎯 <b>Shooters</b> beat 🏃 <b>runners</b>. 🦍 <b>Giants</b> shrug off shooters. 🧱 <b>Walls</b> beat giants. 💥 <b>Breakers</b> smash walls and shooters. ⭕ <b>Zero</b> clears a whole lane. Pick a card to see what it\'s good against.</p>');
     bans.push(pics(['hero']) + '<b class="lckick">🌟 Your avatar and 📣 rallies</b><p class="lcyours">After 5 right answers you can send <b>your own Wardrobe avatar</b> down a lane, free, once a battle: the higher your arcade level, the stronger it is. Every 90 seconds a <b>team rally</b> question pops up: if 60% of your team gets it right, you win a free character.</p>');
     bans.push('<span class="lcbig">🤝</span><b class="lckick">Partner up</b><p class="lcyours">Ask a teammate to partner up. You both get the same question: if you\'re <b>both right</b>, you pull off a silly <b>combo attack</b> that blasts a lane and grabs bonus gold. Partner with a 💤 quiet teammate for a <b>wake-up bonus</b>.</p>');
@@ -1649,6 +1703,7 @@
       if (e.k === 's' && !isMe && U.hero) shoutQ.push({ e: 'gus', img: heroURL(lookByName(e.name), 64), who: e.name.toUpperCase(), text: 'sent their <b>🌟 AVATAR HERO</b> down lane ' + (e.lane + 1) + '!', team: e.team, mine: mine, gold: true });
       else if (e.k === 's' && !isMe) shoutQ.push({ e: U.who, who: e.name.toUpperCase(), text: (U.kind === 'd' ? 'planted ' : 'sent ') + '<b>' + esc(U.name.toUpperCase()) + '</b> ' + (U.kind === 's' ? 'rolling down lane ' + (e.lane + 1) : U.kind === 'd' ? 'in lane ' + (e.lane + 1) : 'down lane ' + (e.lane + 1)) + '!', team: e.team, mine: mine });
       if (e.k === 'g' && !isMe) shoutQ.push({ e: U.who, who: e.name.toUpperCase() + '\'S ' + U.name.toUpperCase(), text: 'grabbed <b>' + e.n + ' GOLD</b> from ' + esc(T[1 - e.team].name) + '!', team: e.team, mine: mine, gold: true });
+      if (e.k === 'w' && !isMe && L.POWERS[e.n]) shoutQ.push({ e: U.who, who: L.POWERS[e.n].e + ' ' + e.name.toUpperCase(), text: 'won <b>' + esc(L.POWERS[e.n].n.toUpperCase()) + '</b> for ' + esc(T[e.team].name) + ': ' + (me < 0 || mine ? L.POWERS[e.n].say.replace(/^your |your /, me < 0 ? 'their ' : 'your ') : 'watch out!') , team: e.team, mine: mine, gold: true });
       if (e.k === 'p' && (mine || A.MODE === 'screen') && !isMe) shoutQ.push({ e: 'gus', who: '📣 ' + e.name.toUpperCase() + ':', text: '<b>Help in lane ' + (e.lane + 1) + '!</b>', team: e.team, mine: mine, small: true });
       if (e.k === 'm' && !isMe && EMOTES[e.n]) emotePop(e.name, e.team, e.n, false);
       if (e.k === 'x') { var xn = String(e.name).split('&'), xm = COMBOS[e.seq % COMBOS.length]; comboPop(e);
@@ -1745,7 +1800,7 @@
   function start(mins) {
     return draftTeams().then(function (d) {
       var t = Math.round(Date.now() / 1000) * 1000;
-      A.console_().clash = { id: t, go: t + BRIEF * 1000, state: 3, S: L.newState(Math.round((mins || 5) * 600)), team: d.team, power: d.power, hereN: d.here, acc: {}, hero: {}, events: [], seq: Math.round(t / 1000) % 100000, mvp: [], frozen: false, lastPush: 0 };
+      A.console_().clash = { id: t, go: t + BRIEF * 1000, state: 3, S: L.newState(Math.round((mins || 5) * 600), 1 + Math.floor(t / 1000) % 9998), team: d.team, power: d.power, hereN: d.here, acc: {}, hero: {}, events: [], seq: Math.round(t / 1000) % 100000, mvp: [], frozen: false, lastPush: 0 };
       A.pushLive(); A.consolePanel();
     });
   }
@@ -1897,6 +1952,7 @@
   function refFx(e) {
     var K = C(); if (!K) return;
     if (e.k === 'grab') { var h = K.hero[e.u.sid]; if (h) h.gold += e.gold; if (e.gold >= 8) ev(K, 'g', e.u.owner, e.u.team, e.u.lane, e.u.type, e.gold); }
+    if (e.k === 'power') ev(K, 'w', e.u.owner || L.UNITS[e.u.type].name, e.u.team, e.u.lane, e.u.type, e.d.kind);
     if (root && V && V.watch) onFx(e);   // the teacher is watching: animate it too
   }
   function tick() {
