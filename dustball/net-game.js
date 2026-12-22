@@ -25,7 +25,7 @@
   N.clean = function (kind, v) {
     if (v === undefined) return undefined;
     if (kind === 'p') { if (!v || !L.PITCHES[v.type]) return undefined; return { type: v.type, x: num(v.x, -1, 1) || 0, y: num(v.y, -1, 1) || 0, q: num(v.q, 0, 1) || 0, star: !!v.star }; }
-    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, pow: num(v.pow, 0, 1) || 0, star: !!v.star }; }
+    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star }; }
     if (kind === 'c') return num(v, -5000, 5000);
     if (kind === 'go') return v === true;
     if (kind === 'd') return v && Array.isArray(v.log) ? { log: v.log, done: !!v.done } : undefined;

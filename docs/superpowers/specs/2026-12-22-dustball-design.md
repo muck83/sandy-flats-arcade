@@ -27,6 +27,9 @@ builds a team. Where this section and the rest differ, this section wins.
 - **The season:** seven teams led by the Path to Glory bosses. Beat a team and its leader joins the club. Bosses already
   beaten in Integer Fighters join too.
 - **Extra duels:** a ball just clearing the wall can be robbed by an outfielder who wins a duel.
+- **Batting is one press (teacher, after playing it):** aim, then press Space once. No holding to charge; power comes from a
+  well-timed, well-aimed swing. The aim ring closes, and turns green, exactly when to press. A miss is slowed down, the
+  batter spins round, and the bat circle and the ball are left on screen to show the gap.
 - Ties stay ties. Normal is at most two duels in a half, lots is four.
 - Not built yet: Dustball gear showing in Integer Fighters (it must not make fighters unequal there), saving the club to
   the arcade profile, a class championship.
