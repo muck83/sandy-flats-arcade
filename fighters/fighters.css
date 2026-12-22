@@ -223,6 +223,9 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 @keyframes fftt-glow{to{box-shadow:0 0 18px rgba(255,201,74,.75)}}
 .fftagrow{display:flex;gap:8px}
 .fftagrow .fftagbtns{flex:1.5}
+.fftagrow.tt .fftagbtns{flex:4}
+.fftagrow.tt .ffcalls{flex:1.4}
+.fftagrow .fftagb{padding:6px 8px;font-size:clamp(15px,4.4vw,21px);line-height:1.1}
 .ffcalls{flex:2;display:flex;gap:8px}
 .ffcalls:empty{display:none}
 .ffcall{flex:1;font:700 clamp(13px,3.6vw,16px)/1.1 var(--ui);min-height:44px;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation}

@@ -1337,7 +1337,7 @@
   function teamDirector(st, o) {
     o = o || {};
     var flipped = !!o.flipped, keyOf = o.key || function (id) { return id; }, nameOf = o.name || function () { return ''; };
-    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null, mine = null;
+    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, koPlayed = false, cur = null, members = null, mine = null;
     function other(s) { return s === 'A' ? 'B' : 'A'; }
     function sideOf(team) { return flipped ? other(team) : team; }
     function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
@@ -1368,7 +1368,7 @@
       mark();
       seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
       settle(s);
-      shownKo = s.ko ? s.ko.team + s.ko.idx : null;
+      shownKo = s.ko ? s.ko.team + s.ko.idx : null; koPlayed = !!s.ko;
       if (s.ko) { st.ko(sideOf(s.ko.team)); st.win(other(sideOf(s.ko.team))); }
       else if (s.open) st.tagQuestion(true);
     }
@@ -1380,9 +1380,10 @@
       s.events.forEach(function (e) {
         var k = id(e); if (e.at > t || seen[k]) return; seen[k] = 1;
         var sd = sideOf(e.team), isKo = !!s.ko && e === last;
+        if (isKo) koPlayed = true;
         if (e.move === 'tag' || e.move === 'combo') {
           var ft = other(e.team), hh = e.target == null ? 0 : e.hp[ft][e.target];
-          var on = e.target == null ? null : function () { st.hp(sideOf(ft), hh); };
+          var on = e.target == null ? null : function () { st.hp(sideOf(ft), Math.min(hh, live().hp[sideOf(ft)])); }; // never back up: a later hit may show already
           if (e.move === 'combo') st.combo(sd, on, { ko: isKo }); else st.tag(sd, on, { ko: isKo });
         } else if (e.move === 'call') { if (st.say && o.call) { var words = o.call(e.c); if (words) st.say(sd, order[e.team].indexOf(e.idx), words); } }
         else if (e.move === 'tagq') st.tagQuestion(true);
@@ -1390,7 +1391,7 @@
         else if (e.move === 'signature') {
           var foe = other(e.team), h = e.hp[foe][e.target];
           st.tagQuestion(false);
-          st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
+          st.signature(sd, function () { st.hp(sideOf(foe), Math.min(h, live().hp[sideOf(foe)])); }, { ko: isKo });
         } else if (e.move === 'dance') {
           st.play(sd, 'special', { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live, dance: true });
         } else if (e.i != null && e.idx === e.active[e.team]) {
@@ -1406,6 +1407,8 @@
           ['A', 'B'].forEach(function (tm) { if (fighting(tm) !== s.active[tm]) st.tag(sideOf(tm)); });
           st.tagQuestion(!!s.open);
         }
+        // a late answer can turn a hit already shown into the knockout
+        if (s.ko && !koPlayed && !st.busy()) { koPlayed = true; settle(s); st.ko(sideOf(s.ko.team)); st.win(other(sideOf(s.ko.team))); }
         if (!st.busy()) settle(s);
       } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
     }

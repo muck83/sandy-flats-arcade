@@ -12,7 +12,7 @@
    answer it earns on the floor; its later answers then come DANCE_MS later, as a dancing student loses that time) land as
    the fighter's finisher on the other team's fighter on the floor.
    simulate() turns the four logs into one fight, so every screen agrees. F.normLog ignores the tag entries.
-   For the devices and the board: matchFight() builds a round's pair from the room, tagQuestion() gives tag question k,
+   For the devices and the board: matchFight() builds a round's pair from the room, teamQuestion() gives team question k and blockQuestion() the other team's,
    canTag() and canTagTeam() say when the buttons work, botMate() picks the bot team's second fighter. For the board:
    swapStudents() (the teacher's swaps), firsts() (who starts), roundResults(), finalists() and podium(). */
 (function (root) {
@@ -31,11 +31,11 @@
   function whole(v) { return num(v) && v >= 0 && Math.floor(v) === v; }
 
   /* BAR: notches that fill the Tag bar; TAG_GAP: ms between a team's swaps.
-     Team question: open for TQ_MS; a half not done in HELP_MS can be done by either partner; TRY_GAP: wait after a wrong
-     try; SIGNATURE: the team move's damage, less BLOCK for each opponent who answers right in time.
+     Team question: each half must be done in HALF_MS, so a team can never hold up a fight by not answering, and none can
+     be called after TT_LAST; a half not done in HELP_MS can be done by either partner; TRY_GAP: wait after a wrong try; SIGNATURE: the team move's damage, less BLOCK for each opponent who answers right in time.
      Combo: both partners right within COMBO_MS, at most one per COMBO_GAP. Assisted tag: Tag pressed within CALL_MS of
      the partner's call for it lands ASSIST, at most once per ASSIST_GAP. */
-  T.RULES = { BAR: 5, TAG_GAP: 3000, TQ_MS: 18000, HELP_MS: 5000, TRY_GAP: 2000, SIGNATURE: 26, BLOCK: [0, 7, 13],
+  T.RULES = { BAR: 5, TAG_GAP: 3000, HALF_MS: 9000, TT_LAST: 60000, HELP_MS: 5000, TRY_GAP: 2000, SIGNATURE: 26, BLOCK: [0, 7, 13],
     COMBO: 4, COMBO_MS: 4000, COMBO_GAP: 8000, ASSIST: 3, CALL_MS: 5000, ASSIST_GAP: 15000, BOB_COMES: 1200,
     BOT_TAG_EVERY: 15000, BOT_TT_EVERY: 5000 };
   var TR = T.RULES;
@@ -124,9 +124,9 @@
      leaps in. A Tag swaps the team's fighters unless it comes within 3 s of the team's last swap; pressed in reply to the
      partner's call for it (within CALL_MS), it is an assisted tag and lands ASSIST.
      A Tag Team! with a full bar and no question open opens team question k and empties the bar. The presser has the first
-     half, the partner the second; HELP_MS after a half begins either may do it. Both halves right: the signature move hits
+     half, the partner the second, HALF_MS for each; HELP_MS after a half begins either may do it. Both halves right: the signature move hits
      the other team's active fighter for SIGNATURE, less BLOCK for the opponents who answered their own question right by
-     then. A wrong try costs that student TRY_GAP. No finish by the end of the window: 'tagqMiss'. While a question is
+     then. A wrong try costs that student TRY_GAP. A half not done in time, or the bell: 'tagqMiss'. While a question is
      open, ordinary answers and Tags are dropped (devices show the question instead). Any knockout ends the fight.
      Returns { events, hp, active, bar, open, right, took, meter, streak, rightBy, tookBy, ko, endAt, call, work }; hp,
      meter, streak, rightBy and tookBy are per fighter ({ A: [x, x], B: [x, x] }), right and took per team (Bob included).
@@ -272,9 +272,9 @@
         emit({ at: at, team: team, idx: idx, move: 'tag', dmg: assist ? TR.ASSIST : 0, assist: assist, target: a ? a.target : undefined });
         if (a) knocked(a, at);
       } else if (it.ev.t === 'tt') {
-        if (open || bar[team] < TR.BAR) continue;
+        if (open || bar[team] < TR.BAR || at > TR.TT_LAST) continue;
         var them = team === 'A' ? 'B' : 'A';
-        open = { k: nextK++, team: team, from: at, to: at + TR.TQ_MS, step: 1, owner: idx, since: at, by: null, blocks: [false, false], wrong: {} };
+        open = { k: nextK++, team: team, from: at, to: at + TR.HALF_MS, step: 1, owner: idx, since: at, by: null, blocks: [false, false], wrong: {} };
         bar[team] = 0;
         emit({ at: at, team: team, idx: idx, move: 'tagq', k: open.k, dmg: 0 });
         botStep(team, idx, 1, at, p); botStep(them, 0, 3, at, p); botStep(them, 1, 3, at, p);
@@ -294,7 +294,7 @@
           continue;
         }
         if (open.step === 1) {
-          open.step = 2; open.by = idx; open.owner = 1 - open.owner; open.since = at; open.wrong = {};
+          open.step = 2; open.by = idx; open.owner = 1 - open.owner; open.since = at; open.to = at + TR.HALF_MS; open.wrong = {};
           emit({ at: at, team: team, idx: idx, move: 'tqHalf', k: ev.k, dmg: 0 });
           botStep(team, open.owner, 2, at, p);
           continue;
@@ -306,7 +306,7 @@
       }
       if (ko) break;
     }
-    if (!ko && open && open.to <= cap) miss();
+    if (!ko && open && (open.to <= cap || cap >= R.MATCH_MS)) { open.to = Math.min(open.to, cap); miss(); }
 
     function sum(o) { return { A: o.A[0] + o.A[1], B: o.B[0] + o.B[1] }; }
     return {
@@ -557,8 +557,8 @@
   T.danceReady = function (sim, team, idx) {
     return !!sim && !sim.open && !sim.ko && sim.active[team] === idx && sim.dance[team][idx] >= logic().RULES.DANCE_EVERY;
   };
-  /* the Tag Team! button: the team's bar is full and no question is open */
-  T.canTagTeam = function (sim, team) { return !!sim && !sim.open && !sim.ko && sim.bar[team] >= TR.BAR; };
+  /* the Tag Team! button: the team's bar is full, no question is open and there is time for one */
+  T.canTagTeam = function (sim, team, at) { return !!sim && !sim.open && !sim.ko && sim.bar[team] >= TR.BAR && !(at > TR.TT_LAST); };
 
   /* Team question k of a fight, from the pair's seed, on streams of its own so it is never one of the ordinary questions.
      pack.make(seed, level, i) as in the packs. → { a, b }: a is an ordinary question whose answer is the triangle; b uses

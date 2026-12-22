@@ -345,11 +345,11 @@
     if (role === 'bench') return 'You\'re on the bench. Right answers fill the Tag bar.';
     return fighterName ? 'You\'re fighting as ' + fighterName + '. Answer to hit.' : 'You\'re fighting. Answer to hit.';
   };
-  UI.tagBar = function (n) {
+  UI.tagBar = function (n, late) {
     n = Math.max(0, Math.min(BAR, Math.floor(n) || 0));
     var notches = [];
     for (var i = 0; i < BAR; i++) notches.push(i < n);
-    return { notches: notches, full: n >= BAR, text: n >= BAR ? 'Full! Press Tag Team!' : 'Tag bar' };
+    return { notches: notches, full: n >= BAR, text: n >= BAR ? (late ? 'Full! Last seconds: fight!' : 'Full! Press Tag Team!') : 'Tag bar' };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = UI;

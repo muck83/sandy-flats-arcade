@@ -14,7 +14,8 @@ Approved by the teacher on 22 December 2026: "audit tag mode to make it more int
    partner then uses ▲. The value appears on the partner's screen, so they need not sit together. Both halves right: the
    signature team move. Meanwhile each opponent answers a question of their own: each right answer blocks a quarter, so
    both together block half. A wrong answer can be tried again after 2 s. If a half is not done in 5 s, the partner can
-   see it and help, so one stuck or disconnected student never sinks the team.
+   see it and help, so one stuck or disconnected student never sinks the team. Each half has 9 s and none can be called
+   in the last 15 s, so a team in the lead cannot freeze the fight by not answering.
 3. **Quick calls.** Ready-made only, no typing: "Tag me in!", "I need help!", "Nice hit!". If the partner answers
    "Tag me in!" or "I need help!" by pressing Tag within 5 s, the fighter coming in lands a bonus hit.
 4. **Teamwork score.** Combos, team moves, blocks and assisted tags are counted. Shown to each student after the fight,
@@ -41,7 +42,7 @@ fights, it is not a second league table.
 ## What the simulation gave (600 fights a row, Integers level 1)
 | Team A | Team B | A wins |
 |---|---|---|
-| teamwork | plain tags, bar never used | 84% |
+| teamwork | plain tags, bar never used | 80% |
 | teamwork | bar and plain tags, no calls | 56% |
-| 90% right, tags only | 70% right, full teamwork | 64% |
-| 90% right, bar and tags | 70% right, full teamwork | 88% |
+| 90% right, tags only | 70% right, full teamwork | 69% |
+| 90% right, bar and tags | 70% right, full teamwork | 84% |

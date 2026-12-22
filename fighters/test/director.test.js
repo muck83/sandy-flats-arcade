@@ -173,6 +173,28 @@ test('team director: combos, calls and assisted tags reach the stage once, with 
   assert.equal(st.hp.B, s.hp.B[0]); assert.equal(s.hp.B[0], 100 - 11 - T.RULES.COMBO - T.RULES.ASSIST);
 });
 
+test('team director: the health bar never goes back up, and a knockout made by a late answer is shown', function () {
+  var hist = [], st = fakeTeamStage(), hp0 = st.hp; st.hp = function (sd, n) { if (sd === 'B') hist.push(n); st.hp[sd] = n; return st; };
+  var dir = RIG.teamDirector(st, { key: function (id) { return id; }, name: function (id) { return id; }, call: T.callText });
+  var fight = { A: [rightsAt([1000, 3000]), rightsAt([1500], 10)], B: [[], []], first: { A: 0, B: 0 } };
+  dir.jump(T.simulate(fight, tq, 0), 0, { A: ['a', 'b'], B: ['c', 'd'] }); hist.length = 0;
+  dir.feed(T.simulate(fight, tq, 4000), 4000);
+  for (var i = 1; i < hist.length; i++) assert.ok(hist[i] <= hist[i - 1], hist.join());
+  // the hits so far leave the foe just standing; then the partner's late answer adds a combo that makes one of them the end
+  var a0 = null, tooks = [1000, 4000, 7000, 11000], base, k;
+  for (var seed = 0; seed < 4000 && !a0; seed++) {
+    var log = [], x = seed; for (k = 0; k < 9; k++) { log.push([k, 1, 1000 + k * 1000, tooks[x % 4]]); x = Math.floor(x / 4) + k; }
+    base = T.simulate({ A: [log, []], B: [[], []], first: { A: 0, B: 0 } }, tq, 9500); if (!base.ko && base.hp.B[0] > 0 && base.hp.B[0] <= T.RULES.COMBO) a0 = log;
+  }
+  assert.ok(a0, 'found such a fight');
+  st = fakeTeamStage(); dir = RIG.teamDirector(st, { key: function (id) { return id; }, name: function (id) { return id; } });
+  dir.jump(T.simulate({ A: [[], []], B: [[], []] }, tq, 0), 0, { A: ['a', 'b'], B: ['c', 'd'] });
+  dir.feed(base, 9500); assert.equal(st.calls.filter(function (c) { return c[0] === 'ko'; }).length, 0);
+  var late = T.simulate({ A: [a0, [[0, 1, 1500, 1000]]], B: [[], []], first: { A: 0, B: 0 } }, tq, 9500); assert.ok(late.ko, 'now a knockout');
+  dir.feed(late, 9500); dir.feed(late, 9500);
+  assert.equal(st.calls.filter(function (c) { return c[0] === 'ko'; }).length, 1, 'shown once');
+});
+
 test('team director: flipped draws team B on the left; jump plays nothing and shows a knockout as it stands', function () {
   var a0 = rightsAt([1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000, 13000, 14000, 15000, 16000]);
   var fight = { A: [a0, []], B: [[], []], first: { A: 0, B: 1 } };

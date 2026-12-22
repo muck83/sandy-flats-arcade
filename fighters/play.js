@@ -997,7 +997,7 @@
     if (exposed) window.__ffStage = stage;
     stage.clock(R.MATCH_MS / 1000);
     var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam), calls = UI.callButtons(game.querySelector('#ffCalls'), onCall);
-    var seedQ = o.seed, callAt = -1e9, newsKey = '', qs = {}, mateName = nameOf(mate).split(' ')[0];
+    var rowEl = game.querySelector('.fftagrow'), KO_WAIT = 1000, seedQ = o.seed, callAt = -1e9, newsKey = '', qs = {}, mateName = nameOf(mate).split(' ')[0];
     cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); btns.destroy(); calls.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
 
     function myLog() { return runner.log.concat(extra); }
@@ -1070,7 +1070,7 @@
       extra.push(['tag', t]); write(); tick();
     }
     function onTagTeam() {
-      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide)) return;
+      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide, t)) return;
       extra.push(['tt', t]); write(); tick();
     }
     function onCall(id) {
@@ -1098,8 +1098,8 @@
       game.classList.toggle('ffbench', !active);
     }
     // the team's Tag bar, notch for notch as on the stage (both from the sim's bar)
-    function setBar(n) {
-      var b = UI.tagBar(n), k = b.notches.filter(Boolean).length; if (k === barN) return; barN = k;
+    function setBar(n, late) {
+      var b = UI.tagBar(n, late), k = b.notches.filter(Boolean).length + (late ? 10 : 0); if (k === barN) return; barN = k;
       Array.prototype.forEach.call(barEl.querySelectorAll('i'), function (el, i) { el.className = b.notches[i] ? 'on' : ''; });
       barEl.querySelector('span').textContent = b.text;
       barEl.classList.toggle('full', b.full);
@@ -1116,14 +1116,15 @@
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
       if (!news(s, cut)) setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
       else game.classList.toggle('ffbench', s.active[mySide] !== myIdx);
-      setBar(s.bar[mySide]);
+      setBar(s.bar[mySide], cut > TR.TT_LAST);
       if (t < 0) { btns.set({}); return; }
       var onFloor = s.active[mySide] === myIdx, asked = TEAM.callFor(s, mySide, myIdx, cut);
+      rowEl.classList.toggle('tt', s.bar[mySide] >= TR.BAR && cut <= TR.TT_LAST);
       calls.set(s.open || dancing || s.ko || t > R.MATCH_MS ? [] : TEAM.CALLS.filter(function (c) { return c.from === (onFloor ? 'floor' : 'bench') || (c.from === 'any' && s.bar[mySide] < TR.BAR); }), cut - callAt >= 2500);
       var inPlay = t <= R.MATCH_MS && !s.ko, last = TEAM.lastTag(s, mySide);
       btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,
-        tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open, ttOn: inPlay && TEAM.canTagTeam(s, mySide),
-        call: inPlay && asked ? (asked.c === 'in' ? 'Tag ' + mateName + ' in!' : 'Help ' + mateName + '!') : '' });
+        tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open && cut <= TR.TT_LAST, ttOn: inPlay && TEAM.canTagTeam(s, mySide, cut),
+        call: inPlay && asked ? (asked.c === 'in' ? (mateName.length > 8 ? 'Tag in!' : 'Tag ' + mateName + ' in!') : (mateName.length > 8 ? 'Go and help!' : 'Help ' + mateName + '!')) : '' });
       if (inPlay && s.open) showTagQuestion(s, cut);
       else if (inPlay && !dancing && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
         // back from the tag question or the wrong-answer feedback: the question clock starts again now
@@ -1133,7 +1134,8 @@
         if (F.danceFits(t) && TEAM.danceReady(s, mySide, myIdx)) startDance(); else showQuestion();
       }
       stage.clock((R.MATCH_MS - cut) / 1000);
-      if (s.ko) return finish(s);
+      // a knockout stands for a second before this device calls it: a block or a hit still on its way can undo it
+      if (s.ko && t - s.endAt >= KO_WAIT) return finish(s);
       if (t > R.MATCH_MS) {
         if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); btns.set({}); calls.set([], false); expose(null); shown = { kind: 'end' }; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
         if (t >= R.MATCH_MS + R.GRACE_MS) finish(s);

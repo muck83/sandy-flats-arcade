@@ -105,7 +105,7 @@ test('one tag question at a time', function () {
   assert.deepEqual(s.open, null, 'closed by 75 s');
   assert.deepEqual(moves(s).slice(-1), ['tagqMiss']);
   var mid = sim([[['tt', 6000]], filler()], [[], []], 9000);
-  assert.deepEqual([mid.open.k, mid.open.team, mid.open.from, mid.open.to, mid.open.step, mid.open.owner], [0, 'A', 6000, 24000, 1, 0]);
+  assert.deepEqual([mid.open.k, mid.open.team, mid.open.from, mid.open.to, mid.open.step, mid.open.owner], [0, 'A', 6000, 15000, 1, 0]);
   // the other team at the same moment: team A opens it, team B's press is dropped and B keeps its bar
   var t = sim([[['tt', 6000]], filler()], [[['tt', 6000]], filler()], 9000);
   assert.equal(t.events.filter(function (e) { return e.move === 'tagq'; }).length, 1);
@@ -113,14 +113,14 @@ test('one tag question at a time', function () {
   // a press with the bar not full does nothing
   assert.equal(sim([[['tt', 3000]], filler()], [[], []]).events.filter(function (e) { return e.move === 'tagq'; }).length, 0);
   // the next question is k 1
-  var again = filler().concat(rights(n(1000, 5), 25000, 5));
-  var s2 = sim([[['tt', 6000], ['tt', 31000]], again], [[], []], 32000);
-  assert.deepEqual([s2.open.k, s2.open.from], [1, 31000]);
+  var again = filler().concat(rights(n(1000, 5), 16000, 5));
+  var s2 = sim([[['tt', 6000], ['tt', 22000]], again], [[], []], 23000);
+  assert.deepEqual([s2.open.k, s2.open.from], [1, 22000]);
 });
 
 test('while a tag question is open the fight pauses', function () {
-  var a = [['tt', 6000], [0, 1, 7000, 1000], ['tag', 8000], [1, 1, 25000, 1000]];
-  var s = sim([a, filler()], [[[0, 1, 9000, 1000]], rights(n(1000, 2), 10000)], 26000);
+  var a = [['tt', 6000], [0, 1, 7000, 1000], ['tag', 8000], [1, 1, 16000, 1000]];
+  var s = sim([a, filler()], [[[0, 1, 9000, 1000]], rights(n(1000, 2), 10000)], 17000);
   assert.deepEqual(moves(s).filter(function (m) { return m !== 'notch'; }), ['tagq', 'tagqMiss', 'launcher']);
   assert.equal(s.active.A, 0, 'no swap while open');
   assert.deepEqual(s.hp.B, [89, 100]);
@@ -168,9 +168,18 @@ test('a wrong try can be tried again after 2 s', function () {
   assert.equal(only(asked([['tq', 0, S1, 0, 7000], ['tq', 0, S1, 1, 9000]]), 'tqHalf').length, 1);
   // another k, or after the window, is ignored
   assert.equal(only(asked([['tq', 1, S1, 1, 8000]]), 'tqHalf').length, 0);
-  assert.equal(only(asked([['tq', 0, S1, 1, 8000]], [['tq', 0, S2, 1, 24000]]), 'signature').length, 0);
-  assert.equal(only(asked([['tq', 0, S1, 1, 8000]], [['tq', 0, S2, 1, 23999]]), 'signature').length, 1);
-  assert.equal(only(asked(), 'tagqMiss')[0].at, 24000);
+  assert.equal(only(asked([['tq', 0, S1, 1, 8000]], [['tq', 0, S2, 1, 17000]]), 'signature').length, 0);
+  assert.equal(only(asked([['tq', 0, S1, 1, 8000]], [['tq', 0, S2, 1, 16999]]), 'signature').length, 1);
+  // each half has 9 s of its own, so a team that does not answer holds the fight up for 9 s at most
+  assert.equal(only(asked(), 'tagqMiss')[0].at, 15000); assert.equal(only(asked([['tq', 0, S1, 1, 8000]]), 'tagqMiss')[0].at, 17000);
+});
+
+test('no team question in the last 15 s, and one open at the bell is closed there', function () {
+  var late = [[['tt', T.RULES.TT_LAST + 1]], filler()], s = sim(late, [[], []]);
+  assert.equal(only(s, 'tagq').length, 0); assert.equal(s.bar.A, 5, 'the bar is not spent');
+  assert.equal(T.canTagTeam(s, 'A', T.RULES.TT_LAST + 1), false); assert.equal(T.canTagTeam(s, 'A', T.RULES.TT_LAST), true);
+  var bell = sim([[['tt', 60000], ['tq', 0, 1, 1, 68500]], filler()], [[], []]);
+  assert.equal(bell.open, null); assert.equal(only(bell, 'tagqMiss')[0].at, 75000);
 });
 
 test('the other team blocks: one right answer a part, both half', function () {
@@ -491,7 +500,7 @@ test('canTagTeam: a full bar and no question open', function () {
   var open = sim([[['tt', 6000]], filler()], [[], filler()], 7000);
   assert.equal(T.canTagTeam(open, 'A'), false);
   assert.equal(T.canTagTeam(open, 'B'), false, 'B is full but a question is open');
-  assert.equal(T.canTagTeam(sim([[['tt', 6000]], filler()], [[], filler()], 25000), 'B'), true, 'closed again');
+  assert.equal(T.canTagTeam(sim([[['tt', 6000]], filler()], [[], filler()], 16000), 'B', 16000), true, 'closed again');
 });
 
 test('teamQuestion: two halves, the same for everyone, the second built on the first', function () {

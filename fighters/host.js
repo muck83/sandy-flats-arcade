@@ -685,7 +685,7 @@
   // the text of team question k of a final round (both halves), with its answer
   function tagQuestionText(seed, k, answer) {
     var q = T.teamQuestion(pack(), seed, settingsOf().level, k), t = q.a.show && q.a.show.text, sum = q.b.show.text.replace(' = ?', '');
-    t = typeof t === 'string' ? t : 'Work out ▲.';
+    t = typeof t === 'string' ? t.replace(/\s*=\s*$/, '') : 'the first half'; t = '▲: ' + t + (/[.?]$/.test(t) ? '' : '.');
     return answer ? t + ' ▲ is ' + FMT.num(q.a.answer, true) + '. ' + sum + ' = ' + FMT.num(q.b.answer, true) : t + ' Then ' + sum + '.';
   }
   function tickTagFinal() {
@@ -718,7 +718,6 @@
       var ti = e.team === 'A' ? fn.a : fn.b;
       if (e.move === 'tagq') say(teamName(ti), 'Tag team question! ' + tagQuestionText(rd.seed, e.k, false), 'ans', teamCol(ti));
       else if (e.move === 'signature') say(teamName(ti), 'solved it together: ' + tagQuestionText(rd.seed, e.k, true) + ' ✓', 'ans', teamCol(ti));
-      else if (e.move === 'combo') say(teamName(ti), 'land a combo!', 'cast', teamCol(ti));
       else if (e.move === 'tagqMiss') say(MV.CALLOUT.cast, 'Out of time. ' + tagQuestionText(rd.seed, e.k, true), 'cast');
       else return;
       live.posted[id] = 1;
@@ -742,7 +741,7 @@
     document.getElementById('fsA').textContent = '★'.repeat(w.A) + '☆'.repeat(Math.max(0, 2 - w.A));
     document.getElementById('fsB').textContent = '★'.repeat(w.B) + '☆'.repeat(Math.max(0, 2 - w.B));
     document.getElementById('fRound').textContent = fw ? teamName(fw === 'A' ? fn.a : fn.b) + ' win the final!' : 'Round ' + k + ' · Best of three';
-    if (fin && won.length < k) {
+    if (fin && won.length < k && (!sim.ko || t - sim.endAt >= 1500)) { // a knockout stands a moment first: a block still on its way can undo it
       var next = won.concat([res.draw ? 'D' : res.winner]), map = {};
       map['final/won'] = next;
       if (!F.finalWinner(next)) map['final/rounds/' + (k + 1)] = finalRoundOf(k + 1, serverNow() + NEXT_FINAL_MS);
