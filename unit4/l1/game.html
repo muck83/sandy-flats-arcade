@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoreline · Unit 4 Lesson 1 game</title>
+<link rel="stylesheet" href="../lib/tide.css"><link rel="stylesheet" href="game.css">
+</head><body>
+<div id="g"><canvas id="cv" role="img" aria-label="The island map. Your place and its height are read out below the clue."></canvas><div id="layer"></div>
+  <div id="hud" hidden><div id="clue"></div><div id="live" aria-live="polite"></div></div>
+  <div id="stat" hidden><button id="quit" aria-label="Back to the menu">Menu</button><button id="snd" aria-pressed="true">Sound</button><span id="hearts" role="img"></span><span id="score"></span></div>
+  <div id="msg" role="status"></div>
+  <div id="ctl" hidden><div id="wave"><i></i></div><div class="row"><div id="pad"><button data-m="0,1" aria-label="Up: y plus 1">▲</button><button data-m="-1,0" aria-label="Left: x minus 1">◀</button><button data-m="1,0" aria-label="Right: x plus 1">▶</button><button data-m="0,-1" aria-label="Down: y minus 1">▼</button></div><button id="hint">Hint</button><button id="go">Wave!</button></div></div>
+  <div id="menu"></div></div>
+<script src="../lib/three.min.js"></script><script src="../lib/tide.js"></script>
+<script src="../../config.js"></script><script src="../../sfa-kit.js"></script><script src="../../sfa-sync.js"></script><script src="../../sfa-account.js"></script>
+<script src="game.js"></script>
+</body></html>
