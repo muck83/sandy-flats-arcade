@@ -74,8 +74,9 @@ function rig(F){const r=F.rest;F.limb={};for(const s of['L','R'])for(const[k,a,b
 const D=Math.PI/180,setE=(b,a,o)=>b.quaternion.setFromEuler(e1.set(a[0]*D,a[1]*D,a[2]*D,o||'YXZ'));
 function pose(F,p){const b=F.bones,r=F.rest;b.hips.position.set(p.hip[0],r.hips.y+p.hip[1],p.hip[2]);setE(b.hips,p.hr);setE(b.spine,p.sp);setE(b.chest,p.ch);setE(b.neck,p.hd.map(x=>x*.35));setE(b.head,p.hd.map(x=>x*.65));
  b.hips.updateMatrix();const W=F.w;W.hips=b.hips.matrix.clone();b.spine.updateMatrix();W.spine=W.hips.clone().multiply(b.spine.matrix);b.chest.updateMatrix();W.chest=W.spine.clone().multiply(b.chest.matrix);
- const inC1=(a)=>a.length>3&&a[3]?v3(a[0],a[1],a[2]):t1.set(a[0],a[1],a[2]).multiplyScalar(F.arm||1).add(t2.copy(r.uaL).setX(0).sub(r.chest)).applyMatrix4(W.chest).clone(),inC=h=>typeof h[0]==='number'?inC1(h):inC1(h[0]).lerp(inC1(h[1]),h[2]);
- for(const s of['L','R']){const sg=s==='L'?1:-1;ik(F,F.limb['arm'+s],W.chest,'chest',inC(p['h'+s]),v3(p['e'+s]).transformDirection(W.chest));setE(b['ha'+s],p['w'+s]);
+ const legs=!!F.limb.legL,arms=!!F.limb.armL;const inC1=(a)=>a.length>3&&a[3]?v3(a[0],a[1],a[2]):t1.set(a[0],a[1],a[2]).multiplyScalar(F.arm||1).add(t2.copy(r.uaL).setX(0).sub(r.chest)).applyMatrix4(W.chest).clone(),inC=h=>typeof h[0]==='number'?inC1(h):inC1(h[0]).lerp(inC1(h[1]),h[2]);
+ for(const s of['L','R']){if(arms){ik(F,F.limb['arm'+s],W.chest,'chest',inC(p['h'+s]),v3(p['e'+s]).transformDirection(W.chest));setE(b['ha'+s],p['w'+s])}
+  if(!legs)continue;
   const f=p['f'+s];ik(F,F.limb['leg'+s],W.hips,'hips',v3(f[0],f[1]+r['ft'+s].y,f[2]),v3(p['k'+s]).normalize());
   // feet keep their own angle to the ground
   const c=b['ft'+s];qA.setFromRotationMatrix(W['sh'+s]).invert();c.quaternion.copy(qA).multiply(qB.setFromEuler(e1.set(f[3]*D,f[4]*D,0,'YXZ')))}}
