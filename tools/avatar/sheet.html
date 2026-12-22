@@ -3,17 +3,17 @@
 <style>body{margin:0;padding:8px;background:#6d86a5;font:700 11px system-ui;display:flex;flex-wrap:wrap;gap:4px}div{text-align:center;color:#fff}svg{display:block}</style></head><body>
 <!-- For checking the avatar drawings by eye.
      ?k=h&mood=1&full=1&size=120   every item of a part (k is its letter in sfa-avatar.js), in a mood; &from=0&n=40 for a page of them
-     ?speed=light | full | flat    30 moving avatars (&count= for more); the title becomes the frames a second. flat draws with an older file: &src=<url> -->
+     ?speed=light | full | flat    30 moving avatars (&count= for more, &pets=1 for a companion each); the title becomes the frames a second. flat draws with an older file: &src=<url> -->
 <script src="../../sfa-kit.js"></script>
 <script>
 var q = new URLSearchParams(location.search), g = function (k, d) { return q.get(k) == null ? d : q.get(k); };
-document.write('<script src="' + g('src', '../../sfa-avatar.js').replace(/[<>"]/g, '') + '"><\/script>');
+document.write('<script src="' + g('src', '../../sfa-avatar.js').replace(/[<>"]/g, '') + '"><\/script>' + (q.get('src') ? '' : '<script src="../../sfa-companions.js"><\/script>'));
 </script>
 <script>
 (function () {
   var A = window.SFA_AVATAR, h = '', i;
   if (q.get('speed')) {
-    for (i = 0; i < +g('count', 30); i++) { var L = A.decode(A.defLook('q' + i)); L.h = 1 + i % 30; L.x = [1 + i % 20]; L.o = 1 + i % 19; L.j = [1, 3, 5, 9, 12][i % 5]; L.r = i % 20; L.v = +g('mood', i % 3); h += A.svg(A.encode(L), { size: 110, walk: true, full: q.get('speed') === 'full' }); }
+    for (i = 0; i < +g('count', 30); i++) { var L = A.decode(A.defLook('q' + i)); L.h = 1 + i % 30; L.x = [1 + i % 20]; L.o = 1 + i % 19; L.j = [1, 3, 5, 9, 12][i % 5]; L.r = i % 20; L.v = +g('mood', i % 3); if (q.get('pets')) L.p = 1 + i * 2; h += A.svg(A.encode(L), { size: 110, walk: true, full: q.get('speed') === 'full' }); }
     document.body.innerHTML = h;
     setTimeout(function () { var t = performance.now(), n = 0; (function f() { n++; if (performance.now() - t < 2500) requestAnimationFrame(f); else document.title = 'fps ' + (n / 2.5).toFixed(1); })(); }, 600);
     return;

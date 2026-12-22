@@ -3,6 +3,7 @@
                             slow both down (light may be up to a fifth slower there; at 30 both must hold 60)
      wardrobe               the mood buttons, turning, tapping, undo and saved looks, on a desktop and a phone
      reveal                 the big reveal for bought and earned items, with a pretend results server
+     companions             the pets move in the big views, react, and carry on through a redraw
      pages [folder]         every page with avatars opens cleanly, on a laptop and a phone; pictures go in the folder */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict'), chromium = require('playwright').chromium;
@@ -18,7 +19,7 @@ CHECKS.speed = async function (T, flat, count) {
   if (flat) extra['/flat.js'] = path.resolve(flat);
   var R = { light: [], full: [], flat: [] };
   for (var i = 0; i < 7; i++) for (var m of flat ? ['flat', 'light'] : ['light']) {
-    var p = await T.page({ width: 1200, height: 900 }); await p.goto(T.url + '/tools/avatar/sheet.html?count=' + count + '&speed=' + m + (m === 'flat' ? '&src=/flat.js' : ''));
+    var p = await T.page({ width: 1200, height: 900 }); await p.goto(T.url + '/tools/avatar/sheet.html?pets=1&count=' + count + '&speed=' + m + (m === 'flat' ? '&src=/flat.js' : ''));
     await p.waitForFunction('/^fps/.test(document.title)', null, { timeout: 20000 }); R[m].push(+(await p.title()).slice(4)); await p.close();
   }
   var mid = function (a) { return a.slice().sort(function (x, y) { return x - y; })[a.length >> 1]; }; console.log(JSON.stringify(R), 'medians', mid(R.light), flat ? mid(R.flat) : '');
@@ -91,6 +92,7 @@ CHECKS.wardrobe = async function (T) {
 
 CHECKS.reveal = require('./check-reveal.js');
 CHECKS.pages = require('./check-pages.js');
+CHECKS.companions = require('./check-companions.js');
 
 (async function () {
   var name = process.argv[2]; if (!CHECKS[name]) { console.log('Checks: ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
