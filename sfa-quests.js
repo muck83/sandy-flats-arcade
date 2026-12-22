@@ -217,7 +217,7 @@
 
       // the avatar card: the avatar opens the Wardrobe, the coin and streak chips open My Results
       var me = mk('section', { 'class': 'hm-me', 'aria-label': 'You' }); meBox.appendChild(me);
-      me.appendChild(mk('a', { 'class': 'hm-av', href: 'avatar.html', 'aria-label': 'Open the Wardrobe', html: AV.svg(look, { size: 190, bg: true, walk: true, label: 'Your avatar' }) + '<span class="hm-wd">👕 Wardrobe</span>' }));
+      me.appendChild(mk('a', { 'class': 'hm-av', href: 'avatar.html', 'aria-label': 'Open the Wardrobe', html: AV.svg(look, { size: 190, bg: true, walk: true, full: true, label: 'Your avatar' }) + '<span class="hm-wd">👕 Wardrobe</span>' }));
       var info = mk('div', { 'class': 'hm-info' }); me.appendChild(info);
       info.innerHTML = '<div class="hm-name ' + AV.nameCls(look) + '">' + esc(AV.firstName()) + '</div>' +
         '<div class="hm-lv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(look, lv)) + '</div>' + (ph ? '<div class="hm-ph">“' + esc(ph) + '”</div>' : '') +

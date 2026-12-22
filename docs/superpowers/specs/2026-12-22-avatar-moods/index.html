@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandy Flats avatars in 3D</title>
+<meta name="claude:search" content="A sample of cartoon game avatars in three moods: fierce, classic and cute, drawn as rounded figures with bold outlines. Tap a figure to make it roar, hop or squish, drag to turn it, pick from six characters, and compare game sizes with the current flat drawings.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark}
+body{margin:0;background:#17324f;color:#fff6e6;font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Luckiest Guy",system-ui;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px}
+.w{max-width:1160px;margin:auto;padding:28px 20px}
+header p,.w>p{max-width:62ch;margin:8px 0 0}
+#stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+figure{margin:0;text-align:center}figcaption{font:400 24px "Luckiest Guy",system-ui;margin-top:8px}
+.big{border-radius:28px;cursor:pointer;touch-action:pan-y;padding:14px 0 6px;overflow:hidden}
+.big svg{display:block;margin:auto;width:100%;height:auto;overflow:visible}
+.f{background:radial-gradient(ellipse 60% 16% at 50% 90%,#7a2b3a,transparent),linear-gradient(#2a1238 0 74%,#3d1626 74%)}
+.n{background:radial-gradient(ellipse 60% 16% at 50% 90%,#ffe0a0,transparent),linear-gradient(#5cc3e8 0 74%,#f0c070 74%)}
+.c{background:radial-gradient(ellipse 60% 16% at 50% 90%,#fff,transparent),linear-gradient(#ffc4dc 0 74%,#ffe3ee 74%)}
+.vb{transform-box:view-box;transform-origin:60px 152px}
+.squish .vb{animation:sq .8s ease-out}.roar .vb{animation:ro .7s ease-out}.hop .vb{animation:ho .6s ease-out}
+@keyframes sq{15%{transform:scale(1.25,.68)}35%{transform:scale(.86,1.18)}55%{transform:scale(1.09,.9)}75%{transform:scale(.97,1.04)}}
+@keyframes ro{15%{transform:scale(.95,.9)}35%{transform:scale(1.18) rotate(-3deg)}45%{transform:scale(1.18) rotate(3deg)}55%{transform:scale(1.18) rotate(-3deg)}65%{transform:scale(1.16) rotate(3deg)}}
+@keyframes ho{30%{transform:translateY(-14px) scale(.97,1.05)}60%{transform:scale(1.06,.93)}}
+@media(prefers-reduced-motion:reduce){.vb{animation:none!important}}
+#pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+button{font:800 16px Nunito,system-ui;color:inherit;background:#21456b;border:3px solid transparent;border-radius:18px;padding:8px 4px;cursor:pointer;min-height:44px}
+button svg{display:block;margin:auto;max-width:100%;height:auto}button[aria-pressed=true]{border-color:#ffd23f}button:focus-visible{outline:3px solid #fff}
+label{display:flex;gap:12px;align-items:center;margin:14px 0 0;font-weight:800}input{flex:1;accent-color:#ffd23f;height:44px}
+.band{background:#f0c070;color:#2c1a08}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin:10px 0 22px}
+h3{margin:16px 0 0;font-size:18px}
+@media(max-width:700px){#stage{grid-template-columns:repeat(2,minmax(0,1fr))}#stage figure:nth-child(2){order:3;grid-column:1/-1}.n svg{width:50%}#pick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<div class="w"><header><h1>Fierce or cute</h1><p>One character, three moods, with bolder lines. Tap a big figure to make it react. Drag to turn it.</p></header>
+<div id="stage"><figure><div class="big f" data-v="fierce"></div><figcaption>Fierce</figcaption></figure><figure><div class="big n" data-v=""></div><figcaption>Classic</figcaption></figure><figure><div class="big c" data-v="cute"></div><figcaption>Cute</figcaption></figure></div>
+<label for="yaw">Turn <input id="yaw" type="range" min="-100" max="100" value="0"></label>
+<div id="pick"></div></div>
+<div class="band"><div class="w"><h2>At game size</h2>
+<h3>Today</h3><div class="row" data-r="today"></div><h3>Fierce</h3><div class="row" data-r="fierce"></div><h3>Classic</h3><div class="row" data-r=""></div><h3>Cute</h3><div class="row" data-r="cute"></div></div></div>
+<script src="avatar3d.js"></script>
+<script>{
+const A=SFA_AVATAR,$=i=>document.getElementById(i),ix=(k,n)=>{const i=A.CAT[k].items.findIndex(x=>x.n===n);if(i<0)console.error('missing',k,n);return i};
+const mk=o=>{const L={};for(const k in o)L[k]=k==='x'?o.x.map(n=>ix('a',n)):ix(k,o[k]);return A.encode(L)};
+const looks=[
+ ['Dragon',mk({k:'Dragon',b:'Mint',e:'Round',m:'Grin'})],
+ ['Shark',mk({k:'Shark',b:'Ocean',e:'Round',m:'Grin'})],
+ ['Fox',mk({k:'Fox',b:'Mango',e:'Big',m:'Grin',x:['Scarf']})],
+ ['Galaxy cat',mk({k:'Cat',b:'Galaxy',e:'Round',m:'Smile',h:'Cat-ear headphones'})],
+ ['Student',mk({k:'Blob',b:'Almond',e:'Round',m:'Smile',r:'Curly',c:'Dark brown',o:'Hoodie',q:'Red'})],
+ ['Robot',mk({k:'Robot',b:'Solid gold',e:'Robot visor',m:'Smile'})]];
+let cur=0,yaw=0,pit=0,ty=0,tp=0,held=null,last=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches,bigs=[...document.querySelectorAll('.big')];
+const pose=()=>bigs.forEach(b=>A.pose3(b.firstChild,yaw,pit));
+function show(){bigs.forEach(b=>b.innerHTML=A.svg3(looks[cur][1],{size:360,vibe:b.dataset.v,label:looks[cur][0]+', '+(b.dataset.v||'classic')}));
+ $('pick').innerHTML=looks.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${A.svg3(l[1],{size:96,lite:true,vibe:i%2?'cute':'fierce'})}${l[0]}</button>`).join('');pose()}
+function loop(t){if(!held&&t>last+1500&&!still){ty=Math.sin(t/1300)*.55;tp=Math.sin(t/1900)*.25}
+ if(Math.abs(ty-yaw)+Math.abs(tp-pit)>.004){yaw+=(ty-yaw)*.14;pit+=(tp-pit)*.14;pose();if(document.activeElement!==$('yaw'))$('yaw').value=yaw*100}requestAnimationFrame(loop)}
+const cl=v=>Math.max(-1,Math.min(1,v)),touch=()=>last=performance.now(),RE={fierce:'roar','':'hop',cute:'squish'};
+bigs.forEach(b=>{let sx=0,sy=0,y0=0,p0=0,moved=0;
+ b.onpointerdown=e=>{held=b;moved=0;sx=e.clientX;sy=e.clientY;y0=ty=yaw;p0=tp=pit;b.setPointerCapture(e.pointerId)};
+ b.onpointermove=e=>{if(held===b){moved=Math.max(moved,Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy));ty=cl(y0+(e.clientX-sx)/150);tp=cl(p0+(e.clientY-sy)/150);touch()}};
+ b.onpointerup=()=>{held=null;touch();if(moved<8){const c=RE[b.dataset.v];b.classList.remove(c);void b.offsetWidth;b.classList.add(c)}};
+ b.onpointercancel=()=>{held=null;touch()}});
+$('yaw').oninput=e=>{ty=e.target.value/100;last=performance.now()+6000};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;show();$('pick').children[cur].focus()}};
+document.querySelectorAll('.row').forEach(r=>{const v=r.dataset.r;r.innerHTML=[72,44].map(s=>looks.map(l=>v==='today'?A.svg(l[1],{size:s}):A.svg3(l[1],{size:s,lite:true,vibe:v})).join('')).join('')});
+show();requestAnimationFrame(loop);
+}</script></body></html>
