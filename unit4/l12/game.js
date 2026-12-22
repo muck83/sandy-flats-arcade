@@ -77,7 +77,7 @@
      { goal, build: 1 or 2 (which equation), chips, btn, test(v) }    test gives '' when right, or the reason
      then(value): what the picture does when it is right · fail(value) when it is wrong · soft: a slip costs nothing */
   function kindOf(k) { return k === 'any' ? pick(['play', 'coins', 'juice', 'road', 'hoop']) : k; }
-  function chips(w) { var a = [1, w.p, w.q, w.n, w.v], o = []; a.sort(function (x, y) { return x - y; }).forEach(function (v) { if (o.indexOf(v) < 0) o.push(v); }); return o; }
+  function chips(w) { /* five numbers that belong in the equations, and one that does not */ var a = [1, w.p, w.q, w.n, w.v], o = [], ex = [w.p + w.q, w.v - w.n, w.n + w.p, w.v + 1].filter(function (v) { return v > 1 && a.indexOf(v) < 0; })[0]; a.push(ex); a.sort(function (x, y) { return x - y; }).forEach(function (v) { if (o.indexOf(v) < 0) o.push(v); }); return o; }
   function legsOf(w) { return w.K.many === 'SAR' ? 'riyals' : w.K.many === 'km' ? 'kilometres' : w.K.many; }
   /* why is [a]x + [b]y = t not the equation that counts heads (k 1) or legs (k 2)? '' if it is */
   function why(w, k, a, b, t) {
@@ -241,7 +241,7 @@
       finds: [['Make 18 legs', function (v) { if (4 * v.c + 2 * v.o === 18) { one = v.c + ',' + v.o; return true; } }], ['Make 18 legs in another way', function (v) { return one && 4 * v.c + 2 * v.o === 18 && v.c + ',' + v.o !== one; }], ['Make 18 legs and 7 heads', function (v) { return v.c === 2 && v.o === 5; }]],
       sum: 'Many herds have 18 legs. Only one has 18 legs and 7 heads. You need two facts, so you need two equations.' }, function (play) { EX = null; play ? launch(LV[0]) : menu(); });
   }
-  function idle() { V = base(); fresh = 1; set({ view: 'herd', n: 10, c: 4, idle: 1 }); }
+  function idle() { V = base(); fresh = 1; set({ view: 'herd', n: 9, c: 3, idle: 1 }); }
   function best(k) { var b = A.get('u4.l12.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
     G = null; EX = null; W.close(); off(); idle(); set({ view: 'pair', tl: 0 });
@@ -249,7 +249,7 @@
     $('menu').querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { launch(LV[+b.dataset.l]); }; }); $('menu').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { launch(FREE[b.dataset.f] || DUEL); }; });
     A.shelfOn($('menu'), T); $('exb').onclick = explore; $('nbb').onclick = function () { $('menu').innerHTML = ''; W.notebook(LV.map(function (l) { return [l.id, l.name]; }), menu); }; $('calm').onchange = function () { calm = this.checked; A.set('u4.calm', calm); };
   }
-  document.addEventListener('keydown', function (e) { if (!G || e.ctrlKey || e.metaKey || e.repeat) return; var k = e.key.toLowerCase(), i = 'asdjkl'.indexOf(k); if (G.L.duel) { if (i >= 0 && k.length === 1) buzz(i < 3 ? 1 : 2, i % 3); return; } if (G.phase === 'play' && G.s.o && /^[1-4]$/.test(k)) { var b = $('act').children[+k - 1]; if (b && !b.disabled) b.click(); } if (G.phase === 'play' && G.s.build && /^[1-5]$/.test(k)) { var c = $('act').querySelectorAll('[data-n]')[+k - 1]; if (c) c.click(); } });
+  document.addEventListener('keydown', function (e) { if (!G || e.ctrlKey || e.metaKey || e.repeat) return; var k = e.key.toLowerCase(), i = 'asdjkl'.indexOf(k); if (G.L.duel) { if (i >= 0 && k.length === 1) buzz(i < 3 ? 1 : 2, i % 3); return; } if (G.phase === 'play' && G.s.o && /^[1-4]$/.test(k)) { var b = $('act').children[+k - 1]; if (b && !b.disabled) b.click(); } if (G.phase === 'play' && G.s.build && /^[1-6]$/.test(k)) { var c = $('act').querySelectorAll('[data-n]')[+k - 1]; if (c) c.click(); } });
   $('quit').onclick = menu; $('snd').setAttribute('aria-pressed', A.sound); $('snd').onclick = function () { A.setSound(!A.sound); this.setAttribute('aria-pressed', A.sound); };
 
   /* ---------- drawing ---------- */

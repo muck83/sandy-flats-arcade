@@ -18,11 +18,21 @@
     hoop: { a: 'x', b: 'y', k: ['two', 'three'], one: 'baskets', many: 'points', u: 'points', nx: '2-point baskets', ny: '3-point baskets', n1: 'one 2-point basket', m1: 'one 3-point basket', who: ['2-point basket', '3-point basket'], rate: function () { return [2, 3]; }, max: 12,
       text: function (w) { return pick(['Priya', 'Yousef', 'Lina', 'Marcus']) + ' scores ' + w.n + ' baskets for ' + w.v + ' points. They are 2-point and 3-point baskets.'; }, each: ['A 2-point basket is worth 2.', 'A 3-point basket is worth 3.'], sum: ['the points from all the 2-point baskets', 'the points from all the 3-point baskets'], unit: ['the points for one 2-point basket', 'the points for one 3-point basket'] }
   };
+  /* the same story told in other orders, so that the numbers can't be copied across from left to right */
+  var MORE = {
+    herd: [function (w) { return w.v + ' legs and ' + w.n + ' heads. They are all ostriches and camels.'; }],
+    play: [function (w) { return 'A student pays ' + w.q + ' SAR. An adult pays ' + w.p + ' SAR. ' + w.n + ' tickets cost ' + w.v + ' SAR.'; }, function (w) { return 'Lina takes ' + w.v + ' SAR for ' + w.n + ' tickets. A student pays ' + w.q + ' SAR, and an adult pays ' + w.p + ' SAR.'; }],
+    coins: [function (w) { return 'The coins in a jar are worth ' + w.v + ' SAR. There are ' + w.n + ' of them, all 2 SAR coins and 1 SAR coins.'; }],
+    juice: [function (w) { return 'Guava is ' + w.q + ' SAR a litre. Mango is ' + w.p + ' SAR a litre. ' + w.n + ' litres of mixed juice cost ' + w.v + ' SAR.'; }, function (w) { return 'A bill of ' + w.v + ' SAR is for ' + w.n + ' litres of mixed juice. Mango is ' + w.p + ' SAR a litre, and guava is ' + w.q + ' SAR a litre.'; }],
+    road: [function (w) { return 'A trip is ' + w.v + ' km long. The sand track is at ' + w.q + ' km/h, and the highway part is at ' + w.p + ' km/h. The trip takes ' + w.n + ' hours.'; }, function (w) { return 'The highway part of a trip is at ' + w.p + ' km/h. The sand track is at ' + w.q + ' km/h. The trip is ' + w.v + ' km long, and takes ' + w.n + ' hours.'; }],
+    hoop: [function (w) { return pick(['Priya', 'Yousef', 'Lina', 'Marcus']) + ' scores ' + w.v + ' points from ' + w.n + ' baskets. They are 3-point and 2-point baskets.'; }]
+  };
+  Object.keys(K).forEach(function (k) { var all = [K[k].text].concat(MORE[k]); K[k].text = function (w) { return pick(all)(w); }; });
   var last = '';
   function make(kind, o) {
     o = o || {}; var k = K[kind], w, r, i = 0, s;
     do { r = o.rate || k.rate(); w = { kind: kind, K: k, p: r[0], q: r[1], x: R(1, 7), y: R(1, 7) }; w.n = w.x + w.y; w.v = w.p * w.x + w.q * w.y; s = kind + w.x + ',' + w.y; }
-    while (i++ < 400 && (w.x === w.y || w.n > (o.max || k.max) || w.n < (o.min || 3) || w.v === w.n || s === last)); last = s; w.text = k.text(w); w.each = k.each.map(function (t) { return t.replace('{p}', w.p).replace('{q}', w.q); }); return w;
+    while (i++ < 400 && (w.x === w.y || w.n > (o.max || k.max) || w.n < (o.min || 3) || w.v === w.n || s === last || kind === 'coins' && w.x === 5 && w.y === 7 /* the video's "your turn" */)); last = s; w.text = k.text(w); w.each = k.each.map(function (t) { return t.replace('{p}', w.p).replace('{q}', w.q); }); return w;
   }
   function L(c, q) { return '<span class="' + c + '">' + q + '</span>'; }
   /* ax + by = t as HTML. cls: the colour of the numbers. A 1 in front is left out; one: keep it (for building) */

@@ -3,10 +3,14 @@
    A pair is { A, B, x, y }.
      Roads.eq(E, 'A')     the equation in HTML, its number on the right in that equation's colour
      Roads.graph(s), .sub(s, from, letter), .elim(s)    the lines of working: [{ k: what you do, h: the line in HTML }, ...]
-     Roads.all(s)         { g, s, e }: how many steps each road takes · .best(s) · .fair(s) the roads within 1 step of the best
-   What counts as one step: one move. When one letter is left and the numbers are whole, solving is one step (that is
-   Lesson 2). Fractions cost extra lines, and those are counted. Going back for the other letter is one step on every road.
-     Roads.make(kind)     alone · same · opp · both (y = twice) · one (a letter with 1 in front) · none · tie · big · near */
+     Roads.all(s)         { g, s, e, hard }: how many steps each road takes. hard: 1 when a line has no easy points to draw
+     Roads.best(s)        the fewest steps · .open(s, road) does the shape open this road? · .fair(s) the good roads: the
+                          shortest, and any open road that is only 1 step longer
+   ONE STEP IS ONE NEW LINE OF WORKING, on every road: get a letter alone, swap, tidy up, line up, make copies, add or take
+   away, solve, go back. An equation with one letter is solved on one line, on every road (that is Lesson 2). On a graph,
+   finding two points is one step, and so is drawing a line.
+     Roads.make(kind)     alone · same · opp · both (y = twice) · one (a letter with 1 in front) · none · tie (a letter is alone,
+                          and the other letter's road is just as short) · big · near */
 window.Roads = (function () {
   'use strict';
   var Q = {};
@@ -35,24 +39,22 @@ window.Roads = (function () {
       T.push({ k: k === 1 ? 'Get ' + L(v) + ' alone' : (av > 0 ? (au < 0 ? 'Add ' : 'Take ') + sum([[Math.abs(au), u]]) : 'Move ' + sum([[Math.abs(av), v]])), h: sum([[k, v]]) + ' = ' + sum(plus), id: 'alone' }); e = plus;
       if (k !== 1) { var g = gcd(gcd(m, b), k); m /= g; b /= g; k /= g; e = plus.map(function (t) { return [t[0] / g, t[1], k]; }); T.push({ k: 'Divide by ' + k * g, h: L(v) + ' = ' + sum(red(e)), id: 'divide' }); }
     }
-    var W = sum(red(e)), sg, K, D, C, P;                                          // the swap, and the one-letter equation K u + D = C
-    if (O.f === v) { T.push({ k: 'Swap', h: W + ' = ' + sum([[O.m, u], [O.k, '']]), id: 'swap' }); K = m - O.m * k; D = b; C = O.k * k; if (k !== 1) return null; }
+    var W = sum(red(e)), sg, K, D, C, rows = [];                              // the swap, and the one-letter equation K u + D = C
+    if (O.f === v) { T.push({ k: 'Swap', h: W + ' = ' + sum([[O.m, u], [O.k, '']]), id: 'swap' }); if (k !== 1) return null; K = m - O.m; C = O.k - b; D = 0; if (K < 0) { K = -K; C = -C; } }
     else if (O.f === u) { if (k !== 1) return null; T.push({ k: 'Swap', h: L(u) + ' = ' + sum([[O.m, '', 1, W], [O.k, '']]), id: 'swap' }); K = 1 - O.m * m; D = -O.m * b; C = O.k; }
     else {
-      var ou = u === 'x' ? O.a : O.b, ov = v === 'x' ? O.a : O.b, bare = e.length === 1 || !e[0][0] || !e[1][0];
-      sg = [[ov, '', 1, W], [ou, u]]; if (v === 'y') sg.reverse(); T.push({ k: 'Swap', h: sum(sg) + ' = ' + n(O.c), id: 'swap' });
-      K = ou * k + ov * m; D = ov * b; C = O.c * k;
-      if (k !== 1) {
-        var whole = ov % k === 0, q = whole ? 1 : k, z = whole ? ov / k : ov, op = e.map(function (t) { return [t[0] * z, t[1], q]; }), me = [ou, u, 1];
-        T.push({ k: 'Open', h: sum(v === 'y' ? [me].concat(op) : op.concat([me])) + ' = ' + n(O.c), id: 'open' }); if (whole) { K /= k; D /= k; C = O.c; }
-        else { me = [ou * k, u, k]; T.push({ k: 'Same bottom', h: sum(v === 'y' ? [me].concat(op) : op.concat([me])) + ' = ' + n(O.c), id: 'bottom' }); P = [[D, '', k], [K, u, k]]; if (v === 'y') P.reverse(); T.push({ k: 'Count', h: sum(P) + ' = ' + n(O.c), id: 'count' }); T.push({ k: 'Times ' + k, h: sum(P.map(function (t) { return [t[0], t[1]]; })) + ' = ' + n(C), id: 'times' }); }
-      }
+      var ou = u === 'x' ? O.a : O.b, ov = v === 'x' ? O.a : O.b, z = ov;
+      sg = [[ov, '', 1, W], [ou, u]]; if (v === 'y') sg.reverse(); T.push({ k: 'Swap', h: sum(sg) + ' = ' + n(O.c), id: 'swap' }); C = O.c;
+      if (k !== 1 && ov % k === 0) z = ov / k;
+      else if (k !== 1) { ou *= k; C *= k; sg = [[ov, '', 1, sum(e.map(function (t) { return [t[0], t[1]]; }))], [ou, u]]; if (v === 'y') sg.reverse(); T.push({ k: 'Times ' + k, h: sum(sg) + ' = ' + n(C), id: 'times' }); }
+      K = ou + z * m; D = z * b;
     }
     if (!K) return null;
-    T.push({ k: 'Solve', h: L(u) + ' = ' + (U % 1 ? mixed(C - D, K) : n(U)), id: 'solve', from: sum([[K, u], [D, '']]) + ' = ' + n(C) });
+    var one = sum(K < 0 && D > 0 ? [[D, ''], [K, u]] : [[K, u], [D, '']]) + ' = ' + n(C); T.push({ k: 'Tidy', h: one, id: 'tidy' });
+    if (D || K !== 1) { var kk = Math.abs(K), cc = K < 0 ? D - C : C - D; T.push({ k: 'Solve', h: (D && kk !== 1 ? sum([[kk, u]]) + ' = ' + n(cc) + ', ' : '') + L(u) + ' = ' + (U % 1 ? mixed(cc, kk) : n(U)), id: 'solve', from: sum([[K, u], [D, '']]) + ' = ' + n(C) }); }
     if (U % 1) T.push({ k: 'Go back', h: L(v) + ' = ' + sum(e.map(function (t) { return t[1] ? [t[0], '', 1, mixed(C - D, K)] : t; })) + ' = ' + mixed(m * (C - D) + b * K, K), id: 'back' });
     else T.push({ k: 'Go back', h: L(v) + ' = ' + (k !== 1 ? sum(e.map(function (t) { return t[1] ? [t[0] * U, '', k] : t; })) : sum(e.map(function (t) { return t[1] && t[0] !== 1 ? [t[0], '', 1, n(U)] : t[1] ? [U, ''] : t; }))) + ' = ' + n(V), id: 'back' });
-    T.v = v; T.i = i; T.fr = k !== 1; return T;
+    T.v = v; T.i = i; T.fr = k !== 1; T.u = u; return T;
   }
   function red(e) { return e.map(function (t) { var g = gcd(t[0], t[2] || 1) || 1; return [t[0] / g, t[1], (t[2] || 1) / g]; }); }
   function mixed(p, q) { if (q < 0) { p = -p; q = -q; } var g = gcd(p, q); p /= g; q /= g; if (q === 1) return n(p); var w = Math.floor(Math.abs(p) / q); return (p < 0 ? '−' : '') + (w || '') + fq(Math.abs(p) - w * q, q); }
@@ -81,11 +83,12 @@ window.Roads = (function () {
   Q.points = points;
   Q.graph = function (s) {
     var T = []; [s.A, s.B].forEach(function (E) { if (E.f !== 'y') { var P = points(E, 12); T.push({ k: 'Find 2 points', h: P.length > 1 ? P.map(function (p) { return pt(p[0], p[1]); }).join(' and ') : 'on ' + eq(E), id: 'points' }); } T.push({ k: 'Draw', h: eq(E), id: 'draw' }); });
-    T.exact = s.x % 1 === 0 && s.y % 1 === 0; T.push({ k: 'Read', h: T.exact ? pt(s.x, s.y) : 'about ' + pt(Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10), id: 'read' }); return T;
+    T.exact = s.x % 1 === 0 && s.y % 1 === 0; T.hard = [s.A, s.B].some(function (E) { return E.f !== 'y' && points(E, 12).length < 2; }) ? 1 : 0; T.push({ k: 'Read', h: T.exact ? pt(s.x, s.y) : 'about ' + pt(Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10), id: 'read' }); return T;
   };
-  Q.all = function (s) { return { g: Q.graph(s).length, s: Q.sub(s).length, e: Q.elim(s).length }; };
-  Q.best = function (s) { var c = Q.all(s); return Math.min(c.g, c.s, c.e); };
-  Q.fair = function (s) { var c = Q.all(s), b = Q.best(s); return ['g', 's', 'e'].filter(function (k) { return c[k] <= b + 1; }); };
+  Q.all = function (s) { var g = Q.graph(s); return { g: g.length, s: Q.sub(s).length, e: Q.elim(s).length, hard: g.hard }; };
+  Q.best = function (s) { var c = Q.all(s); return Math.min(c.hard ? 99 : c.g, c.s, c.e); };
+  Q.open = function (s, k) { var A = std(s.A), B = std(s.B); if (k === 'g') return s.A.f === 'y' && s.B.f === 'y'; if (k === 'e') return s.A.f === s.B.f && [0, 1].some(function (j) { return Math.abs(A[j]) === Math.abs(B[j]); }); return s.A.f !== 'std' || s.B.f !== 'std' || A.slice(0, 2).concat(B.slice(0, 2)).some(function (q) { return Math.abs(q) === 1; }); };
+  Q.fair = function (s) { var c = Q.all(s), b = Q.best(s); return ['g', 's', 'e'].filter(function (k) { return !(k === 'g' && c.hard) && (c[k] === b || c[k] === b + 1 && Q.open(s, k)); }); };
   Q.lines = function (s, k) { return k === 'g' ? Q.graph(s) : k === 's' ? Q.sub(s) : Q.elim(s); };
 
   /* ---------- making pairs: small whole answers, unless the kind says otherwise ---------- */
@@ -98,13 +101,14 @@ window.Roads = (function () {
       if (kind === 'same' || kind === 'opp') { k = R(2, 5); a = R(2, 6); b = R(2, 7); if (a === b || a % k === 0 || b % k === 0 || a === k || b === k) continue; c = kind === 'same' ? 1 : -1; if (kind === 'same' && Math.abs(a - b) < 2) continue; if (R(0, 1)) { A = S(a, k, x, y); B = S(b, k * c, x, y); } else { A = S(k, a, x, y); B = S(k * c, b, x, y); } if (R(0, 1) && kind === 'opp') { s = A; A = B; B = s; } }
       if (kind === 'both') { a = pick([1, 2, 3, -1, -2]); b = pick([-1, -2, 1, 3, -3]); if (Math.abs(a - b) < 2) continue; A = Y(a, x, y); B = Y(b, x, y); if (A.k < -4 || B.k < 0 || A.k > 9 || B.k > 10) continue; }
       if (kind === 'near') { a = pick([1, 2, 3]); b = pick([-1, -2]); var p = R(0, 3), q = R(6, 10), d = a - b; if (d < 3 || (q - p) % d === 0) continue; A = { f: 'y', m: a, k: p }; B = { f: 'y', m: b, k: q }; x = (q - p) / d; y = a * x + p; }
-      if (kind === 'one' || kind === 'tie') { A = R(0, 1) ? S(R(2, 4), z, x, y) : S(1, z * R(2, 3), x, y); B = S(R(2, 5), R(2, 5) * pick([1, 1, -1]), x, y); }
+      if (kind === 'tie') { a = R(2, 4); A = Y(a, x, y); if (!A.k || Math.abs(A.k) > 9) continue; B = S(R(2, 5), 1, x, y); }
+      if (kind === 'one') { A = R(0, 1) ? S(R(2, 4), z, x, y) : S(1, z * R(2, 3), x, y); B = S(R(2, 5), R(2, 5) * pick([1, 1, -1]), x, y); }
       if (kind === 'none') { A = S(R(2, 5), R(2, 5), x, y); B = S(R(2, 5), R(2, 5) * pick([1, 1, -1]), x, y); }
       if (kind === 'big') { k = R(23, 68); a = pick([30, 40, 50, 60, 100]); b = R(3, 9); A = S(a - b, k, x, y); B = S(b, -k, x, y); if (A.a % 10 === 0 || k % 10 === 0) continue; }
       if (!A || !B || A.f === 'std' && !A.c && (kind === 'one' || kind === 'tie')) continue; s = { A: A, B: B, x: x, y: y, kind: kind }; var P = std(A), W = std(B); if (!(P[0] * W[1] - P[1] * W[0])) continue; if (kind !== 'big' && (Math.abs(P[2]) > 45 || Math.abs(W[2]) > 45)) continue; if (P[2] < 0 && A.f === 'std' || W[2] < 0 && B.f === 'std' && kind !== 'big') continue;
       if (A.f === 'std' && B.f === 'std' && Math.min(gcd(gcd(P[0], P[1]), P[2]), 9) > 1 || B.f === 'std' && gcd(gcd(W[0], W[1]), W[2]) > 1) continue;
       var T = Q.sub(s), e = Q.elim(s); if (!T || e.length < 3 || e.K && Math.abs(e.K) < 2 || (kind === 'one' || kind === 'tie') && (e.K > 14 || e.C > 90)) continue; c = Q.all(s);
-      if (kind === 'alone' && (c.s !== 3 || c.e < 5) || (kind === 'same' || kind === 'opp') && (c.e !== 3 || c.s < 6) || kind === 'none' && (c.e !== 5 || c.s < 9) || kind === 'tie' && (c.s !== 4 || c.e !== 4) || kind === 'one' && (c.s !== 4 || c.e < 4)) continue; if (kind === 'near' && c.g !== 3) continue;
+      if (kind === 'alone' && (c.s !== 4 || c.e < 5) || (kind === 'same' || kind === 'opp') && (c.e !== 3 || c.s < 6) || kind === 'none' && (c.e !== 5 || c.s < 7) || kind === 'tie' && (c.s !== 4 || c.e !== 4) || kind === 'one' && (c.s !== 5 || c.e !== 4)) continue; if (kind === 'near' && c.g !== 3) continue;
       if (kind !== 'near' && kind !== 'big' && T.some(function (l) { return /\d{3}/.test(l.h.replace(/<[^>]+>/g, '')); })) continue;
       return s;
     }
@@ -114,7 +118,7 @@ window.Roads = (function () {
   Q.NAME = { g: 'Graph', s: 'Substitution', e: 'Elimination' }; Q.COL = { g: '#B9A0FF', s: '#2FE3C0', e: '#FF9E4A' };
   /* the pairs the whole lesson uses */
   Q.S1 = { A: Y(1, 3, 4), B: S(2, 1, 3, 4), x: 3, y: 4 }; Q.S2 = { A: S(3, 2, 3, 4), B: S(5, -2, 3, 4), x: 3, y: 4 }; Q.S3 = { A: S(2, 1, 3, 4), B: S(1, 3, 3, 4), x: 3, y: 4 };
-  Q.S4 = { A: S(97, 58, 4, 1), B: S(3, -58, 4, 1), x: 4, y: 1 }; Q.S5 = { A: { f: 'y', m: -1, k: 9 }, B: { f: 'y', m: 2, k: 1 }, x: 8 / 3, y: 19 / 3 }; Q.S6 = { A: X(2, 5, 3), B: S(3, 2, 5, 3), x: 5, y: 3 };
+  Q.S4 = { A: S(97, 58, 4, 1), B: S(3, -58, 4, 1), x: 4, y: 1 }; Q.S5 = { A: { f: 'y', m: -1, k: 9 }, B: { f: 'y', m: 2, k: 1 }, x: 8 / 3, y: 19 / 3 }; Q.S6 = { A: X(2, 5, 3), B: S(3, 2, 5, 3), x: 5, y: 3 }; Q.S7 = { A: Y(3, 4, 8), B: S(2, 1, 4, 8), x: 4, y: 8 };
   return Q;
 })();
 if (typeof module !== 'undefined') module.exports = window.Roads;

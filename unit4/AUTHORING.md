@@ -94,7 +94,7 @@ lesson still worked, the picture is wrong.
 - `window.U4G` must expose `SK`, `W`, `LOCK` (each level's lock-in) and a getter `G`, for the audit.
 
 ## Audit, every lesson, before it counts as done
-1. `node unit4/tools/audit.js lN check` passes. Read each `note:` line it prints.
+1. `node unit4/tools/audit.js lN check` and `... lN overlap` pass. Read each `note:` line. They do not see whether a picture is right, or even there: look.
 2. `audit.js lN sweep OUT`: look at every frame of `sheet.jpg`. Fix empty moments, collisions, small pictures, cut-off labels.
 3. `audit.js lN video OUT …`: the middle of every thinking pause. Is the answer hidden?
 4. `audit.js lN slides OUT …`: the last step of every slide, and both halves of the class game.

@@ -4,6 +4,7 @@
                                                       scroll; notes fit their pages; every video line has a clip; questions
                                                       have thinking time; no em dashes; quick checks have no repeated options
    node unit4/tools/audit.js l3 video OUT id[:off]    frames of the video (off: a number = % of the line, end, end+1.5)
+   node unit4/tools/audit.js l3 overlap               words printed over words, at any moment of the video
    node unit4/tools/audit.js l3 sweep OUT             one frame about every 5 seconds, to see the moments between scenes
    node unit4/tools/audit.js l3 slides OUT 0.0 4.2    slide.step (counted from 0)
    node unit4/tools/audit.js l3 notes OUT             all pages, blank and completed, and two PDFs
@@ -111,6 +112,15 @@ const jobs = {
   async sweep(out) {
     const p = await film(), E = await p.evaluate(() => U4V.END); await p.close();
     const l = []; for (let t = 2; t < E; t += 5) l.push(t); await frames(out, l);
+  },
+  /* words printed over words, at any moment of the film (two moments or more in a row) */
+  async overlap() {
+    const p = await film();
+    await p.evaluate(() => { window.__chk = function () { const op=e=>{let o=1;while(e&&e!==document.body){const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;e=e.parentElement}return o};const T=[];const roots=[...document.querySelectorAll('.ov')].map(e=>[e,'t']).concat([...document.querySelectorAll('.lb,.lab,.tl,#labels > *,#lb > *')].filter(e=>!e.closest('.ov')).map(e=>[e,'l']));const seen=new Set();for(const [e,k] of roots){if(seen.has(e))continue;seen.add(e);if(op(e)<.4)continue;const w=document.createTreeWalker(e,4);let n;while(n=w.nextNode()){if(!n.data.trim()||op(n.parentElement)<.4)continue;const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.width>3)T.push([q.left,q.top+q.height*.18,q.right,q.bottom-q.height*.2,e,n.data.trim().slice(0,28),k])}}const o=[];for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],c=T[j];if(a[4]===c[4])continue;const x=Math.min(a[2],c[2])-Math.max(a[0],c[0]),y=Math.min(a[3],c[3])-Math.max(a[1],c[1]);if(x>4&&y>4)o.push(a[6]+c[6]+' "'+a[5]+'" / "'+c[5]+'"')}return[o,T.length] }; });
+    const E = await p.evaluate(() => U4V.END), H = {};
+    for (let t = .4; t < E; t += .4) { const o = await p.evaluate((x) => { U4V.seek(x); return __chk()[0]; }, t); for (const k of new Set(o)) (H[k] = H[k] || []).push(t); }
+    Object.entries(H).filter((e) => e[1].some((t, i) => i && t - e[1][i - 1] < .5)).forEach((e) => fail('words over words at', e[1][0].toFixed(1), 's:', e[0]));
+    await p.close(); console.log(les + ':', bad ? bad + ' overlap(s)' : 'no words over words');
   },
   async slides(out) {
     const F = [];

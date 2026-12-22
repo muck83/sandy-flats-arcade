@@ -3,9 +3,12 @@
      P.ground(op, wide, deep)
      P.beast(id, kind, x, y, { s size, up 0-1 standing on two legs, lit: raised legs glow, low: standing legs glow, hop, legs, t, turn })
      P.hidden({ n heads, v legs, op, cloth 1 up to 0 fallen, pair 0-1 two legs under each head, air 0-1 the rest rise, join 0-1 they
-        go to their owners, odd: the last leg is red, t })   the counting puzzle: blue heads above a cloth, green legs below
+        go to their owners, odd: the last leg is red, tag 0-1: the words "in the air", t })   the counting puzzle: blue heads above a cloth, green legs below
      P.herd({ n, c, op, up, lit, low, cl, ol: legs drawn on a camel, an ostrich, hop, t })   the same places as hidden()
      P.march({ list: [kinds], m: how many are through the gate, op, legs: {kind: n}, one, many: names, blue, green: shown totals, t })
+     P.rows({ c, b, op, tag, br, sum, t })   the same herd in two rows: tag: the legs of each animal, br: brackets 4c and 2b,
+        sum: what each bracket comes to · lit: green legs. br may be [camels, ostriches]
+     P.trip({ h, t, p, q, m hours gone, op, time })   one car on one road made of hour blocks: h long ones of p km, t short ones of q
      P.people({ n, c, op, cut 0-1, big, small, hop, t })   ticket buyers on their prices, in the same places as the herd
      P.thing(id, kind, x, y, s, t)   camel, ostrich, adult, student, coin1, coin2, mango, guava, road, track, two, three
    Herd.camels(n, c): which of the n places hold camels */
@@ -71,6 +74,7 @@
     if (/^coin/.test(kind)) { var r = kind === 'coin1' ? .72 : .92, q = put(g, 'disc', a, 0, r, -.1, r, .2, r); q.rotation.x = Math.PI / 2; q = put(g, 'disc', '#FFF4D8', 0, r, 0, r * .74, .13, r * .74); q.rotation.x = Math.PI / 2; g.num = r; }
     if (kind === 'mango' || kind === 'guava') { put(g, 'disc', a, 0, .06, 0, .5, 1.15, .5); put(g, 'ball', a, 0, 1.2, 0, .5, .3, .5); put(g, 'disc', WHT, 0, 1.4, 0, .22, .42, .22); put(g, 'disc', '#2F7D6C', 0, 1.8, 0, .27, .18, .27); put(g, 'disc', WHT, 0, .4, 0, .515, .5, .515); put(g, 'ball', a, 0, .65, .5, .16, .18, .08); }
     if (kind === 'road' || kind === 'track') { put(g, 'box', kind === 'road' ? '#4A5160' : '#C48A4A', 0, .06, 0, 2.3, .12, 1.4); if (kind === 'road') [-.7, 0, .7].forEach(function (x) { put(g, 'box', WHT, x, .13, 0, .36, .02, .09); }); else [[-.8, .5], [.7, -.5], [.1, .6]].forEach(function (q) { put(g, 'ball', '#A8743A', q[0], .14, q[1], .16, .08, .13); }); put(g, 'box', a, 0, .62, 0, 1.5, .42, .8); put(g, 'box', a, -.12, 1, 0, .95, .42, .72); put(g, 'box', '#20304A', -.12, 1.02, 0, .8, .27, .74); [-1, 1].forEach(function (x) { [-1, 1].forEach(function (d) { var w = put(g, 'disc', BLK, x * .48, .36, d * .42 - .07, .23, .14, .23); w.rotation.x = Math.PI / 2; }); }); }
+    if (kind === 'car') { a = '#F6F3EA'; put(g, 'box', a, 0, .5, 0, 1.5, .42, .8); put(g, 'box', a, -.12, .88, 0, .95, .42, .72); put(g, 'box', '#20304A', -.12, .9, 0, .8, .27, .74); [-1, 1].forEach(function (x) { [-1, 1].forEach(function (d) { var w = put(g, 'disc', BLK, x * .48, .24, d * .42 - .07, .23, .14, .23); w.rotation.x = Math.PI / 2; }); }); }
     if (kind === 'two' || kind === 'three') { put(g, 'ball', a, 0, .7, 0, .7); [0, 1].forEach(function (i) { var w = put(g, 'disc', BLK, 0, .7, 0, .712, .035, .712); if (i) w.rotation.z = Math.PI / 2; w.position.set(i ? .02 : 0, i ? .7 : .68, 0); }); }
     return g;
   }
@@ -96,10 +100,15 @@
       if (sil > .02) for (j = 0; j < nl; j++) {
         var even = 7 - W / 2 + W * (j + .5) / nl, gnd = j - (q[2] ? extraBefore(j, nl, q[2]) : 0), isX = q[2] && isExtra(j, nl, q[2]), h = 0, xx = even, col = C.B, f = 1;
         if (!isX) { var hd = place(q[1] + (gnd >> 1), n)[0]; xx = mix(even, hd + (gnd % 2 ? .27 : -.27), ease(pr)); }
-        else { var e = extraBefore(j, nl, q[2]), ax = 7 - W / 2 + W * (e + .5) / q[2], who = ow[e >> 1]; h = 1.28 * ease(air); xx = mix(even, ax, ease(air)); if (who != null) xx = mix(xx, place(q[1] + who, n)[0] + (e % 2 ? .27 : -.27), ease(jn)); if (p.odd && r === 1 && e === q[2] - 1) { col = '#FF6B4A'; f = 1 + .25 * Math.sin((p.t || 0) * 5); } }
-        var zz = isX && air > .02 ? z : y - .3; T.seg('lg' + r + j, [xx, zz, h + .06], [xx, zz, h + 1.12], col, sil, 1, .1 * f); T.ballAt('ft' + r + j, xx + .05, zz - .04, h + .08, .17 * sil * f, col, .5);
+        else { var e = extraBefore(j, nl, q[2]), g0 = Math.max(1, k - 1), sl = Math.floor(e * g0 / q[2] + 1e-9), cnt = 0, at0 = 0, ee; for (ee = 0; ee < q[2]; ee++) if (Math.floor(ee * g0 / q[2] + 1e-9) === sl) { if (ee < e) at0++; cnt++; } /* spread between the heads, so that nobody's head has a leg beside it */
+          if (q[2] < g0) sl = Math.round((e + .5) * g0 / q[2] - .5); var ax = 7 + (sl - (g0 - 1) / 2) * w + (at0 - (cnt - 1) / 2) * Math.min(.62, 1.5 / cnt), who = ow[e >> 1]; h = 2.2 * ease(air); xx = mix(even, ax, ease(air)); if (who != null) xx = mix(xx, place(q[1] + who, n)[0] + (e % 2 ? .62 : -.62), ease(jn)); col = air > .3 ? '#A9F57C' : col; if (p.odd && r === 1 && e === q[2] - 1) { col = '#FF6B4A'; f = 1 + .25 * Math.sin((p.t || 0) * 5); } }
+        var zz = isX && air > .02 ? y + .12 : y - .3, bn = isX ? ease(air * 2 - 1) : 0, sd = e % 2 ? 1 : -1; if (!isX) sd = 1;
+        /* a lifted leg pokes out over the top of the cloth, bent at the knee, with the foot hanging down */
+        T.seg('lg' + r + j, [xx, zz, h + .06], [xx, zz, h + 1.12], col, sil, 1, .1 * f); if (bn > .02) T.seg('lk' + r + j, [xx, zz, h + 1.12], [xx + .42 * bn * sd, zz - .1, h + 1.12 - .42 * bn], col, sil, 1, .1 * f);
+        if (isX && air > .02) T.ballAt('ft' + r + j, xx + .05 + .4 * bn * sd, zz - .1, mix(h + .08, h + .7, bn), .17 * sil * f, col, .6); else T.ballAt('ft' + r + j, xx + .05, zz - .04, h + .08, .17 * sil * f, col, .5);
       }
     });
+    if (p.tag > .01) T.label('airt', 'in the air', 7, Y1, 4.35, op * p.tag * sil, 'tag gr');
     if (cl < .98) this.herd({ n: n, c: ex / 2, op: op * clamp((1 - cl) * 2.6), up: p.up == null ? 1 : p.up, lit: p.lit == null ? 1 : p.lit, low: p.low, hop: p.hop, t: p.t });
   };
   /* spread the q extra legs evenly through a row of n */
@@ -122,7 +131,7 @@
     var g = T._get('gate', function () { var g = grp(); put(g, 'rod', wood, 0, 0, 1.5, .13, 4.1, .13); put(g, 'rod', wood, 0, 0, -1.5, .13, 4.1, .13); put(g, 'box', wood, 0, 4.1, 0, .3, .26, 3.7); put(g, 'box', '#8A2F3A', 0, 3.75, 0, .08, .45, 2.9); return g; }); g.position.set(gx, 0, -y); g.scale.setScalar(op);
     for (i = 0; i < p.list.length; i++) { var k = p.list[i], x = gx + (m - i - .5) * sp, d = Math.abs(x - gx), s = op * ease((far - d) / 1.1) * (p.s || 1); if (s <= .02) continue; var mv = p.go ? Math.abs(Math.sin(m * 6.28 + i)) * .12 : 0; this.thing('m' + i, k, x, y, s, p.t, mv + (p.hop ? Math.abs(Math.sin((p.t || 0) * 5 + i)) * .5 * p.hop : 0), p.legs && p.legs[k] != null ? { legs: p.legs[k] } : null); }
     var h = 0, v = 0; for (i = 0; i < p.list.length; i++) if (m > i + .45) { h++; v += p.val[p.list[i]]; }
-    T.label('gt', '<span class="ctr A"><b>' + (p.blue == null ? h : p.blue) + '</b><small>' + p.one + '</small></span><span class="ctr B"><b>' + (p.green == null ? v : p.green) + '</b><small>' + p.many + '</small></span>', gx, y, 5.35, op * (p.board == null ? 1 : p.board), 'gate'); return [h, v];
+    T.label('gt', '<span class="ctr A"><b>' + (p.ask ? '?' : p.blue == null ? h : p.blue) + '</b><small>' + (p.ask ? '?' : p.one) + '</small></span><span class="ctr B"><b>' + (p.ask ? '?' : p.green == null ? v : p.green) + '</b><small>' + (p.ask ? '?' : p.many) + '</small></span>', gx, y, 5.35, op * (p.board == null ? 1 : p.board), 'gate'); return [h, v];
   };
   /* ticket buyers: each one stands on the price, in the places where the animals stood */
   Q.people = function (p) {
@@ -131,6 +140,23 @@
       if (wh < .98) { var z = op * .82 * (1 - wh); T.ballAt('pn' + i, q[0], q[1], up + 1.25 * z, .38 * z, C.A); T.ballAt('pm' + i, q[0], q[1], up + .5 * z, .42 * z, C.A, 1.3); }
       T.block('pa' + i, q[0], q[1], 0, h0, w, '#5FA94A', 1); if (h1 > h0 + .01) T.block('pb' + i, q[0], q[1], h0 + .06 * cut, h1 + .06 * cut, w, cut > .3 ? C.B : '#5FA94A', 1);
       this.thing('p' + i, a ? 'adult' : 'student', q[0], q[1], op * .82 * wh, p.t, h1 + .06 * cut + (p.hop ? Math.abs(Math.sin((p.t || 0) * 5 + i)) * .4 * p.hop : 0)); if (p.tag > .01) { T.label('pt' + i, a && (p.ext == null || p.ext > .5) ? p.big : p.small, q[0], q[1] - w / 2, h1 * .5, p.tag * (1 - cut) * (h1 > .3 ? 1 : 0), 'pay'); if (cut > .01) { T.label('pq' + i, p.small, q[0], q[1] - w / 2, h0 * .5, p.tag * cut, 'pay'); if (a && h1 - h0 > .5) T.label('pr' + i, '+' + (p.big - p.small), q[0], q[1] - w / 2, (h0 + h1) / 2, p.tag * cut, 'pay'); } } }
+  };
+  /* the herd in two rows, so that every leg can be counted */
+  Q.rows = function (p) {
+    var T = this.T, op = p.op == null ? 1 : p.op, S = this; if (op <= .02) return;
+    [['camel', p.c, 7.9, 2.95, 4], ['ostrich', p.b, 1.7, 2.12, 2]].forEach(function (r, j) {
+      var i, X = function (i) { return 7 + (i - (r[1] - 1) / 2) * r[3]; }, a = X(0) - 1, b = X(r[1] - 1) + 1, y = j ? r[2] - 1.75 : r[2], h = j ? .05 : 3.35, br = (p.br == null ? 0 : p.br.length ? p.br[j] : p.br) * op, d = j ? .4 : -.3;
+      for (i = 0; i < r[1]; i++) { S.beast('rw' + j + i, r[0], X(i), r[2], { s: op * .95, low: p.lit == null ? 1 : p.lit, lit: p.lit == null ? 1 : p.lit, t: p.t }); T.label('rt' + j + i, String(r[4]), X(i) + (j ? -.1 : -.15), r[2] - (j ? .85 : .8), j ? 0 : .02, op * (p.tag || 0), 'lgn'); }
+      if (br > .02) { var c = j ? '#FF7FA8' : '#FFC94D'; T.seg('rb' + j, [a, y, h], [mix(a, b, br), y, h], c, 1, br, .06); T.seg('rc' + j, [a, y, h], [a, j ? y + d : y, j ? h : h + d], c, 1, br, .06); T.seg('rd' + j, [b, y, h], [b, j ? y + d : y, j ? h : h + d], c, 1, br, .06);
+        T.label('rl' + j, (j ? '<span class="B">2</span><span class="y">b</span>' : '<span class="B">4</span><span class="x">c</span>') + (p.sum > .5 ? ' = <span class="B">' + r[1] * r[4] + '</span>' : ''), 7, j ? y - .75 : y, j ? h : h + .75, br, 'brl'); }
+    });
+  };
+  /* one trip: an hour on the highway is a long piece of road, an hour on the sand is a short one */
+  Q.trip = function (p) {
+    var T = this.T, op = p.op == null ? 1 : p.op, km = p.h * p.p + p.t * p.q, u = 12.2 / km, x = .9, i, n = p.h + p.t, m = Math.max(0, Math.min(n, p.m || 0)), cx = x, done = Math.floor(m + .02), d = 0; if (op <= .02) return;
+    for (i = 0; i < n; i++) { var hi = i < p.h, L = (hi ? p.p : p.q) * u, on = i < done; T.strip('tr' + i, x + .05, x + L - .05, 0, .14, 4.2, 1.9, hi ? '#4A5160' : '#B98246', op); T.strip('ts' + i, x + .05, x + L - .05, .14, .2, 3.1, .34, hi ? '#FFC94D' : '#FF7FA8', op * (on ? 1 : .3)); T.label('tl' + i, '1 h', x + L / 2, 2.55, 0, op * (on ? 1 : .45), 'lgn' + (hi ? ' x' : ' y')); if (on) T.label('tk' + i, '+' + (hi ? p.p : p.q), x + L / 2, 6, (hi || (i - p.h) % 2 === 0) ? 0 : .75, op, 'lgn'); if (i < Math.floor(m)) cx += L; else if (i === Math.floor(m)) cx += L * (m - i); x += L; if (on) d += hi ? p.p : p.q; }
+    this.thing('trc', 'car', cx, 4.2, op * .95, p.time, .14); var g = T._get('z:trccar', function () { return make('car'); }); g.rotation.y = 0;
+    T.label('gt', '<span class="ctr A"><b>' + done + '</b><small>hours</small></span><span class="ctr B"><b>' + d + '</b><small>km</small></span>', 7, 4.2, 4.3, op * (p.board == null ? 1 : p.board), 'gate');
   };
   /* a walking order: first one of each, then well mixed */
   Herd.line = function (k, c, q, o) { var L = [], a = 0, b = 0, n = c + o; while (L.length < n) { if (a < c && (a === 0 || a / c <= b / o || b >= o)) { L.push(k); a++; } else { L.push(q); b++; } } return L; };

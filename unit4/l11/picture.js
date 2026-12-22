@@ -7,6 +7,12 @@
                 op, dim    the road · sign: words under its board · walk: how solid the climber is · lab: 1 = numbers on the lamps
                 out: how many lamps have gone out, counted from the top (a slip) }
      miss, my, ml          a road that leaves the hill for a wrong place: how far, and the words on its flag
+       ... and a road may also have  at: where the climber stands, if not at go · col: the climber's colour · eq, eo: each lamp's
+                line of working, and how solid it is · ok: the number of a lamp that has been tested, and is true (green)
+                ls: where the lamps are, as parts of the road (0 to 1)
+     mk                    Marcus, the climber on the wrong road
+     more                  more lines on the map: [{ id, e: [a, b, c], col, ink, g }] · tags: [{ id, h, x, y, op, cls }] words on the map
+     xn, yn                names of the axes
      px, py, nx, ny        where the summit is on the map · grid: the map's lines · A, B: the equations [a, b, c]
      ga, gb                how much of each line of light is drawn · boards: how solid the signs are })
    Everything is worked out from these numbers. H.road(k, n) → { at(t): [x, y, h], len } */
@@ -79,29 +85,32 @@
       var g = p.grid * op, ln = D ? '#B9CBDD' : '#40507A';
       if (D) { var sh = T._get('sheet', function () { var g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#FFFDF5', transparent: true, depthWrite: false })); m.renderOrder = 0; return m; }); sh.position.set((X(0) + X(nx)) / 2 - .1, -.02, -(Y(0) + Y(ny)) / 2 + .1); sh.scale.set(X(nx) - X(0) + 2.2, 1, Y(ny) - Y(0) + 2.2); sh.material.opacity = g * .96; }
       for (i = 0; i <= nx; i++) T.seg('mv' + i, [X(i), Y(0), .02], [X(i), Y(ny), .02], i ? ln : C.y, 1, g, i ? .022 : .05); for (i = 0; i <= ny; i++) T.seg('mh' + i, [X(0), Y(i), .02], [X(nx), Y(i), .02], i ? ln : C.x, 1, g, i ? .022 : .05);
-      if (p.nums !== 0) { for (i = 0; i <= nx; i += 2) T.label('mx' + i, String(i), X(i), Y(0) - .5, 0, g * (1 - rise), 'ax'); for (i = 2; i <= ny; i += 2) T.label('my' + i, String(i), X(0) - .3, Y(i), 0, g * (1 - rise), 'ax lf'); T.label('mxn', 'x', X(nx) + .5, Y(0), 0, g * (1 - rise), 'an x'); T.label('myn', 'y', X(0), Y(ny) + .5, 0, g * (1 - rise), 'an y'); }
+      if (p.nums !== 0) { for (i = 0; i <= nx; i += 2) T.label('mx' + i, String(i), X(i), Y(0) - .5, 0, g * (1 - rise), 'ax'); for (i = 2; i <= ny; i += 2) T.label('my' + i, String(i), X(0) - .3, Y(i), 0, g * (1 - rise), 'ax lf'); T.label('mxn', p.xn || 'x', X(nx) + (p.xn ? 1.45 : .5), Y(0), 0, g * (1 - rise), 'an x'); T.label('myn', p.yn || 'y', p.yn ? X(0) + 1.3 : X(0), Y(ny) + (p.yn ? .75 : .5), 0, g * (1 - rise), 'an y'); }
     }
     if (p.sh > .01) T.strip('sh', X(Math.floor(px)), X(Math.floor(px) + 1), .03, .03, Y(Math.floor(py) + .5), U, '#FF6B4A', p.sh * op * .45);
-    [['A', p.ga, C.A, '#075985'], ['B', p.gb, C.B, '#256B14']].forEach(function (q) {
-      var E = p[q[0]]; if (!E || !(q[1] > .005)) return; var a, b, f = function (x) { return (E[2] - E[0] * x) / E[1]; }, gx = function (y) { return (E[2] - E[1] * y) / E[0]; }, c = [];
-      [0, nx].forEach(function (x) { var y = f(x); if (y >= -.001 && y <= ny + .001) c.push([x, y]); }); [0, ny].forEach(function (y) { var x = gx(y); if (x > .001 && x < nx - .001) c.push([x, y]); }); c.sort(function (u, v) { return u[0] - v[0]; }); if (c.length < 2) return; a = c[0]; b = c[c.length - 1];
+    [['A', p.ga, C.A, '#075985', p.A], ['B', p.gb, C.B, '#256B14', p.B]].concat((p.more || []).map(function (q) { return [q.id, q.g * op, q.col, q.ink || q.col, q.e]; })).forEach(function (q) {
+      var E = q[4]; if (!E || !(q[1] > .005)) return; var a, b, f = function (x) { return (E[2] - E[0] * x) / E[1]; }, gx = function (y) { return (E[2] - E[1] * y) / E[0]; }, c = [];
+      if (E[1]) [0, nx].forEach(function (x) { var y = f(x); if (y >= -.001 && y <= ny + .001) c.push([x, y]); }); if (E[0]) [0, ny].forEach(function (y) { var x = gx(y); if (x > .001 && x < nx - .001) c.push([x, y]); }); c.sort(function (u, v) { return u[0] - v[0]; }); if (c.length < 2) return; a = c[0]; b = c[c.length - 1];
       self._ribbon('ln' + q[0], function (t) { var x = X(a[0] + (b[0] - a[0]) * t), y = Y(a[1] + (b[1] - a[1]) * t); return [x, y, self.h(x, y)]; }, 150, .3, q[2], q[3], op, q[1], 0, 'l' + a + b + px + py + U, rise);
     });
+    (p.tags || []).forEach(function (q) { T.label('tg' + q.id, q.h, X(q.x), Y(q.y), up(q.x, q.y), op * q.op, 'lnm ' + (q.cls || '')); });
     /* the roads */
     ['g', 's', 'e'].forEach(function (k) {
       var r = p[k]; if (!r || !(r.op > .01)) return; var o = r.op * op * sm(rise), n = r.n, W = self.road(k, n), N = Math.round(n), go = (r.go || 0) / n, dim = r.dim == null ? 1 : r.dim, j;
       self._ribbon('rd' + k, function (t) { return W.at(t); }, 260, D ? .3 : .36, COL[k], INK[k], o * dim, go, .5, 'r' + n.toFixed(2), rise, 1, (r.from || 0) / n);
-      for (j = 1; j <= N; j++) { if (j === N && r.walk > .5 && go > .98) continue; var a = W.at(j === N ? .955 : j / n), lit = go * n >= j - .02 && j > (r.from || 0) - .02 && !(r.out && j > N - r.out), l = T._get('lm' + k + j, lampMesh); l.position.set(a[0], a[2] * rise + .03, -a[1]); l.scale.setScalar(D ? 1.15 : 1); l.p.material.opacity = o * dim; l.b.material.opacity = o * dim * (lit ? 1 : .6); l.b.material.color.set(lit ? (D ? COL[k] : '#FFF6D8') : D ? '#ffffff' : '#56648A'); l.b.scale.setScalar(lit ? 1.35 : .9);
+      for (j = 1; j <= N; j++) { if (j === N && r.walk > .5 && go > .98 && !(r.eo > .01)) continue; var js = r.ls ? r.ls[j - 1] * n : j, a = W.at(j === N ? .955 : js / n), good = r.ok === j, lit = go * n >= js - .02 && js > (r.from || 0) - .02 && !(r.out && j > N - r.out), l = T._get('lm' + k + j, lampMesh); l.position.set(a[0], a[2] * rise + .03, -a[1]); l.scale.setScalar(D ? 1.15 : 1); l.p.material.opacity = o * dim; l.b.material.opacity = o * dim * (lit ? 1 : .6); l.b.material.color.set(good ? '#8DE070' : lit ? (D ? COL[k] : '#FFF6D8') : D ? '#ffffff' : '#56648A'); l.b.scale.setScalar(good ? 1.9 : lit ? 1.35 : .9);
+        if (r.eo > .01 && r.eq && r.eq[j - 1]) T.label('le' + k + j, r.eq[j - 1], a[0], a[1], a[2] * rise + (k === 'e' && js / n < .3 ? .85 : .6), op * r.eo * (r.ok && !good ? .5 : lit ? 1 : 0), 'leq ' + (k === 'e' ? 'rt' : 'lf') + ' r' + k + (good ? ' ok' : ''));
         if (r.lab > .01 && !(r.walk > .5 && Math.abs(go * n - j) < .3)) T.label('ln' + k + j, String(j), a[0], a[1], a[2] * rise + .98, o * r.lab * (lit ? 1 : .55), 'stp r' + k); }
-      if (r.walk > .01) { var w = W.at(cl(go) * .985), st = Math.abs(Math.sin((r.go || 0) * 9)) * .12 * (go > 0 && go < 1 ? 1 : 0); T.peg(k, w[0] + (k === 'g' ? -.95 : k === 'e' ? .95 : 0) * (1 - sm(go / .08)), w[1] - .12, w[2] * rise + .05 + st, COL[k], o * r.walk * 1.15); over(T, k); }
+      if (r.walk > .01) { var ga = r.at == null ? go : r.at / n, w = W.at(cl(ga) * .985), st = Math.abs(Math.sin((r.at == null ? r.go || 0 : r.at) * 9)) * .12 * (ga > 0 && ga < 1 ? 1 : 0); T.peg(r.col ? k + r.col : k, w[0] + (k === 'g' ? -.95 : k === 'e' ? .95 : 0) * (1 - sm(ga / .08)), w[1] - .12, w[2] * rise + .05 + st, r.col || COL[k], o * r.walk * 1.15); over(T, r.col ? k + r.col : k); }
       if (p.boards > .01) { var fx = k === 'g' ? -(p.bw || 5.3) : k === 'e' ? (p.bw || 5.1) : 0; T.label('bd' + k, (r.html || ''), 1 + fx, k === 's' ? -7.7 : -6.1, 0, op * p.boards * r.op * (r.bdim == null ? 1 : r.bdim) * sm(rise * 2 - 1), 'brd r' + k); }
     });
     if (p.link && p.link.t > .005) { // changing roads: a path across the hill from one road to another
-      var K = p.link, q1 = self.road(K.a, p[K.a].n).at(K.f / p[K.a].n), q2 = self.road(K.b, p[K.b].n).at(K.g / p[K.b].n), PA = function (t) { var x = q1[0] + (q2[0] - q1[0]) * t, y = q1[1] + (q2[1] - q1[1]) * t - .35 * Math.sin(Math.PI * t); return [x, y, self.h(x, y)]; };
+      var K = p.link, q1 = self.road(K.a, p[K.a].n).at(K.f / p[K.a].n), q2 = self.road(K.b, p[K.b].n).at(K.g / p[K.b].n), PL = function (q) { return [Math.hypot(q[0] - 1, q[1] - 1), Math.atan2(q[0] - 1, 1 - q[1])]; }, l1 = PL(q1), l2 = PL(q2), PA = function (t) { var r = l1[0] + (l2[0] - l1[0]) * t, a = l1[1] + (l2[1] - l1[1]) * t, x = 1 + r * Math.sin(a), y = 1 - r * Math.cos(a); return [x, y, self.h(x, y)]; };
       self._ribbon('lk', PA, 80, D ? .22 : .24, '#ffffff', '#17324D', op, K.t, .1, 'lk' + K.a + K.b + K.f + K.g + p[K.a].n.toFixed(2) + p[K.b].n.toFixed(2), rise, 1); if (K.w > .01) { var w1 = PA(cl(K.t)); T.peg('lkp', w1[0], w1[1] - .12, w1[2] * rise + .06, COL[K.a], op * K.w * 1.15); over(T, 'lkp'); }
     }
     if (p.miss > .01) { // a slip: the road bends off the hill and stops at the wrong place
-      var q0 = self.road('e', p.e ? p.e.n : 4), s0 = q0.at(.5), en = p.near ? [7, -2.2] : [7.7, .2]; self._ribbon('ms', function (t) { var a = sm(t), x = s0[0] + (en[0] - s0[0]) * t, y = s0[1] + (en[1] - s0[1]) * t - Math.sin(t * Math.PI) * 1.1; return [x, y, self.h(x, y)]; }, 100, .3, '#FF6B4A', '#8A1F08', op, p.miss, 0, 'ms' + (p.e ? p.e.n : 0) + (p.near ? 1 : 0), rise);
+      var q0 = self.road('e', p.e ? p.e.n : 4), s0 = q0.at(.5), en = p.near ? [7, -2.2] : [7.7, .2], PM = function (t) { var x = s0[0] + (en[0] - s0[0]) * t, y = s0[1] + (en[1] - s0[1]) * t - Math.sin(t * Math.PI) * 1.1; return [x, y, self.h(x, y)]; }; self._ribbon('ms', PM, 100, .3, '#FF6B4A', '#8A1F08', op, p.miss, 0, 'ms' + (p.e ? p.e.n : 0) + (p.near ? 1 : 0), rise);
+      if (p.mk > .01) { var wm = PM(cl(p.miss)); T.peg('mk', wm[0] - .55 * sm(p.miss * 8 - 7), wm[1] - .25, wm[2] * rise + .06 + Math.abs(Math.sin(p.miss * 26)) * .12 * (p.miss < .98 ? 1 : 0), '#FF6B4A', op * p.mk * 1.15); over(T, 'mk'); }
       if (p.miss > .95) { T.flag('ms', en[0], en[1], .05, '#FF6B4A', op * (p.mf || 0)); if (p.ml) T.label('msl', p.ml, en[0] - .1, en[1], 2.5, op * (p.mf || 0), 'fl'); }
     }
     /* mist, and the light on the summit */

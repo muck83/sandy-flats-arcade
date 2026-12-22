@@ -8,6 +8,9 @@
 .tl.brd{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:9px;background:var(--panel);border:3px solid var(--r);border-radius:14px;padding:6px 12px 6px 9px;text-shadow:none;font-size:22px;line-height:1.1}.tl.brd b{color:var(--r)}.tl.brd em{font-style:normal;font-size:21px;font-weight:400}.tl.brd .ib{grid-row:1/3}.tl.brd b:last-child{grid-row:1/3}
 .tl.stp{font:700 21px/1 var(--sans);color:#fff}.tl.smt{font:700 38px/1 var(--math);transform-origin:50% 100%}
 .tl.smt.off{margin:0;padding:3px 10px 5px;background:rgba(14,19,32,.88);border-radius:9px;font-size:32px;text-shadow:none}
+/* a lamp's line of working, and the names of the lines on the map */
+.tl.leq{font:500 27px/1 var(--math);background:rgba(14,19,32,.9);border:2px solid var(--r);border-radius:9px;padding:5px 10px 7px;text-shadow:none;margin-left:16px}.tl.leq.lf{margin-left:-16px}.tl.leq.ok{border-color:var(--B);box-shadow:0 0 0 2px var(--B)}
+.tl.lnm{font:500 29px/1 var(--math);background:rgba(14,19,32,.88);border-radius:8px;padding:3px 9px 6px;text-shadow:none}.tl.lnm.lA{color:var(--A)}.tl.lnm.lB{color:var(--B)}.tl.lnm.lE{color:var(--re)}.tl.lnm.lW{color:var(--ink)}
 /* words in the video and the slides */
 .ov .x,.ov .y{font-style:italic;font-family:var(--math)}.mvt{border-collapse:collapse;font:500 32px/1 var(--math);white-space:nowrap}.mvt td{height:46px;padding:0;vertical-align:middle}.mvt td:first-child{min-width:138px;padding-right:10px;font:700 21px/1 var(--sans);color:var(--r,var(--mute))}
 .mvt td.nb{min-width:34px;width:34px}.mvt.lg td{height:47px;font-size:29px}.mvt.lg td.lb{font:700 19px/1 var(--sans);color:var(--mute);min-width:126px;padding-right:8px}.mvt.lg td.nb{font:700 20px/1 var(--sans);color:var(--r);min-width:28px}
@@ -17,6 +20,7 @@
 .card2{border:2px solid var(--line);border-radius:14px;padding:10px 18px;background:rgba(24,32,53,.7);width:400px;font:500 34px/1.3 var(--math)}.card2 small{font:700 22px var(--sans);display:block;color:var(--r);margin-top:4px}
 .stpw{display:flex;align-items:center;gap:16px;font-size:30px!important;font-weight:700!important}.stpw b{flex:none;width:40px;height:40px;border-radius:10px;background:var(--x);color:#2a1d00;display:grid;place-items:center;font-size:24px}
 .tkb{fill:rgba(255,255,255,.05);stroke:#A9B4CC;stroke-width:3}
+.rm{--r:#FF6B4A}.cl4{font-size:27px!important;white-space:nowrap}
 #gf .go[data-w=g]{background:var(--rg);border-color:var(--rg)}#gf .go[data-w=s]{background:var(--rs);border-color:var(--rs)}#gf .go[data-w=e]{background:var(--re);border-color:var(--re)}
 /* the game: one card holds the goal, the equation, the coaching and the buttons */
 #card{position:absolute;left:16px;top:20px;width:440px;max-height:calc(100vh - 40px);overflow:auto;padding:16px 20px 20px}
@@ -50,6 +54,7 @@
 #card #act>.rdb{flex:1 1 28%;flex-direction:column;gap:0;font-size:14px;padding:5px 2px 3px;min-height:62px}#card #act>.rdb .cm{width:30px;height:30px;margin:0}#card #act .mt{grid-template-columns:1fr repeat(3,46px);gap:6px;font-size:17px;padding-bottom:6px}#card #act .mt button{min-height:42px}#card #act .mt .cm{width:27px;height:27px}#card #work{font-size:19px}#card #work small{min-width:92px;font-size:14px}}
 #card #act.lg>button,#warm .wo:not(:has(.stps))>button{width:100%}#warm .wo:not(:has(.stps)){display:grid;gap:12px}#warm .wo:not(:has(.stps))>button{font-family:var(--sans);font-weight:700;letter-spacing:0;text-align:left;padding:4px 16px;font-size:19px}
 /* slides */
+.ex7{margin-top:18px}.ex7>div{min-height:330px!important;padding:22px 26px!important}
 #panel .x,#panel .y{font-style:italic;font-family:var(--math)}#panel .mvt{margin:0}#panel .vote .hit2{background:var(--r);border-color:var(--r)}#panel .vote .hit2 *{color:#0E1320}#panel .stp>span{font-family:var(--sans);font-style:normal}#panel .stp b{min-width:56px}
 #panel .vote>div{display:flex;justify-content:space-between;align-items:center}#panel .vote>div span{margin:0}
 .tbw{border-collapse:collapse;width:100%;font-size:26px}.tbw th{text-align:left;color:var(--mute);font-size:22px;padding:0 16px 8px 0}.tbw td{border-top:1.5px solid var(--line);padding:11px 16px 11px 0;height:66px;white-space:nowrap}.tbw .m{font-size:1.12em}.tbw [data-f]{opacity:0;transition:opacity .4s}.tbw [data-f].on{opacity:1}

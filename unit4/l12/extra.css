@@ -1,6 +1,7 @@
 /* Lesson 12 only: the two counters on the gate, and numbers on things */
 .tl.gate{display:flex;gap:10px}.ctr{display:grid;justify-items:center;background:var(--panel);border:4px solid var(--A);border-radius:14px;padding:6px 16px 8px;min-width:112px;text-shadow:none}.ctr.B{border-color:var(--B)}.ctr b{font:700 46px/1 var(--math);color:var(--A)}.ctr.B b{color:var(--B)}.ctr small{font:700 21px/1.1 var(--sans);color:var(--ink);margin-top:3px}
 .tl.coin{font:700 34px/1 var(--sans);color:#2a1d00;text-shadow:none}.tl.pay{font:700 24px/1 var(--sans);color:#0E2408;text-shadow:none}
+.tl.lgn{font:700 27px/1 var(--sans);color:var(--B)}.tl.lgn.x{color:var(--x)}.tl.lgn.y{color:var(--y)}.tl.brl{font:700 44px/1 var(--math);background:rgba(14,19,32,.88);border-radius:10px;padding:3px 14px 7px;text-shadow:none}.tl.brl .x,.tl.brl .y{font-style:italic}
 .big2{font:700 52px/1.1 var(--sans)}.big2 span{font-size:62px}.by{font-size:25px!important;color:var(--mute)}.by b{font-weight:700}
 .let{display:flex;align-items:baseline;gap:16px;font:400 27px/1.3 var(--sans);white-space:nowrap}.let>.x,.let>.y{font:italic 700 46px/1 var(--math)!important}
 .ov .x,.ov .y{font-family:inherit}.ov p>.x,.ov p>.y{font-style:normal}.ln{display:flex;align-items:center;gap:14px}.ln small{font:700 22px/1.1 var(--sans);color:var(--mute);width:106px}.rule{border-top:3px solid var(--ink);width:400px;margin:0 0 6px}

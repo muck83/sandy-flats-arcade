@@ -18,11 +18,11 @@ window.U4Climb = function (o) {
   /* ---------- the hill: numbers in V are where things should be, Z is where they are now ---------- */
   var KEYS = ['gN', 'sN', 'eN', 'gG', 'sG', 'eG', 'gD', 'sD', 'eD', 'cloud', 'peak', 'nm', 'miss', 'mf', 'map', 'ga', 'gb', 'sh', 'lk', 'lab'];
   var V = { s: Q.S1, gN: 4, sN: 4, eN: 4, gG: 0, sG: 0, eG: 0, gD: 1, sD: 1, eD: 1, cloud: 1, peak: 0, nm: 0, miss: 0, mf: 0, map: 0, ga: 0, gb: 0, sh: 0, lk: 0, lab: 0, cnt: 0, name: '', ml: '', hop: 0, idle: 0 }, Z = {}; KEYS.forEach(function (k) { Z[k] = V[k]; });
-  var START = { gN: 4, sN: 4, eN: 4, gG: 0, sG: 0, eG: 0, gD: 1, sD: 1, eD: 1, cloud: 1, peak: 0, nm: 0, miss: 0, mf: 0, map: 0, ga: 0, gb: 0, sh: 0, lk: 0, lab: 0, cnt: 0, name: '', ml: '', flag: null };
+  var START = { gN: 4, sN: 4, eN: 4, gG: 0, sG: 0, eG: 0, gD: 1, sD: 1, eD: 1, cloud: 1, peak: 0, nm: 0, miss: 0, mf: 0, map: 0, ga: 0, gb: 0, sh: 0, lk: 0, lab: 0, cnt: 0, gh: 0, name: '', ml: '', flag: null };
   var pic = {
     set: function (v) { for (var k in v) V[k] = v[k]; },
     now: function (s, v) { V.s = s; pic.set(START); pic.set(v || {}); ['gG', 'sG', 'eG', 'miss', 'mf', 'lk', 'ga', 'gb', 'sh', 'nm', 'peak'].concat(V.map ? 'map' : []).forEach(function (k) { Z[k] = V[k]; }); },
-    show: function (s, only) { var c = Q.all(s); pic.set({ gN: c.g, sN: c.s, eN: c.e, cnt: 1, lab: 1 }); if (only) ['g', 's', 'e'].forEach(function (k) { V[k + 'D'] = only.indexOf(k) < 0 ? .4 : 1; }); },
+    show: function (s, only) { var c = Q.all(s); pic.set({ gN: c.g, sN: c.s, eN: c.e, cnt: 1, lab: 1, gh: c.hard }); if (only) ['g', 's', 'e'].forEach(function (k) { V[k + 'D'] = only.indexOf(k) < 0 ? .4 : 1; }); },
     up: function (k, n) { V[k + 'G'] = n == null ? V[k + 'N'] : n; if (n == null || n >= V[k + 'N']) pic.set({ cloud: 0, peak: 1, nm: 1 }); },
     V: V, Z: Z
   };
@@ -30,7 +30,7 @@ window.U4Climb = function (o) {
   function opts(right, wrong) { var L = [[right]], seen = {}; seen[right] = 1; wrong.forEach(function (w) { if (w && !seen[w[0]]) { seen[w[0]] = 1; L.push(w); } }); return L; }
   var W = U4Warm({ key: o.key, get: A.get, set: A.set, good: function () { A.good({ streak: 0 }); }, bad: A.bad, skills: o.SK, need: o.need,
     live: function (v, it) { exq = ''; if (it) { if (it.show) it.show(v); else quiet(); } else exq = o.explore.live(v) || ''; } });
-  function quiet() { pic.now(Q.S1, V.idle ? { gN: 5, sN: 3, eN: 4, gG: 5, sG: 3, eG: 4, cloud: 0, peak: 1 } : {}); }
+  function quiet() { pic.now(Q.S1, V.idle ? { gN: 4, sN: 4, eN: 4, gG: 4, sG: 4, eG: 4, cloud: 0, peak: 1 } : {}); }
 
   /* ---------- one round, step by step ---------- */
   function deal(r) { var w = { type: r[0], k: r[1], help: r[2] == null ? 0 : r[2], clue: '' }; if (G) G.w = w; w.steps = o.MAKE[w.type](w); w.end = w.steps[w.steps.length - 1]; return w; }
@@ -114,8 +114,8 @@ window.U4Climb = function (o) {
     if (!cam) cam = c; for (k in c) cam[k] += (c[k] - cam[k]) * (1 - Math.exp(-dt * 4)); function mix(k) { return C0[k] + (C1[k] - C0[k]) * m2; }
     S.floor = 0; S.az = cam.az; S.el = mix('el'); S.dist = cam.d; S.tx = mix('tx'); S.ty = mix('ty'); S.th = mix('th') + (side ? 0 : .35 * (1 - m2)); S.sx = cam.sx; S.sy = cam.sy;
     var hop = (now - V.hop) / 1000, j = V.hop && hop < 1.1 ? Math.abs(Math.sin(hop * Math.PI * 2.2)) * (1.1 - hop) * .5 : 0, cn = {}; T.root.position.y = j;
-    ['g', 's', 'e'].forEach(function (k) { var n = Math.round(V[k + 'N']); cn[k] = { n: Z[k + 'N'], go: Math.min(Z[k + 'G'], Z[k + 'N']), op: 1, dim: Z[k + 'D'], bdim: .45 + .55 * Z[k + 'D'], walk: Z[k + 'D'] > .3 ? 1 : 0, lab: Z.lab, html: board(k, V.cnt ? n + ' steps' : '') }; });
-    P.draw({ bw: side ? 0 : 5.1, near: !side, op: 1, rise: 1 - m2, cloud: Z.cloud * (1 - m2), peak: Z.peak, name: V.name || Q.pt(s.x, s.y), nop: Z.nm, boards: menuOn ? 0 : 1 - m2, g: cn.g, s: cn.s, e: cn.e, miss: Z.miss, mf: Z.mf, ml: V.ml, grid: m2, px: s.x, py: s.y, nx: nx, ny: ny, u: U, A: Q.lin(s.A), B: Q.lin(s.B), ga: Z.ga, gb: Z.gb, sh: Z.sh, link: { a: 'g', b: 's', f: 1.6, g: 1.2, t: Z.lk, w: 0 } });
+    ['g', 's', 'e'].forEach(function (k) { var n = Math.round(V[k + 'N']); cn[k] = { n: Z[k + 'N'], go: Math.min(Z[k + 'G'], Z[k + 'N']), op: 1, dim: Z[k + 'D'], bdim: .45 + .55 * Z[k + 'D'], walk: Z[k + 'D'] > .3 ? 1 : 0, lab: Z.lab, html: board(k, !V.cnt ? '' : k === 'g' && V.gh ? (innerWidth < 900 ? 'not easy' : 'no easy points') : n + ' steps') }; }); if (Z.lk > .01) { cn.s.ls = [.7, .8, .9, 1]; cn.s.from = 2.4; cn.s.col = '#B9A0FF'; cn.g.walk = Z.sG > 2.3 ? 0 : 1; cn.s.walk = Z.sG > 2.3 ? 1 : 0; }
+    P.draw({ bw: side ? 0 : 5.1, near: !side, op: 1, rise: 1 - m2, cloud: Z.cloud * (1 - m2), peak: Z.peak, name: V.name || Q.pt(s.x, s.y), nop: Z.nm, boards: menuOn ? 0 : 1 - m2, g: cn.g, s: cn.s, e: cn.e, miss: Z.miss, mf: Z.mf, ml: V.ml, grid: m2, px: s.x, py: s.y, nx: nx, ny: ny, u: U, A: Q.lin(s.A), B: Q.lin(s.B), ga: Z.ga, gb: Z.gb, sh: Z.sh, link: { a: 'g', b: 's', f: 2.1, g: 2.4, t: Z.lk, w: 0 } });
     if (V.flag && m2 > .5) { var fx = 1 + (V.flag[0] - s.x) * U, fy = 1 + (V.flag[1] - s.y) * U; T.seg('fq1', [fx, fy - .32, .3], [fx, fy + .32, .3], '#F2492B', 1, 1, .09); T.seg('fq2', [fx - .32, fy, .3], [fx + .32, fy, .3], '#F2492B', 1, 1, .09); T.label('fq', Q.pt(V.flag[0], V.flag[1]), fx + .3, fy, .3, 1, 'fl pt'); }
     if (menuOn && side) T.crab(7.9, -5.4, .1, -.4 + Math.sin(t) * .15, 1, 3.6);
     if (exq || $('exq')) { if (!$('exq') && exq) { var h = document.createElement('p'), u2 = document.querySelector('#warm .ex1 .stps'); h.id = 'exq'; h.className = 'wq'; if (u2) u2.parentNode.insertBefore(h, u2); } if ($('exq') && $('exq').innerHTML !== exq) $('exq').innerHTML = exq; }
