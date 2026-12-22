@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Luckiest+Guy&family=Pixelify+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261214b">
-<link rel="stylesheet" href="fighters/fighters.css?v=20261222a">
+<link rel="stylesheet" href="fighters/fighters.css?v=20261222b">
 </head><body class="ff">
 <div class="ffwrap">
   <header class="topbar fftop">
@@ -42,12 +42,12 @@
 <script src="fighters/packs/functions.js?v=20261214c"></script>
 <script src="fighters/packs/ratios.js?v=20261216a"></script>
 <script src="fighters/logic.js?v=20261216d"></script>
-<script src="fighters/team.js?v=20261216g"></script>
+<script src="fighters/team.js?v=20261222b"></script>
 <script src="fighters/moves.js?v=20261216a"></script>
 <script src="fighters/match.js?v=20261214c"></script>
-<script src="fighters/ui.js?v=20261216f"></script>
+<script src="fighters/ui.js?v=20261222b"></script>
 <script src="fighters/paint.js?v=20261222a"></script>
-<script src="fighters/rig.js?v=20261222a"></script>
+<script src="fighters/rig.js?v=20261222b"></script>
 <script src="fighters/glory.js?v=20261216c"></script>
 <script>
 /* Which mode (?host: the board; ?practice: fight Bob, no PIN and no network; ?glory: the Path to Glory, seven fights on
@@ -74,10 +74,10 @@
     if (top) top.remove(); if (acct) acct.remove(); if (css) css.remove();
     document.body.className = ''; if (wrap) wrap.className = '';
     app.removeAttribute('aria-live'); // the board redraws #app every 250 ms
-    var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261216b'; document.head.appendChild(hl);
+    var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261222b'; document.head.appendChild(hl);
     files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
   }
-  files.push(host ? 'fighters/host.js?v=20261222a' : 'fighters/play.js?v=20261222a');
+  files.push(host ? 'fighters/host.js?v=20261222b' : 'fighters/play.js?v=20261222b');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;

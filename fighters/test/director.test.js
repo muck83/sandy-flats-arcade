@@ -128,7 +128,8 @@ function fakeTeamStage() {
     hp: function (s, n) { st.hp[s] = n; return st; }, benchHp: function (s, n) { st.bhp[s] = n; return st; },
     meter: function () { return st; }, bar: function (s, n) { st.bars[s] = n; return st; },
     play: function (s, m, then) { st.calls.push(['play', s, m]); return st; },
-    tag: function (s) { var i = s === 'A' ? 0 : 1; st.active[i] = 1 - st.active[i]; st.calls.push(['tag', s]); return st; },
+    tag: function (s, onHit) { var i = s === 'A' ? 0 : 1; st.active[i] = 1 - st.active[i]; st.calls.push(['tag', s]); if (onHit) onHit(); return st; },
+    combo: function (s, onHit, o) { st.calls.push(['combo', s, !!o.ko]); onHit(); return st; }, say: function (s, i, text) { st.calls.push(['say', s, i, text]); return st; },
     tagQuestion: function (on) { st.open = on; st.calls.push(['tq', on]); return st; },
     signature: function (s, onHit, o) { st.calls.push(['sig', s, !!o.ko]); onHit(); return st; },
     ko: function (s) { st.calls.push(['ko', s]); return st; }, win: function (s) { st.calls.push(['win', s]); return st; }
@@ -141,7 +142,8 @@ function rightsAt(ats, i0) { return ats.map(function (at, k) { return [(i0 || 0)
 test('team director: tags, the tag question and the signature reach the stage in order', function () {
   // A0 hits twice, A1 fills the bar on the bench, A1 tags in, A0 presses Tag Team!, A1 wins the question
   var a0 = rightsAt([1000, 2000]).concat([['tt', 12000]]);
-  var a1 = rightsAt([3000, 4000, 5000, 6000, 7000], 10).concat([['tag', 8000], ['tq', 0, 1, 13000]]);
+  var a1 = rightsAt([3000, 4000, 5000, 6000, 7000], 10).concat([['tag', 8000], ['tq', 0, 2, 1, 13500]]);
+  a0.push(['tq', 0, 1, 1, 13000]);
   var fight = { A: [a0, a1], B: [[], []], first: { A: 0, B: 0 } };
   var members = { A: ['u1', 'u2'], B: ['u3', 'bot'] };
   var st = fakeTeamStage();
@@ -151,7 +153,7 @@ test('team director: tags, the tag question and the signature reach the stage in
   var s = T.simulate(fight, tq, 14000);
   dir.feed(s, 14000);
   var kinds = st.calls.slice(1).map(function (c) { return c[0] === 'tq' ? 'tq' + c[1] : c[0]; });
-  assert.deepEqual(kinds.slice(0, 6), ['play', 'play', 'tag', 'tqtrue', 'tqfalse', 'sig']);
+  assert.deepEqual(kinds.slice(0, 7), ['play', 'play', 'combo', 'tag', 'tqtrue', 'tqfalse', 'sig']);
   // idle: the stage matches the sim, per student
   assert.equal(st.hp.B, s.hp.B[0]); assert.ok(s.hp.B[0] < 100, 'the hits and the signature landed');
   assert.equal(st.hp.A, s.hp.A[1], 'A1 is fighting'); assert.equal(st.bhp.A, s.hp.A[0]);
@@ -159,6 +161,16 @@ test('team director: tags, the tag question and the signature reach the stage in
   // nothing is played twice
   var n = st.calls.length; dir.feed(s, 14000);
   assert.equal(st.calls.filter(function (c) { return c[0] !== 'tq'; }).length, st.calls.slice(0, n).filter(function (c) { return c[0] !== 'tq'; }).length);
+});
+
+test('team director: combos, calls and assisted tags reach the stage once, with the health as of each', function () {
+  var a0 = rightsAt([1000]).concat([['call', 'help', 9000]]), a1 = rightsAt([2000], 10).concat([['tag', 10000]]);
+  var fight = { A: [a0, a1], B: [[], []], first: { A: 0, B: 0 } }, st = fakeTeamStage();
+  var dir = RIG.teamDirector(st, { key: function (id) { return id; }, name: function (id) { return id; }, call: T.callText });
+  dir.jump(T.simulate(fight, tq, 0), 0, { A: ['a', 'b'], B: ['c', 'd'] });
+  var s = T.simulate(fight, tq, 11000); dir.feed(s, 11000); dir.feed(s, 11000);
+  assert.deepEqual(st.calls.filter(function (c) { return /combo|say|tag/.test(c[0]); }), [['combo', 'A', false], ['say', 'A', 0, 'I need help!'], ['tag', 'A']]);
+  assert.equal(st.hp.B, s.hp.B[0]); assert.equal(s.hp.B[0], 100 - 11 - T.RULES.COMBO - T.RULES.ASSIST);
 });
 
 test('team director: flipped draws team B on the left; jump plays nothing and shows a knockout as it stands', function () {

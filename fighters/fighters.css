@@ -221,6 +221,17 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 .fftt{border-color:var(--marquee);background:var(--marquee);color:#231800;animation:fftt-glow .6s ease-in-out infinite alternate}
 .fftt:disabled{animation:none}
 @keyframes fftt-glow{to{box-shadow:0 0 18px rgba(255,201,74,.75)}}
+.fftagrow{display:flex;gap:8px}
+.fftagrow .fftagbtns{flex:1.5}
+.ffcalls{flex:2;display:flex;gap:8px}
+.ffcalls:empty{display:none}
+.ffcall{flex:1;font:700 clamp(13px,3.6vw,16px)/1.1 var(--ui);min-height:44px;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.ffcall:not(:disabled):hover{border-color:var(--teal)}
+.ffcall:disabled{opacity:.45;cursor:default}
+.ffrole.news{color:#231800;background:#ffe27a}
+.fftagb.called{border-color:#fff6c8;background:var(--marquee);color:#231800}
+.fftqhead.fftri{color:var(--teal);font-size:clamp(20px,5.2vw,28px);line-height:1}
+.ffwork{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(53,208,186,.12);box-shadow:inset 0 0 0 2px var(--teal)}
 .fftq{border-color:var(--marquee);background:#2A2214;box-shadow:inset 0 0 0 1px var(--marquee)}
 .fftqhead{margin:0;font:700 clamp(18px,4.6vw,24px) var(--pix);color:var(--marquee);letter-spacing:.04em}
 .fftqsub{margin:0;font-size:15px;color:var(--muted)}
