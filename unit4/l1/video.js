@@ -72,8 +72,8 @@
   var COLX = 'left:64px;width:420px;';
   function wk(rows) { return '<table class="wk">' + rows.map(function (r) { return '<tr' + (r[0] === 'h' ? ' class="hd"' : r[0] === 's' ? ' class="sum"' : '') + '>' + r.slice(1).map(function (c) { return '<td' + (/^[\d(]/.test(c) ? ' class="n"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'; }
   var x_ = function (q) { return '<span class="x">' + q + '</span>'; }, y_ = function (q) { return '<span class="y">' + q + '</span>'; };
-  O('<div class="eq" style="font-size:120px;text-align:center">' + eqA + '</div>', 'left:0;width:1280px;top:250px', 'open1', .2, 'open2', '55%');
-  O('<p class="hd" style="text-align:center">a line?</p>', 'left:0;width:1280px;top:450px', 'open1', '48%', 'open2', '55%');
+  O('<div class="eq" style="font-size:120px;text-align:center">' + eqA + '</div>', 'left:0;width:1280px;top:250px', 'open1', .2, 'hook1', 0);
+  O('<p class="hd" style="text-align:center">a line?</p>', 'left:0;width:1280px;top:450px', 'open1', '48%', 'hook1', 0);
   O('<div class="tries"><p class="hd">One guess at a time</p>' + '</div>', 'left:300px;width:680px;top:90px', 'g1', 0, 'map1', 0);
   O(wk([['h', 'guess', '<i>6x</i> + <i>3y</i>', 'SAR', ''], ['', '(6, 6)', '36 + 18', '54', 'too low']]), 'left:300px;width:680px;top:190px', 'g1', .3, 'map1', 0);
   O(wk([['', '(9, 5)', '54 + 15', '69', 'too high']]), 'left:300px;width:680px;top:300px', 'g2', .3, 'map1', 0);
@@ -89,7 +89,7 @@
   O(wk([['', x_('popcorn'), '6 × 4', x_('24')]]), COLX + 'top:180px', 'up2', '20%', 'up6', 0); O(wk([['', y_('juice'), '3 × 2', y_('6')]]), COLX + 'top:240px', 'up2', '48%', 'up6', 0); O(wk([['s', 'height', '24 + 6', '30']]), COLX + 'top:304px', 'up2', '80%', 'up6', 0);
   O('<p>' + x_('One more popcorn') + ': 6 taller</p>', COLX + 'top:430px', 'up4', .9, 'up6', 0); O('<p>' + y_('One more juice') + ': 3 taller</p>', COLX + 'top:478px', 'up5', .9, 'up6', 0);
   O('<p>' + x_('6') + ' for each step right</p><p>' + y_('3') + ' for each step away</p>', COLX + 'top:180px', 'up6', '45%', 'sea1', 0);
-  O('<p class="hd">Which places are exactly <span class="A">60</span> high?</p>', COLX + 'top:64px', 'sea1', '40%', 'sea3', 0);
+  O('<p>Which orders cost exactly 60?</p>', COLX + 'top:64px', 'sea1', '18%', 'sea3', 0); O('<p class="hd">Which places are exactly <span class="A">60</span> high?</p>', COLX + 'top:122px', 'sea1', '62%', 'sea3', 0);
   O('<p class="hd">Flood it to 60</p>', COLX + 'top:64px', 'sea3', 0, 'sea5', '40%'); O('<p>Under water: <b>less</b> than 60</p>', COLX + 'top:150px', 'sea3', .3, 'why1', 0); O('<p>Dry land: <b>more</b> than 60</p>', COLX + 'top:198px', 'sea3', '55%', 'why1', 0);
   O('<p class="hd A">The shoreline</p>', COLX + 'top:64px', 'sea5', '46%', 'why1', 0); O('<p class="A">On the edge: <b>exactly</b> 60</p>', COLX + 'top:246px', 'sea5', '60%', 'why1', 0); O('<p>And it is a line.</p>', COLX + 'top:330px', 'sea6', '40%', 'why1', 0);
   O('<p class="hd">Why is it straight?</p>', COLX + 'top:64px', 'why1', .2, 'bend1', 0);
@@ -107,6 +107,7 @@
   O('<p>' + x_('One more popcorn') + ': up 1</p>', COLX + 'top:270px', 'two3', 0, 'two5', 0); O('<p>' + y_('One more juice') + ': up 1</p>', COLX + 'top:318px', 'two3', '24%', 'two5', 0);
   O('<div class="eq">' + eqB + '</div>', COLX + 'top:400px', 'two3', 'end', 'two5', 0);
   O('<div class="eq">' + eqA + '</div>', COLX + 'top:56px', 'two5', 1, 'sys1', 0); O('<div class="eq">' + eqB + '</div>', COLX + 'top:134px', 'two5', 1, 'sys1', 0);
+  O('<p>On <span class="A">blue</span>, the money is right.</p>', COLX + 'top:290px', 'two6', .1, 'two8', 0); O('<p>On <span class="B">green</span>, the count is right.</p>', COLX + 'top:338px', 'two6', '45%', 'two8', 0); O('<p><b>Where are both right?</b></p>', COLX + 'top:420px', 'two7', .2, 'two8', 0);
   O('<p><b>8 popcorn, 4 juice</b></p>', COLX + 'top:290px', 'two8', .2, 'sys1', 0);
   O(wk([['', '48 + 12', '60 SAR ✓']]), COLX + 'top:344px', 'two8', '45%', 'sys1', 0); O(wk([['', '8 + 4', '12 things ✓']]), COLX + 'top:400px', 'two8', '70%', 'sys1', 0);
   O('<div class="brace"><div class="eq">' + eqA + '</div><div class="eq">' + eqB + '</div></div>', COLX + 'top:56px', 'sys1', 0, 'end1', 0);
