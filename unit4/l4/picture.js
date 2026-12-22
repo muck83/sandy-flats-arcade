@@ -7,7 +7,10 @@
      band: 1 = "1 out is fine" · ax: numbers and grid · edge: left edge of the picture in px, for the zoomed numbers
      cams: Yousef, Lina and their cameras · streak: 0 to 1, the stone falls · stone: the stone in its crater
      px, py: the place being tested, pin: how solid, plab: its label · ga, gb: the gauges, fA, fB: 0 to 1 gold, 1 to 2 pink
-     vA, vB: 1 shows what each gauge reads, rw: how thick the rings are · gs: gauge size })
+     vA, vB: 1 shows what each gauge reads, rw: how thick the rings are · gs: gauge size
+     rA, rB: how far the ring has risen (for y = ..., the ring is at 2x + 1), lA, lB: words beside the ring in place of its number
+     hole: an empty hole dug at hx, hy · swing: 0 to 1, the second line turns towards the direction of the first
+     pit: 0 to 11, football pitches laid over the patch where both bands pass (the system of the video) })
    Every value may be animated. Nothing here depends on the clock. */
 (function () {
   'use strict';
@@ -66,20 +69,40 @@
   }
   /* the system of the video. from: where each camera stands (its line starts there) */
   Zoom.STONE = { A: { a: 4, b: 3, c: 24 }, B: { a: 2, b: 14, c: 63 }, x: 2.94, y: 4.08, box: [0, 8, 0, 8], clip: [-.35, 9, -1, 8.35], from: [[6.6, -.8], [8.75, 3.25]] };
+  // a round window on the map, 1,000 times closer: 78 pixels is 1 metre. d: how far the crossing is from the dot, in metres
+  function lens(d) { var X = 105 - 46.8 * d, Y = 105 - 62.4 * d, id = 'ln' + d; return '<svg viewBox="0 0 210 210" width="210" height="210"><clipPath id="' + id + '"><circle cx="105" cy="105" r="101"/></clipPath><circle cx="105" cy="105" r="101" fill="#232842"/><g clip-path="url(#' + id + ')"><path d="M' + (X - 150) + ' ' + (Y - 200) + 'L' + (X + 150) + ' ' + (Y + 200) + '" stroke="#5CC8F2" stroke-width="5"/><path d="M' + (X - 210) + ' ' + (Y - 30) + 'L' + (X + 210) + ' ' + (Y + 30) + '" stroke="#8DE070" stroke-width="5"/>' + (d ? '<path d="M' + X + ' ' + Y + 'L105 105" stroke="#fff" stroke-width="5"/>' : '') + '</g><circle cx="105" cy="105" r="9" fill="#0E1320" stroke="#fff" stroke-width="4"/>' + (d ? '<text x="' + (X + 42) + '" y="' + (Y + 50) + '" font-size="22" font-weight="700" fill="#fff">1 metre</text>' : '') + '<circle cx="105" cy="105" r="101" fill="none" stroke="#F6F3EA" stroke-width="3"/></svg>'; }
+  Zoom.lenses = function () { return '<div class="lens"><figure>' + lens(0) + '<figcaption>They cross here</figcaption></figure><b>or</b><figure>' + lens(1) + '<figcaption>They miss by 1 metre</figcaption></figure></div>'; };
   Zoom.num = num; var Q = Zoom.prototype;
   Q.system = function (s) { this.s = s; var b = s.box, k = s.clip || [b[0] - .3, b[1] + .3, b[2] - .3, b[3] + .3], U = this.U; function far(K) { var n = Math.hypot(K.a, K.b); return [K.a * K.c / n / n + K.b / n * (b[1] > 10 ? 200 : 90), K.b * K.c / n / n - K.a / n * (b[1] > 10 ? 200 : 90)]; } var f = s.from || [far(s.A), far(s.B)]; U.A.value.set(s.A.a, s.A.b, s.A.c); U.B.value.set(s.B.a, s.B.b, s.B.c); U.oa.value.set(f[0][0], f[0][1]); U.ob.value.set(f[1][0], f[1][1]); this.len = s.from ? 10.5 : 400; U.box.value.set(b[0], b[1], b[2], b[3]); U.clip.value.set(k[0], k[1], k[2], k[3]); };
 
   /* what a gauge reads at (x, y), and what it must read */
   Zoom.read = function (K, x, y) { return K.f === 'y' ? { v: y, need: K.m * x + K.k } : { v: K.a * x + K.b * y, need: K.c }; };
   // below zero: only the ring and the level are compared, so both are drawn part of the way up
-  Q.gauge = function (id, K, x, y, w, side, fill, show, op, s, col, lab, rw) {
-    if (op <= .01) return; if (this.day) col = id === 'A' ? this.cA : this.cB; var T = this.T, r = Zoom.read(K, x, y), split = K.f !== 'y' && K.a * x >= 0 && K.b * y >= 0 && r.need >= 0, R = .3 * s, top = TOP * s, mx = Math.max(Math.abs(r.need), Math.abs(r.v) / 1.32, 1e-6), low = Math.min(r.v, r.need), high = Math.max(r.v, r.need), span = Math.max(high - low, 4), H = low < 0 ? function (n) { return top * (.45 + .8 * (n - low) / span); } : function (n) { return Math.max(0, n / mx * top); }, gx = x + side * w, gy = y + .32 * s;
-    var a = split ? K.a * x : r.v, b = split ? K.b * y : 0, f1 = ease(fill), f2 = ease(fill - 1), ok = Math.abs(r.v - r.need) < 1e-4, ring = H(r.need);
+  Q.gauge = function (id, K, x, y, w, side, fill, show, op, s, col, lab, rw, rise, word) {
+    if (op <= .01) return; if (this.day) col = id === 'A' ? this.cA : this.cB; var T = this.T, r = Zoom.read(K, x, y), split = K.f !== 'y' && K.a * x >= 0 && K.b * y >= 0 && r.need >= 0, off = K.f !== 'y' && K.a > 0 && K.b < 0 && x >= 0 && y > 0 && r.v >= 0 && r.need >= 0, R = .3 * s, top = TOP * s, mx = Math.max(Math.abs(r.need), Math.abs(r.v) / 1.32, off ? K.a * x / 1.32 : 0, 1e-6), low = Math.min(r.v, r.need), high = Math.max(r.v, r.need), span = Math.max(high - low, 4), H = low < 0 ? function (n) { return top * (.45 + .8 * (n - low) / span); } : function (n) { return Math.max(0, n / mx * top); }, gx = x + side * w, gy = y + .32 * s;
+    var a = split ? K.a * x : r.v, b = split ? K.b * y : 0, f1 = ease(fill), f2 = ease(fill - 1), ok = Math.abs(r.v - r.need) < 1e-4, ring = H(r.need) * (rise == null ? 1 : rise);
     T.glass(id, gx, gy, top * 1.42, R * 1.16, op); T.hoop(id + 'b', gx, gy, .03 * s, R * 1.25, .07 * s, col, op);
-    T.cyl(id + '1', gx, gy, 0, H(a) * f1, R, split ? C.x : K.f === 'y' ? C.y : '#DCE6FF', op); if (split) T.cyl(id + '2', gx, gy, H(a), H(a) + (H(a + b) - H(a)) * f2, R, C.y, op);
+    if (off) { // x − y: gold goes in up to x, then y is taken off the top. What is left is what the gauge reads
+      var full = H(K.a * x), cut = full - (full - H(r.v)) * f2; T.cyl(id + '1', gx, gy, 0, f2 > 0 ? cut : full * f1, R, C.x, op); T.cyl(id + '2', gx, gy, cut, full, R, C.y, op * (f2 > 0 ? .85 - .55 * f2 : 0));
+    } else T.cyl(id + '1', gx, gy, 0, H(a) * f1, R, split ? C.x : K.f === 'y' ? C.y : '#DCE6FF', op); if (split) T.cyl(id + '2', gx, gy, H(a), H(a) + (H(a + b) - H(a)) * f2, R, C.y, op);
     T.hoop(id + 'r', gx, gy, ring, R * 1.3, (.075 + .06 * show * (ok ? 1 : 0)) * s * (rw == null ? 1 : rw), col, op); T.seg(id + 'l', [x, y, .004 * s], [gx, gy, .004 * s], col, 1, op * .8, .025 * s);
-    T.label(id + 'm', num(r.need), gx + side * R * 1.5, gy, ring, op * (lab == null ? 1 : lab), (id === 'A' ? 'A' : 'B') + (side < 0 ? ' lf' : ' rt'));
-    T.label(id + 'v', (Math.abs(r.v * 100 - Math.round(r.v * 100)) < .01 ? num(r.v) : r.v.toFixed(1).replace('-', '−')) + (show > .5 ? '<b class="' + (ok ? 'yes' : 'nay') + '">' + (ok ? '✓' : '✗') + '</b>' : ''), gx, gy, top * 1.42 + .3 * s, op * show, 'tag rd' + (ok ? ' good' : ''));
+    T.label(id + 'm', word || num(r.need), gx + side * R * 1.5, gy, ring, op * (lab == null ? 1 : lab), (id === 'A' ? 'A' : 'B') + (side < 0 ? ' lf' : ' rt'));
+    T.label(id + 'v', (Math.abs(r.v * 100 - Math.round(r.v * 100)) < .01 ? num(r.v) : num(Math.round(r.v * 10) / 10)) + (show > .5 ? '<b class="' + (ok ? 'yes' : 'nay') + '">' + (ok ? '✓' : '✗') + '</b>' : ''), gx, gy, top * 1.42 + .3 * s, op * show, 'tag rd' + (ok ? ' good' : ''));
+  };
+  /* an empty hole: a dark round pit with sand thrown up around it */
+  Q.hole = function (x, y, s, op) {
+    if (op <= .01) return; var o = this.T._get('hole', function () {
+      var g = new THREE.Group(), i, d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#05070D', transparent: true })), c = new THREE.Mesh(new THREE.TorusGeometry(1.05, .24, 10, 44), new THREE.MeshLambertMaterial({ color: '#B8925E', transparent: true })); d.rotation.x = -Math.PI / 2; d.position.y = .01; c.rotation.x = Math.PI / 2; c.scale.z = .6; g.add(d, c);
+      for (i = 0; i < 3; i++) { var m = new THREE.Mesh(new THREE.SphereGeometry(.34 - i * .05, 14, 10), new THREE.MeshLambertMaterial({ color: '#B8925E', transparent: true })); m.position.set(1.35 + Math.sin(i * 2.2) * .2, .05, .5 - i * .42); m.scale.y = .6; g.add(m); } g.children.forEach(function (k, j) { k.renderOrder = 9 + j * .1; }); return g; });
+    o.position.set(x, 0, -y); o.scale.setScalar(s); o.children.forEach(function (m) { m.material.opacity = op; });
+  };
+  /* n football pitches (105 m by 68 m, true to the scale of the map) in two rows over the patch where 23 to 25 and 62 to 64 both
+     pass. The patch is .08 square km, so about 11 of them cover it. */
+  Q.pitches = function (n, op, u) {
+    if (n <= 0 || op <= .01) return; var T = this.T, L = .105, W = .068, d = Math.hypot(7, 1), e = [7 / d, -1 / d], f = [1 / d, 7 / d], i, j, sh = .0354;
+    function at(a, b) { return [2.94 + e[0] * a + f[0] * b, 4.08 + e[1] * a + f[1] * b, 0]; }
+    for (i = 0; i < 11; i++) { var k = Math.min(1, n - i); if (k <= 0) break; var up = i > 4, c = up ? 6 : 5, a = (up ? i - 5 : i) * L - c * L / 2 + (up ? -sh : sh), b = up ? 0 : -W, g = .006, q = [at(a + g, b + g), at(a + L - g, b + g), at(a + L - g, b + W - g), at(a + g, b + W - g)], m = [at(a + L / 2, b + g), at(a + L / 2, b + W - g)];
+      for (j = 0; j < 4; j++) T.seg('pt' + i + j, q[j], q[(j + 1) % 4], '#0E1320', 1, op * k, .026 * u); T.seg('pm' + i, m[0], m[1], '#0E1320', 1, op * k, .016 * u); }
   };
   Q.stone = function (x, y, s, op) {
     if (op <= .01) return; var o = this.T._get('stone', function () {
@@ -98,6 +121,7 @@
     S.floor = S.hill = S.water = S.towers = S.dots = 0;
     var dist = S.dist = v.dist / M; S.tx = fx + (v.tx - fx) / M; S.ty = fy + (v.ty - fy) / M; S.th = (v.th || 0) / M; T.cam.near = Math.max(.002, dist * .05); T.cam.far = 400;
     var ppu = this.ppu = HH / (FOV * dist), u = 78 / ppu;   // u: one step of the first view, now
+    if (s.from) { var w0 = Math.atan2(s.B.a, -s.B.b), w1 = Math.atan2(s.A.a, -s.A.b), ww = w0 + (w1 - w0) * (v.swing || 0), g0 = s.from[1]; U.B.value.set(Math.sin(ww), -Math.cos(ww), Math.sin(ww) * g0[0] - Math.cos(ww) * g0[1]); if (!v.swing) U.B.value.set(s.B.a, s.B.b, s.B.c); }
     U.mid.value.set(S.tx, S.ty); U.hf.value = dist * (v.far || 2.6); U.ppu.value = ppu; U.dpr.value = (T.dpr || 1); U.op.value.set(v.oA == null ? 1 : v.oA, v.oB == null ? 1 : v.oB); U.blur.value = v.blur || 0; U.band.value = v.band || 0; U.grid.value = v.ax || 0;
     U.la.value.set((v.gA == null ? 1 : v.gA) * this.len, (v.gB == null ? 1 : v.gB) * this.len); this.stars.visible = S.el < 40 && M < 2; this.stars.material.opacity = Math.min(1, Math.max(0, (34 - S.el) / 14));
     // numbers: along the axes from the sky, along the edge of the screen when close
@@ -114,10 +138,11 @@
     if (v.streak > .001 && v.streak < 1.6) { // the stone falls: it is lost from sight before it lands
       var a = [17, 22, 13.5], z = [3.4, 19, 1.2], q = Math.min(1, v.streak), t0 = Math.max(0, q - .35), pt = function (k) { return [a[0] + (z[0] - a[0]) * k, a[1] + (z[1] - a[1]) * k, a[2] + (z[2] - a[2]) * k]; }, fo = 1 - ease((v.streak - .95) / .5); for (i = 0; i < 6; i++) T.seg('st' + i, pt(t0 + (q - t0) * i / 6), pt(q), i > 3 ? '#FFF3D0' : '#FFB45C', 1, fo * (.12 + i * .15), .05 + i * .024);
     }
+    if (v.hole > .01) this.hole(v.hx == null ? 3 : v.hx, v.hy == null ? 4 : v.hy, .24 * u, v.hole); if (v.pit > 0) this.pitches(v.pit, 1, u);
     if (v.stone > .01) this.stone(s.x, s.y, .0125 * (v.big || 1), v.stone);
     var X = v.px, Y = v.py, gs = (v.gs || 1);
     if (v.pin > .01) { T.disc('pin', X, Y, .155 * u, v.pcol || this.edge, v.pin); T.disc('pin2', X, Y, .09 * u, v.pcol2 || '#FF6B4A', v.pin); if (v.plab) T.label('pin', v.plab, X, Y, 0, v.pin * (v.pl == null ? 1 : v.pl), (v.ga || 0) + (v.gb || 0) > .01 ? 'mid dn' : 'pt'); }
-    this.gauge('A', s.A, X, Y, .7 * gs, -1, v.fA || 0, v.vA || 0, v.ga || 0, gs, C.A, v.ml, v.rw); this.gauge('B', s.B, X, Y, .7 * gs, 1, v.fB || 0, v.vB || 0, v.gb || 0, gs, C.B, v.ml, v.rw);
+    this.gauge('A', s.A, X, Y, .7 * gs, -1, v.fA || 0, v.vA || 0, v.ga || 0, gs, C.A, v.ml, v.rw, v.rA, v.lA); this.gauge('B', s.B, X, Y, .7 * gs, 1, v.fB || 0, v.vB || 0, v.gb || 0, gs, C.B, v.ml, v.rw, v.rB, v.lB);
   };
   window.Zoom = Zoom;
 })();

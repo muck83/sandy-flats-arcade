@@ -14,6 +14,9 @@
      same                        both beams are one line: green is drawn as dashes on blue
      flag, fx, fl                the viewer's guess: a flag on blue's beam, fx steps out
      away                        an arrow at the edge when the crossing is off the chart
+     wA, wB                      1 = this lighthouse waits off the chart with a question mark: we do not know yet where it stands or
+                                 which way it points. 0 = it is on the coast
+     bp                          a white point under the boat at bx, by
      lum                         0 night, 1 the brighter sea of the game
      t                           seconds, for the ripples only })
    P.cross() → [x, y], 'none' or 'all' · P.at(x, y) → place on the floor · P.fit(q, side) → a view that shows the crossing */
@@ -53,6 +56,11 @@
     for (i = 0; i < n; i++) add(new THREE.CylinderGeometry(r((i + 1) * h), r(i * h), h, 24), i % 2 ? w : m, .1 + h * (i + .5));
     add(new THREE.CylinderGeometry(.23, .2, .06, 24), dk, .1 + n * h + .03); add(new THREE.CylinderGeometry(.12, .12, .2, 16), lamp, .1 + n * h + .16); add(new THREE.ConeGeometry(.19, .18, 24), m, .1 + n * h + .35);
     g.traverse(function (k) { k.renderOrder = 7; }); return g;
+  }
+  /* a white point that nothing hides: the exact place */
+  function point(T, id, x, y, op) {
+    if (op <= .01) return; var o = T._get('pt:' + id, function () { var g = new THREE.Group(); [[.17, '#0E1320'], [.12, '#ffffff']].forEach(function (q, i) { var c = new THREE.CircleGeometry(q[0], 28); c.rotateX(-Math.PI / 2); var m = new THREE.Mesh(c, new THREE.MeshBasicMaterial({ color: q[1], transparent: true, depthTest: false })); m.renderOrder = 14 + i; g.add(m); }); return g; });
+    o.position.set(x, .03, -y); o.children.forEach(function (m) { m.material.opacity = op; });
   }
   function makeBoat() {
     var g = new THREE.Group(), s = new THREE.Shape(); s.moveTo(-.62, .3); s.lineTo(-.46, 0); s.lineTo(.42, 0); s.quadraticCurveTo(.66, .1, .78, .36); s.lineTo(-.62, .3);
@@ -108,8 +116,11 @@
         for (i = Math.ceil(y0 / s - 1e-6); i * s <= y0 + ny * u + 1e-6; i++) { k = i * s; if (seen['y' + k] == null) { seen['y' + k] = 1; T.label('ay' + k, big(k), -.2, me.at(0, k)[1], 0, w, 'ax lf'); } } });
     }
     if (p.nm > .01) { T.label('nx', p.nx || 'steps out, <i class="mi">x</i>', nx / 2, -.95, 0, p.nm, 'an x'); T.label('ny', p.ny || 'along the coast, <i class="mi">y</i>', .1, ny + .42, 0, p.nm, 'an y rt'); }
-    var sz = cl(Math.pow(u, -.45), .36, 1) * (p.tall || 1), a = this.at(0, p.Ab), b = this.at(0, p.Bb), near = 1 - ease((Math.abs(a[1] - b[1]) - .15) / .5), sh = near * .34 * sz * Math.min(p.At || 0, p.Bt || 0), ok = function (q) { return q[1] > -.3 && q[1] < ny + .3 && q[0] > -.3 && q[0] < nx + .3; };
-    if (ok(a)) { tower(T, 'A', a[0] - sh, a[1], C.A, p.At || 0, sz); } if (ok(b)) { tower(T, 'B', b[0] + sh, b[1], C.B, p.Bt || 0, sz); }
+    var sz = cl(Math.pow(u, -.45), .36, 1) * (p.tall || 1), a = this.at(0, p.Ab), b = this.at(0, p.Bb), near = 1 - ease((Math.abs(a[1] - b[1]) - .15) / .5), sh = near * .34 * sz * Math.min(p.At || 0, p.Bt || 0) * (1 - (p.wA || 0)) * (1 - (p.wB || 0)), ok = function (q) { return q[1] > -.3 && q[1] < ny + .3 && q[0] > -.3 && q[0] < nx + .3; };
+    // too close to tell apart: one mark for both. On exactly the same place they stand side by side.
+    var one = Math.abs(p.Ab - p.Bb) > .5 && p.At > .5 && p.Bt > .5 && !(p.wA > .01) && !(p.wB > .01) ? near : 0, wait = [['A', a, p.wA || 0, C.A, p.At || 0, -sh, 6.1, 'Blue'], ['B', b, p.wB || 0, C.B, p.Bt || 0, sh, 1.9, 'Green']];
+    wait.forEach(function (q) { if (!ok(q[1]) && q[2] < .01) return; var e = ease(1 - q[2]), wx = -1.75 + (q[1][0] + q[5] + 1.75) * e, wy = q[6] + (q[1][1] - q[6]) * e; tower(T, q[0], wx, wy, q[3], q[4] * (1 - one), sz * (1 - .25 * q[2])); if (q[2] > .01) { T.label('wq' + q[0], '<b class="unk">?</b>', wx, wy + 1.62, 0, q[2] * q[4], q[0]); T.label('ww' + q[0], q[7] + ':<br>where?<br>which way?', wx, wy - .82, 0, q[2] * q[4], q[0] + ' ww'); } });
+    if (one > .01 && ok(a)) { point(T, 'one', a[0], a[1], one); T.label('one', 'both lamps', a[0] + .1, a[1] + .8, 0, one, 'tag one'); }
     if (ok(a)) [1, -1].forEach(function (d) { var r = me.ray(p.Am, p.Ab, d); sheet(T, 'A' + d, r[0], r[1], 1.25 * sz, C.A, (p.Al || 0) * (p.At || 0)); });
     if (ok(b)) [1, -1].forEach(function (d) { var r = me.ray(p.Bm, p.Bb, d); sheet(T, 'B' + d, r[0], r[1], 1.25 * sz, C.B, (p.Bl || 0) * (p.Bt || 0)); });
     if (p.nA > .01 && ok(a)) T.label('nA', 'Blue', a[0] + .5, a[1] + .62, .3, p.nA, 'A rt'); if (p.nB > .01 && ok(b)) T.label('nB', 'Green', b[0] + .5, b[1] + .62, .3, p.nB, 'B rt');
@@ -118,20 +129,20 @@
     if (p.gap > .01) for (i = 0; i <= (p.gn || 0) + .999; i++) { // the gap between the beams, step by step
       var gr = cl((p.gn || 0) - i + 1, 0, 1), ya = p.Am * i + p.Ab, yb = p.Bm * i + p.Bb, a1 = this.at(i, ya), b1 = this.at(i, yb), g = yb - ya, ends = i === 0; if (!this.on(i, ya, .05) || !this.on(i, yb, .05)) continue;
       if (Math.abs(g) > .001) T.seg('gp' + i, [a1[0], a1[1], .06], [b1[0], b1[1], .06], C.y, gr, p.gap, .055);
-      if (p.gt && gr > .5 && (p.gt === 2 && (u < 1.6 || i % 2 === 0) || ends)) T.label('gp' + i, num(Math.abs(g)), a1[0] - (ends ? .24 : 0), ends ? (a1[1] + b1[1]) / 2 : Math.min(a1[1], b1[1]) - .3, .06, p.gap * (gr * 2 - 1), ends ? 'st y lf' : 'gpn');
+      var still = Math.abs(p.Am - p.Bm) > 1e-6 || Math.abs(g - Math.round(g)) < .03; if (still && p.gt && gr > .5 && (p.gt === 2 && (u < 1.6 || i % 2 === 0) || ends)) T.label('gp' + i, num(Math.abs(g)), a1[0] - (ends ? .24 : 0), ends ? (a1[1] + b1[1]) / 2 : Math.min(a1[1], b1[1]) - .3, .06, p.gap * (gr * 2 - 1), ends ? 'st y lf' : 'gpn');
     }
     var c = this.cross(p), op = Math.min(p.Al || 0, p.Bl || 0);
     if (Array.isArray(c) && p.spot > .01) {
       var f = this.at(c[0], c[1]), inn = this.on(c[0], c[1], .15), lab = p.sl === 0 ? '' : p.sl || (p.pts ? '(' + num(c[0]) + ', ' + num(c[1]) + ')' : big(Math.abs(c[0])) + (c[0] < 0 ? ' steps the other way' : ' steps out'));
       if (inn) {
-        if (p.boat > .01) this.boat('s', f[0], f[1], p.boat * p.spot, p.t, p.bs);
-        else { T.seg('sp', [f[0], f[1], .02], [f[0], f[1], .14], '#ffffff', 1, p.spot, .15); }
-        if (lab && p.spot > .3) { var hiY = f[1] > ny - 1.5, lf = f[0] > nx - 3.4; T.label('sp', lab, f[0] + (lf ? .1 : Math.abs(c[0]) / u < .8 ? 1 : -.1), f[1] + (hiY ? -.8 : T.S.el > 70 ? 1.05 : .55), T.S.el > 70 ? .1 : 1.1, p.spot, 'big' + (lf ? ' lf' : ' rt')); }
+        if (p.boat > .01) this.boat('s', f[0], f[1] + (T.S.el > 70 ? .3 : .42), p.boat * p.spot, p.t, p.bs); // the boat floats just behind the exact place
+        point(T, 's', f[0], f[1], p.spot);
+        if (lab && p.spot > .3) { var hiY = f[1] > ny - 1.5, lf = f[0] > nx - 3.4; T.label('sp', lab, f[0] + (lf ? .1 : Math.abs(c[0]) / u < .8 ? 1 : -.1), f[1] + (hiY ? -.8 : T.S.el > 70 ? 1.42 : .8), T.S.el > 70 ? .1 : 1.1, p.spot, 'big' + (lf ? ' lf' : ' rt')); }
       } else if (p.away > .01) { // an arrow at the edge of the chart, on blue's beam
         var r = this.ray(p.Am, p.Ab, c[0] > 0 ? 1 : -1)[1], d = c[0] > 0 ? 1 : -1; T.label('aw', d > 0 ? 'it is out there →' : '← it is out there', r[0] - d * .2, r[1] + (r[1] > ny - 1 ? -.8 : .75), .1, p.away * op, 'fl' + (d > 0 ? ' lf' : ' rt'));
       }
     }
-    if (p.bo > .01) { var w = this.at(p.bx, p.by); this.boat('f', w[0], w[1], p.bo, p.t, p.bs); }
+    if (p.bo > .01) { var w = this.at(p.bx, p.by); this.boat('f', w[0], w[1] + (p.bp ? .3 : 0), p.bo, p.t, p.bs); if (p.bp) point(T, 'f', w[0], w[1], p.bo); }
     if (p.flag > .01) { var h = this.at(p.fx, p.Am * p.fx + p.Ab); if (this.on(p.fx, p.Am * p.fx + p.Ab, .05)) { T.flag('g', h[0], h[1], 0, BAD, T.S.el < 74 ? p.flag : 0); T.seg('gd', [h[0], h[1], .02], [h[0], h[1], .12], BAD, 1, p.flag, .16); T.label('g', p.fl || 'your guess', h[0], h[1] - .5, 0, p.flag, 'fl'); } }
   };
   Beams.num = num; Beams.big = big; window.Beams = Beams;

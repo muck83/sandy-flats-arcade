@@ -250,7 +250,7 @@
     V.step = P.s.step; V.xn = 'x'; V.yn = 'y'; V.ends = 1; V.far = 3; u = Math.pow(2, Z.zl);
     if (w && /gauge|findy|odd/.test(w.type)) { // the gauge fills with what the player has poured in
       var a = w.s.A, f = G.f = G.f && G.f.w === w ? G.f : { w: w, a: 0, b: 0 }, m = 1 - Math.exp(-dt * 9); f.a += (w.gold - f.a) * m; f.b += (w.pink - f.b) * m; V.ga = 0; pour(a, w.p[0], w.p[1], f.a, f.b, G.phase === 'show');
-    } else if (Z.ga > .01) V.gs = P.ppu ? 78 / P.ppu * (wide ? .92 : .56) : .01;
+    } else if (Z.ga > .01) V.gs = P.ppu ? 78 / P.ppu * (wide ? .92 : w && w.type === 'walk' ? .44 : .56) : .01;
     V.pcol2 = '#FF6B4A'; V.plab = V.pin > .5 ? pt([Math.round(X.px), Math.round(X.py)]) : ''; if (V.ga > .01) { V.ga = V.ga * Z.pin; V.gb = V.gb * Z.pin; } V.stone = 0; P.draw(V); var h = 78 / P.ppu, s = P.s;
     if (Z.cross > .01) { T.disc('cr', s.x, s.y, .13 * h, P.edge, Z.cross); if (Z.stone > .01) { P.stone(s.x, s.y, .3 * h, Z.stone); var sk = T._pool.stone; sk.position.y = Math.abs(Math.sin(crab.joy * 9)) * .9 * crab.joy * h; sk.rotation.y = crab.joy * 9; } }
     if (w && w.o) { if (Z.near < .9 && !/odd/.test(w.type)) { T.disc('ar', s.x, s.y, 1.02 * h / Math.max(1, u * .55), '#F2492B', 1 - Z.near, 1); T.label('ar', w.type === 'match' ? 'all four are in here' : 'somewhere here', s.x, s.y + 1.4 * h, 0, (1 - Z.near) * (G.phase === 'play' ? 1 : 0), 'tag'); }

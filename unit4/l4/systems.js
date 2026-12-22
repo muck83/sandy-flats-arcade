@@ -32,6 +32,7 @@ window.U4Sys = (function () {
         x = form === 3 ? R(-12, 12) : R(9, 26); y = form === 3 ? R(-12, 12) : R(9, 26); s = { box: form === 3 ? [-20, 20, -20, 20] : [0, 40, 0, 40], step: 10 };
         L = [0, 1].map(function () { var g = form === 1 ? 0 : R(0, 2), q; if (g === 2) return slope(pick(form === 3 ? [-2, -1, 1, 2] : [1, 2, -1]), x, y); q = pick(g ? DIF : BIG); return std(q[0], q[1], x, y); }); s.A = L[0]; s.B = L[1];
         if (form === 3 && x >= 0 && y >= 0 || form > 1 && !s.A.f && !s.B.f && s.A.b > 0 && s.B.b > 0 || s.A.f && s.B.f && R(0, 2)) continue;
+        if (form === 2 && [s.A, s.B].some(function (e) { return !e.f && e.b < 0 && e.c < 7; })) continue; // x − y stays above zero here, so the gauge can show y being taken off x. Below zero comes with form 3
       }
       s.x = x; s.y = y; var A = s.A, B = s.B, det = A.a * B.b - A.b * B.a, sin = Math.abs(det) / Math.hypot(A.a, A.b) / Math.hypot(B.a, B.b);
       if (sin < (form ? .55 : .3) || x === y || !form && (A.a === A.b && B.a === B.b)) continue;

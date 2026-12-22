@@ -41,7 +41,7 @@
     L1: { items: [
       function () { var m = R(2, 4), a = R(1, 3), b = a + R(2, 5); return { q: 'What do the beams ' + eq(mk(m, a)) + ' and ' + eq(mk(m, b), 'B') + ' do?', o: [['They never cross'], ['They cross once', 'Look at the slopes. Both are ' + m + ', so the gap never changes.'], ['They are one beam', 'They stand at different places: ' + a + ' and ' + b + '.']], yes: 'Yes. Same slope, different intercepts: parallel.' }; },
       { q: 'You see two different slopes. Do you need to look at the intercepts?', o: [['No. They must cross once.'], ['Yes. They could be parallel.', 'Parallel beams have the same slope.'], ['Yes. They could be one beam.', 'One beam has only one slope.']], yes: 'Yes. Different slopes always means one solution.' },
-      { q: 'Lina says: "Same slope, so it is the same line." What did she forget?', o: [['To compare the intercepts'], ['To draw it', 'A drawing is not needed. One more number is.'], ['To check if x is positive', 'That does not matter here. Where does each beam start?']], yes: 'Yes. Same slope can mean parallel, or the same line.' }], say: 'Compare the slopes first. Different: one solution. The same: compare the intercepts. Different intercepts: none. Same intercept: infinitely many.' },
+      { q: 'Lina says: "Same slope, so it is the same line." What did Lina forget?', o: [['To compare the intercepts'], ['To draw it', 'A drawing is not needed. One more number is.'], ['To check if x is positive', 'That does not matter here. Where does each beam start?']], yes: 'Yes. Same slope can mean parallel, or the same line.' }], say: 'Compare the slopes first. Different: one solution. The same: compare the intercepts. Different intercepts: none. Same intercept: infinitely many.' },
     L2: { items: [
       { q: 'Two lines don\'t cross on your graph. The slopes are 2 and 1.9. What do you know?', o: [['They cross, somewhere off the page'], ['There is no solution', 'Your page has edges. The gap still changes by 0.1 each step.'], ['They are the same line', 'Then the slopes would be the same.']], yes: 'Yes. Different slopes always cross somewhere.' },
       function () { var c = R(2, 3), k = R(4, 7); return { q: 'The gap is ' + c * k + ' and it closes by ' + c + ' each step. Where do the beams cross?', o: opts(k + ' steps out', [[c * k + ' steps out', 'That is for a gap that closes by 1 each step.'], [(c * k - c) + ' steps out', 'Divide the gap by ' + c + '.']]), yes: 'Yes. ' + c * k + ' ÷ ' + c + ' = ' + k + '.' }; },
@@ -63,7 +63,8 @@
   V = base();
   function set(o) { for (var k in o) V[k] = o[k]; } function lineA(l) { set({ Am: Q.m(l), Ab: l.b }); } function lineB(l) { set({ Bm: Q.m(l), Bb: l.b }); }
   function coast(a, b) { var f = PIC.fit({ Am: 1, Ab: a, Bm: 1, Bb: b == null ? a : b }, .12); set({ z: f.z, cx: f.cx, cy: f.cy }); boatAt(); }
-  function boatAt() { var u = Math.pow(10, V.z); V.bx = (.62 - V.cx) * 10 * u; V.by = (.52 - V.cy) * 8 * u; }
+  function boatAt() { // until the lights go on, the boat waits in the harbour: close to the coast, at the bottom of the chart
+    var u = Math.pow(10, V.z); V.bx = 1.35 * u; V.by = (.06 - V.cy) * 8 * u; }
   var W = U4Warm({ key: 'l6', get: A.get, set: A.set, good: function () { A.good({ streak: 0 }); }, bad: A.bad, skills: SK, need: { L1: ['inter', 'slope'], L2: ['apart', 'share'], L3: ['turn'], L4: ['take', 'halve'], L5: ['tenth'] },
     live: function (v, it) { // the picture behind a check, a lock-in or Explore
       EX = {}; V = base(); boatAt(); if (it) { if (it.show) set(it.show(v)); boatAt(); return; }
