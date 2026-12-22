@@ -1524,7 +1524,7 @@
   every(function () { if (MODE === 'teach' && console_.on) lobbyTick(); }, 1000);
 
   // 👗 the fashion show (sfa-show.js): every student's avatar on the catwalk, on the class screen and every device
-  var SHOW_V = '20261121c', showLoading = null;
+  var SHOW_V = '20261222m', showLoading = null;
   function showAssets(cb) {
     if (window.SFA_SHOW) return cb();
     if (showLoading) { showLoading.push(cb); return; }

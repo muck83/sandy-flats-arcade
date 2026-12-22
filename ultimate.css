@@ -1,0 +1,66 @@
+/* Integer Fighters, Ultimate mode (ultimate.html), on top of the warm-up's light theme: questions stay on white cards; the
+   arena and the final are the fighting game's night colours. */
+body.ult{--night:#17112B;--night2:#241B42;--gold:#FFC94A;--ink2:#F6F0E4}
+.ult .wu{max-width:1240px}
+.ut-top{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.ut-top h1{font:800 26px/1 var(--ui);margin:0;flex:1}
+.ut-home{color:var(--ink);font-weight:700;text-decoration:none;padding:8px 0}
+.ut-home:hover{text-decoration:underline}
+.ut-n{font:600 15px var(--mono);background:var(--night);color:var(--gold);padding:6px 12px;border-radius:8px}
+.ut-playing #sfaAccount{display:none}
+.ut-pic{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;flex:none}
+.ut-pic.big{width:120px;height:120px}
+.ut-hero,.ut-nova{display:flex;align-items:center;gap:20px;background:var(--night);color:var(--ink2);border-radius:16px;padding:20px 24px;margin:8px 0 16px}
+.ut-hero>div{flex:1}
+.ut-hero h2,.ut-nova h3{font:800 clamp(24px,3.4vw,38px)/1.1 var(--ui);margin:0 0 8px;color:#fff}
+.ut-hero p,.ut-nova p{margin:0;font-size:17px;line-height:1.5;max-width:60ch}
+.ut-nova{margin-top:16px;border:3px solid var(--night2)}
+.ut-nova.open{border-color:var(--gold)}
+.ut-nova h3{font-size:26px}
+.ut-nova .ut-sm{font-size:15px;color:#CFC6E8;margin-top:6px}
+.ut-nova .btns{margin-top:12px}
+.ut-note{background:#FFF5DC;border:1px solid #E0A91F;border-radius:10px;padding:10px 14px}
+.ut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.ut-boss{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ut-boss.down{background:#EAF6EF;border-color:#1C7F45}
+.ut-boss>.btn{margin-top:auto;min-height:46px}
+.ut-bh{display:flex;align-items:center;gap:12px}
+.ut-bh h3{margin:0;font:800 20px var(--ui)}.ut-bh p{margin:2px 0 0;color:var(--muted)}
+.ut-bh .ut-pic{background:var(--night);border-radius:10px}
+.ut-boss.down .ut-pic{filter:grayscale(1)}
+.ut-done{margin:auto 0 0;color:#1C7F45;font-weight:800}
+.ut-plates{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ut-plate{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:#E4E1EC;color:#2C2740;font-weight:600;font-size:15px;line-height:1.25}
+.ut-plate small{flex:none;font-weight:600;font-size:13px;color:#5B5670}
+.ut-plate.p1{background:linear-gradient(115deg,#E4E1EC 46%,#fff 46%,#fff 49%,#D8D3E6 49%)}
+.ut-plate.p2{background:#DDF1E4;color:#14532D}.ut-plate.p2 small{color:#14532D}.ut-plate.p2 small::before{content:"✓ "}
+.ut-mine h3{font:800 20px var(--ui);margin:22px 0 8px}
+.ut-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:30px}
+.ut-picks button{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:3px solid transparent;border-radius:12px;background:var(--night);color:var(--ink2);cursor:pointer;font:600 14px var(--ui)}
+.ut-picks button[aria-pressed=true]{border-color:var(--gold)}
+/* the fight */
+.ut-fight{display:grid;gap:14px;align-items:start}
+.ut-stage{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;background:var(--night);aspect-ratio:16/9}
+.ut-stage canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.ut-side,.ut-ask{min-width:0;scroll-margin-top:8px}
+.ut-side{display:grid;gap:10px}
+.ut-news:empty{display:none}
+.ut-news{background:var(--night);color:var(--ink2);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ut-news p{margin:0;font-size:17px;flex:1 1 200px}.ut-news b{color:var(--gold)}
+.ut-info{display:grid;gap:8px;justify-items:start}
+.ut-info .ut-plates{width:100%}.ut-info p{margin:0}
+.ut-hearts{font-size:28px;line-height:1;letter-spacing:4px;color:#B8B0C8}.ut-hearts .on{color:#D4213F}
+.ut-bar{width:100%;height:14px;border-radius:7px;background:#DCD5C6;overflow:hidden}.ut-bar i{display:block;height:100%;background:#1C7F45}
+.ult .ut-q{margin:0}.ut-q h2{margin:0 0 4px;font:800 22px var(--ui)}
+.ut-rule{margin:0 0 8px}.ut-sofar{font-weight:800;letter-spacing:2px;color:var(--ink)}
+.ut-end{text-align:center;display:grid;justify-items:center;gap:10px;padding:26px 18px;max-width:640px;margin:20px auto}
+.ut-end h2{font:800 32px/1.1 var(--ui);margin:0}.ut-end p{margin:0;font-size:17px;line-height:1.5}
+.ut-end>.ut-pic{background:var(--night);border-radius:14px}
+.ut-end .btns{justify-content:center}
+.ut-prac{list-style:none;margin:0;padding:0;display:grid;gap:4px}.ut-prac a{display:inline-block;padding:8px;color:#5A35B8;font-weight:700}
+.ut-crown svg{width:130px;height:90px}.ut-crown path{fill:#C9CED8}.ut-crown .g{fill:#5B6478}
+.ut-crown.gold path{fill:#FFC94A}.ut-crown.gold .g{fill:#D4213F}
+.ut-champ{background:var(--night)!important;color:var(--ink2)}.ut-champ h2{color:#fff!important;font-size:42px}
+@media (min-width:1000px){.ut-fight{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.ut-side{position:sticky;top:10px}}
+@media (max-width:640px){.ut-hero,.ut-nova{padding:16px;gap:12px}.ut-pic.big{width:84px;height:84px}.ut-hero p,.ut-nova p{font-size:16px}.v-home .ut-hero .ut-crown svg{width:70px;height:48px}}
+@media (min-width:1080px){.ut-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ut-boss{grid-column:span 2}.ut-boss:nth-child(n+4){grid-column:span 3}.ut-boss:nth-child(4) .ut-plates{grid-template-columns:1fr 1fr}}
