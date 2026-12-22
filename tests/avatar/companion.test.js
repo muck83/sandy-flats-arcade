@@ -102,3 +102,6 @@ test('twelve are drawn, each in three moods; the rest are still their emoji', fu
     else assert.ok(d[0].indexOf(p.e) > 0, p.n);
   });
 });
+test('a still picture has a still companion', function () {
+  assert.match(svg({ p: 1 }, { still: true }), /^<svg class="av avstill"/); assert.match(svg({ p: 1 }), /^<svg class="av"/); assert.match(svg({}, { still: true }), /^<svg class="av"/);
+});

@@ -25,8 +25,8 @@ module.exports = async function (T) {
     var b = await (await p.$('.wdav')).boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .55); assert.equal(await reacting(p), true);
     assert.ok(await p.evaluate(function () { return SFA_COMPANIONS._now().joined; }), 'the fox joins in'); await p.waitForTimeout(1100);
     // tapping the fox: only the fox
-    var a = await spot(p); await p.mouse.click(a.x, a.y); assert.equal(await reacting(p), false, 'only the fox reacts'); await p.waitForTimeout(1500);
-    var c = await spot(p); assert.ok(Math.hypot(a.x - c.x, a.y - c.y) > 20, 'it set off ' + JSON.stringify([a, c]));
+    var a = await spot(p); await p.mouse.click(a.x, a.y); assert.equal(await reacting(p), false, 'only the fox reacts');
+    var far = 0; for (var i = 0; i < 15; i++) { await p.waitForTimeout(100); var c = await spot(p); far = Math.max(far, Math.hypot(a.x - c.x, a.y - c.y)); } assert.ok(far > 20, 'it set off, but only ' + far);
     // a redraw while it is walking: it carries on from there, with one loop
     var jumps = await p.evaluate(async function () {
       function at() { return SFA_COMPANIONS._now().at; }

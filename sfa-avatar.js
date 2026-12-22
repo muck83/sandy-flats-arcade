@@ -1074,7 +1074,7 @@
       '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + (co && co.on ? ' avpin' : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
       (ghost ? '' : layer(4, footAt(false) + footAt(true))) +
       fig + (co && co.on ? co.f : '') + '</g></g></g>' + (co && !co.on ? co.f : '') + trail(L.t, id);
-    return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
+    return '<svg class="av' + (o.walk ? ' walk' : '') + (co && o.still ? ' avstill' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
 
@@ -1499,7 +1499,7 @@
       '.av .avco-perch .avcoi,.av .avco-climb .avcoi{animation:avcob 2.2s ease-in-out infinite}@keyframes avcob{0%,100%{transform:none}50%{transform:translateY(-1.5px) rotate(-3deg)}}' +
       '.av .avco-prowl .avcoi,.av .avco-stroll .avcoi{animation:avcos 1.8s ease-in-out infinite}@keyframes avcos{0%,100%{transform:none}50%{transform:scale(1.04,.95)}}' +
       '.av .avco-float .avcoi{animation:avcof 2.6s ease-in-out infinite}@keyframes avcof{0%,100%{transform:none}50%{transform:translateY(-5px)}}' +
-      '.av.avlive .avcoi{animation:none}' +
+      '.av.avlive .avcoi,.av.avstill .avcoi{animation:none}' +
       '.av .avpr{transform-box:fill-box;transform-origin:center;animation:avpr .5s linear infinite}@keyframes avpr{50%{transform:scaleX(.12)}}' +
       '.av .avbl{animation:avbl 1.2s steps(1) infinite}@keyframes avbl{50%{opacity:.3}}' +
       '.av .avgh{animation:avgh 2.6s ease-in-out infinite alternate}@keyframes avgh{to{transform:translateY(-6px)}}' +
