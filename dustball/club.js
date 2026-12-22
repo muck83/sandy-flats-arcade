@@ -1,7 +1,8 @@
 /* Dustball: a student's club. Five players picked from everyone they have signed, the gear bought for each one, coins, and
-   how far they have got in the season. Pure (Node tests); play.js keeps the state in the browser.
+   how far they have got in the season. Pure (Node tests); profile.js saves it, for a signed-in student in their arcade profile.
    State: { v: 1, name: [place in FIRST, place in SECOND], five: [keys], owned: [keys], gear: { key: { bat, boots, glove, arm } }, coins, stage (season games won
-   in order, 0 to 7), played, won, best (longest hit, m), contest (home run contest record) }. Every function returns a new state. */
+   in order, 0 to 7), played, won, best (longest hit, m), contest (home run contest record), earned (every
+   coin ever earned), rev (how many times it has been saved), paid (class games already paid for) }. Every function returns a new state. */
 (function (root) {
   'use strict';
   var C = {};
@@ -32,7 +33,7 @@
   function int(v, lo, hi, d) { v = typeof v === 'number' && isFinite(v) ? Math.floor(v) : d; return Math.max(lo, Math.min(hi, v)); }
 
   C.teamName = function (st) { return C.FIRST[st.name[0]] + ' ' + C.SECOND[st.name[1]]; };
-  C.fresh = function () { return { v: 1, name: [0, 0], five: C.STARTERS.slice(0, 5), owned: C.STARTERS.slice(), gear: {}, coins: 60, stage: 0, played: 0, won: 0, best: 0, contest: 0 }; };
+  C.fresh = function () { return { v: 1, name: [0, 0], five: C.STARTERS.slice(0, 5), owned: C.STARTERS.slice(), gear: {}, coins: 60, stage: 0, played: 0, won: 0, best: 0, contest: 0, earned: 60, rev: 0, paid: [] }; };
   // whatever was saved, made safe
   C.load = function (raw) {
     var o = C.fresh(); if (!raw || typeof raw !== 'object' || raw.v !== 1) return o;
@@ -42,8 +43,30 @@
     o.owned.forEach(function (k) { if (five.length < 5 && five.indexOf(k) < 0) five.push(k); }); o.five = five;
     o.owned.forEach(function (k) { var g = raw.gear && raw.gear[k]; if (!g) return; o.gear[k] = {}; KINDS.forEach(function (n) { o.gear[k][n] = int(g[n], 0, 3, 0); }); });
     o.coins = int(raw.coins, 0, 99999, 0); o.stage = int(raw.stage, 0, C.SEASON.length, 0); o.played = int(raw.played, 0, 1e6, 0); o.won = int(raw.won, 0, 1e6, 0); o.best = int(raw.best, 0, 999, 0); o.contest = int(raw.contest, 0, 9999, 0);
+    o.rev = int(raw.rev, 0, 1e9, 0); o.paid = (Array.isArray(raw.paid) ? raw.paid : []).filter(function (k) { return typeof k === 'string' && k.length < 24; }).slice(-30);
+    // a club saved before this was counted: what it has plus what it spent
+    o.earned = int(raw.earned, 0, 1e6, o.coins + C.spent(o)); o.coins = Math.max(0, o.earned - C.spent(o));
     return o;
   };
+  C.spent = function (st) { var n = 0; Object.keys(st.gear).forEach(function (k) { KINDS.forEach(function (g) { for (var i = 0; i < (st.gear[k][g] | 0); i++) n += C.COST[i]; }); }); return n; };
+  C.earn = function (st, n) { st = copy(st); st.earned += n; st.coins += n; return st; };
+  /* Two copies of one student's club (two computers): nothing earned on either is lost. The line-up and the name come from the
+     copy saved more often; players, gear, records and season are the best of both. */
+  C.merge = function (a, b) {
+    a = C.load(a); b = C.load(b); var hi = b.rev > a.rev ? b : a, o = copy(hi); o.owned = C.ALL.filter(function (k) { return a.owned.indexOf(k) >= 0 || b.owned.indexOf(k) >= 0; });
+    o.owned.forEach(function (k) { if (!a.gear[k] && !b.gear[k]) return; var x = C.gear(a, k), y = C.gear(b, k); o.gear[k] = {}; KINDS.forEach(function (g) { o.gear[k][g] = Math.max(x[g], y[g]); }); });
+    ['stage', 'played', 'won', 'best', 'contest', 'earned', 'rev'].forEach(function (k) { o[k] = Math.max(a[k], b[k]); });
+    o.paid = a.paid.concat(b.paid.filter(function (k) { return a.paid.indexOf(k) < 0; })).slice(-30); o.earned = Math.max(o.earned, C.spent(o)); o.coins = o.earned - C.spent(o); return o;
+  };
+  // the same club, whatever the save count says
+  C.same = function (a, b) { function f(x) { x = C.load(x); x.rev = 0; return JSON.stringify([x.name, x.five, x.owned, x.owned.map(function (k) { return C.gear(x, k); }), x.earned, x.stage, x.played, x.won, x.best, x.contest, x.paid.slice().sort()]); } return f(a) === f(b); };
+  /* As it is saved with the arcade's results (sfa-sync.js keeps whichever copy has the bigger t count), and the line the teacher's
+     class results get: season wins as levels, and a certificate for the whole season. */
+  C.KEY = 'g56';
+  C.forServer = function (st) { st = copy(st); st.t = { club: { n: st.rev } }; return st; };
+  C.summary = function (st) { var all = st.stage >= C.SEASON.length; return { levels: [], levelsDone: st.stage, levelsTotal: C.SEASON.length, coreDone: st.stage, coreTotal: C.SEASON.length, standard: false, specials: all ? ['Dustball season champion'] : [], assisted: 0, tickets: 0 }; };
+  // arcade XP for a finished game: the same as Integer Fighters for the result, and 2 for every right answer in a duel
+  C.xp = function (cls, w, right) { return cls ? Math.min(75, (w === 1 ? 40 : w === 0.5 ? 25 : 15) + 2 * right) : Math.min(50, (w === 1 ? 30 : 10) + 2 * right); };
   C.gear = function (st, k) { var g = st.gear[k] || {}, o = {}; KINDS.forEach(function (n) { o[n] = g[n] | 0; }); return o; };
   C.cost = function (st, k, kind) { var l = C.gear(st, k)[kind]; return l >= 3 ? null : C.COST[l]; };
   C.buy = function (st, k, kind) {
@@ -75,7 +98,7 @@
   /* After a game. stage: the season game it was, or null. → { st, pay, signed: a new player's key or null, champion } */
   C.finish = function (st, s, me, stage) {
     st = copy(st); var p = C.pay(s, me), signed = null, champion = false;
-    st.coins += p.total; st.played++; if (s.winner === me) st.won++; st.best = Math.max(st.best, s.far[me] | 0);
+    st.coins += p.total; st.earned += p.total; st.played++; if (s.winner === me) st.won++; st.best = Math.max(st.best, s.far[me] | 0);
     if (stage != null && s.winner === me && stage === st.stage) {
       st.stage++; champion = st.stage === C.SEASON.length; var k = C.SEASON[stage].boss;
       if (st.owned.indexOf(k) < 0) { st.owned.push(k); signed = k; }
