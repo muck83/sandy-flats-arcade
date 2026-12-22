@@ -8,7 +8,6 @@ module.exports = async function (T) {
   async function open(file, pet, opt, more) {
     var p = await T.page({ width: 1200, height: 900 }, opt);
     await p.addInitScript(function (o) {
-      // count the loops: how many frames were asked for by the companions in one frame
       if (!localStorage.getItem('sfa.g99')) localStorage.setItem('sfa.g99', JSON.stringify(Object.assign({ xp: 5000, games: {}, got: {}, own: {}, les: {}, spent: 0, look: '01100000' + o.pet.toString(36), lx: '' }, o.more)));
     }, { pet: pet, more: more || {} });
     await p.goto(T.url + '/' + file); await p.waitForSelector('svg.av .avco', { state: 'attached' }); return p;
@@ -31,7 +30,7 @@ module.exports = async function (T) {
     // a redraw while it is walking: it carries on from there, with one loop
     var jumps = await p.evaluate(async function () {
       function at() { return SFA_COMPANIONS._now().at; }
-      var o = [], last = at(); for (var i = 0; i < 24; i++) { if (i % 6 === 2) document.querySelectorAll('.wdg')[i / 6 | 0].click(); await new Promise(requestAnimationFrame); var n = at(); o.push(Math.hypot(n.x - last.x, n.y - last.y)); last = n; } return Math.max.apply(null, o);
+      var o = [], last = at(), was = performance.now(); for (var i = 0; i < 24; i++) { if (i % 6 === 2) document.querySelectorAll('.wdg')[i / 6 | 0].click(); await new Promise(requestAnimationFrame); var n = at(), now = performance.now(); o.push(Math.hypot(n.x - last.x, n.y - last.y) - (now - was) * .11); last = n; was = now; } /* it trots at under 110 a second */ return Math.max.apply(null, o);
     });
     assert.ok(jumps < 12, 'it jumped ' + jumps); assert.equal(await p.evaluate(function () { return SFA_COMPANIONS._now().n; }), 1, 'one companion is running');
     assert.match(await p.innerText('.wdg:nth-child(7)'), /Friends/); await p.click('.wdg:nth-child(7)'); assert.match(await p.innerText('.wdtabs'), /Companion/);

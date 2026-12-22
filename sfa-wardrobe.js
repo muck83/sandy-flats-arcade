@@ -325,7 +325,7 @@
       /* 🎨 dyes: recolour the hat, the extras or the pet you're wearing (free, and they stay when you change the item) */
       var dk = DYEFOR[cat];
       if (dk && (cat === 'a' ? cur.x.length : cur[cat])) {
-        var dr = mk('div', { 'class': 'wddye', role: 'group', 'aria-label': 'Dye' }, [mk('b', { text: '🎨 Dye ' + (cat === 'a' ? 'your extras' : cat === 'h' ? 'your hat' : 'your pet') })]);
+        var dr = mk('div', { 'class': 'wddye', role: 'group', 'aria-label': 'Dye' }, [mk('b', { text: '🎨 Dye ' + (cat === 'a' ? 'your extras' : cat === 'h' ? 'your hat' : 'your companion') })]);
         AV.DYES.forEach(function (D, di) {
           var bg = !di ? 'conic-gradient(#FF5B5B,#FFD23F,#4FD97A,#53B7FF,#9B6BFF,#FF5B5B)' : D.m ? 'linear-gradient(135deg,#fff,#8A93A3)' : D.c;
           var sw = mk('button', { type: 'button', 'class': 'wddy' + ((cur[dk] || 0) === di ? ' on' : ''), title: D.n, 'aria-label': D.n, 'aria-pressed': (cur[dk] || 0) === di ? 'true' : 'false', style: 'background:' + bg });
