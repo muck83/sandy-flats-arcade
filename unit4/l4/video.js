@@ -19,7 +19,7 @@
     V: { az: -6, el: 10, dist: 24, tx: 5.2, ty: 3, th: 3.1, sx: .06, sy: 0, scrim: 0, zl: 0, fx: 2.97, fy: 4.04, gA: 0, gB: 0, oA: 1, oB: 1, band: 0, ax: 0, cams: 0, streak: 0, stone: 0, px: 3, py: 4, pin: 0, pl: 1, ga: 0, gb: 0, fA: 0, fB: 0, vA: 0, vB: 0, gs: 1, ml: 1, rw: 1, names: 1,
       gap: 0, pitch: 0, eqs: 0, guess: 0, k1: 0, k2: 0, k3: 0, k4: 0, sys: 0, cross: 0 },
     moves: function (K) {
-      var FLAT = { az: 0, el: 90, dist: 21.6, tx: 4.2, ty: 3.72, th: 0, sx: .175 }, TILT = { az: -20, el: 40, dist: 23, tx: 4.5, ty: 3.5, th: .4, sx: .18 }, NEAR = { az: -14, el: 27, dist: 14.6, tx: 3, ty: 4, th: 1.95, sx: .18 };
+      var FLAT = { az: 0, el: 90, dist: 23.6, tx: 4.2, ty: 3.72, th: 0, sx: .175 }, TILT = { az: -20, el: 40, dist: 23, tx: 4.5, ty: 3.5, th: .4, sx: .18 }, NEAR = { az: -14, el: 27, dist: 14.6, tx: 3, ty: 4, th: 1.95, sx: .18 };
       function plus(a, b) { return Object.assign({}, a, b); }
       // A stone from space
       K('open1', 0, .4, { cams: 1 }); K('open1', .3, 2.8, { streak: 1 }); K('open1', 3.1, 1.6, { streak: 1.6 });
