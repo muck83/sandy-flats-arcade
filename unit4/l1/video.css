@@ -32,3 +32,4 @@ button,select{font:700 16px/1 var(--sans);color:var(--ink);background:var(--pane
 .read p{font-size:30px;border:2px solid var(--ink);border-radius:14px;padding:12px 20px;width:360px;background:rgba(14,19,32,.8)}.read b{font:500 42px/1.2 var(--math);font-style:italic}.read.a p{border-color:var(--A);color:var(--A)}
 .ov[style*="680px"] .wk{width:680px}.ov[style*="680px"] .wk td{width:25%}
 .nar .wk{width:290px}
+#think{position:absolute;left:64px;bottom:44px;display:flex;align-items:center;gap:14px;font:700 28px var(--sans);pointer-events:none}#think svg{width:52px;height:52px;transform:rotate(-90deg)}#think circle{fill:none;stroke:var(--line);stroke-width:7}#think #ring{stroke:var(--x);stroke-dasharray:176;stroke-linecap:round}
