@@ -309,7 +309,7 @@ test('team resume: offered on the floor with no tag question open, not on the be
 
 test('team: a bot never answers during its own dance, and pays the time', function () {
   var fights = 0, seen = 0;
-  for (var s = 1; s <= 24; s++) {
+  for (var s = 1; s <= 60; s++) {
     var fight = { A: [T.botLog(s, 1, tq, 'team'), T.botLog(s + 100, 1, tq, 'team')], B: [T.botLog(s + 200, 1, tq, 'partner'), []],
       first: { A: s % 2, B: 0 }, bots: { A: [true, true], B: [true, false] } };
     var sim = T.simulate(fight, tq);

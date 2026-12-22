@@ -6,7 +6,7 @@
    page has had a user gesture (a tap or key press).
    Tag team: stage(canvas, { team: true }) takes two fighters a side, set([a1, a2], [b1, b2], { names: [[..], [..]] }) (the
    first of each pair starts fighting), and adds tag(side), bar(side, n), benchHp(side, n), tagQuestion(open) and
-   signature(side, onHit, { ko }), and you(side, idx) (a "YOU" marker on member idx of that side, in set order; null hides
+   signature(side, onHit, { ko }), combo(side, onHit, { ko }), say(side, idx, text), and you(side, idx) (a "YOU" marker on member idx of that side, in set order; null hides
    it). Solo stages never touch the team section.
    teamDirector(stage, o) is the director for a team stage (devices and board alike); its you(team, idx) marks a student.
    Shots, tools and grabs (see the roster.js header): a key's shot flies a projectile to the defender; a tool stretches to
@@ -99,6 +99,9 @@
     '.sfr-r .sfr-bhp{direction:rtl}.sfr-bhp i{background:var(--bc);opacity:.75;border-radius:.1cqw}.sfr-bhp i.gone{background:#3a2f4d;opacity:1}' +
     '.sfr-tq{position:absolute;left:50%;top:13%;transform:translateX(-50%);padding:.35em .9em;border-radius:.5em;background:rgba(18,10,34,.86);box-shadow:0 0 0 .3cqw #ffc94a;' +
     'color:#ffc94a;font-weight:700;font-size:clamp(11px,3cqw,40px);white-space:nowrap;letter-spacing:.04em;opacity:0;transition:opacity .2s}' +
+    '.sfr-say{position:absolute;transform:translate(-50%,-100%);padding:.3em .7em;border-radius:.7em;background:#fff6e0;color:#2a1236;font-weight:700;font-size:clamp(11px,2.5cqw,30px);line-height:1.1;white-space:nowrap;opacity:0;box-shadow:0 0 0 .25cqw #2a1236}' +
+    '.sfr-say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-.4em;border:.4em solid transparent;border-top-color:#fff6e0}' +
+    '.sfr-say.on{opacity:1}' +
     '.sfr-tq.on{opacity:1;animation:sfr-tqp .8s ease-in-out infinite alternate}@keyframes sfr-tqp{to{box-shadow:0 0 0 .3cqw #fff,0 0 2cqw #ffc94a}}' +
     '.sfr-sig{position:absolute;left:0;right:0;top:3%;height:30%;display:flex;align-items:center;justify-content:center;gap:2cqw;padding:0 5cqw;opacity:0;transform:translateX(-100%);' +
     'background:linear-gradient(100deg,transparent 0 3%,var(--ca) 3% 50%,var(--cb) 50% 97%,transparent 97%)}' +
@@ -883,6 +886,7 @@
       injectTeamCss(); wrap.classList.add('sfr-team');
       var L = teamLayout(W), BGY = GY - 28, TIM = signatureTiming(reduce), DIM = 0.45;
       var mem = [[], []], bhp = [100, 100], bmt = [0, 0], bar = [0, 0], open = false, want = false, qd = 0, tl = null, tws = [], parity = 0, tq = null, sign = null;
+      var bub = [null, null]; // a call to the partner, in a bubble over the fighter who made it: one a side
       var you = null; // the "YOU" marker: { side, idx } of a member in mem (it follows that member through tags), or null
       if (hud) {
         ['l', 'r'].forEach(function (s) {
@@ -893,6 +897,7 @@
         });
         tq = document.createElement('div'); tq.className = 'sfr-tq'; tq.textContent = 'TAG TEAM QUESTION!'; hud.appendChild(tq);
         sign = document.createElement('div'); sign.className = 'sfr-sig';
+        [0, 1].forEach(function (i) { var b = document.createElement('div'); b.className = 'sfr-say'; hud.appendChild(b); bub[i] = { el: b, f: null, left: 0 }; });
         sign.innerHTML = '<canvas width="160" height="160"></canvas><div><b></b><small></small><small></small></div><canvas width="160" height="160"></canvas>';
         hud.appendChild(sign);
       }
@@ -942,7 +947,7 @@
         return [O, N];
       }
       // a tag: the fighter turns and runs out to the bench as the partner runs in with a short slide (about 600 ms)
-      function tagRun(i, done) {
+      function tagRun(i, done, it) {
         var on = swap(i), O = on[0], N = on[1];
         sfx('swish'); callout('TAG!');
         O.face = -faceOf(O); tween(O, 0, 300);
@@ -951,8 +956,43 @@
         wait(100, function () {
           sfx('step'); tween(N, 1, 300);
           run(N, [{ p: 'dash', t: 300, e: 'io', dx: (N.home - N.x) * N.face - 6, raw: true, on: function (f) { dust(f.x, 4, -f.face); } },
-            { p: 'st1', t: 160, e: 'out', dx: 6, raw: true }], function () { N.hold = open; done(); });
+            { p: 'st1', t: 160, e: 'out', dx: 6, raw: true }], function () {
+            if (it && it.onHit) return arrive(it, N, F[1 - i], done);
+            N.hold = open; done();
+          });
         });
+      }
+      // a light blow landing on D outside an ordinary attack: the hit, its effects, the health (onHit) and the knockout
+      function land(it, f, D) {
+        var h = it.onHit, p = D.pts.chest || [D.x, GY - 40], o = it.o || {}; it.onHit = null;
+        if (h) h();
+        spark(p[0], p[1], f.col.top, true); pop(p[0], p[1], 'big'); lines(p[0], p[1], f.face, 4); D.flashT = 34; stop = reduce ? 0 : 70; shake = reduce ? 0 : 3; hype = Math.min(1, hype + 0.4); sfx('big');
+        if (o.ko) knockOut(D); else react(D, MV.REACT.hit, 8);
+      }
+      function quick(f) { return contactPose(f.d.moves.light || []); }
+      // an assisted tag: the one coming in arrives with a hit
+      function arrive(it, N, D, done) {
+        callout('TAG HIT!');
+        run(N, [{ p: 'dash', t: 110, e: 'in', dx: Math.max(0, Math.abs(D.x - N.x) - 46 * SC), raw: true }, { p: quick(N), t: 80, on: function (f) { land(it, f, D); } }, { p: quick(N), t: 110 }], function () {
+          if (over) { winLoop(N); return done(); }
+          run(N, [{ p: 'hop', t: 220, e: 'io', dx: (N.home - N.x) * N.face, raw: true }, { p: open ? 'block' : 'st1', t: 100 }], function () { N.hold = open; done(); });
+        });
+      }
+      /* A combo (both partners right together): the partner leaps in off the bench over their fighter, lands one blow and
+         runs back, about 900 ms. */
+      function comboRun(it, done) {
+        var i = it.side, A = F[i], P = BN[i], D = F[1 - i], fc = faceOf(P), up = cl(P.P('dash'));
+        if (!reduce) up.air += 44;
+        callout('COMBO!'); sfx('whoosh'); P.face = fc; tween(P, 1, 200); aura(P);
+        run(P, [{ p: up, t: 260, e: 'out', dx: Math.max(0, (D.x - P.x) * fc - 44 * SC), raw: true }, { p: quick(P), t: 90, e: 'in', on: function (f) { land(it, f, D); } }, { p: quick(P), t: 120 }], function () {
+          if (over) { winLoop(A); winLoop(P); return done(); }
+          P.face = -fc; tween(P, 0, 260);
+          run(P, [{ p: 'dash', t: 280, e: 'io', dx: Math.abs(P.home - P.x), raw: true }], function () { P.face = fc; run(P, [{ p: 'st1', t: 100 }]); done(); });
+        });
+      }
+      function sayAt(b) { // the bubble follows the fighter's head as the camera moves
+        var f = b.f, s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), top = gy - Math.max(40, f.tall || 0, f.pts.head ? GY - f.pts.head[1] : 0) * s;
+        b.el.style.left = Math.max(13, Math.min(87, (f.x + slide(gy) - P3) / W * 100)).toFixed(1) + '%'; b.el.style.top = Math.max(16, (top - 4) / H * 100).toFixed(1) + '%';
       }
       /* The tag question: both fighters hop back to their own side and hold a guard, watching each other (on: true), then
          hop back in (on: false). Reduced motion: a plain slide. */
@@ -1077,6 +1117,7 @@
           tl = null; tws = []; open = want = false; qd = 0; bhp = [100, 100]; bmt = [0, 0]; bar = [0, 0];
           F.forEach(function (f, i) { f.home = L.active[i]; place(f, true); f.down = false; f.win = null; f.hurtT = f.flashT = 0; });
           BN.forEach(function (b, i) { b.home = L.bench[i]; place(b, false); b.down = false; b.guard = false; b.win = null; b.hurtT = b.flashT = 0; });
+          bub.forEach(function (b) { if (b) { b.f = null; b.el.className = 'sfr-say'; } });
           if (tq) tq.classList.remove('on');
           if (sign) sign.className = 'sfr-sig';
         },
@@ -1084,12 +1125,17 @@
         cheer: cheer,
         dim: function () { return qd; },
         run: function (it, done) {
-          if (it.team === 'tag') tagRun(it.side, done);
+          if (it.team === 'tag') tagRun(it.side, done, it);
+          else if (it.team === 'combo') comboRun(it, done);
           else if (it.team === 'q') backOff(it.open, done);
           else sigRun(it, done);
         },
         skip: function (it) {
-          if (it.team === 'tag') { var on = swap(it.side); place(on[0], false); place(on[1], true); }
+          if (it.team === 'tag' || it.team === 'combo') {
+            if (it.team === 'tag') { var on = swap(it.side); place(on[0], false); place(on[1], true); }
+            var hh = it.onHit; it.onHit = null; if (hh) hh();
+            if (it.o && it.o.ko && !over) knockOut(F[1 - it.side]);
+          }
           else if (it.team === 'q') {
             show(it.open);
             F.forEach(function (f, i) { f.home = (it.open ? L.back : L.active)[i]; if (!f.down) { f.x = f.home; f.hold = it.open; } });
@@ -1102,6 +1148,7 @@
         // screen time: the tag question's dimming and the signature's timeline
         tick: function (dt) {
           parity++;
+          bub.forEach(function (b) { if (!b || !b.f) return; b.left -= dt; if (b.left <= 0) { b.f = null; b.el.className = 'sfr-say'; } else sayAt(b); });
           qd += ((open ? 0.3 : 0) - qd) * (1 - Math.exp(-dt / 150));
           if (tl && tl.ep !== epoch) tl = null;
           while (tl && tl.ev.length && tl.ev[0].at <= tl.t + dt) tl.ev.shift().fn();
@@ -1140,7 +1187,13 @@
         },
         // the team calls on the stage
         api: function (a) {
-          a.tag = function (s) { if (F.length) { queue.push({ team: 'tag', side: sideIx(s) }); pump(); } return a; };
+          a.tag = function (s, onHit, o) { if (F.length) { queue.push({ team: 'tag', side: sideIx(s), onHit: onHit || null, o: o || {} }); pump(); } else if (onHit) onHit(); return a; };
+          a.combo = function (s, onHit, o) { if (F.length) { queue.push({ team: 'combo', side: sideIx(s), onHit: onHit || null, o: o || {} }); pump(); } else if (onHit) onHit(); return a; };
+          // a ready-made call in a bubble over member idx of that side (in set order, as you()), for about two seconds
+          a.say = function (s, idx, text) {
+            var i = sideIx(s), b = bub[i], m = mem[i][idx ? 1 : 0]; if (!b || !m || !m.f) return a;
+            b.f = m.f; b.left = 2400; b.el.textContent = text; b.el.className = 'sfr-say'; void b.el.offsetWidth; b.el.className = 'sfr-say on'; sayAt(b); return a;
+          };
           a.bar = function (s, n) { bar[sideIx(s)] = Math.max(0, Math.min(5, Math.floor(n) || 0)); drawTeamHud(); return a; };
           a.you = function (s, i) { you = s == null ? null : { side: sideIx(s), idx: i ? 1 : 0 }; return a; };
           a.benchHp = function (s, n) { bhp[sideIx(s)] = n; drawTeamHud(); return a; };
@@ -1284,7 +1337,7 @@
   function teamDirector(st, o) {
     o = o || {};
     var flipped = !!o.flipped, keyOf = o.key || function (id) { return id; }, nameOf = o.name || function () { return ''; };
-    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, cur = null, members = null, mine = null;
+    var order = { A: [0, 1], B: [0, 1] }, seen = {}, shownKo = null, koPlayed = false, cur = null, members = null, mine = null;
     function other(s) { return s === 'A' ? 'B' : 'A'; }
     function sideOf(team) { return flipped ? other(team) : team; }
     function fighting(team) { return order[team][st.stats().team.active[sideOf(team) === 'A' ? 0 : 1]]; }
@@ -1315,7 +1368,7 @@
       mark();
       seen = {}; s.events.forEach(function (e) { if (e.at <= t) seen[id(e)] = 1; });
       settle(s);
-      shownKo = s.ko ? s.ko.team + s.ko.idx : null;
+      shownKo = s.ko ? s.ko.team + s.ko.idx : null; koPlayed = !!s.ko;
       if (s.ko) { st.ko(sideOf(s.ko.team)); st.win(other(sideOf(s.ko.team))); }
       else if (s.open) st.tagQuestion(true);
     }
@@ -1327,13 +1380,18 @@
       s.events.forEach(function (e) {
         var k = id(e); if (e.at > t || seen[k]) return; seen[k] = 1;
         var sd = sideOf(e.team), isKo = !!s.ko && e === last;
-        if (e.move === 'tag') st.tag(sd);
+        if (isKo) koPlayed = true;
+        if (e.move === 'tag' || e.move === 'combo') {
+          var ft = other(e.team), hh = e.target == null ? 0 : e.hp[ft][e.target];
+          var on = e.target == null ? null : function () { st.hp(sideOf(ft), Math.min(hh, live().hp[sideOf(ft)])); }; // never back up: a later hit may show already
+          if (e.move === 'combo') st.combo(sd, on, { ko: isKo }); else st.tag(sd, on, { ko: isKo });
+        } else if (e.move === 'call') { if (st.say && o.call) { var words = o.call(e.c); if (words) st.say(sd, order[e.team].indexOf(e.idx), words); } }
         else if (e.move === 'tagq') st.tagQuestion(true);
         else if (e.move === 'tagqMiss') st.tagQuestion(false);
         else if (e.move === 'signature') {
           var foe = other(e.team), h = e.hp[foe][e.target];
           st.tagQuestion(false);
-          st.signature(sd, function () { st.hp(sideOf(foe), h); }, { ko: isKo });
+          st.signature(sd, function () { st.hp(sideOf(foe), Math.min(h, live().hp[sideOf(foe)])); }, { ko: isKo });
         } else if (e.move === 'dance') {
           st.play(sd, 'special', { hp: snap(e, 'hp'), meter: snap(e, 'meter'), ko: isKo, live: live, dance: true });
         } else if (e.i != null && e.idx === e.active[e.team]) {
@@ -1349,6 +1407,8 @@
           ['A', 'B'].forEach(function (tm) { if (fighting(tm) !== s.active[tm]) st.tag(sideOf(tm)); });
           st.tagQuestion(!!s.open);
         }
+        // a late answer can turn a hit already shown into the knockout
+        if (s.ko && !koPlayed && !st.busy()) { koPlayed = true; settle(s); st.ko(sideOf(s.ko.team)); st.win(other(sideOf(s.ko.team))); }
         if (!st.busy()) settle(s);
       } else ['A', 'B'].forEach(function (tm) { st.bar(sideOf(tm), s.bar[tm]); });
     }

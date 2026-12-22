@@ -228,3 +228,6 @@ body.ffhost #app { min-height: 100vh; display: flex; flex-direction: column; }
   .ffh-tpodium .ffh-pod { width: 32%; }
   .ffh-tpodium .ffh-duo { gap: 4px; }
 }
+
+.ffh-best { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 10px 16px; border-radius: 14px; background: rgba(53, 208, 186, .14); box-shadow: inset 0 0 0 2px #35d0ba; font-size: clamp(17px, 1.5vw, 24px); }
+.ffh-best small { display: block; opacity: .85; font-size: .8em; }

@@ -188,12 +188,28 @@
     el.addEventListener('click', onClick);
     return {
       set: function (o) {
-        var key = [!!o.tag, o.wait | 0, !!o.tt, !!o.ttOn].join();
+        var key = [!!o.tag, o.wait | 0, !!o.tt, !!o.ttOn, o.call || ''].join();
         if (key === was) return;
         was = key;
         tag.disabled = !o.tag;
-        tag.textContent = o.wait > 0 ? 'Tag in ' + (o.wait | 0) : 'Tag';
+        tag.textContent = o.wait > 0 ? 'Tag in ' + (o.wait | 0) : o.call && o.tag ? o.call : 'Tag';
+        tag.classList.toggle('called', !!(o.call && o.tag));
         tt.hidden = !o.tt; tt.disabled = !o.ttOn;
+      },
+      destroy: function () { el.removeEventListener('click', onClick); el.innerHTML = ''; }
+    };
+  };
+
+  /* The ready-made calls to a partner: small buttons, never typing. set(calls, on): which to show ([{ id, text }]) and
+     whether they can be pressed now. */
+  UI.callButtons = function (el, onCall) {
+    var was = '';
+    function onClick(e) { var b = e.target.closest ? e.target.closest('button[data-c]') : null; if (b && el.contains(b) && !b.disabled) onCall(b.getAttribute('data-c')); }
+    el.addEventListener('click', onClick);
+    return {
+      set: function (calls, on) {
+        var key = calls.map(function (c) { return c.id; }).join() + (on ? 1 : 0); if (key === was) return; was = key;
+        el.innerHTML = calls.map(function (c) { return '<button type="button" class="ffcall" data-c="' + c.id + '"' + (on ? '' : ' disabled') + '>' + esc(c.text) + '</button>'; }).join('');
       },
       destroy: function () { el.removeEventListener('click', onClick); el.innerHTML = ''; }
     };
@@ -302,19 +318,38 @@
   var BAR = 5;
   UI.tagHowTo = function (partner) {
     return ['You and ' + partner + ' are a team. One fights, one waits on the bench.',
-      'On the bench, every right answer fills your Tag bar.',
-      'Full bar? Press Tag Team! for a team question and a big hit. Press Tag to swap places.'];
+      'Bench answers fill your Tag bar. Both get one right within 4 seconds? Combo!',
+      'Full bar? Press Tag Team! You each solve half of a team question for a big hit.',
+      'Call your partner with the buttons. Press Tag to swap places.'];
+  };
+  /* What a student sees during a team question. o: step (T.myStep), mate and by (names; by is '' when it was this student),
+     tri (the triangle's value as text, once found), blocks (how many of this team have blocked). → { head, sub, card:
+     'a' (find the triangle) | 'b' (use it) | 'block', tri, locked }. Plain text; the view escapes it. */
+  UI.teamCard = function (st, o) {
+    var miss = st.wait > 0 ? 'Not quite. Try again in a moment.' : '';
+    if (st.step === 3) {
+      if (st.done) return { head: 'Blocked!', card: 'block', tri: '', locked: true, sub: o.blocks > 1 ? 'You both blocked: their hit is halved.' : 'Nice. ' + o.mate + ' can block more.' };
+      return { head: 'Block their team move!', card: 'block', tri: '', locked: !!miss, sub: miss || 'Your right answer makes their hit smaller.' };
+    }
+    if (st.step === 1) {
+      if (!st.help) return { head: 'Team question', card: 'a', tri: '', locked: !!miss, sub: miss || 'Your answer is ▲. ' + o.mate + ' needs it!' };
+      if (!st.turn) return { head: 'Team question', card: 'b', tri: '', locked: true, sub: o.mate + ' is finding ▲. Get ready!' };
+      return { head: 'Help ' + o.mate + '!', card: 'a', tri: '', locked: !!miss, sub: miss || 'What is ▲? Either of you can answer.' };
+    }
+    if (!st.help) return { head: 'Team question', card: 'b', tri: o.tri, locked: !!miss, sub: miss || (o.by ? o.by + ' found ▲. Finish it!' : 'You found ▲. Now finish it!') };
+    if (!st.turn) return { head: 'Team question', card: 'b', tri: o.tri, locked: true, sub: o.mate + ' is finishing it. Go ' + o.mate + '!' };
+    return { head: 'Help ' + o.mate + '!', card: 'b', tri: o.tri, locked: !!miss, sub: miss || 'Finish it. Either of you can answer.' };
   };
   UI.tagRole = function (role, fighterName) {
     if (role === 'tq') return 'Tag team question!';
     if (role === 'bench') return 'You\'re on the bench. Right answers fill the Tag bar.';
     return fighterName ? 'You\'re fighting as ' + fighterName + '. Answer to hit.' : 'You\'re fighting. Answer to hit.';
   };
-  UI.tagBar = function (n) {
+  UI.tagBar = function (n, late) {
     n = Math.max(0, Math.min(BAR, Math.floor(n) || 0));
     var notches = [];
     for (var i = 0; i < BAR; i++) notches.push(i < n);
-    return { notches: notches, full: n >= BAR, text: n >= BAR ? 'Full! Press Tag Team!' : 'Tag bar' };
+    return { notches: notches, full: n >= BAR, text: n >= BAR ? (late ? 'Full! Last seconds: fight!' : 'Full! Press Tag Team!') : 'Tag bar' };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = UI;
