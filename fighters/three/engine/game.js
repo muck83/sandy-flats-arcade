@@ -19,7 +19,7 @@ function fighter(key,h,buf,dir){const K=CAST[key],f=ENG.make(h,buf,K.look);f.key
   f.root.position.set(wx,0,f.Z||0);f.root.rotation.y=dir*Math.PI/2;f.body.quaternion.setFromEuler(new THREE.Euler((m.rx||0)*D,(m.ry||0)*D,0,'YXZ'));f.body.position.set(0,-f.H,0).applyQuaternion(f.body.quaternion);f.body.position.y+=wy+f.H;(K.pose||ENG.pose)(f,m,KIT);f.root.updateMatrixWorld(true)};
  f.live=(dt,T)=>{const c=f.wp('chest');if(dt>0){vel.copy(c).sub(last).divideScalar(dt).clampLength(0,14)}last.copy(c);back.set(0,-.15,-1).transformDirection(b.chest.matrixWorld);side.set(1,0,0).transformDirection(b.chest.matrixWorld);push.multiplyScalar(Math.pow(.02,dt));if(dt>0)f.step(Math.min(dt,.033),T);f.mat.own.flash.value*=Math.pow(1e-8,dt)};
  // see-through or gone: 1 solid, 0 not there
- f.show=v=>{f.mesh.visible=f.ink.visible=v>0;for(const n in f.faces)f.faces[n].mesh.visible=v>0;f.extra.forEach(o=>o.visible=v>0)};
+ f.show=v=>{f.mesh.visible=f.ink.visible=v>0;for(const n in f.faces)f.faces[n].mesh.visible=v>0;if(v>0){if(f.gone)f.extra.forEach(o=>o.visible=!f.gone.has(o));f.gone=null}else if(!f.gone){f.gone=new Set(f.extra.filter(o=>!o.visible));f.extra.forEach(o=>o.visible=false)}}; // props that were already hidden stay hidden when the fighter comes back
  f.drop=()=>{S.remove(f.root);f.extra.forEach(o=>{S.remove(o);o.geometry&&o.geometry.dispose()});f.mesh.geometry.dispose();if(K.drop)K.drop(f,KIT)};
  f.play('idle');f.t=dir>0?0:.5;return f}
 /* ---- effects ---- */
