@@ -52,9 +52,19 @@ If Google Cloud says your school account can't create projects, tell Claude. You
 
 ## After setup
 - **Students:** they go to the arcade link and press **Sign in with Google** on the front page. Their levels and certificates save as they play, follow them to any computer, and show on **My results**.
-- **You:** open **Class results** at the bottom of the front page and enter the teacher key. You'll see the whole class at a glance, filter by class, see the latest activity and download a CSV. The raw data is always in the Sheet too.
+- **You:** open the arcade, press **For teachers**, then **Students → Class results**, and enter the teacher key. You'll see the whole class at a glance, filter by class, see the latest activity and download a CSV. The raw data is always in the Sheet too.
 - **Updating the script later:** paste the new `Code.gs`, save, then use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. That keeps the same URL.
 - **Editing the Roster:** the script remembers the roster for 5 minutes. After adding a student, wait 5 minutes, or run the function **clearRosterCache** once.
+
+## Today's lesson (the teacher's Today page)
+**One-time update:** paste the new `Code.gs` and publish a new version (see *Updating the script later* above). Until then everything else works, but lessons can't be set.
+
+- **You:** press **For teachers**. On **Today**, pick a class, then **Move on to…** or choose a lesson and press **Set for Class…**. **All classes** sets every class at once; if a class also has its own setting, the newer one counts.
+- **Start class** opens that lesson's slides. Below it you see who has done today's warm-up and the homework of the lesson before.
+- **Students:** their **Today** page shows Warm-up, Today's lesson and Homework, in order. An open page picks up a new lesson within 20 seconds. The next day it is called *Your class's last lesson* until you set a new one.
+- **With nothing set,** a student sees the next lesson after their own last progress.
+- **Class games:** students type the PIN on **Today**; it finds the right game. Lane Clash, live lessons and Climb show there by themselves while they are on.
+- **Try it first:** `teacher.html?demo` is a pretend class.
 
 ## Lesson slideshows (polls, typed answers, participation)
 

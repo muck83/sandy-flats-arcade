@@ -3,8 +3,9 @@
 Grade 8 function games from the Undefined Saga (Zero, One, Gus, Priya, Marcus).
 
 - **Play:** https://muck83.github.io/sandy-flats-arcade/
-- **My results (students):** `results.html`
-- **Class results (teacher):** `class.html`
+- **Students:** four tabs. Today (`index.html`), Lessons (`pathway.html`, films in `lessons.html`), Arcade (`index.html#arcade`), Me (`index.html#me`, results in `results.html`).
+- **Teacher:** `teacher.html`, with Today, Students and Plan. Try it with a pretend class: `teacher.html?demo`.
+- **Today's lesson:** set on the teacher's Today page, stored by the Apps Script, read by `sfa-today.js`. Tests: `node --test tests/*.test.js`.
 - **Climb, the linear functions check-in:** `climb.html` (students), `climb-teacher.html` (teacher). Question bank and engine in `climb/`.
 - **Equation Showdown, a solving-equations tournament:** `showdown.html?host` (teacher board), `showdown.html` (students join with the game PIN). Code in `showdown/`; live games run on Firebase (see `SETUP.md`).
 - **Results setup (one time):** [SETUP.md](SETUP.md)
