@@ -33,9 +33,9 @@ function good(s, name, full) {
   if (!full) assert.ok(!LIT.test(s), name + ' has lighting in light detail');
 }
 
-test('every item draws, light and full', function () {
-  every(0, function (c, name) { good(A.svg(c, { bg: true }), name, false); good(A.svg(c, { bg: true, full: true }), name + ' full', true); });
-});
+[0, 1, 2].forEach(function (v) { test('every item draws, light and full, mood ' + v, function () {
+  every(v, function (c, name) { good(A.svg(c, { bg: true }), name, false); good(A.svg(c, { bg: true, full: true }), name + ' full', true); });
+}); });
 test('two avatars on one page share no id', function () {
   var c = A.encode({ b: 8, r: 8, c: 15, o: 3, w: 11, g: 9, dh: 2, h: 3 }), a = ids(A.svg(c, { bg: true, full: true })), b = ids(A.svg(c, { bg: true, full: true }));
   a.forEach(function (i) { assert.ok(b.indexOf(i) < 0, i); });
@@ -61,4 +61,43 @@ test('pose slides near parts one way and far parts the other', function () {
   A.pose(el, 1, 0); assert.match(near.t, /^translate\(1\d/); assert.match(far.t, /^translate\(-/);
   A.pose(el, 0, 0); assert.equal(near.t, 'translate(0.00 0.00) scale(1.000 1)');
   assert.ok(A.svg(A.encode({ h: 1 })).split('data-z=').length > 5);
+});
+
+/* ---------- moods ---------- */
+var EYES = [0, 1, 2, 3, 6, 7, 8, 9, 13, 14, 18], MOUTHS = [0, 1, 2, 4, 7, 10, 11, 12, 13];
+// a drawing without its running ids, so two drawings can be compared
+function bare(L, o) { return A.svg(A.encode(L), o).replace(/\bav\d+(?=[a-z])/g, 'ID'); }
+// what the eyes (or mouth) add to a mood's drawing: the drawing with the rest of it taken out
+function faceOf(k, i, v, body) { var L = { v: v, k: body }; L[k] = i; var m = /<g data-z="8">(.*?)<\/g><g data-z="4|<g data-z="8">(.*?)<\/g><\/g>/.exec(bare(L)); assert.ok(m, 'no face'); return m[1] || m[2]; }
+
+test('within a mood every everyday face is its own, and none is its classic self', function () {
+  [['e', EYES], ['m', MOUTHS]].forEach(function (p) { [0, 2].forEach(function (body) { [1, 2].forEach(function (v) {
+    var seen = {};
+    p[1].forEach(function (i) {
+      var f = faceOf(p[0], i, v, body); assert.ok(!seen[f], p[0] + i + ' looks like ' + seen[f] + ', mood ' + v); seen[f] = p[0] + i;
+      assert.notEqual(f, faceOf(p[0], i, 0, body), p[0] + i);
+    });
+  }); }); });
+});
+test('every other eye and mouth is drawn as chosen in every mood; only the robot visor has a fierce one', function () {
+  [['e', EYES, A.svg], ['m', MOUTHS]].forEach(function (p) {
+    // the other half of the face changes with the mood, so give it one that never does
+    var rest = p[0] === 'e' ? { m: 3 } : { e: 4 };
+    A.CAT[p[0]].items.forEach(function (it, i) {
+      if (p[1].indexOf(i) >= 0) return;
+      var d = [0, 1, 2].map(function (v) { var L = { v: v, e: rest.e || 0, m: rest.m || 0 }; L[p[0]] = i; return /<g data-z="8">(.*?)<\/g>/.exec(bare(L))[1]; });
+      if (p[0] === 'e' && i === 16) assert.notEqual(d[0], d[1]); else assert.equal(d[0], d[1], it.n);
+      assert.equal(d[0], d[2], it.n);
+    });
+  });
+});
+test('claws, spikes and fangs: a fierce bear has them, a fierce human never does', function () {
+  var bear = bare({ v: 1, k: 2, m: 1 }); ['avclaw', 'avspike', 'avfang'].forEach(function (c) { assert.ok(bear.indexOf(c) > 0, c); });
+  MOUTHS.forEach(function (m) { EYES.forEach(function (e) { assert.doesNotMatch(bare({ v: 1, k: 0, e: e, m: m }), /avclaw|avspike|avfang/); }); });
+  [0, 2].forEach(function (v) { assert.doesNotMatch(bare({ v: v, k: 2, m: 1 }), /avclaw|avspike|avfang/); });
+});
+test('a mood changes the body, but a ghost keeps its shape', function () {
+  function body(k, v) { return /<clipPath id="IDc"><path d="([^"]+)"/.exec(bare({ k: k, v: v }))[1]; }
+  assert.equal(new Set([body(0, 0), body(0, 1), body(0, 2)]).size, 3);
+  assert.equal(new Set([body(10, 0), body(10, 1), body(10, 2)]).size, 1); assert.doesNotMatch(bare({ v: 1, k: 10 }), /avclaw|avspike/);
 });
