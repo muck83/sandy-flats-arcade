@@ -3,11 +3,14 @@
 Grade 8 function games from the Undefined Saga (Zero, One, Gus, Priya, Marcus).
 
 - **Play:** https://muck83.github.io/sandy-flats-arcade/
-- **My results (students):** `results.html`
-- **Class results (teacher):** `class.html`
+- **Students:** four tabs. Today (`index.html`), Lessons (`pathway.html`, films in `lessons.html`), Arcade (`index.html#arcade`), Me (`index.html#me`, results in `results.html`).
+- **Teacher:** `teacher.html`, with Today, Students and Plan. Try it with a pretend class: `teacher.html?demo`.
+- **Today's lesson:** set on the teacher's Today page, stored by the Apps Script, read by `sfa-today.js`. Tests: `node --test tests/*.test.js`.
 - **Climb, the linear functions check-in:** `climb.html` (students), `climb-teacher.html` (teacher). Question bank and engine in `climb/`.
 - **Equation Showdown, a solving-equations tournament:** `showdown.html?host` (teacher board), `showdown.html` (students join with the game PIN). Code in `showdown/`; live games run on Firebase (see `SETUP.md`).
-- **Unit 4 redesign (Lessons 1 and 2, not linked yet):** `unit4/index.html`. See `unit4/README.md`.
+- **Unit 4, Linear Systems, all 15 lessons:** `unit4/index.html`: 3D videos, slides, notes and games. See `unit4/README.md`.
+- **Dustball, a five-a-side baseball game:** `dustball.html` (students: a season, a home run contest, a class game by PIN), `dustball.html?host` (teacher board). Close plays become Integer Fighters-style maths duels. Code in `dustball/`; tests: `node --test dustball/test/*.test.js`.
+- **Ultimate mode, every Grade 8 skill in one solo challenge:** `ultimate.html` (students), `ultimate-teacher.html` (the class grid, and the switch for the gold-crown final). Rules in `fighters/ultimate.js`, questions from `skills/`.
 - **Results setup (one time):** [SETUP.md](SETUP.md)
 
 Student results are stored in a Google Sheet owned by the teacher, through the Apps Script in [backend/Code.gs](backend/Code.gs). No student data lives in this repository. `config.js` holds the script URL and the Google sign-in client id, and neither one is secret. While `endpoint` is empty, the arcade runs without saving anything.

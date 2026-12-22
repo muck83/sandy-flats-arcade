@@ -49,7 +49,7 @@
     function segsNow(g) { return g.segs || segsOf(g.ys || ysOf(st.y0, st.s)); }
     // one graph inside a box: axes, labels, pieces
     function plot(g, bx, by, bw, bh, small, title) {
-      var L = bx + (small ? 30 : 58), Rr = bx + bw - 14, T = by + (title ? 30 : 16), B = by + bh - (small ? 22 : 40);
+      var L = bx + (small ? 30 : 58), Rr = bx + bw - 14, T = by + (title ? 30 : 16), B = by + bh - (small ? 22 : g.xt ? 54 : 40);
       var segs = segsNow(g), ws = g.ws || segs.map(function () { return 1; }), tot = ws.reduce(function (a, b) { return a + b; }, 0), ym = g.ym || YM;
       var X = function (t) { return L + (Rr - L) * t / tot; }, Y = function (y) { return B - (B - T) * y / ym; };
       if (title) svg.appendChild(sv('text', { 'class': 'qg-ttl', x: bx + 10, y: by + 20 }, title));
@@ -68,7 +68,7 @@
       if (g.xt) { var tt = 0; svg.appendChild(sv('text', { 'class': 'qg-tn', x: X(0), y: B + 16 }, '0')); ws.forEach(function (w) { tt += w; svg.appendChild(sv('text', { 'class': 'qg-tn', x: X(tt), y: B + 16 }, String(tt))); }); }
       var yl = sv('text', { 'class': 'qg-axl', x: 0, y: 0, 'text-anchor': 'middle', transform: 'translate(' + (L - (g.yt ? 34 : small ? 12 : 22)) + ' ' + (T + B) / 2 + ') rotate(-90)' }, cfg.ylab || 'Amount');
       svg.appendChild(yl);
-      svg.appendChild(sv('text', { 'class': 'qg-axl', x: Rr, y: B + (small ? 16 : (cfg.nums || g.xt ? 34 : 18)), 'text-anchor': 'end' }, cfg.xlab || 'Time'));
+      svg.appendChild(sv('text', { 'class': 'qg-axl', x: Rr, y: B + (small ? 16 : (g.xt ? 46 : cfg.nums ? 34 : 18)), 'text-anchor': 'end' }, cfg.xlab || 'Time'));
       return { X: X, Y: Y, T: T, B: B, L: L, Rr: Rr, starts: starts, ws: ws };
     }
     var geo = null;

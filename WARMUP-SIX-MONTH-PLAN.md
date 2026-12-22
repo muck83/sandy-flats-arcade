@@ -27,6 +27,7 @@ The figures are counts only; no student names are in this file.
   - Feedback and the buttons sit together in one action bar (`.wu-act`). On phones it is pinned to the bottom of the screen while it has a button, and turns green for right and amber for wrong. After the opening question, the Continue button appears in the same bar.
   - "Answer first" and "I can't read that" are quiet grey prompts (`.fb.nudge`), not red errors. A wrong answer is amber, not red.
   - On laptops the opening question's figure is capped at 560px wide.
+- **The engine as a library (22 December 2026):** with `window.SFA_ENGINE_LIB = 1` set first, `warmup-engine.js` draws no page and saves nothing. It only offers `SFA_ENGINE.problem(skill, level, seed)` (the same seed always gives the same problem), `finalOnly`, `fig` and `setVars`. Ultimate mode (`ultimate.html`) is built this way.
 - **Left out on purpose:** test-out (2 right on their own at the start of a new skill counts as Developed). The daily check on assumed skills does part of that job instead.
 
 ## Still to do

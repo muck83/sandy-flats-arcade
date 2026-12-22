@@ -1,7 +1,7 @@
 /* 🧭 Quests, the streak and badges: the student's own corner of the arcade front page.
    SFA_QUESTS.mount(box)   the quest card: avatar and coins, today's three quests, this week's two, the streak, the next unlock.
    SFA_QUESTS.shelf(box)   the profile card and every badge (My Results and the Trophy Shelf use it).
-   SFA_QUESTS.home(meBox, todayBox)   the front page: a large avatar card, and Today's quests (the warm-up, then the
+   SFA_QUESTS.home(meBox, todayBox, {steps: true})   the front page (steps: the page shows the warm-up itself): a large avatar card, and Today's quests (the warm-up, then the
                            three daily quests).
    All the counting lives in sfa-avatar.js (effort: showing up, having a go, retrying, moving up a level). This file only draws.
    Needs sfa-avatar.js first; sfa-wardrobe.js (for the coin total) and sfa-sync.js if the page has them.
@@ -208,7 +208,8 @@
   function num(n) { return Math.round(n).toLocaleString('en-GB'); }
   // ⭐ a level reached since the student last looked: a toast that points at the Wardrobe
   function toastUp(N) { if (SFA.toast) SFA.toast('⭐ Level ' + N.lv + '! ' + (N.items.length ? N.items.length + ' new item' + (N.items.length === 1 ? '' : 's') + ' to unlock in the Wardrobe.' : 'Keep going: more items open up at higher levels.'), 5000); }
-  function home(meBox, todayBox) {
+  function home(meBox, todayBox, opt) {
+    opt = opt || {};
     function draw() {
       meBox.innerHTML = ''; todayBox.innerHTML = '';
       if (S && S.on && !S.me) return;
@@ -216,7 +217,8 @@
 
       // the avatar card: the avatar opens the Wardrobe, the coin and streak chips open My Results
       var me = mk('section', { 'class': 'hm-me', 'aria-label': 'You' }); meBox.appendChild(me);
-      me.appendChild(mk('a', { 'class': 'hm-av', href: 'avatar.html', 'aria-label': 'Open the Wardrobe', html: AV.svg(look, { size: 190, bg: true, walk: true, label: 'Your avatar' }) + '<span class="hm-wd">👕 Wardrobe</span>' }));
+      me.appendChild(mk('a', { 'class': 'hm-av', href: 'avatar.html', 'aria-label': 'Open the Wardrobe', html: AV.svg(look, { size: 190, bg: true, walk: true, full: true, label: 'Your avatar' }) + '<span class="hm-wd">👕 Wardrobe</span>' }));
+      if (window.SFA_COMPANIONS) window.SFA_COMPANIONS.live(me.querySelector('.hm-av svg.av'));
       var info = mk('div', { 'class': 'hm-info' }); me.appendChild(info);
       info.innerHTML = '<div class="hm-name ' + AV.nameCls(look) + '">' + esc(AV.firstName()) + '</div>' +
         '<div class="hm-lv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(look, lv)) + '</div>' + (ph ? '<div class="hm-ph">“' + esc(ph) + '”</div>' : '') +
@@ -231,12 +233,12 @@
 
       // Today's quests
       var main = mk('section', { 'class': 'qc hm-today', 'aria-label': 'Today\'s quests' }); todayBox.appendChild(main);
-      var head = mk('div', { 'class': 'qchead' }, [mk('h3', { text: 'Today\'s quests' })]); main.appendChild(head);
+      var head = mk('div', { 'class': 'qchead' }, [mk('h3', { text: opt.steps ? 'Bonus quests' : 'Today\'s quests' })]); main.appendChild(head);
       head.appendChild(mk('span', { 'class': 'qcdots', 'aria-hidden': 'true', html: st.dots.map(function (d) { return '<i class="' + (d.on ? 'on' : '') + (d.today ? ' now' : '') + '">' + 'SMTWTFS'.charAt(d.wd) + '</i>'; }).join('') }));
       var ul = mk('ul', { 'class': 'qclist' }); main.appendChild(ul);
       var W = warmupToday();
-      ul.appendChild(workRow({ e: '🔥', n: 'Warm-up', d: W.done ? 'Done today. See you tomorrow.' : W.started ? 'About 10 minutes. Pick up your skill where you left it.' : 'About 10 minutes. Your first skill is waiting.', r: '+5 🪙 a skill', go: 'warmup.html', btn: 'Start ▶', done: W.done }));
-      main.appendChild(mk('h4', { 'class': 'hm-sub', text: 'Bonus quests' }));
+      if (!opt.steps) ul.appendChild(workRow({ e: '🔥', n: 'Warm-up', d: W.done ? 'Done today. See you tomorrow.' : W.started ? 'About 10 minutes. Pick up your skill where you left it.' : 'About 10 minutes. Your first skill is waiting.', r: '+5 🪙 a skill', go: 'warmup.html', btn: 'Start ▶', done: W.done }));
+      if (!opt.steps) main.appendChild(mk('h4', { 'class': 'hm-sub', text: 'Bonus quests' }));
       var ul2 = mk('ul', { 'class': 'qclist' }); main.appendChild(ul2);
       Q.day.forEach(function (q) { ul2.appendChild(qrow(q, draw)); });
       var allGot = Q.day.every(function (q) { return q.got; });
@@ -252,5 +254,5 @@
     load();
     return { draw: draw };
   }
-  window.SFA_QUESTS = { mount: mount, shelf: shelf, home: home };
+  window.SFA_QUESTS = { mount: mount, shelf: shelf, home: home, warmup: warmupToday };
 })();

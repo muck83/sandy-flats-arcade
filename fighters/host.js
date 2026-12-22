@@ -80,18 +80,8 @@
     if (!base) base = teamPlans[ck] = T.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: settingsOf().level, quiz: quiz, log: function () { return []; } });
     return T.liveFight(base, function (id) { return logOf(rk, id); });
   }
-  /* A fighter's face as pixels, from the roster's colours (no canvas, so a grid of cards stays cheap). */
-  function face(key, size, mirror) {
-    var d = byKey(key), c = d.col, ft = d.features || {}, r = '';
-    if (mirror) c = Object.assign({}, c, { top: c.acc, acc: c.top });
-    function px(x, y, w, h, col) { r += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '"/>'; }
-    px(1, 9, 10, 3, c.out); px(2, 9, 8, 3, c.top); px(5, 9, 2, 1, c.topD);
-    px(2, 2, 8, 8, c.out); px(3, 3, 6, 6, c.skin); px(3, 8, 6, 1, c.skinD);
-    if (ft.hair && ft.hair.style !== 'none') px(3, 2, 6, 2, c.hair);
-    if (ft.headwear && ft.headwear.style !== 'none') px(2, 4, 8, 1, c.acc);
-    px(4, 5, 1, 2, c.out); px(7, 5, 1, 2, c.out); px(5, 7, 2, 1, c.skinD);
-    return '<svg class="ffh-face" viewBox="0 0 12 12" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
-  }
+  /* A fighter's head and shoulders (drawn once by the rig and kept, so a grid of cards stays cheap). */
+  function face(key, size, mirror) { return '<img class="ffh-face" alt="" width="' + size + '" height="' + size + '" src="' + RIG.portrait(byKey(key).key, { bust: true, mirror: !!mirror }) + '">'; }
 
   /* ---------- the frame: a top bar and one screen ---------- */
   function clearLive() {
@@ -358,7 +348,7 @@
   }
 
   // Tag team only: one line on the board under the fight, so the class sees how the Tag bar fills
-  var TAG_TIP = '<p class="ffh-tagtip">Bench answers fill the Tag bar. Full bar: Tag Team!</p>';
+  var TAG_TIP = '<p class="ffh-tagtip">Answer together for a combo. Bench answers fill the Tag bar.</p>';
 
   /* ---------- a round: match cards, the featured fight and the ticker ---------- */
   function card(x) {
@@ -452,7 +442,7 @@
   // the featured fight on a team stage, drawn by the devices' own director (RIG.teamDirector)
   function teamStage(canvas, hud, chat) {
     var o = { hud: hud, sound: !muted, team: true }; if (chat) o.chat = chat;
-    var st = RIG.stage(canvas, o), dir = RIG.teamDirector(st, { key: fighterOf, name: nameOf });
+    var st = RIG.stage(canvas, o), dir = RIG.teamDirector(st, { key: fighterOf, name: nameOf, call: T.callText });
     return { stage: st, team: true, feed: function (sim, t) { dir.feed(sim, t); }, jump: function (sim, t, members) { dir.jump(sim, t, members); } };
   }
   // a team card: per side both students (the one fighting first and bright), each one's health, and the Tag bar
@@ -525,6 +515,8 @@
     if (ko) { who = teamName(ti); text = 'win by knockout!'; cast = id ? pickLine(id, 'victory') : null; }
     else if (e.move === 'signature') { who = teamName(ti); text = 'land their signature team move!'; }
     else if (e.move === 'tagq') { who = teamName(ti); text = 'call the tag team question!'; }
+    else if (e.move === 'combo') { who = teamName(ti); text = 'land a combo!'; }
+    else if (e.move === 'tag' && e.assist) { who = nameOf(x.b.members[s][e.active[s]]); text = 'answers the call: tag hit!'; }
     else if (e.move === 'tag' && ti !== 'botteam') { who = nameOf(x.b.members[s][e.active[s]]); text = 'tags in!'; }
     else if (e.move === 'special') { text = 'unleashes ' + byKey(fighterOf(id)).special + '!'; cast = pickLine(id, 'special'); }
     else if (e.move === 'chain') text = 'lands a 4 hit chain!';
@@ -603,6 +595,11 @@
           '<small class="ffh-tfs">' + teamFaces(x.team, 20) + ids.map(function (id) { return esc(byKey(fighterOf(id)).name); }).join(' and ') + '</small></td><td class="n">' + wins(x.w) + '</td><td class="n">' + x.right + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
+  // the round's best teamwork, by name
+  function bestHtml(r) {
+    var b = T.bestTeamwork((room.results || {})[r]); if (!b) return '';
+    return '<p class="ffh-best">' + teamFaces(b.team, 34) + '<span><b>Best teamwork: ' + esc(teamName(b.team)) + '</b><small>' + esc(T.workText(b.work)) + '</small></span></p>';
+  }
   function teamPairList(pairs) {
     return '<ul class="ffh-pairs ffh-tpairs">' + pairs.map(function (p) {
       return '<li>' + teamFaces(p[0], 24) + '<span>' + esc(teamName(p[0])) + '</span><b>vs</b><span>' + esc(teamName(p[1])) + '</span>' + teamFaces(p[1], 24) + '</li>';
@@ -619,7 +616,7 @@
     var fin = last ? finalists() : null, next = last ? null : nextPairs(r + 1);
     var tm = tagMode(), pl = tm ? teamPairList : pairList;
     var nextHtml = last ? (fin ? '<h3>The final: best of three</h3>' + pl([fin]) : '<h3>' + (tm ? 'Not enough teams for a final' : 'Not enough fighters for a final') + '</h3>') : '<h3>Round ' + (r + 1) + '</h3>' + (next.length ? pl(next) : '<p class="ffh-muted">Nobody is ready to fight.</p>');
-    var c = screen('<div class="ffh-results"><section><h2>Round ' + r + ' of ' + s.rounds + ' done</h2>' + (tm ? teamTable(T.standings(teamsOf(), room.results || {})) : table(standings())) + '</section><section class="ffh-next"><h2>Up next</h2>' + nextHtml + '<p class="ffh-wait" id="rw"></p></section></div>',
+    var c = screen('<div class="ffh-results"><section><h2>Round ' + r + ' of ' + s.rounds + ' done</h2>' + (tm ? teamTable(T.standings(teamsOf(), room.results || {})) + bestHtml(r) : table(standings())) + '</section><section class="ffh-next"><h2>Up next</h2>' + nextHtml + '<p class="ffh-wait" id="rw"></p></section></div>',
       { game: true, cls: 'ffh-resultsscreen', tools: [button(last ? (fin ? 'Start the final' : 'Show the podium') : 'Next round now', function () { this.disabled = true; advance(); }, 'go')] });
     live = { kind: 'results' };
     function count() {
@@ -685,11 +682,11 @@
     return '<div class="ffh-plate ffh-plate' + s + ' ffh-tplate" style="--c:' + teamCol(ti) + '"><span class="ffh-duo">' + ids.map(function (id) { return avatar(id, 52); }).join('') + '</span><div><b>' + esc(teamName(ti)) + '</b><small>' +
       ids.map(function (id) { return esc(byKey(fighterOf(id)).name); }).join(' and ') + '</small></div><span class="ffh-stars" id="fs' + s + '"></span></div>';
   }
-  // the text of tag question k of a final round, with its answer
+  // the text of team question k of a final round (both halves), with its answer
   function tagQuestionText(seed, k, answer) {
-    var q = T.tagQuestion(pack(), seed, settingsOf().level, k), t = q.show && q.show.text;
-    t = typeof t === 'string' ? t : 'Tag team question';
-    return answer ? t + ' Answer: ' + (typeof q.answer === 'number' ? FMT.num(q.answer, true) : q.answer) : t;
+    var q = T.teamQuestion(pack(), seed, settingsOf().level, k), t = q.a.show && q.a.show.text, sum = q.b.show.text.replace(' = ?', '');
+    t = typeof t === 'string' ? t.replace(/\s*=\s*$/, '') : 'the first half'; t = '▲: ' + t + (/[.?]$/.test(t) ? '' : '.');
+    return answer ? t + ' ▲ is ' + FMT.num(q.a.answer, true) + '. ' + sum + ' = ' + FMT.num(q.b.answer, true) : t + ' Then ' + sum + '.';
   }
   function tickTagFinal() {
     if (!room || room.phase !== 'final' || !room.final || !live) return;
@@ -720,8 +717,8 @@
       var id = e.move + e.at + e.team; if (live.posted[id]) return;
       var ti = e.team === 'A' ? fn.a : fn.b;
       if (e.move === 'tagq') say(teamName(ti), 'Tag team question! ' + tagQuestionText(rd.seed, e.k, false), 'ans', teamCol(ti));
-      else if (e.move === 'signature') say(nameOf(b.members[e.team][e.idx]), 'got it first: ' + tagQuestionText(rd.seed, e.k, true) + ' ✓', 'ans', teamCol(ti));
-      else if (e.move === 'tagqMiss') say(MV.CALLOUT.cast, 'Nobody got it. ' + tagQuestionText(rd.seed, e.k, true), 'cast');
+      else if (e.move === 'signature') say(teamName(ti), 'solved it together: ' + tagQuestionText(rd.seed, e.k, true) + ' ✓', 'ans', teamCol(ti));
+      else if (e.move === 'tagqMiss') say(MV.CALLOUT.cast, 'Out of time. ' + tagQuestionText(rd.seed, e.k, true), 'cast');
       else return;
       live.posted[id] = 1;
     });
@@ -744,7 +741,7 @@
     document.getElementById('fsA').textContent = '★'.repeat(w.A) + '☆'.repeat(Math.max(0, 2 - w.A));
     document.getElementById('fsB').textContent = '★'.repeat(w.B) + '☆'.repeat(Math.max(0, 2 - w.B));
     document.getElementById('fRound').textContent = fw ? teamName(fw === 'A' ? fn.a : fn.b) + ' win the final!' : 'Round ' + k + ' · Best of three';
-    if (fin && won.length < k) {
+    if (fin && won.length < k && (!sim.ko || t - sim.endAt >= 1500)) { // a knockout stands a moment first: a block still on its way can undo it
       var next = won.concat([res.draw ? 'D' : res.winner]), map = {};
       map['final/won'] = next;
       if (!F.finalWinner(next)) map['final/rounds/' + (k + 1)] = finalRoundOf(k + 1, serverNow() + NEXT_FINAL_MS);

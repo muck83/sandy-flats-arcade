@@ -1,6 +1,7 @@
 /* Sandy Flats Arcade: avatars, the wardrobe and the coin wallet.
    Every student has a little character drawn in SVG: a colour, eyes, a mouth, a hat, an extra, a trail, a name colour,
    a character type (cat, bunny, robot...) and a pet.
+   Since 2026-12-22 every avatar is drawn as a lit, rounded figure (see svg()) and has a mood: classic, fierce or cute (MOODS).
    A look is 9 base-36 characters (one per part, in that order), e.g. "120350030", plus up to 3 more for extra extras
    worn together (see wear()). Older 7-character looks still work: a missing part counts as 0 (the plain blob, no pet).
    One character per part means a list can hold at most 36 items (0-9, a-z). Basic parts are free; the rest cost coins, and the best ones
@@ -184,9 +185,11 @@
   }
   /* Items past 35 (one base-36 character holds 0-35) and dyes ride in a TAIL after the extended part: two-character
      records [tag][value]. Tags 0-l are the 22 part positions (0-8 the classic parts, 9-b the 2nd to 4th extras, c-l the
-     extended parts in XORDER) with value = item number - 36; w, x and y are the hat, extras and pet dyes. The part's own
+     extended parts in XORDER) with value = item number - 36; w, x and y are the hat, extras and pet dyes; v is the mood (MOODS), always the first record. The part's own
      character holds 0 then, so a screen that only reads the classic 12 characters shows the plain part, never a wrong
      one. With a tail the extended part is padded to its full 13 characters, so the tail always starts at character 26. */
+  // the avatar's mood: free for everyone, for every character. It changes the shape, light and everyday face, never the parts.
+  var MOODS = [{ n: 'Classic', e: '🙂' }, { n: 'Fierce', e: '😈' }, { n: 'Cute', e: '🥰' }];
   var EXTLEN = XORDER.length + MAXFAV, TAILAT = CLEN + EXTLEN, DYETAG = { dh: 'w', dx: 'x', dp: 'y' };
   function tailOf(s) { var o = {}; s = s.length > TAILAT ? s.slice(TAILAT) : ''; for (var i = 0; i + 1 < s.length; i += 2) o[s.charAt(i)] = parseInt(s.charAt(i + 1), 36); return o; }
   function decode(code) {
@@ -203,6 +206,7 @@
     L.fav = [];
     ext.slice(XORDER.length, EXTLEN).split('').forEach(function (c) { var v = parseInt(c, 36); if (v > 0 && BADGES[v] && L.fav.indexOf(v) < 0) L.fav.push(v); });
     Object.keys(DYETAG).forEach(function (k) { var v = T[DYETAG[k]]; L[k] = v > 0 && DYES[v] ? v : 0; });
+    L.v = MOODS[T.v] ? T.v : 0;
     return L;
   }
   // one part's character; a number past 35 writes 0 and leaves a tail record in rec
@@ -212,7 +216,7 @@
     return ORDER.map(function (k, i) { return ch(k === 'a' ? x[0] : L[k], i, rec); }).join('') + x.slice(1).map(function (v, j) { return ch(v, 9 + j, rec); }).join('');
   }
   function encExt(L) {
-    var rec = []; encClassic(L, rec);
+    var rec = L.v > 0 && MOODS[L.v] ? ['v' + L.v] : []; encClassic(L, rec);   // the mood first: a length limit drops records from the end
     var e = XORDER.map(function (k, i) { return ch(L[k], 12 + i, rec); }).join('') + (L.fav || []).slice(0, MAXFAV).map(function (v) { return v.toString(36); }).join('');
     Object.keys(DYETAG).forEach(function (k) { if (L[k] > 0 && DYES[L[k]]) rec.push(DYETAG[k] + L[k].toString(36)); });
     if (!rec.length) return e.replace(/0+$/, '');
@@ -566,6 +570,18 @@
     P.forEach(function (p) { o += '<text class="avtr" x="' + p[0] + '" y="' + p[1] + '" font-size="18" text-anchor="middle" style="animation-delay:' + p[2] + 's">' + it.e + '</text>'; });
     return o;
   }
+  /* A pet as a companion (sfa-companions.js), at rest: { on, b, f }: what goes behind and in front of the avatar, and whether it
+     sits on the avatar (and dances with it). null without that file: the pet is its emoji by the feet, see pet(). */
+  function companion(L, dress, cute) {
+    var it = CAT.p.items[L.p], C = window.SFA_COMPANIONS; if (!C || !L.p || !it || !it.e) return null;
+    var taken = {}; L.x.forEach(function (i) { slots(i).forEach(function (s) { taken[s] = 1; }); });
+    var low = taken.held && C.family(L.p) === 'wrap', room = { l: !taken.lhand && !low, r: !taken.hand && !low }, c = C.make({ i: L.p, e: it.e, v: L.v, room: room }), d = c.draw(0);
+    function side(k, s) {
+      s = '<g class="avco avco-' + k + ' avco-' + c.fam + '" data-co="' + L.p + ',' + L.v + ',' + (room.l ? 1 : 0) + (room.r ? 1 : 0) + '" data-z="3">' + dress('<g class="avcoi">' + s + '</g>') + '</g>';
+      return c.on && cute ? '<g transform="scale(.9434 1.087) translate(3.6 -12.2)">' + s + '</g>' : s;   // outside the cute squash: it has its own size
+    }
+    return { on: c.on, b: side('b', d[0]) + (c.on ? '<rect x="-60" y="-60" width="240" height="214" fill="none"/>' : ''), f: side('f', d[1]) };   // the rect: a fixed frame, so a dance turns about the same point wherever the companion is
+  }
   function pet(v) {
     var it = CAT.p.items[v]; if (!v || !it || !it.e) return '';
     return '<ellipse cx="120" cy="157" rx="11" ry="2.5" fill="rgba(0,0,0,.25)"/><text class="avpet" x="120" y="153" font-size="26" text-anchor="middle">' + it.e + '</text>';
@@ -834,29 +850,167 @@
   // the whole character, as an SVG string. o.walk: feet and bob animate. o.size: width in px (height follows).
   // o.bg: draw the look's backdrop too (off by default, so the games' sprites stay clean). o.still: no move animation
   var ARMS = { 2: 'wave', 5: 'up', 9: 'up', 10: 'up', 12: 'up' };
+  /* The vinyl-toy look (2026-12): the same flat parts, lit as rounded objects. The light comes from up and to the left.
+     Light detail (the default: lists, live games) shades with gradients only. Full detail, svg(look, {full: true}), also
+     rounds the hats, hair and extras with a lighting filter: only for one large avatar at a time, it is slower. */
+  function rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function blend(h, to, k) { var a = rgb(h), b = rgb(to); return '#' + a.map(function (v, i) { return ('0' + Math.round(v + (b[i] - v) * k).toString(16)).slice(-2); }).join(''); }
+  var DEEP = '#12081f';
+  function outlineOf(c) { return blend(c, DEEP, .82); }
+  // an ink outline becomes a bold line in a deep shade of the part it goes round; ink lines with no fill (a smile, whiskers) stay
+  function tint(s, base) {
+    return s.replace(/<[a-z]+ [^>]*>/g, function (t) {
+      var f = / fill="([^"]+)"/.exec(t); if (!f || f[1] === 'none' || t.indexOf('stroke="' + INK + '"') < 0) return t;
+      var c = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(f[1]) ? f[1] : base; if (lumOf(c) < .02) c = '#3a3a55';
+      return t.replace('stroke="' + INK + '"', 'stroke="' + outlineOf(c) + '"').replace(/stroke-width="([\d.]+)"/, function (m, w) { return 'stroke-width="' + (w * .85).toFixed(1) + '"'; });
+    });
+  }
+  // a part on its own depth z: + in front of the middle, - behind it. pose() slides it when the avatar is turned
+  function layer(z, s, f) { return s ? '<g data-z="' + z + '">' + (f ? '<g filter="url(#' + f + ')">' + s + '</g>' : s) + '</g>' : ''; }
+  // turn a drawn avatar (its svg element): yaw and pitch from -1 to 1
+  function pose(el, yaw, pitch) {
+    [].forEach.call(el.querySelectorAll('[data-z]'), function (g) {
+      var z = +g.getAttribute('data-z'), k = 1 - (z > 0 ? Math.abs(yaw) * .1 : 0);
+      g.setAttribute('transform', 'translate(' + (yaw * z * 1.25 + 60 * (1 - k)).toFixed(2) + ' ' + (pitch * z * .6).toFixed(2) + ') scale(' + k.toFixed(3) + ' 1)');
+    });
+  }
+  /* ---------- moods ----------
+     Fierce (1): broad shoulders and a narrow waist, claws, back spikes, glowing eyes and teeth. Cute (2): a low, wide dumpling
+     with big shiny eyes. The top of the head never moves, so every hat, hair style and pair of glasses still fits.
+     The everyday eyes and mouths have a version for each mood that keeps what makes them themselves (a fierce wink is still
+     a wink); every other one is drawn as chosen. The Blob is the human-looking one: no claws, spikes, fangs or glow. */
+  var FBODY = 'M60 28 C96 28 107 54 110 84 C111 108 99 124 87 141 Q60 149 33 141 C21 124 9 108 10 84 C13 54 24 28 60 28 Z';
+  var CBODY = 'M60 31 C92 31 104 58 111 92 C117 127 96 144 60 144 C24 144 3 127 9 92 C16 58 28 31 60 31 Z';
+  var EVERY = { e: { 0: 1, 1: 1, 2: 1, 3: 1, 6: 1, 7: 1, 8: 1, 9: 1, 13: 1, 14: 1, 18: 1 }, m: { 0: 1, 1: 1, 2: 1, 4: 1, 7: 1, 10: 1, 11: 1, 12: 1, 13: 1 } };
+  // the glow of fierce eyes and edges: picked to clash with the body
+  function glowOf(hex) { var c = rgb(hex); return c[1] > c[0] && c[1] > c[2] ? '#FF4326' : c[2] > c[0] || c[2] > c[1] ? '#3BFFE1' : c[1] > 175 ? '#FF3B2E' : '#FFE93B'; }
+  function spark(x, y, r, c) { return '<path d="M' + x + ' ' + (y - r) + ' L' + (x + r * .3) + ' ' + (y - r * .3) + ' L' + (x + r) + ' ' + y + ' L' + (x + r * .3) + ' ' + (y + r * .3) + ' L' + x + ' ' + (y + r) + ' L' + (x - r * .3) + ' ' + (y + r * .3) + ' L' + (x - r) + ' ' + y + ' L' + (x - r * .3) + ' ' + (y - r * .3) + ' Z" fill="' + c + '"/>'; }
+  function ln(d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function fierceEyes(v, hot, brow, fill, human) {
+    var st = ink(3.4), glow = human ? '#ffffff' : hot;
+    return both(function (X, d) {
+      function P(s) { return s.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return X(+x) + ' ' + y; }); }
+      function pupil(x, y, k) { k = k || 1; return human ? '<circle cx="' + x + '" cy="' + y + '" r="' + 5.4 * k + '" fill="' + DEEP + '"/><circle cx="' + (x + 1.8) + '" cy="' + (y - 2) + '" r="1.7" fill="#fff"/>'
+        : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + 2.4 * k + '" ry="' + 6.6 * k + '" transform="rotate(' + -14 * d + ' ' + x + ' ' + y + ')" fill="' + DEEP + '"/><circle cx="' + (x + 1.8) + '" cy="' + (y - 3) + '" r="1.7" fill="#fff"/>'; }
+      var shape = '<path d="' + P('M27,66 L56,80 Q54,92 43,91 Q30,88 27,66 Z') + '" fill="' + glow + '"' + st + '/>', B = '<path d="' + P('M23,57 L58,75 L57,82 L25,67 Z') + '" fill="' + brow + '"/>';
+      var x = X(45), right = d < 0;
+      switch (v) {
+        case 1: return '<path d="' + P('M26,84 Q40,63 57,85 Q42,76 26,84 Z') + '" fill="' + glow + '"' + st + '/><path d="' + P('M23,60 L56,72 L55,78 L24,69 Z') + '" fill="' + brow + '"/>';
+        case 2: return shape + pupil(x, 86, .8) + '<path d="' + P('M27,65 L57,79 L56,86 L30,80 Z') + '" fill="' + fill + '"' + st + '/>' + '<path d="' + P('M24,59 L57,73 L56,78 L25,66 Z') + '" fill="' + brow + '"/>';
+        case 3: return '<g transform="translate(' + X(43) + ' 80) scale(1.22) translate(' + -X(43) + ' -80)">' + shape + pupil(x, 82.5, .8) + B + '</g>';
+        case 6: return right ? ln(P('M28,72 L56,86'), DEEP, 5.5) + ln(P('M30,85 L42,80'), DEEP, 4) + B : shape + pupil(x, 82.5) + B;
+        case 7: return shape + pupil(x + (right ? 6 : 4), right ? 82 : 84) + B;
+        case 8: return '<path d="' + P('M27,75 L57,78 Q55,91 43,91 Q30,89 27,75 Z') + '" fill="' + glow + '"' + st + '/>' + pupil(x, 81, .8) + '<path d="' + P('M23,68 L59,73 L58,80 L24,77 Z') + '" fill="' + brow + '"/>';
+        case 9: return shape + '<circle cx="' + x + '" cy="82.5" r="6.4" fill="#5B3FC4"/>' + spark(x, 82.5, 5.4, '#fff') + B;
+        case 13: return shape + pupil(x, 82.5) + '<path d="' + P('M20,51 L59,71 L58,83 L23,66 Z') + '" fill="' + brow + '"/>' + ln(P('M56,60 L58,68'), DEEP, 2.6);
+        case 14: return '<path d="' + P('M26,77 L57,81 Q42,91 26,77 Z') + '" fill="' + glow + '"' + st + '/><circle cx="' + (x + 2) + '" cy="82" r="2.6" fill="' + DEEP + '"/><path d="' + P(right ? 'M23,58 L57,70 L56,76 L24,66 Z' : 'M23,66 L58,74 L57,80 L24,74 Z') + '" fill="' + brow + '"/>';
+        case 18: return ln(P('M29,74 L16,66 M30,80 L17,77 M34,86 L23,88'), DEEP, 3.2) + shape + pupil(x, 82.5) + B;
+      }
+      return shape + pupil(x, 82.5) + B;
+    });
+  }
+  function fierceVisor() { return '<path d="M22 62 L60 76 L98 62 L93 87 L60 94 L27 87 Z" fill="' + DEEP + '"/><path d="M30 71 L57 81 L57 87 L33 82 Z M90 71 L63 81 L63 87 L87 82 Z" fill="#FF2E2E"/><path d="M34 76 L55 84 M86 76 L65 84" stroke="#FFD0C0" stroke-width="2"/>'; }
+  function cuteEyes(v, fill, dark) {
+    var D = '#1b0f2e', L = dark ? MLIGHT : D, rim = dark ? ' stroke="' + MLIGHT + '" stroke-width="1.8"' : '';
+    return both(function (X, d) {
+      var x = X(43), right = d < 0;
+      function P(s) { return s.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, a, y) { return X(+a) + ' ' + y; }); }
+      var ball = '<ellipse cx="' + x + '" cy="83" rx="11" ry="13" fill="' + D + '"' + rim + '/><path d="M' + (x - 8.5) + ' 87 Q' + x + ' 99 ' + (x + 8.5) + ' 87 Q' + x + ' 91 ' + (x - 8.5) + ' 87 Z" fill="#9B7BFF" opacity=".85"/>';
+      var shine = '<circle cx="' + (x - 3) + '" cy="77.5" r="4.6" fill="#fff"/><circle cx="' + (x + 4.4) + '" cy="86" r="2.3" fill="#fff"/>';
+      function lid(y) { return '<path d="M' + (x - 12.4) + ' ' + y + ' A12.4 ' + (y - 67.5) + ' 0 0 1 ' + (x + 12.4) + ' ' + y + ' Q' + x + ' ' + (y + 3) + ' ' + (x - 12.4) + ' ' + y + ' Z" fill="' + fill + '"/>' + ln('M' + (x - 12) + ' ' + y + ' Q' + x + ' ' + (y + 3) + ' ' + (x + 12) + ' ' + y, L, 3.4); }
+      switch (v) {
+        case 1: return ln(P('M31,87 Q43,69 55,87'), L, 5) + ln(P('M33,80 L27,76'), L, 3);
+        case 2: return ball + '<circle cx="' + (x + 4) + '" cy="89" r="2.6" fill="#fff"/>' + lid(84);
+        case 3: return '<g transform="translate(' + x + ' 83) scale(1.2) translate(' + -x + ' -83)">' + ball + shine + '<circle cx="' + (x - 4.5) + '" cy="87" r="1.6" fill="#fff"/></g>';
+        case 6: return right ? ln(P('M32,86 Q43,72 54,86'), L, 5) : ball + shine;
+        case 7: return '<ellipse cx="' + x + '" cy="83" rx="11" ry="13" fill="#fff" stroke="' + D + '" stroke-width="2.6"/><ellipse cx="' + (x + 3.6) + '" cy="84" rx="7.4" ry="10" fill="' + D + '"/><circle cx="' + (x + 1.6) + '" cy="79.5" r="3.4" fill="#fff"/><circle cx="' + (x + 6) + '" cy="87" r="1.7" fill="#fff"/>';
+        case 8: return ball + '<circle cx="' + (x - 3) + '" cy="82" r="3.6" fill="#fff"/>' + lid(77) + ln(P('M35,100 Q43,103 51,100'), L, 2);
+        case 9: return ball + spark(x - 2.5, 78, 6.4, '#fff') + spark(x + 4.6, 88, 3.4, '#FFE9A0');
+        case 13: return ball + shine + ln(P('M33,62 L50,68'), L, 4);
+        case 14: return '<ellipse cx="' + x + '" cy="85" rx="11" ry="6.4" fill="' + D + '"' + rim + '/><circle cx="' + (x - 3) + '" cy="83" r="2.6" fill="#fff"/>' + ln(P(right ? 'M34,66 Q43,58 52,64' : 'M34,74 L52,74'), L, 3.4);
+        case 18: return ln(P('M33,77 Q27,74 26,68 M37,72 Q33,67 33,61 M44,70 Q43,64 45,59'), L, 2.8) + ball + shine;
+      }
+      return ball + shine;
+    });
+  }
+  function fangs(d, c) { return '<path class="avfang" d="' + d + '" fill="#FFF8E6"' + (c ? ' stroke="' + c + '" stroke-width="1.8" stroke-linejoin="round"' : '') + '/>'; }
+  // human: the same mouths with flat, gritted teeth
+  function fierceMouth(v, human, dk) {
+    var M = dk ? MLIGHT : DEEP, st = ' stroke="' + M + '" stroke-width="3.6" stroke-linejoin="round"', dark = '" fill="#3d0618"' + st + '/>', tg = '<path d="M50 119 Q60 109 70 119 Q60 122 50 119 Z" fill="#FF4B6E"/>', T = '#FFF8E6';
+    function flat(d, cuts) { return '<path d="' + d + '" fill="' + T + '"' + st + '/>' + ln(cuts, DEEP, 1.6); }
+    if (human) switch (v) {
+      case 0: return ln('M43 104 Q62 114 79 99', M, 5) + ln('M77 95 Q82 98 81 103', M, 3);
+      case 2: return '<path d="M48 101 Q60 95 72 101 Q76 120 60 122 Q44 120 48 101 Z' + dark + '<path d="M50.5 101.6 Q60 97 69.5 101.6 L69 106 L51 106 Z M53 117 Q60 121 67 117 L66 114 L54 114 Z" fill="' + T + '"/>';
+      case 4: return flat('M56 107 Q70 106 79 96 Q80 108 66 112 Z', 'M62 107 L64 112 M69 104 L71 110 M75 100 L77 105') + ln('M44 107 L57 107', M, 4.5);
+      case 7: return ln('M42 101 Q51 114 60 104 Q69 114 78 101', M, 5) + ln('M52 113 Q60 118 68 113', M, 3);
+      case 10: return '<path d="M35 98 Q60 104 85 98 Q82 124 60 125 Q38 124 35 98 Z' + dark + tg.replace(/119/g, '122').replace('109', '112').replace('122 50', '125 50') + '<path d="M38 100 Q60 105 82 100 L80 108 Q60 111 40 108 Z" fill="' + T + '"/>' + ln('M49 103 L49.5 109 M60 103.5 L60 110 M71 103 L70.5 109', DEEP, 1.4);
+      case 11: return flat('M42 101 L78 101 L77 114 L43 114 Z', 'M43 107.5 L77 107.5 M51 101 L51 114 M60 101 L60 114 M69 101 L69 114');
+      case 12: return ln('M42 102 Q60 114 78 102', M, 5) + flat('M52.5 107 L67.5 107 L66.5 118 L53.5 118 Z', 'M60 107 L60 118');
+      case 13: return flat('M42 114 Q60 96 78 114 Q60 110 42 114 Z', 'M52 107 L53 111 M60 105 L60 110 M68 107 L67 111');
+      default: return flat('M43 103 Q62 106 78 98 Q77 114 60 115 Q46 114 43 103 Z', 'M45 109 Q62 111 76 105 M53 105 L54 114 M62 105 L62 115 M70 102 L70 113');
+    }
+    switch (v) {
+      case 0: return fangs('M47 105 L51 117 L55 107.5 Z M65 107.5 L69 117 L73 105 Z', M) + ln('M41 101 Q60 115 79 101', M, 5);
+      case 2: return '<path d="M46 108 Q46 97 60 97 Q74 97 74 108 Q74 122 60 122 Q46 122 46 108 Z' + dark + fangs('M50 101 L53 109 L57 99 L60 107 L63 99 L67 109 L70 101 Q60 95 50 101 Z M52 118 L56 112 L60 120.5 L64 112 L68 118 Q60 124 52 118 Z');
+      case 4: return fangs('M66 106 L71 117 L75 101 Z', M) + ln('M44 108 Q64 112 80 96', M, 5);
+      case 7: return fangs('M48 107 L51 117 L55 108 Z M65 108 L69 117 L72 107 Z', M) + ln('M42 101 Q51 114 60 104 Q69 114 78 101', M, 5);
+      case 10: return '<path d="M30 97 Q60 104 90 97 Q87 126 60 127 Q33 126 30 97 Z' + dark + '<path d="M46 123 Q60 111 74 123 Q60 127 46 123 Z" fill="#FF4B6E"/>' + fangs('M33 99 L38 112 L44 101 L49 109 L54.5 102 L60 110 L65.5 102 L71 109 L76 101 L82 112 L87 99 Q60 105 33 99 Z M39 119 L44 112 L48 123 Z M81 119 L76 112 L72 123 Z');
+      case 11: return '<path d="M39 101 Q60 97 81 101 L79 115 Q60 119 41 115 Z" fill="' + T + '"' + st + '/><path class="avfang" d="M41 108 L46 104 L51 112 L56 104 L60 112 L64 104 L69 112 L74 104 L79 108" fill="none" stroke="' + DEEP + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      case 12: return fangs('M52 106 L56 121 L60 107 L64 121 L68 106 Z', M) + ln('M42 101 Q60 114 78 101', M, 5);
+      case 13: return '<path d="M39 115 Q60 91 81 115 Q60 107 39 115 Z' + dark + fangs('M46 108.5 L50 113 L53 104 Z M67 104 L70 113 L74 108.5 Z M55 103 L57.5 108.5 L60 102.5 L62.5 108.5 L65 103 Q60 101 55 103 Z');
+      default: return '<path d="M35 99 Q60 105 85 99 Q82 121 60 122 Q38 121 35 99 Z' + dark + tg + fangs('M38 101 L42 112 L47 102.5 L51 109 L55 103.3 L60 109 L65 103.3 L69 109 L73 102.5 L78 112 L82 101 Q60 105.5 38 101 Z M44 118 L48 112 L52 120 Z M76 118 L72 112 L68 120 Z');
+    }
+  }
+  function cuteMouth(v, dk) {
+    var M = dk ? MLIGHT : '#1b0f2e', st = ' stroke="' + M + '" stroke-width="2.6" stroke-linejoin="round"', w = 'M50 100 Q55 105.5 60 101 Q65 105.5 70 100';
+    switch (v) {
+      case 1: return '<path d="M49 100 Q60 119 71 100 Z" fill="#7a1230"' + st + '/><path d="M54 108 Q60 103 66 108 Q60 113 54 108 Z" fill="#FF7A9C"/><rect x="57.5" y="101" width="5" height="4" rx="1" fill="#fff"/>';
+      case 2: return '<ellipse cx="60" cy="105" rx="4" ry="4.8" fill="#7a1230"' + st + '/>';
+      case 4: return ln('M53 105 Q63 108 68 99', M, 3.4) + ln('M67 97 L71 99', M, 2.6);
+      case 7: return '<path d="M56.5 104 Q60 114 63.5 104 Z" fill="#FF7A9C"' + st + '/>' + ln('M46 100 Q53 109 60 102 Q67 109 74 100', M, 3.4);
+      case 10: return '<path d="M45 99 Q60 128 75 99 Z" fill="#7a1230"' + st + '/><path d="M51 109 Q60 101 69 109 Q60 118 51 109 Z" fill="#FF7A9C"/>';
+      case 11: return ln('M49 105 Q52 100 55 104 T61 104 T67 104 T71 102', M, 3) + '<path d="M97 78 C93 84 94 89 97.5 89 C101 89 101.5 84 97 78 Z" fill="#9BE3FF" stroke="#3B7FBF" stroke-width="1.6"/>';
+      case 12: return '<rect x="55.8" y="102.5" width="4.2" height="5.6" rx="1.2" fill="#fff"' + st + '/><rect x="60" y="102.5" width="4.2" height="5.6" rx="1.2" fill="#fff"' + st + '/>' + ln('M50 99.5 Q60 107 70 99.5', M, 3.2);
+      case 13: return ln('M54 107 Q60 101 66 107', M, 3.6) + ln('M45 98 Q41 104 46 109 M75 98 Q79 104 74 109', M, 2.4);
+    }
+    return '<path d="M55.5 102.5 Q60 113 64.5 102.5 Z" fill="#FF5C86"' + st + '/>' + ln(w, M, 3);
+  }
   function svg(code, o) {
     o = o || {};
-    var L = decode(code), id = 'av' + (++uid), B = CAT.b.items[L.b], fill = B.c, defs = '', extra = '', F = FX[B.fx];
-    var ghost = L.k === 10, body = ghost ? GHOST : BODY;
-    if (F && F.g) {
-      defs = '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="' + (F.v ? 0 : 1) + '" y2="1">' + F.g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>';
-      fill = 'url(#' + id + 'g)';
+    var L = decode(code), id = 'av' + (++uid), B = CAT.b.items[L.b], base = B.c, fill = base, defs = '', F = FX[B.fx];
+    var ghost = L.k === 10, fierce = L.v === 1, cute = L.v === 2, human = !L.k, wild = fierce && !human && !ghost, hot = glowOf(base), body = ghost ? GHOST : fierce ? FBODY : cute ? CBODY : BODY, line = outlineOf(base), dark = lumOf(base) < 0.16;
+    // the Spin move mirrors the avatar, and a mirrored lighting filter turns black: it stays in light detail
+    var full = !!o.full && !(L.j === 6 && !o.still);
+    function lin(tag, g, v) { defs += '<linearGradient id="' + id + tag + '" x1="0" y1="0" x2="' + (v ? 0 : 1) + '" y2="1">' + g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>'; return 'url(#' + id + tag + ')'; }
+    function rad(tag, x, y, r, g) { defs += '<radialGradient id="' + id + tag + '" cx="' + x + '" cy="' + y + '" r="' + r + '">' + g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '" stop-opacity="' + s[2] + '"/>'; }).join('') + '</radialGradient>'; return 'url(#' + id + tag + ')'; }
+    // the lighting filter: a part's blurred outline is its height map. sd: how round, sc: how deep, sh: the shadow it drops
+    function puff(tag, sd, sc, sh) {
+      if (!full) return '';
+      defs += '<filter id="' + id + tag + '" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="' + sd + '" result="h"/>' +
+        '<feDiffuseLighting in="h" surfaceScale="' + sc + '" diffuseConstant="1.28" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>' +
+        '<feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1=".82" k2=".2" result="m"/>' +
+        '<feSpecularLighting in="h" surfaceScale="' + sc + '" specularConstant=".7" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>' +
+        '<feComposite in="m" in2="s" operator="arithmetic" k2="1" k3=".62" result="l"/><feComposite in="l" in2="SourceAlpha" operator="in" result="p"/>' +
+        (sh ? '<feDropShadow in="p" dx="1.5" dy="' + sh + '" stdDeviation="' + (sh * .7).toFixed(1) + '" flood-color="#1a0f30" flood-opacity=".42"/>' : '') + '</filter>';
+      return id + tag;
     }
-    if ((F && F.x) || L.o || L.f === 15) defs += '<clipPath id="' + id + 'c"><path d="' + body + '"/></clipPath>';
-    if (F && F.x) extra = '<g clip-path="url(#' + id + 'c)">' + F.x + '</g>';
+    var PB = puff('pb', cute ? 4.2 : fierce ? 2.4 : 3.2, 5, 0), PF = puff('pf', cute ? 3.2 : fierce ? 1.9 : 2.4, 4, 3), PS = puff('ps', 1.5, 2.4, 1.2);
+    if (F && F.g) fill = lin('g', F.g, F.v);
+    // c: inside the body. k: the same, but open above the forehead, for horns and other parts of a character's front
+    defs += '<clipPath id="' + id + 'c"><path d="' + body + '"/></clipPath>' + (!L.k ? '' : '<clipPath id="' + id + 'k"><path d="' + body + '"/><rect x="-20" y="-40" width="160" height="96"/></clipPath>');
     // hair (hidden by a hijab, turban or head wrap; tall styles tuck under a hat)
-    var hb = '', hf = '';
+    var hb = '', hf = '', hbase = base;
     if (L.r && !HATCOVER[L.h]) {
-      var HI = CAT.r.items[L.r], HC = CAT.c.items[L.c] || CAT.c.items[0], hcol = HC.c, hg = HI.g || HC.g;
-      if (hg) { defs += '<linearGradient id="' + id + 'h" x1="0" y1="0" x2="0" y2="1">' + hg.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>'; hcol = 'url(#' + id + 'h)'; }
+      var HI = CAT.r.items[L.r], HC = CAT.c.items[L.c] || CAT.c.items[0], hcol = HC.c, hg = HI.g || HC.g; hbase = HC.c;
+      if (hg) { hbase = hg[hg.length >> 1][1]; hcol = lin('h', hg, 1); }
       var hh = hair(L.h && !HATOPEN[L.h] && TALL[L.r] ? 1 : L.r, hcol); hb = hh[0]; hf = hh[1];
     }
     // outfit, in its colour; long sleeves colour the arms too
-    var OC = (CAT.q.items[L.q] || CAT.q.items[0]).c, fit = '', arm = fill;
+    var OC = (CAT.q.items[L.q] || CAT.q.items[0]).c, fit = '', arm = fill, armb = base;
     if (L.o) {
       defs += '<clipPath id="' + id + 'o"><path d="' + OTOP + '"/></clipPath>';
       fit = '<g clip-path="url(#' + id + 'c)">' + outfit(L.o, OC, L.w, id) + '</g>';
-      var sl = OSLEEVE[L.o]; if (sl) arm = sl === 1 ? (OFIX[L.o] || OC) : sl;
+      var sl = OSLEEVE[L.o]; if (sl) arm = armb = sl === 1 ? (OFIX[L.o] || OC) : sl;
     }
     var bd = o.bg && L.g ? backdrop(L.g, id) : ['', '']; defs += bd[0];
     var X = L.x, XF = X.slice().sort(function (i, j) { return xrank(i) - xrank(j); });
@@ -864,26 +1018,63 @@
     function dye(i, tag) { var m = dyeMatrix(i); if (!m) return null; defs += '<filter id="' + id + tag + '" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' + m + '"/></filter>'; return id + tag; }
     var DH = dye(L.dh, 'dh'), DX = dye(L.dx, 'dx'), DP = dye(L.dp, 'dp');
     function wrap(f, str) { return f && str ? '<g filter="url(#' + f + ')">' + str + '</g>' : str; }
-    function all(f, list) { return wrap(DX, (list || X).map(f).join('')); }
-    var w = o.size || 120, st = ' stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"', foot = L.k === 5 ? '#FFA53B' : fill, am = ARMS[L.j];
-    function armAt(right, up) {
-      var x = right ? 105 : 15;
-      return up ? '<ellipse cx="' + (right ? 109 : 11) + '" cy="74" rx="8" ry="14" transform="rotate(' + (right ? 26 : -26) + ' ' + (right ? 109 : 11) + ' 74)" fill="' + arm + '"' + st + '/>'
-        : '<ellipse cx="' + x + '" cy="100" rx="8" ry="13" fill="' + arm + '"' + st + '/>';
+    function all(f, list) { return wrap(DX, tint((list || X).map(f).join(''), '#c0c4d8')); }
+
+    /* The light on a shape of colour c: white, fading out, then a deeper shade of c. solid: the same light already mixed into
+       the colour, so a plain part is one shape to draw instead of two (a class full of avatars moves faster). */
+    function sunOn(tag, at, c, stops, solid) {
+      var deep = blend(c, '#2a1050', .72);
+      return rad(tag, at[0], at[1], at[2], stops.map(function (t) { var to = t[1] ? deep : '#ffffff', k = Math.abs(t[2]); return solid ? [t[0], blend(c, to, k), 1] : [t[0], to, k]; }));
     }
-    var arms = armAt(false, am === 'up') + (am === 'wave' ? '<g class="avwv">' + armAt(true, true) + '</g>' : armAt(true, am === 'up'));
-    var bod = '<g class="avbod">' + all(extraBack) + kBack(L.k, fill) + hb + arms +
-      '<path d="' + body + '" fill="' + fill + '"' + st + '/>' + extra + kFront(L.k) + fit +
-      '<ellipse cx="34" cy="98" rx="6" ry="4" fill="#FF7AA8" opacity=".45"/><ellipse cx="86" cy="98" rx="6" ry="4" fill="#FF7AA8" opacity=".45"/>' +
-      (L.f === 15 ? '<g clip-path="url(#' + id + 'c)">' + face(15, fill) + '</g>' : face(L.f, fill)) +
-      eyes(L.e, fill) + mouth(L.m, !B.fx && lumOf(B.c) < 0.16) + hf + all(extraFront, XF) + wrap(DH, hat2(L.h, OC)) + '</g>';
-    if (ghost) bod = '<g class="avgh">' + bod + '</g>';
-    return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg">' +
-      (defs ? '<defs>' + defs + '</defs>' : '') + bd[1] +
-      (ghost ? '<ellipse cx="60" cy="156" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>' : '<ellipse cx="60" cy="154" rx="40" ry="6" fill="rgba(0,0,0,.25)"/>') +
-      wrap(DP, pet(L.p)) + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + all(extraUnder) +
-      (ghost ? '' : '<g class="avft l"><ellipse cx="44" cy="146" rx="13" ry="7" fill="' + foot + '"' + st + '/></g><g class="avft r"><ellipse cx="76" cy="146" rx="13" ry="7" fill="' + foot + '"' + st + '/></g>') +
-      bod + '</g>' + trail(L.t, id) + '</svg>';
+    // arms and feet: small balls (one gradient for each colour)
+    var balls = {};
+    function ball(f, b) {
+      if (!balls[b]) { var plain = f.charAt(0) === '#'; balls[b] = [plain, sunOn('b' + Object.keys(balls).length, [.36, .26, .85], b, [[0, 0, .5], [.35, 0, .1], [.5, 0, 0], [1, 1, .62]], plain)]; }
+      return balls[b];
+    }
+    function blob(x, y, rx, ry, f, b, rot) {
+      var at = '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '');
+      var u = ball(f, b); return at + ' fill="' + (u[0] ? u[1] : f) + '" stroke="' + outlineOf(b) + '" stroke-width="3"/>' + (u[0] ? '' : at + ' fill="' + u[1] + '"/>');
+    }
+    var am = ARMS[L.j], foot = L.k === 5 ? '#FFA53B' : fill, footb = L.k === 5 ? '#FFA53B' : base;
+    function claws(x, y, len) {
+      if (!wild) return '';
+      return '<path class="avclaw" d="' + [-6.4, 0, 6.4].map(function (d) { return 'M' + (x + d - 3) + ' ' + y + ' L' + (x + d) + ' ' + (y + len) + ' L' + (x + d + 3) + ' ' + y + ' Z'; }).join(' ') + '" fill="#FFF8E6" stroke="' + line + '" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
+    function footAt(right) { var x = right ? 77 : 43; if (fierce) x += right ? 5 : -5; return '<g class="avft ' + (right ? 'r' : 'l') + '">' + blob(x, 146, fierce ? 16 : 14, 8, foot, footb) + claws(x, 149, 7) + '</g>'; }
+    function armAt(right, up) {
+      if (!up && !ghost && (fierce || cute)) return fierce ? claws(right ? 111 : 9, 113, 9) + blob(right ? 110 : 10, 101, 11, 16, arm, armb, right ? -14 : 14) : blob(right ? 108 : 12, 108, 10, 11, arm, armb, right ? -30 : 30);
+      return up ? blob(right ? 109 : 11, 74, 9, 15, arm, armb, right ? 26 : -26) : blob(right ? 105 : 15, 101, 9, 14, arm, armb, right ? -8 : 8);
+    }
+    // the light on the body: one soft light that turns to shadow (gentler over clothes), a window highlight and, in full detail, a rim
+    var plainB = !B.fx && !L.o, sun = sunOn('s', [.36, .27, .8], base, [[0, 0, dark ? .38 : .55], [.3, 0, .16], [.52, 0, 0], [.8, 1, (L.o ? .2 : .38) * (fierce ? 1.35 : cute ? .6 : 1)], [1, 1, (L.o ? .5 : .78) * (fierce ? 1.2 : cute ? .7 : 1)]], plainB);
+    var shade = (plainB ? '' : '<path d="' + body + '" fill="' + sun + '"/>') + (full || fierce ? '<path d="' + body + '" fill="none" stroke="' + (fierce ? hot : blend(base, '#ffffff', .55)) + '" stroke-width="' + (fierce ? 4.5 : 4) + '" stroke-linecap="round" stroke-dasharray="66 400" stroke-dashoffset="-76" opacity="' + (fierce ? .75 : .3) + '" transform="translate(-5 -3)"' + (full ? ' style="filter:blur(1.4px)"' : '') + '/>' : '') +
+      '<g data-z="-5"><ellipse cx="37" cy="51" rx="9" ry="4.6" transform="rotate(-38 37 51)" fill="#fff" opacity=".7"/><circle cx="27.5" cy="64" r="2.4" fill="#fff" opacity=".6"/></g>';
+    var cheek = !full ? 'rgba(255,92,147,.32)' : rad('ch', .5, .5, .5, [[0, '#FF5C93', .6], [1, '#FF5C93', 0]]);
+    var white = !full ? '#fff' : rad('ey', .45, .62, .62, [[0, '#fff', 1], [.7, '#fff', 1], [1, '#c9c4e6', 1]]);
+    var eyeNow = fierce && EVERY.e[L.e] ? fierceEyes(L.e, hot, line, fill, human) : cute && EVERY.e[L.e] ? cuteEyes(L.e, fill, dark) : fierce && L.e === 16 ? fierceVisor() : eyes(L.e, fill);
+    var mouthNow = fierce && EVERY.m[L.m] ? fierceMouth(L.m, human, !B.fx && dark) : cute && EVERY.m[L.m] ? cuteMouth(L.m, !B.fx && dark) : mouth(L.m, !B.fx && dark);
+    var ey = tint(eyeNow, base).replace(/fill="#fff" stroke/g, 'fill="' + white + '" stroke');
+    var fx = F && F.x ? F.x.replace(SHINE, '') : '';   // the light has its own shine now
+
+    var fig = layer(-7, !wild ? '' : '<path class="avspike" d="' + both(function (Q) { return 'M' + Q(20) + ' 66 L' + Q(-3) + ' 60 L' + Q(9) + ' 78 L' + Q(-7) + ' 82 L' + Q(14) + ' 96 Z '; }) + '" fill="' + blend(base, DEEP, .45) + '" stroke="' + line + '" stroke-width="3" stroke-linejoin="round"/>', PB) +
+      layer(-13, all(extraBack), PB) + layer(-6, tint(kBack(L.k, fill), base), PB) + layer(-8, tint(hb, hbase), PB) +
+      layer(-2, armAt(false, am === 'up')) + layer(-2, am === 'wave' ? '<g class="avwv">' + armAt(true, true) + '</g>' : armAt(true, am === 'up')) +
+      '<path d="' + body + '" fill="' + (plainB ? sun : fill) + '" stroke="' + line + '" stroke-width="3.6" stroke-linejoin="round"/>' + (fx ? '<g clip-path="url(#' + id + 'c)">' + fx + '</g>' : '') +
+      (L.k ? '<g clip-path="url(#' + id + 'k)">' + layer(6, tint(kFront(L.k), base)) + '</g>' : '') + fit + shade +
+      layer(7, fierce ? '' : both(function (Q) { return '<ellipse cx="' + Q(cute ? 27 : 33) + '" cy="' + (cute ? 100 : 98) + '" rx="' + (full ? 11 : 7.5) * (cute ? 1.25 : 1) + '" ry="' + (full ? 8 : 5) * (cute ? 1.25 : 1) + '" fill="' + cheek + '"/>'; })) +
+      (L.f === 15 ? '<g clip-path="url(#' + id + 'c)">' + face(15, fill) + '</g>' : layer(7, face(L.f, fill))) +
+      layer(8, ey + mouthNow) +
+      layer(5, tint(hf, hbase), PF) + layer(4.5, all(extraFront, XF), PS) + layer(4, wrap(DH, tint(hat2(L.h, OC), OC)), PF);
+    fig = '<g class="avbod">' + fig + '</g>'; if (ghost) fig = '<g class="avgh">' + fig + '</g>';
+    var co = companion(L, function (s) { return wrap(DP, wrap(PS, s)); }, cute && !ghost);
+    var w = o.size || 120, gnd = !full ? 'rgba(10,6,24,.27)' : rad('gr', .5, .5, .5, [[0, '#0a0618', .5], [.55, '#0a0618', .28], [1, '#0a0618', 0]]);
+    var out = bd[1] + '<ellipse cx="62" cy="' + (ghost ? 156 : 154) + '" rx="' + ((ghost ? 30 : 42) + (full ? 8 : 0)) + '" ry="' + ((ghost ? 5 : 6) + (full ? 2 : 0)) + '" fill="' + gnd + '"/>' +
+      (co ? co.on ? '' : co.b : layer(12, wrap(DP, pet(L.p)), PS)) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
+      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + (co && co.on ? ' avpin' : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
+      (ghost ? '' : layer(4, footAt(false) + footAt(true))) +
+      fig + (co && co.on ? co.f : '') + '</g></g></g>' + (co && !co.on ? co.f : '') + trail(L.t, id);
+    return '<svg class="av' + (o.walk ? ' walk' : '') + (co && o.still ? ' avstill' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
 
@@ -920,6 +1111,17 @@
     var it = CAT[k] && CAT[k].items[i]; if (!it) return false;
     if (it.u) return stat(P, it.u[0]) >= it.u[1];
     return !it.p || !!(P.own || {})[k + i];
+  }
+  /* Effort items earned since the Wardrobe last showed them. P.seenU lists the ones already seen ('j12' is item 12 of Moves).
+     A profile without the list has nothing new: markSeen() starts it with everything owned so far. */
+  function earnedNow(P) { var out = []; ALL.forEach(function (k) { CAT[k].items.forEach(function (it, i) { if (it.u && owns(P, k, i)) out.push({ k: k, i: i, it: it }); }); }); return out; }
+  function freshEarned(P) { if (!Array.isArray(P.seenU)) return []; return earnedNow(P).filter(function (o) { return P.seenU.indexOf(o.k + o.i) < 0; }); }
+  function markSeen(P) { P.seenU = earnedNow(P).map(function (o) { return o.k + o.i; }); return P; }
+  // a look with one more item on. A hair colour or a pattern goes with the free hair or shirt it needs to show at all
+  function putOn(look, k, i) {
+    var L = decode(look); if (k === 'a') { if (L.x.indexOf(i) < 0) L.x = wear(L.x, i); } else L[k] = i;
+    if (k === 'c' && !L.r) L.r = 1; if (k === 'w' && !L.o) L.o = 1; if (k === 'q' && !L.o && L.h < 31) L.o = 1;
+    return encode(L);
   }
   // 0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary
   // 5 is Frost: the winter collection (win: 1), the rarest of all
@@ -1292,6 +1494,12 @@
       '.av .avjet{transform-box:fill-box;transform-origin:50% 0;animation:avjet .18s ease-in-out infinite alternate}@keyframes avjet{to{transform:scaleY(.7)}}' +
       // pets bob, the propeller spins, the robot light blinks, ghosts float, bubblegum grows, laser eyes glow
       '.av .avpet{transform-box:fill-box;transform-origin:50% 100%;animation:avpet 1.8s ease-in-out infinite}@keyframes avpet{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-5deg)}}' +
+      // companions in a list or a game: one light movement each. A live one (sfa-companions.js) is moved by its own loop
+      '.av .avco-f .avcoi,.av .avco-b .avcoi{transform-box:fill-box;transform-origin:50% 100%}.av .avcoi .avpet{animation:none}' +
+      '.av .avco-perch .avcoi,.av .avco-climb .avcoi{animation:avcob 2.2s ease-in-out infinite}@keyframes avcob{0%,100%{transform:none}50%{transform:translateY(-1.5px) rotate(-3deg)}}' +
+      '.av .avco-prowl .avcoi,.av .avco-stroll .avcoi{animation:avcos 1.8s ease-in-out infinite}@keyframes avcos{0%,100%{transform:none}50%{transform:scale(1.04,.95)}}' +
+      '.av .avco-float .avcoi{animation:avcof 2.6s ease-in-out infinite}@keyframes avcof{0%,100%{transform:none}50%{transform:translateY(-5px)}}' +
+      '.av.avlive .avcoi,.av.avstill .avcoi{animation:none}' +
       '.av .avpr{transform-box:fill-box;transform-origin:center;animation:avpr .5s linear infinite}@keyframes avpr{50%{transform:scaleX(.12)}}' +
       '.av .avbl{animation:avbl 1.2s steps(1) infinite}@keyframes avbl{50%{opacity:.3}}' +
       '.av .avgh{animation:avgh 2.6s ease-in-out infinite alternate}@keyframes avgh{to{transform:translateY(-6px)}}' +
@@ -1329,7 +1537,7 @@
       '.pfc-s{gap:8px;padding:5px 12px 5px 5px;border-radius:14px}.pfc-s .pfcnm{font-size:17px}.pfc-s .pfctt{font-size:11px}.pfc-s .pfcph,.pfc-s .pfcbd em{display:none}.pfc-s .pfcbd i{font-size:13px;padding:2px}' +
       '.pfc-l{gap:18px;padding:14px 22px 14px 14px}.pfc-l .pfcnm{font-size:34px}.pfc-l .pfctt{font-size:16px}.pfc-l .pfcph{font-size:17px}.pfc-l .pfcbd i{font-size:24px}' +
       '@media (max-width:420px){.pfc-l{gap:10px;padding:10px}.pfc-l .pfcav svg{width:110px;height:auto}.pfc-l .pfcnm{font-size:26px}}' +
-      '@media (prefers-reduced-motion:reduce){.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
+      '@media (prefers-reduced-motion:reduce){.av .avcoi,.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
       '@media (prefers-reduced-motion:reduce){.av .avtr,.av.walk .avft,.av.walk .avbod,.lcrost .lcav,.av .avpet,.av .avpr,.av .avbl,.av .avgh,.av .avbb,.av .avlz,.avn13,.avn18,.av .avbal,.av .avjet{animation:none}.av .avtr{opacity:.8}}';
     // the new items' CSS; a key ending in Reduce is a list of selectors to stop for people who ask for less motion
     s.textContent += Object.keys(MORE.css).map(function (k) { return /Reduce$/.test(k) ? '@media (prefers-reduced-motion:reduce){' + MORE.css[k] + '{animation:none!important}}' : MORE.css[k]; }).join('');
@@ -2663,6 +2871,7 @@ MORE.css.j =
   // peek-a-boo: duck down low, then pop up
   '.av .avp24{animation:avp24 2.6s ease-in-out infinite}@keyframes avp24{0%,25%,100%{transform:scale(1)}40%,55%{transform:scale(1.06,.8)}68%{transform:translateY(-10px) scale(.97,1.05)}80%{transform:translateY(0) scale(1)}}' +
   // swing set: hangs from a point above the head and swings
+  '.av .avps.avpin.avp25{transform-box:view-box;transform-origin:60px -62px}' +   // with a companion on, its fixed frame would move the pivot
   '.av .avps.avp25{transform-origin:50% -70%;animation:avp25 1.7s ease-in-out infinite alternate}@keyframes avp25{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}' +
   // double jump: a little hop, a big hop, a rest
   '.av .avp26{animation:avp26 1.6s ease-out infinite}@keyframes avp26{0%,85%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(0) scale(1.06,.92)}20%{transform:translateY(-12px) scale(.98,1.03)}32%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-24px) scale(.96,1.06)}70%{transform:translateY(0) scale(1.08,.9)}}' +
@@ -2758,8 +2967,8 @@ MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
 
   window.SFA_AVATAR = { XORDER: XORDER, ALL: ALL, BADGES: BADGES, RARE: RARE, rarity: rarity, join: join, setLook: setLook, fromWire: fromWire, card: card, titleOf: titleOf, phraseOf: phraseOf,
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
-    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
-    profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
+    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, MOODS: MOODS, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, pose: pose, nameCls: nameCls, level: level, title: title, need: need,
+    profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, freshEarned: freshEarned, markSeen: markSeen, putOn: putOn, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
     scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
     XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
 })();

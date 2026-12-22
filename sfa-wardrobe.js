@@ -3,7 +3,8 @@
    lesson both use it. Needs sfa-kit.js, sfa-sync.js and sfa-avatar.js first.
 
    Built for a phone: the avatar stays in view at the top, the parts are in a few groups (Body, Hair, Face, Outfit, Head,
-   Extras, Friends, Moves, Card), and there is a Surprise me button, an Undo, saved looks and dyes (recolour the hat, extras or pet). Free parts go on with one
+   Extras, Friends, Moves, Card), and there is a Surprise me button, an Undo, saved looks and dyes (recolour the hat, extras or pet).
+   Under the avatar are its moods (fierce, classic, cute: always free); with sfa-avatar-play.js it also turns and reacts. Free parts go on with one
    tap; coin parts are tried on first and bought from the bar at the bottom; effort parts (🎯) are never sold: the bar
    says what earns them and how far along the student is.
 
@@ -36,7 +37,7 @@
       '.wd .wdcard{background:#1B1824;border:2px solid #3A3550;border-radius:18px;padding:14px;min-width:0}',
       '.wd .wdme{grid-area:me;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:radial-gradient(ellipse at 50% 30%,#3a2a5e,#1B1824 70%)}',
       '.wd .wdshop{grid-area:shop}.wd .wdside{grid-area:side;display:flex;flex-direction:column;gap:12px;min-width:0}',
-      '.wd .wdme .av{margin:0 auto;max-width:100%;height:auto}.wd .wdinfo{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:100%}',
+      '.wd .wdme .av{display:block;margin:0 auto;max-width:100%;height:auto}.wd .wdmood{display:flex;justify-content:center;gap:6px;width:100%;margin:2px 0 6px}.wd .wdmood .wdbtn{padding:7px 10px;font-size:14px;white-space:nowrap}.wd .wdmood .wdbtn[aria-pressed=true]{border-color:#FFC94A;background:#3a2f14;color:#FFC94A}.wd .wdinfo{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:100%}',
       '.wd .wdname{font:400 28px "Luckiest Guy",system-ui;line-height:1.1}.wd .wdlv{color:#FFE14D;font-weight:800;font-size:14px}.wd .wdph{font-style:italic;color:#D9D3E8;font-size:14px}',
       '.wd .wdxp{width:160px;max-width:80%;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.wd .wdxp i{display:block;height:100%;background:#FFE14D}',
       '.wd .wdcoins{font:400 30px "Luckiest Guy",system-ui;color:#FFC94A;line-height:1.1}',
@@ -94,7 +95,7 @@
       '@media (max-width:760px){.wdgd{padding:8px}.wdgd .gdbox{padding:14px 12px 16px}.wdgd h2{font-size:24px}.wdgd td{padding:6px 3px}}',
       '@media (max-width:760px){.wd{grid-template-columns:minmax(0,1fr);grid-template-areas:"me" "shop" "side";gap:10px}',
       '.wd .wdme{position:sticky;top:0;z-index:6;flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:left;gap:4px 10px;padding:8px 10px;border-radius:0 0 18px 18px;box-shadow:0 8px 18px rgba(0,0,0,.45)}',
-      '.wd .wdme>.av{width:92px;margin:0}.wd .wdinfo{align-items:flex-start;flex:1 1 150px}.wd .wdname{font-size:22px}.wd .wdcoins{font-size:22px}.wd .wdph{display:none}',
+      '.wd .wdav{width:92px}.wd .wdmood{order:1;margin:0;gap:5px}.wd .wdmood .wdbtn{flex:1 1 0;padding:6px 4px;font-size:13px;min-height:36px}.wd .wdacts{order:2}.wd .wdinfo{align-items:flex-start;flex:1 1 150px}.wd .wdname{font-size:22px}.wd .wdcoins{font-size:22px}.wd .wdph{display:none}',
       '.wd .wdacts{flex:1 1 100%;margin-top:2px}.wd .wdacts .wdbtn{flex:1 1 auto;padding:7px 8px;font-size:13px;min-height:36px}',
       '.wd .wdgrp{flex-wrap:wrap;overflow:visible;gap:5px}.wd .wdg{flex:1 1 56px;min-width:0;padding:5px 2px;font-size:11.5px}.wd .wdg span{font-size:20px}',
       '.wd .wdcard{padding:10px}.wd .wdgrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.wd .wdgrid.tx{grid-template-columns:1fr}.wd .wdit b{font-size:12px}}'
@@ -102,7 +103,7 @@
     document.head.appendChild(s);
   })();
 
-  var DATA = { games: null, climb: null, fetched: false, lesBusy: false, lesMsg: '' };
+  var DATA = { games: null, climb: null, fetched: false, lesBusy: false, lesBad: false, lesMsg: '' };
   function plan() { return (window.SFA_PLAN || []).map(function (p) { return 'L' + p.l; }); }
   // what the server knows: game summaries and Climb, then any lesson not yet counted from the server
   function fetchAll(redraw) {
@@ -119,7 +120,7 @@
         var n = 0, r = 0; Object.keys(j.answers || {}).forEach(function (q) { var a = j.answers[q]; if (/^z|^here$/.test(q) || !a || !a.answer) return; n++; if (a.correct === 'yes') r++; });
         var Q = AV.profile(); Q.lesSrv = Q.lesSrv || {}; Q.lesSrv[l] = 1; var o = Q.les[l] || { n: 0, r: 0 }; Q.les[l] = { n: Math.max(o.n || 0, n), r: Math.max(o.r || 0, r) };
         SFA.store.set('g99', Q); next();
-      }, function () { next(); });
+      }, function () { DATA.lesBad = true; next(); });
     })();
   }
   function wallet(P) {
@@ -185,8 +186,9 @@
     document.addEventListener('keydown', key);
     document.body.appendChild(box); box.querySelector('.gdx').focus();
   }
-  var TABNAME = { b: 'Skin and colour', fav: 'Favourite badges', q: 'Colour', c: 'Colour', f: 'Details' };
+  var TABNAME = { p: 'Companion', b: 'Skin and colour', fav: 'Favourite badges', q: 'Colour', c: 'Colour', f: 'Details' };
   var HINT = {
+    p: 'Your companion lives with your avatar and shares its mood. Tap it in the big picture to see its trick.',
     q: 'Every colour is free. It also colours a hijab, turban, head wrap or hair bow.', w: 'A pattern shows on your outfit.', c: 'Pick a hair style first, then its colour.',
     g: 'Your backdrop shows on your profile card, here and on the arcade front page.', j: 'Your move plays wherever your avatar is on a page.',
     u: 'Your title shows under your name on your card.', y: 'Pick a line that sounds like you.', fav: 'Badges are earned by effort. Pick up to 3 to show on your card.'
@@ -195,11 +197,11 @@
 
   function mount(box, opt) {
     opt = opt || {};
-    var grp = 0, cat = 'k', tryLook = null, undo = [], wantGuide = location.hash === '#levelup';
+    var grp = 0, cat = 'k', tryLook = null, undo = [], play = null, told = false, wantGuide = location.hash === '#levelup';
     if (location.hash === '#winter') { grp = WINGRP; cat = 'win'; }
     function first() { return AV.firstName(); }
     function seed() { return S && S.me ? S.me.sid : 'me'; }
-    function clone(L) { var t = {}; AV.ALL.forEach(function (k) { t[k] = L[k]; }); t.x = L.x.slice(); t.fav = L.fav.slice(); t.dh = L.dh; t.dx = L.dx; t.dp = L.dp; return t; }
+    function clone(L) { var t = {}; AV.ALL.forEach(function (k) { t[k] = L[k]; }); t.x = L.x.slice(); t.fav = L.fav.slice(); t.dh = L.dh; t.dx = L.dx; t.dp = L.dp; t.v = L.v; return t; }
     function wearIt(code, keepUndo) {
       var P = AV.profile(), was = AV.myLook(P, seed());
       if (code === was) return;
@@ -217,6 +219,7 @@
       });
       if (!L.r && Math.random() < 0.8) { var hs = []; AV.CAT.r.items.forEach(function (it, i) { if (i && AV.owns(P, 'r', i)) hs.push(i); }); L.r = hs[Math.floor(Math.random() * hs.length)] || 0; }
       var xs = []; AV.CAT.a.items.forEach(function (it, i) { if (i && AV.owns(P, 'a', i)) xs.push(i); });
+      L.v = Math.floor(Math.random() * AV.MOODS.length);
       L.x = []; for (var n = Math.floor(Math.random() * 3); n > 0 && xs.length; n--) L.x = AV.wear(L.x, xs.splice(Math.floor(Math.random() * xs.length), 1)[0]);
       ['dh', 'dx', 'dp'].forEach(function (k) { L[k] = Math.random() < 0.25 ? 1 + Math.floor(Math.random() * (AV.DYES.length - 1)) : 0; });
       wearIt(AV.encode(L)); draw();
@@ -227,6 +230,28 @@
       if (h) box.style.minHeight = h + 'px';
       try { paint(); } finally { box.style.minHeight = ''; }
       if (h && Math.abs(window.pageYOffset - sy) > 2) window.scrollTo(0, Math.min(sy, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)));
+      if (opt.reveals) earnedNews();
+    }
+    // new numbers from the server can wait while the avatar is being dragged, is reacting or is saying hello
+    var later = 0;
+    function redraw() { clearTimeout(later); if (play && play.busy()) later = setTimeout(redraw, 200); else draw(); }
+    // the reveal goes beside the Wardrobe, not in it (a redraw empties the Wardrobe), and closes with whatever holds it
+    function reveal(o) {
+      o.look = AV.myLook(AV.profile(), seed()); o.host = box.parentNode; var done = o.done;
+      o.done = function () { if (done) done(); draw(); var f = box.querySelector('.wdav'); if (f) f.focus({ preventScroll: true }); };
+      window.SFA_PLAY.reveal(o);
+    }
+    /* Effort items earned since the last visit get the big reveal, once. It waits until the server's totals are in: until
+       then old work could look new. The first time, everything earned so far just counts as seen. */
+    function earnedNews() {
+      if (told || !window.SFA_PLAY || !S || !S.me || !DATA.games || DATA.lesBusy || DATA.lesBad || document.querySelector('.wdgd,.rv')) return;
+      told = true; if (AV.tick) AV.tick();
+      var P = AV.profile(), list = AV.freshEarned(P);
+      function seen() { AV.save(AV.markSeen(AV.profile())); }
+      if (!Array.isArray(P.seenU)) seen();
+      else if (list.length) reveal({ items: list, earned: true, done: seen, wear: function (o) {
+        wearIt(AV.putOn(AV.myLook(AV.profile(), seed()), o.k, o.i));
+      } });
     }
     function paint() {
       var P = AV.profile(), look = AV.myLook(P, seed()), show = tryLook || look, W = wallet(P);
@@ -237,11 +262,19 @@
       /* me: the avatar, name, title, coins and the quick buttons */
       var me = mk('div', { 'class': 'wdcard wdme' }); wd.appendChild(me);
       var ph = AV.phraseOf(show);
-      me.innerHTML = AV.svg(show, { size: 190, walk: true, bg: true, label: 'Your avatar' }) +
+      me.innerHTML = '<div class="wdav" tabindex="0" role="button" aria-label="Your avatar. Tap to play, drag to turn.">' + AV.svg(show, { size: 190, walk: true, bg: true, full: true, label: 'Your avatar' }) + '</div><div class="wdmood" role="group" aria-label="Mood"></div>' +
         '<div class="wdinfo"><div class="wdname ' + AV.nameCls(show) + '">' + esc(first()) + '</div><div class="wdlv">⭐ Level ' + lv + ' · ' + esc(AV.titleOf(show, lv)) + '</div>' +
         (ph ? '<div class="wdph">“' + esc(ph) + '”</div>' : '') + '<div class="wdxp" role="progressbar" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + XI.pct + '"><i style="width:' + XI.pct + '%"></i></div>' +
         '<div class="wdxpt">' + (XI.top ? num(XI.xp) + ' XP · top level' : '<b>' + num(XI.xp) + ' XP</b> · ' + num(XI.left) + ' more to Level ' + (lv + 1)) + '</div>' +
         '<div class="wdcoins">🪙 ' + num(W.left) + '</div></div>';
+      var turned = play ? play.yaw() : 0, hello = !play; if (play) play.destroy();
+      play = window.SFA_PLAY ? window.SFA_PLAY.attach(me.querySelector('.wdav'), { v: AV.decode(show).v, yaw: turned, intro: hello }) : null;
+      // the mood: free, worn at once, and it keeps whatever is being tried on
+      [1, 0, 2].forEach(function (v) {
+        var M = AV.MOODS[v], now = AV.decode(look), b = mk('button', { type: 'button', 'class': 'wdbtn ghost', 'aria-pressed': now.v === v ? 'true' : 'false', text: M.e + ' ' + M.n });
+        b.onclick = function () { var trying = tryLook && AV.decode(tryLook); now.v = v; wearIt(AV.encode(now)); if (trying) { trying.v = v; tryLook = AV.encode(trying); } draw(); };
+        me.querySelector('.wdmood').appendChild(b);
+      });
       var acts = mk('div', { 'class': 'wdacts' }); me.appendChild(acts);
       var bL = mk('button', { type: 'button', 'class': 'wdbtn lvup', text: '⭐ How to level up' }); bL.onclick = function () { guide(AV.profile(), wallet(AV.profile())); }; acts.appendChild(bL);
       var bR = mk('button', { type: 'button', 'class': 'wdbtn fun', text: '🎲 Surprise me', title: 'A random look from everything you own' }); bR.onclick = surprise; acts.appendChild(bR);
@@ -292,7 +325,7 @@
       /* 🎨 dyes: recolour the hat, the extras or the pet you're wearing (free, and they stay when you change the item) */
       var dk = DYEFOR[cat];
       if (dk && (cat === 'a' ? cur.x.length : cur[cat])) {
-        var dr = mk('div', { 'class': 'wddye', role: 'group', 'aria-label': 'Dye' }, [mk('b', { text: '🎨 Dye ' + (cat === 'a' ? 'your extras' : cat === 'h' ? 'your hat' : 'your pet') })]);
+        var dr = mk('div', { 'class': 'wddye', role: 'group', 'aria-label': 'Dye' }, [mk('b', { text: '🎨 Dye ' + (cat === 'a' ? 'your extras' : cat === 'h' ? 'your hat' : 'your companion') })]);
         AV.DYES.forEach(function (D, di) {
           var bg = !di ? 'conic-gradient(#FF5B5B,#FFD23F,#4FD97A,#53B7FF,#9B6BFF,#FF5B5B)' : D.m ? 'linear-gradient(135deg,#fff,#8A93A3)' : D.c;
           var sw = mk('button', { type: 'button', 'class': 'wddy' + ((cur[dk] || 0) === di ? ' on' : ''), title: D.n, 'aria-label': D.n, 'aria-pressed': (cur[dk] || 0) === di ? 'true' : 'false', style: 'background:' + bg });
@@ -349,7 +382,7 @@
           if (own) {
             var w = clone(cur); if (multi) w.x = on ? AV.wear(cur.x, i, 'toggle') : AV.wear(cur.x, i); else w[k] = i;
             wearIt(AV.encode(w)); draw();
-          } else { var z = clone(cur); if (multi) z.x = AV.wear(cur.x, i); else z[k] = i; tryLook = AV.encode(z); draw(); }
+          } else { tryLook = AV.putOn(look, k, i); draw(); }
         };
         return c;
       }
@@ -381,7 +414,8 @@
             buy.onclick = function () {
               var Q = AV.profile(), W2 = wallet(Q); if (W2.left < pr || (it.win && !AV.isWinter())) return;
               Q.spent = (Q.spent || 0) + pr; Q.own[k + idx] = 1; AV.save(Q); var code = tryLook; wearIt(code);
-              toast('🛍️ ' + it.n + ' is yours!'); draw();
+              draw();
+              if (window.SFA_PLAY) reveal({ items: [{ k: k, i: idx, it: it }] }); else toast('🛍️ ' + it.n + ' is yours!');
             };
             bar.appendChild(buy); bar.appendChild(back);
           }
@@ -389,7 +423,7 @@
         } else tryLook = null;
       }
     }
-    draw(); fetchAll(draw);
+    draw(); fetchAll(redraw);
     if (wantGuide) setTimeout(function () { guide(AV.profile(), wallet(AV.profile())); }, 50);
     window.addEventListener('hashchange', function () {
       if (location.hash === '#levelup') guide(AV.profile(), wallet(AV.profile()));
@@ -397,5 +431,5 @@
     });
     return { draw: draw, guide: function () { guide(AV.profile(), wallet(AV.profile())); } };
   }
-  window.SFA_WARDROBE = { mount: mount, wallet: wallet, refresh: function () { DATA.fetched = false; }, load: fetchAll };
+  window.SFA_WARDROBE = { mount: mount, wallet: wallet, refresh: function () { DATA.fetched = false; DATA.lesBad = false; DATA.games = DATA.climb = null; }, load: fetchAll };
 })();

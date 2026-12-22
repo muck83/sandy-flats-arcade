@@ -41,14 +41,15 @@
     return G.current(LS, owner(), P && P.glory);
   }
   function choosable() { return G.choosable(gloryNow()); }
+  // a small picture of a fighter (the name is always beside it, so it is hidden from screen readers)
+  function pic(key) { return '<img class="ffpic" alt="" src="' + RIG.portrait(key) + '">'; }
   // the fighter buttons: every fighter the student may pick, then the locked bosses as dark silhouettes
   function picksHtml(ok) {
     var open = ok.map(fighter).filter(Boolean), shut = ROSTER.filter(function (f) { return f.boss && ok.indexOf(f.key) < 0; });
     return open.map(function (f) {
-      return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
-        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + (f.style ? ' · <span class="ffstyle">' + esc(f.style) + '</span>' : '') + '</small></button>';
+      return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' + pic(f.key) + '<b>' + esc(f.name) + '</b><small>' + esc(f.title) + (f.style ? ' · <span class="ffstyle">' + esc(f.style) + '</span>' : '') + '</small></button>';
     }).join('') + shut.map(function (f) {
-      return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '"><i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
+      return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '">' + pic(f.key) + '<b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
     }).join('');
   }
 
@@ -374,7 +375,7 @@
       var f = fighter(p.boss), state = n < at ? 'beaten' : n === Math.max(0, at) ? 'next' : 'ahead';
       var tag = state === 'beaten' ? '✓ Beaten' : state === 'next' ? (at < 0 ? 'First' : 'Next') : isChamp(n) ? '👑' : '🔒';
       return '<li class="ffstop ' + state + (isChamp(n) ? ' champ' : '') + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' +
-        '<span class="ffnum">' + (n + 1) + '</span><span class="ffwho"><b>' + esc(f.name) + '</b><small>' + esc(f.title) + ' · ' + esc(L[p.level - 1].name) + '</small></span>' +
+        '<span class="ffnum">' + (n + 1) + '</span>' + pic(f.key) + '<span class="ffwho"><b>' + esc(f.name) + '</b><small>' + esc(f.title) + ' · ' + esc(L[p.level - 1].name) + '</small></span>' +
         '<span class="ffstate">' + tag + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -797,7 +798,7 @@
     if (view === 'lobby') return; view = 'lobby'; clear();
     var f = fighter(myF);
     var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(myName()) + '</b></div>' +
-      '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '"><i aria-hidden="true"></i>Your fighter: <b>' + esc(f.name) + '</b></p>' +
+      '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' + pic(f.key) + 'Your fighter: <b>' + esc(f.name) + '</b></p>' +
       '<h2>You\'re in! Watch the board.</h2><p class="muted">The game starts when your teacher presses Start.</p>' +
       '<button type="button" class="btn" id="ffChange">Change fighter</button>' +
       (isObserver(who_) ? '<div class="ffrename">' + nameBox('ffName2') + '<button type="button" class="btn" id="ffRename">Change name</button><p class="ffmsgline" id="ffNameMsg" role="status"></p></div>' : ''));
@@ -955,12 +956,12 @@
   /* The team director (RIG.teamDirector, shared with the board): this device's team on the left when it is team B,
      and "You" for this student. */
   function teamDirector(st, flipped) {
-    return RIG.teamDirector(st, { flipped: flipped, key: fighterOf, name: function (x) { return x === uid() ? 'You' : nameOf(x); } });
+    return RIG.teamDirector(st, { flipped: flipped, key: fighterOf, name: function (x) { return x === uid() ? 'You' : nameOf(x); }, call: TEAM.callText });
   }
 
   /* A Tag team match on this device. The fight on the stage (both teams, this student's team on the left); the active
      partner answers and fights as in Solo; the benched partner answers to fill the Tag bar. Tag swaps (3 s between a
-     team's swaps); Tag Team! with a full bar sets off the tag question for all four. Everything this student presses
+     team's swaps); Tag Team! with a full bar sets off the split team question (the other team blocks). Everything this student presses
      goes in their own log (answers/<key>/<uid>), so a reload rebuilds the same fight. o: { key, round | final, pair,
      seed, start, first } */
   function teamMatchView(o) {
@@ -973,7 +974,7 @@
     var saved = logOf(o.key, uid());
     // resume: the answers through match.js, the tag entries as they were
     var runner = MATCH.create({ pack: pack, level: level, seed: o.seed, start: o.start, now: serverNow, log: saved });
-    var extra = TEAM.events(saved).map(function (e) { return e.t === 'tq' ? ['tq', e.k, e.ok, e.at] : [e.t, e.at]; })
+    var extra = TEAM.entries(saved)
       .concat(F.dances(saved).map(function (d) { return ['dnc', d.hits, d.at]; }));
     var label = o.final ? 'ROUND ' + o.final : MV.CALLOUT.round(o.round), foeName = teamName(o.pair[mySide === 'A' ? 1 : 0]);
     var shown = null, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, called = 0, rest = 0, jumped = false, role = '', won = false, barN = -1, dancing = null;
@@ -987,7 +988,7 @@
       '<b>You</b> and <b>' + esc(nameOf(mate)) + '</b> against <b>' + esc(foeName) + '</b>' + (o.final ? finalStars(mySide) : '') + '</p></div>' +
       '<div class="ffside"><p class="ffrole" id="ffRole"></p><div class="fftagbar" id="ffTagBar">' + new Array(TR.BAR + 1).join('<i></i>') + '<span></span></div>' +
       '<div class="ffq" id="ffQ">' + howTo + '</div><div class="ffpad" id="ffPad"></div>' +
-      '<div class="fftagbtns" id="ffTagBtns"></div></div>';
+      '<div class="fftagrow"><div class="fftagbtns" id="ffTagBtns"></div><div class="ffcalls" id="ffCalls"></div></div></div>';
     app.appendChild(game);
     var qEl = game.querySelector('#ffQ'), padEl = game.querySelector('#ffPad'), sideEl = game.querySelector('.ffside'), roleEl = game.querySelector('#ffRole'), barEl = game.querySelector('#ffTagBar');
     var stage = RIG.stage(game.querySelector('canvas'), { hud: 'mini', team: true });
@@ -995,14 +996,14 @@
     dir.you(mySide, myIdx); // "YOU" above this student's fighter, on the left, through every tag
     if (exposed) window.__ffStage = stage;
     stage.clock(R.MATCH_MS / 1000);
-    var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam);
-    cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); btns.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
+    var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam), calls = UI.callButtons(game.querySelector('#ffCalls'), onCall);
+    var rowEl = game.querySelector('.fftagrow'), KO_WAIT = 1000, seedQ = o.seed, callAt = -1e9, newsKey = '', qs = {}, mateName = nameOf(mate).split(' ')[0];
+    cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); btns.destroy(); calls.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
 
     function myLog() { return runner.log.concat(extra); }
     function write() { net.setMine(pin, 'answers/' + o.key, myLog()).catch(function () { }); }
     function sim(t) { var f = teamFight(o.key, o.pair, o.seed, o.first).fight; f[mySide][myIdx] = myLog(); return TEAM.simulate(f, quiz, t); }
     function at() { return Math.round(serverNow() - o.start); }
-    function myTq(k) { return extra.filter(function (e) { return e[0] === 'tq' && e[1] === k; })[0] || null; }
 
     function showQuestion() {
       var q = runner.question(); if (!q) return;
@@ -1011,20 +1012,19 @@
       qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
       expose(q.answer);
     }
-    // the tag question card: open to answer, or locked after this student's answer
-    function showTagQuestion(open, s) {
-      var mine = myTq(open.k), mateLocked = s.events.some(function (e) { return e.move === 'tqWrong' && e.k === open.k && e.team === mySide && e.idx !== myIdx; });
-      var state = mine ? (mine[2] ? 'right' : mateLocked ? 'both' : 'locked') : 'open';
-      if (shown && shown.kind === 'tq' && shown.k === open.k && shown.state === state) return;
-      var q = TEAM.tagQuestion(pack, o.seed, level, open.k);
-      shown = { kind: 'tq', k: open.k, state: state, q: q };
-      qEl.className = 'ffq fftq' + (state === 'open' ? '' : ' locked') + (q.show.text.length > 60 ? ' long' : '');
-      var head = '<p class="fftqhead">Tag team question!</p>';
-      if (state === 'open') { qEl.innerHTML = head + UI.cardHtml(q.show) + '<p class="fftqsub">First right answer wins the team move.</p>'; expose(q.answer); return; }
-      expose(null);
-      qEl.innerHTML = head + UI.cardHtml(q.show) + (state === 'right' ? '<p class="fftqsub">Right! Wait for the result.</p>'
-        : state === 'both' ? '<p class="fflock">You are both locked out. Wait for the other team.</p>'
-          : '<p class="fflock">Locked out. Your partner can still answer.</p>');
+    /* The team question: this student's half, a wait for the partner's (with a chance to help after 5 s), or, for the other
+       team, a question that blocks part of the hit. The card changes as the steps do; the pad empties with the question. */
+    function showTagQuestion(s, t) {
+      var o = s.open, st = TEAM.myStep(s, mySide, myIdx, t), q = qs[o.k] || (qs[o.k] = { t: TEAM.teamQuestion(pack, seedQ, level, o.k), b: TEAM.blockQuestion(pack, seedQ, level, o.k) });
+      var by = o.step === 2 && o.by !== myIdx ? mateName : '';
+      var c = UI.teamCard(st, { mate: mateName, by: by, tri: FMT.num(q.t.a.answer, true), blocks: o.blocks.filter(Boolean).length });
+      var state = [o.k, st.step, c.head, c.sub, c.card, c.locked].join('|'); if (shown && shown.kind === 'tq' && shown.state === state) return;
+      var x = c.card === 'a' ? q.t.a : c.card === 'b' ? q.t.b : q.b, ask = o.k + c.card;
+      if (!shown || shown.ask !== ask) pad.clear();
+      shown = { kind: 'tq', k: o.k, step: st.step, state: state, ask: ask, answer: st.can ? x.answer : null };
+      qEl.className = 'ffq fftq' + (c.locked ? ' locked' : '') + (x.show.text.length > 60 ? ' long' : '') + (x.show.graph ? ' graph' : '');
+      qEl.innerHTML = (c.tri ? '<p class="fftqhead fftri">▲ = ' + esc(c.tri) + '</p>' : '<p class="fftqhead">' + esc(c.head) + '</p>') + UI.cardHtml(x.show) + '<p class="fftqsub">' + esc(c.sub) + '</p>';
+      expose(shown.answer);
     }
     function tag(text) {
       var t = qEl.querySelector('#ffTag'); if (!t) return;
@@ -1058,10 +1058,11 @@
       qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function onTagAnswer(n) {
-      if (ended || !shown || shown.kind !== 'tq' || shown.state !== 'open' || myTq(shown.k)) return;
-      var t = at(), s = sim(t);
-      if (!s.open || s.open.k !== shown.k || t >= s.open.to) return;
-      extra.push(['tq', shown.k, n === shown.q.answer ? 1 : 0, t]);
+      if (ended || !shown || shown.kind !== 'tq' || shown.answer == null) return;
+      var t = at(), s = sim(t), st = TEAM.myStep(s, mySide, myIdx, t);
+      // only for the question on the card: the partner may have answered this half a moment ago
+      if (!st || !st.can || s.open.k !== shown.k || st.step !== shown.step || t >= s.open.to) return;
+      extra.push(['tq', shown.k, st.step, n === shown.answer ? 1 : 0, t]);
       write(); tick();
     }
     function onTag() {
@@ -1069,8 +1070,25 @@
       extra.push(['tag', t]); write(); tick();
     }
     function onTagTeam() {
-      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide)) return;
+      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || !TEAM.canTagTeam(sim(t), mySide, t)) return;
       extra.push(['tt', t]); write(); tick();
+    }
+    function onCall(id) {
+      var t = at(); if (ended || t < 0 || t > R.MATCH_MS || t - callAt < 2500 || !TEAM.callText(id)) return;
+      callAt = t; extra.push(['call', id, t]); write(); tick();
+    }
+    // the pill turns over for a moment to say what the partner did: a call, a combo, an assisted tag
+    function news(s, t) {
+      var last = null;
+      s.events.forEach(function (e) {
+        if (e.team !== mySide || t - e.at > 2400) return;
+        var text = e.move === 'combo' ? 'Combo with ' + mateName + '!' : e.move === 'call' && e.idx !== myIdx ? mateName + ': ' + TEAM.callText(e.c)
+          : e.move === 'tag' && e.assist ? 'Tag hit! Great teamwork.' : null;
+        if (text) last = { key: e.move + e.at, text: text, at: e.at };
+      });
+      if (last && !s.open) { if (newsKey !== last.key) { newsKey = last.key; role = ''; roleEl.className = 'ffrole news'; roleEl.textContent = last.text; } return true; }
+      if (newsKey) { newsKey = ''; role = ''; }
+      return false;
     }
     // while a tag question is open both partners answer it, so the pill names that instead of the role
     function setRole(active, open) {
@@ -1080,8 +1098,8 @@
       game.classList.toggle('ffbench', !active);
     }
     // the team's Tag bar, notch for notch as on the stage (both from the sim's bar)
-    function setBar(n) {
-      var b = UI.tagBar(n), k = b.notches.filter(Boolean).length; if (k === barN) return; barN = k;
+    function setBar(n, late) {
+      var b = UI.tagBar(n, late), k = b.notches.filter(Boolean).length + (late ? 10 : 0); if (k === barN) return; barN = k;
       Array.prototype.forEach.call(barEl.querySelectorAll('i'), function (el, i) { el.className = b.notches[i] ? 'on' : ''; });
       barEl.querySelector('span').textContent = b.text;
       barEl.classList.toggle('full', b.full);
@@ -1096,13 +1114,18 @@
       // is kept, so it is offered again after a right answer back on the floor; the next question's clock starts now
       if (dancing && TEAM.danceCancelled(s, mySide, myIdx, t)) { dancing.cancel(); dancing = null; pad.clear(); runner.shown(); }
       if (!jumped) { jumped = true; dir.jump(s, cut, members); } else dir.feed(s, cut);
-      setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
-      setBar(s.bar[mySide]);
+      if (!news(s, cut)) setRole(s.active[mySide] === myIdx, !!s.open && t >= 0 && t <= R.MATCH_MS && !s.ko);
+      else game.classList.toggle('ffbench', s.active[mySide] !== myIdx);
+      setBar(s.bar[mySide], cut > TR.TT_LAST);
       if (t < 0) { btns.set({}); return; }
+      var onFloor = s.active[mySide] === myIdx, asked = TEAM.callFor(s, mySide, myIdx, cut);
+      rowEl.classList.toggle('tt', s.bar[mySide] >= TR.BAR && cut <= TR.TT_LAST);
+      calls.set(s.open || dancing || s.ko || t > R.MATCH_MS ? [] : TEAM.CALLS.filter(function (c) { return c.from === (onFloor ? 'floor' : 'bench') || (c.from === 'any' && s.bar[mySide] < TR.BAR); }), cut - callAt >= 2500);
       var inPlay = t <= R.MATCH_MS && !s.ko, last = TEAM.lastTag(s, mySide);
       btns.set({ tag: inPlay && TEAM.canTag(s, mySide, cut), wait: inPlay && !s.open && last !== null && cut - last < TR.TAG_GAP ? Math.ceil((TR.TAG_GAP - (cut - last)) / 1000) : 0,
-        tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open, ttOn: inPlay && TEAM.canTagTeam(s, mySide) });
-      if (inPlay && s.open) showTagQuestion(s.open, s);
+        tt: inPlay && s.bar[mySide] >= TR.BAR && !s.open && cut <= TR.TT_LAST, ttOn: inPlay && TEAM.canTagTeam(s, mySide, cut),
+        call: inPlay && asked ? (asked.c === 'in' ? (mateName.length > 8 ? 'Tag in!' : 'Tag ' + mateName + ' in!') : (mateName.length > 8 ? 'Go and help!' : 'Help ' + mateName + '!')) : '' });
+      if (inPlay && s.open) showTagQuestion(s, cut);
       else if (inPlay && !dancing && (!shown || shown.kind === 'tq') && Date.now() >= pausedUntil) {
         // back from the tag question or the wrong-answer feedback: the question clock starts again now
         if (pausedUntil || shown) runner.shown();
@@ -1111,15 +1134,17 @@
         if (F.danceFits(t) && TEAM.danceReady(s, mySide, myIdx)) startDance(); else showQuestion();
       }
       stage.clock((R.MATCH_MS - cut) / 1000);
-      if (s.ko) return finish(s);
+      // a knockout stands for a second before this device calls it: a block or a hit still on its way can undo it
+      if (s.ko && t - s.endAt >= KO_WAIT) return finish(s);
       if (t > R.MATCH_MS) {
-        if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); btns.set({}); expose(null); shown = { kind: 'end' }; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
+        if (!qEl.classList.contains('ffwait')) { stage.callout('TIME!'); pad.destroy(); btns.set({}); calls.set([], false); expose(null); shown = { kind: 'end' }; qEl.className = 'ffq ffwait'; qEl.innerHTML = '<p class="ffready">Time!</p>'; }
         if (t >= R.MATCH_MS + R.GRACE_MS) finish(s);
       }
     }
     function finish(s) {
-      ended = true; clearInterval(timer); expose(null); pad.destroy(); btns.destroy();
+      ended = true; clearInterval(timer); expose(null); pad.destroy(); btns.destroy(); calls.destroy();
       if (dancing) { dancing.cancel(); dancing = null; }
+      var work = TEAM.workText(s.work[mySide]);
       var res = TEAM.result(s, true), outcome = res.draw ? 'draw' : res.winner === mySide ? 'win' : 'lose';
       if (!s.ko && res.winner && !won) { won = true; stage.win(dir.side(res.winner)); }
       record(o.final ? 'f' + o.final : o.round, o.pair[mySide === 'A' ? 1 : 0], outcome);
@@ -1135,6 +1160,7 @@
       sideEl.innerHTML = '<div class="ffresult ' + outcome + '"><h2>' + esc(head) + '</h2>' + (why ? '<p>' + esc(why) + '</p>' : '') +
         '<dl class="ffstats"><div><dt>Damage dealt</dt><dd>' + (2 * R.HP - hpOf(foeSide)) + '</dd></div><div><dt>Damage taken</dt><dd>' + (2 * R.HP - hpOf(mySide)) + '</dd></div>' +
         '<div><dt>Your right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : R.MATCH_MS) + '</dd></div></dl>' +
+        '<p class="ffwork"><b>You and ' + esc(mateName) + ':</b> ' + esc(work || 'no combos yet. Try answering at the same time!') + '</p>' +
         '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
       rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
     }

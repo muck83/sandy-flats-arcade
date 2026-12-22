@@ -26,10 +26,12 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .ffchoose legend{font-weight:700;margin-bottom:8px;padding:0}
 .ffpicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ffpick{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);cursor:pointer;min-height:56px}
-.ffpick i{grid-row:1/3;width:14px;height:36px;border-radius:4px;background:linear-gradient(var(--c) 0 60%,var(--a) 60%)}
+.ffpic{width:64px;height:64px;object-fit:contain;flex:none}
+.ffpick .ffpic{grid-row:1/3;margin:-4px 0}
 .ffpick b{font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ffpick small{color:var(--muted);font-size:12px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}
 .ffpick .ffstyle{color:var(--ink);font-weight:700;white-space:nowrap}
+@media (max-width:560px){.ffpick{column-gap:6px;padding:8px 6px}.ffpick .ffpic{width:46px;height:52px}.ffpick b{white-space:normal}}
 .ffpick:hover{border-color:var(--c)}
 .ffpick[aria-pressed="true"]{border-color:var(--c);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--c)}
 .ffseg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -151,7 +153,7 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .ffsmall{font-size:14px;margin:0}
 .ffsmall a{color:var(--teal)}
 .ffpicked{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:18px}
-.ffpicked i{width:12px;height:28px;border-radius:4px;background:linear-gradient(var(--c) 0 60%,var(--a) 60%)}
+.ffpicked .ffpic{width:84px;height:84px}
 .ffin .btn{margin-top:6px}
 .ffleft{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ffleft .ffvs{font-size:16px}
@@ -219,6 +221,20 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 .fftt{border-color:var(--marquee);background:var(--marquee);color:#231800;animation:fftt-glow .6s ease-in-out infinite alternate}
 .fftt:disabled{animation:none}
 @keyframes fftt-glow{to{box-shadow:0 0 18px rgba(255,201,74,.75)}}
+.fftagrow{display:flex;gap:8px}
+.fftagrow .fftagbtns{flex:1.5}
+.fftagrow.tt .fftagbtns{flex:4}
+.fftagrow.tt .ffcalls{flex:1.4}
+.fftagrow .fftagb{padding:6px 8px;font-size:clamp(15px,4.4vw,21px);line-height:1.1}
+.ffcalls{flex:2;display:flex;gap:8px}
+.ffcalls:empty{display:none}
+.ffcall{flex:1;font:700 clamp(13px,3.6vw,16px)/1.1 var(--ui);min-height:44px;padding:4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.ffcall:not(:disabled):hover{border-color:var(--teal)}
+.ffcall:disabled{opacity:.45;cursor:default}
+.ffrole.news{color:#231800;background:#ffe27a}
+.fftagb.called{border-color:#fff6c8;background:var(--marquee);color:#231800}
+.fftqhead.fftri{color:var(--teal);font-size:clamp(20px,5.2vw,28px);line-height:1}
+.ffwork{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:rgba(53,208,186,.12);box-shadow:inset 0 0 0 2px var(--teal)}
 .fftq{border-color:var(--marquee);background:#2A2214;box-shadow:inset 0 0 0 1px var(--marquee)}
 .fftqhead{margin:0;font:700 clamp(18px,4.6vw,24px) var(--pix);color:var(--marquee);letter-spacing:.04em}
 .fftqsub{margin:0;font-size:15px;color:var(--muted)}
@@ -243,10 +259,9 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 /* reduced motion: no glow animation; a full bar and a live Tag Team! button get a steady highlight instead */
 @media (prefers-reduced-motion:reduce){.fftt{animation:none}.fftt:not(:disabled){box-shadow:0 0 0 3px #fff6c8,0 0 14px rgba(255,201,74,.75)}.fftagb:not(:disabled):active{transform:none}}
 /* ---------- fighter pickers: bosses and locked bosses ---------- */
-.ffpick.boss i{box-shadow:0 0 0 2px var(--marquee)}
+.ffpick.boss{border-color:rgba(255,201,74,.45)}
 .ffpick.locked{cursor:not-allowed;background:#100E16;border-style:dashed;border-color:#2A2638}
-.ffpick.locked i{background:#05040A;box-shadow:inset 0 0 0 1px #2A2638;position:relative}
-.ffpick.locked i::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;filter:grayscale(1) brightness(.7)}
+.ffpick.locked .ffpic,.ffstop.ahead .ffpic{filter:brightness(0) invert(.34)}
 .ffpick.locked b{color:#5E5874}
 .ffpick.locked small{color:#7C7690;white-space:normal}
 .ffpick.locked:hover{border-color:#2A2638}
@@ -270,12 +285,13 @@ body.ff, body.ff * { font-variant-ligatures: none !important; }
 .ffmedal i{font-style:normal;color:rgba(255,255,255,.9);text-shadow:0 2px 0 var(--m3)}
 .ffmap{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column-reverse;gap:5px;position:relative}
 .ffmap::before{content:"";position:absolute;left:21px;top:16px;bottom:16px;width:4px;background:repeating-linear-gradient(#3A3550 0 6px,transparent 6px 11px);border-radius:2px}
-.ffstop{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 10px 5px 4px;border-radius:12px;border:2px solid transparent}
+.ffstop{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 10px 5px 4px;border-radius:12px;border:2px solid transparent}
 .ffnum{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 18px var(--pix);background:var(--panel2);border:3px solid var(--line);color:var(--muted);position:relative;z-index:1}
 .ffwho{display:flex;flex-direction:column;min-width:0}
 .ffwho b{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ffwho small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ffstate{font:700 13px var(--pix);color:var(--muted);white-space:nowrap}
+.ffstop .ffpic{width:46px;height:46px;margin:-3px 0}
 .ffstop.beaten .ffnum{background:var(--c);border-color:var(--a);color:#fff;text-shadow:0 1px 0 #000}
 .ffstop.beaten .ffstate{color:var(--green)}
 .ffstop.next{background:var(--panel2);border-color:var(--marquee);box-shadow:0 0 18px rgba(255,201,74,.18)}

@@ -92,7 +92,8 @@ function route(req) {
     case 'save': return save(auth(req), req);
     case 'mine': return mine(auth(req));
     case 'class': teacher(req); return classView();
-    case 'live': var cs = climbSession(); return { ok: true, live: getLive(), climb: cs && cs.state !== 'ended' ? { id: cs.id, state: cs.state, cls: cs.cls, next: cs.next || 0 } : null };
+    case 'live': var cs = climbSession(); return { ok: true, live: getLive(), climb: cs && cs.state !== 'ended' ? { id: cs.id, state: cs.state, cls: cs.cls, next: cs.next || 0 } : null, today: todayMap() };
+    case 'todaySet': teacher(req); return todaySet(req);
     case 'answer': return answer(auth(req), req);
     case 'myAnswers': return myAnswers(auth(req), req);
     case 'setLive': teacher(req); return setLive(req);
@@ -124,6 +125,9 @@ function route(req) {
     case 'placementSave': teacher(req); return placementSave(req);
     case 'warmupPeriod': return warmupPeriod(req);
     case 'warmupClass': return warmupClass(req);
+    case 'ultState': return ultState(auth(req));
+    case 'ultGate': return ultGate(req);
+    case 'ultClass': return ultClass(req);
     case 'squeezeSave': return squeezeSave(auth(req), req);
     case 'squeezeBoard': return squeezeBoard(req);
     case 'showoffSave': return showoffSave(auth(req), req);
@@ -383,6 +387,54 @@ function checkMore(req) {
   } finally { lock.releaseLock(); }
 }
 
+/* ---------------- Integer Fighters, Ultimate mode (ultimate.html) ----------------
+   The final for the gold crown moves only while the teacher has it open for that class. ULT_OPEN is a map: class ->
+   { until, code, shut (when it was closed) }. This is its own switch: it never opens a Unit Check. Each opening gets a
+   5-letter session code that the student's run records (opening again within 10 minutes keeps the same one); ULT_LOG keeps
+   the last 200 codes, so the teacher's page can tell a real one. A session closes itself after 90 minutes. Progress saves
+   like a game, under g79. */
+var ULT_MINS = 90, ULT_AGAIN = 10;
+function ultCount(raw) {   // how many answers a copy holds
+  try { var t = JSON.parse(String(raw || '{}')).t || {}; return Object.keys(t).reduce(function (a, k) { return a + (Number(t[k] && t[k].n) || 0); }, 0); } catch (e) { return 0; }
+}
+function ultPublic(o) { return o && !o.shut && o.until > Date.now() ? { open: true, until: o.until, code: o.code } : { open: false, until: 0, code: null }; }
+function ultState(s) { var o = ultPublic(jsonProp('ULT_OPEN', {})[s.cls]); o.ok = true; o.now = Date.now(); return o; }
+function ultGates(who) {
+  var m = jsonProp('ULT_OPEN', {}), out = {};
+  Object.keys(m).forEach(function (c) { var o = ultPublic(m[c]); if (o.open && coSees(who, c)) out[c] = o; });
+  return out;
+}
+function ultGate(req) {
+  var who = coTeacher(req), cls = String(req.cls || ''), p = PropertiesService.getScriptProperties();
+  if (!cls || !coSees(who, cls) || !rosterRows().some(function (r) { return r.cls === cls; })) throw new Error('no such class');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var m = jsonProp('ULT_OPEN', {}), o = m[cls], now = Date.now();
+    if (req.open) {
+      if (!o || o.until < now || (o.shut && o.shut < now - ULT_AGAIN * 6e4)) {
+        var code = ''; for (var i = 0; i < 5; i++) code += CHECK_ALPHA.charAt(Math.floor(Math.random() * 20));
+        var log = jsonProp('ULT_LOG', []); log.push({ c: code, t: now }); p.setProperty('ULT_LOG', JSON.stringify(log.slice(-200)));
+        o = { code: code };
+      }
+      m[cls] = { until: now + ULT_MINS * 6e4, code: o.code };
+    } else if (o && !o.shut) o.shut = now;
+    Object.keys(m).forEach(function (c) { if (m[c].until < now) delete m[c]; });
+    p.setProperty('ULT_OPEN', JSON.stringify(m));
+  } finally { lock.releaseLock(); }
+  return { ok: true, gates: ultGates(who) };
+}
+// the teacher's page: every student she can see, with their Ultimate progress, the switch and the real session codes
+function ultClass(req) {
+  var who = coTeacher(req), roster = rosterRows().filter(function (r) { return coSees(who, r.cls); }), ids = {}, prog = {};
+  roster.forEach(function (r) { ids[r.sid] = 1; });
+  var sh = progressSheet(), n0 = sh.getLastRow();
+  if (n0 >= 2) sh.getRange(2, 1, n0 - 1, 13).getValues().forEach(function (r) {
+    var sid = String(r[0]); if (!ids[sid] || String(r[1]) !== 'g79') return;
+    try { prog[sid] = JSON.parse(String(r[12] || '{}')); } catch (e) { }
+  });
+  return { ok: true, roster: roster.map(publicStudent), progress: prog, gates: ultGates(who), codes: jsonProp('ULT_LOG', []).map(function (x) { return x.c; }) };
+}
+
 /* ---------------- auth ---------------- */
 function prop(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
 
@@ -487,6 +539,8 @@ function save(s, req) {
   if (!lock.tryLock(8000)) throw new Error('busy');
   try {
     var sh = progressSheet(), at = rowsFor(sh, s.sid)[game] || -1;
+    // Ultimate mode is weeks of work: a computer holding an older copy never saves over a newer one (it picks the newer one up when the page opens)
+    if (at > 0 && game === 'g79' && ultCount(sh.getRange(at, 13, 1, 1).getValues()[0][0]) > ultCount(raw)) return { ok: true, kept: true };
     if (at > 0) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
     if (ev.length) { var es = SpreadsheetApp.getActive().getSheetByName('Events'); es.getRange(es.getLastRow() + 1, 1, ev.length, 5).setValues(ev); }
   } finally { lock.releaseLock(); }
@@ -572,6 +626,33 @@ function myAnswers(s, req) {
 }
 
 // What the teacher is showing right now. Kept in the script cache (fast, no Sheet read); it lasts 6 hours.
+/* Today's lesson, set by the teacher on the dashboard: { class: { l: lesson id, at: when it was set, p: the lesson before it } }.
+   The class '' means all classes; the page uses whichever of the two was set last. Public (part of 'live'): class labels and lesson ids only. */
+var TODAY_ID = /^(u[1-9]-[0-9]{2}b?|L[0-9]{1,2}|(rev|chk)-u[1-9]b?)$/;
+function todayMap() {
+  var cache = CacheService.getScriptCache(), v = cache.get('todayM');
+  if (v === null) { v = prop('TODAY_LESSON'); try { cache.put('todayM', v || '', 21600); } catch (e) { } }
+  try { return v ? JSON.parse(v) : {}; } catch (e) { return {}; }
+}
+function todaySet(req) {
+  var cls = String(req.cls || ''), id = String(req.lesson || ''), have = { '': 1 };
+  if (id && !TODAY_ID.test(id)) throw new Error('bad lesson');
+  rosterRows().forEach(function (r) { have[r.cls] = 1; });
+  if (!have[cls]) throw new Error('no such class');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var m = jsonProp('TODAY_LESSON', {}), was = m[cls], all = m[''];
+    if (cls && all && (!was || all.at > was.at)) was = all;   // the lesson this class had until now
+    var p = was ? (was.l === id ? was.p : was.l) : '';
+    Object.keys(m).forEach(function (c) { if (!have[c]) delete m[c]; });
+    m[cls] = { l: id, at: Date.now(), p: p || '' };
+    var json = JSON.stringify(m);
+    PropertiesService.getScriptProperties().setProperty('TODAY_LESSON', json);
+    CacheService.getScriptCache().put('todayM', json, 21600);
+    return { ok: true, today: m };
+  } finally { lock.releaseLock(); }
+}
+
 function getLive() {
   var v = CacheService.getScriptCache().get('live');
   try { return v ? JSON.parse(v) : null; } catch (e) { return null; }

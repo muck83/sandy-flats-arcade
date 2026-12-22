@@ -262,11 +262,14 @@
     var r1 = mc('Both sides are exactly the same expression', [
       { t: 'The ' + X + '-coefficients are different', say: 'Different ' + X + '-coefficients give exactly one solution.' },
       { t: 'Only the constant numbers match', say: 'Same constants but different ' + X + '-terms still gives one solution. Both parts must match.' }], R);
-    var c2 = mc('No solution', [
+    // the change: a new second box leaves no solution; a new first box leaves one, x = 0
+    var first = R.f() < 0.5, co2 = co + 1, c2 = first ? mc('One solution, ' + X + ' = 0', [
+      { t: 'Infinitely many solutions', say: 'The ' + X + '-terms no longer match, so the two sides are not the same expression.' },
+      { t: 'No solution', say: 'Different ' + X + '-terms always meet once: subtract ' + num(cn) + ' from both sides and solve.' }], R) : mc('No solution', [
       { t: 'Infinitely many solutions', say: 'Now the sides simplify to ' + num(cn) + ' = ' + num(cn2) + ', which is false.' },
       { t: 'One solution, ' + X + ' = 0', say: num(cn) + ' = ' + num(cn2) + ' is false. A false statement means no solution, not ' + X + ' = 0.' }], R);
     return {
-      q: 'Fill in both boxes so that ' + Eb + ' has <b>infinitely many</b> solutions. Then: keep the first box, but change the second box to ' + num(cn2) + '. How many solutions does it have now?',
+      q: 'Fill in both boxes so that ' + Eb + ' has <b>infinitely many</b> solutions. Then: ' + (first ? 'keep the second box, but change the first box to ' + num(co2) : 'keep the first box, but change the second box to ' + num(cn2)) + '. How many solutions does it have now?',
       steps: [
         { kind: 'decide', key: 'ns-inf-rule', type: 'mc', q: 'For infinitely many solutions, what must be true after you simplify both sides?', choices: r1.choices, ans: r1.ans, trap: r1.trap,
           hint: 'Infinitely many means every ' + X + ' works, so the two sides always give the same value.', why: 'Every ' + X + ' works only when the two sides are the same expression: same ' + X + '-term and same constant.' },
@@ -277,12 +280,12 @@
         { kind: 'do', type: 'num', final: 1, lab: 'The boxes:', q: 'So the equation is ' + lh + ' = ' + BOX + X + ' + ' + BOX + '. Fill in both boxes (first box, then second).', ans: [co, cn], hint: 'Make the right side match the simplified left side exactly.',
           why: eq(lh + ' = ' + lin(co, cn)) + 'Both sides are the same expression, so every ' + X + ' works.', show: num(co) + ' and ' + num(cn),
           trap: { v: [Q, P, P + M], say: 'Simplify the left side fully: distribute to both terms, then combine the ' + X + '-terms.' } },
-        { kind: 'decide', key: 'ns-change', type: 'mc', final: 1, lab: 'After the change:', q: 'Now change the second box to ' + num(cn2) + ': ' + lh + ' = ' + lin(co, cn2) + '. How many solutions?', choices: c2.choices, ans: c2.ans, trap: c2.trap,
-          hint: 'Subtract ' + xT(co) + ' from both sides. Is what is left true?', why: eq(lin(co, cn) + ' = ' + lin(co, cn2)) + eq(num(cn) + ' = ' + num(cn2)) + 'False for every ' + X + ', so there is no solution.' }
+        { kind: 'decide', key: 'ns-change', type: 'mc', final: 1, lab: 'After the change:', ownq: 'After the change, how many solutions does it have?', q: 'Now change the ' + (first ? 'first box to ' + num(co2) : 'second box to ' + num(cn2)) + ': ' + lh + ' = ' + (first ? lin(co2, cn) : lin(co, cn2)) + '. How many solutions?', choices: c2.choices, ans: c2.ans, trap: c2.trap,
+          hint: 'Subtract ' + xT(co) + ' from both sides. Is what is left true?', why: first ? eq(lin(co, cn) + ' = ' + lin(co2, cn)) + eq('0 = ' + X) + 'Only ' + X + ' = 0 works, so there is one solution.' : eq(lin(co, cn) + ' = ' + lin(co, cn2)) + eq(num(cn) + ' = ' + num(cn2)) + 'False for every ' + X + ', so there is no solution.' }
       ],
       verify: function () {
         var L3 = function (x) { return P * (x + Q) - M * x; };
-        for (var x = -2; x <= 3; x++) { if (!close(L3(x), co * x + cn)) return false; if (close(L3(x), co * x + cn2)) return false; }
+        for (var x = -2; x <= 3; x++) { if (!close(L3(x), co * x + cn)) return false; if (!first && close(L3(x), co * x + cn2)) return false; if (first && close(L3(x), co2 * x + cn) !== (x === 0)) return false; }
         return co >= 1 && dlt !== 0;
       }
     };
