@@ -92,7 +92,8 @@ function route(req) {
     case 'save': return save(auth(req), req);
     case 'mine': return mine(auth(req));
     case 'class': teacher(req); return classView();
-    case 'live': var cs = climbSession(); return { ok: true, live: getLive(), climb: cs && cs.state !== 'ended' ? { id: cs.id, state: cs.state, cls: cs.cls, next: cs.next || 0 } : null };
+    case 'live': var cs = climbSession(); return { ok: true, live: getLive(), climb: cs && cs.state !== 'ended' ? { id: cs.id, state: cs.state, cls: cs.cls, next: cs.next || 0 } : null, today: todayMap() };
+    case 'todaySet': teacher(req); return todaySet(req);
     case 'answer': return answer(auth(req), req);
     case 'myAnswers': return myAnswers(auth(req), req);
     case 'setLive': teacher(req); return setLive(req);
@@ -572,6 +573,33 @@ function myAnswers(s, req) {
 }
 
 // What the teacher is showing right now. Kept in the script cache (fast, no Sheet read); it lasts 6 hours.
+/* Today's lesson, set by the teacher on the dashboard: { class: { l: lesson id, at: when it was set, p: the lesson before it } }.
+   The class '' means all classes; the page uses whichever of the two was set last. Public (part of 'live'): class labels and lesson ids only. */
+var TODAY_ID = /^(u[1-9]-[0-9]{2}b?|L[0-9]{1,2}|(rev|chk)-u[1-9]b?)$/;
+function todayMap() {
+  var cache = CacheService.getScriptCache(), v = cache.get('todayM');
+  if (v === null) { v = prop('TODAY_LESSON'); try { cache.put('todayM', v || '', 21600); } catch (e) { } }
+  try { return v ? JSON.parse(v) : {}; } catch (e) { return {}; }
+}
+function todaySet(req) {
+  var cls = String(req.cls || ''), id = String(req.lesson || ''), have = { '': 1 };
+  if (id && !TODAY_ID.test(id)) throw new Error('bad lesson');
+  rosterRows().forEach(function (r) { have[r.cls] = 1; });
+  if (!have[cls]) throw new Error('no such class');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var m = jsonProp('TODAY_LESSON', {}), was = m[cls], all = m[''];
+    if (cls && all && (!was || all.at > was.at)) was = all;   // the lesson this class had until now
+    var p = was ? (was.l === id ? was.p : was.l) : '';
+    Object.keys(m).forEach(function (c) { if (!have[c]) delete m[c]; });
+    m[cls] = { l: id, at: Date.now(), p: p || '' };
+    var json = JSON.stringify(m);
+    PropertiesService.getScriptProperties().setProperty('TODAY_LESSON', json);
+    CacheService.getScriptCache().put('todayM', json, 21600);
+    return { ok: true, today: m };
+  } finally { lock.releaseLock(); }
+}
+
 function getLive() {
   var v = CacheService.getScriptCache().get('live');
   try { return v ? JSON.parse(v) : null; } catch (e) { return null; }

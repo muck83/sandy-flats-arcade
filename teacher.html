@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>
-<title>Teacher dashboard · Sandy Flats Arcade</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body data-view="today">
+<title>Teacher · Sandy Flats Arcade</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
 <style>/* Sandy Flats Arcade: shared kit styles.
    Layout: a 16:9 cut-paper stage on top, a fairground control desk under it; one deliberate dark look, matching the films' cinema.
@@ -321,6 +321,7 @@ a.btn{text-decoration:none;display:inline-block}
 .dc.hot{border-color:var(--marquee);background:linear-gradient(135deg,rgba(255,201,74,.14),var(--panel))}
 .dc.next{border-style:dashed}
 .dhow{font-size:14px;margin-top:10px!important}
+.tv details.dmore{margin-top:28px}
 details.dmore{border-top:2px dashed var(--line);padding-top:14px}
 details.dmore>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 details.dmore>summary::-webkit-details-marker{display:none}
@@ -347,84 +348,102 @@ details.dmore>summary span{color:var(--muted);font-size:14px}
 @keyframes fdCaret{50%{opacity:0}}
 @media (max-width:640px){.fdfeat{grid-template-columns:auto minmax(0,1fr)}.fdfeat .acts{grid-column:1 / -1}}
 @media (prefers-reduced-motion:reduce){.fdfeat .fdlamp,.fdfeat .fdlamp .fl,.fdfeat .fdaddr i::after{animation:none}.fdfeat:hover{transform:none}}
+/* Today, Students, Plan */
+.tv{display:none}body[data-view=today] .tv[data-view=today],body[data-view=students] .tv[data-view=students],body[data-view=plan] .tv[data-view=plan]{display:block}
+.tvh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px}
+.tvh h1{margin:0;font:400 clamp(30px,5vw,42px)/1.05 var(--display);letter-spacing:.02em;color:var(--marquee)}
+.tv>h2{margin:28px 0 10px;font:400 24px var(--display);letter-spacing:.03em}
+.tseg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tseg button{font:700 15px var(--ui);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.tseg button[aria-pressed=true]{background:var(--marquee);border-color:var(--marquee);color:#231800}
+.tcard{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.tcard h3{margin:0;font:800 19px/1.25 var(--ui)}.tcard p{margin:6px 0 0;color:var(--muted)}.tcard .row{margin-top:12px}
+.tmain{border:3px solid var(--marquee);margin-bottom:12px}.tmain h3{font:400 clamp(26px,4vw,36px)/1.1 var(--display);letter-spacing:.02em}
+.tmain .tk{margin:0 0 4px;color:var(--teal);font-weight:700;font-size:14px}
+.tset2{border-top:2px solid var(--line);padding-top:12px}.tset2 label{font-weight:700}
+.tset2 select{max-width:100%;min-width:0;flex:0 1 320px;font:inherit;padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:#0c0a12;color:var(--ink)}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}
+.tgames{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
+.tbig b{font:400 28px var(--display);color:var(--ink)}
+.tbar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin:6px 0 8px}.tbar i{display:block;height:100%;background:var(--teal)}
+.tcard summary{cursor:pointer;font-weight:700}.tnames{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}.tnames a{color:var(--ink)}.tnames small{color:var(--muted)}
+.tsmall{font-size:14px;color:var(--muted)}.trem{display:block;margin-top:10px;font-size:14px}
+.tnote{padding:10px 14px;border-radius:12px;background:#33290f;color:var(--ink)!important}
+#tSearch{font:inherit;width:min(420px,100%);padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#0c0a12;color:var(--ink)}
+.tstu{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tstu a{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1.2fr 1.3fr;gap:4px 12px;padding:10px 8px;border-bottom:1px solid var(--line);color:var(--muted);text-decoration:none}
+.tstu a:hover,.tstu a:focus-visible{background:var(--panel2)}.tstu b{color:var(--ink)}.tstu .ok{color:var(--teal)}
+@media (max-width:600px){.tstu a{grid-template-columns:1fr 1fr}}
 </style>
 
 <div class="wrap">
-  <header class="marquee">
-    <div>
-      <h1>Teacher dashboard</h1>
-      <p>Everything you run, check and plan, in one place. <a href="index.html">Student view</a></p>
-    </div>
-    <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  </header>
-
   <div id="games" hidden></div><div id="vault" hidden></div>
+  <p class="tnote" id="tDemo" hidden>This is a pretend class. Nothing you set here is saved. <a href="teacher.html">Back to your classes</a></p>
 
-  <!-- The teacher dashboard: every teacher page, grouped by what you're doing. The teacher nav strip (sfa-nav.js) keeps
-       only the daily few and links back here. Unit 2 sits in Earlier units; the game guides are collapsed at the bottom. -->
-  <section class="shelf" aria-labelledby="runH">
-    <h2 id="runH">🎬 Run a class</h2>
-    <p>Live in the room: open one of these on your laptop, then project the class screen.</p>
-    <div class="dgrid">
-      <a class="dc hot" href="clash.html?teach" target="_blank" rel="noopener"><i aria-hidden="true">⚔️</i><span><b>Launch the Lane Clash</b><small>Unit 3 team battle: Go live, project the class screen, pick 1 to 10 minutes, Start</small></span></a>
-      <a class="dc" href="clash.html?screen" target="sfa-screen-L99"><i aria-hidden="true">📺</i><span><b>Lane Clash class screen</b><small>Project this: how to join, and every avatar that's in</small></span></a>
-      <a class="dc" href="clash.html?screen&amp;lanes" target="sfa-screen-L99"><i aria-hidden="true">🛣️</i><span><b>Class screen: lanes only</b><small>The battle fills the screen: just the lanes, the forts and the clock. Press L to switch back</small></span></a>
-      <a class="dc hot" href="showdown.html?host" target="_blank" rel="noopener"><i aria-hidden="true">⚖️</i><span><b>Equation Showdown board</b><small>Head to head: create a game, project the PIN and QR code</small></span></a>
-      <a class="dc" href="showdown.html?host&amp;mode=fill" target="_blank" rel="noopener"><i aria-hidden="true">🔥</i><span><b>Showdown, harder mode</b><small>Students fill in the numbers of each new equation</small></span></a>
-      <a class="dc hot" href="fighters.html?host" target="_blank" rel="noopener"><i aria-hidden="true">🥊</i><span><b>Integer Fighters board</b><small>A fighting-game tournament: create a game, project the PIN and QR code, the final streams on the board</small></span></a>
-      <a class="dc" href="fighters.html?practice" target="_blank" rel="noopener"><i aria-hidden="true">🤖</i><span><b>Fighters: practice against Bob</b><small>A solo fight, no PIN needed</small></span></a>
-      <a class="dc" href="lessons.html?teach"><i aria-hidden="true">📺</i><span><b>Lesson slideshows</b><small>Every lesson's teacher console: Go live, polls, games</small></span></a>
-      <a class="dc" href="slides.html"><i aria-hidden="true">📝</i><span><b>Unit 3 notes slides</b><small>Notes decks and the class games for Unit 3</small></span></a>
-      <a class="dc" href="warmup-teacher.html"><i aria-hidden="true">🔥</i><span><b>Warm-up dashboard</b><small>The daily MAP warm-up: class progress and family reports</small></span></a>
-      <a class="dc" href="climb-teacher.html"><i aria-hidden="true">🧗</i><span><b>Climb check-in</b><small>Open and run the linear functions check-in</small></span></a>
+  <!-- Today, Students and Plan are views of this page (#students, #plan). sfa-teach.js draws the class parts. -->
+  <main class="tv" data-view="today">
+    <div class="tvh"><h1>Today</h1><button type="button" class="btn small" id="tRefresh">Refresh</button></div>
+    <div class="tseg" id="tCls" role="group" aria-label="Class"></div>
+    <section class="tcard tmain" id="tLesson" aria-label="Today's lesson"></section>
+    <div class="tcols" id="tStatus"></div>
+    <h2>Run a game</h2>
+    <div class="tcols tgames">
+      <div class="tcard"><h3>⚔️ Lane Clash</h3><p>Team battle on Unit 3. Press Go live, then project the class screen.</p><div class="row"><a class="btn primary" href="clash.html?teach" target="_blank" rel="noopener">Open</a><a class="btn" href="clash.html?screen" target="sfa-screen-L99">Class screen</a><a class="btn" href="clash.html?screen&amp;lanes" target="sfa-screen-L99">Lanes only</a></div></div>
+      <div class="tcard"><h3>⚖️ Equation Showdown</h3><p>Head to head on solving equations. Create a game, then project the PIN.</p><div class="row"><a class="btn primary" href="showdown.html?host" target="_blank" rel="noopener">Open</a><a class="btn" href="showdown.html?host&amp;mode=fill" target="_blank" rel="noopener">Harder mode</a></div></div>
+      <div class="tcard"><h3>🥊 Integer Fighters</h3><p>Fighting-game tournament. Create a game, then project the PIN.</p><div class="row"><a class="btn primary" href="fighters.html?host" target="_blank" rel="noopener">Open</a><a class="btn" href="fighters.html?practice" target="_blank" rel="noopener">Try it yourself</a></div></div>
+      <div class="tcard"><h3>🧗 Climb</h3><p>Check-in on linear functions. Students are taken there when you open it.</p><div class="row"><a class="btn primary" href="climb-teacher.html">Open</a></div></div>
     </div>
-    <p class="dhow"><b>Lane Clash:</b> Launch, press <b>Go live</b>, project the class screen, students tap <b>Join the Lane Clash</b> on the arcade home page, then under Games pick a length and press <b>Start a Lane Clash</b>.
-    <b>Showdown:</b> open the board, enter your teacher PIN, pick rounds, level and mode, press <b>Create game</b>, project the PIN, press <b>Start</b> when everyone is in. Student link: <a href="showdown.html">showdown.html</a>.
-    <b>Integer Fighters:</b> open the board, enter your teacher PIN, pick the pack, level and rounds, press <b>Create game</b>, project the PIN, press <b>Start</b> when everyone is in. Student link: <a href="fighters.html">fighters.html</a>.</p>
-  </section>
+    <p class="tsmall">Students join from their Today page: a PIN goes in the PIN box, and Lane Clash and Climb appear by themselves.</p>
+  </main>
 
-  <section class="shelf" aria-labelledby="unitH">
-    <h2 id="unitH">📐 Unit 3 now · Unit 4 next</h2>
-    <div class="fdfeat"><svg class="fdlamp" viewBox="0 0 64 96" aria-hidden="true"><path d="M32 0v10" stroke="#a39a8c" stroke-width="3"/><circle cx="32" cy="14" r="5" fill="none" stroke="#a39a8c" stroke-width="3"/><path d="M18 26h28l-4-8H22z" fill="#3a342f"/><rect x="16" y="26" width="32" height="46" rx="6" fill="#262220" stroke="#a39a8c" stroke-width="3"/><rect x="22" y="32" width="20" height="34" rx="4" fill="#ffc861" opacity=".25"/><path class="fl" d="M32 38c6 8 7 13 7 17a7 7 0 0 1-14 0c0-4 2-9 7-17z" fill="#ffc861"/><path class="fl" d="M32 48c3 4 3 6 3 8a3 3 0 0 1-6 0c0-2 1-4 3-8z" fill="#ff5a3c"/><path d="M14 72h36l-4 10H18z" fill="#3a342f"/></svg><div><span class="k">Unit 3 · riddle hunt</span><b>The Function Depths</b><p>Every dark page hides the name of the next one. Solve the function puzzle, type the answer into the address bar and go deeper. Turn up the lamp, look for hidden ink, and peek at the source.</p><span class="fdaddr" aria-hidden="true">depths/<i></i></span></div><div class="acts"><a class="play" href="https://claude.ai/artifact/QUY9yt38VvpcADVuGgS2Ae" target="_blank" rel="noopener">Enter the depths ▶</a></div></div>
+  <main class="tv" data-view="students">
+    <div class="tvh"><h1>Students</h1></div>
+    <div class="tseg" id="sCls" role="group" aria-label="Class"></div>
+    <p id="tFind" hidden><label class="sr" for="tSearch">Find a student</label><input type="search" id="tSearch" placeholder="Find a student" autocomplete="off"></p>
+    <div id="tList"></div>
+    <h2>Whole class</h2>
     <div class="dgrid">
-      <a class="dc hot" href="check-u3-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 3 Check dashboard</b><small>Levels on every success criterion, class by class</small></span></a>
-      <a class="dc" href="check-u3-quick-teacher.html"><i aria-hidden="true">⏱️</i><span><b>Unit 3 quick check results</b><small>The 20-minute check students take themselves</small></span></a>
-      <a class="dc" href="review-u3.html"><i aria-hidden="true">📝</i><span><b>Unit 3 Review (student view)</b><small>What students practise: 10 skills, guided and independent</small></span></a>
-      <a class="dc next" href="check-u4-teacher.html"><i aria-hidden="true">🔜</i><span><b>Unit 4 Check results</b><small>Coming up next: the Unit 4 check</small></span></a>
-      <a class="dc next" href="review-u4.html"><i aria-hidden="true">🔜</i><span><b>Unit 4 Review (student view)</b><small>Coming up next: what students will practise</small></span></a>
+      <a class="dc" href="homework-missing.html"><i aria-hidden="true">🎒</i><span><b>Missing homework</b><small>Who hasn't finished each homework game</small></span></a>
+      <a class="dc" href="warmup-teacher.html"><i aria-hidden="true">🔥</i><span><b>Warm-up</b><small>Class progress and family reports</small></span></a>
+      <a class="dc" href="pathway-teacher.html"><i aria-hidden="true">🧭</i><span><b>Lesson progress</b><small>Who watched, took notes and played</small></span></a>
+      <a class="dc" href="participation.html"><i aria-hidden="true">✋</i><span><b>Participation</b><small>Who answered in each live lesson</small></span></a>
+      <a class="dc" href="class.html"><i aria-hidden="true">🏆</i><span><b>Class results</b><small>Every game and certificate</small></span></a>
+      <a class="dc" href="report.html"><i aria-hidden="true">🧾</i><span><b>Student reports</b><small>The last three lessons, one per student</small></span></a>
+      <a class="dc" href="trophies.html"><i aria-hidden="true">🥇</i><span><b>Trophy shelf</b><small>Bosses, Big Boards and battles</small></span></a>
     </div>
-  </section>
-
-  <section class="shelf" aria-labelledby="resH">
-    <h2 id="resH">📊 Results and follow-up</h2>
+    <h2>Unit checks</h2>
     <div class="dgrid">
-      <a class="dc" href="class.html"><i aria-hidden="true">🏆</i><span><b>Class results</b><small>Every game and certificate, by class</small></span></a>
-      <a class="dc" href="participation.html"><i aria-hidden="true">✋</i><span><b>Lesson participation</b><small>Who answered in each live lesson</small></span></a>
-      <a class="dc" href="homework-missing.html"><i aria-hidden="true">🎒</i><span><b>Missing homework</b><small>Who hasn't finished each lesson's homework game</small></span></a>
-      <a class="dc" href="pathway-teacher.html"><i aria-hidden="true">🧭</i><span><b>Pathway progress</b><small>Who watched, took notes and played, lesson by lesson</small></span></a>
-      <a class="dc" href="report.html"><i aria-hidden="true">🧾</i><span><b>Report</b><small>A short report per student for the last three lessons</small></span></a>
-      <a class="dc" href="day.html"><i aria-hidden="true">📅</i><span><b>Student day</b><small>One student's day across Climb, lessons and games</small></span></a>
-      <a class="dc" href="trophies.html"><i aria-hidden="true">🥇</i><span><b>Trophy shelf</b><small>Bosses beaten, Big Boards cleared, Lane Clash battles</small></span></a>
+      <a class="dc" href="check-u4-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 4 Check</b><small>Results by class</small></span></a>
+      <a class="dc" href="check-u3-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 3 Check</b><small>Levels on every success criterion</small></span></a>
+      <a class="dc" href="check-u3-quick-teacher.html"><i aria-hidden="true">⏱️</i><span><b>Unit 3 quick check</b><small>The 20-minute check</small></span></a>
+      <a class="dc" href="check-u2-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 2 Check</b><small>Results by class</small></span></a>
+      <a class="dc" href="review-u2-teacher.html"><i aria-hidden="true">📝</i><span><b>Unit 2 Review</b><small>Progress on each skill</small></span></a>
     </div>
-  </section>
+  </main>
 
-  <section class="shelf" aria-labelledby="planH">
-    <h2 id="planH">🗓️ Plan and set up</h2>
+  <main class="tv" data-view="plan">
+    <div class="tvh"><h1>Plan</h1></div>
+    <h2>Lessons</h2>
     <div class="dgrid">
-      <a class="dc" href="planner.html"><i aria-hidden="true">🗓️</i><span><b>Lesson planner</b><small>The sequence of lessons, films and games</small></span></a>
-      <a class="dc" href="scaffold-guide.html"><i aria-hidden="true">🪜</i><span><b>Scaffolds guide</b><small>Which supports each game offers and when to use them</small></span></a>
-      <a class="dc" href="co-teacher.html"><i aria-hidden="true">👥</i><span><b>My students</b><small>Add students, print their codes (co-teachers too)</small></span></a>
+      <a class="dc" href="slides.html"><i aria-hidden="true">🖥️</i><span><b>Class slides</b><small>Units 3 and 4, each with a class game</small></span></a>
+      <a class="dc" href="lessons.html?teach"><i aria-hidden="true">📺</i><span><b>Film lessons</b><small>Live slideshows: consoles and class screens</small></span></a>
+      <a class="dc" href="planner.html"><i aria-hidden="true">🗓️</i><span><b>Lesson planner</b><small>A printable plan for each film lesson</small></span></a>
+      <a class="dc" href="pathway.html"><i aria-hidden="true">📚</i><span><b>Lessons as students see them</b><small>Demos, notes, games and paper practice</small></span></a>
+      <a class="dc" href="review-u4.html"><i aria-hidden="true">📝</i><span><b>Unit 4 Review</b><small>What students practise</small></span></a>
+      <a class="dc" href="review-u3.html"><i aria-hidden="true">📝</i><span><b>Unit 3 Review</b><small>What students practise</small></span></a>
+      <a class="dc" href="scaffold-guide.html"><i aria-hidden="true">🪜</i><span><b>Scaffolds guide</b><small>Supports in each game, and when to use them</small></span></a>
+      <a class="dc" href="https://claude.ai/artifact/QUY9yt38VvpcADVuGgS2Ae" target="_blank" rel="noopener"><i aria-hidden="true">🏮</i><span><b>The Function Depths</b><small>The Unit 3 riddle hunt</small></span></a>
+    </div>
+    <h2>Set up</h2>
+    <div class="dgrid">
+      <a class="dc" href="co-teacher.html"><i aria-hidden="true">👥</i><span><b>My students</b><small>Add students and print their codes</small></span></a>
       <a class="dc" href="ledger.html"><i aria-hidden="true">🔏</i><span><b>Keeper's Ledger</b><small>Check that a certificate is genuine</small></span></a>
-      <button type="button" class="dc" id="btnTeacher"><i aria-hidden="true">🔐</i><span><b>Teacher mode</b><small>Reels, timers, hints, voices, level skips, Class Unlock (or Ctrl+Shift+K in any game)</small></span></button>
-      <a class="dc" href="index.html"><i aria-hidden="true">👀</i><span><b>Student view</b><small>The arcade as students see it</small></span></a>
+      <button type="button" class="dc" id="btnTeacher"><i aria-hidden="true">🔐</i><span><b>Teacher mode</b><small>Reels, timers, hints, voices and level skips</small></span></button>
     </div>
-  </section>
 
   <details class="shelf dmore">
     <summary><h2>📦 Earlier units: Unit 2</h2><span>Review, Check, Summative and the Unit 2 games</span></summary>
     <div class="dgrid">
-      <a class="dc" href="review-u2-teacher.html"><i aria-hidden="true">📝</i><span><b>Unit 2 Review dashboard</b><small>Progress on the Unit 2 review skills</small></span></a>
-      <a class="dc" href="check-u2-teacher.html"><i aria-hidden="true">🎯</i><span><b>Unit 2 Check dashboard</b><small>The Unit 2 formative check results</small></span></a>
       <a class="dc" href="summative-u2-teacher.html"><i aria-hidden="true">📄</i><span><b>Unit 2 Summative key</b><small>The Pop-Up Arcade task: answers and marking</small></span></a>
       <a class="dc" href="summative-u2-tasksheet.html"><i aria-hidden="true">📋</i><span><b>Summative task sheet</b><small>The Unit 2 task sheet to print or project</small></span></a>
       <a class="dc" href="squeeze.html?screen#board"><i aria-hidden="true">🍋</i><span><b>Squeeze Street leaderboard</b><small>Project the lemonade-stand leaderboard</small></span></a>
@@ -552,6 +571,7 @@ details.dmore>summary span{color:var(--muted);font-size:14px}
       </div>
     </div>
   </details>
+  </main>
 
   <footer class="footer"><span>Teacher settings are saved in this browser only. Lock teacher mode before you leave a shared computer.</span><button type="button" class="btn small" id="btnClear" hidden>Clear</button></footer>
 </div>
@@ -1136,5 +1156,8 @@ details.dmore>summary span{color:var(--muted);font-size:14px}
 <script src="config.js"></script>
 <script src="sfa-sync.js"></script>
 <script src="sfa-account.js"></script>
-<script src="sfa-nav.js"></script>
+<script src="sfa-pathway.js?v=20261211a"></script>
+<script src="sfa-nav.js?v=20261222a"></script>
+<script src="sfa-today.js?v=20261222a"></script>
+<script src="sfa-teach.js?v=20261222a"></script>
 </body></html>

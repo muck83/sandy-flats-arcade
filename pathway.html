@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pathway · Sandy Flats</title>
+<title>Lessons · Sandy Flats</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
 <link rel="stylesheet" href="sfa-kit.css?v=20261102a">
 <link rel="stylesheet" href="hw.css?v=20261127a">
@@ -13,10 +13,16 @@
 .pwl{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;scroll-margin-top:80px}
 .pwl.done{border-color:var(--teal)}
 .pwl.next{border-color:var(--marquee);box-shadow:0 0 0 3px rgba(255,201,74,.18)}
-.pwh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
-.pwh .n{font:800 12px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-.pwh b{font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
-.pwh small{color:var(--muted)}
+.pwl>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.pwl>summary::-webkit-details-marker{display:none}
+.pwl .n{display:block;font:800 13px var(--ui);color:var(--teal)}
+.pwl>summary b{font:400 22px/1.1 var(--display);letter-spacing:.03em;color:var(--marquee)}
+.pwl .prog{display:flex;gap:6px;align-items:center;font:700 14px var(--ui);color:var(--muted);white-space:nowrap}
+.pwl .prog::after{content:'▾';font-size:18px;color:var(--marquee)}.pwl[open] .prog::after{transform:rotate(180deg)}
+.pwl .cls{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--marquee);color:#231800;font-size:12px}
+.pwtabs a{font:700 15px var(--ui);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.pwend{margin:22px 0 0;font:400 22px var(--display);letter-spacing:.03em}
+.pwpdf{color:var(--muted);font-size:14px}.pwpdf a{color:var(--marquee);font-weight:700;margin-left:8px}
 .pwic{color:var(--muted);margin:4px 0 0;font-size:15px}
 .pwsteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px;margin-top:10px}
 .pws{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -32,8 +38,9 @@
 </style>
 </head><body>
 <div class="wrap pw">
-  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Pathway</h1><div class="chips"></div></header>
-  <p class="hwsub" style="margin-top:14px">Learn at your own pace, one lesson at a time, in the same order as class. Each lesson has three steps: <b>watch</b> the demo, <b>do</b> the notes and investigation, then <b>practise</b> with the homework game. Steps tick themselves as you finish them. <a href="family.html" style="color:var(--marquee);font-weight:700">👪 Family view</a></p>
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle">Lessons</h1><div class="chips"></div></header>
+  <p class="hwsub" style="margin-top:14px">Open a lesson, then go in order: <b>watch</b>, <b>do the notes</b>, <b>play</b>. The game is the homework.</p>
+  <div id="nextUp"></div>
   <div class="pwtabs" id="tabs"></div>
   <div class="pwbar" id="bar"><i style="width:0%"></i></div>
   <p class="hwtiny" id="sum"></p>
@@ -43,55 +50,89 @@
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
 <script src="sfa-pathway.js?v=20261211a"></script>
+<script src="sfa-account.js"></script>
+<script src="sfa-nav.js?v=20261222a"></script>
+<script src="sfa-today.js?v=20261222a"></script>
 <script>
+/* Lessons: every lesson, a unit at a time. Units 3 and 4 open to watch, notes and game, and close with their review and
+   check; Unit 2 is slideshows and its review, check and summative; the films have their own page (lessons.html).
+   Links to one lesson keep working: pathway.html#u3-04. */
 (function () {
   'use strict';
-  var el = SFA.el;
-  var UNITS = SFA_PW.UNITS.map(function (x) { return { u: x.u, name: x.full, L: x.L }; }), id = SFA_PW.id;
-  function get(k, d) { try { var v = SFA.store.get(k, d); return v == null ? d : v; } catch (e) { return d; } }
-  function status(u, n) { var s = SFA_PW.status(u, n); s.hwStarted = s.hw > 0; return s; }
-  var cur = +((location.hash.match(/u([34])-/) || [])[1] || get('pw.unit', 3));
-  function draw() {
-    var U = UNITS.filter(function (x) { return x.u === cur; })[0], tabs = document.getElementById('tabs'), list = document.getElementById('list');
-    tabs.innerHTML = '';
-    UNITS.forEach(function (x) { var b = el('button', { type: 'button', text: x.name, 'aria-pressed': String(x.u === cur) }); b.onclick = function () { cur = x.u; try { SFA.store.set('pw.unit', cur); } catch (e) { } history.replaceState(null, '', '#'); draw(); }; tabs.appendChild(b); });
-    list.innerHTML = '';
-    var steps = 0, done = 0, nextMarked = false;
-    var X = SFA_PW.extra(U.u), seq = [];
-    U.L.forEach(function (L, i) { seq.push({ n: i + 1, L: L }); X.forEach(function (x) { if (x.after === i + 1) seq.push({ n: x.n, L: [x.title, x.ican], x: true }); }); });
-    seq.forEach(function (q) {
-      var n = q.n, L = q.L, k = id(U.u, n), s = status(U.u, n), all = s.watch && s.work && s.play;
-      steps += 3; done += (s.watch ? 1 : 0) + (s.work ? 1 : 0) + (s.play ? 1 : 0);
-      var card = el('div', { 'class': 'pwl' + (all ? ' done' : !nextMarked ? ' next' : ''), id: k });
-      if (!all && !nextMarked) nextMarked = true;
-      card.innerHTML = '<div class="pwh"><span><span class="n">Lesson ' + n + (all ? ' · ✓ done' : '') + '</span><br><b>' + SFA.esc(L[0]) + '</b></span><small>about 45 minutes</small></div><p class="pwic">I can ' + SFA.esc(L[1]) + '.</p>';
-      var g = el('div', { 'class': 'pwsteps' });
-      function step(no, ok, href, title, sub) { var a = el('a', { 'class': 'pws' + (ok ? ' ok' : ''), href: href }); a.innerHTML = '<span class="k">' + (ok ? '✓' : no) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>'; return a; }
-      var sl = SFA_PW.slides(U.u, n);
-      if (q.x) {
-        // no demo for an extra lesson: the class slides, with their sweep animations, are step 1
-        var v = step(1, s.watch, sl, '🖥️ Watch the class slides', 'click through the sweeps, notes and the class game');
-        v.addEventListener('click', function () { SFA_PW.mark('d', k, true); });
-        g.appendChild(v);
-      } else g.appendChild(step(1, s.watch, 'demo.html?d=' + k, '🎬 Watch the demo', 'about 4 minutes, with captions'));
-      var w = step(2, s.work, 'print/' + k + '.html', q.x ? '📝 Notes + practice' : '📝 Notes + investigation', q.x ? 'fill in the notes, then the practice page' : 'fill in the notes, then the 25-minute investigation');
-      g.appendChild(w);
-      g.appendChild(step(3, s.play, 'hw.html?g=' + k, '🎮 Homework game', s.play ? 'all 5 levels done' : s.hwStarted ? 'keep going: finish all 5 levels' : '5 levels, about 20 questions'));
-      if (sl && !q.x) { var a = el('a', { 'class': 'pws', href: sl }); a.innerHTML = '<span class="k">🖥️</span><span><b>Class slides + game</b><small>go back over the notes, practice and the class game</small></span>'; g.appendChild(a); }
-      card.appendChild(g);
-      var mine = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
-      cb.onchange = function () { SFA_PW.mark('w', k, cb.checked); draw(); };
-      lb.appendChild(cb); lb.appendChild(document.createTextNode(q.x ? ' I finished the notes and the practice' : ' I finished the notes and the investigation')); mine.appendChild(lb); card.appendChild(mine);
-      list.appendChild(card);
-    });
-    document.querySelector('#bar i').style.width = Math.round(100 * done / steps) + '%';
-    document.getElementById('sum').textContent = done + ' of ' + steps + ' steps done in ' + U.name.split(' · ')[0] + '. Sign in and your ticks save to your results, so your family can see them on the family page.';
-    if (location.hash.length > 2) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView({ block: 'center' }); }, 60); }
+  var el = SFA.el, PW = window.SFA_PW, T = window.SFA_TODAY, store = SFA.store, open = {}, picked = false;
+  var hash = function () { return (location.hash.match(/^#(u[34]-\d\db?)$/) || [])[1] || ''; };
+  function mine() { var S = SFA.sync, e = T.pick(store.get('today', {}), S && S.me ? S.me.cls : ''); return e ? { id: e.l, today: T.fresh(e.at) } : null; }
+  function start() {   // the unit to land on: the link, then the class's lesson, then the unit opened last, then the newest
+    var h = hash(), q = +(location.search.match(/[?&]u=([234])\b/) || [])[1], m = mine(), o = m && T.find(m.id), u = h ? +h.charAt(1) : q || (o && o.unit) || +store.get('pw.unit', 0) || 4;
+    if (h) open[h] = 1; else if (o && o.kind === 'path') open[o.id] = 1;
+    return u;
   }
-  draw();
-  window.addEventListener('pageshow', draw);
+  var cur = start();
+  function step(no, ok, href, title, sub) { var a = el('a', { 'class': 'pws' + (ok ? ' ok' : ''), href: href }); a.innerHTML = '<span class="k">' + (ok ? '✓' : no) + '</span><span><b>' + title + '</b><small>' + sub + '</small></span>'; return a; }
+  function row(icon, href, title, sub) { return step(icon, false, href, title, sub); }
+  function lesson(o, isNext, m) {
+    var k = o.id, s = PW.status(o.unit, o.n), n = (s.watch ? 1 : 0) + (s.work ? 1 : 0) + (s.play ? 1 : 0);
+    var card = el('details', { 'class': 'pwl' + (n === 3 ? ' done' : m && m.id === k ? ' next' : ''), id: k }); if (open[k] || (isNext && !Object.keys(open).length)) { card.open = true; open[k] = 1; }
+    card.addEventListener('toggle', function () { if (card.open) open[k] = 1; else delete open[k]; });
+    card.appendChild(el('summary', {}, [
+      el('span', {}, [el('span', { 'class': 'n' }, ['Lesson ' + o.n, m && m.id === k ? el('span', { 'class': 'cls', text: m.today ? 'Today' : 'Your class is here' }) : null]), el('b', { text: o.title })]),
+      el('span', { 'class': 'prog', text: n === 3 ? '✓ Done' : n + ' of 3' })]));
+    card.appendChild(el('p', { 'class': 'pwic', text: 'I can ' + o.ican + '.' }));
+    var g = el('div', { 'class': 'pwsteps' });
+    if (o.extra) {   // no demo for an extra lesson: the class slides, with their sweep animations, are step 1
+      var v = step(1, s.watch, o.slides, 'Watch the class slides', 'click through the sweeps and notes'); v.addEventListener('click', function () { PW.mark('d', k, true); }); g.appendChild(v);
+    } else g.appendChild(step(1, s.watch, 'demo.html?d=' + k, 'Watch the demo', 'about 4 minutes, with captions'));
+    g.appendChild(step(2, s.work, 'print/' + k + '.html', o.extra ? 'Notes + practice' : 'Notes + investigation', 'fill them in, then tick the box below'));
+    g.appendChild(step(3, s.play, o.hw, 'Play the homework game', s.play ? 'all 5 levels done' : s.hw ? s.hw + ' of 5 levels done' : '5 levels, about 20 questions'));
+    card.appendChild(g);
+    var row2 = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
+    cb.onchange = function () { PW.mark('w', k, cb.checked); draw(); var again = document.querySelector('#' + k + ' input'); if (again) again.focus({ preventScroll: true }); };
+    lb.appendChild(cb); lb.appendChild(document.createTextNode(' I finished the notes')); row2.appendChild(lb);
+    if (o.slides && !o.extra) row2.appendChild(el('a', { href: o.slides, text: 'See the class slides again', style: 'color:var(--marquee);font-weight:700;margin-left:auto' }));
+    card.appendChild(row2);
+    return card;
+  }
+  var END = {
+    4: { rows: [['📝', 'review-u4.html', 'Unit 4 Review', 'practise every skill'], ['🎯', 'check-u4.html', 'Unit 4 Check', 'see your level']], pdf: ['unit4-review'] },
+    3: { rows: [['📝', 'review-u3.html', 'Unit 3 Review', 'Lessons 1 to 5: 10 skills'], ['📈', 'review-u3b.html', 'Unit 3 Review, Part 2', 'Lessons 6 to 15'], ['🎯', 'check-u3-quick.html', 'Unit 3 Check', '20 minutes: see your level'], ['🗺️', 'review-u3.html#quest', 'Mastery Quest', 'one skill at a time']], pdf: ['unit3-review', 'unit3-part2-review'] },
+    2: { rows: [['📝', 'review-u2.html', 'Unit 2 Review', 'practise every skill'], ['🎯', 'check-u2.html', 'Unit 2 Check', 'see your level'], ['📄', 'summative-u2.html', 'Unit 2 Summative', 'the Pop-Up Arcade task'], ['🏖️', 'summative-u2-planner.html', 'Boathouse Planner', 'for the summative'], ['🧰', 'summative-u2-support.html', 'Summative support pack', 'help with the task']], pdf: ['unit2-review'] }
+  };
+  function draw() {
+    var U = PW.UNITS.filter(function (x) { return x.u === cur; })[0], tabs = document.getElementById('tabs'), list = document.getElementById('list'), bar = document.getElementById('bar'), sum = document.getElementById('sum'), m = mine();
+    tabs.innerHTML = '';
+    [[4, 'Unit 4 · Linear Systems'], [3, 'Unit 3 · Functions'], [2, 'Unit 2 · Inequalities']].forEach(function (x) { var b = el('button', { type: 'button', text: x[1], 'aria-pressed': String(x[0] === cur) }); b.onclick = function () { cur = x[0]; open = {}; picked = true; store.set('pw.unit', cur); history.replaceState(null, '', location.pathname + location.search); draw(); }; tabs.appendChild(b); });
+    tabs.appendChild(el('a', { href: 'lessons.html', text: '🎬 Films' }));
+    list.innerHTML = ''; bar.hidden = !U;
+    if (U) {
+      var L = T.seq(U), done = 0, next = null;
+      L.forEach(function (o) { var s = PW.status(o.unit, o.n), n = (s.watch ? 1 : 0) + (s.work ? 1 : 0) + (s.play ? 1 : 0); done += n; if (n < 3 && !next) next = o.id; });
+      L.forEach(function (o) { list.appendChild(lesson(o, o.id === next, m)); });
+      bar.firstChild.style.width = Math.round(100 * done / (3 * L.length)) + '%';
+      sum.textContent = done + ' of ' + 3 * L.length + ' steps done. Signed in, your ticks save to your results.';
+    } else {
+      sum.textContent = 'The Unit 2 slideshows. The Unit 2 films are under Films.';
+      var g2 = el('div', { 'class': 'pwsteps' });
+      window.SFA_PLAN.filter(function (p) { return p.n > 21; }).forEach(function (p) { g2.appendChild(row('📺', 'lesson.html?l=' + p.l, p.label, 'open the slideshow')); });
+      list.appendChild(g2);
+    }
+    var E = END[cur], g = el('div', { 'class': 'pwsteps' });
+    list.appendChild(el('h2', { 'class': 'pwend', text: 'End of Unit ' + cur }));
+    E.rows.forEach(function (x) { g.appendChild(row(x[0], x[1], x[2], x[3])); }); list.appendChild(g);
+    E.pdf.forEach(function (f, i) {
+      var p = el('p', { 'class': 'pwpdf', text: 'On paper' + (i ? ', Part 2' : '') + ':' });
+      [['emerging', 'Emerging'], ['developed', 'Developed'], ['deep', 'Deep'], ['answer-key', 'Answers']].forEach(function (x) { p.appendChild(el('a', { href: 'print/pdf/' + f + '-' + x[0] + '.pdf', target: '_blank', rel: 'noopener', text: x[1] })); });
+      list.appendChild(p);
+    });
+    list.appendChild(el('p', { 'class': 'pwpdf' }, ['Also here:', el('a', { href: 'climb.html', text: 'Climb check-in' }), el('a', { href: 'family.html', text: 'Family view' })]));
+  }
+  function jump() { var t = hash() && document.getElementById(hash()); if (t) setTimeout(function () { t.scrollIntoView({ block: 'start' }); }, 60); }
+  draw(); jump();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
+  window.addEventListener('hashchange', function () { if (!hash()) return; open = {}; cur = start(); draw(); jump(); });
+  window.addEventListener('sfa:live', function (ev) {
+    var t = ev.detail && ev.detail.today; if (!t || JSON.stringify(t) === JSON.stringify(store.get('today', {}))) return;
+    store.set('today', t); if (!hash() && !picked) { open = {}; cur = start(); } draw();
+  });
 })();
 </script>
-<script src="sfa-account.js"></script>
-<script src="sfa-nav.js?v=20261214d"></script>
 </body></html>

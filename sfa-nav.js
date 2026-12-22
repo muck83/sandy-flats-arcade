@@ -1,15 +1,17 @@
 /* Sandy Flats: one navigation strip shared by the arcade, the lessons and the teacher pages.
-   Students: five tabs, Home · Warm-up · Homework · Films · Arcade (and, on a game, a link to that game's lesson), plus a
-   red "Live now" link whenever the teacher is running a lesson. Films and Arcade are views of the front page
-   (index.html#films, index.html#arcade); the pages under them (lessons, pathway, the games, Squeeze Street, Show-Off,
-   Climb) light up their tab. The Wardrobe opens from the avatar and My Results from the coin and streak chips. Teacher pages: a short daily strip, Dashboard ·
-   Lessons · Lane Clash · Class Results · Participation · Student view · Copy student link. Every other teacher page
-   is linked from the dashboard (teacher.html). */
+   Students: Today · Lessons · Arcade · Me (and, on a game, a link to that game's lesson), plus a red "Live now" link whenever
+   the teacher is running a lesson. Today, Arcade and Me are views of the front page (index.html#arcade, #me); Lessons is
+   pathway.html, with the films in lessons.html. Pages under a tab light it up.
+   Teacher pages: Today · Students · Plan (views of teacher.html) · Student view · Copy student link.
+   Every answer to the "what is live" question is also sent to the page as an 'sfa:live' event (sfa-today.js uses it). */
 (function () {
   'use strict';
   var CFG = window.SFA_CONFIG || {}, Q = location.search, page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (/[?&]screen/.test(Q)) return;   // the class screen stays clean for screen sharing
-  var teach = /^(class|participation|teacher|climb-teacher|day|report|review-u2-teacher|check-u2-teacher|summative-u2-teacher|summative-u2-tasksheet|check-u3-teacher|planner|scaffold-guide|trophies)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
+  if (/[?&]co\b/.test(Q)) return;       // a co-teacher's copy of a results page: her key opens only that page
+  var T_STUDENTS = /^(class|participation|day|report|trophies|homework-missing|pathway-teacher|warmup-teacher|review-u2-teacher|check-u2-teacher|check-u3-teacher|check-u3-quick-teacher|check-u4-teacher)\.html$/;
+  var T_PLAN = /^(planner|scaffold-guide|lessons?|summative-u2-teacher|summative-u2-tasksheet)\.html$/;
+  var teach = T_STUDENTS.test(page) || /^(teacher|climb-teacher|summative-u2-teacher|summative-u2-tasksheet|planner|scaffold-guide)\.html$/.test(page) || (/^lessons?\.html$/.test(page) && /[?&]teach/.test(Q));
   var PLAN = [   // film order: lesson file number, the number students see (= film), its game
     { l: 10, n: 1, game: 'g9-try-zero-first.html' },
     { l: 1, n: 2, game: 'g1-crack-the-fair.html' },
@@ -99,40 +101,39 @@
     };
     return a;
   }
+  // the front page and the dashboard switch views without reloading: keep the lit tab in step
+  function follow(which) {
+    window.addEventListener('hashchange', function () {
+      var v = which();
+      [].forEach.call(nav.querySelectorAll('a[data-tab]'), function (a) { var on = a.getAttribute('data-tab') === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    });
+  }
   var nav = document.createElement('nav'); nav.className = 'sfanav'; nav.setAttribute('aria-label', 'Sandy Flats');
   var liveSlot = document.createElement('span'); liveSlot.style.display = 'contents';
   if (teach) {
-    nav.appendChild(link('teacher.html', '🧭 Dashboard', page === 'teacher.html'));
-    nav.appendChild(link('lessons.html?teach', '📚 Lessons', /^lessons?\.html$/.test(page)));
-    nav.appendChild(link('clash.html?teach', '⚔️ Lane Clash', false));
-    nav.appendChild(link('fighters.html?host', '🥊 Fighters', false));
-    nav.appendChild(link('class.html', '🏆 Class Results', page === 'class.html'));
-    nav.appendChild(link('participation.html', '✋ Participation', page === 'participation.html'));
+    var tv = function () { return page !== 'teacher.html' ? (T_STUDENTS.test(page) ? 'students' : T_PLAN.test(page) ? 'plan' : 'today') : (location.hash.match(/^#(students|plan)\b/) || [])[1] || 'today'; };
+    [['today', '☀️ Today'], ['students', '👥 Students'], ['plan', '🗓️ Plan']].forEach(function (t) {
+      var a = link('teacher.html' + (page === 'teacher.html' ? Q.replace(/[^?&=\w-]/g, '') : '') + (t[0] === 'today' ? '#today' : '#' + t[0]), t[1], tv() === t[0]); a.setAttribute('data-tab', t[0]); nav.appendChild(a);
+    });
+    if (page === 'teacher.html') follow(tv);
     nav.appendChild(link('index.html', '👀 Student view', false));
     nav.appendChild(studentLink());
   } else {
     nav.appendChild(liveSlot);
-    var view = page === 'index.html' || page === '' ? ((location.hash.match(/^#(films|arcade)\b/) || [])[1] || 'home') : '';
-    var FILMS = /^(lessons?|pathway|demo)\.html$/, ARCADE = /^(squeeze|showoff-u2|climb|review-u2|check-u2|summative-u2(-planner|-support)?)\.html$/;
-    var tab = view || (FILMS.test(page) ? 'films' : (ARCADE.test(page) || LESSON_OF[page]) ? 'arcade' : page === 'warmup.html' ? 'warmup' : /^(homework|hw)\.html$/.test(page) ? 'homework' : '');
-    function tabLink(t, href, text) { var a = link(href, text, tab === t); a.setAttribute('data-tab', t); return a; }
-    nav.appendChild(tabLink('home', view ? 'index.html#home' : 'index.html', '🏠 Home'));
-    nav.appendChild(tabLink('warmup', 'warmup.html', '🔥 Warm-up'));
-    nav.appendChild(tabLink('homework', 'homework.html', '🎒 Homework'));
-    nav.appendChild(tabLink('films', 'index.html#films', '🎬 Films'));
-    nav.appendChild(tabLink('arcade', 'index.html#arcade', '🕹️ Arcade'));
+    var front = page === 'index.html' || page === '', fv = function () { return (location.hash.match(/^#(arcade|me)\b/) || [])[1] || 'today'; };
+    var LESSONS = /^(lessons?|pathway|demo|homework|hw|climb|review-u\d\w*|check-u\d[\w-]*|summative-u2(-planner|-support)?)\.html$/, ARCADE = /^(squeeze|showoff-u2)\.html$/, ME = /^(results|avatar)\.html$/;
+    var tab = front ? fv() : LESSONS.test(page) ? 'lessons' : ARCADE.test(page) || LESSON_OF[page] ? 'arcade' : ME.test(page) ? 'me' : '';
+    [['today', front ? '#today' : 'index.html', '☀️ Today'], ['lessons', 'pathway.html', '📚 Lessons'], ['arcade', front ? '#arcade' : 'index.html#arcade', '🕹️ Arcade'], ['me', front ? '#me' : 'index.html#me', '🙂 Me']].forEach(function (t) {
+      var a = link(t[1], t[2], tab === t[0]); a.setAttribute('data-tab', t[0]); nav.appendChild(a);
+    });
     if (LESSON_OF[page]) nav.appendChild(link('lesson.html?l=' + LESSON_OF[page], '📺 Lesson ' + (NUM[LESSON_OF[page]] || LESSON_OF[page]), false));
     if (page === 'lesson.html') {   // and from a lesson, straight to its game
       var ln = +((Q.match(/[?&]l=(\d+)/) || [])[1] || 0), gf = (PLAN.filter(function (p) { return p.l === ln; })[0] || {}).game;
       if (gf) nav.appendChild(link(gf, /summative/.test(gf) ? '📄 Open the summative' : '🕹️ Play the game', false));
     }
-    // the front page switches between Home, Films and Arcade without reloading: keep the lit tab in step
-    if (view) window.addEventListener('hashchange', function () {
-      var v = (location.hash.match(/^#(films|arcade)\b/) || [])[1] || 'home';
-      [].forEach.call(nav.querySelectorAll('a[data-tab]'), function (a) { var on = a.getAttribute('data-tab') === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    });
+    if (front) follow(fv);
     window.SFA_NAV = nav;
-    // on a game page the top bar also holds the game's chips: show the five tabs as icons so it stays on one row
+    // on a game page the top bar also holds the game's chips: show the tabs as icons so it stays on one row
     if (LESSON_OF[page]) [].forEach.call(nav.children, function (a) {
       if (a.tagName !== 'A' || /^lesson\.html/.test(a.getAttribute('href'))) return;
       var t = a.textContent, ic = t.split(' ')[0]; a.title = t.slice(ic.length + 1); a.setAttribute('aria-label', a.title); a.textContent = ic; a.classList.add('ic');
@@ -158,6 +159,8 @@
 
   /* ---------- "Live now": students see the lesson the teacher is running ---------- */
   var autoGo = 0;
+  // where the big banner goes: under the code box while signed out, else at the top of Today, Lessons or Films
+  function spot() { return (document.body.classList.contains('out') && document.getElementById('wakeLive')) || document.getElementById('nextUp') || document.getElementById('grid'); }
   function liveCheck() {
     if (teach || !CFG.endpoint) return;
     var here = page === 'lesson.html' ? 'L' + ((Q.match(/[?&]l=(\d+)/) || [])[1] || '') : '';
@@ -168,6 +171,7 @@
         .then(function (j) {
           var L = j && j.live, ended = L && L.counts && Array.isArray(L.counts.zend) && L.counts.zend[0] === 1;
           var on = L && !ended && /^L\d+$/.test(L.lesson) && Math.abs(Date.now() - L.at) < 15 * 60000 && L.lesson !== here;
+          try { window.dispatchEvent(new CustomEvent('sfa:live', { detail: j })); } catch (e) { }
           liveSlot.innerHTML = '';
           var big = document.getElementById('sfaLive'); if (big) big.remove();
           // the Climb check-in is open for this student's class (and they haven't finished it): a red link, and on the
@@ -177,12 +181,12 @@
           var cl = j && j.climb, mine = cl && (!cl.cls || !me || me.cls === cl.cls) && doneId !== cl.id;
           if (!on && mine && page !== 'climb.html') {
             liveSlot.appendChild(link('climb.html', '🔴 Climb is open', false, 'live'));
-            var anc = document.getElementById('nextUp') || document.getElementById('grid');
+            var anc = spot();
             if (anc) {
               var cb = document.createElement('div'); cb.id = 'sfaLive'; cb.className = 'sfalive'; cb.innerHTML = '<span><b>Climb is open. Join the check-in now.</b> <small id="sfaGo"></small></span>';
               var ca = document.createElement('a'); ca.href = 'climb.html'; ca.textContent = '▶ Open Climb'; cb.appendChild(ca); anc.parentNode.insertBefore(cb, anc);
               var skip = false; try { skip = sessionStorage.getItem('sfa.climbskip') === cl.id; } catch (e) { }
-              if (me && !skip && /^(index|lessons)\.html$|^$/.test(page) && !autoGo) {
+              if (me && !skip && /^(index|lessons|pathway)\.html$|^$/.test(page) && !autoGo) {
                 autoGo = 5;
                 var stay = document.createElement('a'); stay.href = '#'; stay.textContent = 'Stay here'; stay.style.background = 'transparent'; stay.style.border = '1px solid #fff';
                 stay.onclick = function (e) { e.preventDefault(); clearInterval(goT); autoGo = -1; try { sessionStorage.setItem('sfa.climbskip', cl.id); } catch (x) { } stay.remove(); var g0 = document.getElementById('sfaGo'); if (g0) g0.textContent = ''; };
@@ -196,7 +200,7 @@
           var id = L.lesson.slice(1), n = NUM[id] || id, href = 'lesson.html?l=' + id, clash = id === '99';   // L99: the standalone Lane Clash
           if (clash) href = 'clash.html';
           liveSlot.appendChild(link(href, clash ? '🔴 Live now: ⚔️ Lane Clash' : '🔴 Live now: Lesson ' + n, false, 'live'));
-          var anchor = document.getElementById('nextUp') || document.getElementById('grid');
+          var anchor = spot();
           if (anchor) {
             var box = document.createElement('div'); box.id = 'sfaLive'; box.className = 'sfalive';
             box.innerHTML = clash ? '<span><b>⚔️ The Lane Clash is on right now.</b></span>' : '<span><b>Mr. Crowell is teaching Lesson ' + n + ' right now.</b></span>';
@@ -206,7 +210,7 @@
         }, function () { });
     }
     check();
-    if (/^(index|lessons)\.html$/.test(page) || page === '') setInterval(check, 20000);   // often enough that "Climb is open" reaches the class within seconds of the bell
+    if (/^(index|lessons|pathway)\.html$/.test(page) || page === '') setInterval(check, 20000);   // often enough that "Climb is open" reaches the class within seconds of the bell
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

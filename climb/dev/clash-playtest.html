@@ -22,15 +22,15 @@ button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--l
   // one battle: cfg = { seed, teamOf(i), n, skills[], strat(i, rnd), dur }
   function play(cfg) {
     var seed = cfg.seed; function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-    var S = L.newState(cfg.dur), bots = [], N = cfg.n || 24, i;
+    var S = L.newState(cfg.dur, 1 + cfg.seed % 9998), bots = [], N = cfg.n || 24, i;
     for (i = 0; i < N; i++) {
       var skill = cfg.skills ? cfg.skills[i] : [0.92, 0.78, 0.62, 0.42][i % 4];
       var strat = cfg.strat ? cfg.strat(i, rnd) : ['smart', 'smart', 'rush', 'turtle', 'random'][Math.floor(rnd() * 5)];
       var lb = L.lessonBonus(Math.round(6 + skill * 6), Math.round(skill * 10), skill > 0.75 ? 4 : skill > 0.55 ? 1 : 0);
       bots.push({ i: i, team: cfg.teamOf(i), skill: skill, strat: strat, coins: lb.coins, boost: lb.boost, right: 0, streak: 0, next: 30 + rnd() * 120, cd: {}, sent: 0 });
     }
-    var goldBy = {}, lead = [], firstGrab = null, mows = 0, peak = 0;
-    function fx(e) { if (e.k === 'grab') { goldBy[e.u.owner] = (goldBy[e.u.owner] || 0) + e.gold; if (firstGrab == null) firstGrab = S.t; } if (e.k === 'mow') mows++; }
+    var goldBy = {}, lead = [], firstGrab = null, mows = 0, peak = 0, pows = [0, 0];
+    function fx(e) { if (e.k === 'grab') { goldBy[e.u.owner] = (goldBy[e.u.owner] || 0) + e.gold; if (firstGrab == null) firstGrab = S.t; } if (e.k === 'mow') mows++; if (e.k === 'power') pows[e.u.team]++; }
     function choose(b) {
       var lv = L.lvOf(b.right, b.boost);
       function ok(t) { return L.UNITS[t].lv <= lv && (b.cd[t] || 0) <= S.t && b.coins >= L.UNITS[t].cost; }
@@ -49,6 +49,7 @@ button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--l
       var crowd = S.units.filter(function (u) { return u.team !== b.team && u.lane === dl && L.UNITS[u.type].kind === 'a'; }).length;
       if (crowd >= 3 && ok(3)) return { t: 3, l: dl };
       if (worst > 80 && L.planted(S, b.team, dl) < L.TILES.length) { var dt1 = best(DEF); if (dt1 != null) return { t: dt1, l: dl }; }
+      var dr = L.dropNow ? L.dropNow(S, S.t + 40) : null; if (dr && rnd() < 0.5) { var rn = best([6, 0, 2]); if (rn != null) return { t: rn, l: dr.lane }; }   // race for the 🎁 on the bridge
       var al = LN.slice().sort(function (a, c3) { return foeD(a) - foeD(c3); })[0];
       if (saving()) return null; var at1 = best(ATK); return at1 == null ? null : { t: at1, l: al };
     }
@@ -66,18 +67,18 @@ button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--l
     var flips = lead.reduce(function (n, v, k) { return n + (k && v && lead[k - 1] && sg(v) !== sg(lead[k - 1]) ? 1 : 0); }, 0);
     var late = lead.slice(-12).some(function (v, k, a) { return k && v && a[k - 1] && sg(v) !== sg(a[k - 1]); });
     var by = {}; bots.forEach(function (b) { var k = b.skill; by[k] = by[k] || { g: 0, n: 0 }; by[k].g += goldBy['b' + b.i] || 0; by[k].n++; });
-    return { score: S.score, flips: flips, late: late, firstGrab: firstGrab / 10, mows: mows, peak: peak, by: by };
+    return { score: S.score, flips: flips, late: late, firstGrab: firstGrab / 10, mows: mows, pows: pows, peak: peak, by: by };
   }
   function run10(label, teamOf, extra) {
-    var w = 0, fl = 0, late = 0, margin = 0, close = 0, tot = 0, gs = {}, rows = [], pk = 0;
+    var w = 0, fl = 0, late = 0, margin = 0, close = 0, tot = 0, gs = {}, rows = [], pk = 0, pw = [0, 0];
     for (var m = 1; m <= 10; m++) {
       var r = play(Object.assign({ seed: m * 7919, teamOf: teamOf }, extra || {}));
-      if (r.score[0] > r.score[1]) w++; fl += r.flips; if (r.late) late++; pk = Math.max(pk, r.peak);
+      if (r.score[0] > r.score[1]) w++; fl += r.flips; if (r.late) late++; pw[0] += r.pows[0]; pw[1] += r.pows[1]; pk = Math.max(pk, r.peak);
       var mg = Math.abs(r.score[0] - r.score[1]) / Math.max(1, r.score[0] + r.score[1]); margin += mg; if (mg < 0.2) close++; tot += r.score[0] + r.score[1];
       Object.keys(r.by).forEach(function (k) { gs[k] = (gs[k] || 0) + r.by[k].g / r.by[k].n; });
       rows.push(r.score.join('-') + (r.late ? '*' : ''));
     }
-    return label + '\n  ' + rows.join('  ') + '\n  left team won ' + w + '/10 · lead changes ' + (fl / 10) + '/game · decided in the final wave ' + late + '/10 · close (<20%) ' + close + '/10 · average margin ' + Math.round(margin * 10) + '% · gold per game ' + Math.round(tot / 10) + ' · busiest board ' + pk + '\n  gold per student by ability: ' + Object.keys(gs).sort().reverse().map(function (k) { return k + ' → ' + Math.round(gs[k] / 10); }).join(', ');
+    return label + '\n  ' + rows.join('  ') + '\n  left team won ' + w + '/10 · lead changes ' + (fl / 10) + '/game · decided in the final wave ' + late + '/10 · close (<20%) ' + close + '/10 · average margin ' + Math.round(margin * 10) + '% · gold per game ' + Math.round(tot / 10) + ' · power-ups won ' + pw[0] / 10 + ' left, ' + pw[1] / 10 + ' right · busiest board ' + pk + '\n  gold per student by ability: ' + Object.keys(gs).sort().reverse().map(function (k) { return k + ' → ' + Math.round(gs[k] / 10); }).join(', ');
   }
   window.CLASH_PLAYTEST = { play: play, run10: run10 };
   document.getElementById('go').onclick = function () {
