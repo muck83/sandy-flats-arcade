@@ -1,9 +1,6 @@
-/* Integer Fighters: the pixel rig. Draws any fighter from fighters/roster.js in the dusk arena of the approved animation
-   test (docs/integer-fighters/prototype/pixel-fighter-test.html), with the feature styles and special effects described
-   in docs/integer-fighters/roster.md (and the Path to Glory bosses' details: long scarf, glowing or stone gloves, apron and
-   heavy boots, cape and gold belt, the mirage afterimage), the stream overlay, a tiny synth, and a director that turns simulate() events into
-   moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
-   and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it.
+/* Integer Fighters: the stage. Plays any fighter from fighters/roster.js in the sunset arena, with hit effects, the stream
+   overlay, a tiny synth, and a director that turns simulate() events into moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
+   and SFA_MOVES loaded first. The stage is 384 x 216 units, drawn at one or two pixels each (paint.js QUALITY); CSS scales it.
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
    page has had a user gesture (a tap or key press).
@@ -12,16 +9,20 @@
    signature(side, onHit, { ko }), and you(side, idx) (a "YOU" marker on member idx of that side, in set order; null hides
    it). Solo stages never touch the team section.
    teamDirector(stage, o) is the director for a team stage (devices and board alike); its you(team, idx) marks a student.
-   Builds, shots and grabs (see the roster.js header): a fighter's build sets its shoulders, hips, belly, chest and neck;
-   a key's shot flies a projectile to the defender; a grab holds the defender at the attacker's hand until its throw.
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf(), grabSpans() and holdState() (builds, where a move holds the defender and when a hold lets go), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
+   Shots, tools and grabs (see the roster.js header): a key's shot flies a projectile to the defender; a tool stretches to
+   them; a grab holds the defender at the attacker's hand until its throw. What each fighter looks like is its own art
+   (fighters/cast/), drawn with the kit in paint.js, which also lights it and paints the arena.
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in
+   stage), limb() and mood(), grabSpans() and holdState() (where a move holds the defender and when it lets go),
+   slowmo(), slowState() and hitLook(), teamLayout() and signatureTiming(). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
   var SK = root.SFA_SKELETON || (isNode ? require('./skeleton.js') : null);
   var ROSTER = root.SFA_FIGHTERS || (isNode ? require('./roster.js') : null);
   var MV = root.SFA_MOVES || (isNode ? require('./moves.js') : null);
-  var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXQ = 3;
+  var PT = root.SFA_PAINT || (isNode ? require('./paint.js') : null);
+  var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXOWN = 14, MAXQ = 3;
   var KO_AIR = 36; // px of air at the top of a knockout's spinning flight
   var HUDTOP = 24, HEADROOM = 24; // px: the HUD's top bar at its tallest (phone width), and how far hair and hats reach above a head's centre
   var HOME = [108, 276];
@@ -34,16 +35,8 @@
   function wrapRot(r) { return ((r % 360) + 540) % 360 - 180; }
   function sideIx(s) { return s === 1 || s === 'B' || s === 'b' ? 1 : 0; }
   function byKey(k) { for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].key === k) return ROSTER[i]; return ROSTER[0]; }
-  function darken(hex, f) {
-    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * f); });
-    return '#' + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
-  }
-  function mixHex(a, b, t) {
-    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), c = [16, 8, 0].map(function (s) { return Math.round(lerp((x >> s) & 255, (y >> s) & 255, t)); });
-    return '#' + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
-  }
-  function mid(a, b, t) { return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }; }
-  function off2(a, v, l) { return { x: a.x + v.x * l, y: a.y + v.y * l }; }
+  var darken = PT.darken, mixHex = PT.mixHex, limb = PT.limb, mood = PT.mood, pxText = PT.pxText, hexRgb = PT.hexRgb, mkc = PT.mkc;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   /* ---------- styles for the overlay (scoped by the sfr- prefix, injected once) ---------- */
   var CSS = '.sfr{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;container-type:inline-size}' +
@@ -121,58 +114,6 @@
     var s = document.createElement('style'); s.id = 'sfr-team-css'; s.textContent = TEAM_CSS; document.head.appendChild(s);
   }
 
-  /* ---------- arena background: drawn once, shared by every stage ---------- */
-  var BG = null;
-  var FONT = { S: ['111', '100', '111', '001', '111'], A: ['010', '101', '111', '101', '101'], N: ['101', '111', '111', '111', '101'], D: ['110', '101', '101', '101', '110'],
-    Y: ['101', '101', '010', '010', '010'], O: ['111', '101', '101', '101', '111'], U: ['101', '101', '101', '101', '111'], F: ['111', '100', '110', '100', '100'], L: ['100', '100', '100', '100', '111'], T: ['111', '010', '010', '010', '010'], ' ': ['000', '000', '000', '000', '000'] };
-  function pxText(c, s, x, y, sz, col) {
-    c.fillStyle = col;
-    s.split('').forEach(function (ch, i) {
-      (FONT[ch] || FONT[' ']).forEach(function (row, r) { row.split('').forEach(function (b, k) { if (b === '1') c.fillRect(x + (i * 4 + k) * sz, y + r * sz, sz, sz); }); });
-    });
-  }
-  function poly(c, col, pts) { c.fillStyle = col; c.beginPath(); c.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.fill(); }
-  function background() {
-    if (BG) return BG;
-    BG = document.createElement('canvas'); BG.width = W; BG.height = H;
-    var c = BG.getContext('2d'), x, y, i, sky = ['#24164a', '#3b1d5e', '#61286b', '#8f3369', '#c2465f', '#e86a4f', '#f79b4b', '#ffc96b'], bandH = 150 / sky.length;
-    for (y = 0; y < 150; y++) {
-      var b = Math.min(sky.length - 1, Math.floor(y / bandH)), f = (y % bandH) / bandH, n = sky[Math.min(sky.length - 1, b + 1)];
-      for (x = 0; x < W; x++) { var col = sky[b]; if ((f > 0.7 && (x + y) % 2 === 0) || (f > 0.85 && (x + y) % 2 === 1)) col = n; c.fillStyle = col; c.fillRect(x, y, 1, 1); }
-    }
-    for (i = 0; i < 40; i++) { c.fillStyle = i % 5 ? '#e9d8ff' : '#ffffff'; c.fillRect(ri(0, W), ri(0, 40), 1, 1); }
-    var sx = 196, sy = 118, sr = 38; // striped sun
-    for (y = -sr; y <= 0; y++) {
-      var h = Math.floor(Math.sqrt(sr * sr - y * y)), t = (y + sr) / sr;
-      c.fillStyle = t < 0.35 ? '#ffe68a' : t < 0.7 ? '#ffc15e' : '#ff9a52';
-      if (y > -18 && ((y + 40) % 5 < (y > -8 ? 3 : 2))) continue;
-      c.fillRect(sx - h, sy + y, h * 2, 1);
-    }
-    poly(c, '#7a2f66', [0, 128, 40, 128, 48, 104, 96, 104, 104, 128, 150, 134, 300, 134, 312, 112, 350, 112, 358, 130, W, 132, W, 150, 0, 150]);
-    poly(c, '#4a1f4f', [0, 140, 70, 140, 76, 122, 120, 122, 128, 142, 260, 144, 268, 128, 290, 128, 296, 144, W, 144, W, 152, 0, 152]);
-    c.fillStyle = '#2c1438'; [22, 44, 26, 40].forEach(function (x) { c.fillRect(x, 96, 2, 50); }); // water tower
-    c.fillRect(20, 124, 28, 2); c.fillRect(18, 78, 32, 22); c.fillRect(22, 74, 24, 4); c.fillRect(30, 70, 8, 4);
-    c.fillStyle = '#ffc94a'; c.fillRect(22, 86, 24, 2); pxText(c, 'SF', 28, 90, 1, '#ffc94a');
-    c.fillStyle = '#2c1438'; c.fillRect(300, 96, 2, 52); c.fillRect(356, 96, 2, 52); c.fillRect(282, 74, 94, 26); // billboard
-    c.fillStyle = '#3d1a4a'; c.fillRect(284, 76, 90, 22);
-    pxText(c, 'SANDY', 301, 79, 2, '#7a1d4a'); pxText(c, 'SANDY', 300, 78, 2, '#ff5d8f'); pxText(c, 'FLATS', 301, 89, 1, '#3ad6c2'); pxText(c, 'FLATS', 300, 88, 1, '#7ff5e6');
-    c.fillStyle = '#2c1438';
-    [[70, 140, 14], [338, 142, 11]].forEach(function (q) { // cacti
-      var x = q[0], y = q[1], h = q[2];
-      c.fillRect(x, y - h, 4, h); c.fillRect(x - 4, y - h + 4, 2, 6); c.fillRect(x - 4, y - h + 8, 6, 2); c.fillRect(x + 6, y - h + 2, 2, 6); c.fillRect(x + 2, y - h + 6, 6, 2);
-    });
-    var fl = ['#f3d79c', '#ecca88', '#e2bb76', '#d6aa66', '#c99a5a']; // salt flats floor
-    for (y = 150; y < H; y++) {
-      var fb = Math.min(fl.length - 1, Math.floor((y - 150) / 13)), ff = ((y - 150) % 13) / 13;
-      for (x = 0; x < W; x++) { c.fillStyle = (ff > 0.75 && (x + y) % 2 === 0) ? fl[Math.min(fl.length - 1, fb + 1)] : fl[fb]; c.fillRect(x, y, 1, 1); }
-    }
-    c.fillStyle = '#fff3cf'; c.fillRect(0, 150, W, 1);
-    c.fillStyle = 'rgba(150,98,52,.55)'; var s = 7; var r = function () { return (s = s * 16807 % 2147483647) / 2147483647; };
-    for (i = 0; i < 34; i++) { x = r() * W; y = 156 + r() * 58; for (var j = 0; j < 12; j++) { c.fillRect(Math.round(x), Math.round(y), 1, 1); x += r() * 3 - 0.6; y += r() * 1.4 - 0.7; } }
-    c.fillStyle = 'rgba(255,255,255,.35)'; for (x = 24; x < W - 24; x += 6) c.fillRect(x, GY + 4, 3, 1);
-    return BG;
-  }
-
   /* ---------- sound: a tiny shared synth. Silent until a stage is unmuted and the page has had a user gesture ---------- */
   var AC = null, gestured = false, listening = false;
   function onGesture() { gestured = true; if (AC && AC.state === 'suspended') AC.resume(); }
@@ -213,28 +154,6 @@
     } catch (e) { /* sound is optional */ }
   }
 
-  /* ---------- body shapes (pure, so Node can test them) ---------- */
-  // a tapered quad from a (width w0) to b (width w1), its ends square to a→b; points go a+, b+, b-, a-
-  function limb(a, b, w0, w1) {
-    var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, h0 = w0 / 2, h1 = w1 / 2;
-    return [{ x: a.x + nx * h0, y: a.y + ny * h0 }, { x: b.x + nx * h1, y: b.y + ny * h1 },
-      { x: b.x - nx * h1, y: b.y - ny * h1 }, { x: a.x - nx * h0, y: a.y - ny * h0 }];
-  }
-  // the face to draw: knocked out, winning, just hit (hurtT counts down in ms) or fighting
-  function mood(f) { return f.down ? 'ko' : f.win ? 'win' : f.hurtT > 0 ? 'hurt' : 'fight'; }
-  /* Face sprites, one character per pixel at head size 7 (scaled with len.head), facing right (the nose side).
-     k ink, B brow ink (left out under goggles), w white, h a pale rim from the skin, p mouth pink, b sweat blue.
-     Light pixels (white, rim, pink) in every mood, so each one reads on the darkest skin in the roster. */
-  var FACE = {
-    fight: { eye: ['BBB...', '.BBBB.', '......', '.wwkk.', '.wwkk.', '.wwww.'],
-      mouth: ['kkkkk', 'hhhh.'] },
-    hurt: { eye: ['....BB', '..BBB.', 'hh....', 'hkkh..', '.hkkkh', 'hkkh..', 'hh....'],
-      mouth: ['.kkk.', 'kwwwk', 'kkkkk', 'kpppk', '.kkk.'], sweat: ['.b', 'bb', 'bw'] },
-    win: { eye: ['.BBBB.', '......', '..kk..', '.kkkk.', 'kkhhkk', 'hh..hh'],
-      mouth: ['k....k', 'kkkkkk', 'kwwwwk', 'kkpppk', '.kkkk.'] },
-    ko: { eye: ['hh...hh', 'hkh.hkh', '.hkhkh.', '..hkh..', '.hkhkh.', 'hkh.hkh', 'hh...hh'],
-      mouth: ['.hhh.', 'hkkkh', 'hkpkh', 'hkkkh', '.hhh.'] }
-  };
   /* ---------- slow motion and hit looks (pure, so Node can test them) ---------- */
   /* A special's slow motion after its freeze, from how many moves wait behind it: the game clock runs at factor for ms
      (screen time) and the camera zooms to zoom. Two or more waiting: none, so the screen never falls behind.
@@ -289,7 +208,7 @@
   }
   var SIGNATURE_MS = signatureTiming(false).total;
 
-  var HURT = 400, SHADE = 0.38, BOX = 34, BOXL = 40; // ms a wince lasts; how much of each part's width the shaded strip covers; px around the joints that features can reach (BOXL for a boss's long scarf, 7 links of 3.8 units: 37 px)
+  var HURT = 400; // ms a wince lasts
 
   /* The idle hop: 0 to 3 px of air over every second idle cycle (a cycle is one st1-st2-st1 sway, from idleT). */
   var IDLE = 170, HOP = 3;
@@ -298,9 +217,7 @@
     return n % 2 === 1 ? HOP * Math.sin(Math.PI * (ph / (2 * Math.PI) - n)) : 0;
   }
 
-  /* ---------- builds, shots and grabs (roster.js header) ---------- */
-  var BUILD = { shoulders: 1.3, hips: 0.9, belly: 0, chest: 0, neck: 1 }; // no build (the bosses): the shape every fighter had before
-  function buildOf(def) { var b = def.build || {}, o = {}, k; for (k in BUILD) o[k] = typeof b[k] === 'number' ? b[k] : BUILD[k]; return o; }
+  /* ---------- grabs (roster.js header) ---------- */
   /* Where a move holds the defender: from each grab key to the first later key with a throw or a knockdown, or else to
      the move's last key. A grab while one is held starts nothing new. Pure, so the tests can check every roster move. */
   function grabSpans(keys) {
@@ -330,27 +247,25 @@
     this.L = {}; for (k in def.len) this.L[k] = def.len[k] * SC;
     this.col = {}; for (k in def.col) this.col[k] = def.col[k];
     if (mirror) { this.col.top = def.col.acc; this.col.acc = def.col.top; this.col.topD = darken(def.col.acc, 0.55); }
-    // shades come from this.col (the mirrored palette in a mirror match), never from the roster's colours
-    var C = this.col;
-    this.sh = { leg: darken(C.leg, 0.62), legB: darken(C.leg, 0.5), topB: darken(C.topD, 0.72), skinB: darken(C.skinD, 0.72),
-      glove: darken(C.glove, 0.72), shoe: darken(C.shoe, 0.72) };
-    this.sh.hi = mixHex(C.skin, '#ffffff', 0.6); // a pale rim so face marks show on the darkest skin
-    this.sh.gloveB = darken(this.sh.glove, 0.8); this.sh.shoeB = darken(this.sh.shoe, 0.8); // the far side, one step darker
-    this.feat = def.features || {}; this.b = buildOf(def);
-    this.box = (this.feat.trail || {}).style === 'longscarf' ? BOXL : BOX;
-    this.calm = false; // reduced motion: boss details hold still (set by the stage)
-    this.ghosts = null; this.gi = 0; // the mirage's afterimage canvases, made on first use and reused
+    this.calm = false; // reduced motion: sways and flickers hold still (set by the stage)
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
     this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.flashT = 0; this.pts = {};
     this.held = null; // grabbed: { by: the attacker, keys: the attacker's move that holds it, t, from, x0 } (the stage's grab code)
-    this.off = document.createElement('canvas'); this.off.width = OFF; this.off.height = OFF;
-    this.oc = this.off.getContext('2d', { willReadFrequently: true });
+    this.foe = null; this.lamp = null; this.toolWas = null; // who it faces, the light of a hit or shot, and the stretching tool just used
+    this.setScale(1);
   }
+  // the drawing canvases: `off` the finished fighter (R pixels to a stage pixel), a smaller one of directions, one for the shadow
+  Fighter.prototype.setScale = function (R) {
+    this.R = R; this.off = mkc(OFF * R, OFF * R); this.oc = this.off.getContext('2d', { willReadFrequently: true });
+    var n = mkc(OFF, OFF); this.nc = n.getContext('2d', { willReadFrequently: true });
+    this.shC = mkc(OFF / 2, OFF / 2); this.shc = this.shC.getContext('2d'); this.drawn = false; this.old = null;
+    this.kit = PT.kit(this.oc, this.nc, this.d, this.w, this.L, this.col);
+  };
   Fighter.prototype.P = function (n) { return typeof n === 'string' ? SK.pose(this.d, n) : n; };
   Fighter.prototype.play = function (keys, cb) {
     if (this.done) { var r = this.done; this.done = null; r(); }
     var me = this;
-    this.keys = keys.map(function (k) { return { p: me.P(k.p), t: k.t, e: k.e, on: k.on, go: k.go, pe: 0, dx: k.raw ? k.dx : (k.dx || 0) * SC }; });
+    this.keys = keys.map(function (k) { return { p: me.P(k.p), t: k.t, e: k.e, on: k.on, go: k.go, pe: 0, dx: k.raw ? k.dx : (k.dx || 0) * SC, pn: typeof k.p === 'string' ? k.p : '', mv: k.mv || null, tool: k.tool || null }; });
     this.ki = 0; this.kt = 0; var f = cl(this.cur); f.rot = wrapRot(f.rot); this.from = f; this.cur = cl(f); this.done = cb || null;
   };
   Fighter.prototype.update = function (dt) {
@@ -378,268 +293,77 @@
     var edge = 40 + 30 * Math.abs(Math.sin(rad(this.cur.rot))); // a fighter lying down needs more room to stay on screen
     this.x = Math.max(edge, Math.min(W - edge, this.x));
   };
-  Fighter.prototype.render = function (t) {
-    var o = this.oc, C = this.col, S = this.sh, w = this.w, L = this.L, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2;
-    var ft = this.feat, hair = (ft.hair || {}).style, hat = (ft.headwear || {}).style, trail = (ft.trail || {}).style, torso = (ft.torso || {}).style;
-    var gloves = (ft.gloves || {}).style, boots = (ft.boots || {}).style, belt = (ft.belt || {}).style; // boss details
-    o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, OFF, OFF); o.setTransform(this.face, 0, 0, 1, ox, hy);
-    o.lineCap = 'round'; o.lineJoin = 'round';
-    function seg(a, b, wd, c) { o.strokeStyle = c; o.lineWidth = wd; o.beginPath(); o.moveTo(a.x, a.y); o.lineTo(b.x, b.y); o.stroke(); }
-    function dot(a, r, c) { o.fillStyle = c; o.beginPath(); o.arc(a.x, a.y, r, 0, 7); o.fill(); }
-    // light comes from the front and above (local x is always towards the opponent)
-    var LX = Math.SQRT1_2, LY = -Math.SQRT1_2;
-    /* A shaped part: a tapered quad from a to b with round joints (radii ra, rb; 0 = none), all in one path. The outline
-       pass (out > 0) widens it in ink; the colour pass adds one darker strip along the edge facing away from the light. */
-    function part(a, b, w0, w1, base, shade, out, ra, rb) {
-      if (out) { w0 += out; w1 += out; ra = ra && ra + out / 2; rb = rb && rb + out / 2; base = C.out; }
-      var q = limb(a, b, w0, w1), ccw = (q[1].x - q[0].x) * (q[2].y - q[0].y) - (q[1].y - q[0].y) * (q[2].x - q[0].x) < 0;
-      o.fillStyle = base; o.beginPath(); o.moveTo(q[0].x, q[0].y); o.lineTo(q[1].x, q[1].y); o.lineTo(q[2].x, q[2].y); o.lineTo(q[3].x, q[3].y); o.closePath();
-      // joints wind the same way as the quad, so the overlap never cancels out
-      if (ra) { o.moveTo(a.x + ra, a.y); o.arc(a.x, a.y, ra, 0, 2 * Math.PI, ccw); }
-      if (rb) { o.moveTo(b.x + rb, b.y); o.arc(b.x, b.y, rb, 0, 2 * Math.PI, ccw); }
-      o.fill();
-      if (out || !shade) return;
-      var l = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l, s = nx * LX + ny * LY < 0 ? 1 : -1;
-      nx *= s; ny *= s; var h0 = w0 / 2, h1 = w1 / 2, i0 = h0 - w0 * SHADE, i1 = h1 - w1 * SHADE;
-      o.fillStyle = shade; o.beginPath();
-      o.moveTo(a.x + nx * h0, a.y + ny * h0); o.lineTo(b.x + nx * h1, b.y + ny * h1); o.lineTo(b.x + nx * i1, b.y + ny * i1); o.lineTo(a.x + nx * i0, a.y + ny * i0);
-      o.closePath(); o.fill();
-    }
-    // a round part (head, fist): ink in the outline pass; otherwise the shade, with the lit disc nudged towards the light
-    function ball(a, r, base, shade, out) {
-      if (out) { dot(a, r + out / 2, C.out); return; }
-      dot(a, r, shade); dot({ x: a.x + LX * r * 0.15, y: a.y + LY * r * 0.15 }, r * 0.85, base);
-    }
-    // features use rig units from the head centre: f forwards, u up, turned with the head
-    var hv = P.hv, fw = { x: -hv.y, y: hv.x };
-    function Hd(f, u) { return { x: P.head.x + (fw.x * f + hv.x * u) * SC, y: P.head.y + (fw.y * f + hv.y * u) * SC }; }
-    var tl = Math.hypot(P.chest.x - P.hip.x, P.chest.y - P.hip.y) || 1, tv = { x: (P.chest.x - P.hip.x) / tl, y: (P.chest.y - P.hip.y) / tl }, bf = { x: -tv.y, y: tv.x };
-    function Bd(a, f, u) { return { x: a.x + (bf.x * f + tv.x * u) * SC, y: a.y + (bf.y * f + tv.y * u) * SC }; }
-    var me = this, eyeF = this.d.len.head * 0.5, eyeU = 1 / SC, face = mood(this);
-    // the shapes, from the build (roster.js): shoulders 1.3 x the torso width and hips 0.9 x unless the build says
-    // otherwise; fists 1.3 x the glove; boots longer than the old shoe line
-    var B = this.b, wS = w.tor * B.shoulders, wH = w.tor * B.hips, waist = mid(P.hip, P.chest, 0.18), wW = lerp(wH, wS, 0.18), fist = w.glove * 1.3;
-    function toe(f, t) { return { x: f.x + (t.x - f.x) * 1.3, y: f.y + (t.y - f.y) * 1.3 }; }
-    function boot(f, t, out, c, s, k) {
-      if (boots === 'heavy') { // work boots: a shaft up the shin and a broad toe
-        part(mid(k, f, 0.5), f, w.sh * 1.05, w.sh * 1.1, c, s, out, 0, w.sh * 0.55);
-        part(f, toe(f, t), w.sh * 1.15, w.sh * 0.95, c, s, out, w.sh * 0.55, w.sh * 0.48);
-        if (!out) part(mid(k, f, 0.5), mid(k, f, 0.6), w.sh * 1.2, w.sh * 1.2, s, null, 0, 0, 0); // the turned-down cuff
-        return;
-      }
-      part(f, toe(f, t), w.sh * 0.85, w.sh * 0.6, c, s, out, w.sh * 0.42, w.sh * 0.3);
-    }
-    /* A fist, with the boss gloves: 'glow' rings it in a pulsing halo (drawn in the outline pass, so it sits round the
-       ink); 'stone' is a bigger block-like fist on a stone cuff with crack lines. e: the elbow, for the cuff. */
-    function fistAt(h, e, base, shade, out) {
-      if (gloves === 'glow' && out) dot(h, fist + out / 2 + 2.5 + (me.calm ? 0 : Math.sin(t / 110) * 0.8), C.trim || C.acc);
-      if (gloves === 'stone') {
-        part(mid(e, h, 0.45), h, w.fa * 1.25, w.fa * 1.45, base, shade, out, 0, 0);
-        ball(h, fist * 1.2, base, shade, out);
-        if (!out) { var v = { x: (h.x - e.x) / (Math.hypot(h.x - e.x, h.y - e.y) || 1), y: (h.y - e.y) / (Math.hypot(h.x - e.x, h.y - e.y) || 1) }, n = { x: -v.y, y: v.x };
-          seg(off2(mid(e, h, 0.62), n, -w.fa * 0.5), off2(mid(e, h, 0.75), n, w.fa * 0.1), 1, C.trim || shade);
-          seg(off2(h, v, -fist * 0.5), off2(off2(h, n, fist * 0.6), v, fist * 0.2), 1, C.trim || shade); }
-        return;
-      }
-      ball(h, fist, base, shade, out);
-      if (gloves === 'glow' && !out) [0, 1].forEach(function (i) { var a = (me.calm ? -0.8 : t / 160) + i * Math.PI; o.fillStyle = '#ffffff'; o.fillRect(Math.round(h.x + Math.cos(a) * (fist + 2)), Math.round(h.y + Math.sin(a) * (fist + 2)), 1, 1); });
-    }
-    // the shoulder line: the torso quad stops short of the chest and a flat ellipse rounds it off
-    var shR = wS * 0.2, shC = off2(P.chest, tv, -shR), shA = Math.atan2(bf.y, bf.x);
-    function shoulders(out) { o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(shC.x, shC.y, wS / 2 + out / 2, shR + out / 2, shA, 0, 7); o.fill(); }
-
-    function back(out) {
-      part(P.hip, P.kB, w.th, w.sh, S.legB, C.legD, out, w.th / 2, w.sh / 2);
-      part(P.kB, P.fB, w.sh, w.sh * 0.8, S.legB, C.legD, out, 0, w.sh * 0.4);
-      boot(P.fB, P.tB, out, S.shoe, S.shoeB, P.kB);
-      part(P.sh, P.eB, w.ua, w.fa, C.topD, S.topB, out, w.ua * 0.6, w.fa / 2);
-      part(P.eB, P.hB, w.fa, w.fa * 0.8, C.skinD, S.skinB, out, 0, 0);
-      fistAt(P.hB, P.eB, S.glove, S.gloveB, out);
-    }
-    // ln: link length (default 4); lift: degrees the whole scarf is raised, as if streaming in the wind (default 0)
-    function scarf(base, links, ph, sign, out, ln, lift) {
-      var a = base;
-      for (var i = 0; i < links; i++) {
-        var ang = rad(18 - (lift || 0) + sign * Math.sin(t / 90 + i * 1.3 + ph) * 14 + i * 6) + rad(P.ang || 0), b = { x: a.x - Math.cos(ang) * (ln || 4) * SC, y: a.y + Math.sin(ang) * (ln || 4) * SC };
-        seg(a, b, 2 * SC + out, out ? C.out : C.acc); a = b;
-      }
-    }
-    /* Boss details on the body. The apron is drawn in the colour pass with its own ink, so it sits over the front leg. */
-    function apron() {
-      var top = off2(mid(P.hip, P.chest, 0.72), bf, wS * 0.12), hem = off2(off2(P.hip, tv, -8 * SC), bf, wH * 0.12);
-      [2, 0].forEach(function (k) { part(top, hem, wS * 0.42, wH * 0.6, C.trim, darken(C.trim, 0.7), k, 0, 0); });
-      seg(off2(top, bf, -wS * 0.31), off2(P.neck, bf, -1), 1.5, darken(C.trim, 0.6)); // the neck strap
-      var pk = mid(top, hem, 0.55); seg(off2(pk, bf, -wH * 0.3), off2(pk, bf, wH * 0.3), 1, darken(C.trim, 0.6)); // a pocket seam
-    }
-    function cape(out) { // a short cape from the back of the shoulders to the waist, its hem flaring back in the wind
-      var wv = Math.sin(t / 130) * 1.5 * SC, low = mid(P.hip, P.chest, 0.1);
-      var pts = [off2(shC, bf, -wS * 0.12), off2(shC, bf, -wS * 0.5), off2(off2(low, bf, -wH * 0.5 - 7 * SC - wv), tv, -2 * SC), off2(low, bf, -wH * 0.15)];
-      o.fillStyle = out ? C.out : C.acc; o.strokeStyle = C.out; o.lineWidth = out;
-      o.beginPath(); o.moveTo(pts[0].x, pts[0].y); for (var i = 1; i < 4; i++) o.lineTo(pts[i].x, pts[i].y); o.closePath(); o.fill(); if (out) o.stroke();
-      if (!out) seg(mid(pts[1], pts[2], 0.15), mid(pts[1], pts[2], 0.9), 2 * SC, darken(C.acc, 0.7)); // the fold on the far side
-    }
-    /* The build's bulk over the torso: a chest that pushes forwards under the shoulders (chest 0..1) and a round belly
-       at the waist (belly 0..1, bulging by up to 0.35 x the torso width). Nothing at 0, so a boss draws as before. */
-    var belly = null; // the belly's ellipse: centre, half width (forwards) and half height (along the torso)
-    if (B.belly > 0) {
-      var bu = B.belly * w.tor * 0.35; belly = off2(mid(P.hip, P.chest, 0.36), bf, bu * 0.6);
-      belly.f = bu * 0.6; belly.rx = lerp(wH, wS, 0.36) / 2 + bu * 0.6; belly.ry = tl * 0.3 + bu * 0.3;
-    }
-    /* The trousers come up over the belly below the waist, so the belt runs right round it and no top shows under it. */
-    function bellyBelt() {
-      var th = Math.atan2(bf.y, bf.x), q = [off2(waist, bf, -wS), off2(waist, bf, wS * 2)];
-      q.push(off2(q[1], tv, -tl), off2(q[0], tv, -tl));
-      o.save(); o.beginPath(); o.moveTo(q[0].x, q[0].y); for (var i = 1; i < 4; i++) o.lineTo(q[i].x, q[i].y); o.closePath(); o.clip();
-      o.fillStyle = C.leg; o.beginPath(); o.ellipse(belly.x, belly.y, belly.rx, belly.ry, th, 0, 7); o.fill();
-      o.restore();
-      var dy = tl * 0.18 / belly.ry, front = dy < 1 ? belly.f + belly.rx * Math.sqrt(1 - dy * dy) : 0;
-      return Math.max(wW / 2, front);
-    }
-    function bulk(out) {
-      var th = Math.atan2(bf.y, bf.x), e;
-      if (B.chest > 0) {
-        e = off2(mid(P.hip, P.chest, 0.72), bf, w.tor * 0.16 * B.chest);
-        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, wS * 0.4 + w.tor * 0.12 * B.chest + out / 2, tl * (0.2 + 0.08 * B.chest) + out / 2, th, 0, 7); o.fill();
-        if (!out && B.chest >= 0.3) { // the line under the chest, on the side away from the light
-          var lo = off2(e, tv, -tl * (0.2 + 0.08 * B.chest) * 0.8); seg(off2(lo, bf, -wS * 0.2), off2(lo, bf, wS * 0.3), 1.5, C.topD);
-        }
-      }
-      if (B.belly > 0) {
-        e = belly;
-        o.fillStyle = out ? C.out : C.top; o.beginPath(); o.ellipse(e.x, e.y, e.rx + out / 2, e.ry + out / 2, th, 0, 7); o.fill();
-        if (!out) { o.fillStyle = C.topD; o.beginPath(); o.ellipse(off2(e, tv, -tl * 0.18).x, off2(e, tv, -tl * 0.18).y, (lerp(wH, wS, 0.36) / 2 + bu * 0.6) * 0.75, tl * 0.08 + 1, th, 0, Math.PI); o.fill(); }
-      }
-    }
-    function body(out) {
-      var c = function (x) { return out ? C.out : x; };
-      if (trail === 'scarf') scarf(P.neck, 4, 0, 1, out);
-      else if (trail === 'longscarf') { scarf(P.neck, 4, 1.7, -1, out, 3.8, 4); scarf(P.neck, 7, 0, 1, out, 3.8, 22); if (!out) dot(P.neck, 2 * SC, C.acc); } // two long ends
-      else if (trail === 'cape') cape(out);
-      else if (trail === 'tails') { var tb = Hd(-6, hair === 'bun' ? 6 : 3); scarf(tb, 3, 0, 1, out); scarf(off2(tb, hv, -3 * SC), 3, 0, -1, out); } // ribbons from the bun
-      else if (trail === 'tail') {
-        var end = Bd(P.hip, -17, 7), ctl = Bd(P.hip, -15, -3);
-        o.strokeStyle = c(C.skin); o.lineWidth = 2 * SC + out; o.beginPath(); o.moveTo(P.hip.x, P.hip.y); o.quadraticCurveTo(ctl.x, ctl.y, end.x, end.y); o.stroke();
-        dot(end, 3 * SC + out / 2, c(C.skinD));
-      } else if (trail === 'shell') {
-        var sc = Bd(mid(P.hip, P.chest, 0.5), -8, 0), th = Math.atan2(tv.y, tv.x) - Math.PI / 2;
-        o.fillStyle = c(C.topD); o.beginPath(); o.ellipse(sc.x, sc.y, 10 * SC + out / 2, 14 * SC + out / 2, th, 0, 7); o.fill();
-        if (!out) {
-          o.fillStyle = C.skinD; o.beginPath(); o.ellipse(sc.x, sc.y, 10 * SC - 2, 14 * SC - 2, th, 0, 7); o.fill();
-          [-35, 0, 35].forEach(function (d) { var a = rad(d), e = Bd(sc, -Math.cos(a) * 8, Math.sin(a) * 11); seg(Bd(sc, 2, 0), e, 1.5, C.acc); });
-        }
-      }
-      // torso: broad rounded shoulders, a neck, trousers up to the waist with a belt line
-      part(P.chest, P.neck, w.tor * 0.42 * B.neck, w.tor * 0.38 * B.neck, C.skin, C.skinD, out, 0, 0);
-      part(P.hip, shC, wH, wS, C.top, C.topD, out, wH / 2, 0); shoulders(out);
-      bulk(out);
-      if (!out) {
-        part(P.hip, waist, wH, wW, C.leg, S.leg, 0, wH / 2, 0);
-        var beltF = belly ? bellyBelt() : wW / 2;
-        seg(off2(waist, bf, -wW / 2 + 0.5), off2(waist, bf, beltF - 0.5), 1.5, C.legD);
-        if (torso === 'vest') seg(off2(waist, bf, w.tor * 0.22), off2(P.chest, bf, w.tor * 0.26), 2 * SC, C.topD);
-        else if (torso === 'bib') [-3, 3].forEach(function (d) { seg(Bd(P.chest, d, 0), Bd(mid(P.hip, P.chest, 0.5), d, 0), 2 * SC, C.acc); });
-        else if (torso === 'sash') seg(off2(P.chest, bf, -wS / 2 + 1.5), off2(waist, bf, wW / 2 - 1.5), 3 * SC, C.acc);
-        if (belt === 'gold') { // a champion's belt over the sash: an inked gold band, 4 units, with a bright plate at the front
-          var bw = mid(P.hip, P.chest, 0.24), bl = off2(bw, bf, -wW / 2), br = off2(bw, bf, wW / 2);
-          o.lineCap = 'butt'; seg(bl, br, 4 * SC + 2, C.out); seg(bl, br, 4 * SC, C.trim); o.lineCap = 'round';
-          var bk = off2(bw, bf, wW * 0.2); dot(bk, 3 * SC, C.out); dot(bk, 2.3 * SC, '#fff6c8'); dot(bk, 1.1 * SC, C.trim);
-        }
-      }
-      part(P.hip, P.kF, w.th, w.sh, C.leg, S.leg, out, w.th / 2, w.sh / 2);
-      part(P.kF, P.fF, w.sh, w.sh * 0.8, C.leg, S.leg, out, 0, w.sh * 0.4);
-      boot(P.fF, P.tF, out, C.shoe, S.shoe, P.kF);
-      if (torso === 'apron' && !out) apron();
-      // behind the head
-      if (hair === 'spikes') [-5, -1, 3].forEach(function (x) { seg(Hd(x, 5), Hd(x - 3, 10), 3 * SC + out, c(C.hair)); });
-      if (hair === 'bun') dot(Hd(-6, 6), 4 * SC + out / 2, c(C.hair));
-      if (hair === 'mane') {
-        for (var i = 0; i < 9; i++) { var a = rad(50 + i * 30); dot(Hd(Math.cos(a) * 9, Math.sin(a) * 9), 5 * SC + out / 2, c(C.skinD)); }
-        dot(Hd(5, 7), 3 * SC + out / 2, c(C.skin)); dot(Hd(-5, 7), 3 * SC + out / 2, c(C.skin));
-      }
-      if (hat === 'ears') [[3, 11], [-3, 14]].forEach(function (e) {
-        var b = Hd(e[0], 5), tip = Hd(e[0] - 5, 5 + e[1]);
-        seg(b, tip, 4 * SC + out, c(C.skin)); if (!out) seg(b, mid(b, tip, 0.8), 1 * SC, C.acc);
-      });
-      if (hat === 'aerial') { seg(Hd(0, 8), Hd(0, 14), 1.5 * SC + out, c(C.skinD)); dot(Hd(0, 14), 2 * SC + out / 2, c(C.acc)); }
-      ball(P.head, L.head, C.skin, C.skinD, out);
-      var snout = hair === 'mane' || trail === 'shell';
-      if (!snout) dot(Hd(6.5, -0.8), 1.5 * SC + out / 2, c(C.skin)); // a nose, so the head reads in profile
-      // on the head
-      if (hair === 'crop' || hair === 'bun' || hair === 'spikes') seg(Hd(-5, 4), Hd(3, 5), 4 * SC + out, c(C.hair));
-      if (hat === 'band' || hat === 'goggles') seg(Hd(-6, 3), Hd(6, 3), 2 * SC + out, c(C.acc));
-      if (hat === 'goggles') { dot(Hd(4, 3), 3 * SC + out / 2, c(C.acc)); if (!out) dot(Hd(4, 3), 2 * SC, '#eafcff'); }
-      if (hat === 'phones') { seg(Hd(-4, 0), Hd(-2, 8), 2 * SC + out, c(C.acc)); dot(Hd(-4, 0), 3.5 * SC + out / 2, c(C.acc)); }
-      if (hair === 'mane') dot(Hd(6, -2), 3 * SC + out / 2, c('#fff0c8'));
-      if (trail === 'shell') dot(Hd(6, -2), 3 * SC + out / 2, c(C.skin));
-      if (!out) {
-        faceOf(face, hat !== 'goggles');
-        if (hat === 'frames') {
-          var q = [Hd(eyeF - 3, eyeU - 3), Hd(eyeF + 3, eyeU - 3), Hd(eyeF + 3, eyeU + 3), Hd(eyeF - 3, eyeU + 3)];
-          o.strokeStyle = C.acc; o.lineWidth = 1 * SC; o.beginPath(); o.moveTo(q[0].x, q[0].y);
-          for (var j = 1; j < 4; j++) o.lineTo(q[j].x, q[j].y); o.closePath(); o.stroke();
-          seg(Hd(eyeF - 3, eyeU + 1), Hd(-4, eyeU + 2), 1 * SC, C.acc);
-        }
-      }
-    }
-    /* Faces in profile from the FACE sprites, scaled with the head and drawn in whole pixels at the eye and mouth.
-       brow: false where goggles sit over the brow. */
-    function faceOf(m, brow) {
-      var F = FACE[m], sc = me.d.len.head / 7, pal = { k: C.out, B: brow ? C.out : null, w: '#ffffff', h: S.hi, p: '#ff7a8a', b: '#bfe9ff' };
-      sprite(Hd(eyeF - 0.2, eyeU + 0.8), F.eye, sc, pal);
-      sprite(Hd(eyeF + 0.9, -3.9), F.mouth, sc, pal);
-      if (F.sweat) sprite(Hd(9, 4.5), F.sweat, sc, pal);
-    }
-    function sprite(A, rows, sc, pal) {
-      // turned with the body in spins and flips (P.ang), about its own anchor
-      var turn = Math.abs(P.ang || 0) >= 1; if (turn) { o.save(); o.translate(Math.round(A.x), Math.round(A.y)); o.rotate(rad(P.ang)); A = { x: 0, y: 0 }; }
-      var ax = Math.round(A.x), ay = Math.round(A.y), hh = rows.length / 2, ww = rows[0].length / 2, last = null;
-      for (var r = 0; r < rows.length; r++) {
-        var y0 = ay + Math.round((r - hh) * sc), y1 = ay + Math.round((r + 1 - hh) * sc);
-        for (var c = 0; c < rows[r].length; c++) {
-          var col = pal[rows[r][c]]; if (!col) continue;
-          if (col !== last) { o.fillStyle = col; last = col; }
-          var x0 = ax + Math.round((c - ww) * sc); o.fillRect(x0, y0, ax + Math.round((c + 1 - ww) * sc) - x0, y1 - y0);
-        }
-      }
-      if (turn) o.restore();
-    }
-    function front(out) {
-      part(P.sh, P.eF, w.ua, w.fa, C.top, C.topD, out, w.ua * 0.6, w.fa / 2);
-      part(P.eF, P.hF, w.fa, w.fa * 0.8, C.skin, C.skinD, out, 0, 0);
-      fistAt(P.hF, P.eF, C.glove, S.glove, out);
-    }
-    // knocked out, the front arm is flung behind the head so the dazed face shows
-    (this.down ? [back, front, body] : [back, body, front]).forEach(function (g) { g(2); g(0); });
-    // hard pixel edges: every pixel is fully on or off. Only the box around the body (plus room for the largest
-    // feature: ears, shell, tail or scarf reach under 34 px from a joint, a long scarf under 40) is read back, to keep the frame cheap.
-    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, k;
-    for (k in P) if (P[k] && typeof P[k].x === 'number' && k !== 'hv') { x0 = Math.min(x0, P[k].x); x1 = Math.max(x1, P[k].x); y0 = Math.min(y0, P[k].y); y1 = Math.max(y1, P[k].y); }
-    var bx0 = Math.max(0, Math.floor(ox + Math.min(x0 * this.face, x1 * this.face) - this.box)), bx1 = Math.min(OFF, Math.ceil(ox + Math.max(x0 * this.face, x1 * this.face) + this.box));
-    var by0 = Math.max(0, Math.floor(hy + y0 - this.box)), by1 = Math.min(OFF, Math.ceil(hy + y1 + this.box));
-    if (bx1 > bx0 && by1 > by0) {
-      var img = o.getImageData(bx0, by0, bx1 - bx0, by1 - by0), d = img.data;
-      for (var i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255;
-      o.putImageData(img, bx0, by0);
-      // just hit: the whole sprite flashes white for a frame or two (flashT counts down in screen ms)
-      if (this.flashT > 0) { o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.fillStyle = '#ffffff'; o.fillRect(bx0, by0, bx1 - bx0, by1 - by0); o.globalCompositeOperation = 'source-over'; }
-    }
-    this.pts = {};
-    ['hF', 'hB', 'tF', 'tB', 'fB', 'head', 'chest', 'hip', 'neck'].forEach(function (k) { me.pts[k] = [me.x + P[k].x * me.face, GY - OGY + hy + P[k].y]; });
+  // a plain figure, only for a fighter whose data has no art of its own
+  function plain(k) {
+    var P = k.P, w = k.w, C = k.C;
+    k.tube(P.hip, P.kB, w.th, w.sh, k.S.leg); k.tube(P.kB, P.fB, w.sh, w.sh * 0.8, k.S.leg); k.boot(P.fB, P.tB, w.sh, k.S.shoe);
+    k.tube(P.sh, P.eB, w.ua, w.fa, C.topD); k.tube(P.eB, P.hB, w.fa, w.fa * 0.8, C.skinD); k.fist(P.hB, w.glove * 1.3, k.S.glove);
+    k.tube(P.hip, P.chest, w.tor * 0.9, w.tor * 1.3, C.top); k.tube(P.hip, P.kF, w.th, w.sh, C.leg); k.tube(P.kF, P.fF, w.sh, w.sh * 0.8, C.leg); k.boot(P.fF, P.tF, w.sh, C.shoe);
+    k.ball(P.head, k.L.head, C.skin); k.face();
+    k.over(function () { k.tube(P.sh, P.eF, w.ua, w.fa, C.top); k.tube(P.eF, P.hF, w.fa, w.fa * 0.8, C.skin); k.fist(P.hF, w.glove * 1.3, C.glove); });
+  }
+  /* The stretching tool in use (a key with `tool`): out over its key, back over the next key's first part. The point to hit
+     is the defender's front, in the attacker's own space. */
+  Fighter.prototype.toolNow = function (hy) {
+    var key = this.keys && this.keys[this.ki], was = this.toolWas;
+    if (key && key.tool && this.foe) this.toolWas = was = { kind: key.tool, keys: this.keys, ki: this.ki, u: SK.ease(key.e || 'out', Math.min(1, this.kt / key.t)) };
+    else if (was) { was.u = key && this.keys === was.keys && this.ki === was.ki + 1 ? 1 - this.kt / (key.t * 0.7) : 0; if (was.u <= 0) this.toolWas = was = null; }
+    if (!was || !this.foe) return null;
+    var a = aimAt(this, this.foe);
+    return { kind: was.kind, x: (a[0] - this.x) * this.face, y: a[1] - (GY - OGY) - hy, u: was.u };
   };
+  Fighter.prototype.render = function (t, q) {
+    var R = this.R, o = this.oc, n = this.nc, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2, key = this.keys && this.keys[this.ki], old = this.old;
+    // only the part drawn last time is wiped
+    o.setTransform(1, 0, 0, 1, 0, 0); n.setTransform(1, 0, 0, 1, 0, 0);
+    if (old) { o.clearRect(old[0] * R, old[1] * R, old[2] * R, old[3] * R); n.clearRect(old[0], old[1], old[2], old[3]); }
+    o.setTransform(this.face * R, 0, 0, R, ox * R, hy * R); n.setTransform(this.face, 0, 0, 1, ox, hy);
+    var k = this.kit.begin(P, { t: this.calm ? 0 : t, calm: this.calm, mood: mood(this), q: q == null ? 1 : q, R: R, cur: this.cur, low: P.low,
+      move: key ? key.mv : null, key: this.ki || 0, u: key ? Math.min(1, this.kt / key.t) : 0, pose: key ? key.pn : this.hold ? 'block' : 'st1', tool: this.toolNow(hy) });
+    if (!this.d.art || !this.d.art.draw || this.bad && this.bad.draw) plain(k);
+    else try { this.d.art.draw(k); } catch (e) { (this.bad = this.bad || {}).draw = true; if (root.console) console.error('Integer Fighters: ' + this.d.key + ' draw', e); }
+    var b = k.end(); this.old = null;
+    if (b) {
+      var bx0 = clamp(Math.floor(ox + Math.min(b.x0 * this.face, b.x1 * this.face)) - 2, 0, OFF), bx1 = clamp(Math.ceil(ox + Math.max(b.x0 * this.face, b.x1 * this.face)) + 2, 0, OFF);
+      var by0 = clamp(Math.floor(hy + b.y0) - 2, 0, OFF), by1 = clamp(Math.ceil(hy + b.y1) + 2, 0, OFF), bw = bx1 - bx0, bh = by1 - by0;
+      if (bw > 0 && bh > 0) {
+        this.old = [bx0, by0, bw, bh]; o.setTransform(1, 0, 0, 1, 0, 0);
+        PT.light(o, n, R, bx0 * R, by0 * R, bw * R, bh * R, this.face, this.x, GY - OGY, this.lamp);
+        // just hit: the whole sprite flashes white for a frame or two (flashT counts down in screen ms)
+        if (this.flashT > 0) { o.globalCompositeOperation = 'source-atop'; o.fillStyle = 'rgba(255,255,255,.85)'; o.fillRect(bx0 * R, by0 * R, bw * R, bh * R); o.globalCompositeOperation = 'source-over'; }
+      }
+    }
+    if (q !== 0) { var s = this.shc; s.globalCompositeOperation = 'copy'; s.drawImage(this.off, 0, 0, OFF / 2, OFF / 2); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#34122e'; s.fillRect(0, 0, OFF / 2, OFF / 2); }
+    this.drawn = true; this.joints(P);
+  };
+  /* Where the joints are on the stage (pts), from the pose as it is now. Drawing is every other frame, so a hit asks for
+     them afresh: its spark then lands on the fist, not where the fist was. */
+  Fighter.prototype.joints = function (P) {
+    var me = this, y; P = P || SK.fk(this.cur, this.d); y = GY - OGY + Math.round(OGY + P.gy); this.pts = {};
+    ['hF', 'hB', 'tF', 'tB', 'fB', 'fF', 'kF', 'eF', 'head', 'chest', 'hip', 'neck'].forEach(function (p) { me.pts[p] = [me.x + P[p].x * me.face, y + P[p].y]; });
+  };
+  // where a shot or a stretching tool lands on d, coming from a: the defender's front, a little below the chest
+  function aimAt(a, d) {
+    var c = d.pts.chest, hp = d.pts.hip, y = c && hp ? lerp(c[1], hp[1], 0.3) : GY - 40;
+    return [d.x - a.face * d.w.tor * 0.4, y];
+  }
 
   /* ---------- the stage: one canvas, one arena, two fighters, one animation loop ---------- */
   function stage(canvas, opts) {
     opts = opts || {};
     var mode = opts.hud === 'mini' || opts.hud === 'none' ? opts.hud : 'stream';
     var muted = !opts.sound, dead = false, raf = 0, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    canvas.width = W; canvas.height = H;
-    var cx = canvas.getContext('2d'), bg = background();
+    /* How much to draw (paint.js QUALITY): what this device managed last time, or opts.quality to fix it. */
+    var fixed = opts.quality != null, Q = fixed ? opts.quality : PT.startQuality(), R = PT.QUALITY[Q].R, A = PT.layers(R);
+    var pan = 0, glowT = null, tints = {}, people = [], tick = 0, seen = { t: 0, n: 0, work: 0 };
+    canvas.width = W * R; canvas.height = H * R;
+    var cx = canvas.getContext('2d');
     var shots = []; // flying shots (roster key `shot`), kept apart from the particle cap so a busy screen never loses one
     var stop = 0, slow = slowState(null), slowNext = null, slowDance = false, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
     var T = null, BN = []; // tag team only (opts.team): the team section below, and BN the benched partners by side
-    var crowd = [], bulbs = [], x;
-    for (x = -4; x < W + 6; x += 7) crowd.push({ x: x + ri(-2, 2), h: ri(8, 12), ph: Math.random() * 6, c: pick(['#2b1236', '#341640', '#25102f']) });
+    var M = PT.M, bulbs = [], x;
+    for (x = 0; x < 76; x++) people.push({ x: -M + x * 6.8 + rnd(-1.5, 1.5), row: x % 2, dy: rnd(0, 3), ph: Math.random() * 6, i: ri(0, 2) });
     for (x = 6; x < W; x += 9) bulbs.push({ x: x, c: pick(['#ffc94a', '#35d0ba', '#ff5d8f', '#ffffff']), ph: Math.random() * 6 });
     listen();
 
@@ -694,12 +418,12 @@
     function free(f, cb) { if (!f.keys || f.win) cb(); else wait(30, function () { free(f, cb); }); }
     function sfx(k) { if (!muted) synth(k); }
 
-    /* particles: capped at MAXP live squares; the oldest go first */
-    function cost(p) { return p.k === 'pair' ? (p.n || 30) : 1; }
+    /* particles: capped at MAXP live squares; the oldest go first. A fighter's own effects are few and are the show, so
+       squares never push them out: they have their own cap. */
     function add(p) {
-      var c = cost(p), total = 0, i;
-      for (i = 0; i < parts.length; i++) total += cost(parts[i]);
-      while (parts.length && total + c > MAXP) total -= cost(parts.shift());
+      var own = p.k === 'own', n = 0, first = -1, i;
+      for (i = 0; i < parts.length; i++) if ((parts[i].k === 'own') === own) { n++; if (first < 0) first = i; }
+      if (n >= (own ? MAXOWN : MAXP)) parts.splice(first, 1);
       parts.push(p);
     }
     function spark(x, y, col, big) {
@@ -710,42 +434,16 @@
     function stars(f) { for (var i = 0; i < 3; i++) add({ k: 'star', f: f, ph: i * 2.1, life: 1100, max: 1100 }); }
     function ring(x) { add({ k: 'ring', x: x, life: 520, max: 520 }); }
     // hit effects: a pixel starburst that pops large and shrinks, a shockwave ring in the air, speed lines along the push
-    function pop(x, y, kind) { add({ k: 'pop', x: x, y: y, big: kind === 'big', r: kind === 'big' ? 17 : 11, life: 150, max: 150 }); }
+    function pop(x, y, kind) { glowT = { x: x, y: y, hex: kind === 'big' ? '#ffc24a' : kind === 'block' ? '#7fd8ff' : '#fff0b0', a: kind === 'big' ? 1.5 : 0.9 }; glowT.c = hexRgb(glowT.hex); add({ k: 'pop', x: x, y: y, big: kind === 'big', r: kind === 'big' ? 17 : 11, life: 150, max: 150 }); }
     function shock(x, y) { add({ k: 'shock', x: x, y: y, life: 260, max: 260 }); }
     function lines(x, y, dir, n) {
       for (var i = 0; i < n; i++) add({ k: 'line', x: x - dir * rnd(2, 10), y: y + rnd(-10, 10), vx: dir * rnd(0.18, 0.26), len: ri(6, 11), life: rnd(110, 160), max: 160 });
     }
-    function bolts(x) { for (var i = 0; i < 14; i++) add({ k: 'sq', x: x + rnd(-8, 8), y: GY - 4, vx: rnd(-0.12, 0.12), vy: -rnd(0.1, 0.22), g: 0.0006, life: rnd(600, 900), max: 900, col: pick(['#9aa3b5', '#c9d0de', '#ffd24a', '#6b7385']), sz: 2, bounce: true }); }
-    function tornado(f) { for (var i = 0; i < 26; i++) add({ k: 'orbit', f: f, a: Math.random() * 6.28, r: rnd(10, 20), y: rnd(-40, 0), vy: -rnd(0.01, 0.03), life: rnd(400, 700), max: 700, col: pick(['#f3d79c', '#e2bb76', '#fff1d0']) }); }
-    function echo(f) { var p = f.pts.hB || f.pts.chest; [24, 44, 64].forEach(function (v) { add({ k: 'echo', x: p[0], y: p[1], v: v, life: 400, max: 400 }); }); }
-    function spray(f) {
-      var p = f.pts.fB || f.pts.hip;
-      for (var i = 0; i < 18; i++) {
-        var a = rad(rnd(25, 70)), v = rnd(50, 84) / 1000;
-        add({ k: 'sq', x: p[0], y: p[1], vx: -f.face * Math.cos(a) * v, vy: -Math.sin(a) * v, g: 168 / 1e6, life: 380, max: 380, col: pick(['#388aff', '#bfff63', '#ffffff']), sz: ri(1, 2), ground: true });
-      }
-    }
-    function pair(f) { var p = f.pts.chest; add({ k: 'pair', x: p[0], y: p[1] - 18, life: 600, max: 600, n: 30 }); }
-    /* mirage: a shimmering afterimage of the fighter as it is now, tinted with its trim colour, left behind to fade */
-    /* Three canvases per fighter, made once and reused in turn (a special leaves at most three). With reduced motion
-       the afterimage holds still, faint and short, with no ripple. */
-    function mirage(f) {
-      if (!f.ghosts) f.ghosts = [0, 1, 2].map(function () { var g = document.createElement('canvas'); g.width = OFF; g.height = OFF; return g; });
-      var g = f.ghosts[f.gi++ % 3], gc = g.getContext('2d');
-      parts = parts.filter(function (p) { return p.img !== g; }); // a canvas is only ever shown by one afterimage
-      gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1; gc.clearRect(0, 0, OFF, OFF); gc.drawImage(f.off, 0, 0);
-      gc.globalCompositeOperation = 'source-atop'; gc.globalAlpha = 0.6; gc.fillStyle = f.col.trim || f.col.acc; gc.fillRect(0, 0, OFF, OFF);
-      add(reduce ? { k: 'ghost', img: g, x: f.x, vx: 0, life: 300, max: 300, ph: 0, still: true } : { k: 'ghost', img: g, x: f.x, vx: -f.face * 0.012, life: 460, max: 460, ph: rnd(0, 6) });
-    }
-    var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair, mirage: mirage,
-      dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); }, bolts: function (f) { bolts(f.x + 14 * f.face); } };
+    // the effects every fighter can name; the rest are their own (art.fx)
+    var FX = { dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); } };
     /* Shots: a small pixel projectile from the attacker's front hand (the mouth and chest for a gust), in its accent colour, that
        reaches the defender's front exactly when the key ends (it lives the key's t in game ms, so slow motion slows it).
        It flies towards wherever the defender stands now, so it follows face in a mirror match and on the tag team stage. */
-    function aimAt(a, d) {
-      var c = d.pts.chest, hp = d.pts.hip, y = c && hp ? lerp(c[1], hp[1], 0.3) : GY - 40;
-      return [d.x - a.face * d.w.tor * 0.4, y];
-    }
     function fire(a, d, kind, ms) {
       var p = shotOrigin(a.pts, kind, a.x);
       shots.push({ kind: kind, a: a, d: d, keys: a.keys, x0: p[0], y0: p[1], life: ms, max: ms, col: a.col.acc });
@@ -755,35 +453,31 @@
     // a shot whose move was cut short or replaced vanishes (its hit never comes)
     function stepShots(dt) { shots.forEach(function (p) { p.life -= dt; }); shots = shots.filter(function (p) { return p.life > 0 && p.a.keys === p.keys; }); }
     function px(x, y, c, w, h) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); }
-    var SHOT = { // about 10 px across, so they read on a projector; x, y is the front of the shot
-      wave: function (x, y, dir, c, t) { // a sound wave: three thick arcs opening forwards
-        [4, 8, 12].forEach(function (r, i) {
-          for (var a = -54; a <= 54; a += 9) { var q = rad(a); px(x - dir * (12 - r) + dir * Math.cos(q) * r - 1, y + Math.sin(q) * r * 1.15 - 1, i === 2 ? '#ffffff' : c, 2, 2); }
-        });
-      },
-      splash: function (x, y, dir, c, t) { // a water ball with droplets behind
-        var b = x - dir * 4;
-        px(b - 5, y - 3, '#140c1c', 11, 7); px(b - 3, y - 5, '#140c1c', 7, 11);
-        px(b - 4, y - 2, c, 9, 5); px(b - 2, y - 4, c, 5, 9); px(b + dir * 1 - 1, y - 3, '#ffffff', 3, 2);
-        [9, 14, 18].forEach(function (o, i) { var z = 3 - i; px(b - dir * o, y - 1 + Math.sin(t / 50 + i) * 2, i % 2 ? '#ffffff' : c, z, z); });
-      },
-      stone: function (x, y, dir, c, t) { // a tumbling stone: square and diamond in turn, inked, with an accent chip
-        var b = x - dir * 5, k = Math.floor(t / 70) % 2;
-        if (k) { px(b - 5, y - 5, '#140c1c', 11, 11); px(b - 4, y - 4, '#9a8f80', 9, 9); px(b - 3, y - 3, '#c9bfae', 3, 3); }
-        else { px(b - 2, y - 6, '#140c1c', 5, 13); px(b - 6, y - 2, '#140c1c', 13, 5); px(b - 1, y - 5, '#9a8f80', 3, 11); px(b - 5, y - 1, '#9a8f80', 11, 3); px(b - 3, y - 3, '#9a8f80', 7, 7); px(b - 2, y - 3, '#c9bfae', 2, 2); }
-        px(b + dir * 2 - 1, y + 1, c, 3, 3);
-      },
-      gust: function (x, y, dir, c, t) { // a gust: thick streaks, each with a curl at the front
-        [-6, 0, 6].forEach(function (o, i) {
-          var l = 16 - Math.abs(o), s = Math.round(Math.sin(t / 60 + i) * 1.5), yy = y + o + s;
-          px(dir > 0 ? x - l : x, yy, i === 1 ? '#ffffff' : c, l, 2);
-          px(x + dir * 1 - 1, yy - 2, c, 2, 2); px(x - dir * 2 - 1, yy - 4, c, 2, 2);
-        });
-      }
-    };
+    /* What a fighter's own effects can use. effect: art.fx[name](S, f, foe) adds things with S.own(ms, draw), where
+       draw(D, g) paints one frame (g goes 0..1), S.add (the squares and puffs above), S.dust, S.ring, S.shock and S.spark.
+       D: cx in stage pixels, px, line, glow, W, H, GY, q (quality), reduce. */
+    var PEN = null;
+    /* A fighter's own drawing runs in here: if one ever fails, that piece is dropped and the fight carries on. */
+    function safe(f, name, fn) {
+      if (f.bad && f.bad[name]) return;
+      try { fn(); } catch (e) { (f.bad = f.bad || {})[name] = true; if (window.console) console.error('Integer Fighters: ' + f.d.key + ' ' + name, e); }
+    }
+    function pen() {
+      if (!PEN) PEN = { cx: cx, W: W, H: H, GY: GY, px: px, line: pxLine, glow: glowAt, reduce: reduce, mix: mixHex, dark: darken };
+      PEN.cx = cx; PEN.q = Q; return PEN;
+    }
+    var S = { own: function (ms, draw, behind) { add({ k: 'own', draw: draw, life: ms, max: ms, behind: !!behind }); }, add: add, dust: dust, ring: ring, shock: shock, spark: spark, rnd: rnd, pick: pick, GY: GY, W: W, reduce: reduce,
+      hide: function (f, ms) { f.hideT = ms; } }; // hide a fighter for ms of game time, while an effect draws them
+    function effect(f, name, foe) {
+      var own = f.d.art && f.d.art.fx;
+      if (own && own[name]) safe(f, 'fx ' + name, function () { own[name](S, f, foe); }); else if (FX[name]) FX[name](f);
+    }
     function drawShots(t) {
+      if (reduce) t = 0;
       shots.forEach(function (p) {
-        var q = shotAt(p), f = SHOT[p.kind] || SHOT.wave;
+        var q = shotAt(p), own = p.a.d.art && p.a.d.art.shots;
+        if (!own || !own[p.kind]) return;
+        function f(x, y, dir, c, tt) { safe(p.a, 'shot ' + p.kind, function () { own[p.kind](pen(), x, y, dir, c, tt); }); }
         if (!reduce) { cx.globalAlpha = 0.3; f(q[0] - q[2] * 9, q[1], q[2], p.col, t); cx.globalAlpha = 1; } // a faint trail
         f(q[0], q[1], q[2], p.col, t);
       });
@@ -823,33 +517,15 @@
           if (p.bounce && p.y > GY - 1) { p.y = GY - 1; p.vy *= -0.45; p.vx *= 0.7; }
           if (p.ground && p.y > GY) p.life = 0;
         }
-        if (p.k === 'orbit') { p.a += dt * 0.02; p.y += p.vy * dt; }
-        if (p.k === 'line' || p.k === 'ghost') p.x += p.vx * dt;
-        if (p.k === 'pair') p.n = p.max - p.life < 250 ? 30 : 12;
+        if (p.k === 'line') p.x += p.vx * dt;
       });
       parts = parts.filter(function (p) { return p.life > 0; });
     }
     function pxLine(x0, y0, x1, y1, col, th) { cx.fillStyle = col; var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (var i = 0; i <= n; i++) { var t = n ? i / n : 0; cx.fillRect(Math.round(lerp(x0, x1, t)), Math.round(lerp(y0, y1, t)), th, th); } }
-    var TILE = { '+': ['000', '010', '111', '010', '000'], '−': ['000', '000', '111', '000', '000'], 0: ['111', '101', '101', '101', '111'], 3: ['111', '001', '111', '001', '111'] };
-    function glyphs(s, cxp, y, col) {
-      var x0 = Math.round(cxp - (s.length * 4 - 1) / 2); cx.fillStyle = col;
-      s.split('').forEach(function (ch, i) { TILE[ch].forEach(function (row, r) { for (var k = 0; k < 3; k++) if (row[k] === '1') cx.fillRect(x0 + i * 4 + k, Math.round(y) - 2 + r, 1, 1); }); });
-    }
-    // afterimages go behind the fighters, in 6 px strips that ripple sideways like heat over sand (still: one faint copy)
-    function drawGhosts(t) {
-      parts.forEach(function (p) {
-        if (p.k !== 'ghost') return;
-        var f = p.life / p.max, x0 = Math.round(p.x - OFF / 2);
-        if (p.still) { cx.globalAlpha = 0.3 * f; cx.drawImage(p.img, x0, GY - OGY); cx.globalAlpha = 1; return; }
-        cx.globalAlpha = 0.55 * f;
-        for (var y = 0; y < OFF; y += 6) cx.drawImage(p.img, 0, y, OFF, 6, x0 + Math.round(Math.sin(y / 9 + t / 70 + p.ph) * 2 * (1.5 - f)), GY - OGY + y, OFF, 6);
-        cx.globalAlpha = 1;
-      });
-    }
     function drawParts(t) {
       parts.forEach(function (p) {
         var f = p.life / p.max, g = 1 - f, i, a;
-        if (p.k === 'ghost') return;
+        if (p.k === 'own') return;
         if (p.k === 'sq') { cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, p.sz); }
         else if (p.k === 'puff') { cx.globalAlpha = f; cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y - (1 - f) * 4), p.sz, p.sz); cx.globalAlpha = 1; }
         else if (p.k === 'burst') {
@@ -873,24 +549,15 @@
         } else if (p.k === 'ring') {
           var rx = 10 + g * 150, ry = 3 + g * 7; cx.fillStyle = g < 0.5 ? '#fff' : '#ffd24a';
           for (i = 0; i < 60; i++) { a = i / 60 * 6.283; if (Math.sin(a) < -0.2) continue; cx.fillRect(Math.round(p.x + Math.cos(a) * rx), Math.round(GY - 2 + Math.sin(a) * ry), 2, 1); }
-        } else if (p.k === 'orbit') {
-          var hp = p.f.pts.hip; if (!hp) return; cx.fillStyle = p.col;
-          cx.fillRect(Math.round(hp[0] + Math.cos(p.a) * p.r * (1 + (-p.y) / 40)), Math.round(GY + p.y - 8 + Math.sin(p.a) * 3), 2, 1);
-        } else if (p.k === 'echo') {
-          var r = 3 + p.v * (p.max - p.life) / 1000;
-          for (i = 0; i < 12; i++) { a = i / 12 * 6.283; var ex = p.x + Math.cos(a) * r, ey = p.y + Math.sin(a) * r; pxLine(ex, ey, ex - Math.sin(a) * 2, ey + Math.cos(a) * 2, i % 2 ? '#fff5df' : '#ffee72', 1); }
-        } else if (p.k === 'pair') {
-          var age = p.max - p.life;
-          if (age < 250) { var d = 20 - 80 * age / 1000; glyphs('+3', p.x - d, p.y, '#ffe248'); glyphs('−3', p.x + d, p.y, '#ffffff'); }
-          else glyphs('0', p.x, p.y, '#ffe248');
         }
       });
     }
 
     /* moves */
-    function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock, shot: k.shot, grab: k.grab, throw: k.throw }; }); }
+    function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock, shot: k.shot, grab: k.grab, throw: k.throw, tool: k.tool, mv: move }; }); }
     function react(d, move, push, stay, spin) {
       var keys = keysOf(d, move);
+      d.hideT = 0; // back from inside an effect
       if (move === MV.REACT.hit || move === MV.REACT.knock) d.hurtT = HURT; // the face winces
       if (move === 'hit') keys[0].dx = -(push || 7);
       if (stay) { var last = 0; keys.forEach(function (k, i) { if (k.p === 'kdLie') last = i; }); keys = keys.slice(0, last + 1); }
@@ -901,7 +568,7 @@
       }
       keys.forEach(function (k) {
         if (k.fx === 'dust' && move === 'knockdown') k.on = function (f) { dust(f.x, 10); shake = 3; sfx('thud'); };
-        else if (k.fx && FX[k.fx]) k.on = function (f) { FX[k.fx](f); };
+        else if (k.fx) k.on = function (f) { effect(f, k.fx, f.foe || f); };
       });
       run(d, keys);
     }
@@ -944,7 +611,7 @@
       s.className = 'sfr-splash' + (a.side ? ' r' : ''); s.querySelector('b').textContent = a.d.special; s.querySelector('small').textContent = dance ? MV.CALLOUT.danceBanner : a.d.name.toUpperCase();
       var sc = s.querySelector('canvas').getContext('2d'); sc.imageSmoothingEnabled = false; sc.clearRect(0, 0, 160, 160); sc.save();
       if (a.side) { sc.translate(160, 0); sc.scale(-1, 1); }
-      sc.drawImage(a.off, 45, 80, 140, 140, 0, 0, 160, 160); sc.restore(); void s.offsetWidth; s.classList.add('go');
+      sc.imageSmoothingEnabled = a.R > 1; sc.drawImage(a.off, 45 * a.R, 80 * a.R, 140 * a.R, 140 * a.R, 0, 0, 160, 160); sc.restore(); void s.offsetWidth; s.classList.add('go');
     }
     function evHp(then) { return then && then.hp ? [then.hp.A, then.hp.B] : null; }
     /* then.live (from the director) gives the fight as it stands now; an event's own snapshot can be stale when an
@@ -971,9 +638,10 @@
       keys.forEach(function (k, i) {
         if (k.shot) k.go = function () { fire(a, d, k.shot, k.t); };
         k.on = function (f) {
+          f.joints(); d.joints();
           if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a, then && then.dance); stop = SK.SPECIAL_FREEZE; slowNext = a; slowDance = !!(then && then.dance); sfx('whoosh'); }
           if (move === 'stumble' && i === 0) { sfx('stumble'); dust(f.x + 10 * f.face, 4); }
-          if (k.fx && FX[k.fx]) FX[k.fx](f);
+          if (k.fx) effect(f, k.fx, d);
           // the throw: let go first, so the hit below (or the push here) starts from where the hand held the defender
           if (ends[i] && !starts[i] && d.held) release(d, k.throw != null ? k.throw : 0, !!k.hit);
           if (k.hit) {
@@ -981,7 +649,7 @@
             if (move === 'chain' && n > 1) callout(MV.chainText(n));
             var ko = false;
             if (tgt && !d.guard) { hpv[ds] = Math.round(h0 + (Math.min(h0, tgt[ds]) - h0) * n / hits); drawHud(); ko = n === hits && isKo(then, tgt, ds); }
-            hitFx(a, d, k.hit, { push: k.throw != null ? k.throw : k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko, at: k.shot ? aimAt(a, d) : null });
+            hitFx(a, d, k.hit, { push: k.throw != null ? k.throw : k.push || 7, knock: k.knock, big: k.knock || move === 'special', ko: ko, at: k.shot || k.tool ? aimAt(a, d) : null });
             if (move === 'special' && n === hits) { // the final hit snaps back to full speed (a knockout's slow motion stays)
               slowNext = null; slow = slowState(slow, 'snap'); cam.goal = null; flash = Math.max(flash, reduce ? 0 : 0.35); shake = 8; // a soft flash: a full white screen is harsh on a projector
             }
@@ -992,7 +660,7 @@
       if (move === 'special' && then && then.dance) callout(MV.CALLOUT.dance(a.d.name.split(' ')[0]), 'dance');
       if (foe === 'block') { d.guard = true; react(d, 'block'); }
       if (move === 'stumble') stars(a);
-      approach(a, d, (a.d.reach && a.d.reach[move]) || 46, function () {
+      approach(a, d, (a.d.stand && a.d.stand[move]) || (a.d.reach && a.d.reach[move]) || 46, function () {
         if (foe === 'taunt') react(d, 'taunt');
         sfx('swish');
         run(a, keys, function () {
@@ -1046,30 +714,127 @@
       if (top < GY) cam.z = Math.min(cam.z, Math.max(1, (GY - room) / (GY - top)));
       if (cam.z < 1.002) cam.z = 1;
     }
+    function glowAt(x, y, r, col, a) { // a soft light added to what is there; nothing on a slow device
+      if (!PT.QUALITY[Q].glow || !(a > 0) || !(r > 0)) return;
+      var g = tints[col] || (tints[col] = A.tint(col)), op = cx.globalCompositeOperation, ga = cx.globalAlpha;
+      cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = clamp(a, 0, 1); cx.drawImage(g, x - r, y - r, r * 2, r * 2); cx.globalAlpha = ga; cx.globalCompositeOperation = op;
+    }
+    // the light in play this frame: a shot in flight, or the flash of the last hit
+    function lamp() {
+      if (!shots.length) return glowT;
+      var p = shots[0], q = shotAt(p), art = p.a.d.art, c = (art && art.shotLight) || p.col; return { x: q[0], y: q[1], c: hexRgb(c), hex: c, a: 1.1 };
+    }
+    // how far something standing at ground line gy moves against the fighters' row as the camera slides
+    var P3 = 0;
+    function slide(gy) { return P3 * (1 - (gy - PT.HZ) / (GY - PT.HZ)); }
+    function front(f) { var m = f.keys && f.keys[0] && f.keys[0].mv; return f.held ? -1 : !f.keys ? 0 : m === 'hit' || m === 'knockdown' || m === 'block' ? 1 : 2; } // who is drawn nearer: the attacker, with their tools; never one being held
+    function drawFighter(f, t) {
+      if (f.hideT > 0) return; // swallowed by an effect that draws its own picture of them (S.hide)
+      var art = f.d.art, D = pen();
+      if (reduce) t = 0;
+      if (art && art.under) { cx.save(); safe(f, 'under', function () { art.under(D, f, t); }); cx.restore(); }
+      cx.imageSmoothingEnabled = cam.z > 1 && R > 1;
+      cx.drawImage(f.off, Math.round((f.x - OFF / 2) * R) / R, GY - OGY, OFF, OFF);
+      if (art && art.over) { cx.save(); safe(f, 'over', function () { art.over(D, f, t); }); cx.restore(); }
+    }
+    function drawOwn(behind) { parts.forEach(function (p) { if (p.k === 'own' && p.behind === behind) { cx.save(); try { p.draw(pen(), 1 - Math.max(0, p.life) / p.max); } catch (e) { p.life = 0; } cx.restore(); } }); }
+    var still = null;
+    // the arena for a camera zoomed z and centred on C; leaves cx zoomed about the ground, ready for the fighters
+    function arena(t, z, C) {
+      var FW = A.FW, full = PT.QUALITY[Q], SUN = PT.SUN, HZ = PT.HZ, x;
+      function lay(img, k) { var s = 1 + (z - 1) * k, c = W / 2 + (C - W / 2) * k; cx.drawImage(img, W / 2 - (c + M) * s, GY - (GY - 34) * s - 34 * (k < 0.5 ? 1 : s), FW * s, H * s); }
+      lay(A.sky, 0.12); lay(A.far, 0.24); lay(A.near, 0.4);
+      cx.translate(W / 2, GY); cx.scale(z, z); cx.translate(-W / 2, -GY); // from here on: the stage, zoomed about the ground
+      var P = C - W / 2, s4 = P * 0.5;
+      cx.drawImage(A.set, -M - s4, 0, FW, H);
+      cx.strokeStyle = '#2a1236'; cx.lineWidth = 0.8; cx.beginPath();
+      for (x = -M; x <= W + M; x += 4) { var ry = 52 + Math.abs(Math.sin(x / 128 * Math.PI)) * 12; if (x === -M) cx.moveTo(x - s4, ry); else cx.lineTo(x - s4, ry); } cx.stroke();
+      bulbs.forEach(function (b) { var on = reduce || Math.sin(t / 300 + b.ph) > -0.6, by = 53 + Math.abs(Math.sin(b.x / 128 * Math.PI)) * 12; cx.fillStyle = on ? b.c : '#4b2a52'; cx.fillRect(b.x - s4 - 1, by, 2, 2.5); if (on) glowAt(b.x - s4, by + 1, 7, b.c, 0.5); });
+      [0, 1].forEach(function (row) { // two rows of people, the back one paler and slower
+        var sh = P * (row ? 0.5 : 0.42), im = row ? A.fanF : A.fanB;
+        people.forEach(function (p) { if (p.row !== row) return; var hop = reduce ? 0 : Math.max(0, Math.sin(t / (140 - hype * 60) + p.ph)) * (1 + hype * 4); cx.drawImage(im[p.i], p.x - sh, (row ? 137 : 132) + p.dy - hop, 10, 18); });
+      });
+      cx.imageSmoothingEnabled = false;
+      if (full.sand) for (var y = 0; y < A.fh; y++) { var f = (150 + y - HZ) / (GY - HZ), d = Math.round(P * f * R) / R; cx.drawImage(A.floor, 0, y * R, FW * R, R, -M - d, 150 + y, FW, 1); } // row by row: near rows slide further
+      else cx.drawImage(A.floor, -M - P, 150, FW, A.fh);
+      // the barrier: posts, a rail with a lit top, and its shadow on the sand
+      cx.fillStyle = 'rgba(70,22,50,.35)'; cx.fillRect(-M, 152.5, FW, 2.5);
+      for (x = -M; x < W + M; x += 48) { var bx = x + 8 - P * 0.62; cx.fillStyle = '#2c1438'; cx.fillRect(bx, 143, 3, 11); cx.fillStyle = '#ffab6e'; cx.fillRect(SUN.x > bx ? bx + 2.3 : bx, 143, 0.7, 11); }
+      cx.fillStyle = '#a62c58'; cx.fillRect(-M, 147, FW, 3.4); cx.fillStyle = '#ff5d8f'; cx.fillRect(-M, 147, FW, 1.8); cx.fillStyle = '#ffd0a0'; cx.fillRect(-M, 147, FW, 0.6);
+      glowAt(SUN.x - P * 0.12, 134, 120, '#ff9a52', 0.3);
+    }
+    /* The arena back to front, each layer moving by its distance: that difference is what reads as depth. The camera
+       follows the middle of the fight, and during a special pushes in on it. */
     function drawScene(t) {
+      var z = cam.z, hx = W / 2 / z, full = PT.QUALITY[Q], SUN = PT.SUN;
+      var want = F.length && full.sand ? clamp(((F[0].x + F[1].x) / 2 - W / 2) * 0.7, -26, 26) + (reduce ? 0 : Math.sin(t / 2600) * 7) : 0; // a slow device's arena stands still, so it can be kept as one picture
+      pan += (want - pan) * 0.06;
+      var edge = full.sand ? 34 : 0; // how far past the stage's sides there is arena to show
+      var C = z > 1 ? clamp(lerp(W / 2 + pan, cam.x, clamp((z - 1) / 0.25, 0, 1)), hx - edge, W - hx + edge) : W / 2 + pan;
+      cx.setTransform(R, 0, 0, R, 0, 0); cx.imageSmoothingEnabled = z > 1 && R > 1;
       cx.save();
-      if (shake > 0.2 && !reduce) cx.translate(Math.round(rnd(-shake, shake)), Math.round(rnd(-shake, shake)));
-      if (cam.z > 1) { var hx = W / 2 / cam.z; cx.translate(W / 2, GY); cx.scale(cam.z, cam.z); cx.translate(-Math.max(hx, Math.min(W - hx, cam.x)), -GY); }
-      cx.drawImage(bg, 0, 0);
-      for (var x = 0; x < W; x++) { cx.fillStyle = '#2c1438'; cx.fillRect(x, Math.round(52 + Math.sin((x % 128) / 128 * Math.PI) * 12), 1, 1); }
-      bulbs.forEach(function (b) { cx.fillStyle = Math.sin(t / 300 + b.ph) > -0.6 ? b.c : '#4b2a52'; cx.fillRect(b.x, Math.round(53 + Math.sin((b.x % 128) / 128 * Math.PI) * 12), 2, 2); });
-      crowd.forEach(function (p) { var by = Math.round(150 - Math.max(0, Math.sin(t / (140 - hype * 60) + p.ph)) * (1 + hype * 3)); cx.fillStyle = p.c; cx.fillRect(p.x, by - p.h + 4, 6, p.h); cx.fillRect(p.x + 1, by - p.h, 4, 4); });
-      cx.fillStyle = '#ff5d8f'; cx.fillRect(0, 151, W, 1); cx.fillStyle = '#2c1438'; for (x = 8; x < W; x += 48) cx.fillRect(x, 144, 2, 8);
-      F.forEach(function (f) { var hip = f.pts.hip, h = hip ? Math.max(0, GY - hip[1] - 44) : 0, wd = Math.max(10, 30 - h * 0.3); cx.fillStyle = 'rgba(90,50,40,.35)'; cx.fillRect(Math.round(f.x - wd / 2), GY - 1, Math.round(wd), 3); });
+      if (shake > 0.2 && !reduce) cx.translate(rnd(-shake, shake), rnd(-shake, shake));
+      if (z > 1 && !reduce && full.sand) { cx.translate(W / 2, H / 2); cx.rotate((z - 1) * 0.07 * (cam.goal && cam.goal.f.face < 0 ? 1 : -1)); cx.translate(-W / 2, -H / 2); }
+      var P = P3 = C - W / 2;
+      if (full.sand) arena(t, z, C);
+      else { // one picture of the arena, brought up to date a few times a second for the crowd and the bulbs
+        if (!still || still.R !== R || tick % 12 === 0) {
+          if (!still || still.R !== R) { still = mkc(W * R, H * R); still.R = R; }
+          var mainCx = cx; cx = still.getContext('2d'); cx.setTransform(R, 0, 0, R, 0, 0); cx.save();
+          try { arena(t, 1, W / 2); } finally { cx.restore(); cx = mainCx; }
+        }
+        if (shake > 0.2) { cx.fillStyle = '#2c1438'; cx.fillRect(-20, -20, W + 40, H + 40); }
+        cx.translate(W / 2, GY); cx.scale(z, z); cx.translate(-W / 2, -GY); cx.drawImage(still, -P, 0, W, H);
+      }
+      // a special's own backdrop: painted over the arena, behind the fighters, as the stage goes dark
+      var star = dark > 0.05 && F.filter(function (f) { return f.keys && f.keys[0] && f.keys[0].mv === 'special'; })[0], back = star && star.d.art && star.d.art.backdrop;
       var dk = T ? Math.max(dark, T.dim()) : dark;
-      if (dk > 0) { cx.fillStyle = 'rgba(12,4,24,' + Math.min(0.7, dk) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
-      drawGhosts(t);
-      if (T) T.draw();
-      else F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); });
-      drawParts(t); drawShots(t);
-      if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.22 * pulse).toFixed(3) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
-      if (flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, flash) + ')'; cx.fillRect(-8, -8, W + 16, H + 16); }
+      if (back) {
+        backIn = Math.min(1, backIn + (reduce ? 1 : 0.12)); cx.fillStyle = 'rgba(12,4,30,' + (0.8 * backIn).toFixed(2) + ')'; cx.fillRect(-W, -H, W * 3, H * 3);
+        cx.save(); cx.globalAlpha = backIn; safe(star, 'backdrop', function () { back(pen(), reduce ? 0 : t, star); }); cx.restore();
+      } else backIn = 0;
+      cx.translate(-P, 0); // fighters and effects stand on the row that moves with the camera
+      var lp = lamp();
+      F.forEach(function (f) { // the shadow is the fighter's own shape, laid along the sand away from the sun
+        if ((T && f.tp < 1) || f.hideT > 0) return;
+        var hip = f.pts.hip, up = hip ? Math.max(0, GY - hip[1] - 44) : 0, wd = Math.max(14, 40 - up * 0.3), sk = clamp((f.x - SUN.x) / 130, -1.1, 1.1);
+        cx.imageSmoothingEnabled = true;
+        if (full.shadow) { cx.save(); cx.globalAlpha = 0.5; cx.transform(1, 0, sk * 0.62, 0.3, f.x, GY - 2); cx.scale(1, -1); cx.drawImage(f.shC, -OFF / 2, -OGY, OFF, OFF); cx.restore(); }
+        cx.globalAlpha = 0.42 * clamp(1 - up / 60, 0.2, 1); cx.drawImage(tints.sh || (tints.sh = A.tint('#3a1430')), f.x - wd, GY - 6, wd * 2, 11); cx.globalAlpha = 1;
+      });
+      if (lp) { cx.save(); cx.translate(lp.x, GY + 4); cx.scale(1, 0.24); glowAt(0, 0, 90, lp.hex, 0.75 * lp.a); cx.restore(); }
+      if (dk > 0 && !back) { cx.fillStyle = 'rgba(12,4,30,' + Math.min(0.62, dk) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
+      drawOwn(true);
+      if (T) T.draw(t);
+      else F.slice().sort(function (a, b) { return front(a) - front(b); }).forEach(function (f) { drawFighter(f, t); });
+      drawParts(t); drawOwn(false); drawShots(t);
+      if (lp) { glowAt(lp.x, lp.y, 46, lp.hex, 0.7 * lp.a); glowAt(lp.x, lp.y, 16, '#ffffff', 0.6 * lp.a); }
+      if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.16 * pulse).toFixed(3) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
+      if (flash > 0) { cx.fillStyle = 'rgba(255,255,255,' + Math.min(0.7, flash) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
       cx.restore();
+    }
+    var backIn = 0;
+    /* Two seconds of play at a time, after the first moments of a fight: a device that is slow twice running draws less;
+       one with plenty to spare starts the next fight in fine pixels. A long gap (a hidden tab) starts the count again. */
+    var warm = 1500, slowRuns = 0;
+    function watch(work, gap) {
+      if (fixed) return;
+      if (gap > 1000 || document.hidden) { seen = { t: 0, n: 0, work: 0 }; return; }
+      if (warm > 0) { warm -= gap; return; }
+      seen.t += gap; seen.n++; seen.work += work;
+      if (seen.t < 2000) return;
+      var to = PT.nextQuality(Q, seen.n * 1000 / seen.t, seen.work / seen.n, PT.isCapped()); seen = { t: 0, n: 0, work: 0 };
+      slowRuns = to < Q ? slowRuns + 1 : 0;
+      if (to === Q || (to < Q && slowRuns < 2)) return;
+      slowRuns = 0;
+      PT.rememberQuality(to, Q === 2 && to < 2);
+      if (to < Q) { Q = to; if (PT.QUALITY[Q].R !== R) { R = PT.QUALITY[Q].R; A = PT.layers(R); canvas.width = W * R; canvas.height = H * R; drawScene(performance.now()); } }
     }
     var last = performance.now();
     function frame(now) {
       if (dead) return;
-      var dt = Math.min(50, now - last); last = now;
+      raf = requestAnimationFrame(frame); // asked for first, so nothing below can stop the stage
+      var dtReal = now - last, dt = Math.min(50, dtReal), now0 = performance.now(); last = now;
       if (slow.left > 0) { slow.left -= dt; if (slow.left <= 0) { slow = slowState(null); cam.goal = null; } }
       shake *= Math.pow(0.86, dt / 16); flash = Math.max(0, flash - dt / 350); hype = Math.max(0, hype - dt / 4000); pulse = Math.max(0, pulse - dt / 180);
       // the wince and the white hit flash count in screen time, so slow motion does not stretch them
@@ -1083,21 +848,29 @@
         }
         var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
         for (var i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].t <= clock) { var tm = timers[i]; timers.splice(i, 1); tm.r(); }
-        F.forEach(function (f) { f.update(g); }); holdStep(g); stepParts(g); stepShots(g);
+        F.forEach(function (f) { f.update(g); f.hideT = Math.max(0, (f.hideT || 0) - g); }); holdStep(g); stepParts(g); stepShots(g);
         if (T) T.step(g);
       }
-      F.forEach(function (f) { f.render(now); });
+      if (glowT) { glowT.a -= dt / 260; if (glowT.a <= 0) glowT = null; }
+      /* Each fighter is redrawn every other frame, in turn (it still moves across the stage every frame): shading is the
+         costly part, and thirty poses a second read as smooth. */
+      var lp = lamp(); tick++;
+      F.forEach(function (f, i) {
+        f.foe = F[1 - i]; f.lamp = lp;
+        if (f.R !== R) f.setScale(R);
+        if (!f.drawn || f.flashT > 0 || (Q ? (tick + i) % 2 : (tick + i) % 3 === 0)) f.render(now, Q);
+      });
       if (T) T.render(now);
       aim(dt);
       drawScene(now);
-      raf = requestAnimationFrame(frame);
+      watch(performance.now() - now0, dtReal);
     }
 
     function reset() {
       epoch++; timers = []; queue = []; parts = []; shots = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
       slow = slowState(null); slowNext = null; slowDance = false; cam = { z: 1, x: W / 2, goal: null };
       F.forEach(function (f) { f.held = null; f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
-      hpv = [100, 100]; mtv = [0, 0];
+      hpv = [100, 100]; mtv = [0, 0]; glowT = null; F.forEach(function (f) { f.toolWas = null; f.hideT = 0; });
       if (T) T.reset();
       drawHud();
     }
@@ -1135,7 +908,7 @@
       function special(f) { return f.d.moves.special || []; }
       function windUp(f) { var k = special(f)[0]; return k ? k.p : 'crouch'; }
       function contact(f) { return contactPose(special(f)); }
-      function effects(f) { var out = []; special(f).forEach(function (k) { if (k.fx && FX[k.fx] && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
+      function effects(f) { var ks = special(f), hit = ks.filter(function (k) { return k.hit && k.fx; }), out = []; (hit.length ? hit : ks).forEach(function (k) { if (k.fx && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
       function names() {
         if (!hud || !F.length) return;
         [0, 1].forEach(function (i) {
@@ -1212,7 +985,7 @@
           var c = cv[k].getContext('2d'), flip = k === 0 ? f.face < 0 : f.face > 0;
           c.imageSmoothingEnabled = false; c.clearRect(0, 0, 160, 160); c.save();
           if (flip) { c.translate(160, 0); c.scale(-1, 1); }
-          c.drawImage(f.off, 45, 80, 140, 140, 0, 0, 160, 160); c.restore();
+          c.imageSmoothingEnabled = f.R > 1; c.drawImage(f.off, 45 * f.R, 80 * f.R, 140 * f.R, 140 * f.R, 0, 0, 160, 160); c.restore();
         });
         void sign.offsetWidth; sign.classList.add('go');
       }
@@ -1245,7 +1018,7 @@
           cp.air += 34; // the partner dives over the fighter's punch and strikes from above
           run(A, [{ p: contact(A), t: gt, e: 'out', dx: 4, raw: true }]);
           run(P, [{ p: cp, t: gt, e: 'out', dx: (ax + 30 * fc - P.x) * fc, raw: true }]);
-          effects(A).forEach(function (k) { FX[k](A); }); effects(P).forEach(function (k) { FX[k](P); });
+          effects(A).forEach(function (k) { effect(A, k, D); }); effects(P).forEach(function (k) { effect(P, k, D); });
         });
         at(tm.impact, function () {
           var h = it.onHit, p = D.pts.chest || [D.x, GY - 40]; it.onHit = null;
@@ -1274,16 +1047,19 @@
       function drawYou() {
         var f = youOf(); if (!f) return;
         var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), head = f.pts.head ? GY - f.pts.head[1] : 66;
-        var top = Math.round(gy - Math.max(40, head) * s) - 9, x = Math.round(f.x), w = 3 * 4 * 2 + 4;
+        // clear of the hair, ears or crown: how tall they stand is read while they stand still, so the marker does not jump about
+        if (f.old && (!f.tall || !f.keys)) f.tall = Math.max(f.tall ? f.tall - 0.5 : 0, OGY - f.old[1] - 4);
+        head = Math.max(head, f.tall || 0);
+        var top = Math.max(20, Math.round(gy - Math.max(40, head) * s) - 6), x = Math.round(f.x + slide(gy)), w = 3 * 4 * 2 + 4;
         cx.fillStyle = 'rgba(10,6,20,.8)'; cx.fillRect(x - w / 2, top - 16, w, 14);
         pxText(cx, 'YOU', x - w / 2 + 3, top - 13, 2, f.col.top);
         cx.fillStyle = f.col.top; cx.fillRect(x - 3, top - 2, 7, 2); cx.fillRect(x - 2, top, 5, 2); cx.fillRect(x - 1, top + 2, 3, 2);
       }
       function paintDim(f) {
-        if (!f.dimC) { f.dimC = document.createElement('canvas'); f.dimC.width = f.dimC.height = OFF; f.dimX = f.dimC.getContext('2d'); }
+        if (!f.dimC || f.dimC.width !== OFF * f.R) { f.dimC = document.createElement('canvas'); f.dimC.width = f.dimC.height = OFF * f.R; f.dimX = f.dimC.getContext('2d'); }
         var d = f.dimX, a = DIM * (1 - f.tp);
-        d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, OFF, OFF); d.drawImage(f.off, 0, 0);
-        if (a > 0.01) { d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(26,14,48,' + a.toFixed(3) + ')'; d.fillRect(0, 0, OFF, OFF); d.globalCompositeOperation = 'source-over'; }
+        d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, OFF * f.R, OFF * f.R); d.drawImage(f.off, 0, 0);
+        if (a > 0.01) { d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(26,14,48,' + a.toFixed(3) + ')'; d.fillRect(0, 0, OFF * f.R, OFF * f.R); d.globalCompositeOperation = 'source-over'; }
       }
       var team = {
         set: function (ka, kb, o) {
@@ -1340,18 +1116,18 @@
         /* A benched partner standing still is redrawn every fourth frame (the two benches on different frames), to keep
            the frame close to a Solo stage's; anyone moving, or on the way on or off, every frame. */
         render: function (now) {
-          BN.forEach(function (b, i) { b.fresh = !!(b.keys || b.tp > 0 || !b.dimC || parity % 4 === i * 2); if (b.fresh) b.render(now); });
+          BN.forEach(function (b, i) { b.foe = F[1 - i]; b.lamp = null; if (b.R !== R) { b.setScale(R); b.dimC = null; } b.fresh = !!(b.keys || b.tp > 0 || !b.dimC || parity % 4 === i * 2); if (b.fresh) b.render(now, Q); });
           F.forEach(function (f) { if (f.tp < 1) paintDim(f); });
           BN.forEach(function (b) { if (b.fresh) paintDim(b); });
         },
         // further back is smaller: the benched first, then whoever is moving on top
-        draw: function () {
-          F.concat(BN).sort(function (a, b) { return (a.tp - b.tp) || ((a.keys ? 1 : 0) - (b.keys ? 1 : 0)); }).forEach(function (f) {
-            if (f.tp >= 1) { cx.drawImage(f.off, Math.round(f.x - OFF / 2), GY - OGY); return; }
-            var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), sz = Math.round(OFF * s), wd = Math.round(26 * s), sm = cx.imageSmoothingEnabled;
-            cx.fillStyle = 'rgba(90,50,40,.3)'; cx.fillRect(Math.round(f.x - wd / 2), Math.round(gy) - 1, wd, 2);
+        draw: function (t) {
+          F.concat(BN).sort(function (a, b) { return (a.tp - b.tp) || (front(a) - front(b)); }).forEach(function (f) {
+            if (f.tp >= 1) { drawFighter(f, t); return; }
+            var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), sz = Math.round(OFF * s), wd = Math.round(26 * s), sm = cx.imageSmoothingEnabled, x = f.x + slide(gy);
+            cx.fillStyle = 'rgba(90,50,40,.3)'; cx.fillRect(Math.round(x - wd / 2), Math.round(gy) - 1, wd, 2);
             cx.imageSmoothingEnabled = false;
-            cx.drawImage(f.dimC || f.off, Math.round(f.x - sz / 2), Math.round(gy - OGY * s), sz, sz);
+            cx.drawImage(f.dimC || f.off, Math.round(x - sz / 2), Math.round(gy - OGY * s), sz, sz);
             cx.imageSmoothingEnabled = sm;
           });
           drawYou();
@@ -1409,7 +1185,7 @@
       },
       busy: function () { return busy || queue.length > 0; },
       stats: function () {
-        var n = 0; parts.forEach(function (p) { n += cost(p); });
+        var n = 0; n = parts.length;
         var s = { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }), slow: slow.left > 0 ? slow.kind : null, zoom: cam.z };
         if (T) s.team = T.stats();
         return s;
@@ -1598,11 +1374,28 @@
   /* The pose a partner strikes in for a signature move: the first hitting key that is not a grab or a shot. */
   function contactPose(keys) {
     var hits = keys.filter(function (k) { return k.hit; });
-    var h = hits.filter(function (k) { return !k.grab && !k.shot; })[0] || hits[0];
+    var h = hits.filter(function (k) { return !k.grab && !k.shot && !k.tool; })[0] || hits[0];
     return h ? h.p : 'jab';
   }
 
-  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
+  /* A still picture of a fighter standing ready, as a PNG address, drawn once and kept: the whole body in a square, or with
+     o.bust the head and shoulders. o.mirror: the second palette of a mirror match. Empty text where there is no canvas. */
+  var PICS = {};
+  function portrait(key, o) {
+    o = o || {}; var id = [key, o.bust ? 1 : 0, o.mirror ? 1 : 0].join();
+    if (PICS[id] != null) return PICS[id];
+    try {
+      var f = new Fighter(byKey(key), 0, !!o.mirror), h, b, s, c; f.calm = true; f.x = 90; f.setScale(2); f.render(0, 2);
+      h = f.pts.head; b = f.old;
+      if (o.bust) { s = 56; b = [h[0] - f.x + OFF / 2 - s / 2 + 3, h[1] - GY + OGY - s * 0.46]; }
+      else { s = Math.max(b[2], b[3]) + 2; b = [b[0] - (s - b[2]) / 2, b[1] - (s - b[3])]; }
+      c = mkc(Math.round(s * 2), Math.round(s * 2)); c.getContext('2d').drawImage(f.off, -b[0] * 2, -b[1] * 2);
+      PICS[id] = c.toDataURL();
+    } catch (e) { PICS[id] = ''; }
+    return PICS[id];
+  }
+
+  var RIG = { portrait: portrait, shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

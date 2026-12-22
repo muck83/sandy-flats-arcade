@@ -80,18 +80,8 @@
     if (!base) base = teamPlans[ck] = T.matchFight({ teams: teamsOf(), pair: pair, seed: seed, first: first, level: settingsOf().level, quiz: quiz, log: function () { return []; } });
     return T.liveFight(base, function (id) { return logOf(rk, id); });
   }
-  /* A fighter's face as pixels, from the roster's colours (no canvas, so a grid of cards stays cheap). */
-  function face(key, size, mirror) {
-    var d = byKey(key), c = d.col, ft = d.features || {}, r = '';
-    if (mirror) c = Object.assign({}, c, { top: c.acc, acc: c.top });
-    function px(x, y, w, h, col) { r += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '"/>'; }
-    px(1, 9, 10, 3, c.out); px(2, 9, 8, 3, c.top); px(5, 9, 2, 1, c.topD);
-    px(2, 2, 8, 8, c.out); px(3, 3, 6, 6, c.skin); px(3, 8, 6, 1, c.skinD);
-    if (ft.hair && ft.hair.style !== 'none') px(3, 2, 6, 2, c.hair);
-    if (ft.headwear && ft.headwear.style !== 'none') px(2, 4, 8, 1, c.acc);
-    px(4, 5, 1, 2, c.out); px(7, 5, 1, 2, c.out); px(5, 7, 2, 1, c.skinD);
-    return '<svg class="ffh-face" viewBox="0 0 12 12" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
-  }
+  /* A fighter's head and shoulders (drawn once by the rig and kept, so a grid of cards stays cheap). */
+  function face(key, size, mirror) { return '<img class="ffh-face" alt="" width="' + size + '" height="' + size + '" src="' + RIG.portrait(byKey(key).key, { bust: true, mirror: !!mirror }) + '">'; }
 
   /* ---------- the frame: a top bar and one screen ---------- */
   function clearLive() {

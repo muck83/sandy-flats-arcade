@@ -39,8 +39,24 @@
   })();
 </script>
 <script src="../../fighters/skeleton.js"></script>
+<script src="../../fighters/cast/kes.js"></script>
+<script src="../../fighters/cast/tansy.js"></script>
+<script src="../../fighters/cast/pip.js"></script>
+<script src="../../fighters/cast/bea.js"></script>
+<script src="../../fighters/cast/vee.js"></script>
+<script src="../../fighters/cast/rho.js"></script>
+<script src="../../fighters/cast/bram.js"></script>
+<script src="../../fighters/cast/moss.js"></script>
+<script src="../../fighters/cast/bob.js"></script>
+<script src="../../fighters/cast/dusty.js"></script>
+<script src="../../fighters/cast/juno.js"></script>
+<script src="../../fighters/cast/cass.js"></script>
+<script src="../../fighters/cast/otto.js"></script>
+<script src="../../fighters/cast/tex.js"></script>
+<script src="../../fighters/cast/nova.js"></script>
 <script src="../../fighters/roster.js"></script>
 <script src="../../fighters/moves.js"></script>
+<script src="../../fighters/paint.js"></script>
 <script src="../../fighters/rig.js"></script>
 </head>
 <body>
@@ -110,7 +126,7 @@
     }
     MOVES.forEach(function (m) { var b = document.createElement('button'); b.textContent = m; b.dataset.move = m; $('moves').appendChild(b); $('moves').appendChild(document.createTextNode(' ')); });
 
-    var st = window.SFA_RIG.stage($('cv'), { hud: 'mini' }), guard = false;
+    var st = window.SFA_RIG.stage($('cv'), { hud: 'mini', quality: qs.get('q') == null ? null : +qs.get('q') }), guard = false;
     function att() { return $('side').value; }
     function def() { return att() === 'A' ? 'B' : 'A'; }
     function setUp() {
@@ -139,7 +155,7 @@
       });
     });
     // the tag team stage: two fighters a side, with the team calls (tag, Tag bar, tag question, signature move)
-    var ts = window.SFA_RIG.stage($('tcv'), { hud: 'mini', team: true }), bars = [0, 0], tqOpen = false, tdef = ['kes', 'vee', 'nova', 'tex'];
+    var ts = window.SFA_RIG.stage($('tcv'), { hud: 'mini', team: true, quality: qs.get('q') == null ? null : +qs.get('q') }), bars = [0, 0], tqOpen = false, tdef = ['kes', 'vee', 'nova', 'tex'];
     ['ta0', 'ta1', 'tb0', 'tb1'].forEach(function (id, k) { $(id).innerHTML = $('a').innerHTML; $(id).value = qs.get(id) || tdef[k]; $(id).addEventListener('change', teamUp); });
     function teamUp() { ts.set([$('ta0').value, $('ta1').value], [$('tb0').value, $('tb1').value], { names: [['Ana', 'Ben'], ['Cleo', 'Dev']] }); bars = [0, 0]; tqOpen = false; }
     function sig(s, ko) {
