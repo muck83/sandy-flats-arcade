@@ -9,11 +9,9 @@
     special: "ZERO PAIR",
     dance: ["left", "right", "left", "up"],
     style: "Counter",
-    build: { shoulders: 1.45, hips: 1.25, belly: 0, chest: 0.2, neck: 1.3 },
     len: { th: 14, sh: 14, tor: 20, neck: 2, head: 7, ua: 11, fa: 11, foot: 6 },
     w: { th: 8, sh: 7, ua: 6, fa: 6, tor: 15, glove: 4 },
     col: { out: "#140c1c", skin: "#643323", skinD: "#432118", top: "#16cbea", topD: "#087590", leg: "#3e214c", legD: "#140c1c", shoe: "#ffe749", glove: "#ffaace", hair: "#140c1c", acc: "#ffe248" },
-    features: { hair: { style: "spikes" }, headwear: { style: "frames" }, trail: { style: "none" }, torso: { style: "sash" } },
     // the arms here only say where a caught opponent or the shield is held: the drawing puts both hands on the brush (BRUSH below)
     po: {
       st1: { lean: 2, head: 0, aF: [96, 74], aB: [-96, -74], lF: [24, -18], lB: [-22, 2], air: 0, rot: 0, sx: 0 },
@@ -168,9 +166,6 @@
       chain: 44,
       special: 66,
       stumble: 55
-    },
-    effects: {
-      special: ["dust", "pair", "ring"]
     },
     lines: {
       intro: ["Vee opens the sign loft.", "Fresh paint on Market Street!"],

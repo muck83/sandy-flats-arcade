@@ -1,9 +1,6 @@
-/* Integer Fighters: the pixel rig. Draws any fighter from fighters/roster.js in the dusk arena of the approved animation
-   test (docs/integer-fighters/prototype/pixel-fighter-test.html), with the feature styles and special effects described
-   in docs/integer-fighters/roster.md (and the Path to Glory bosses' details: long scarf, glowing or stone gloves, apron and
-   heavy boots, cape and gold belt, the mirage afterimage), the stream overlay, a tiny synth, and a director that turns simulate() events into
-   moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
-   and SFA_MOVES loaded first. The canvas stays 384 x 216 inside; CSS scales it.
+/* Integer Fighters: the stage. Plays any fighter from fighters/roster.js in the sunset arena, with hit effects, the stream
+   overlay, a tiny synth, and a director that turns simulate() events into moves. Display only: nothing here changes the fight. Browser only (global SFA_RIG); needs SFA_SKELETON, SFA_FIGHTERS
+   and SFA_MOVES loaded first. The stage is 384 x 216 units, drawn at one or two pixels each (paint.js QUALITY); CSS scales it.
    HUD: 'stream' = everything (LIVE badge, viewers, chat); 'mini' = the same without those three; 'none' = arena only.
    Sound: off unless the host opts in with opts.sound: true or stage.mute(false); even then nothing plays until the
    page has had a user gesture (a tap or key press).
@@ -12,9 +9,12 @@
    signature(side, onHit, { ko }), and you(side, idx) (a "YOU" marker on member idx of that side, in set order; null hides
    it). Solo stages never touch the team section.
    teamDirector(stage, o) is the director for a team stage (devices and board alike); its you(team, idx) marks a student.
-   Builds, shots and grabs (see the roster.js header): a fighter's build sets its shoulders, hips, belly, chest and neck;
-   a key's shot flies a projectile to the defender; a grab holds the defender at the attacker's hand until its throw.
-   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in stage), limb() and mood() (body shapes and faces), buildOf(), grabSpans() and holdState() (builds, where a move holds the defender and when a hold lets go), slowmo(), slowState() and hitLook() (slow motion and hit effects), teamLayout() and signatureTiming() (the team stage). */
+   Shots, tools and grabs (see the roster.js header): a key's shot flies a projectile to the defender; a tool stretches to
+   them; a grab holds the defender at the attacker's hand until its throw. What each fighter looks like is its own art
+   (fighters/cast/), drawn with the kit in paint.js, which also lights it and paints the arena.
+   In Node only the pure parts are usable, for tests: plan() (the director's decisions), teamDirector() (on a stand-in
+   stage), limb() and mood(), grabSpans() and holdState() (where a move holds the defender and when it lets go),
+   slowmo(), slowState() and hitLook(), teamLayout() and signatureTiming(). */
 (function (root) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports && typeof require === 'function';
@@ -217,9 +217,7 @@
     return n % 2 === 1 ? HOP * Math.sin(Math.PI * (ph / (2 * Math.PI) - n)) : 0;
   }
 
-  /* ---------- builds, shots and grabs (roster.js header) ---------- */
-  var BUILD = { shoulders: 1.3, hips: 0.9, belly: 0, chest: 0, neck: 1 }; // no build (the bosses): the shape every fighter had before
-  function buildOf(def) { var b = def.build || {}, o = {}, k; for (k in BUILD) o[k] = typeof b[k] === 'number' ? b[k] : BUILD[k]; return o; }
+  /* ---------- grabs (roster.js header) ---------- */
   /* Where a move holds the defender: from each grab key to the first later key with a throw or a knockdown, or else to
      the move's last key. A grab while one is held starts nothing new. Pure, so the tests can check every roster move. */
   function grabSpans(keys) {
@@ -336,8 +334,13 @@
       }
     }
     if (q !== 0) { var s = this.shc; s.globalCompositeOperation = 'copy'; s.drawImage(this.off, 0, 0, OFF / 2, OFF / 2); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#34122e'; s.fillRect(0, 0, OFF / 2, OFF / 2); }
-    this.drawn = true; this.pts = {};
-    ['hF', 'hB', 'tF', 'tB', 'fB', 'fF', 'kF', 'eF', 'head', 'chest', 'hip', 'neck'].forEach(function (p) { me.pts[p] = [me.x + P[p].x * me.face, GY - OGY + hy + P[p].y]; });
+    this.drawn = true; this.joints(P);
+  };
+  /* Where the joints are on the stage (pts), from the pose as it is now. Drawing is every other frame, so a hit asks for
+     them afresh: its spark then lands on the fist, not where the fist was. */
+  Fighter.prototype.joints = function (P) {
+    var me = this, y; P = P || SK.fk(this.cur, this.d); y = GY - OGY + Math.round(OGY + P.gy); this.pts = {};
+    ['hF', 'hB', 'tF', 'tB', 'fB', 'fF', 'kF', 'eF', 'head', 'chest', 'hip', 'neck'].forEach(function (p) { me.pts[p] = [me.x + P[p].x * me.face, y + P[p].y]; });
   };
   // where a shot or a stretching tool lands on d, coming from a: the defender's front, a little below the chest
   function aimAt(a, d) {
@@ -506,7 +509,8 @@
       if (!PEN) PEN = { cx: cx, W: W, H: H, GY: GY, px: px, line: pxLine, glow: glowAt, reduce: reduce, mix: mixHex, dark: darken };
       PEN.cx = cx; PEN.q = Q; return PEN;
     }
-    var S = { own: function (ms, draw, behind) { add({ k: 'own', draw: draw, life: ms, max: ms, behind: !!behind }); }, add: add, dust: dust, ring: ring, shock: shock, spark: spark, rnd: rnd, pick: pick, GY: GY, W: W, reduce: reduce };
+    var S = { own: function (ms, draw, behind) { add({ k: 'own', draw: draw, life: ms, max: ms, behind: !!behind }); }, add: add, dust: dust, ring: ring, shock: shock, spark: spark, rnd: rnd, pick: pick, GY: GY, W: W, reduce: reduce,
+      hide: function (f, ms) { f.hideT = ms; } }; // hide a fighter for ms of game time, while an effect draws them
     function effect(f, name, foe) {
       var own = f.d.art && f.d.art.fx;
       if (own && own[name]) own[name](S, f, foe); else if (FX[name]) FX[name](f);
@@ -701,6 +705,7 @@
       keys.forEach(function (k, i) {
         if (k.shot) k.go = function () { fire(a, d, k.shot, k.t); };
         k.on = function (f) {
+          f.joints(); d.joints();
           if (move === 'special' && i === 0) { sfx('special'); dark = 0.7; splash(a, then && then.dance); stop = SK.SPECIAL_FREEZE; slowNext = a; slowDance = !!(then && then.dance); sfx('whoosh'); }
           if (move === 'stumble' && i === 0) { sfx('stumble'); dust(f.x + 10 * f.face, 4); }
           if (k.fx) effect(f, k.fx, d);
@@ -784,13 +789,14 @@
     // the light in play this frame: a shot in flight, or the flash of the last hit
     function lamp() {
       if (!shots.length) return glowT;
-      var q = shotAt(shots[0]), c = shots[0].col; return { x: q[0], y: q[1], c: hexRgb(c), hex: c, a: 1.1 };
+      var p = shots[0], q = shotAt(p), art = p.a.d.art, c = (art && art.shotLight) || p.col; return { x: q[0], y: q[1], c: hexRgb(c), hex: c, a: 1.1 };
     }
     // how far something standing at ground line gy moves against the fighters' row as the camera slides
     var P3 = 0;
     function slide(gy) { return P3 * (1 - (gy - PT.HZ) / (GY - PT.HZ)); }
-    function front(f) { return f.held ? -1 : f.keys ? 1 : 0; } // who is drawn nearer: whoever is moving, never one being held
+    function front(f) { var m = f.keys && f.keys[0] && f.keys[0].mv; return f.held ? -1 : !f.keys ? 0 : m === 'hit' || m === 'knockdown' || m === 'block' ? 1 : 2; } // who is drawn nearer: the attacker, with their tools; never one being held
     function drawFighter(f, t) {
+      if (f.hideT > 0) return; // swallowed by an effect that draws its own picture of them (S.hide)
       var art = f.d.art, D = pen();
       if (art && art.under) { cx.save(); art.under(D, f, t); cx.restore(); }
       cx.imageSmoothingEnabled = cam.z > 1 && R > 1;
@@ -798,21 +804,14 @@
       if (art && art.over) { cx.save(); art.over(D, f, t); cx.restore(); }
     }
     function drawOwn(behind) { parts.forEach(function (p) { if (p.k === 'own' && p.behind === behind) { cx.save(); p.draw(pen(), 1 - Math.max(0, p.life) / p.max); cx.restore(); } }); }
-    /* The arena back to front, each layer moving by its distance: that difference is what reads as depth. The camera
-       follows the middle of the fight, and during a special pushes in on it. */
-    function drawScene(t) {
-      var z = cam.z, FW = A.FW, x, hx = W / 2 / z, full = PT.QUALITY[Q], SUN = PT.SUN, HZ = PT.HZ;
-      var want = F.length ? clamp(((F[0].x + F[1].x) / 2 - W / 2) * 0.7, -26, 26) + (reduce ? 0 : Math.sin(t / 2600) * 7) : 0;
-      pan += (want - pan) * 0.06;
-      var C = z > 1 ? clamp(lerp(W / 2 + pan, cam.x, clamp((z - 1) / 0.25, 0, 1)), hx - 34, W - hx + 34) : W / 2 + pan;
-      cx.setTransform(R, 0, 0, R, 0, 0); cx.imageSmoothingEnabled = z > 1 && R > 1;
-      cx.save();
-      if (shake > 0.2 && !reduce) cx.translate(rnd(-shake, shake), rnd(-shake, shake));
-      if (z > 1 && !reduce) { cx.translate(W / 2, H / 2); cx.rotate((z - 1) * 0.07 * (cam.goal && cam.goal.f.face < 0 ? 1 : -1)); cx.translate(-W / 2, -H / 2); }
+    var still = null;
+    // the arena for a camera zoomed z and centred on C; leaves cx zoomed about the ground, ready for the fighters
+    function arena(t, z, C) {
+      var FW = A.FW, full = PT.QUALITY[Q], SUN = PT.SUN, HZ = PT.HZ, x;
       function lay(img, k) { var s = 1 + (z - 1) * k, c = W / 2 + (C - W / 2) * k; cx.drawImage(img, W / 2 - (c + M) * s, GY - (GY - 34) * s - 34 * (k < 0.5 ? 1 : s), FW * s, H * s); }
       lay(A.sky, 0.12); lay(A.far, 0.24); lay(A.near, 0.4);
       cx.translate(W / 2, GY); cx.scale(z, z); cx.translate(-W / 2, -GY); // from here on: the stage, zoomed about the ground
-      var P = P3 = C - W / 2, s4 = P * 0.5;
+      var P = C - W / 2, s4 = P * 0.5;
       cx.drawImage(A.set, -M - s4, 0, FW, H);
       cx.strokeStyle = '#2a1236'; cx.lineWidth = 0.8; cx.beginPath();
       for (x = -M; x <= W + M; x += 4) { var ry = 52 + Math.abs(Math.sin(x / 128 * Math.PI)) * 12; if (x === -M) cx.moveTo(x - s4, ry); else cx.lineTo(x - s4, ry); } cx.stroke();
@@ -829,6 +828,30 @@
       for (x = -M; x < W + M; x += 48) { var bx = x + 8 - P * 0.62; cx.fillStyle = '#2c1438'; cx.fillRect(bx, 143, 3, 11); cx.fillStyle = '#ffab6e'; cx.fillRect(SUN.x > bx ? bx + 2.3 : bx, 143, 0.7, 11); }
       cx.fillStyle = '#a62c58'; cx.fillRect(-M, 147, FW, 3.4); cx.fillStyle = '#ff5d8f'; cx.fillRect(-M, 147, FW, 1.8); cx.fillStyle = '#ffd0a0'; cx.fillRect(-M, 147, FW, 0.6);
       glowAt(SUN.x - P * 0.12, 134, 120, '#ff9a52', 0.3);
+    }
+    /* The arena back to front, each layer moving by its distance: that difference is what reads as depth. The camera
+       follows the middle of the fight, and during a special pushes in on it. */
+    function drawScene(t) {
+      var z = cam.z, hx = W / 2 / z, full = PT.QUALITY[Q], SUN = PT.SUN;
+      var want = F.length && full.sand ? clamp(((F[0].x + F[1].x) / 2 - W / 2) * 0.7, -26, 26) + (reduce ? 0 : Math.sin(t / 2600) * 7) : 0; // a slow device's arena stands still, so it can be kept as one picture
+      pan += (want - pan) * 0.06;
+      var edge = full.sand ? 34 : 0; // how far past the stage's sides there is arena to show
+      var C = z > 1 ? clamp(lerp(W / 2 + pan, cam.x, clamp((z - 1) / 0.25, 0, 1)), hx - edge, W - hx + edge) : W / 2 + pan;
+      cx.setTransform(R, 0, 0, R, 0, 0); cx.imageSmoothingEnabled = z > 1 && R > 1;
+      cx.save();
+      if (shake > 0.2 && !reduce) cx.translate(rnd(-shake, shake), rnd(-shake, shake));
+      if (z > 1 && !reduce && full.sand) { cx.translate(W / 2, H / 2); cx.rotate((z - 1) * 0.07 * (cam.goal && cam.goal.f.face < 0 ? 1 : -1)); cx.translate(-W / 2, -H / 2); }
+      var P = P3 = C - W / 2;
+      if (full.sand) arena(t, z, C);
+      else { // one picture of the arena, brought up to date a few times a second for the crowd and the bulbs
+        if (!still || still.R !== R || tick % 12 === 0) {
+          if (!still || still.R !== R) { still = mkc(W * R, H * R); still.R = R; }
+          var mainCx = cx; cx = still.getContext('2d'); cx.setTransform(R, 0, 0, R, 0, 0); cx.save();
+          try { arena(t, 1, W / 2); } finally { cx.restore(); cx = mainCx; }
+        }
+        if (shake > 0.2) { cx.fillStyle = '#2c1438'; cx.fillRect(-20, -20, W + 40, H + 40); }
+        cx.translate(W / 2, GY); cx.scale(z, z); cx.translate(-W / 2, -GY); cx.drawImage(still, -P, 0, W, H);
+      }
       // a special's own backdrop: painted over the arena, behind the fighters, as the stage goes dark
       var star = dark > 0.05 && F.filter(function (f) { return f.keys && f.keys[0] && f.keys[0].mv === 'special'; })[0], back = star && star.d.art && star.d.art.backdrop;
       var dk = T ? Math.max(dark, T.dim()) : dark;
@@ -839,7 +862,7 @@
       cx.translate(-P, 0); // fighters and effects stand on the row that moves with the camera
       var lp = lamp();
       F.forEach(function (f) { // the shadow is the fighter's own shape, laid along the sand away from the sun
-        if (T && f.tp < 1) return;
+        if ((T && f.tp < 1) || f.hideT > 0) return;
         var hip = f.pts.hip, up = hip ? Math.max(0, GY - hip[1] - 44) : 0, wd = Math.max(14, 40 - up * 0.3), sk = clamp((f.x - SUN.x) / 130, -1.1, 1.1);
         cx.imageSmoothingEnabled = true;
         if (full.shadow) { cx.save(); cx.globalAlpha = 0.5; cx.transform(1, 0, sk * 0.62, 0.3, f.x, GY - 2); cx.scale(1, -1); cx.drawImage(f.shC, -OFF / 2, -OGY, OFF, OFF); cx.restore(); }
@@ -886,7 +909,7 @@
         }
         var g = dt * (slow.left > 0 ? slow.factor : 1); clock += g;
         for (var i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].t <= clock) { var tm = timers[i]; timers.splice(i, 1); tm.r(); }
-        F.forEach(function (f) { f.update(g); }); holdStep(g); stepParts(g); stepShots(g);
+        F.forEach(function (f) { f.update(g); f.hideT = Math.max(0, (f.hideT || 0) - g); }); holdStep(g); stepParts(g); stepShots(g);
         if (T) T.step(g);
       }
       if (glowT) { glowT.a -= dt / 260; if (glowT.a <= 0) glowT = null; }
@@ -896,7 +919,7 @@
       F.forEach(function (f, i) {
         f.foe = F[1 - i]; f.lamp = lp;
         if (f.R !== R) f.setScale(R);
-        if (!f.drawn || f.flashT > 0 || (tick + i) % 2) f.render(now, Q);
+        if (!f.drawn || f.flashT > 0 || (Q ? (tick + i) % 2 : (tick + i) % 3 === 0)) f.render(now, Q);
       });
       if (T) T.render(now);
       aim(dt);
@@ -909,7 +932,7 @@
       epoch++; timers = []; queue = []; parts = []; shots = []; busy = false; over = false; stop = shake = flash = dark = hype = pulse = 0;
       slow = slowState(null); slowNext = null; slowDance = false; cam = { z: 1, x: W / 2, goal: null };
       F.forEach(function (f) { f.held = null; f.x = f.home; f.keys = null; f.done = null; f.down = false; f.guard = false; f.hold = false; f.win = null; f.hurtT = 0; f.flashT = 0; f.cur = cl(f.P('st1')); });
-      hpv = [100, 100]; mtv = [0, 0]; glowT = null; F.forEach(function (f) { f.toolWas = null; });
+      hpv = [100, 100]; mtv = [0, 0]; glowT = null; F.forEach(function (f) { f.toolWas = null; f.hideT = 0; });
       if (T) T.reset();
       drawHud();
     }
@@ -1431,7 +1454,7 @@
     return PICS[id];
   }
 
-  var RIG = { portrait: portrait, shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
+  var RIG = { portrait: portrait, shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;

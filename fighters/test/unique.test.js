@@ -10,11 +10,8 @@ var STYLES = ['Acrobat', 'Kicker', 'Zoner', 'Counter', 'Grappler', 'Powerhouse',
 var PLAYABLE = R.filter(function (f) { return !f.boss && !f.cpu; });
 var TIER_MS = { light: 400, medium: 500, heavy: 600, launcher: 700, blocked: 500, chain: 1100, special: 1300, stumble: 1200,
   hit: 370, knockdown: 1020, block: 820, taunt: 690, victory: 600 };
-var BUILD = ['shoulders', 'hips', 'belly', 'chest', 'neck'], LEN = ['th', 'sh', 'tor', 'ua', 'head'];
-var DEF = { shoulders: 1.3, hips: 0.9, belly: 0, chest: 0, neck: 1 };
 
 function sum(keys) { return keys.reduce(function (a, k) { return a + k.t; }, 0); }
-function build(f) { var b = f.build || {}, o = {}; BUILD.forEach(function (k) { o[k] = b[k] == null ? DEF[k] : b[k]; }); return o; }
 
 test('the eight playable fighters', function () {
   assert.deepEqual(PLAYABLE.map(function (f) { return f.key; }).sort(), ['bea', 'bram', 'kes', 'moss', 'pip', 'rho', 'tansy', 'vee']);
@@ -22,38 +19,6 @@ test('the eight playable fighters', function () {
 
 test('every playable fighter has a style tag from the list', function () {
   PLAYABLE.forEach(function (f) { assert.ok(STYLES.indexOf(f.style) >= 0, f.key + ' style ' + f.style); });
-});
-
-test('bosses have no build or style, so they draw as before', function () {
-  R.filter(function (f) { return f.boss; }).forEach(function (f) {
-    assert.equal(f.build, undefined, f.key + ' build');
-    assert.equal(f.style, undefined, f.key + ' style');
-  });
-});
-
-test('builds are in range', function () {
-  PLAYABLE.forEach(function (f) {
-    assert.ok(f.build, f.key + ' has a build');
-    var b = build(f);
-    assert.ok(b.shoulders >= 0.9 && b.shoulders <= 2, f.key + ' shoulders ' + b.shoulders);
-    assert.ok(b.hips >= 0.6 && b.hips <= 1.6, f.key + ' hips ' + b.hips);
-    assert.ok(b.belly >= 0 && b.belly <= 1, f.key + ' belly ' + b.belly);
-    assert.ok(b.chest >= 0 && b.chest <= 1, f.key + ' chest ' + b.chest);
-    assert.ok(b.neck >= 0.5 && b.neck <= 2, f.key + ' neck ' + b.neck);
-  });
-});
-
-test('builds differ', function () {
-  var fails = [];
-  PLAYABLE.forEach(function (a, i) {
-    PLAYABLE.slice(i + 1).forEach(function (b) {
-      var ba = build(a), bb = build(b), n = 0;
-      BUILD.forEach(function (k) { if (Math.abs(ba[k] - bb[k]) >= 0.15 - 1e-9) n++; });
-      LEN.forEach(function (k) { if (Math.abs(a.len[k] - b.len[k]) >= 0.15 - 1e-9) n++; });
-      if (n < 2) fails.push(a.key + ' and ' + b.key + ' differ in only ' + n);
-    });
-  });
-  assert.deepEqual(fails, []);
 });
 
 test('move times stay equal', function () {
@@ -137,7 +102,7 @@ test('the stage lets a held defender go', function () {
    time and whether it hits) are not both the same: two fighters may share a timing if their poses differ. Fighters join
    REDONE as their moves are redrawn; at the end it holds all eight. */
 var SK = require('../skeleton.js');
-var REDONE = ['kes', 'tansy', 'pip', 'bea', 'vee', 'rho', 'bram', 'moss'];
+var REDONE = R.map(function (f) { return f.key; });
 var OWN_TIERS = ['light', 'medium', 'heavy', 'launcher', 'chain', 'special'];
 function r(v, n) { return Math.round(v / n) * n; }
 function shape(f, m) {
@@ -148,6 +113,34 @@ function shape(f, m) {
   }).join(' | ');
 }
 function rhythm(f, m) { return f.moves[m].map(function (k) { return k.t + (k.hit ? 'h' : ''); }).join(','); }
+
+/* The cast's look (design of 22 December 2026): every fighter draws its own body and backdrop, and none shares a stance,
+   a way of being hit, a fall, a win or a guard with another. */
+test('every fighter has its own drawing', function () {
+  var seen = {};
+  R.forEach(function (f) {
+    assert.equal(typeof (f.art && f.art.draw), 'function', f.key + ' has no art.draw');
+    assert.equal(typeof f.art.backdrop, 'function', f.key + ' has no backdrop for its special');
+    var src = f.art.draw.toString(); assert.ok(!seen[src], f.key + ' draws like ' + seen[src]); seen[src] = f.key;
+  });
+});
+test('no two fighters stand, flinch, fall, guard or win alike', function () {
+  var same = [];
+  ['st1', 'dash', 'hit', 'block', 'kdFly', 'kdLie', 'cheer'].forEach(function (n) {
+    var seen = {};
+    R.forEach(function (f) {
+      assert.ok(f.po[n], f.key + ' has no ' + n + ' of its own');
+      var p = f.po[n], id = [p.lean, p.aF, p.aB, p.lF, p.lB, p.air, p.rot].join();
+      if (seen[id]) same.push(f.key + ' and ' + seen[id] + ' ' + n); seen[id] = f.key;
+    });
+  });
+  assert.deepEqual(same, []);
+});
+test('every named effect exists', function () {
+  var KIT = ['tornado', 'echo', 'spray', 'pair', 'mirage', 'dust', 'ring', 'bolts'], missing = [];
+  R.forEach(function (f) { Object.keys(f.moves).forEach(function (m) { f.moves[m].forEach(function (k) { if (k.fx && KIT.indexOf(k.fx) < 0 && !(f.art.fx && f.art.fx[k.fx])) missing.push(f.key + ' ' + m + ' ' + k.fx); }); }); });
+  assert.deepEqual(missing, []);
+});
 
 test("each fighter's moves are its own", function () {
   var fs = REDONE.map(function (k) { return R.filter(function (f) { return f.key === k; })[0]; }), same = [];
@@ -254,8 +247,6 @@ test('Bram roars from a distance and lands two-handed overhead blows', function 
   // the biggest chest and shoulders in the playable roster
   PLAYABLE.forEach(function (o) {
     if (o === f) return;
-    assert.ok(build(o).chest < build(f).chest || (build(o).chest === build(f).chest && build(o).shoulders < build(f).shoulders), o.key + ' has as big a chest as Bram');
-    assert.ok(build(o).shoulders < build(f).shoulders, o.key + ' has shoulders as broad as Bram');
   });
 });
 
@@ -263,10 +254,8 @@ test('Moss is low and round, sweeps low, rolls the shell in the air and bounces 
   var f = fighter('moss');
   function height(k) { var p = SK.pose(f, k.p), P = SK.fk(p, f); return P.low + p.air - P[k.hit].y; }
   // round and low: a belly, the widest hips and the shortest legs in the playable roster
-  assert.ok(build(f).belly >= 0.5, 'moss belly ' + build(f).belly);
   PLAYABLE.forEach(function (o) {
     if (o === f) return;
-    assert.ok(build(o).hips < build(f).hips, o.key + ' has hips as wide as Moss');
     assert.ok(o.len.th + o.len.sh > f.len.th + f.len.sh, o.key + ' has legs as short as Moss');
   });
   var sweeps = ATTACKS.filter(function (m) { return f.moves[m].some(function (k) { return k.hit && /^t/.test(k.hit) && height(k) <= 12; }); });

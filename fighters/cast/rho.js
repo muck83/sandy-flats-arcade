@@ -11,11 +11,9 @@
     special: "YARD AFTERSHOCK",
     dance: ["down", "up", "down", "left"],
     style: "Grappler",
-    build: { shoulders: 1.75, hips: 1.05, belly: 0.2, chest: 0.7, neck: 1.5 },
     len: { th: 12, sh: 12, tor: 19, neck: 4, head: 8, ua: 17, fa: 27, foot: 6 },
     w: { th: 11, sh: 10, ua: 9, fa: 10, tor: 20, glove: 5.2 },
     col: { out: "#140c1c", skin: "#f0c39a", skinD: "#b97350", top: "#ff8520", topD: "#a94810", leg: "#553063", legD: "#241430", shoe: "#83ebff", glove: "#dcf03c", hair: "#6b2436", acc: "#8befff" },
-    features: { hair: { style: "bun" }, headwear: { style: "goggles" }, trail: { style: "none" }, torso: { style: "bib" } },
     po: {
       st1: po(4, -2, [98, -90], [-112, 98], [24, -34], [-24, -14]),
       st2: po(7, -3, [90, -80], [-106, 92], [30, -46], [-28, -24]),
@@ -154,9 +152,6 @@
       chain: 48,
       special: 60,
       stumble: 55
-    },
-    effects: {
-      special: ["ring", "bolts"]
     },
     lines: {
       intro: ["The yard gates open!", "Rhonda clocks in."],

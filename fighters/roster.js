@@ -2,7 +2,7 @@
    Path to Glory bosses after him: boss: true, unlocked by beating them; Bob is the fight 1 boss and stays cpu: true).
    Bosses use their weight class's lengths, reach and move times; col.trim colours their boss detail.
    Designed by another AI from docs/integer-fighters/character-brief.md; see roster.md for each fighter's story,
-   colours, lines, reach checks and the drawing notes for features and effects. Converted to plain data so any value
+   colours and lines. Converted to plain data so any value
    can be edited by hand. No damage, meter or chain numbers here: the game sets those, so every fighter is equally strong.
    Poses use the rig's format (docs/integer-fighters/prototype/pixel-fighter-test.html): angles in degrees, 0 = straight
    down, + = towards the opponent. A move is a list of keys { p, t, e, dx, hit, push, knock, fx, shot, grab, throw } played
@@ -30,10 +30,6 @@
    Each of the 8 playable fighters also has:
      style  its fighting style tag, shown under the title on the fighter pick buttons: 'Acrobat', 'Kicker', 'Zoner',
             'Counter', 'Grappler', 'Powerhouse' or 'Wall'
-     build  its body shape for the rig: { shoulders (x torso width, default 1.3), hips (x torso width, default 0.9),
-            belly (0..1, a round belly at the waist, default 0), chest (0..1, a deep chest under the shoulders, default
-            0), neck (x the neck's width, default 1) }. A missing build or field means the default, so the bosses, which
-            have none, draw as before.
    stand  optional { move: units }: how far from the opponent to stop for a move whose hits are all shots or tools
    art    the fighter's own drawing (the kit is described in fighters/paint.js):
             draw(k)               the body and tools, every frame, in every pose (idle, hurt, down, winning, on the bench)

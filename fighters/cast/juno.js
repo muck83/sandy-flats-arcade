@@ -15,7 +15,6 @@
     len: { th: 16, sh: 16, tor: 20, neck: 3, head: 7.5, ua: 12, fa: 13, foot: 7 },
     w: { th: 8, sh: 7, ua: 6, fa: 5, tor: 14, glove: 3.8 },
     col: { out: "#140c1c", skin: "#6b3a28", skinD: "#45231a", top: "#ff4fcf", topD: "#8f2079", leg: "#2a1a4a", legD: "#170b2c", shoe: "#5cc8ff", glove: "#fff06a", hair: "#140c1c", acc: "#4dffe6", trim: "#5ff0ff" },
-    features: { hair: { style: "spikes" }, headwear: { style: "none" }, trail: { style: "none" }, torso: { style: "sash" }, gloves: { style: "glow" } },
     po: {
       st1: po(2, -2, [-56, -60], [66, 60], [22, -16], [-22, -4]),
       st2: po(-3, 4, [-68, -40], [76, 44], [28, -32], [-24, -14]),
@@ -150,9 +149,6 @@
       chain: 44,
       special: 59,
       stumble: 55
-    },
-    effects: {
-      special: ["ring"]
     },
     lines: {
       intro: ["Juno lights up the flats!", "The Neon Flicker is here."],

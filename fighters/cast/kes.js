@@ -11,11 +11,9 @@
     special: "CROSSWIND SKIP",
     dance: ["up", "right", "up", "left"],
     style: "Acrobat",
-    build: { shoulders: 1.15, hips: 0.8, belly: 0, chest: 0, neck: 0.8 },
     len: { th: 15, sh: 15, tor: 20, neck: 3, head: 7.5, ua: 14, fa: 13, foot: 6 },
     w: { th: 6, sh: 5, ua: 4, fa: 4, tor: 12, glove: 3 },
     col: { out: "#140c1c", skin: "#b9784a", skinD: "#83442a", top: "#19c5af", topD: "#116860", leg: "#2c3f86", legD: "#140c1c", shoe: "#fff6d3", glove: "#ffd75e", hair: "#140c1c", acc: "#ff495b" },
-    features: { hair: { style: "spikes" }, headwear: { style: "band" }, trail: { style: "scarf" }, torso: { style: "vest" } },
     po: {
       st1: po(10, -8, [-62, -52], [74, 50], [34, -62], [-14, -48], 8),
       st2: po(6, -4, [-44, -40], [56, 40], [26, -46], [-8, -34], 13),
@@ -149,9 +147,6 @@
       chain: 43,
       special: 50,
       stumble: 55
-    },
-    effects: {
-      special: ["tornado"]
     },
     lines: {
       intro: ["Wind from the west!", "Kes has the kite line clear."],

@@ -12,7 +12,6 @@
     len: { th: 15, sh: 15, tor: 24, neck: 3, head: 9, ua: 12, fa: 12, foot: 6 },
     w: { th: 10, sh: 9, ua: 7, fa: 7, tor: 18, glove: 4.5 },
     col: { out: "#140c1c", skin: "#c2d4db", skinD: "#687993", top: "#95de3d", topD: "#497622", leg: "#30364b", legD: "#140c1c", shoe: "#f77255", glove: "#e8fcff", hair: "#140c1c", acc: "#ff6748" },
-    features: { hair: { style: "none" }, headwear: { style: "aerial" }, trail: { style: "none" }, torso: { style: "bib" } },
     po: {
       st1: { lean: 0, head: 0, aF: [62, 40], aB: [-30, 60], lF: [6, -8], lB: [-6, 4], air: 0, rot: 0, sx: 0 },
       st2: { lean: 5, head: -3, aF: [70, 30], aB: [-22, 50], lF: [10, -18], lB: [-4, -8], air: 0, rot: 0, sx: 1 },
@@ -132,9 +131,6 @@
       chain: 48,
       special: 62,
       stumble: 55
-    },
-    effects: {
-      special: ["ring", "dust"]
     },
     lines: {
       intro: ["Bob starts the clock.", "Practice time with Bob!"],

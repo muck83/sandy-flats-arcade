@@ -12,7 +12,6 @@
     len: { th: 15, sh: 15, tor: 24, neck: 3, head: 8, ua: 12, fa: 12, foot: 6 },
     w: { th: 10, sh: 9, ua: 7, fa: 7, tor: 17, glove: 4.4 },
     col: { out: "#140c1c", skin: "#6e3f2a", skinD: "#422317", top: "#b99aff", topD: "#5b3fa8", leg: "#2a1840", legD: "#140c1c", shoe: "#ffd75e", glove: "#fff1c2", hair: "#140c1c", acc: "#ff6a86", trim: "#ffc83a" },
-    features: { hair: { style: "bun" }, headwear: { style: "band" }, trail: { style: "cape" }, torso: { style: "sash" }, belt: { style: "gold" } },
     po: {
       st1: { lean: -2, head: 2, aF: [58, 62], aB: [-34, 96], lF: [12, -10], lB: [-16, 2], air: 0, rot: 0, sx: 0 },
       st2: { lean: 1, head: 3, aF: [64, 52], aB: [-36, 98], lF: [16, -20], lB: [-19, -6], air: 0, rot: 0, sx: 0 },
@@ -167,9 +166,6 @@
       chain: 48,
       special: 68,
       stumble: 55
-    },
-    effects: {
-      special: ["dust", "ring"]
     },
     lines: {
       intro: ["The Champion takes the stage!", "Nova Crown, the one to beat."],
