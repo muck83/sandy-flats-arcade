@@ -6,7 +6,7 @@
      U4Arcade(gid, levels, title, 'beach')   the world behind the picture: beach, hills, city, shop, desert or sky
      A.good({ word, streak }) and A.bad()    sound, a big word, confetti, a streak every third in a row; a shake for a miss
      A.wave() a wave crashes across the screen · A.pop(word, kind) · A.party() · A.hats(T) puts the chosen hat on T's crab
-     A.shelf() the hat picker's HTML for the menu, then A.shelfOn(element, T); hats unlock with stars from every Unit 4 game */
+     A.shelf('Your robot') the hat picker's HTML for the menu (default: Your crab), then A.shelfOn(element, T); hats unlock with stars from every Unit 4 game */
 window.U4Arcade = function (gid, levels, title, world) {
   'use strict';
   var SFA_ = window.SFA, A = {}, AC = null;
@@ -48,7 +48,7 @@ window.U4Arcade = function (gid, levels, title, world) {
   var HATS = [['', 'No hat', 0], ['cap', 'Cap', 3], ['shades', 'Shades', 8], ['party', 'Party hat', 15], ['top', 'Top hat', 25], ['crown', 'Crown', 40]];
   A.total = function () { var n = 0; for (var i = 61; i <= 75; i++) { var p = i === +gid.slice(1) ? P : A.get('hw.g' + i, null); if (p && p.stars) for (var k in p.stars) n += p.stars[k] || 0; } return n; };
   A.hats = function (T) { if (T) T.hat = A.get('u4.hat', ''); };
-  A.shelf = function () { var n = A.total(), h = A.get('u4.hat', ''); return '<div class="shelf"><span>Your crab <b>' + n + ' ★</b></span>' + HATS.map(function (q) { return '<button data-hat="' + q[0] + '" aria-pressed="' + (h === q[0]) + '"' + (n >= q[2] ? '' : ' disabled') + '>' + q[1] + (n >= q[2] ? '' : '<small>' + q[2] + ' ★</small>') + '</button>'; }).join('') + '</div>'; };
+  A.shelf = function (who) { var n = A.total(), h = A.get('u4.hat', ''); return '<div class="shelf"><span>' + (who || 'Your crab') + ' <b>' + n + ' ★</b></span>' + HATS.map(function (q) { return '<button data-hat="' + q[0] + '" aria-pressed="' + (h === q[0]) + '"' + (n >= q[2] ? '' : ' disabled') + '>' + q[1] + (n >= q[2] ? '' : '<small>' + q[2] + ' ★</small>') + '</button>'; }).join('') + '</div>'; };
   A.shelfOn = function (e, T) { A.hats(T); e.querySelectorAll('[data-hat]').forEach(function (b) { b.onclick = function () { A.set('u4.hat', b.dataset.hat); A.hats(T); e.querySelectorAll('[data-hat]').forEach(function (q) { q.setAttribute('aria-pressed', q === b); }); A.tone(660, .12); }; }); };
   A.heart = function (on) { return '<svg viewBox="0 0 26 24"><path d="M13 22C4 15 1 11 1 7a6 6 0 0 1 12-1.500A6 6 0 0 1 25 7c0 4-3 8-12 15z" fill="' + (on ? '#FF6B4A' : 'none') + '" stroke="#FF6B4A" stroke-width="2"/></svg>'; };
   A.stars = function (n) { return '★★★'.slice(0, n) + '<span style="opacity:.25">' + '★★★'.slice(n) + '</span>'; };
