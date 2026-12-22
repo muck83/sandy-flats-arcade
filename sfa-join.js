@@ -1,13 +1,14 @@
-/* Sandy Flats: one PIN box for every class game. SFA_JOIN.mount(box) draws it. The PIN is looked up in both games
-   (Equation Showdown keeps its games in 'rooms', Integer Fighters in 'fights') and the student goes to the one that has it.
+/* Sandy Flats: one PIN box for every class game. SFA_JOIN.mount(box) draws it. The PIN is looked up in every game
+   (Equation Showdown keeps its games in 'rooms', Integer Fighters in 'fights', Dustball in 'dustball') and the student goes to the one that has it.
    Firebase is loaded only when someone presses Join. If it can't be reached, the student picks the game by name.
-   ?local (with showdown.html?host&local or fighters.html?host&local) looks in this browser only, for testing. */
+   ?local (with showdown.html, fighters.html or dustball.html, ?host&local) looks in this browser only, for testing. */
 (function () {
   'use strict';
   var CFG = window.SFA_CONFIG || {}, local = /[?&]local\b/.test(location.search), n = 0;
   var GAMES = [
     { page: 'showdown.html', name: '⚖️ Equation Showdown', root: 'rooms', prefix: 'sd', again: 'sd.pin' },
-    { page: 'fighters.html', name: '🥊 Integer Fighters', root: 'fights', prefix: 'ff', again: 'ff.pin' }
+    { page: 'fighters.html', name: '🥊 Integer Fighters', root: 'fights', prefix: 'ff', again: 'ff.pin' },
+    { page: 'dustball.html', name: '⚾ Dustball', root: 'dustball', prefix: 'db', again: 'db.pin' }
   ];
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('offline')); }; document.head.appendChild(s); }); }
   var ready = null;
