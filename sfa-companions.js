@@ -1,7 +1,7 @@
 /* 🐾 Companions: the pets (part p in sfa-avatar.js) live on and around their avatar. Load after sfa-avatar.js; without this
    file a pet is its emoji by the avatar's feet.
      SFA_COMPANIONS.family(i)            the family of pet i: where it lives and how it moves
-     SFA_COMPANIONS.make({i, e, v, room}) -> {fam, on, draw(t), at(t), go(t), join(t)}
+     SFA_COMPANIONS.make({i, e, v, room}, was) -> {fam, on, draw(t), at(t), go(t), join(t)}
         e: its emoji. v: the avatar's mood (0 classic, 1 fierce, 2 cute): the companion shares it. room: {l, r}: which of the
         avatar's sides are free of things held in the hand. on: it sits on the avatar, so it moves with the avatar's dances.
         draw(t): the drawing at t seconds as [behind the avatar, in front of it]. at(t): the circles it fills, for the tests.
@@ -158,10 +158,13 @@
 
   /* ---------- the families ----------
      Each returns { place(t): the moment S, draw(t), at(t), go(t), join(t) }. S.x, S.y: where the feet or the grip are. */
+  /* M is a companion's memory: which side it is on, where it is in a move. It outlives a change of mood, so the companion
+     carries on. A side comes from the room; a move is timed from its start. */
   function jump(t, t0, ms, h) { var q = cl((t - t0) / ms); return q > 0 && q < 1 ? sin(q * PI) * h : 0; }
   // a side of the avatar to be on: +1 is right. moving: 0 to 1 while it goes from one to the other
-  function sides(room, D) {
-    var S = { side: room.r ? 1 : room.l ? -1 : 0, from: 0, mv: -99, both: room.r && room.l }; S.from = S.side;
+  function sides(room, D, M) {
+    if (M.sides) return M.sides;
+    var S = M.sides = { side: room.r ? 1 : room.l ? -1 : 0, from: 0, mv: -99, both: room.r && room.l }; S.from = S.side;
     S.go = function (t) { if (!S.both || t - S.mv < D + .3) return false; S.from = S.side; S.side = -S.side; S.mv = t; return true; };
     S.q = function (t) { return cl((t - S.mv) / D); };
     S.u = function (t) { return S.from + (S.side - S.from) * ease(S.q(t)); };
@@ -171,15 +174,15 @@
   // by the feet, for the ones that find no room on the avatar
   var FEET = [115, 156];
 
-  function perch(o, skin, small) {
-    var R = sides(o.room, 1.7), jn = -99, up = small ? 13 : 24, r = small ? 15 : 21, px = 47, py = small ? 59 : 57;
+  function perch(o, M, skin, small) {
+    var R = sides(o.room, 1.7, M), up = small ? 13 : 24, r = small ? 15 : 21, px = 47, py = small ? 59 : 57;
     function place(t) {
-      if (!R.side) { var h0 = jump(t, jn, .6, 12); return { x: FEET[0] + 2, y: FEET[1] - h0, open: h0 ? .9 : 0, lean: 0, turn: look(t), feet: 1 }; }
-      var q = R.q(t), fly = q < 1 && R.mv > -90, u = R.u(t), hop = jump(t, jn, .7, 9);
+      if (!R.side) { var h0 = jump(t, M.jn, .6, 12); return { x: FEET[0] + 2, y: FEET[1] - h0, open: h0 ? .9 : 0, lean: 0, turn: look(t), feet: 1 }; }
+      var q = R.q(t), fly = q < 1 && R.mv > -90, u = R.u(t), hop = jump(t, M.jn, .7, 9);
       return { x: 60 + u * px, y: py - (fly ? sin(q * PI) * (small ? 62 : 56) : 0) - hop, fly: fly, open: fly ? 1 : hop ? .9 : 0, lean: fly ? (R.side - R.from) * 7 * sin(q * PI) : u * 9, turn: fly ? 0 : look(t), ruffle: !fly && t % 7 > 6.2 ? sin(t * 40) * 4 : 0, right: fly && R.side > R.from };
     }
     return {
-      go: function (t) { if (!R.go(t)) jn = t; }, join: function (t) { if (R.q(t) >= 1) jn = t; },
+      go: function (t) { if (!R.go(t)) M.jn = t; }, join: function (t) { if (R.q(t) >= 1) M.jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y - up, r: r, front: true }]; },
       draw: function (t) { var S = place(t); return ['', (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.lean, 1, breath(t), skin(S, t, o.v))]; }
     };
@@ -187,37 +190,38 @@
   // the head looks one way, then the other
   function look(t) { var c = t % 6.4; return c < 2 ? 0 : c < 2.5 ? (c - 2) * 2 : c < 3.8 ? 1 : c < 4.3 ? 1 - (c - 3.8) * 2 : c < 5 ? -(c - 4.3) * 1.4 : -(1 - cl((c - 5) / .6)); }
 
-  function climb(o, skin) {
-    var R = sides(o.room, 1.9), jn = -99, r = 15.5;
+  function climb(o, M, skin) {
+    var R = sides(o.room, 1.9, M), r = 15.5;
     function place(t) {
-      if (!R.side) return { x: FEET[0], y: 139 - jump(t, jn, .6, 12), turn: look(t), feet: 1, mid: 1, wave: t - jn < 1 };
+      if (!R.side) return { x: FEET[0], y: 139 - jump(t, M.jn, .6, 12), turn: look(t), feet: 1, mid: 1, wave: t - M.jn < 1 };
       // over the top, behind the head
       var q = R.q(t), mv = q < 1 && R.mv > -90, a = PI * ease(q), u = mv ? R.from * cos(a) : R.side;
-      return { x: 60 + u * 48, y: (mv ? 80 - sin(a) * 60 : 80) - jump(t, jn, .6, 7), back: mv && Math.abs(u) < .96, turn: mv ? 0 : look(t), move: mv, mid: 1, wave: t - jn < 1, right: mv && R.side > R.from };
+      return { x: 60 + u * 48, y: (mv ? 80 - sin(a) * 60 : 80) - jump(t, M.jn, .6, 7), back: mv && Math.abs(u) < .96, turn: mv ? 0 : look(t), move: mv, mid: 1, wave: t - M.jn < 1, right: mv && R.side > R.from };
     }
     return {
-      go: function (t) { if (!R.go(t)) jn = t; }, join: function (t) { if (R.q(t) >= 1) jn = t; },
+      go: function (t) { if (!R.go(t)) M.jn = t; }, join: function (t) { if (R.q(t) >= 1) M.jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y, r: r, front: !S.back }]; },
       draw: function (t) { var S = place(t), s = (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.feet ? 0 : (S.x - 60) / 48 * 7, 1, breath(t), skin(S, t, o.v)); return S.back ? [s, ''] : ['', s]; }
     };
   }
 
-  function prowl(o, skin, drawn) {
-    var mode = 'sit', t0 = -9, jn = -99, naps = 0, LAP = 5.2, PH = .5;
+  function prowl(o, M, skin, drawn) {
+    // it rests on the side with nothing in the hand; with both full, a little behind, so what is held shows
+    var LAP = 5.2, left = !o.room.r && o.room.l, PH = left ? PI - .5 : .5, behind = !o.room.r && !o.room.l; if (!M.mode) { M.mode = 'sit'; M.t0 = -9; M.naps = 0; }
     function place(t) {
-      if (mode === 'walk' && t - t0 >= LAP) { mode = 'sit'; t0 = t0 + LAP; }
-      if (mode === 'curl' && t - t0 >= 7) { mode = 'sit'; t0 = t0 + 7; }
-      var hop = jump(t, jn, .6, 12), pop = 1 - cl((t - t0) / .25);
-      if (mode === 'walk') {
+      if (M.mode === 'walk' && t - M.t0 >= LAP) { M.mode = 'sit'; M.t0 = M.t0 + LAP; }
+      if (M.mode === 'curl' && t - M.t0 >= 7) { M.mode = 'sit'; M.t0 = M.t0 + 7; }
+      var hop = jump(t, M.jn, .6, 12), pop = 1 - cl((t - M.t0) / .25);
+      if (M.mode === 'walk') {
         // once round: in front of the feet, behind the avatar, and back
-        var ph = PH + (t - t0) / LAP * 2 * PI, s = sin(ph), sx = cl(-s * 7, -1, 1); if (Math.abs(sx) < .45) sx = sx < 0 ? -.45 : .45;
+        var ph = PH + (t - M.t0) / LAP * 2 * PI, s = sin(ph), sx = cl(-s * 7, -1, 1); if (Math.abs(sx) < .45) sx = sx < 0 ? -.45 : .45;
         return { x: 60 + 62 * cos(ph), y: 157.5 + s * 9, mode: 'walk', back: s < 0, sx: sx, sc: .92 + s * .1, right: sx > 0, pop: 0 };
       }
-      return { x: 60 + 62 * cos(PH), y: (drawn ? 155 : 156) - hop, mode: mode, sx: drawn && mode === 'sit' ? -1 : 1, sc: .96, pop: pop };
+      return { x: 60 + 62 * cos(PH), y: (drawn ? 155 : 156) - hop, mode: M.mode, back: behind, sx: drawn && (M.mode === 'sit') !== left ? -1 : 1, sc: .96, pop: pop };
     }
     return {
-      go: function (t) { place(t); if (mode === 'walk') return; if (mode === 'curl') { mode = 'sit'; t0 = t; return; } naps++; mode = drawn && naps % 3 === 0 ? 'curl' : 'walk'; t0 = t; },
-      join: function (t) { place(t); if (mode === 'curl') { mode = 'sit'; t0 = t; } jn = t; },
+      go: function (t) { place(t); if (M.mode === 'walk') return; if (M.mode === 'curl') { M.mode = 'sit'; M.t0 = t; return; } M.naps++; M.mode = drawn && M.naps % 3 === 0 ? 'curl' : 'walk'; M.t0 = t; },
+      join: function (t) { place(t); if (M.mode === 'curl') { M.mode = 'sit'; M.t0 = t; } M.jn = t; },
       at: function (t) { var S = place(t), r = drawn ? (S.mode === 'walk' ? 21 : 20) * S.sc : 15; return [{ x: S.x, y: S.y - r + (drawn ? 1 : 0), r: r, front: !S.back }]; },
       draw: function (t) {
         var S = place(t), k = 1 + S.pop * .14, s = shadow(S.x, S.mode === 'walk' ? S.y + 1 : 157, drawn ? 17 : 11) + g(S.x, S.y, 0, (drawn ? S.sx : 1) * S.sc * k * (o.v === 2 ? 1.02 : 1), S.sc / k, skin(S, t, o.v));
@@ -226,36 +230,36 @@
     };
   }
 
-  function stroll(o, skin) {
-    var side = 1, from = 1, mv = -99, jn = -99, D = 4.2;
+  function stroll(o, M, skin) {
+    var D = 4.2; if (!M.side) { M.side = M.from = 1; M.mv = -99; }
     function place(t) {
-      var q = cl((t - mv) / D), walking = q < 1 && mv > -90, u = from + (side - from) * ease(q);
-      return { x: 60 + u * 60, y: 154 - (walking ? Math.abs(sin(t * 7)) * 2.4 : 0) - jump(t, jn, .6, 12), right: walking ? side > from : side < 0, lean: walking ? sin(t * 7) * 3 : sin(t * 1.2) * 2 };
+      var q = cl((t - M.mv) / D), walking = q < 1 && M.mv > -90, u = M.from + (M.side - M.from) * ease(q);
+      return { x: 60 + u * 60, y: 154 - (walking ? Math.abs(sin(t * 7)) * 2.4 : 0) - jump(t, M.jn, .6, 12), right: walking ? M.side > M.from : M.side < 0, lean: walking ? sin(t * 7) * 3 : sin(t * 1.2) * 2 };
     }
     return {
-      go: function (t) { if (t - mv < D + .3) return; from = side; side = -side; mv = t; }, join: function (t) { jn = t; },
+      go: function (t) { if (t - M.mv < D + .3) return; M.from = M.side; M.side = -M.side; M.mv = t; }, join: function (t) { M.jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y - 19, r: 19, front: false }]; },
       draw: function (t) { var S = place(t); return [shadow(S.x, 155, 15) + g(S.x, S.y, S.lean, 1, 1, skin(S, t, o.v)), '']; }
     };
   }
 
-  function float(o, skin) {
-    var mv = -99, jn = -99, D = 5, dir = 1;
+  function float(o, M, skin) {
+    var D = 5, at0 = !o.room.r && o.room.l ? PI : 0, behind = !o.room.r && !o.room.l; if (!M.dir) { M.dir = 1; M.mv = -99; }   // where it rests: see prowl
     function place(t) {
-      var q = cl((t - mv) / D), go = q < 1 && mv > -90, ph = go ? ease(q) * 2 * PI * dir : 0, s = sin(ph);
+      var q = cl((t - M.mv) / D), go = q < 1 && M.mv > -90, ph = at0 + (go ? ease(q) * 2 * PI * M.dir : 0), s = sin(ph);
       // low in front of the feet, high behind the head
-      return { x: 60 + 62 * cos(ph), y: 52 + (s > 0 ? 104 * Math.pow(s, .45) : 28 * s) + sin(t * 1.5) * 2.4 - jump(t, jn, .7, 10), back: s < 0, move: go, mid: 1, right: go && s * dir < 0, lean: sin(t * 1.1) * 5 };
+      return { x: 60 + 62 * cos(ph), y: 52 + (s > 0 ? 104 * Math.pow(s, .45) : 28 * s) + sin(t * 1.5) * 2.4 - jump(t, M.jn, .7, 10), back: go ? s < -.02 : behind, move: go, mid: 1, right: go && s * M.dir < 0, lean: sin(t * 1.1) * 5 };
     }
     return {
-      go: function (t) { if (t - mv < D + .3) return; mv = t; dir = -dir; }, join: function (t) { if (cl((t - mv) / D) >= 1) jn = t; },
+      go: function (t) { if (t - M.mv < D + .3) return; M.mv = t; M.dir = -M.dir; }, join: function (t) { if (cl((t - M.mv) / D) >= 1) M.jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y, r: 16, front: !S.back }]; },
       draw: function (t) { var S = place(t), s = g(S.x, S.y, S.lean, 1, 1, skin(S, t, o.v)); return S.back ? [s, ''] : ['', s]; }
     };
   }
 
   // the tail and the coils go round the lower body, the neck rises behind it and the head looks over a shoulder
-  function wrap(o) {
-    var i = o.i, v = o.v, C = COIL[i], W = v === 2 ? 13 : v === 1 ? 10.5 : 11.5, wide = v === 2 ? 58 : 45, low = v === 2 ? 48 : 35, R = sides(o.room, 1.8), jn = -99, N = 96, reach = v === 2 ? 62 : v === 1 ? 59 : 62, FRONT = v === 1 ? .94 : v === 2 ? .84 : .8;
+  function wrap(o, M) {
+    var i = o.i, v = o.v, C = COIL[i], W = v === 2 ? 13 : v === 1 ? 10.5 : 11.5, wide = v === 2 ? 58 : 45, low = v === 2 ? 48 : 35, R = sides(o.room, 1.8, M), N = 96, reach = v === 2 ? 62 : v === 1 ? 59 : 62, FRONT = v === 1 ? .94 : v === 2 ? .84 : .8;
     function coil(t) {
       var a = [], k, q, th, z;
       for (k = 0; k <= N; k++) { q = k / N; th = -PI / 2 - (1 - q) * PI * 3.35; z = sin(th); a.push({ x: 60 + (low + (wide - low) * q + sin(t * 1.3 + q * 5) * 1.1) * cos(th), y: 143.6 - 21 * q + z * 5.5 + sin(th * 2 - t * 1.6) * .9, z: z, w: W * cl(.24 + q * 2.6) }); }
@@ -278,12 +282,12 @@
     }
     function headAt(t) {
       var u = R.u(t), a = Math.abs(u);
-      return { x: 60 + u * reach + sin(t * 1.1) * 1, y: 60 + (1 - a) * 40 + sin(t * 1.7) * 1.4 - jump(t, jn, .5, 6), u: u, a: a, sg: u < 0 ? -1 : 1, front: a > FRONT, k: 1 + jump(t, jn, .5, .14) };
+      return { x: 60 + u * reach + sin(t * 1.1) * 1, y: 60 + (1 - a) * 40 + sin(t * 1.7) * 1.4 - jump(t, M.jn, .5, 6), u: u, a: a, sg: u < 0 ? -1 : 1, front: a > FRONT, k: 1 + jump(t, M.jn, .5, .14) };
     }
-    function pile(t) { return { x: FEET[0], y: 121 + sin(t * 1.7) * 1.2 - jump(t, jn, .5, 6) }; }   // the head, above a coil by the feet
+    function pile(t) { return { x: FEET[0], y: 121 + sin(t * 1.7) * 1.2 - jump(t, M.jn, .5, 6) }; }   // the head, above a coil by the feet
     var hr = v === 1 ? (i === 48 ? 21 : 19) : v === 2 ? 15 : 14;
     return {
-      go: function (t) { if (!R.go(t)) jn = t; }, join: function (t) { jn = t; },
+      go: function (t) { if (!R.go(t)) M.jn = t; }, join: function (t) { M.jn = t; },
       at: function (t) {
         if (!R.side) { var p = pile(t); return [{ x: p.x, y: p.y, r: 15, front: true }, { x: FEET[0], y: 146, r: 12, front: true }]; }
         var h = headAt(t); return [{ x: h.x, y: h.y + (v === 1 ? 5 : 0), r: hr, front: h.front }].concat(coil(t).filter(function (p, k) { return p.z >= 0 && k % 4 === 0; }).map(function (p) { return { x: p.x, y: p.y, r: p.w / 2 + 2.3, front: true }; }));
@@ -306,21 +310,22 @@
   }
 
   var SMALL = { 33: 1 };   // a drawn percher as small as an emoji
-  function make(o) {
-    var fam = family(o.i), skin = SKIN[o.i], c;
-    if (fam === 'wrap') c = wrap(o);
-    else if (fam === 'perch') c = perch(o, skin || emoji(o.e, 31), !skin || SMALL[o.i]);
-    else if (fam === 'climb') c = climb(o, skin || emoji(o.e, 31));
-    else if (fam === 'stroll') c = stroll(o, skin || emoji(o.e, 40));
-    else if (fam === 'float') c = float(o, skin || emoji(o.e, 32));
-    else c = prowl(o, skin || emoji(o.e, 32), !!skin);
-    c.fam = fam; c.on = fam === 'wrap' || fam === 'perch' || fam === 'climb';
+  // was: the same pet's companion before a change of mood: this one carries on from it
+  function make(o, was) {
+    var fam = family(o.i), skin = SKIN[o.i], c, who = [o.i, !!o.room.l, !!o.room.r].join(), M = was && was.who === who ? was.mem : { jn: -99 };
+    if (fam === 'wrap') c = wrap(o, M);
+    else if (fam === 'perch') c = perch(o, M, skin || emoji(o.e, 31), !skin || SMALL[o.i]);
+    else if (fam === 'climb') c = climb(o, M, skin || emoji(o.e, 31));
+    else if (fam === 'stroll') c = stroll(o, M, skin || emoji(o.e, 40));
+    else if (fam === 'float') c = float(o, M, skin || emoji(o.e, 32));
+    else c = prowl(o, M, skin || emoji(o.e, 32), !!skin);
+    c.fam = fam; c.who = who; c.mem = M; c.on = fam === 'wrap' || fam === 'perch' || fam === 'climb';
     return c;
   }
 
   /* ---------- alive ----------
      One loop moves the companions of the large avatars on the page. A page that redraws its avatar gets the same companion
-     back, where it was: KEPT holds the last ones by who they are. It rests off screen, on a hidden page (the browser stops
+     back, where it was: KEPT holds the last one of each pet. It rests off screen, on a hidden page (the browser stops
      the loop) and for people who ask for less motion. */
   var RUN = [], KEPT = {}, raf = 0;
   function calm() { try { return window.matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
@@ -335,10 +340,10 @@
   }
   function live(svg) {
     var A = window.SFA_AVATAR, box = svg.querySelectorAll('.avcoi'), g0 = svg.querySelector('[data-co]'); if (!A || !g0 || box.length !== 2 || calm()) return null;
-    var key = g0.getAttribute('data-co'), p = key.split(','), t = clock(), keep = KEPT[key];
-    if (!keep) { keep = { c: make({ i: +p[0], e: A.CAT.p.items[+p[0]].e, v: +p[1], room: { l: p[2].charAt(0) === '1', r: p[2].charAt(1) === '1' } }), next: t + 3 + Math.random() * 3, joined: 0 }; KEPT = {}; KEPT[key] = keep; }
+    var key = g0.getAttribute('data-co'), p = key.split(','), t = clock(), keep = KEPT[p[0]] || (KEPT[p[0]] = { next: t + 3 + Math.random() * 3, joined: 0 });
+    if (keep.key !== key) { keep.key = key; keep.c = make({ i: +p[0], e: A.CAT.p.items[+p[0]].e, v: +p[1], room: { l: p[2].charAt(0) === '1', r: p[2].charAt(1) === '1' } }, keep.c); }
     var r = { svg: svg, box: box, was: [], c: keep.c, keep: keep, seen: true, eye: null };
-    svg.classList.add('avlive'); RUN = RUN.filter(function (x) { return x.svg !== svg; }).concat(r);
+    svg.classList.add('avlive'); RUN = RUN.filter(function (x) { if (x.svg === svg && x.eye) x.eye.disconnect(); return x.svg !== svg; }).concat(r);
     if (window.IntersectionObserver) { r.eye = new IntersectionObserver(function (l) { r.seen = l[l.length - 1].isIntersecting; }); r.eye.observe(svg); }
     show(r, t); if (!raf) raf = requestAnimationFrame(frame);
     return {

@@ -49,6 +49,21 @@ test('a taken side stays free, and with no room it keeps to the feet', function 
     }
   });
 });
+test('at rest, prowlers and floaters leave the item in the hand alone', function () {
+  each(function (i, v, room, name) {
+    if (['prowl', 'float'].indexOf(C.family(i)) < 0) return;
+    var o = make(i, v, room).at(0)[0], c = make(i, v, room); c.go(0); for (var t = 0; t < 12; t += .1) c.at(t);
+    [o, c.at(12)[0]].forEach(function (o) {
+      if (room.r) assert.ok(o.x > 90 && o.front, name); else if (room.l) assert.ok(o.x < 30 && o.front, name + ' is not on the free side'); else assert.ok(!o.front, name + ' covers what is held');
+    });
+  });
+});
+test('a change of mood carries on from where the companion was', function () {
+  PETS.forEach(function (p, i) {
+    if (!i) return; var a = make(i, 0, ROOMS[0]); a.go(5); a.at(6);
+    var b = C.make({ i: i, e: p.e, v: 1, room: ROOMS[0] }, a), x = a.at(6)[0], y = b.at(6)[0]; assert.ok(Math.hypot(x.x - y.x, x.y - y.y) < 9, p.n + ' snapped back');
+  });
+});
 test('companions move: a trick takes each one somewhere else and it comes to rest', function () {
   PETS.forEach(function (p, i) {
     if (!i) return; var c = make(i, 0, ROOMS[0]), a = c.at(1), far = 0; c.go(1);

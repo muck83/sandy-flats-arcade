@@ -1071,7 +1071,7 @@
     var w = o.size || 120, gnd = !full ? 'rgba(10,6,24,.27)' : rad('gr', .5, .5, .5, [[0, '#0a0618', .5], [.55, '#0a0618', .28], [1, '#0a0618', 0]]);
     var out = bd[1] + '<ellipse cx="62" cy="' + (ghost ? 156 : 154) + '" rx="' + ((ghost ? 30 : 42) + (full ? 8 : 0)) + '" ry="' + ((ghost ? 5 : 6) + (full ? 2 : 0)) + '" fill="' + gnd + '"/>' +
       (co ? co.on ? '' : co.b : layer(12, wrap(DP, pet(L.p)), PS)) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
-      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
+      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + (co && co.on ? ' avpin' : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
       (ghost ? '' : layer(4, footAt(false) + footAt(true))) +
       fig + (co && co.on ? co.f : '') + '</g></g></g>' + (co && !co.on ? co.f : '') + trail(L.t, id);
     return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
@@ -2871,6 +2871,7 @@ MORE.css.j =
   // peek-a-boo: duck down low, then pop up
   '.av .avp24{animation:avp24 2.6s ease-in-out infinite}@keyframes avp24{0%,25%,100%{transform:scale(1)}40%,55%{transform:scale(1.06,.8)}68%{transform:translateY(-10px) scale(.97,1.05)}80%{transform:translateY(0) scale(1)}}' +
   // swing set: hangs from a point above the head and swings
+  '.av .avps.avpin.avp25{transform-box:view-box;transform-origin:60px -62px}' +   // with a companion on, its fixed frame would move the pivot
   '.av .avps.avp25{transform-origin:50% -70%;animation:avp25 1.7s ease-in-out infinite alternate}@keyframes avp25{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}' +
   // double jump: a little hop, a big hop, a rest
   '.av .avp26{animation:avp26 1.6s ease-out infinite}@keyframes avp26{0%,85%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(0) scale(1.06,.92)}20%{transform:translateY(-12px) scale(.98,1.03)}32%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-24px) scale(.96,1.06)}70%{transform:translateY(0) scale(1.08,.9)}}' +

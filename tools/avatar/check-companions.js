@@ -51,6 +51,16 @@ module.exports = async function (T) {
       var P = JSON.parse(localStorage.getItem('sfa.g99')); P.look = '01100000r'; localStorage.setItem('sfa.g99', JSON.stringify(P));
     });
     await p.goto(T.url + '/index.html#me'); await p.waitForSelector('.hm-av .avco', { state: 'attached' }); await p.waitForTimeout(600); assert.ok(await moves(p, '.hm-av'), 'the owl moves on the front page');
+    // the whole card is a link, the pet too: a mouse click on it opens the Wardrobe
+    var o = await p.evaluate(function () { var r = document.querySelector('.hm-av .avco-f .avcoi').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await p.mouse.move(o.x, o.y); await p.mouse.down(); await p.waitForTimeout(90); await p.mouse.up(); await p.waitForURL(/avatar\.html/, { timeout: 4000 });
+  }
+  async function swing() {   // Swing set turns about the same point with a snake on as without
+    async function wide(pet) {
+      var p = await open('avatar.html', pet, null, { own: { p27: 1 }, lx: '0000000p00000' }); await p.waitForTimeout(300);
+      return p.evaluate(async function () { var lo = 1e9, hi = -1e9; for (var t = performance.now(); performance.now() - t < 3600;) { await new Promise(requestAnimationFrame); var b = document.querySelector('.wdav .avft.l').getBoundingClientRect(); lo = Math.min(lo, b.x); hi = Math.max(hi, b.x); } return hi - lo; });
+    }
+    var w = await Promise.all([wide(23), wide(27)]); assert.ok(w[0] > 10 && Math.abs(w[0] - w[1]) < 6, 'it swings ' + w);
   }
   async function calm() {
     var p = await open('avatar.html', 9, { reducedMotion: 'reduce' }); await p.waitForTimeout(500); assert.equal(await moves(p, '.wdav', 800), false);
@@ -64,5 +74,5 @@ module.exports = async function (T) {
     });
     assert.ok(far < .06, 'the owl and the avatar drift apart: ' + far);
   }
-  await Promise.all([wardrobe(), away()]); await Promise.all([home(), calm(), dance()]);
+  await Promise.all([wardrobe(), away()]); await Promise.all([home(), calm(), dance(), swing()]);
 };
