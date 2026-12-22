@@ -115,7 +115,7 @@
         for (r = 0; r < 7; r++) { var y = 1.3 + r * 0.95; strip(d, d + step, y, y, 1.5 + r * 1.5, 3 + r * 1.5, sm[r % 2]); strip(d, d + step, y, y + 0.95, 3 + r * 1.5, 3 + r * 1.5, sm[1]);
           var len = ring(d) * rad(step), k = Math.max(1, Math.floor(len / 1.05)); for (var i = 0; i < k; i++) if (Math.random() < 0.86) { var a = d + (i + 0.5) / k * step; seats.push([polar(a, ring(a) + 2.2 + r * 1.5, y), a]); } }
       }
-      var body = new T.SphereGeometry(0.4, 10, 7), head = new T.SphereGeometry(0.25, 10, 7), pos = [], nor = [], hd = []; body.scale(0.95, 1.25, 0.7); body.translate(0, 0.36, 0); head.translate(0, 1.03, 0);
+      var body = new T.SphereGeometry(0.4, 7, 5), head = new T.SphereGeometry(0.25, 6, 5), pos = [], nor = [], hd = []; body.scale(0.95, 1.25, 0.7); body.translate(0, 0.36, 0); head.translate(0, 1.03, 0);
       [body.toNonIndexed(), head.toNonIndexed()].forEach(function (g, j) { pos.push.apply(pos, Array.from(g.attributes.position.array)); nor.push.apply(nor, Array.from(g.attributes.normal.array)); for (var i = 0; i < g.attributes.position.count; i++) hd.push(j); });
       var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); pg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); pg.setAttribute('hd', new T.Float32BufferAttribute(hd, 1));
       var pm = new T.MeshLambertMaterial(); pm.onBeforeCompile = function (s) { s.uniforms.uT = crowdU.uT; s.uniforms.uH = crowdU.uH;
@@ -141,7 +141,7 @@
     var actors = [], drawsLeft = 0, plane = new T.PlaneGeometry(4.72, 4.72), camR = new T.Vector3();
     function byKey(k) { return root.SFA_FIGHTERS.filter(function (f) { return f.key === k; })[0] || root.SFA_FIGHTERS[0]; }
     function Actor(p, col, mitt, fine) { // fine: seen close up
-      var me = this; this.fig = new FG.Figure(byKey(p.k), p.g, false, fine ? 6 : 4); this.fig.mitt = !!mitt; this.p = p; this.x = 0; this.z = 0; this.dir = 1; this.face = [1, 0]; this.due = Math.random() * 60; this.on = true; this.h = 0;
+      var me = this; this.fig = new FG.Figure(byKey(p.k), p.g, false, fine ? 5 : 3); this.fig.mitt = !!mitt; this.p = p; this.x = 0; this.z = 0; this.dir = 1; this.face = [1, 0]; this.due = Math.random() * 60; this.on = true; this.h = 0;
       var t = this.t = root.DB_SMOOTH.texture(this.fig.canvas, true), n = this.n = root.DB_SMOOTH.texture(this.fig.ncanvas, true); n.premultiplyAlpha = false;
       this.g = new T.Group(); this.m = new T.Mesh(plane, root.DB_SMOOTH.material(t, n, 1.05 / 230)); this.m.position.y = 2.36 - 18 * U; this.pivot = new T.Group(); this.pivot.add(this.m); this.g.add(this.pivot);
       this.sh = new T.Mesh(plane, new T.MeshBasicMaterial({ map: t, color: '#000000', transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this.sh.position.set(0, 0.03, 0); this.g.add(this.sh);
@@ -159,7 +159,7 @@
       if (!this.on) return;
       if (this.go && clock >= this.go.t) { var g = this.go, u = Math.min(1, (clock - g.t) / g.ms); if (Math.abs(g.x - g.x0) + Math.abs(g.z - g.z0) > 0.4) { this.face = [g.x - g.x0, g.z - g.z0]; if (this.fig.name !== 'run' && u < 0.98) this.play('run'); } this.x = lerp(g.x0, g.x, u); this.z = lerp(g.z0, g.z, u); if (u >= 1) { this.go = null; if (this.fig.name === 'run') this.play('ready'); if (g.then) g.then(); } }
       this.fig.step(dt); this.due -= dt;
-      if (this.due <= 0 && drawsLeft > 0) { drawsLeft--; // a few redraws a frame, so ten figures never land on the same one
+      if (this.due <= 0 && drawsLeft > 0 && !(root.DB_TEST && root.DB_TEST.blind)) { drawsLeft--; // a few redraws a frame, so ten figures never land on the same one
         this.fig.draw(); this.t.needsUpdate = this.n.needsUpdate = true; var n = this.fig.name; this.due = n === 'ready' || n === 'set' || n === 'sad' ? 45 : 15; }
       var side = this.face[0] * camR.x + this.face[1] * camR.z; if (Math.abs(side) > 0.12 * Math.hypot(this.face[0], this.face[1])) this.dir = side > 0 ? 1 : -1;
       this.g.position.set(this.x, this.h, this.z); var yaw = Math.atan2(cam.position.x - this.x, cam.position.z - this.z); this.pivot.rotation.y = yaw; this.m.scale.x = this.dir; this.m.material.uniforms.face.value = this.dir;
@@ -253,7 +253,7 @@
     var slowN = 0, frameN = 0, easier = 0;
     function pace(ms) {
       if (root.DB_TEST || document.hidden || ms > 400) return; frameN++; if (ms > 27) slowN++;
-      if (frameN < 180) return; if (slowN > 90 && easier < 3) { easier++; if (easier === 1) root.DB_SMOOTH.soft = false; else { ren.setPixelRatio(easier === 2 ? Math.min(1.25, root.devicePixelRatio || 1) : 0.85); size(); } } frameN = slowN = 0;
+      if (frameN < 180) return; if (slowN > 90 && easier < 3) { easier++; if (easier === 1) { root.DB_SMOOTH.soft = false; root.SFA_PAINT.QUALITY[2].R = 3; } else { ren.setPixelRatio(easier === 2 ? Math.min(1.25, root.devicePixelRatio || 1) : 0.85); size(); } } frameN = slowN = 0;
     }
     function frame(t) {
       if (dead) return; requestAnimationFrame(frame); pace(t - (last || t));

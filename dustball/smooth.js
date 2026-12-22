@@ -11,7 +11,7 @@
   PT.kit = function (o, n, d, w, L, C) {
     var k = kit0(o, n, d, w, L, C), over0 = k.over, shade = false, soft = 'blur(' + Math.max(2, o.canvas.width / 230 * 1.1).toFixed(1) + 'px)'; // the shadow of a near part on a far one, softened
     // k.over draws everything twice, first as a shadow: faces must sit that pass out
-    k.over = function (fn) { var pass = 0; over0(function () { var was = shade; var first = !was && pass++ === 0; if (first) { shade = true; if (root.DB_SMOOTH.soft) o.filter = soft; } try { fn(); } finally { shade = was; if (first) o.filter = 'none'; } }); };
+    k.over = function (fn) { var pass = 0; over0(function () { var was = shade; var first = !was && pass++ === 0; if (first) { shade = true; if (root.DB_SMOOTH.soft && o.canvas.width >= 1150) o.filter = soft; /* close-up figures only */ } try { fn(); } finally { shade = was; if (first) o.filter = 'none'; } }); };
     k.face = function (p) {
       if (shade) return; p = p || {};
       var hd = d.len.head, s = (p.scale || 1) * hd / 7 * SC, f = p.f == null ? hd * 0.5 : p.f, u = p.u == null ? 1 / SC : p.u, E = k.H(f - 0.2, u + 0.6), M = k.H(f + 0.7, u - 4.3), a = Math.atan2(k.P.hv.x, -k.P.hv.y), mood = k.mood;
@@ -72,6 +72,8 @@
     g.ta.needsUpdate = g.tb.needsUpdate = true; var U = g.m.uniforms; U.c.value = g.ta; U.n.value = g.tb; U.px.value.set(1.15 * R / W, 1.15 * R / H); U.face.value = face; g.r.render(g.s, g.cam);
     o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(x, y, w, h); o.drawImage(g.r.domElement, 0, 0, w, h, x, y, w, h); o.restore();
   }
+  // the fighters' canvases can stay on the graphics chip now that nothing reads their pixels back
+  var mkc0 = PT.mkc; PT.mkc = function (w, h) { var c = mkc0(w, h), get = c.getContext; c.getContext = function (t) { return get.call(c, t); }; return c; };
   PT.light = light;                                                    // the duel's stage (fighters/rig.js) uses it from here on
   PT.QUALITY[2] = { R: 4, glow: true, sand: true, shadow: true };      // and draws its fighters twice as fine
   root.DB_SMOOTH = { soft: true, material: material, texture: texture, light: light };
