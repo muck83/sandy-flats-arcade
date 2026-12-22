@@ -1,0 +1,21 @@
+# The 45 specials
+
+One line each, so that no two look alike. The author may improve the staging, but the idea stays, and nobody borrows from another row. The first of each is the fighter's special in the pixel game.
+
+| Fighter | 1 | 2 | 3 |
+|---|---|---|---|
+| Kes | CROSSWIND SKIP: soars up an arc, hangs, dives feet first | THERMAL: spins into an updraught that lifts both of them, then rides it down on the opponent's back | KITE STRING: lassos them with the kite tail and flies them round the arena like a kite |
+| Tansy | RETURN ADDRESS: kicks the whole post into the sky, it rains down, then she lands on top like a rubber stamp | EXPRESS DELIVERY: a sprint and a blur of kicks from every side, ending in one huge double-foot kick | BURROW ROUTE: dives into the sand, a mound races about, and she bursts out underneath |
+| Pip | ECHO CHECK: speakers stack into a tower, a test blast, then the full echo | BASS DROP: rides both speakers high up, joined into one giant one, and drops it on the beat | TURNTABLE: the floor becomes a spinning record that whirls the opponent round until Pip stops it dead |
+| Bea | BANK TO BANK: calls up a giant wave, surfs its crest and brings it down | UNDERTOW: water whips pull them down into a puddle, and a geyser throws them out | RAINMAKER: a small storm cloud gathers over them, pours, and she slides in through the rain with a spinning kick |
+| Vee | ZERO PAIR: a giant warm brush stroke and a giant cool one across the sky, slammed together (no symbols) | WET PAINT: paints a hole in the floor; they fall in and drop out of a second hole painted in the sky | SELF PORTRAIT: paints a giant outline of Vee in the air, which comes alive and swings its own brush |
+| Rhonda | YARD AFTERSHOCK: leaps, pounds the floor with both arms, slabs burst up | PILE DRIVER: clamps on, rockets up on the arms' jets and drives down together | SCRAP CRANE: one arm goes up as a crane magnet, metal scrap flies to it, and it drops the lot |
+| Bram | CHORUS STEP: rears, roars the choir in as light, then one giant pounce | MANE EVENT: tucks in and rolls as a blazing wheel of mane, back and forth over them | HIGH NOTE: holds a note that bends the air and lifts them, then snaps it shut |
+| Moss | RIPPLE COUNT: the shell skips like a stone over water, three times, and crashes from the sky | SHELL SHOCK: a pinball inside a ring of stones, faster and faster | STILL WATER: goes completely calm, the floor becomes a pond, and an enormous gentle tortoise rises under them |
+| Bob | TICK THEN TOCK: tick, tock, and the hour strikes | TIME OUT: everything freezes grey except Bob, who strolls about setting up hits that all land at once | CUCKOO: doors open in his chest and a huge spring-loaded cuckoo shoots out |
+| Dusty | DRIFT LINE: a towering twister swallows them, carries them round and flings them out | SANDCASTLE: whips the sand into a castle round them, then blows it down | EYE OF THE STORM: the wind stops dead, then comes in from both sides at once |
+| Juno | LIGHTS ON: darkness, then strikes from three places | SHORT CIRCUIT: plugs into the floor; the arena's own lights race down to the opponent | SIGN WRITER: draws a neon cage round them in one line of light, which flickers and bursts (no words) |
+| Cass | LANDSLIDE: splits the mountain, rides a pillar up and throws the biggest boulder | GEODE: crystal grows over them; she taps it once and it shatters | STONE GIANT: a giant pair of rock hands rises out of the floor and copies her clap |
+| Otto | HEAT HAZE STEP: five Ottos circle; one is real and drops out of the ring | LONG SHADOW: his shadow stretches across the floor, stands up and does the fighting | ROLLED UP: a striped sleeve unrolls like an endless carpet, wraps them and spins them loose |
+| Tex | ANVIL DROP: whirls the anvil up out of sight, points, and a giant one falls | FORGE FIRE: blows the forge to white heat and hammers a glowing shockwave along the floor | CHAIN REACTION: swings round the opponent on the chain, winding them up, then pulls |
+| Nova | GOLD STANDARD: golden pillars, then the crown comes down | CROWN ORBIT: the crown grows, spins off and ricochets round them on golden light | CURTAIN CALL: the cape sweeps across the whole picture; behind it Nova is suddenly everywhere |
