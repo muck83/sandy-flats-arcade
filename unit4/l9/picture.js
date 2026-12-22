@@ -7,7 +7,7 @@
 
    An order (tray): { id, c: 'A' | 'B' | 'W', x: [ids], y: [ids], nx, ny: [ids given back], coins: [{ ids, lab }], name, price,
        lx, ly: words on the things in place of x and y · under: [['Y', 0, '1']] words under a place · sign: '≠' · lid: 1 covered ·
-       miss: 1 the outlines are things that were forgotten, so no minus on them }
+       fill: [ids] doughnuts that fill the outlines · miss: 1 the outlines are things that were forgotten, so no minus on them }
      Things with the same id in two states are the same things, so they move. New ids fade in, missing ones lift off.
    P.split(A, n)      the first n coins stand apart from the rest
    P.less(A, B)       A without everything that is in B (what is left when B is taken away)
@@ -53,7 +53,7 @@
     L.forEach(function (A, t) {
       var h = S.rows[t], lo = 1e9, hi = -1e9, at = S.at[t], z = t / n * .4; function slot(id, k, x, i, q) { lo = Math.min(lo, x - W / 2); hi = Math.max(hi, x + W / 2); put(id, k, x, h, t, z + i * .05, q); }
       at.X = function (i) { return x0 - (i + .5) * W; }; at.Y = function (i) { return y0 + (i + .5) * W; }; at.U = o.line ? function (i) { return x0 + (i + .5) * W; } : at.X; at.V = o.line ? function (i) { return y0 - (i + .5) * W; } : at.Y;
-      A.x.forEach(function (id, i) { slot(id, 'x', at.X(i), i, { lab: A.lx }); }); A.y.forEach(function (id, i) { slot(id, 'y', at.Y(i), i, { lab: A.ly }); }); A.nx.forEach(function (id, i) { slot(id, 'u', at.U(i), i, A.miss ? { lab: ' ' } : null); }); A.ny.forEach(function (id, i) { slot(id, 'v', at.V(i), i, A.miss ? { lab: ' ' } : null); });
+      A.x.forEach(function (id, i) { slot(id, 'x', at.X(i), i, { lab: A.lx }); }); A.y.forEach(function (id, i) { slot(id, 'y', at.Y(i), i, { lab: A.ly }); }); (A.fill || []).forEach(function (id, i) { slot(id, 'y', at.V(i), i); }); A.nx.forEach(function (id, i) { slot(id, 'u', at.U(i), i, A.miss ? { lab: ' ' } : null); }); A.ny.forEach(function (id, i) { slot(id, 'v', at.V(i), i, A.miss ? { lab: ' ' } : null); });
       if (lo > hi) { lo = x1 - W / 2; hi = x1 + W / 2; } var u = cx + .4, g0 = u; at.g = [];
       A.coins.forEach(function (g, gi) {
         var k = g.ids.length, s = Math.ceil(k / 10), a = u; g.ids.forEach(function (id, i) { var p = i % 10; put(id, 'c', u + Math.floor(i / 10) * .76, h + p * CH + (p > 4 ? .05 : 0), t, z + (gi * .2 + i / Math.max(20, k) * .3), { c: A.c, odd: p % 2 }); });

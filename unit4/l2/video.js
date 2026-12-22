@@ -9,26 +9,26 @@
   var COL = 'left:64px;width:430px;';
   U4Player({
     id: 'u4-02', T: T,
-    V: { hill: 0, water: 0, dots: 0, floor: 0, az: -30, el: 20, dist: 28, tx: 4.8, ty: 2, th: 2.7, sx: .185, sy: 0, scrim: 0,
+    V: { hill: 0, water: 0, dots: 0, floor: 0, az: -8, el: 8, dist: 27.5, tx: 4.45, ty: 2, th: 2.9, sx: .195, gaps: 0, sy: 0, scrim: 0,
       Lm: 3, Lb: 5, Rm: 1, Rb: 13, day: -1, tow: 1, rib: 0, run: 0, peg: 0, gd: 0, gap: 0, mx: 4, meet: 0, back: 0, coins: 0, jar: 0, pour: 0, slab: 0, lift: 0, amt: 1, starts: 0, low: 0, flat: 0, ax: 0, guess: 0, nm: 0 },
     moves: function (K) {
-      var D3 = { az: -30, el: 20, dist: 28, th: 2.7, tx: 4.8, ty: 2, flat: 0, back: 0, sx: .195 }, FLAT = { az: 0, el: 0, dist: 28, th: 3.3, flat: 1, back: 1, tx: 5, floor: 0, sx: .185 };
+      var D3 = { az: -8, el: 8, dist: 27.5, th: 2.9, tx: 4.45, ty: 2, flat: 0, back: 0, sx: .195 }, FLAT = { az: 0, el: 0, dist: 28, th: 3.3, flat: 1, back: 1, tx: 5, floor: 0, sx: .185 };
       function plus(a, b) { return Object.assign({}, a, b); }
       // Two savers
       K('jar1', 0, 1.6, { floor: 1 }); K('jar1', .3, .9, { day: 0, peg: 1, nm: 1 }); K('jar2', 0, .8, { ax: 1, coins: 1 }); K('jar3', .2, .8, { guess: 1 });
       K('jar1', .1, 7, { az: -26 });
       // Watch the gap
-      K('gap1', '45%', .7, { gap: 1, nm: 0 }); K('gap2', .1, 1.1, { day: 1, run: 1, gd: 1 }); K('gap2', '52%', 1.1, { day: 2, run: 2, gd: 2 });
-      K('gap4', 0, .8, { rib: 1 }); K('gap4', 0, 6, { az: -22, el: 16 }); K('gap5', '20%', .8, { day: 3, run: 3, gd: 3 }); K('gap5', '42%', 1, { day: 4, run: 4, gd: 4 }); K('gap5', '58%', .5, { gap: 0 }); K('gap5', '72%', .6, { meet: 1 });
-      K('gap6', 0, 3, { day: 10, run: 9 }); K('gap6', 0, .5, { guess: 0 });
+      K('gap1', '45%', .7, { gaps: 1, nm: 0, peg: 0 }); K('gap2', .1, 1.1, { day: 1, run: 1, gd: 1 }); K('gap2', '52%', 1.1, { day: 2, run: 2, gd: 2 });
+      K('gap4', 0, .8, { rib: 1 });  K('gap5', '20%', .8, { day: 3, run: 3, gd: 3 }); K('gap5', '42%', 1, { day: 4, run: 4, gd: 4 });  K('gap5', '72%', .6, { meet: 1 });
+      K('gap6', 0, .6, { peg: 1 }); K('gap6', 0, 3, { day: 10, run: 9, gaps: 0, nm: 0 }); K('gap6', 0, .5, { guess: 0 });
       // What solving really does
-      K('do1', 0, .6, { peg: 0 }); K('do1', '30%', 2.4, { rib: 0, az: -34, el: 22 });
+      K('do1', 0, .6, { peg: 0 }); K('do1', '30%', 2.4, { rib: 0 });
       // x coins from every tower, on both sides: light them, then lift them away
       K('do2', '34%', .01, { Lm: 2, Rm: 0, amt: 1, slab: 1, lift: 0 }); K('do2', '88%', 2.4, { lift: 1 }); K('do2', 'end+2', .01, { slab: 0 }); K('do3', 0, 2.4, FLAT); K('do3', 0, 1.2, { tow: .35, rib: 1 }); K('do6', '8%', 1.2, { Lb: 0, Rb: 8 }); K('do6', '56%', 1.2, { Lm: 1, Rb: 4 }); K('do7', 0, 1, { tow: 0 });
       // When x disappears
       K('non1', 0, .7, { meet: 0, rib: 0, coins: 0, ax: 0, floor: 0, back: 0 }); K('non1', .8, .1, { Lm: 3, Lb: 5, Rm: 3, Rb: 13, day: 0, run: 0, gd: 0 }); K('non1', .8, .1, D3); K('non1', 1, .8, { tow: 1, floor: 1, ax: 1, coins: 1, peg: 1, nm: 1 });
-      K('non3', 0, 3.4, { day: 6, run: 6, gd: 6 }); K('non3', 0, .5, { gap: 1, nm: 0 }); K('non3', '40%', 1, { rib: 1 });
-      K('non4', 0, .5, { peg: 0, rib: 0, gap: 0 }); K('non4', '26%', .01, { Lm: 0, Rm: 0, amt: 3, slab: 1, lift: 0 }); K('non4', '40%', 2.2, { lift: 1 }); K('non4', '72%', 2, FLAT); K('non4', '72%', 1.2, { tow: .35, rib: 1, gap: 1 }); K('non4', '72%', .01, { slab: 0 }); K('non4', '72%', 2, { day: 10, gd: 4 });
+      K('non3', 0, 3.4, { day: 6, run: 6, gd: 6 }); K('non3', 0, .5, { gaps: 1, nm: 0, peg: 0 }); K('non3', '40%', 1, { rib: 1 });
+      K('non4', 0, .5, { peg: 0, rib: 0, gaps: 0 }); K('non4', '26%', .01, { Lm: 0, Rm: 0, amt: 3, slab: 1, lift: 0 }); K('non4', '40%', 2.2, { lift: 1 }); K('non4', '72%', 2, FLAT); K('non4', '72%', 1.2, { tow: .35, rib: 1, gap: 1 }); K('non4', '72%', .01, { slab: 0 }); K('non4', '72%', 2, { day: 10, gd: 4 });
       // Always equal
       K('all1', 0, .7, { rib: 0, gap: 0, coins: 0, ax: 0, floor: 0, back: 0, tow: 0 }); K('all1', .8, .1, { Lm: 2, Lb: 6, Rm: 2, Rb: 6, day: 0, run: 0, pour: 0 }); K('all1', .8, .1, plus(D3, { az: -10, el: 9, dist: 20, th: 1.9, tx: 4.9, sx: .17 })); K('all1', 1, .8, { jar: 1 });
       K('all3', '4%', 3.4, { pour: 1 }); K('all4', 0, .6, { jar: 0 }); K('all4', .6, .01, plus(FLAT, { day: -1, tow: 0, back: 0 })); K('all4', .7, .7, { back: 1, ax: 1, coins: 1, tow: .35, rib: 1 }); K('all4', .7, 2.4, { day: 10 }); K('all5', .2, 1.8, { Lm: 0, Rm: 0 });
@@ -67,7 +67,7 @@
     },
     draw: function (v, t, at) {
       T.S.towers = 0; T.S.lvl = 0; R.draw(v); R.axis(v.ax, v.flat, 'days, x', v.meet > .5 ? 4 : -1, v.low); R.jarScene(v.jar, v.pour);
-      if (v.nm > .01) { T.label('nY', 'Yousef', v.run, 1, (v.Lm * v.run + v.Lb) * k + 1.55, v.nm, 'A'); T.label('nL', 'Lina', v.run, 3, (v.Rm * v.run + v.Rb) * k + 1.55, v.nm, 'B'); }
+      if (v.nm > .01) { T.label('nY', 'Yousef', v.run - .5, 2, (v.Lm * v.run + v.Lb) * k + .75, v.nm, 'A lf'); T.label('nL', 'Lina', v.run + .55, 2, (v.Rm * v.run + v.Rb) * k + .75, v.nm, 'B rt'); }
       if (guess != null) { T.flag('g', guess, 0, 0, '#FF6B4A', v.guess, true); T.label('g', 'your guess', guess, 0, 1.9, v.guess * (v.meet > .5 && guess === 4 ? 0 : 1), 'fl'); if (guess === 4 && v.meet > .5) T.label('g2', 'your guess was right', guess, 0, 1.9, v.guess, 'fl'); }
     },
     asks: function (at) { return [

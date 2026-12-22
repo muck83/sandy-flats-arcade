@@ -17,7 +17,7 @@
   U4Player({
     id: 'u4-06', T: T,
     V: { hill: 0, water: 0, dots: 0, floor: 0, az: -10, el: 50, dist: 24, tx: 5, ty: 3.7, th: 0, sx: .178, sy: 0, scrim: 0,
-      Am: .5, Ab: 1, Bm: .3, Bb: 5, Al: 1, Bl: 1, At: 1, Bt: 1, z: 0, cx: .08, cy: 0, ax: 0, nm: 0, sea: 1, spot: 1, boat: 1, bo: 0, bx: 6, by: 1.6, gap: 0, gn: 0, gt: 2, tri: 0, tx: 4, same: 0, flag: 0, nA: 0, nB: 0,
+      Am: .5, Ab: 1, Bm: .3, Bb: 5, Al: 1, Bl: 1, At: 1, Bt: 1, z: 0, cx: .08, cy: 0, ax: 0, nm: 0, sea: 1, spot: 1, boat: 1, bo: 0, bx: 6, by: 1.6, gap: 0, gn: 0, gt: 2, tri: 0, tx: 4, same: 0, flag: 0, nA: 0, nB: 0, un: 0,
       by_: 0, d: L4, sd: 1, th2: -50, lab: 1 },
     moves: function (K) {
       var TOP = { az: 0, el: 89.9, dist: 22.3, tx: 5, ty: 3.75, sx: .185 }, D3 = { az: -8, el: 54, dist: 23.6, tx: 5, ty: 3.7, sx: .18 };
@@ -48,8 +48,8 @@
       K('sl4', 0, .4, { bo: 0 }); K('sl4', '20%', .5, { same: 0 }); K('sl4', '20%', 1.1, { Bb: 4 }); K('sl4', '20%', 0, { gn: 9 }); K('sl4', '52%', .4, { gap: 1 });
       // In disguise
       K('rule1', 0, .4, { gap: 0 }); K('rule1', '20%', 1.1, { Bm: -.5, Bb: 5 }); K('rule1', '30%', .5, { spot: 1 }); K('rule1', '42%', .3, { spot: 0 }); K('rule1', '43%', 1.1, { Bm: .5, Bb: 4 }); K('rule1', '80%', .9, { Bb: 1 }); K('rule1', '92%', .5, { same: 1 });
-      K('dis1', 0, .5, { Al: 0, Bl: 0, At: 0, Bt: 0 }); K('dis1', 0, .01, { by: .8, bx: 4 }); K('dis1', .2, .5, { bo: 1 }); K('dis1', .5, .01, { Am: -2, Ab: 5, Bm: -2, Bb: 5 }); K('dis1', 0, 1.6, { z: .045, cx: .3, cy: .13 });
-      K('dis1', .6, 8, { bx: 5, by: 2.2 }); K('dis3', '74%', .6, { At: 1, Al: 1 }); K('dis4', '74%', .6, { Bt: 1, Bl: 1 }); K('dis4', '20%', .5, { bo: 0 });
+      K('dis1', 0, .5, { Al: 0, Bl: 0, At: 0, Bt: 0 }); K('dis1', .2, .5, { un: 1 }); K('dis1', .5, .01, { Am: -2, Ab: 5, Bm: -2, Bb: 5 }); K('dis1', 0, 1.6, { z: .045, cx: .3, cy: .13 });
+       K('dis3', '70%', .3, { un: .5 }); K('dis3', '74%', .6, { At: 1, Al: 1 }); K('dis4', '74%', .6, { Bt: 1, Bl: 1 }); K('dis4', '70%', .3, { un: 0 });
       K('dis6', 0, .5, { Bl: 0, Bt: 0, same: 0 }); K('dis7', '56%', .01, { Bb: 6 }); K('dis7', '58%', .7, { Bt: 1, Bl: 1 }); K('dis7', '80%', .01, { gn: 3 }); K('dis7', '82%', .5, { gap: 1 });
       // Your turn
       K('try1', 0, .4, { Bl: 0, Bt: 0, Al: 0, At: 0, gap: 0 }); K('try1', .45, .01, { Am: 3, Ab: 2, Bm: 3, Bb: -2, gn: 1 }); K('try1', 0, 1.4, { z: .15, cx: .42, cy: .5 }); K('try1', '34%', .6, { At: 1, Al: 1 });
@@ -105,7 +105,7 @@
     },
     draw: function (v, t) {
       if (v.by_ > 1.5) v.Bm = Math.tan(v.th2 * Math.PI / 180); else if (v.by_ > .5) v.Bm = .5 - v.sd * 4 / Math.pow(10, v.d);
-      v.t = t; v.sl = v.lab < .5 ? 0 : undefined; if (v.bo > .01 && v.spot > .5) v.boat = 0; v.fx = guess > 0 ? guess : 0; if (!(guess > 0)) v.flag = 0; v.fl = 'your guess'; if (Math.abs(v.Ab - v.Bb) < .001 && v.same < .01 && v.Bl > .5) v.same = .01; P.draw(v);
+      v.t = t; v.sl = v.lab < .5 ? 0 : undefined; if (v.bo > .01 && v.spot > .5) v.boat = 0; v.fx = guess > 0 ? guess : 0; if (!(guess > 0)) v.flag = 0; v.fl = 'your guess'; if (Math.abs(v.Ab - v.Bb) < .001 && v.same < .01 && v.Bl > .5) v.same = .01; P.draw(v); if (v.un > .01) [['A', 'Blue: which way?', 5.4, Math.max(0, v.un * 2 - 1)], ['B', 'Green: which way?', 3.1, Math.min(1, v.un * 2)]].forEach(function (q) { var w = P.at(0, q[2]); T.label('un' + q[0], '<b class="unk">?</b> ' + q[1], w[0] + .2, w[1], .1, q[3], q[0] + ' rt'); });
       var m = v.Bm, n = Math.abs(m * 1000 - Math.round(m * 1000)) < .02 ? Beams.num(m, 3) : (m < 0 ? '−' : '') + Math.abs(m).toFixed(v.d > 2.05 && v.by_ === 1 ? 3 : 2); document.querySelectorAll('.ls').forEach(function (e) { if (e.textContent !== n) e.textContent = n; }); n = Beams.num(v.Bb, 1); document.querySelectorAll('.lb').forEach(function (e) { if (e.textContent !== n) e.textContent = n; });
     },
     asks: function (at) { return [

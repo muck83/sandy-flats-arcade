@@ -114,7 +114,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
-<script src="sfa-pathway.js?v=20261211a"></script>
+<script src="sfa-pathway.js?v=20261222b"></script>
 <script src="family-questions.js?v=20261129a"></script>
 <script src="sfa-guide.js?v=20261130a"></script>
 <script src="guides/family.js?v=20261130a"></script>
@@ -191,7 +191,7 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
     return t;
   }
   function tile(n, of, label) { return '<div class="tile"><div class="n">' + n + ' <small>/ ' + of + '</small></div><div class="l">' + label + '</div><div class="bar"><i style="width:' + Math.round(100 * n / of) + '%"></i></div></div>'; }
-  function links(u, n) { var k = PW.id(u, n); return { demo: 'demo.html?d=' + k, pages: 'print/' + k + '.html', done: 'print/' + k + '-done.html', hw: 'hw.html?g=' + k }; }
+  var links = PW.links;
   function drawSummary() {
     var t = totals(), el = document.getElementById('summary'), nx = t.next;
     var head = who ? '' : '<p class="small" style="margin:18px 0 0">Progress saved on this device:</p>';

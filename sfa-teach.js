@@ -82,7 +82,7 @@
   function starts(o) {
     if (o.kind === 'film') return [a(o.href + '&teach', '▶ Start class', 'btn primary'), a(o.href + '&screen', 'Class screen'), a('planner.html?l=' + o.l, 'Plan')];
     if (o.kind === 'page') return [a(o.href, '▶ Open it', 'btn primary'), a(o.results, 'Results')];
-    return [o.slides ? a(o.slides, '▶ Start class', 'btn primary') : a('demo.html?d=' + o.id, '▶ Play the demo', 'btn primary'), a('print/' + o.id + '.html', 'Notes'), a('print/' + o.id + '-done.html', 'Answers'), a(o.hw, 'Homework game')];
+    return [o.slides ? a(o.slides, '▶ Start class', 'btn primary') : a(o.to.demo, '▶ Play the demo', 'btn primary')].concat(o.slides && !o.extra ? [a(o.to.demo, 'Video')] : [], [a(o.to.pages, 'Notes'), a(o.to.done, 'Answers'), a(o.hw, 'Homework game')]);
   }
   function lessonCard() {
     var e = T.pick(S.map, S.cls), o = e && T.find(e.l), nx = o && T.next(o.id), can = DEMO || (Key.get() && S.warm), ch = S.choice && T.find(S.choice);

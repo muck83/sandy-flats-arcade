@@ -36,6 +36,8 @@ window.U4Arcade = function (gid, levels, title, world) {
     sky: '<svg class="far" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice"><path d="M0 330q180-60 360 0t360 0 360 0 360 0v90H0z" fill="#fff" opacity=".85"/><path d="M0 372q180-50 360 0t360 0 360 0 360 0v60H0z" fill="#E4F3FF"/></svg>'
   };
   if (g) { var sc = document.createElement('div'); sc.id = 'scene'; sc.setAttribute('aria-hidden', 'true'); sc.innerHTML = '<div class="sun"></div>' + cloud + cloud + cloud + (SC[world] || SC.beach); g.insertBefore(sc, g.firstChild); g.appendChild(fx); }
+  /* is this work being saved? sfa-account.js fills .topbar .chips with the answer */
+  if (g && SFA_) { var tb = document.createElement('div'); tb.className = 'topbar svd'; tb.innerHTML = '<div class="chips"></div>'; g.appendChild(tb); }
   function el(cls, html, ms) { var e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; fx.appendChild(e); setTimeout(function () { e.remove(); }, ms); return e; }
   A.pop = function (word, kind) { el('pw ' + (kind || ''), '<b>' + word + '</b>', 1300); };
   A.party = function (n) { if (calmMotion) return; var c = ['#FFC94D', '#FF7FA8', '#5CC8F2', '#8DE070', '#FF6B4A', '#fff']; for (var i = 0; i < (n || 36); i++) { var e = el('cf', '', 1900), a = Math.random() * 6.28, d = 120 + Math.random() * 300; e.style.cssText = 'background:' + c[i % 6] + ';--dx:' + Math.cos(a) * d + 'px;--dy:' + (Math.sin(a) * d - 160) + 'px;--r:' + (Math.random() * 900 - 450) + 'deg;' + (i % 3 ? '' : 'border-radius:50%'); } };

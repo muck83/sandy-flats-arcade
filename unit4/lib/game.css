@@ -67,3 +67,6 @@ button{font:700 17px/1.1 var(--sans);color:var(--ink);background:var(--panel);bo
 .arc .ex1 .wh{margin-bottom:10px}@media(max-width:760px){.arc #g:has(.ex1) #hud{top:12px}}
 #scene .awn{position:absolute;left:0;top:0;width:100%;height:clamp(110px,15vw,190px)}.arc.w-shop #stat{top:66px}@media(max-width:760px){.arc.w-shop #stat{top:46px}}
 .arc #score{word-spacing:.22em;letter-spacing:.05em;-webkit-text-stroke-width:4px;white-space:nowrap}@media(max-width:420px){.arc #score{font-size:19px;word-spacing:.12em}}
+/* the saving sign, only on the menu */
+.svd{position:absolute;right:16px;top:14px;z-index:7;display:none}#g:has(#menu .mn) .svd,#g:has(#menu .end) .svd{display:block}.svd .chip{display:inline-block;font:700 15px/1.2 var(--sans);color:var(--k,#17324D);background:#fff;border:3px solid var(--k,#17324D);border-radius:12px;padding:8px 12px;text-decoration:none}
+@media(max-width:899px){.svd{position:static;padding:10px 14px 0;text-align:right}#g:has(#menu .mn) .svd{position:absolute;top:auto;bottom:8px;right:8px;padding:0}}

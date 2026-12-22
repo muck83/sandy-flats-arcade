@@ -83,7 +83,7 @@
     if (L === LV[0] && !G.n) say('<b>When are they level?</b>The gap is shown. Work out the day it reaches 0, set the flag, then press Go.', 6000); if (L === LV[1] && !G.n) say('<b>Same to both sides</b>Pick a move. Both ramps change, but the meeting line stays put. Which day is it on?', 5200); if (L === LV[4] && !G.n) say('<b>You are the engineer</b>Change the green ramp until it does the job.', 4200);
   }
   function look(jump) {
-    var w = G.w, B = { az: -26, el: 17, flat: 0, back: 0, floor: 1, coins: 1, ax: 1, tow: 1, rib: 1, peg: 1, day: 2, run: 2, gd: 2, gap: 1, meet: 0, mx: w.x || 0, Lm: w.L.m, Lb: w.L.b, Rm: w.R.m, Rb: w.R.b }, FL = { az: 0, el: 0, flat: 1, back: 1, floor: 0, peg: 0, tow: .25, day: N, gap: 0 }, rev = G.phase === 'show';
+    var w = G.w, B = { az: -9, el: 9, flat: 0, back: 0, floor: 1, coins: 1, ax: 1, tow: 1, rib: 1, peg: 1, day: 2, run: 2, gd: 2, gap: 0, gaps: 1, meet: 0, mx: w.x || 0, Lm: w.L.m, Lb: w.L.b, Rm: w.R.m, Rb: w.R.b }, FL = { az: 0, el: 0, flat: 1, back: 1, floor: 0, peg: 0, tow: .25, day: N, gap: 0, gaps: 0 }, rev = G.phase === 'show';
     if (w.type === 'call') { B.day = B.run = 0; B.gap = 0; B.tow = B.peg = 0; B.rib = 0; } if (w.type === 'strip') { Object.assign(B, FL, { Lm: w.s.a, Lb: w.s.b, Rm: w.s.c, Rb: w.s.d, meet: w.kind === 'one' ? 1 : 0, mx: w.x || 0 }); if (w.kind === 'none') { B.gap = 1; B.gd = 5; } } if (w.type === 'build') { Object.assign(B, FL); if (!rev && G.L.free && G.n > 5) B.rib = B.tow = 0; }
     if (rev && w.type !== 'strip') { B.tow = w.type === 'build' ? .25 : 1; B.rib = 1; B.peg = w.type === 'build' ? 0 : 1; B.day = N; B.run = w.kind === 'one' && w.type !== 'build' ? w.x : N - 1; B.gap = 0; if (w.L.m === w.R.m && w.L.b !== w.R.b) { B.gap = 1; B.gd = 5; } var m = (w.R.b - w.L.b) / (w.L.m - w.R.m); if (w.L.m !== w.R.m && m >= 0 && m <= N && m % 1 === 0) { B.meet = 1; B.mx = m; } if (w.type === 'call' && w.L.m === w.R.m && w.L.b === w.R.b) { B.az = -40; B.el = 24; } }
     X = B; if (jump) { ['Lm', 'Lb', 'Rm', 'Rb', 'mx', 'meet'].forEach(function (k) { Z[k] = X[k]; }); if (w.type === 'call' || w.type === 'flag') { Z.day = Z.run = Z.gd = w.type === 'flag' ? -.5 : 0; } }
@@ -131,7 +131,7 @@
     else h = '<h2>Out of hearts</h2><p>Compare the climbs first (the number of x). Then compare the starts.</p><div class="bt"><button class="hi" data-a="again">Try again</button><button data-a="menu">Menu</button></div>';
     $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; X = idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else launch(a === 'again' ? L : a === 'free' ? FREE.call : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
   }
-  function idle() { return { single: 0, slab: 0, az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
+  function idle() { return { gaps: 0, single: 0, slab: 0, az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
   function best(k) { var b = A.get('u4.l2.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
     G = EX = null; W.close(); $('tip').textContent = ''; ['hud', 'stat', 'ctl'].forEach(function (i) { $(i).hidden = true; }); $('msg').className = ''; X = idle();
@@ -148,15 +148,15 @@
 
   /* ---------- drawing ---------- */
   var Z = Object.assign({ hill: 0, water: 0, dots: 0, lvl: 0, towers: 0, mx: 0, gd: 0 }, idle());
-  function crab(id, x, y, h, col, t) { T.crab(x, y, h, Math.sin(t * 2 + y) * .15 - .2, 1, 1.25, col); }
+  function crab(id, x, y, h, col, t) { T.crab(x, y, h, Math.sin(t * 2 + y) * .15 - .2, 1, .72, col); }
   function frame(n) {
     requestAnimationFrame(frame); var t = n / 1000, dt = Math.min(.05, t - last), k, f = 1 - Math.exp(-dt * 5); last = t;
     if (G && G.phase === 'play' && G.tm && !document.hidden) { G.t -= dt; if (G.t <= 0) end(false, 'time'); } if (G && G.phase === 'show') { G.rt += dt * 1000; if (G.rt > G.wait) after(); } if (G) { $('wave').firstElementChild.style.transform = 'scaleX(' + (G.tm ? Math.max(0, G.t / G.tm) : 1) + ')'; $('wave').className = G.tm && G.t < 8 ? 'hot' : ''; }
     for (k in X) if (typeof X[k] === 'number') { var z = Z[k] == null ? X[k] : Z[k]; Z[k] = Math.abs(X[k] - z) < .004 ? X[k] : z + (X[k] - z) * (k === 'day' || k === 'run' ? Math.min(f, 5 * dt / Math.max(.001, Math.abs(X[k] - z))) : f); }
     for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = asp > 1.2 ? (EX ? .17 : G ? .1 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : -.02) : G ? 0 : asp < 1 ? .1 : .12; if (!G && !EX && asp > 1.2) S.sx = .2;
     var pg = Z.peg; Z.peg = 0; Z.single = X.single; Z.hide = G && G.phase !== 'show' && G.w.type === 'strip'; RC.draw(Z); Z.peg = pg; var hid = G && G.phase !== 'show' && G.w.type === 'strip'; RC.axis(hid ? 0 : Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
-    if (pg > .3) { crab('l', Z.run, 1, (Z.Lm * Z.run + Z.Lb) * K + .02, '#4FB8EA', t); crab('r', Z.run, 3, (Z.Rm * Z.run + Z.Rb) * K + .02, '#7BD35E', t); }
-    if (G && G.phase === 'play' && (G.w.type === 'flag' || G.w.type === 'call') && !G.L.duel) { T.flag('f', G.day, -.1, 0, '#FF6B4A', 1); T.label('f', 'day ' + G.day, G.day, -.1, 2.15, 1, 'fl'); }
+    if (pg > .3) { crab('l', Z.run - .28, 1.99, (Z.Lm * Z.run + Z.Lb) * K + .02, '#4FB8EA', t); crab('r', Z.run + .28, 2.01, (Z.Rm * Z.run + Z.Rb) * K + .02, '#7BD35E', t); }
+    if (G && G.phase === 'play' && (G.w.type === 'flag' || G.w.type === 'call') && !G.L.duel) { T.flag('f', G.day, 1.1, 0, '#FF6B4A', 1); T.label('f', 'day ' + G.day, G.day, 1.1, 2.15, 1, 'fl'); }
     T.render(t);
   }
   function fit() { T.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); } addEventListener('resize', fit); fit();

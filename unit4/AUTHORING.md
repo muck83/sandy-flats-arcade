@@ -125,3 +125,7 @@ fails; a click below the window does nothing in tests; two-sided "always equal" 
 
 Two traps: `player.js` copies any scene value named like a camera value (`sx`, `sy`, `tx`, `ty`, `th`, `az`, `el`, `dist`) into the
 camera, so name a lesson's own values differently. And never use the letter o in an equation: it looks like a zero.
+
+Every picture must carry the idea by itself. Pause any frame with the sound off: could a student say what it shows? Things that
+are compared stand side by side, never one row hiding another. The quantity the sentence is about (a gap, what is left, what
+must be added) is drawn, countable and has its number. Each colour means one thing. Nothing moves about just for show.

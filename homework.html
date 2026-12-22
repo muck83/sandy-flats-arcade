@@ -26,6 +26,7 @@
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
+<script src="sfa-pathway.js?v=20261222b"></script>
 <script>
 (function () {
   'use strict';
@@ -39,12 +40,13 @@
       box.appendChild(el('h2', { text: U.name }));
       var g = el('div', { 'class': 'hwgrid' });
       function card(d, k, n) {
+        var N = U.u === 4 ? SFA_PW.links(4, n) : null, nl = N ? 5 : d.levels.length;
         var P = SFA.store.get('hw.' + d.id, null) || {}, stars = 0; for (var s in (P.stars || {})) stars += P.stars[s] || 0;
-        var a = el('a', { 'class': 'hwg', href: 'hw.html?g=' + k });
+        var a = el('a', { 'class': 'hwg', href: N ? N.hw : 'hw.html?g=' + k });
         a.appendChild(el('span', { 'class': 'n', text: 'Lesson ' + n + ' · ' + d.topic }));
-        a.appendChild(el('b', { text: d.title }));
-        a.appendChild(el('small', { text: d.levels.length + ' levels · ' + d.levels.reduce(function (t, L) { return t + L.tasks.length; }, 0) + ' questions' }));
-        a.appendChild(el('span', { 'class': 'st', text: stars ? '★ ' + stars + ' / ' + 3 * d.levels.length : 'Not started' }));
+        a.appendChild(el('b', { text: N ? N.game : d.title }));
+        a.appendChild(el('small', { text: N ? '5 levels, endless modes and two players' : d.levels.length + ' levels · ' + d.levels.reduce(function (t, L) { return t + L.tasks.length; }, 0) + ' questions' }));
+        a.appendChild(el('span', { 'class': 'st', text: stars ? '★ ' + stars + ' / ' + 3 * nl : 'Not started' }));
         g.appendChild(a);
       }
       for (var i = 1; i <= U.n; i++) {
@@ -61,6 +63,6 @@
     (EXTRA[U.u] || []).forEach(function (i) { left++; var s = document.createElement('script'); s.src = 'hw/u' + U.u + '-' + (i < 10 ? '0' : '') + i + 'b.js?v=20261210a'; s.onload = s.onerror = function () { if (--left === 0) draw(); }; document.head.appendChild(s); }); });
 })();
 </script>
-<script src="sfa-account.js"></script>
+<script src="sfa-account.js?v=20261222b"></script>
 <script src="sfa-nav.js?v=20261222a"></script>
 </body></html>

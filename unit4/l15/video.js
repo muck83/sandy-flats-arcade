@@ -10,24 +10,24 @@
   function wk(l, e) { return '<table class="wk mv"><tr><td>' + l + '</td><td>' + e + '</td></tr></table>'; }
   function offer(c, n, a, b) { return '<div class="offer ' + c + '"><h3>' + n + '</h3><p>' + a + '</p><p>' + b + '</p></div>'; }
   var COL = 'left:64px;width:424px;', Y = '<i class="y">y</i>', eJ = E(Y, x('10x') + ' + ' + A('80')), eP = E(Y, x('20x')), DOT = [956, 284]; // DOT: where the crossing sits in the last shot
-  var D3 = { az: -17, el: 13, dist: 31, tx: 7.1, ty: 2, th: 3.2, sx: .195, flat: 0, back: 0, hs: Deals.HS }, FL = { az: 0, el: 0, dist: 30.5, tx: 7.2, ty: 2, th: 3.55, sx: .2, flat: 1, back: 1, hs: .035 }, PIPE = { az: 0, el: 9, dist: 27, tx: 6, ty: 2, th: 3.6, sx: .19, flat: 0, back: 0 };
+  var D3 = { az: -7, el: 7, dist: 31.5, tx: 7.5, ty: 2, th: 3.4, sx: .195, flat: 0, back: 0, hs: Deals.HS }, FL = { az: 0, el: 0, dist: 30.5, tx: 7.2, ty: 2, th: 3.55, sx: .2, flat: 1, back: 1, hs: .035 }, PIPE = { az: 0, el: 9, dist: 27, tx: 6, ty: 2, th: 3.6, sx: .19, flat: 0, back: 0 };
   function plus() { return Object.assign.apply(null, [{}].concat([].slice.call(arguments))); }
 
   U4Player({
     id: 'u4-15', T: T,
     V: plus(PIPE, { hill: 0, water: 0, dots: 0, floor: 0, sy: 0, scrim: 0, pipe: 1,
       Ab: 80, Am: 10, Bb: 0, Bm: 20, Cb: 120, Cm: 10, cop: 0, bop: 1, u: 10, hs: Deals.HS, day: -1.01, lane: 0, tow: 1, rib: 0, ride: 0, nm: 0, cost: 1, fresh: 1, ax: 0,
-      gap: 0, gd: 0, vip: 0, bars: 0, meet: 0, cx: 8, paint: 0, ln: 0, crowd: 0, turn: 0, lina: 0, marc: 0, lt: 0, mt: 0, mx: 12, sv: 0, zm: 0, zc: 0, ph: 0 }),
+      gap: 0, gaps: 0, gd: 0, vip: 0, bars: 0, meet: 0, cx: 8, paint: 0, ln: 0, crowd: 0, turn: 0, lina: 0, marc: 0, lt: 0, mt: 0, mx: 12, sv: 0, zm: 0, zc: 0, ph: 0 }),
     moves: function (K) {
       K('open1', 0, 6, { dist: 25.5 });
       // Watch the money
-      K('pile1', 0, .6, { pipe: 0 }); K('pile1', .65, 0, D3); K('pile1', .7, .7, { lane: 1, ax: 1 }); K('pile1', '34%', .9, { day: 0 }); K('pile1', '40%', .7, { ride: 1, nm: 1 });
+      K('pile1', 0, .6, { pipe: 0 }); K('pile1', .65, 0, plus(D3, { dist: 24, tx: 4.9, th: 2.6 })); K('pile1', .7, .7, { lane: 1, ax: 1 }); K('pile1', '34%', .9, { day: 0 }); K('pile1', '40%', .7, { nm: 1 });
       K('pile2', '8%', .9, { day: 1 }); K('pile2', '30%', .9, { day: 2 }); K('pile2', '46%', .9, { day: 3 });
-      K('pile3', '4%', .5, { ride: 0, gap: 1 }); K('pile3', '36%', .3, { gap: 0 }); K('pile3', '44%', 0, { gd: 3 }); K('pile3', '46%', .4, { gap: 1 });
-      K('pile6', '6%', 2.6, { day: 8, gd: 8 }); K('pile6', '6%', .3, { ride: 1 }); K('pile6', '30%', .8, { rib: 1 }); K('pile6', '44%', .4, { gap: 0 }); K('pile6', '50%', .6, { meet: 1 });
-      K('pile7', 0, 2.4, { day: 12 });
+      K('pile3', '2%', .8, { gaps: 1 });
+      K('pile6', '4%', 3.6, { day: 8 }); K('pile6', '52%', .6, { meet: 1 });
+      K('pile7', 0, 2.4, { day: 12, gaps: 0 }); K('pile7', 0, 1.8, D3); K('pile7', .6, 1, { rib: 1 });
       // Two equations
-      K('alg1', 0, .5, { ride: 0, meet: 0, bop: 0, lane: 0, nm: 0 }); K('alg1', .2, 1.6, FL); K('alg1', .4, 1, { tow: .1 }); K('alg1', 1.8, .5, { nm: 1 }); K('alg3', '10%', .8, { bop: 1 });
+      K('alg1', 0, .5, { meet: 0, fresh: 0, bop: 0, lane: 0, nm: 0 }); K('alg1', .2, 1.6, FL); K('alg1', .4, 1, { tow: .1 }); K('alg1', 1.8, .5, { nm: 1 }); K('alg3', '10%', .8, { bop: 1 });
       K('alg4', 0, .5, { bop: 0, nm: 0 }); K('alg5', 0, 1.4, { Ab: 10, Am: 80 }); K('alg6', 0, 1, { Ab: 80, Am: 10, bop: 1 }); K('alg6', 1, .5, { nm: 1, meet: 1, tow: 0 });
       K('alg7', 0, .3, { gd: 0 }); K('alg7', '16%', .4, { gap: 1, meet: 0 }); K('alg7', '26%', 3, { gd: 8 }); K('alg7', '80%', .5, { gap: 0, meet: 1 });
       // The answer changes here
@@ -59,7 +59,7 @@
       O(offer('A', 'Join', '<b class="big3">80 SAR</b> once,', 'then 10 SAR a visit'), 'left:540px;top:60px', 'open2', '4%', 'pile1', 0); O(offer('B', 'Pay each time', '<b class="big3">20 SAR</b>', 'a visit, and no fee'), 'left:898px;top:60px', 'open2', '50%', 'pile1', 0);
       w(180, p('"' + A('Join') + '. 10 is less than 20."'), 'open4', '6%', 'pile1', 0); w(240, p('"' + B('Pay') + '. 80 is a lot to lose."'), 'open4', '52%', 'pile1', 0); w(340, hd('It depends.'), 'open5', '34%', 'pile1', 0); w(394, hd('But on what?'), 'open5', '60%', 'pile1', 0);
       // Watch the money
-      w(56, '<p class="two">' + J + '<br>' + Q + '</p>', 'pile1', .3, 'alg1', 0); w(166, p('Each note is 10 SAR.'), 'pile1', '10%', 'pile2', 0);
+      w(56, '<p class="two">' + J + '<br>' + Q + '</p>', 'pile1', .3, 'alg1', 0); w(166, p('Each note is 10 SAR.'), 'pile1', '10%', 'pile2', 0); w(230, '<p class="key"><i style="background:#35748C"></i>the fee</p>', 'pile1', '40%', 'pile2', 0); O('<p class="key"><i style="background:#ADE3F8"></i><i style="background:#C6EFB7"></i>paid for this visit</p>', 'left:700px;top:60px', 'pile2', .1, 'pile3', 0); O('<p class="key"><i class="e"></i>the gap between the two costs</p>', 'left:700px;top:60px', 'pile3', .1, 'pile7', 0);
       [['visits', A('Join'), B('Pay'), 'gap'], [0, 80, 0, 80], [1, 90, 20, 70], [2, 100, 40, 60], [3, 110, 60, 50]].forEach(function (r, i) { var t = [['pile2', 0], ['pile2', .1], ['pile2', '18%'], ['pile2', '40%'], ['pile2', '58%']][i]; w(160 + i * 50, '<table class="tb4' + (i ? '' : ' h') + '"><tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr></table>', t[0], t[1], 'pile6', 0); });
       w(440, hd('Why does the gap get smaller?'), 'pile3', '58%', 'pile4', 0); w(440, p('Paying climbs 20. Joining climbs 10. The gap closes by <b>10</b> a visit.'), 'pile4', .1, 'pile5', 0); w(440, hd('When will it be gone?'), 'pile5', .05, 'pile6', 0);
       w(170, p('A gap of 80 that closes by 10:') + E('80 ÷ 10', '8', 56), 'pile6', .1, 'pile7', 0); w(330, hd('Break-even point'), 'pile6', '70%', 'pile7', 0); w(384, p('8 visits, 160 SAR'), 'pile6', '76%', 'pile7', 0);
@@ -100,7 +100,7 @@
     },
     draw: function (v, t) {
       var F = v.flat, cx = Math.round(v.cx * 2) / 2, ph = v.ph > .5; if (v.pipe > .02) P.pipe(t, v.pipe);
-      P.draw(plus(v, { names: ph ? ['Monthly', 'No fee', ''] : ['Join', 'Pay', 'VIP'], top: ph ? 120 : 240, st: ph ? 20 : 40, u: ph ? 5 : 10, cost: ph ? 0 : 1, mt: v.meet > .02 && v.pipe < .1 ? (ph ? '6 GB' : cx + ' visits') : '', nyA: F < .5 ? .18 : 0, nyB: F < .5 ? -.12 : 0, nyC: F < .5 ? .3 : 0, my: v.ln > .02 ? -1.75 : 0, money: 'SAR' }));
+      P.draw(plus(v, { names: ph ? ['Monthly', 'No fee', ''] : ['Join', 'Pay', 'VIP'], top: ph ? 120 : 240, st: ph ? 20 : 40, u: ph ? 5 : 10, cost: ph ? 0 : 1, mt: v.meet > .02 && v.pipe < .1 ? (ph ? '6 GB' : cx + ' visits') : '', nyA: F < .5 ? null : 0, nyB: 0, nyC: 0, my: v.ln > .02 ? -1.75 : 0, money: 'SAR' }));
       P.axis(v.ax * (1 - Math.min(1, v.ln * 9 + v.lina + v.marc)), F, ph ? 'gigabytes, x' : 'visits, x', v.meet > .3 ? cx : -1);
       var on = Math.min(1, v.ln * 9); if (on > .02) { P.lane(cx, v.ln, -.55, 1.3); P.axis(on * (F < .5 ? 1 - F * 2 : 0), 0, 'visits, x', v.meet > .3 ? cx : -1, -1.55); }
       if (v.crowd > .02) P.crowd(8, v.turn, v.crowd, { y: -.45 });

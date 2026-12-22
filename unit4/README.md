@@ -1,6 +1,6 @@
 # Unit 4 redesign
 
-All 15 lessons are finished, in `l1/` to `l15/`, and `index.html` lists them. Lesson 8 uses files from `l7/`, Lesson 10 from `l9/`, and Lesson 11 from `l7/`, so keep those folders together. They are **not linked from the live pathway yet**; the old Unit 4 videos, slides, notes and games are untouched.
+All 15 lessons are finished, in `l1/` to `l15/`, and `index.html` lists them. Lesson 8 uses files from `l7/`, Lesson 10 from `l9/`, and Lesson 11 from `l7/`, so keep those folders together. The site links to them through `SFA_PW.links(4, n)` in `sfa-pathway.js`. The old Unit 4 addresses (`demo.html?d=u4-01`, `hw.html?g=u4-01`, `slides.html?l=u4-01`, `print/u4-01.html`) forward here; add `&old` (or `?old`) to see an old page.
 
 ## The idea, Lesson 1
 One picture runs through the whole lesson. A pair (x, y) is a place on a map. The left side of the equation is a height, so it makes a hill. The number on the right is a water level. The shoreline is the line of solutions.

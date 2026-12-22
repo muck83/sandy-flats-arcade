@@ -57,3 +57,5 @@
 @media(min-width:900px){#card .sy2:not(.one){grid-template-columns:118px 1fr;align-items:center;gap:8px}#card .sy2:not(.one) p{font-size:17px;line-height:1.2}#card .sy2:not(.one) button{font-size:16.5px;padding:4px 5px 0}}
 @media(max-width:899px){#exq br{display:inline!important}}
 .tl.nm{font-size:22px}.tl.nm b{font-size:24px}
+.tl.gpn{font:700 21px/1 var(--sans);color:#fff;transform-origin:50% 100%}.tl.gpn.z{color:#FFC94D;font-size:26px}
+.key{display:flex;align-items:center;gap:8px;font-size:24px;white-space:nowrap}.key i{width:30px;height:16px;border-radius:3px;display:inline-block}.key i.e{background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.6)}

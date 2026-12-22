@@ -1,9 +1,9 @@
 /* Race: the picture for equations with x on both sides. Each side is a ramp over the days x = 0, 1, 2 ...: its height is
-   mx + b coins. On each day stands a tower: the starting coins (the side's colour) with the x coins (gold) on top.
-   Drawn on a Tide whose map is the ground: x runs right, the left side of the equation is the front row.
+   mx + b coins. On each day the two sides stand next to each other: the starting coins (the side's colour) with the x coins
+   (gold) on top, a block for each day's saving. So a gap between them can be seen, and nothing hides anything.
    Race(T).draw({ Lm, Lb, Rm, Rb,   the two sides now (any numbers, so a move can be animated)
      day: towers and ramps are there up to this day · tow, rib: how solid the towers and ramps are · run, peg: the two
-     savers stand on this day · gd, gap: the gap bar on day gd · mx, meet: the meeting marker · back: the graph behind
+     savers stand on this day · gd, gap: the missing coins on day gd · gaps: the gap on every day so far, with its number · mx, meet: the meeting marker · back: the graph behind
      coins: the height scale · slab, lift, amt: amt gold coins a day taken from both rows: lit at 1, then lifted away ·
      single: 1 shows the left side only · starts: a dot where each side starts · hide: the meeting day reads "?" })
    Race(T).jarScene(op, pour)   2x + 6 beside two glass jars of x + 3; pour 0 to 1 tips the coins out and sorts them */
@@ -36,7 +36,7 @@
   Race.prototype.draw = function (p) {
     var T = this.T, n = this.n, day = p.day == null ? n : p.day, x, i, same = Math.abs(p.Lm - p.Rm) < .002 && Math.abs(p.Lb - p.Rb) < .002, end = Math.max(0, Math.min(n, day)), F = p.flat || 0, INK = T.ink || '#C9D5F0', WH = T.ink || '#ffffff', GR = T.sheet ? '#C3D3E2' : '#3A4867';
     // flat = 1 squeezes the two rows into one sheet, so the side view is an ordinary graph
-    var YL = 1 + F, YR = 3 - F, back = 4 - 1.9 * F, front = 2 * F - .02 * F, rx = -.8 * (1 - F), ry = 3.9 - 1.9 * F;
+    var YL = 2, YR = 2, DX = .23 * (1 - F), W0 = .42 + .2 * F, back = 4 - 1.9 * F, front = 1.7 + .28 * F, rx = -1.45 * (1 - F), ry = 2;
     var fL = function (q) { return (p.Lm * q + p.Lb) * K; }, fR = function (q) { return (p.Rm * q + p.Rb) * K; };
     if (p.back > .01 && T.sheet) T.board('g', -.35, n + .35, p.low ? -1 : -.12, 35 * K + .2, back + .06, T.sheet, p.back * .94);
     if (p.back > .01) { for (i = 0; i <= n; i++) T.seg('bv' + i, [i, back, 0], [i, back, 35 * K], GR, 1, p.back, .025); for (i = 0; i <= 7; i++) T.seg('bh' + i, [0, back, 5 * i * K], [n, back, 5 * i * K], GR, 1, p.back, .025); }
@@ -44,22 +44,26 @@
     if (p.tow > .01) for (x = 0; x <= n; x++) {
       var g = ease(day - x + 1); if (g <= 0) continue;
       var cl = Math.max(0, p.Lb) * K * g, cr = p.single ? 0 : Math.max(0, p.Rb) * K * g, xl = p.Lm * x * K * g, xr = p.single ? 0 : p.Rm * x * K * g;
-      T.block('lc' + x, x, YL, 0, cl, .62, C.A, p.tow); T.block('lx' + x, x, YL, cl, cl + xl, .62, C.x, p.tow);
-      T.block('rc' + x, x, YR, 0, cr, .62, C.B, p.tow); T.block('rx' + x, x, YR, cr, cr + xr, .62, C.x, p.tow);
-      if (p.slab > .01 && x) { var up = (p.lift || 0) * 2.6, so = p.slab * (1 - Math.max(0, (p.lift || 0) - .35) / .65), sh = p.amt * x * K * g; T.block('sl' + x, x, YL, cl + xl + up, cl + xl + sh + up, .64, '#FFF0BF', so); T.block('sr' + x, x, YR, cr + xr + up, cr + xr + sh + up, .64, '#FFF0BF', so); }
+      T.block('lc' + x, x - DX, 2, 0, cl, W0, C.A, p.tow); T.block('rc' + x, x + DX, 2.001, 0, cr, W0, C.B, p.tow);
+      for (i = 0; i < Math.max(1, x); i++) { // each day's coins are their own block
+        var u0 = x ? i / x : 0, u1 = x ? (i + 1) / x : 0, cut = F > .5 ? 0 : .035; T.block('lx' + x + '_' + i, x - DX, 2, cl + xl * u0 + cut, cl + xl * u1, W0, C.x, p.tow); T.block('rx' + x + '_' + i, x + DX, 2.001, cr + xr * u0 + cut, cr + xr * u1, W0, C.x, p.tow);
+      }
+      if (p.gaps > .01 && F < .5) { var da = cl + xl, db = cr + xr, dv = Math.abs(p.Lm * x + p.Lb - p.Rm * x - p.Rb), gp = p.gaps * ease((day - x + 1) * 2 - 1); T.block('gq' + x, x + (da < db ? -DX : DX), 2, Math.min(da, db) + .04, Math.max(da, db), W0 * .96, WH, gp * .32); T.label('gq' + x, (x ? '' : 'gap ') + Math.round(dv), x, 2, Math.max(da, db) + .42, gp, 'gpn' + (dv < .5 ? ' z' : '')); }
+      if (p.slab > .01 && x) { var up = (p.lift || 0) * 2.6, so = p.slab * (1 - Math.max(0, (p.lift || 0) - .35) / .65), sh = p.amt * x * K * g; T.block('sl' + x, x - DX, 2, cl + xl + up, cl + xl + sh + up, W0 + .02, '#FFF0BF', so); T.block('sr' + x, x + DX, 2.001, cr + xr + up, cr + xr + sh + up, W0 + .02, '#FFF0BF', so); }
     }
     if (p.rib > .01) {
-      T.strip('L', 0, end, fL(0), fL(end), YL, .8, C.A, p.rib * .5); if (!p.single) T.strip('R', 0, end, fR(0), fR(end), YR, .8, C.B, p.rib * .5);
-      if (end > .02) { T.seg('Le', [0, YL, fL(0)], [end, YL, fL(end)], C.A, 1, p.rib, .09); T.seg('Re', [0, YR, fR(0)], [end, YR, fR(end)], C.B, 1, p.rib, same && p.flat > .5 ? .02 : .09); }
+      var RY = 2 - .28 * (1 - F);
+      if (end > .02) { T.seg('Le', [0, RY, fL(0)], [end, RY, fL(end)], C.A, 1, p.rib, .09); T.seg('Re', [0, RY, fR(0)], [end, RY, fR(end)], C.B, 1, p.rib, same && p.flat > .5 ? .02 : .09); }
       if (same && !p.single && p.flat > .5) for (i = 0; i < 20; i += 2) { var u0 = end * i / 20, u1 = end * (i + 1) / 20; T.seg('sm' + i, [u0, YL - .03, fL(u0)], [u1, YL - .03, fL(u1)], C.B, 1, p.rib, .1); }
     }
     if (p.starts > .01) { T.seg('s1', [0, 1.9, fL(0) - .14], [0, 1.9, fL(0) + .14], C.A, 1, p.starts, .2); T.seg('s2', [0, 1.9, fR(0) - .14], [0, 1.9, fR(0) + .14], C.B, 1, p.starts, .2); T.label('s1', 'start ' + p.Lb, .4, 1.9, fL(0) + .12, p.starts, 'A rt'); T.label('s2', 'start ' + String(p.Rb).replace('-', '−'), .4, 1.9, fR(0), p.starts, 'B rt'); }
-    if (p.peg > .01) { T.peg('L', p.run, YL, fL(p.run) + .02, C.A, p.peg); T.peg('R', p.run, YR, fR(p.run) + .02, C.B, p.peg); }
+    if (p.peg > .01) { T.peg('L', p.run - DX, 2, fL(p.run) + .02, C.A, p.peg); T.peg('R', p.run + DX, 2, fR(p.run) + .02, C.B, p.peg); }
     if (p.gap > .01) {
-      var a = fL(p.gd), b = fR(p.gd), z = Math.abs(p.Lm * p.gd + p.Lb - p.Rm * p.gd - p.Rb), w = p.gd + .5 * (1 - F); T.seg('g1', [p.gd, YL, a], [w, 2, a], WH, 1, p.gap * .7, .04); T.seg('g2', [p.gd, YR, b], [w, 2, b], WH, 1, p.gap * .7, .04);
-      if (z > .05) T.seg('gb', [w, 2, Math.min(a, b)], [w, 2, Math.max(a, b)], WH, 1, p.gap, .1); T.label('gl', 'gap ' + Math.round(z), w + .3, 2, (a + b) / 2, p.gap, 'tag good rt');
+      var a = fL(p.gd), b = fR(p.gd), z = Math.abs(p.Lm * p.gd + p.Lb - p.Rm * p.gd - p.Rb), gx = p.gd + (a < b ? -DX : DX);
+      if (F < .5) T.block('gb', gx, 2, Math.min(a, b) + .04, Math.max(a, b), W0 * .98, WH, p.gap * .5); else if (z > .05) T.seg('gb', [p.gd, 2, Math.min(a, b)], [p.gd, 2, Math.max(a, b)], WH, 1, p.gap, .1);
+      T.label('gl', 'gap ' + Math.round(z), p.gd + (F < .5 ? .62 : .3), 2, (a + b) / 2, p.gap, 'tag good rt');
     }
-    if (p.meet > .01) { var h = fL(p.mx) + (p.slab > .01 && !p.lift ? p.amt * p.mx * K : 0); T.seg('mv', [p.mx, front, .02], [p.mx, front, h], WH, 1, p.meet * .8, .05); T.seg('md', [p.mx, YL, h], [p.mx, YR, h], WH, 1, p.meet, .12); T.seg('mg', [p.mx, YL - .3 * (1 - F) - .05, h - .13], [p.mx, YL - .3 * (1 - F) - .05, h + .13], WH, 1, p.meet, .2); T.label('ml', p.hide ? 'day ?' : 'day ' + p.mx, p.mx, -.85 * (1 - F) + 2 * F, -.45 * F, p.meet, 'fl'); }
+    if (p.meet > .01) { var h = fL(p.mx) + (p.slab > .01 && !p.lift ? p.amt * p.mx * K : 0); T.seg('mv', [p.mx, front, .02], [p.mx, front, h], WH, 1, p.meet * .8, .05); T.seg('md', [p.mx - DX * 2.1, 1.7, h], [p.mx + DX * 2.1, 1.7, h], WH, 1, p.meet, .12); T.seg('mg', [p.mx, 1.68, h - .13], [p.mx, 1.68, h + .13], WH, 1, p.meet, .2); T.label('ml', p.hide ? 'day ?' : 'day ' + p.mx, p.mx, 1.2 * (1 - F) + 2 * F, -.45 * F, p.meet, 'fl'); }
   };
   /* the days along the ground, and their name; skip: a day whose number is covered by a flag */
   Race.prototype.jarScene = function (op, pour) {
@@ -77,7 +81,7 @@
     var d = ease(pour * 3 - 2) * op; T.label('l1', '2x', 4.15, 2, 10 * h, d, 'mid x rt'); T.label('l2', '6', 4.15, 2, 3 * h, d, 'mid B rt'); T.label('ln', 'Lina', pour > .5 ? 3.5 : 7, 2, pour > .5 ? 14 * h + .5 : 3.4, op * (pour > .5 ? d : jo), 'B');
   };
   Race.prototype.axis = function (op, F, name, skip, low) {
-    for (var i = 0; i <= this.n; i += 2) if (i !== skip) this.T.label('dx' + i, String(i), i, -.85 * (1 - F) + 2 * F, -.45 * F - (low || 0), op, 'ax'); this.T.label('dxn', name || 'days, x', this.n / 2, -2.1 * (1 - F) + 2 * F, -1.15 * F - (low || 0), op, 'an x');
+    for (var i = 0; i <= this.n; i += 2) if (i !== skip) this.T.label('dx' + i, String(i), i, 1.2 * (1 - F) + 2 * F, -.45 * F - (low || 0), op, 'ax'); this.T.label('dxn', name || 'days, x', this.n / 2, 0 * (1 - F) + 2 * F, -1.15 * F - (low || 0), op, 'an x');
   };
   window.Race = Race;
 })();

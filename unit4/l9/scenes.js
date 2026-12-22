@@ -11,7 +11,8 @@ window.L9S = function (P) {
   add('x5', [P.share(L, 2, { name: 'One juice', lx: '5' })[0]]); add('back', [B]); add('back2', [P.split(B, 5, five)]); add('back3', [P.split(B, 5, both)]); add('check', [P.same(A, both), P.same(B, both)]);
   var C = P.order('A', 2, 2, 18, { name: 'Lina' }), D = P.order('B', 4, -2, 12, { name: 'Marcus' }), S = P.both(C, D, { name: 'Lina + Marcus', c: 'W' }), Z = P.clear(S);
   add('lina', [C]); add('marcus', [C, D]); add('sum', [S]); add('sum2', [Z]); add('sumx', [P.share(Z, 6, { name: 'One juice', lx: '5' })[0]]);
-  var E = P.order('A', 2, 3, 22, { name: 'Priya' }), F = P.order('B', 2, -1, 6, { name: 'Marcus' }), ln = { line: 1 }, e = P.split(E, 6), H = P.less(E, F, { x: [], y: ['Bv0'].concat(E.y), name: 'Priya − Marcus' }); function u(n) { return P.same(F, { under: [['V', 0, '1'], ['Y', 0, '2'], ['Y', 1, '3'], ['Y', 2, '4']].slice(0, n) }); }
+  var E = P.order('A', 2, 3, 22, { name: 'Priya' }), F = P.order('B', 2, -1, 6, { name: 'Marcus' }), ln = { line: 1 }, e = P.split(E, 6), H = P.less(E, F, { x: [], y: ['Bv0'].concat(E.y), name: 'Priya − Marcus' }); function u(n) { return P.same(F, { fill: n ? ['q0'] : [], y: ['q1', 'q2', 'q3'].slice(0, n - 1), noeq: 1, // the 4 doughnuts his tray needs to match hers
+       under: [['V', 0, '1'], ['Y', 0, '2'], ['Y', 1, '3'], ['Y', 2, '4']].slice(0, n) }); }
   add('m0', [E, F], ln); add('m1', [E, u(1)], ln); add('m2', [E, u(2)], ln); add('m3', [E, u(3)], ln); add('m4', [E, u(4)], ln); add('mL', [H]); add('mE', P.share(H, 4, { name: null, ly: '4' }).slice(0, 1));
   var t1 = P.order('A', 3, 2, 19, { name: 'Lina' }), t2 = P.order('B', 1, -2, 1, { name: 'Yousef' }), ts = P.both(t1, t2, { name: 'Lina + Yousef', c: 'W' }), tz = P.clear(ts), t5 = { lx: '5', ly: '2' };
   add('t0', [t1, t2]); add('t1', [ts]); add('t2', [tz]); add('t3', [P.share(tz, 4, { name: 'One juice', lx: '5' })[0]]); add('t4', [P.same(t1, t5), P.same(t2, { lx: '5' })]);
