@@ -129,3 +129,15 @@ camera, so name a lesson's own values differently. And never use the letter o in
 Every picture must carry the idea by itself. Pause any frame with the sound off: could a student say what it shows? Things that
 are compared stand side by side, never one row hiding another. The quantity the sentence is about (a gap, what is left, what
 must be added) is drawn, countable and has its number. Each colour means one thing. Nothing moves about just for show.
+
+## Standards from the unit audit (all 15 lessons are held to these)
+- **Never rescale in the middle of an example.** One unit keeps one size on screen, or the picture says x/3 = x.
+- **Compare first, then react.** Hold a scale level, mark the missing piece in red with its number, then let it tip. Never show ≠ over a true equation while pieces are only being moved.
+- **A name sits on the whole of what it names.** An "x" brick is x long, even when part of it is taken away.
+- **Thinking time hides the answer**: no flag, label, heading, badge, chapter name, title slide, cover or notes line may give it.
+- **Mistakes are dashed orange**, drawn, and seen to fail with real numbers. Red marks an error or a missing piece only. Water, colour and symbols keep one meaning for the whole lesson.
+- **Say what a letter counts**, out loud and on screen, before the first equation uses it. A letter is a number, never an object.
+- **Never skip a line of working**, and check the main answer in both equations.
+- **"Your turn" says "Pause the video now"**, with new numbers that no slide, notes box or exit question repeats.
+- **Page 3 of the notes uses a twin example** with new numbers, so it never answers pages 1 and 2.
+- **Games:** the first test is not always true, the first equation is not always the one to use, numbers do not come in answer order, and a wrong answer gives a reason and a "Try again".
