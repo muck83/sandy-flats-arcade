@@ -97,6 +97,40 @@ module.exports = async function (T) {
     assert.ok(await p.$('.rv.on')); await p.click('.rvn'); assert.equal(await p.$('.rv.on'), null, 'a tap skips to the end'); assert.ok(await p.$('.rv'), 'and does not close it');
   }
 
+  // a pattern or a hair colour needs something to show on: what the reveal shows is what the student then wears
+  async function base() {
+    var p = await student(T, rich({ qd: 5 }, { seenU: ['j12', 'y32'] })); await p.goto(url); await p.waitForSelector('.rv');
+    if (await p.$('.rvit')) await p.click('.rvit:has-text("Gold trim")');
+    await p.click('text=Wear it'); var L = await look(p); assert.equal(L.w, 15); assert.equal(L.o, 1, 'a shirt to show the pattern');
+    p = await student(T, RICH); await p.goto(url); await p.waitForSelector('.wdmood'); await p.waitForTimeout(500);
+    await p.click('.wdg:has-text("Hair")'); await p.click('.wdtab:has-text("Colour")'); await p.click('.wdit:has-text("Pink")'); await p.click('text=Buy and wear');
+    L = await look(p); assert.equal(L.c, 9); assert.equal(L.r, 1, 'hair to show the colour');
+  }
+
+  // the hello turn ends facing the front, whenever the server's totals redraw the page
+  async function hello(ms, counted) {
+    var srv = {}; for (var i = 1; counted && i < 80; i++) srv['L' + i] = 1;   // every lesson already counted: only the totals redraw the page
+    var p = await student(T, Object.assign({}, RICH, { lesSrv: srv }), { wait: ms }); await p.goto(url); await p.waitForSelector('.wdmood');
+    var far = await p.evaluate(async function () {
+      var far = 0; for (var t = performance.now(); performance.now() - t < 1500;) { await new Promise(requestAnimationFrame); far = Math.max(far, Math.abs(/\((-?[\d.]+)/.exec(document.querySelector('.wdav [data-z="-5"]').getAttribute('transform'))[1])); } return far;
+    });
+    assert.ok(far > 2, 'it never said hello, totals after ' + ms); await p.waitForTimeout(ms + 1500);
+    var x = await p.evaluate(function () { return /\((-?[\d.]+)/.exec(document.querySelector('.wdav [data-z="-5"]').getAttribute('transform'))[1]; }); assert.equal(Math.abs(+x), 0, 'stuck turned, totals after ' + ms);
+  }
+
+  // a redraw for the server's numbers waits until the student lets go
+  async function drag() {
+    var p = await student(T, RICH, { wait: 200 }); await p.goto(url); await p.waitForSelector('.wdmood'); await p.waitForTimeout(300);
+    var b = await (await p.$('.wdav')).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, at = function () { return p.evaluate(function () { return -/\((-?[\d.]+)/.exec(document.querySelector('.wdav [data-z="-5"]').getAttribute('transform'))[1]; }); };
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 40, y); await p.waitForTimeout(1200); var mid = await at(); await p.mouse.move(x + 110, y); assert.ok(await at() > mid + 1, 'the drag was cut off'); await p.mouse.up();
+  }
+
+  // turning the avatar with the arrow keys in a lesson does not turn the slide
+  async function keys() {
+    var p = await student(T, RICH); await p.goto(T.url + '/lesson.html?l=L18'); await p.click('button:has-text("Wardrobe")'); await p.waitForSelector('.wdov .wdav');
+    await p.focus('.wdov .wdav'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500); assert.ok(await p.$('.wdov .wdav'), 'the Wardrobe closed');
+  }
+
   async function calm() {
     var p = await student(T, RICH, { context: { reducedMotion: 'reduce' } }); await p.goto(url); await p.waitForSelector('.wdmood'); await p.waitForTimeout(400);
     await wizard(p); await p.waitForSelector('.rv'); assert.equal(await p.$('.rv.on'), null, 'straight to the last picture');
@@ -109,5 +143,6 @@ module.exports = async function (T) {
   }
 
   await Promise.all([skipping(), buying(), one(), several(), late()]);
+  await Promise.all([base(), hello(300, true), hello(900, true), hello(300), keys(), drag()]);
   await Promise.all([failing(rich({ qd: 30 }, { seenU: [] }), []), failing(rich({ qd: 30 }), undefined), lesson(), calm(), plain()]);
 };

@@ -231,6 +231,9 @@
       if (h && Math.abs(window.pageYOffset - sy) > 2) window.scrollTo(0, Math.min(sy, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)));
       if (opt.reveals) earnedNews();
     }
+    // new numbers from the server can wait while the avatar is being dragged, is reacting or is saying hello
+    var later = 0;
+    function redraw() { clearTimeout(later); if (play && play.busy()) later = setTimeout(redraw, 200); else draw(); }
     // the reveal goes beside the Wardrobe, not in it (a redraw empties the Wardrobe), and closes with whatever holds it
     function reveal(o) {
       o.look = AV.myLook(AV.profile(), seed()); o.host = box.parentNode; var done = o.done;
@@ -246,7 +249,7 @@
       function seen() { AV.save(AV.markSeen(AV.profile())); }
       if (!Array.isArray(P.seenU)) seen();
       else if (list.length) reveal({ items: list, earned: true, done: seen, wear: function (o) {
-        var L = AV.decode(AV.myLook(AV.profile(), seed())); if (o.k === 'a') { if (L.x.indexOf(o.i) < 0) L.x = AV.wear(L.x, o.i); } else L[o.k] = o.i; wearIt(AV.encode(L));
+        wearIt(AV.putOn(AV.myLook(AV.profile(), seed()), o.k, o.i));
       } });
     }
     function paint() {
@@ -378,7 +381,7 @@
           if (own) {
             var w = clone(cur); if (multi) w.x = on ? AV.wear(cur.x, i, 'toggle') : AV.wear(cur.x, i); else w[k] = i;
             wearIt(AV.encode(w)); draw();
-          } else { var z = clone(cur); if (multi) z.x = AV.wear(cur.x, i); else z[k] = i; tryLook = AV.encode(z); draw(); }
+          } else { tryLook = AV.putOn(look, k, i); draw(); }
         };
         return c;
       }
@@ -419,7 +422,7 @@
         } else tryLook = null;
       }
     }
-    draw(); fetchAll(draw);
+    draw(); fetchAll(redraw);
     if (wantGuide) setTimeout(function () { guide(AV.profile(), wallet(AV.profile())); }, 50);
     window.addEventListener('hashchange', function () {
       if (location.hash === '#levelup') guide(AV.profile(), wallet(AV.profile()));

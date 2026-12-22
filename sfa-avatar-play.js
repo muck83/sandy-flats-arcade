@@ -1,8 +1,9 @@
 /* 🎭 Playing with one large avatar: turn it, tap it, and the big reveal of a new item. Needs sfa-avatar.js first; only pages with a Wardrobe load it, and the
    Wardrobe works without it.
-     SFA_PLAY.attach(holder, {v, yaw, intro}) -> {react(), yaw(), destroy()}
+     SFA_PLAY.attach(holder, {v, yaw, intro}) -> {react(), yaw(), busy(), destroy()}
        holder: the element around the avatar's svg. v: its mood (0 classic, 1 fierce, 2 cute). yaw: start turned this far (-1 to 1).
-       intro: turn once to each side to show that it can.
+       intro: turn once to each side to show that it can. yaw(): how far the student has turned it. busy(): it is being
+       dragged, is reacting or is saying hello, so a redraw that can wait should wait.
      Drag sideways, or the arrow keys, to turn it. Tap, Enter or Space and it reacts in its mood: fierce lunges, classic hops,
      cute squishes. A swipe up or down on a phone still scrolls the page. With reduced motion it turns by hand but never plays.
      SFA_PLAY.reveal({look, items, earned, host, wear(item), done()})
@@ -39,15 +40,15 @@
 
   function attach(holder, o) {
     o = o || {};
-    var el = holder.querySelector('svg.av'), yaw = lim(+o.yaw || 0), from = null, raf = 0, timer = 0, dead = false;
+    var el = holder.querySelector('svg.av'), yaw = lim(+o.yaw || 0), from = null, raf = 0, timer = 0, dead = false, hello = false;
     function turn(y) { yaw = lim(y); AV.pose(el, yaw, 0); }
-    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function stop() { cancelAnimationFrame(raf); raf = 0; hello = false; }
     function react() {
       if (dead || calm()) return;
       clearTimeout(timer); REACT.forEach(function (c) { el.classList.remove(c); }); el.getBoundingClientRect();   // so a second tap starts it again
-      el.classList.add(REACT[o.v] || REACT[0]); timer = setTimeout(function () { REACT.forEach(function (c) { el.classList.remove(c); }); }, MS);
+      el.classList.add(REACT[o.v] || REACT[0]); timer = setTimeout(function () { timer = 0; REACT.forEach(function (c) { el.classList.remove(c); }); }, MS);
     }
-    function down(e) { if (e.button) return; stop(); from = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yaw, far: 0 }; try { holder.setPointerCapture(e.pointerId); } catch (x) { } }
+    function down(e) { if (e.button) return; stop(); from = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yaw, far: 0 }; hello = false; try { holder.setPointerCapture(e.pointerId); } catch (x) { } }
     function move(e) {
       if (!from || e.pointerId !== from.id) return;
       var dx = e.clientX - from.x; from.far = Math.max(from.far, Math.abs(dx), Math.abs(e.clientY - from.y));
@@ -58,32 +59,26 @@
     function key(e) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { stop(); turn(yaw + (e.key === 'ArrowLeft' ? -.15 : .15)); }
       else if (e.key === 'Enter' || e.key === ' ') react(); else return;
-      e.preventDefault();
+      e.preventDefault(); e.stopPropagation();   // in a lesson the same keys turn the slide
     }
     var on = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: cancel, keydown: key };
     holder.classList.add('avplay'); Object.keys(on).forEach(function (k) { holder.addEventListener(k, on[k]); });
     turn(yaw);
     if (o.intro && !calm()) (function () {
-      var t0 = 0; raf = requestAnimationFrame(function step(t) {
-        t0 = t0 || t; var p = (t - t0) / 2000; if (dead || !el.isConnected) return;
-        if (p >= 1) { turn(0); return; }
+      var t0 = 0; hello = true; raf = requestAnimationFrame(function step(t) {
+        t0 = t0 || t; var p = (t - t0) / 2000; if (dead || !el.isConnected) { hello = false; return; }
+        if (p >= 1) { hello = false; turn(0); return; }
         turn(Math.sin(p * Math.PI * 2) * .6); raf = requestAnimationFrame(step);
       });
     })();
     return {
-      react: react, yaw: function () { return yaw; },
+      react: react, yaw: function () { return hello ? 0 : yaw; }, busy: function () { return !!(from || timer || hello) && el.isConnected; },
       destroy: function () { dead = true; stop(); clearTimeout(timer); Object.keys(on).forEach(function (k) { holder.removeEventListener(k, on[k]); }); }
     };
   }
 
   var WORDS = { u: 1, y: 1, n: 1 };   // a title, a catchphrase and a name colour show on the profile card
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  // the look with the item on (a colour or a pattern needs something to show it)
-  function wearing(look, o) {
-    var L = AV.decode(look); if (o.k === 'a') { if (L.x.indexOf(o.i) < 0) L.x = AV.wear(L.x, o.i); } else L[o.k] = o.i;
-    if (o.k === 'c' && !L.r) L.r = 1; if ((o.k === 'q' || o.k === 'w') && !L.o) L.o = 1;
-    return AV.encode(L);
-  }
   function reveal(o) {
     var box = document.createElement('div'), at = null, play = null, raf = 0, timer = 0, open = true, born = Date.now();
     box.className = 'rv'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', o.earned ? 'You earned something new' : 'Your new item');
@@ -93,7 +88,7 @@
     function end() { cancelAnimationFrame(raf); clearTimeout(timer); if (!box.classList.contains('on')) return; box.classList.remove('on'); if (play) AV.pose(box.querySelector('.rvav svg.av'), 0, 0); }
     function show(x) {
       end(); if (play) play.destroy(); play = null; at = x;
-      var R = AV.RARE[AV.rarity(x.k, x.i)], look = wearing(o.look, x), holder = box.querySelector('.rvav');
+      var R = AV.RARE[AV.rarity(x.k, x.i)], look = AV.putOn(o.look, x.k, x.i), holder = box.querySelector('.rvav');
       box.style.setProperty('--rv', R.c);
       box.querySelector('.rvn').innerHTML = '<b>' + esc(x.it.n) + '</b><span>' + esc(R.n) + '</span>';
       [].forEach.call(box.querySelectorAll('.rvit'), function (b) { b.setAttribute('aria-pressed', o.items[+b.getAttribute('data-i')] === x ? 'true' : 'false'); });

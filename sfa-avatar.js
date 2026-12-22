@@ -1104,6 +1104,12 @@
   function earnedNow(P) { var out = []; ALL.forEach(function (k) { CAT[k].items.forEach(function (it, i) { if (it.u && owns(P, k, i)) out.push({ k: k, i: i, it: it }); }); }); return out; }
   function freshEarned(P) { if (!Array.isArray(P.seenU)) return []; return earnedNow(P).filter(function (o) { return P.seenU.indexOf(o.k + o.i) < 0; }); }
   function markSeen(P) { P.seenU = earnedNow(P).map(function (o) { return o.k + o.i; }); return P; }
+  // a look with one more item on. A hair colour or a pattern goes with the free hair or shirt it needs to show at all
+  function putOn(look, k, i) {
+    var L = decode(look); if (k === 'a') { if (L.x.indexOf(i) < 0) L.x = wear(L.x, i); } else L[k] = i;
+    if (k === 'c' && !L.r) L.r = 1; if (k === 'w' && !L.o) L.o = 1; if (k === 'q' && !L.o && L.h < 31) L.o = 1;
+    return encode(L);
+  }
   // 0 common, 1 uncommon, 2 rare, 3 epic, 4 legendary
   // 5 is Frost: the winter collection (win: 1), the rarest of all
   var RARE = [{ n: 'Common', c: '#9AA4B2' }, { n: 'Uncommon', c: '#4FD97A' }, { n: 'Rare', c: '#53B7FF' }, { n: 'Epic', c: '#B48CFF' }, { n: 'Legendary', c: '#FFC94A' }, { n: 'Frost', c: '#8FE3FF' }];
@@ -2942,7 +2948,7 @@ MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
   window.SFA_AVATAR = { XORDER: XORDER, ALL: ALL, BADGES: BADGES, RARE: RARE, rarity: rarity, join: join, setLook: setLook, fromWire: fromWire, card: card, titleOf: titleOf, phraseOf: phraseOf,
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
     CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, MOODS: MOODS, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, pose: pose, nameCls: nameCls, level: level, title: title, need: need,
-    profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, freshEarned: freshEarned, markSeen: markSeen, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
+    profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, freshEarned: freshEarned, markSeen: markSeen, putOn: putOn, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
     scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
     XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
 })();
