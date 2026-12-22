@@ -4,12 +4,14 @@ const FONT='"Dela Gothic One",Impact,sans-serif',reduce=matchMedia('(prefers-red
 let R,S,C,ST,rt,post,FX,q=1,W=1280,H=720,now=0,hyp=.12,hypT=.12,hitstop=0,shake=0,slow=1,slowT=0,raf=0;const F={},cam={p:v3(0,1.5,6.4),l:v3(0,1.02,0),f:30,r:0,shot:null,cut:0};const later=[];const at=(t,f)=>later.push({t:now+t,f});
 const QL=[{n:'Simple',dpr:1,msaa:0,sh:1024,two:false,crowd:.4,bloom:0,cloth:.75},{n:'Standard',dpr:1.25,msaa:4,sh:2048,two:true,crowd:1,bloom:1,cloth:1},{n:'Fine',dpr:2,msaa:4,sh:4096,two:true,crowd:1,bloom:1,cloth:1}];
 /* ---- fighters: everything special to one of them lives in cast/<key>.js ---- */
+// a full turn is no turn: 360 blends out as 0
+const near0=v=>v-360*Math.round((v||0)/360);
 function fighter(key,h,buf,dir){const K=CAST[key],f=ENG.make(h,buf,K.look);f.key=key;f.K=K;f.dir=dir;f.X=-dir*1.25;f.hp=100;f.shown=100;f.H=f.rest.hips.y;f.arm=K.arm||1;f.size=K.size||1;S.add(f.root);const b=f.bones;
  // a point on a bone, in the world. near/far: the arm or leg nearer the camera
  f.wp=(n,o)=>b[n].localToWorld(v3(o||[0,0,0]));f.near=n=>n+(dir>0?'R':'L');f.far=n=>n+(dir>0?'L':'R');
  const back=f.back=new V3,side=f.side=new V3,push=f.push=new V3,last=new V3,vel=f.vel=new V3;f.dyn=[];f.extra=[];f.add=(o)=>{S.add(o.m||o);f.extra.push(o.m||o);if(o.reset)f.dyn.push(o);return o};
  f.step=K.setup?K.setup(f,KIT)||(()=>{}):()=>{};f.clips=K.clips;
- f.play=(n,o={})=>{f.prev=f.cur;f.bl=o.blend==null?.07:o.blend;f.clip=f.clips[n];if(!f.clip)throw new Error(key+' has no clip '+n);f.name=n;f.t=0;f.bt=0;f.loop=n==='idle';f.end=f.clip[f.clip.length-1].t;f.after=o.after;f.keep=o.keep};
+ f.play=(n,o={})=>{f.prev=f.cur&&Object.assign({},f.cur,{rx:near0(f.cur.rx),ry:near0(f.cur.ry)});f.bl=o.blend==null?.07:o.blend;f.clip=f.clips[n];if(!f.clip)throw new Error(key+' has no clip '+n);f.name=n;f.t=0;f.bt=0;f.loop=n==='idle';f.end=f.clip[f.clip.length-1].t;f.after=o.after;f.keep=o.keep};
  f.reset=()=>{f.dyn.forEach(d=>d.reset());if(K.reset)K.reset(f,KIT)};f.path=null;
  f.update=(dt)=>{f.t+=dt;f.bt+=dt;if(f.t>f.end){if(f.loop)f.t%=f.end;else if(f.after){const a=f.after;f.after=null;a();}else if(!f.keep)f.play('idle',{blend:.2});else f.t=f.end}
   // held on twos, like drawn animation; idle runs smooth
@@ -75,7 +77,7 @@ const SND=(()=>{let A,on=false,g;const nz=()=>{const b=A.createBuffer(1,A.sample
 /* ---- impact ---- */
 const inv=(k,t)=>{if(reduce)return;const u=post.fin.uniforms;u.inv.value=k;hitInv=t};let hitInv=0,lines=0;const toScr=p=>{const v=p.clone().project(C);post.fin.uniforms.ctr.value.set(clamp(v.x*.5+.5,.1,.9),clamp(v.y*.5+.5,.1,.9))};
 function impact(a,d,p,lv,dmg){const col=['#fffbe8',a.K.fx.hi];toScr(p);const big=lv>1;hitstop=[.075,.13,.24][lv];shake=[.05,.1,.2][lv];d.mat.own.flash.value=.9;d.hp=Math.max(0,d.hp-dmg);d.push.set(a.dir*(14+lv*14),6+lv*8,-4);
- FX.puff(0,p.clone().add(v3(0,0,.35)),1.15+lv*.75,.24+lv*.07,col[0],col[1],{g1:2.6,g2:1.5,top:1});FX.puff(1,p,1.3+lv*1.1,.32,col[0],col[1],{g1:1.5,g2:1.3,add:1});FX.puff(4,p,2+lv*1.4,.28,col[1],col[1],{add:1,g1:1.8});FX.burst(22+lv*30,p,3.4+lv*2,{c:col[1],g:4,dx:a.dir*2.2,s:.034});FX.burst(12+lv*14,v3(d.root.position.x,.06,.1),2+lv,{c:'#c9875a',g:.9,s:.09,gr:4,l:.9});
+ FX.puff(0,p.clone().add(v3(0,0,.35)),1.05+lv*.45,.2+lv*.05,col[0],col[1],{g1:2.6,g2:1.5,top:1});FX.puff(1,p,1.3+lv*1.1,.32,col[0],col[1],{g1:1.5,g2:1.3,add:1});FX.puff(4,p,1.8+lv*.9,.24,col[1],col[1],{add:1,g1:1.3});FX.burst(22+lv*30,p,3.4+lv*2,{c:col[1],g:4,dx:a.dir*2.2,s:.034});FX.burst(12+lv*14,v3(d.root.position.x,.06,.1),2+lv,{c:'#c9875a',g:.9,s:.09,gr:4,l:.9});
  if(lv){lines=1;post.fin.uniforms.ca.value=.012*lv}if(big)inv(1,.07);SND.play(big?'big':'hit');hyp=Math.min(1,hyp+.3+lv*.3);HUD.hp();if(d.hp<=0&&!demo)d.dead=true}
 const land=d=>{const p=v3(d.root.position.x,.05,.1);shake=Math.max(shake,.05);FX.puff(2,p.clone().add(v3(0,.15,.3)),1,.55,'#e0a878','#a8623e',{grow:.6});FX.burst(20,p,2,{c:'#c9875a',g:.9,s:.1,gr:3,l:.9});SND.play('stone')};
 const rise=d=>{d.path=null;d.X=clamp(d.X-d.dir*1.95,-3.1,3.1);d.play('up',{blend:0,after:()=>d.play('idle',{blend:.2})});walk(d,-d.dir*1.25)};

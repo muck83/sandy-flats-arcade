@@ -24,8 +24,8 @@ add('crown',cr,[[-.13,cy-.05,-.14],[.13,cy+.13,.12]],GO,'crown',{h:.0047,mr:gold
 add('gems',u(...prong.map(([x,z])=>sph([x*(R+.021),cy+.107,z*(R+.021)-.01],.0125)),...prong.map(([x,z])=>sph([x*(R+.007),cy,z*(R+.007)-.01],.0088))),[[-.14,cy-.03,-.14],[.14,cy+.13,.13]],p=>p[1]>cy+.05?PK:CR,'crown',{h:.0045,mr:[.05,.1,.45],ao:1});
 // the suit under the armour
 const suit=su(.045,off(H.torso,.004),mir(off(su(.03,H.arm,H.fore),.005)),off(H.pelvis,.004));
-add('suit',sub(suit,cap([0,1.56,.03],[0,1.75,.03],.05,.08),.01),[[-.62,.94,-.18],[.62,1.66,.18]],p=>{const q=Math.abs(p[0]);return q>.27&&Math.abs((q-1.7+p[1])%.045)<.006?PU:IN},['hips','spine','chest','neck','uaL','uaR','faL','faR','haL','haR'],{h:.0125,k:32,mr:[.05,.5]});
-add('legs',i(su(.05,off(H.pelvis,.003),off(H.legs,.006)),p=>.11-p[1],p=>p[1]-1.08),[[-.26,.09,-.18],[.26,1.1,.16]],p=>Math.abs(Math.abs(p[0])-(.165-(1-p[1])*.03))<.005&&p[1]>.6?PU:ID,['hips','thL','thR','shL','shR'],{h:.0125,k:34,mr:[.05,.5]});
+add('suit',sub(suit,cap([0,1.56,.03],[0,1.75,.03],.05,.08),.01),[[-.62,.94,-.18],[.62,1.66,.18]],p=>{const q=Math.abs(p[0]);return q>.27&&Math.abs((q-1.7+p[1])%.045)<.006?PU:IN},['hips','spine','chest','neck','uaL','uaR','faL','faR','haL','haR'],{h:.014,k:32,mr:[.05,.5]});
+add('legs',i(su(.05,off(H.pelvis,.003),off(H.legs,.006)),p=>.11-p[1],p=>p[1]-1.08),[[-.26,.09,-.18],[.26,1.1,.16]],p=>Math.abs(Math.abs(p[0])-(.165-(1-p[1])*.03))<.005&&p[1]>.6?PU:ID,['hips','thL','thR','shL','shR'],{h:.014,k:34,mr:[.05,.5]});
 // cuirass: a sculpted shell with a raised ridge and a star
 const shell=su(.05,off(H.torso,.017),mir(ell([.082,1.425,.082],[.078,.062,.05])),cap([0,1.2,.1],[0,1.45,.118],.01,.016));
 const neckcut=su(.02,cap([0,1.56,.05],[0,1.8,.07],.075,.12),cap([0,1.54,-.03],[0,1.8,-.05],.07,.12)),armcut=mir(ell([.235,1.5,-.01],[.082,.105,.13]));
@@ -63,5 +63,5 @@ P.find(p=>p.n==='pauld').b=['paL','paR'];
 for(const m of[1,-1]){const w=S.blade([[.2,1.575,-.03],[.285,1.625,-.04],[.35,1.69,-.055],[.4,1.8,-.09]].map(q=>[q[0]*m,q[1],q[2]]),.046,.013,[0,0,1]);P.push({n:'fin'+m,raw:w,b:m>0?'paL':'paR',ao:.95,mr:gold,c:GO})}
 // high collar behind the head
 const co=sis(.006,p=>Math.abs(S.sc(cyl([0,1.68,-.03],.155,.16),[0,1.68,-.03],[1,1,.86])(p))-.0065,p=>p[2]+.045-Math.abs(p[0])*.35,p=>1.55-p[1],p=>p[1]-(1.735+Math.abs(p[0])*.42-Math.max(0,-p[2]-.1)*.4));
-add('collar',S.disp(co,p=>0),[[-.2,1.53,-.2],[.2,1.86,.06]],(p,n)=>{const e=1.735+Math.abs(p[0])*.42-Math.max(0,-p[2]-.1)*.4-p[1];return e<.014?GO:n[2]>0?PK:PU},'chest',{h:.0072,mr:p=>[.0,.55]});
+add('collar',S.disp(co,p=>0),[[-.2,1.53,-.2],[.2,1.86,.06]],(p,n)=>{const e=1.735+Math.abs(p[0])*.42-Math.max(0,-p[2]-.1)*.4-p[1];return e<.014?GO:n[2]>0?PK:PU},'chest',{h:.0082,mr:p=>[.0,.55]});
 require("./bake")('nova',{bones:B,skin:K,parts:P,decals:H.decals,pts:Object.assign({hc},j)});
