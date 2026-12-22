@@ -28,6 +28,10 @@
   Q.left = function (s, put) { var a = cof(s.p, L(s.u), s.u === 'x' || put != null && 0), w = put == null ? L(s.v) : put; return s.u === 'x' ? cof(s.p, L('x'), 1) + cof(s.q, w) : cof(s.q, w, 1) + cof(s.p, L('y')); };
   Q.main = function (s) { return Q.left(s) + ' = <span class="B">' + s.c + '</span>'; };
   Q.swapped = function (s) { return Q.left(s, '(' + expr(s.m, s.u, s.b, 'A') + ')') + ' = <span class="B">' + s.c + '</span>'; };
+  /* the second equation with something else where v was, everything in the same order as in the question. vp: words that start with a plus */
+  Q.order = function (s, vp) { return s.u === 'x' ? cof(s.p, L('x'), 1) + ' + ' + vp : vp + cof(s.p, L('y')); };
+  /* the two equations, one above the other. s.sw: the clue is the lower one */
+  Q.both = function (s, clue, main) { return s.sw ? main + '<br>' + clue : clue + '<br>' + main; };
   Q.after = function (s) { return expr(s.k, s.u, s.d, 'A') + ' = <span class="B">' + s.c + '</span>'; };
   Q.put = function (k, t, b) { return (Math.abs(k) === 1 ? (k < 0 ? '−(' + n(t) + ')' : n(t)) : n(k) + '(' + n(t) + ')') + plus(b); };   // k(t) + b in numbers
   Q.test1 = function (s, x, y) { var U = s.u === 'x' ? x : y, V = s.u === 'x' ? y : x; return [n(V) + ' = ' + Q.put(s.m, U, s.b), V === s.m * U + s.b]; };
