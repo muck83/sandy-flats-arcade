@@ -65,3 +65,4 @@ button{font:700 17px/1.1 var(--sans);color:var(--ink);background:var(--panel);bo
 .arc.w-city .fr>b,.arc.w-city .shelf span{color:#fff;-webkit-text-stroke:5px var(--k);paint-order:stroke fill}.stps .st2{flex-wrap:nowrap}@media(max-width:899px){.stps .st2 span{font-size:14px}.stps .st2{flex-wrap:wrap}.stps .st2 b{min-width:24px}#warm .st2 button{min-width:38px;padding:0}}
 @media(min-width:900px) and (min-height:561px){#warm{top:8px;bottom:8px;overflow:auto;align-content:center}.ex1{padding:14px 18px}.ex1 .wq{font-size:19px;margin:2px 0 8px!important}.ex1 .st2 button{min-height:38px!important}.ex1 li{padding:4px 12px;font-size:16px}}
 .arc .ex1 .wh{margin-bottom:10px}@media(max-width:760px){.arc #g:has(.ex1) #hud{top:12px}}
+#scene .awn{position:absolute;left:0;top:0;width:100%;height:clamp(110px,15vw,190px)}.arc.w-shop #stat{top:66px}@media(max-width:760px){.arc.w-shop #stat{top:46px}}
