@@ -31,7 +31,7 @@
   var OUR = { A: Q.dress(Q.slope(2, 2, 5), 'A'), B: Q.dress({ a: 1, b: 1, c: 7 }, 'B'), x: 2, y: 5, box: [0, 8, 0, 8], step: 1 };
 
   U4Deck({ T: T, base: base, frame: function (Z, t, s, st) {
-      var want = s.live ? SYS : s.sys || STONE; if (P.s !== want) P.system(want); var v = W(Z); ['px', 'py'].forEach(function (q) { var r = Math.round(Z[q]); if (Math.abs(Z[q] - r) < .04) Z[q] = v[q] = r; }); v.plab = '(' + n(+Z.px.toFixed(2)) + ', ' + n(+Z.py.toFixed(2)) + ')'; v.pcol2 = '#0E1320'; P.draw(v); var u = 78 / P.ppu;
+      var want = s.live ? SYS : s.sys || STONE; if (P.s !== want) P.system(want); var v = W(Z); ['px', 'py'].forEach(function (q) { var to = (s.s[st] || {})[q], d = Math.abs(Z[q] - to); if (to != null && d < .05) v[q] = to; }); /* show the place it is going to, never 3.99 */ v.plab = '(' + n(+v.px.toFixed(2)) + ', ' + n(+v.py.toFixed(2)) + ')'; v.pcol2 = '#0E1320'; P.draw(v); var u = 78 / P.ppu;
       if (Z.gap > .01) { T.disc('cr', 2.94, 4.08, .1 * u, '#FFFFFF', Z.gap); T.seg('gap', [3, 4, 0], [2.94, 4.08, 0], '#FFFFFF', 1, Z.gap, .035 * u); T.label('gap', '100 m', 2.97, 4.04, 0, Z.gap, 'tag good gp'); T.label('real', '(2.94, 4.08)', 2.94, 4.08, 0, Z.gap, 'pt up'); }
       if (s.four) [[1, 2, NAY + NAY], [4.5, 2, YES + NAY], [7, 3.5, NAY + YES]].forEach(function (q, i) { if (Z.k > i + 1.6) { T.disc('k' + i, q[0], q[1], .13 * u, '#C9D5F0', 1); T.label('k' + i, q[2], q[0], q[1] - .5, 0, 1, 'tag kk'); } });
       var z = document.getElementById('zz'); if (z) z.textContent = '×' + Math.max(1, Math.min(50, Math.round(Math.pow(2, Z.zl))));
