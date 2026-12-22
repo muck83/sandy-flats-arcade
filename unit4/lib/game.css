@@ -66,3 +66,4 @@ button{font:700 17px/1.1 var(--sans);color:var(--ink);background:var(--panel);bo
 @media(min-width:900px) and (min-height:561px){#warm{top:8px;bottom:8px;overflow:auto;align-content:center}.ex1{padding:14px 18px}.ex1 .wq{font-size:19px;margin:2px 0 8px!important}.ex1 .st2 button{min-height:38px!important}.ex1 li{padding:4px 12px;font-size:16px}}
 .arc .ex1 .wh{margin-bottom:10px}@media(max-width:760px){.arc #g:has(.ex1) #hud{top:12px}}
 #scene .awn{position:absolute;left:0;top:0;width:100%;height:clamp(110px,15vw,190px)}.arc.w-shop #stat{top:66px}@media(max-width:760px){.arc.w-shop #stat{top:46px}}
+.arc #score{word-spacing:.22em;letter-spacing:.05em;-webkit-text-stroke-width:4px;white-space:nowrap}@media(max-width:420px){.arc #score{font-size:19px;word-spacing:.12em}}
