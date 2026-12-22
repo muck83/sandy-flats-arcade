@@ -28,7 +28,7 @@ function effects(){const X={};const quad=new THREE.PlaneGeometry(1,1),pool=[],vs
  void main(){float r=length(u),a=atan(u.y,u.x);vec3 c=c1;float al=0.;
  if(ty<.5){float n=11.,s=a/6.2832*n,i=floor(s),f=abs(fract(s)-.5)*2.;float len=(.45+.55*h(mod(i,n)))*mix(.55,1.,smoothstep(0.,.25,k));float in_=.24*(1.-k);float e=mix(len,in_+.05,pow(f,.62));e*=1.-smoothstep(.35,1.,k)*.75;float w=e-r;if(w<-.045)discard;c=w<0.?vec3(.05,.01,.06):w<.1?c2:w<.2?mix(c2,c1,.6):c1;al=1.;if(k>.55&&r<(k-.55)*1.3)discard;}
  else if(ty<1.5){float R=mix(.12,.94,1.-pow(1.-k,3.)),w=.17*(1.-k)*(.75+.25*sin(a*9.+sd));float d=abs(r-R);if(d>w)discard;c=d>w*.62?c2:c1;al=1.-k*k;}
- else if(ty<2.5){float d=0.;vec2 p=u;for(int i=0;i<6;i++){float g=float(i);vec2 o=vec2(cos(g*1.05+sd),sin(g*1.05+sd))*.46*(.45+.55*k);d=max(d,1.-length(p-o)/(.42*(1.-k*.75)+.02*h(g)));}if(d<=.03)discard;c=d<.13?c2*.6:u.y>.12+.2*sin(u.x*4.)?c1:c2;al=1.-smoothstep(.75,1.,k)*.6;}
+ else if(ty<2.5){float d=0.;vec2 g0=u;for(int i=0;i<9;i++){float g=float(i),a2=g*2.399+sd,rr=.52*sqrt((g+.5)/9.)*(.55+.45*k);vec2 o=vec2(cos(a2),sin(a2)*.72+.10*k)*rr;float R=(.34+.10*h(g+3.))*(1.-k*k*.55);d=max(d,1.-length(u-o)/R);}float n=.5+.5*sin(u.x*9.+sd)*sin(u.y*8.-sd*2.);float e=.10+.62*k*k+.10*n*k;if(d<e)discard;c=mix(c2,c1,smoothstep(-.35,.35,u.y+u.x*.35+.25*(d-.4)));al=smoothstep(e,e+.16,d)*(.82-.62*k);}
  else if(ty<3.5){float R=.78,w=.2*sin(clamp((a+2.4)/4.2,0.,1.)*3.1416)*(1.-k*.9);float d=abs(r-R+w*.4);if(a<-2.4||a>1.8||d>w)discard;if((a+2.4)/4.2<k*1.1-.25)discard;c=d>w*.55?c2:c1;al=1.;}
  else{float d=exp(-r*r*5.)*(1.-k);c=c1;al=d;}
  gl_FragColor=vec4(c,al);}`;
@@ -77,8 +77,9 @@ const SND=(()=>{let A,on=false,g;const nz=()=>{const b=A.createBuffer(1,A.sample
 /* ---- impact ---- */
 const inv=(k,t)=>{if(reduce)return;const u=post.fin.uniforms;u.inv.value=k;hitInv=t};let hitInv=0,lines=0;const toScr=p=>{const v=p.clone().project(C);post.fin.uniforms.ctr.value.set(clamp(v.x*.5+.5,.1,.9),clamp(v.y*.5+.5,.1,.9))};
 function impact(a,d,p,lv,dmg){const col=['#fffbe8',a.K.fx.hi];toScr(p);const big=lv>1;hitstop=[.075,.13,.24][lv];shake=[.05,.1,.2][lv];d.mat.own.flash.value=.9;d.hp=Math.max(0,d.hp-dmg);d.push.set(a.dir*(14+lv*14),6+lv*8,-4);
- FX.puff(0,p.clone().add(v3(0,0,.35)),1.05+lv*.45,.2+lv*.05,col[0],col[1],{g1:2.6,g2:1.5,top:1});FX.puff(1,p,1.3+lv*1.1,.32,col[0],col[1],{g1:1.5,g2:1.3,add:1});FX.puff(4,p,1.8+lv*.9,.24,col[1],col[1],{add:1,g1:1.3});FX.burst(22+lv*30,p,3.4+lv*2,{c:col[1],g:4,dx:a.dir*2.2,s:.034});FX.burst(12+lv*14,v3(d.root.position.x,.06,.1),2+lv,{c:'#c9875a',g:.9,s:.09,gr:4,l:.9});
- if(lv){lines=1;post.fin.uniforms.ca.value=.012*lv}if(big)inv(1,.07);SND.play(big?'big':'hit');hyp=Math.min(1,hyp+.3+lv*.3);HUD.hp();if(d.hp<=0&&!demo)d.dead=true}
+ FX.puff(0,big?p.clone().add(C.getWorldDirection(v3(0,0,0)).multiplyScalar(.75)):p.clone().add(v3(0,0,.35)),big?2.6:1+lv*.35,big?.34:.2+lv*.05,col[0],col[1],{g1:big?1.7:2.6,g2:1.4,top:!big}); // the biggest burst sits behind them, so the hit itself is never covered
+ FX.puff(1,p,1.3+lv*1.1,.32,col[0],col[1],{g1:1.5,g2:1.3,add:1});FX.puff(4,p,1.8+lv*.9,.24,col[1],col[1],{add:1,g1:1.3});FX.burst(22+lv*30,p,3.4+lv*2,{c:col[1],g:4,dx:a.dir*2.2,s:.034});FX.burst(12+lv*14,v3(d.root.position.x,.06,.1),2+lv,{c:'#c9875a',g:.9,s:.09,gr:4,l:.9});
+ if(lv){lines=Math.max(lines,.8);post.fin.uniforms.ca.value=.012*lv}if(big)inv(1,.07);SND.play(big?'big':'hit');hyp=Math.min(1,hyp+.3+lv*.3);HUD.hp();if(d.hp<=0&&!demo)d.dead=true}
 const land=d=>{const p=v3(d.root.position.x,.05,.1);shake=Math.max(shake,.05);FX.puff(2,p.clone().add(v3(0,.15,.3)),1,.55,'#e0a878','#a8623e',{grow:.6});FX.burst(20,p,2,{c:'#c9875a',g:.9,s:.1,gr:3,l:.9});SND.play('stone')};
 const rise=d=>{d.path=null;d.X=clamp(d.X-d.dir*1.95,-3.1,3.1);d.play('up',{blend:0,after:()=>d.play('idle',{blend:.2})});walk(d,-d.dir*1.25)};
 const knock=(d,lv)=>{if(lv<1&&!d.dead)d.play('hit',{blend:.03});else{d.path=null;d.play('fly',{blend:.02,keep:d.dead,after:d.dead?null:()=>rise(d)});at(.58,()=>land(d))}};
