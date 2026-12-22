@@ -21,7 +21,7 @@
 
 ## Decisions the sample did not need
 
-- **Room.** Right side taken: an extra in slot `hand`. Left side taken: slot `lhand`. Both: slot `held`, or one of each. With one side free, Wrap (its head), Perch and Climb stay on it. With none, they sit by the feet; the snake and dragon lie in a coil there.
+- **Room.** Right side taken: an extra in slot `hand`. Left side taken: slot `lhand`. Both: one of each. An item in slot `held` sits low in front, so it takes both sides from Wrap (a coil would cover it) and none from the others. With one side free, Wrap (its head), Perch and Climb stay on it. With none, they sit by the feet; the snake and dragon lie in a coil there.
 - **Moving with the avatar.** Wrap, Perch and Climb sit inside the group that dances (`avps`), so they stay on during a move. Prowl, Stroll and Float are outside it. The dancing group gets an invisible frame, so a flying owl does not shift the point it turns about.
 - **Turning** the avatar moves both companion layers together, so a coil never comes apart.
 

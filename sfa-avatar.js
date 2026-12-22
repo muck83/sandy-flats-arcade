@@ -570,6 +570,18 @@
     P.forEach(function (p) { o += '<text class="avtr" x="' + p[0] + '" y="' + p[1] + '" font-size="18" text-anchor="middle" style="animation-delay:' + p[2] + 's">' + it.e + '</text>'; });
     return o;
   }
+  /* A pet as a companion (sfa-companions.js), at rest: { on, b, f }: what goes behind and in front of the avatar, and whether it
+     sits on the avatar (and dances with it). null without that file: the pet is its emoji by the feet, see pet(). */
+  function companion(L, dress, cute) {
+    var it = CAT.p.items[L.p], C = window.SFA_COMPANIONS; if (!C || !L.p || !it || !it.e) return null;
+    var taken = {}; L.x.forEach(function (i) { slots(i).forEach(function (s) { taken[s] = 1; }); });
+    var low = taken.held && C.family(L.p) === 'wrap', room = { l: !taken.lhand && !low, r: !taken.hand && !low }, c = C.make({ i: L.p, e: it.e, v: L.v, room: room }), d = c.draw(0);
+    function side(k, s) {
+      s = '<g class="avco avco-' + k + ' avco-' + c.fam + '" data-co="' + L.p + ',' + L.v + ',' + (room.l ? 1 : 0) + (room.r ? 1 : 0) + '" data-z="3">' + dress('<g class="avcoi">' + s + '</g>') + '</g>';
+      return c.on && cute ? '<g transform="scale(.9434 1.087) translate(3.6 -12.2)">' + s + '</g>' : s;   // outside the cute squash: it has its own size
+    }
+    return { on: c.on, b: side('b', d[0]) + (c.on ? '<rect x="-60" y="-60" width="240" height="214" fill="none"/>' : ''), f: side('f', d[1]) };   // the rect: a fixed frame, so a dance turns about the same point wherever the companion is
+  }
   function pet(v) {
     var it = CAT.p.items[v]; if (!v || !it || !it.e) return '';
     return '<ellipse cx="120" cy="157" rx="11" ry="2.5" fill="rgba(0,0,0,.25)"/><text class="avpet" x="120" y="153" font-size="26" text-anchor="middle">' + it.e + '</text>';
@@ -1055,12 +1067,13 @@
       layer(8, ey + mouthNow) +
       layer(5, tint(hf, hbase), PF) + layer(4.5, all(extraFront, XF), PS) + layer(4, wrap(DH, tint(hat2(L.h, OC), OC)), PF);
     fig = '<g class="avbod">' + fig + '</g>'; if (ghost) fig = '<g class="avgh">' + fig + '</g>';
+    var co = companion(L, function (s) { return wrap(DP, wrap(PS, s)); }, cute && !ghost);
     var w = o.size || 120, gnd = !full ? 'rgba(10,6,24,.27)' : rad('gr', .5, .5, .5, [[0, '#0a0618', .5], [.55, '#0a0618', .28], [1, '#0a0618', 0]]);
     var out = bd[1] + '<ellipse cx="62" cy="' + (ghost ? 156 : 154) + '" rx="' + ((ghost ? 30 : 42) + (full ? 8 : 0)) + '" ry="' + ((ghost ? 5 : 6) + (full ? 2 : 0)) + '" fill="' + gnd + '"/>' +
-      layer(12, wrap(DP, pet(L.p)), PS) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
-      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + layer(2, all(extraUnder), PS) +
+      (co ? co.on ? '' : co.b : layer(12, wrap(DP, pet(L.p)), PS)) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
+      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
       (ghost ? '' : layer(4, footAt(false) + footAt(true))) +
-      fig + '</g></g></g>' + trail(L.t, id);
+      fig + (co && co.on ? co.f : '') + '</g></g></g>' + (co && !co.on ? co.f : '') + trail(L.t, id);
     return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
