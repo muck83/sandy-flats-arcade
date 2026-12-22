@@ -115,7 +115,7 @@
         for (r = 0; r < 7; r++) { var y = 1.3 + r * 0.95; strip(d, d + step, y, y, 1.5 + r * 1.5, 3 + r * 1.5, sm[r % 2]); strip(d, d + step, y, y + 0.95, 3 + r * 1.5, 3 + r * 1.5, sm[1]);
           var len = ring(d) * rad(step), k = Math.max(1, Math.floor(len / 1.05)); for (var i = 0; i < k; i++) if (Math.random() < 0.86) { var a = d + (i + 0.5) / k * step; seats.push([polar(a, ring(a) + 2.2 + r * 1.5, y), a]); } }
       }
-      var body = new T.BoxGeometry(0.62, 0.8, 0.4), head = new T.SphereGeometry(0.24, 7, 6), pos = [], nor = [], hd = []; body.translate(0, 0.4, 0); head.translate(0, 1.06, 0);
+      var body = new T.SphereGeometry(0.4, 7, 5), head = new T.SphereGeometry(0.25, 6, 5), pos = [], nor = [], hd = []; body.scale(0.95, 1.25, 0.7); body.translate(0, 0.36, 0); head.translate(0, 1.03, 0);
       [body.toNonIndexed(), head.toNonIndexed()].forEach(function (g, j) { pos.push.apply(pos, Array.from(g.attributes.position.array)); nor.push.apply(nor, Array.from(g.attributes.normal.array)); for (var i = 0; i < g.attributes.position.count; i++) hd.push(j); });
       var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); pg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); pg.setAttribute('hd', new T.Float32BufferAttribute(hd, 1));
       var pm = new T.MeshLambertMaterial(); pm.onBeforeCompile = function (s) { s.uniforms.uT = crowdU.uT; s.uniforms.uH = crowdU.uH;
@@ -140,11 +140,11 @@
     /* ---------- figures ---------- */
     var actors = [], drawsLeft = 0, plane = new T.PlaneGeometry(4.72, 4.72), camR = new T.Vector3();
     function byKey(k) { return root.SFA_FIGHTERS.filter(function (f) { return f.key === k; })[0] || root.SFA_FIGHTERS[0]; }
-    function Actor(p, col, mitt) {
-      var me = this; this.fig = new FG.Figure(byKey(p.k), p.g); this.fig.mitt = !!mitt; this.p = p; this.x = 0; this.z = 0; this.dir = 1; this.face = [1, 0]; this.due = Math.random() * 60; this.on = true; this.h = 0;
-      var t = this.t = new T.CanvasTexture(this.fig.canvas); t.encoding = T.sRGBEncoding; t.magFilter = T.NearestFilter; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4;
-      this.g = new T.Group(); this.m = new T.Mesh(plane, new T.MeshBasicMaterial({ map: t, alphaTest: 0.45, side: T.DoubleSide, toneMapped: false })); this.m.position.y = 2.36 - 18 * U; this.pivot = new T.Group(); this.pivot.add(this.m); this.g.add(this.pivot);
-      this.sh = new T.Mesh(plane, new T.MeshBasicMaterial({ map: t, color: '#000000', transparent: true, opacity: 0.34, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this.sh.position.set(0, 0.03, 0); this.g.add(this.sh);
+    function Actor(p, col, mitt, fine) { // fine: seen close up
+      var me = this; this.fig = new FG.Figure(byKey(p.k), p.g, false, fine ? 5 : 3); this.fig.mitt = !!mitt; this.p = p; this.x = 0; this.z = 0; this.dir = 1; this.face = [1, 0]; this.due = Math.random() * 60; this.on = true; this.h = 0;
+      var t = this.t = root.DB_SMOOTH.texture(this.fig.canvas, true), n = this.n = root.DB_SMOOTH.texture(this.fig.ncanvas, true); n.premultiplyAlpha = false;
+      this.g = new T.Group(); this.m = new T.Mesh(plane, root.DB_SMOOTH.material(t, n, 1.05 / 230)); this.m.position.y = 2.36 - 18 * U; this.pivot = new T.Group(); this.pivot.add(this.m); this.g.add(this.pivot);
+      this.sh = new T.Mesh(plane, new T.MeshBasicMaterial({ map: t, color: '#000000', transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); this.sh.position.set(0, 0.03, 0); this.g.add(this.sh);
       var r = new T.Mesh(new T.RingGeometry(0.62, 0.8, 32), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); r.rotation.x = -Math.PI / 2; r.position.y = 0.025; this.g.add(r); this.ring = r;
       scene.add(this.g); this.fig.step(1); this.fig.draw(); actors.push(me);
     }
@@ -154,19 +154,19 @@
     // run to x, z, arriving `ms` from now (after `wait` ms); then(): on arrival
     Actor.prototype.to = function (x, z, ms, wait, then) { this.go = { x0: this.x, z0: this.z, x: x, z: z, t: clock + (wait || 0), ms: Math.max(1, ms - (wait || 0)), then: then }; return this; };
     Actor.prototype.show = function (v) { this.on = v; this.g.visible = v; return this; };
-    Actor.prototype.gone = function () { scene.remove(this.g); this.t.dispose(); actors.splice(actors.indexOf(this), 1); };
+    Actor.prototype.gone = function () { scene.remove(this.g); this.t.dispose(); this.n.dispose(); this.m.material.dispose(); actors.splice(actors.indexOf(this), 1); };
     Actor.prototype.tick = function (dt) {
       if (!this.on) return;
       if (this.go && clock >= this.go.t) { var g = this.go, u = Math.min(1, (clock - g.t) / g.ms); if (Math.abs(g.x - g.x0) + Math.abs(g.z - g.z0) > 0.4) { this.face = [g.x - g.x0, g.z - g.z0]; if (this.fig.name !== 'run' && u < 0.98) this.play('run'); } this.x = lerp(g.x0, g.x, u); this.z = lerp(g.z0, g.z, u); if (u >= 1) { this.go = null; if (this.fig.name === 'run') this.play('ready'); if (g.then) g.then(); } }
       this.fig.step(dt); this.due -= dt;
-      if (this.due <= 0 && drawsLeft > 0) { drawsLeft--; // a few redraws a frame, so ten figures never land on the same one
-        this.fig.draw(); this.t.needsUpdate = true; var n = this.fig.name; this.due = n === 'ready' || n === 'set' || n === 'sad' ? 90 : n === 'bat' ? 50 : 30; }
+      if (this.due <= 0 && drawsLeft > 0 && !(root.DB_TEST && root.DB_TEST.blind)) { drawsLeft--; // a few redraws a frame, so ten figures never land on the same one
+        this.fig.draw(); this.t.needsUpdate = this.n.needsUpdate = true; var n = this.fig.name; this.due = n === 'ready' || n === 'set' || n === 'sad' ? 45 : 15; }
       var side = this.face[0] * camR.x + this.face[1] * camR.z; if (Math.abs(side) > 0.12 * Math.hypot(this.face[0], this.face[1])) this.dir = side > 0 ? 1 : -1;
-      this.g.position.set(this.x, this.h, this.z); var yaw = Math.atan2(cam.position.x - this.x, cam.position.z - this.z); this.pivot.rotation.y = yaw; this.m.scale.x = this.dir;
+      this.g.position.set(this.x, this.h, this.z); var yaw = Math.atan2(cam.position.x - this.x, cam.position.z - this.z); this.pivot.rotation.y = yaw; this.m.scale.x = this.dir; this.m.material.uniforms.face.value = this.dir;
       // the shadow lies towards the camera side, away from the low sun
       this.sh.rotation.set(-Math.PI / 2, 0, 0); this.sh.scale.set(this.dir * (camR.x < 0 ? -1 : 1), -0.62, 1); this.sh.position.z = (2.36 - 18 * U) * 0.62; this.sh.position.y = 0.03 - this.h;
     };
-    S.actor = function (p, col, mitt) { return new Actor(p, col, mitt); };
+    S.actor = function (p, col, mitt, fine) { return new Actor(p, col, mitt, fine); };
 
     /* ---------- ball, bat, rings, sparks ---------- */
     var ball = new T.Mesh(new T.SphereGeometry(0.13, 18, 14), new T.MeshBasicMaterial({ color: '#fffdf4', fog: false })), ballG = glow('#fff2c4', 0.9, 0.55); ball.add(ballG); ball.visible = false; scene.add(ball);
@@ -176,14 +176,27 @@
       var c = { comet: '#ff6a2a', zigzag: '#ffe94a', ghost: '#b8a6ff', freeze: '#7fe9ff', star: '#ff4de1', hot: '#ffb03a' }[kind] || '#ffffff'; tc.set(c); ballG.material.color.set(kind ? c : '#fff2c4'); ballG.scale.setScalar(kind ? 1.7 : 0.9); this.kind = kind; } };
     var bat = new T.Group(); (function () { var pts = [[0, -0.05], [0.055, -0.05], [0.05, 0], [0.028, 0.05], [0.03, 0.42], [0.065, 0.72], [0.078, 1.02], [0.06, 1.1], [0, 1.12]].map(function (p) { return new T.Vector2(p[0], p[1]); });
       var m = new T.Mesh(new T.LatheGeometry(pts, 14), new T.MeshPhongMaterial({ color: '#d9a15c', shininess: 60 })); m.scale.setScalar(1.12); bat.add(m); bat.userData.m = m; bat.visible = false; scene.add(bat); })();
-    var sw = { who: null, t: -1, pow: 0, star: false }, up = new T.Vector3(0, 1, 0), bd = new T.Vector3();
-    S.bat = { hold: function (a) { sw.who = a; sw.t = -1; bat.visible = !!a; if (a) { var l = (a.p.g || {}).bat | 0; bat.userData.m.material.color.set(['#d9a15c', '#c0703a', '#cfd8e6', '#ffcf3a'][l]); bat.userData.m.material.emissive.set(l > 2 ? '#6a3a00' : '#000'); } }, swing: function (pow, star) { sw.t = clock; sw.pow = pow; sw.star = star; if (sw.who) sw.who.play('swing'); }, drop: function () { sw.who = null; bat.visible = false; }, load: function () { if (sw.who) sw.who.play('load'); }, rest: function () { sw.t = -1; if (sw.who) sw.who.play('bat'); } };
+    var sw = { who: null, t: -1, star: false, to: new T.Vector3(0, R.ZONE.y, 0), an: 0 }, up = new T.Vector3(0, 1, 0), bd = new T.Vector3();
+    S.bat = { hold: function (a) { sw.who = a; sw.t = -1; bat.visible = !!a; if (a) { var l = (a.p.g || {}).bat | 0; bat.userData.m.material.color.set(['#d9a15c', '#c0703a', '#cfd8e6', '#ffcf3a'][l]); bat.userData.m.material.emissive.set(l > 2 ? '#6a3a00' : '#000'); } }, // at: where the bat circle was, in zone units. The fat of the bat goes through that very spot
+      swing: function (star, at) { sw.t = clock; sw.star = star; var w = L.zoneToWorld(at ? at.x : 0, at ? at.y : 0); sw.to.set(w.x, w.y, 0); if (sw.who) sw.who.fig.level = clamp(at ? at.y : 0, -1, 1); if (sw.who) sw.who.play('swing'); }, drop: function () { sw.who = null; bat.visible = false; }, };
+    // the path of the bat: a bright sweep in the air that opens as the bat goes round, then fades
+    var A0 = -110, A1 = 215, SW = 330, HIT = R.BAT_MS / SW, swG = new T.RingGeometry(0.42, 1.42, 64, 1, rad(A0), rad(A1 - A0)), swM = new T.Mesh(swG, new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, fog: false, blending: T.AdditiveBlending })); swM.visible = false; swM.frustumCulled = false; scene.add(swM);
+    var hv = new T.Vector3(), tq = new T.Quaternion(), tz = new T.Vector3();
     function batTick() {
-      var a = sw.who; if (!a) return; var hx = a.fig.hands.x * U * a.dir;
+      var a = sw.who, age = clock - sw.t; swM.visible = !!a && sw.t >= 0 && age < SW + 260; if (!a) return; var hx = a.fig.hands.x * U * a.dir;
       bat.position.set(a.x + camR.x * hx, a.fig.hands.y * U, a.z + camR.z * hx + 0.05);
       if (sw.t < 0) bd.set(-0.35 + Math.sin(clock / 300) * 0.05, 0.9, 0.42);
-      else { var u = clamp((clock - sw.t) / 235, 0, 1), an = rad(lerp(-118, 205, u < 0.38 ? u / 0.38 * 0.42 : 0.42 + (u - 0.38) / 0.62 * 0.58)); bd.set(Math.cos(an), lerp(0.5, 0.05, clamp(u * 3, 0, 1)) + Math.max(0, u - 0.6) * 1.6, -Math.sin(an));
-        if (u > 0.08 && u < 0.8) { var tip = bat.position.clone().addScaledVector(bd.clone().normalize(), 1.15); puff(tip, 1, sw.star ? '#ff4de1' : sw.pow > 0.35 ? '#ffb03a' : '#fff3dc', 0.2, 0.5, 220, 0); } }
+      else {
+        // over the plate exactly BAT_MS after the key, then right round behind the batter
+        var u = clamp(age / SW, 0, 1), hx2 = sw.to.x - bat.position.x, hz2 = sw.to.z - bat.position.z, ah = clamp(Math.atan2(-hz2, hx2) * 180 / Math.PI, -40, 60), far = Math.max(0.55, Math.hypot(hx2, hz2)), rise = clamp((sw.to.y - bat.position.y) / far, -1.3, 1.1);
+        var an = u < HIT ? lerp(A0, ah, u / HIT) : lerp(ah, A1, 1 - Math.pow(1 - (u - HIT) / (1 - HIT), 2)), ar = rad(an);
+        // the swing is a tilted circle: down to a low ball, up to a high one, level through the middle
+        bd.set(Math.cos(ar), rise * Math.cos(rad(an - ah)) * (u < HIT ? 1 : 1 - 0.5 * clamp((u - HIT) * 1.6, 0, 1)) + Math.max(0, u - 0.7) * 1.6, -Math.sin(ar)).normalize();
+        var near = Math.exp(-Math.pow((u - HIT) / 0.16, 2)); bat.position.lerp(hv.copy(sw.to).addScaledVector(bd, -0.95), near); // hands go where the ball needs them
+        if (age <= R.BAT_MS + 20) swM.position.copy(bat.position); swM.rotation.set(-Math.PI / 2 + 0.12, 0, 0); swM.quaternion.premultiply(tq.setFromAxisAngle(tz.set(Math.sin(rad(ah)), 0, Math.cos(rad(ah))), Math.atan(rise)));
+        swG.setDrawRange(0, Math.max(1, Math.round((an - A0) / (A1 - A0) * 64)) * 6); swM.material.color.set(sw.star ? '#ff4de1' : '#fff3dc'); swM.material.opacity = 0.36 * (1 - clamp((age - SW * 0.7) / 330, 0, 1));
+        if (u > 0.05 && u < 0.85) puff(bat.position.clone().addScaledVector(bd.clone().normalize(), 1.2), 2, sw.star ? '#ff4de1' : '#fff3dc', 0.09, 0.8, 260, 0);
+      }
       bat.quaternion.setFromUnitVectors(up, bd.normalize());
     }
     function mkRing(r0, r1, col, o) { var m = new T.Mesh(new T.RingGeometry(r0, r1, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthTest: false, side: T.DoubleSide, fog: false })); m.renderOrder = 20; m.visible = false; scene.add(m); return m; }
@@ -194,7 +207,7 @@
     function put(m, z, r) { var w = L.zoneToWorld(z.x, z.y); m.position.set(w.x, w.y, 0.02); m.scale.set(r * R.ZONE.w, r * R.ZONE.h, 1); m.visible = true; }
     S.zone = function (v) { zone.visible = v; };
     S.circle = function (z, r, col) { if (!z) { circle.visible = dot.visible = fill.visible = false; return; } put(circle, z, r); put(fill, z, r); put(dot, z, 1); [circle, dot, fill].forEach(function (m) { m.material.color.set(col || '#ffffff'); }); };
-    S.aim = function (z, r) { if (!z) { aim.visible = false; return; } put(aim, z, r); };
+    S.aim = function (z, r, now) { if (!z) { aim.visible = false; return; } put(aim, z, r); aim.material.color.set(now ? '#5dff9b' : '#ffd23f'); }; // now: green at the moment to swing
     S.target = function (z) { if (!z) { tgt.visible = false; return; } put(tgt, z, 0.3 + Math.sin(clock / 160) * 0.03); };
     // the catch: a still ring where the ball will come down, and one that closes on it (u 1 to 0)
     S.landing = function (p, u, good) { if (!p) { land.visible = landIn.visible = false; return; } land.position.set(p[0], 0.06, p[2]); landIn.position.copy(land.position); land.scale.setScalar(1.7); landIn.scale.setScalar(1.7 + Math.max(0, u) * 9); land.visible = landIn.visible = true; land.material.color.set(good ? '#5dff9b' : '#ffd23f'); };
@@ -243,8 +256,14 @@
     S.each = function (f) { hooks.push(f); return function () { var i = hooks.indexOf(f); if (i >= 0) hooks.splice(i, 1); }; };
     S.hype = function (v) { hype = v; }; S.cheer = function (v) { cheer = Math.max(cheer, v); };
     S.paused = false;
+    // a computer that can't keep up draws a little less: first the soft shadows go, then some sharpness
+    var slowN = 0, frameN = 0, easier = 0;
+    function pace(ms) {
+      if (root.DB_TEST || document.hidden || ms > 400) return; frameN++; if (ms > 27) slowN++;
+      if (frameN < 180) return; if (slowN > 90 && easier < 3) { easier++; if (easier === 1) { root.DB_SMOOTH.soft = false; root.SFA_PAINT.QUALITY[2].R = 3; } else { ren.setPixelRatio(easier === 2 ? Math.min(1.25, root.devicePixelRatio || 1) : 0.85); size(); } } frameN = slowN = 0;
+    }
     function frame(t) {
-      if (dead) return; requestAnimationFrame(frame);
+      if (dead) return; requestAnimationFrame(frame); pace(t - (last || t));
       var real = Math.min(100, t - (last || t)) * (root.DB_TEST && root.DB_TEST.k || 1); last = t; // ?test can run faster than life if (S.paused) return;
       if (slowLeft > 0) { slowLeft -= real; if (slowLeft <= 0) scale = 1; }
       var dt = real * scale, i, k; clock += dt; camR.set(1, 0, 0).applyQuaternion(cam.quaternion); camR.y = 0; camR.normalize();
@@ -252,7 +271,7 @@
       for (i = waits.length - 1; i >= 0; i--) { var w = waits[i]; if (w.f ? w.f() : clock >= w.t) { waits.splice(i, 1); w.r(); } }
       var B = S.ball; if (B.fn) { var p = B.fn(clock); if (p) { ball.visible = true; ball.position.set(p.x, p.y, p.z); ball.material.opacity = 1; ball.visible = !p.hide; bs.visible = !p.hide; bs.position.set(p.x, 0.03, p.z); var hs = clamp(1 + p.y * 0.05, 1, 3); bs.scale.setScalar(hs); if (!p.held && !p.hide) { var q = trail[tn = (tn + 1) % trail.length]; q.position.copy(ball.position); q.material.opacity = 0.55; q.userData.s = 0.3 * (B.kind ? 2 : 1) * clamp(-p.z / 26, 1, 3.4); q.material.color.copy(tc); if (B.kind && B.kind !== 'ghost') puff(ball.position, 1, '#' + tc.getHexString(), 0.1, 1, 350, 0); } } }
       trail.forEach(function (q) { q.material.opacity = Math.max(0, q.material.opacity - dt / 420); q.visible = q.material.opacity > 0; q.scale.setScalar((q.userData.s || 0.3) * (0.4 + q.material.opacity)); });
-      drawsLeft = 3; actors.sort(function (a, b) { return a.due - b.due; }).forEach(function (a) { a.tick(dt); }); batTick();
+      drawsLeft = 4; actors.sort(function (a, b) { return a.due - b.due; }).forEach(function (a) { a.tick(dt); }); batTick();
       for (i = 0; i < N; i++) { var a = parts[i]; if (a.l > 0) { a.l -= dt; a.vy -= a.g * dt / 1000; a.x += a.vx * dt / 1000; a.y += a.vy * dt / 1000; a.z += a.vz * dt / 1000; if (a.y < 0.04) { a.y = 0.04; a.vy *= -0.3; a.vx *= 0.7; a.vz *= 0.7; } k = clamp(a.l / a.m * 1.6, 0, 1); col.set(a.c); pc[i * 4] = col.r; pc[i * 4 + 1] = col.g; pc[i * 4 + 2] = col.b; pc[i * 4 + 3] = k; ps[i] = a.s; pp[i * 3] = a.x; pp[i * 3 + 1] = a.y; pp[i * 3 + 2] = a.z; } else pc[i * 4 + 3] = 0; }
       ['position', 'pc', 'ps'].forEach(function (n) { pg2.attributes[n].needsUpdate = true; });
       for (i = rockets.length - 1; i >= 0; i--) if (clock >= rockets[i].t) { var f = rockets.splice(i, 1)[0]; puff(f.p, 60, [f.c, '#ffffff', f.c], 0.9, 17, 1500, 6); if (S.onboom) S.onboom(); }
