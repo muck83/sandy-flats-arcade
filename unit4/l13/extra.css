@@ -1,6 +1,10 @@
 /* Lesson 13 only: words on the radar screen, stacked fractions, tables of pings */
 .tl .mi{font-family:var(--math);font-style:italic;font-weight:500}
 .tl.st{font:700 24px/1 var(--sans)}.tl.st.x{color:var(--x);font-style:normal}.tl.st.y{color:var(--y);font-style:normal}
+/* the wrong step (orange), a miss (red), a numbered mark for every minute, the table of gaps, the pause sign */
+.tl.st.bad{color:#FF9A76}.tl.st.red{color:#FF8080;line-height:1.1}.tl.tkn{font:700 27px/1 var(--math)}.tl.tkn.A{color:var(--A)}.tl.tkn.B{color:var(--B)}
+.gt{width:84px;text-align:center;font:500 36px/1.35 var(--math)}.gt.h{width:92px;white-space:nowrap;text-align:left;font:700 22px/2.2 var(--sans);color:var(--mute)}.gt div+div{border-top:2px solid var(--line)}
+.psn{display:flex;align-items:center;gap:14px;font:700 28px/1.2 var(--sans)}.psn svg{width:44px;height:44px;flex:none}
 .tl.pg{font:700 26px/1 var(--math)}.tl.pg.A{color:var(--A)}.tl.pg.B{color:var(--B)}
 .tl.gpn{font:700 25px/1 var(--math);color:var(--y)}.tl.big{font:700 34px/1 var(--math)}
 .fq{display:inline-block;vertical-align:-.42em;text-align:center;line-height:1;font-size:.72em;margin:0 .1em;white-space:nowrap}.fq>span{display:block;padding:0 .14em}.fq>span:first-child{border-bottom:.075em solid currentColor;padding-bottom:.1em}.fq>span:last-child{padding-top:.1em}.fq s{position:absolute;font-size:0;text-decoration:none}
@@ -42,3 +46,5 @@
 #panel .stp{width:404px}
 @media(max-width:899px){.ex1 .stps{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ex1 .stps .st2 span{font-size:13px;line-height:1.1}#exq{font-size:21px!important}}
 .arc #card button .nm{display:inline-block;min-width:72px;margin-right:12px;text-align:left}
+#panel .gpt{font-size:31px;width:404px}#panel .gpt th{width:102px;font:700 22px var(--sans);color:var(--mute)}#panel .gpt b.bl.on,#panel .gpt tr+tr td{color:var(--y)}#panel .gpt tr:first-child td{color:var(--x)}
+@media(max-width:899px){#card .pgs td{padding-right:11px}}

@@ -4,18 +4,21 @@
      cA, cB     0 to 1: stripes over the allowed side. A leans / and B leans \\, as in the notes, so the overlap is a net
      spA, spB   the stripes spread out from (ox, oy) this far, and stop at the edge (99: everywhere)
      lA, lB     the edges · dA, dB: 0 solid to 1 dashed (left out: read from the sign)
+     wr         0 to 1: broken orange stripes over the side that rule A does NOT allow: a mistake, drawn
      both       0 to 1: light up the ground that both rules allow, and dim the rest
-     isle       0 to 1: the island. gr: 0 flat map to 1 land · ra, rb: 0 to 1, each rule's flood comes in and stops at its edge
+     isle       0 to 1: the island. gr: 0 flat map to 1 land · ra, rb: 0 to 1, each rule's flood comes in and stops at its edge.
+                A flood always takes what is NOT allowed. Dry land is sand at every height, with a pale rim; green is only rule B
      sl, slB, cap   how steep the land is on each side, and how high · bright: 1 in the game, 0 on dark pages
    The stripes and edges lie on Tide's hill when S.hill is on, and on the island when isle is on.
    P.h(x, y) height of the island · P.tent(id, x, y, h, op, turn, tilt, scale) · P.ring(id, x, y, h, r, colour, op)
+   P.grid(op, x numbers, y numbers) numbers on the grid lines of a close-up, seen from above
    P.ok(rule, x, y) is the rule true there · P.solve(A, B) the crossing point */
 window.Land = function (T) {
   'use strict';
   var TOP = .75, LOW = -1.25, COL = Tide.COL, P = {}, v = {};
   function lin(c) { var k = new THREE.Color(); k.setStyle(c, THREE.LinearSRGBColorSpace); return new THREE.Vector3(k.r, k.g, k.b); }
-  var V3 = THREE.Vector3, U = { N: { value: new THREE.Vector2(1, 1) }, A: { value: new V3() }, B: { value: new V3() }, sA: { value: 0 }, sB: { value: 0 }, cA: { value: 0 }, cB: { value: 0 }, spA: { value: 99 }, spB: { value: 99 }, O: { value: new THREE.Vector2() }, lA: { value: 0 }, lB: { value: 0 }, dA: { value: 0 }, dB: { value: 0 }, both: { value: 0 }, ra: { value: 0 }, rb: { value: 0 }, gr: { value: 0 }, cap: { value: 2.6 }, sl: { value: .5 }, slB: { value: .5 }, px: { value: 1 }, t: { value: 0 }, bright: { value: 0 }, op: { value: 0 }, kA: { value: lin(COL.A) }, kB: { value: lin(COL.B) }, HK: { value: new V3() } };
-  var HEAD = 'precision highp float; uniform vec2 N, O; uniform vec3 A, B, kA, kB; uniform float sA, sB, cA, cB, spA, spB, lA, lB, dA, dB, both, ra, rb, gr, cap, sl, slB, px, t, bright, op;' +
+  var V3 = THREE.Vector3, U = { N: { value: new THREE.Vector2(1, 1) }, A: { value: new V3() }, B: { value: new V3() }, sA: { value: 0 }, sB: { value: 0 }, cA: { value: 0 }, cB: { value: 0 }, spA: { value: 99 }, spB: { value: 99 }, O: { value: new THREE.Vector2() }, lA: { value: 0 }, lB: { value: 0 }, dA: { value: 0 }, dB: { value: 0 }, both: { value: 0 }, wr: { value: 0 }, ra: { value: 0 }, rb: { value: 0 }, gr: { value: 0 }, cap: { value: 2.6 }, sl: { value: .5 }, slB: { value: .5 }, px: { value: 1 }, t: { value: 0 }, bright: { value: 0 }, op: { value: 0 }, kA: { value: lin(COL.A) }, kB: { value: lin(COL.B) }, HK: { value: new V3() } };
+  var HEAD = 'precision highp float; uniform vec2 N, O; uniform vec3 A, B, kA, kB; uniform float sA, sB, cA, cB, spA, spB, lA, lB, dA, dB, both, wr, ra, rb, gr, cap, sl, slB, px, t, bright, op;' +
     'float dist(vec3 R, float s, vec2 p){ return s * (dot(R.xy, p) - R.z) / max(length(R.xy), 1e-4); }' +
     'float land(vec2 p){ float a = sA == 0.0 ? 9.0 : mix(' + TOP + ', dist(A, sA, p) * sl, ra), b = sB == 0.0 ? 9.0 : mix(' + TOP + ', dist(B, sB, p) * slB, rb); return clamp(min(min(a, b), max(' + TOP + ', cap * max(ra, rb))), ' + LOW + ', cap) * gr; }';
   var RULES = 'float edge(vec3 R, vec2 p, float dash, float w){ float L = length(R.xy), d = abs(dot(R.xy, p) - R.z) / max(fwidth(dot(R.xy, p)), 1e-5), al = dot(vec2(-R.y, R.x), p) / max(L, 1e-4);' +
@@ -25,7 +28,7 @@ window.Land = function (T) {
     'vec4 rules(vec2 p){ vec4 q = vec4(0.0); float iA = step(0.0, dist(A, sA, p)), iB = step(0.0, dist(B, sB, p)), k = bright > .5 ? .8 : 1.0;' +
     'float a = cA * iA * step(distance(p, O), spA), b = cB * iB * step(distance(p, O), spB), sc = ' + '10.0 / min(N.x, 12.0) * 1.25;' +
     'float two = iA * iB * both; q = over(q, vec3(.03,.05,.10), (1.0 - iA * iB) * both * .55); a *= 1.0 - both * (1.0 - iB) * .6; b *= 1.0 - both * (1.0 - iA) * .6;' +
-    'vec3 fA = mix(kA, vec3(.05,.50,.80), bright), fB = mix(kB, vec3(.22,.62,.12), bright); q = over(q, fA, a * (.16 + .5 * stripe((p.x - p.y) * .55 * sc)) * k); q = over(q, fB, b * (.16 + .5 * stripe((p.x + p.y) * .55 * sc)) * k); q = over(q, vec3(1.0, .98, .88), two * .3);' +
+    'vec3 fA = mix(kA, vec3(.05,.50,.80), bright), fB = mix(kB, vec3(.22,.62,.12), bright); q = over(q, fA, a * (.16 + .5 * stripe((p.x - p.y) * .55 * sc)) * k); q = over(q, fB, b * (.16 + .5 * stripe((p.x + p.y) * .55 * sc)) * k); q = over(q, vec3(1.0, .98, .88), two * .3); q = over(q, vec3(1.0, .54, .36), wr * (1.0 - iA) * (.08 + .8 * stripe((p.x - p.y) * .55 * sc) * step(.4, fract((p.x + p.y) * .42 * sc))));' +
     'float w = px * 3.0; q = over(q, kA, lA * .3 * exp(-pow(abs(dot(A.xy, p) - A.z) / max(fwidth(dot(A.xy, p)), 1e-5) / (px * 8.0), 2.0)) * (1.0 - dA)); q = over(q, kB, lB * .3 * exp(-pow(abs(dot(B.xy, p) - B.z) / max(fwidth(dot(B.xy, p)), 1e-5) / (px * 8.0), 2.0)) * (1.0 - dB));' +
     'vec3 eA = mix(kA, vec3(.02,.36,.60), bright), eB = mix(kB, vec3(.12,.46,.08), bright); q = over(q, eA, lA * edge(A, p, dA, w)); q = over(q, eB, lB * edge(B, p, dB, w)); return q; }';
   /* a fine sheet from (0, 0) to (1, 1), with walls that go down to the sea bed */
@@ -56,8 +59,8 @@ window.Land = function (T) {
     'void main(){ vec4 q = rules(p); gl_FragColor = vec4(q.rgb, q.a * op); }', { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }));
   var isle = new THREE.Mesh(land, mat('void main(){ p = position.xz; w = wall; float h = land(p); y = mix(' + LOW + ' * gr - .12, h, position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x, y, -p.y, 1.0); }',
     'void main(){ float h = land(p), e = .06; vec2 g = vec2(land(p + vec2(e, 0)) - land(p - vec2(e, 0)), land(p + vec2(0, e)) - land(p - vec2(0, e))) / (2.0 * e); float sh = clamp(.86 + dot(normalize(vec3(-g, 1.0)), normalize(vec3(-.55, -.35, .55))) * .28, .55, 1.2);' +
-    'vec3 sand = mix(vec3(.80,.66,.44), vec3(1.0,.89,.62), bright), grass = mix(vec3(.42,.62,.36), vec3(.58,.83,.40), bright), rock = mix(vec3(.36,.30,.26), vec3(.72,.55,.36), bright), bed = mix(vec3(.10,.22,.34), vec3(.45,.72,.74), bright);' +
-    'vec3 c = mix(sand, grass, smoothstep(.35, .8, h) * step(.01, max(ra, rb)) * smoothstep(0.0, .6, max(ra, rb))); if (gr < .5) c = mix(mix(vec3(.13,.17,.26), vec3(1.0,.93,.74), bright), c, gr * 2.0); c = mix(c, bed, smoothstep(.0, -.5, h)); c *= mix(1.0, sh, gr);' +
+    'vec3 sand = mix(vec3(.80,.66,.44), vec3(1.0,.89,.62), bright), high = mix(vec3(.94,.81,.57), vec3(1.0,.95,.76), bright), rock = mix(vec3(.36,.30,.26), vec3(.72,.55,.36), bright), bed = mix(vec3(.10,.22,.34), vec3(.45,.72,.74), bright);' +
+    'vec3 c = mix(sand, high, smoothstep(.5, 2.4, h)); float rd = h / max(length(g), .04); c = mix(c, vec3(1.0,.98,.90), step(.01, h) * smoothstep(.34, .2, rd) * smoothstep(0.0, .6, max(ra, rb)) * .85); if (gr < .5) c = mix(mix(vec3(.13,.17,.26), vec3(1.0,.93,.74), bright), c, gr * 2.0); c = mix(c, bed, smoothstep(.0, -.5, h)); c *= mix(1.0, sh, gr);' +
     'if (w > 0.0) { c = mix(rock, bed, smoothstep(.02, -.1, y)) * (1.05 - w * .5); gl_FragColor = vec4(c, op); return; }' +
     'vec2 gd = abs(p - floor(p + .5)) / max(fwidth(p), vec2(1e-5)); float gl = 1.0 - smoothstep(px * .5 - .5, px * .5 + .7, min(gd.x, gd.y)); c = mix(c, mix(c * 1.3 + .06, c * .72, bright), gl * .6);' +
     'vec4 q = rules(p); c = mix(c, q.rgb, q.a); gl_FragColor = vec4(c, op); }'));
@@ -90,9 +93,11 @@ window.Land = function (T) {
     for (i = k; i <= n; i += k) T.label('ax' + i, String(i), i, -.4 * u, 0, op, 'ax'); for (i = k; i <= m; i += k) T.label('ay' + i, String(i), -.24 * u, i, 0, op, 'ax lf');
     T.label('axn', '<i>' + xn + '</i>', n + .4 * u, 0, 0, op, 'mid x'); T.label('ayn', '<i>' + yn + '</i>', 0, m + .4 * u, 0, op, 'mid y');
   };
+  /* a close-up from above: numbers along its left side and its foot, on the lines they belong to */
+  P.grid = function (op, X, Y) { if (op < .01) return; var S = T.S, u = 720 / (2 * S.dist * Math.tan(13 * Math.PI / 180)), foot = S.ty - 338 / u, left = S.tx - (640 + S.sx * 1280 - 596) / u; X.forEach(function (k) { T.label('gx' + k, String(k), k, foot, .05, op, 'ax gn x'); }); Y.forEach(function (k) { T.label('gy' + k, String(k), left, k, .05, op, 'ax gn y'); }); };
   P.draw = function (q) {
     v = q; var S = T.S, i = num(q.isle, 0), k; U.N.value.set(T.nx, T.ny); [['A', q.A], ['B', q.B]].forEach(function (z) { var r = z[1]; if (r) U[z[0]].value.set(r.a, r.b, r.c); U['s' + z[0]].value = sgn(r); U['c' + z[0]].value = r ? num(q['c' + z[0]], 0) : 0; U['l' + z[0]].value = r ? num(q['l' + z[0]], 0) : 0; U['sp' + z[0]].value = num(q['sp' + z[0]], 99); U['d' + z[0]].value = num(q['d' + z[0]], r && r.op.length === 1 ? 1 : 0); });
-    U.O.value.set(num(q.ox, 0), num(q.oy, 0)); ['both', 'ra', 'rb', 'gr', 'bright'].forEach(function (n) { U[n].value = num(q[n], 0); }); U.sl.value = num(q.sl, .5); U.slB.value = num(q.slB, num(q.sl, .5)); U.cap.value = num(q.cap, 2.6); U.t.value = q.t || 0; U.px.value = (T.dpr || 1) * Math.max(.6, (T.Hh || 720) / 720);
+    U.O.value.set(num(q.ox, 0), num(q.oy, 0)); ['both', 'wr', 'ra', 'rb', 'gr', 'bright'].forEach(function (n) { U[n].value = num(q[n], 0); }); U.sl.value = num(q.sl, .5); U.slB.value = num(q.slB, num(q.sl, .5)); U.cap.value = num(q.cap, 2.6); U.t.value = q.t || 0; U.px.value = (T.dpr || 1) * Math.max(.6, (T.Hh || 720) / 720);
     k = S.grow * S.hill; U.HK.value.set(S.hill > .01 ? T.h(1, 0) : 0, S.hill > .01 ? T.h(0, 1) : 0, 0); cover.material.uniforms.op.value = 1 - i; cover.visible = i < .99 && (S.floor > .01 || S.hill > .01); cover.material.depthTest = S.hill > .5 ? true : false;
     isle.material.uniforms.op.value = sea.material.uniforms.op.value = i; isle.visible = sea.visible = i > .01; isle.material.depthWrite = i > .5; sea.visible = sea.visible && num(q.gr, 0) > .02; if (isle.visible) build();
   };

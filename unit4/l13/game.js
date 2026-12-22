@@ -60,7 +60,7 @@
       { q: 'What can two pings NOT tell you about a straight path?', o: [['When the drone will be at the crossing'], ['How steep the path is', 'Up over across tells you that.'], ['Where the path crosses x = 0', 'Slide the step back, or solve for b.']], yes: 'Yes. For that you need a clock.' }], say: 'From four pings I can find both slopes, both equations and the exact crossing, even when it is off the screen.' }
   };
 
-  function base() { return Object.assign(Radar.base(), { a1: 0, a2: 0, b1: 0, b2: 0, la: 1, lb: 1, Al: 0, Bl: 0, Ag: .1, Bg: .1, sg: 2, sl: 1, z: 0, cx: .2, cy: .25, dish: 1, dA: 0, dB: 0, fA: 0, fB: 0, wait: 0 }); }
+  function base() { return Object.assign(Radar.base(), { a1: 0, a2: 0, b1: 0, b2: 0, la: 1, lb: 1, Al: 0, Bl: 0, Ag: .1, Bg: .1, sg: 2, sl: 1, z: 0, cx: .2, cy: .25, dA: 0, dB: 0, fA: 0, fB: 0, wait: 0 }); }
   V = base();
   function set(o) { for (var k in o) V[k] = o[k]; } function view(L) { set(PIC.fit(L)); }
   function pA(a, on) { set({ a1x: a[0][0], a1y: a[0][1], a2x: a[1][0], a2y: a[1][1], a1: on, a2: on }); } function pB(b, on) { set({ b1x: b[0][0], b1y: b[0][1], b2x: b[1][0], b2y: b[1][1], b1: on, b2: on }); }
@@ -226,7 +226,7 @@
       finds: [['Make the paths never cross', function (v) { return v.y - v.g === v.x - 1 && v.g !== 2; }], ['Make it one path', function (v) { return v.g === 2 && v.y === v.x + 1; }], ['Make them cross where x is less than 0', function (v) { var m = (v.y - v.g) / (v.x - 1), b = v.g - m; return m !== 1 && (b - 1) / (1 - m) < 0; }]],
       sum: 'Two pings fix the whole path. The paths miss each other only when the step has the same slope.' }, function (play) { EX = null; play ? launch(LV[0]) : menu(); });
   }
-  function idle() { EX = null; V = base(); snap = 1; T.sad = 0; pA([[3, 1], [6, 3]], 1); pB([[1, 4], [5, 2]], 1); set({ Am: 2 / 3, Ab: -1, Bm: -.5, Bb: 4.5, Al: 1, Bl: 1, Ag: 1, Bg: 1, la: 0, lb: 0, ax: 0, nm: 0, idle: 1, fA: 1, fB: 1 }); T.joy = performance.now(); }
+  function idle() { EX = null; V = base(); snap = 1; T.sad = 0; pA([[3, 1], [6, 3]], 1); pB([[1, 4], [5, 2]], 1); set({ Am: 2 / 3, Ab: -1, Bm: -.5, Bb: 4.5, Al: 1, Bl: 1, Ag: 1, Bg: 1, la: 0, lb: 0, ax: 0, nm: 0, dish: 1, sw: 1, idle: 1, fA: 1, fB: 1 }); T.joy = performance.now(); }
   function best(k) { var b = A.get('u4.l13.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
     G = null; W.close(); clear(); idle();

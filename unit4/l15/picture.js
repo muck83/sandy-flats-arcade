@@ -3,11 +3,15 @@
    The tops make a ramp: start = fee, climb = price. Nothing hides anything, so a gap can be seen and counted.
    var P = Deals(T, 12);  P.draw({ Ab, Am, Bb, Bm, Cb, Cm   each offer's fee and price per visit in SAR; C is a third, violet offer
      cop: the third offer shows · aop, bop: how much of the first two shows · u: SAR in one note · hs: height of 1 SAR
+     pf, pv, pur            the first scene: two purses. pf: fee notes dropped so far (0 to Ab / u), pv: 0 to 1, the notes of visit 1, pur: how big
+     gus, gm                Gus's line y = 80x + 10 in broken orange, and his cost for 3 visits beside the true one
+     low: [[x0, x1, 'A' 'B' or 'C', y0, y1], ...] the lowest path in white, each part of the ground in the cheapest offer's colour (lo: how solid)
+     gup: how far above the stacks the gap's number stands (left out: beside the gap) · nml: 1 puts the names at the left end · yname: the name of the cost axis
      day: the money is there up to this visit · tow, rib: how solid the stacks and the ramps are · ride: two skaters at visit day
      flat, back, ax: 0 to 1, squeezed into a graph, its grid, its numbers · top, st: highest number on the graph, and the step
      gap, gd: the notes between the offers at visit gd · bars: the gap at every visit (on the graph) · gaps: the gap at every visit as empty notes, with its number · meet, cx: the crossing · paint: the ground (or graph) in the
      colour of the cheaper offer · nm: the names on the ramps, with what they have cost so far if cost: 1 · names: ['Join', 'Pay'] · unit: 'visits' · lane })
-   P.gapAt(p, visit, op, 'save {} SAR', side, id)   P.lane(crossing, op, y, depth)   P.pipe(t, op)
+   P.gapAt(p, visit, op, 'save {} SAR', side, id)   P.lane(crossing, op, y, depth)   P.pipe(t, op, colour, run)   run 0 to 1: one roll from the left edge to the right one
    P.person(id, x, { col, op, y, h, sad, z })   P.crowd(cx, turn, op, n)
    P.cols, P.cls: the colours of A and B, so the game can swap them.
    Everything is worked out from these numbers, so it can be scrubbed backwards. */
@@ -41,9 +45,19 @@
       if (T.sheet) T.board('g', -1.9, n + 2.9, -1.75, top * hs + .45, back + .06, T.sheet, p.back * .96);
       for (i = 0; i <= n; i++) T.seg('bv' + i, [i, back, 0], [i, back, top * hs], GR, 1, p.back, .025); for (i = 0; i <= top / st + .01; i++) T.seg('bh' + i, [0, back, i * st * hs], [n, back, i * st * hs], GR, 1, p.back, .025);
       if (p.ax > .01) for (i = 0; i <= top / st + .01; i++) if (!(p.noax && i * st === p.noax)) T.label('sar' + i, String(i * st) + (i === Math.round(top / st) && p.money !== '' ? ' ' + (p.money || 'SAR') : ''), -.3, back, i * st * hs, p.ax * p.back, 'ax lf');
+      if (p.ax > .01 && p.yname !== '') T.label('dyn', p.yname || 'total cost, <i>y</i>', -.2, back, top * hs + .5, p.ax * p.back * clamp(F * 2 - 1), 'an y rt');
     }
     if (p.paint > .01 && F > .5) { var q = (F - .5) * 2 * p.paint; T.board('pb', 0, Math.min(p.cx, n), 0, top * hs, back - .01, this.cols[1], q * .2); T.board('pa', Math.min(p.cx, n), n, 0, top * hs, back - .01, this.cols[0], q * .24); }
+    if (p.low && p.lo > .01 && F > .5) p.low.forEach(function (q, i) { var c = q[2] === 'A' ? this.cols[0] : q[2] === 'B' ? this.cols[1] : VIP; T.board('lo' + i, q[0], q[1], 0, top * hs, back - .01, c, p.lo * .26); T.seg('lw' + i, [q[0], 1.9, q[3] * hs], [q[1], 1.9, q[4] * hs], WH, 1, p.lo, .17); if (i) { T.seg('lv' + i, [q[0], 1.92, 0], [q[0], 1.92, q[3] * hs], WH, 1, p.lo * .85, .04); T.label('lf' + i, String(q[0]), q[0], 1.9, -.45, p.lo, 'fl'); T.label('lp' + i, '(' + q[0] + ', ' + q[3] + ')', q[0] + .15, 1.85, q[3] * hs - .42, p.lo, 'pt2 rt'); } }, this);
+    if (p.gus > .01 && F > .5) { // his line: 80 for every visit, and 10 once
+      var gy = function (v) { return (80 * v + 10) * hs; }, ge = (top - 10) / 80; for (i = 0; i < 15; i++) T.seg('gu' + i, [ge * i / 15, 1.9, gy(ge * i / 15)], [ge * (i + .6) / 15, 1.9, gy(ge * (i + .6) / 15)], '#FF8A5C', 1, p.gus, .09);
+      if (p.gm > .01) { T.seg('gm', [3, 1.88, 110 * hs], [3, 1.88, 250 * hs], '#FF5A5A', 1, p.gm, .06); T.seg('gm1', [3, 1.86, 250 * hs - .12], [3, 1.86, 250 * hs + .12], '#FF8A5C', 1, p.gm, .22); T.seg('gm2', [3, 1.86, 110 * hs - .12], [3, 1.86, 110 * hs + .12], C.A, 1, p.gm, .22); T.label('gm1', '250 SAR', 3.3, 1.85, 250 * hs, p.gm, 'tag or rt'); T.label('gm2', '110 SAR', 3.3, 1.85, 110 * hs - .35, p.gm, 'tag bl rt'); }
+    }
     p.w = .4 - .13 * cop; if (L > .01) this.slab('ln', -.7, n + .7, -.16, -.03, yb, 1.1, T.sheet ? '#FFF6DF' : '#7F93C4', (T.sheet ? .9 : .34) * Math.min(1, L) * (1 - F));
+    if (p.pur > .01) [[2.95, p.Ab, p.Am, this.cols[0]], [8.8, p.Bb, p.Bm, this.cols[1]]].forEach(function (o, k) { // two purses: what has fallen out so far
+      var nf = o[1] / 10, nv = o[2] / 10, i, f, h = .3; for (i = 0; i < nf + nv; i++) { f = i < nf ? clamp((p.pf || 0) - i) : clamp((p.pv || 0) * nv - (i - nf)); if (f > .01) this._note(o[0], .4, i * h + (1 - ease(f)) * 1.6, i * h + h - .045 + (1 - ease(f)) * 1.6, 1.5 * p.pur, i < nf ? shade(o[3], -.42) : shade(o[3], .5)); }
+      var pd = Math.round(Math.min(nf, p.pf || 0)) * 10 + Math.round((p.pv || 0) * nv) * 10; T.label('pu' + k, pd + ' SAR', o[0], .4, pd / 10 * h + .5, p.pur, 'nm ' + this.cls[k]);
+    }, this);
     /* names beside the last visit, kept apart */
     var Xn = p.nmx == null ? end : p.nmx, low = -9, sep = p.sep || .62; if (F < .5 && p.nyA == null) O.filter(function (o) { return o[5] > .3; }).map(function (o) { return [o[0], (o[1] + o[2] * Xn) * hs - .1]; }).sort(function (a, b) { return a[1] - b[1]; }).forEach(function (q) { var h = Math.max(q[1], low + sep); p['ny' + q[0]] = h - q[1] + .1; low = h; });
     O.forEach(function (o) {
@@ -51,7 +65,7 @@
       if (o[5] < .02) return; var f = function (v) { return (o[1] + o[2] * v) * hs; }, op = o[5];
       if (p.tow > .01) for (x = 0; x <= n; x++) if (op > .5) this.stack(x + this.at(id, p), y, o[1], o[2], p, o[4], x);
       if (p.rib > .01 && end > .01) { var fy = y - .3 * (1 - F); T.seg('e' + id, [0, fy, f(0)], [end, fy, f(end)], o[4], 1, p.rib * op, F > .5 ? .085 : .09); }
-      if (p.nm > .01) { var X = p.nmx == null ? end : p.nmx; T.label('nm' + id, N[id === 'A' ? 0 : id === 'B' ? 1 : 2] + (p.cost > .5 ? ' <b>' + Math.round(o[1] + o[2] * Math.round(X)) + '</b>' : ''), X + (F > .5 ? .25 : .62), y, f(X) + (F > .5 ? 0 : -.2) + (p['ny' + id] || 0), p.nm * op, 'nm ' + (id === 'C' ? 'V' : this.cls[id === 'A' ? 0 : 1]) + ' rt'); }
+      if (p.nm > .01) { var X = p.nmx == null ? end : p.nmx; T.label('nm' + id, N[id === 'A' ? 0 : id === 'B' ? 1 : 2] + (p.cost > .5 ? ' <b>' + Math.round(o[1] + o[2] * Math.round(X)) + '</b>' : ''), X + (p.nml ? -.55 : F > .5 ? .25 : .62), y, f(X) + (F > .5 ? 0 : -.2) + (p['ny' + id] || 0), p.nm * op, 'nm ' + (id === 'C' ? 'V' : this.cls[id === 'A' ? 0 : 1]) + (p.nml ? ' lf' : ' rt')); }
     }, this);
     this.m.count = this.k; this.m.visible = p.tow > .01 && this.k > 0; this.m.material.opacity = p.tow; this.m.material.depthWrite = p.tow > .5; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
     if (p.ride > .01) O.forEach(function (o) { if (o[5] < .5) return; var h = (o[1] + o[2] * end) * hs; this.skater('k' + o[0], end, o[3], h + .02, o[4], p.ride, p.roll ? Math.atan(o[2] * hs) : 0); }, this);
@@ -72,19 +86,19 @@
   Q.gapAt = function (p, g, op, word, side, id) {
     if (op < .01) return; var T = this.T, F = p.flat || 0, hs = p.hs || Deals.HS, WH = F > .5 && T.ink || '#ffffff', a = (p.Ab + p.Am * g) * hs, b = (p.vip ? p.Cb + p.Cm * g : p.Bb + p.Bm * g) * hs, z = Math.abs(a - b), lo = Math.min(a, b), y = 1.2 + .8 * F, w = F > .5 ? .13 : .4 - .13 * (p.cop || 0), gx = g + (F > .5 ? 0 : this.at(a < b ? 'A' : p.vip ? 'C' : 'B', p)); side = side || .5;
     if (z > .02) { T.block('gap' + id, gx, y, lo + .02, lo + z, w, WH, op * (F > .5 ? .95 : T.sheet ? .8 : .55)); if (F < .5) T.seg('gt' + id, [gx - .2, y - .2, lo + z], [gx + .2, y - .2, lo + z], WH, 1, op, .05); }
-    T.label('gl' + id, word.replace('{}', Math.round(Math.abs(g * 2 - Math.round(g * 2)) > .001 ? Math.abs((p.vip ? p.Cb - p.Ab : p.Bb - p.Ab) + (p.vip ? p.Cm - p.Am : p.Bm - p.Am) * Math.round(g)) : z / hs)), g + side, y, lo + z / 2, op, 'tag good ' + (side < 0 ? 'lf' : 'rt'));
+    T.label('gl' + id, word.replace('{}', Math.round(Math.abs(g * 2 - Math.round(g * 2)) > .001 ? Math.abs((p.vip ? p.Cb - p.Ab : p.Bb - p.Ab) + (p.vip ? p.Cm - p.Am : p.Bm - p.Am) * Math.round(g)) : z / hs)), p.gup ? g : g + side, y, p.gup ? lo + z + p.gup : lo + z / 2, op, 'tag good' + (p.gup ? '' : side < 0 ? ' lf' : ' rt'));
   };
   /* a half-pipe with one skater who rolls from side to side */
-  Q.pipe = function (t, op, col) {
+  Q.pipe = function (t, op, col, run) {
     if (op < .02) return; var T = this.T, r = 2.5, x0 = 1, x1 = 11, w = x1 - x0;
     var o = T._get('pipe', function () { var s = new THREE.Shape(), i, k = 18, a; s.moveTo(-.5, -.3); s.lineTo(w + .5, -.3); s.lineTo(w + .5, r); s.lineTo(w, r); for (i = 1; i <= k; i++) { a = i / k * Math.PI / 2; s.lineTo(w - r + r * Math.cos(a), r - r * Math.sin(a)); } for (i = 0; i <= k; i++) { a = i / k * Math.PI / 2; s.lineTo(r - r * Math.sin(a), r - r * Math.cos(a)); } s.lineTo(-.5, r); s.closePath();
       var g = new THREE.ExtrudeGeometry(s, { depth: 3.4, bevelEnabled: false }), m = new THREE.Mesh(g, [new THREE.MeshLambertMaterial({ color: '#6E7FA8', transparent: true }), new THREE.MeshLambertMaterial({ color: '#4B5B84', transparent: true })]); m.renderOrder = 0; return m; });
     o.position.set(x0, 0, -4); o.material.forEach(function (m) { m.opacity = op; });
-    var A1 = r * Math.PI / 2, B1 = w - 2 * r, L = 2 * A1 + B1, q = (.5 - .46 * Math.cos(t * 1.25)) * L, x, h, g; // q: how far along the curve
+    var A1 = r * Math.PI / 2, B1 = w - 2 * r, L = 2 * A1 + B1, q = (run == null ? .5 - .46 * Math.cos(t * 1.25) : .04 + .92 * run) * L, x, h, g; // q: how far along the curve
     if (q < A1) { g = q / r; x = r - r * Math.cos(g); h = r - r * Math.sin(g); g -= Math.PI / 2; } else if (q > A1 + B1) { g = (q - A1 - B1) / r; x = w - r + r * Math.sin(g); h = r - r * Math.cos(g); } else { x = r + q - A1; h = 0; g = 0; }
     this.skater('pp', x0 + x, 2, h, col || '#F6F3EA', op, g);
   };
-  Q.axis = function (op, F, name, skip, y0) { for (var i = 0, s = this.n > 8 ? 2 : 1; i <= this.n; i += s) if (i !== skip) this.T.label('dx' + i, String(i), i, (y0 == null ? -.35 : y0) * (1 - F) + 2 * F, -.45 * F, op, 'ax'); if (name) this.T.label('dxn', name, this.n / 2, (y0 == null ? -1.7 : y0 - 1.2) * (1 - F) + 2 * F, -1.25 * F, op, 'an x'); };
+  Q.axis = function (op, F, name, skip, y0) { for (var i = 0, s = this.n > 8 ? 2 : 1; i <= this.n; i += s) if (Math.abs(i - skip) > .6) this.T.label('dx' + i, String(i), i, (y0 == null ? -.35 : y0) * (1 - F) + 2 * F, -.45 * F, op, 'ax'); if (name) this.T.label('dxn', name, F < .5 && skip > 4 && skip < 9 ? 3.3 : this.n / 2, (y0 == null ? -1.7 : y0 - 1.2) * (1 - F) + 2 * F, -1.25 * F, op, 'an x'); };
   /* a glass column with a question mark: how much money will stand here? */
   Q.ask = function (id, x, y, h, op) { this.T.block('ask' + id, x, y, 0, h, .78, '#ffffff', op * .34); this.T.label('ask' + id, '?', x, y, h * .55, op, 'ask'); };
   /* a flat box: the ground under a row, or a painted lane */

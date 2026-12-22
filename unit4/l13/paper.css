@@ -1,6 +1,7 @@
 /* Lesson 13 notes: stacked fractions and tight tables on paper */
 .fq{display:inline-block;vertical-align:-.5em;text-align:center;line-height:1.02;font-size:.86em;margin:0 .1em;white-space:nowrap}.fq>span{display:block;padding:0 .2em}.fq>span:first-child{border-bottom:1.2px solid currentColor}.fq s{position:absolute;font-size:0}
 u.f{height:auto;line-height:1;vertical-align:-.62em;padding:2px 3px;border:1.4px solid var(--ink);border-radius:5px;min-height:32px}
-.st td{height:38px}.st th{font:700 14.5px 'Atkinson Hyperlegible',Arial;background:#eef1f6}.ow td{height:42px;font-size:15.5px;padding:0 5px}.ow th{font:700 13.5px/1.2 'Atkinson Hyperlegible',Arial;background:#eef1f6;height:27px}.tm td,.tm th{height:26px;min-width:0;padding:0 5px;font-size:15.5px}.tm th{font:700 13.5px 'Atkinson Hyperlegible',Arial;background:#eef1f6}
-.bx svg{display:block}.wl{font-family:'STIX Two Text',Cambria,serif;font-weight:500;font-size:18.5px;line-height:1.3;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center}.wl>span:nth-child(odd){font:400 14.5px 'Atkinson Hyperlegible',Arial;color:#3b4454}
+.st td{height:32px}.st th{font:700 14.5px 'Atkinson Hyperlegible',Arial;background:#eef1f6}.ow td{height:42px;font-size:15.5px;padding:0 5px}.ow th{font:700 13.5px/1.2 'Atkinson Hyperlegible',Arial;background:#eef1f6;height:27px}.tm td,.tm th{height:26px;min-width:0;padding:0 5px;font-size:15.5px}.tm th{font:700 13.5px 'Atkinson Hyperlegible',Arial;background:#eef1f6}
+.bx svg{display:block}.wl{font-family:'STIX Two Text',Cambria,serif;font-weight:500;font-size:18.5px;line-height:1.2;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;align-items:center}.wl>span:nth-child(odd){font:400 14.5px 'Atkinson Hyperlegible',Arial;color:#3b4454}
 .oops .fq,.strip .fq{font-size:.95em}
+.gpt td{width:46px}.gpt th{white-space:nowrap}

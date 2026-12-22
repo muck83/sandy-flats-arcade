@@ -1,6 +1,7 @@
 /* Lesson 15 offers, for the slides and the game. U4Deals.make(kind, o) gives two offers that break even:
      { k, K: the words, hi: { n: name, b: fee, m: price, c: 'A' | 'B' its colour }, lo: the one with the smaller fee, cx, cy: the crossing,
        u: SAR in one note, top, st: the graph's highest number and its step, sw: the two colours are swapped }
+     (the skate park never swaps: there, joining is blue, as in the video)
      o: { half: the crossing is not a whole number · fee: both have a fee · sw: 0 or 1 }
    cost(offer, n) · best(d, n) 'hi' | 'lo' | 'same' · third(d, 'never' | 'mid') a third offer: never the cheapest, or the cheapest for a while */
 (function () {
@@ -22,7 +23,7 @@
     o = o || {}; var k = !kind || kind === 'any' ? pick(KINDS) : kind, W = K[k], m1, dm, cx, b2, s, i = 0;
     do { m1 = R(1, 3); dm = o.half ? 2 : R(1, 3); cx = o.half ? R(2, 8) + .5 : R(3, 9); b2 = o.fee || !kind && Math.random() < .3 ? R(1, 3) : 0; s = [k, m1, dm, cx].join(); }
     while (i++ < 300 && (b2 + dm * cx > 16 || b2 + dm * cx === m1 || (m1 + dm) * 12 > 60 || b2 && b2 === m1 + dm || s === last)); last = s;
-    var u = pick(W.u), sw = o.sw == null ? R(0, 1) : o.sw, d = { k: k, K: W, u: u, sw: sw, cx: cx, hi: { n: W.hi, s: W.sh[0], b: (b2 + dm * cx) * u, m: m1 * u, c: sw ? 'B' : 'A', key: 'hi' }, lo: { n: W.lo, s: W.sh[1], b: b2 * u, m: (m1 + dm) * u, c: sw ? 'A' : 'B', key: 'lo' } };
+    var u = pick(W.u), sw = o.sw != null ? o.sw : k === 'skate' ? 0 : R(0, 1), d = { k: k, K: W, u: u, sw: sw, cx: cx, hi: { n: W.hi, s: W.sh[0], b: (b2 + dm * cx) * u, m: m1 * u, c: sw ? 'B' : 'A', key: 'hi' }, lo: { n: W.lo, s: W.sh[1], b: b2 * u, m: (m1 + dm) * u, c: sw ? 'A' : 'B', key: 'lo' } };
     d.cy = cost(d.lo, cx); return scale(d, Math.max(cost(d.hi, 12), cost(d.lo, 12)));
   }
   /* the first offer on the list is always the blue one, so the bigger fee is not always first */
