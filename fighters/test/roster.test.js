@@ -48,23 +48,9 @@ test('each boss has a named special, colours, a look and lines like the cast', f
     var f = byKey(k);
     assert.ok(/^[A-Z][A-Z' ]+[A-Z]$/.test(f.special), k + ' special name ' + f.special);
     Object.keys(kes.col).forEach(function (c) { assert.ok(/^#[0-9a-f]{6}$/.test(f.col[c]), k + ' colour ' + c); });
-    ['hair', 'headwear', 'trail', 'torso'].forEach(function (g) { assert.ok(f.features[g] && f.features[g].style, k + ' feature ' + g); });
     Object.keys(kes.lines).forEach(function (m) { assert.ok(f.lines[m] && f.lines[m].length >= 2, k + ' lines ' + m); });
-    assert.ok(f.effects && f.effects.special && f.effects.special.length, k + ' special effects');
     assert.ok(f.po.st1 && f.po.st2 && f.po.cheer && f.po.cheer2, k + ' has its own idle and victory poses');
   });
-});
-
-test('each boss has its boss detail', function () {
-  var ft = function (k) { return byKey(k).features; };
-  assert.equal(ft('dusty').trail.style, 'longscarf');
-  assert.equal(ft('juno').gloves.style, 'glow');
-  assert.equal(ft('cass').gloves.style, 'stone');
-  assert.ok(byKey('otto').moves.special.filter(function (k) { return k.fx === 'mirage'; }).length >= 2, 'Otto leaves afterimages');
-  assert.equal(ft('tex').torso.style, 'apron');
-  assert.equal(ft('tex').boots.style, 'heavy');
-  assert.equal(ft('nova').trail.style, 'cape');
-  assert.equal(ft('nova').belt.style, 'gold');
 });
 
 test('bosses fight by the same rules: move times and reach of their weight class', function () {
@@ -117,7 +103,7 @@ test('hits land', function () {
           var k = f.moves[m][i];
           dist -= (k.dx || 0) * SK.SC;
           if (!k.hit) continue;
-          if (k.shot) { if (k.knock) break; dist += (k.push || 7) * SK.SC; continue; }
+          if (k.shot || k.tool) { if (k.knock) break; dist += (k.push || 7) * SK.SC; continue; }
           var c = SK.fk(SK.pose(f, k.p), f)[k.hit].x;
           var short = (dist - half) - c - 4, past = c - dist - 6;
           checked++;

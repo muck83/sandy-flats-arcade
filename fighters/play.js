@@ -41,14 +41,15 @@
     return G.current(LS, owner(), P && P.glory);
   }
   function choosable() { return G.choosable(gloryNow()); }
+  // a small picture of a fighter (the name is always beside it, so it is hidden from screen readers)
+  function pic(key) { return '<img class="ffpic" alt="" src="' + RIG.portrait(key) + '">'; }
   // the fighter buttons: every fighter the student may pick, then the locked bosses as dark silhouettes
   function picksHtml(ok) {
     var open = ok.map(fighter).filter(Boolean), shut = ROSTER.filter(function (f) { return f.boss && ok.indexOf(f.key) < 0; });
     return open.map(function (f) {
-      return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' +
-        '<i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>' + esc(f.title) + (f.style ? ' · <span class="ffstyle">' + esc(f.style) + '</span>' : '') + '</small></button>';
+      return '<button type="button" class="ffpick' + (f.boss ? ' boss' : '') + '" data-key="' + f.key + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '" aria-pressed="false">' + pic(f.key) + '<b>' + esc(f.name) + '</b><small>' + esc(f.title) + (f.style ? ' · <span class="ffstyle">' + esc(f.style) + '</span>' : '') + '</small></button>';
     }).join('') + shut.map(function (f) {
-      return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '"><i aria-hidden="true"></i><b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
+      return '<button type="button" class="ffpick locked" aria-disabled="true" data-locked="' + f.key + '">' + pic(f.key) + '<b>' + esc(f.name) + '</b><small>Beat them on the Path to Glory</small></button>';
     }).join('');
   }
 
@@ -374,7 +375,7 @@
       var f = fighter(p.boss), state = n < at ? 'beaten' : n === Math.max(0, at) ? 'next' : 'ahead';
       var tag = state === 'beaten' ? '✓ Beaten' : state === 'next' ? (at < 0 ? 'First' : 'Next') : isChamp(n) ? '👑' : '🔒';
       return '<li class="ffstop ' + state + (isChamp(n) ? ' champ' : '') + '" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' +
-        '<span class="ffnum">' + (n + 1) + '</span><span class="ffwho"><b>' + esc(f.name) + '</b><small>' + esc(f.title) + ' · ' + esc(L[p.level - 1].name) + '</small></span>' +
+        '<span class="ffnum">' + (n + 1) + '</span>' + pic(f.key) + '<span class="ffwho"><b>' + esc(f.name) + '</b><small>' + esc(f.title) + ' · ' + esc(L[p.level - 1].name) + '</small></span>' +
         '<span class="ffstate">' + tag + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -797,7 +798,7 @@
     if (view === 'lobby') return; view = 'lobby'; clear();
     var f = fighter(myF);
     var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(myName()) + '</b></div>' +
-      '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '"><i aria-hidden="true"></i>Your fighter: <b>' + esc(f.name) + '</b></p>' +
+      '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' + pic(f.key) + 'Your fighter: <b>' + esc(f.name) + '</b></p>' +
       '<h2>You\'re in! Watch the board.</h2><p class="muted">The game starts when your teacher presses Start.</p>' +
       '<button type="button" class="btn" id="ffChange">Change fighter</button>' +
       (isObserver(who_) ? '<div class="ffrename">' + nameBox('ffName2') + '<button type="button" class="btn" id="ffRename">Change name</button><p class="ffmsgline" id="ffNameMsg" role="status"></p></div>' : ''));

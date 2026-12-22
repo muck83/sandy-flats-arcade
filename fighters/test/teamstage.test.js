@@ -20,6 +20,8 @@ function ctx() {
     get: function (o, k) {
       if (k in o) return o[k];
       if (k === 'getImageData') return function (x, y, w, h) { return { data: new Uint8ClampedArray(Math.max(0, w * h * 4)) }; };
+      if (k === 'createImageData') return function (w, h) { return { data: new Uint8ClampedArray(w * h * 4) }; };
+      if (/^create(Linear|Radial)Gradient$/.test(k)) return function () { return { addColorStop: function () {} }; };
       return function () {};
     },
     set: function (o, k, v) { o[k] = v; return true; }
