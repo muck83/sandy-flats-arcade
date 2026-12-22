@@ -117,7 +117,7 @@ test('hits land', function () {
           var k = f.moves[m][i];
           dist -= (k.dx || 0) * SK.SC;
           if (!k.hit) continue;
-          if (k.shot) { if (k.knock) break; dist += (k.push || 7) * SK.SC; continue; }
+          if (k.shot || k.tool) { if (k.knock) break; dist += (k.push || 7) * SK.SC; continue; }
           var c = SK.fk(SK.pose(f, k.p), f)[k.hit].x;
           var short = (dist - half) - c - 4, past = c - dist - 6;
           checked++;

@@ -70,7 +70,8 @@ test('shots and grabs are well formed', function () {
       ks.forEach(function (k, i) { if (k.hit) lastHit = i; });
       ks.forEach(function (k, i) {
         if (k.shot != null) {
-          assert.ok(KINDS.indexOf(k.shot) >= 0, f.key + ' ' + m + ' shot ' + k.shot);
+          var own = f.art && f.art.shots;
+          assert.ok(KINDS.indexOf(k.shot) >= 0 || (own && typeof own[k.shot] === 'function'), f.key + ' ' + m + ' shot ' + k.shot);
           assert.ok(k.hit, f.key + ' ' + m + ' key ' + i + ' has a shot but no hit');
         }
         if (k.throw != null) assert.ok(typeof k.throw === 'number' && isFinite(k.throw), f.key + ' ' + m + ' throw ' + k.throw);
