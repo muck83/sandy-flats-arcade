@@ -23,6 +23,32 @@
   // Mux the Machine (the once-a-lane lawnmower at each vault) is switched off: your planted defenders are the only thing
   // between the enemy and your gold. The code stays so he can come back (L.MUX = true)
   L.MUX = false;
+  /* 🎁 power-ups: a crate parachutes onto one of the bridges (x = LEN / 2) at PWFIRST and then every PWEVERY ticks, shown
+     coming down for PWFALL ticks. The first attacker to reach it, from either team, wins it for the whole team; after
+     PWSTAY ticks it sinks. Which lane and which power follow from the battle's seed, so every screen knows every drop:
+     the snapshot only carries the seed, how many drops are settled, and when each team's powers run out (zcw). */
+  L.POWER = true; L.PWFIRST = 300; L.PWEVERY = 350; L.PWFALL = 80; L.PWSTAY = 200; L.PWNEAR = 30; L.PWSPD = 1.4; L.PWGOLD = 2; L.PWBACK = 0.5;
+  // PWBACK: a team that's behind keeps a power 50% longer (twice as long when it's far behind)
+  L.POWERS = [
+    { e: '⚡', n: 'Turbo', col: '#FFD23F', dur: 100, say: 'your attackers march 40% faster' },
+    { e: '💚', n: 'Team heal', col: '#4BE38A', dur: 0, say: 'every character on your team heals fully' },
+    { e: '💰', n: 'Double gold', col: '#FFB02E', dur: 100, say: 'your gold grabs count twice' },
+    { e: '❄️', n: 'Freeze', col: '#8FE3FF', dur: 40, say: 'enemy attackers are frozen' }
+  ];
+  // drop number n of a battle: its lane, its power and the tick it lands. Any four in a row are four different powers
+  L.drop = function (seed, n) {
+    var h = (seed * 7919 + (n + 1) * 104729) % 2147483647; h = (h * 48271) % 2147483647; h = (h * 48271) % 2147483647;
+    return { n: n, lane: h % L.LANES, kind: (seed + n * (seed % 2 ? 1 : 3)) % 4, at: L.PWFIRST + n * L.PWEVERY };
+  };
+  // the drop to show at tick t (coming down or waiting on its bridge), or null
+  L.dropNow = function (S, t) {
+    if (!L.POWER || !S || !S.pw) return null;
+    var n = Math.floor((t + L.PWFALL - L.PWFIRST) / L.PWEVERY); if (n < 0 || n < S.pw.done) return null;
+    var d = L.drop(S.pw.seed, n);
+    return t < d.at + L.PWSTAY && d.at + 50 < (S.dur || L.DUR) ? d : null;
+  };
+  // is power k working for this team at tick t? (ticks left, or 0)
+  L.powerOf = function (S, team, k, t) { return S && S.pw ? Math.max(0, S.pw.on[team][k] - t) : 0; };
   L.TILES = [400, 280, 160];   // your planted defenders' spots in each lane, front to back (team 1 mirrors them)
   // kind: a = attacker (marches), d = defender (planted), s = special (instant). cost in coins; hp; damage per second;
   // speed in lane units per second; gold grabbed at the vault; reach for shooters; hero level needed; cooldown in ticks
@@ -83,7 +109,7 @@
   L.behind = function (S, team) { var me = S.score[team], them = S.score[1 - team]; return them - me > 60 && me < them * 0.6 ? 2 : them - me > 25 && me < them * 0.8 ? 1 : 0; };
   L.comeback = function (S, team) { return L.behind(S, team) > 0; };
   function row(v) { var a = []; for (var i = 0; i < L.LANES; i++) a.push(v); return a; }   // one value per lane
-  L.newState = function (dur) { var m = L.MUX ? 1 : 0; return { dur: dur || L.DUR, t: 0, units: [], pend: [], score: [0, 0], next: 1, mow: [row(m), row(m)], mowAt: [row(0), row(0)] }; };
+  L.newState = function (dur, seed) { var m = L.MUX ? 1 : 0; return { dur: dur || L.DUR, t: 0, units: [], pend: [], score: [0, 0], next: 1, mow: [row(m), row(m)], mowAt: [row(0), row(0)], pw: seed && L.POWER ? { seed: seed, done: 0, on: [[0, 0, 0, 0], [0, 0, 0, 0]] } : null }; };
   function vaultX(team) { return team ? L.LEN : 0; }
   function tileX(team, k) { return team ? L.LEN - L.TILES[k] : L.TILES[k]; }
 
@@ -100,6 +126,22 @@
     S.pend.forEach(function (u) { if (u.team === team && u.lane === lane && L.UNITS[u.type].kind === 'd') n++; });
     return n;
   };
+
+  // 🎁 the crate on a bridge goes to the closest attacker standing at it (a dead heat goes to each team in turn)
+  function pickUp(S, fx) {
+    var d = L.dropNow(S, S.t); if (!d || S.t < d.at) return;
+    var best = null, bd = 1e9;
+    S.units.forEach(function (u) {
+      if (u.lane !== d.lane || L.UNITS[u.type].kind !== 'a') return;
+      var q = Math.abs(u.x - L.LEN / 2); if (q > L.PWNEAR) return;
+      if (q < bd || (q === bd && best.team !== u.team && u.team === d.n % 2)) { bd = q; best = u; }
+    });
+    if (!best) return;
+    var P = L.POWERS[d.kind]; S.pw.done = d.n + 1;
+    if (P.dur) S.pw.on[best.team][d.kind] = S.t + Math.round(P.dur * (1 + L.PWBACK * L.behind(S, best.team)));   // longer for a team that's behind
+    else S.units.forEach(function (u) { if (u.team === best.team) u.hp = Math.max(u.hp, u.max); });
+    if (fx) fx({ k: 'power', u: best, d: d });
+  }
 
   // one tick (0.1 s). fx (optional) hears about what happened, for animation and shout-outs.
   L.step = function (S, fx) {
@@ -152,13 +194,14 @@
     for (i = 0; i < S.units.length; i++) {
       var me = S.units[i]; if (me.hp <= 0) continue;
       var M = L.UNITS[me.type], dir = me.team ? -1 : 1, reach = M.reach || L.RANGE, best = null, bd = 1e9;
+      if (M.kind === 'a' && L.powerOf(S, 1 - me.team, 3, S.t)) { me.fight = 0; continue; }   // ❄️ frozen
       for (j = 0; j < S.units.length; j++) {
         var o = S.units[j]; if (o.team === me.team || o.lane !== me.lane || o.hp <= 0) continue;
         if (M.reach && L.UNITS[o.type].kind !== 'a') continue;   // shooters only aim at attackers
         var d = (o.x - me.x) * dir; if (d >= -5 && d <= reach && d < bd) { bd = d; best = o; }
       }
       if (best) { dmg[best.id] = (dmg[best.id] || 0) + M.dps * L.mul(me.lv) * (1 + L.EVODPS * L.evoOf(me, S.t)) * 0.1 * L.vs(M, L.UNITS[best.type]); me.fight = best.id; }
-      else { me.fight = 0; if (M.kind === 'a') me.x += dir * M.spd * 0.1 * (fz ? 1.5 : 1); }
+      else { me.fight = 0; if (M.kind === 'a') me.x += dir * M.spd * 0.1 * (fz ? 1.5 : 1) * (L.powerOf(S, me.team, 0, S.t) ? L.PWSPD : 1); }
     }
     var keep = [];
     for (i = 0; i < S.units.length; i++) {
@@ -168,6 +211,7 @@
       keep.push(u2);
     }
     S.units = keep;
+    pickUp(S, fx);
     // at the enemy vault: Mux charges the first time in each lane, after that the gold goes
     keep = [];
     var mowed = {};
@@ -178,7 +222,7 @@
       if (mowed[foe + ':' + a.lane]) { keep.push(a); continue; }   // Mux deals with it below
       if ((a.team === 0 && a.x >= L.LEN) || (a.team === 1 && a.x <= 0)) {
         // the final wave: double gold, triple for the team behind; a team behind also grabs more (catch-up), one grab at most GRABCAP
-        var g = Math.min(L.GRABCAP, Math.round(L.UNITS[a.type].gold * L.mul(a.lv) * (fz ? (S.score[a.team] < S.score[1 - a.team] ? 3 : 2) : 1) * (1 + L.CATCHGOLD * L.behind(S, a.team))));
+        var g = Math.min(L.GRABCAP, Math.round(L.UNITS[a.type].gold * L.mul(a.lv) * (fz ? (S.score[a.team] < S.score[1 - a.team] ? 3 : 2) : 1) * (1 + L.CATCHGOLD * L.behind(S, a.team)) * (L.powerOf(S, a.team, 2, S.t) ? L.PWGOLD : 1)));
         S.score[a.team] += g;
         if (fx) fx({ k: 'grab', u: a, gold: g });
         continue;
@@ -208,6 +252,7 @@
     var bits = 0; for (var tm = 0; tm < 2; tm++) for (var ln = 0; ln < L.LANES; ln++) if (S.mow[tm][ln]) bits |= 1 << (tm * L.LANES + ln);
     var out = { zcs: [S.t, Math.min(9999, S.score[0]), Math.min(9999, S.score[1]), state || 1, bits, Math.min(9999, S.dur || L.DUR)] }, nums = [];
     if (S.mowAt) out.zcm = S.mowAt[0].concat(S.mowAt[1]).map(function (v) { return Math.max(0, Math.min(9999, v || 0)); });
+    if (S.pw) out.zcw = [S.pw.seed, Math.min(9999, S.pw.done)].concat(S.pw.on[0], S.pw.on[1]).map(function (v) { return Math.max(0, Math.min(9999, v)); });   // 🎁 seed, drops settled, when each team's powers end
     S.pend.forEach(function (p) { nums.push(p.id % 10000, Math.max(0, Math.min(9999, p.at)), code(p), 0); });
     S.units.forEach(function (u) { var pl = u.born != null && u.tile != null; nums.push(u.id % 10000, pl ? Math.max(0, Math.min(9999, u.born)) : Math.round(Math.max(0, Math.min(L.LEN, u.x))), code(u), Math.max(1, Math.min(9999, Math.round(u.hp)))); });
     for (var k = 0; k * 12 < nums.length && k < (maxKeys || 48); k++) out['zu' + k] = nums.slice(k * 12, k * 12 + 12);
@@ -218,6 +263,7 @@
     var z = counts.zcs, bits = z[4] == null ? (L.MUX ? (1 << 2 * L.LANES) - 1 : 0) : z[4], m = counts.zcm || [];
     var S = { dur: z[5] || L.DUR, t: z[0], units: [], pend: [], score: [z[1], z[2]], next: 1, state: z[3], mow: [[], []], mowAt: [[], []] };
     for (var tm = 0; tm < 2; tm++) for (var ln = 0; ln < L.LANES; ln++) { S.mow[tm].push(bits >> (tm * L.LANES + ln) & 1); S.mowAt[tm].push(m[tm * L.LANES + ln] || 0); }
+    var w = counts.zcw; S.pw = L.POWER && Array.isArray(w) && w.length >= 10 && w[0] ? { seed: w[0], done: w[1], on: [w.slice(2, 6), w.slice(6, 10)] } : null;
     for (var k = 0; Array.isArray(counts['zu' + k]); k++) {
       var a = counts['zu' + k];
       for (var i = 0; i + 3 < a.length; i += 4) {
@@ -236,5 +282,5 @@
     }
     return S;
   };
-  L.clone = function (S) { return { dur: S.dur, mowAt: S.mowAt ? [S.mowAt[0].slice(), S.mowAt[1].slice()] : null, t: S.t, units: S.units.map(function (u) { return Object.assign({}, u); }), pend: S.pend.map(function (p) { return Object.assign({}, p); }), score: S.score.slice(), next: S.next, state: S.state, mow: [S.mow[0].slice(), S.mow[1].slice()] }; };
+  L.clone = function (S) { return { dur: S.dur, pw: S.pw ? { seed: S.pw.seed, done: S.pw.done, on: [S.pw.on[0].slice(), S.pw.on[1].slice()] } : null, mowAt: S.mowAt ? [S.mowAt[0].slice(), S.mowAt[1].slice()] : null, t: S.t, units: S.units.map(function (u) { return Object.assign({}, u); }), pend: S.pend.map(function (p) { return Object.assign({}, p); }), score: S.score.slice(), next: S.next, state: S.state, mow: [S.mow[0].slice(), S.mow[1].slice()] }; };
 })();
