@@ -1,6 +1,6 @@
 # Unit 4 redesign
 
-`index.html` lists the finished lessons: 1 (`l1/`) and 2 (`l2/`). They are **not linked from the live pathway yet**; the old Unit 4 videos, slides, notes and games are untouched.
+All 15 lessons are finished, in `l1/` to `l15/`, and `index.html` lists them. Lesson 8 uses files from `l7/`, Lesson 10 from `l9/`, and Lesson 11 from `l7/`, so keep those folders together. They are **not linked from the live pathway yet**; the old Unit 4 videos, slides, notes and games are untouched.
 
 ## The idea, Lesson 1
 One picture runs through the whole lesson. A pair (x, y) is a place on a map. The left side of the equation is a height, so it makes a hill. The number on the right is a water level. The shoreline is the line of solutions.
