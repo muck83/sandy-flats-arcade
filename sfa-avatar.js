@@ -1,6 +1,7 @@
 /* Sandy Flats Arcade: avatars, the wardrobe and the coin wallet.
    Every student has a little character drawn in SVG: a colour, eyes, a mouth, a hat, an extra, a trail, a name colour,
    a character type (cat, bunny, robot...) and a pet.
+   Since 2026-12-22 every avatar is drawn as a lit, rounded figure (see svg()) and has a mood: classic, fierce or cute (MOODS).
    A look is 9 base-36 characters (one per part, in that order), e.g. "120350030", plus up to 3 more for extra extras
    worn together (see wear()). Older 7-character looks still work: a missing part counts as 0 (the plain blob, no pet).
    One character per part means a list can hold at most 36 items (0-9, a-z). Basic parts are free; the rest cost coins, and the best ones

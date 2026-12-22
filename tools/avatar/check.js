@@ -2,7 +2,8 @@
      speed [flat-file.js]   30 moving avatars at 60 fps; with an older sfa-avatar.js, also compares the two with 150, enough to
                             slow both down (light may be up to a fifth slower there; at 30 both must hold 60)
      wardrobe               the mood buttons, turning, tapping, undo and saved looks, on a desktop and a phone
-     reveal                 the big reveal for bought and earned items, with a pretend results server */
+     reveal                 the big reveal for bought and earned items, with a pretend results server
+     pages [folder]         every page with avatars opens cleanly, on a laptop and a phone; pictures go in the folder */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict'), chromium = require('playwright').chromium;
 var ROOT = path.join(__dirname, '../..'), extra = {}, CHECKS = {};
@@ -89,6 +90,7 @@ CHECKS.wardrobe = async function (T) {
 };
 
 CHECKS.reveal = require('./check-reveal.js');
+CHECKS.pages = require('./check-pages.js');
 
 (async function () {
   var name = process.argv[2]; if (!CHECKS[name]) { console.log('Checks: ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
