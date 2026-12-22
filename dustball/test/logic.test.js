@@ -35,7 +35,10 @@ test('a bat circle that does not cover the ball misses; a star swing covers more
 test('power comes from a perfect hit: perfect ones often go out, ordinary ones rarely', function () {
   function hr(sw) { return many(sw, 300).filter(function (o) { return o.kind === 'homer'; }).length / 300; }
   function hits(sw) { return many(sw, 300).filter(function (o) { return o.kind === 'hit' || o.kind === 'homer'; }).length / 300; }
-  assert.ok(hr(good()) > 0.45, 'perfect ' + hr(good())); assert.ok(hits(good()) > 0.75, 'perfect hits ' + hits(good())); assert.ok(hr(good({ dt: 80, x: 0.4 })) < 0.05);
+  assert.ok(hits(good({ x: 0.4 })) > 0.5);
+  // the promise on the screen: 'Perfect hit!' always leaves the park (only a duel at the wall can stop it)
+  var r = L.rng(8), n = 0; for (var i = 0; i < 3000; i++) { var a = r() * 6.28, d = r() * 0.2, t = L.thrown({ type: L.TYPES[i % 3], x: r() * 2 - 1, y: r() * 2 - 1, q: r() }), sw = { dt: Math.round((r() * 2 - 1) * 30), x: t.x + Math.cos(a) * d * 0.99, y: t.y + Math.sin(a) * d * 0.99 }, c = L.contact(t, sw, L.rng(i)); assert.equal(L.verdict(t, sw), 'Perfect hit!'); assert.equal(c.kind, 'hit'); assert.ok(L.flight(c).over >= 0, 'stayed in: ' + JSON.stringify(c)); n++; } assert.equal(n, 3000);
+  assert.notEqual(L.verdict(L.thrown(mid), good({ y: 0.5 })), 'Perfect hit!'); assert.equal(L.verdict(L.thrown(mid), good({ y: -0.5 })), 'Good timing, a bit under it'); assert.ok(hr(good({ dt: 80, x: 0.4 })) < 0.05);
 });
 test('three strikes are out, by a miss, a foul or letting it go; three outs swap', function () {
   var g = run(L.newGame(), [[mid, null], [mid, good({ dt: 400 })]]);

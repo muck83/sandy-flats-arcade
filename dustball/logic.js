@@ -21,6 +21,7 @@
     BAT_MS: 60,                            // from the key to the bat reaching the plate
     WINDOW: 170,                           // ms early or late that still touches the ball
     PERFECT: 38,
+    SWEET: 0.2, PURE: 30,                  // a perfect hit: this close to the middle of the circle (zone units), within this many ms
     CIRCLE: 0.88, CIRCLE_STAR: 1.1,        // the bat circle's radius in zone units: normal, and for a star swing
     FOUL: 45,                              // degrees either side of straight ahead
     G: 12, DRAG: 0.0042,
@@ -86,6 +87,14 @@
     var how = a <= 75 ? 'Just ' : a <= R.WINDOW ? 'A bit ' : 'Too ';
     return how + (dt < 0 ? 'early' : 'late');
   };
+  /* The words after a swing that touched the ball: a perfect hit needs the timing and the aim. s.y below the ball's is under it. */
+  L.perfect = function (t, s) { var x = t.x - s.x, y = t.y - s.y; return Math.abs(s.dt) <= R.PURE && x * x + y * y <= R.SWEET * R.SWEET; };
+  L.verdict = function (t, s) {
+    if (L.perfect(t, s)) return 'Perfect hit!';
+    if (Math.abs(s.dt) > R.PERFECT) return L.timing(s.dt);
+    var x = t.x - s.x, y = t.y - s.y; if (x * x + y * y <= R.SWEET * R.SWEET) return s.dt < 0 ? 'Just early' : 'Just late';
+    return 'Good timing, ' + (Math.abs(y) >= Math.abs(x) ? y > 0 ? 'a bit under it' : 'a bit over it' : 'a bit wide');
+  };
   /* { kind: 'miss' | 'foul' | 'hit', why, speed, loft, spray }. spray: degrees, negative is left. */
   L.contact = function (t, s, r, bat) {
     var dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy), c = L.circle(s.star);
@@ -100,6 +109,7 @@
     var speed = (lerp(16, 40, Math.pow(q, 1.25)) + (s.star ? 8 * q : sweet * 4)) * (1 + 0.03 * (bat || 0));
     if (s.star) loft = Math.max(loft, 16);
     if (loft > 50) speed *= 0.85;
+    if (L.perfect(t, s)) { loft = 22.5 + r() * 5; speed = Math.max(speed, 46); } // a perfect hit always has the legs to leave the park
     loft = clamp(loft, -14, 72);
     return { kind: Math.abs(spray) > R.FOUL ? 'foul' : 'hit', speed: r3(speed), loft: r3(loft), spray: r3(spray), q: r3(q) };
   };

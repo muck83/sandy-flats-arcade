@@ -10,6 +10,9 @@
     bat: po(10, -4, [26, 124], [-14, 146], [26, -36], [-24, -26]), bat2: po(13, -6, [30, 120], [-10, 142], [30, -44], [-26, -32]),
     load: po(2, 2, [6, 132], [-44, 140], [40, -70], [-26, -30], 0, -5),
     swing: po(18, -14, [84, 8], [72, 14], [38, -18], [-38, -22], 0, 6), follow: po(4, -6, [150, 42], [128, 56], [32, -14], [-34, -34], 0, 5),
+    // the same two for a low ball (down on the knees) and a high one (up on the toes)
+    swingLo: po(44, -34, [22, 14], [12, 20], [74, -92], [-48, -62], 0, 8), followLo: po(26, -22, [112, 40], [92, 54], [66, -80], [-50, -58], 0, 7),
+    swingHi: po(-4, 4, [128, 6], [118, 12], [22, -8], [-24, -6], 5, 4), followHi: po(-12, 8, [176, 34], [158, 48], [20, -8], [-26, -14], 6, 3),
     spin1: po(30, 10, [170, 60], [150, 70], [60, -70], [-60, -20], 0, 8), spin2: po(-26, 20, [-120, 20], [120, -10], [20, -60], [-46, -10], 5, -4), spin3: po(22, 26, [60, 40], [-70, 30], [44, -60], [-20, -50], 0, 3),
     set: po(0, 0, [30, 110], [22, 118], [8, -8], [-8, -6]), kick: po(-14, 8, [58, 60], [-64, -50], [84, -92], [-6, -4], 0, -4),
     hurl: po(-4, 0, [80, 10], [-150, -46], [52, -26], [-30, -20], 0, 4), release: po(34, -18, [-30, 70], [112, 6], [52, -40], [-54, -26], 0, 12),
@@ -44,13 +47,15 @@
     this.kit = PT.kit(this.o, this.n, def, this.w, this.L, this.col); this.old = null; this.mood = 'fight'; this.t = Math.random() * 1000; this.play('ready'); this.cur = P.ready; this.from = P.ready; this.mitt = false; this.hands = { x: 0, y: 0 };
   }
   Figure.prototype.play = function (name) { if (this.name === name && ANIMS[name].loop) return; this.name = name; this.a = ANIMS[name]; this.i = 0; this.kt = 0; this.from = this.cur || P.ready; };
+  // a swing's poses bend to its height: level -1 (low) to 1 (high)
+  Figure.prototype.pose = function (n) { var l = this.level || 0; return (n === 'swing' || n === 'follow') && l ? SK.mix(P[n], P[n + (l < 0 ? 'Lo' : 'Hi')], Math.min(1, Math.abs(l))) : P[n]; };
   Figure.prototype.step = function (ms) {
     this.t += ms; this.kt += ms; var key = this.a.k[this.i];
     while (this.kt >= key[1]) {
       if (this.i === this.a.k.length - 1 && !this.a.loop) { this.kt = key[1]; break; }
-      this.kt -= key[1]; this.from = P[key[0]]; this.i = (this.i + 1) % this.a.k.length; key = this.a.k[this.i];
+      this.kt -= key[1]; this.from = this.pose(key[0]); this.i = (this.i + 1) % this.a.k.length; key = this.a.k[this.i];
     }
-    this.cur = SK.mix(this.from, P[key[0]], SK.ease(key[2] || 'out', Math.min(1, this.kt / key[1])));
+    this.cur = SK.mix(this.from, this.pose(key[0]), SK.ease(key[2] || 'out', Math.min(1, this.kt / key[1])));
   };
   Figure.prototype.draw = function () {
     var R = this.R, h2 = R / 2, o = this.o, n = this.n, q = SK.fk(this.cur, this.d), hy = OGY + q.gy, ox = OFF / 2, g = this.gear, w = this.w;

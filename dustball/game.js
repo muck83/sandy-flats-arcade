@@ -140,10 +140,10 @@
           if (now > ctx.t0 + ctx.t.ms + R.WINDOW + 60) end(null);
         });
         function end(e) { if (over) return; over = true; off(); keys = null; onMove = null; S.aim(null); S.zone(false); S.circle(null); dock.innerHTML = ''; done(e); }
-        function swing() { const dt = Math.round(S.now() + R.BAT_MS - (ctx.t0 + ctx.t.ms)); SND.play('swing'); S.bat.swing(star); end({ dt, x: Math.round(z.x * 1000) / 1000, y: Math.round(z.y * 1000) / 1000, star }); }
+        function swing() { const dt = Math.round(S.now() + R.BAT_MS - (ctx.t0 + ctx.t.ms)); SND.play('swing'); S.bat.swing(star, z); end({ dt, x: Math.round(z.x * 1000) / 1000, y: Math.round(z.y * 1000) / 1000, star }); }
         drop = () => end(null);
         // automated runs swing by themselves: DB_TEST.swing(t) gives { dt, x, y }
-        if (root.DB_TEST && root.DB_TEST.swing) { const w = root.DB_TEST.swing(ctx.t); if (w) { const o2 = S.each((dt, now) => { if (over) return o2(); if (ctx.t0 && now >= ctx.t0 + ctx.t.ms + w.dt - R.BAT_MS) { o2(); S.bat.swing(w.star); end(Object.assign({ star: false }, w)); } }); } }
+        if (root.DB_TEST && root.DB_TEST.swing) { const w = root.DB_TEST.swing(ctx.t); if (w) { const o2 = S.each((dt, now) => { if (over) return o2(); if (ctx.t0 && now >= ctx.t0 + ctx.t.ms + w.dt - R.BAT_MS) { o2(); S.bat.swing(w.star, w); end(Object.assign({ star: false }, w)); } }); } }
         keys = {
           down(code) { if (code === 'KeyS') return flip(); const d = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.16], ArrowDown: [0, -0.16] }[code]; if (d) { z = { x: clamp(z.x + d[0], -1.25, 1.25), y: clamp(z.y + d[1], -1.25, 1.25) }; return; } if (code !== 'Space') return; if (!ctx.t0 || S.now() - ctx.t0 < 120) return tell('Wait for the pitch', '', 700); swing(); }
         };
@@ -189,7 +189,7 @@
       const t0 = swinging.t0 = S.now(); SND.play('throwb'); S.ball.look(e.p.star ? e.p.type : null);
       let known = false;
       S.ball.fn = now => { const u = (now - t0) / t.ms; if (!known && u > 0.8) S.slow(0.1, 120); const p = L.ballAt(t, u); if (t.type === 'ghost' && u > 0.35 && u < 0.7) p.hide = true; return p; };
-      if (!sw) sw = get(b, 's', ctx).then(s => { const at = s ? t0 + t.ms + s.dt - R.BAT_MS : 0; if (s && s.star) say('Star swing!', 'star', 900); if (s) { const go = S.each((dt, now) => { if (now >= at) { go(); SND.play('swing'); S.bat.swing(s.star); } }); } return s; });
+      if (!sw) sw = get(b, 's', ctx).then(s => { const at = s ? t0 + t.ms + s.dt - R.BAT_MS : 0; if (s && s.star) say('Star swing!', 'star', 900); if (s) { const go = S.each((dt, now) => { if (now >= at) { go(); SND.play('swing'); S.bat.swing(s.star, s); } }); } return s; });
       else known = true;
       sw.then(() => { known = true; }, () => { });
       e.s = await sw;
@@ -202,11 +202,11 @@
         bugDraw(r.state); st = r.state; await wait(out.strikeout ? 1500 : c ? 1150 : 750); showMiss(null); return out;
       }
       /* the bat meets the ball */
-      const perfect = Math.abs(e.s.dt) <= R.PERFECT, pts = out.f.pts, ft = now => (now - tc) / 1000 * 60;
+      const perfect = L.perfect(t, e.s), pts = out.f.pts, ft = now => (now - tc) / 1000 * 60;
       const flight = now => { const x = clamp(ft(now), 0, pts.length - 1.001), i = Math.floor(x), u = x - i, a = pts[i], z = pts[i + 1]; return { x: a[0] + (z[0] - a[0]) * u, y: a[1] + (z[1] - a[1]) * u, z: a[2] + (z[2] - a[2]) * u }; };
       S.ball.look(e.s.star ? 'star' : c.speed > 40 ? 'hot' : null); S.ball.fn = flight; const hard = c.speed > 34;
       SND.play(hard ? 'boom' : c.speed > 24 ? 'crack' : 'tap'); S.burst(perfect ? 'perfect' : 'hit'); S.shake(hard ? 1 : 0.45); S.punch(hard ? 1 : 0.4); if (perfect || hard) S.slow(0.12, 190);
-      tell(L.timing(e.s.dt) + (perfect && hard ? ' Crushed it!' : ''), perfect ? 'good' : '', 1500);
+      tell(L.verdict(t, e.s), perfect ? 'good' : '', 1700);
       await wait(70); S.view('chase');
       const batter = bats[out.batter];
       if (out.kind === 'foul') { say('Foul', '', 1000); await wait(1000); bugDraw(r.state); st = r.state; if (out.strikeout) { say('Strike three!', 'bad', 1300); await wait(1000); } return out; }
@@ -331,7 +331,7 @@
       if (!c || c.kind === 'miss') { if (s) S.slow(0.4, 480); await alive(S.until(() => S.now() >= t0 + t.ms * 1.13)); S.ball.hide(); SND.play('mitt'); if (s) whiff(t, s, bats[st.at[0]]); say(s ? 'Missed!' : 'No swing', 'bad', 900); if (s) tell(c.why === 'time' ? L.timing(s.dt) : WORDS[c.why], 'bad', 1200); await wait(s ? 1150 : 800); showMiss(null); }
       else {
         await alive(S.until(() => S.now() >= t0 + t.ms + s.dt)); const f = L.flight(c), tc = S.now(), hr = f.over >= 0 && c.kind === 'hit', end = hr ? f.pts.length - 1 : f.land; S.ball.look(c.speed > 40 ? 'hot' : null);
-        S.ball.fn = now => { const i = Math.min(f.pts.length - 1, Math.floor((now - tc) / 1000 * 60)), a = f.pts[i]; return { x: a[0], y: a[1], z: a[2] }; }; SND.play(c.speed > 34 ? 'boom' : 'crack'); S.burst(Math.abs(s.dt) <= R.PERFECT ? 'perfect' : 'hit'); S.shake(0.8); S.punch(1); S.slow(0.12, 160); tell(L.timing(s.dt), Math.abs(s.dt) <= R.PERFECT ? 'good' : '', 1300); await wait(70); S.view('chase');
+        S.ball.fn = now => { const i = Math.min(f.pts.length - 1, Math.floor((now - tc) / 1000 * 60)), a = f.pts[i]; return { x: a[0], y: a[1], z: a[2] }; }; SND.play(c.speed > 34 ? 'boom' : 'crack'); S.burst(L.perfect(t, s) ? 'perfect' : 'hit'); S.shake(0.8); S.punch(1); S.slow(0.12, 160); tell(L.verdict(t, s), L.perfect(t, s) ? 'good' : '', 1700); await wait(70); S.view('chase');
         await wait(Math.min(end, 200) / 60 * 1000 - (hr ? 900 : 0)); k.best = Math.max(k.best, c.kind === 'hit' ? f.carry : 0);
         if (hr) { k.homers++; k.score += f.carry; say(f.carry + ' metres!', 'huge', 1500); S.fireworks(4); SND.play('star'); SND.cheer(0.45, 2000); S.cheer(1); await wait(1500); } else { say(c.kind === 'foul' ? 'Foul' : f.carry + ' m. Not over the fence', '', 1000); await wait(1000); }
       }
