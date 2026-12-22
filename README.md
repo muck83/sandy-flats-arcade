@@ -8,6 +8,7 @@ Grade 8 function games from the Undefined Saga (Zero, One, Gus, Priya, Marcus).
 - **Today's lesson:** set on the teacher's Today page, stored by the Apps Script, read by `sfa-today.js`. Tests: `node --test tests/*.test.js`.
 - **Climb, the linear functions check-in:** `climb.html` (students), `climb-teacher.html` (teacher). Question bank and engine in `climb/`.
 - **Equation Showdown, a solving-equations tournament:** `showdown.html?host` (teacher board), `showdown.html` (students join with the game PIN). Code in `showdown/`; live games run on Firebase (see `SETUP.md`).
+- **Ultimate mode, every Grade 8 skill in one solo challenge:** `ultimate.html` (students), `ultimate-teacher.html` (the class grid, and the switch for the gold-crown final). Rules in `fighters/ultimate.js`, questions from `skills/`.
 - **Results setup (one time):** [SETUP.md](SETUP.md)
 
 Student results are stored in a Google Sheet owned by the teacher, through the Apps Script in [backend/Code.gs](backend/Code.gs). No student data lives in this repository. `config.js` holds the script URL and the Google sign-in client id, and neither one is secret. While `endpoint` is empty, the arcade runs without saving anything.

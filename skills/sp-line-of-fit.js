@@ -233,7 +233,7 @@
         m = level === 1 ? R.pick(c.m) : R.pick(c.dm.concat(c.m.filter(function (q) { return q < 0; })));
         b = R.pick(c.b); x0 = R.i(c.xr[0] + 1, c.xr[1]); if (c.xt === 5) x0 = 5 * R.i(c.xr[0] / 5, c.xr[1] / 5) + (level === 2 ? R.pick([0, 1, 2]) : 0);
         tries++;
-      } while ((m * x0 + b <= 0 || m * x0 + b >= c.ymax || m * c.xr[0] + b >= c.ymax || m * c.xr[1] + b <= 0 || x0 === b || Math.abs(m) * x0 === b) && tries < 200);
+      } while ((m * x0 + b <= 0 || m * x0 + b >= c.ymax || m * c.xr[0] + b >= c.ymax || m * c.xr[1] + b <= 0 || x0 === b || Math.abs(m) * x0 === b || (c.yu === 'drinks' && (m * x0 + b) % 1)) && tries < 200);   // drinks are counted, so a whole number
       var yp = r4(m * x0 + b), mx0 = r4(m * x0), data = scatter(R, c, m, b, 10, c.yt * 0.7);
       var steps = [
         mc(R, { kind: 'decide', key: 'predict-how', q: 'How do you use the line to predict for ' + N(x0) + ' ' + c.xus + '?', hint: v('x') + ' is the ' + c.x + '. Which letter does ' + N(x0) + ' replace?', why: 'Substitute ' + v('x') + ' = ' + N(x0) + ' into ' + lineEq(m, b) + '.' },
@@ -265,7 +265,7 @@
         b = R.pick(c.b); x1 = mult * R.i(1, 2); run = mult * R.i(1, 3); x2 = x1 + run;
         y1 = r4(m * x1 + b); y2 = r4(m * x2 + b); x0 = R.i(c.xr[0], c.xr[1]); if (c.xt === 5) x0 = 5 * R.i(2, 7);
         tries++;
-      } while ((x1 < c.xr[0] || x2 > c.xr[1] || y1 <= 0 || y2 <= 0 || y1 >= c.ymax || y2 >= c.ymax || m * x0 + b <= 0 || m * x0 + b >= c.ymax || x0 === x1 || x0 === x2 || m * c.xr[1] + b < 0 || m * c.xr[1] + b > c.ymax) && tries < 400);
+      } while ((x1 < c.xr[0] || x2 > c.xr[1] || y1 <= 0 || y2 <= 0 || y1 >= c.ymax || y2 >= c.ymax || m * x0 + b <= 0 || m * x0 + b >= c.ymax || x0 === x1 || x0 === x2 || m * c.xr[1] + b < 0 || m * c.xr[1] + b > c.ymax || (c.yu === 'drinks' && r4(m * x0 + b) % 1)) && tries < 400);
       if (tries >= 400) { c = CTX[1]; m = 2.5; b = 4; x1 = 2; x2 = 6; y1 = 9; y2 = 19; x0 = 8; }
       var dy = r4(y2 - y1), dx = r4(x2 - x1), yp2 = r4(m * x0 + b), d2 = scatter(R, c, m, b, 10, c.yt * 0.7);
       return {
