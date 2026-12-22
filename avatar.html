@@ -31,7 +31,7 @@
     var me = S && S.me ? S.me.sid : null;
     document.getElementById('signin').hidden = !!me;
     if (w && me === was) return;
-    was = me; if (window.SFA_WARDROBE) { SFA_WARDROBE.refresh(); w = SFA_WARDROBE.mount(box); }
+    was = me; if (window.SFA_WARDROBE) { SFA_WARDROBE.refresh(); w = SFA_WARDROBE.mount(box, { reveals: true }); }
   }
   if (S && S.onChange) S.onChange(go); else go();
 })();

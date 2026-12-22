@@ -103,7 +103,7 @@
     document.head.appendChild(s);
   })();
 
-  var DATA = { games: null, climb: null, fetched: false, lesBusy: false, lesMsg: '' };
+  var DATA = { games: null, climb: null, fetched: false, lesBusy: false, lesBad: false, lesMsg: '' };
   function plan() { return (window.SFA_PLAN || []).map(function (p) { return 'L' + p.l; }); }
   // what the server knows: game summaries and Climb, then any lesson not yet counted from the server
   function fetchAll(redraw) {
@@ -120,7 +120,7 @@
         var n = 0, r = 0; Object.keys(j.answers || {}).forEach(function (q) { var a = j.answers[q]; if (/^z|^here$/.test(q) || !a || !a.answer) return; n++; if (a.correct === 'yes') r++; });
         var Q = AV.profile(); Q.lesSrv = Q.lesSrv || {}; Q.lesSrv[l] = 1; var o = Q.les[l] || { n: 0, r: 0 }; Q.les[l] = { n: Math.max(o.n || 0, n), r: Math.max(o.r || 0, r) };
         SFA.store.set('g99', Q); next();
-      }, function () { next(); });
+      }, function () { DATA.lesBad = true; next(); });
     })();
   }
   function wallet(P) {
@@ -196,7 +196,7 @@
 
   function mount(box, opt) {
     opt = opt || {};
-    var grp = 0, cat = 'k', tryLook = null, undo = [], play = null, wantGuide = location.hash === '#levelup';
+    var grp = 0, cat = 'k', tryLook = null, undo = [], play = null, told = false, wantGuide = location.hash === '#levelup';
     if (location.hash === '#winter') { grp = WINGRP; cat = 'win'; }
     function first() { return AV.firstName(); }
     function seed() { return S && S.me ? S.me.sid : 'me'; }
@@ -229,6 +229,25 @@
       if (h) box.style.minHeight = h + 'px';
       try { paint(); } finally { box.style.minHeight = ''; }
       if (h && Math.abs(window.pageYOffset - sy) > 2) window.scrollTo(0, Math.min(sy, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)));
+      if (opt.reveals) earnedNews();
+    }
+    // the reveal goes beside the Wardrobe, not in it (a redraw empties the Wardrobe), and closes with whatever holds it
+    function reveal(o) {
+      o.look = AV.myLook(AV.profile(), seed()); o.host = box.parentNode; var done = o.done;
+      o.done = function () { if (done) done(); draw(); var f = box.querySelector('.wdav'); if (f) f.focus({ preventScroll: true }); };
+      window.SFA_PLAY.reveal(o);
+    }
+    /* Effort items earned since the last visit get the big reveal, once. It waits until the server's totals are in: until
+       then old work could look new. The first time, everything earned so far just counts as seen. */
+    function earnedNews() {
+      if (told || !window.SFA_PLAY || !S || !S.me || !DATA.games || DATA.lesBusy || DATA.lesBad || document.querySelector('.wdgd,.rv')) return;
+      told = true; if (AV.tick) AV.tick();
+      var P = AV.profile(), list = AV.freshEarned(P);
+      function seen() { AV.save(AV.markSeen(AV.profile())); }
+      if (!Array.isArray(P.seenU)) seen();
+      else if (list.length) reveal({ items: list, earned: true, done: seen, wear: function (o) {
+        var L = AV.decode(AV.myLook(AV.profile(), seed())); if (o.k === 'a') { if (L.x.indexOf(o.i) < 0) L.x = AV.wear(L.x, o.i); } else L[o.k] = o.i; wearIt(AV.encode(L));
+      } });
     }
     function paint() {
       var P = AV.profile(), look = AV.myLook(P, seed()), show = tryLook || look, W = wallet(P);
@@ -391,7 +410,8 @@
             buy.onclick = function () {
               var Q = AV.profile(), W2 = wallet(Q); if (W2.left < pr || (it.win && !AV.isWinter())) return;
               Q.spent = (Q.spent || 0) + pr; Q.own[k + idx] = 1; AV.save(Q); var code = tryLook; wearIt(code);
-              toast('🛍️ ' + it.n + ' is yours!'); draw();
+              draw();
+              if (window.SFA_PLAY) reveal({ items: [{ k: k, i: idx, it: it }] }); else toast('🛍️ ' + it.n + ' is yours!');
             };
             bar.appendChild(buy); bar.appendChild(back);
           }
@@ -407,5 +427,5 @@
     });
     return { draw: draw, guide: function () { guide(AV.profile(), wallet(AV.profile())); } };
   }
-  window.SFA_WARDROBE = { mount: mount, wallet: wallet, refresh: function () { DATA.fetched = false; }, load: fetchAll };
+  window.SFA_WARDROBE = { mount: mount, wallet: wallet, refresh: function () { DATA.fetched = false; DATA.lesBad = false; DATA.games = DATA.climb = null; }, load: fetchAll };
 })();

@@ -1,7 +1,8 @@
 /* Browser checks for the avatars. node tools/avatar/check.js <name> : needs Playwright and its Chromium.
      speed [flat-file.js]   30 moving avatars at 60 fps; with an older sfa-avatar.js, also compares the two with 150, enough to
                             slow both down (light may be up to a fifth slower there; at 30 both must hold 60)
-     wardrobe               the mood buttons, turning, tapping, undo and saved looks, on a desktop and a phone */
+     wardrobe               the mood buttons, turning, tapping, undo and saved looks, on a desktop and a phone
+     reveal                 the big reveal for bought and earned items, with a pretend results server */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict'), chromium = require('playwright').chromium;
 var ROOT = path.join(__dirname, '../..'), extra = {}, CHECKS = {};
@@ -87,12 +88,14 @@ CHECKS.wardrobe = async function (T) {
   await Promise.all([size(1200), size(390), less(), plain()]);
 };
 
+CHECKS.reveal = require('./check-reveal.js');
+
 (async function () {
   var name = process.argv[2]; if (!CHECKS[name]) { console.log('Checks: ' + Object.keys(CHECKS).join(', ')); process.exit(2); }
   await new Promise(function (ok) { server.listen(0, ok); });
   var browser = await chromium.launch(), T = { url: 'http://localhost:' + server.address().port, browser: browser, errors: [] };
   T.page = async function (viewport, opt) {
-    var c = await browser.newContext(Object.assign({ viewport: viewport }, opt)), p = await c.newPage();
+    var c = await browser.newContext(Object.assign({ viewport: viewport }, opt)), p = await c.newPage(); p.setDefaultTimeout(12000);
     p.on('pageerror', function (e) { T.errors.push(p.url() + ': ' + e.message); });
     await p.route(/script\.google\.com/, function (r) { return r.abort(); }); return p;
   };
