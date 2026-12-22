@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandy Flats companions</title>
+<meta name="claude:search" content="A sample of cartoon avatars with animal companions that live on them: a snake coils round the body, an owl flies between shoulders and a fox cub prowls round the feet. Switch between fierce, classic and cute, tap the animals for tricks, and compare still poses at game sizes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}:root{color-scheme:dark}
+body{margin:0;background:#123c3a;color:#fff6e6;font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Luckiest Guy",system-ui;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px}
+.w{max-width:1200px;margin:auto;padding:26px 20px}header{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:end;justify-content:space-between}header p{margin:8px 0 0;max-width:56ch}
+.m{display:flex;gap:8px}button{font:800 17px Nunito,system-ui;color:#fff6e6;background:#1d5552;border:3px solid transparent;border-radius:16px;padding:9px 18px;min-height:48px;cursor:pointer}
+button[aria-pressed=true]{background:#ffd23f;color:#2c1a08}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}figure{margin:0;text-align:center}
+.p{border-radius:28px;overflow:hidden;cursor:pointer;padding:6px 0}.p svg{display:block;width:100%;height:auto;overflow:visible}
+.fierce .p{background:radial-gradient(ellipse 60% 14% at 50% 90%,#7a2b3a,transparent),linear-gradient(#2a1238 0 78%,#3d1626 78%)}
+.classic .p{background:radial-gradient(ellipse 60% 14% at 50% 90%,#ffe0a0,transparent),linear-gradient(#5cc3e8 0 78%,#f0c070 78%)}
+.cute .p{background:radial-gradient(ellipse 60% 14% at 50% 90%,#fff,transparent),linear-gradient(#ffc4dc 0 78%,#ffe3ee 78%)}
+figcaption{margin:10px 0 0}figcaption b{display:block;font:400 25px "Luckiest Guy",system-ui}figcaption button{margin-top:8px}
+.b{background:#f0c070;color:#2c1a08}.r{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:end;margin-top:10px}
+.vb{transform-box:view-box;transform-origin:60px 152px}.squish .vb{animation:sq .8s ease-out}.roar .vb{animation:ro .7s ease-out}.hop .vb{animation:ho .6s ease-out}
+@keyframes sq{15%{transform:scale(1.2,.72)}35%{transform:scale(.88,1.15)}55%{transform:scale(1.07,.92)}75%{transform:scale(.98,1.03)}}
+@keyframes ro{15%{transform:scale(.95,.9)}35%{transform:scale(1.13) rotate(-3deg)}45%{transform:scale(1.13) rotate(3deg)}55%{transform:scale(1.13) rotate(-3deg)}65%{transform:scale(1.1) rotate(3deg)}}
+@keyframes ho{30%{transform:translateY(-14px) scale(.97,1.05)}60%{transform:scale(1.06,.93)}}
+@media(prefers-reduced-motion:reduce){.vb{animation:none!important}}
+@media(max-width:760px){#s{grid-template-columns:minmax(0,1fr)}.p svg{max-width:380px;margin:auto}.m button{padding:9px 13px}}
+</style></head><body>
+<div class="w"><header><div><h1>Companions</h1><p>Watch them for a moment: they move by themselves. Tap an avatar and its companion joins in.</p></div>
+<div class="m" id="m"><button data-m="fierce">Fierce</button><button data-m="classic">Classic</button><button data-m="cute">Cute</button></div></header>
+<div id="s"></div></div>
+<div class="b"><div class="w"><h2>In a live game: still poses</h2><div class="r" id="r"></div></div></div>
+<script src="avatar3d.js"></script><script src="companions.js"></script>
+<script>{
+const A=SFA_AVATAR,$=i=>document.getElementById(i),ix=(k,n)=>{const i=A.CAT[k].items.findIndex(x=>x.n===n);if(i<0)console.error('missing',k,n);return i},mk=o=>{const L={};for(const k in o)L[k]=k==='x'?o.x.map(n=>ix('a',n)):ix(k,o[k]);return A.encode(L)};
+const SET=[{k:'snake',n:'Snake',d:'Coils round you',a:'Send it to the other shoulder',l:mk({k:'Blob',b:'Almond',r:'Curly',c:'Dark brown',o:'Hoodie',q:'Red'})},
+ {k:'owl',n:'Owl',d:'Perches on your shoulder',a:'Make it fly',l:mk({k:'Cat',b:'Grape',h:'Beanie'})},
+ {k:'fox',n:'Fox cub',d:'Prowls round your feet',a:'Set off or sit',l:mk({k:'Blob',b:'Honey',h:'Hijab',o:'Varsity jacket',q:'Teal'})}];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,RE={fierce:'roar',classic:'hop',cute:'squish'};let mood='classic',live=[],T=1,last=0;
+$('s').innerHTML=SET.map((s,i)=>`<figure><div class="p" data-i="${i}"></div><figcaption><b>${s.n}</b>${s.d}<br><button data-t="${i}">${s.a}</button></figcaption></figure>`).join('');
+const P=[...document.querySelectorAll('.p')];
+function build(){$('s').className=mood;document.querySelectorAll('#m button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mood));
+ live=SET.map((s,i)=>{const o=COMP.make(s.l,s.k,mood,{size:380,t:T});P[i].innerHTML=o.html;return{c:o.c,b:P[i].querySelector('.cb'),f:P[i].querySelector('.cf'),next:T+(i===2?3:4+i*1.5),naps:0}});paint()}
+function paint(){live.forEach(v=>{const[a,b]=v.c.draw(T);v.b.innerHTML=a;v.f.innerHTML=b})}
+function trick(i,own){const v=live[i];v.c.go(T);v.next=T+8+Math.random()*7;if(still){T+=20;paint()}}
+function tick(t){const d=Math.min(.05,(t-last)/1000);last=t;T+=d;live.forEach((v,i)=>{if(T>v.next){if(v.c.nap&&++v.naps%2===0)v.c.nap(T);else v.c.go(T);v.next=T+8+Math.random()*7}});paint();requestAnimationFrame(tick)}
+$('m').onclick=e=>{const b=e.target.closest('button');if(b){mood=b.dataset.m;build()}};
+$('s').onclick=e=>{const b=e.target.closest('[data-t]'),p=e.target.closest('.p');if(b)trick(+b.dataset.t);else if(p){const c=RE[mood];p.classList.remove('roar','hop','squish');void p.offsetWidth;p.classList.add(c);live[+p.dataset.i].c.join(T)}};
+$('r').innerHTML=[96,62].map(z=>['fierce','classic','cute'].map(m=>SET.map(s=>COMP.make(s.l,s.k,m,{size:z,lite:true,t:1}).html).join('')).join('')).join('');
+window.TEST={nap(){live[2].c.nap(T)},go(i,dt){live[i].c.go(T);T+=dt;paint()},adv(d){T+=d;paint()}};
+build();if(!still)requestAnimationFrame(t=>{last=t;tick(t)});
+}</script></body></html>

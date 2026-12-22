@@ -1,6 +1,6 @@
 # Avatars: 3D look, moods and companions (design)
 
-Status: draft, waiting for the teacher's approval.
+Status: approved by the teacher on 22 December 2026, after seeing a sample of each stage.
 
 ## Intent
 Students should want to look at, show off and keep dressing their avatar. The teacher asked for avatars that are
@@ -13,7 +13,8 @@ around the avatar. We take the idea of a close animal partner, not the books: or
 word daemon and anything else from the books does not appear in the arcade.
 
 A throwaway sample showed the look on six characters (Dragon, Shark, Fox, Galaxy cat, Student, Robot). The teacher saw
-it and asked for this design. It did not include companions. The sample is the reference for the look: match it unless this document says otherwise.
+it and asked for this design. A second sample showed the Snake,
+Owl and Fox cub living on an avatar in all three moods, and the teacher approved the design with it. The sample is the reference for the look: match it unless this document says otherwise.
 Its code is in the appendix folder named under "Reference code".
 
 ## What is there now
@@ -41,8 +42,7 @@ Its code is in the appendix folder named under "Reference code".
 ## Two stages
 This is two projects that share one drawing system. Build, test and release them in this order, each with its own plan:
 1. **Looks:** the new style, moods, the playable Wardrobe avatar and the reveal.
-2. **Companions.** It starts with a sample of three (Snake, Owl, Fox cub) for the teacher to approve before the rest
-   are drawn, because the teacher has not seen any yet.
+2. **Companions.** The sample of three (Snake, Owl, Fox cub) is approved and sets the standard for the rest.
 
 ## Non-goals
 - Evolving items, a companion that grows, the collection book, the class photo and style themes. Those come later.
@@ -143,7 +143,8 @@ About two seconds, and a tap skips to the end.
 - **Look-alikes in live games.** Games send the first 12 characters and add the rest back from the class list. When two
   classmates match on those 12 but differ later, both already lose their hair and outfit there; they lose the mood too and
   show as classic. This is an existing limit and is accepted.
-- **Companion movement** uses transforms only, and stops when the page is hidden or the avatar is off screen.
+- **Companion movement** in lists and games uses transforms only. In the full view, the Wrap family (Snake, Dragon) may
+  redraw its body each frame, because a coil cannot slide any other way. All movement stops when the page is hidden or the avatar is off screen.
 - **All motion** (turning, reactions, reveal, companions) is off with reduced motion: the reveal shows its final picture.
 - **Each drawing's ids are unique**, as now, so many avatars can share a page.
 - Any page that loads a changed file gets a new `?v=` number.
@@ -185,5 +186,6 @@ How the drawing code is split between files, exact shapes and colours within the
 the test layout.
 
 ## Reference code
-`docs/superpowers/specs/2026-12-22-avatar-moods/` holds the sample's drawing code (`svg3.js`) and page (`index.html`).
+`docs/superpowers/specs/2026-12-22-avatar-moods/` holds the sample's drawing code (`svg3.js`) and page (`index.html`), and the
+companion sample (`companions.js`, `companions.html`).
 It is throwaway: a guide to shapes, shading and the turn, not code to ship as it is.
