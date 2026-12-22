@@ -18,7 +18,7 @@
   function th(l) { return l === 'x' ? 'juices' : 'doughnuts'; } function one(l) { return l === 'x' ? 'juice' : 'doughnut'; } function sar(v) { return v + ' SAR'; } function L(l) { return M('<i class="' + l + '">' + l + '</i>'); }
   function names(w) { var i = R(0, 4), j; do j = R(0, 4); while (j === i); w.na = NM[i]; w.nb = NM[j]; }
   function boss() { var g = window.U4G && U4G.G; return g && g.L.boss; } function row(o, col, x) { return Object.assign({ a: o.a, b: o.b, c: o.c, col: col }, x); }
-  function cop(k) { return k + (k === 1 ? ' copy' : ' copies'); }
+  function trays(n, k) { return n + ', ' + k + (k === 1 ? ' tray' : ' trays'); } function cop(k) { return k + (k === 1 ? ' copy' : ' copies'); }
 
   /* the card: first the two orders, then the copied ones under them, then what is left */
   function clue(w, st, more) { var s = w.s, a = row(s.A2, 'A'), b = row(s.B2, 'B'), t = s.top ? [b, a] : [a, b]; if (!st) { w.clue = Q.tab([row(s.A, 'A'), row(s.B, 'B')]); return; } if (st > 1) t[1].op = s.op; w.clue = Q.tab(t.concat(st > 2 ? [row(s.L, '', { ln: 1 })] : [], more || [])); }
@@ -62,7 +62,7 @@
 
   /* ---------- rounds ---------- */
   /* one order and its copies, for the rounds that are only about copying */
-  function single(w) { var x = R(2, 6), y = R(2, 6), neg = w.k === 'minus' || w.k === 'any' && Math.random() < .4, a, b, o; do { a = R(1, 4); b = neg ? -R(1, 2) : R(1, 4); o = W.at(a, b, x, y); } while (o.c < 1 || o.c > 18 || a === b); w.o = o; w.n = w.help > 1 ? 2 : R(2, 3); names(w); var A = K.P.order('A', a, b, o.c, { name: w.na }), L = K.P.copies(A, w.n).map(function (q, i) { return i ? K.P.same(q, { name: null }) : q; }); w.lid = boss() ? 1 : 0; w.clue = Q.tab([row(o, 'A')]); K.pic.now([K.P.st([w.lid ? K.P.same(A, { lid: 1 }) : A]), K.P.st(L), K.P.st([K.P.one(K.P.copies(A, w.n), { name: w.n + ' × ' + w.na })])]); }
+  function single(w) { var x = R(2, 6), y = R(2, 6), neg = w.k === 'minus' || w.k === 'any' && Math.random() < .4, a, b, o; do { a = R(1, 4); b = neg ? -R(1, 2) : R(1, 4); o = W.at(a, b, x, y); } while (o.c < 1 || o.c > 18 || a === b); w.o = o; w.n = w.help > 1 ? 2 : R(2, 3); names(w); var A = K.P.order('A', a, b, o.c, { name: w.na }), L = K.P.copies(A, w.n).map(function (q, i) { return i ? K.P.same(q, { name: null }) : q; }); w.lid = boss() ? 1 : 0; w.clue = Q.tab([row(o, 'A')]); K.pic.now([K.P.st([w.lid ? K.P.same(A, { lid: 1 }) : A]), K.P.st(L), K.P.st([K.P.one(K.P.copies(A, w.n), { name: w.na + ', ' + w.n + ' trays' })])]); }
   var MAKE = {
     line: function (w) {
       single(w); var o = w.o, n = w.n, g = C.times(o, n); function go() { w.clue = Q.tab([row(o, 'A'), row(g, 'A')]); K.pic.end(); }
@@ -126,7 +126,7 @@
     free: function (k, n) { return k === 'full' ? ['full', n < 2 ? 'one' : n < 4 ? 'opp' : 'any', n < 1 ? 1 : 0] : k === 'match' ? ['match', n < 2 ? 'one' : 'any', n < 1 ? 1 : 0] : [pick(['line', 'slip', 'line', 'ends']), 'any', n < 1 ? 1 : 0]; }, duel: function () { return ['which', 'any', 0]; },
     explore: { btn: 'Explore the copies (1 minute)', title: 'Explore', say: 'Make copies of each order. What can you match?', set: [['m', 'Priya', 1, 1, 4, 'A'], ['n', 'Yousef', 1, 1, 4, 'B']],
       finds: [['The doughnuts match', function (v) { return 2 * v.m === 3 * v.n; }], ['The juices match', function (v) { return 3 * v.m === 2 * v.n; }], ['Nothing matches, but both are doubled', function (v) { return v.m === 2 && v.n === 2; }]], sum: 'To match 2 and 3, aim for 6. Doubling both orders changes nothing: they are still different.',
-      live: function (v) { var A = W.at(3, 2, 4, 3), B = W.at(2, 3, 4, 3), P = K.P, a = P.one(P.copies(P.order('A', 3, 2, 18, {}), v.m), { name: v.m + ' × Priya' }), b = P.one(P.copies(P.order('B', 2, 3, 17, {}), v.n), { name: v.n + ' × Yousef' }); return { html: '<span class="l1">' + W.lin(C.times(A, v.m), 'A') + '</span><span class="l1">' + W.lin(C.times(B, v.n), 'B') + '</span>', st: P.st([a, b]) }; } },
+      live: function (v) { var A = W.at(3, 2, 4, 3), B = W.at(2, 3, 4, 3), P = K.P, a = P.one(P.copies(P.order('A', 3, 2, 18, {}), v.m), { name: trays('Priya', v.m) }), b = P.one(P.copies(P.order('B', 2, 3, 17, {}), v.n), { name: trays('Yousef', v.n) }); return { html: '<span class="l1">' + W.lin(C.times(A, v.m), 'A') + '</span><span class="l1">' + W.lin(C.times(B, v.n), 'B') + '</span>', st: P.st([a, b]) }; } },
     menu: function (P) { return C.states(P, C.set({ kind: 'one', A: W.at(2, 1, 4, 3), B: W.at(3, 2, 4, 3), x: 4, y: 3, gone: 'y' })).list; },
     ready: function (k) { K = k; }
   });

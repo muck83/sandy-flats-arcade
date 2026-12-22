@@ -5,7 +5,7 @@
             add   one letter is opposite       · neg   the juices match, but one order has a doughnut given back
             none  nothing matches
    .join(A, B, op)  the two orders added or taken away · .slips(s)  wrong lines after the move, each with its reason
-   .pic(P, s, name, name)  the two trays */
+   .pic(P, s, name, name)  the two trays · .states(...)  the whole move in pictures; when a minus is taken away, .jump(n) has n jumps on the number line */
 window.U4Two = (function () {
   'use strict';
   var Q = U4Eq;
@@ -44,13 +44,17 @@ window.U4Two = (function () {
   function pic(P, s, na, nb, o) { return [P.order('A', s.A.a, s.A.b, s.A.c, Object.assign({ name: na }, o)), P.order('B', s.B.a, s.B.b, s.B.c, Object.assign({ name: nb }, o))]; }
   /* the move as a list of pictures: { list, look: how many of them come before anything is taken or added } */
   function states(P, s, na, nb, o) {
-    o = o || {}; var O = pic(P, s, na, nb), A = O[0], B = O[1], L = s.L || join(s.A, s.B, s.op), k = o.cols, m = { x: Math.max(Math.abs(s.A.a), Math.abs(s.B.a)), y: Math.max(Math.abs(s.A.b), Math.abs(s.B.b)) }, sum = na && nb ? na + ' + ' + nb : null, dif = na && nb ? na + ' − ' + nb : null, G = '#8DE070', S, e = [];
+    o = o || {}; var O = pic(P, s, na, nb), A = O[0], B = O[1], L = s.L || join(s.A, s.B, s.op), k = o.cols, m = { x: Math.max(Math.abs(s.A.a), Math.abs(s.B.a)), y: Math.max(Math.abs(s.A.b), Math.abs(s.B.b)) }, sum = na && nb ? 'Both orders' : null, dif = na && nb ? 'What is left' : null, G = '#8DE070', S, e = [];
     if (s.op === '+') { S = P.both(A, B, { name: sum, c: 'W' }); return { list: [P.st([A, B]), P.st([S]), P.st([P.clear(S)])], look: 1 }; }
     if (s.A.a >= s.B.a && s.A.b >= s.B.b && s.B.a >= 0 && s.B.b >= 0) {
       var a = P.split(A, s.B.c), b = P.split(B, s.B.c), x = s.B.a ? [0, s.B.a] : null, y = s.B.b ? [0, s.B.b] : null; if (a.coins[1]) a.coins[1].lab = ''; S = P.less(A, B, { name: dif });
-      return { list: [P.st([A, B]), P.st([a, b], { ring: [{ id: 'ra', t: 0, x: x, y: y, c: G }, { id: 'rb', t: 0, g: 0, c: G }, { id: 'rc', t: 1, x: x, y: y, c: G }, { id: 'rd', t: 1, g: 0, c: G }] }), P.st([P.less(A, B, { name: na }), b], { cols: m }), P.st([S])], look: 2 };
+      // what comes off the tray and what comes off the pile, side by side
+      var nx = s.B.a, ny = s.B.b, off = P.same(A, { id: 'O', c: 'W', x: A.x.slice(0, nx), y: A.y.slice(0, ny), coins: [{ ids: a.coins[0].ids, c: 'A' }], name: s.B.c + ' SAR of food', price: s.B.c + ' SAR' });
+      return { list: [P.st([A, B]), P.st([a, b], { ring: [{ id: 'ra', t: 0, x: x, y: y, c: G }, { id: 'rb', t: 0, g: 0, c: G }, { id: 'rc', t: 1, x: x, y: y, c: G }, { id: 'rd', t: 1, g: 0, c: G }] }), P.st([P.less(A, B, { name: na, dx: nx, dy: ny, du: Math.ceil(s.B.c / 10) * .76 + .22 }), off], { cols: m, ring: [{ id: 'ra', t: 1, x: x, y: y }, { id: 'rb', t: 1, g: 0 }] }), P.st([S])], look: 2 };
     }
-    if (s.A.a === s.B.a && s.B.b < 0 && s.A.b > 0) { var u = B.ny.map(function (_, i) { return ['V', i, String(B.ny.length - i)]; }).concat(A.y.map(function (_, i) { return ['Y', i, String(B.ny.length + i + 1)]; })); S = P.less(A, B, { x: [], y: B.ny.concat(A.y), name: dif }); return { list: [P.st([A, B], { line: 1 }), P.st([A, P.same(B, { under: u })], { line: 1 }), P.st([S])], look: 2 }; }
+    if (s.A.a === s.B.a && s.B.b < 0 && s.A.b > 0) { // how far apart? the number line first has no jumps: nothing on it says the answer
+      S = P.less(A, B, { x: [], y: B.ny.concat(A.y), name: dif }); var gap = B.ny.length + A.y.length, nl = function (n) { return P.st([A, P.same(B, { need: Math.min(n, gap) })], { line: 1, nl: { from: -B.ny.length - 1, to: A.y.length + 1, marks: [[-B.ny.length, nb, 'B'], [A.y.length, na, 'A']], jumps: Math.min(n, gap + 1) } }); };
+      return { list: [P.st([A, B], { line: 1, foot: 2.05 }), nl(0), nl(gap), P.st([S])], look: 2, jump: nl }; }
     return { list: [P.st([A, B]), L.c > 0 ? P.st([P.order('A', L.a, L.b, L.c, { name: dif })]) : null].filter(Boolean), look: 1 };
   }
   /* what is left, shared out: one thing and its price */

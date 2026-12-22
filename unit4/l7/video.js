@@ -73,7 +73,7 @@
       var S1 = E(e1), S0 = E(c1), CO = COL + 'top:52px', CO2 = COL + 'top:124px';
       function row(l, r) { return '<table class="mvt"><tr><td>' + l + '</td><td>' + r + '</td></tr></table>'; }
       // Two unknowns
-      O('<p class="hd">The scale balances:<br>both sides are equal</p>', COL + 'top:120px', 'open1', '10%', 'open2', '20%');
+      O('<p class="hd">The scale balances:<br>both sides are equal</p>', COL + 'top:120px', 'open1', '10%', 'open2', -.3);
       O(E(e1, 64), CO, 'open2', '64%', 'clue1', 0); O('<p class="hd">' + x() + ': the height of a gold block</p><p class="hd" style="margin-top:8px">' + y() + ': the height of a pink block</p>', COL + 'top:180px', 'open2', .2, 'open2q', 0); O('<p class="hd">How tall is a gold block?</p>', COL + 'top:180px', 'open2q', .1, 'open3', 0);
       O('<p class="hd">We can\'t tell</p><p id="wob" style="margin-top:14px"></p>', COL + 'top:180px', 'open3', .1, 'open4', 0, function (e, tm) { var a = Math.round(xNow * 10) / 10; e.style.transform = ''; $('wob').innerHTML = x() + ' = ' + a.toFixed(1) + ' &nbsp; ' + y() + ' = ' + (15 - 2 * a).toFixed(1) + '<br>Always 15 in total.'; });
       O('<p class="hd">Two unknowns. How could you get rid of one?</p>', COL + 'top:180px', 'open4', .1, 'clue1', 0);

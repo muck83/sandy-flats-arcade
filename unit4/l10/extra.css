@@ -12,3 +12,4 @@
 #panel .sys.sm td{height:48px;font-size:40px}#panel .vote.sm{gap:7px}#panel .vote.sm div{padding:6px 14px}
 .arc.w-city .tl.it.bt{color:#fff}
 @media(max-width:899px){#card #act .dq button{font-size:12.5px;padding:4px 0 0;min-width:0}}#card #act .dq button{font-size:15px}@media(max-width:899px){#card #act .dq button{font-size:12.5px}}
+#panel .sys.sm{color:var(--ink)}#panel .oc{padding:2px 8px;border:3px dashed transparent;border-radius:10px;margin-left:-6px}#panel .oc.on{border-color:#FF6B4A}

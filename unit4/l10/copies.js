@@ -41,8 +41,8 @@ window.U4Copy = (function () {
   }
   function states(P, s, na, nb, o) {
     o = o || {}; var A = P.order('A', s.A.a, s.A.b, s.A.c, { name: na }), B = P.order('B', s.B.a, s.B.b, s.B.c, { name: nb }), G = '#8DE070', dif;
-    function rows(O, k) { return P.copies(O, k).map(function (q, i) { return i ? P.same(q, { name: null }) : q; }); } function one(O, k, n) { return k > 1 ? P.one(P.copies(O, k), { name: n ? k + ' × ' + n : null }) : O; }
-    var RR = rows(A, s.m).concat(rows(B, s.n)), a = one(A, s.m, na), b = one(B, s.n, nb), t = s.top ? b : a, u = s.top ? a : b, list = [P.st([A, B]), P.st(RR), P.st([t, u])], S, wide = Math.max(t.x.length + t.nx.length + t.y.length + t.ny.length, u.x.length + u.nx.length + u.y.length + u.ny.length) > 8; dif = na && t.name + (s.op === '+' ? ' + ' : ' − ') + u.name;
+    function rows(O, k) { return P.copies(O, k).map(function (q, i) { return i ? P.same(q, { name: null }) : q; }); } function one(O, k, n) { return k > 1 ? P.one(P.copies(O, k), { name: n ? n + ', ' + k + ' trays' : null }) : O; }
+    var RR = rows(A, s.m).concat(rows(B, s.n)), a = one(A, s.m, na), b = one(B, s.n, nb), t = s.top ? b : a, u = s.top ? a : b, list = [P.st([A, B]), P.st(RR), P.st([t, u])], S, wide = Math.max(t.x.length + t.nx.length + t.y.length + t.ny.length, u.x.length + u.nx.length + u.y.length + u.ny.length) > 8; dif = na && (s.op === '+' ? 'Both orders' : 'What is left');
     if (wide && s.L.a + s.L.b) { // too long for one tray: the copies stay in rows, with a ring round what matches
       var g = s.gone; list[2] = P.st(RR, { ring: RR.map(function (q, i) { var v = q[g].length ? [0, q[g].length] : null, z = q['n' + g].length ? [0, q['n' + g].length] : null; return { id: 'm' + i, t: i, x: g === 'x' ? v || z : null, y: g === 'y' ? v || z : null, c: G }; }) });
       list.push(P.st([s.op === '+' ? P.clear(P.both(t, u, { name: 'What is left', c: 'W' })) : P.less(t, u, { name: 'What is left' })])); return { list: list, copied: 1, one: 2 };
