@@ -221,7 +221,7 @@
     this._instances(); this._camera();
     for (k in this._pool) { var o = this._pool[k]; if (!o._live) o.visible = false; o._live = false; }
     this.R.render(this.scene, this.cam);
-    for (k in this._lab) { var L = this._lab[k]; if (!L.live || L.op <= .01) { if (L.el.style.display !== 'none') L.el.style.display = 'none'; } else { var q = this.project(L.at[0], L.at[1], L.at[2]); L.el.style.display = ''; L.el.style.opacity = L.cls.indexOf(' an') > 0 ? L.op * clamp01((Math.min(q[0] - 40, this.W - 40 - q[0], q[1] - 12, this.Hh - 12 - q[1])) / 16) : L.op; /* axis names fade before the frame cuts them */ L.el.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px) ' + (L.cls.indexOf(' pt') > 0 ? 'translate(13px,-108%)' : L.cls.indexOf(' lf') > 0 ? 'translate(-100%,-50%)' : L.cls.indexOf(' rt') > 0 ? 'translate(0,-50%)' : 'translate(-50%,-50%)'); } L.live = false; }
+    for (k in this._lab) { var L = this._lab[k]; if (!L.live || L.op <= .01) { if (L.el.style.display !== 'none') L.el.style.display = 'none'; } else { var q = this.project(L.at[0], L.at[1], L.at[2]); L.el.style.display = ''; L.el.style.opacity = L.cls.indexOf(' an') > 0 ? L.op * clamp01(Math.min(q[0] - 40, this.W - 40 - q[0], q[1] - 10, this.Hh - 10 - q[1]) / 7) : L.op; /* axis names fade before the frame cuts them */ L.el.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px) ' + (L.cls.indexOf(' pt') > 0 ? 'translate(13px,-108%)' : L.cls.indexOf(' lf') > 0 ? 'translate(-100%,-50%)' : L.cls.indexOf(' rt') > 0 ? 'translate(0,-50%)' : 'translate(-50%,-50%)'); } L.live = false; }
   };
   /* numbers along both axes; xs, ys: how often to write one */
   Q.axisLabels = function (op, xn, yn, xs, ys) {
