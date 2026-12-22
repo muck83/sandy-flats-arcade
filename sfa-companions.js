@@ -30,7 +30,7 @@
   function el(x, y, rx, ry, f, w) { return '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(rx) + '" ry="' + n(ry) + '" fill="' + f + '"' + (w ? st(w) : '') + '/>'; }
   function pa(d, f, w) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + (w ? st(w) : '') + '/>'; }
   function line(d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
-  function g(x, y, r, sx, sy, s) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')' + (r ? ' rotate(' + n(r) + ')' : '') + (sx !== 1 || sy !== 1 ? ' scale(' + (+sx).toFixed(2) + ' ' + (+sy).toFixed(2) + ')' : '') + '">' + s + '</g>'; }
+  function g(x, y, r, sx, sy, s) { return '<g transform="translate(' + n(x) + ' ' + n(y) + ')' + (r ? ' rotate(' + n(r) + ')' : '') + (sx !== 1 || sy !== 1 ? ' scale(' + (+sx).toFixed(3) + ' ' + (+sy).toFixed(3) + ')' : '') + '">' + s + '</g>'; }
   // a pair of eyes in the avatar's mood: gap from the middle, size s
   function eyes(v, gap, y, s, glow, shut) {
     var o = '';
@@ -167,6 +167,7 @@
     S.u = function (t) { return S.from + (S.side - S.from) * ease(S.q(t)); };
     return S;
   }
+  function breath(t) { return 1 + sin(t * 2.2) * .018; }
   // by the feet, for the ones that find no room on the avatar
   var FEET = [115, 156];
 
@@ -180,7 +181,7 @@
     return {
       go: function (t) { if (!R.go(t)) jn = t; }, join: function (t) { if (R.q(t) >= 1) jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y - up, r: r, front: true }]; },
-      draw: function (t) { var S = place(t); return ['', (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.lean, 1, 1, skin(S, t, o.v))]; }
+      draw: function (t) { var S = place(t); return ['', (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.lean, 1, breath(t), skin(S, t, o.v))]; }
     };
   }
   // the head looks one way, then the other
@@ -197,7 +198,7 @@
     return {
       go: function (t) { if (!R.go(t)) jn = t; }, join: function (t) { if (R.q(t) >= 1) jn = t; },
       at: function (t) { var S = place(t); return [{ x: S.x, y: S.y, r: r, front: !S.back }]; },
-      draw: function (t) { var S = place(t), s = (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.feet ? 0 : (S.x - 60) / 48 * 7, 1, 1, skin(S, t, o.v)); return S.back ? [s, ''] : ['', s]; }
+      draw: function (t) { var S = place(t), s = (S.feet ? shadow(S.x, 157, 11) : '') + g(S.x, S.y, S.feet ? 0 : (S.x - 60) / 48 * 7, 1, breath(t), skin(S, t, o.v)); return S.back ? [s, ''] : ['', s]; }
     };
   }
 
@@ -316,5 +317,37 @@
     c.fam = fam; c.on = fam === 'wrap' || fam === 'perch' || fam === 'climb';
     return c;
   }
-  window.SFA_COMPANIONS = { family: family, make: make };
+
+  /* ---------- alive ----------
+     One loop moves the companions of the large avatars on the page. A page that redraws its avatar gets the same companion
+     back, where it was: KEPT holds the last ones by who they are. It rests off screen, on a hidden page (the browser stops
+     the loop) and for people who ask for less motion. */
+  var RUN = [], KEPT = {}, raf = 0;
+  function calm() { try { return window.matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } }
+  function clock() { return performance.now() / 1000; }
+  function wait() { return 8 + Math.random() * 7; }
+  function show(r, t) { var d = r.c.draw(t); for (var i = 0; i < 2; i++) if (r.was[i] !== d[i]) { r.box[i].innerHTML = d[i]; r.was[i] = d[i]; } }
+  function frame() {
+    raf = 0; var t = clock();
+    RUN = RUN.filter(function (r) { if (r.svg.isConnected) return true; if (r.eye) r.eye.disconnect(); return false; });
+    RUN.forEach(function (r) { if (!r.seen) return; if (t > r.keep.next) { r.c.go(t); r.keep.next = t + wait(); } show(r, t); });
+    if (RUN.length) raf = requestAnimationFrame(frame);
+  }
+  function live(svg) {
+    var A = window.SFA_AVATAR, box = svg.querySelectorAll('.avcoi'), g0 = svg.querySelector('[data-co]'); if (!A || !g0 || box.length !== 2 || calm()) return null;
+    var key = g0.getAttribute('data-co'), p = key.split(','), t = clock(), keep = KEPT[key];
+    if (!keep) { keep = { c: make({ i: +p[0], e: A.CAT.p.items[+p[0]].e, v: +p[1], room: { l: p[2].charAt(0) === '1', r: p[2].charAt(1) === '1' } }), next: t + 3 + Math.random() * 3, joined: 0 }; KEPT = {}; KEPT[key] = keep; }
+    var r = { svg: svg, box: box, was: [], c: keep.c, keep: keep, seen: true, eye: null };
+    svg.classList.add('avlive'); RUN = RUN.filter(function (x) { return x.svg !== svg; }).concat(r);
+    if (window.IntersectionObserver) { r.eye = new IntersectionObserver(function (l) { r.seen = l[l.length - 1].isIntersecting; }); r.eye.observe(svg); }
+    show(r, t); if (!raf) raf = requestAnimationFrame(frame);
+    return {
+      join: function () { keep.joined = clock(); r.c.join(clock()); },
+      trick: function () { r.c.go(clock()); keep.next = clock() + wait(); }
+    };
+  }
+  window.SFA_COMPANIONS = {
+    family: family, make: make, live: live,
+    _now: function () { var r = RUN.filter(function (x) { return x.svg.isConnected; }), l = r[r.length - 1]; return { n: r.length, joined: l ? l.keep.joined : 0, at: l ? l.c.at(clock())[0] : null }; }   // for tools/avatar/check-companions.js
+  };
 })();

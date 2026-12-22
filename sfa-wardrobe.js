@@ -186,8 +186,9 @@
     document.addEventListener('keydown', key);
     document.body.appendChild(box); box.querySelector('.gdx').focus();
   }
-  var TABNAME = { b: 'Skin and colour', fav: 'Favourite badges', q: 'Colour', c: 'Colour', f: 'Details' };
+  var TABNAME = { p: 'Companion', b: 'Skin and colour', fav: 'Favourite badges', q: 'Colour', c: 'Colour', f: 'Details' };
   var HINT = {
+    p: 'Your companion lives with your avatar and shares its mood. Tap it in the big picture to see its trick.',
     q: 'Every colour is free. It also colours a hijab, turban, head wrap or hair bow.', w: 'A pattern shows on your outfit.', c: 'Pick a hair style first, then its colour.',
     g: 'Your backdrop shows on your profile card, here and on the arcade front page.', j: 'Your move plays wherever your avatar is on a page.',
     u: 'Your title shows under your name on your card.', y: 'Pick a line that sounds like you.', fav: 'Badges are earned by effort. Pick up to 3 to show on your card.'

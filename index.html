@@ -440,7 +440,7 @@ body.out .marquee{border-bottom:0}
 /* Home */
 .hm-me{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 16px;border-radius:20px;background:linear-gradient(160deg,#2a2145,#1B1824 70%);border:3px solid var(--marquee);min-width:0}
 .hm-av{position:relative;line-height:0;border-radius:24px;text-decoration:none}
-.hm-av svg{width:clamp(150px,40vw,190px);height:auto}
+.hm-av svg{width:clamp(150px,40vw,190px);height:auto;overflow:visible}
 .hm-av .hm-wd{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);line-height:1;font:800 13px var(--ui);padding:6px 12px;border-radius:999px;background:var(--marquee);color:#231800;white-space:nowrap;box-shadow:0 3px 0 #B88A1A}
 .hm-av:hover .hm-wd,.hm-av:focus-visible .hm-wd{background:#FFE27A}
 .hm-info{width:100%;min-width:0;margin-top:8px}
@@ -1226,9 +1226,10 @@ body:not(.out) .marquee h1{font-size:clamp(24px,4vw,34px)}
 <script src="sfa-join.js?v=20261222a"></script>
 <script src="sfa-nav.js?v=20261222a"></script>
 <!-- the student's own corner: avatar, quests, streak and the next unlock (sfa-quests.js draws it; sfa-avatar.js does the counting) -->
-<script src="sfa-avatar.js?v=20261222m"></script>
-<script src="sfa-wardrobe.js?v=20261222m"></script>
-<script src="sfa-quests.js?v=20261222m"></script>
+<script src="sfa-avatar.js?v=20261222n"></script>
+<script src="sfa-companions.js?v=20261222n"></script>
+<script src="sfa-wardrobe.js?v=20261222n"></script>
+<script src="sfa-quests.js?v=20261222n"></script>
 <script>if (window.SFA_QUESTS) SFA_QUESTS.home(document.getElementById('meCard'), document.getElementById('todayCard'), { steps: true });</script>
 <script>(function () {   // Squeeze Street banner: show this week's leader from the public leaderboard
   var C = window.SFA_CONFIG || {}, els = document.querySelectorAll('[data-sq-lead]'); if (!C.endpoint || !els.length || !window.fetch) return;

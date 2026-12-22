@@ -1494,6 +1494,12 @@
       '.av .avjet{transform-box:fill-box;transform-origin:50% 0;animation:avjet .18s ease-in-out infinite alternate}@keyframes avjet{to{transform:scaleY(.7)}}' +
       // pets bob, the propeller spins, the robot light blinks, ghosts float, bubblegum grows, laser eyes glow
       '.av .avpet{transform-box:fill-box;transform-origin:50% 100%;animation:avpet 1.8s ease-in-out infinite}@keyframes avpet{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-5deg)}}' +
+      // companions in a list or a game: one light movement each. A live one (sfa-companions.js) is moved by its own loop
+      '.av .avco-f .avcoi,.av .avco-b .avcoi{transform-box:fill-box;transform-origin:50% 100%}.av .avcoi .avpet{animation:none}' +
+      '.av .avco-perch .avcoi,.av .avco-climb .avcoi{animation:avcob 2.2s ease-in-out infinite}@keyframes avcob{0%,100%{transform:none}50%{transform:translateY(-1.5px) rotate(-3deg)}}' +
+      '.av .avco-prowl .avcoi,.av .avco-stroll .avcoi{animation:avcos 1.8s ease-in-out infinite}@keyframes avcos{0%,100%{transform:none}50%{transform:scale(1.04,.95)}}' +
+      '.av .avco-float .avcoi{animation:avcof 2.6s ease-in-out infinite}@keyframes avcof{0%,100%{transform:none}50%{transform:translateY(-5px)}}' +
+      '.av.avlive .avcoi{animation:none}' +
       '.av .avpr{transform-box:fill-box;transform-origin:center;animation:avpr .5s linear infinite}@keyframes avpr{50%{transform:scaleX(.12)}}' +
       '.av .avbl{animation:avbl 1.2s steps(1) infinite}@keyframes avbl{50%{opacity:.3}}' +
       '.av .avgh{animation:avgh 2.6s ease-in-out infinite alternate}@keyframes avgh{to{transform:translateY(-6px)}}' +
@@ -1531,7 +1537,7 @@
       '.pfc-s{gap:8px;padding:5px 12px 5px 5px;border-radius:14px}.pfc-s .pfcnm{font-size:17px}.pfc-s .pfctt{font-size:11px}.pfc-s .pfcph,.pfc-s .pfcbd em{display:none}.pfc-s .pfcbd i{font-size:13px;padding:2px}' +
       '.pfc-l{gap:18px;padding:14px 22px 14px 14px}.pfc-l .pfcnm{font-size:34px}.pfc-l .pfctt{font-size:16px}.pfc-l .pfcph{font-size:17px}.pfc-l .pfcbd i{font-size:24px}' +
       '@media (max-width:420px){.pfc-l{gap:10px;padding:10px}.pfc-l .pfcav svg{width:110px;height:auto}.pfc-l .pfcnm{font-size:26px}}' +
-      '@media (prefers-reduced-motion:reduce){.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
+      '@media (prefers-reduced-motion:reduce){.av .avcoi,.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
       '@media (prefers-reduced-motion:reduce){.av .avtr,.av.walk .avft,.av.walk .avbod,.lcrost .lcav,.av .avpet,.av .avpr,.av .avbl,.av .avgh,.av .avbb,.av .avlz,.avn13,.avn18,.av .avbal,.av .avjet{animation:none}.av .avtr{opacity:.8}}';
     // the new items' CSS; a key ending in Reduce is a list of selectors to stop for people who ask for less motion
     s.textContent += Object.keys(MORE.css).map(function (k) { return /Reduce$/.test(k) ? '@media (prefers-reduced-motion:reduce){' + MORE.css[k] + '{animation:none!important}}' : MORE.css[k]; }).join('');
