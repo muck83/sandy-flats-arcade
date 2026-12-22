@@ -570,6 +570,18 @@
     P.forEach(function (p) { o += '<text class="avtr" x="' + p[0] + '" y="' + p[1] + '" font-size="18" text-anchor="middle" style="animation-delay:' + p[2] + 's">' + it.e + '</text>'; });
     return o;
   }
+  /* A pet as a companion (sfa-companions.js), at rest: { on, b, f }: what goes behind and in front of the avatar, and whether it
+     sits on the avatar (and dances with it). null without that file: the pet is its emoji by the feet, see pet(). */
+  function companion(L, dress, cute) {
+    var it = CAT.p.items[L.p], C = window.SFA_COMPANIONS; if (!C || !L.p || !it || !it.e) return null;
+    var taken = {}; L.x.forEach(function (i) { slots(i).forEach(function (s) { taken[s] = 1; }); });
+    var low = taken.held && C.family(L.p) === 'wrap', room = { l: !taken.lhand && !low, r: !taken.hand && !low }, c = C.make({ i: L.p, e: it.e, v: L.v, room: room }), d = c.draw(0);
+    function side(k, s) {
+      s = '<g class="avco avco-' + k + ' avco-' + c.fam + '" data-co="' + L.p + ',' + L.v + ',' + (room.l ? 1 : 0) + (room.r ? 1 : 0) + '" data-z="3">' + dress('<g class="avcoi">' + s + '</g>') + '</g>';
+      return c.on && cute ? '<g transform="scale(.9434 1.087) translate(3.6 -12.2)">' + s + '</g>' : s;   // outside the cute squash: it has its own size
+    }
+    return { on: c.on, b: side('b', d[0]) + (c.on ? '<rect x="-60" y="-60" width="240" height="214" fill="none"/>' : ''), f: side('f', d[1]) };   // the rect: a fixed frame, so a dance turns about the same point wherever the companion is
+  }
   function pet(v) {
     var it = CAT.p.items[v]; if (!v || !it || !it.e) return '';
     return '<ellipse cx="120" cy="157" rx="11" ry="2.5" fill="rgba(0,0,0,.25)"/><text class="avpet" x="120" y="153" font-size="26" text-anchor="middle">' + it.e + '</text>';
@@ -1055,13 +1067,14 @@
       layer(8, ey + mouthNow) +
       layer(5, tint(hf, hbase), PF) + layer(4.5, all(extraFront, XF), PS) + layer(4, wrap(DH, tint(hat2(L.h, OC), OC)), PF);
     fig = '<g class="avbod">' + fig + '</g>'; if (ghost) fig = '<g class="avgh">' + fig + '</g>';
+    var co = companion(L, function (s) { return wrap(DP, wrap(PS, s)); }, cute && !ghost);
     var w = o.size || 120, gnd = !full ? 'rgba(10,6,24,.27)' : rad('gr', .5, .5, .5, [[0, '#0a0618', .5], [.55, '#0a0618', .28], [1, '#0a0618', 0]]);
     var out = bd[1] + '<ellipse cx="62" cy="' + (ghost ? 156 : 154) + '" rx="' + ((ghost ? 30 : 42) + (full ? 8 : 0)) + '" ry="' + ((ghost ? 5 : 6) + (full ? 2 : 0)) + '" fill="' + gnd + '"/>' +
-      layer(12, wrap(DP, pet(L.p)), PS) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
-      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + layer(2, all(extraUnder), PS) +
+      (co ? co.on ? '' : co.b : layer(12, wrap(DP, pet(L.p)), PS)) + (fierce && full ? '<ellipse cx="60" cy="84" rx="78" ry="80" fill="' + rad('au', .5, .5, .5, [[0, hot, .7], [.6, hot, .28], [1, hot, 0]]) + '"/>' : '') +
+      '<g class="avmd">' + (cute && !ghost ? '<g transform="translate(-3.6 12.2) scale(1.06 .92)">' : '<g>') + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + (co && co.on ? ' avpin' : '') + '">' + (co && co.on ? co.b : '') + layer(2, all(extraUnder), PS) +
       (ghost ? '' : layer(4, footAt(false) + footAt(true))) +
-      fig + '</g></g></g>' + trail(L.t, id);
-    return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
+      fig + (co && co.on ? co.f : '') + '</g></g></g>' + (co && !co.on ? co.f : '') + trail(L.t, id);
+    return '<svg class="av' + (o.walk ? ' walk' : '') + (co && o.still ? ' avstill' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
 
@@ -1481,6 +1494,12 @@
       '.av .avjet{transform-box:fill-box;transform-origin:50% 0;animation:avjet .18s ease-in-out infinite alternate}@keyframes avjet{to{transform:scaleY(.7)}}' +
       // pets bob, the propeller spins, the robot light blinks, ghosts float, bubblegum grows, laser eyes glow
       '.av .avpet{transform-box:fill-box;transform-origin:50% 100%;animation:avpet 1.8s ease-in-out infinite}@keyframes avpet{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-5deg)}}' +
+      // companions in a list or a game: one light movement each. A live one (sfa-companions.js) is moved by its own loop
+      '.av .avco-f .avcoi,.av .avco-b .avcoi{transform-box:fill-box;transform-origin:50% 100%}.av .avcoi .avpet{animation:none}' +
+      '.av .avco-perch .avcoi,.av .avco-climb .avcoi{animation:avcob 2.2s ease-in-out infinite}@keyframes avcob{0%,100%{transform:none}50%{transform:translateY(-1.5px) rotate(-3deg)}}' +
+      '.av .avco-prowl .avcoi,.av .avco-stroll .avcoi{animation:avcos 1.8s ease-in-out infinite}@keyframes avcos{0%,100%{transform:none}50%{transform:scale(1.04,.95)}}' +
+      '.av .avco-float .avcoi{animation:avcof 2.6s ease-in-out infinite}@keyframes avcof{0%,100%{transform:none}50%{transform:translateY(-5px)}}' +
+      '.av.avlive .avcoi,.av.avstill .avcoi{animation:none}' +
       '.av .avpr{transform-box:fill-box;transform-origin:center;animation:avpr .5s linear infinite}@keyframes avpr{50%{transform:scaleX(.12)}}' +
       '.av .avbl{animation:avbl 1.2s steps(1) infinite}@keyframes avbl{50%{opacity:.3}}' +
       '.av .avgh{animation:avgh 2.6s ease-in-out infinite alternate}@keyframes avgh{to{transform:translateY(-6px)}}' +
@@ -1518,7 +1537,7 @@
       '.pfc-s{gap:8px;padding:5px 12px 5px 5px;border-radius:14px}.pfc-s .pfcnm{font-size:17px}.pfc-s .pfctt{font-size:11px}.pfc-s .pfcph,.pfc-s .pfcbd em{display:none}.pfc-s .pfcbd i{font-size:13px;padding:2px}' +
       '.pfc-l{gap:18px;padding:14px 22px 14px 14px}.pfc-l .pfcnm{font-size:34px}.pfc-l .pfctt{font-size:16px}.pfc-l .pfcph{font-size:17px}.pfc-l .pfcbd i{font-size:24px}' +
       '@media (max-width:420px){.pfc-l{gap:10px;padding:10px}.pfc-l .pfcav svg{width:110px;height:auto}.pfc-l .pfcnm{font-size:26px}}' +
-      '@media (prefers-reduced-motion:reduce){.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
+      '@media (prefers-reduced-motion:reduce){.av .avcoi,.av .avps,.av .avwv,.av .avfl,.av .avp11 .avft{animation:none!important}}' +
       '@media (prefers-reduced-motion:reduce){.av .avtr,.av.walk .avft,.av.walk .avbod,.lcrost .lcav,.av .avpet,.av .avpr,.av .avbl,.av .avgh,.av .avbb,.av .avlz,.avn13,.avn18,.av .avbal,.av .avjet{animation:none}.av .avtr{opacity:.8}}';
     // the new items' CSS; a key ending in Reduce is a list of selectors to stop for people who ask for less motion
     s.textContent += Object.keys(MORE.css).map(function (k) { return /Reduce$/.test(k) ? '@media (prefers-reduced-motion:reduce){' + MORE.css[k] + '{animation:none!important}}' : MORE.css[k]; }).join('');
@@ -2852,6 +2871,7 @@ MORE.css.j =
   // peek-a-boo: duck down low, then pop up
   '.av .avp24{animation:avp24 2.6s ease-in-out infinite}@keyframes avp24{0%,25%,100%{transform:scale(1)}40%,55%{transform:scale(1.06,.8)}68%{transform:translateY(-10px) scale(.97,1.05)}80%{transform:translateY(0) scale(1)}}' +
   // swing set: hangs from a point above the head and swings
+  '.av .avps.avpin.avp25{transform-box:view-box;transform-origin:60px -62px}' +   // with a companion on, its fixed frame would move the pivot
   '.av .avps.avp25{transform-origin:50% -70%;animation:avp25 1.7s ease-in-out infinite alternate}@keyframes avp25{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}' +
   // double jump: a little hop, a big hop, a rest
   '.av .avp26{animation:avp26 1.6s ease-out infinite}@keyframes avp26{0%,85%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(0) scale(1.06,.92)}20%{transform:translateY(-12px) scale(.98,1.03)}32%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-24px) scale(.96,1.06)}70%{transform:translateY(0) scale(1.08,.9)}}' +

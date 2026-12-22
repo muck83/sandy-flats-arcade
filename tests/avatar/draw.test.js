@@ -43,7 +43,7 @@ test('two avatars on one page share no id', function () {
 test('the outside of the drawing is as it was', function () {
   var s = A.svg(A.encode({ j: 2, t: 1, p: 1 }), { size: 120, walk: true, label: 'Me' });
   assert.match(s, /^<svg class="av walk" viewBox="-20 -24 160 184" width="120" height="138" role="img" aria-label="Me"/);
-  ['avps avp2', 'avbod', 'avft l', 'avft r', 'avwv', 'avpet', 'avtr', 'avmd'].forEach(function (c) { assert.ok(s.indexOf('class="' + c + '"') > 0, c); });
+  ['avps avp2', 'avbod', 'avft l', 'avft r', 'avwv', 'avtr', 'avmd'].forEach(function (c) { assert.ok(s.indexOf('class="' + c + '"') > 0, c); });
   assert.ok(A.svg(A.encode({ k: 10 })).indexOf('class="avgh"') > 0);
   assert.ok(A.svg(A.encode({ j: 1 }), { still: true }).indexOf('avp1') < 0);
 });

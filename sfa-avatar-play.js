@@ -5,7 +5,7 @@
        intro: turn once to each side to show that it can. yaw(): how far the student has turned it. busy(): it is being
        dragged, is reacting or is saying hello, so a redraw that can wait should wait.
      Drag sideways, or the arrow keys, to turn it. Tap, Enter or Space and it reacts in its mood: fierce lunges, classic hops,
-     cute squishes. A swipe up or down on a phone still scrolls the page. With reduced motion it turns by hand but never plays.
+     cute squishes. Its companion (sfa-companions.js) joins in; a tap on the companion itself is its own trick. A swipe up or down on a phone still scrolls the page. With reduced motion it turns by hand but never plays.
      SFA_PLAY.reveal({look, items, earned, host, wear(item), done()})
        items: [{k, i, it}] from the item lists. earned: they were earned, not bought: "Wear it" wears the one showing, "Later"
        wears nothing. Otherwise the one item is already on, and the button is "Nice!". done() runs once, when it closes.
@@ -40,21 +40,22 @@
 
   function attach(holder, o) {
     o = o || {};
-    var el = holder.querySelector('svg.av'), yaw = lim(+o.yaw || 0), from = null, raf = 0, timer = 0, dead = false, hello = false;
+    var el = holder.querySelector('svg.av'), yaw = lim(+o.yaw || 0), from = null, raf = 0, timer = 0, dead = false, hello = false, co = window.SFA_COMPANIONS ? window.SFA_COMPANIONS.live(el) : null;   // its companion comes alive
     function turn(y) { yaw = lim(y); AV.pose(el, yaw, 0); }
     function stop() { cancelAnimationFrame(raf); raf = 0; hello = false; }
     function react() {
       if (dead || calm()) return;
+      if (co) co.join();
       clearTimeout(timer); REACT.forEach(function (c) { el.classList.remove(c); }); el.getBoundingClientRect();   // so a second tap starts it again
       el.classList.add(REACT[o.v] || REACT[0]); timer = setTimeout(function () { timer = 0; REACT.forEach(function (c) { el.classList.remove(c); }); }, MS);
     }
-    function down(e) { if (e.button) return; stop(); from = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yaw, far: 0 }; hello = false; try { holder.setPointerCapture(e.pointerId); } catch (x) { } }
+    function down(e) { if (e.button) return; stop(); from = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yaw, far: 0, co: co && e.target.closest && e.target.closest('.avco') }; hello = false; try { holder.setPointerCapture(e.pointerId); } catch (x) { } }
     function move(e) {
       if (!from || e.pointerId !== from.id) return;
       var dx = e.clientX - from.x; from.far = Math.max(from.far, Math.abs(dx), Math.abs(e.clientY - from.y));
       if (from.far >= TAP) turn(from.yaw + dx / FULL);
     }
-    function up(e) { if (!from || e.pointerId !== from.id) return; var tap = from.far < TAP; from = null; if (tap) react(); }
+    function up(e) { if (!from || e.pointerId !== from.id) return; var tap = from.far < TAP, pet = from.co; from = null; if (tap) { if (pet) co.trick(); else react(); } }
     function cancel() { from = null; }   // the browser took the finger over, to scroll
     function key(e) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { stop(); turn(yaw + (e.key === 'ArrowLeft' ? -.15 : .15)); }

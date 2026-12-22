@@ -2,7 +2,7 @@
 'use strict';
 var assert = require('assert/strict');
 
-// a signed-in student with this profile. opt.wait: the server answers this many ms late; opt.fail: it never answers
+// a signed-in student with this profile. opt.wait: the server's totals come this many ms late (its other answers at most 200); opt.fail: it never answers
 async function student(T, profile, opt, w) {
   opt = opt || {};
   var p = await T.page({ width: w || 1200, height: 900 }, opt.context);
@@ -14,7 +14,7 @@ async function student(T, profile, opt, w) {
   }, profile);
   await p.route(/script\.google\.com/, async function (r) {
     var op = ''; try { op = JSON.parse(r.request().postData()).op; } catch (e) { }
-    if (opt.wait) await new Promise(function (ok) { setTimeout(ok, opt.wait); });
+    if (opt.wait) await new Promise(function (ok) { setTimeout(ok, op === 'mine' ? opt.wait : Math.min(opt.wait, 200)); });
     if (opt.fail) { r.abort().catch(function () { }); return; }
     var more = op === 'mine' ? { games: [] } : op === 'myAnswers' ? { answers: {} } : {};
     r.fulfill({ contentType: 'text/plain', body: JSON.stringify(Object.assign({ ok: true }, more)) }).catch(function () { });
@@ -121,7 +121,7 @@ module.exports = async function (T) {
   // a redraw for the server's numbers waits until the student lets go
   async function drag() {
     var p = await student(T, RICH, { wait: 200 }); await p.goto(url); await p.waitForSelector('.wdmood'); await p.waitForTimeout(300);
-    var b = await (await p.$('.wdav')).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, at = function () { return p.evaluate(function () { return -/\((-?[\d.]+)/.exec(document.querySelector('.wdav [data-z="-5"]').getAttribute('transform'))[1]; }); };
+    var b = await p.evaluate(function () { var r = document.querySelector('.wdav').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }), x = b.x + b.width / 2, y = b.y + b.height / 2, at = function () { return p.evaluate(function () { return -/\((-?[\d.]+)/.exec(document.querySelector('.wdav [data-z="-5"]').getAttribute('transform'))[1]; }); };
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 40, y); await p.waitForTimeout(1200); var mid = await at(); await p.mouse.move(x + 110, y); assert.ok(await at() > mid + 1, 'the drag was cut off'); await p.mouse.up();
   }
 
