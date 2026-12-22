@@ -837,29 +837,66 @@
   // the whole character, as an SVG string. o.walk: feet and bob animate. o.size: width in px (height follows).
   // o.bg: draw the look's backdrop too (off by default, so the games' sprites stay clean). o.still: no move animation
   var ARMS = { 2: 'wave', 5: 'up', 9: 'up', 10: 'up', 12: 'up' };
+  /* The vinyl-toy look (2026-12): the same flat parts, lit as rounded objects. The light comes from up and to the left.
+     Light detail (the default: lists, live games) shades with gradients only. Full detail, svg(look, {full: true}), also
+     rounds the hats, hair and extras with a lighting filter: only for one large avatar at a time, it is slower. */
+  function rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); var n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function blend(h, to, k) { var a = rgb(h), b = rgb(to); return '#' + a.map(function (v, i) { return ('0' + Math.round(v + (b[i] - v) * k).toString(16)).slice(-2); }).join(''); }
+  var DEEP = '#12081f';
+  function outlineOf(c) { return blend(c, DEEP, .82); }
+  // an ink outline becomes a bold line in a deep shade of the part it goes round; ink lines with no fill (a smile, whiskers) stay
+  function tint(s, base) {
+    return s.replace(/<[a-z]+ [^>]*>/g, function (t) {
+      var f = / fill="([^"]+)"/.exec(t); if (!f || f[1] === 'none' || t.indexOf('stroke="' + INK + '"') < 0) return t;
+      var c = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(f[1]) ? f[1] : base; if (lumOf(c) < .02) c = '#3a3a55';
+      return t.replace('stroke="' + INK + '"', 'stroke="' + outlineOf(c) + '"').replace(/stroke-width="([\d.]+)"/, function (m, w) { return 'stroke-width="' + (w * .85).toFixed(1) + '"'; });
+    });
+  }
+  // a part on its own depth z: + in front of the middle, - behind it. pose() slides it when the avatar is turned
+  function layer(z, s, f) { return s ? '<g data-z="' + z + '">' + (f ? '<g filter="url(#' + f + ')">' + s + '</g>' : s) + '</g>' : ''; }
+  // turn a drawn avatar (its svg element): yaw and pitch from -1 to 1
+  function pose(el, yaw, pitch) {
+    [].forEach.call(el.querySelectorAll('[data-z]'), function (g) {
+      var z = +g.getAttribute('data-z'), k = 1 - (z > 0 ? Math.abs(yaw) * .1 : 0);
+      g.setAttribute('transform', 'translate(' + (yaw * z * 1.25 + 60 * (1 - k)).toFixed(2) + ' ' + (pitch * z * .6).toFixed(2) + ') scale(' + k.toFixed(3) + ' 1)');
+    });
+  }
   function svg(code, o) {
     o = o || {};
-    var L = decode(code), id = 'av' + (++uid), B = CAT.b.items[L.b], fill = B.c, defs = '', extra = '', F = FX[B.fx];
-    var ghost = L.k === 10, body = ghost ? GHOST : BODY;
-    if (F && F.g) {
-      defs = '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="' + (F.v ? 0 : 1) + '" y2="1">' + F.g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>';
-      fill = 'url(#' + id + 'g)';
+    var L = decode(code), id = 'av' + (++uid), B = CAT.b.items[L.b], base = B.c, fill = base, defs = '', F = FX[B.fx];
+    var ghost = L.k === 10, body = ghost ? GHOST : BODY, line = outlineOf(base), dark = lumOf(base) < 0.16;
+    // the Spin move mirrors the avatar, and a mirrored lighting filter turns black: it stays in light detail
+    var full = !!o.full && !(L.j === 6 && !o.still);
+    function lin(tag, g, v) { defs += '<linearGradient id="' + id + tag + '" x1="0" y1="0" x2="' + (v ? 0 : 1) + '" y2="1">' + g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>'; return 'url(#' + id + tag + ')'; }
+    function rad(tag, x, y, r, g) { defs += '<radialGradient id="' + id + tag + '" cx="' + x + '" cy="' + y + '" r="' + r + '">' + g.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '" stop-opacity="' + s[2] + '"/>'; }).join('') + '</radialGradient>'; return 'url(#' + id + tag + ')'; }
+    // the lighting filter: a part's blurred outline is its height map. sd: how round, sc: how deep, sh: the shadow it drops
+    function puff(tag, sd, sc, sh) {
+      if (!full) return '';
+      defs += '<filter id="' + id + tag + '" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="' + sd + '" result="h"/>' +
+        '<feDiffuseLighting in="h" surfaceScale="' + sc + '" diffuseConstant="1.28" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>' +
+        '<feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1=".82" k2=".2" result="m"/>' +
+        '<feSpecularLighting in="h" surfaceScale="' + sc + '" specularConstant=".7" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>' +
+        '<feComposite in="m" in2="s" operator="arithmetic" k2="1" k3=".62" result="l"/><feComposite in="l" in2="SourceAlpha" operator="in" result="p"/>' +
+        (sh ? '<feDropShadow in="p" dx="1.5" dy="' + sh + '" stdDeviation="' + (sh * .7).toFixed(1) + '" flood-color="#1a0f30" flood-opacity=".42"/>' : '') + '</filter>';
+      return id + tag;
     }
-    if ((F && F.x) || L.o || L.f === 15) defs += '<clipPath id="' + id + 'c"><path d="' + body + '"/></clipPath>';
-    if (F && F.x) extra = '<g clip-path="url(#' + id + 'c)">' + F.x + '</g>';
+    var PB = puff('pb', 3.2, 5, 0), PF = puff('pf', 2.4, 4, 3), PS = puff('ps', 1.5, 2.4, 1.2);
+    if (F && F.g) fill = lin('g', F.g, F.v);
+    // c: inside the body. k: the same, but open above the forehead, for horns and other parts of a character's front
+    defs += '<clipPath id="' + id + 'c"><path d="' + body + '"/></clipPath>' + (!L.k ? '' : '<clipPath id="' + id + 'k"><path d="' + body + '"/><rect x="-20" y="-40" width="160" height="96"/></clipPath>');
     // hair (hidden by a hijab, turban or head wrap; tall styles tuck under a hat)
-    var hb = '', hf = '';
+    var hb = '', hf = '', hbase = base;
     if (L.r && !HATCOVER[L.h]) {
-      var HI = CAT.r.items[L.r], HC = CAT.c.items[L.c] || CAT.c.items[0], hcol = HC.c, hg = HI.g || HC.g;
-      if (hg) { defs += '<linearGradient id="' + id + 'h" x1="0" y1="0" x2="0" y2="1">' + hg.map(function (s) { return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"/>'; }).join('') + '</linearGradient>'; hcol = 'url(#' + id + 'h)'; }
+      var HI = CAT.r.items[L.r], HC = CAT.c.items[L.c] || CAT.c.items[0], hcol = HC.c, hg = HI.g || HC.g; hbase = HC.c;
+      if (hg) { hbase = hg[hg.length >> 1][1]; hcol = lin('h', hg, 1); }
       var hh = hair(L.h && !HATOPEN[L.h] && TALL[L.r] ? 1 : L.r, hcol); hb = hh[0]; hf = hh[1];
     }
     // outfit, in its colour; long sleeves colour the arms too
-    var OC = (CAT.q.items[L.q] || CAT.q.items[0]).c, fit = '', arm = fill;
+    var OC = (CAT.q.items[L.q] || CAT.q.items[0]).c, fit = '', arm = fill, armb = base;
     if (L.o) {
       defs += '<clipPath id="' + id + 'o"><path d="' + OTOP + '"/></clipPath>';
       fit = '<g clip-path="url(#' + id + 'c)">' + outfit(L.o, OC, L.w, id) + '</g>';
-      var sl = OSLEEVE[L.o]; if (sl) arm = sl === 1 ? (OFIX[L.o] || OC) : sl;
+      var sl = OSLEEVE[L.o]; if (sl) arm = armb = sl === 1 ? (OFIX[L.o] || OC) : sl;
     }
     var bd = o.bg && L.g ? backdrop(L.g, id) : ['', '']; defs += bd[0];
     var X = L.x, XF = X.slice().sort(function (i, j) { return xrank(i) - xrank(j); });
@@ -867,26 +904,50 @@
     function dye(i, tag) { var m = dyeMatrix(i); if (!m) return null; defs += '<filter id="' + id + tag + '" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="' + m + '"/></filter>'; return id + tag; }
     var DH = dye(L.dh, 'dh'), DX = dye(L.dx, 'dx'), DP = dye(L.dp, 'dp');
     function wrap(f, str) { return f && str ? '<g filter="url(#' + f + ')">' + str + '</g>' : str; }
-    function all(f, list) { return wrap(DX, (list || X).map(f).join('')); }
-    var w = o.size || 120, st = ' stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"', foot = L.k === 5 ? '#FFA53B' : fill, am = ARMS[L.j];
-    function armAt(right, up) {
-      var x = right ? 105 : 15;
-      return up ? '<ellipse cx="' + (right ? 109 : 11) + '" cy="74" rx="8" ry="14" transform="rotate(' + (right ? 26 : -26) + ' ' + (right ? 109 : 11) + ' 74)" fill="' + arm + '"' + st + '/>'
-        : '<ellipse cx="' + x + '" cy="100" rx="8" ry="13" fill="' + arm + '"' + st + '/>';
+    function all(f, list) { return wrap(DX, tint((list || X).map(f).join(''), '#c0c4d8')); }
+
+    /* The light on a shape of colour c: white, fading out, then a deeper shade of c. solid: the same light already mixed into
+       the colour, so a plain part is one shape to draw instead of two (a class full of avatars moves faster). */
+    function sunOn(tag, at, c, stops, solid) {
+      var deep = blend(c, '#2a1050', .72);
+      return rad(tag, at[0], at[1], at[2], stops.map(function (t) { var to = t[1] ? deep : '#ffffff', k = Math.abs(t[2]); return solid ? [t[0], blend(c, to, k), 1] : [t[0], to, k]; }));
     }
-    var arms = armAt(false, am === 'up') + (am === 'wave' ? '<g class="avwv">' + armAt(true, true) + '</g>' : armAt(true, am === 'up'));
-    var bod = '<g class="avbod">' + all(extraBack) + kBack(L.k, fill) + hb + arms +
-      '<path d="' + body + '" fill="' + fill + '"' + st + '/>' + extra + kFront(L.k) + fit +
-      '<ellipse cx="34" cy="98" rx="6" ry="4" fill="#FF7AA8" opacity=".45"/><ellipse cx="86" cy="98" rx="6" ry="4" fill="#FF7AA8" opacity=".45"/>' +
-      (L.f === 15 ? '<g clip-path="url(#' + id + 'c)">' + face(15, fill) + '</g>' : face(L.f, fill)) +
-      eyes(L.e, fill) + mouth(L.m, !B.fx && lumOf(B.c) < 0.16) + hf + all(extraFront, XF) + wrap(DH, hat2(L.h, OC)) + '</g>';
-    if (ghost) bod = '<g class="avgh">' + bod + '</g>';
-    return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg">' +
-      (defs ? '<defs>' + defs + '</defs>' : '') + bd[1] +
-      (ghost ? '<ellipse cx="60" cy="156" rx="30" ry="5" fill="rgba(0,0,0,.18)"/>' : '<ellipse cx="60" cy="154" rx="40" ry="6" fill="rgba(0,0,0,.25)"/>') +
-      wrap(DP, pet(L.p)) + '<g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + all(extraUnder) +
-      (ghost ? '' : '<g class="avft l"><ellipse cx="44" cy="146" rx="13" ry="7" fill="' + foot + '"' + st + '/></g><g class="avft r"><ellipse cx="76" cy="146" rx="13" ry="7" fill="' + foot + '"' + st + '/></g>') +
-      bod + '</g>' + trail(L.t, id) + '</svg>';
+    // arms and feet: small balls (one gradient for each colour)
+    var balls = {};
+    function ball(f, b) {
+      if (!balls[b]) { var plain = f.charAt(0) === '#'; balls[b] = [plain, sunOn('b' + Object.keys(balls).length, [.36, .26, .85], b, [[0, 0, .5], [.35, 0, .1], [.5, 0, 0], [1, 1, .62]], plain)]; }
+      return balls[b];
+    }
+    function blob(x, y, rx, ry, f, b, rot) {
+      var at = '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '');
+      var u = ball(f, b); return at + ' fill="' + (u[0] ? u[1] : f) + '" stroke="' + outlineOf(b) + '" stroke-width="3"/>' + (u[0] ? '' : at + ' fill="' + u[1] + '"/>');
+    }
+    var am = ARMS[L.j], foot = L.k === 5 ? '#FFA53B' : fill, footb = L.k === 5 ? '#FFA53B' : base;
+    function armAt(right, up) { return up ? blob(right ? 109 : 11, 74, 9, 15, arm, armb, right ? 26 : -26) : blob(right ? 105 : 15, 101, 9, 14, arm, armb, right ? -8 : 8); }
+    // the light on the body: one soft light that turns to shadow (gentler over clothes), a window highlight and, in full detail, a rim
+    var plainB = !B.fx && !L.o, sun = sunOn('s', [.36, .27, .8], base, [[0, 0, dark ? .38 : .55], [.3, 0, .16], [.52, 0, 0], [.8, 1, L.o ? .2 : .38], [1, 1, L.o ? .5 : .78]], plainB);
+    var shade = (plainB ? '' : '<path d="' + body + '" fill="' + sun + '"/>') + (full ? '<g clip-path="url(#' + id + 'c)"><path d="' + body + '" fill="none" stroke="' + blend(base, '#ffffff', .55) + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="66 400" stroke-dashoffset="-76" opacity=".3" transform="translate(-3.2 -3)" style="filter:blur(1.6px)"/></g>' : '') +
+      '<g data-z="-5"><ellipse cx="37" cy="51" rx="9" ry="4.6" transform="rotate(-38 37 51)" fill="#fff" opacity=".7"/><circle cx="27.5" cy="64" r="2.4" fill="#fff" opacity=".6"/></g>';
+    var cheek = !full ? 'rgba(255,92,147,.32)' : rad('ch', .5, .5, .5, [[0, '#FF5C93', .6], [1, '#FF5C93', 0]]);
+    var white = !full ? '#fff' : rad('ey', .45, .62, .62, [[0, '#fff', 1], [.7, '#fff', 1], [1, '#c9c4e6', 1]]);
+    var ey = tint(eyes(L.e, fill), base).replace(/fill="#fff" stroke/g, 'fill="' + white + '" stroke');
+    var fx = F && F.x ? F.x.replace(SHINE, '') : '';   // the light has its own shine now
+
+    var fig = layer(-13, all(extraBack), PB) + layer(-6, tint(kBack(L.k, fill), base), PB) + layer(-8, tint(hb, hbase), PB) +
+      layer(-2, armAt(false, am === 'up')) + layer(-2, am === 'wave' ? '<g class="avwv">' + armAt(true, true) + '</g>' : armAt(true, am === 'up')) +
+      '<path d="' + body + '" fill="' + (plainB ? sun : fill) + '" stroke="' + line + '" stroke-width="3.6" stroke-linejoin="round"/>' + (fx ? '<g clip-path="url(#' + id + 'c)">' + fx + '</g>' : '') +
+      (L.k ? '<g clip-path="url(#' + id + 'k)">' + layer(6, tint(kFront(L.k), base)) + '</g>' : '') + fit + shade +
+      layer(7, both(function (Q) { return '<ellipse cx="' + Q(33) + '" cy="98" rx="' + (full ? 11 : 7.5) + '" ry="' + (full ? 8 : 5) + '" fill="' + cheek + '"/>'; })) +
+      (L.f === 15 ? '<g clip-path="url(#' + id + 'c)">' + face(15, fill) + '</g>' : layer(7, face(L.f, fill))) +
+      layer(8, ey + mouth(L.m, !B.fx && dark)) +
+      layer(5, tint(hf, hbase), PF) + layer(4.5, all(extraFront, XF), PS) + layer(4, wrap(DH, tint(hat2(L.h, OC), OC)), PF);
+    fig = '<g class="avbod">' + fig + '</g>'; if (ghost) fig = '<g class="avgh">' + fig + '</g>';
+    var w = o.size || 120, gnd = !full ? 'rgba(10,6,24,.27)' : rad('gr', .5, .5, .5, [[0, '#0a0618', .5], [.55, '#0a0618', .28], [1, '#0a0618', 0]]);
+    var out = bd[1] + '<ellipse cx="62" cy="' + (ghost ? 156 : 154) + '" rx="' + ((ghost ? 30 : 42) + (full ? 8 : 0)) + '" ry="' + ((ghost ? 5 : 6) + (full ? 2 : 0)) + '" fill="' + gnd + '"/>' +
+      layer(12, wrap(DP, pet(L.p)), PS) + '<g class="avmd"><g class="avps' + (L.j && !o.still ? ' avp' + L.j : '') + '">' + layer(2, all(extraUnder), PS) +
+      (ghost ? '' : layer(4, '<g class="avft l">' + blob(43, 146, 14, 8, foot, footb) + '</g><g class="avft r">' + blob(77, 146, 14, 8, foot, footb) + '</g>')) +
+      fig + '</g></g>' + trail(L.t, id);
+    return '<svg class="av' + (o.walk ? ' walk' : '') + '" viewBox="-20 -24 160 184" width="' + w + '" height="' + Math.round(w * 184 / 160) + '" role="img" aria-label="' + (o.label || 'Avatar') + '" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs>' + out + '</svg>';
   }
   function nameCls(code) { return 'avn avn' + decode(code).n; }
 
@@ -2761,7 +2822,7 @@ MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
 
   window.SFA_AVATAR = { XORDER: XORDER, ALL: ALL, BADGES: BADGES, RARE: RARE, rarity: rarity, join: join, setLook: setLook, fromWire: fromWire, card: card, titleOf: titleOf, phraseOf: phraseOf,
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
-    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, MOODS: MOODS, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
+    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, MOODS: MOODS, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, pose: pose, nameCls: nameCls, level: level, title: title, need: need,
     profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
     scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
     XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
