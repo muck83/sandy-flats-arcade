@@ -125,6 +125,9 @@ function route(req) {
     case 'placementSave': teacher(req); return placementSave(req);
     case 'warmupPeriod': return warmupPeriod(req);
     case 'warmupClass': return warmupClass(req);
+    case 'ultState': return ultState(auth(req));
+    case 'ultGate': return ultGate(req);
+    case 'ultClass': return ultClass(req);
     case 'squeezeSave': return squeezeSave(auth(req), req);
     case 'squeezeBoard': return squeezeBoard(req);
     case 'showoffSave': return showoffSave(auth(req), req);
@@ -382,6 +385,39 @@ function checkMore(req) {
     PropertiesService.getScriptProperties().setProperty('CHECK_MORE', JSON.stringify(m));
     return { ok: true, sid: sid, more: m[sid].n };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- Integer Fighters, Ultimate mode (ultimate.html) ----------------
+   The final for the gold crown moves only while the student's teacher has it open: ULT_OPEN for the main teacher's
+   classes, ULT_OPEN_CO for the co-teacher's. This is its own switch: it never opens a Unit Check. Each opening gets a
+   5-letter session code that the student's run records; ULT_LOG keeps the last 200 codes, so the teacher's page can
+   tell a real one. A session closes itself after 3 hours. Progress saves like a game, under g79. */
+var ULT_HOURS = 3;
+function ultPublic(k) { var o = jsonProp(k, null); return o && o.until > Date.now() ? { open: true, until: o.until, code: o.code } : { open: false, until: 0, code: null }; }
+function ultState(s) { var o = ultPublic(coClasses().indexOf(s.cls) >= 0 ? 'ULT_OPEN_CO' : 'ULT_OPEN'); o.ok = true; return o; }
+function ultGate(req) {
+  var who = coTeacher(req), k = who.all ? 'ULT_OPEN' : 'ULT_OPEN_CO', p = PropertiesService.getScriptProperties();
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (req.open) {
+      var code = ''; for (var i = 0; i < 5; i++) code += CHECK_ALPHA.charAt(Math.floor(Math.random() * 20));
+      var now = Date.now(), log = jsonProp('ULT_LOG', []);
+      p.setProperty(k, JSON.stringify({ until: now + ULT_HOURS * 36e5, code: code }));
+      log.push({ c: code, t: now }); p.setProperty('ULT_LOG', JSON.stringify(log.slice(-200)));
+    } else p.deleteProperty(k);
+  } finally { lock.releaseLock(); }
+  var out = ultPublic(k); out.ok = true; return out;
+}
+// the teacher's page: every student she can see, with their Ultimate progress, the switch and the real session codes
+function ultClass(req) {
+  var who = coTeacher(req), roster = rosterRows().filter(function (r) { return coSees(who, r.cls); }), ids = {}, prog = {};
+  roster.forEach(function (r) { ids[r.sid] = 1; });
+  var sh = progressSheet(), n0 = sh.getLastRow();
+  if (n0 >= 2) sh.getRange(2, 1, n0 - 1, 13).getValues().forEach(function (r) {
+    var sid = String(r[0]); if (!ids[sid] || String(r[1]) !== 'g79') return;
+    try { prog[sid] = JSON.parse(String(r[12] || '{}')); } catch (e) { }
+  });
+  return { ok: true, roster: roster.map(publicStudent), progress: prog, gate: ultPublic(who.all ? 'ULT_OPEN' : 'ULT_OPEN_CO'), codes: jsonProp('ULT_LOG', []).map(function (x) { return x.c; }) };
 }
 
 /* ---------------- auth ---------------- */

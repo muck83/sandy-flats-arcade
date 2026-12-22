@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimate mode · Class view</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<style>
+body{--bg:#F4F1EA;--panel:#fff;--panel2:#F6F3EC;--ink:#1F1B2D;--muted:#5B5670;--line:#DCD5C6;color-scheme:light;background:var(--bg);color:var(--ink)}
+.ud{max-width:1400px;margin:0 auto;padding:0 16px 40px}
+.ud h1{font:800 28px var(--ui);margin:14px 0}.ud h2{font:800 20px var(--ui);margin:0 0 6px}
+.ud .back{color:var(--ink);font-weight:700;text-decoration:none;display:inline-block;padding-top:14px}
+.pn{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.pn.on{border-color:#1C7F45;background:#EAF6EF}
+.pn p{margin:0 0 10px;line-height:1.5;max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ud .btn{background:#fff;color:var(--ink)}.ud .btn.primary{background:#FFC94A}
+.ud input[type=password]{font:600 16px var(--mono);padding:9px 12px;border:2px solid #BDB4A3;border-radius:10px;background:#fff;color:var(--ink)}
+.seg button{font:700 14px var(--ui);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:#17112B;color:#FFC94A;border-color:#17112B}
+.tw{overflow-x:auto;background:#fff;border:2px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:center}
+th[scope=row],thead th:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-left:12px;white-space:nowrap;z-index:1}
+thead .g th{font-weight:800;border-left:2px solid var(--line);text-align:left;padding-left:8px}
+thead .s th{vertical-align:bottom;font-weight:600;padding:8px 0}
+thead .s th:first-child{padding-left:12px}
+thead .s th span{writing-mode:vertical-rl;transform:rotate(180deg);max-height:190px;text-align:left;line-height:1.15}
+thead .s th:first-child span{writing-mode:horizontal-tb;transform:none}
+td i{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:6px;font-style:normal;font-weight:800;background:#ECE8DF;color:#5B5670}
+td i.p1{background:#FFE7A3;color:#5C4300}td i.p2{background:#1C7F45;color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px}.key i{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:5px;font-style:normal;font-weight:800;background:#ECE8DF}.key .p1{background:#FFE7A3}.key .p2{background:#1C7F45;color:#fff}
+.cr{font-weight:800;white-space:nowrap}.cr.gold{color:#7A5300}.cr small{display:block;font-weight:600;color:var(--muted)}
+.err{color:#B3261E;font-weight:700}
+@media print{body{background:#fff}.noprint{display:none!important}.tw{overflow:visible;border:0}@page{size:landscape}}
+</style></head><body>
+<div class="ud"><a class="back noprint" href="teacher.html#students">← Teacher page</a><h1>Ultimate mode: every Grade 8 skill</h1><main id="app"></main></div>
+<script src="config.js"></script>
+<script src="sfa-kit.js?v=20261214b"></script>
+<script src="fighters/ultimate.js?v=20261222a"></script>
+<script>
+/* The class grid for Ultimate mode, and the switch that lets students play Nova for the gold crown. Opens with the teacher
+   key Class Results uses, or the co-teacher key (their classes only). ?demo: a pretend class, nothing is sent.
+   With an older results script (no ultClass) the grid still shows, from the class summaries, for the main key. */
+(function () {
+  'use strict';
+  var SFA = window.SFA, U = window.SFA_ULT, el = SFA.el, CFG = window.SFA_CONFIG || {}, DEMO = /[?&]demo\b/.test(location.search), app = document.getElementById('app');
+  var KEY = 'sfa.classkey', D = null, cls = '', msg = '', busy = false, old = false;
+  function getKey() { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; }
+  function setKey(k) { try { if (k) sessionStorage.setItem(KEY, k); else { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } } catch (e) { } }
+  function post(b) { return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ teacherKey: getKey() }, b)), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j; }); }
+  var DG = { open: false, until: 0, code: null };
+  function demo(b) {
+    if (b.op === 'ultGate') { DG = b.open ? { open: true, until: Date.now() + 3 * 36e5, code: 'DEMOS' } : { open: false, until: 0, code: null }; return Object.assign({ ok: true }, DG); }
+    var ros = ['Ava Stone', 'Ben Reef', 'Cleo Dune', 'Dev Shore', 'Ela Tide', 'Finn Cove', 'Gia Pier', 'Hugo Sands'].map(function (n, i) { return { sid: 'd' + i, name: n, cls: i < 5 ? '3' : '4' }; }), P = {};
+    ros.forEach(function (r, i) { if (i === 3) return; var t = {}; U.SKILLS.forEach(function (s, k) { if (i < 2 || k * 7 % 27 < 4 + i * 3) t[s.id] = { n: 3, h: [1, 1], r: 1, d: i < 2 || k % 3 ? 1 : 0, l: k }; }); P[r.sid] = { t: t, last: i < 2 ? '2027-03-01' : null, crown: i === 0 ? { c: { day: '2027-03-09', codes: ['DEMOS'] } } : i === 1 ? { o: '2027-03-04' } : {} }; });
+    return { ok: true, roster: ros, progress: P, gate: DG, codes: ['DEMOS'] };
+  }
+  function api(b) { return DEMO ? Promise.resolve(demo(b)) : post(b); }
+  function fail(e) {
+    busy = false;
+    if (/teacher key/.test(e.message)) { setKey(''); D = null; msg = 'That key didn\'t work. Check it and try again.'; } else msg = 'Can\'t reach the results sheet right now. Try again in a minute.';
+    draw();
+  }
+  function load() {
+    if (!DEMO && !getKey()) return draw();
+    busy = true; msg = ''; draw();
+    api({ op: 'ultClass' }).then(function (j) {
+      old = false; busy = false; D = { roster: j.roster, gate: j.gate, st: {}, gold: {} };
+      j.roster.forEach(function (r) { if (!j.progress[r.sid]) return; var st = D.st[r.sid] = U.load(j.progress[r.sid]); D.gold[r.sid] = U.verified(st, j.codes || []); });
+      draw();
+    }, function (e) {
+      if (!/unknown op/.test(e.message)) return fail(e);
+      old = true;
+      post({ op: 'class' }).then(function (j) {   // the older script: the plates from each student's summary row
+        busy = false; D = { roster: j.roster, gate: null, st: {}, gold: {} };
+        j.progress.forEach(function (r) {
+          if (r.game !== 'g79') return; var t = {}; U.SKILLS.forEach(function (s) { var m = new RegExp('(?:^| )' + s.s + '\\.(\\w+):').exec(r.levels); if (m && m[1] !== 'none') t[s.id] = { n: 1, h: [1], r: 1, d: m[1] === 'broken' ? 1 : 0, l: 0 }; });
+          D.st[r.sid] = U.load({ t: t, crown: /Silver/.test((r.specials || []).join()) ? { o: String(r.updated).slice(0, 10) } : {} });
+        });
+        draw();
+      }, fail);
+    });
+  }
+  function gate(open) { if (busy) return; busy = true; draw(); api({ op: 'ultGate', open: open }).then(function (j) { busy = false; msg = ''; D.gate = j; draw(); }, fail); }
+  function nice(n) { n = String(n || ''); if (n.indexOf(',') < 0) return n; var p = n.split(','); return (p[1].trim().split(' ')[0] + ' ' + p[0].trim()).trim(); }
+  function day(d) { var p = d.split('-'); return new Date(+p[0], p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function b(text, c, fn) { var x = el('button', { type: 'button', 'class': 'btn ' + c, text: text, onclick: fn }); if (busy) x.disabled = true; return x; }
+
+  function gatePanel() {
+    var g = D.gate, on = g && g.open && g.until > Date.now(), p = el('section', { 'class': 'pn noprint' + (on ? ' on' : '') }, [el('h2', { text: on ? 'The class final is open' : 'The class final' })]);
+    if (old) { p.appendChild(el('p', { text: 'Students can play and win silver now. For the gold crown, update your Google script once: paste the new Code.gs, then Deploy, Manage deployments, Edit, New version. The steps are in APPS-SCRIPT-UPDATE-PROMPT.txt in the repository.' })); return p; }
+    p.appendChild(el('p', { text: on ? 'Students who have beaten all five bosses can fight for the gold crown until ' + new Date(g.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '. Close it at the end of the lesson.' : 'Open it when you can watch the class work. Students who have beaten all five bosses can then fight Nova for the gold crown. When you close it, their runs are saved for next time.' }));
+    p.appendChild(el('div', { 'class': 'row' }, [on ? b('Close the final', 'primary', function () { gate(false); }) : b('Open the final', 'primary', function () { gate(true); })])); return p;
+  }
+  function draw() {
+    app.innerHTML = '';
+    if (msg) app.appendChild(el('p', { 'class': 'err', role: 'alert', text: msg }));
+    if (!D) {
+      if (busy) { app.appendChild(el('p', { text: 'Loading your classes…' })); return; }
+      var inp = el('input', { type: 'password', id: 'k', autocomplete: 'off' }), f = el('form', { 'class': 'pn' }, [el('h2', { text: 'Open your classes' }), el('p', {}, [el('label', { 'for': 'k', text: 'Type your teacher key, the same one as Class Results.' })]), el('div', { 'class': 'row' }, [inp, el('button', { type: 'submit', 'class': 'btn primary', text: 'Open' }), el('a', { href: '?demo', text: 'Look around with a pretend class' })])]);
+      f.onsubmit = function (e) { e.preventDefault(); if (inp.value.trim()) { setKey(inp.value.trim()); load(); } }; app.appendChild(f); return;
+    }
+    app.appendChild(gatePanel());
+    var cs = D.roster.map(function (r) { return r.cls; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).sort();
+    app.appendChild(el('div', { 'class': 'row seg noprint', style: 'margin-bottom:12px', role: 'group', 'aria-label': 'Class' }, [''].concat(cs).map(function (c) { return el('button', { type: 'button', 'aria-pressed': String(c === cls), text: c ? 'Class ' + String(c).replace(/^class\s+/i, '') : 'All classes', onclick: function () { cls = c; draw(); } }); }).concat([b('Refresh', 'small', load), b('Print', 'small', function () { window.print(); })])));
+    var k = el('p', { 'class': 'key' }); k.innerHTML = '<span><i class="p2">✓</i> plate broken</span><span><i class="p1">~</i> cracked: some right answers</span><span><i>·</i> not yet</span><span>Gold: won in class, in a final you opened. Silver: won anywhere, so it may have had help.</span>'; app.appendChild(k);
+    var tb = el('tbody'), list = D.roster.filter(function (r) { return !cls || r.cls === cls; }).sort(function (x, y) { return nice(x.name) < nice(y.name) ? -1 : 1; });
+    list.forEach(function (r) {
+      var st = D.st[r.sid] || U.fresh(), g = D.gold[r.sid], c = g ? 'gold' : st.crown.o ? 'silver' : '';
+      tb.appendChild(el('tr', {}, [el('th', { scope: 'row', text: nice(r.name) }), el('td', {}, [el('b', { text: String(U.count(st)) })]), el('td', { 'class': 'cr ' + c }, c ? [c === 'gold' ? '👑 Gold' : 'Silver', el('small', { text: day(g ? st.crown.c.day : st.crown.o) })] : [st.f.c ? 'Final: ' + (U.SKILLS.length - U.runLeft(st.f.c)) + ' won' : ''])]
+        .concat(U.SKILLS.map(function (s) { var p = U.plate(st, s.id); return el('td', {}, [el('i', { 'class': 'p' + p, title: s.n, 'aria-label': ['not yet', 'cracked', 'broken'][p], role: 'img', text: ['·', '~', '✓'][p] })]); }))));
+    });
+    app.appendChild(el('div', { 'class': 'tw' }, [el('table', {}, [el('thead', {}, [
+      el('tr', { 'class': 'g' }, [el('td', { colspan: '3' })].concat(U.BOSSES.map(function (x) { return el('th', { colspan: String(x.skills.length), scope: 'colgroup', text: x.area }); }))),
+      el('tr', { 'class': 's' }, [['Student', 0], ['Skills of ' + U.SKILLS.length], ['Crown']].map(function (h) { return el('th', { scope: 'col' }, [el('span', { text: h[0] })]); }).concat(U.SKILLS.map(function (s) { return el('th', { scope: 'col' }, [el('span', { text: s.n })]); })))]), tb])]));
+    if (!list.length) app.appendChild(el('p', { text: 'No students in this class yet.' }));
+  }
+  load();
+})();
+</script></body></html>

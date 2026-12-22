@@ -102,6 +102,8 @@
     });
     ro.observe(wrap);
   }
+  // LIB: another page (ultimate.html) uses the problems, answer boxes and figures only: no warm-up page, nothing saved under g81
+  var LIB = !!window.SFA_ENGINE_LIB;
   window.SFA_ENGINE = { eq: eq, mathify: mathify, html: html, fitScale: fitScale };
 
   /* ---------------- progress ---------------- */
@@ -124,7 +126,7 @@
     var dn = ids.filter(function (id) { return lvl(id) >= 3; }).length;
     SFA.sync.report(KEY, P, { levels: levels, levelsDone: dn, levelsTotal: ids.length, coreDone: dn, coreTotal: ids.length, standard: false, specials: [], assisted: ids.reduce(function (a, id) { return a + (P.t[id].rv || 0); }, 0), tickets: 0 });
   }
-  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = !want; loadPlacement(); draw(); } });
+  if (!LIB && SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { var who = SFA.store.get('sync.sid', null); if (who !== OWNER) { OWNER = who; P = SFA.store.get(KEY, null); if (!P || !P.t) P = { v: 1, t: {} }; PLACE = null; home = !want; loadPlacement(); draw(); } });
 
   // which mode a skill is in now: notes first, then guided (twice, at least once with no Show me), then on your own;
   // a miss on your own sets need, so the next problem is guided
@@ -268,8 +270,8 @@
     P.days = P.days || {}; P.days[today()] = (P.days[today()] || 0) + 15;
     if (++ticks % 4 === 0) save();
   }, 15000);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
-  window.addEventListener('pagehide', function () { save(); });
+  if (!LIB) document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
+  if (!LIB) window.addEventListener('pagehide', function () { save(); });
   function badge(L) { return el('span', { 'class': 'badge l' + L, text: LV[L] }); }
   function meter(L) { return el('div', { 'class': 'meter l' + L, 'aria-hidden': 'true' }, [1, 2, 3, 4].map(function (k) { return el('i', { 'class': k <= L ? 'on' : '' }); })); }
 
@@ -561,33 +563,39 @@
 
   /* ---------------- problems ---------------- */
   // a fresh problem at a level, checked before it is used (its own verify, and every answer a real number)
+  function okStep(s) { return s.type === 'mc' ? s.ans >= 0 && s.ans < s.choices.length : s.ans.every(function (a) { return isFinite(a); }); }
   function makeProblem(D, level, salt) {
     for (var k = 0; k < 40; k++) {
       var R = rng(hash(cur + '|' + level + '|' + salt + '|' + Date.now() + '|' + k + '|' + Math.random()));
       var p = null; try { p = D.gen(level, R); } catch (e) { p = null; }
-      if (p && (!p.verify || p.verify()) && p.steps.every(function (s) { return s.type === 'mc' ? s.ans >= 0 && s.ans < s.choices.length : s.ans.every(function (a) { return isFinite(a); }); })) { LASTP = p; return p; }
+      if (p && (!p.verify || p.verify()) && p.steps.every(okStep)) { LASTP = p; return p; }
     }
     return null;
   }
   // On-your-own style: only the final answer boxes, one check, then the full solution
-  function finalOnly(card, D, p, after) {
+  // giveUp (optional): the text of a second button that counts as a miss and shows the solution
+  function finalOnly(card, D, p, after, giveUp) {
     var finals = p.steps.filter(function (s) { return s.final; }), ws = finals.map(stepWidget);
     var box = el('div', { 'class': 'wu-finals' }, ws.map(function (w, k) { var s = finals[k]; return s.type === 'mc' ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? (s.ownq || s.q) : mathify(s.ownq || s.q)), w.node]) : s.ownq ? el('div', { 'class': 'wu-mcq' }, [html('p', 'wu-q', s.raw ? s.ownq : mathify(s.ownq)), w.node]) : w.node; })), fb = el('div', { 'class': 'fb', 'aria-live': 'polite' }), chk = el('button', { 'class': 'btn primary', type: 'button', text: 'Check my answers' });
-    card.appendChild(box); card.appendChild(actBar(fb, [chk]));
+    var gu = giveUp ? el('button', { 'class': 'btn', type: 'button', text: giveUp, onclick: function () { finish(false); } }) : null;
+    card.appendChild(box); card.appendChild(actBar(fb, [chk, gu]));
     ws.forEach(function (w) { (w.ins || []).forEach(function (inp) { inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') chk.click(); }); }); });
     setTimeout(function () { if (ws[0] && ws[0].ins) ws[0].ins[0].focus(); }, 40);
     chk.onclick = function () {
       var vals = ws.map(function (w) { return w.read(); });
       if (ws.some(function (w, k) { return w.empty(vals[k]); })) { nudge(fb, 'Answer every box first.'); return; }
       for (var k = 0; k < ws.length; k++) { var bad = ws[k].unreadable && ws[k].unreadable(vals[k]); if (bad != null) { nudge(fb, 'I can\'t read "' + bad + '". Type a number like 15, 2.5, 3/4 or 1 1/2.'); return; } }
-      var oks = ws.map(function (w, k) { return w.ok(vals[k]); }), ok = oks.every(Boolean);
+      finish(true, vals);
+    };
+    function finish(tried, vals) {
+      var oks = ws.map(function (w, k) { return tried && w.ok(vals[k]); }), ok = oks.every(Boolean);
       ws.forEach(function (w, k) { w.lock(); w.node.classList.add(oks[k] ? 'ok' : 'bad'); if (!oks[k]) w.node.appendChild(html('span', 'wu-right', '→ ' + ansText(finals[k]))); });
-      chk.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : 'Not all right this time. Read the full solution.';
+      chk.remove(); if (gu) gu.remove(); fb.className = 'fb ' + (ok ? 'yes' : 'no'); fb.textContent = ok ? '✓ All correct!' : tried ? 'Not all right this time. Read the full solution.' : 'Here is how it works. Read the full solution.';
       var sol = el('div', { 'class': 'done' + (ok ? '' : ' no') }, [html('div', '', '<b>Full solution</b>')]);
       p.steps.forEach(function (s, i) { sol.appendChild(html('div', 'wu-solline', '<span class="n">' + (i + 1) + '</span><div class="wu-solw">' + (s.why || ansText(s)) + '</div>')); });
       card.appendChild(sol);
       after(ok);
-    };
+    }
   }
 
   /* ---------------- 2. Guided practice ---------------- */
@@ -733,9 +741,18 @@
     }
     if (!PLACE || !PLACE.placement) app.appendChild(html('p', 'muted', 'Your MAP starting point is not loaded yet, so you start from the first skills. That is fine: the ones you already know go quickly.'));
   }
-  loadPlacement();
-  if (SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
-  draw();
+  if (!LIB) loadPlacement();
+  if (!LIB && SFA.sync && SFA.sync.onChange) SFA.sync.onChange(function () { if (SFA.sync.me && (!PLACE || Date.now() - (PLACE.at || 0) > 600000)) loadPlacement(); else if (home) draw(); });
+  if (!LIB) draw();
+  // a problem that is always the same for the same seed, so a page can keep the question a student is on through a reload
+  function problemFor(D, level, seed) {
+    for (var k = 0; k < 60; k++) {
+      var p = null; try { p = D.gen(level, rng(hash(D.id + '|' + level + '|' + seed + '|' + k))); } catch (e) { p = null; }
+      if (p && (!p.verify || p.verify()) && p.steps.every(okStep)) return p;
+    }
+    return null;
+  }
+  if (LIB) Object.assign(window.SFA_ENGINE, { problem: problemFor, setVars: setVars, fig: fig, finalOnly: finalOnly });
   // Legible figures (VISUALS.md): a diagram drawn in its own units shrinks to fit the card, and its labels shrink with it.
   // After every change to a figure, and on resize, any SVG label that would show below 12 px on screen is enlarged towards
   // 12 px (by at most 40%, and only as far as adds no overlap and keeps every label inside the figure).

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimate mode · Integer Fighters</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=IBM+Plex+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<link rel="stylesheet" href="sfa-kit.css?v=20261118">
+<link rel="stylesheet" href="review-u2.css?v=20261130a">
+<link rel="stylesheet" href="warmup.css?v=20261214a">
+<link rel="stylesheet" href="ultimate.css?v=20261222a">
+</head><body class="wu-light ult">
+<div class="wrap rv wu">
+  <header class="ut-top"><a href="index.html" class="ut-home">← Arcade</a><h1>Ultimate mode</h1><span class="ut-n" id="utCount"></span></header>
+  <div id="sfaAccount"></div>
+  <main id="app"><p class="muted">Loading…</p></main>
+</div>
+<script src="config.js"></script>
+<script src="sfa-kit.js?v=20261214b"></script>
+<script src="sfa-sync.js?v=20261130b"></script>
+<script src="sfa-account.js?v=20261214b"></script>
+<script src="fighters/skeleton.js?v=20261214c"></script>
+<script src="fighters/cast/kes.js?v=20261222a"></script>
+<script src="fighters/cast/tansy.js?v=20261222a"></script>
+<script src="fighters/cast/pip.js?v=20261222a"></script>
+<script src="fighters/cast/bea.js?v=20261222a"></script>
+<script src="fighters/cast/vee.js?v=20261222a"></script>
+<script src="fighters/cast/rho.js?v=20261222a"></script>
+<script src="fighters/cast/bram.js?v=20261222a"></script>
+<script src="fighters/cast/moss.js?v=20261222a"></script>
+<script src="fighters/cast/bob.js?v=20261222a"></script>
+<script src="fighters/cast/dusty.js?v=20261222a"></script>
+<script src="fighters/cast/juno.js?v=20261222a"></script>
+<script src="fighters/cast/cass.js?v=20261222a"></script>
+<script src="fighters/cast/otto.js?v=20261222a"></script>
+<script src="fighters/cast/tex.js?v=20261222a"></script>
+<script src="fighters/cast/nova.js?v=20261222a"></script>
+<script src="fighters/roster.js?v=20261222a"></script>
+<script src="fighters/moves.js?v=20261216a"></script>
+<script src="fighters/paint.js?v=20261222a"></script>
+<script src="fighters/rig.js?v=20261222b"></script>
+<script src="fighters/glory.js?v=20261216c"></script>
+<script src="fighters/ultimate.js?v=20261222a"></script>
+<script>
+/* the warm-up's question makers, as a library: problems, answer boxes and figures, no warm-up page and nothing saved for it */
+window.SFA_ENGINE_LIB = 1;
+SFA_ULT.SKILLS.forEach(function (s) { document.write('<script src="skills/' + s.id + '.js?v=20261213c"><\/script>'); });
+</script>
+<script src="warmup-engine.js?v=20261222a"></script>
+<script src="ultimate-app.js?v=20261222a"></script>
+</body></html>

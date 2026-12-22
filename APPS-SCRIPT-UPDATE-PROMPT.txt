@@ -25,6 +25,8 @@ Update it to the newest code and redeploy WITHOUT changing the web app URL. Walk
      Logger.log('coWho ok: ' + w.ok + ', co-teacher key: ' + w.coKey + ', her classes: ' + (w.classes.join(', ') || 'none yet') + ', AUTH_MODE: ' + w.authMode);
      var k = route({ op: 'coClass', teacherKey: w.coKey });
      Logger.log('coClass with the co-teacher key ok: ' + k.ok + ', her students: ' + k.roster.length);
+     var u = route({ op: 'ultClass', teacherKey: key });
+     Logger.log('Ultimate mode ok: ' + u.ok + ', students: ' + u.roster.length + ', final open: ' + u.gate.open);
      var g = route({ op: 'checkState', teacherKey: key });
      Logger.log('checkState ok: ' + g.ok + ', my classes open: ' + g.open + ', co-teacher classes open: ' + (g.co && g.co.open) + ', history entries: ' + (g.log || []).length);
      var an = route({ op: 'checkAnswers', teacherKey: key, games: ['g91', 'g92', 'g93'] });
