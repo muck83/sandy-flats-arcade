@@ -81,7 +81,7 @@
     var g = el('div', { 'class': 'pwsteps' });
     if (o.extra) {   // no demo for an extra lesson: the class slides, with their sweep animations, are step 1
       var v = step(1, s.watch, o.slides, 'Watch the class slides', 'click through the sweeps and notes'); v.addEventListener('click', function () { PW.mark('d', k, true); }); g.appendChild(v);
-    } else g.appendChild(step(1, s.watch, o.to.demo, o.unit === 4 ? 'Watch the video' : 'Watch the demo', (o.unit === 4 ? '4 to 6' : 'about 4') + ' minutes, with captions'));
+    } else g.appendChild(step(1, s.watch, o.to.demo, o.unit === 4 ? 'Watch the video' : 'Watch the demo', (o.unit === 4 ? '5 to 7' : 'about 4') + ' minutes, with captions'));
     g.appendChild(step(2, s.work, o.to.pages, o.unit === 4 ? 'Notes' : o.extra ? 'Notes + practice' : 'Notes + investigation', 'fill them in, then tick the box below'));
     g.appendChild(step(3, s.play, o.hw, o.to.game ? 'Play ' + o.to.game : 'Play the homework game', s.play ? 'all 5 levels done' : s.hw ? s.hw + ' of 5 levels done' : o.unit === 4 ? '5 levels: this is the homework' : '5 levels, about 20 questions'));
     card.appendChild(g);

@@ -22,7 +22,7 @@ lesson still worked, the picture is wrong.
 - One equals sign to a line of working. Real minus sign (−). Variables italic (`<i>`, or the `.x` `.y` classes in `.m`).
 
 ## Video (`script.js`, `video.js`, `video.html`)
-- 4 to 6 minutes. About 35 to 45 lines, in 6 to 9 chapters.
+- 5 to 6.5 minutes. About 45 to 60 lines, in 6 to 10 chapters.
 - A line is `[id, caption, words to speak if they differ, seconds of quiet, 'up' | 'open', thinking seconds]`. Write spoken
   forms for anything with symbols: `3 x plus 5`, `4, 2` for a point, `2 times, x plus 3`, `negative 3`.
 - **A question is its own line**, marked `'up'` (yes or no) or `'open'` (what, why, how, which), followed by 2.5 to 7 seconds
