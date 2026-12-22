@@ -29,7 +29,10 @@
     o = o || {}; var T = this; T.o = o; T.nx = o.nx || 12; T.ny = o.ny || 20; T.H = H; T.canvas = canvas; T.layer = o.layer || null;
     T.A = o.A || { a: 6, b: 3, c: 60 }; T.B = o.B || { a: 1, b: 1, c: 12 };
     T.S = { az: -28, el: 34, dist: 46, tx: T.nx / 2, ty: T.ny / 2, th: 1.5, sx: 0, sy: 0, hill: 0, grow: 1, mix: 0, bend: 0, flat: 0, lvl: 0, water: 0, wet: 0, lineA: 0, lineB: 0, dots: 0, dotOp: 1, towers: 0, towerOp: 1, floor: 1, axes: 1 };
-    var R = T.R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: !!o.alpha, preserveDrawingBuffer: !!o.keep });
+    var R; try { R = T.R = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: !!o.alpha, preserveDrawingBuffer: !!o.keep }); } catch (e) {
+      var w = document.createElement('p'); w.setAttribute('role', 'alert'); w.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:99;margin:0;background:#FBF8EF;color:#161b24;padding:16px 20px;border-radius:12px;font:700 18px/1.4 system-ui,sans-serif';
+      w.textContent = 'This browser has 3D graphics turned off, so the picture can\'t show. Turn on "graphics acceleration" in the browser settings, or try Chrome, Edge or Safari on another device.'; document.body.appendChild(w); throw e;
+    }
     R.setClearColor(o.bg || COL.bg, o.alpha ? 0 : 1); R.sortObjects = true;
     T.scene = new THREE.Scene(); T.cam = new THREE.PerspectiveCamera(26, 16 / 9, 1, 400);
     T.scene.add(new THREE.HemisphereLight('#ffffff', '#5a6a90', 2.1));
