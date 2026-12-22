@@ -1,0 +1,105 @@
+# Building a Unit 4 lesson
+
+Read this, then open all of `l2/` (the model lesson) and the shared parts it uses in `lib/`. Lesson 1 (`l1/`) shows the
+same ideas with a different picture, but carries older copies of the engines: copy from `l2/`, not `l1/`.
+
+## The bar
+A student who never understood this should watch it and say "this never made sense to me before". The style is
+3Blue1Brown: one moving 3D picture that *is* the idea, not a decoration beside it. If the picture were removed and the
+lesson still worked, the picture is wrong.
+
+- **One picture for the whole lesson.** Video, slides, notes and game use the same story, numbers and colours.
+- **A chain of questions.** Open with the thing that has always bothered students. Every step answers a question the
+  viewer already has. Never "now we will learn". Include one what-if that breaks the idea, to show what makes it work.
+- **Algebra comes from the picture.** Every line of working on screen is something the viewer has just seen happen.
+- **Target the real mistake.** Know the two or three slips students make here, and let the picture show why each fails.
+- **Do it before being told.** Students guess, predict or sketch first. The guess comes back later.
+
+## Words
+- Grade 8, many learning in English: short sentences, plain words, British spelling, no em dashes, no slogans.
+- One idea a sentence. Say what is on screen at that moment.
+- Money is SAR on screen, "riyals" when spoken. Names: Priya, Yousef, Lina, Gus, Marcus. Settings fit Riyadh.
+- One equals sign to a line of working. Real minus sign (−). Variables italic (`<i>`, or the `.x` `.y` classes in `.m`).
+
+## Video (`script.js`, `video.js`, `video.html`)
+- 4 to 6 minutes. About 35 to 45 lines, in 6 to 9 chapters.
+- A line is `[id, caption, words to speak if they differ, seconds of quiet, 'up' | 'open', thinking seconds]`. Write spoken
+  forms for anything with symbols: `3 x plus 5`, `4, 2` for a point, `2 times, x plus 3`, `negative 3`.
+- **A question is its own line**, marked `'up'` (yes or no) or `'open'` (what, why, how, which), followed by 2.5 to 7 seconds
+  of quiet. **Nothing on screen may give the answer until that time is over.** Rhetorical questions get about 1.5 s.
+- Voice: `python unit4/tools/voice.py unit4/lN --model DIR`. It prints how each question ends: `up` should be about +2 or
+  more, `open` about 0 or more. If one falls, reword it shorter.
+- Hang every move on line ids with `K(id, offset, seconds, {values})` and every word with `O(html, css, in, offset, out,
+  offset)`. Never use absolute times. Values with the same name must not overlap.
+- Three interactive questions (`asks`), each with `to:` so that answering skips the leftover quiet. One of them is a
+  prediction or the closing "your turn". A guess form on the cover, when the lesson has something to guess.
+- **Layout (1280 × 720).** Words live in the left 480 px (`left:64px; width:430px`). The picture sits to the right (`sx` about
+  .17 to .2) and is *large*. Headings 40 px, body 28 px, equations 46 to 60 px. Text never sits on a line, an axis number
+  or another label. Close-ups that fill the frame use `scrim: 1` behind the words. No empty screen for more than a second.
+- Working goes in aligned rows (`wk`), one move to a row, appearing as it is said.
+
+## The picture
+- `lib/tide.js` is the 3D engine: camera, `seg`, `label`, `flag`, `crab`, `project`, `pick`, and the flooded hill.
+  `lib/race.js` adds `block`, `strip`, `peg` and the two ramps. Both only draw what you ask for each frame.
+- If the lesson needs a new picture, write it as a function of plain numbers (`draw({ ... })`) so the video, slides and game
+  can all animate it. Put it in `lN/picture.js`, or `lib/<name>.js` when two lessons share it.
+- Everything is a pure function of the values: scrubbing backwards must work. No random numbers or clocks in the picture.
+- Colours mean one thing: x gold `#FFC94D`, y pink `#FF7FA8`, first equation or side blue `#5CC8F2`, second green `#8DE070`,
+  flags and guesses `#FF6B4A`, white for "here is the answer point". On paper the second line is also dashed.
+- Move between 3D and the flat graph when that is the insight, and let the viewer see it happen.
+
+## Slides (`slides.js`, engine `lib/deck.js`)
+- 12 to 16 slides that retell the video as things the *class* does. The badge number is the notes box number.
+- Each slide has a job: guess, predict, collect answers, reveal. Reveal one thing a click. `say` holds teacher notes: what to
+  ask, what to wait for, the mistake to watch for.
+- One stand-up class vote or game with endless generated rounds, and one tool the teacher can drive from the class's
+  suggestions. Text column 430 px, 40 px headings, 27 px body. Badge text fits one line (about 28 characters).
+
+## Notes (`notes.js`, helpers `lib/sheet.js`)
+- Pages 1 and 2 are for the student, page 3 is the explanation. Letter size, white page, box numbers match the slides.
+- Students draw, plot, fill tables and explain, not just fill words. Real space to write. The picture is drawn on paper too.
+- Page 2 has "On your own" (with answers on the completed copy) and "Before you go": Emerging, Developed, Deep.
+- Page 3 teaches the whole idea to someone who was away: the picture in steps, a worked example, "Watch out" mistakes.
+- `<u>answer</u>` is a blank. Never print an answer elsewhere on the blank copy.
+
+## Game (`game.js`, helpers `lib/arcade.js`, `lib/warm.js`)
+- Its own mechanic, built on the picture: the maths is the move, not a quiz between moves. Name it.
+- Five levels (`L1` to `L5`, the last one `boss: true`) that take support away one step at a time. Saves as the old
+  homework id: lesson n is `g(60 + n)`, so Lesson 3 is `g63`.
+- **Take nothing for granted, lightly.** `need` lists one or two small skills for each level. Each has a `tip` and a `make()`
+  with wrong options that are real slips, each with its own reason. At least one check is done on the picture (`set`).
+- **Explore**: a button with id `exb`, three or four steppers, a live picture, three things to find, one sentence that sums it
+  up. About a minute.
+- **More play**: two or three endless modes and one two-player mode. Problems are generated and always correct: test thousands.
+- Feedback says why, in the words of the picture. Three hearts, stars, a calm (no timer) switch, keyboard and touch.
+- `window.U4G` must expose `SK`, `W` and a getter `G`, for the audit.
+
+## Audit, every lesson, before it counts as done
+1. `node unit4/tools/audit.js lN check` passes. Read each `note:` line it prints.
+2. `audit.js lN sweep OUT`: look at every frame of `sheet.jpg`. Fix empty moments, collisions, small pictures, cut-off labels.
+3. `audit.js lN video OUT …`: the middle of every thinking pause. Is the answer hidden?
+4. `audit.js lN slides OUT …`: the last step of every slide, and both halves of the class game.
+5. `audit.js lN notes OUT`: look at all pages, blank and completed. Check every answer by hand.
+6. A script that plays the game: every level to three stars, a loss, each endless mode, the two-player mode, a missed quick
+   check, Explore; at 1280 × 720 and 390 × 780. Check 3,000 generated problems by calculation, not by the game's own code.
+7. Check all the maths again: script, slides, notes, game.
+
+Traps already met: a `//` comment in the middle of a line hides the rest of it; `montage` sheets can be stale if a shot
+fails; a click below the window does nothing in tests; two-sided "always equal" equations need a disguise.
+
+## The lessons
+| # | Picture | Opens with | Game |
+|---|---|---|---|
+| 3 Brackets and fractions | **Copies.** Each side is a wall of blocks, both the same length. 3(x + 2) is three copies of a row. x/3 + 2 = 5 is the same move backwards: make three copies of *everything* and the thirds join into a whole x. Decimals: ten copies. | "Why are you allowed to multiply an equation by 12 and make the fractions vanish?" Mistake: not copying every piece. | **Copy Shop** |
+| 4 What is a solution to a system? | **Zoom.** Two lines seem to cross at a neat point. Zoom in 50 times and they miss it. Two gauges, one for each equation, tell the truth. | "It looks like (3, 4). How do you know?" Mistake: one tick is enough; close is enough. | **Zoom In** |
+| 5 Solve by graphing | **Light trails.** Each equation is an instruction to a walker: where to start, how far to climb for each step. Two walkers draw glowing trails; where they cross is the answer. Then check it. | "How can y = 2x + 1 tell you where to walk?" Mistake: mixing start and climb; negative and fraction slopes. | **Light Trails** |
+| 6 How many solutions? | **The runaway point.** Two beams cross. Turn one slowly towards the other's direction and the crossing runs away: 10, 100, 1000 steps, then gone. Then slide one beam onto the other. | "What happens to the crossing point just before two lines become parallel?" | **Lighthouse** |
+| 7 Substitution, part 1 | **The swap.** Towers of x and y blocks. The first clue says one y is exactly as tall as x + 3. So lift out the y and drop in x + 3: same height, one unknown. | "Two unknowns. How can you get rid of one, without changing anything?" | **Swap Shop** |
+| 8 Substitution, part 2 | **The package.** 3y means swapping in the package three times, so it goes in a jar (a bracket). Rearranging first makes the package. When everything cancels, back to Lesson 2's endings. | "Why does it need brackets?" Mistake: only multiplying the first part; signs. | **Package Deal** |
+| 9 Elimination, part 1 | **Two trays.** Two orders on two trays, with their prices as coin stacks. Take one tray away from the other: what matches disappears from both, and the price drops by the same amount. Adding cancels +y with −y. | "Can you subtract a whole equation?" Mistake: subtracting only some of it. | **Cancel Out** |
+| 10 Elimination, part 2 | **Order it twice.** Nothing matches, so buy the whole tray twice (or three times). Now it does. | "What if nothing cancels?" Mistake: doubling the tray but not the price. | **Match Maker** |
+| 11 Choose your method | **Three roads, one summit.** Graphing, substitution and elimination climb the same hill to the same point. The shape of the equations tells you which road is short today. | "If they all give the same answer, does it matter which you use?" | **Three Roads** |
+| 12 Write the system | **Heads and legs.** Camels and ostriches: count the heads, count the legs. Two different questions about the same herd make two equations. | "10 heads and 28 legs. How many camels?" Mistake: mixing units in one equation. | **Desert Count** |
+| 13 Will the lines cross? | **Radar.** Each drone gives two pings. Two points fix a whole path. Compare the steepness, then find where. | "Two dots each. Will their paths cross?" Mistake: slope upside down; stopping at the picture. | **Radar** |
+| 14 Systems of inequalities | **High ground.** Lesson 1's flooded hills again: not the shoreline but the land. Which ground is dry in both floods? Its corner is the crossing point, found exactly with algebra. | "What if 'exactly 60' becomes 'at most 60'?" Mistake: shading the wrong side; guessing the corner. | **High Ground** |
+| 15 Make the decision | **Break-even.** Two cost ramps. Before the crossing one is cheaper, after it the other. The answer depends on you. | "Which deal is better?" "It depends. On what?" Mistake: giving the point, not the decision. | **Break Even** |

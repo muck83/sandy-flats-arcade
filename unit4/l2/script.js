@@ -18,7 +18,7 @@ window.U4_SCRIPT = [
     ['gap6', 'After that, Yousef pulls away, and they never meet again. So there is one solution: x = 4.', 'After that, Yousef pulls away, and they never meet again. So there is one solution. x equals 4.', 1]] },
   { ch: 'What solving really does', lines: [
     ['do1', 'You don\'t usually draw this. You solve it, by doing the same thing to both sides. So let\'s see what that does to the picture.', '', .5],
-    ['do2', 'Every day, both of them save at least 1 coin. Take that away from both.', '', 2.6],
+    ['do2', 'Both of them save at least 1 coin a day. After x days, that is x coins each. Take those away from both.', '', 2.6],
     ['do3', 'His climb drops from 3 to 2. Hers drops from 1 to nothing, so she goes flat.', '', .7],
     ['do4', 'But did the meeting day move?', '', 2.6, 'up'],
     ['do5', 'No. It is lower, but it is still day four. If two things are equal, and you take the same from both, they are still equal.', '', .6],
@@ -33,7 +33,7 @@ window.U4_SCRIPT = [
   { ch: 'Always equal', lines: [
     ['all1', 'One more. Yousef has 2x + 6. Lina has two jars, and in each jar there are x + 3. So she has 2(x + 3).', 'One more. Yousef has 2 x plus 6. Lina has two jars, and in each jar there are, x plus 3. So she has 2 times, x plus 3.', .5],
     ['all2', 'How will their pictures compare?', '', 3.5, 'open'],
-    ['all3', 'Open the jars and sort the coins. Two lots of x, and two lots of 3. That is 2x + 6. The same as his.', 'Open the jars, and sort the coins. Two lots of x, and two lots of 3. That is 2 x plus 6. The same as his.', .7],
+    ['all3', 'Tip out the jars and sort the coins. Two lots of x, and two lots of 3. That is 2x + 6. The same as his.', 'Tip out the jars, and sort the coins. Two lots of x, and two lots of 3. That is 2 x plus 6. The same as his.', .7],
     ['all4', 'They were never two different amounts. It was one amount, written in two ways.', '', .6],
     ['all5', 'Take 2x from both, and you get 6 = 6. True on every day. So every number works: infinitely many solutions.', 'Take 2 x from both, and you get 6 equals 6. True on every day. So every number works. Infinitely many solutions.', 1.2]] },
   { ch: 'See it before you solve it', lines: [

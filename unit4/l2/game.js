@@ -17,6 +17,33 @@
     { id: 'L5', name: 'Crab engineer', d: 'Build the ramps yourself, then a mixed finish.', t: 80, boss: true, r: [['build', 'none'], ['build', 'all'], ['build', 'one'], ['strip', 'one', 0], ['call', 'all', 3], ['call', 'none', 3], ['build', 'one']] }];
   var FREE = { call: { name: 'Endless call', free: 'call', t: 50 }, build: { name: 'Endless build', free: 'build', t: 70 }, strip: { name: 'Endless solve', free: 'strip', t: 90 } }, DUEL = { name: 'Quick call', duel: true };
   var A = U4Arcade('g62', LV, 'Catch-Up'), P = A.P, calm = A.get('u4.calm', false), G = null, X = {}, last = 0;
+  /* ---------- quick checks: what each level takes for granted ---------- */
+  var EX = null;   // the ramps on show while there is no round: a quick check or Explore
+  function R(a, z) { return Q.R(a, z); } function M(s) { return '<span class="m">' + s + '</span>'; } function sd(m, b) { return M(Q.side({ m: m, b: b }, 'A')); }
+  var SK = {
+    read: { tip: 'The number with x is the climb each day. The number alone is the start.', make: function () { var m = R(2, 3), b = R(4, 9); return { q: 'Build the ramp for ' + sd(m, b) + '.', set: [['m', 'Climb each day', 1, 0, 5], ['b', 'Start', 1, 0, 12]], want: { m: m, b: b }, why: function (v) { return v.m === b && v.b === m ? 'Those two are swapped. ' + SK.read.tip : SK.read.tip; } }; } },
+    at: { tip: '3x means 3 times x. Multiply first, then add the start.', make: function () { var m, b = R(4, 9), d; do { m = R(2, 3); d = R(3, 5); } while (m + d + b === m * d); return { ramp: [m, b, d], q: 'How high is ' + sd(m, b) + ' on day ' + d + '?', o: [[m * d + b], [m + d + b, m + 'x means ' + m + ' times x, not ' + m + ' plus x.'], [m * d, 'That is the climb. Now add the ' + b + ' it started with.']] }; } },
+    take: { tip: 'Take away the number that is with x, from both sides.', make: function () { var b = R(3, 8), x = R(3, 7); return { q: M(Q.side({ m: 1, b: b }, 'A') + ' = <span class="B">' + (x + b) + '</span>') + '. Which move leaves x on its own?', o: [['− ' + b], ['− ' + (x + b), 'That empties the other side, but x still has its + ' + b + '.'], ['+ ' + b, 'That makes the + ' + b + ' bigger. You want it gone.']] }; } },
+    split: { tip: 'If 3 equal x’s make 12, share the 12 into 3.', make: function () { var m = R(2, 4), x = R(3, 6); if (m === 2 && x === 4) x = 5; return { q: M(Q.side({ m: m, b: 0 }, 'A') + ' = <span class="B">' + m * x + '</span>') + '. What is x?', o: [[x], [m * x - m, 'It is ' + m + ' times x, so divide by ' + m + '. Don\'t subtract.'], [m * x * m, 'That is going the wrong way. Share ' + m * x + ' into ' + m + '.']] }; } },
+    one: { tip: 'x on its own means 1x: it climbs 1 a day.', make: function () { var b = R(6, 14); return { ramp: [1, b, 0], q: 'How much does ' + sd(1, b) + ' climb each day?', o: [[1], [0, 'There is an x, so it does climb. x means 1x.'], [b, 'That is where it starts. The climb is the number of x.']] }; } },
+    truth: { tip: 'An equation with no x is just true or false.', make: function () { var a = R(3, 9), t = Math.random() < .5, c = t ? a : a + R(2, 5); return { q: M(a + ' = ' + c) + '. True or false?', o: t ? [['True'], ['False', 'Both sides are ' + a + ', so it is true.']] : [['False'], ['True', a + ' and ' + c + ' are different numbers, so it is false.']] }; } },
+    open: { tip: 'The number outside multiplies everything in the bracket.', make: function () { var k = R(2, 3), c = R(2, 5); return { q: 'Which is the same as ' + M(k + '(' + Q.X(1, 1) + ' + ' + c + ')') + '?', o: [[M(Q.side({ m: k, b: k * c }, ''))], [M(Q.side({ m: k, b: c }, '')), 'There are ' + k + ' lots of ' + c + ' as well as ' + k + ' lots of x.'], [M(Q.side({ m: 1, b: k * c }, '')), 'There are ' + k + ' lots of x as well as ' + k + ' lots of ' + c + '.']] }; } },
+    like: { tip: 'Add the x terms together. Keep the numbers separate.', make: function () { var b = R(4, 8), m = R(2, 3); return { q: 'Tidy up ' + M(Q.X(1, 1) + ' + ' + b + Q.X(m)) + '.', o: [[M(Q.side({ m: m + 1, b: b }, ''))], [M(Q.side({ m: m, b: b }, '')), 'x on its own is 1x. So there is 1x and ' + m + 'x.'], [M(Q.X(m + 1 + b, 1)), 'The ' + b + ' has no x, so it can\'t join them.']] }; } },
+    same: { tip: 'Same number of x means the same climb.', make: function () { var m = R(2, 3), b = R(4, 7); return { q: 'Which climbs at the same speed as ' + sd(m, b) + '?', o: [[M(Q.side({ m: m, b: b + 5 }, 'B'))], [M(Q.side({ m: m + 1, b: b }, 'B')), 'That has the same start. Look at the number of x.'], [M(Q.side({ m: 1, b: m }, 'B')), 'x on its own climbs 1 a day.']] }; } }
+  };
+  var W = U4Warm({ key: 'l2', get: A.get, set: A.set, good: A.good, bad: A.bad, skills: SK, need: { L1: ['read', 'at'], L2: ['take', 'split'], L3: ['one', 'truth'], L4: ['open', 'like'], L5: ['same'] },
+    live: function (v, it) { // the picture behind a check or Explore
+      EX = { hill: 0 }; var F = { az: 0, el: 0, flat: 1, back: 1, floor: 0, coins: 1, ax: 1, tow: .3, rib: 1, peg: 0, day: N, run: 0, gap: 0, meet: 0, slab: 0 };
+      if (it && it.set) X = Object.assign(F, { Lm: v.m, Lb: v.b, Rm: v.m, Rb: v.b, single: 1 }); else if (it && it.ramp) X = Object.assign(F, { Lm: it.ramp[0], Lb: it.ramp[1], Rm: it.ramp[0], Rb: it.ramp[1], single: 1, day: Math.max(.01, it.ramp[2] ? 2 : 0) }); else if (it) X = Object.assign(F, { tow: 0, rib: 0, single: 1 });
+      else { var d = v.a - v.c, m = d ? (v.d - v.b) / d : -1; EX.html = Q.show({ m: v.a, b: v.b }, { m: v.c, b: v.d }); X = Object.assign(F, { Lm: v.a, Lb: v.b, Rm: v.c, Rb: v.d, single: 0, gap: !d && v.b !== v.d ? 1 : 0, gd: 5, meet: d && m >= 0 && m <= N && m % 1 === 0 ? 1 : 0, mx: Math.max(0, m) }); }
+      $('hud').hidden = !EX.html; $('clue').innerHTML = EX.html || ''; $('live').innerHTML = ''; $('tip').textContent = '';
+    } });
+  function launch(L) { $('menu').innerHTML = ''; W.before(L.id, function (tips) { EX = null; start(L); $('tip').textContent = tips.join(' '); }); }
+  function explore() {
+    $('menu').innerHTML = ''; W.explore({ title: 'Explore', say: 'Change the two ramps. Can you find all three?', set: [['a', 'Blue climb', 3, 0, 3, 'A'], ['b', 'Blue start', 4, 0, 15, 'A'], ['c', 'Green climb', 1, 0, 3, 'B'], ['d', 'Green start', 9, 0, 15, 'B']],
+      finds: [['They meet on day 3', function (v) { return v.a !== v.c && (v.a - v.c) * 3 === v.d - v.b; }], ['They never meet', function (v) { return v.a === v.c && v.b !== v.d; }], ['They are one ramp', function (v) { return v.a === v.c && v.b === v.d; }]],
+      sum: 'The climbs decide if they meet. If the climbs match, the starts decide the rest.' }, function (play) { EX = null; play ? launch(LV[0]) : menu(); });
+  }
   var IDEA = ['Different climbs meet exactly once. Count how fast the gap closes.', 'Every move changes the ramps, but never the day they meet.', 'x = a number: once. False: never. True: always.', 'Open the brackets and tidy up first. Then compare climbs and starts.', 'You can build an equation with one, no or infinitely many solutions.'];
   function show(s) { return Q.show({ m: s.a, b: s.b }, { m: s.c, b: s.d }); }
 
@@ -25,7 +52,7 @@
     var w = { type: r[0], kind: r[1], form: r[2] || 0 };
     if (w.type === 'build') { do { w.L = { m: Q.R(1, 3), b: Q.R(2, 9) }; w.x = Q.R(2, 6); w.R = { m: Q.R(0, 3), b: Q.R(0, 14) }; } while (goalMet(w) || w.kind === 'one' && ![0, 1, 2, 3].some(function (m) { var b = w.L.m * w.x + w.L.b - m * w.x; return m !== w.L.m && b >= 0 && b <= 20; })); return w; }
     // the higher start goes in the back row, where both can be seen
-    var q; do q = Q.make({ kind: w.kind, form: w.form }); while (w.type !== 'strip' && q.L.b > q.R.b); w.kind = q.kind; w.L = q.L; w.R = q.R; w.x = q.x; w.html = q.html; if (w.type === 'strip') { w.s = { a: q.L.m, b: q.L.b, c: q.R.m, d: q.R.b }; w.par = par(w.s); w.k = 0; w.hist = []; } return w;
+    var q; do q = Q.make({ kind: w.kind, form: w.form }); while (w.type !== 'strip' && q.L.b > q.R.b || w.type === 'flag' && q.x !== null && q.x < 4); w.kind = q.kind; w.L = q.L; w.R = q.R; w.x = q.x; w.html = q.html; if (w.type === 'strip') { w.s = { a: q.L.m, b: q.L.b, c: q.R.m, d: q.R.b }; w.par = par(w.s); w.k = 0; w.hist = []; } return w;
   }
   function goalMet(w) { var L = w.L, q = w.R; if (w.kind === 'none') return L.m === q.m && L.b !== q.b; if (w.kind === 'all') return L.m === q.m && L.b === q.b; return L.m !== q.m && (L.m - q.m) * w.x === q.b - L.b; }
   /* moves on both sides */
@@ -45,7 +72,7 @@
   function next() {
     var L = G.L, r; if (L.duel) r = ['call', null, Math.min(3, G.n >> 1)]; else if (L.free) r = [L.free, Q.R(0, 1) ? 'one' : ['none', 'all'][Q.R(0, 1)], L.free === 'call' ? Math.min(3, G.n >> 2) : 0]; else r = L.r[G.n];
     G.w = deal(r); G.day = 5; G.phase = 'play'; G.tm = G.t = calm || !L.t || L.duel ? 0 : L.free ? Math.max(18, L.t - G.n * 1.5) : L.t; look(true); draw();
-    if (L === LV[0] && !G.n) say('<b>When are they level?</b>The gap is shown. Work out the day it reaches 0, set the flag, then press Go.', 6000); if (L === LV[1] && !G.n) say('<b>Same to both sides</b>Pick a move. Both ramps drop, but watch the red day flag.', 5200); if (L === LV[4] && !G.n) say('<b>You are the engineer</b>Change the green ramp until it does the job.', 4200);
+    if (L === LV[0] && !G.n) say('<b>When are they level?</b>The gap is shown. Work out the day it reaches 0, set the flag, then press Go.', 6000); if (L === LV[1] && !G.n) say('<b>Same to both sides</b>Pick a move. Both ramps change, but the meeting line stays put. Which day is it on?', 5200); if (L === LV[4] && !G.n) say('<b>You are the engineer</b>Change the green ramp until it does the job.', 4200);
   }
   function look(jump) {
     var w = G.w, B = { az: -26, el: 17, flat: 0, back: 0, floor: 1, coins: 1, ax: 1, tow: 1, rib: 1, peg: 1, day: 2, run: 2, gd: 2, gap: 1, meet: 0, mx: w.x || 0, Lm: w.L.m, Lb: w.L.b, Rm: w.R.m, Rb: w.R.b }, FL = { az: 0, el: 0, flat: 1, back: 1, floor: 0, peg: 0, tow: .25, day: N, gap: 0 }, rev = G.phase === 'show';
@@ -91,14 +118,14 @@
     else if (L.free) { var k = 'u4.l2.best.' + L.free, best = A.get(k, 0), nb = G.score > best; if (nb) A.set(k, G.score); h = '<h2>' + (nb ? 'New best!' : 'Out of hearts') + '</h2><p>' + G.score + ' points from ' + G.n + ' rounds. Best: ' + Math.max(best, G.score) + '.</p><div class="bt"><button class="hi" data-a="again">Play again</button><button data-a="menu">Menu</button></div>'; }
     else if (win) { var st = !G.miss ? 3 : G.miss === 1 ? 2 : 1; A.win(L.id, st); h = '<div class="st">' + A.stars(st) + '</div><h2>' + L.name + ' complete</h2><p>' + IDEA[i] + '</p><div class="bt">' + (LV[i + 1] ? '<button class="hi" data-a="next">Next: ' + LV[i + 1].name + '</button>' : '<button class="hi" data-a="free">Endless call</button>') + '<button data-a="again">Again</button><button data-a="menu">Menu</button></div>'; }
     else h = '<h2>Out of hearts</h2><p>Compare the climbs first (the number of x). Then compare the starts.</p><div class="bt"><button class="hi" data-a="again">Try again</button><button data-a="menu">Menu</button></div>';
-    $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; X = idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else start(a === 'again' ? L : a === 'free' ? FREE.call : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
+    $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; X = idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else launch(a === 'again' ? L : a === 'free' ? FREE.call : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
   }
-  function idle() { return { az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
+  function idle() { return { single: 0, slab: 0, az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
   function best(k) { var b = A.get('u4.l2.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
-    G = null; ['hud', 'stat', 'ctl'].forEach(function (i) { $(i).hidden = true; }); $('msg').className = ''; X = idle();
-    $('menu').innerHTML = '<div class="mn"><h1>Catch-Up</h1><p>Each crab climbs one side of the equation. Will they be level once, never or always?</p><div class="lv">' + LV.map(function (l, i) { var st = P.stars[l.id] || 0, open = !i || P.done[LV[i - 1].id] || P.done[l.id]; return '<button data-l="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '. ' + l.name + '</b><small>' + l.d + '</small><span class="st" aria-label="' + st + ' stars">' + A.stars(st) + '</span></button>'; }).join('') + '</div><div class="fr"><b>Keep playing:</b>' + ['call', 'build', 'strip'].map(function (k) { return '<button class="hi" data-f="' + k + '">' + FREE[k].name + best(k) + '</button>'; }).join('') + '<button data-f="duel">Quick call, 2 players</button><label><input type="checkbox" id="calm"' + (calm ? ' checked' : '') + '> Calm (no timer)</label></div><p style="margin:14px 0 0;font-size:16px"><a href="index.html">Lesson 2</a></p></div>';
-    $('menu').querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { start(LV[+b.dataset.l]); }; }); $('menu').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { start(FREE[b.dataset.f] || DUEL); }; }); $('calm').onchange = function () { calm = this.checked; A.set('u4.calm', calm); };
+    G = EX = null; W.close(); $('tip').textContent = ''; ['hud', 'stat', 'ctl'].forEach(function (i) { $(i).hidden = true; }); $('msg').className = ''; X = idle();
+    $('menu').innerHTML = '<div class="mn"><h1>Catch-Up</h1><p>Each crab climbs one side of the equation. Will they be level once, never or always?</p><div class="lv">' + LV.map(function (l, i) { var st = P.stars[l.id] || 0, open = !i || P.done[LV[i - 1].id] || P.done[l.id]; return '<button data-l="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '. ' + l.name + '</b><small>' + l.d + '</small><span class="st" aria-label="' + st + ' stars">' + A.stars(st) + '</span></button>'; }).join('') + '</div><div class="fr"><button id="exb"' + (W.explored() ? '' : ' class="nw"') + '>Explore the ramps (1 minute)</button><b>Keep playing:</b>' + ['call', 'build', 'strip'].map(function (k) { return '<button class="hi" data-f="' + k + '">' + FREE[k].name + best(k) + '</button>'; }).join('') + '<button data-f="duel">Quick call, 2 players</button><label><input type="checkbox" id="calm"' + (calm ? ' checked' : '') + '> Calm (no timer)</label></div><p style="margin:14px 0 0;font-size:16px"><a href="index.html">Lesson 2</a></p></div>';
+    $('menu').querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { launch(LV[+b.dataset.l]); }; }); $('menu').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { start(FREE[b.dataset.f] || DUEL); }; }); $('exb').onclick = explore; $('calm').onchange = function () { calm = this.checked; A.set('u4.calm', calm); };
   }
   document.addEventListener('keydown', function (e) {
     if (!G || e.ctrlKey || e.metaKey || e.repeat && !/Arrow/.test(e.key)) return; var k = e.key.toLowerCase();
@@ -109,19 +136,19 @@
   $('cv').onclick = function (e) { if (!G || G.phase !== 'play' || S.el < 5) { if (G && G.phase === 'show' && G.rt > 700) G.wait = 0; return; } var p = T.pick(e.clientX, e.clientY), x = Math.round(p.x); if (x >= 0 && x <= N && p.y > -2 && p.y < 5) flag(x - G.day); };
 
   /* ---------- drawing ---------- */
-  var Z = Object.assign({ hill: 0, water: 0, dots: 0, lvl: 0, towers: 0, jars: 0, mx: 0, gd: 0 }, idle());
+  var Z = Object.assign({ hill: 0, water: 0, dots: 0, lvl: 0, towers: 0, mx: 0, gd: 0 }, idle());
   function crab(id, x, y, h, col, t) { T.crab(x, y, h, Math.sin(t * 2 + y) * .15 - .2, 1, 1.25, col); }
   function frame(n) {
     requestAnimationFrame(frame); var t = n / 1000, dt = Math.min(.05, t - last), k, f = 1 - Math.exp(-dt * 5); last = t;
     if (G && G.phase === 'play' && G.tm && !document.hidden) { G.t -= dt; if (G.t <= 0) end(false, 'time'); } if (G && G.phase === 'show') { G.rt += dt * 1000; if (G.rt > G.wait) after(); } if (G) { $('wave').firstElementChild.style.transform = 'scaleX(' + (G.tm ? Math.max(0, G.t / G.tm) : 1) + ')'; $('wave').className = G.tm && G.t < 8 ? 'hot' : ''; }
     for (k in X) if (typeof X[k] === 'number') { var z = Z[k] == null ? X[k] : Z[k]; Z[k] = Math.abs(X[k] - z) < .004 ? X[k] : z + (X[k] - z) * (k === 'day' || k === 'run' ? Math.min(f, 5 * dt / Math.max(.001, Math.abs(X[k] - z))) : f); }
-    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = G && asp > 1.2 ? .1 : 0; S.sy = G ? .02 : asp < 1 ? .1 : .16;
-    var pg = Z.peg; Z.peg = 0; RC.draw(Z); Z.peg = pg; RC.axis(Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
+    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = asp > 1.2 ? (EX ? .17 : G ? .1 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : .01) : G ? .02 : asp < 1 ? .1 : .16;
+    var pg = Z.peg; Z.peg = 0; Z.single = X.single; Z.hide = G && G.phase !== 'show' && G.w.type === 'strip'; RC.draw(Z); Z.peg = pg; var hid = G && G.phase !== 'show' && G.w.type === 'strip'; RC.axis(hid ? 0 : Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
     if (pg > .3) { crab('l', Z.run, 1, (Z.Lm * Z.run + Z.Lb) * K + .02, '#4FB8EA', t); crab('r', Z.run, 3, (Z.Rm * Z.run + Z.Rb) * K + .02, '#7BD35E', t); }
     if (G && G.phase === 'play' && (G.w.type === 'flag' || G.w.type === 'call') && !G.L.duel) { T.flag('f', G.day, -.1, 0, '#FF6B4A', 1); T.label('f', 'day ' + G.day, G.day, -.1, 2.15, 1, 'fl'); }
     T.render(t);
   }
   function fit() { T.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); } addEventListener('resize', fit); fit();
-  window.U4G = { get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal };
+  window.U4G = { SK: SK, W: W, get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal };
   menu(); requestAnimationFrame(frame);
 })();

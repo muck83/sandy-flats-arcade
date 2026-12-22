@@ -10,3 +10,4 @@
 .tl.fl{background:#FF6B4A;color:#240a04;border-radius:8px;padding:4px 10px;text-shadow:none;font-size:22px}
 .tl.mid{font:700 32px/1 var(--math)}.tl.mid.x{color:var(--x)}.tl.mid.y{color:var(--y)}
 .tl.sl{color:var(--x)}
+.tl.mid.A{color:var(--A)}.tl.mid.B{color:var(--B)}

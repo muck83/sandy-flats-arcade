@@ -24,19 +24,4 @@ Two savers, one for each side of 3x + 5 = x + 13. Each side is a ramp over the d
 - `tools/voice.py` re-voices changed lines and holds the pronunciations. `tools/film.js` films a video to 1080p MP4 with captions. Don't commit the MP4.
 
 ## A new lesson
-Copy `l2/`, write the script first, voice it, then hang the picture on the line ids. Questions need `'up'` or `'open'` and real thinking time.
-
-## The other lessons: one picture each (proposed)
-| Lesson | Picture |
-|---|---|
-| 3 Brackets and fractions | A bracket as equal stacks of blocks, unpacked; fractions cleared by rescaling the whole scene |
-| 4 What is a solution to a system? | Two shorelines; stand on both |
-| 5 Solve by graphing | Fly from the flooded hills down to the flat graph |
-| 6 How many solutions? | Tilt one hill until the shorelines are parallel, then slide them together |
-| 7, 8 Substitution | One clue is a wall; walk along it, so two unknowns become one |
-| 9, 10 Elimination | Add two hills: the new shoreline turns, but always through the same crossing point |
-| 11 Choose your method | The same crossing reached by three roads |
-| 12 Write the system | Build the hills from a story |
-| 13 Will the lines cross? | Two points fix a shoreline; extend and look |
-| 14 Systems of inequalities | Not the shoreline but the land: which side is dry in both? |
-| 15 Make the decision | Two cost ramps; the break-even point is where they meet |
+Follow `AUTHORING.md`: the standard, how each part works, the picture for every lesson, and the audit (`tools/audit.js`).
