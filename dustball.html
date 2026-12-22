@@ -59,7 +59,7 @@
     var files = local || !CFG.firebase ? [] : ['app', 'auth', 'database'].map(function (k) { return 'https://www.gstatic.com/firebasejs/10.14.1/firebase-' + k + '-compat.js'; });
     return load(window.SD_NET ? [] : files.concat('showdown/net.js?v=20261214b')).then(function () { return window.SD_NET.open({ backend: local ? 'local' : 'firebase', config: CFG.firebase, root: 'dustball', prefix: 'db' }); });
   };
-  load(DB_MODE.host ? ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'dustball/host.js?v=20261222d'] : ['dustball/profile.js?v=20261222e', 'dustball/play.js?v=20261222e']).catch(function () { document.getElementById('ui').innerHTML = '<div class="dbcard"><h2>Dustball can\'t load</h2><p>Check the internet connection, then reload the page.</p></div>'; });
+  load(DB_MODE.host ? ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'dustball/host.js?v=20261222f'] : ['dustball/profile.js?v=20261222e', 'dustball/play.js?v=20261222f']).catch(function () { document.getElementById('ui').innerHTML = '<div class="dbcard"><h2>Dustball can\'t load</h2><p>Check the internet connection, then reload the page.</p></div>'; });
 })();
 </script>
 </body></html>

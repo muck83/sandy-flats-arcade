@@ -153,6 +153,7 @@
       .then(end => { if (playing !== key) return; game = null; paidOut(end); }, () => { });
   }
 
-  document.fonts.ready.then(() => { if (M.pin || M.name || ss.get('db.in')) { const p = M.pin || ss.get('db.pin'), n = cleanName(M.name || ss.get('db.name')); if (p && n) { park(); screen('join', '<p class="dbload">Joining…</p>'); join(p, n); } else joinScreen(); } else menu(); });
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => { // never held up by slow web fonts
+    if (M.pin || M.name || ss.get('db.in')) { const p = M.pin || ss.get('db.pin'), n = cleanName(M.name || ss.get('db.name')); if (p && n) { park(); screen('join', '<p class="dbload">Joining…</p>'); join(p, n); } else joinScreen(); } else menu(); });
   if (window.DB_TEST) Object.assign(DB_TEST, { S, club: () => club, setClub: c => { PF.club = club = C.load(c); save(); }, menu, season, contest });
 })();
