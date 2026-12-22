@@ -184,9 +184,11 @@
   }
   /* Items past 35 (one base-36 character holds 0-35) and dyes ride in a TAIL after the extended part: two-character
      records [tag][value]. Tags 0-l are the 22 part positions (0-8 the classic parts, 9-b the 2nd to 4th extras, c-l the
-     extended parts in XORDER) with value = item number - 36; w, x and y are the hat, extras and pet dyes. The part's own
+     extended parts in XORDER) with value = item number - 36; w, x and y are the hat, extras and pet dyes; v is the mood (MOODS), always the first record. The part's own
      character holds 0 then, so a screen that only reads the classic 12 characters shows the plain part, never a wrong
      one. With a tail the extended part is padded to its full 13 characters, so the tail always starts at character 26. */
+  // the avatar's mood: free for everyone, for every character. It changes the shape, light and everyday face, never the parts.
+  var MOODS = [{ n: 'Classic', e: '🙂' }, { n: 'Fierce', e: '😈' }, { n: 'Cute', e: '🥰' }];
   var EXTLEN = XORDER.length + MAXFAV, TAILAT = CLEN + EXTLEN, DYETAG = { dh: 'w', dx: 'x', dp: 'y' };
   function tailOf(s) { var o = {}; s = s.length > TAILAT ? s.slice(TAILAT) : ''; for (var i = 0; i + 1 < s.length; i += 2) o[s.charAt(i)] = parseInt(s.charAt(i + 1), 36); return o; }
   function decode(code) {
@@ -203,6 +205,7 @@
     L.fav = [];
     ext.slice(XORDER.length, EXTLEN).split('').forEach(function (c) { var v = parseInt(c, 36); if (v > 0 && BADGES[v] && L.fav.indexOf(v) < 0) L.fav.push(v); });
     Object.keys(DYETAG).forEach(function (k) { var v = T[DYETAG[k]]; L[k] = v > 0 && DYES[v] ? v : 0; });
+    L.v = MOODS[T.v] ? T.v : 0;
     return L;
   }
   // one part's character; a number past 35 writes 0 and leaves a tail record in rec
@@ -212,7 +215,7 @@
     return ORDER.map(function (k, i) { return ch(k === 'a' ? x[0] : L[k], i, rec); }).join('') + x.slice(1).map(function (v, j) { return ch(v, 9 + j, rec); }).join('');
   }
   function encExt(L) {
-    var rec = []; encClassic(L, rec);
+    var rec = L.v > 0 && MOODS[L.v] ? ['v' + L.v] : []; encClassic(L, rec);   // the mood first: a length limit drops records from the end
     var e = XORDER.map(function (k, i) { return ch(L[k], 12 + i, rec); }).join('') + (L.fav || []).slice(0, MAXFAV).map(function (v) { return v.toString(36); }).join('');
     Object.keys(DYETAG).forEach(function (k) { if (L[k] > 0 && DYES[L[k]]) rec.push(DYETAG[k] + L[k].toString(36)); });
     if (!rec.length) return e.replace(/0+$/, '');
@@ -2758,7 +2761,7 @@ MORE.css.winterReduce = '.avn40,.av .avp28,.av .avsn';
 
   window.SFA_AVATAR = { XORDER: XORDER, ALL: ALL, BADGES: BADGES, RARE: RARE, rarity: rarity, join: join, setLook: setLook, fromWire: fromWire, card: card, titleOf: titleOf, phraseOf: phraseOf,
     stat: stat, needText: needText, quests: quests, claim: claim, nextUnlock: nextUnlock, badges: badges, note: note, tick: tick, onChange: function (f) { listeners.push(f); }, firstName: firstName,
-    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
+    CAT: CAT, ORDER: ORDER, MAXX: MAXX, DYES: DYES, MOODS: MOODS, BASE: BASE, fit: fit, slots: slots, wear: wear, decode: decode, encode: encode, defLook: defLook, svg: svg, nameCls: nameCls, level: level, title: title, need: need,
     profile: profile, save: save, g99Summary: g99Summary, myLook: myLook, owns: owns, lessons: lessons, localGames: localGames, earned: earned, RATE: RATE, hash: hash,
     scale: scale, price: price, itemPrice: itemPrice, strutPrice: function () { return price(STRUT); },
     XPC: XPC, totalXp: totalXp, levelOf: levelOf, xpInfo: xpInfo, noteEarned: noteEarned, levelNews: levelNews, levelItems: levelItems, ways: ways, isWinter: isWinter };
