@@ -122,3 +122,6 @@ fails; a click below the window does nothing in tests; two-sided "always equal" 
 | 13 Will the lines cross? | **Radar.** Each drone gives two pings. Two points fix a whole path. Compare the steepness, then find where. | "Two dots each. Will their paths cross?" Mistake: slope upside down; stopping at the picture. | **Radar** |
 | 14 Systems of inequalities | **High ground.** Lesson 1's flooded hills again: not the shoreline but the land. Which ground is dry in both floods? Its corner is the crossing point, found exactly with algebra. | "What if 'exactly 60' becomes 'at most 60'?" Mistake: shading the wrong side; guessing the corner. | **High Ground** |
 | 15 Make the decision | **Break-even.** Two cost ramps. Before the crossing one is cheaper, after it the other. The answer depends on you. | "Which deal is better?" "It depends. On what?" Mistake: giving the point, not the decision. | **Break Even** |
+
+Two traps: `player.js` copies any scene value named like a camera value (`sx`, `sy`, `tx`, `ty`, `th`, `az`, `el`, `dist`) into the
+camera, so name a lesson's own values differently. And never use the letter o in an equation: it looks like a zero.
