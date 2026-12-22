@@ -23,32 +23,44 @@
 
   /* ---------- the picture: from one list of bricks to the next ---------- */
   var view = { a: null, b: null, t: 1, same: 0, gap: 0 };
-  /* a wall of rows about to be laid out as one row: its bricks keep their names, so they can move */
-  function relabel(l) { if (!l || l.bar) return l; var n = {}, R0 = PC.list(l.filter(function (b) { return b.k === 'x' && b.l || b.k === '1'; }).map(function (b) { var k = b.w + (b.k === 'x' ? 'x' : 'o'); n[k] = n[k] || 0; return Object.assign({}, b, { id: k + n[k]++ }); }), {}); return R0; }
-  function walls(l, o) { if (!l) { view.a = view.b = null; return; } o = o || {}; view.a = o.jump || !view.b ? l : view.b; view.b = l; view.soft = l.bar && view.a && !view.a.bar ? 1 : 0; view.t = o.jump ? 1 : 0; view.same = o.same && !l.low ? 1 : 0; view.gap = o.gap ? 1 : 0; view.fast = o.fast; }
-  /* one side of ax + b, as one long row; what is taken away is drawn as a bite after the end */
-  function row(B, w, a, b, x) {
-    var u = 0, i, v = a * x + b, p = a > 0 ? a * x : 0, q = b > 0 ? b : 0; function put(id, l, k, lab) { if (l > .001) { B.push({ id: w + id, w: w, u: u, v: 0, l: l, k: k, lab: lab, z: 0 }); u += l; } }
-    if (v < 0) { if (a < 0) for (i = 0; i < -a; i++) put('x' + i, x, 'bite', '−x'); else for (i = 0; i < a; i++) put('x' + i, x, 'x', '<i>x</i>'); if (b) put('n', Math.abs(b), b < 0 ? 'bite' : '1', (b < 0 ? '−' : '') + Math.abs(b)); return; }
-    if (a > 0) for (i = 0; i < a; i++) { var full = v - i * x >= x - .01, part = v - i * x; put('x' + i, Math.max(0, Math.min(x, part)), 'x', full ? '<i>x</i>' : ''); if (!full && part > .01) B.push({ id: w + 'xw', w: w, u: i * x, v: 0, l: x, k: 'word', lab: '<i>x</i>', z: 1 }); }
-    if (q) { var l = a < 0 ? v : q; if (l <= 20) for (i = 0; i < l; i++) put('o' + i, 1, '1'); else put('o', l, '1', String(l)); }
-    if (a < 0) put('n', -a * x, 'bite', '−' + (a === -1 ? '' : -a) + 'x'); if (b < 0) { // the part of the x bricks that is taken away: outlines, so all of them can be counted
-      var u0 = u, end = a * x, e; for (i = 0; u < end - .001; i++) { e = Math.min(end, (Math.floor(u / x + .001) + 1) * x); put('b' + i, e - u, 'bite', e - u > x - .01 ? '<i>x</i>' : ' '); } if (a <= 0) put('n', -b, 'bite', '−' + -b); else B.push({ id: w + 'nw', w: w, u: u0, v: w ? -.95 : .95, l: -b, k: 'word', cl: 'bt', lab: '−' + -b, z: 1 });
+  /* a wall about to be laid out again after a move: its bricks keep their names (wall, row, place), so they can move */
+  function relabel(l) { if (!l || l.bar) return l; var n = {}, R0 = PC.list(l.filter(function (b) { return b.k === 'x' && b.l || b.k === '1'; }).map(function (b) { var k = b.w + (b.k === 'x' ? 'x' : 'o') + b.v + '_'; n[k] = n[k] || 0; return Object.assign({}, b, { id: k + n[k]++ }); }), {}); return R0; }
+  function walls(l, o) { if (!l) { view.a = view.b = null; return; } o = o || {}; view.a = o.jump || !view.b ? l : view.b; view.b = l; view.soft = l.bar && view.a && !view.a.bar ? 1 : 0; view.t = o.jump ? 1 : 0; view.same = o.same && !l.low ? 1 : 0; view.gap = o.gap ? 1 : 0; view.fast = o.fast;
+    var w = G && G.w; if (w) { fitRound(w); PC.scene([view.a, view.b], w.W, w.Hm); w.W = l.W; w.Hm = l.Hm; } else PC.scene([view.a, view.b], EX ? 15 : 0); }
+  /* one scale for a whole round: the widest picture this order can need, so a one never changes its size */
+  function fitRound(w) {
+    if (w.W) return; var o = w.o, n = ['', ''], L = []; if (!o) L = [w.pic, w.after]; else {
+      if (o.pic) { L.push(o.pic(PC, 'one', n), o.pic(PC, 'rows', n)); if (o.ds) L.push(o.pic(PC, 'join', n)); o.bad.forEach(function (b) { if (b.pic) L.push(o.pic(PC, b.pic, n)); }); } else L.push(folded(o));
+      if (w.type !== 'check' && w.type !== 'fill') L.push(bars(o.s, o.x)); }
+    PC.scene(L); L = L.filter(Boolean); w.W = L[0].W; w.Hm = L[0].Hm;
+  }
+  /* one row of one side, ax + b, on row r; what is taken away is hatched, inside the end of the brick it comes from */
+  function row(B, w, a, b, x, r, m) {
+    var u = 0, i, v = a * x + b, q = b > 0 ? b : 0; function put(id, l, k, lab) { if (l > .001) { B.push({ id: w + id, w: w, u: u, v: r, l: l, k: k, lab: lab, z: 0 }); u += l; } }
+    if (v < 0) { if (a < 0) for (i = 0; i < -a; i++) put('g' + r + '_' + i, x, 'bite', '−x'); else for (i = 0; i < a; i++) put('x' + r + '_' + i, x, 'x', '<i>x</i>'); if (b) put('n' + r, Math.abs(b), b < 0 ? 'bite' : '1', (b < 0 ? '−' : '') + Math.abs(b)); return; }
+    if (a > 0) for (i = 0; i < a; i++) { var part = v - i * x, full = part >= x - .01; put('x' + r + '_' + i, Math.max(0, Math.min(x, part)), 'x', full ? '<i>x</i>' : part > .01 ? Copies.minus(x - part) : ''); }
+    if (q) { var l = a < 0 ? v : q; if (l <= 20) for (i = 0; i < l; i++) put('o' + r + '_' + i, 1, '1'); else put('o' + r, l, '1', String(l)); }
+    if (a < 0) put('n' + r, -a * x, 'bite', '−' + (a === -1 ? '' : -a) + 'x'); if (b < 0) { // the part of the x bricks that is taken away
+      var u0 = u, end = a * x, e; for (i = 0; u < end - .001; i++) { e = Math.min(end, (Math.floor(u / x + .001) + 1) * x); put('b' + r + '_' + i, e - u, 'bite', e - u > x - .01 ? '<i>x</i>' : ' '); }
+      if (a <= 0) put('n' + r, -b, 'bite', '−' + -b); else if (a === 1) { if (r === m - 1) B.brs = (B.brs || []).concat({ w: w, u0: 0, u1: x, v: r, lab: '<i>x</i>' }); } else if (m === 1) B.push({ id: w + 'nw', w: w, u: u0, v: w ? -.95 : .95, l: -b, k: 'word', cl: 'bt', lab: '−' + -b, z: 1 });
     }
   }
-  function bars(s, x) { var B = [], n = s.a + (s.e || 0), k = s.b + (s.f || 0); row(B, 0, n, k, x); row(B, 1, s.c, s.d, x); var l = PC.list(B, { tag: ['', ''] }); l.bar = 1; l.low = n * x + k <= 0; return l; }
+  function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+  /* a line of working as two walls. When everything comes in m equal lots (3x + 6 = 21), it is drawn as m equal rows */
+  function bars(s, x) { var B = [], n = s.a + (s.e || 0), k = s.b + (s.f || 0), m = gcd(gcd(gcd(n, k), s.c), s.d) || 1, r; for (r = 0; r < m; r++) { row(B, 0, n / m, k / m, x, r, m); row(B, 1, s.c / m, s.d / m, x, r, m); } var l = PC.list(B, { tag: ['', ''] }); l.bar = 1; l.low = n * x + k <= 0; return l; }
   function folded(o) { // a bracket still closed, as one row: [x][2] [x][2] [x][2] and then the rest
     var s = o.s, k = o.n, c = s.b / k, B = [], u = 0, i, j; for (i = 0; i < k; i++) { var l = o.x + Math.min(0, c); B.push({ id: '0x' + i, w: 0, u: u, v: 0, l: l, k: 'x', lab: c < 0 ? '<i>x</i> − ' + -c : '<i>x</i>', z: 0 }); u += l; for (j = 0; j < c; j++) B.push({ id: '0c' + i + j, w: 0, u: u++, v: 0, l: 1, k: '1', z: 0 }); }
-    if (s.e > 0) for (i = 0; i < s.e; i++) { B.push({ id: '0e' + i, w: 0, u: u, v: 0, l: o.x, k: 'x', lab: '<i>x</i>', z: 0 }); u += o.x; } if (s.e < 0) { var cut = -s.e * o.x; B = B.filter(function (b) { return b.u < u - cut - .001; }); var z = B[B.length - 1]; z.l = u - cut - z.u; if (z.k === 'x' && z.l < 1.2) z.lab = ''; B.push({ id: '0n', w: 0, u: u - cut, v: 0, l: cut, k: 'bite', lab: '−x', z: 0 }); }
-    row(B, 1, s.c, s.d, o.x); return PC.list(B, { tag: ['', ''] });
+    if (s.e > 0) for (i = 0; i < s.e; i++) { B.push({ id: '0e' + i, w: 0, u: u, v: 0, l: o.x, k: 'x', lab: '<i>x</i>', z: 0 }); u += o.x; } if (s.e < 0) { var cut = -s.e * o.x; B = B.filter(function (b) { return b.u < u - cut - .001; }); var z = B[B.length - 1]; var was = z.l; z.l = u - cut - z.u; if (z.k === 'x' && z.l < was - .001) z.lab = '';   /* a brick that is cut is not x long, so it is not called x */ B.push({ id: '0n', w: 0, u: u - cut, v: 0, l: cut, k: 'bite', lab: '−x', z: 0 }); }
+    row(B, 1, s.c, s.d, o.x, 0, 1); return PC.list(B, { tag: ['', ''] });
   }
   function fillPic(w) { // rows of the bracket, filled with what the player has put in so far
     var o = w.o, c = o.s.b / o.n, k = o.n, m = w.m, b = w.b, B = [], i, j, n = Math.max(k, m), sign = b < 0 ? -1 : 1, per = Math.abs(c); n = Math.max(n, Math.ceil(Math.abs(b) / per));
     for (i = 0; i < n; i++) {
-      var got = Math.max(0, Math.min(per, Math.abs(b) - i * per)), bite = sign < 0 ? got : 0, z = 0, xl = o.x - bite; if (i < m) B.push({ id: 'x' + i, w: 0, u: 0, v: i, l: xl, k: 'x', lab: '<i>x</i>', z: z }); else if (w.help && i < k) B.push({ id: 'xh' + i, w: 0, u: 0, v: i, l: o.x - (c < 0 ? per : 0), k: 'hole', z: z });
+      var got = Math.max(0, Math.min(per, Math.abs(b) - i * per)), bite = sign < 0 ? got : 0, z = 0, xl = o.x - bite; if (i < m) B.push({ id: 'x' + i, w: 0, u: 0, v: i, l: xl, k: 'x', lab: bite ? Copies.minus(bite) : '<i>x</i>', z: z }); else if (w.help && i < k) B.push({ id: 'xh' + i, w: 0, u: 0, v: i, l: o.x - (c < 0 ? per : 0), k: 'hole', z: z });
       if (sign > 0) for (j = 0; j < got; j++) B.push({ id: 'o' + i + j, w: 0, u: o.x + j, v: i, l: 1, k: '1', z: z }); else for (j = 0; j < got; j++) B.push({ id: 'b' + i + j, w: 0, u: o.x - got + j, v: i, l: 1, k: 'bite', z: z });
       if (w.help && i < k && c > 0) for (j = got; j < per; j++) B.push({ id: 'oh' + i + j, w: 0, u: o.x + j, v: i, l: 1, k: 'hole', z: z });
     }
+    if (sign < 0 && Math.min(k, m)) B.brs = [{ w: 0, u0: 0, u1: o.x, v: n - 1, lab: '<i>x</i>' }];
     if (!B.length) B.push({ id: 'e', w: 0, u: 0, v: 0, l: o.x + Math.max(0, c), k: 'hole', z: 0 }); return PC.list(B, { one: 1, tag: ['', ''] });
   }
   function printPic(w) { // what the machine would print: a piece that is not switched on is still a single copy
@@ -287,7 +299,7 @@
     else h = '<h2>Out of hearts</h2><p>' + IDEA[i < 0 ? 4 : i] + '</p><div class="bt"><button class="hi" data-a="again">Try again</button><button data-a="menu">Menu</button></div>';
     $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else if (a === 'free') start(FREE.print); else if (a === 'again' && (L.free || L.duel)) start(L); else launch(a === 'again' ? L : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
   }
-  var DEMO = { L: [X(1, 2), X(1, 3)], R: [N(5)], x: 6, tag: ['', ''] }, demo = [PC.rows(DEMO), PC.rows(Object.assign({}, DEMO, { n: 6 })), PC.join(Object.assign({}, DEMO, { n: 6 }))];
+  var DEMO = { L: [X(1, 2), X(1, 3)], R: [N(5)], x: 6, tag: ['', ''] }, demo = PC.scene([PC.rows(DEMO), PC.rows(Object.assign({}, DEMO, { n: 6 })), PC.join(Object.assign({}, DEMO, { n: 6 }))]);
   function idle() { view.a = view.b = null; view.idle = 1; }
   function best(k) { var b = A.get('u4.l3.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
@@ -317,7 +329,7 @@
     var menuOn = !G && !EX; if (EX) room(); S.az = -14 + Math.sin(t * .3) * 3; S.el = 12; S.sx = menuOn ? (wide ? .27 : 0) : RM[2]; S.sy = menuOn ? (wide ? .24 : -.4) : RM[3]; box = menuOn ? [.3, .3] : [RM[0], RM[1]]; var o = { dark: 1, box: box, hop: joy };
     if (menuOn) { var q = matchMedia('(prefers-reduced-motion:reduce)').matches ? 6 : t % 14, i = q < 7 ? 0 : 1; PC.draw(demo[i], demo[i + 1], Math.max(0, Math.min(1, i ? (q - 7) / 4 : (q - 2) / 3)), o); }
     else if (view.b) { view.t = Math.min(1, view.t + dt * (view.fast ? 1.8 : .75)); if (view.t >= 1) { o.same = view.same; o.gap = view.gap; } o.soft = view.soft; PC.draw(view.a, view.b, view.t, o); } else { PC.at = null; S.floor = S.hill = S.water = S.towers = S.dots = 0; }
-    var w = PC.at, z = w && w.W * .115; if (w) T.crab(w.W * .1, 0, w.H + .02 + Math.abs(Math.sin(joy * 9)) * z * 1.6 * joy + fall * z * .3, -.3 + joy * 12.57 + Math.sin(t * 1.4) * .15, 1, z, null, fall * 2.6);
+    var w = PC.at, z = w && w.W * .115; if (w) T.crab(w.W * .1, 0, (w.top || w.H) + .02 + Math.abs(Math.sin(joy * 9)) * z * 1.6 * joy + fall * z * .3, -.3 + joy * 12.57 + Math.sin(t * 1.4) * .15, 1, z, null, fall * 2.6);
     T.render(t);
   }
   function fit() { T.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); } addEventListener('resize', function () { fit(); room(); }); fit();

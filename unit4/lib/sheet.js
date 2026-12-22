@@ -1,6 +1,6 @@
 /* Shared parts of the Unit 4 printed notes. var S = U4Sheet({ n: 2, title: 'One, None or Infinitely Many' });
    S.DONE: is this the completed copy? S.box, S.head, S.foot, S.wr (lines to write on), S.row (table cells), S.map (a flat
-   graph; vy: what one square up is worth, ls: squares between numbers), S.P, S.Tx, S.svg (drawing). <u>word</u> is a blank. */
+   graph; vy: what one square up is worth, ls: squares between numbers up, lx: squares between numbers across), S.P, S.Tx, S.svg (drawing). <u>word</u> is a blank. */
 window.U4Sheet = function (o) {
   'use strict';
   var X = '#C27A00', Y = '#B8245F', A = '#0A6E9C', B = '#2F7D1C', INK = '#161b24', PEN = '#00539b', DONE = !!document.body.dataset.done;
@@ -13,7 +13,7 @@ window.U4Sheet = function (o) {
     var u = o.u, v = o.v || u, vy = o.vy || 1, L = 40, T = 12, W = L + o.nx * u + (o.r || 16), H = T + o.ny * v + 38, s = '', i, sx = function (x) { return L + x * u; }, sy = function (y) { return T + (o.ny - y) * v; };
     for (i = 0; i <= o.nx; i++) s += P('M' + sx(i) + ' ' + sy(0) + 'V' + sy(o.ny), { s: i % 2 ? '#d3d8e0' : '#aab3c1', w: .8 }); for (i = 0; i <= o.ny; i++) s += P('M' + sx(0) + ' ' + sy(i) + 'H' + sx(o.nx), { s: i % 2 ? '#d3d8e0' : '#aab3c1', w: .8 });
     s += P('M' + sx(0) + ' ' + sy(0) + 'H' + sx(o.nx), { s: X, w: 2.4 }) + P('M' + sx(0) + ' ' + sy(0) + 'V' + sy(o.ny), { s: Y, w: 2.4 });
-    for (i = 0; i <= o.nx; i += 2) s += Tx(sx(i), sy(0) + 15, i); for (i = o.ls || 2; i <= o.ny; i += o.ls || 2) s += Tx(sx(0) - 6, sy(i) + 4, i * vy, { a: 'end' });
+    for (i = 0; i <= o.nx; i += o.lx || 2) s += Tx(sx(i), sy(0) + 15, i); for (i = o.ls || 2; i <= o.ny; i += o.ls || 2) s += Tx(sx(0) - 6, sy(i) + 4, i * vy, { a: 'end' });
     s += Tx(sx(o.nx / 2), sy(0) + 32, o.xn, { f: X, b: 1, z: 14 }) + Tx(12, sy(o.ny / 2), o.yn, { f: Y, b: 1, z: 14, r: 1 });
     (o.lines || []).forEach(function (l) { s += P('M' + sx(l[0]) + ' ' + sy(l[1]) + 'L' + sx(l[2]) + ' ' + sy(l[3]), { s: l[4], w: 2.8, d: l[5] }); if (l[6]) s += Tx(sx(l[7]), sy(l[8]), l[6], { f: l[4], b: 1, z: 13, a: 'start' }); });
     (o.pts || []).forEach(function (p) { s += '<circle cx="' + sx(p[0]) + '" cy="' + sy(p[1]) + '" r="4.6" fill="' + (p[3] || INK) + '" stroke="#fff" stroke-width="1.5"/>'; if (p[2]) s += Tx(sx(p[0]) + 8, sy(p[1]) - 6, p[2], { a: 'start', b: 1, z: 13, f: p[3] }); });

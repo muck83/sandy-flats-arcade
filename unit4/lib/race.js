@@ -5,7 +5,7 @@
      day: towers and ramps are there up to this day · tow, rib: how solid the towers and ramps are · run, peg: the two
      savers stand on this day · gd, gap: the missing coins on day gd · gaps: the gap on every day so far, with its number · mx, meet: the meeting marker · back: the graph behind
      coins: the height scale · slab, lift, amt: amt gold coins a day taken from both rows: lit at 1, then lifted away ·
-     single: 1 shows the left side only · starts: a dot where each side starts · hide: the meeting day reads "?" })
+     single: 1 shows the left side only · rx: where the height scale stands (-1.45) · cname: a name over it, such as 'coins' · starts: a dot where each side starts · hide: the meeting day reads "?" })
    Race(T).jarScene(op, pour)   2x + 6 beside two glass jars of x + 3; pour 0 to 1 tips the coins out and sorts them */
 (function () {
   'use strict';
@@ -36,11 +36,11 @@
   Race.prototype.draw = function (p) {
     var T = this.T, n = this.n, day = p.day == null ? n : p.day, x, i, same = Math.abs(p.Lm - p.Rm) < .002 && Math.abs(p.Lb - p.Rb) < .002, end = Math.max(0, Math.min(n, day)), F = p.flat || 0, INK = T.ink || '#C9D5F0', WH = T.ink || '#ffffff', GR = T.sheet ? '#C3D3E2' : '#3A4867';
     // flat = 1 squeezes the two rows into one sheet, so the side view is an ordinary graph
-    var YL = 2, YR = 2, DX = .23 * (1 - F), W0 = .42 + .2 * F, back = 4 - 1.9 * F, front = 1.7 + .28 * F, rx = -1.45 * (1 - F), ry = 2;
+    var YL = 2, YR = 2, DX = .23 * (1 - F), W0 = .42 + .2 * F, back = 4 - 1.9 * F, front = 1.7 + .28 * F, rx = (p.rx || -1.45) * (1 - F), ry = 2;
     var fL = function (q) { return (p.Lm * q + p.Lb) * K; }, fR = function (q) { return (p.Rm * q + p.Rb) * K; };
     if (p.back > .01 && T.sheet) T.board('g', -.35, n + .35, p.low ? -1 : -.12, 35 * K + .2, back + .06, T.sheet, p.back * .94);
     if (p.back > .01) { for (i = 0; i <= n; i++) T.seg('bv' + i, [i, back, 0], [i, back, 35 * K], GR, 1, p.back, .025); for (i = 0; i <= 7; i++) T.seg('bh' + i, [0, back, 5 * i * K], [n, back, 5 * i * K], GR, 1, p.back, .025); }
-    if (p.coins > .01) { T.seg('cr', [rx, ry, 0], [rx, ry, 35 * K], INK, 1, p.coins, .05); for (i = 1; i <= 3; i++) { T.seg('ct' + i, [rx, ry, 10 * i * K], [rx - .22, ry, 10 * i * K], INK, 1, p.coins, .05); T.label('cl' + i, String(10 * i), rx - .35, ry, 10 * i * K, p.coins, 'ax lf'); } }
+    if (p.coins > .01) { if (p.cname) T.label('cln', p.cname, rx, ry, 35 * K + .4, p.coins, 'ax'); T.seg('cr', [rx, ry, 0], [rx, ry, 35 * K], INK, 1, p.coins, .05); for (i = 1; i <= 3; i++) { T.seg('ct' + i, [rx, ry, 10 * i * K], [rx - .22, ry, 10 * i * K], INK, 1, p.coins, .05); T.label('cl' + i, String(10 * i), rx - .35, ry, 10 * i * K, p.coins, 'ax lf'); } }
     if (p.tow > .01) for (x = 0; x <= n; x++) {
       var g = ease(day - x + 1); if (g <= 0) continue;
       var cl = Math.max(0, p.Lb) * K * g, cr = p.single ? 0 : Math.max(0, p.Rb) * K * g, xl = p.Lm * x * K * g, xr = p.single ? 0 : p.Rm * x * K * g;

@@ -1,13 +1,14 @@
 /* Lesson 3 extras: stacked fractions, words on blocks */
 .fx{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.74em;margin:0 .06em}.fx>*{padding:0 .16em;font-weight:inherit}.fx>:first-child{border-bottom:.07em solid currentColor;padding-bottom:.1em}.fx>:last-child{padding-top:.08em;font-style:normal!important}.fx .x{font-style:italic}
-.tl.on{font:700 1px/1 var(--math);color:#2a1d00;text-shadow:none}.tl.on>span,.tl.wl>span{display:block}.tl.on i{font-style:italic}.tl.on.dk{color:#06202c}.tl.on.bt{color:#FF9E8C}
+.tl.on{font:700 1px/1 var(--math);color:#2a1d00;text-shadow:none}.tl.on>span,.tl.wl>span{display:block}.tl.on i{font-style:italic}.tl.on.dk{color:#06202c}.tl.on.bt{color:#DCE4F4;text-shadow:0 0 4px #0E1320,0 0 4px #0E1320}
 .tl.wl{font:500 1px/1 var(--math)}.tl.wl .x{font-style:italic}.tl.wl.w0{color:var(--A)}.tl.wl.w1{color:var(--B)}
 .tl.tag.bad{border-color:#FF6B4A;color:#FFB3A3}.tl.cl{font:700 34px/1 var(--math)}.tl.cl.x{font-style:italic}
 .fx.wide>*{padding:0 .3em}.fx.wide span{font-style:inherit}#panel .stp{font-size:26px}#panel .stp .cp{font:700 26px var(--sans);min-width:0;color:var(--x)}#panel .stp b{min-width:74px}#panel .mvr{min-height:62px;align-items:center}
 .ex .m{font-size:1.2em}
-.tt{font-size:14.8px}.tt p{margin-bottom:4px}.tt .mt td{height:26px}.tt .mt th{height:22px}.tt .tight td{height:27px}.tt .tight th{height:26px;padding:0 6px}.tt .bx h2{margin-bottom:3px}.tt .work{padding:2px 10px;font-size:16px}.tt .wr{height:23px;line-height:23px}.pg .m{letter-spacing:0}
+.tt{font-size:14.8px}.tt p{margin-bottom:4px}.tt .mt td{height:28px}.tt .mt th{height:22px}.tt .tight td{height:27px}.tt .tight th{height:26px;padding:0 6px}.tt .bx h2{margin-bottom:3px}.tt .work{padding:2px 10px;font-size:16px}.tt .wr{height:23px;line-height:23px}.pg .m{letter-spacing:0}
+.n{color:var(--ink)}.x2{color:#FFAE66}.m .x2{font-style:italic}.arc .x2{color:#B14B00}.pg .x2{color:#B14B00;font-weight:700}.fx .x2{font-style:italic}.tl.wl .x2{font-style:italic}.tl.br{color:var(--ink)}.arc .tl.br{color:#17324D}
 /* game */
-.tl.on,.tl.wl{transition:none}.arc .tl.on,.arc .tl.on.dk{color:#1b2030;text-shadow:none}.arc .tl.on.bt{color:#C6321A;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.tl.on,.tl.wl{transition:none}.arc .tl.on,.arc .tl.on.dk{color:#1b2030;text-shadow:none}.arc .tl.on.bt{color:#33445C;text-shadow:0 0 4px #fff,0 0 4px #fff}
 .tg i{font-style:normal;font-weight:400;display:block;font-size:.92em}.te{white-space:nowrap}.nw1{font-size:16px;margin:0!important;color:var(--mute)}.wo .x,.ts .x,.tm .x{color:var(--x)}.wc .fx b,.wo .fx b{display:block!important;font:inherit;color:inherit}
 .wc #hist{font:500 20px/1.35 var(--math);color:var(--mute);border-left:4px solid var(--line);padding-left:10px;margin:6px 0 2px}.wc #hist small{font-size:15px;min-width:46px}
 .arc .wo>button:not(.hi){font-family:var(--sans);font-weight:700;letter-spacing:0;padding:6px 14px}.arc .wo .pc{flex:1 1 26%;min-width:84px}.wo .pc small{display:block;font:400 15px/1.2 var(--sans);margin-top:3px}.arc .wo [aria-pressed=true]{background:#FFE08A}.arc .wo [aria-pressed=true] small{font-weight:700}.wo>button:disabled{text-decoration:line-through}.arc .wo .hi{flex:1 1 100%}.dp button{min-height:48px}

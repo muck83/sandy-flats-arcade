@@ -2,7 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One Equation Isn't Enough · slides</title>
 <link rel="stylesheet" href="../lib/tide.css"><link rel="stylesheet" href="../lib/slides.css">
-</head><body>
+<style>
+/* a filled blank takes the colour of its row, or white */
+#panel b.bl.on{color:var(--ink)}#panel b.bl{font-style:normal}#panel b.bl.x:not(.on),#panel b.bl.y:not(.on){color:transparent}#panel b.bl.x.on{color:var(--x)}#panel b.bl.y.on{color:var(--y)}
+.rcp{position:absolute;left:560px;top:70px;width:540px;background:#FBF8EF;color:#1b2030;padding:30px 38px 34px;border-radius:6px}.rcp h3{font:700 34px var(--sans);margin:0 0 6px}.rcp div{display:flex;align-items:center;gap:16px;font:700 32px var(--sans);padding:14px 0;border-bottom:2px dashed #b9b4a4}.rcp div b{margin-left:auto;white-space:nowrap}.rcp .ic{width:52px;height:60px}.rcp .tot{border:0;font-size:42px;padding-top:20px}
+.rcp s{display:inline-block;width:62px;height:32px;vertical-align:-5px;text-decoration:none;border-radius:48% 52% 60% 40%;filter:blur(3px);background:radial-gradient(ellipse at 40% 50%,#4a5570 0,#8d95a8 45%,rgba(150,158,176,.35) 78%)}
+</style></head><body>
 <div id="stage"><canvas id="cv" role="img" aria-label="3D map of popcorn and juice orders"></canvas><div id="scrim"></div><div id="layer"></div><div id="panel" aria-live="polite"></div><div id="note"></div></div>
 <div id="nav"><a href="index.html">Lesson 1</a><button id="prev" aria-label="Back">‹</button><span id="count"></span><button id="nxt" aria-label="Next">›</button><button id="timer">3 min</button><button id="say">Teacher notes</button><button id="fs">Full screen</button></div>
 <div id="talk" hidden></div>

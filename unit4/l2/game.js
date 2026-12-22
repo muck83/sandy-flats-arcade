@@ -33,7 +33,7 @@
   };
   var W = U4Warm({ key: 'l2', get: A.get, set: A.set, good: A.good, bad: A.bad, skills: SK, need: { L1: ['read', 'at'], L2: ['take', 'split'], L3: ['one', 'truth'], L4: ['open', 'like'], L5: ['same'] },
     live: function (v, it) { // the picture behind a check or Explore
-      EX = { hill: 0 }; var F = { az: 0, el: 0, flat: 1, back: 1, floor: 0, coins: 1, ax: 1, tow: .3, rib: 1, peg: 0, day: N, run: 0, gap: 0, meet: 0, slab: 0 };
+      EX = { hill: 0 }; var F = { az: 0, el: 0, flat: 1, back: 1, floor: 0, coins: 1, ax: 1, tow: 0, rib: 1, peg: 0, bk: 0, cxo: 0, day: N, run: 0, gap: 0, meet: 0, slab: 0 };
       if (it && it.set) X = Object.assign(F, { Lm: v.m, Lb: v.b, Rm: v.m, Rb: v.b, single: 1 }); else if (it && it.ramp) X = Object.assign(F, { Lm: it.ramp[0], Lb: it.ramp[1], Rm: it.ramp[0], Rb: it.ramp[1], single: 1, day: Math.max(.01, it.ramp[2] ? 2 : 0) }); else if (it) X = Object.assign(F, { tow: 0, rib: 0, single: 1 });
       else { var d = v.a - v.c, m = d ? (v.d - v.b) / d : -1; EX.html = Q.show({ m: v.a, b: v.b }, { m: v.c, b: v.d }); X = Object.assign(F, { Lm: v.a, Lb: v.b, Rm: v.c, Rb: v.d, single: 0, gap: !d && v.b !== v.d ? 1 : 0, gd: 5, meet: d && m >= 0 && m <= N && m % 1 === 0 ? 1 : 0, mx: Math.max(0, m) }); }
       if (it && G && G.phase === 'lock') $('goal').textContent = ''; $('hud').hidden = !EX.html; $('goal').innerHTML = ''; $('clue').innerHTML = EX.html || ''; $('live').innerHTML = ''; $('tip').textContent = '';
@@ -60,7 +60,7 @@
     var w = { type: r[0], kind: r[1], form: r[2] || 0 };
     if (w.type === 'build') { do { w.L = { m: Q.R(1, 3), b: Q.R(2, 9) }; w.x = Q.R(2, 6); w.R = { m: Q.R(0, 3), b: Q.R(0, 14) }; } while (goalMet(w) || w.kind === 'one' && ![0, 1, 2, 3].some(function (m) { var b = w.L.m * w.x + w.L.b - m * w.x; return m !== w.L.m && b >= 0 && b <= 20; })); return w; }
     // the higher start goes in the back row, where both can be seen
-    var q; do q = Q.make({ kind: w.kind, form: w.form }); while (w.type !== 'strip' && q.L.b > q.R.b || w.type === 'flag' && q.x !== null && q.x < 4); w.kind = q.kind; w.L = q.L; w.R = q.R; w.x = q.x; w.html = q.html; if (w.type === 'strip') { w.s = { a: q.L.m, b: q.L.b, c: q.R.m, d: q.R.b }; w.par = par(w.s); w.k = 0; w.hist = []; } return w;
+    var q; do q = Q.make({ kind: w.kind, form: w.form }); while (w.type !== 'strip' && q.L.b > q.R.b || w.type === 'flag' && q.x !== null && q.x < 4); w.kind = q.kind; w.L = q.L; w.R = q.R; w.x = q.x; w.html = q.html; if (w.type === 'strip') { w.s = { a: q.L.m, b: q.L.b, c: q.R.m, d: q.R.b }; w.s0 = w.s; w.par = par(w.s); w.k = 0; w.hist = []; } return w;
   }
   function goalMet(w) { var L = w.L, q = w.R; if (w.kind === 'none') return L.m === q.m && L.b !== q.b; if (w.kind === 'all') return L.m === q.m && L.b === q.b; return L.m !== q.m && (L.m - q.m) * w.x === q.b - L.b; }
   /* moves on both sides */
@@ -83,23 +83,26 @@
     if (L === LV[0] && !G.n) say('<b>When are they level?</b>The gap is shown. Work out the day it reaches 0, set the flag, then press Go.', 6000); if (L === LV[1] && !G.n) say('<b>Same to both sides</b>Pick a move. Both ramps change, but the meeting line stays put. Which day is it on?', 5200); if (L === LV[4] && !G.n) say('<b>You are the engineer</b>Change the green ramp until it does the job.', 4200);
   }
   function look(jump) {
-    var w = G.w, B = { az: -9, el: 9, flat: 0, back: 0, floor: 1, coins: 1, ax: 1, tow: 1, rib: 1, peg: 1, day: 2, run: 2, gd: 2, gap: 0, gaps: 1, meet: 0, mx: w.x || 0, Lm: w.L.m, Lb: w.L.b, Rm: w.R.m, Rb: w.R.b }, FL = { az: 0, el: 0, flat: 1, back: 1, floor: 0, peg: 0, tow: .25, day: N, gap: 0, gaps: 0 }, rev = G.phase === 'show';
+    var w = G.w, B = { az: -9, el: 9, flat: 0, back: 0, floor: 1, coins: 1, ax: 1, tow: 1, rib: 1, peg: 1, day: 2, run: 2, gd: 2, gap: 0, gaps: 1, meet: 0, bk: 0, cxo: 0, mx: w.x || 0, Lm: w.L.m, Lb: w.L.b, Rm: w.R.m, Rb: w.R.b }, FL = { az: 0, el: 0, flat: 1, back: 1, floor: 0, peg: 0, tow: 0, day: N, gap: 0, gaps: 0 }, rev = G.phase === 'show';
     if (w.type === 'call') { B.day = B.run = 0; B.gap = 0; B.tow = B.peg = 0; B.rib = 0; } if (w.type === 'strip') { Object.assign(B, FL, { Lm: w.s.a, Lb: w.s.b, Rm: w.s.c, Rb: w.s.d, meet: w.kind === 'one' ? 1 : 0, mx: w.x || 0 }); if (w.kind === 'none') { B.gap = 1; B.gd = 5; } } if (w.type === 'build') { Object.assign(B, FL); if (!rev && G.L.free && G.n > 5) B.rib = B.tow = 0; }
-    if (rev && w.type !== 'strip') { B.tow = w.type === 'build' ? .25 : 1; B.rib = 1; B.peg = w.type === 'build' ? 0 : 1; B.day = N; B.run = w.kind === 'one' && w.type !== 'build' ? w.x : N - 1; B.gap = 0; if (w.L.m === w.R.m && w.L.b !== w.R.b) { B.gap = 1; B.gd = 5; } var m = (w.R.b - w.L.b) / (w.L.m - w.R.m); if (w.L.m !== w.R.m && m >= 0 && m <= N && m % 1 === 0) { B.meet = 1; B.mx = m; } if (w.type === 'call' && w.L.m === w.R.m && w.L.b === w.R.b) { B.az = -40; B.el = 24; } }
+    if (rev && !G.ok && !G.L.duel && (w.type === 'flag' || w.type === 'call')) { // a miss: show the day they chose, or the first days, but not the answer
+      var d = G.a === 'one' ? G.day : 2, same = w.L.m * d + w.L.b === w.R.m * d + w.R.b; Object.assign(B, { tow: 1, rib: 1, peg: 1, day: d, run: d, gd: d, gaps: 1, gap: G.a === 'one' && !same ? 1 : 0 }); if (B.gap) B.gaps = 0;
+    } else if (rev && w.type !== 'strip') { B.tow = w.type === 'build' ? 0 : 1; B.rib = 1; B.peg = w.type === 'build' ? 0 : 1; B.day = N; B.run = w.kind === 'one' && w.type !== 'build' ? w.x : N - 1; B.gap = 0; if (w.L.m === w.R.m && w.L.b !== w.R.b) { B.gap = 1; B.gd = 5; } var m = (w.R.b - w.L.b) / (w.L.m - w.R.m); if (w.L.m !== w.R.m && m >= 0 && m <= N && m % 1 === 0) { B.meet = 1; B.mx = m; } if (w.type === 'build' && w.L.m !== w.R.m && m < 0) { B.bk = 1; if (m >= -6 && w.L.m * m + w.L.b >= -5) { B.cxo = 1; B.cx = Z.cx = m; } } if (w.type === 'call' && w.L.m === w.R.m && w.L.b === w.R.b) { B.az = -40; B.el = 24; } }
     X = B; if (jump) { ['Lm', 'Lb', 'Rm', 'Rb', 'mx', 'meet'].forEach(function (k) { Z[k] = X[k]; }); if (w.type === 'call' || w.type === 'flag') { Z.day = Z.run = Z.gd = w.type === 'flag' ? -.5 : 0; } }
   }
   function goalText(w) { return w.kind === 'none' ? 'Make them <b>never</b> level' : w.kind === 'all' ? 'Make them <b>always</b> level' : 'Make them level <b>once, on day ' + w.x + '</b>'; }
   function goal(w) { return { flag: 'Work out the day the gap reaches 0. Set the flag, then press Go.', strip: 'Do the same to both sides until x is on its own, or gone.', call: 'Will the two crabs be level <b>once</b>, <b>never</b> or <b>always</b>?', build: 'Change the green ramp. ' + goalText(w) + '.' }[w.type]; }
   function draw() { // the words and buttons
     $('goal').innerHTML = G.L.duel ? '' : goal(G.w);
-    var w = G.w; $('g').className = w.type; var h = '', c = $('clue'), l = $('live'); l.innerHTML = ''; hud();
+    var w = G.w; $('g').className = w.type + (G.phase === 'show' ? ' shw' : ''); var h = '', c = $('clue'), l = $('live'); l.innerHTML = ''; hud();
     if (w.type === 'strip') { c.innerHTML = show(w.s); l.innerHTML = '<div id="hist">' + w.hist.map(function (q) { return '<div><small>' + q[0] + '</small></div>'; }).join('') + '</div>'; l.innerHTML = '<div id="hist"><div><small>start</small>' + w.html + '</div>' + w.hist.map(function (q) { return '<div><small>' + q[0] + '</small>' + q[1] + '</div>'; }).join('') + '</div>'; }
     else if (w.type === 'build') { c.innerHTML = Q.show(w.L, w.R); } else c.innerHTML = w.html;
+    if (G.phase === 'show' && !G.L.duel) { $('act').innerHTML = '<button class="hi" data-next>' + (G.ok || G.hearts <= 0 ? 'Next' : 'Try again') + '</button>'; var nx = $('act').firstChild; nx.onclick = after; nx.focus({ preventScroll: true }); return; }
     if (G.phase !== 'play' || G.L.duel) { $('act').innerHTML = ''; return; }
     var day = '<div class="day"><button data-d="-1" aria-label="One day earlier">◀</button><button class="hi" data-go="one">' + (w.type === 'flag' ? 'Go! Level on day ' : 'Once, on day ') + '<b id="dy">' + G.day + '</b></button><button data-d="1" aria-label="One day later">▶</button></div>';
     if (w.type === 'flag' || w.type === 'call') h = day + '<button data-go="none">Never level</button>' + (w.type === 'call' ? '<button data-go="all">Always level</button>' : '');
     if (w.type === 'strip') { var o = over(w.s); h = o === null ? moves(w.s).map(function (m, i) { return '<button data-m="' + i + '"><span class="m">' + m.l + '</span></button>'; }).join('') : ''; if (o && o !== 'one') h = '<button data-end="all">True: always level</button><button data-end="none">False: never level</button>'; }
-    if (w.type === 'build') h = ['m', 'b'].map(function (k) { return '<div class="st2">' + (k === 'm' ? 'Climb' : 'Start') + '<button data-k="' + k + '" data-v="-1" aria-label="less">−</button><b>' + w.R[k] + '</b><button data-k="' + k + '" data-v="1" aria-label="more">+</button></div>'; }).join('') + '<button class="hi" data-go="build">Go!</button>';
+    if (w.type === 'build') h = ['m', 'b'].map(function (k) { return '<div class="st2"><span>' + (k === 'm' ? 'Green climb' : 'Green start') + '</span><button data-k="' + k + '" data-v="-1" aria-label="less">−</button><b>' + w.R[k] + '</b><button data-k="' + k + '" data-v="1" aria-label="more">+</button></div>'; }).join('') + '<button class="hi" data-go="build">Go!</button>';
     var a = $('act'); a.innerHTML = h; a.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { flag(+b.dataset.d); }; }); a.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { call(b.dataset.go); }; });
     a.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { move(moves(w.s)[+b.dataset.m]); }; }); a.querySelectorAll('[data-end]').forEach(function (b) { b.onclick = function () { end(b.dataset.end === w.kind, b.dataset.end); }; });
     a.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, n = w.R[k] + +b.dataset.v; if (n < 0 || n > (k === 'm' ? 3 : 20)) return; w.R[k] = n; A.tone(300 + n * 20, .06, { v: .04 }); look(); draw(); var f = $('act').querySelector('[data-k="' + k + '"][data-v="' + b.dataset.v + '"]'); if (f) f.focus(); }; });
@@ -110,16 +113,31 @@
     if (o === 'one') { G.phase = 'wait'; $('act').innerHTML = ''; setTimeout(function () { if (G && G.w === w) end(w.k <= w.par + 2, 'one'); }, 700); } else if (o) say('<b>x has gone</b>Is what is left true or false?', 2600);
   }
   function why(w) { // the reason, in climbs and starts
-    var L = w.L, q = w.R; if (L.m !== q.m) return 'Climbs ' + L.m + ' and ' + q.m + ' are different, so the gap of ' + Math.abs(L.b - q.b) + ' closes by ' + Math.abs(L.m - q.m) + ' a day.'; return 'Both climb ' + L.m + ' a day. ' + (L.b === q.b ? 'Both start at ' + L.b + '.' : 'They start at ' + L.b + ' and ' + q.b + ', so the gap stays ' + Math.abs(L.b - q.b) + '.');
+    var L = w.L, q = w.R, gap = Math.abs(L.b - q.b), dm = Math.abs(L.m - q.m), m = (q.b - L.b) / (L.m - q.m), s = 'Climbs ' + L.m + ' and ' + q.m + ' are different, ';
+    if (L.m === q.m) return 'Both climb ' + L.m + ' a day. ' + (gap ? 'They start at ' + L.b + ' and ' + q.b + ', so the gap stays ' + gap + '.' : 'Both start at ' + L.b + '.');
+    if (!gap) return s + 'and they are level on day 0. After that, the faster one pulls away.';
+    if (m < 0) return 'The higher crab also climbs faster, so the gap of ' + gap + ' grows by ' + dm + ' a day. The lines crossed at x = ' + L2X.num(m) + ', before day 0. That is still one solution.';
+    return s + 'so the gap of ' + gap + ' closes by ' + dm + ' a day' + (m % 1 ? '. They are level at x = ' + L2X.num(m) + ', between two days.' : m > N ? '. They are level on day ' + m + ', off this picture.' : '.');
+  }
+  function hint(w, a) { // after a miss: what is wrong with this answer, without giving the right one away
+    var L = w.L, q = w.R, d = G.day, l = L.m * d + L.b, r = q.m * d + q.b; if (a === 'time') return 'Time is up. Compare the climbs first. Then compare the starts.';
+    if (w.type === 'build') return why(w) + (w.kind === 'one' && L.m !== q.m ? ' They need to be level on day ' + w.x + '.' : '');
+    if (w.type === 'strip') return over(w.s) === 'one' ? 'You found x = ' + w.x + ', but it took ' + w.k + ' moves. It can be done in ' + w.par + '. Before each move, ask what is next to x.' : 'Look at what is left: ' + show(w.s) + '. Are those the same number?';
+    if (a === 'one') return l !== r ? 'On day ' + d + ' they are at ' + l + ' and ' + r + '. The gap is still ' + Math.abs(l - r) + '.' : 'They are level on day ' + d + '. But compare the climbs and the starts. Is that the only day?';
+    if (a === 'none') return L.m !== q.m ? 'The climbs are ' + L.m + ' and ' + q.m + '. They are different, so the gap changes every day.' : 'Tidy up both sides first. Then compare the climbs and the starts.';
+    return L.m !== q.m ? 'The climbs are ' + L.m + ' and ' + q.m + '. They are different, so they cannot stay level.' : 'The climbs are the same. But the starts are ' + L.b + ' and ' + q.b + '.';
   }
   function call(a) { if (!G || G.phase !== 'play') return; var w = G.w; if (w.type === 'build') { end(goalMet(w), 'build'); return; } end(a === w.kind && (a !== 'one' || G.day === w.x), a); }
   function end(ok, a, who) {
-    var w = G.w, h; G.phase = 'show'; G.ok = ok; look(); $('act').innerHTML = ''; G.combo2 = ok ? (G.combo2 || 0) + 1 : 0; ok ? A.good({ streak: G.combo2, word: w.type === 'build' ? 'Built it!' : w.type === 'strip' ? 'Solved!' : w.kind === 'none' ? 'Never!' : w.kind === 'all' ? 'Always!' : 'Level!' }) : A.bad();
-    if (w.type === 'build') h = ok ? why(w) : 'Not yet. ' + why(w) + (w.kind === 'one' && w.L.m !== w.R.m ? ' They needed to be level on day ' + w.x + '.' : ''); else if (w.type === 'strip') h = w.kind === 'one' ? (ok ? 'Solved in ' + w.k + ' moves. The day never changed: x = ' + w.x + '.' : 'x = ' + w.x + ', but it took ' + w.k + ' moves. It can be done in ' + w.par + '.') : (w.kind === 'all' ? 'It is true, so every number works.' : 'It is false, so no number works.') + ' ' + why(w); else h = (w.kind === 'one' ? 'They are level on day ' + w.x + '. ' : '') + why(w);
-    if (who) say('<b>Point to player ' + who + '</b>' + h, 3000); else if (ok) { G.combo++; G.score += 10 + 5 * Math.min(6, G.combo - 1) + (G.tm ? Math.ceil(G.t / 6) : 0); say('<b>' + ['Level headed!', 'Spot on', 'Exactly right', 'Good reading'][G.n % 4] + '</b>' + h, 3300); } else { G.miss++; G.hearts--; G.combo = 0; say('<b>Not this time</b>' + h, 5200); }
-    G.wait = ok ? 3400 : 5300; G.rt = 0; hud();
+    var w = G.w, h; G.phase = 'show'; G.ok = ok; G.a = a; look(); $('act').innerHTML = ''; G.combo2 = ok ? (G.combo2 || 0) + 1 : 0; ok ? A.good({ streak: G.combo2, word: w.type === 'build' ? 'Built it!' : w.type === 'strip' ? 'Solved!' : w.kind === 'none' ? 'Never!' : w.kind === 'all' ? 'Always!' : 'Level!' }) : A.bad();
+    if (!ok) h = hint(w, a); else if (w.type === 'build') h = why(w); else if (w.type === 'strip') h = w.kind === 'one' ? 'Solved in ' + w.k + ' moves. The day never changed: x = ' + w.x + '.' : (w.kind === 'all' ? 'It is true, so every number works.' : 'It is false, so no number works.') + ' ' + why(w); else h = (w.kind === 'one' ? 'They are level on day ' + w.x + '. ' : '') + why(w);
+    if (who) say('<b>Point to player ' + who + '</b>' + h, 3000); else if (ok) { G.combo++; G.score += 10 + 5 * Math.min(6, G.combo - 1) + (G.tm ? Math.ceil(G.t / 6) : 0); say('<b>' + ['Level headed!', 'Spot on', 'Exactly right', 'Good reading'][G.n % 4] + '</b>' + h, 2e9); } else { G.miss++; G.hearts--; G.combo = 0; say('<b>Not yet</b>' + h, 2e9); }
+    G.wait = 3400; G.rt = 0; if (!G.L.duel) draw(); hud();
   }
-  function after() { if (G.hearts <= 0) { over2(false); return; } G.n++; if (!G.L.free && !G.L.duel && G.n >= G.L.r.length) { lock(); return; } if (G.L.duel && Math.max(G.p1, G.p2) >= 5) { over2(true); return; } next(); }
+  function after() { if (!G || G.phase !== 'show') return; $('msg').className = ''; if (G.hearts <= 0) { over2(false); return; }
+    if (!G.ok && !G.L.duel) { // the same round again
+      var w = G.w; if (w.type === 'strip' && (over(w.s) === 'one' || !over(w.s))) { w.s = w.s0; w.k = 0; w.hist = []; } G.phase = 'play'; G.t = G.tm; look(); draw(); var f = $('act').querySelector('button.hi') || $('act').querySelector('button'); if (f) f.focus({ preventScroll: true }); return; }
+    G.n++; if (!G.L.free && !G.L.duel && G.n >= G.L.r.length) { lock(); return; } if (G.L.duel && Math.max(G.p1, G.p2) >= 5) { over2(true); return; } next(); }
   function hud() { $('hearts').innerHTML = G.L.duel ? '' : [0, 1, 2].map(function (i) { return A.heart(i < G.hearts); }).join(''); $('hearts').setAttribute('aria-label', G.hearts + ' hearts left'); $('score').textContent = G.L.duel ? G.p1 + ' : ' + G.p2 : G.L.free ? String(G.score) : (G.n + 1) + ' / ' + G.L.r.length + ' · ' + G.score + ' pts'; }
   var mt = null; function say(h, ms) { $('msg').innerHTML = h; $('msg').className = 'on'; clearTimeout(mt); mt = setTimeout(function () { $('msg').className = ''; }, ms); }
   function lock() { var L = G.L; ['hud', 'stat', 'ctl'].forEach(function (q) { $(q).hidden = true; }); $('msg').className = ''; G.phase = 'lock'; W.lockIn(LOCK[L.id], L.id, function () { EX = null; over2(true); }); }
@@ -131,7 +149,7 @@
     else h = '<h2>Out of hearts</h2><p>Compare the climbs first (the number of x). Then compare the starts.</p><div class="bt"><button class="hi" data-a="again">Try again</button><button data-a="menu">Menu</button></div>';
     $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; X = idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else launch(a === 'again' ? L : a === 'free' ? FREE.call : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
   }
-  function idle() { return { gaps: 0, single: 0, slab: 0, az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
+  function idle() { return { bk: 0, cxo: 0, gaps: 0, single: 0, slab: 0, az: -28, el: 18, flat: 0, back: 0, floor: 1, coins: 0, ax: 0, tow: 1, rib: 1, peg: 1, day: 9, run: 9, gap: 0, meet: 0, Lm: 3, Lb: 5, Rm: 1, Rb: 13, spin: 1 }; }
   function best(k) { var b = A.get('u4.l2.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
     G = EX = null; W.close(); $('tip').textContent = ''; ['hud', 'stat', 'ctl'].forEach(function (i) { $(i).hidden = true; }); $('msg').className = ''; X = idle();
@@ -144,22 +162,22 @@
     if (e.key === 'ArrowLeft') { e.preventDefault(); flag(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); flag(1); } if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON' && G.phase === 'play' && G.w.type !== 'strip') { e.preventDefault(); call('one'); }
   });
   $('quit').onclick = menu; $('snd').setAttribute('aria-pressed', A.sound); $('snd').onclick = function () { A.setSound(!A.sound); this.setAttribute('aria-pressed', A.sound); };
-  $('cv').onclick = function (e) { if (!G || G.phase !== 'play' || S.el < 5) { if (G && G.phase === 'show' && G.rt > 700) G.wait = 0; return; } var p = T.pick(e.clientX, e.clientY), x = Math.round(p.x); if (x >= 0 && x <= N && p.y > -2 && p.y < 5) flag(x - G.day); };
+  $('cv').onclick = function (e) { if (!G || G.phase !== 'play' || S.el < 5) { return; } var p = T.pick(e.clientX, e.clientY), x = Math.round(p.x); if (x >= 0 && x <= N && p.y > -2 && p.y < 5) flag(x - G.day); };
 
   /* ---------- drawing ---------- */
   var Z = Object.assign({ hill: 0, water: 0, dots: 0, lvl: 0, towers: 0, mx: 0, gd: 0 }, idle());
   function crab(id, x, y, h, col, t) { T.crab(x, y, h, Math.sin(t * 2 + y) * .15 - .2, 1, .72, col); }
   function frame(n) {
     requestAnimationFrame(frame); var t = n / 1000, dt = Math.min(.05, t - last), k, f = 1 - Math.exp(-dt * 5); last = t;
-    if (G && G.phase === 'play' && G.tm && !document.hidden) { G.t -= dt; if (G.t <= 0) end(false, 'time'); } if (G && G.phase === 'show') { G.rt += dt * 1000; if (G.rt > G.wait) after(); } if (G) { $('wave').firstElementChild.style.transform = 'scaleX(' + (G.tm ? Math.max(0, G.t / G.tm) : 1) + ')'; $('wave').className = G.tm && G.t < 8 ? 'hot' : ''; }
+    if (G && G.phase === 'play' && G.tm && !document.hidden) { G.t -= dt; if (G.t <= 0) end(false, 'time'); } if (G && G.phase === 'show' && G.L.duel) { G.rt += dt * 1000; if (G.rt > G.wait) after(); } if (G) { $('wave').firstElementChild.style.transform = 'scaleX(' + (G.tm ? Math.max(0, G.t / G.tm) : 1) + ')'; $('wave').className = G.tm && G.t < 8 ? 'hot' : ''; }
     for (k in X) if (typeof X[k] === 'number') { var z = Z[k] == null ? X[k] : Z[k]; Z[k] = Math.abs(X[k] - z) < .004 ? X[k] : z + (X[k] - z) * (k === 'day' || k === 'run' ? Math.min(f, 5 * dt / Math.max(.001, Math.abs(X[k] - z))) : f); }
-    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = asp > 1.2 ? (EX ? .17 : G ? .1 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : -.02) : G ? 0 : asp < 1 ? .1 : .12; if (!G && !EX && asp > 1.2) S.sx = .2;
-    var pg = Z.peg; Z.peg = 0; Z.single = X.single; Z.hide = G && G.phase !== 'show' && G.w.type === 'strip'; RC.draw(Z); Z.peg = pg; var hid = G && G.phase !== 'show' && G.w.type === 'strip'; RC.axis(hid ? 0 : Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
+    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.tx -= 2.7 * Z.bk; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp) * (1 + .38 * Z.bk); S.sx = asp > 1.2 ? (EX ? .17 : G ? .13 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : -.02) : G ? (asp < 1 && G.phase === 'show' ? .07 : 0) : asp < 1 ? .1 : .12; if (!G && !EX && asp > 1.2) S.sx = .2;
+    var pg = Z.peg; Z.peg = 0; Z.single = X.single; Z.hide = G && G.phase !== 'show' && G.w.type === 'strip'; Z.cname = Z.flat > .5 ? 'coins' : ''; RC.draw(Z); L2X.back(T, { bk: Z.bk, far: 6, low: 5, Lm: Z.Lm, Lb: Z.Lb, Rm: Z.Rm, Rb: Z.Rb, cx: Z.cx || 0, cxo: Z.cxo }); if (G && G.w.type === 'strip' && G.w.kind === 'one' && G.w.k) L2X.was(T, G.w.x, G.w.L.m * G.w.x + G.w.L.b, 1); Z.peg = pg; var hid = G && G.phase !== 'show' && G.w.type === 'strip'; RC.axis(hid ? 0 : Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
     if (pg > .3) { crab('l', Z.run - .28, 1.99, (Z.Lm * Z.run + Z.Lb) * K + .02, '#4FB8EA', t); crab('r', Z.run + .28, 2.01, (Z.Rm * Z.run + Z.Rb) * K + .02, '#7BD35E', t); }
     if (G && G.phase === 'play' && (G.w.type === 'flag' || G.w.type === 'call') && !G.L.duel) { T.flag('f', G.day, 1.1, 0, '#FF6B4A', 1); T.label('f', 'day ' + G.day, G.day, 1.1, 2.15, 1, 'fl'); }
     T.render(t);
   }
   function fit() { T.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); } addEventListener('resize', fit); fit();
-  window.U4G = { LOCK: LOCK, SK: SK, W: W, get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal };
+  window.U4G = { LOCK: LOCK, SK: SK, W: W, get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal, why: why };
   menu(); requestAnimationFrame(frame);
 })();
