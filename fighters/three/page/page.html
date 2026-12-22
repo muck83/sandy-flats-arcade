@@ -1,0 +1,98 @@
+<title>Integer Fighters in 3D</title>
+<meta name="claude:search" content="A 3D cartoon fighting game sample with fifteen sculpted fighters, each with two quick attacks, a heavy and three special moves. The fighters spar by themselves in a desert arena; right answers to quick integer questions make your fighter's attacks land. Pick a fighter and an opponent, play, watch any special move, and test picture speed. Similar in genre to arcade versus fighters.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1c1029;--deep:#120a1c;--ink:#fff3e2;--soft:#d3bfd6;--gold:#ffb441;--ca:#3fe0c8;--cb:#ffb441;--d:"Dela Gothic One",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--deep);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:800 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#3a2350;border:0;border-radius:8px;min-height:44px;padding:10px 16px;cursor:pointer}
+button:hover{background:#4d3069}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--gold);color:#26123a}
+#view{position:relative;width:100%;height:min(56.25vw,calc(100dvh - 190px));min-height:300px;overflow:hidden;background:linear-gradient(#5b2459,#c55a3c);container-type:inline-size}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:var(--d)}
+.bar{position:absolute;top:max(14px,env(safe-area-inset-top,0px));width:min(41%,560px)}.bar.a{left:max(16px,env(safe-area-inset-left,0px));--c:var(--ca)}.bar.b{right:max(16px,env(safe-area-inset-right,0px));text-align:right;--c:var(--cb)}
+.bar b{display:block;font-weight:400;font-size:clamp(15px,2.6cqw,28px);line-height:1.15;text-shadow:0 2px 0 var(--deep),0 0 12px var(--deep)}
+.hp{height:clamp(14px,1.9cqw,22px);background:var(--deep);border:3px solid var(--deep);position:relative;transform:skewX(-18deg);overflow:hidden}.b .hp{transform:skewX(18deg)}
+.hp i{position:absolute;inset:0;transform-origin:left}.b .hp i{transform-origin:right}.hp .g{background:#fff}.hp .f{background:linear-gradient(color-mix(in srgb,var(--c),#fff 35%),color-mix(in srgb,var(--c),#000 12%))}
+.pw{display:flex;gap:5px;margin-top:6px}.b .pw{visibility:hidden}.pw u{width:clamp(18px,3cqw,34px);height:7px;background:#12091ccc;transform:skewX(-18deg)}.pw u.on{background:var(--c)}
+#card{position:absolute;left:0;right:0;bottom:8%;padding:0 12px;text-align:center;font-size:clamp(24px,5.6cqw,68px);line-height:1;opacity:0;color:var(--ink);-webkit-text-stroke:.16em var(--deep);paint-order:stroke fill}
+#card.go{animation:c 1.5s cubic-bezier(.2,1.2,.3,1)}
+@keyframes c{0%{opacity:0;transform:translateX(-30%) skewX(-20deg)}14%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(18%)}}
+#load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#3b1a4a,#a8452f);text-align:center;padding:16px;z-index:3}#load h1{font:400 clamp(32px,7cqw,76px)/1.02 var(--d);margin:0;text-wrap:balance}#load p{margin:0;font-size:17px}#load .t{width:min(320px,70vw);height:12px;background:var(--deep)}#load .t i{display:block;height:100%;width:0;background:var(--gold)}
+#wait{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:800;text-shadow:0 1px 6px #000}
+#dock,.more{padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 18px max(5vw,16px,env(safe-area-inset-left,0px))}#dock{min-height:190px;background:var(--night);display:grid;align-content:center}
+.in{max-width:1240px;margin:0 auto;width:100%}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+h2{font:400 clamp(20px,2.4vw,28px)/1.1 var(--d);margin:0}#ask p{margin:0}
+#go{background:var(--gold);color:#26123a;font:400 22px/1 var(--d);padding:12px 26px}#go:hover{background:#ffc873}
+#cast{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:12px}
+#cast button{padding:0;background:#33204a;border-radius:6px;overflow:hidden;display:grid;min-height:0;border:3px solid transparent}#cast img{width:100%;aspect-ratio:1;display:block;object-fit:cover}#cast span{font:800 13px/1 Figtree,sans-serif;padding:5px 2px 6px;text-align:center}
+#cast button.a{border-color:var(--ca)}#cast button.b{border-color:var(--cb)}#cast button.a.b{border-color:var(--ca) var(--cb) var(--cb) var(--ca)}
+#sl button{border:3px solid transparent}#sa{border-color:var(--ca)!important}#sb{border-color:var(--cb)!important}#sl button[aria-pressed=true]{background:#fff3e2;color:#26123a}
+.q{font:400 clamp(36px,5.2vw,60px)/1 var(--d);white-space:nowrap;flex:0 0 auto;min-width:4.6em}
+.an{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 320px}.an button{font:400 clamp(26px,3.4vw,40px)/1 var(--d);min-height:72px;background:#4a2c66;border-bottom:6px solid #2a1540}.an button:hover:not(:disabled){background:#613a86}.an button.ok{background:#12a996;border-color:#0a6a5f;opacity:1}.an button.no{background:#b3304f;border-color:#701a30;opacity:1}
+#say{min-height:24px;color:var(--soft);margin-top:8px!important}
+.more{background:var(--deep);padding-block:26px 40px}.more .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px}
+.more p{color:var(--soft);margin:8px 0 12px;max-width:60ch}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #44295c}td:not(:first-child),th:not(:first-child){text-align:right}
+#verdict{color:var(--ink);font-weight:600}
+@media(max-width:900px){#cast{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}}
+@media(max-width:640px){#view{height:62vw;min-height:250px}.q{flex:1 1 100%;text-align:center}.an{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){#card.go{animation:none}}
+</style>
+<div id="view"><canvas id="c" role="img" aria-label="Two fighters sparring in the Sandy Flats arena at sunset"></canvas>
+<div class="hud" id="hud" hidden><div class="bar a"><b></b><div class="hp"><i class="g"></i><i class="f"></i></div><div class="pw"><u></u><u></u><u></u></div></div><div class="bar b"><b></b><div class="hp"><i class="g"></i><i class="f"></i></div><div class="pw"><u></u></div></div><div id="card" aria-hidden="true"></div><div id="wait" role="status"></div></div>
+<div id="load"><h1>Integer Fighters in 3D</h1><p id="lp">Bringing the fighters in</p><div class="t"><i id="lb"></i></div></div></div>
+<div id="dock"><div class="in">
+<div id="menu"><div class="row sp"><div class="row" id="sl"><button id="sa" aria-pressed="true"></button><button id="sb" aria-pressed="false"></button><button id="go" disabled>Fight</button></div><div class="row" id="sps"></div></div><div id="cast"></div></div>
+<div id="ask" hidden><div class="row"><p class="q" id="q" aria-live="polite"></p><div class="an" id="an"></div></div><div class="row sp"><p id="say" role="status"></p><button id="quit">Stop the fight</button></div></div>
+</div></div>
+<div class="more"><div class="in"><section><h2>How the fight works</h2><p>The fighters never stop. While they spar, every hit is guarded. A right answer makes your fighter's next attack land, and two quick right answers join into a heavy. Three right in a row is a special, and each fighter has three. A wrong answer lets the other fighter's attack land.</p><div class="row"><button id="snd" aria-pressed="false">Sound</button></div></section>
+<section><h2>Speed test</h2><p>Plays a special at three picture levels with the fighters you picked. It takes about 25 seconds. Keep this tab in front.</p><div class="row"><button id="test" disabled>Start the speed test</button></div><p id="verdict" role="status"></p><table id="tb" hidden><thead><tr><th>Picture</th><th>Frames a second</th><th>Slowest moments</th></tr></thead><tbody></tbody></table></section>
+<section><h2>Picture</h2><p>The page lowers the picture by itself if a computer can't keep up.</p><div class="row" id="ql" role="group" aria-label="Picture level"></div></section></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+{const $=s=>document.querySelector(s),G=GAME,KEYS=/*KEYS*/[],FACES=/*FACES*/{},SIZE=/*SIZE*/{};let mode='menu',slot='A',ka=KEYS[0],kb=KEYS[KEYS.length-1],run=0,streak=0,sp=0,turn=0,cur=null,queue=[],tm=[],busy=false;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,first=k=>CAST[k].name.split(' ')[0];
+const clear=()=>{tm.forEach(clearInterval);tm=[];queue=[]};
+async function get(u,on){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const rd=r.body.getReader(),p=[];for(;;){const{done,value}=await rd.read();if(done)break;p.push(value);on&&on(value.length)}const b=new Blob(p),h=new Uint8Array(await b.slice(0,2).arrayBuffer());return h[0]===31&&h[1]===139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.arrayBuffer()}
+let onBytes=null;const mesh=async k=>{const[b,h]=await Promise.all([get(k+'.bin',x=>onBytes&&onBytes(x)),fetch(k+'.json').then(r=>r.json())]);return{b,h}};
+const E={};for(const s of['A','B']){const e=$('.bar.'+s.toLowerCase());E[s]={n:e.querySelector('b'),g:e.querySelector('.g'),f:e.querySelector('.f'),u:[...e.querySelectorAll('u')]}}
+const hud={hp(){for(const s in E)if(G.F[s])E[s].f.style.transform=`scaleX(${G.F[s].hp/100})`},tick(){for(const s in E)E[s].g.style.transform=`scaleX(${G.F[s].shown/100})`},card(t,a){const c=$('#card');c.textContent=t;c.style.color=a?a.K.fx.hi:'';c.classList.remove('go');void c.offsetWidth;c.classList.add('go')},q(k){[...$('#ql').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k))}};
+const power=()=>E.A.u.forEach((u,i)=>u.classList.toggle('on',mode==='play'&&i<streak%3));
+// waits in game time, so slow motion and slow computers never cut a move short
+function wait(ms,f){const t0=G.now,m0=performance.now(),id=setInterval(()=>{if((G.now-t0)*1000>=ms||performance.now()-m0>ms*5+500){clearInterval(id);f()}},40);tm.push(id);return id}
+/* ---- the fight never stops: queued attacks land, everything between is guarded sparring ---- */
+function next(){const me=run;if(mode==='test')return;busy=true;const a=queue.shift();let d;if(a){d=G.attack(a.who,a.kind);if(a.who==='A'&&/^special/.test(a.kind)){streak=streak%3;power()}}else if(calm&&mode!=='play'){busy=false;wait(700,()=>me===run&&next());return}else{turn+=Math.random()<.7?1:0;d=G.attack(turn%2?'A':'B',Math.random()<.5?'light':'light2',true)}
+ wait(d*1000,()=>{if(me!==run)return;busy=false;const w=['A','B'].find(s=>G.F[s].hp<=0);if(w)return end(w==='A'?'B':'A');wait(queue.length?60:140+Math.random()*320,()=>me===run&&next())})}
+function add(who,kind){const l=queue.find(q=>q.who===who&&/^light/.test(q.kind));if(/^special/.test(kind)){if(l)queue.splice(queue.indexOf(l),1);queue.unshift({who,kind})}else if(l)l.kind='heavy';else queue.push({who,kind})}
+const neg=v=>v<0?'−'+-v:''+v,ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function question(){let a,b,op,v,w;do{const t=Math.random();if(t<.36){a=ri(-9,9);b=ri(-9,9);op='+';v=a+b;w=[a-b,-v,Math.abs(a)+Math.abs(b)]}else if(t<.72){a=ri(-9,9);b=ri(-9,9);op='−';v=a-b;w=[a+b,-v,b-a]}else{a=ri(-6,6);b=ri(-6,6);op='×';v=a*b;w=[-v,a+b,v+a]}}while(!a||!b||Math.abs(v)>24||(a>0&&b>0&&op!=='−')||(cur&&cur.t===neg(a)+op+neg(b)));
+ const s=[v];for(const x of w.concat([v+1,v-1,v+2,v-2]))if(s.length<3&&!s.includes(x))s.push(x);for(let i=2;i>0;i--){const j=ri(0,i);[s[i],s[j]]=[s[j],s[i]]}return{t:neg(a)+op+neg(b),text:`${neg(a)} ${op} ${b<0?'('+neg(b)+')':b}`,v,s}}
+function ask(){cur=question();$('#q').textContent=cur.text;const h=$('#an');h.textContent='';cur.s.forEach(x=>{const b=document.createElement('button');b.textContent=neg(x);b.onclick=()=>pick(b,x);h.append(b)});if(document.activeElement===document.body)h.firstChild.focus({preventScroll:true})}
+function pick(b,x){const all=[...$('#an').children];if(mode!=='play'||all.some(c=>c.disabled))return;const ok=x===cur.v,me=run;all.forEach(c=>{c.disabled=true;if(c.textContent===neg(cur.v))c.classList.add('ok')});
+ if(ok){streak++;if(streak%3===0){$('#say').textContent='Three in a row: special!';add('A','special'+(sp++%3+1));E.A.u.forEach(u=>u.classList.add('on'))}else{$('#say').textContent=`Right. ${3-streak%3} more in a row for a special.`;add('A',Math.random()<.5?'light':'light2');power()}G.SND.play('right')}
+ else{b.classList.add('no');streak=0;power();$('#say').textContent=`${cur.text} = ${neg(cur.v)}`;add('B',Math.random()<.6?'light':'heavy');G.SND.play('wrong')}
+ const id=setTimeout(()=>{if(me===run&&mode==='play')ask()},ok?450:1900);tm.push(id)}
+function end(s){mode='over';clear();run++;G.setHype(.8);G.cheer();G.win(s);hud.card(s==='A'?'YOU WIN':'KNOCKED OUT',G.F[s]);$('#q').textContent=s==='A'?'You win!':'So close';const h=$('#an');h.textContent='';const b=document.createElement('button');b.textContent='Again';b.onclick=play;h.append(b);$('#say').textContent=''}
+function play(){clear();run++;mode='play';streak=sp=0;G.setDemo(false);G.reset();G.setHype(.14);$('#menu').hidden=true;$('#ask').hidden=false;power();G.F.A.play('intro',{blend:0});G.F.B.play('intro',{blend:0});hud.card('FIGHT');$('#say').textContent=`You are ${first(ka)}, on the left.`;ask();const me=run;wait(1500,()=>me===run&&next())}
+function menu(){clear();run++;mode='menu';G.setDemo(true);G.reset();G.setHype(.12);$('#menu').hidden=false;$('#ask').hidden=true;power();const me=run;wait(900,()=>me===run&&next())}
+function show(i){clear();run++;mode='menu';G.setDemo(true);G.reset();const me=run,d=G.attack('A','special'+i);wait(d*1000+300,()=>{if(me===run)menu()})}
+/* ---- choosing ---- */
+function names(){for(const[s,k,b]of[['A',ka,'#sa'],['B',kb,'#sb']]){E[s].n.textContent=CAST[k].name;$(b).textContent=(s==='A'?'You: ':'Against: ')+first(k);document.documentElement.style.setProperty(s==='A'?'--ca':'--cb',CAST[k].fx.hi)}$('#sps').textContent='';CAST[ka].specials.forEach((t,i)=>{const b=document.createElement('button');b.id='sp'+(i+1);b.textContent='Watch '+t.charAt(0)+t.slice(1).toLowerCase();b.onclick=()=>show(i+1);$('#sps').append(b)});[...$('#cast').children].forEach(b=>{b.classList.toggle('a',b.dataset.k===ka);b.classList.toggle('b',b.dataset.k===kb)});hud.hp()}
+const slots=s=>{slot=s;$('#sa').setAttribute('aria-pressed',s==='A');$('#sb').setAttribute('aria-pressed',s==='B')};let loading=0;
+async function choose(k){const mine=++loading,a=slot==='A'?k:ka,b=slot==='B'?k:kb;clear();run++;$('#wait').textContent=`Bringing in ${first(k)}`;$('#go').disabled=true;try{await G.pick(a,b);if(mine!==loading)return;ka=a;kb=b;names();menu();const f=G.F[slot];f.play('intro',{blend:0});$('#wait').textContent=''}catch(e){console.error(e);$('#wait').textContent=`${first(k)} couldn't load. Try again.`;menu()}$('#go').disabled=false}
+async function test(){clear();run++;mode='test';G.setDemo(true);G.locked=true;const bs=[...document.querySelectorAll('#menu button,#test')];bs.forEach(b=>b.disabled=true);$('#menu').hidden=false;$('#ask').hidden=true;$('#tb').hidden=false;const tb=$('#tb tbody');tb.textContent='';const res=[];$('#view').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
+ for(let k=0;k<3;k++){G.quality(k);G.reset();$('#verdict').textContent=`Testing ${G.QL[k].n}`;await new Promise(r=>setTimeout(r,900));const fr=[];G.onF=d=>{if(!document.hidden)fr.push(d)};const d=G.attack(k%2?'B':'A','special'+(k+1));await new Promise(r=>wait(d*1000+400,r));G.onF=null;fr.sort((a,b)=>a-b);const avg=fr.length/fr.reduce((a,b)=>a+b,0),lo=1/fr[Math.floor(fr.length*.98)];res.push(avg);const tr=document.createElement('tr');for(const x of[G.QL[k].n,Math.round(avg),Math.round(lo)]){const td=document.createElement('td');td.textContent=x;tr.append(td)}tb.append(tr)}
+ const best=res[2]>=54?2:res[1]>=50?1:0;G.quality(best);G.locked=false;$('#verdict').textContent=best===2?'This computer runs the finest picture smoothly.':best===1?'Standard is the best picture for this computer.':res[0]>=45?'This computer needs the Simple picture.':'This computer struggles, even with the Simple picture.';bs.forEach(b=>b.disabled=false);menu()}
+KEYS.forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.id='f-'+k;const i=new Image;i.src=FACES[k];i.alt='';const s=document.createElement('span');s.textContent=first(k);b.append(i,s);b.onclick=()=>choose(k);$('#cast').append(b)});
+G.QL.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n;b.id='ql'+i;b.onclick=()=>{G.locked=true;G.quality(i)};$('#ql').append(b)});
+$('#sa').onclick=()=>slots('A');$('#sb').onclick=()=>slots('B');$('#go').onclick=play;$('#quit').onclick=menu;$('#test').onclick=test;$('#snd').onclick=e=>e.currentTarget.setAttribute('aria-pressed',G.SND.toggle());
+document.addEventListener('keydown',e=>{if(mode==='play'&&/^[123]$/.test(e.key))$('#an').children[e.key-1]?.click()});document.addEventListener('visibilitychange',()=>document.hidden?G.stop():G.start());
+(async()=>{try{if(!window.THREE)throw new Error('three');let got=0;const tot=SIZE[ka]+(ka===kb?0:SIZE[kb]);onBytes=x=>{got+=x;$('#lb').style.width=Math.min(100,100*got/tot)+'%'};await Promise.race([document.fonts.load('80px "Dela Gothic One"','SANDYFLATS'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+ $('#c').dataset.a=ka;$('#c').dataset.b=kb;await G.boot($('#c'),mesh,hud);onBytes=null;$('#lp').textContent='Setting the stage';if((navigator.hardwareConcurrency||4)<=4&&/CrOS|Android/.test(navigator.userAgent))G.quality(0);for(let i=0;i<40;i++)G.step(1/60);G.draw();$('#load').hidden=true;$('#hud').hidden=false;names();hud.q(G.q);$('#go').disabled=$('#test').disabled=false;G.start();menu()}catch(e){console.error(e);$('#lp').textContent=/three/.test(e.message)?'The 3D library didn\'t load. Check the connection and reload.':'This browser couldn\'t start the 3D picture. Try Chrome or Safari on a newer computer.'}})()}
+</script>
