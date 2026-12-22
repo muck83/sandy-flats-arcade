@@ -1413,7 +1413,24 @@
     return h ? h.p : 'jab';
   }
 
-  var RIG = { shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
+  /* A still picture of a fighter standing ready, as a PNG address, drawn once and kept: the whole body in a square, or with
+     o.bust the head and shoulders. o.mirror: the second palette of a mirror match. Empty text where there is no canvas. */
+  var PICS = {};
+  function portrait(key, o) {
+    o = o || {}; var id = [key, o.bust ? 1 : 0, o.mirror ? 1 : 0].join();
+    if (PICS[id] != null) return PICS[id];
+    try {
+      var f = new Fighter(byKey(key), 0, !!o.mirror), h, b, s, c; f.calm = true; f.x = 90; f.setScale(2); f.render(0, 2);
+      h = f.pts.head; b = f.old;
+      if (o.bust) { s = 56; b = [h[0] - f.x + OFF / 2 - s / 2 + 3, h[1] - GY + OGY - s * 0.46]; }
+      else { s = Math.max(b[2], b[3]) + 2; b = [b[0] - (s - b[2]) / 2, b[1] - (s - b[3])]; }
+      c = mkc(Math.round(s * 2), Math.round(s * 2)); c.getContext('2d').drawImage(f.off, -b[0] * 2, -b[1] * 2);
+      PICS[id] = c.toDataURL();
+    } catch (e) { PICS[id] = ''; }
+    return PICS[id];
+  }
+
+  var RIG = { portrait: portrait, shotOrigin: shotOrigin, contactPose: contactPose, stage: stage, director: director, teamDirector: teamDirector, plan: plan, limb: limb, mood: mood, grabSpans: grabSpans, holdState: holdState, buildOf: buildOf, slowmo: slowmo, slowState: slowState, calloutClass: calloutClass, hitLook: hitLook, W: W, H: H,
     teamLayout: teamLayout, signatureTiming: signatureTiming, SIGNATURE_MS: SIGNATURE_MS };
   if (isNode) module.exports = RIG;
   else root.SFA_RIG = RIG;
