@@ -631,7 +631,7 @@
       }
       keys.forEach(function (k) {
         if (k.fx === 'dust' && move === 'knockdown') k.on = function (f) { dust(f.x, 10); shake = 3; sfx('thud'); };
-        else if (k.fx && FX[k.fx]) k.on = function (f) { FX[k.fx](f); };
+        else if (k.fx) k.on = function (f) { effect(f, k.fx, f.foe || f); };
       });
       run(d, keys);
     }
@@ -789,6 +789,7 @@
     // how far something standing at ground line gy moves against the fighters' row as the camera slides
     var P3 = 0;
     function slide(gy) { return P3 * (1 - (gy - PT.HZ) / (GY - PT.HZ)); }
+    function front(f) { return f.held ? -1 : f.keys ? 1 : 0; } // who is drawn nearer: whoever is moving, never one being held
     function drawFighter(f, t) {
       var art = f.d.art, D = pen();
       if (art && art.under) { cx.save(); art.under(D, f, t); cx.restore(); }
@@ -848,7 +849,7 @@
       if (dk > 0 && !back) { cx.fillStyle = 'rgba(12,4,30,' + Math.min(0.62, dk) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
       drawGhosts(t); drawOwn(true);
       if (T) T.draw(t);
-      else F.slice().sort(function (a, b) { return (a.keys ? 1 : 0) - (b.keys ? 1 : 0); }).forEach(function (f) { drawFighter(f, t); });
+      else F.slice().sort(function (a, b) { return front(a) - front(b); }).forEach(function (f) { drawFighter(f, t); });
       drawParts(t); drawOwn(false); drawShots(t);
       if (lp) { glowAt(lp.x, lp.y, 46, lp.hex, 0.7 * lp.a); glowAt(lp.x, lp.y, 16, '#ffffff', 0.6 * lp.a); }
       if (pulse > 0) { cx.fillStyle = 'rgba(255,210,74,' + (0.16 * pulse).toFixed(3) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
@@ -1157,7 +1158,7 @@
         },
         // further back is smaller: the benched first, then whoever is moving on top
         draw: function (t) {
-          F.concat(BN).sort(function (a, b) { return (a.tp - b.tp) || ((a.keys ? 1 : 0) - (b.keys ? 1 : 0)); }).forEach(function (f) {
+          F.concat(BN).sort(function (a, b) { return (a.tp - b.tp) || (front(a) - front(b)); }).forEach(function (f) {
             if (f.tp >= 1) { drawFighter(f, t); return; }
             var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), sz = Math.round(OFF * s), wd = Math.round(26 * s), sm = cx.imageSmoothingEnabled, x = f.x + slide(gy);
             cx.fillStyle = 'rgba(90,50,40,.3)'; cx.fillRect(Math.round(x - wd / 2), Math.round(gy) - 1, wd, 2);
