@@ -6,7 +6,10 @@
    var W = U4Warm({ get, set, key: 'l2', skills: { id: { tip, make() } }, need: { L1: ['id', ...] }, live(values, item) });
      make() gives { q, o: [[text, why it is wrong], ...] } with the right answer first (options are mixed up here), or
      { q, set: [[key, label, start, min, max], ...], want: { key: value }, why(values) }
-   W.before(levelId, go(tips)) · W.explore({ title, say, set, finds: [[text, test(values)], ...], sum }, done(next)) · W.close() */
+   W.before(levelId, go(tips)) · W.explore({ title, say, set, finds: [[text, test(values)], ...], sum }, done(next)) · W.close()
+   W.lockIn({ items: [{ q, o: [[text, why wrong], ...] } or a set item], say }, level, done)   two or three questions after a level: no
+     hearts, a wrong answer gets its reason and another go, and `say` (the idea in a sentence) goes in the Notebook
+   W.notebook([[level id, name], ...], back)   the sentences collected so far */
 window.U4Warm = function (o) {
   'use strict';
   var g = document.getElementById('g'), box = document.createElement('div'), A = {}; box.id = 'warm'; box.hidden = true; g.appendChild(box);
@@ -40,6 +43,24 @@ window.U4Warm = function (o) {
     function change() { o.live(v, null); e.finds.forEach(function (f, i) { if (!got[i] && f[1](v)) { got[i] = true; box.querySelectorAll('li')[i].className = 'd'; if (o.good) o.good(); } });
       if (!end && got.every(Boolean)) { end = true; o.set('u4.ex.' + o.key, 1); var p = box.querySelector('.wf'); p.innerHTML = e.sum; var b = document.createElement('button'); b.className = 'hi'; b.textContent = 'Play'; b.onclick = function () { A.close(); done(true); }; p.appendChild(b); } }
     wire(e.set, v, change); box.querySelector('[data-x]').onclick = function () { A.close(); done(false); }; o.live(v, null); box.querySelector('[data-k]').focus({ preventScroll: true });
+  };
+  A.lockIn = function (L, level, done) {
+    var i = 0; box.hidden = false;
+    function end() { var N = o.get('u4.nb.' + o.key, {}) || {}; N[level] = L.say; o.set('u4.nb.' + o.key, N); box.innerHTML = '<div class="wc"><p class="wh"><b>In your Notebook</b></p><p class="wq nb">' + L.say + '</p><div class="wo"><button class="hi">Finish the level</button></div></div>'; var b = box.querySelector('button'); b.onclick = function () { A.close(); done(); }; b.focus({ preventScroll: true }); }
+    function ask() {
+      var it = typeof L.items[i] === 'function' ? L.items[i]() : L.items[i], v = {}, over = false;
+      box.innerHTML = '<div class="wc"><p class="wh"><b>Lock it in</b><span aria-label="' + (i + 1) + ' of ' + L.items.length + '">' + L.items.map(function (_, n) { return '<i class="' + (n < i ? 'd' : n === i ? 'n' : '') + '"></i>'; }).join('') + '</span></p><p class="wq">' + it.q + '</p><div class="wo"></div><p class="wf" aria-live="polite"></p></div>';
+      var opt = box.querySelector('.wo'), fb = box.querySelector('.wf');
+      function good() { over = true; fb.className = 'wf ok'; fb.innerHTML = it.yes || 'Yes.'; if (o.good) o.good(); var b = document.createElement('button'); b.className = 'hi'; b.textContent = 'Next'; b.onclick = function () { i++; i < L.items.length ? ask() : end(); }; fb.appendChild(b); b.focus({ preventScroll: true }); }
+      if (it.o) { var right = it.o[0]; mix(it.o.slice()).forEach(function (q) { var b = document.createElement('button'); b.innerHTML = q[0]; if (q === right) b.dataset.ok = 1; b.onclick = function () { if (over) return; if (q === right) { b.className = 'ok'; good(); } else { b.className = 'no'; b.disabled = true; fb.className = 'wf'; fb.innerHTML = q[1]; if (o.bad) o.bad(); } }; opt.appendChild(b); }); o.live(null, it); }
+      else { it.set.forEach(function (s) { v[s[0]] = s[2]; }); opt.innerHTML = steppers(it.set, v) + '<button class="hi" data-done>Check</button>'; wire(it.set, v, function () { if (!over) o.live(v, it); }); o.live(v, it); opt.querySelector('[data-done]').onclick = function () { if (over) return; for (var k in it.want) if (v[k] !== it.want[k]) { fb.className = 'wf'; fb.innerHTML = it.why(v); if (o.bad) o.bad(); return; } good(); }; }
+      var f = opt.querySelector('button'); if (f) f.focus({ preventScroll: true });
+    }
+    ask();
+  };
+  A.notebook = function (levels, back) {
+    var N = o.get('u4.nb.' + o.key, {}) || {}; box.hidden = false;
+    box.innerHTML = '<div class="wc nbk"><p class="wh"><b>Notebook</b><button data-x>Close</button></p>' + levels.map(function (l) { return '<div class="nl' + (N[l[0]] ? '' : ' off') + '"><b>' + l[1] + '</b><p>' + (N[l[0]] || 'Finish this level to fill this in.') + '</p></div>'; }).join('') + '</div>'; var b = box.querySelector('[data-x]'); b.onclick = function () { A.close(); back(); }; b.focus();
   };
   A.explored = function () { return !!o.get('u4.ex.' + o.key, 0); };
   return A;

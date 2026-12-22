@@ -170,10 +170,20 @@
     });
     return g;
   };
+  Tide.makeHat = function (k) {
+    var g = new THREE.Group(); function m(geo, c, x, y, z) { var q = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: c })); q.position.set(x || 0, y || 0, z || 0); g.add(q); return q; }
+    if (k === 'cap') { m(new THREE.SphereGeometry(.2, 18, 10, 0, 6.3, 0, 1.57), '#2F7BFF', 0, .55, 0); m(new THREE.CylinderGeometry(.17, .17, .03, 18), '#1C55C9', 0, .56, .17); }
+    if (k === 'shades') { [-1, 1].forEach(function (d) { m(new THREE.BoxGeometry(.2, .13, .05), '#131722', d * .13, .75, .29); }); m(new THREE.BoxGeometry(.12, .03, .04), '#131722', 0, .77, .29); }
+    if (k === 'party') { m(new THREE.ConeGeometry(.17, .42, 20), '#FF4FA0', 0, .78, -.05); m(new THREE.SphereGeometry(.06, 10, 8), '#FFE066', 0, 1.01, -.05); }
+    if (k === 'top') { m(new THREE.CylinderGeometry(.27, .27, .04, 24), '#1A1E2B', 0, .56, -.05); m(new THREE.CylinderGeometry(.17, .17, .32, 24), '#1A1E2B', 0, .73, -.05); m(new THREE.CylinderGeometry(.175, .175, .06, 24), '#FF6B4A', 0, .61, -.05); }
+    if (k === 'crown') { m(new THREE.CylinderGeometry(.2, .18, .12, 24), '#FFC21F', 0, .6, -.05); for (var i = 0; i < 6; i++) m(new THREE.ConeGeometry(.055, .14, 8), '#FFC21F', .18 * Math.cos(i * 1.047), .72, -.05 + .18 * Math.sin(i * 1.047)); m(new THREE.SphereGeometry(.04, 8, 8), '#FF4F6D', 0, .6, .15); }
+    g.traverse(function (q) { q.renderOrder = 8; }); return g;
+  };
   Q.crab = function (x, y, h, turn, op, scale, col, tilt) {
     if (op <= .01) return;
     var o = this._get('crab' + (col || ''), function () { var g = Tide.makeCrab(col); g.traverse(function (k) { k.renderOrder = 7; }); return g; });
     o.position.set(x, h, -y); o.rotation.set(tilt || 0, turn || 0, 0); o.scale.setScalar((scale || 1) * op);
+    if (!col && (this.hat || '') !== (o.hat || '')) { if (o.hg) o.remove(o.hg); o.hat = this.hat; o.hg = this.hat ? Tide.makeHat(this.hat) : null; if (o.hg) o.add(o.hg); }
   };
   Q.label = function (id, html, x, y, h, op, cls) {
     var L = this.layer; if (!L) return; var o = this._lab[id];

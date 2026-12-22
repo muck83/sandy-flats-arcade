@@ -66,13 +66,32 @@ lesson still worked, the picture is wrong.
 - Its own mechanic, built on the picture: the maths is the move, not a quiz between moves. Name it.
 - Five levels (`L1` to `L5`, the last one `boss: true`) that take support away one step at a time. Saves as the old
   homework id: lesson n is `g(60 + n)`, so Lesson 3 is `g63`.
+- **No wandering.** A student must not be able to win by moving about until a number turns green. Every action needs a
+  reason they can say: predict, choose, or complete something first, then the picture shows what happens.
+- **Say the goal.** One plain sentence is always on screen: what to do now, and what counts as done ("Find a place where
+  2x + y is exactly 12."). Buttons say what they do in the maths, not just an arrow.
+- **Guide, then let go.** The first round of a new idea is coached step by step, using the student's own numbers ("10 so
+  far. 2 more to go."). The next has less, the last has none. Coaching speaks about the idea, not the controls.
+- **Show the working while they act**, in the picture's colours (for example a bar that fills to the target), and take it
+  away as they get better.
+- **Vary the question on the same idea**: find one; given x, find y; make the swap; spot the one that does not belong.
+- **Lock it in.** Each level ends with two or three short questions about what they just did (`W.lockIn`), without hearts, and
+  a sentence that goes in their Notebook, which they can open from the menu.
 - **Take nothing for granted, lightly.** `need` lists one or two small skills for each level. Each has a `tip` and a `make()`
   with wrong options that are real slips, each with its own reason. At least one check is done on the picture (`set`).
 - **Explore**: a button with id `exb`, three or four steppers, a live picture, three things to find, one sentence that sums it
   up. About a minute.
+- **It must look and feel like an arcade.** `lib/arcade.js` and `lib/game.css` do most of it: call
+  `U4Arcade('g63', LV, 'Copy Shop', 'shop')` with a world (`beach`, `hills`, `city`, `shop`, `desert`, `sky`) and you get
+  the scenery, chunky buttons, cream cards, the big title, confetti, streaks and the shake for a miss. Use `#g`, `#menu`
+  (`.mn`, `.lv`, `.fr`, `.end`), `#stat`, `#task.card` or `#hud`, `.wc`, `.tg`, `.te`, `.ts`, `.tm.ok/.no`, `.wo`, `.st2`
+  as Lesson 1's game does, and never hard-code dark colours: cards are cream, with dark ink. Call `A.good({ word, streak })`
+  with words from the picture, `A.bad()`, `A.party()` for a level won, and `A.shelf()` / `A.shelfOn()` in the menu if there
+  is a crab. On a bright world set `T.ink = '#17324D'` and `T.sheet = '#FFFDF5'` for graphs. The picture itself must react:
+  something jumps, crashes, lights up or falls. Show points and a streak, and change the scene when a level is won.
 - **More play**: two or three endless modes and one two-player mode. Problems are generated and always correct: test thousands.
 - Feedback says why, in the words of the picture. Three hearts, stars, a calm (no timer) switch, keyboard and touch.
-- `window.U4G` must expose `SK`, `W` and a getter `G`, for the audit.
+- `window.U4G` must expose `SK`, `W`, `LOCK` (each level's lock-in) and a getter `G`, for the audit.
 
 ## Audit, every lesson, before it counts as done
 1. `node unit4/tools/audit.js lN check` passes. Read each `note:` line it prints.

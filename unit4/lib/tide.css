@@ -1,5 +1,5 @@
 /* shared look for Unit 4: one colour, one meaning. x popcorn gold · y juice pink · clue A blue · clue B green */
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500;1,700&family=Luckiest+Guy&display=swap');
 :root{--bg:#0E1320;--panel:#182035;--ink:#F6F3EA;--mute:#A9B4CC;--line:#33405E;--x:#FFC94D;--y:#FF7FA8;--A:#5CC8F2;--B:#8DE070;--bad:#FF8A75;--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--math:'STIX Two Text','Cambria Math',Georgia,serif}
 .m{font-family:var(--math);font-weight:500;white-space:nowrap;letter-spacing:.01em}.m i,.x,.y{font-style:italic}
 .x{color:var(--x)}.y{color:var(--y)}.A{color:var(--A)}.B{color:var(--B)}

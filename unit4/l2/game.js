@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, Q = U4Eq, K = Race.K, N = 10;
-  var T = new Tide($('cv'), { nx: N, ny: 4, layer: $('layer'), alpha: true }), S = T.S, RC = Race(T, N);
+  var T = new Tide($('cv'), { nx: N, ny: 4, layer: $('layer'), alpha: true }), S = T.S, RC = Race(T, N); T.sheet = '#FFFDF5'; T.ink = '#17324D';
   var LV = [
     { id: 'L1', name: 'Head start', d: 'Watch two days. Flag the day they are level.', t: 0, r: [['flag', 'one', 0], ['flag', 'one', 0], ['flag', 'one', 0], ['flag', 'none', 0], ['flag', 'one', 0]] },
     { id: 'L2', name: 'Same to both', d: 'Solve by moves. Watch the ramps drop.', t: 0, r: [['strip', 'one', 0], ['strip', 'none', 0], ['strip', 'one', 0], ['strip', 'all', 0], ['strip', 'one', 0]] },
@@ -16,7 +16,7 @@
     { id: 'L4', name: 'Disguises', d: 'Brackets and mixed-up terms.', t: 75, r: [['call', 'all', 2], ['call', 'none', 2], ['call', 'one', 2], ['call', 'all', 1], ['call', 'one', 3], ['call', 'none', 2]] },
     { id: 'L5', name: 'Crab engineer', d: 'Build the ramps yourself, then a mixed finish.', t: 80, boss: true, r: [['build', 'none'], ['build', 'all'], ['build', 'one'], ['strip', 'one', 0], ['call', 'all', 3], ['call', 'none', 3], ['build', 'one']] }];
   var FREE = { call: { name: 'Endless call', free: 'call', t: 50 }, build: { name: 'Endless build', free: 'build', t: 70 }, strip: { name: 'Endless solve', free: 'strip', t: 90 } }, DUEL = { name: 'Quick call', duel: true };
-  var A = U4Arcade('g62', LV, 'Catch-Up'), P = A.P, calm = A.get('u4.calm', false), G = null, X = {}, last = 0;
+  var A = U4Arcade('g62', LV, 'Catch-Up', 'hills'), P = A.P, calm = A.get('u4.calm', false), G = null, X = {}, last = 0;
   /* ---------- quick checks: what each level takes for granted ---------- */
   var EX = null;   // the ramps on show while there is no round: a quick check or Explore
   function R(a, z) { return Q.R(a, z); } function M(s) { return '<span class="m">' + s + '</span>'; } function sd(m, b) { return M(Q.side({ m: m, b: b }, 'A')); }
@@ -36,7 +36,7 @@
       EX = { hill: 0 }; var F = { az: 0, el: 0, flat: 1, back: 1, floor: 0, coins: 1, ax: 1, tow: .3, rib: 1, peg: 0, day: N, run: 0, gap: 0, meet: 0, slab: 0 };
       if (it && it.set) X = Object.assign(F, { Lm: v.m, Lb: v.b, Rm: v.m, Rb: v.b, single: 1 }); else if (it && it.ramp) X = Object.assign(F, { Lm: it.ramp[0], Lb: it.ramp[1], Rm: it.ramp[0], Rb: it.ramp[1], single: 1, day: Math.max(.01, it.ramp[2] ? 2 : 0) }); else if (it) X = Object.assign(F, { tow: 0, rib: 0, single: 1 });
       else { var d = v.a - v.c, m = d ? (v.d - v.b) / d : -1; EX.html = Q.show({ m: v.a, b: v.b }, { m: v.c, b: v.d }); X = Object.assign(F, { Lm: v.a, Lb: v.b, Rm: v.c, Rb: v.d, single: 0, gap: !d && v.b !== v.d ? 1 : 0, gd: 5, meet: d && m >= 0 && m <= N && m % 1 === 0 ? 1 : 0, mx: Math.max(0, m) }); }
-      $('hud').hidden = !EX.html; $('clue').innerHTML = EX.html || ''; $('live').innerHTML = ''; $('tip').textContent = '';
+      if (it && G && G.phase === 'lock') $('goal').textContent = ''; $('hud').hidden = !EX.html; $('goal').innerHTML = ''; $('clue').innerHTML = EX.html || ''; $('live').innerHTML = ''; $('tip').textContent = '';
     } });
   function launch(L) { $('menu').innerHTML = ''; W.before(L.id, function (tips) { EX = null; start(L); $('tip').textContent = tips.join(' '); }); }
   function explore() {
@@ -44,7 +44,15 @@
       finds: [['They meet on day 3', function (v) { return v.a !== v.c && (v.a - v.c) * 3 === v.d - v.b; }], ['They never meet', function (v) { return v.a === v.c && v.b !== v.d; }], ['They are one ramp', function (v) { return v.a === v.c && v.b === v.d; }]],
       sum: 'The climbs decide if they meet. If the climbs match, the starts decide the rest.' }, function (play) { EX = null; play ? launch(LV[0]) : menu(); });
   }
-  var IDEA = ['Different climbs meet exactly once. Count how fast the gap closes.', 'Every move changes the ramps, but never the day they meet.', 'x = a number: once. False: never. True: always.', 'Open the brackets and tidy up first. Then compare climbs and starts.', 'You can build an equation with one, no or infinitely many solutions.'];
+  /* what each level was about, and the sentence for the Notebook */
+  function e(l, r) { return M(l + ' = ' + r); } function s1(m, b, c) { return Q.side({ m: m, b: b }, c || 'A'); }
+  var LOCK = {
+    L1: { items: [{ q: 'One crab climbs 3 a day, the other climbs 1. The gap is 8. How much does it close each day?', o: [['2'], ['4', 'That is 3 + 1. They climb the same way, so the faster one gains 3 − 1.'], ['8', 'That is the whole gap. How much goes each day?']] }, { q: 'So a gap of 8 is gone on which day?', set: [['d', 'Day', 0, 0, 10]], want: { d: 4 }, why: function (v) { return 'After ' + v.d + ' days the gap is ' + (8 - 2 * v.d) + '.'; }, yes: 'Yes. 8, 6, 4, 2, 0.' }, { q: 'After they are level, can they be level again?', o: [['No'], ['Yes, later', 'The faster crab keeps pulling away.']] }], say: 'If the climbs are different, the gap closes by the same amount every day. They are level exactly once.' },
+    L2: { items: [{ q: 'You take 5 from both sides of ' + e(s1(2, 5), '13') + '. What changes?', o: [['Both sides get lower'], ['The day they are level', 'Equal things stay equal when you take the same from both.'], ['Only the left side', 'It came off both.']] }, { q: 'Solve ' + e(s1(3, 4), s1(1, 14, 'B')) + '.', set: [['x', 'x', 0, 0, 10, 'x']], want: { x: 5 }, why: function (v) { return 'With x = ' + v.x + ' the sides are ' + (3 * v.x + 4) + ' and ' + (v.x + 14) + '. Take x from both sides first.'; }, yes: 'Yes. 19 = 19.' }, { q: 'You are left with ' + e('4', '9') + '. What does it mean?', o: [['They are never level'], ['You made a mistake', 'You didn’t. Both sides climbed the same, so x went. What is left is the gap.'], ['x is 5', 'There is no x left.']] }], say: 'Do the same to both sides and the answer never moves. If x disappears, what is left tells you about the gap.' },
+    L3: { items: [{ q: e(s1(4, 1), s1(4, 6, 'B')) + '. How many solutions?', o: [['None'], ['One', 'Compare the climbs. Both are 4.'], ['Infinitely many', 'The starts are 1 and 6, so they are never level.']] }, { q: e(s1(5, 2), s1(3, 2, 'B')) + '. How many solutions?', o: [['One'], ['None', 'The climbs are 5 and 3, so they meet once: at the start, x = 0.'], ['Infinitely many', 'The climbs are different, so only once.']], yes: 'Yes. x = 0, and 0 is a number.' }, { q: 'Which ending means every number works?', o: [[M('6 = 6')], [M('x = 6'), 'That is one number.'], [M('6 = 2'), 'That is false, so no number works.']] }], say: 'Look at the climbs first. Different: once. Same climb, different start: never. Same climb, same start: always.' },
+    L4: { items: [{ q: 'Which is the same as ' + M('3(' + Q.X(1, 1) + ' + 2)') + '?', o: [[M(s1(3, 6))], [M(s1(3, 2)), '3 lots of 2 as well.'], [M(s1(1, 6)), '3 lots of x as well.']] }, { q: e('2(' + Q.X(1, 1) + ' + 4)', s1(2, 8, 'B')) + '. How many solutions?', o: [['Infinitely many'], ['None', 'Open the bracket: 2x + 8. That is the same as the other side.'], ['One', 'Open the bracket, then compare the climbs.']] }, { q: 'What should you do before you compare the climbs?', o: [['Tidy up both sides'], ['Compare the starts', 'The start can be hidden inside a bracket too.'], ['Guess and test', 'One test can’t tell you never or always.']] }], say: 'Open brackets and collect the x terms first. Then compare the climbs and the starts.' },
+    L5: { items: [{ q: 'Make ' + e(s1(3, 7), '?x + 7') + ' always true.', set: [['m', 'Number of x', 0, 0, 6, 'x']], want: { m: 3 }, why: function (v) { return v.m + 'x + 7 climbs ' + v.m + ' a day. The other side climbs 3.'; }, yes: 'Yes. The same on both sides.' }, { q: 'You want an equation with no solution. What must you do?', o: [['Same climb, different start'], ['Different climbs', 'Then they meet once.'], ['Same climb, same start', 'Then they are always level.']] }], say: 'You can build any kind you like: the climbs decide if the ramps meet, and the starts decide the rest.' }
+  };
   function show(s) { return Q.show({ m: s.a, b: s.b }, { m: s.c, b: s.d }); }
 
   /* ---------- rounds ---------- */
@@ -81,10 +89,12 @@
     X = B; if (jump) { ['Lm', 'Lb', 'Rm', 'Rb', 'mx', 'meet'].forEach(function (k) { Z[k] = X[k]; }); if (w.type === 'call' || w.type === 'flag') { Z.day = Z.run = Z.gd = w.type === 'flag' ? -.5 : 0; } }
   }
   function goalText(w) { return w.kind === 'none' ? 'Make them <b>never</b> level' : w.kind === 'all' ? 'Make them <b>always</b> level' : 'Make them level <b>once, on day ' + w.x + '</b>'; }
+  function goal(w) { return { flag: 'Work out the day the gap reaches 0. Set the flag, then press Go.', strip: 'Do the same to both sides until x is on its own, or gone.', call: 'Will the two crabs be level <b>once</b>, <b>never</b> or <b>always</b>?', build: 'Change the green ramp. ' + goalText(w) + '.' }[w.type]; }
   function draw() { // the words and buttons
+    $('goal').innerHTML = G.L.duel ? '' : goal(G.w);
     var w = G.w; $('g').className = w.type; var h = '', c = $('clue'), l = $('live'); l.innerHTML = ''; hud();
     if (w.type === 'strip') { c.innerHTML = show(w.s); l.innerHTML = '<div id="hist">' + w.hist.map(function (q) { return '<div><small>' + q[0] + '</small></div>'; }).join('') + '</div>'; l.innerHTML = '<div id="hist"><div><small>start</small>' + w.html + '</div>' + w.hist.map(function (q) { return '<div><small>' + q[0] + '</small>' + q[1] + '</div>'; }).join('') + '</div>'; }
-    else if (w.type === 'build') { c.innerHTML = Q.show(w.L, w.R); l.innerHTML = '<small style="font-size:20px">' + goalText(w) + '</small>'; } else c.innerHTML = w.html;
+    else if (w.type === 'build') { c.innerHTML = Q.show(w.L, w.R); } else c.innerHTML = w.html;
     if (G.phase !== 'play' || G.L.duel) { $('act').innerHTML = ''; return; }
     var day = '<div class="day"><button data-d="-1" aria-label="One day earlier">◀</button><button class="hi" data-go="one">' + (w.type === 'flag' ? 'Go! Level on day ' : 'Once, on day ') + '<b id="dy">' + G.day + '</b></button><button data-d="1" aria-label="One day later">▶</button></div>';
     if (w.type === 'flag' || w.type === 'call') h = day + '<button data-go="none">Never level</button>' + (w.type === 'call' ? '<button data-go="all">Always level</button>' : '');
@@ -104,19 +114,20 @@
   }
   function call(a) { if (!G || G.phase !== 'play') return; var w = G.w; if (w.type === 'build') { end(goalMet(w), 'build'); return; } end(a === w.kind && (a !== 'one' || G.day === w.x), a); }
   function end(ok, a, who) {
-    var w = G.w, h; G.phase = 'show'; G.ok = ok; look(); $('act').innerHTML = ''; ok ? A.good() : A.bad();
+    var w = G.w, h; G.phase = 'show'; G.ok = ok; look(); $('act').innerHTML = ''; G.combo2 = ok ? (G.combo2 || 0) + 1 : 0; ok ? A.good({ streak: G.combo2, word: w.type === 'build' ? 'Built it!' : w.type === 'strip' ? 'Solved!' : w.kind === 'none' ? 'Never!' : w.kind === 'all' ? 'Always!' : 'Level!' }) : A.bad();
     if (w.type === 'build') h = ok ? why(w) : 'Not yet. ' + why(w) + (w.kind === 'one' && w.L.m !== w.R.m ? ' They needed to be level on day ' + w.x + '.' : ''); else if (w.type === 'strip') h = w.kind === 'one' ? (ok ? 'Solved in ' + w.k + ' moves. The day never changed: x = ' + w.x + '.' : 'x = ' + w.x + ', but it took ' + w.k + ' moves. It can be done in ' + w.par + '.') : (w.kind === 'all' ? 'It is true, so every number works.' : 'It is false, so no number works.') + ' ' + why(w); else h = (w.kind === 'one' ? 'They are level on day ' + w.x + '. ' : '') + why(w);
     if (who) say('<b>Point to player ' + who + '</b>' + h, 3000); else if (ok) { G.combo++; G.score += 10 + 5 * Math.min(6, G.combo - 1) + (G.tm ? Math.ceil(G.t / 6) : 0); say('<b>' + ['Level headed!', 'Spot on', 'Exactly right', 'Good reading'][G.n % 4] + '</b>' + h, 3300); } else { G.miss++; G.hearts--; G.combo = 0; say('<b>Not this time</b>' + h, 5200); }
     G.wait = ok ? 3400 : 5300; G.rt = 0; hud();
   }
-  function after() { if (G.hearts <= 0) { over2(false); return; } G.n++; if (!G.L.free && !G.L.duel && G.n >= G.L.r.length) { over2(true); return; } if (G.L.duel && Math.max(G.p1, G.p2) >= 5) { over2(true); return; } next(); }
-  function hud() { $('hearts').innerHTML = G.L.duel ? '' : [0, 1, 2].map(function (i) { return A.heart(i < G.hearts); }).join(''); $('hearts').setAttribute('aria-label', G.hearts + ' hearts left'); $('score').textContent = G.L.duel ? G.p1 + ' : ' + G.p2 : G.L.free ? String(G.score) : (G.n + 1) + ' of ' + G.L.r.length; }
+  function after() { if (G.hearts <= 0) { over2(false); return; } G.n++; if (!G.L.free && !G.L.duel && G.n >= G.L.r.length) { lock(); return; } if (G.L.duel && Math.max(G.p1, G.p2) >= 5) { over2(true); return; } next(); }
+  function hud() { $('hearts').innerHTML = G.L.duel ? '' : [0, 1, 2].map(function (i) { return A.heart(i < G.hearts); }).join(''); $('hearts').setAttribute('aria-label', G.hearts + ' hearts left'); $('score').textContent = G.L.duel ? G.p1 + ' : ' + G.p2 : G.L.free ? String(G.score) : (G.n + 1) + ' / ' + G.L.r.length + ' · ' + G.score + ' pts'; }
   var mt = null; function say(h, ms) { $('msg').innerHTML = h; $('msg').className = 'on'; clearTimeout(mt); mt = setTimeout(function () { $('msg').className = ''; }, ms); }
+  function lock() { var L = G.L; ['hud', 'stat', 'ctl'].forEach(function (q) { $(q).hidden = true; }); $('msg').className = ''; G.phase = 'lock'; W.lockIn(LOCK[L.id], L.id, function () { EX = null; over2(true); }); }
   function over2(win) {
     var L = G.L, i = LV.indexOf(L), h; ['hud', 'stat', 'ctl'].forEach(function (q) { $(q).hidden = true; }); $('msg').className = '';
     if (L.duel) h = '<h2>Player ' + (G.p1 > G.p2 ? 1 : 2) + ' wins</h2><p>' + G.p1 + ' to ' + G.p2 + '</p><div class="bt"><button class="hi" data-a="again">Play again</button><button data-a="menu">Menu</button></div>';
     else if (L.free) { var k = 'u4.l2.best.' + L.free, best = A.get(k, 0), nb = G.score > best; if (nb) A.set(k, G.score); h = '<h2>' + (nb ? 'New best!' : 'Out of hearts') + '</h2><p>' + G.score + ' points from ' + G.n + ' rounds. Best: ' + Math.max(best, G.score) + '.</p><div class="bt"><button class="hi" data-a="again">Play again</button><button data-a="menu">Menu</button></div>'; }
-    else if (win) { var st = !G.miss ? 3 : G.miss === 1 ? 2 : 1; A.win(L.id, st); h = '<div class="st">' + A.stars(st) + '</div><h2>' + L.name + ' complete</h2><p>' + IDEA[i] + '</p><div class="bt">' + (LV[i + 1] ? '<button class="hi" data-a="next">Next: ' + LV[i + 1].name + '</button>' : '<button class="hi" data-a="free">Endless call</button>') + '<button data-a="again">Again</button><button data-a="menu">Menu</button></div>'; }
+    else if (win) { var st = !G.miss ? 3 : G.miss === 1 ? 2 : 1; A.win(L.id, st); A.party(90); h = '<div class="st">' + A.stars(st) + '</div><h2>' + L.name + ' complete</h2><p>' + LOCK[L.id].say + '</p><div class="bt">' + (LV[i + 1] ? '<button class="hi" data-a="next">Next: ' + LV[i + 1].name + '</button>' : '<button class="hi" data-a="free">Endless call</button>') + '<button data-a="again">Again</button><button data-a="menu">Menu</button></div>'; }
     else h = '<h2>Out of hearts</h2><p>Compare the climbs first (the number of x). Then compare the starts.</p><div class="bt"><button class="hi" data-a="again">Try again</button><button data-a="menu">Menu</button></div>';
     $('menu').innerHTML = '<div class="end">' + h + '</div>'; G = null; X = idle(); $('menu').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.dataset.a; if (a === 'menu') menu(); else launch(a === 'again' ? L : a === 'free' ? FREE.call : LV[i + 1]); }; }); $('menu').querySelector('.hi').focus();
   }
@@ -124,7 +135,7 @@
   function best(k) { var b = A.get('u4.l2.best.' + k, 0); return b ? ' · best ' + b : ''; }
   function menu() {
     G = EX = null; W.close(); $('tip').textContent = ''; ['hud', 'stat', 'ctl'].forEach(function (i) { $(i).hidden = true; }); $('msg').className = ''; X = idle();
-    $('menu').innerHTML = '<div class="mn"><h1>Catch-Up</h1><p>Each crab climbs one side of the equation. Will they be level once, never or always?</p><div class="lv">' + LV.map(function (l, i) { var st = P.stars[l.id] || 0, open = !i || P.done[LV[i - 1].id] || P.done[l.id]; return '<button data-l="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '. ' + l.name + '</b><small>' + l.d + '</small><span class="st" aria-label="' + st + ' stars">' + A.stars(st) + '</span></button>'; }).join('') + '</div><div class="fr"><button id="exb"' + (W.explored() ? '' : ' class="nw"') + '>Explore the ramps (1 minute)</button><b>Keep playing:</b>' + ['call', 'build', 'strip'].map(function (k) { return '<button class="hi" data-f="' + k + '">' + FREE[k].name + best(k) + '</button>'; }).join('') + '<button data-f="duel">Quick call, 2 players</button><label><input type="checkbox" id="calm"' + (calm ? ' checked' : '') + '> Calm (no timer)</label></div><p style="margin:14px 0 0;font-size:16px"><a href="index.html">Lesson 2</a></p></div>';
+    $('menu').innerHTML = '<div class="mn"><h1>Catch-Up</h1><p>Each crab climbs one side of the equation. Will they be level once, never or always?</p><div class="lv">' + LV.map(function (l, i) { var st = P.stars[l.id] || 0, open = !i || P.done[LV[i - 1].id] || P.done[l.id]; return '<button data-l="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '. ' + l.name + '</b><small>' + l.d + '</small><span class="st" aria-label="' + st + ' stars">' + A.stars(st) + '</span></button>'; }).join('') + '</div><div class="fr"><button id="exb"' + (W.explored() ? '' : ' class="nw"') + '>Explore the ramps (1 minute)</button><button id="nbk">Notebook</button><b>Keep playing:</b>' + ['call', 'build', 'strip'].map(function (k) { return '<button class="hi" data-f="' + k + '">' + FREE[k].name + best(k) + '</button>'; }).join('') + '<button data-f="duel">Quick call, 2 players</button><label><input type="checkbox" id="calm"' + (calm ? ' checked' : '') + '> Calm (no timer)</label></div><p style="margin:14px 0 0;font-size:16px"><a href="index.html">Lesson 2</a></p></div>'; $('nbk').onclick = function () { $('menu').innerHTML = ''; W.notebook(LV.map(function (l) { return [l.id, l.name]; }), menu); };
     $('menu').querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { launch(LV[+b.dataset.l]); }; }); $('menu').querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { start(FREE[b.dataset.f] || DUEL); }; }); $('exb').onclick = explore; $('calm').onchange = function () { calm = this.checked; A.set('u4.calm', calm); };
   }
   document.addEventListener('keydown', function (e) {
@@ -142,13 +153,13 @@
     requestAnimationFrame(frame); var t = n / 1000, dt = Math.min(.05, t - last), k, f = 1 - Math.exp(-dt * 5); last = t;
     if (G && G.phase === 'play' && G.tm && !document.hidden) { G.t -= dt; if (G.t <= 0) end(false, 'time'); } if (G && G.phase === 'show') { G.rt += dt * 1000; if (G.rt > G.wait) after(); } if (G) { $('wave').firstElementChild.style.transform = 'scaleX(' + (G.tm ? Math.max(0, G.t / G.tm) : 1) + ')'; $('wave').className = G.tm && G.t < 8 ? 'hot' : ''; }
     for (k in X) if (typeof X[k] === 'number') { var z = Z[k] == null ? X[k] : Z[k]; Z[k] = Math.abs(X[k] - z) < .004 ? X[k] : z + (X[k] - z) * (k === 'day' || k === 'run' ? Math.min(f, 5 * dt / Math.max(.001, Math.abs(X[k] - z))) : f); }
-    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = asp > 1.2 ? (EX ? .17 : G ? .1 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : .01) : G ? .02 : asp < 1 ? .1 : .16;
+    for (k in S) if (k in Z) S[k] = Z[k]; var asp = innerWidth / innerHeight; S.az = Z.az + (X.spin ? Math.sin(t * .3) * 14 : 0); S.tx = 5; S.ty = 2; S.th = 3; S.dist = (Z.flat > .5 ? 30 : 31) * Math.max(1, .95 / asp); S.sx = asp > 1.2 ? (EX ? .17 : G ? .1 : 0) : 0; S.sy = EX ? (asp < 1.2 ? .18 : -.02) : G ? 0 : asp < 1 ? .1 : .12; if (!G && !EX && asp > 1.2) S.sx = .2;
     var pg = Z.peg; Z.peg = 0; Z.single = X.single; Z.hide = G && G.phase !== 'show' && G.w.type === 'strip'; RC.draw(Z); Z.peg = pg; var hid = G && G.phase !== 'show' && G.w.type === 'strip'; RC.axis(hid ? 0 : Z.ax, Z.flat, 'days, x', Z.meet > .5 ? Math.round(Z.mx) : -1);
     if (pg > .3) { crab('l', Z.run, 1, (Z.Lm * Z.run + Z.Lb) * K + .02, '#4FB8EA', t); crab('r', Z.run, 3, (Z.Rm * Z.run + Z.Rb) * K + .02, '#7BD35E', t); }
     if (G && G.phase === 'play' && (G.w.type === 'flag' || G.w.type === 'call') && !G.L.duel) { T.flag('f', G.day, -.1, 0, '#FF6B4A', 1); T.label('f', 'day ' + G.day, G.day, -.1, 2.15, 1, 'fl'); }
     T.render(t);
   }
   function fit() { T.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1)); } addEventListener('resize', fit); fit();
-  window.U4G = { SK: SK, W: W, get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal };
+  window.U4G = { LOCK: LOCK, SK: SK, W: W, get G() { return G; }, moves: moves, over: over, par: par, goalMet: goalMet, deal: deal };
   menu(); requestAnimationFrame(frame);
 })();
