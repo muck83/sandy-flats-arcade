@@ -126,7 +126,7 @@
       return;
     }
     if (!b.w) return;
-    var big = Math.min(window.innerHeight * 0.42, window.innerWidth * 0.55, 300), wk = H('div', 'fswalk', AV.svg(b.w.look, { size: big, walk: true, label: b.w.n + '\'s avatar' }));
+    var big = Math.min(window.innerHeight * 0.42, window.innerWidth * 0.55, 300), wk = H('div', 'fswalk', AV.svg(b.w.look, { size: big, walk: true, full: A.MODE === 'screen', label: b.w.n + '\'s avatar' }));
     root.appendChild(wk);
     var per = Math.max(3, b.per) * 1000;
     // in from the back of the catwalk, a pose at the front, then off to the side
