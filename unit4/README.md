@@ -1,11 +1,14 @@
 # Unit 4 redesign
 
-Lesson 1 is the test lesson: `l1/index.html`. It is **not linked from the live pathway yet**; the old Lesson 1 video, slides, notes and game are untouched.
+`index.html` lists the finished lessons: 1 (`l1/`) and 2 (`l2/`). They are **not linked from the live pathway yet**; the old Unit 4 videos, slides, notes and games are untouched.
 
-## The idea
+## The idea, Lesson 1
 One picture runs through the whole lesson. A pair (x, y) is a place on a map. The left side of the equation is a height, so it makes a hill. The number on the right is a water level. The shoreline is the line of solutions.
 
 The video, slides, notes and game use the same story, numbers and colours: x gold, y pink, clue A blue, clue B green (dashed on paper).
+
+## The idea, Lesson 2
+Two savers, one for each side of 3x + 5 = x + 13. Each side is a ramp over the days. Taking the same from both sides tilts both ramps, but the day they meet never moves. When x disappears, both sides were climbing together, and what is left (5 = 13 or 6 = 6) is the gap.
 
 ## Rules that make it work
 - **Each step answers a question the student already has.** Guessing is slow, so make a map. A guess has a cost, so show it as a height. Which are exactly 60? Flood it. Why straight? Walk it. What would break it? Change the prices.
@@ -16,15 +19,16 @@ The video, slides, notes and game use the same story, numbers and colours: x gol
 - **The game takes away one support at a time** (water, then height, then hill), then gives endless generated play.
 
 ## Files
-- `lib/tide.js`: the 3D picture (three.js r160 is in `lib/three.min.js`). `T.S` holds every setting.
-- `l1/script.js`: the video's words. `l1/video.js`: its moves, tied to the line ids. After changing words, run `tools/voice.py`.
-- `l1/slides.js`, `l1/notes.js` (`notes-done.html` is the filled-in copy), `l1/game.js` (saves as homework game `g61`, like the old one).
-- `tools/film.js`: films the video to 1080p MP4 with captions. Don't commit the MP4.
+- Shared, in `lib/`: `tide.js` (the 3D picture; three.js r160 is `three.min.js`), `race.js` (the ramps), `player.js` (videos), `deck.js` (slides), `sheet.js` (notes), `arcade.js` (sound, saving), and one CSS file for each kind of page. Lesson 1 came first, so its video, slides, notes and game still carry their own copies of these engines.
+- In each lesson: `script.js` (the video's words), `video.js` (its moves, tied to the line ids), `slides.js`, `notes.js` (`notes-done.html` is the filled-in copy), `game.js`. Games save under the old homework ids (`g61`, `g62`).
+- `tools/voice.py` re-voices changed lines and holds the pronunciations. `tools/film.js` films a video to 1080p MP4 with captions. Don't commit the MP4.
+
+## A new lesson
+Copy `l2/`, write the script first, voice it, then hang the picture on the line ids. Questions need `'up'` or `'open'` and real thinking time.
 
 ## The other lessons: one picture each (proposed)
 | Lesson | Picture |
 |---|---|
-| 2 One, none or infinitely many | Two ramps, one for each side of the equation: they cross once, never, or lie on each other |
 | 3 Brackets and fractions | A bracket as equal stacks of blocks, unpacked; fractions cleared by rescaling the whole scene |
 | 4 What is a solution to a system? | Two shorelines; stand on both |
 | 5 Solve by graphing | Fly from the flooded hills down to the flat graph |

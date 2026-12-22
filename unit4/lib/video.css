@@ -33,3 +33,6 @@ button,select{font:700 16px/1 var(--sans);color:var(--ink);background:var(--pane
 .ov[style*="680px"] .wk{width:680px}.ov[style*="680px"] .wk td{width:25%}
 .nar .wk{width:290px}
 #think{position:absolute;left:64px;bottom:44px;display:flex;align-items:center;gap:14px;font:700 28px var(--sans);pointer-events:none}#think svg{width:52px;height:52px;transform:rotate(-90deg)}#think circle{fill:none;stroke:var(--line);stroke-width:7}#think #ring{stroke:var(--x);stroke-dasharray:176;stroke-linecap:round}
+.bigw .eq{font-size:104px;text-align:center}.mv td{padding:0!important}.mv td:first-child{width:86px;color:var(--mute);font:700 26px var(--sans)!important}.mv .eq{font-size:46px;text-align:left}.ov .eq{white-space:nowrap}
+.tb4{border-collapse:collapse;table-layout:fixed;width:400px;font:500 32px/1 var(--math)}.tb4 td{height:50px;text-align:center;border-bottom:1.5px solid var(--line)}.tb4.h td{font:700 23px var(--sans);color:var(--mute)}.tb4.win td{background:#fff;color:#0E1320;border:0}
+.card3{background:var(--panel);border-radius:18px;padding:22px;text-align:center}.card3 svg{width:260px;display:block;margin:0 auto 10px}.card3 .mm{font:500 34px var(--math)!important;margin-bottom:6px!important}

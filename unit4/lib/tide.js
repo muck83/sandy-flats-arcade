@@ -215,7 +215,7 @@
   /* numbers along both axes; xs, ys: how often to write one */
   Q.axisLabels = function (op, xn, yn, xs, ys) {
     var i; if (op <= .01) return; xs = xs || 2; ys = ys || 4;
-    this.label('ax0', '0', -.55, -.55, 0, op, 'ax');
+    this.label('ax0', '0', yn ? -.55 : 0, yn ? -.55 : -.85, 0, op, 'ax');
     for (i = xs; i <= this.nx; i += xs) this.label('ax' + i, String(i), i, -.85, 0, op, 'ax');
     for (i = ys; i <= this.ny; i += ys) this.label('ay' + i, String(i), -.45, i, 0, op, 'ax lf');
     if (xn) this.label('axn', xn, this.nx / 2, -2.3, 0, op, 'an x'); if (yn) this.label('ayn', yn, this.S.el > 75 ? -2.1 : -1.5, this.ny / 2, 0, op, 'an y lf');
