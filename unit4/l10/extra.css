@@ -1,0 +1,14 @@
+/* Lesson 10. The trays and the game card are styled in ../l9/extra.css */
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.ways b{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:30px 10px;text-align:center;font:700 36px var(--sans)}.ways b:last-child{border-color:var(--x);color:var(--x)}
+/* the night market: light words on a dark world, and a wooden counter under the trays */
+.arc.w-city .tl{color:#fff;text-shadow:0 0 4px #1B1440,0 0 4px #1B1440,0 0 9px #1B1440}.arc.w-city .tl.nm.A,.arc.w-city .tl.pr.A{color:#8FE0FF}.arc.w-city .tl.nm.B,.arc.w-city .tl.pr.B{color:#B4F59A}.arc.w-city .tl.nm.W,.arc.w-city .tl.pr.W,.arc.w-city .tl.pr.ex,.arc.w-city .tl.un,.arc.w-city .tl.sg{color:#fff}.arc.w-city .tl.it.xx{color:#2a1d00;text-shadow:none}.arc.w-city .tl.it.yy{color:#FFE3EC;text-shadow:0 0 3px #1B1440,0 0 3px #1B1440}.arc.w-city .tl.it.bt,.arc.w-city .tl.sg.bad{color:#FFB3A3}
+.w-city #scene::after{content:'';position:absolute;left:0;right:0;bottom:0;height:17%;background:linear-gradient(#A8622F,#7A4320);border-top:14px solid #D08A4A;box-shadow:0 -4px 0 #17324D}.w-city #scene::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:20px;background:repeating-linear-gradient(90deg,#FF6B4A 0 60px,#FFF3D0 60px 120px);border-bottom:4px solid #17324D}
+.arc.w-city #jar{color:#fff}
+@media(max-width:899px){.w-city #scene::before{height:8px}}
+#card .dq button{font-size:16px;letter-spacing:0}@media(max-width:899px){#card .dq button{font-size:14px}}
+/* notes */
+.pq td,.pq th{padding:0 6px}.pq th{font-family:'STIX Two Text',Cambria,serif!important;font-size:16.5px!important}.e7 td:first-child{width:auto!important;font:14.5px 'Atkinson Hyperlegible',Arial;text-align:left}.e7 td,.e7 th{padding:0 5px;font-size:15px}.e7 .m{font-size:1.05em}.e7 td:not(:first-child){font-size:15px}
+/* slides */
+#panel .sys.sm td{height:48px;font-size:40px}#panel .vote.sm{gap:7px}#panel .vote.sm div{padding:6px 14px}
+.arc.w-city .tl.it.bt{color:#fff}
+@media(max-width:899px){#card #act .dq button{font-size:12.5px;padding:4px 0 0;min-width:0}}#card #act .dq button{font-size:15px}@media(max-width:899px){#card #act .dq button{font-size:12.5px}}
