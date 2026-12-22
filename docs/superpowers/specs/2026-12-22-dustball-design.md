@@ -10,6 +10,27 @@ Claude's calls and can change.
 - Maths only where it makes sense, above all in the fight for a base **(teacher)**.
 - For students who don't know baseball well: none of the finer points **(teacher)**.
 
+## Changes after the first approval (22 December 2026)
+The teacher then asked for the complete game with gameplay and 3D first, more of what made the game that inspired it fun,
+and **the maths inside the base fights, done the way Integer Fighters does it**, with upgrades that carry on as a player
+builds a team. Where this section and the rest differ, this section wins.
+- **Research.** People remember the fights at the bases, damage that lasts, visible weapons, and a team that grows with the
+  money from each game. They disliked fights that dragged, unfair computer players and plain baseball. So: duels of at most
+  20 seconds, energy that carries over between duels, gear that shows on the character, pay for losing as well as winning.
+- **Five a side.** A team is five characters who both bat and field, so each one matters.
+- **The dugout quiz is gone.** The duel is the only maths. Its damage, chains and specials come from `fighters/logic.js`.
+- **Stars** (up to three a side) come from play: a perfect swing, a strikeout, a catch, a duel won. One star buys a star
+  swing or the pitcher's own star pitch (comet, zigzag, ghost or freeze).
+- **Gear works in both places:** power sleeves (further hits; more damage), rocket boots (faster running; answers count as
+  quicker), iron mitt (more reach; a shield), cannon arm (faster pitches; special charge). Three levels each. It is kept
+  small enough that knowing the maths beats having the gear (there is a test for this). The board can switch gear off.
+- **The season:** seven teams led by the Path to Glory bosses. Beat a team and its leader joins the club. Bosses already
+  beaten in Integer Fighters join too.
+- **Extra duels:** a ball just clearing the wall can be robbed by an outfielder who wins a duel.
+- Ties stay ties. Normal is at most two duels in a half, lots is four.
+- Not built yet: Dustball gear showing in Integer Fighters (it must not make fighters unequal there), saving the club to
+  the arcade profile, a class championship.
+
 ## Constraints
 - Every student has a MacBook **(teacher)**: trackpad and keyboard, full-quality graphics. Not designed for phones.
 - Static site, no build step, public repository: no student data. Looks good projected at 16:9.

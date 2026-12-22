@@ -8,6 +8,7 @@
   const jget = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const S = DB_PARK.create(document.getElementById('park')); S.onboom = () => SND.play('firework');
   let club = C.load(jget(KEY)), opt = Object.assign({ innings: 2, pack: 'integers', level: 1, help: true }, jget('db.opt') || {}), game = null, crew = [], sel = 0;
+  if (!jget(KEY)) club.five = C.STARTERS.slice().sort(() => Math.random() - 0.5).slice(0, 5); // a new club starts with any five
   if (!PACKS[opt.pack]) opt.pack = 'integers';
   const save = () => jset(KEY, club), MINE = '#35d0ba', THEIRS = '#ff9d3c';
   // bosses beaten on Integer Fighters' Path to Glory come and play here too
@@ -27,11 +28,11 @@
     if (net) leaveClass(); game = null; park(); const next = club.stage < 7 ? C.opponent(club.stage) : null;
     screen('menu', '<div class="dbmenu"><h1>Dustball</h1><p class="lead">Five a side. Hit it, run, and fight for the base.</p>' +
       '<div class="dbbtns"><button type="button" class="go" data-a="season"><b>' + (next ? 'Play ' + esc(next.name) : 'Play the Supernovas again') + '</b><small>' + (next ? 'Season game ' + (club.stage + 1) + ' of 7. Win and ' + esc(G.who(next.boss).name) + ' joins you' : 'You are the champions') + '</small></button>' +
-      '<button type="button" data-a="class"><b>Join a class game</b><small>You need the PIN on the board</small></button>' +
+      (M.solo ? '' : '<button type="button" data-a="class"><b>Join a class game</b><small>You need the PIN on the board</small></button>') +
       '<button type="button" data-a="contest"><b>Home run contest</b><small>' + (club.contest ? 'Your record: ' + club.contest + ' metres' : 'Ten pitches. Hit them out') + '</small></button>' +
       '<button type="button" data-a="club"><b>Your team</b><small>' + club.coins + ' coins to spend on gear</small></button></div>' +
       '<div class="dbopts"><label>Innings <select data-o="innings">' + [1, 2, 3, 5].map(n => '<option' + (n === opt.innings ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Duel questions <select data-o="pack">' + ORDER.map(k => '<option value="' + k + '"' + (k === opt.pack ? ' selected' : '') + '>' + esc(PACKS[k].name) + '</option>').join('') + '</select></label><label>Level <select data-o="level">' + PACKS[opt.pack].levels.map(l => '<option value="' + l.id + '"' + (l.id === opt.level ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select></label><label class="chk"><input type="checkbox" data-o="help"' + (opt.help ? ' checked' : '') + '> Aim ring</label></div>' +
-      '</div><ol class="dbladder" aria-label="The season">' + C.SEASON.map((o, i) => '<li class="' + (i < club.stage ? 'won' : i === club.stage ? 'next' : 'later') + '">' + face(o.boss) + '<span>' + esc(o.name) + '</span></li>').join('') + '</ol><a class="dbhome" href="index.html">Back to the arcade</a>');
+      '</div><ol class="dbladder" aria-label="The season">' + C.SEASON.map((o, i) => '<li class="' + (i < club.stage ? 'won' : i === club.stage ? 'next' : 'later') + '">' + face(o.boss) + '<span>' + esc(o.name) + '</span></li>').join('') + '</ol>' + (M.solo ? '' : '<a class="dbhome" href="index.html">Back to the arcade</a>'));
     on('[data-a]', b => ({ season: () => season(Math.min(club.stage, 6)), 'class': joinScreen, contest: () => contest(menu), club: () => clubScreen(menu) })[b.dataset.a]());
     ui.querySelectorAll('[data-o]').forEach(s => { s.onchange = () => { const k = s.dataset.o; opt[k] = k === 'help' ? s.checked : k === 'pack' ? s.value : +s.value; if (k === 'pack') opt.level = 1; jset('db.opt', opt); if (k === 'pack') menu(); }; });
   }
@@ -58,7 +59,7 @@
   const seed = () => (Math.random() * 4294967296) >>> 0;
   function season(i) {
     const foe = C.opponent(i), me = 1, st = L.newGame({ seed: seed(), innings: opt.innings, teams: [foe, C.team(club)] }); // the student bats second: the last chance is theirs
-    play({ state: st, me, cols: [foe.col === MINE ? THEIRS : foe.col, MINE], drivers: [G.bot({ seed: st.seed, skill: foe.skill }), null], quit: () => { if (confirm('Leave this game? It will not count.')) stopGame(menu); } })
+    play({ state: st, me, cols: [foe.col === MINE ? THEIRS : foe.col, MINE], drivers: [G.bot({ seed: st.seed, skill: foe.skill }), null], quit: () => stopGame(menu) })
       .then(end => { game = null; const r = C.finish(club, end, me, i); club = r.st; save(); results(end, me, r, () => season(i), menu); }, () => { });
   }
   function results(end, me, r, again, back) {

@@ -38,7 +38,7 @@
   function Game(o) {
     const S = o.park, hud = el('dbhud'), me = o.me; let st = o.state, dead = false, field = [], bats = [], runners = [], mouse = { x: 0, y: 0 }, half = '', keys = null, slowWait = false, abort;
     const aborted = new Promise((_, rej) => { abort = rej; }); aborted.catch(() => { });
-    const alive = p => Promise.race([p, aborted]);
+    const alive = p => { const r = Promise.race([p, aborted]); r.catch(() => { }); return r; };
     const wait = ms => alive(S.wait(ms)), send = (n, k, v) => { if (o.send) o.send(n, k, v); };
     const quizLevel = o.level || 1, pack = o.pack, quiz = i => pack.quiz(quizLevel, i);
     o.host.appendChild(hud);
@@ -46,7 +46,7 @@
     const q = s => hud.querySelector(s), bug = q('.dbbug'), big = q('.dbbig'), note = q('.dbnote'), dock = q('.dbdock'), tag = q('.dbtag');
     const mute = document.createElement('button'), quit = document.createElement('button');
     mute.type = quit.type = 'button'; const setM = () => { mute.textContent = SND.muted() ? 'Sound off' : 'Sound on'; }; setM(); mute.onclick = () => { SND.mute(!SND.muted()); setM(); mute.blur(); };
-    quit.textContent = o.quitText || 'Leave game'; quit.onclick = () => { quit.blur(); o.quit(); }; q('.dbtools').append(mute); if (o.quit) q('.dbtools').append(quit);
+    quit.textContent = o.quitText || 'Leave game'; let sure = 0; quit.onclick = () => { quit.blur(); if (Date.now() - sure < 4000) return o.quit(); sure = Date.now(); quit.textContent = 'Press again to leave'; setTimeout(() => { quit.textContent = o.quitText || 'Leave game'; }, 4000); }; q('.dbtools').append(mute); if (o.quit) q('.dbtools').append(quit);
 
     /* ---------- words on the screen ---------- */
     let bigT = 0, noteT = 0;
@@ -319,7 +319,8 @@
     /* ---------- between halves ---------- */
     async function change(firstTime) {
       people(); S.view('orbit'); bats.forEach(a => a.show(false)); bugDraw(st); const b = st.bat; SND.play('organ');
-      const c = el('dbswap', '<h2>' + (firstTime ? 'Play ball!' : 'Teams swap') + '</h2><p style="--c:' + o.cols[b] + '"><b>' + esc(st.teams[b].name) + '</b> bat' + (me === b ? '. That\'s you!' : me != null ? '. You pitch and field.' : '.') + '</p>' + (firstTime ? '' : '<p class="score">' + st.runs[0] + ' to ' + st.runs[1] + '</p>') + (firstTime && me != null ? '<ul><li>Three strikes, a catch, or a throw that beats you to the base: you\'re out.</li><li>Three outs, then swap.</li><li>Too close to call? Duel for the base.</li></ul>' : '')); hud.appendChild(c); await wait(firstTime ? 3600 : 2600); c.remove();
+      const c = el('dbswap', '<h2>' + (firstTime ? 'Play ball!' : 'Teams swap') + '</h2><p style="--c:' + o.cols[b] + '"><b>' + esc(st.teams[b].name) + '</b> bat' + (me === b ? '. That\'s you!' : me != null ? '. You pitch and field.' : '.') + '</p>' + (firstTime ? '' : '<p class="score">' + st.runs[0] + ' to ' + st.runs[1] + '</p>') + (firstTime && me != null ? '<ul><li><b>Batting:</b> move the circle over the ball and press <kbd>Space</kbd> as the gold ring closes.</li><li><b>Pitching:</b> aim, press <kbd>Space</kbd>, then stop the marker in the green.</li><li><b>You\'re out</b> after three strikes, a catch, or a throw that beats you to the base. Three outs, then swap.</li><li><b>Too close to call?</b> Duel for the base.</li></ul><button type="button"><kbd>Space</kbd> Play ball</button>' : '')); hud.appendChild(c);
+      if (firstTime && me != null && !(root.DB_TEST && root.DB_TEST.swing)) await alive(new Promise(ok => { const t = setTimeout(end, 25000); function end() { clearTimeout(t); keys = null; ok(); } keys = { down(k) { if (k === 'Space') end(); } }; c.querySelector('button').onclick = end; })); else await wait(firstTime ? 3000 : 2600); c.remove();
     }
     /* The home run contest: ten easy pitches, metres for every ball over the fence. o.contest: { left, score, homers, best } */
     async function swingAway() {
@@ -339,7 +340,7 @@
 
     async function run() {
       let last = null;
-      if (o.contest) { people(); while (o.contest.left > 0) await swingAway(); await wait(600); stop(); return st; }
+      if (o.contest) { setUp(); field.slice(1).forEach(a => a.show(false)); S.view('bat', { cut: true }); say('Hit them out!', 'star', 1900); tell('Cover the ball. Space swings as the gold ring closes. Hold it early for power.', '', 3600); await wait(3400); while (o.contest.left > 0) await swingAway(); await wait(600); stop(); return st; }
       bugDraw(st); await change(!st.n);
       while (!st.over) { if (o.fold) st = o.fold() || st; if (st.over) break; last = await pitch(); if (o.onState) o.onState(st, last); if (last.end === 'swap') await change(false); }
       S.view('orbit'); S.fireworks(6); if (st.winner != null) { say(st.teams[st.winner].name + ' win!', 'huge', 3000); SND.play(me == null || st.winner === me ? 'win' : 'lose'); SND.cheer(0.5, 3500); S.cheer(1.2); S.burst('confetti'); } else say('It\'s a tie!', 'huge', 3000);

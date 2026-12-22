@@ -138,7 +138,7 @@
     };
 
     /* ---------- figures ---------- */
-    var actors = [], plane = new T.PlaneGeometry(4.72, 4.72), camR = new T.Vector3();
+    var actors = [], drawsLeft = 0, plane = new T.PlaneGeometry(4.72, 4.72), camR = new T.Vector3();
     function byKey(k) { return root.SFA_FIGHTERS.filter(function (f) { return f.key === k; })[0] || root.SFA_FIGHTERS[0]; }
     function Actor(p, col, mitt) {
       var me = this; this.fig = new FG.Figure(byKey(p.k), p.g); this.fig.mitt = !!mitt; this.p = p; this.x = 0; this.z = 0; this.dir = 1; this.face = [1, 0]; this.due = Math.random() * 60; this.on = true; this.h = 0;
@@ -159,7 +159,8 @@
       if (!this.on) return;
       if (this.go && clock >= this.go.t) { var g = this.go, u = Math.min(1, (clock - g.t) / g.ms); if (Math.abs(g.x - g.x0) + Math.abs(g.z - g.z0) > 0.4) { this.face = [g.x - g.x0, g.z - g.z0]; if (this.fig.name !== 'run' && u < 0.98) this.play('run'); } this.x = lerp(g.x0, g.x, u); this.z = lerp(g.z0, g.z, u); if (u >= 1) { this.go = null; if (this.fig.name === 'run') this.play('ready'); if (g.then) g.then(); } }
       this.fig.step(dt); this.due -= dt;
-      if (this.due <= 0) { this.fig.draw(); this.t.needsUpdate = true; var n = this.fig.name; this.due = n === 'ready' || n === 'set' || n === 'sad' ? 90 : n === 'bat' ? 50 : 30; }
+      if (this.due <= 0 && drawsLeft > 0) { drawsLeft--; // a few redraws a frame, so ten figures never land on the same one
+        this.fig.draw(); this.t.needsUpdate = true; var n = this.fig.name; this.due = n === 'ready' || n === 'set' || n === 'sad' ? 90 : n === 'bat' ? 50 : 30; }
       var side = this.face[0] * camR.x + this.face[1] * camR.z; if (Math.abs(side) > 0.12 * Math.hypot(this.face[0], this.face[1])) this.dir = side > 0 ? 1 : -1;
       this.g.position.set(this.x, this.h, this.z); var yaw = Math.atan2(cam.position.x - this.x, cam.position.z - this.z); this.pivot.rotation.y = yaw; this.m.scale.x = this.dir;
       // the shadow lies towards the camera side, away from the low sun
@@ -251,7 +252,7 @@
       for (i = waits.length - 1; i >= 0; i--) { var w = waits[i]; if (w.f ? w.f() : clock >= w.t) { waits.splice(i, 1); w.r(); } }
       var B = S.ball; if (B.fn) { var p = B.fn(clock); if (p) { ball.visible = true; ball.position.set(p.x, p.y, p.z); ball.material.opacity = 1; ball.visible = !p.hide; bs.visible = !p.hide; bs.position.set(p.x, 0.03, p.z); var hs = clamp(1 + p.y * 0.05, 1, 3); bs.scale.setScalar(hs); if (!p.held && !p.hide) { var q = trail[tn = (tn + 1) % trail.length]; q.position.copy(ball.position); q.material.opacity = 0.55; q.userData.s = 0.3 * (B.kind ? 2 : 1) * clamp(-p.z / 26, 1, 3.4); q.material.color.copy(tc); if (B.kind && B.kind !== 'ghost') puff(ball.position, 1, '#' + tc.getHexString(), 0.1, 1, 350, 0); } } }
       trail.forEach(function (q) { q.material.opacity = Math.max(0, q.material.opacity - dt / 420); q.visible = q.material.opacity > 0; q.scale.setScalar((q.userData.s || 0.3) * (0.4 + q.material.opacity)); });
-      actors.forEach(function (a) { a.tick(dt); }); batTick();
+      drawsLeft = 3; actors.sort(function (a, b) { return a.due - b.due; }).forEach(function (a) { a.tick(dt); }); batTick();
       for (i = 0; i < N; i++) { var a = parts[i]; if (a.l > 0) { a.l -= dt; a.vy -= a.g * dt / 1000; a.x += a.vx * dt / 1000; a.y += a.vy * dt / 1000; a.z += a.vz * dt / 1000; if (a.y < 0.04) { a.y = 0.04; a.vy *= -0.3; a.vx *= 0.7; a.vz *= 0.7; } k = clamp(a.l / a.m * 1.6, 0, 1); col.set(a.c); pc[i * 4] = col.r; pc[i * 4 + 1] = col.g; pc[i * 4 + 2] = col.b; pc[i * 4 + 3] = k; ps[i] = a.s; pp[i * 3] = a.x; pp[i * 3 + 1] = a.y; pp[i * 3 + 2] = a.z; } else pc[i * 4 + 3] = 0; }
       ['position', 'pc', 'ps'].forEach(function (n) { pg2.attributes[n].needsUpdate = true; });
       for (i = rockets.length - 1; i >= 0; i--) if (clock >= rockets[i].t) { var f = rockets.splice(i, 1)[0]; puff(f.p, 60, [f.c, '#ffffff', f.c], 0.9, 17, 1500, 6); if (S.onboom) S.onboom(); }

@@ -8,7 +8,7 @@
   const ui = document.getElementById('ui'), esc = G.esc, S = DB_PARK.create(document.getElementById('park')); S.onboom = () => SND.play('firework');
   const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } } };
   const AWAY_MS = 20000, STALL_MS = 45000, LATE_MS = 6000, HOLD_MS = 25000;
-  let set = { innings: 3, limit: 15, pack: 'integers', level: 1, duels: 2, speed: 1, cap: 5, even: false, pair: 'random' }, net = null, pin = null, room = null, un = null, view = '', folds = {}, watch = null, drawn = '', picked = null, draft = null, feed = [], since = {}, lateAt = {}, featAt = 0, tick = 0, busy = false;
+  let set = { innings: 3, limit: 15, pack: 'integers', level: 1, duels: 2, speed: 1, cap: 5, even: false, pair: 'random' }, net = null, pin = null, room = null, un = null, view = '', folds = {}, watch = null, drawn = '', picked = null, draft = null, feed = [], since = {}, lateAt = {}, featAt = 0, tick = 0, busy = false, stopped = 0;
   try { Object.assign(set, JSON.parse(localStorage.getItem('db.set') || '{}')); } catch (e) { }
   document.body.classList.add('host');
   const face = (k, anim) => '<img alt="" src="' + FG.picture(G.who(k), {}, anim || 'ready') + '">', H = (cls, html) => { ui.className = 'on'; ui.innerHTML = '<div class="' + cls + '">' + html + '</div>'; return ui.firstChild; };
@@ -32,7 +32,7 @@
     const p = ss.get('db.host'); if (p) { const r = await net.get(p); if (r && r.host === net.uid) return attach(p); } settings();
   }
   const SETS = [
-    ['innings', 'Innings', [[1, '1, about 5 minutes'], [2, '2, about 10 minutes'], [3, '3, about 15 minutes'], [5, '5, about 25 minutes']]], ['limit', 'Time limit', [[10, '10 minutes'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [0, 'No limit']], 'When time is up, the innings being played is the last'],
+    ['innings', 'Innings', [[1, '1, about 4 minutes'], [2, '2, about 7 minutes'], [3, '3, about 10 minutes'], [5, '5, about 17 minutes']]], ['limit', 'Time limit', [[10, '10 minutes'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes'], [0, 'No limit']], 'When time is up, the innings being played is the last'],
     ['pack', 'Duel questions', ORDER.map(k => [k, PACKS[k].name])], ['level', 'Level', null], ['duels', 'Duels', [[2, 'Normal'], [4, 'Lots'], [0, 'Off']]], ['speed', 'Pitch speed', [[1.25, 'Gentle'], [1, 'Normal'], [0.88, 'Fast']]],
     ['cap', 'Most runs in a half', [[3, '3'], [5, '5'], [0, 'No limit']]], ['even', 'Gear', [[false, 'Teams bring their own gear'], [true, 'Everyone level: no gear']]], ['pair', 'Who plays whom', [['random', 'Random'], ['record', 'Similar records']], 'You can swap students before each game']
   ];
@@ -92,7 +92,7 @@
     if (b.over && !a.over) feed.unshift(b.winner == null ? s(0) + ' and ' + s(1) + ' tie, ' + b.runs[0] + ' each' : s(b.winner) + ' beats ' + s(1 - b.winner) + ', ' + b.runs[b.winner] + ' to ' + b.runs[1 - b.winner]); feed = feed.slice(0, 8);
   }
   function referee() {
-    if (!room || room.phase !== 'play') return; const r = room.round, t = now(), gs = list(r), map = {}, late = set.limit && t - room.at > set.limit * 60000;
+    if (!room || room.phase !== 'play') return; if (stopped === room.round) return finish(); const r = room.round, t = now(), gs = list(r), map = {}, late = set.limit && t - room.at > set.limit * 60000;
     gs.forEach(([i, g]) => {
       const x = foldOf(r, i), a = x.st; x.st = x.f.advance(); if (x.st !== a) news(x, a, x.st); if (x.st.over) return;
       if (late && !g.last) map['games/' + r + '/' + i + '/last'] = x.st.inning;
@@ -139,7 +139,7 @@
     me.game = G.Game({ host: document.body, park: S, state: x.st, me: null, cols: ['#35d0ba', '#ff9d3c'], drivers: [drv(0), drv(1)], pack: PACKS[set.pack], level: set.level, fold: () => { me.idle = false; setTimeout(() => { me.idle = true; }, 1500); return x.f.advance(); }, quit: null });
     me.game.run().then(() => { me.over = true; }, () => { });
   }
-  function stopNow() { list(room.round).forEach(([i]) => { const x = foldOf(room.round, i), s = x.st; if (!s.over) x.st = Object.assign({}, s, { over: true, winner: s.runs[0] === s.runs[1] ? null : s.runs[0] > s.runs[1] ? 0 : 1 }); }); finish(); }
+  function stopNow() { stopped = room.round; list(room.round).forEach(([i]) => { const x = foldOf(room.round, i), s = x.st; if (!s.over) x.st = Object.assign({}, s, { over: true, winner: s.runs[0] === s.runs[1] ? null : s.runs[0] > s.runs[1] ? 0 : 1 }); }); finish(); }
 
   /* ---------- results ---------- */
   function results() {

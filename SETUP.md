@@ -232,6 +232,16 @@ Each student answers quick maths questions and their pixel fighter fights the op
 
 **Testing without Firebase:** add `?local` to try it in one browser: `fighters.html?host&local` in one tab and `fighters.html?local&name=Test%20Student` in others. Unit tests: `node --test fighters/test/*.test.js`.
 
+## ⚾ Dustball (five-a-side baseball, Firebase for class games)
+
+Students bat, pitch and field with a team of five Integer Fighters characters. When a play at a base is too close to call, the runner and the fielder answer the same maths questions in a duel of up to 20 seconds, and the winner takes the base. Made for MacBooks: trackpad to aim, Space to swing.
+
+- **On their own:** `dustball.html` needs no PIN and no Firebase. Seven season games, a home run contest, and coins to spend on gear. The club is kept in that browser.
+- **Run a class game:** open `dustball.html?host` and enter your teacher PIN. Choose the innings, time limit, duel questions and the rest, then **Create game**. Students join with the PIN. **Pair everyone up**, tap two students to swap them if you like, then **Play ball**. An odd student plays Bob, a late joiner gets a game after a few seconds, and Bob takes over for a student who leaves (they get their place back if they return). **Finish now** stops every game and shows the results. **End game** deletes the game from Firebase.
+- **Gear:** by default teams bring the gear they have earned. Set **Gear** to "Everyone level" for a game without it.
+- **Firebase rules (once, before the first class game):** the `dustball` branch of `showdown/database.rules.json` must be published. Copy the whole file into Firebase console → Realtime Database → Rules and press **Publish**. The other branches are unchanged.
+- **Testing without Firebase:** `dustball.html?host&local` in one tab and `dustball.html?local&pin=123456&name=Test` in others. The local test mode can lose writes when many tabs write at once; devices send them again.
+
 ## ⭐ Arcade level (one level for everything)
 
 Since December 2026 there is one level, shown in the Wardrobe, on the front page and in the live games. **Everything a student does earns XP:** 5 XP for every coin earned anywhere (arcade game levels, lessons, Climb, quests, showing up, retries), plus the class-game XP below. XP never goes down, so spending coins is never a step back. Levels: 2 at 300 XP (60 coins earned), 5 at 3,000, 10 at 13,500. Nobody drops a level: the old class-game-only level is a floor. The Wardrobe's **⭐ How to level up** button (or `avatar.html#levelup`) shows students every way to earn, what each pays in coins and XP, what their next level opens up, and the kinds of item.
