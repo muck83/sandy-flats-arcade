@@ -75,7 +75,9 @@
         },
         "state": {
           ".read": "auth != null",
-          ".validate": "newData.isString() && newData.val().length <= 20000"
+          "$team": {
+            ".validate": "($team === 'blue' || $team === 'orange') && newData.isString() && newData.val().length <= 20000"
+          }
         },
         "players": {
           ".read": "auth != null && root.child('siege/' + $pin + '/meta/host').val() === auth.uid",
