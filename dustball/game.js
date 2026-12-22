@@ -63,7 +63,7 @@
     function people() {
       const k = st.inning + '.' + st.bat; if (k === half) return; half = k;
       field.concat(bats).forEach(a => a.gone()); runners = [];
-      field = st.teams[1 - st.bat].players.map(p => S.actor(p, o.cols[1 - st.bat], true)); bats = st.teams[st.bat].players.map(p => S.actor(p, o.cols[st.bat], false));
+      field = st.teams[1 - st.bat].players.map((p, i) => S.actor(p, o.cols[1 - st.bat], true, !i)); bats = st.teams[st.bat].players.map(p => S.actor(p, o.cols[st.bat], false, true));
     }
     function basePath(b) { b = clamp(b, 0, 4); const i = Math.min(3, Math.floor(b)), u = b - i, A = L.BASES[i], B = L.BASES[(i + 1) % 4], n = Math.sin(u * Math.PI) * 0.9; const dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz); return [A[0] + dx * u + -dz / l * n, A[1] + dz * u + dx / l * n]; }
     function setUp() {
