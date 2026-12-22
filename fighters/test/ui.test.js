@@ -229,13 +229,25 @@ test('the pad leaves keys alone while a dance is up; the arrow buttons are named
 });
 
 /* ---------- Tag team clarity: the how-to card, the role pill and the phone's Tag bar ---------- */
-test('tagHowTo: the three lines with the partner named', function () {
-  assert.deepEqual(UI.tagHowTo('Ana'), [
-    'You and Ana are a team. One fights, one waits on the bench.',
-    'On the bench, every right answer fills your Tag bar.',
-    'Full bar? Press Tag Team! for a team question and a big hit. Press Tag to swap places.'
-  ]);
-  assert.equal(UI.tagHowTo('Bob Loop')[0], 'You and Bob Loop are a team. One fights, one waits on the bench.');
+test('tagHowTo: four short lines with the partner named', function () {
+  var l = UI.tagHowTo('Ana');
+  assert.equal(l.length, 4);
+  assert.equal(l[0], 'You and Ana are a team. One fights, one waits on the bench.');
+  assert.ok(/Combo!/.test(l[1]) && /each solve half/.test(l[2]) && /Call your partner/.test(l[3]));
+  assert.ok(l.join(' ').indexOf('\u2014') < 0, 'no em dashes');
+});
+
+test('teamCard: each student is told what to do, and never shown a blank wait', function () {
+  function st(o) { return Object.assign({ step: 1, can: true, help: false, turn: true, wait: 0, done: false }, o); }
+  var o = { mate: 'Ana', by: '', tri: '', blocks: 0 };
+  assert.deepEqual(UI.teamCard(st({}), o), { head: 'Team question', card: 'a', tri: '', locked: false, sub: 'Your answer is ▲. Ana needs it!' });
+  var w = UI.teamCard(st({ help: true, turn: false }), o); assert.equal(w.card, 'b'); assert.equal(w.locked, true); assert.ok(/Ana is finding/.test(w.sub));
+  assert.equal(UI.teamCard(st({ help: true }), o).head, 'Help Ana!');
+  var two = UI.teamCard(st({ step: 2 }), { mate: 'Ana', by: 'Ana', tri: '\u221212', blocks: 0 }); assert.equal(two.tri, '\u221212'); assert.ok(/Ana found/.test(two.sub));
+  assert.equal(UI.teamCard(st({ step: 2, help: true, turn: false }), o).locked, true);
+  var miss = UI.teamCard(st({ wait: 900 }), o); assert.equal(miss.locked, true); assert.ok(/Try again/.test(miss.sub));
+  assert.equal(UI.teamCard(st({ step: 3 }), o).card, 'block');
+  assert.ok(/halved/.test(UI.teamCard(st({ step: 3, done: true }), { mate: 'Ana', blocks: 2 }).sub));
 });
 
 test('tagRole: the pill for fighting, the bench and the tag question', function () {
