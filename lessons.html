@@ -16,10 +16,12 @@
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .intro{color:var(--muted);max-width:60ch;margin:10px 0 0}
 </style>
+<style>.ltabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.ltabs a{font:700 15px var(--ui);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}.ltabs a.on{background:var(--marquee);border-color:var(--marquee);color:#231800}</style>
 </head><body>
 <div class="wrap">
-  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle" id="h">Lessons</h1><div class="chips"></div></header>
-  <p class="intro" id="intro">Each lesson has a film, questions to answer, and a game. Open the lesson your teacher gives you. Your answers save when you're signed in.</p>
+  <header class="topbar"><a class="brand" href="index.html">Sandy Flats Arcade</a><h1 class="gtitle" id="h">Films</h1><div class="chips"></div></header>
+  <p class="intro" id="intro">Season 1 and Under the Pond. Watch the film, answer the questions, then play its game.</p>
+  <div class="ltabs" id="ltabs"><a href="pathway.html?u=4">Unit 4 · Linear Systems</a><a href="pathway.html?u=3">Unit 3 · Functions</a><a href="pathway.html?u=2">Unit 2 · Inequalities</a><a class="on" aria-current="page" href="lessons.html">🎬 Films</a></div>
   <div id="sfaAccount"></div>
   <div id="seasons"></div>
   <div class="lgrid" id="grid"></div>
@@ -36,7 +38,7 @@
   if (teach) {
     document.getElementById('h').textContent = 'Lessons · Teacher';
     document.getElementById('intro').innerHTML = 'Open a lesson\'s <b>console</b> to run it live: polls, typed answers, who hasn\'t answered, a timer and a random picker. From the console, open the <b>class screen</b> window and share that one. Students open the <b>student link</b> on their own devices. <a href="participation.html">Participation across all lessons</a>. Each lesson has a printable <a href="planner.html">teaching plan</a>, and the <a href="scaffold-guide.html">scaffolds guide</a> explains the help students now get on every slide.';
-    document.getElementById('sfaAccount').remove();
+    document.getElementById('sfaAccount').remove(); document.getElementById('ltabs').remove();
   }
   window.SFA_LESSON = function (L) { all.push(L); };
   // the season tabs: each season shows its own lessons; students land on the season they are working in
@@ -86,5 +88,5 @@
   for (var i = 1; i <= MAX; i++) { var s = document.createElement('script'); s.src = 'lessons/L' + i + '.js'; s.onload = s.onerror = function () { if (--left === 0) draw(); }; document.head.appendChild(s); }
 })();
 </script>
-<script src="sfa-nav.js"></script>
+<script src="sfa-nav.js?v=20261222a"></script>
 </body></html>
