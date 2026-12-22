@@ -1,0 +1,22 @@
+/* Lesson 4 only: the readings on the gauges, and the small gauges written in the words */
+.tl.rd{font-size:26px;border-width:3px}.tl.rd b{margin-left:8px}.yes{color:#8DE070}.nay{color:#FF8A75}
+.tl.ax.x{color:var(--x);font-style:normal}.tl.ax.y{color:var(--y);font-style:normal}.tl.A,.tl.B{font-style:normal}
+.tl.an{font-style:normal}
+.zt{display:flex;flex-direction:column}.zt span{font:700 28px var(--sans);color:var(--mute)}.zt b{font:700 96px/1 var(--math);color:#fff}
+.gw{width:360px}.gw td:nth-child(3):last-child{width:56px;font-family:var(--sans)}.gw td:first-child{width:130px}.gw .sum td:first-child{font:700 28px var(--sans)}
+.wt td{font-size:29px}.wt td:first-child{width:36%}.wt td:last-child{width:18%}.fk td{font-family:var(--sans);font-size:30px;height:56px}.fk td:first-child,.fk td:nth-child(2){width:23%}.fk td:last-child{font-size:27px;text-align:left}.fk.h td{height:50px;font-size:24px}.nb td{border:0}
+.tl.kk{font-size:22px;letter-spacing:3px;padding:3px 8px}.tl.gp{margin:26px 0 0 -84px}.tl.up{margin:-8px 0 0 -4px}.tl.sm2{font-size:20px}
+#gf label span{font-weight:700}#gf label i{font-style:italic}#cvm{display:block;margin:0 auto 8px;max-width:100%}
+.tl.dn{margin-top:32px}.ov .fk{width:470px}.fk td:first-child,.fk td:nth-child(2){width:20%}.fk td:last-child{white-space:nowrap}
+/* the game */
+.sys2{border-left:5px solid var(--ink);border-radius:14px 0 0 14px;padding-left:14px}.card .te{font-size:34px}
+.rw{font:500 21px/1.45 var(--math);margin:2px 0 8px}.rw b{font-weight:700}.wc b.A,.wc span.A{color:var(--A)}.wc b.B,.wc span.B{color:var(--B)}.wc b.x{color:var(--x)}.wc b.y{color:var(--y)}.arc .tg b.A{color:var(--A)}.arc .tg b.B{color:var(--B)}
+.arc .yes{color:#2C7A18}.arc .nay{color:#C6321A}.tm div b{display:inline}
+.ask{font:700 20px/1.4 var(--sans);margin:6px 0 10px!important}.ask small{display:block;font-size:14px;color:#C2410C}.ask .m{font-size:1.15em}
+.arc .card .wo button{flex:1 1 auto;min-width:88px;min-height:52px;font-size:19px}.arc .card .wo button .m{font-weight:700}.arc .card .wo button[aria-pressed=true]{background:#17324D;color:#fff}.arc .card .wo .no{text-decoration:line-through}
+.lt{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px}.lt span{min-width:62px}.dp button{font-size:17px;min-height:46px;padding:4px 8px 0}.dp button small{font:700 13px var(--sans);opacity:.65}
+.tl.pt{border:0;margin:0;padding:0;display:block;overflow:visible}
+@media(min-width:900px){#g .tl.rd{font-size:22px}}
+@media(max-width:899px){.card .te{font-size:25px}.rw{font-size:18px}.ask{font-size:17px;margin:3px 0 7px!important}.arc .card .wo button{min-height:46px;font-size:17px;min-width:70px}.lt{font-size:16px}.arc .card .hb{margin:22px 0 8px;height:30px}}
+#panel .tb4{border-collapse:collapse;table-layout:fixed;width:440px;font:500 30px/1 var(--sans)}#panel .tb4 td{height:54px;text-align:center;border-bottom:1.5px solid var(--line)}#panel .tb4.h td{font:700 22px var(--sans);color:var(--mute);height:44px}#panel .fk td:last-child{text-align:left;font-size:27px}
+.tl.mth{font:700 19px/1 var(--math)}.tl.mth.rt{margin-left:13px}.tl.mth.lf{margin-left:-13px}
