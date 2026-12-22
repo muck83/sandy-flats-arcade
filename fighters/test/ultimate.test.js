@@ -87,3 +87,13 @@ test('a class question left open is replaced in the next session, but survives a
   const a = U.finalNext(beatAll(U.fresh()), 'c', D2, 'a', keep, 'BCDFG'), st = U.load(JSON.parse(JSON.stringify(a.st)));
   assert.equal(U.finalNext(st, 'c', D2, 'b', keep, 'BCDFG').q.seed, 'a'); assert.equal(U.finalNext(st, 'c', D2, 'b', keep, 'GFDCB').q.seed, 'b');
 });
+test('merging two copies keeps every plate, count and crown, whichever way round', () => {
+  let a = U.fresh(), b = U.fresh(); for (let i = 0; i < 6; i++) a = play(a, 'tex', true).st; for (let i = 0; i < 9; i++) b = play(b, 'juno', i !== 2).st;
+  [U.merge(a, b), U.merge(b, a)].forEach(m => { assert.equal(U.count(m), U.count(a) + U.count(b)); assert.equal(m.c, 9); });
+  const won = final(beatAll(U.fresh()), 'o').st; assert.equal(U.crown(U.merge(a, won)), 'silver'); assert.deepEqual(U.merge(won, won), U.load(won)); assert.deepEqual(U.merge(won, null), U.load(won));
+  const mid = U.finalNext(beatAll(U.fresh()), 'o', D2, 'a', keep).st; assert.equal(U.merge(mid, won).f.o, null);
+});
+test('the copy sent to the script holds no waiting question', () => {
+  const st = U.finalNext(U.next(beatAll(U.fresh()), 'tex', 'secret1').st, 'o', D2, 'secret2', keep).st, q = U.next(U.fresh(), 'tex', 'secret1').st;
+  assert.ok(!/secret/.test(JSON.stringify([U.forServer(st), U.forServer(q)]))); assert.equal(U.forServer(st).f.o.q.length, 27);
+});

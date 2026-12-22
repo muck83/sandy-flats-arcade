@@ -259,12 +259,12 @@
       var CTX = R.pick([
         { what: 'the school play', A: 'adult', S: 'student', av: 'a', sv: 's', unit: 'tickets' },
         { what: 'the science museum', A: 'adult', S: 'child', av: 'a', sv: 'c', unit: 'tickets' },
-        { what: 'the bake sale', A: 'large pie', S: 'small pie', av: 'p', sv: 's', unit: 'pies' }]);
+        { what: 'the bake sale', A: 'large', S: 'small', one: 'large pie', av: 'p', sv: 's', unit: 'pies' }]);
       var pa = R.i(8, 15), ps = R.i(3, pa - 2), na = R.i(12, 60), ns = R.i(12, 60); if (na === ns) ns++;
       var Nt = na + ns, Tt = pa * na + ps * ns, va = v(CTX.av), vs = v(CTX.sv), diff = pa - ps, rhs = Tt - ps * Nt;
       var S1 = va + ' + ' + vs + ' = ' + Nt, S2 = pa + va + ' + ' + ps + vs + ' = ' + Tt;
       var ms = mc(S1 + ' and ' + S2, [
-        { t: S1 + ' and ' + ps + va + ' + ' + pa + vs + ' = ' + Tt, say: 'The prices are swapped: each ' + CTX.A + ' costs $' + pa + ', so ' + pa + va + '.' },
+        { t: S1 + ' and ' + ps + va + ' + ' + pa + vs + ' = ' + Tt, say: 'The prices are swapped: each ' + (CTX.one || CTX.A) + ' costs $' + pa + ', so ' + pa + va + '.' },
         { t: pa + va + ' + ' + ps + vs + ' = ' + Nt + ' and ' + va + ' + ' + vs + ' = ' + Tt, say: 'The ' + Nt + ' counts ' + CTX.unit + '; the $' + Tt + ' is money. Match each total to its equation.' }], R);
       var me = mc('Multiply ' + S1 + ' by ' + ps + ', then subtract it from the money equation', [
         { t: 'Subtract the equations as they are', say: vs + ' − ' + ps + vs + ' doesn\'t cancel. Make the ' + vs + '-terms match first.' },

@@ -165,14 +165,14 @@
       var assoc = R.f() < 0.6, p1, p2, tries = 0;
       do {
         R1 = R.pick([20, 25, 50]); R2 = R.pick([20, 25, 50].filter(function (x) { return x !== R1; }));
-        a = R.i(2, R1 - 2); c = R.i(2, R2 - 2); p1 = a / R1 * 100; p2 = c / R2 * 100; tries++;
+        a = R.i(2, R1 - 2); c = R.i(2, R2 - 2); p1 = Math.round(a / R1 * 100); p2 = Math.round(c / R2 * 100); tries++;
       } while (tries < 200 && (assoc ? Math.abs(p1 - p2) < 20 : Math.abs(p1 - p2) > 5 || a === c));
       if (tries >= 200) { R1 = 20; R2 = 50; a = 8; c = 30; p1 = 40; p2 = 60; assoc = true; }
       b = R1 - a; d = R2 - c; N = R1 + R2; C1 = a + c;
       var mcAns = assoc ? (p2 > p1 ? 0 : 1) : 2;
       var CH = ['Yes: a larger share of ' + cx.who[1] + ' ' + cx.does, 'Yes: a larger share of ' + cx.who[0] + ' ' + cx.does, 'No: the shares are about the same', 'You can\'t tell, because the groups are different sizes'];
       return {
-        q: 'What percent of ' + cx.who[1] + ' ' + cx.does + '? What percent of ' + cx.who[0] + ' ' + cx.does + '? Is there an association between the two things in the table?',
+        q: 'What percent of ' + cx.who[1] + ' ' + cx.does + '? What percent of ' + cx.who[0] + ' ' + cx.does + '? Is there an association between the two things in the table? (Count a difference of 5 percentage points or less as "about the same".)',
         fig: { manip: { rows: cx.rows, cols: cx.cols, counts: [[a, b], [c, d]], cap: cx.cap, totals: false, noRead: true } },
         steps: [
           { kind: 'decide', key: 'denom-row', type: 'mc', q: 'The first question is only about ' + cx.who[1] + '. What do you divide by?', choices: ['The ' + cx.rows[1] + ' row total', 'The grand total of everyone', 'The ' + cx.cols[0] + ' column total'], ans: 0,
@@ -184,7 +184,7 @@
             trap: { v: [a / N * 100, a / C1 * 100].filter(function (x) { return Math.abs(x - p1) > 1e-9; }), say: 'Use this row\'s own total, ' + a + ' + ' + b + '.' } },
           { kind: 'decide', key: 'assoc-how', type: 'mc', q: 'How do you decide whether there is an association?', choices: ['Compare the two row percents', 'Compare the two counts in the ' + cx.cols[0] + ' column', 'Compare the two row totals'], ans: 0,
             hint: 'The groups are different sizes, so raw counts are not fair.', why: 'Compare rates (percents), not counts: the groups have different sizes.' },
-          { kind: 'do', type: 'mc', final: 1, q: 'Is there an association?', choices: CH, ans: mcAns, hint: 'A big gap between the percents (say 20 points or more) suggests an association.',
+          { kind: 'do', type: 'mc', final: 1, q: 'Is there an association?', choices: CH, ans: mcAns, hint: 'More than 5 percentage points apart suggests an association; 5 or less counts as about the same.',
             why: (assoc ? p2 + '% vs ' + p1 + '%: a big difference, so yes.' : p2 + '% vs ' + p1 + '%: about the same, so no association.') + ' Comparing counts (' + c + ' vs ' + a + ') would be unfair: the groups have ' + R2 + ' and ' + R1 + ' people.' }
         ],
         verify: function () { return Math.abs(p2 - 100 * c / (N - R1)) < 1e-9 && Math.abs(p1 - 100 * (N - R2 - b) / R1) < 1e-9 && (assoc ? Math.abs(p1 - p2) >= 20 : Math.abs(p1 - p2) <= 5); }

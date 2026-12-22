@@ -61,6 +61,6 @@ body.ult{--night:#17112B;--night2:#241B42;--gold:#FFC94A;--ink2:#F6F0E4}
 .ut-crown svg{width:130px;height:90px}.ut-crown path{fill:#C9CED8}.ut-crown .g{fill:#5B6478}
 .ut-crown.gold path{fill:#FFC94A}.ut-crown.gold .g{fill:#D4213F}
 .ut-champ{background:var(--night)!important;color:var(--ink2)}.ut-champ h2{color:#fff!important;font-size:42px}
-@media (min-width:860px){.ut-fight{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.ut-side{position:sticky;top:10px}}
+@media (min-width:1000px){.ut-fight{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.ut-side{position:sticky;top:10px}}
 @media (max-width:640px){.ut-hero,.ut-nova{padding:16px;gap:12px}.ut-pic.big{width:84px;height:84px}.ut-hero p,.ut-nova p{font-size:16px}.v-home .ut-hero .ut-crown svg{width:70px;height:48px}}
 @media (min-width:1080px){.ut-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.ut-boss{grid-column:span 2}.ut-boss:nth-child(n+4){grid-column:span 3}.ut-boss:nth-child(4) .ut-plates{grid-template-columns:1fr 1fr}}

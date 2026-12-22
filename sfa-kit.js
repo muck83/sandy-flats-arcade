@@ -4,7 +4,8 @@
   var SFA = window.SFA = window.SFA || {}, NS = window.SFA_NS || 'sfa.', mem = {};
   SFA.store = {
     get: function (k, d) { try { var v = localStorage.getItem(NS + k); if (v != null) return JSON.parse(v); } catch (e) { } return (k in mem) ? mem[k] : d; },
-    set: function (k, v) { mem[k] = v; try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    // mem only holds what this browser couldn't store: a copy kept beside a stored one would outlive a sign-out in another tab
+    set: function (k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); delete mem[k]; return true; } catch (e) { mem[k] = v; return false; } },
     del: function (k) { delete mem[k]; try { localStorage.removeItem(NS + k); } catch (e) { } },
     clearStudent: function () {
       var keep = /^sfa\.teacher/; mem = {};

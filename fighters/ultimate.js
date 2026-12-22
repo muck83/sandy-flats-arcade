@@ -158,6 +158,32 @@
   U.crown = function (st) { return st.crown.c ? 'gold' : st.crown.o ? 'silver' : null; };
   U.crownName = function (c) { return c === 'gold' ? 'Grade 8 Champion: Gold' : c === 'silver' ? 'Grade 8 Champion: Silver' : ''; };
 
+  /* Two copies of one student's progress made into one: every broken plate, the higher counts, the run that is further on.
+     a is this device's: its hearts and waiting questions stay. */
+  U.merge = function (a, b) {
+    var x = U.load(a), y = U.load(b), st = copy(x);
+    Object.keys(y.t).forEach(function (id) {
+      var p = x.t[id], q = y.t[id]; if (!p) { st.t[id] = copy(q); return; }
+      if (id === 'final') { st.t[id] = { n: Math.max(p.n, q.n) }; return; }
+      var w = copy(p.d !== q.d ? (p.d ? p : q) : q.n > p.n ? q : p);
+      w.n = Math.max(p.n, q.n); w.l = Math.max(p.l, q.l); w.r = p.r || q.r ? 1 : 0; st.t[id] = w;
+    });
+    st.c = Math.max(x.c, y.c);
+    st.last = !x.last || !y.last ? x.last || y.last : x.last < y.last ? x.last : y.last;
+    ['o', 'c'].forEach(function (k) { var p = x.f[k], q = y.f[k]; st.f[k] = copy(!p ? q : q && q.n > p.n ? q : p); });
+    st.crown.o = !x.crown.o || !y.crown.o ? x.crown.o || y.crown.o : x.crown.o < y.crown.o ? x.crown.o : y.crown.o;
+    st.crown.c = copy(x.crown.c || y.crown.c);
+    if (st.crown.o) st.f.o = null; if (st.crown.c) st.f.c = null;
+    return U.load(st);
+  };
+  /* What goes to the results Sheet: never the waiting questions, or a second computer would get the very same one. */
+  U.forServer = function (state) {
+    var st = copy(state);
+    Object.keys(st.b).forEach(function (k) { st.b[k].q = null; });
+    ['o', 'c'].forEach(function (k) { if (st.f[k]) st.f[k].cur = null; });
+    return st;
+  };
+
   /* What the results Sheet keeps beside the raw state (sfa-sync.js report). */
   U.summary = function (st) {
     var n = U.count(st), c = U.crown(st);

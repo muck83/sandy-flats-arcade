@@ -388,25 +388,40 @@ function checkMore(req) {
 }
 
 /* ---------------- Integer Fighters, Ultimate mode (ultimate.html) ----------------
-   The final for the gold crown moves only while the student's teacher has it open: ULT_OPEN for the main teacher's
-   classes, ULT_OPEN_CO for the co-teacher's. This is its own switch: it never opens a Unit Check. Each opening gets a
-   5-letter session code that the student's run records; ULT_LOG keeps the last 200 codes, so the teacher's page can
-   tell a real one. A session closes itself after 3 hours. Progress saves like a game, under g79. */
-var ULT_HOURS = 3;
-function ultPublic(k) { var o = jsonProp(k, null); return o && o.until > Date.now() ? { open: true, until: o.until, code: o.code } : { open: false, until: 0, code: null }; }
-function ultState(s) { var o = ultPublic(coClasses().indexOf(s.cls) >= 0 ? 'ULT_OPEN_CO' : 'ULT_OPEN'); o.ok = true; return o; }
+   The final for the gold crown moves only while the teacher has it open for that class. ULT_OPEN is a map: class ->
+   { until, code, shut (when it was closed) }. This is its own switch: it never opens a Unit Check. Each opening gets a
+   5-letter session code that the student's run records (opening again within 10 minutes keeps the same one); ULT_LOG keeps
+   the last 200 codes, so the teacher's page can tell a real one. A session closes itself after 90 minutes. Progress saves
+   like a game, under g79. */
+var ULT_MINS = 90, ULT_AGAIN = 10;
+function ultCount(raw) {   // how many answers a copy holds
+  try { var t = JSON.parse(String(raw || '{}')).t || {}; return Object.keys(t).reduce(function (a, k) { return a + (Number(t[k] && t[k].n) || 0); }, 0); } catch (e) { return 0; }
+}
+function ultPublic(o) { return o && !o.shut && o.until > Date.now() ? { open: true, until: o.until, code: o.code } : { open: false, until: 0, code: null }; }
+function ultState(s) { var o = ultPublic(jsonProp('ULT_OPEN', {})[s.cls]); o.ok = true; o.now = Date.now(); return o; }
+function ultGates(who) {
+  var m = jsonProp('ULT_OPEN', {}), out = {};
+  Object.keys(m).forEach(function (c) { var o = ultPublic(m[c]); if (o.open && coSees(who, c)) out[c] = o; });
+  return out;
+}
 function ultGate(req) {
-  var who = coTeacher(req), k = who.all ? 'ULT_OPEN' : 'ULT_OPEN_CO', p = PropertiesService.getScriptProperties();
+  var who = coTeacher(req), cls = String(req.cls || ''), p = PropertiesService.getScriptProperties();
+  if (!cls || !coSees(who, cls) || !rosterRows().some(function (r) { return r.cls === cls; })) throw new Error('no such class');
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
+    var m = jsonProp('ULT_OPEN', {}), o = m[cls], now = Date.now();
     if (req.open) {
-      var code = ''; for (var i = 0; i < 5; i++) code += CHECK_ALPHA.charAt(Math.floor(Math.random() * 20));
-      var now = Date.now(), log = jsonProp('ULT_LOG', []);
-      p.setProperty(k, JSON.stringify({ until: now + ULT_HOURS * 36e5, code: code }));
-      log.push({ c: code, t: now }); p.setProperty('ULT_LOG', JSON.stringify(log.slice(-200)));
-    } else p.deleteProperty(k);
+      if (!o || o.until < now || (o.shut && o.shut < now - ULT_AGAIN * 6e4)) {
+        var code = ''; for (var i = 0; i < 5; i++) code += CHECK_ALPHA.charAt(Math.floor(Math.random() * 20));
+        var log = jsonProp('ULT_LOG', []); log.push({ c: code, t: now }); p.setProperty('ULT_LOG', JSON.stringify(log.slice(-200)));
+        o = { code: code };
+      }
+      m[cls] = { until: now + ULT_MINS * 6e4, code: o.code };
+    } else if (o && !o.shut) o.shut = now;
+    Object.keys(m).forEach(function (c) { if (m[c].until < now) delete m[c]; });
+    p.setProperty('ULT_OPEN', JSON.stringify(m));
   } finally { lock.releaseLock(); }
-  var out = ultPublic(k); out.ok = true; return out;
+  return { ok: true, gates: ultGates(who) };
 }
 // the teacher's page: every student she can see, with their Ultimate progress, the switch and the real session codes
 function ultClass(req) {
@@ -417,7 +432,7 @@ function ultClass(req) {
     var sid = String(r[0]); if (!ids[sid] || String(r[1]) !== 'g79') return;
     try { prog[sid] = JSON.parse(String(r[12] || '{}')); } catch (e) { }
   });
-  return { ok: true, roster: roster.map(publicStudent), progress: prog, gate: ultPublic(who.all ? 'ULT_OPEN' : 'ULT_OPEN_CO'), codes: jsonProp('ULT_LOG', []).map(function (x) { return x.c; }) };
+  return { ok: true, roster: roster.map(publicStudent), progress: prog, gates: ultGates(who), codes: jsonProp('ULT_LOG', []).map(function (x) { return x.c; }) };
 }
 
 /* ---------------- auth ---------------- */
@@ -524,6 +539,8 @@ function save(s, req) {
   if (!lock.tryLock(8000)) throw new Error('busy');
   try {
     var sh = progressSheet(), at = rowsFor(sh, s.sid)[game] || -1;
+    // Ultimate mode is weeks of work: a computer holding an older copy never saves over a newer one (it picks the newer one up when the page opens)
+    if (at > 0 && game === 'g79' && ultCount(sh.getRange(at, 13, 1, 1).getValues()[0][0]) > ultCount(raw)) return { ok: true, kept: true };
     if (at > 0) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
     if (ev.length) { var es = SpreadsheetApp.getActive().getSheetByName('Events'); es.getRange(es.getLastRow() + 1, 1, ev.length, 5).setValues(ev); }
   } finally { lock.releaseLock(); }

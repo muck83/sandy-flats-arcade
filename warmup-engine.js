@@ -41,8 +41,9 @@
   }
   function same(a, b) { return Math.abs(a - b) < 1e-9; }
   // the student typed x for answer a: exact, or (when a doesn't end within 3 decimals) a correctly rounded decimal with 2+ places
-  function matches(x, a) {
-    var n = parse(x); if (n == null) return false; if (same(n, a)) return true;
+  // exact: a question that asks for the exact value (a repeating decimal as a fraction) takes no rounded one
+  function matches(x, a, exact) {
+    var n = parse(x); if (n == null) return false; if (same(n, a)) return true; if (exact) return false;
     var m = String(x).trim().match(/\.(\d+)$/); if (!m || m[1].length < 2 || Math.abs(Math.round(a * 1000) - a * 1000) < 1e-9) return false;
     return Math.abs(n - a) <= 0.5 * Math.pow(10, -m[1].length) + 1e-12;
   }
@@ -342,7 +343,7 @@
       unreadable: function (v) { for (var i = 0; i < v.length; i++) if (parse(v[i]) == null) return v[i]; return null; },
       // anyOrder: the boxes can be filled in either order (two solutions of a quadratic)
       ok: function (v) {
-        if (!s.anyOrder) return v.every(function (x, k) { return matches(x, s.ans[k]); });
+        if (!s.anyOrder) return v.every(function (x, k) { return matches(x, s.ans[k], s.exact); });
         var left = s.ans.slice(); return v.every(function (x) { for (var k = 0; k < left.length; k++) if (matches(x, left[k])) { left.splice(k, 1); return true; } return false; });
       },
       // trap: one { v: [values], say } or a list of them, so a step can name each typical mistake
@@ -748,9 +749,20 @@
   function problemFor(D, level, seed) {
     for (var k = 0; k < 60; k++) {
       var p = null; try { p = D.gen(level, rng(hash(D.id + '|' + level + '|' + seed + '|' + k))); } catch (e) { p = null; }
-      if (p && (!p.verify || p.verify()) && p.steps.every(okStep)) return p;
+      if (p && (!p.verify || p.verify()) && p.steps.every(okStep)) { mixUp(p, seed); return p; }
     }
     return null;
+  }
+  // some skills always write the right choice first: mix the wordy choices (short ones such as Graph A to D keep their order)
+  function mixUp(p, seed) {
+    var R = rng(hash('mix|' + seed));
+    p.steps.forEach(function (s) {
+      if (s.type !== 'mc' || s.choices.every(function (c) { return String(c).replace(/<[^>]+>/g, '').length <= 12; })) return;
+      var at = s.choices.map(function (_, i) { return i; });
+      for (var i = at.length - 1; i > 0; i--) { var j = R.i(0, i), t = at[i]; at[i] = at[j]; at[j] = t; }
+      s.choices = at.map(function (i) { return s.choices[i]; }); s.ans = at.indexOf(s.ans);
+      if (s.trap) s.trap = [].concat(s.trap).map(function (t) { return Object.assign({}, t, { choice: at.indexOf(t.choice) }); });
+    });
   }
   if (LIB) Object.assign(window.SFA_ENGINE, { problem: problemFor, setVars: setVars, fig: fig, finalOnly: finalOnly });
   // Legible figures (VISUALS.md): a diagram drawn in its own units shrinks to fit the card, and its labels shrink with it.

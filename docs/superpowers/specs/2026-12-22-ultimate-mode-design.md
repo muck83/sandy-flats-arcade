@@ -24,6 +24,9 @@ Approved by the teacher on 22 December 2026.
 - `ultimate.html`, `ultimate-app.js`, `ultimate.css`: the page. `warmup-engine.js` runs as a library (`SFA_ENGINE_LIB`): problems, answer boxes and figures only.
 - `ultimate-teacher.html`: the class grid and the switch for the final.
 - `backend/Code.gs`: `ultState`, `ultGate`, `ultClass`. Its switch is separate from the Unit Check switch, so opening one never opens the other.
+- The final opens for one class at a time, for 90 minutes. A page must have heard from the script in the last 2 and a half minutes for an answer to count.
+- Students sign in before they fight. Waiting questions are never sent to the script, so a second computer gets a different question.
+- Two copies of a student's progress are merged when the page opens, and the script never lets an older copy replace a newer one.
 - Progress saves under `g79`. It uses the `t: { skill: { n } }` shape, so `sfa-sync.js` keeps whichever copy has more answers.
 
 ## Limits
