@@ -66,18 +66,26 @@
   /* ---------- quality: how much each device draws ---------- */
   var QUALITY = [{ R: 1, glow: false, sand: false, shadow: false }, { R: 1, glow: true, sand: true, shadow: true }, { R: 2, glow: true, sand: true, shadow: true }];
   /* The level after a stretch of play at level q: fps is the frames shown a second, work the ms of script a frame.
-     A slow device drops a level at once; only a chunky device with plenty to spare moves up to fine (at the next fight). */
-  function nextQuality(q, fps, work) {
+     A slow device drops a level at once; only a chunky device with plenty to spare moves up to fine (at the next fight), but not again that day if fine was
+     too much for it (capped). A school Chromebook measured 60, 60 and 59 frames a second at the three levels. */
+  function nextQuality(q, fps, work, capped) {
     if (q > 0 && fps < (q === 2 ? 45 : 27)) return q - 1;
-    if (q === 1 && fps > 56 && work < 4) return 2;
+    if (q === 1 && !capped && fps > 56 && work < 8) return 2;
     return q;
   }
-  var KEY = 'sfaFightersLook', remembered = null;
-  function startQuality() {
-    if (remembered == null) { remembered = 1; try { var v = localStorage.getItem(KEY); if (v === '0' || v === '1' || v === '2') remembered = +v; } catch (e) { /* no storage */ } }
-    return remembered;
+  /* What this device managed, kept for the day: one bad lesson (a busy network, twenty tabs) never dulls it for good. */
+  var KEY = 'sfaFightersLook', saved = null;
+  function today() { return new Date().toDateString(); }
+  function level() {
+    if (!saved || saved.day !== today()) {
+      saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no storage, or not ours */ }
+      if (!saved || saved.day !== today() || !QUALITY[saved.q]) saved = { q: 1, cap: false, day: today() };
+    }
+    return saved;
   }
-  function rememberQuality(q) { remembered = q; try { localStorage.setItem(KEY, String(q)); } catch (e) { /* no storage */ } }
+  function startQuality() { return level().q; }
+  function isCapped() { return !!level().cap; }
+  function rememberQuality(q, cap) { var l = level(); l.q = q; if (cap) l.cap = true; try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) { /* no storage */ } }
 
   /* ---------- light ---------- */
   var BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return (v + 0.5) / 16 - 0.5; });
@@ -304,7 +312,7 @@
     return (LAY[R] = { FW: FW, sky: sky, far: far, near: near, set: set, floor: floor, fh: fh, fanB: ['#5a2450', '#4d1f4a', '#662a54'].map(fan), fanF: ['#2b1236', '#341640', '#25102f'].map(fan), tint: tint, tints: {} });
   }
 
-  var PAINT = { W: W, H: H, M: M, HZ: HZ, SUN: SUN, QUALITY: QUALITY, nextQuality: nextQuality, startQuality: startQuality, rememberQuality: rememberQuality,
+  var PAINT = { W: W, H: H, M: M, HZ: HZ, SUN: SUN, QUALITY: QUALITY, nextQuality: nextQuality, startQuality: startQuality, rememberQuality: rememberQuality, isCapped: isCapped,
     limb: limb, mood: mood, darken: darken, mixHex: mixHex, hexRgb: hexRgb, mkc: mkc, light: light, kit: kit, layers: layers, pxText: pxText };
   if (isNode) module.exports = PAINT;
   else root.SFA_PAINT = PAINT;

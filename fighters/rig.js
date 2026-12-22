@@ -22,7 +22,7 @@
   var ROSTER = root.SFA_FIGHTERS || (isNode ? require('./roster.js') : null);
   var MV = root.SFA_MOVES || (isNode ? require('./moves.js') : null);
   var PT = root.SFA_PAINT || (isNode ? require('./paint.js') : null);
-  var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXQ = 3;
+  var W = 384, H = 216, GY = SK.GY, OFF = 230, OGY = 212, SC = SK.SC, MAXP = 60, MAXOWN = 14, MAXQ = 3;
   var KO_AIR = 36; // px of air at the top of a knockout's spinning flight
   var HUDTOP = 24, HEADROOM = 24; // px: the HUD's top bar at its tallest (phone width), and how far hair and hats reach above a head's centre
   var HOME = [108, 276];
@@ -247,8 +247,7 @@
     this.L = {}; for (k in def.len) this.L[k] = def.len[k] * SC;
     this.col = {}; for (k in def.col) this.col[k] = def.col[k];
     if (mirror) { this.col.top = def.col.acc; this.col.acc = def.col.top; this.col.topD = darken(def.col.acc, 0.55); }
-    this.calm = false; // reduced motion: boss details hold still (set by the stage)
-    this.ghosts = null; this.gi = 0; // the mirage's afterimage canvases, made on first use and reused
+    this.calm = false; // reduced motion: sways and flickers hold still (set by the stage)
     this.cur = cl(this.P('st1')); this.keys = null; this.done = null;
     this.idleT = -Math.PI / 2 * 170; this.down = false; this.guard = false; this.hold = false; this.win = null; this.hurtT = 0; this.flashT = 0; this.pts = {};
     this.held = null; // grabbed: { by: the attacker, keys: the attacker's move that holds it, t, from, x0 } (the stage's grab code)
@@ -259,7 +258,7 @@
   Fighter.prototype.setScale = function (R) {
     this.R = R; this.off = mkc(OFF * R, OFF * R); this.oc = this.off.getContext('2d', { willReadFrequently: true });
     var n = mkc(OFF, OFF); this.nc = n.getContext('2d', { willReadFrequently: true });
-    this.shC = mkc(OFF / 2, OFF / 2); this.shc = this.shC.getContext('2d'); this.ghosts = null; this.drawn = false; this.old = null;
+    this.shC = mkc(OFF / 2, OFF / 2); this.shc = this.shC.getContext('2d'); this.drawn = false; this.old = null;
     this.kit = PT.kit(this.oc, this.nc, this.d, this.w, this.L, this.col);
   };
   Fighter.prototype.P = function (n) { return typeof n === 'string' ? SK.pose(this.d, n) : n; };
@@ -314,14 +313,15 @@
     return { kind: was.kind, x: (a[0] - this.x) * this.face, y: a[1] - (GY - OGY) - hy, u: was.u };
   };
   Fighter.prototype.render = function (t, q) {
-    var me = this, R = this.R, o = this.oc, n = this.nc, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2, key = this.keys && this.keys[this.ki], old = this.old;
+    var R = this.R, o = this.oc, n = this.nc, P = SK.fk(this.cur, this.d), hy = Math.round(OGY + P.gy), ox = OFF / 2, key = this.keys && this.keys[this.ki], old = this.old;
     // only the part drawn last time is wiped
     o.setTransform(1, 0, 0, 1, 0, 0); n.setTransform(1, 0, 0, 1, 0, 0);
     if (old) { o.clearRect(old[0] * R, old[1] * R, old[2] * R, old[3] * R); n.clearRect(old[0], old[1], old[2], old[3]); }
     o.setTransform(this.face * R, 0, 0, R, ox * R, hy * R); n.setTransform(this.face, 0, 0, 1, ox, hy);
     var k = this.kit.begin(P, { t: this.calm ? 0 : t, calm: this.calm, mood: mood(this), q: q == null ? 1 : q, R: R, cur: this.cur, low: P.low,
       move: key ? key.mv : null, key: this.ki || 0, u: key ? Math.min(1, this.kt / key.t) : 0, pose: key ? key.pn : this.hold ? 'block' : 'st1', tool: this.toolNow(hy) });
-    ((this.d.art && this.d.art.draw) || plain)(k);
+    if (!this.d.art || !this.d.art.draw || this.bad && this.bad.draw) plain(k);
+    else try { this.d.art.draw(k); } catch (e) { (this.bad = this.bad || {}).draw = true; if (root.console) console.error('Integer Fighters: ' + this.d.key + ' draw', e); }
     var b = k.end(); this.old = null;
     if (b) {
       var bx0 = clamp(Math.floor(ox + Math.min(b.x0 * this.face, b.x1 * this.face)) - 2, 0, OFF), bx1 = clamp(Math.ceil(ox + Math.max(b.x0 * this.face, b.x1 * this.face)) + 2, 0, OFF);
@@ -418,12 +418,12 @@
     function free(f, cb) { if (!f.keys || f.win) cb(); else wait(30, function () { free(f, cb); }); }
     function sfx(k) { if (!muted) synth(k); }
 
-    /* particles: capped at MAXP live squares; the oldest go first */
-    function cost(p) { return p.k === 'pair' ? (p.n || 30) : 1; }
+    /* particles: capped at MAXP live squares; the oldest go first. A fighter's own effects are few and are the show, so
+       squares never push them out: they have their own cap. */
     function add(p) {
-      var c = cost(p), total = 0, i;
-      for (i = 0; i < parts.length; i++) total += cost(parts[i]);
-      while (parts.length && total + c > MAXP) total -= cost(parts.shift());
+      var own = p.k === 'own', n = 0, first = -1, i;
+      for (i = 0; i < parts.length; i++) if ((parts[i].k === 'own') === own) { n++; if (first < 0) first = i; }
+      if (n >= (own ? MAXOWN : MAXP)) parts.splice(first, 1);
       parts.push(p);
     }
     function spark(x, y, col, big) {
@@ -439,30 +439,8 @@
     function lines(x, y, dir, n) {
       for (var i = 0; i < n; i++) add({ k: 'line', x: x - dir * rnd(2, 10), y: y + rnd(-10, 10), vx: dir * rnd(0.18, 0.26), len: ri(6, 11), life: rnd(110, 160), max: 160 });
     }
-    function bolts(x) { for (var i = 0; i < 14; i++) add({ k: 'sq', x: x + rnd(-8, 8), y: GY - 4, vx: rnd(-0.12, 0.12), vy: -rnd(0.1, 0.22), g: 0.0006, life: rnd(600, 900), max: 900, col: pick(['#9aa3b5', '#c9d0de', '#ffd24a', '#6b7385']), sz: 2, bounce: true }); }
-    function tornado(f) { for (var i = 0; i < 26; i++) add({ k: 'orbit', f: f, a: Math.random() * 6.28, r: rnd(10, 20), y: rnd(-40, 0), vy: -rnd(0.01, 0.03), life: rnd(400, 700), max: 700, col: pick(['#f3d79c', '#e2bb76', '#fff1d0']) }); }
-    function echo(f) { var p = f.pts.hB || f.pts.chest; [24, 44, 64].forEach(function (v) { add({ k: 'echo', x: p[0], y: p[1], v: v, life: 400, max: 400 }); }); }
-    function spray(f) {
-      var p = f.pts.fB || f.pts.hip;
-      for (var i = 0; i < 18; i++) {
-        var a = rad(rnd(25, 70)), v = rnd(50, 84) / 1000;
-        add({ k: 'sq', x: p[0], y: p[1], vx: -f.face * Math.cos(a) * v, vy: -Math.sin(a) * v, g: 168 / 1e6, life: 380, max: 380, col: pick(['#388aff', '#bfff63', '#ffffff']), sz: ri(1, 2), ground: true });
-      }
-    }
-    function pair(f) { var p = f.pts.chest; add({ k: 'pair', x: p[0], y: p[1] - 18, life: 600, max: 600, n: 30 }); }
-    /* mirage: a shimmering afterimage of the fighter as it is now, tinted with its trim colour, left behind to fade */
-    /* Three canvases per fighter, made once and reused in turn (a special leaves at most three). With reduced motion
-       the afterimage holds still, faint and short, with no ripple. */
-    function mirage(f) {
-      if (!f.ghosts) f.ghosts = [0, 1, 2].map(function () { var g = document.createElement('canvas'); g.width = OFF; g.height = OFF; return g; });
-      var g = f.ghosts[f.gi++ % 3], gc = g.getContext('2d');
-      parts = parts.filter(function (p) { return p.img !== g; }); // a canvas is only ever shown by one afterimage
-      gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1; gc.clearRect(0, 0, OFF, OFF); gc.drawImage(f.off, 0, 0, OFF, OFF);
-      gc.globalCompositeOperation = 'source-atop'; gc.globalAlpha = 0.6; gc.fillStyle = f.col.trim || f.col.acc; gc.fillRect(0, 0, OFF, OFF);
-      add(reduce ? { k: 'ghost', img: g, x: f.x, vx: 0, life: 300, max: 300, ph: 0, still: true } : { k: 'ghost', img: g, x: f.x, vx: -f.face * 0.012, life: 460, max: 460, ph: rnd(0, 6) });
-    }
-    var FX = { tornado: tornado, echo: echo, spray: spray, pair: pair, mirage: mirage,
-      dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); }, bolts: function (f) { bolts(f.x + 14 * f.face); } };
+    // the effects every fighter can name; the rest are their own (art.fx)
+    var FX = { dust: function (f) { dust(f.x + 8 * f.face, 8); }, ring: function (f) { ring(f.x + 16 * f.face); } };
     /* Shots: a small pixel projectile from the attacker's front hand (the mouth and chest for a gust), in its accent colour, that
        reaches the defender's front exactly when the key ends (it lives the key's t in game ms, so slow motion slows it).
        It flies towards wherever the defender stands now, so it follows face in a mirror match and on the tag team stage. */
@@ -475,36 +453,15 @@
     // a shot whose move was cut short or replaced vanishes (its hit never comes)
     function stepShots(dt) { shots.forEach(function (p) { p.life -= dt; }); shots = shots.filter(function (p) { return p.life > 0 && p.a.keys === p.keys; }); }
     function px(x, y, c, w, h) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); }
-    var SHOT = { // about 10 px across, so they read on a projector; x, y is the front of the shot
-      wave: function (x, y, dir, c, t) { // a sound wave: three thick arcs opening forwards
-        [4, 8, 12].forEach(function (r, i) {
-          for (var a = -54; a <= 54; a += 9) { var q = rad(a); px(x - dir * (12 - r) + dir * Math.cos(q) * r - 1, y + Math.sin(q) * r * 1.15 - 1, i === 2 ? '#ffffff' : c, 2, 2); }
-        });
-      },
-      splash: function (x, y, dir, c, t) { // a water ball with droplets behind
-        var b = x - dir * 4;
-        px(b - 5, y - 3, '#140c1c', 11, 7); px(b - 3, y - 5, '#140c1c', 7, 11);
-        px(b - 4, y - 2, c, 9, 5); px(b - 2, y - 4, c, 5, 9); px(b + dir * 1 - 1, y - 3, '#ffffff', 3, 2);
-        [9, 14, 18].forEach(function (o, i) { var z = 3 - i; px(b - dir * o, y - 1 + Math.sin(t / 50 + i) * 2, i % 2 ? '#ffffff' : c, z, z); });
-      },
-      stone: function (x, y, dir, c, t) { // a tumbling stone: square and diamond in turn, inked, with an accent chip
-        var b = x - dir * 5, k = Math.floor(t / 70) % 2;
-        if (k) { px(b - 5, y - 5, '#140c1c', 11, 11); px(b - 4, y - 4, '#9a8f80', 9, 9); px(b - 3, y - 3, '#c9bfae', 3, 3); }
-        else { px(b - 2, y - 6, '#140c1c', 5, 13); px(b - 6, y - 2, '#140c1c', 13, 5); px(b - 1, y - 5, '#9a8f80', 3, 11); px(b - 5, y - 1, '#9a8f80', 11, 3); px(b - 3, y - 3, '#9a8f80', 7, 7); px(b - 2, y - 3, '#c9bfae', 2, 2); }
-        px(b + dir * 2 - 1, y + 1, c, 3, 3);
-      },
-      gust: function (x, y, dir, c, t) { // a gust: thick streaks, each with a curl at the front
-        [-6, 0, 6].forEach(function (o, i) {
-          var l = 16 - Math.abs(o), s = Math.round(Math.sin(t / 60 + i) * 1.5), yy = y + o + s;
-          px(dir > 0 ? x - l : x, yy, i === 1 ? '#ffffff' : c, l, 2);
-          px(x + dir * 1 - 1, yy - 2, c, 2, 2); px(x - dir * 2 - 1, yy - 4, c, 2, 2);
-        });
-      }
-    };
     /* What a fighter's own effects can use. effect: art.fx[name](S, f, foe) adds things with S.own(ms, draw), where
        draw(D, g) paints one frame (g goes 0..1), S.add (the squares and puffs above), S.dust, S.ring, S.shock and S.spark.
        D: cx in stage pixels, px, line, glow, W, H, GY, q (quality), reduce. */
     var PEN = null;
+    /* A fighter's own drawing runs in here: if one ever fails, that piece is dropped and the fight carries on. */
+    function safe(f, name, fn) {
+      if (f.bad && f.bad[name]) return;
+      try { fn(); } catch (e) { (f.bad = f.bad || {})[name] = true; if (window.console) console.error('Integer Fighters: ' + f.d.key + ' ' + name, e); }
+    }
     function pen() {
       if (!PEN) PEN = { cx: cx, W: W, H: H, GY: GY, px: px, line: pxLine, glow: glowAt, reduce: reduce, mix: mixHex, dark: darken };
       PEN.cx = cx; PEN.q = Q; return PEN;
@@ -513,11 +470,14 @@
       hide: function (f, ms) { f.hideT = ms; } }; // hide a fighter for ms of game time, while an effect draws them
     function effect(f, name, foe) {
       var own = f.d.art && f.d.art.fx;
-      if (own && own[name]) own[name](S, f, foe); else if (FX[name]) FX[name](f);
+      if (own && own[name]) safe(f, 'fx ' + name, function () { own[name](S, f, foe); }); else if (FX[name]) FX[name](f);
     }
     function drawShots(t) {
+      if (reduce) t = 0;
       shots.forEach(function (p) {
-        var q = shotAt(p), own = p.a.d.art && p.a.d.art.shots, f = own && own[p.kind] ? function (x, y, dir, c, tt) { own[p.kind](pen(), x, y, dir, c, tt); } : SHOT[p.kind] || SHOT.wave;
+        var q = shotAt(p), own = p.a.d.art && p.a.d.art.shots;
+        if (!own || !own[p.kind]) return;
+        function f(x, y, dir, c, tt) { safe(p.a, 'shot ' + p.kind, function () { own[p.kind](pen(), x, y, dir, c, tt); }); }
         if (!reduce) { cx.globalAlpha = 0.3; f(q[0] - q[2] * 9, q[1], q[2], p.col, t); cx.globalAlpha = 1; } // a faint trail
         f(q[0], q[1], q[2], p.col, t);
       });
@@ -557,33 +517,15 @@
           if (p.bounce && p.y > GY - 1) { p.y = GY - 1; p.vy *= -0.45; p.vx *= 0.7; }
           if (p.ground && p.y > GY) p.life = 0;
         }
-        if (p.k === 'orbit') { p.a += dt * 0.02; p.y += p.vy * dt; }
-        if (p.k === 'line' || p.k === 'ghost') p.x += p.vx * dt;
-        if (p.k === 'pair') p.n = p.max - p.life < 250 ? 30 : 12;
+        if (p.k === 'line') p.x += p.vx * dt;
       });
       parts = parts.filter(function (p) { return p.life > 0; });
     }
     function pxLine(x0, y0, x1, y1, col, th) { cx.fillStyle = col; var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (var i = 0; i <= n; i++) { var t = n ? i / n : 0; cx.fillRect(Math.round(lerp(x0, x1, t)), Math.round(lerp(y0, y1, t)), th, th); } }
-    var TILE = { '+': ['000', '010', '111', '010', '000'], '−': ['000', '000', '111', '000', '000'], 0: ['111', '101', '101', '101', '111'], 3: ['111', '001', '111', '001', '111'] };
-    function glyphs(s, cxp, y, col) {
-      var x0 = Math.round(cxp - (s.length * 4 - 1) / 2); cx.fillStyle = col;
-      s.split('').forEach(function (ch, i) { TILE[ch].forEach(function (row, r) { for (var k = 0; k < 3; k++) if (row[k] === '1') cx.fillRect(x0 + i * 4 + k, Math.round(y) - 2 + r, 1, 1); }); });
-    }
-    // afterimages go behind the fighters, in 6 px strips that ripple sideways like heat over sand (still: one faint copy)
-    function drawGhosts(t) {
-      parts.forEach(function (p) {
-        if (p.k !== 'ghost') return;
-        var f = p.life / p.max, x0 = Math.round(p.x - OFF / 2);
-        if (p.still) { cx.globalAlpha = 0.3 * f; cx.drawImage(p.img, x0, GY - OGY); cx.globalAlpha = 1; return; }
-        cx.globalAlpha = 0.55 * f;
-        for (var y = 0; y < OFF; y += 6) cx.drawImage(p.img, 0, y, OFF, 6, x0 + Math.round(Math.sin(y / 9 + t / 70 + p.ph) * 2 * (1.5 - f)), GY - OGY + y, OFF, 6);
-        cx.globalAlpha = 1;
-      });
-    }
     function drawParts(t) {
       parts.forEach(function (p) {
         var f = p.life / p.max, g = 1 - f, i, a;
-        if (p.k === 'ghost' || p.k === 'own') return;
+        if (p.k === 'own') return;
         if (p.k === 'sq') { cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, p.sz); }
         else if (p.k === 'puff') { cx.globalAlpha = f; cx.fillStyle = p.col; cx.fillRect(Math.round(p.x), Math.round(p.y - (1 - f) * 4), p.sz, p.sz); cx.globalAlpha = 1; }
         else if (p.k === 'burst') {
@@ -607,16 +549,6 @@
         } else if (p.k === 'ring') {
           var rx = 10 + g * 150, ry = 3 + g * 7; cx.fillStyle = g < 0.5 ? '#fff' : '#ffd24a';
           for (i = 0; i < 60; i++) { a = i / 60 * 6.283; if (Math.sin(a) < -0.2) continue; cx.fillRect(Math.round(p.x + Math.cos(a) * rx), Math.round(GY - 2 + Math.sin(a) * ry), 2, 1); }
-        } else if (p.k === 'orbit') {
-          var hp = p.f.pts.hip; if (!hp) return; cx.fillStyle = p.col;
-          cx.fillRect(Math.round(hp[0] + Math.cos(p.a) * p.r * (1 + (-p.y) / 40)), Math.round(GY + p.y - 8 + Math.sin(p.a) * 3), 2, 1);
-        } else if (p.k === 'echo') {
-          var r = 3 + p.v * (p.max - p.life) / 1000;
-          for (i = 0; i < 12; i++) { a = i / 12 * 6.283; var ex = p.x + Math.cos(a) * r, ey = p.y + Math.sin(a) * r; pxLine(ex, ey, ex - Math.sin(a) * 2, ey + Math.cos(a) * 2, i % 2 ? '#fff5df' : '#ffee72', 1); }
-        } else if (p.k === 'pair') {
-          var age = p.max - p.life;
-          if (age < 250) { var d = 20 - 80 * age / 1000; glyphs('+3', p.x - d, p.y, '#ffe248'); glyphs('−3', p.x + d, p.y, '#ffffff'); }
-          else glyphs('0', p.x, p.y, '#ffe248');
         }
       });
     }
@@ -625,6 +557,7 @@
     function keysOf(f, move) { return (f.d.moves[move] || []).map(function (k) { return { p: k.p, t: k.t, e: k.e, dx: k.dx, fx: k.fx, hit: k.hit, push: k.push, knock: k.knock, shot: k.shot, grab: k.grab, throw: k.throw, tool: k.tool, mv: move }; }); }
     function react(d, move, push, stay, spin) {
       var keys = keysOf(d, move);
+      d.hideT = 0; // back from inside an effect
       if (move === MV.REACT.hit || move === MV.REACT.knock) d.hurtT = HURT; // the face winces
       if (move === 'hit') keys[0].dx = -(push || 7);
       if (stay) { var last = 0; keys.forEach(function (k, i) { if (k.p === 'kdLie') last = i; }); keys = keys.slice(0, last + 1); }
@@ -798,12 +731,13 @@
     function drawFighter(f, t) {
       if (f.hideT > 0) return; // swallowed by an effect that draws its own picture of them (S.hide)
       var art = f.d.art, D = pen();
-      if (art && art.under) { cx.save(); art.under(D, f, t); cx.restore(); }
+      if (reduce) t = 0;
+      if (art && art.under) { cx.save(); safe(f, 'under', function () { art.under(D, f, t); }); cx.restore(); }
       cx.imageSmoothingEnabled = cam.z > 1 && R > 1;
       cx.drawImage(f.off, Math.round((f.x - OFF / 2) * R) / R, GY - OGY, OFF, OFF);
-      if (art && art.over) { cx.save(); art.over(D, f, t); cx.restore(); }
+      if (art && art.over) { cx.save(); safe(f, 'over', function () { art.over(D, f, t); }); cx.restore(); }
     }
-    function drawOwn(behind) { parts.forEach(function (p) { if (p.k === 'own' && p.behind === behind) { cx.save(); p.draw(pen(), 1 - Math.max(0, p.life) / p.max); cx.restore(); } }); }
+    function drawOwn(behind) { parts.forEach(function (p) { if (p.k === 'own' && p.behind === behind) { cx.save(); try { p.draw(pen(), 1 - Math.max(0, p.life) / p.max); } catch (e) { p.life = 0; } cx.restore(); } }); }
     var still = null;
     // the arena for a camera zoomed z and centred on C; leaves cx zoomed about the ground, ready for the fighters
     function arena(t, z, C) {
@@ -857,7 +791,7 @@
       var dk = T ? Math.max(dark, T.dim()) : dark;
       if (back) {
         backIn = Math.min(1, backIn + (reduce ? 1 : 0.12)); cx.fillStyle = 'rgba(12,4,30,' + (0.8 * backIn).toFixed(2) + ')'; cx.fillRect(-W, -H, W * 3, H * 3);
-        cx.save(); cx.globalAlpha = backIn; back(pen(), reduce ? 0 : t, star); cx.restore();
+        cx.save(); cx.globalAlpha = backIn; safe(star, 'backdrop', function () { back(pen(), reduce ? 0 : t, star); }); cx.restore();
       } else backIn = 0;
       cx.translate(-P, 0); // fighters and effects stand on the row that moves with the camera
       var lp = lamp();
@@ -870,7 +804,7 @@
       });
       if (lp) { cx.save(); cx.translate(lp.x, GY + 4); cx.scale(1, 0.24); glowAt(0, 0, 90, lp.hex, 0.75 * lp.a); cx.restore(); }
       if (dk > 0 && !back) { cx.fillStyle = 'rgba(12,4,30,' + Math.min(0.62, dk) + ')'; cx.fillRect(-W, -H, W * 3, H * 3); }
-      drawGhosts(t); drawOwn(true);
+      drawOwn(true);
       if (T) T.draw(t);
       else F.slice().sort(function (a, b) { return front(a) - front(b); }).forEach(function (f) { drawFighter(f, t); });
       drawParts(t); drawOwn(false); drawShots(t);
@@ -880,21 +814,26 @@
       cx.restore();
     }
     var backIn = 0;
-    /* Two seconds of play at a time: a device that cannot keep up draws less at once; one with plenty to spare starts the
-       next fight in fine pixels. A gap over a quarter of a second (a hidden tab) starts the count again. */
+    /* Two seconds of play at a time, after the first moments of a fight: a device that is slow twice running draws less;
+       one with plenty to spare starts the next fight in fine pixels. A long gap (a hidden tab) starts the count again. */
+    var warm = 1500, slowRuns = 0;
     function watch(work, gap) {
       if (fixed) return;
-      if (gap > 250) { seen = { t: 0, n: 0, work: 0 }; return; }
+      if (gap > 1000 || document.hidden) { seen = { t: 0, n: 0, work: 0 }; return; }
+      if (warm > 0) { warm -= gap; return; }
       seen.t += gap; seen.n++; seen.work += work;
       if (seen.t < 2000) return;
-      var to = PT.nextQuality(Q, seen.n * 1000 / seen.t, seen.work / seen.n); seen = { t: 0, n: 0, work: 0 };
-      if (to === Q) return;
-      PT.rememberQuality(to);
-      if (to < Q) { Q = to; if (PT.QUALITY[Q].R !== R) { R = PT.QUALITY[Q].R; A = PT.layers(R); canvas.width = W * R; canvas.height = H * R; } }
+      var to = PT.nextQuality(Q, seen.n * 1000 / seen.t, seen.work / seen.n, PT.isCapped()); seen = { t: 0, n: 0, work: 0 };
+      slowRuns = to < Q ? slowRuns + 1 : 0;
+      if (to === Q || (to < Q && slowRuns < 2)) return;
+      slowRuns = 0;
+      PT.rememberQuality(to, Q === 2 && to < 2);
+      if (to < Q) { Q = to; if (PT.QUALITY[Q].R !== R) { R = PT.QUALITY[Q].R; A = PT.layers(R); canvas.width = W * R; canvas.height = H * R; drawScene(performance.now()); } }
     }
     var last = performance.now();
     function frame(now) {
       if (dead) return;
+      raf = requestAnimationFrame(frame); // asked for first, so nothing below can stop the stage
       var dtReal = now - last, dt = Math.min(50, dtReal), now0 = performance.now(); last = now;
       if (slow.left > 0) { slow.left -= dt; if (slow.left <= 0) { slow = slowState(null); cam.goal = null; } }
       shake *= Math.pow(0.86, dt / 16); flash = Math.max(0, flash - dt / 350); hype = Math.max(0, hype - dt / 4000); pulse = Math.max(0, pulse - dt / 180);
@@ -925,7 +864,6 @@
       aim(dt);
       drawScene(now);
       watch(performance.now() - now0, dtReal);
-      raf = requestAnimationFrame(frame);
     }
 
     function reset() {
@@ -970,7 +908,7 @@
       function special(f) { return f.d.moves.special || []; }
       function windUp(f) { var k = special(f)[0]; return k ? k.p : 'crouch'; }
       function contact(f) { return contactPose(special(f)); }
-      function effects(f) { var out = []; special(f).forEach(function (k) { if (k.fx && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
+      function effects(f) { var ks = special(f), hit = ks.filter(function (k) { return k.hit && k.fx; }), out = []; (hit.length ? hit : ks).forEach(function (k) { if (k.fx && out.indexOf(k.fx) < 0) out.push(k.fx); }); return out; }
       function names() {
         if (!hud || !F.length) return;
         [0, 1].forEach(function (i) {
@@ -1109,7 +1047,10 @@
       function drawYou() {
         var f = youOf(); if (!f) return;
         var s = lerp(L.scale, 1, f.tp), gy = lerp(BGY, GY, f.tp), head = f.pts.head ? GY - f.pts.head[1] : 66;
-        var top = Math.round(gy - Math.max(40, head) * s) - 9, x = Math.round(f.x + slide(gy)), w = 3 * 4 * 2 + 4;
+        // clear of the hair, ears or crown: how tall they stand is read while they stand still, so the marker does not jump about
+        if (f.old && (!f.tall || !f.keys)) f.tall = Math.max(f.tall ? f.tall - 0.5 : 0, OGY - f.old[1] - 4);
+        head = Math.max(head, f.tall || 0);
+        var top = Math.max(20, Math.round(gy - Math.max(40, head) * s) - 6), x = Math.round(f.x + slide(gy)), w = 3 * 4 * 2 + 4;
         cx.fillStyle = 'rgba(10,6,20,.8)'; cx.fillRect(x - w / 2, top - 16, w, 14);
         pxText(cx, 'YOU', x - w / 2 + 3, top - 13, 2, f.col.top);
         cx.fillStyle = f.col.top; cx.fillRect(x - 3, top - 2, 7, 2); cx.fillRect(x - 2, top, 5, 2); cx.fillRect(x - 1, top + 2, 3, 2);
@@ -1244,7 +1185,7 @@
       },
       busy: function () { return busy || queue.length > 0; },
       stats: function () {
-        var n = 0; parts.forEach(function (p) { n += cost(p); });
+        var n = 0; n = parts.length;
         var s = { particles: n, queued: queue.length, hp: hpv.slice(), meter: mtv.slice(), down: F.map(function (f) { return !!f.down; }), slow: slow.left > 0 ? slow.kind : null, zoom: cam.z };
         if (T) s.team = T.stats();
         return s;

@@ -326,7 +326,7 @@
       word('LIGHTS', 58, 26, 8, 6.5, 48, 5, '#ff4fcf', n);
       word('ON', 134, 80, 15, 10, 78, 8, '#4dffe6', full ? 2 : 0);
       [-1, 1].forEach(function (s) { var x = W / 2 + s * 130; strokes(c, [[x + 14, 78, x - 10, 108, x + 10, 104, x - 12, 142]], 5, '#fff06a', ki >= 2); });
-      for (i = 0; i < 46; i++) { var lit = ki >= 2 && (D.reduce || (i + Math.floor(t / 110)) % 3), bx = 20 + (i % 23) * 15.6; c.fillStyle = lit ? '#ffffff' : '#4a3470'; c.beginPath(); c.arc(bx, i < 23 ? 12 : 150, 2.6, 0, 7); c.fill(); }
+      for (i = 0; i < 46; i++) { var lit = ki >= 2 && (D.reduce || (i + Math.floor(t / 260)) % 3), bx = 20 + (i % 23) * 15.6; c.fillStyle = lit ? '#ffffff' : '#4a3470'; c.beginPath(); c.arc(bx, i < 23 ? 12 : 150, 2.6, 0, 7); c.fill(); }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = F;

@@ -1,6 +1,6 @@
 /* Integer Fighters: the roster as plain data (8 playable fighters, Bob Loop the computer sparring partner, and six
    Path to Glory bosses after him: boss: true, unlocked by beating them; Bob is the fight 1 boss and stays cpu: true).
-   Bosses use their weight class's lengths, reach and move times; col.trim colours their boss detail.
+   Bosses use their weight class's lengths, reach and move times; col.trim is a third colour some of them use.
    Designed by another AI from docs/integer-fighters/character-brief.md; see roster.md for each fighter's story,
    colours and lines. Converted to plain data so any value
    can be edited by hand. No damage, meter or chain numbers here: the game sets those, so every fighter is equally strong.
@@ -11,8 +11,8 @@
      dx     units the fighter moves forwards during the key
      hit    the contact point ('hF', 'hB', 'tF', 'tB', ...): when the key ends the defender reacts (counts towards damage
             only through logic.js); push: units the hit pushes the defender back (default 7); knock: it knocks down
-     fx     an effect when the key ends (the rig's FX table: tornado, echo, spray, pair, mirage, dust, ring, bolts)
-     shot   'wave' | 'splash' | 'stone' | 'gust': a projectile leaves the front hand (the front foot for 'gust') when the
+     fx     an effect when the key ends ('dust' or 'ring', or one of the fighter's own, art.fx)
+     shot   one of the fighter's own (art.shots): a projectile leaves the front hand (the front foot for 'gust') when the
             key starts and reaches the defender exactly when it ends; the key must also have `hit`, which then lands on
             the defender wherever they stand (the "hits land" reach check skips shot keys)
      grab   true: from this key's end the defender is held at the attacker's front hand (in its hit pose, lifted with

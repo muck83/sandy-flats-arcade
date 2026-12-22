@@ -189,7 +189,7 @@
     k.ball(S, near ? 10.5 : 9.5, O, { g: 110 }); k.ball(S, 4.5, D, { g: 120 });
   }
   function draw(k) {
-    var C = k.C, P = k.P, T = k.tool, down = k.pose === 'kdLie' || k.pose === 'kdBounce', shut = SHUT[k.pose] || 0, open = 1 - shut, rum = k.calm || down ? 0 : Math.sin(k.t / 38) * 0.5, B = k.B, H = k.H;
+    var C = k.C, P = k.P, T = k.tool, down = k.pose === 'kdLie' || k.pose === 'kdBounce' || k.mood === 'ko', shut = SHUT[k.pose] || 0, open = 1 - shut, rum = k.calm || down ? 0 : Math.sin(k.t / 38) * 0.5, B = k.B, H = k.H;
     var sF = B(-6, 0.92), sB = B(5, 0.98), limp = k.pose === 'rhoLimpA' || k.pose === 'rhoLimpB', dk = k.dark(C.leg, 0.68);
     arm(k, sB, P.eB, P.hB, false, open, T && T.kind === 'ramB' ? T : null);
     // the engine on her back, with its chimney

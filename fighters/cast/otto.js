@@ -150,7 +150,7 @@
       taunt: ["Seeing double?", "Over here!", "Hot out today?"]
     }
   };
-  /* ---------- the drawing: a tall hat, small round shades and a long striped robe with nothing under its hem ---------- */
+  /* ---------- the drawing: tall rippling hair, a mirrored visor and a long striped robe with nothing under its hem ---------- */
   var PALE = '#fff1cf';
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function mixP(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
@@ -196,7 +196,7 @@
     function stripe(p, v, w, col, th) { var m = k.along(p, v, 3); k.line(k.along(p, v, 0, w / 2 - 1), m, th, col); k.line(m, k.along(p, v, 0, -w / 2 + 1), th, col); }
     [[r.sh, r.hip, 0.3, w0, w1], [r.sh, r.hip, 0.66, w0, w1], [r.hip, r.knee, 0.42, w1, w2], [r.hip, r.knee, 0.92, w1, w2], [r.knee, r.hem, 0.42, w2, w3], [r.knee, r.hem, 0.82, w2, w3]].forEach(function (s) { stripe(k.mid(s[0], s[1], s[2]), k.dir(s[0], s[1]), s[3] + (s[4] - s[3]) * s[2], C.leg, 4.2); });
     k.tube(k.along(r.hip, k.dir(r.sh, r.hip), 0, w1 / 2 - 1), k.along(r.hip, k.dir(r.sh, r.hip), 0, 1 - w1 / 2), 5, 5, C.acc, { g: 80 });
-    // a long neck, a long face, and shades that only slip when he is hit
+    // a long neck and a long face
     var R = k.L.head, off = k.mood === 'hurt' || k.mood === 'ko'; k.tube(k.B(0, 0.98), P.neck, 8, 7, C.skinD); k.egg(k.at(P.neck, 0, 2), 9, 4.6, k.trunk.deg, C.acc, { g: 60 });
     k.egg(k.H(-1.4, 0.6), R * 0.95, R * 1.14, k.headDeg, C.hair, { g: 80 }); k.egg(k.H(0.6, -0.4), R * 0.94, R * 1.26, k.headDeg, k.mix(C.skin, '#ffd9a8', 0.22), { g: 40 }); k.egg(k.H(7, -1.4), 3.4, 2.4, k.headDeg + 24, C.skin, { g: 40 }); k.ball(k.H(-2.2, -1), 1.8, C.skinD);
     if (off) k.face({ f: 3.4, u: 0 });
@@ -204,11 +204,13 @@
       if (k.mood === 'win') { k.shape([k.H(2, -4.6), k.H(7, -3.6), k.H(5.6, -7), k.H(3.2, -7)], C.out); k.line(k.H(3, -5), k.H(6.4, -4.5), 1.6, '#ffffff'); }
       else { k.line(k.H(2.6, -5.6), k.H(5.4, -5.6), 1.6, C.out); k.line(k.H(5.4, -5.6), k.H(6.6, -4.4), 1.6, C.out); }
     }
-    var g = off ? k.H(4.6, 4.6) : k.H(4, 1); k.line(k.H(-3, off ? 4 : 1.6), g, 1.5, C.out); k.glow(k.at(g, 5.6, 0), 3.2, C.trim); k.glow(k.at(g, 5.8, 0), 1.9, C.out); k.glow(g, 4.7, C.trim); k.glow(g, 3.3, C.out); k.line(k.at(g, -1.6, -0.4), k.at(g, 0.2, -1.8), 1.4, '#bfe9ff');
-    // the hat: a magician's tall black top hat with a bright band (it pops up when he is hit, and rolls off when he is out)
-    var hu = { x: P.hv.x, y: P.hv.y }, h0 = down ? { x: P.head.x - 17, y: ground - 6 } : k.H(-0.6, off ? 9.5 : 7.4), hv = down ? { x: -0.94, y: -0.34 } : hu, tl = 21 * (1 - mt * 0.25), top = k.along(h0, hv, tl, down ? 0 : sway * 0.4 + 2);
-    k.over(function () { k.tube(h0, top, 13.5, 16.5, C.leg, { g: 120, ends: 0 }); k.tube(k.along(top, hv, 0, 7), k.along(top, hv, 0, -7), 2.6, 2.6, C.leg, { g: 120 }); k.tube(k.along(h0, hv, 0, 12), k.along(h0, hv, 0, -12), 3.6, 3.6, C.leg, { g: 120 }); });
-    k.line(k.along(h0, hv, 4.6, 5.5), k.along(h0, hv, 4.6, -5.5), 4, C.acc);
+    // one mirrored lens right across; it slips up when he is hit
+    var vu = off ? 5 : 1.2, v0 = k.H(-3.4, vu + 0.6), v1 = k.H(6.6, vu - 0.4); k.tube(v0, v1, 6.4, 7.6, C.leg, { g: 120 }); k.tube(k.H(0, vu + 0.2), v1, 4.4, 5.4, C.trim, { g: 200 }); k.line(k.H(2, vu + 1.4), k.H(5, vu + 1.1), 1.4, '#ffffff');
+    // his hair stands straight up and ripples like the air over a hot road
+    function lock(f, tall, w, col) {
+      var ps = [], n = 5, j; for (j = 0; j <= n; j++) ps.push(k.H(f + Math.sin(j * 1.5 - k.t / 170) * j * 0.62 - j * 0.3, 5.6 + tall * (1 - mt * 0.3) * j / n)); k.curve(ps, w, 2.6, col, { g: 60 });
+    }
+    var hr = k.mix(C.leg, '#7f95ff', 0.45); lock(-4.4, 11, 9, k.dark(hr, 0.65)); lock(3, 12, 9, k.dark(hr, 0.82)); k.over(function () { lock(-0.8, 18, 13, hr); });
     k.over(function () { sleeve(sF, P.eF, P.hF, true, kind === 'sleeve' || kind === 'both'); });
   }
 
@@ -219,7 +221,7 @@
   function phantom(D, f, t, o) {
     var SK = root.SFA_SKELETON; if (!SK || !(o.a > 0.03)) return;
     var R = D.q === 2 ? 2 : 1, c, i, p = SK.pose(F, o.pose), P = SK.fk(p, F), oy = 212 - P.low - p.air, r = robe(P, P.low + p.air, 0), S = o.s || 1, col = f.col;
-    if (KR !== R) { KEPT = {}; KR = R; }
+    if (KR !== R || Object.keys(KEPT).length > 24) { KEPT = {}; KR = R; }
     var moving = o.aim && o.aim.u > 0.1, id = moving ? 'moving' : [o.pose, o.face, o.solid ? 1 : 0, col.top].join(), CV = KEPT[id], fresh = !CV || moving;
     if (!CV) { CV = KEPT[id] = document.createElement('canvas'); CV.width = CV.height = 230 * R; }
     if (fresh) paint(); show();
@@ -241,8 +243,8 @@
       [[r.sh, r.hip, 0.3, 8], [r.sh, r.hip, 0.66, 7], [r.hip, r.knee, 0.42, 7.5], [r.hip, r.knee, 0.92, 8.5], [r.knee, r.hem, 0.42, 11], [r.knee, r.hem, 0.82, 13.5]].forEach(function (s) { bar(off(s[0], s[1], s[2], s[3]), off(s[0], s[1], s[2], -s[3]), 4, dark); }); bar(off(r.sh, r.hip, 1, 7), off(r.sh, r.hip, 1, -7), 5, acc);
       var hv = P.hv, h = P.head, fx = -hv.y, fy = hv.x; function H(a, b) { return { x: h.x + fx * a + hv.x * b, y: h.y + fy * a + hv.y * b }; }
       c.fillStyle = edge; c.beginPath(); c.ellipse(h.x, h.y, 10.6, 13, 0, 0, 7); c.fill(); c.fillStyle = skin; c.beginPath(); c.ellipse(h.x, h.y, 9, 11.4, 0, 0, 7); c.fill();
-      c.fillStyle = dark; i = H(5, 1.5); c.beginPath(); c.arc(i.x, i.y, 4.4, 0, 7); c.fill(); bar(H(3, -8), H(7.5, -7), 1.6, dark);
-      fill([H(-7, 9), H(-8.4, 32), H(8.4, 32), H(7, 9)], dark); bar(H(-13, 9), H(13, 9), 6, edge); bar(H(-13, 9), H(13, 9), 3.6, dark); bar(H(-6, 14), H(6, 14), 4, acc);
+      bar(H(-3, 2), H(9, 1.4), 7, dark); bar(H(3, 1.8), H(9, 1.4), 4, acc); // the visor
+      var up = [], back = []; for (i = 0; i < 6; i++) { var mx = Math.sin(i * 1.5) * i * 0.9 - i * 0.4 - 1, wd = 9 - i * 1.55; up.push(H(mx - wd, 7 + i * 5)); back.unshift(H(mx + wd, 7 + i * 5)); } fill(up.concat(back), D.mix(col.leg, '#a9b8ff', 0.6)); // the rippling hair
       sleeve(r.sh, P.eF, P.hF, aim);
     }
     // on to the stage, a strip at a time, each strip pushed sideways by the heat

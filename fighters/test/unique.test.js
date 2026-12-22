@@ -1,5 +1,5 @@
 'use strict';
-/* Unique fighters: every playable fighter has its own style tag and build, the same move times as everyone else, and
+/* Unique fighters: every playable fighter has its own style tag, drawing and poses, the same move times as everyone else, and
    well-formed shots and grabs (a grab always lets the defender go by the end of its move). */
 var test = require('node:test');
 var assert = require('node:assert/strict');
@@ -28,7 +28,6 @@ test('move times stay equal', function () {
 });
 
 test('shots and grabs are well formed', function () {
-  var KINDS = ['wave', 'splash', 'stone', 'gust'];
   R.forEach(function (f) {
     Object.keys(f.moves).forEach(function (m) {
       var ks = f.moves[m], lastHit = -1;
@@ -36,7 +35,7 @@ test('shots and grabs are well formed', function () {
       ks.forEach(function (k, i) {
         if (k.shot != null) {
           var own = f.art && f.art.shots;
-          assert.ok(KINDS.indexOf(k.shot) >= 0 || (own && typeof own[k.shot] === 'function'), f.key + ' ' + m + ' shot ' + k.shot);
+          assert.ok(own && typeof own[k.shot] === 'function', f.key + ' ' + m + ' shot ' + k.shot);
           assert.ok(k.hit, f.key + ' ' + m + ' key ' + i + ' has a shot but no hit');
         }
         if (k.throw != null) assert.ok(typeof k.throw === 'number' && isFinite(k.throw), f.key + ' ' + m + ' throw ' + k.throw);
@@ -137,7 +136,7 @@ test('no two fighters stand, flinch, fall, guard or win alike', function () {
   assert.deepEqual(same, []);
 });
 test('every named effect exists', function () {
-  var KIT = ['tornado', 'echo', 'spray', 'pair', 'mirage', 'dust', 'ring', 'bolts'], missing = [];
+  var KIT = ['dust', 'ring'], missing = [];
   R.forEach(function (f) { Object.keys(f.moves).forEach(function (m) { f.moves[m].forEach(function (k) { if (k.fx && KIT.indexOf(k.fx) < 0 && !(f.art.fx && f.art.fx[k.fx])) missing.push(f.key + ' ' + m + ' ' + k.fx); }); }); });
   assert.deepEqual(missing, []);
 });
@@ -244,16 +243,12 @@ test('Bram roars from a distance and lands two-handed overhead blows', function 
   // the special is a leaping double-paw smash
   assert.ok(f.moves.special.some(function (k) { return SK.pose(f, k.p).air >= 60; }), 'bram special leaps only low');
   assert.ok(twoHanded.indexOf('special') >= 0, 'the special smash is not two-handed');
-  // the biggest chest and shoulders in the playable roster
-  PLAYABLE.forEach(function (o) {
-    if (o === f) return;
-  });
 });
 
 test('Moss is low and round, sweeps low, rolls the shell in the air and bounces off it', function () {
   var f = fighter('moss');
   function height(k) { var p = SK.pose(f, k.p), P = SK.fk(p, f); return P.low + p.air - P[k.hit].y; }
-  // round and low: a belly, the widest hips and the shortest legs in the playable roster
+  // low: the shortest legs in the playable roster
   PLAYABLE.forEach(function (o) {
     if (o === f) return;
     assert.ok(o.len.th + o.len.sh > f.len.th + f.len.sh, o.key + ' has legs as short as Moss');
