@@ -4,6 +4,7 @@ const strip=(a,b)=>{const c=Object.assign(a,b);delete c.plain;return c};const V3
 const U={rim:{value:new THREE.Color(1.25,.55,.28)},rimDir:{value:new V3(0,.35,-1)},flash:{value:0},time:{value:0},inkPx:{value:1.6},res:{value:new THREE.Vector2(1280,720)}};
 // a painted look on physical light: banded key light, a warm edge light from the sunset, baked creases
 function lit(o){const m=new THREE.MeshStandardMaterial(strip({color:0xffffff,envMapIntensity:1.15},o));m.own={flash:{value:0},hue:{value:new THREE.Vector3(0,1,1)}};
+ m.customProgramCacheKey=()=>(o&&o.plain?'plain ':'body ')+m.onBeforeCompile.toString(); // the two kinds must never share a compiled shader
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uRim:U.rim,uRimDir:U.rimDir,uFlash:m.own.flash,uHue:m.own.hue});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
    ${o&&o.plain?'':'attribute vec4 aCol;attribute vec4 aMR;'} varying vec4 vCol;varying vec4 vMR;varying vec3 vBind;`).replace('#include <begin_vertex>',`#include <begin_vertex>
