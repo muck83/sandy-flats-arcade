@@ -31,3 +31,4 @@ button,select{font:700 16px/1 var(--sans);color:var(--ink);background:var(--pane
 .brace{border-left:5px solid var(--ink);border-radius:18px 0 0 18px;padding-left:22px;margin-left:-22px}
 .read p{font-size:30px;border:2px solid var(--ink);border-radius:14px;padding:12px 20px;width:360px;background:rgba(14,19,32,.8)}.read b{font:500 42px/1.2 var(--math);font-style:italic}.read.a p{border-color:var(--A);color:var(--A)}
 .ov[style*="680px"] .wk{width:680px}.ov[style*="680px"] .wk td{width:25%}
+.nar .wk{width:290px}

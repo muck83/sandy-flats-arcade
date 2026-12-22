@@ -87,7 +87,7 @@
           'if (vs == 0.0) { vec2 gd = abs(p - floor(p + .5)) / max(fwidth(p), vec2(1e-5)); float gl = 1.0 - smoothstep(px*.5 - .5, px*.5 + .7, min(gd.x, gd.y));' +
           'c = mix(c, mix(c * 1.35 + .05, vec3(.30,.38,.54), flatv), gl * .55);' +
           'float fo = (1.0 - flatv) * wet * smoothstep(.09, 0.0, abs(f - lvl)); c = mix(c, vec3(.93,.98,1.0), fo * .55);' +
-          'float la = lineA * max(ln((a - 1.0), px * 2.6), .55 * glow(a - 1.0, px * 7.0)), lb = lineB * max(ln((b - 1.0), px * 2.6), .55 * glow(b - 1.0, px * 7.0));' +
+          'float la = lineA * max(ln((a - 1.0), px * 3.2), .55 * glow(a - 1.0, px * 7.0)), lb = lineB * max(ln((b - 1.0), px * 3.2), .55 * glow(b - 1.0, px * 7.0));' +
           'c = mix(c, cA, la); c = mix(c, cB, lb); }' +
           'else c *= (1.0 - vs * .55);' +
           'gl_FragColor = vec4(c, op); }'
@@ -229,5 +229,15 @@
   };
   /* an outline of the water level before the water is there */
   Q.level = function (op, col) { var n = this.nx, m = this.ny, T = this; [[0, 0, n, 0], [n, 0, n, m], [n, m, 0, m], [0, m, 0, 0]].forEach(function (q, i) { T.seg('lvl' + i, [q[0], q[1], H], [q[2], q[3], H], col, 1, op, .06); }); };
+  /* one slice through the hill at juice = y0: the slope (gold), the flat water (blue) and the point where they meet.
+     from: the points already found, from y = 0 back to y0, stay behind as a trail with a dot every `every` steps */
+  Q.slice = function (y0, op, every) {
+    if (op <= .01) return; var T = this, A = T.A, nx = T.nx, x0 = (A.c - A.b * y0) / A.a, i, f = function (y) { return (A.c - A.b * y) / A.a; }; if (x0 < 0) x0 = 0;
+    T.seg('slS', [0, y0, T.hA(0, y0)], [nx, y0, T.hA(nx, y0)], COL.x, 1, op, .13); T.seg('slW', [0, y0, H], [nx, y0, H], COL.A, 1, op, .13);
+    T.seg('slL', [0, y0, 0], [0, y0, H], '#C9D5F0', 1, op * .55, .05); T.seg('slP', [x0, y0, 0], [x0, y0, H], '#ffffff', 1, op * .8, .06);
+    if (y0 > .05) T.seg('slT', [f(0), 0, H], [x0, y0, H], COL.A, 1, op, .15);
+    for (i = 0; i <= y0 + .01; i += every || 4) T.seg('slD' + i, [f(i), i, H - .16], [f(i), i, H + .16], '#ffffff', 1, op, .2);
+    T.seg('slX', [x0, y0, H - .24], [x0, y0, H + .24], '#ffffff', 1, op, .3);
+  };
   window.Tide = Tide;
 })();

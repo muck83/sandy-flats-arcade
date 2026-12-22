@@ -17,7 +17,7 @@
 
   /* ---------- the moves ---------- */
   var V = { hill: 0, grow: 1, mix: 0, flat: 0, lvl: 0, water: 0, wet: 0, lineA: 0, lineB: 0, dots: 0, dotOp: 1, towers: 0, towerOp: 1, floor: 0, az: -10, el: 58, dist: 56, tx: 6, ty: 10, th: 0, sx: 0, sy: 0,
-    ax: 0, arx: 0, ary: 0, pp: 0, pj: 0, spot: 0, pathOp: 1, t1p: 0, t1j: 0, t2: 0, t3: 0, tOp: 1, ruler: 0, lab: 0, dry: 0, under: 0, crab: 0, cx: 4, cy: 12, st: 0, stOp: 1, sols: 0, all: 0, guess: 0, two: 0, tryp: 0, la: 0, lb: 0, par: 0, pulse: 0, scrim: 0, bend: 0 };
+    ax: 0, arx: 0, ary: 0, pp: 0, pj: 0, spot: 0, pathOp: 1, t1p: 0, t1j: 0, t2: 0, t3: 0, tOp: 1, ruler: 0, lab: 0, dry: 0, under: 0, crab: 0, cx: 4, cy: 12, st: 0, stOp: 1, sols: 0, all: 0, guess: 0, two: 0, tryp: 0, la: 0, lb: 0, par: 0, pulse: 0, scrim: 0, bend: 0, cut: 0, cutOp: 0 };
   var TR = {}; Object.keys(V).forEach(function (k) { TR[k] = []; });
   function K(id, off, dur, vals) { var a = at(id, off); for (var k in vals) TR[k].push([a, a + dur, vals[k]]); }
   function smooth(p) { return p <= 0 ? 0 : p >= 1 ? 1 : p * p * p * (p * (6 * p - 15) + 10); }
@@ -39,7 +39,10 @@
   // Flood the hill
   K('sea1', 0, 6, { az: -28, el: 30 }); K('sea1', '72%', 1, { lab: 1 });
   K('sea2', 'end', .3, { water: 1, wet: 1 }); K('sea2', 'end', 2.5, { lvl: 1 }); K('sea2', 'end', .8, { lab: 0 });
-  K('sea3', .1, .6, { under: 1, guess: 1 }); K('sea3', '55%', .6, { dry: 1 }); K('sea5', .2, .7, { under: 0, dry: 0, guess: 0 }); K('sea5', 1.2, 1.2, { lineA: 1 }); K('sea5', 0, 8, { az: -36, el: 34 });
+  K('sea3', .1, .6, { under: 1, guess: 1 }); K('sea3', '55%', .6, { dry: 1 }); K('cut1', 0, .7, { under: 0, dry: 0, guess: 0 });
+  K('cut1', '14%', 2.4, { az: -14, el: 13, dist: 47, th: 3.4, ty: 8 }); K('cut1', '14%', 1.6, { hill: .3, water: .42 }); K('cut1', '30%', .9, { cutOp: 1 });
+  K('cut2', .3, 1.9, { cut: 4 }); K('cut2', '58%', 1.9, { cut: 8 }); K('cut2', 0, 5, { az: -20, el: 20 });
+  K('cut3', .3, 4.6, { cut: 20 }); K('cut3', .3, 5, { az: -32, el: 32, dist: 53, th: 2.6, ty: 9.5 }); K('cut3', 'end', .8, { hill: 1, water: 1, lineA: 1 }); K('sea5', .2, .8, { cutOp: 0 }); K('sea5', 0, 7, { az: -36, el: 34 });
   // Why is it straight?
   K('why1', 0, 2.2, { dist: 26, tx: 5.8, ty: 10.4, th: 3.6, az: -30, el: 36, water: .8, lineA: .8, sx: .17, scrim: 1 }); K('why1', .8, .6, { crab: 1 }); K('why1', 0, 1, { ruler: 0, ax: 0 });
   K('why2', .5, 1.4, { cx: 5 }); K('why2', .5, 1.4, { st: 1 });
@@ -48,7 +51,7 @@
   K('why5', .3, 1.2, { cx: 8, st: 7 }); K('why5', 1.8, 1.2, { cy: 4, st: 8 }); K('why5', 3.4, 1.1, { cx: 9, st: 9 }); K('why5', 4.7, 1.1, { cy: 2, st: 10 }); K('why5', .3, 5, { dist: 36, ty: 9, tx: 6, th: 3, az: -28, el: 38 });
   K('bend1', 0, 1, { crab: 0, stOp: 0 }); K('bend1', 1, 1, { ax: 1 }); K('bend1', 0, 2.4, { dist: 53, tx: 6, ty: 9.5, th: 2.6, az: -34, el: 38, sx: R3, scrim: 0 }); K('bend1', '55%', 3, { bend: 1 });
   // From shoreline to equation
-  K('eq1', 0, 1.1, { bend: 0 }); K('eq1', 1, 3.2, { el: 90, az: 0, dist: 54, th: 0, tx: 6, ty: 9.2, sx: RT, scrim: 0, bend: 0 }); K('eq1', 2.2, 1.6, { water: 0, lineA: 1, ax: 1 });
+  K('eq1', 0, 1.1, { bend: 0 }); K('eq1', 1, 3.2, { el: 90, az: 0, dist: 54, th: 0, tx: 6, ty: 9.2, sx: RT, scrim: 0, bend: 0, cut: 0, cutOp: 0 }); K('eq1', 2.2, 1.6, { water: 0, lineA: 1, ax: 1 });
   K('eq1', 3.2, 1.6, { grow: 0, flat: 1, wet: .35 });
   K('eq3', .2, 1.8, { el: 34, az: -34, dist: 53, th: 2.6, ty: 9.5, sx: R3 }); K('eq3', .2, 1.8, { grow: 1, flat: 0, wet: 0, lineA: 0, water: 0, ruler: 0 }); K('eq3', 'end', .1, { ruler: 0 }); K('eq3', '52%', .8, { water: 1, wet: 1, lineA: 1 });
   K('eq4', 0, 1.8, { el: 90, az: 0, dist: 54, th: 0, ty: 9.2, sx: RT, water: 0 }); K('eq4', .4, 1.4, { grow: 0, flat: 1, wet: .35 });
@@ -90,8 +93,10 @@
   O('<p>' + x_('One more popcorn') + ': 6 taller</p>', COLX + 'top:430px', 'up4', .9, 'up6', 0); O('<p>' + y_('One more juice') + ': 3 taller</p>', COLX + 'top:478px', 'up5', .9, 'up6', 0);
   O('<p>' + x_('6') + ' for each step right</p><p>' + y_('3') + ' for each step away</p>', COLX + 'top:180px', 'up6', '45%', 'sea1', 0);
   O('<p>Which orders cost exactly 60?</p>', COLX + 'top:64px', 'sea1', '18%', 'sea3', 0); O('<p class="hd">Which places are exactly <span class="A">60</span> high?</p>', COLX + 'top:122px', 'sea1', '62%', 'sea3', 0);
-  O('<p class="hd">Flood it to 60</p>', COLX + 'top:64px', 'sea3', 0, 'sea5', '40%'); O('<p>Under water: <b>less</b> than 60</p>', COLX + 'top:150px', 'sea3', .3, 'why1', 0); O('<p>Dry land: <b>more</b> than 60</p>', COLX + 'top:198px', 'sea3', '55%', 'why1', 0);
-  O('<p class="hd A">The shoreline</p>', COLX + 'top:64px', 'sea5', '46%', 'why1', 0); O('<p class="A">On the edge: <b>exactly</b> 60</p>', COLX + 'top:246px', 'sea5', '60%', 'why1', 0); O('<p>And it is a line.</p>', COLX + 'top:330px', 'sea6', '40%', 'why1', 0);
+  O('<p class="hd">Flood it to 60</p>', COLX + 'top:64px', 'sea3', 0, 'cut1', 0); O('<p>Under water: <b>less</b> than 60</p>', COLX + 'top:150px', 'sea3', .3, 'cut1', 0); O('<p>Dry land: <b>more</b> than 60</p>', COLX + 'top:198px', 'sea3', '55%', 'cut1', 0);
+  O('<p class="hd">Where does the slope meet the water?</p>', COLX + 'top:64px', 'cut1', '6%', 'cut3', '62%');
+  O('<div class="nar">' + wk([['h', 'slice', 'they meet at']]) + '</div>', COLX + 'top:182px', 'cut1', '84%', 'why1', 0); O('<div class="nar">' + wk([['', '0 juice', '(10, 0)']]) + '</div>', COLX + 'top:224px', 'cut1', '84%', 'why1', 0); O('<div class="nar">' + wk([['', '4 juice', '(8, 4)']]) + '</div>', COLX + 'top:278px', 'cut2', 2.1, 'why1', 0); O('<div class="nar">' + wk([['', '8 juice', '(6, 8)']]) + '</div>', COLX + 'top:332px', 'cut2', 'end', 'why1', 0);
+  O('<p class="hd A">The shoreline</p>', COLX + 'top:64px', 'cut3', '70%', 'why1', 0); O('<p class="A">On the edge: <b>exactly</b> 60</p>', COLX + 'top:416px', 'sea5', '12%', 'why1', 0); O('<p>And it is a line.</p>', COLX + 'top:464px', 'sea6', '40%', 'why1', 0);
   O('<p class="hd">Why is it straight?</p>', COLX + 'top:64px', 'why1', .2, 'bend1', 0);
   O(wk([['', x_('1 popcorn more'), x_('+6')]]), COLX + 'top:180px', 'why2', .8, 'bend1', 0); O(wk([['', y_('1 juice fewer'), y_('−3')]]), COLX + 'top:236px', 'why3', '70%', 'bend1', 0); O(wk([['', y_('1 juice fewer'), y_('−3')]]), COLX + 'top:292px', 'why3', '86%', 'bend1', 0); O(wk([['s', 'back on the shore', '0']]), COLX + 'top:352px', 'why4', 0, 'bend1', 0);
   O('<p>Same prices, same swap,<br>same direction.</p>', COLX + 'top:470px', 'why5', .2, 'bend1', 0);
@@ -135,6 +140,7 @@
     T.tower('a', 4, 2, v.t1p, v.t1j, v.tOp); T.tower('b', 5, 2, v.t2, v.t2, v.t2 > .01 ? v.tOp : 0); T.tower('c', 4, 3, v.t3, v.t3, v.t3 > .01 ? v.tOp : 0);
     if (v.t2 > .5) T.label('b', '+6', 5, 2, T.hA(5, 2) + .55, v.tOp * (v.towers > 0 ? 0 : 1), 'mid x'); if (v.t3 > .5) T.label('c', '+3', 4, 3, T.hA(4, 3) + .55, v.tOp * (v.towers > 0 ? 0 : 1), 'mid y');
     T.ruler(v.ruler, v.mix > .5 ? 12 : 60, v.mix > .5 ? 'things' : 'SAR'); T.level(v.lab, v.mix > .5 ? C.B : C.A);
+    T.slice(v.cut, v.cutOp); if (v.cutOp > .5 && v.cut < 9) { T.label('slh', 'water, 60', 12.3, v.cut, Hh, v.cutOp, 'A rt'); T.label('slo', 'slope', 12.3, v.cut, T.hA(12, v.cut) + .55, v.cutOp, 'sl rt'); }
     T.label('under', 'less than 60', 2.6, 5.5, Hh, v.under); T.label('dry', 'more than 60', 8.6, 14, T.h(8.6, 14), v.dry);
     // the crab and its steps
     if (v.crab > .01) {

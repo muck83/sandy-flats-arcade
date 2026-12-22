@@ -27,7 +27,10 @@ window.U4_SCRIPT = [
     ['sea1', 'And now our question has changed. Which orders cost exactly 60, has become: which places are exactly 60 high?', '', .6],
     ['sea2', 'And there is something that finds every place at the same height, all by itself. Water.', '', 2.6],
     ['sea3', 'Everything under the water costs less than 60. Everything still dry costs more.', '', .5],
-    ['sea5', 'And right on the edge, at the shoreline, the cost is exactly 60. Every right answer is standing on this edge.', '', .6],
+    ['cut1', 'But where exactly do they meet? Take one slice through the hill. The slope climbs. The water stays flat, at 60. So they cross at one point.', '', .9],
+    ['cut2', 'Now slide the slice back. More juice lifts the whole slope, so it reaches the water sooner.', '', .8],
+    ['cut3', 'Keep sliding. Every slice leaves one more point. And together, they draw the shoreline.', '', 1.2],
+    ['sea5', 'Everywhere along it, the cost is exactly 60. Every right answer is standing on this edge.', '', .6],
     ['sea6', 'And look. It\'s a line.', '', 1.2]] },
   { ch: 'Why is it straight?', lines: [
     ['why1', 'But why a straight line? Why doesn\'t it curve? Let\'s walk along the edge, and find out.', '', .5],
