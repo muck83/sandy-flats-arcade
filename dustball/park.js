@@ -176,14 +176,20 @@
       var c = { comet: '#ff6a2a', zigzag: '#ffe94a', ghost: '#b8a6ff', freeze: '#7fe9ff', star: '#ff4de1', hot: '#ffb03a' }[kind] || '#ffffff'; tc.set(c); ballG.material.color.set(kind ? c : '#fff2c4'); ballG.scale.setScalar(kind ? 1.7 : 0.9); this.kind = kind; } };
     var bat = new T.Group(); (function () { var pts = [[0, -0.05], [0.055, -0.05], [0.05, 0], [0.028, 0.05], [0.03, 0.42], [0.065, 0.72], [0.078, 1.02], [0.06, 1.1], [0, 1.12]].map(function (p) { return new T.Vector2(p[0], p[1]); });
       var m = new T.Mesh(new T.LatheGeometry(pts, 14), new T.MeshPhongMaterial({ color: '#d9a15c', shininess: 60 })); m.scale.setScalar(1.12); bat.add(m); bat.userData.m = m; bat.visible = false; scene.add(bat); })();
-    var sw = { who: null, t: -1, pow: 0, star: false }, up = new T.Vector3(0, 1, 0), bd = new T.Vector3();
-    S.bat = { hold: function (a) { sw.who = a; sw.t = -1; bat.visible = !!a; if (a) { var l = (a.p.g || {}).bat | 0; bat.userData.m.material.color.set(['#d9a15c', '#c0703a', '#cfd8e6', '#ffcf3a'][l]); bat.userData.m.material.emissive.set(l > 2 ? '#6a3a00' : '#000'); } }, swing: function (pow, star) { sw.t = clock; sw.pow = pow; sw.star = star; if (sw.who) sw.who.play('swing'); }, drop: function () { sw.who = null; bat.visible = false; }, load: function () { if (sw.who) sw.who.play('load'); }, rest: function () { sw.t = -1; if (sw.who) sw.who.play('bat'); } };
+    var sw = { who: null, t: -1, star: false }, up = new T.Vector3(0, 1, 0), bd = new T.Vector3();
+    S.bat = { hold: function (a) { sw.who = a; sw.t = -1; bat.visible = !!a; if (a) { var l = (a.p.g || {}).bat | 0; bat.userData.m.material.color.set(['#d9a15c', '#c0703a', '#cfd8e6', '#ffcf3a'][l]); bat.userData.m.material.emissive.set(l > 2 ? '#6a3a00' : '#000'); } }, swing: function (star) { sw.t = clock; sw.star = star; if (sw.who) sw.who.play('swing'); }, drop: function () { sw.who = null; bat.visible = false; }, };
+    // the path of the bat: a bright sweep in the air that opens as the bat goes round, then fades
+    var A0 = -110, A1 = 215, SW = 330, HIT = R.BAT_MS / SW, swG = new T.RingGeometry(0.42, 1.42, 64, 1, rad(A0), rad(A1 - A0)), swM = new T.Mesh(swG, new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, fog: false, blending: T.AdditiveBlending })); swM.visible = false; swM.frustumCulled = false; scene.add(swM);
     function batTick() {
-      var a = sw.who; if (!a) return; var hx = a.fig.hands.x * U * a.dir;
+      var a = sw.who, age = clock - sw.t; swM.visible = !!a && sw.t >= 0 && age < SW + 260; if (!a) return; var hx = a.fig.hands.x * U * a.dir;
       bat.position.set(a.x + camR.x * hx, a.fig.hands.y * U, a.z + camR.z * hx + 0.05);
       if (sw.t < 0) bd.set(-0.35 + Math.sin(clock / 300) * 0.05, 0.9, 0.42);
-      else { var u = clamp((clock - sw.t) / 235, 0, 1), an = rad(lerp(-118, 205, u < 0.38 ? u / 0.38 * 0.42 : 0.42 + (u - 0.38) / 0.62 * 0.58)); bd.set(Math.cos(an), lerp(0.5, 0.05, clamp(u * 3, 0, 1)) + Math.max(0, u - 0.6) * 1.6, -Math.sin(an));
-        if (u > 0.08 && u < 0.8) { var tip = bat.position.clone().addScaledVector(bd.clone().normalize(), 1.15); puff(tip, 1, sw.star ? '#ff4de1' : sw.pow > 0.35 ? '#ffb03a' : '#fff3dc', 0.2, 0.5, 220, 0); } }
+      else {
+        // over the plate exactly BAT_MS after the key, then right round behind the batter
+        var u = clamp(age / SW, 0, 1), an = u < HIT ? lerp(A0, 28, u / HIT) : lerp(28, A1, 1 - Math.pow(1 - (u - HIT) / (1 - HIT), 2)), ar = rad(an); bd.set(Math.cos(ar), 0.12 + Math.max(0, u - 0.7) * 1.6, -Math.sin(ar));
+        swM.position.copy(bat.position); swM.rotation.set(-Math.PI / 2 + 0.3, 0, 0); swG.setDrawRange(0, Math.max(1, Math.round((an - A0) / (A1 - A0) * 64)) * 6); swM.material.color.set(sw.star ? '#ff4de1' : '#fff3dc'); swM.material.opacity = 0.36 * (1 - clamp((age - SW * 0.7) / 330, 0, 1));
+        if (u > 0.05 && u < 0.85) puff(bat.position.clone().addScaledVector(bd.clone().normalize(), 1.2), 2, sw.star ? '#ff4de1' : '#fff3dc', 0.09, 0.8, 260, 0);
+      }
       bat.quaternion.setFromUnitVectors(up, bd.normalize());
     }
     function mkRing(r0, r1, col, o) { var m = new T.Mesh(new T.RingGeometry(r0, r1, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthTest: false, side: T.DoubleSide, fog: false })); m.renderOrder = 20; m.visible = false; scene.add(m); return m; }
@@ -194,7 +200,7 @@
     function put(m, z, r) { var w = L.zoneToWorld(z.x, z.y); m.position.set(w.x, w.y, 0.02); m.scale.set(r * R.ZONE.w, r * R.ZONE.h, 1); m.visible = true; }
     S.zone = function (v) { zone.visible = v; };
     S.circle = function (z, r, col) { if (!z) { circle.visible = dot.visible = fill.visible = false; return; } put(circle, z, r); put(fill, z, r); put(dot, z, 1); [circle, dot, fill].forEach(function (m) { m.material.color.set(col || '#ffffff'); }); };
-    S.aim = function (z, r) { if (!z) { aim.visible = false; return; } put(aim, z, r); };
+    S.aim = function (z, r, now) { if (!z) { aim.visible = false; return; } put(aim, z, r); aim.material.color.set(now ? '#5dff9b' : '#ffd23f'); }; // now: green at the moment to swing
     S.target = function (z) { if (!z) { tgt.visible = false; return; } put(tgt, z, 0.3 + Math.sin(clock / 160) * 0.03); };
     // the catch: a still ring where the ball will come down, and one that closes on it (u 1 to 0)
     S.landing = function (p, u, good) { if (!p) { land.visible = landIn.visible = false; return; } land.position.set(p[0], 0.06, p[2]); landIn.position.copy(land.position); land.scale.setScalar(1.7); landIn.scale.setScalar(1.7 + Math.max(0, u) * 9); land.visible = landIn.visible = true; land.material.color.set(good ? '#5dff9b' : '#ffd23f'); };

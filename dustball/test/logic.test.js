@@ -2,7 +2,7 @@
 'use strict';
 var test = require('node:test'), assert = require('node:assert'), L = require('../logic.js'), D = require('../duel.js'), C = require('../club.js'), N = require('../net-game.js'), PACK = require('../../fighters/packs/integers.js');
 var mid = { type: 'fast', x: 0, y: 0, q: 1 };
-function good(o) { return Object.assign({ dt: 0, x: 0, y: 0, pow: 0 }, o || {}); }
+function good(o) { return Object.assign({ dt: 0, x: 0, y: 0 }, o || {}); }
 // a whole play: whatever is needed next is answered from o { c, go, safe } (default: caught, stay, out)
 function play(st, p, s, o) { o = o || {}; var e = { p: p, s: s }, r, g = 0; while ((r = L.play(st, e)).need) { if (r.need === 'c') e.c = o.c === undefined ? 0 : o.c; if (r.need === 'go') e.go = !!o.go; if (r.need === 'd') e.d = { safe: !!o.safe, hp: o.hp || [0.5, 0.5] }; assert.ok(g++ < 4); } return r; }
 function run(st, list) { var out; list.forEach(function (p) { var r = play(st, p[0], p[1]); st = r.state; out = r.out; }); return { state: st, out: out }; }
@@ -28,14 +28,14 @@ test('early goes left, late goes right, way off misses', function () {
   assert.ok(mean(-80) < -15); assert.ok(mean(80) > 15); assert.ok(Math.abs(mean(0)) < 4);
   assert.equal(L.contact(L.thrown(mid), good({ dt: 300 }), L.rng(1)).kind, 'miss');
 });
-test('a bat circle that does not cover the ball misses; a charged circle is smaller', function () {
-  assert.equal(L.contact(L.thrown(mid), good({ x: 0.7 }), L.rng(1)).kind !== 'miss', true);
-  assert.equal(L.contact(L.thrown(mid), good({ x: 0.7, pow: 1 }), L.rng(1)).kind, 'miss');
+test('a bat circle that does not cover the ball misses; a star swing covers more', function () {
+  assert.notEqual(L.contact(L.thrown(mid), good({ x: 0.8 }), L.rng(1)).kind, 'miss'); assert.equal(L.contact(L.thrown(mid), good({ x: 1 }), L.rng(1)).kind, 'miss');
+  assert.notEqual(L.contact(L.thrown(mid), good({ x: 1, star: true }), L.rng(1)).kind, 'miss');
 });
-test('a perfect charged swing is usually a home run; a perfect tap is usually a hit', function () {
-  var p = many(good({ pow: 1, y: -0.1 }), 200), t = many(good(), 200);
-  var hr = p.filter(function (o) { return o.kind === 'homer'; }).length, h = t.filter(function (o) { return o.kind === 'hit' || o.kind === 'homer'; }).length;
-  assert.ok(hr > 150, 'homers ' + hr); assert.ok(h > 110, 'hits ' + h);
+test('power comes from a perfect hit: perfect ones often go out, ordinary ones rarely', function () {
+  function hr(sw) { return many(sw, 300).filter(function (o) { return o.kind === 'homer'; }).length / 300; }
+  function hits(sw) { return many(sw, 300).filter(function (o) { return o.kind === 'hit' || o.kind === 'homer'; }).length / 300; }
+  assert.ok(hr(good()) > 0.45, 'perfect ' + hr(good())); assert.ok(hits(good()) > 0.75, 'perfect hits ' + hits(good())); assert.ok(hr(good({ dt: 80, x: 0.4 })) < 0.05);
 });
 test('three strikes are out, by a miss, a foul or letting it go; three outs swap', function () {
   var g = run(L.newGame(), [[mid, null], [mid, good({ dt: 400 })]]);
@@ -48,12 +48,12 @@ test('three strikes are out, by a miss, a foul or letting it go; three outs swap
 test('a home run clears the bases, and the run cap ends the half', function () {
   var st = L.newGame({ innings: 1 }), n = 0, o;
   st.on = [3, 4, 5]; st.half = 1;
-  while (n < 300) { st.seed = n++; o = play(st, mid, good({ pow: 1, y: -0.1 }), { safe: true }); if (o.out.kind === 'homer') break; }
+  while (n < 300) { st.seed = n++; o = play(st, mid, good(), { safe: true }); if (o.out.kind === 'homer') break; }
   assert.equal(o.out.runs, 4); assert.deepEqual(o.state.on, [0, 0, 0]); assert.equal(o.out.end, 'swap'); assert.equal(o.state.runs[0], 4);
 });
 test('the side batting last stops as soon as it is ahead', function () {
   var st = L.newGame({ innings: 1 }), n = 0, o; st.bat = 1;
-  while (n < 300) { st.seed = n++; o = play(st, mid, good({ pow: 1, y: -0.1 }), { safe: true }); if (o.out.kind === 'homer') break; }
+  while (n < 300) { st.seed = n++; o = play(st, mid, good(), { safe: true }); if (o.out.kind === 'homer') break; }
   assert.equal(o.state.over, true); assert.equal(o.state.winner, 1);
 });
 test('the same entries always give the same play, and the state passed in is not changed', function () {

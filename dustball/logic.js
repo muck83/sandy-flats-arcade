@@ -1,5 +1,5 @@
 /* Dustball: the rules, with no page, 3D or network code, so they run in the browser and in Node (tests).
-   A play is a few small entries e: p the pitch { type, x, y, q, star }, s the swing (null, or { dt, x, y, pow, star }), c the
+   A play is a few small entries e: p the pitch { type, x, y, q, star }, s the swing (null, or { dt, x, y, star }), c the
    catch (ms early or late, or null for no try), go (true to try for one more base) and d (how the duel at the base ended,
    from duel.js). L.play(state, e) works out what they lead to, or says which entry it needs next, so every device that has
    the same entries sees the same play.
@@ -18,10 +18,10 @@
     ZONE: { w: 0.5, h: 0.55, y: 1.05 },   // half width, half height, middle height
     MOUND: 17, RELEASE: { x: -0.45, y: 1.9, z: -15.6 },
     BASE: 22, FENCE: 74, FENCE_CF: 82, WALL: 2.6,
-    BAT_MS: 90,                            // from the key to the bat reaching the plate
-    WINDOW: 150,                           // ms early or late that still touches the ball
-    PERFECT: 32,
-    CIRCLE: 0.78, CIRCLE_POW: 0.56,        // the bat circle's radius in zone units: normal, and at full charge
+    BAT_MS: 60,                            // from the key to the bat reaching the plate
+    WINDOW: 170,                           // ms early or late that still touches the ball
+    PERFECT: 38,
+    CIRCLE: 0.88, CIRCLE_STAR: 1.1,        // the bat circle's radius in zone units: normal, and for a star swing
     FOUL: 45,                              // degrees either side of straight ahead
     G: 12, DRAG: 0.0042,
     RUN: 6.9, RUN_START: 0.35, FIELD: 6.4, REACT: 0.35, REACH: 1.2, THROW: 28, RELEASE_S: 0.6,
@@ -79,7 +79,7 @@
   L.seemsAt = function (t, u) { var k = u * u * u - 1; return { x: t.x + t.bx * k, y: t.y + t.by * k }; };
 
   /* ---------- the swing ---------- */
-  L.circle = function (pow, star) { return star ? 1.05 : lerp(R.CIRCLE, R.CIRCLE_POW, clamp(pow || 0, 0, 1)); };
+  L.circle = function (star) { return star ? R.CIRCLE_STAR : R.CIRCLE; };
   L.timing = function (dt) {
     var a = Math.abs(dt);
     if (a <= R.PERFECT) return 'Perfect!';
@@ -88,16 +88,16 @@
   };
   /* { kind: 'miss' | 'foul' | 'hit', why, speed, loft, spray }. spray: degrees, negative is left. */
   L.contact = function (t, s, r, bat) {
-    var dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy), c = L.circle(s.pow, s.star), pow = clamp(s.pow || 0, 0, 1);
+    var dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy), c = L.circle(s.star);
     if (Math.abs(s.dt) > R.WINDOW) return { kind: 'miss', why: 'time' };
     if (d > c) return { kind: 'miss', why: dy > c * 0.7 ? 'under' : dy < -c * 0.7 ? 'over' : 'aim' };
     var qt = 1 - Math.max(0, Math.abs(s.dt) - R.PERFECT * 0.6) / R.WINDOW, qd = 1 - Math.max(0, d - 0.12) / c;
-    var q = clamp(0.5 * qt + 0.5 * qd, 0, 1);
+    var q = clamp(0.5 * qt + 0.5 * qd, 0, 1), sweet = clamp((q - 0.72) / 0.28, 0, 1); // sweet: how close to a perfect hit; power comes from that alone
     // early pulls it left, late pushes it right; the last sliver of the window goes foul
     var spray = s.dt / R.WINDOW * 56 + gauss(r) * 3.5;
     // the ball above the middle of the bat goes up, below it goes down
-    var loft = 13 + pow * 11 + dy / c * 40 + gauss(r) * 4;
-    var speed = (lerp(16, 40, Math.pow(q, 1.25)) + (s.star ? 8 : pow * 6.5) * q) * (1 + 0.03 * (bat || 0));
+    var loft = 12 + sweet * 10 + dy / c * 40 + gauss(r) * 4;
+    var speed = (lerp(16, 40, Math.pow(q, 1.25)) + (s.star ? 8 * q : sweet * 4)) * (1 + 0.03 * (bat || 0));
     if (s.star) loft = Math.max(loft, 16);
     if (loft > 50) speed *= 0.85;
     loft = clamp(loft, -14, 72);
@@ -304,7 +304,7 @@
     if (r() < 0.07) return null;
     var was = last && L.PITCHES[last] ? L.PITCHES[last].ms : 1000, fooled = clamp((L.PITCHES[pitch.type].ms - was) * -0.13, -60, 60) * (1 - skill * 0.4);
     var sw = 0.2 * (pitch.q == null ? 1 : pitch.q), st = hype > 0 && r() < 0.12 + 0.12 * skill, hard = pitch.star ? 1.35 : 1;
-    return { dt: Math.round(gauss(r) * spread * hard + fooled), x: r3(clamp(t.x - t.bx * sw + gauss(r) * off * hard, -1.2, 1.2)), y: r3(clamp(t.y - t.by * sw + gauss(r) * off * hard, -1.2, 1.2)), pow: r() < 0.25 ? 1 : 0, star: st };
+    return { dt: Math.round(gauss(r) * spread * hard + fooled), x: r3(clamp(t.x - t.bx * sw + gauss(r) * off * hard, -1.2, 1.2)), y: r3(clamp(t.y - t.by * sw + gauss(r) * off * hard, -1.2, 1.2)), star: st };
   };
   L.botCatch = function (r, skill) { return r() < lerp(0.72, 0.95, skill == null ? 0.5 : skill) ? 0 : null; };
   L.botGo = function (r, skill, dare) { return dare.lead < 0.5 ? r() < 0.75 : r() < 0.3; };
