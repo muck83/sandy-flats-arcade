@@ -211,6 +211,10 @@
     S.target = function (z) { if (!z) { tgt.visible = false; return; } put(tgt, z, 0.3 + Math.sin(clock / 160) * 0.03); };
     // the catch: a still ring where the ball will come down, and one that closes on it (u 1 to 0)
     S.landing = function (p, u, good) { if (!p) { land.visible = landIn.visible = false; return; } land.position.set(p[0], 0.06, p[2]); landIn.position.copy(land.position); land.scale.setScalar(1.7); landIn.scale.setScalar(1.7 + Math.max(0, u) * 9); land.visible = landIn.visible = true; land.material.color.set(good ? '#5dff9b' : '#ffd23f'); };
+    // the gold ring over the fence: a home run through it earns a star. deg: where round the park; null hides it
+    var bull = new T.Group(), bullM = new T.Mesh(new T.TorusGeometry(4.3, 0.42, 12, 40), new T.MeshLambertMaterial({ color: '#ffcf3a', emissive: '#a86a00' })), bullT = new T.Mesh(new T.TorusGeometry(2.4, 0.2, 10, 32), new T.MeshLambertMaterial({ color: '#ff5d8f', emissive: '#7a1f45' })); bull.add(bullM); bull.add(bullT); bull.add(glow('#ffd98a', 15, 0.35)); bull.visible = false; scene.add(bull); var bullPop = 0;
+    S.bull = function (deg) { if (deg == null) { bull.visible = false; return; } bull.visible = true; bullPop = 0; bull.position.copy(polar(deg, L.fenceAt(deg) + 3, 10.5)); bull.lookAt(0, 6, 0); };
+    S.bullseye = function () { if (!bull.visible) return; bullPop = clock; puff(bull.position, 160, ['#ffd23f', '#ffffff', '#ff5d8f'], 0.8, 15, 1300, 5); };
     // trackpad position on the screen → zone units
     var ray = new T.Raycaster(), pz = new T.Plane(new T.Vector3(0, 0, 1), 0), hitP = new T.Vector3();
     S.toZone = function (cx, cy) { var r = ren.domElement.getBoundingClientRect(); cam.updateMatrixWorld(); ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: 1 - (cy - r.top) / r.height * 2 }, cam); if (!ray.ray.intersectPlane(pz, hitP)) return null; return { x: hitP.x / R.ZONE.w, y: (hitP.y - R.ZONE.y) / R.ZONE.h }; };
@@ -276,6 +280,7 @@
       ['position', 'pc', 'ps'].forEach(function (n) { pg2.attributes[n].needsUpdate = true; });
       for (i = rockets.length - 1; i >= 0; i--) if (clock >= rockets[i].t) { var f = rockets.splice(i, 1)[0]; puff(f.p, 60, [f.c, '#ffffff', f.c], 0.9, 17, 1500, 6); if (S.onboom) S.onboom(); }
       cheer = Math.max(0, cheer - real / 3800); crowdU.uT.value = clock / 1000; crowdU.uH.value = lerp(crowdU.uH.value, hype * 0.35 + cheer, 0.12);
+      if (bull.visible) { bullT.rotation.z = clock / 900; var bk = bullPop ? 1 + (clock - bullPop) / 260 : 1 + Math.sin(clock / 420) * 0.05; bull.scale.setScalar(bk); if (bk > 2.6) bull.visible = false; }
       balloons.forEach(function (b, n) { b.position.y = b.userData.y + Math.sin(clock / 2600 + n * 2) * 2.5; });
       aimCam(); k = 1 - Math.exp(-want.k * real / 1000); cp.lerp(want.p, k); cl.lerp(want.l, k); fov = lerp(fov, want.f, k); shake = Math.max(0, shake - real / 420); kick = Math.max(0, kick - real / 300);
       cam.position.copy(cp); cam.position.x += rnd(-1, 1) * shake * 0.12; cam.position.y += rnd(-1, 1) * shake * 0.12; cam.lookAt(cl); cam.fov = fov * (1 - kick * 0.06); cam.updateProjectionMatrix();
@@ -283,7 +288,7 @@
     }
     function size() { W = el.clientWidth || 1; H = el.clientHeight || 1; ren.setSize(W, H, false); cam.aspect = W / H; pts.material.uniforms.h.value = H * ren.getPixelRatio() * 1.3; }
     var ro = new ResizeObserver(size); ro.observe(el); size(); aimCam(); cp.copy(want.p); cl.copy(want.l); requestAnimationFrame(frame);
-    S.clear = function () { actors.slice().forEach(function (a) { a.gone(); }); S.bat.drop(); S.ball.hide(); S.circle(null); S.aim(null); S.target(null); S.landing(null); S.zone(false); hooks.length = 0; waits.length = 0; rockets.length = 0; scale = 1; slowLeft = 0; };
+    S.clear = function () { actors.slice().forEach(function (a) { a.gone(); }); S.bat.drop(); S.ball.hide(); S.circle(null); S.aim(null); S.target(null); S.landing(null); S.zone(false); S.bull(null); hooks.length = 0; waits.length = 0; rockets.length = 0; scale = 1; slowLeft = 0; };
     S.destroy = function () { dead = true; ro.disconnect(); ren.dispose(); ren.domElement.remove(); };
     S.screen = function (x, y, z) { var v = new T.Vector3(x, y, z).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, off: v.z > 1 }; };
     return S;

@@ -87,6 +87,20 @@ No walks, stealing, bunting, tagging up or foul exceptions. Every pitch crosses 
   the end. Early finishers take batting practice.
 - Single games with optional rematches. A championship is out of scope for now.
 
+## Playing another student (added 23 December 2026)
+- One shared lobby in room `000000`; each student writes only their own entry. `dustball/match.js` pairs them. Whoever
+  invites makes a game room, and neither leaves the lobby until both are seen in it, so nobody waits for a student who was
+  paired elsewhere. No change to the Firebase rules.
+- No board: each device works the game out, as in a class game. If one student leaves, the other's device plays Bob for
+  them (`N.cover`), in entries both can replay, and gives the place back if they return.
+- The page connects only when online play is opened, because the free Firebase plan allows 100 connections.
+- Sign-in needed; first name only; four set phrases and no typing; `dustballOnline: false` in `config.js` turns it off.
+
+## Batting extras (added 23 December 2026)
+Guess the pitch, on fire, double plays from a perfect catch, the gold ring, rally time, and pitches that tire when
+repeated. The numbers are in `RULES` in `dustball/logic.js`. They keep evenly matched teams at about one run a
+half-innings, and base duels at about 0.8 a half (0.7 before). The duels stay the centre of the game.
+
 ## Approaches considered
 1. **Every screen works the game out from both students' logged actions (chosen).** A pitch and a swing are small
    entries; a pure function turns them into the play. Swings are timed on the batter's own device, so lag never causes a

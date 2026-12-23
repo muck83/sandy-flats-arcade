@@ -92,7 +92,7 @@
     var out = [], w = s.winner;
     out.push(w === me ? ['You won', 100] : w == null ? ['A tie', 80] : ['You played to the end', 60]);
     function add(n, each, one, many) { if (n) out.push([n + ' ' + (n === 1 ? one : many), n * each]); }
-    add(s.runs[me], 10, 'run', 'runs'); add(s.won[me], 15, 'duel won', 'duels won'); add(s.ks[me], 5, 'strikeout', 'strikeouts'); add(s.catches[me], 5, 'catch', 'catches');
+    add(s.runs[me], 10, 'run', 'runs'); add(s.won[me], 15, 'duel won', 'duels won'); add(s.ks[me], 5, 'strikeout', 'strikeouts'); add(s.catches[me], 5, 'catch', 'catches'); add((s.bulls || [])[me] || 0, 20, 'ball through the gold ring', 'balls through the gold ring');
     return { lines: out, total: out.reduce(function (a, x) { return a + x[1]; }, 0) };
   };
   /* After a game. stage: the season game it was, or null. → { st, pay, signed: a new player's key or null, champion } */

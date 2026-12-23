@@ -1,5 +1,6 @@
 /* Dustball: the rules, with no page, 3D or network code, so they run in the browser and in Node (tests).
-   A play is a few small entries e: p the pitch { type, x, y, q, star }, s the swing (null, or { dt, x, y, star }), c the
+   A play is a few small entries e: p the pitch { type, x, y, q, star }, s the swing (null, or { dt, x, y, star, g }: g is
+   the pitch the batter guessed was coming, if any), c the
    catch (ms early or late, or null for no try), go (true to try for one more base) and d (how the duel at the base ended,
    from duel.js). L.play(state, e) works out what they lead to, or says which entry it needs next, so every device that has
    the same entries sees the same play.
@@ -29,6 +30,12 @@
     CATCH_MS: 190, DROP_S: 1.1,            // how far off a catch can be pressed; the time a dropped ball costs
     CLOSE: 0.38, SAFE: 0.35, DARE: 1.6,    // s: a throw this close is a duel; a clear lead; the longest odds worth offering
     DUELS: 2, ROB: 4,                    // duels in a half; how far over the wall a leap can reach
+    GUESS: [0.8, 1, 1.25],                 // the bat circle after a wrong guess, no guess and a right one
+    TIRED: 0.07, TIRED_MAX: 3,             // the same pitch again: this much slower each time
+    HOT: 3, HOT_CIRCLE: 1.12,              // hits in a row that set a side on fire, and what that does to the circle
+    SNAP: 55,                              // ms: a perfect catch, which also gets a runner who had set off
+    BULL: 7, BULL_MAX: 32,                 // degrees: how near the gold ring over the fence a home run must pass; how far round it can be
+    RALLY: 3,                              // runs behind at the last chance that fill the stars
     REST: 0.35, HYPE: 3                    // energy back each half; the most stars
   };
   // ms: flight time; bx, by: how far the ball swerves on the way, in zone units (it seems to be heading for the target
@@ -61,10 +68,11 @@
 
   /* ---------- the pitch ---------- */
   /* The entry as thrown: a poor release (q near 0) is slower, swerves less and drifts to the middle, where it is easy to hit.
-     speed: the teacher's setting, 1 normal, above 1 slower; arm: the pitcher's gear. Returns { type, ms, x, y, bx, by }. */
-  L.thrown = function (p, speed, arm) {
+     speed: the teacher's setting, 1 normal, above 1 slower; arm: the pitcher's gear; again: how many times in
+     a row this pitch has just been thrown (a tired pitch is slower). Returns { type, ms, x, y, bx, by }. */
+  L.thrown = function (p, speed, arm, again) {
     var T = L.PITCHES[p.type] || L.PITCHES.fast, q = clamp(p.q == null ? 1 : p.q, 0, 1), side = p.x > 0 ? 1 : -1;
-    return { type: p.type, ms: Math.round(T.ms * (1 + 0.16 * (1 - q)) * (speed || 1) * (1 - 0.03 * (arm || 0))), x: r3(clamp(p.x, -1, 1) * lerp(0.35, 1, q)), y: r3(clamp(p.y, -1, 1) * lerp(0.35, 1, q)),
+    return { type: p.type, ms: Math.round(T.ms * (1 + 0.16 * (1 - q)) * (speed || 1) * (1 - 0.03 * (arm || 0)) * (1 + R.TIRED * Math.min(R.TIRED_MAX, again || 0))), x: r3(clamp(p.x, -1, 1) * lerp(0.35, 1, q)), y: r3(clamp(p.y, -1, 1) * lerp(0.35, 1, q)),
       bx: r3(T.bx * side * lerp(0.3, 1, q)), by: r3(T.by * lerp(0.3, 1, q)) };
   };
   L.zoneToWorld = function (x, y) { return { x: x * R.ZONE.w, y: R.ZONE.y + y * R.ZONE.h, z: 0 }; };
@@ -80,7 +88,9 @@
   L.seemsAt = function (t, u) { var k = u * u * u - 1; return { x: t.x + t.bx * k, y: t.y + t.by * k }; };
 
   /* ---------- the swing ---------- */
-  L.circle = function (star) { return star ? R.CIRCLE_STAR : R.CIRCLE; };
+  // did the guess come off? 1 yes, -1 no, 0 no guess (or a star pitch, which nobody could guess)
+  L.guessed = function (type, g) { return !g || (L.PITCHES[type] || {}).star ? 0 : g === type ? 1 : -1; };
+  L.circle = function (star, guess, hot) { return (star ? R.CIRCLE_STAR : R.CIRCLE) * R.GUESS[(guess || 0) + 1] * (hot ? R.HOT_CIRCLE : 1); };
   L.timing = function (dt) {
     var a = Math.abs(dt);
     if (a <= R.PERFECT) return 'Perfect!';
@@ -96,8 +106,8 @@
     return 'Good timing, ' + (Math.abs(y) >= Math.abs(x) ? y > 0 ? 'a bit under it' : 'a bit over it' : 'a bit wide');
   };
   /* { kind: 'miss' | 'foul' | 'hit', why, speed, loft, spray }. spray: degrees, negative is left. */
-  L.contact = function (t, s, r, bat) {
-    var dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy), c = L.circle(s.star);
+  L.contact = function (t, s, r, bat, hot) {
+    var dx = t.x - s.x, dy = t.y - s.y, d = Math.sqrt(dx * dx + dy * dy), c = L.circle(s.star, L.guessed(t.type, s.g), hot);
     if (Math.abs(s.dt) > R.WINDOW) return { kind: 'miss', why: 'time' };
     if (d > c) return { kind: 'miss', why: dy > c * 0.7 ? 'under' : dy < -c * 0.7 ? 'over' : 'aim' };
     var qt = 1 - Math.max(0, Math.abs(s.dt) - R.PERFECT * 0.6) / R.WINDOW, qd = 1 - Math.max(0, d - 0.12) / c;
@@ -106,7 +116,7 @@
     var spray = s.dt / R.WINDOW * 56 + gauss(r) * 3.5;
     // the ball above the middle of the bat goes up, below it goes down
     var loft = 12 + sweet * 10 + dy / c * 40 + gauss(r) * 4;
-    var speed = (lerp(16, 40, Math.pow(q, 1.25)) + (s.star ? 8 * q : sweet * 4)) * (1 + 0.03 * (bat || 0));
+    var speed = (lerp(16, 40, Math.pow(q, 1.25)) + (s.star ? 8 * q : sweet * 4)) * (1 + 0.03 * (bat || 0)) * (hot ? 1.05 : 1);
     if (s.star) loft = Math.max(loft, 16);
     if (loft > 50) speed *= 0.85;
     if (L.perfect(t, s)) { loft = 22.5 + r() * 5; speed = Math.max(speed, 46); } // a perfect hit always has the legs to leave the park
@@ -140,6 +150,9 @@
     var at = pts[land < 0 ? pts.length - 1 : land];
     return { pts: pts, land: land < 0 ? pts.length - 1 : land, over: over, carry: Math.round(Math.sqrt(at[0] * at[0] + at[2] * at[2])) };
   };
+
+  // the gold ring over the fence: a new place for every batter
+  L.bull = function (seed, side, up) { return Math.round((L.rng(L.mixSeed(seed, 9000 + side * 500 + up))() * 2 - 1) * R.BULL_MAX); };
 
   /* ---------- the field ---------- */
   var s45 = Math.SQRT1_2 * R.BASE;
@@ -182,10 +195,14 @@
     var plain = { name: '', players: ['kes', 'tansy', 'pip', 'bea', 'vee'].map(function (k) { return L.player(k); }) };
     return { seed: (o.seed || 1) >>> 0, innings: o.innings || 1, cap: o.cap == null ? R.RUN_CAP : o.cap, speed: o.speed || 1, duels: o.duels == null ? R.DUELS : o.duels,
       teams: o.teams || [plain, plain], n: 0, inning: 1, bat: 0, strikes: 0, outs: 0, on: [0, 0, 0], runs: [0, 0], half: 0, halfDuels: 0, line: [[], []],
-      at: [0, 0], energy: [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1]], hype: [1, 1], hits: [0, 0], hrs: [0, 0], far: [0, 0], up: [0, 0], ks: [0, 0], won: [0, 0], catches: [0, 0], over: false, winner: null };
+      at: [0, 0], energy: [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1]], hype: [1, 1], hits: [0, 0], hrs: [0, 0], far: [0, 0], up: [0, 0], ks: [0, 0], won: [0, 0], catches: [0, 0], hot: [0, 0], bulls: [0, 0], last: [null, null], again: [0, 0], rally: -1, over: false, winner: null };
   };
   function copy(v) { return JSON.parse(JSON.stringify(v)); }
   L.batter = function (s) { return s.teams[s.bat].players[s.at[s.bat]]; };
+  L.onFire = function (s, side) { return s.hot[side] >= R.HOT; };
+  // how tired `type` would be if this side threw it now
+  L.tired = function (s, side, type) { return s.last[side] === type ? s.again[side] + 1 : 0; };
+  L.bullAt = function (s) { return L.bull(s.seed, s.bat, s.up[s.bat]); };
   function gear(p) { return (p && p.g) || {}; }
   function settle(s) {
     var last = s.inning >= s.innings && s.bat === 1;
@@ -195,7 +212,9 @@
     s.line[s.bat][s.inning - 1] = s.half;
     if (last) { s.over = true; s.winner = s.runs[0] === s.runs[1] ? null : s.runs[0] > s.runs[1] ? 0 : 1; return 'over'; }
     if (s.bat === 1) { s.bat = 0; s.inning++; } else s.bat = 1;
-    s.outs = s.strikes = s.half = s.halfDuels = 0; s.on = [0, 0, 0];
+    s.outs = s.strikes = s.half = s.halfDuels = 0; s.on = [0, 0, 0]; s.hot = [0, 0]; s.last = [null, null]; s.again = [0, 0]; s.rally = -1;
+    // well behind with one chance left: the stars fill up
+    if (s.inning >= s.innings && s.runs[1 - s.bat] - s.runs[s.bat] >= R.RALLY) { s.hype[s.bat] = R.HYPE; s.rally = s.bat; }
     s.energy = s.energy.map(function (t) { return t.map(function (e) { return Math.min(1, r3(e + R.REST)); }); });
     return 'swap';
   }
@@ -218,18 +237,21 @@
   /* One pitch, from the entries so far. Either { need, out } (need: 'c' the catch, 'go' the dare, 'd' the duel) or
      { state, out }. out, for the screen:
      { kind: 'take' | 'miss' | 'foul' | 'homer' | 'catch' | 'ground' | 'hit' | 'robbed', t (the pitch as thrown), c (contact), f (flight),
-       g (who fielded it, .drop), base (where the throw goes), cover, throwT, runT, moves, runs, strikeout, duel (see below), dare, went,
+       g (who fielded it, .drop), base (where the throw goes), cover, throwT, runT, moves, runs, strikeout, duel (see below), dare, went, guess (-1, 0, 1), fire (the
+       side was on fire), lit (this hit set it on fire), bull (through the gold ring), snap (a perfect catch), twin (the runner it also got: { p, from }),
        end: null | 'swap' | 'over' }
      duel: { base (0 home ... 3, or 'wall'), runner (line-up place), from, fielder, lead (s: how far the ball beat the runner; negative: the runner was first) } */
   L.play = function (state, e) {
     var s = copy(state), b = s.bat, o = 1 - b, me = L.batter(s), them = s.teams[o].players, r = L.rng(L.mixSeed(s.seed, s.n));
-    var t = L.thrown(e.p, s.speed, gear(them[0]).arm), out = { t: t, runs: 0, moves: [], strikeout: false, end: null, batter: s.at[b] };
-    s.n++;
+    var again = L.tired(s, o, e.p.type), t = L.thrown(e.p, s.speed, gear(them[0]).arm, again), fire = L.onFire(s, b), out = { fire: fire, guess: e.s ? L.guessed(e.p.type, e.s.g) : 0, t: t, runs: 0, moves: [], strikeout: false, end: null, batter: s.at[b] };
+    s.n++; s.last[o] = e.p.type; s.again[o] = again;
     if (e.p.star && s.hype[o] > 0) s.hype[o]--;
     if (e.s && e.s.star && s.hype[b] > 0) s.hype[b]--;
-    var c = out.c = e.s ? L.contact(t, e.s, r, gear(me).bat) : null;
+    var c = out.c = e.s ? L.contact(t, e.s, r, gear(me).bat, fire) : null;
     function done(kind, move) {
       out.kind = kind;
+      // three hits in a row light the side up; any out puts it out
+      if (kind === 'homer' || kind === 'hit' && s.outs === state.outs) { s.hot[b]++; out.lit = s.hot[b] === R.HOT; } else if (s.outs > state.outs) s.hot[b] = 0;
       if (move) {
         out.moves = move.moves;
         if (s.outs < R.OUTS) { s.on = move.on; out.runs = move.runs; s.runs[b] += move.runs; s.half += move.runs; }
@@ -257,7 +279,7 @@
     var canDuel = s.halfDuels < s.duels;
 
     if (f.over >= 0) {
-      var w = f.pts[f.over], near = w[0] < 0 ? 3 : 4, home = function () { s.hits[b]++; s.hrs[b]++; return done('homer', advance(s, 4)); };
+      var w = f.pts[f.over], near = w[0] < 0 ? 3 : 4, home = function () { s.hits[b]++; s.hrs[b]++; if (Math.abs(c.spray - L.bullAt(state)) <= R.BULL) { out.bull = true; s.bulls[b]++; star(s, b); } return done('homer', advance(s, 4)); };
       // only just over: an outfielder may leap for it
       if (canDuel && w[1] < R.WALL + R.ROB && dist(L.FIELD[near].x, L.FIELD[near].z, w[0], w[2]) < R.FIELD * f.over / 60 + 6) {
         out.g = { who: near, i: f.over, t: f.over / 60, air: true };
@@ -268,7 +290,12 @@
     var g = out.g = L.fielder(f, them.map(function (p) { return gear(p).glove; })), arm = gear(them[g.who]).arm, boots = gear(me).boots;
     if (g.air) {
       if (e.c === undefined) return { need: 'c', out: out };
-      if (e.c !== null && Math.abs(e.c) <= R.CATCH_MS + 25 * (gear(them[g.who]).glove || 0)) { s.outs++; s.catches[o]++; star(s, o); return done('catch', null); }
+      if (e.c !== null && Math.abs(e.c) <= R.CATCH_MS + 25 * (gear(them[g.who]).glove || 0)) {
+        s.outs++; s.catches[o]++; star(s, o);
+        // a perfect catch: the runner nearest home is caught off the base too
+        if (Math.abs(e.c) <= R.SNAP) { out.snap = true; for (var q = 3; q >= 1; q--) if (s.on[q - 1] && s.outs < R.OUTS) { out.twin = { p: s.on[q - 1] - 1, from: q }; s.on[q - 1] = 0; s.outs++; break; } }
+        return done('catch', null);
+      }
       g.drop = R.DROP_S; g.air = false;
     }
     function lead(base, n, bt) { return L.runTime(n, bt) - L.throwTime(f, g, base, arm); } // s the ball is ahead of the runner
@@ -301,22 +328,22 @@
 
   /* ---------- a computer team ---------- */
   // skill: 0 (gentle) to 1 (tough)
-  L.botPitch = function (r, skill, hype, key) {
+  L.botPitch = function (r, skill, hype, key, last) {
     skill = skill == null ? 0.5 : skill;
-    var k = r(), type = k < 0.42 ? 'fast' : k < 0.7 ? 'slow' : 'curve', w = lerp(0.4, 1, skill), st = hype > 0 && r() < 0.16 + 0.1 * skill;
+    var k = r(), type = k < 0.42 ? 'fast' : k < 0.7 ? 'slow' : 'curve', w = lerp(0.4, 1, skill); if (type === last && r() < 0.3 + 0.5 * skill) type = L.TYPES[(L.TYPES.indexOf(type) + 1 + Math.floor(r() * 2)) % 3]; var st = hype > 0 && r() < 0.16 + 0.1 * skill;
     if (st) type = L.starPitch(key || 'bob');
     return { type: type, x: r3((r() * 2 - 1) * w), y: r3((r() * 2 - 1) * w), q: r3(clamp(lerp(0.3, 0.9, skill) + gauss(r) * 0.2, 0, 1)), star: st };
   };
   /* A swing at a pitch already seen. A change of speed fools it: last is the type thrown before. */
-  L.botSwing = function (r, pitch, last, skill, speed, hype) {
+  L.botSwing = function (r, pitch, last, skill, speed, hype, again) {
     skill = skill == null ? 0.5 : skill;
-    var t = L.thrown(pitch, speed), spread = lerp(88, 48, skill), off = lerp(0.42, 0.24, skill);
+    var t = L.thrown(pitch, speed, 0, again), spread = lerp(88, 48, skill), off = lerp(0.42, 0.24, skill);
     if (r() < 0.07) return null;
     var was = last && L.PITCHES[last] ? L.PITCHES[last].ms : 1000, fooled = clamp((L.PITCHES[pitch.type].ms - was) * -0.13, -60, 60) * (1 - skill * 0.4);
     var sw = 0.2 * (pitch.q == null ? 1 : pitch.q), st = hype > 0 && r() < 0.12 + 0.12 * skill, hard = pitch.star ? 1.35 : 1;
-    return { dt: Math.round(gauss(r) * spread * hard + fooled), x: r3(clamp(t.x - t.bx * sw + gauss(r) * off * hard, -1.2, 1.2)), y: r3(clamp(t.y - t.by * sw + gauss(r) * off * hard, -1.2, 1.2)), star: st };
+    return { dt: Math.round(gauss(r) * spread * hard + fooled), x: r3(clamp(t.x - t.bx * sw + gauss(r) * off * hard, -1.2, 1.2)), y: r3(clamp(t.y - t.by * sw + gauss(r) * off * hard, -1.2, 1.2)), star: st, g: r() < 0.1 + 0.3 * skill ? r() < 0.34 + 0.3 * skill ? pitch.star ? null : pitch.type : L.TYPES[Math.floor(r() * 3)] : null };
   };
-  L.botCatch = function (r, skill) { return r() < lerp(0.72, 0.95, skill == null ? 0.5 : skill) ? 0 : null; };
+  L.botCatch = function (r, skill) { return r() < lerp(0.72, 0.95, skill == null ? 0.5 : skill) ? Math.round(clamp(gauss(r) * lerp(110, 60, skill == null ? 0.5 : skill), -170, 170)) : null; };
   L.botGo = function (r, skill, dare) { return dare.lead < 0.5 ? r() < 0.75 : r() < 0.3; };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = L;

@@ -25,7 +25,7 @@
   N.clean = function (kind, v) {
     if (v === undefined) return undefined;
     if (kind === 'p') { if (!v || !L.PITCHES[v.type]) return undefined; return { type: v.type, x: num(v.x, -1, 1) || 0, y: num(v.y, -1, 1) || 0, q: num(v.q, 0, 1) || 0, star: !!v.star }; }
-    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star }; }
+    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star, g: L.TYPES.indexOf(v.g) >= 0 ? v.g : null }; }
     if (kind === 'c') return num(v, -5000, 5000);
     if (kind === 'go') return v === true;
     if (kind === 'd') return v && Array.isArray(v.log) ? { log: v.log, done: !!v.done } : undefined;
@@ -67,13 +67,19 @@
       wait: function () { return need; }, state: function () { return st; }
     };
   };
+  /* Two students with no board between them: when one goes quiet the other's device plays for them, as entries of its own with z in
+     front. They win over the missing student's, like the board's, so both devices still agree if they come back. */
+  N.cover = function (g, mv, au) {
+    var out = {}, k; for (k in au || {}) out[k] = au[k];
+    [[g.a, 'b'], [g.b, 'a']].forEach(function (x) { var m = mv && mv[x[0]]; for (var q in m || {}) if (q.charAt(0) === 'z') out[x[1] + q.slice(1)] = m[q]; }); return out;
+  };
   N.fight = function (st, d) { var b = st.bat, f = 1 - b; return { a: { g: st.teams[b].players[d.runner].g, energy: st.energy[b][d.runner] }, b: { g: st.teams[f].players[d.fielder].g, energy: st.energy[f][d.fielder] }, lead: d.lead }; };
   /* What the board writes for a student who has gone (or for one who has not answered for a long time). bot: DB_GAME-like
      picks from logic.js and duel.js. have: the student's own answers so far in a duel. */
   N.standIn = function (st, need, sd, e, have, quiz, r) {
     var sk = 0.4;
-    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k);
-    if (need.kind === 's') return L.botSwing(r, e.p, null, sk, st.speed, 0);
+    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k, st.last[sd]);
+    if (need.kind === 's') return L.botSwing(r, e.p, null, sk, st.speed, 0, L.tired(st, 1 - st.bat, e.p.type));
     if (need.kind === 'c') return L.botCatch(r, sk);
     if (need.kind === 'go') return false;
     return { log: have && have.log.length ? have.log : D.botLog(r, sk, quiz), done: true };
