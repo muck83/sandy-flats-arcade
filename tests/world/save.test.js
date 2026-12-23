@@ -14,13 +14,17 @@ function page(o) {
 var coins = function (p, k) { return p.A.earned({ games: p.A.localGames(), ef: {} }).parts.filter(function (x) { return x.k === 'games'; })[0].c; };
 
 test('no other game, lesson or check uses g60', function () {
-  var out = cp.spawnSync('git', ['grep', '-nE', '\\bg60\\b', '--', '*.js', '*.html', '*.gs', ':!docs', ':!world', ':!tests/world', ':!*min.js'], { cwd: ROOT, encoding: 'utf8' }); assert.ok(out.status < 2, out.stderr);
+  var out = cp.spawnSync('git', ['grep', '-nE', '\\bg60\\b', '--', '*.js', '*.html', '*.gs', ':!docs', ':!world', ':!tests/world', ':!tools/world', ':!*min.js'], { cwd: ROOT, encoding: 'utf8' }); assert.ok(out.status < 2, out.stderr);
   var hits = out.stdout.trim().split('\n').filter(function (l) { return l && !/^sfa-avatar\.js:/.test(l); });
   assert.deepEqual(hits, []);
 });
 test('a level is saved at once, and pays the usual 5 coins, once', function () {
   var p = page(), a = p.S.finish('sky-1'); assert.equal(a.first, true); assert.equal(p.store.g60.done['sky-1'], 1); assert.equal(coins(p), 5);
   var b = p.S.finish('sky-1'); assert.equal(b.first, false); assert.equal(coins(p), 5); p.S.finish('fair-12'); assert.equal(coins(p), 10);
+});
+test('on a computer that has not counted everything, a finished level still adds its 25 XP', function () {
+  var p = page({ store: { g99: { xp: 0, xo: 1780, games: {}, got: {} } } }), a = p.A.totalXp(); p.S.finish('sky-1'); assert.equal(p.A.totalXp() - a, 25); p.S.finish('sky-1'); assert.equal(p.A.totalXp() - a, 25);
+  p = page(); a = p.A.totalXp(); p.S.finish('sky-1'); assert.ok(p.A.totalXp() - a >= 25);
 });
 test('only real levels can be finished', function () { var p = page(); ['sky-13', 'sky-0', 'x', '__proto__', null].forEach(function (id) { assert.equal(p.S.finish(id).first, false); }); assert.equal(coins(p), 0); });
 test('it goes to the class Sheet like the other games', function () {

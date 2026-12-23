@@ -412,16 +412,17 @@
             if (lock || short > 0) { var hw = mk('button', { type: 'button', 'class': 'wdbtn lvup', text: lock ? '⭐ How to level up' : '🪙 How to earn coins' }); hw.onclick = function () { guide(AV.profile(), wallet(AV.profile())); }; bar.appendChild(hw); }
             var buy = mk('button', { type: 'button', 'class': 'wdbtn', text: 'Buy and wear' }); buy.disabled = lock || short > 0 || wOff;
             buy.onclick = function () {
-              var Q = AV.profile(), W2 = wallet(Q); if (W2.left < pr || (it.win && !AV.isWinter())) return;
+              var Q = AV.profile(), W2 = wallet(Q); if (Q.own[k + idx] || W2.left < pr || (it.win && !AV.isWinter())) return;
               Q.spent = (Q.spent || 0) + pr; Q.own[k + idx] = 1; AV.save(Q); var code = tryLook; wearIt(code);
               draw();
-              if (window.SFA_PLAY) reveal({ items: [{ k: k, i: idx, it: it }] }); else toast('🛍️ ' + it.n + ' is yours!');
+              if (opt.onBuy) opt.onBuy({ k: k, i: idx, it: it }); else if (window.SFA_PLAY) reveal({ items: [{ k: k, i: idx, it: it }] }); else toast('🛍️ ' + it.n + ' is yours!');
             };
             bar.appendChild(buy); bar.appendChild(back);
           }
           shop.appendChild(bar);
         } else tryLook = null;
       }
+      if (opt.onShow) opt.onShow(tryLook || look);   // the 3D world's mirror (world/shop.js) wears what is being worn or tried on
     }
     draw(); fetchAll(redraw);
     if (wantGuide) setTimeout(function () { guide(AV.profile(), wallet(AV.profile())); }, 50);

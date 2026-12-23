@@ -16,9 +16,11 @@ const WORLD = root.WORLD = { now: null, gates: {}, started: false, BUDGET };
 const GATES = [
   { id: 'sky', n: 'Sky Bridges', sub: 'slope and y = mx + b', c: '#53b7ff', x: 15.6, z: 1.2 }, { id: 'fair', n: 'Function Fair', sub: 'functions', c: '#ff6f91', x: 11.4, z: 11.2 },
   { id: 'triangle', n: 'Triangle Bay', sub: 'Pythagoras', c: '#4fd97a', x: -13.4, z: 8.6, soon: 1 }, { id: 'crystal', n: 'Crystal Caves', sub: 'volume', c: '#b48cff', x: -3, z: -15.4, soon: 1 }, { id: 'data', n: 'Data Dunes', sub: 'scatter plots', c: '#ffb52e', x: 1.2, z: 15.6, soon: 1 }];
-const HUT = { x: -8.2, z: -10.2 }, near = (g, d) => { const r = Math.hypot(g.x, g.z); return [g.x * (1 - d / r), g.z * (1 - d / r)]; };
+const HUT = { id: 'shop', n: 'The shop', x: -8.2, z: -10.2, door: 3.9, out: 5 }, near = (g, d) => { const r = Math.hypot(g.x, g.z); return [g.x * (1 - d / r), g.z * (1 - d / r)]; };
 WORLD.places = [{ id: 'plaza', n: 'The plaza', d: 'Where everyone meets', at: [0, 6.4] }, { id: 'shop', n: 'The shop', d: 'Hats, outfits and companions', at: near(HUT, 5) }].concat(GATES.map(g => ({ id: g.id, n: g.n, d: g.soon ? 'Coming later: ' + g.sub : g.sub, soon: g.soon, at: near(g, 3.2) })),
   [{ id: 'beach', n: 'The beach', d: 'Down by the water', at: [20.5, -10] }, { id: 'mountain', n: 'The mountain', d: 'As high as you can climb', at: [-13, -30] }, { id: 'light', n: 'The lighthouse', d: 'On the west hill', at: [-31, 12.5] }]);
+
+const DOOR = { id: 'shop', n: 'The shop', x: near(HUT, HUT.door)[0], z: near(HUT, HUT.door)[1], back: near(HUT, 6.2) };
 
 /* ---------- messages and sound ---------- */
 let sayT = 0; WORLD.say = (h, ms = 3600) => { $('say').innerHTML = h; $('say').className = 'on'; clearTimeout(sayT); if (ms) sayT = setTimeout(() => { $('say').className = ''; }, ms); };
@@ -30,6 +32,7 @@ const soundLabel = () => { $('snd').textContent = sound ? 'Sound on' : 'Sound of
 WORLD.hud = () => {
   const I = A.xpInfo(), P = A.profile(); $('lv').textContent = I.lv; $('xpt').textContent = 'Level ' + I.lv + (I.lv >= 30 ? '' : ': ' + I.left + ' XP to go'); $('xp').style.width = I.pct + '%'; $('coin').textContent = Math.max(0, Math.floor(A.totalXp(P) / 5) - (P.spent || 0)); $('star').textContent = S0.read().stars.length + ' of ' + S0.STARS;
 };
+WORLD.look = () => look();
 const sid = () => { const S = root.SFA.sync, m = S ? S.me : null; return m ? m.sid : 'guest'; }, look = () => A.myLook(A.profile(), sid());
 
 /* six made-up explorers: their looks, and a companion each for most */
@@ -41,7 +44,7 @@ const EXPLORERS = () => [
 
 /* ---------- the live world ---------- */
 const canDraw = () => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; } };
-function sorry(why) { if (WORLD.now) WORLD.now.stop(); WORLD.now = null; ['hud', 'tools', 'title', 'load', 'map', 'speed'].forEach(i => { $(i).hidden = true; }); $('say').className = ''; $('sorryt').textContent = why; $('sorry').hidden = false; $('again').onclick = () => location.reload(); }
+function sorry(why) { if (WORLD.now) WORLD.now.stop(); WORLD.now = null; ['hud', 'tools', 'title', 'load', 'map', 'speed'].forEach(i => { $(i).hidden = true; }); $('say').className = ''; $('panel').innerHTML = ''; $('panel').className = ''; ['up', 'today'].forEach(i => { if ($(i)) $(i).hidden = true; }); $('sorryt').textContent = why; $('sorry').hidden = false; $('again').onclick = () => location.reload(); }
 
 async function build(tier, from) {
   const still = calm(), dead = new AbortController(), on = (el, ev, f, o) => el.addEventListener(ev, f, { signal: dead.signal, ...o }), low = tier === 'low';
@@ -54,8 +57,8 @@ async function build(tier, from) {
   const sun = new T.DirectionalLight('#ffe2b0', low ? 2.3 : 3); if (!low) { sun.castShadow = true; const m = tier === 'high' ? 2048 : 1024, c = sun.shadow.camera; sun.shadow.mapSize.set(m, m); c.left = c.bottom = -15; c.right = c.top = 15; c.far = 140; sun.shadow.bias = -.0005; sun.shadow.normalBias = .035; } scene.add(sun, sun.target);
 
   // the island
-  const stage = { x: 19.5, z: 21, r: 4.2 }; { let y = 0; for (let i = 0; i < 24; i++) for (const k of [0, .5, 1]) y = Math.max(y, H(stage.x + Math.cos(i * .262) * stage.r * k, stage.z + Math.sin(i * .262) * stage.r * k)); stage.y = y + .12; }   // where the Function Fair's machines stand
-  const flat = (x, z) => slope(x, z) < .5, walls = []; const wall = (x, z, r) => walls.push([x, z, r]); const clear = (x, z, d) => GATES.every(g => Math.hypot(x - g.x, z - g.z) > d) && WORLD.places.every(p => Math.hypot(x - p.at[0], z - p.at[1]) > d) && Math.hypot(x - stage.x, z - stage.z) > stage.r + d;
+  const stage = { x: 36, z: 39.8, r: 4.2, open: (x, z) => { const u = (x - 27) * .675 + (z - 30) * .737, v = Math.abs((x - 27) * .737 - (z - 30) * .675); return u < -3 || v > 6; } }; { let y = .7; for (let i = 0; i < 24; i++) for (const k of [0, .5, 1]) y = Math.max(y, H(stage.x + Math.cos(i * .262) * stage.r * k, stage.z + Math.sin(i * .262) * stage.r * k)); stage.y = y + .12; }   // where the Function Fair's machines stand
+  const flat = (x, z) => slope(x, z) < .5, walls = []; const wall = (x, z, r) => walls.push([x, z, r]); const clear = (x, z, d) => GATES.every(g => Math.hypot(x - g.x, z - g.z) > d) && WORLD.places.every(p => Math.hypot(x - p.at[0], z - p.at[1]) > d) && stage.open(x, z);
   const sea = L.sea(SUN); scene.add(L.sky(SUN), L.ground(), sea, L.clouds()); scene.add(L.bake(L.plaza()));
   const gr = L.grass({ low: 3500, mid: 11000, high: 22000 }[tier]); scene.add(gr);
   const palms = L.spots({ low: 18, mid: 26, high: 30 }[tier], (x, z, h) => h > .45 && h < 2.6 && flat(x, z) && Math.hypot(x, z) > 14.5 && clear(x, z, 3) && !(x > 20 && Math.abs(z) < 7), 2); palms.forEach(p => wall(p[0], p[2], .5)); scene.add(L.palms(palms));
@@ -72,7 +75,7 @@ async function build(tier, from) {
   const land = (x, z) => Math.hypot(x, z) < 11.75 ? 1.39 : H(x, z), blocked = (x, z) => land(x, z) < .02 || slope(x, z) > 1.7, R = .4;
   const slide = (x, z) => { for (let k = 0; k < 2; k++) walls.forEach(w => { const dx = x - w[0], dz = z - w[1], r = w[2] + R, d2 = dx * dx + dz * dz; if (d2 < r * r) { const d = Math.sqrt(d2) || .01; x = w[0] + dx / d * r; z = w[1] + dz / d * r; } }); return [x, z]; };
   // the sand stars: the same 14 places for everyone, every one within reach
-  const got = S0.read().stars, starAt = L.spots(S0.STARS - 2, (x, z, h) => h > .4 && h < 3.5 && flat(x, z) && Math.hypot(x, z) > 13 && Math.hypot(x, z) < 33 && GATES.every(g => Math.hypot(x - g.x, z - g.z) > 3) && Math.hypot(x - stage.x, z - stage.z) > stage.r + 1 && Math.hypot(x + 38, z - 11) > 4 && Math.hypot(x - 27, z - 30) > 6, 77).map(s => [s[0], s[1], s[2]]).concat([[4.6, 1.4, 7], [-6, 1.4, 4]]);
+  const got = S0.read().stars, starAt = L.spots(S0.STARS - 2, (x, z, h) => h > .4 && h < 3.5 && flat(x, z) && Math.hypot(x, z) > 13 && Math.hypot(x, z) < 33 && GATES.every(g => Math.hypot(x - g.x, z - g.z) > 3) && stage.open(x, z) && Math.hypot(x + 38, z - 11) > 4 && Math.hypot(x - 27, z - 30) > 6, 77).map(s => [s[0], s[1], s[2]]).concat([[4.6, 1.4, 7], [-6, 1.4, 4]]);
   const stars = starAt.map((s, i) => { const o = L.star(); o.position.set(s[0], s[1] + .8, s[2]); o.visible = got.indexOf(i) < 0; scene.add(o); return o; });
 
   /* ---------- sparkles ---------- */
@@ -123,8 +126,8 @@ async function build(tier, from) {
       if (ix || iz) { goal = null; const q = Math.atan2(ix, iz) + orbit.y; a.set(Math.sin(q), 0, Math.cos(q)); sp = K.shift ? 7 : 4.8; } else if (goal) { goal.t += dt; a.copy(goal).sub(M).setY(0); const d = a.length(); if (d < .25 || goal.t > 25) goal = null; else { a.normalize(); sp = Math.min(4.8, d * 4 + .3); } }
       if (sp) { const ox = M.x, oz = M.z; let [nx, nz] = slide(M.x + a.x * sp * dt, M.z + a.z * sp * dt); if (blocked(nx, nz)) { if (!blocked(nx, oz)) nz = oz; else if (!blocked(ox, nz)) nx = ox; else { nx = ox; nz = oz; } } M.x = nx; M.z = nz; if (goal && Math.hypot(nx - ox, nz - oz) < sp * dt * .12) goal = null; me.yaw = turn(me.yaw, Math.atan2(a.x, a.z), dt * 11); if (!drag && !goal && ix) orbit.y -= ix * .45 * dt; }
       me.go += ((sp ? Math.min(1, sp / 4) : 0) - me.go) * Math.min(1, dt * 10); M.y += (land(M.x, M.z) - M.y) * Math.min(1, dt * 14);
-      stars.forEach((s, i) => { if (s.visible && Math.hypot(s.position.x - M.x, s.position.z - M.z) < 1.1) { s.visible = false; if (S0.star(i)) { burst(s.position, 30, ['#ffd23f', '#fff'], 2.5, 2); WORLD.chord([784, 1175], .07); WORLD.hud(); const n = S0.read().stars.length; WORLD.say(n < S0.STARS ? '<b>Sand star!</b> ' + n + ' of ' + S0.STARS + '.' : '<b>All ' + S0.STARS + ' stars!</b>'); } } });
-      GATES.forEach(g => { const d = Math.hypot(M.x - g.x, M.z - g.z); if (d > 2.2) g.said = 0; else if (d < 1.15 && !g.said) { g.said = 1; WORLD.enter(g.id); } });
+      stars.forEach((s, i) => { if (s.visible && Math.hypot(s.position.x - M.x, s.position.z - M.z) < 1.1) { s.visible = false; if (S0.star(i)) { burst(s.position, 30, ['#ffd23f', '#fff'], 2.5, 2); WORLD.chord([784, 1175], .07); WORLD.hud(); const n = S0.read().stars.length; gold = n >= S0.STARS; WORLD.say(n < S0.STARS ? '<b>Sand star!</b> ' + n + ' of ' + S0.STARS + '.' : '<b>All ' + S0.STARS + ' stars!</b> Now you leave a golden trail wherever you go.'); } } });
+      GATES.concat(DOOR).forEach(g => { const d = Math.hypot(M.x - g.x, M.z - g.z); if (d > 2.2) g.said = 0; else if (d < 1.15 && !g.said) { g.said = 1; WORLD.enter(g.id); } });
     } else if (!act) me.go *= Math.exp(-dt * 9);
     if (act && act.frame) act.frame(dt, t); ev.forEach(f => f(dt, t));
     if (!still) { stars.forEach((s, i) => { s.rotation.y = t * 1.8 + i; s.position.y = starAt[i][1] + .8 + Math.sin(t * 2.4 + i) * .07; }); wheel.userData.turn(W.wheelT += dt * W.spin); light.userData.turn(t); arches.forEach((q, i) => { q.star.rotation.y = t * 1.4; q.star.position.y = 3.85 + Math.sin(t * 2 + i) * .09; }); }
@@ -132,6 +135,7 @@ async function build(tier, from) {
     const near = me.go < .05 && free(); me.idle = near ? me.idle + dt : 0; const D = me.idle > 1.6 && !still ? dance(me.a.look.j, t) : {}; me.joy = Math.max(0, me.joy - dt * 1.1); const j = me.joy;
     me.g.rotation.set(D.rx || 0, me.yaw + (D.ry || 0), D.rz || 0); me.a.group.position.set(D.x || 0, me.lift + (D.y || 0) + (still ? 0 : Math.abs(Math.sin(t * 9)) * .22 * j), 0); me.a.pose(t, { go: D.go || me.go, joy: j, up: Math.max(D.up || 0, me.up || 0), wave: D.wave || me.wave, squash: D.sq || 0 }); gr.material.uniforms.me.value.copy(M); if (myDisc) { myDisc.position.set(M.x, M.y + .03, M.z); }
     if (puffs) { puffs.o.material.uniforms.h.value = ren.domElement.height / Math.tan(cam.fov * Math.PI / 360) / 2; puffs.w += dt * me.go; for (let i = 0; i < puffs.N; i++) puffs.a[i] = Math.max(0, puffs.a[i] - dt * .75); if (puffs.w > .13) { puffs.w = 0; const k = puffs.k = (puffs.k + 1) % puffs.N; puffs.p.set([M.x - Math.sin(me.yaw) * .5 + (Math.random() - .5) * .5, M.y + .25 + Math.random() * .3, M.z - Math.cos(me.yaw) * .5 + (Math.random() - .5) * .5], k * 3); puffs.a[k] = 1; puffs.o.geometry.attributes.position.needsUpdate = true; } puffs.o.geometry.attributes.a.needsUpdate = true; }
+    if (gold && !still && me.go > .5 && (glint -= dt) < 0) { glint = .06; burst(a.set(M.x - Math.sin(me.yaw) * .4, M.y + .2, M.z - Math.cos(me.yaw) * .4), 2, ['#ffd23f', '#fff3b0'], .7, .8, .9); }
     follow(dt, t, act); strollers(dt, t); sparkle(dt); camera(dt, t);
     sun.position.copy(M).addScaledVector(SUN, .9); sun.target.position.copy(M); cam.position.copy(cp); cam.lookAt(ct); if (!W.dry) ren.render(scene, cam);
   }
@@ -148,9 +152,10 @@ async function build(tier, from) {
   }
   // the explorers stroll round the plaza, stop, and wave when you come near
   function strollers(dt, t) {
-    const away = !!W.act; folk.forEach(n => {
+    const away = !!W.act || W.busy; folk.forEach(n => {
       n.g.visible = !away; if (n.pet) n.pet.g.visible = !away; if (away) return; const p = n.g.position; a.copy(n.to).sub(p).setY(0); const d = a.length();
       if (d < .25) { n.go *= Math.exp(-dt * 8); n.wait -= dt; if (n.wait < 0) { const q = Math.random() * 6.283, r = 3.8 + Math.random() * 5.8; n.to.set(Math.cos(q) * r, 1.39, Math.sin(q) * r); n.wait = 1.5 + Math.random() * 5; } } else { a.normalize(); let x = p.x + a.x * dt * 2, z = p.z + a.z * dt * 2; const r = Math.hypot(x, z); if (r < 3.3) { x = x * 3.3 / r - a.z * dt; z = z * 3.3 / r + a.x * dt; } p.set(x, 1.39, z); n.yaw = turn(n.yaw, Math.atan2(a.x, a.z), dt * 6); n.go += (.72 - n.go) * Math.min(1, dt * 6); }
+      const gap = Math.hypot(p.x - M.x, p.z - M.z); if (gap < 1.15 && gap > .01) { const k = Math.min(1, dt * 5) * (1.15 - gap) / gap, [x, z] = slide(p.x + (p.x - M.x) * k, p.z + (p.z - M.z) * k); p.x = x; p.z = z; }   // nobody stands inside you
       const close = p.distanceTo(M) < 3 && d < .3; if (close) n.yaw = turn(n.yaw, Math.atan2(M.x - p.x, M.z - p.z), dt * 4); n.g.rotation.y = n.yaw; n.a.pose(t, { go: n.go, wave: close, seed: n.seed });
       if (n.pet) { const q = n.pet, f = q.o.fly; b.set(p.x - Math.sin(n.yaw) * .9 + Math.cos(n.yaw) * .7, f ? p.y + 1.25 + Math.sin(t * 2 + n.seed) * .12 : p.y, p.z - Math.cos(n.yaw) * .9 - Math.sin(n.yaw) * .7); const e = q.g.position.distanceTo(b); q.g.position.lerp(b, Math.min(1, dt * 3)); q.go += ((e > .25 ? 1 : 0) - q.go) * Math.min(1, dt * 6); q.g.rotation.y = n.yaw; q.o.pose(t + n.seed, { go: q.go, air: f ? 1 : 0 }); }
     });
@@ -161,6 +166,7 @@ async function build(tier, from) {
     const c = Math.cos(orbit.p), d = orbit.d; a.set(M.x + Math.sin(orbit.y) * d * c, M.y + 1.35 + Math.sin(orbit.p) * d, M.z + Math.cos(orbit.y) * d * c); a.y = Math.max(a.y, Math.max(0, H(a.x, a.z)) + .5); b.set(M.x, M.y + 1.35, M.z); cp.lerp(a, Math.min(1, dt * 6)); ct.lerp(b, Math.min(1, dt * 9));
   }
 
+  let gold = got.length >= S0.STARS, glint = 0;
   /* ---------- time, and quality that looks after itself ---------- */
   let raf = 0, last = 0, clock = 0, acc = 0, n = 0, warm = 0, slow = 0; const less = [() => { if (sun.castShadow) sun.castShadow = false; }, () => { gr.geometry.instanceCount = gr.geometry.instanceCount * .4 | 0; }, () => folk.forEach(f => { if (f.pet) { scene.remove(f.pet.g); f.pet = null; } })];
   const loop = now => { raf = requestAnimationFrame(loop); const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000 || .016); clock += dt; frame(dt, clock); if (W.meter) return W.meter(ms); if (ms > 400) { acc = n = 0; return; } warm += ms; if (warm < 2500 || !W.ready) return; acc += ms; if (++n && acc > 2500) { const f = n / acc * 1000; if (f < 33) { if (dpr > least + .01) { dpr = Math.max(least, dpr * .84); size(); } else if (less.length) less.shift()(); else if (++slow > 1 && !low) { jset('world.tier', 'low'); WORLD.rebuild('low'); return; } } else if (f > 55 && dpr < Math.min(root.devicePixelRatio || 1, top) - .01) { dpr = Math.min(top, dpr * 1.08); size(); } W.fps = Math.round(f); acc = n = 0; } };
@@ -172,8 +178,8 @@ async function build(tier, from) {
 /* ---------- going places ---------- */
 WORLD.go = id => { const p = WORLD.places.find(q => q.id === id), W = WORLD.now; if (!p || !W) return; if (W.act) WORLD.home(); $('fade').style.opacity = 1; W.to(p.at[0], p.at[1], Math.atan2(p.at[0], p.at[1]) + (id === 'plaza' ? Math.PI : 0)); W.orbit.y = W.me.yaw + Math.PI; setTimeout(() => { $('fade').style.opacity = 0; }, 120); if (WORLD.gates[id] && !p.soon) WORLD.enter(id); };
 WORLD.gate = (id, act) => { WORLD.gates[id] = act; };
-WORLD.enter = id => { const W = WORLD.now, g = GATES.find(q => q.id === id), act = WORLD.gates[id]; if (!W || !g || W.act) return; if (!act) { WORLD.say('<b>' + g.n + '</b> ' + (g.soon ? 'is coming later.' : 'opens soon.')); return; } W.act = act; W.gate = g; document.body.classList.add('acting'); $('say').className = ''; act.enter(W); };
-WORLD.home = () => { const W = WORLD.now; if (!W || !W.act) return; const g = W.gate; if (W.act.leave) W.act.leave(W); W.act = W.view = W.floor = null; document.body.classList.remove('acting'); W.me.up = W.me.lift = 0; const p = near(g, 3.2); g.said = 0; W.to(p[0], p[1], Math.atan2(-p[0], -p[1])); W.orbit.y = W.me.yaw + Math.PI; WORLD.hud(); };
+WORLD.enter = id => { const W = WORLD.now, g = GATES.concat(DOOR).find(q => q.id === id), act = WORLD.gates[id]; if (!W || !g || W.act) return; if (!act) { WORLD.say('<b>' + g.n + '</b> ' + (g.soon ? 'is coming later.' : 'opens soon.')); return; } W.act = act; W.gate = g; document.body.classList.add('acting'); $('say').className = ''; act.enter(W); };
+WORLD.home = () => { const W = WORLD.now; if (!W || !W.act) return; const g = W.gate; if (W.act.leave) W.act.leave(W); W.act = W.view = W.floor = null; document.body.classList.remove('acting'); W.me.up = W.me.lift = 0; const p = g.back || near(g, 3.2); g.said = 0; W.to(p[0], p[1], Math.atan2(-p[0], -p[1])); W.orbit.y = W.me.yaw + Math.PI; WORLD.hud(); };
 WORLD.run = (s, k) => WORLD.now.run(s, k);
 WORLD.rebuild = async tier => { const W = WORLD.now; if (!W || W.act) return; const at = W.me.g.position.toArray(); WORLD.now = null; W.stop(); WORLD.now = await build(tier, at); };
 
@@ -199,7 +205,7 @@ async function open() {
   try { await Promise.race([Promise.all(['62px "Luckiest Guy"', '800 32px Nunito'].map(x => document.fonts.load(x))), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
   try { if (Q.has('speed')) { $('load').hidden = true; await speed(first === 'high' ? 'mid' : first); return; } WORLD.now = await build(first); } catch (e) { console.error(e); return sorry('Something went wrong while building the island.'); }
   $('load').hidden = true; $('title').hidden = false; WORLD.opened = Math.round(performance.now()); $('play').focus();
-  $('play').onclick = () => { if (WORLD.started) return; WORLD.started = true; $('title').hidden = true; $('hud').hidden = $('tools').hidden = false; WORLD.hud(); document.activeElement.blur(); try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); } catch (e) { } WORLD.chord([392, 523, 659]); WORLD.say('Walk with the <b>arrow keys</b>, or <b>tap</b> where you want to go. Drag to look around.', 7000); };
+  $('play').onclick = () => { if (WORLD.started) return; WORLD.started = true; $('title').hidden = true; $('hud').hidden = $('tools').hidden = false; WORLD.hud(); document.activeElement.blur(); try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); } catch (e) { } WORLD.chord([392, 523, 659]); if (WORLD.party) WORLD.party(WORLD.now); WORLD.say('Walk with the <b>arrow keys</b>, or <b>tap</b> where you want to go. Drag to look around.', 7000); };
   const list = $('maplist'); WORLD.places.forEach(p => { const b = document.createElement('button'), s = document.createElement('small'); b.textContent = p.n; s.textContent = p.d; b.append(s); b.disabled = false; b.dataset.id = p.id; b.onclick = () => { shut(); WORLD.go(p.id); }; list.append(b); });
   const shut = () => { $('map').hidden = true; $('bmap').setAttribute('aria-expanded', 'false'); }; $('bmap').onclick = () => { const h = !$('map').hidden; $('map').hidden = h; $('bmap').setAttribute('aria-expanded', String(!h)); if (!h) list.firstChild.focus(); }; $('mapx').onclick = () => { shut(); $('bmap').focus(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('map').hidden) { shut(); $('bmap').focus(); } });
   // someone else signed in on this computer: start again as them

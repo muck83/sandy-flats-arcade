@@ -16,10 +16,17 @@
     var levels = ALL.map(function (L) { return { id: L.id, tier: 'core', name: L.title, done: !!P.done[L.id] }; }), n = levels.filter(function (L) { return L.done; }).length;
     try { S.report(KEY, P, { levels: levels, levelsDone: n, levelsTotal: ALL.length, coreDone: n, coreTotal: ALL.length, standard: n === ALL.length, specials: [], assisted: 0 }); } catch (e) { }
   }
+  /* XP from work outside class games is the larger of what the server last counted (xo) and what this computer can count itself. When
+     the server's count is ahead, a new level has to be added to it, or it would not show until the next full count. */
+  function more() {
+    var A = root.SFA_AVATAR, S = SFA.sync; if (!A || S && S.on && !S.me) return; var P = A.profile(), xo = +P.xo || 0; if (!xo) return;
+    var local = 0; try { local = A.XPC * Math.max(0, A.earned({ games: A.localGames(), xp: P.xp || 0, les: A.lessons(P), ef: P.ef }).total - Math.floor((P.xp || 0) / A.RATE.xpPer)); } catch (e) { }
+    if (xo > local) { P.xo = xo + A.RATE.level * A.XPC; A.save(P); }
+  }
   // saved in this browser first, before anything is drawn, so closing the page straight after an answer loses nothing
   function finish(id) {
     var P = read(), first = real(id) && !P.done[id], A = root.SFA_AVATAR;
-    if (first) { P.done[id] = 1; P.at = Date.now(); SFA.store.set(KEY, P); send(P); try { if (A) A.tick(); } catch (e) { } }
+    if (first) { more(); P.done[id] = 1; P.at = Date.now(); SFA.store.set(KEY, P); send(P); try { if (A) A.tick(); } catch (e) { } }
     return { first: first, lv: A ? A.levelOf() : 1 };
   }
   // one go at a problem; again: the go before it on this problem was wrong

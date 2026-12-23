@@ -277,6 +277,19 @@ Every student has an avatar: a little character with a colour, character type (b
 - **👗 Fashion show:** in the console's **🎮 Games** tray (any slide, when no game is on), tap **👗 Fashion show**, then **Start the fashion show**, walks every student who's here down a catwalk on the class screen and every device: their avatar, name, level, title and what they're wearing, about 5 seconds each (4, 5 or 7), then a group bow. The student on the runway gets "You're on the runway!" on their own screen; everyone else can tap 👏. **⏭ Next** skips ahead and **End the show** stops it.
 - **Lane Clash team intros:** the "The teams" card at the start of a Clash shows each player's avatar above their name, marching in.
 
+## 🏝️ The world (3D island)
+
+Not open to students yet. `world.html` says so unless you add `?try`. Nothing links to it.
+
+- **Try it:** `world.html?try`. Walk with the arrow keys, by tapping, or from **Places**. Students arrive as the avatar and companion they already wear.
+- **Is this laptop fast enough?** `world.html?speed` measures it in about 30 seconds and remembers the best setting for that computer (Low, Middle or High). 30 frames a second or more is good. While students play, it also lowers its own detail if a computer struggles.
+- **Sky Bridges** (slope and y = mx + b) and **Function Fair** (functions, and rules from tables and stories): 12 levels each, new numbers every time. A hint comes after two misses, a worked example and a new problem after three.
+- **Saving:** like any arcade game, under `g60` (levels `sky-1` to `sky-12` and `fair-1` to `fair-12`). Each finished level pays the usual 5 coins and 25 XP, once. Walking about and finding the 14 stars pays nothing; all 14 give a golden trail in the world.
+- **The shop** is the Wardrobe itself beside a 3D mirror, so items, prices and coins are always the same in both.
+- **The explorers** in the plaza are made up. No student sees another student, and there is no chat.
+- **Opening it later:** remove the `Q.has('try')` line in `open()` in `world/scene.js`, then add a link.
+- **Code:** `world/`. Tests: `node --test tests/world/*.test.js`, and in a browser `node tools/world/check.js cast | walk | sky | fair | shop | party | speed`. To see every item in 3D: `tools/world/sheet.html?k=h`.
+
 ## 🏆 Trophy shelf
 
 `trophies.html` (🏆 Trophies in the teacher menu, and a button next to the fashion show) shows every Boss Raid, Big Board and Lane Clash the class has played this term: bosses beaten, boards cleared, Clash winners and the team with the most wins, plus a class goal bar. Trophies are added automatically when a game ends on your console and are kept on that computer (use the same computer for the console, or download the CSV). Pick a class at the top; **📺 Big for the projector** makes the cards bigger.

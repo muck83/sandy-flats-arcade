@@ -12,13 +12,15 @@
   <div class="xp"><span id="xpt"></span><div aria-hidden="true"><i id="xp"></i></div></div>
   <div class="chip">Coins <b id="coin"></b></div><div class="chip">Stars <b id="star"></b></div>
 </header>
-<nav id="tools" hidden><button id="bmap" aria-expanded="false" aria-controls="map">Places</button><button id="snd" aria-pressed="true">Sound on</button><a href="index.html" class="btn">Arcade</a></nav>
+<nav id="tools" hidden><button id="btoday" aria-expanded="false" aria-controls="today">Today</button><button id="bmap" aria-expanded="false" aria-controls="map">Places</button><button id="snd" aria-pressed="true">Sound on</button><a href="index.html" class="btn">Arcade</a></nav>
 <div id="say" role="status"></div>
 <section id="map" hidden aria-label="Places"><h2>Places</h2><div id="maplist"></div><button id="mapx">Close</button></section>
 <section id="title" hidden><h1>Sandy Flats</h1><button id="play">Play</button></section>
 <div id="load" role="status"><p>Building the island…</p></div>
 <section id="sorry" hidden><h1>The world can’t open here</h1><p id="sorryt"></p><p><a class="btn" href="index.html">Go to the arcade</a> <a class="btn" href="avatar.html">Go to the Wardrobe</a> <button id="again">Try again</button></p></section>
 <section id="speed" hidden aria-live="polite"></section>
+<section id="today" hidden aria-label="Today"></section>
+<section id="up" hidden role="dialog" aria-modal="true" aria-labelledby="upt"></section>
 <div id="panel"></div>
 <script src="config.js?v=20261223b"></script>
 <script src="sfa-kit.js?v=20261222a"></script>
@@ -38,5 +40,9 @@
 <script src="world/scene.js?v=20261223a"></script>
 <script src="world/play.js?v=20261223a"></script>
 <script src="world/sky.js?v=20261223a"></script>
+<script src="world/fair.js?v=20261223a"></script>
+<script src="sfa-wardrobe.js?v=20261223w"></script>
+<script src="world/shop.js?v=20261223a"></script>
+<script src="world/party.js?v=20261223a"></script>
 <script>WORLD.open();</script>
 </body></html>
