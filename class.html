@@ -426,10 +426,10 @@ a.btn{text-decoration:none;display:inline-block}
     { id: 'g86', title: 'Unit 3 Review, Part 2', file: 'review-u3b.html', film: 96, label: 'Review' },   // levels = skills at Developed
     { id: 'g84', title: 'Unit 4 Review', file: 'review-u4.html', film: 97, label: 'Review' }   // levels = skills at Developed
   ];
-  // Homework Arcade (hw.html): one game per lesson, g31-g45 for Unit 3 and g61-g75 for Unit 4. hw: hidden until picked.
+  // Homework Arcade (hw.html): one game per lesson, g31-g45 for Unit 3; Unit 4's games, g61-g75, are in unit4/. hw: hidden until picked.
   [[3, 30, ['Laser Line Show', 'Prize Counter Chaos', 'The Scanner Beam', 'The Fare Machine', 'Festival Gatekeeper', 'Sand Square Science', 'Model Maker', 'Beach Dash Duel', 'The Kite Day Tracker', 'Marcus Delivers', 'Zero\'s Multiplier', 'Clock Restart', 'The Undo Booth', 'Case Files of Sandy Flats', 'Model Test Lab']],
-   [4, 60, ['The Lost Receipt', 'The Mind-Reading Machine', 'Camp Cost Splitter', 'Buggy Price Check', 'Arcade Card Showdown', 'The Savings Race', 'The Swap Booth', 'Boardwalk Clue Trail', 'Scale Showdown', 'The Code Vault', 'Method Race', 'Festival Count-Up', 'Kart Chase', 'Prize Shop Zone', 'Bike Hire Battle']]].forEach(function (U) {
-    U[2].forEach(function (t, i) { var n = i + 1; SFA.GAMES.push({ id: 'g' + (U[1] + n), title: t, file: 'hw.html?g=u' + U[0] + '-' + (n < 10 ? '0' : '') + n, film: U[0] * 100 + n, label: 'HW ' + U[0] + '.' + n, hw: U[0] }); });
+   [4, 60, ['Shoreline', 'Catch-Up', 'Copy Shop', 'Zoom In', 'Light Trails', 'Lighthouse', 'Swap Shop', 'Package Deal', 'Cancel Out', 'Match Maker', 'Three Roads', 'Desert Count', 'Radar', 'High Ground', 'Break Even']]].forEach(function (U) {
+    U[2].forEach(function (t, i) { var n = i + 1; SFA.GAMES.push({ id: 'g' + (U[1] + n), title: t, file: U[0] === 4 ? 'unit4/l' + n + '/game.html' : 'hw.html?g=u' + U[0] + '-' + (n < 10 ? '0' : '') + n, film: U[0] * 100 + n, label: 'HW ' + U[0] + '.' + n, hw: U[0] }); });
   });
   SFA.parseLevels = function (s) {
     return String(s || '').split(' ').filter(Boolean).map(function (t) { var m = t.match(/^([^.]+)\.([a-z]*):(.)$/); return m ? { id: m[1], tier: m[2], st: m[3] } : null; }).filter(Boolean);

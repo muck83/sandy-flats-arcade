@@ -49,10 +49,10 @@
 <script src="config.js"></script>
 <script src="sfa-kit.js?v=20261102a"></script>
 <script src="sfa-sync.js"></script>
-<script src="sfa-pathway.js?v=20261211a"></script>
-<script src="sfa-account.js"></script>
+<script src="sfa-pathway.js?v=20261222b"></script>
+<script src="sfa-account.js?v=20261222b"></script>
 <script src="sfa-nav.js?v=20261222a"></script>
-<script src="sfa-today.js?v=20261222a"></script>
+<script src="sfa-today.js?v=20261222b"></script>
 <script>
 /* Lessons: every lesson, a unit at a time. Units 3 and 4 open to watch, notes and game, and close with their review and
    check; Unit 2 is slideshows and its review, check and summative; the films have their own page (lessons.html).
@@ -81,9 +81,9 @@
     var g = el('div', { 'class': 'pwsteps' });
     if (o.extra) {   // no demo for an extra lesson: the class slides, with their sweep animations, are step 1
       var v = step(1, s.watch, o.slides, 'Watch the class slides', 'click through the sweeps and notes'); v.addEventListener('click', function () { PW.mark('d', k, true); }); g.appendChild(v);
-    } else g.appendChild(step(1, s.watch, 'demo.html?d=' + k, 'Watch the demo', 'about 4 minutes, with captions'));
-    g.appendChild(step(2, s.work, 'print/' + k + '.html', o.extra ? 'Notes + practice' : 'Notes + investigation', 'fill them in, then tick the box below'));
-    g.appendChild(step(3, s.play, o.hw, 'Play the homework game', s.play ? 'all 5 levels done' : s.hw ? s.hw + ' of 5 levels done' : '5 levels, about 20 questions'));
+    } else g.appendChild(step(1, s.watch, o.to.demo, o.unit === 4 ? 'Watch the video' : 'Watch the demo', (o.unit === 4 ? '5 to 7' : 'about 4') + ' minutes, with captions'));
+    g.appendChild(step(2, s.work, o.to.pages, o.unit === 4 ? 'Notes' : o.extra ? 'Notes + practice' : 'Notes + investigation', 'fill them in, then tick the box below'));
+    g.appendChild(step(3, s.play, o.hw, o.to.game ? 'Play ' + o.to.game : 'Play the homework game', s.play ? 'all 5 levels done' : s.hw ? s.hw + ' of 5 levels done' : o.unit === 4 ? '5 levels: this is the homework' : '5 levels, about 20 questions'));
     card.appendChild(g);
     var row2 = el('div', { 'class': 'pwmine' }), lb = el('label'), cb = el('input', { type: 'checkbox' }); cb.checked = s.work;
     cb.onchange = function () { PW.mark('w', k, cb.checked); draw(); var again = document.querySelector('#' + k + ' input'); if (again) again.focus({ preventScroll: true }); };

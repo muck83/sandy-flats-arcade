@@ -190,7 +190,7 @@
   }
 
   /* ---------- lobby ---------- */
-  function joinUrl() { return location.origin + location.pathname + '?pin=' + pin + (M.local ? '&local' : ''); }
+  function joinUrl() { return location.origin + location.pathname + '?pin=' + pin + (M.local ? '&local' : '') + (window.SFA_3D && SFA_3D.link() ? '&3d=1' : ''); }
   function lobby() {
     if (view !== 'lobby') {
       view = 'lobby';
@@ -315,6 +315,9 @@
     });
   }
 
+  // a 3D special can run a few seconds past the last answer: go on once the stage is still, or after max ms
+  function still(st, max, f) { var end = Date.now() + max; (function look() { if (Date.now() >= end || !st || !st.busy()) f(); else setTimeout(look, 120); })(); }
+
   /* ---------- the featured fight: one canvas, a director, and a quiet catch-up when it switches ---------- */
   function featuredStage(canvas, hud) {
     var st = RIG.stage(canvas, { hud: hud, sound: !muted }), quiet = false;
@@ -371,6 +374,7 @@
     c.querySelector('#fhCards').innerHTML = sims.map(tm ? teamCard : card).join('');
     live = tm ? teamStage(c.querySelector('canvas'), 'mini') : featuredStage(c.querySelector('canvas'), 'mini');
     live.r = r; live.feat = null; live.shown = null; live.seen = {}; live.first = true; live.called = 0; live.bell = {};
+    if (RIG.warm) RIG.warm(Object.keys(room.players || {}).map(fighterOf)); // 3D fighters fetched ahead, so switching fights is instant
     tickT = setInterval(tm ? tickTagRound : tickRound, 250); (tm ? tickTagRound : tickRound)();
   }
   function tickRound() {
@@ -418,7 +422,7 @@
     live.first = false;
     if (F.roundOver(sims.map(function (x) { return x.sim; }), t)) {
       var lr = live;
-      if (!lr.timer) lr.timer = setTimeout(function () { endRound(function () { lr.timer = 0; }); }, 2500); // let a knockout play out first
+      if (!lr.timer) lr.timer = setTimeout(function () { still(lr.stage, 5000, function () { endRound(function () { lr.timer = 0; }); }); }, 2500); // let a knockout play out first
     }
   }
   function pickLine(id, move) { var l = byKey(fighterOf(id)).lines || {}, a = l[move]; return a && a.length ? a[Math.floor(Math.random() * a.length)] : null; }
@@ -507,7 +511,7 @@
     live.first = false;
     if (sims.length && all) {
       var lr = live;
-      if (!lr.timer) lr.timer = setTimeout(function () { endRound(function () { lr.timer = 0; }); }, 2500); // let a knockout play out first
+      if (!lr.timer) lr.timer = setTimeout(function () { still(lr.stage, 5000, function () { endRound(function () { lr.timer = 0; }); }); }, 2500); // let a knockout play out first
     }
   }
   function teamNotice(x, e, ko) {
