@@ -36,7 +36,7 @@
      pack, level, help: true for the aim ring, send(n, kind, value) for this student's entries, onState(state), quit() }.
      run() plays the game to the end and resolves with the final state. */
   function Game(o) {
-    const S = o.park, hud = el('dbhud'), me = o.me; let st = o.state, dead = false, field = [], bats = [], runners = [], mouse = { x: 0, y: 0 }, half = '', keys = null, slowWait = false, abort;
+    const S = o.park, hud = el('dbhud'), me = o.me; let st = o.state, dead = false, field = [], bats = [], runners = [], rightN = 0, mouse = { x: 0, y: 0 }, half = '', keys = null, slowWait = false, abort;
     const aborted = new Promise((_, rej) => { abort = rej; }); aborted.catch(() => { });
     const alive = p => { const r = Promise.race([p, aborted]); r.catch(() => { }); return r; };
     const wait = ms => alive(S.wait(ms)), send = (n, k, v) => { if (o.send) o.send(n, k, v); };
@@ -300,7 +300,7 @@
       }
       function answer(v) {
         const t = now(); if (!cur || t < 0 || t > D.RULES.MS) return; const ok = v === cur.answer, a = cur.answer, qq = cur; log.push([log.length, ok ? 1 : 0, Math.round(t), Math.round(t - shown)]); send(n, 'd', { log, done: false }); cur = null;
-        if (ok) { SND.play('coin'); ask(); return; } pause = t + 1500; SND.play('no'); const num = qq.show.choices ? qq.show.choices[a] : FMT.num(a, true); qEl.className = 'ffq wrong'; qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(num) + '.</p><p class="ffhint">' + esc(pack.hint ? pack.hint(qq, v) || '' : '') + '</p>';
+        if (ok) { rightN++; SND.play('coin'); ask(); return; } pause = t + 1500; SND.play('no'); const num = qq.show.choices ? qq.show.choices[a] : FMT.num(a, true); qEl.className = 'ffq wrong'; qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(num) + '.</p><p class="ffhint">' + esc(pack.hint ? pack.hint(qq, v) || '' : '') + '</p>';
       }
       if (side) qEl.innerHTML = '<p class="qtext">Get ready</p>';
       let res = null;
@@ -347,7 +347,7 @@
       await wait(2800); stop(); return st;
     }
     function stop() { if (dead) return; dead = true; abort(new Error('stopped')); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); o.host.removeEventListener('pointerdown', pd); document.removeEventListener('pointerup', pu); document.removeEventListener('pointermove', pm); hud.remove(); S.clear(); SND.crowd(0.03); }
-    return { run: run, stop: stop, hud: hud, state: () => st };
+    return { run: run, stop: stop, hud: hud, state: () => st, right: () => rightN };
   }
 
   root.DB_GAME = { Game: Game, bot: bot, who: who, esc: esc };
