@@ -63,8 +63,7 @@ Once found, it is on your map for good.
 - **Things money can't buy:** each land has its own hat, outfit, companion colour and home piece, earned by working it out.
   You can always see how to get one.
 - **A museum** of what you found, with the idea behind each thing in your own chosen words.
-- Prizes are certain, never drawn by luck. No paid boxes, no countdowns, nothing lost by staying away. The one place you can lose things
-  is the Undercroft, and only what you carry there.
+- Prizes are certain, never drawn by luck. No paid boxes, no countdowns, nothing lost by staying away.
 
 ## Easter eggs
 Sixty secrets, each one true mathematics or a kind joke. A few of the kind:
@@ -74,10 +73,6 @@ Sixty secrets, each one true mathematics or a kind joke. A few of the kind:
 - Walk a perfect square on the beach and see what comes up. Stand still for a whole minute by the oldest tortoise.
 - The other games hide too: Bob from Integer Fighters, a lost Dustball ball, a gate that hums a tune from Climb.
 Secrets give looks and stories, never coins, so nobody falls behind by missing one.
-
-## Underneath
-The Undercroft, a true dungeon crawler where dying costs you what you carry: `2026-12-23-world-dungeon-design.md`. Its loot
-is found by chance; everything above ground stays certain. Its hours are extra to the table.
 
 ## Anti-goals
 - A student clicking through, or a worksheet with scenery. If the maths can be removed and the place still works, it is
