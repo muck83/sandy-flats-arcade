@@ -300,7 +300,7 @@
       const picked = alive(S.until(() => S.now() >= got)).then(() => { if (held) return; held = true; S.ball.fn = () => hold(fl); SND.play('mitt'); S.burst('dust', { x: fl.x, y: 0, z: fl.z }); fl.play('stab'); }); picked.catch(() => { });
       if (out.bases) { run.to = out.bases; runners.forEach(x => { if (x !== run) x.to = Math.min(4, x.from + out.bases); }); }
       if (r.need === 'go') {
-        const until = Math.max(got + 550, S.now() + 1500); S.wait(500).then(() => { if (!dead) S.view('infield'); }); if (me === b) S.slow(0.55, 1600);
+        const until = clamp(got + 550, S.now() + 1500, S.now() + 2400); S.wait(500).then(() => { if (!dead) S.view('infield'); }); if (me === b) S.slow(0.55, 1600);
         e.go = me === b ? await own(n, 'go', () => mineGo(out.dare, until)) : await get(b, 'go', { st, dare: out.dare });
         r = L.play(st, e); out = r.out; if (e.go) { say('Going for ' + (out.dare.base ? L.BASE_NAMES[out.dare.base] : 'home') + '!', 'star', 1300); SND.cheer(0.25, 1500); run.to = out.bases + 1; runners.forEach(x => { if (x !== run) x.to = Math.min(4, x.from + out.bases + 1); }); }
       }
