@@ -61,12 +61,20 @@ The first version of these videos ran 5 to 6.5 minutes and was too much for Grad
 - One stand-up class vote or game with endless generated rounds, and one tool the teacher can drive from the class's
   suggestions. Text column 430 px, 40 px headings, 27 px body. Badge text fits one line (about 28 characters).
 
-## Notes (`notes.js`, helpers `lib/sheet.js`)
-- Pages 1 and 2 are for the student, page 3 is the explanation. Letter size, white page, box numbers match the slides.
-- Students draw, plot, fill tables and explain, not just fill words. Real space to write. The picture is drawn on paper too.
-- Page 2 has "On your own" (with answers on the completed copy) and "Before you go": Emerging, Developed, Deep.
-- Page 3 teaches the whole idea to someone who was away: the picture in steps, a worked example, "Watch out" mistakes.
-- `<u>answer</u>` is a blank. Never print an answer elsewhere on the blank copy.
+## Notes (`notes.js`, helpers `lib/sheet.js`, `lib/pages.js`)
+The first notes taught everything the long videos did, and were too much. Now they match the short video:
+- **Page 1: the core.** Only what the short video teaches, in its order: 3 to 5 boxes, with real room to draw and write.
+- **Page 2: practice.** A "Practice" box of 4 to 6 plain problems, as a test would print them (`U4Pages.practice`), at most
+  one story problem, then "Before you go": Emerging, Developed, Deep. All of it can be done from the short video. "Deep"
+  asks for the core idea in the student's own words, never a new idea.
+- **Page 3: the whole idea on one page**, for someone who was away: the picture in steps, one worked twin example with
+  new numbers, and up to three "Watch out" mistakes.
+- **Go deeper sheet** (`notes.html?more`, optional, 1 page): the harder boxes, each titled as a question, matching the
+  Go deeper clips.
+- Boxes are numbered 1, 2, 3 ... through the main notes and on into the Go deeper sheet. The slides' `n:` must match.
+- Use the standard words: line, slope, y-intercept, solution, system. A story word stands beside the standard one.
+- Letter size, white page. `<u>answer</u>` is a blank. Never print an answer elsewhere on the blank copy.
+- End with `U4Pages(p1 + p2 + p3, deep)`.
 
 ## Game (`game.js`, helpers `lib/arcade.js`, `lib/warm.js`)
 - Its own mechanic, built on the picture: the maths is the move, not a quiz between moves. Name it.
@@ -105,7 +113,7 @@ The first version of these videos ran 5 to 6.5 minutes and was too much for Grad
 3. `audit.js lN video OUT …`: the middle of every thinking pause. Is the answer hidden?
 4. `audit.js lN slides OUT …`: the last step of every slide, and both halves of the class game.
 5. Do steps 2 and 3 again with `--more`, for Go deeper.
-5. `audit.js lN notes OUT`: look at all pages, blank and completed. Check every answer by hand.
+5. `audit.js lN notes OUT`: look at all pages, blank and completed, and the Go deeper sheet. Check every answer by hand.
 6. A script that plays the game: every level to three stars, a loss, each endless mode, the two-player mode, a missed quick
    check, Explore; at 1280 × 720 and 390 × 780. Check 3,000 generated problems by calculation, not by the game's own code.
 7. Check all the maths again: script, slides, notes, game.
