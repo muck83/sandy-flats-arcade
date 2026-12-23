@@ -139,22 +139,38 @@
   /* ---------- setup and a new game ---------- */
   function setup() {
     view = 'setup';
-    var ids = Object.keys(PACKS);
+    var ids = Object.keys(PACKS), groups = [], was = {};
+    ids.forEach(function (k) { var g = PACKS[k].group || 'Warm-up sets'; if (groups.indexOf(g) < 0) groups.push(g); });
+    groups.sort(function (a, b) { return (b === 'Grade 8') - (a === 'Grade 8'); });
+    try { was = JSON.parse(sget('ff.setup') || '{}') || {}; } catch (e) { }
     var c = screen('<div class="ffh-card"><h2>New game</h2><div class="ffh-form">' +
-      '<label for="spk">Pack</label><select id="spk">' + ids.map(function (k) { return '<option value="' + esc(k) + '">' + esc(PACKS[k].name) + '</option>'; }).join('') + '</select>' +
-      '<label for="slv">Level</label><select id="slv"></select><p class="ffh-muted ffh-blurb" id="sbl"></p>' +
+      '<label for="spk">Questions</label><select id="spk">' + groups.map(function (g) {
+        return '<optgroup label="' + esc(g) + '">' + ids.filter(function (k) { return (PACKS[k].group || 'Warm-up sets') === g; }).map(function (k) { return '<option value="' + esc(k) + '">' + esc(PACKS[k].name) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select>' +
+      '<label for="slv" id="slvl">Level</label><select id="slv"></select><p class="ffh-muted ffh-blurb" id="sbl"></p><ul class="ffh-egs" id="seg"></ul>' +
       '<label for="srd">Rounds</label><select id="srd"><option>3</option><option selected>4</option><option>5</option></select>' +
       '</div><p class="ffh-muted">Each round is 75 seconds. The top two then meet in a best-of-three final.</p>' +
       '<button class="ffh-btn go" id="sgo" type="button">Create game</button><p class="ffh-msg" id="sm" role="alert"></p></div>');
     var pk = c.querySelector('#spk'), lv = c.querySelector('#slv'), bl = c.querySelector('#sbl');
     function levels() {
-      var p = PACKS[pk.value]; lv.innerHTML = (p.levels || []).map(function (l) { return '<option value="' + l.id + '">' + l.id + '. ' + esc(l.name) + '</option>'; }).join('');
-      blurb();
+      var p = PACKS[pk.value]; lv.innerHTML = (p.levels || []).map(function (l) { return '<option value="' + l.id + '">' + (p.skills ? '' : l.id + '. ') + esc(l.name) + '</option>'; }).join('');
+      c.querySelector('#slvl').textContent = p.skills ? 'Skill' : 'Level'; blurb();
     }
-    function blurb() { var p = PACKS[pk.value], l = (p.levels || []).filter(function (x) { return String(x.id) === lv.value; })[0]; bl.textContent = l ? l.blurb : ''; }
+    // the level's blurb, and four real questions from it, so the teacher sees what the class will get
+    function blurb() {
+      var p = PACKS[pk.value], l = (p.levels || []).filter(function (x) { return String(x.id) === lv.value; })[0], egs = [], seed = Math.floor(Math.random() * 1e9), i, q, h; bl.textContent = l ? l.blurb : '';
+      for (i = 0; i < 12 && egs.length < 4; i++) {
+        q = p.make(seed, +lv.value || 1, i); if (q.bonus) continue;
+        h = '<li><span>' + esc(q.show.text) + '</span><small>' + (q.show.choices ? esc(q.show.choices.join('  ·  ')) : q.show.grid ? 'Tap the grid' : (q.show.graph || q.show.figHtml || q.show.table ? 'With a picture. ' : '') + 'Type a number') + '</small></li>';
+        if (egs.indexOf(h) < 0) egs.push(h);
+      }
+      c.querySelector('#seg').innerHTML = egs.join('');
+    }
+    if (PACKS[was.pack]) pk.value = was.pack;
     pk.onchange = levels; lv.onchange = blurb; levels();
+    if (was.level && lv.querySelector('option[value="' + (+was.level) + '"]')) { lv.value = String(+was.level); blurb(); }
     c.querySelector('#sgo').onclick = function () {
-      var s = { pack: pk.value, level: +lv.value || 1, rounds: Math.max(3, Math.min(5, +c.querySelector('#srd').value || 4)) }, b = this;
+      var s = { pack: pk.value, level: +lv.value || 1, rounds: Math.max(3, Math.min(5, +c.querySelector('#srd').value || 4)) }, b = this; sset('ff.setup', JSON.stringify(s));
       b.disabled = true; c.querySelector('#sm').textContent = 'Creating…';
       create(s, 0).catch(function () {
         c.querySelector('#sm').textContent = 'Integer Fighters is not set up yet, or the internet is down. The Firebase rules need publishing once (see SETUP.md).';
@@ -656,6 +672,7 @@
   function revealText(seed, i) {
     var q = pack().make(seed, settingsOf().level, i), t = q.show && q.show.text, a = q.answer;
     if (typeof t !== 'string' || typeof a !== 'number') return 'got question ' + (i + 1) + ' right';
+    if (q.show.choices || q.show.grid) return t + ' ' + FMT.answer(q) + ' ✓';
     // a blank '?' (start, or after a space, '(' or '='), not the question mark at the end of a word question
     var blank = t.search(/(^|[\s(=])\?/);
     if (blank >= 0) { var at = t.charAt(blank) === '?' ? blank : blank + 1; return t.slice(0, at) + FMT.num(a, at === 0) + t.slice(at + 1) + ' ✓'; }

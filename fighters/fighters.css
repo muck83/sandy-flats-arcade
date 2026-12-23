@@ -85,6 +85,11 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 /* a Check figure (graph or table from the Unit 3 generators) scales to the card width */
 .qfig{width:100%;display:flex;justify-content:center;overflow:hidden}
 .qfig svg,.qfig img{display:block;width:auto;max-width:100%;height:auto;max-height:24vh}
+.qfig svg[viewBox$="170"]{width:auto;height:min(24vh,54vw)}
+/* a picture with buttons has room to be big; with the number pad on a phone, both must fit */
+.ffgame:has(.ffchoices) .qfig svg[viewBox$="170"]{height:min(34vh,50vw);max-height:none}
+.fftagmode:has(.padgrid) .qfig svg[viewBox$="170"]{height:19vh}
+@media (max-width:859px){.ffgame:has(.ffchoices) .qfig svg[viewBox$="170"]{height:21vh}.fftagmode:has(.padgrid) .qfig svg[viewBox$="170"]{height:12vh}.fftagmode:has(.ffq.fig):has(.padgrid) .padkey{min-height:34px}.fftagmode:has(.ffchoices) .qfig svg[viewBox$="170"]{height:16vh}.ffgame:not(.fftagmode):has(.padgrid) .qfig svg[viewBox$="170"]{height:15vh}.ffgame:not(.fftagmode):has(.ffq.fig):has(.padgrid) .padkey{min-height:clamp(36px,5vh,46px)}.ffgame:has(.ffq.fig) .padval{padding:3px 10px;font-size:26px}}
 .qfig table{max-width:100%}
 .ffq.fig{gap:6px}
 .ffq.fig .qtext{font-size:clamp(18px,5vw,26px)}
@@ -96,6 +101,16 @@ body.ff{background:radial-gradient(1200px 600px at 50% -200px,#2E1B3E,var(--bg))
 .ffchoice:active{transform:translateY(2px);box-shadow:0 1px 0 #0A0910}
 .ffchoicen{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--marquee);color:#231800;font:700 .8em var(--mono)}
 .ffchoicet{min-width:0}
+/* tap questions: three buttons in one column, dim for a moment so the question is read first */
+.ffchoices:has(.ffchoice:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)!important}
+.ffchoices.wait .ffchoice{animation:ffread var(--read,1.2s) steps(1) both}@keyframes ffread{0%{opacity:.4;pointer-events:none}100%{opacity:1}}
+/* the grid to tap */
+.ffgrid{display:block;margin:0 auto;width:min(100%,46vh,440px);aspect-ratio:1;background:#FFFDF5;border-radius:14px;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ffgrid:focus-visible{outline:3px solid var(--marquee);outline-offset:2px}
+.ffgrid path{fill:none}.ffgrid .g{stroke:#D9D1B8;stroke-width:1.5}.ffgrid .a{stroke:#2B2A33;stroke-width:3}
+.ffgrid text{font:700 14px var(--mono);fill:#6B6676;pointer-events:none}
+.ffgrid .l{stroke:#2456D6;stroke-width:5;stroke-linecap:round}.ffgrid .l1{stroke:#C2321F}
+.ffgrid .d{fill:#E8584C;stroke:#fff;stroke-width:2.5}.ffgrid .c{fill:#7A3FD0;fill-opacity:.85;stroke:#fff;stroke-width:2.5}
 @media (min-width:421px){.ffchoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* number pad (fighters/ui.js) */

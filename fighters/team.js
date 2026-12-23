@@ -565,7 +565,7 @@
      it: { show: { text: '▲ + 5 = ?' }, answer }. Every device and the board make the same ones. */
   T.TQ_SALT = 77; T.BLOCK_SALT = 78;
   T.teamQuestion = function (pack, seed, level, k) {
-    var F = logic(), a = pack.make(F.seedFor(seed, T.TQ_SALT, 0), level, k), v = a.answer, r = showdown().rng(F.seedFor(seed, T.TQ_SALT, k + 1));
+    var F = logic(), a = (pack.makeNum || pack.make)(F.seedFor(seed, T.TQ_SALT, 0), level, k), v = a.answer, r = showdown().rng(F.seedFor(seed, T.TQ_SALT, k + 1));
     var MINUS = '\u2212', n = 2 + Math.floor(r() * 8), up = r() < 0.5, text, answer;
     function sg(x) { return x < 0 ? '(' + MINUS + (-x) + ')' : String(x); }
     if (pack.id === 'integers' && level >= 2 && Math.abs(v) <= 12 && r() < 0.6) {
@@ -575,7 +575,7 @@
     return { a: a, b: { show: { text: text + ' = ?' }, answer: answer } };
   };
   /* The other team's question while team question k is open: a right answer blocks part of the hit. */
-  T.blockQuestion = function (pack, seed, level, k) { return pack.make(logic().seedFor(seed, T.BLOCK_SALT, 0), level, k); };
+  T.blockQuestion = function (pack, seed, level, k) { return (pack.makeNum || pack.make)(logic().seedFor(seed, T.BLOCK_SALT, 0), level, k); }; // makeNum: only questions answered with a number
 
   /* The bot team's second fighter (Bob is the first): one of `keys` (the roster's ordinary fighters, in roster order),
      picked from the game seed, so every device and the board draw the same one. Display only. */
