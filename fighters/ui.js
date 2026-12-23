@@ -173,6 +173,64 @@
     };
   };
 
+  /* Tap a point on a grid from −5 to 5. spec { lines: [{ m, b }], dots: [[x, y]] } is drawn on it. A tap (or the arrow keys,
+     then Enter) picks the nearest crossing; onPick gets it as FMT.point's number. */
+  var TN = 5, TU = 30, TM = 16, TS = 2 * TN * TU + 2 * TM;
+  UI.gridHtml = function (spec) {
+    function X(x) { return (x + TN) * TU + TM; } function Y(y) { return (TN - y) * TU + TM; }
+    var s = '<svg class="ffgrid" viewBox="0 0 ' + TS + ' ' + TS + '" tabindex="0" role="application" aria-label="Grid from −5 to 5. Tap a point, or use the arrow keys and Enter.">', k;
+    for (k = -TN; k <= TN; k++) s += '<path class="' + (k ? 'g' : 'a') + '" d="M' + X(k) + ' ' + TM + 'V' + (TS - TM) + 'M' + TM + ' ' + Y(k) + 'H' + (TS - TM) + '"/>';
+    for (k = -4; k <= 4; k += 2) if (k) s += '<text x="' + X(k) + '" y="' + (Y(0) + 17) + '" text-anchor="middle">' + FMT.num(k, true) + '</text><text x="' + (X(0) - 6) + '" y="' + (Y(k) + 5) + '" text-anchor="end">' + FMT.num(k, true) + '</text>';
+    (spec.lines || []).forEach(function (l, i) {
+      var lo = -TN, hi = TN; if (l.m) { var p = (-TN - l.b) / l.m, r = (TN - l.b) / l.m; lo = Math.max(lo, Math.min(p, r)); hi = Math.min(hi, Math.max(p, r)); }
+      s += '<path class="l l' + i + '" d="M' + X(lo).toFixed(1) + ' ' + Y(l.m * lo + l.b).toFixed(1) + 'L' + X(hi).toFixed(1) + ' ' + Y(l.m * hi + l.b).toFixed(1) + '"/>';
+    });
+    (spec.dots || []).forEach(function (d) { s += '<circle class="d" cx="' + X(d[0]) + '" cy="' + Y(d[1]) + '" r="8"/>'; });
+    return s + '<circle class="c" r="9" cx="-50" cy="-50"/></svg>';
+  };
+  // where on the grid a tap at (px, py) of a drawing w wide lands: the nearest crossing, or null well outside
+  UI.gridAt = function (px, py, w) {
+    var u = TS / w, x = Math.round((px * u - TM) / TU) - TN, y = TN - Math.round((py * u - TM) / TU);
+    if (Math.abs(x) > TN || Math.abs(y) > TN) return null;
+    return [x || 0, y || 0];
+  };
+  UI.grid = function (el, spec, onPick) {
+    el.innerHTML = UI.gridHtml(spec); var g = el.querySelector('svg'), c = g.querySelector('.c'), at = null;
+    function show() { c.setAttribute('cx', (at[0] + TN) * TU + TM); c.setAttribute('cy', (TN - at[1]) * TU + TM); }
+    function go() { onPick(FMT.point(at[0], at[1])); }
+    function onClick(e) { var b = g.getBoundingClientRect(), p = UI.gridAt(e.clientX - b.left, e.clientY - b.top, b.width); if (p) { at = p; show(); go(); } }
+    function onKey(e) {
+      if (dancesUp > 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (d) { e.preventDefault(); at = at ? [Math.max(-TN, Math.min(TN, at[0] + d[0])), Math.max(-TN, Math.min(TN, at[1] + d[1]))] : [0, 0]; show(); }
+      else if (e.key === 'Enter' && at && !e.repeat) { e.preventDefault(); go(); }
+    }
+    g.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
+    return { destroy: function () { document.removeEventListener('keydown', onKey); g.removeEventListener('click', onClick); } };
+  };
+
+  /* Whatever this question is answered with: the number pad, option buttons or the grid. set(show, open) switches (nothing:
+     the pad), clear() empties the pad. The buttons light up after READ ms (open: at once, where nothing is at stake): time
+     to read, and without it tapping wildly beat a student who thinks (fighters/test/grade8.test.js plays it out). SETTLE: a
+     second tap meant for the last question never lands on the next grid. */
+  var SETTLE = 250; UI.READ = 1200;
+  UI.answers = function (el, onAnswer) {
+    var kind = 'pad', cur = UI.pad(el, onAnswer), dead = false;
+    function guard(ms) { var t0 = Date.now(); return function (n) { if (Date.now() - t0 >= ms) onAnswer(n); }; }
+    return {
+      set: function (show, open) {
+        var k = show && show.choices ? 'choices' : show && show.grid ? 'grid' : 'pad'; if (dead || (k === 'pad' && kind === 'pad')) return;
+        cur.destroy(); kind = k;
+        cur = k === 'choices' ? UI.choices(el, show.choices, guard(open ? SETTLE : UI.READ)) : k === 'grid' ? UI.grid(el, show.grid, guard(SETTLE)) : UI.pad(el, onAnswer);
+        if (k === 'choices' && !open) { el.firstChild.classList.add('wait'); el.firstChild.style.setProperty('--read', UI.READ + 'ms'); }
+      },
+      clear: function () { if (cur.clear) cur.clear(); },
+      destroy: function () { dead = true; cur.destroy(); }
+    };
+  };
+  // a wrong tap costs longer than a wrong number, so that guessing at buttons never beats working it out
+  UI.pause = function (q, ms) { return q && q.show && (q.show.choices || q.show.grid) ? 2 * ms : ms; };
+
   /* Tag team: the Tag button and the Tag Team! button under the pad. set({ tag, wait, tt, ttOn }) shows them: tag (can
      press Tag), wait (whole seconds still to wait, shown on the button), tt (show Tag Team!) and ttOn (can press it).
      Only what changed is redrawn, so a 50 ms tick never steals a press. */

@@ -13,7 +13,7 @@
   var TEAM = window.SFA_TEAM, RIG = window.SFA_RIG, PACKS = window.SFA_PACKS, ROSTER = window.SFA_FIGHTERS, FMT = window.SFA_PACKFMT, MV = window.SFA_MOVES, G = window.SFA_GLORY;
   var esc = SFA.esc, app = document.getElementById('app'), sub = document.getElementById('ffSub');
   var Q = new URLSearchParams(location.search), exposed = M.test || M.local;
-  var PACK_ORDER = ['integers', 'functions', 'ratios'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
+  var PACK_ORDER = ['integers', 'functions', 'ratios'].concat(Object.keys(window.SFA_PACKS || {}).filter(function (k) { return SFA_PACKS[k].group; })), FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
 
   // the last move can still be playing (a 3D special runs a few seconds): carry on once the stage is still, or after max ms
   function still(stage, max, f) { var end = Date.now() + max; (function look() { if (Date.now() >= end || !stage.busy()) f(); else setTimeout(look, 120); })(); }
@@ -76,12 +76,13 @@
     if (ok.indexOf(st.fighter) < 0) st.fighter = ok[0];
   }
   function pick(key) { st.fighter = key; delete st.want; save(); }
-  function levelOf(pack) { var l = st.levels[pack]; return l === 2 || l === 3 ? l : 1; }
+  function levelOf(pack) { var l = st.levels[pack], P = PACKS[pack]; return P.skills ? (P.levels[l - 1] ? l : 1) : l === 2 || l === 3 ? l : 1; }
   var st = load();
   var winsAt = {}; // this visit's wins per pack and level: Bob gets a little quicker
 
   // two wins in a row: up a level; two losses in a row: down a level (1..3). A draw starts the run again.
   function afterMatch(pack, outcome) {
+    if (PACKS[pack].skills) return 0; // these levels are skills to choose, not steps
     var lv = levelOf(pack), run = st.runs[pack] || 0, moved = 0;
     if (outcome === 'win') run = run > 0 ? run + 1 : 1;
     else if (outcome === 'lose') run = run < 0 ? run - 1 : -1;
@@ -183,7 +184,7 @@
       var P = PACKS[st.pack], lv = levelOf(st.pack);
       Array.prototype.forEach.call(wrap.querySelectorAll('[data-pack]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pack') === st.pack)); });
       wrap.querySelector('#ffLevels').innerHTML = P.levels.map(function (L) {
-        return '<button type="button" class="fflevel" data-level="' + L.id + '" aria-pressed="' + (L.id === lv) + '"><b>Level ' + L.id + ': ' + esc(L.name) + '</b><small>' + esc(L.blurb) + '</small></button>';
+        return '<button type="button" class="fflevel" data-level="' + L.id + '" aria-pressed="' + (L.id === lv) + '"><b>' + (P.skills ? '' : 'Level ' + L.id + ': ') + esc(L.name) + '</b><small>' + esc(L.blurb) + '</small></button>';
       }).join('');
     }
     wrap.addEventListener('click', function (e) {
@@ -210,7 +211,7 @@
     var wk = packId + level, bobLog = g ? F.botFullLog(seed, level, 0, quiz, { speed: g.speed, wrong: g.wrong }) : F.botFullLog(seed, level, winsAt[wk] || 0, quiz);
     var lead = g ? g.delay : 0, start = now() + lead + COUNTDOWN_MS, runner = MATCH.create({ pack: pack, level: level, seed: seed, start: start, now: now });
     var shownI = -1, pausedUntil = 0, ended = false, timer = 0, tagTimer = 0, dances = [], dancing = null;
-    sub.textContent = g ? 'Path to Glory · Fight ' + (g.fight + 1) + ' of ' + G.PATH.length : pack.name + ' · Level ' + level;
+    sub.textContent = g ? 'Path to Glory · Fight ' + (g.fight + 1) + ' of ' + G.PATH.length : pack.name + ' · ' + (pack.skills ? pack.levels[level - 1].name : 'Level ' + level);
 
     var game = H('div', 'ffgame');
     game.innerHTML = '<div class="fffight"><canvas></canvas></div>' +
@@ -229,21 +230,13 @@
     var goTimer = setTimeout(function () { stage.callout(MV.CALLOUT.live); }, lead + COUNTDOWN_MS - 700);
     if (g && g.onStage) g.onStage(stage);
 
-    // the number pad, or big option buttons when the question carries choices (the answer is then the option's index)
-    var input = UI.pad(padEl, onAnswer), inputKind = 'pad', curQ = null;
-    function useInput(kind, opts) {
-      if (kind === 'choices' || kind !== inputKind) {
-        input.destroy();
-        input = kind === 'choices' ? UI.choices(padEl, opts, onAnswer) : UI.pad(padEl, onAnswer);
-        inputKind = kind;
-      }
-    }
+    var input = UI.answers(padEl, onAnswer), curQ = null; // the number pad, option buttons or the grid, as the question needs
     cleanup.push(function () { clearInterval(timer); clearTimeout(roundTimer); clearTimeout(goTimer); clearTimeout(tagTimer); input.destroy(); stage.destroy(); });
 
     function showQuestion() {
       var q = runner.question(); if (!q) return;
       shownI = runner.log.length; curQ = q;
-      useInput(q.show.choices ? 'choices' : 'pad', q.show.choices);
+      input.set(q.show, !!g); // the path keeps its own pace
       qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.figHtml ? ' fig' : '') + (q.show.text.length > 60 ? ' long' : '');
       qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
       expose(q.answer);
@@ -261,7 +254,7 @@
         var at = Math.round(now() - start);
         if (ended || at > F.RULES.MATCH_MS) return;
         dances.push(['dnc', hits, at]);
-        if (input.clear) input.clear(); // keys typed during the dance are not an answer
+        input.clear(); // keys typed during the dance are not an answer
         runner.shown(); showQuestion(); tick();
       });
     }
@@ -273,9 +266,9 @@
       // the fight as of this answer (a tick a fraction of a ms earlier could leave the answer out)
       if (r.ok && F.danceFits(r.entry[2]) && F.danceReady(F.simulate(runner.log.concat(dances), bobLog, quiz, Math.min(r.entry[2], F.RULES.MATCH_MS)), 'A')) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
-      pausedUntil = now() + FEEDBACK_MS; shownI = -1; expose(null);
+      pausedUntil = now() + (g ? FEEDBACK_MS : UI.pause(curQ, FEEDBACK_MS)); shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
-      var said = String(curQ && curQ.show.choices ? curQ.show.choices[r.answer] : FMT.num(r.answer, true)).replace(/[.!?]+$/, ''); // one full stop, never two
+      var said = FMT.answer(curQ).replace(/[.!?]+$/, ''); // one full stop, never two
       qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(said) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function tick() {
@@ -865,7 +858,7 @@
     stage.set(kMe, kOpp, { names: ['You', nameOf(opp)], mirror: kMe === kOpp });
     var dir = RIG.director(stage);
     stage.clock(F.RULES.MATCH_MS / 1000);
-    var pad = UI.pad(padEl, onAnswer);
+    var pad = UI.answers(padEl, onAnswer), curQ = null;
     cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
 
     function oppLog() { return bobLog || logOf(o.key, opp); }
@@ -874,8 +867,8 @@
     function sim(t) { var mine = myLog(), other = oppLog(); return F.simulate(side === 'A' ? mine : other, side === 'A' ? other : mine, quiz, t); }
     function showQuestion() {
       var q = runner.question(); if (!q) return;
-      shownI = runner.log.length;
-      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+      shownI = runner.log.length; curQ = q; pad.set(q.show);
+      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.figHtml ? ' fig' : '') + (q.show.text.length > 60 ? ' long' : '');
       qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
       expose(q.answer);
     }
@@ -904,9 +897,9 @@
       if (ended) return;
       if (r.ok && F.danceFits(r.entry[2]) && F.danceReady(sim(Math.min(r.entry[2], F.RULES.MATCH_MS)), side)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
-      pausedUntil = Date.now() + FEEDBACK_MS; shownI = -1; expose(null);
+      pausedUntil = Date.now() + UI.pause(curQ, FEEDBACK_MS); shownI = -1; expose(null);
       qEl.className = 'ffq wrong';
-      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.answer(curQ).replace(/[.!?]+$/, '')) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function tick() {
       if (ended) return;
@@ -999,7 +992,7 @@
     dir.you(mySide, myIdx); // "YOU" above this student's fighter, on the left, through every tag
     if (exposed) window.__ffStage = stage;
     stage.clock(R.MATCH_MS / 1000);
-    var pad = UI.pad(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam), calls = UI.callButtons(game.querySelector('#ffCalls'), onCall);
+    var curQ = null, pad = UI.answers(padEl, onPad), btns = UI.tagButtons(game.querySelector('#ffTagBtns'), onTag, onTagTeam), calls = UI.callButtons(game.querySelector('#ffCalls'), onCall);
     var rowEl = game.querySelector('.fftagrow'), KO_WAIT = 1000, seedQ = o.seed, callAt = -1e9, newsKey = '', qs = {}, mateName = nameOf(mate).split(' ')[0];
     cleanup.push(function () { clearInterval(timer); clearTimeout(tagTimer); clearTimeout(rest); pad.destroy(); btns.destroy(); calls.destroy(); stage.destroy(); if (playing === o.key) playing = null; });
 
@@ -1010,8 +1003,8 @@
 
     function showQuestion() {
       var q = runner.question(); if (!q) return;
-      shown = { kind: 'q', i: runner.log.length };
-      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+      shown = { kind: 'q', i: runner.log.length }; curQ = q; pad.set(q.show);
+      qEl.className = 'ffq' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.figHtml ? ' fig' : '') + (q.show.text.length > 60 ? ' long' : '');
       qEl.innerHTML = (q.bonus ? '<p class="ffbonus">Bonus</p>' : '') + UI.cardHtml(q.show) + '<span class="fftag" id="ffTag"></span>';
       expose(q.answer);
     }
@@ -1023,9 +1016,9 @@
       var c = UI.teamCard(st, { mate: mateName, by: by, tri: FMT.num(q.t.a.answer, true), blocks: o.blocks.filter(Boolean).length });
       var state = [o.k, st.step, c.head, c.sub, c.card, c.locked].join('|'); if (shown && shown.kind === 'tq' && shown.state === state) return;
       var x = c.card === 'a' ? q.t.a : c.card === 'b' ? q.t.b : q.b, ask = o.k + c.card;
-      if (!shown || shown.ask !== ask) pad.clear();
+      if (!shown || shown.ask !== ask) { pad.set(null); pad.clear(); } // both halves are typed numbers
       shown = { kind: 'tq', k: o.k, step: st.step, state: state, ask: ask, answer: st.can ? x.answer : null };
-      qEl.className = 'ffq fftq' + (c.locked ? ' locked' : '') + (x.show.text.length > 60 ? ' long' : '') + (x.show.graph ? ' graph' : '');
+      qEl.className = 'ffq fftq' + (c.locked ? ' locked' : '') + (x.show.text.length > 60 ? ' long' : '') + (x.show.graph ? ' graph' : '') + (x.show.figHtml ? ' fig' : '');
       qEl.innerHTML = (c.tri ? '<p class="fftqhead fftri">▲ = ' + esc(c.tri) + '</p>' : '<p class="fftqhead">' + esc(c.head) + '</p>') + UI.cardHtml(x.show) + '<p class="fftqsub">' + esc(c.sub) + '</p>';
       expose(shown.answer);
     }
@@ -1056,9 +1049,9 @@
       if (shown && shown.kind === 'tq') return; // a tag question opened meanwhile: it has the card now
       if (r.ok && F.danceFits(r.entry[2]) && TEAM.danceReady(sim(Math.min(r.entry[2], R.MATCH_MS)), mySide, myIdx)) return startDance();
       if (r.ok) { showQuestion(); tag(secs(r.entry[3])); return; }
-      pausedUntil = Date.now() + FEEDBACK_MS; shown = null; expose(null);
+      pausedUntil = Date.now() + UI.pause(curQ, FEEDBACK_MS); shown = null; expose(null);
       qEl.className = 'ffq wrong';
-      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(r.answer, true)) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.answer(curQ).replace(/[.!?]+$/, '')) + '.</p>' + (r.hint ? '<p class="ffhint">' + esc(r.hint) + '</p>' : '');
     }
     function onTagAnswer(n) {
       if (ended || !shown || shown.kind !== 'tq' || shown.answer == null) return;
@@ -1283,7 +1276,7 @@
   /* play-along: one question at a time from the crowd seed; each index is answered at most once per round key */
   function answeredCrowd(key, i) { return myCrowd.some(function (e) { return e[0] === i && e[2] === key; }); }
   function crowdBox(qEl, padEl) {
-    var cur = null, until = 0, pad = UI.pad(padEl, onAnswer), back = 0;
+    var cur = null, until = 0, pad = UI.answers(padEl, onAnswer), back = 0;
     function waitMsg(text) { cur = cur && cur.q ? Object.assign(cur, { q: null }) : cur; expose(null); qEl.className = 'ffq ffcrowd ffwait'; qEl.innerHTML = '<p class="ffready">' + esc(text) + '</p>'; }
     function onAnswer(n) {
       if (!cur || !cur.q || Date.now() < until) return;
@@ -1295,7 +1288,7 @@
       until = Date.now() + FEEDBACK_MS;
       var hint = livePack().hint ? livePack().hint(q, n) || '' : '';
       qEl.className = 'ffq ffcrowd wrong';
-      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.num(q.answer, true)) + '.</p>' + (hint ? '<p class="ffhint">' + esc(hint) + '</p>' : '');
+      qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(FMT.answer(q).replace(/[.!?]+$/, '')) + '.</p>' + (hint ? '<p class="ffhint">' + esc(hint) + '</p>' : '');
       clearTimeout(back); back = setTimeout(function () { if (cur && !cur.q && qEl.isConnected && qEl.classList.contains('wrong')) waitMsg('Wait for the next question.'); }, FEEDBACK_MS);
     }
     return {
@@ -1306,8 +1299,8 @@
         if (Date.now() < until) return; // the wrong-answer feedback stays up for 1.5 s first
         cur = { key: key, i: i, q: null };
         if (answeredCrowd(key, i)) return waitMsg('Wait for the next question.');
-        var q = livePack().make(seed, liveLevel(), i); cur.q = q;
-        qEl.className = 'ffq ffcrowd' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.text.length > 60 ? ' long' : '');
+        var q = livePack().make(seed, liveLevel(), i); cur.q = q; pad.set(q.show, true);
+        qEl.className = 'ffq ffcrowd' + (q.bonus ? ' bonus' : '') + (q.show.graph ? ' graph' : '') + (q.show.figHtml ? ' fig' : '') + (q.show.text.length > 60 ? ' long' : '');
         qEl.innerHTML = '<p class="ffbonus">Play along</p>' + UI.cardHtml(q.show);
         expose(q.answer);
       },
