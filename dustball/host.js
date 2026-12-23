@@ -150,5 +150,5 @@
   }
   const _i = g => list(room.round).find(x => x[1] === g)[0];
   if (window.DB_TEST) Object.assign(DB_TEST, { room: () => room, folds: () => folds });
-  document.fonts.ready.then(gate);
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(gate);
 })();

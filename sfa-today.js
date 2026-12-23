@@ -22,7 +22,7 @@
     });
     return out.map(function (o) {
       o.id = PW().id(U.u, o.n); o.unit = U.u; o.kind = 'path'; o.kick = 'Unit ' + U.u + ' · Lesson ' + o.n;
-      o.href = 'pathway.html#' + o.id; o.hw = 'hw.html?g=' + o.id; o.gid = PW().gid(U.u, o.n); o.slides = PW().slides(U.u, o.n);
+      o.href = 'pathway.html#' + o.id; o.to = PW().links(U.u, o.n); o.hw = o.to.hw; o.gid = PW().gid(U.u, o.n); o.slides = PW().slides(U.u, o.n);
       return o;
     });
   }

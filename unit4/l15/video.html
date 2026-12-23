@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make the Decision · video</title>
+<meta name="description" content="Unit 4 Lesson 15 video: a skate park has two offers. Which one is better? It depends on you, and two equations can show you when the answer changes.">
+<link rel="stylesheet" href="../lib/tide.css">
+<link rel="stylesheet" href="../lib/video.css"><link rel="stylesheet" href="extra.css">
+</head><body>
+<header><a href="index.html">Lesson 15</a><h1>Make the Decision</h1></header>
+<main>
+  <div id="frame"><div id="stage"><canvas id="cv" role="img" aria-label="A half-pipe with a skater, and the money that each offer has cost after one visit. Then two rows of money that grow like ramps as the visits go by, and a graph of the same two costs. The captions describe each step."></canvas><div id="scrim"></div><div id="layer"></div><div id="over"></div><div id="think" style="display:none"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle id="ring" cx="32" cy="32" r="28"/></svg>Think</div></div>
+    <div id="ask" hidden></div>
+    <div id="cover"><div class="cov">
+      <p class="big">A skate park has two offers. Which one is better?</p>
+      <form id="gf"><button class="go vA" name="v" value="join"><b>Join</b>80 SAR once,<br>then 10 SAR a visit</button><button class="go vB" name="v" value="pay"><b>Pay each time</b>No fee,<br>20 SAR a visit</button></form>
+      <p style="margin:14px 0 0">Your vote goes into the video.</p>
+      <button class="plain" id="skip">Play without a vote</button></div></div>
+  </div>
+  <p id="cap" aria-live="off"></p>
+  <div id="bar"><button id="pp" aria-label="Play">Play</button><button id="bk" aria-label="Back one line">‹ Line</button><button id="fw" aria-label="Forward one line">Line ›</button>
+    <div id="track" role="slider" tabindex="0" aria-label="Place in the video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><span id="clock">0:00</span>
+    <label class="sp">Speed<select id="rate"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+    <label class="sp"><input type="checkbox" id="qs" checked> Questions</label><button id="full">Full screen</button></div>
+  <div id="chs"></div>
+  <p class="tip">Pause at any moment and drag the picture to look around it.</p>
+  <nav id="next" hidden><a href="notes.html">Now the notes</a><a href="game.html">Then the game: Break Even</a></nav>
+</main>
+<script src="../lib/three.min.js"></script><script src="../lib/tide.js"></script><script src="../lib/race.js"></script>
+<script src="script.js"></script><script src="voice.js"></script>
+<script src="../../config.js"></script><script src="../../sfa-kit.js"></script><script src="../../sfa-sync.js"></script><script src="../../sfa-pathway.js"></script>
+<script src="picture.js"></script><script src="cameos.js"></script><script src="../lib/player.js"></script><script src="video.js"></script>
+</body></html>

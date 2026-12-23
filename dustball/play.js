@@ -1,19 +1,22 @@
 /* Dustball: the student's screen. The menu over the park, the club (team, gear, coins), the season against seven teams, the
    home run contest, and the class game (join with a PIN, play whoever the board pairs you with). The games themselves are in
-   game.js; a class game's record is described in net-game.js. The club is kept in this browser. */
+   game.js; a class game's record is described in net-game.js. Where the club is kept: profile.js. */
 (function () {
   'use strict';
   const L = DB_LOGIC, C = DB_CLUB, G = DB_GAME, N = DB_NET, FG = DB_FIGURE, SND = DB_SOUND, M = DB_MODE, PACKS = SFA_PACKS, ORDER = ['integers', 'functions', 'ratios'];
-  const ui = document.getElementById('ui'), esc = G.esc, KEY = M.local || window.DB_TEST ? 'db.club.test' : 'db.club';
+  const ui = document.getElementById('ui'), esc = G.esc, PF = DB_PROFILE;
   const jget = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const S = DB_PARK.create(document.getElementById('park')); S.onboom = () => SND.play('firework');
-  let club = C.load(jget(KEY)), opt = Object.assign({ innings: 2, pack: 'integers', level: 1, help: true }, jget('db.opt') || {}), game = null, crew = [], sel = 0;
-  if (!jget(KEY)) club.five = C.STARTERS.slice().sort(() => Math.random() - 0.5).slice(0, 5); // a new club starts with any five
+  let club = PF.club, opt = Object.assign({ innings: 2, pack: 'integers', level: 1, help: true }, jget('db.opt') || {}), game = null, last = null, crew = [], sel = 0;
   if (!PACKS[opt.pack]) opt.pack = 'integers';
-  const save = () => jset(KEY, club), MINE = '#35d0ba', THEIRS = '#ff9d3c';
+  const save = () => { if (!PF.save(club)) club = PF.club; }, MINE = '#35d0ba', THEIRS = '#ff9d3c';
   // bosses beaten on Integer Fighters' Path to Glory come and play here too
-  try { const g = jget('sfa.glory'); (g && Array.isArray(g.unlocked) ? g.unlocked : []).forEach(k => { club = C.sign(club, k); }); } catch (e) { }
-  save();
+  function bosses() { try { const g = jget('sfa.glory'), was = club; (g && Array.isArray(g.unlocked) ? g.unlocked : []).forEach(k => { club = C.sign(club, k); }); if (club !== was) save(); } catch (e) { } }
+  bosses();
+  // the newest copy has arrived from the student's profile, or somebody else signed in
+  PF.onchange = why => { club = PF.club; bosses(); if (why === 'moved' && net) { leaveClass(); return menu(); } if (why === 'moved' && game) return stopGame(menu); if (!game && ui.classList.contains('menu')) menu(); };
+  // a finished game's arcade XP, as a line for the results
+  const xpLine = o => { const r = PF.xp(o); return r.give ? '<li class="xp"><span>Arcade XP</span><b>+' + r.give + ' XP</b></li>' : r.why === 'cap' ? '<li class="xp"><span>That\'s all the practice XP for today</span></li>' : r.why === 'signedout' ? '<li class="xp"><span><a href="index.html">Sign in to the arcade</a> to earn XP and keep your team</span></li>' : ''; };
   const face = (k, anim, gear) => '<img alt="" src="' + FG.picture(G.who(k), gear || {}, anim || 'ready') + '">';
 
   function screen(cls, html) { ui.className = 'on ' + (cls || ''); ui.innerHTML = html; const h = ui.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } ui.onclick = null; return ui; }
@@ -33,6 +36,10 @@
       '<button type="button" data-a="club"><b>Your team</b><small>' + club.coins + ' coins to spend on gear</small></button></div>' +
       '<div class="dbopts"><label>Innings <select data-o="innings">' + [1, 2, 3, 5].map(n => '<option' + (n === opt.innings ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Duel questions <select data-o="pack">' + ORDER.map(k => '<option value="' + k + '"' + (k === opt.pack ? ' selected' : '') + '>' + esc(PACKS[k].name) + '</option>').join('') + '</select></label><label>Level <select data-o="level">' + PACKS[opt.pack].levels.map(l => '<option value="' + l.id + '"' + (l.id === opt.level ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select></label><label class="chk"><input type="checkbox" data-o="help"' + (opt.help ? ' checked' : '') + '> Aim ring</label></div>' +
       '</div><ol class="dbladder" aria-label="The season">' + C.SEASON.map((o, i) => '<li class="' + (i < club.stage ? 'won' : i === club.stage ? 'next' : 'later') + '">' + face(o.boss) + '<span>' + esc(o.name) + '</span></li>').join('') + '</ol>' + (M.solo ? '' : '<a class="dbhome" href="index.html">Back to the arcade</a>'));
+    const st0 = document.createElement('p'); st0.className = 'dbwho'; const f0 = PF.found();
+    if (f0) st0.innerHTML = 'There is a team on this computer that isn\'t saved to anyone: <b>' + esc(C.teamName(f0)) + '</b>, ' + f0.won + (f0.won === 1 ? ' win. ' : ' wins. ') + 'Is it yours? <button type="button" data-t="1">Yes, add it</button> <button type="button" data-t="0">No</button>';
+    else if (PF.signedIn()) st0.textContent = PF.name() + ', your team is saved to your arcade profile.'; else if (PF.can) st0.innerHTML = '<a href="index.html">Sign in to the arcade</a> to earn XP and keep your team on any computer.';
+    ui.querySelector('.dbmenu').append(st0); on('[data-t]', b => { PF.take(b.dataset.t === '1'); club = PF.club; menu(); });
     on('[data-a]', b => ({ season: () => season(Math.min(club.stage, 6)), 'class': joinScreen, contest: () => contest(menu), club: () => clubScreen(menu) })[b.dataset.a]());
     ui.querySelectorAll('[data-o]').forEach(s => { s.onchange = () => { const k = s.dataset.o; opt[k] = k === 'help' ? s.checked : k === 'pack' ? s.value : +s.value; if (k === 'pack') opt.level = 1; jset('db.opt', opt); if (k === 'pack') menu(); }; });
   }
@@ -52,7 +59,7 @@
   /* ---------- games on this computer ---------- */
   function play(o) {
     ui.className = ''; ui.innerHTML = ''; S.clear(); crew = [];
-    const g = game = G.Game(Object.assign({ host: document.body, park: S, help: opt.help, pack: PACKS[opt.pack], level: opt.level, fast: !!(window.DB_TEST && DB_TEST.fast) }, o)); if (window.DB_TEST) DB_TEST.game = g;
+    const g = game = G.Game(Object.assign({ host: document.body, park: S, help: opt.help, pack: PACKS[opt.pack], level: opt.level, fast: !!(window.DB_TEST && DB_TEST.fast) }, o)); last = g; if (window.DB_TEST) DB_TEST.game = g;
     return g.run();
   }
   function stopGame(then) { if (game) game.stop(); game = null; then(); }
@@ -60,21 +67,21 @@
   function season(i) {
     const foe = C.opponent(i), me = 1, st = L.newGame({ seed: seed(), innings: opt.innings, teams: [foe, C.team(club)] }); // the student bats second: the last chance is theirs
     play({ state: st, me, cols: [foe.col === MINE ? THEIRS : foe.col, MINE], drivers: [G.bot({ seed: st.seed, skill: foe.skill }), null], quit: () => stopGame(menu) })
-      .then(end => { game = null; const r = C.finish(club, end, me, i); club = r.st; save(); results(end, me, r, () => season(i), menu); }, () => { });
+      .then(end => { const g0 = last; game = null; const right = g0.right(), r = C.finish(club, end, me, i); club = r.st; save(); r.xp = xpLine({ cls: null, w: end.winner === me ? 1 : end.winner == null ? 0.5 : 0, right }); results(end, me, r, () => season(i), menu); }, () => { });
   }
   function results(end, me, r, again, back) {
     const w = end.winner, inn = Array.from({ length: end.innings }, (_, i) => i), foe = end.teams[1 - me];
     park(); SND.play('coin');
     screen('results', '<div class="dbpanel small"><h2>' + (r.champion ? 'Champions of Sandy Flats!' : w === me ? 'You win!' : w == null ? 'It\'s a tie' : esc(foe.name) + ' win') + '</h2><table class="dbline"><tr><th></th>' + inn.map(i => '<th>' + (i + 1) + '</th>').join('') + '<th>Runs</th><th>Hits</th><th>Duels</th></tr>' + [0, 1].map(s => '<tr class="' + (s === me ? 'me' : '') + '"><th>' + esc(end.teams[s].name) + '</th>' + inn.map(i => '<td>' + (end.line[s][i] == null ? '-' : end.line[s][i]) + '</td>').join('') + '<td><b>' + end.runs[s] + '</b></td><td>' + end.hits[s] + '</td><td>' + end.won[s] + '</td></tr>').join('') + '</table>' +
       (r.signed ? '<div class="signed">' + face(r.signed, 'cheer') + '<p><b>' + esc(G.who(r.signed).name) + ' joins your club!</b><br>Put them in your team, or keep them on the bench.</p></div>' : '') +
-      '<ul class="pay">' + r.pay.lines.map(l => '<li><span>' + esc(l[0]) + '</span><b>+' + l[1] + '</b></li>').join('') + '<li class="sum"><span>Coins earned</span><b>+' + r.pay.total + '</b></li></ul><p class="far">Longest hit: ' + end.far[me] + ' metres</p>' +
+      '<ul class="pay">' + r.pay.lines.map(l => '<li><span>' + esc(l[0]) + '</span><b>+' + l[1] + '</b></li>').join('') + '<li class="sum"><span>Coins earned</span><b>+' + r.pay.total + '</b></li>' + (r.xp || '') + '</ul><p class="far">Longest hit: ' + end.far[me] + ' metres</p>' +
       '<div class="dbbtns row"><button type="button" class="go" data-a="club"><b>Spend coins</b></button>' + (again ? '<button type="button" data-a="again"><b>Play again</b></button>' : '') + '<button type="button" data-a="menu"><b>' + (again ? 'Menu' : 'Done') + '</b></button></div></div>');
     on('[data-a]', b => ({ club: () => clubScreen(back), again: () => again(), menu: back })[b.dataset.a]());
   }
   function contest(back) {
     const st = L.newGame({ seed: seed(), teams: [C.team(club), C.opponent(0)] }), k = { left: 10, score: 0, homers: 0, best: 0 }, r = L.rng(seed());
     play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: r() < 0.7 ? 'fast' : 'slow', x: (r() * 2 - 1) * 0.6, y: (r() * 2 - 1) * 0.6, q: 0.5 }), 500)) }], quit: () => stopGame(back) })
-      .then(() => { game = null; const rec = k.score > club.contest; club.contest = Math.max(club.contest, k.score); club.best = Math.max(club.best, k.best); club.coins += k.homers * 5; save(); park();
+      .then(() => { game = null; const rec = k.score > club.contest; club.contest = Math.max(club.contest, k.score); club.best = Math.max(club.best, k.best); club = C.earn(club, k.homers * 5); save(); park();
         screen('results', '<div class="dbpanel small"><h2>' + (rec && k.score ? 'New record!' : k.score + ' metres') + '</h2><p class="lead">' + k.homers + (k.homers === 1 ? ' home run, ' : ' home runs, ') + k.score + ' metres. Longest hit: ' + k.best + ' metres.</p><p class="far">+' + k.homers * 5 + ' coins</p><div class="dbbtns row"><button type="button" class="go" data-a="a"><b>Ten more</b></button><button type="button" data-a="m"><b>' + (back === menu ? 'Menu' : 'Done') + '</b></button></div></div>');
         on('[data-a]', b => b.dataset.a === 'a' ? contest(back) : back()); }, () => { });
   }
@@ -85,7 +92,7 @@
   const cleanName = n => String(n || '').replace(/[^\p{L} '-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
   function joinScreen(msg) {
     if (!room) park();
-    screen('join', '<form class="dbpanel small"><h2>Join a class game</h2><label>Game PIN<input id="jp" inputmode="numeric" maxlength="6" autocomplete="off" value="' + esc(M.pin || ss.get('db.pin') || '') + '"></label><label>First name<input id="jn" maxlength="14" autocomplete="off" value="' + esc(cleanName(M.name || ss.get('db.name') || '')) + '"></label><p class="err" role="alert">' + esc(typeof msg === 'string' ? msg : '') + '</p><div class="dbbtns row"><button class="go"><b>Join</b></button><button type="button" class="back"><b>Back</b></button></div></form>');
+    screen('join', '<form class="dbpanel small"><h2>Join a class game</h2><label>Game PIN<input id="jp" inputmode="numeric" maxlength="6" autocomplete="off" value="' + esc(M.pin || ss.get('db.pin') || '') + '"></label><label>First name<input id="jn" maxlength="14" autocomplete="off" value="' + esc(cleanName(M.name || PF.name() || ss.get('db.name') || '')) + '"></label><p class="err" role="alert">' + esc(typeof msg === 'string' ? msg : '') + '</p><div class="dbbtns row"><button class="go"><b>Join</b></button><button type="button" class="back"><b>Back</b></button></div></form>');
     on('.back', () => { M.pin = ''; menu(); });
     ui.querySelector('form').onsubmit = e => { e.preventDefault(); const p = ui.querySelector('#jp').value.trim(), n = cleanName(ui.querySelector('#jn').value), er = ui.querySelector('.err'); if (!/^\d{6}$/.test(p)) { er.textContent = 'The PIN has 6 digits.'; return; } if (!n) { er.textContent = 'Type your first name.'; return; } er.textContent = 'Joining…'; join(p, n); };
   }
@@ -102,7 +109,9 @@
     room = r; if (!r) { const was = game; game = null; if (was) was.stop(); playing = null; if (un) un(); un = null; ss.set('db.in', null); pin = null; park(); return joinScreen('The teacher ended the game.'); }
     const id = net.uid; let i = -1; const list = games(r); list.forEach((g, k) => { if (g && (g.a === id || g.b === id)) i = g.i != null ? g.i : k; });
     if (r.phase === 'play' && i >= 0) { const key = r.round + '_' + i; if (playing !== key) start(key, r.games[r.round][i], r.settings); return; }
-    if (r.phase !== 'play' && playing && game) { const was = game; game = null; was.stop(); waitRoom(); return; }
+    if (r.phase !== 'play' && playing && game && now2) {
+      // the teacher finished every game early: this one counts as it stands
+      const was = game, e = was.state(), end = Object.assign({}, e, { over: true, winner: e.runs[0] === e.runs[1] ? null : e.runs[0] > e.runs[1] ? 0 : 1 }); end.line = end.line.map((l, k) => { l = l.slice(); if (k === e.bat && l[e.inning - 1] == null) l[e.inning - 1] = e.half; return l; }); game = null; was.stop(); paidOut(end); return; }
     if (!playing || r.phase !== 'play' && !game) waitRoom();
   }
   // anything the room does not have yet is sent again: a lost write must never leave the other student waiting
@@ -115,9 +124,18 @@
     const home = () => { ui.dataset.w = ''; net && net.setMine(pin, 'players', me()).catch(() => { }); waitRoom(); };
     on('[data-a]', b => ({ club: () => clubScreen(home), hit: () => { contest(() => { game = null; ui.dataset.w = ''; waitRoom(); }); }, out: () => { leaveClass(); menu(); } })[b.dataset.a]());
   }
+  // a class game is over: coins once, XP once, however often the page is reloaded
+  let now2 = null;
+  function paidOut(end) {
+    const id = pin + '_' + now2.key, mine = now2.mine; let r, right = 0;
+    Object.keys(moves).forEach(k => { if (/^\d+d$/.test(k)) try { JSON.parse(moves[k]).log.forEach(x => { if (x[1]) right++; }); } catch (e) { } });
+    if (club.paid.includes(id)) r = { pay: C.pay(end, mine) }; else { r = C.finish(club, end, mine, null); club = r.st; club.paid = club.paid.concat(id).slice(-30); save(); }
+    r.xp = xpLine({ cls: Math.round((room && room.created || 0) / 1000) + '_' + now2.key, w: end.winner === mine ? 1 : end.winner == null ? 0.5 : 0, right });
+    ui.dataset.keep = '1'; results(end, mine, r, null, () => { delete ui.dataset.keep; ui.dataset.w = ''; waitRoom(); }); setTimeout(() => { delete ui.dataset.keep; }, 6000);
+  }
   function start(key, g, set) {
     if (game) { const was = game; game = null; was.stop(); } playing = key; ui.dataset.w = '';
-    const mine = g.a === net.uid ? 0 : 1, pack = PACKS[set.pack] || PACKS.integers, quiz = i => pack.quiz(set.level, i), rec = () => (room && room.games && room.games[key.split('_')[0]] || {})[key.split('_')[1]] || g;
+    const mine = g.a === net.uid ? 0 : 1; now2 = { key, mine }; const pack = PACKS[set.pack] || PACKS.integers, quiz = i => pack.quiz(set.level, i), rec = () => (room && room.games && room.games[key.split('_')[0]] || {})[key.split('_')[1]] || g;
     const mv = () => room && room.moves && room.moves[key] || {}, au = () => room && room.auto && room.auto[key] || {};
     moves = Object.assign({}, mv()[net.uid]);                       // after a reload: what this device already sent
     const all = () => Object.assign({}, mv(), { [net.uid]: moves }); // this device's own entries count at once
@@ -130,12 +148,12 @@
       duel(n, c) { if (bob && !entry(foe, n, 'd')) put('b' + n + 'd', { log: botD.duel(n, c).log(), done: true }); return { log: () => (entry(foe, n, 'd') || { log: [] }).log, done: () => { const e = entry(foe, n, 'd'); return !!(e && e.done); } }; }
     };
     const given = (n, k, part) => { const v = entry(mine, n, k); return k === 'd' && v && !v.done && !part ? undefined : v; };
-    const st = fold.advance(); if (st.over) { waitRoom(); return; }
+    const st = fold.advance(); if (st.over) { if (club.paid.includes(pin + '_' + key)) waitRoom(); else paidOut(st); return; }
     play({ state: st, me: mine, cols: mine ? [THEIRS, MINE] : [MINE, THEIRS], pack, level: set.level, drivers: mine ? [driver, null] : [null, driver], send: (n, k, v) => put(n + k, v), given, fold: () => fold.advance(), quit: null })
-      .then(end => { if (playing !== key) return; game = null; const paid = jget('db.paid') || []; let r; if (paid.includes(pin + key)) r = { pay: C.pay(end, mine) }; else { r = C.finish(club, end, mine, null); club = r.st; save(); jset('db.paid', paid.concat(pin + key).slice(-30)); }
-        ui.dataset.keep = '1'; results(end, mine, r, null, () => { delete ui.dataset.keep; ui.dataset.w = ''; waitRoom(); }); setTimeout(() => { delete ui.dataset.keep; }, 6000); }, () => { });
+      .then(end => { if (playing !== key) return; game = null; paidOut(end); }, () => { });
   }
 
-  document.fonts.ready.then(() => { if (M.pin || M.name || ss.get('db.in')) { const p = M.pin || ss.get('db.pin'), n = cleanName(M.name || ss.get('db.name')); if (p && n) { park(); screen('join', '<p class="dbload">Joining…</p>'); join(p, n); } else joinScreen(); } else menu(); });
-  if (window.DB_TEST) Object.assign(DB_TEST, { S, club: () => club, setClub: c => { club = C.load(c); save(); }, menu, season, contest });
+  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => { // never held up by slow web fonts
+    if (M.pin || M.name || ss.get('db.in')) { const p = M.pin || ss.get('db.pin'), n = cleanName(M.name || ss.get('db.name')); if (p && n) { park(); screen('join', '<p class="dbload">Joining…</p>'); join(p, n); } else joinScreen(); } else menu(); });
+  if (window.DB_TEST) Object.assign(DB_TEST, { S, club: () => club, setClub: c => { PF.club = club = C.load(c); save(); }, menu, season, contest });
 })();

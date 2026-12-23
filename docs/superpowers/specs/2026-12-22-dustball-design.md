@@ -31,8 +31,12 @@ builds a team. Where this section and the rest differ, this section wins.
   well-timed, well-aimed swing. The aim ring closes, and turns green, exactly when to press. A miss is slowed down, the
   batter spins round, and the bat circle and the ball are left on screen to show the gap.
 - Ties stay ties. Normal is at most two duels in a half, lots is four.
-- Not built yet: Dustball gear showing in Integer Fighters (it must not make fighters unequal there), saving the club to
-  the arcade profile, a class championship.
+- **Clubs and XP are in the arcade profile (teacher).** The club is its own record, `g56`, not part of `g99`: any page can save
+  `g99` whole from an older computer, and a club must not be lost that way. `dustball/profile.js` fetches the newest copy when
+  the page opens and joins it with this computer's (`C.merge`); coins are always coins earned minus gear bought. XP goes into
+  `g99`: a class game pays 40, 25 or 15 plus 2 for each right duel answer, up to 75, once; a game against the computer pays 30
+  or 10 plus the same, up to 50 a game and 150 a day. A club made signed out is offered to the next student who signs in.
+- Not built yet: Dustball gear showing in Integer Fighters (it must not make fighters unequal there), a class championship.
 
 ## Constraints
 - Every student has a MacBook **(teacher)**: trackpad and keyboard, full-quality graphics. Not designed for phones.

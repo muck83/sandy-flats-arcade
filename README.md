@@ -8,6 +8,7 @@ Grade 8 function games from the Undefined Saga (Zero, One, Gus, Priya, Marcus).
 - **Today's lesson:** set on the teacher's Today page, stored by the Apps Script, read by `sfa-today.js`. Tests: `node --test tests/*.test.js`.
 - **Climb, the linear functions check-in:** `climb.html` (students), `climb-teacher.html` (teacher). Question bank and engine in `climb/`.
 - **Equation Showdown, a solving-equations tournament:** `showdown.html?host` (teacher board), `showdown.html` (students join with the game PIN). Code in `showdown/`; live games run on Firebase (see `SETUP.md`).
+- **Unit 4, Linear Systems, all 15 lessons:** `unit4/index.html`: 3D videos, slides, notes and games. See `unit4/README.md`.
 - **Dustball, a five-a-side baseball game:** `dustball.html` (students: a season, a home run contest, a class game by PIN), `dustball.html?host` (teacher board). Close plays become Integer Fighters-style maths duels. Code in `dustball/`; tests: `node --test dustball/test/*.test.js`.
 - **Ultimate mode, every Grade 8 skill in one solo challenge:** `ultimate.html` (students), `ultimate-teacher.html` (the class grid, and the switch for the gold-crown final). Rules in `fighters/ultimate.js`, questions from `skills/`.
 - **3D fighters:** `fighters/three/` (15 sculpted fighters and their engine). The switch and the test link are in `SETUP.md`.

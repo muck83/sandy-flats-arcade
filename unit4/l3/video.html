@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brackets and Fractions · video</title>
+<meta name="description" content="Unit 4 Lesson 3 video: brackets, fractions and decimals are all about making copies of equal walls.">
+<link rel="stylesheet" href="../lib/tide.css">
+<link rel="stylesheet" href="../lib/video.css">
+<link rel="stylesheet" href="extra.css">
+</head><body>
+<header><a href="index.html">Lesson 3</a><h1>Brackets and Fractions</h1></header>
+<main>
+  <div id="frame"><div id="stage"><canvas id="cv" role="img" aria-label="An animated picture of two brick walls of the same length, one for each side of an equation. The captions describe each step."></canvas><div id="scrim"></div><div id="layer"></div><div id="over"></div><div id="think" style="display:none"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle id="ring" cx="32" cy="32" r="28"/></svg>Think</div></div>
+    <div id="ask" hidden></div>
+    <div id="cover"><div class="cov">
+      <p class="big">A third of a number, plus a quarter of the same number, makes 7.</p>
+      <p>What is the number? Have a guess. It comes back at the end.</p>
+      <form id="gf"><label>The number<input id="gx" type="number" min="0" max="99" inputmode="numeric" placeholder="?"></label><button class="go">Play</button></form>
+      <button class="plain" id="skip">Play without a guess</button></div></div>
+  </div>
+  <p id="cap" aria-live="off"></p>
+  <div id="bar"><button id="pp" aria-label="Play">Play</button><button id="bk" aria-label="Back one line">‹ Line</button><button id="fw" aria-label="Forward one line">Line ›</button>
+    <div id="track" role="slider" tabindex="0" aria-label="Place in the video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><span id="clock">0:00</span>
+    <label class="sp">Speed<select id="rate"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+    <label class="sp"><input type="checkbox" id="qs" checked> Questions</label><button id="full">Full screen</button></div>
+  <div id="chs"></div>
+  <p class="tip">Pause at any moment and drag the picture to look around it.</p>
+  <nav id="next" hidden><a href="notes.html">Now the notes</a><a href="game.html">Then the game: Copy Shop</a></nav>
+</main>
+<script src="../lib/three.min.js"></script><script src="../lib/tide.js"></script>
+<script src="script.js"></script><script src="voice.js"></script>
+<script src="../../config.js"></script><script src="../../sfa-kit.js"></script><script src="../../sfa-sync.js"></script><script src="../../sfa-pathway.js"></script>
+<script src="picture.js"></script><script src="scenes.js"></script><script src="../lib/player.js"></script><script src="video.js"></script>
+</body></html>

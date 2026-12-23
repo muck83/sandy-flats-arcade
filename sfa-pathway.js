@@ -17,10 +17,18 @@
   function xfind(u, n) { return extra(u).filter(function (x) { return x.n === n; })[0]; }
   var KEY = 'g80', HW_LEVELS = 5;
   // lessons that have a projector deck in slides/ (slides.html?l=<id>): the class slides, practice and game, to review at home
-  var SLIDES = { 'u3-01': 1, 'u3-02': 1, 'u3-03': 1, 'u3-04': 1, 'u3-05': 1, 'u3-06': 1, 'u3-07': 1, 'u3-08': 1, 'u3-09': 1, 'u3-10': 1, 'u3-05b': 1, 'u4-01': 1, 'u4-02': 1, 'u4-03': 1 };
-  function slides(u, n) { var k = id(u, n); return SLIDES[k] ? 'slides.html?l=' + k : null; }
+  var SLIDES = { 'u3-01': 1, 'u3-02': 1, 'u3-03': 1, 'u3-04': 1, 'u3-05': 1, 'u3-06': 1, 'u3-07': 1, 'u3-08': 1, 'u3-09': 1, 'u3-10': 1, 'u3-05b': 1, };
+  function slides(u, n) { var k = id(u, n); if (u === 4) return links(u, n).slides; return SLIDES[k] ? 'slides.html?l=' + k : null; }
   function id(u, n) { var f = Math.floor(n); return 'u' + u + '-' + (f < 10 ? '0' : '') + f + (n !== f ? 'b' : ''); }
   function gid(u, n) { var x = xfind(u, n); return x ? x.g : 'g' + (u === 3 ? 30 + n : 60 + n); }
+  /* where a lesson's pages are. Unit 4 has its own folder, unit4/l1 to unit4/l15; its old addresses (demo.html?d=u4-01 and so
+     on) send people there, unless they end in &old */
+  var U4 = ['Shoreline', 'Catch-Up', 'Copy Shop', 'Zoom In', 'Light Trails', 'Lighthouse', 'Swap Shop', 'Package Deal', 'Cancel Out', 'Match Maker', 'Three Roads', 'Desert Count', 'Radar', 'High Ground', 'Break Even'];
+  function links(u, n) {
+    var k = id(u, n), d = 'unit4/l' + n + '/';
+    return u === 4 ? { demo: d + 'video.html', pages: d + 'notes.html', done: d + 'notes-done.html', hw: d + 'game.html', slides: d + 'slides.html', game: U4[n - 1] }
+      : { demo: 'demo.html?d=' + k, pages: 'print/' + k + '.html', done: 'print/' + k + '-done.html', hw: 'hw.html?g=' + k };
+  }
   function store() { return (window.SFA && SFA.store) || { get: function (k, d) { return d; }, set: function () { } }; }
   function get(k, d) { try { var v = store().get(k, d); return v == null ? d : v; } catch (e) { return d; } }
   function rec() { var P = get(KEY, null) || {}; P.done = P.done || {}; return P; }
@@ -48,5 +56,5 @@
       }
     } catch (e) { }
   }
-  window.SFA_PW = { UNITS: UNITS, KEY: KEY, HW_LEVELS: HW_LEVELS, id: id, gid: gid, status: status, mark: mark, slides: slides, extra: extra };
+  window.SFA_PW = { UNITS: UNITS, KEY: KEY, HW_LEVELS: HW_LEVELS, id: id, gid: gid, status: status, mark: mark, slides: slides, links: links, extra: extra };
 })();

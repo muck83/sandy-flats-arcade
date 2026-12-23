@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Solution to a System? · Unit 4 Lesson 4</title>
+<meta name="claude:search" content="A Grade 8 maths lesson on what a solution to a system of equations is. It links a 3D animated video, matching class slides, two pages of student notes with a one page explanation, completed notes, and an arcade game about testing places on a desert map.">
+<link rel="stylesheet" href="../lib/tide.css"><link rel="stylesheet" href="extra.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 74% 16%,#24375F 0,#0E1320 62%) no-repeat var(--bg);color:var(--ink);font:18px/1.5 var(--sans)}
+main{max-width:1160px;margin:0 auto;padding:30px 20px 50px}.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center}h1{font-size:clamp(38px,5.6vw,66px);line-height:1.02;margin:0 0 16px;text-wrap:balance}.top p{max-width:32em;margin:0 0 20px}#pic{position:relative;overflow:hidden}#ly{position:absolute;inset:0;pointer-events:none}canvas{width:100%;aspect-ratio:4/3;display:block}
+a.b{display:inline-block;background:var(--A);color:#08202c;font-weight:700;font-size:20px;padding:15px 24px;border-radius:11px;text-decoration:none}a:focus-visible{outline:3px solid var(--x);outline-offset:3px}
+ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}li a{display:block;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:inherit;text-decoration:none}li a:hover{border-color:var(--A)}li b{display:block;font-size:22px;margin-bottom:4px}li span{color:var(--mute);font-size:16px;line-height:1.4;display:block}
+.s{margin-top:18px;color:var(--mute);font-size:16px}.s a{color:var(--A)}@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){ol{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<div class="top"><div><h1>What is a solution to a system?</h1><p>“It looks like (3, 4).” How do you know? Fly in closer, and look again. Then build two gauges, one for each equation, that can tell you for certain. The video, slides, notes and game all use this one picture.</p><a class="b" href="video.html">Watch the video</a></div><div id="pic"><canvas id="cv" role="img" aria-label="A desert map from above. The camera flies in to where two lines seem to cross."></canvas><div id="ly"></div></div></div>
+<ol><li><a href="video.html"><b>Video</b><span>With three questions, thinking time and your own guess.</span></a></li><li><a href="slides.html"><b>Class slides</b><span>For the projector. Each slide points to a numbered box in the notes.</span></a></li><li><a href="notes.html"><b>Notes</b><span>2 pages to fill in, and 1 page that explains the whole idea.</span></a></li><li><a href="game.html"><b>Zoom In</b><span>The game. Five levels, three endless modes and a two-player round.</span></a></li></ol>
+<p class="s"><a href="notes-done.html">Completed notes</a> to check against. <a href="../../pathway.html#u4-04">Lessons</a></p>
+</main><script src="../lib/three.min.js"></script><script src="../lib/tide.js"></script><script src="../lib/race.js"></script><script src="picture.js"></script><script>
+(function(){var c=document.getElementById('cv'),T=new Tide(c,{nx:8,ny:8,alpha:true,layer:document.getElementById('ly')}),P=Zoom(T),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function e(q){q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)}
+function f(n){var t=still?9:n/1000%16,z=e((t-2)/5)-e((t-11)/4);T.size(c.clientWidth,c.clientHeight,Math.min(2,devicePixelRatio||1));Object.assign(T.S,{az:-20+20*z,el:44+46*z,sx:0,sy:0});
+P.draw({dist:24,tx:4.2,ty:3.7,zl:1.2*z,fx:2.97,fy:4.04,ax:1,names:0,edge:8,cams:1,stone:0,px:3,py:4,pin:1,plab:'(3, 4)',pcol2:'#0E1320'});T.render(t);requestAnimationFrame(f)}requestAnimationFrame(f)})();
+</script></body></html>
