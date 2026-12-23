@@ -61,7 +61,7 @@
   }
   /* on the page: the clock for this address, and the title, cover and links for "Go deeper" */
   function here() {
-    var C = w.U4_CUT, more = !!(C && C.more && /[?&]more\b/.test(location.search)), Q = time(w.U4_SCRIPT, C, w.U4_VOICE, more ? 'more' : 'core'), d = document, h = d.querySelector('header h1');
+    var C = w.U4_CUT, more = !!(C && C.more && (w.U4_MORE || /[?&]more\b/.test(location.search))), Q = time(w.U4_SCRIPT, C, w.U4_VOICE, more ? 'more' : 'core'), d = document, h = d.querySelector('header h1');
     Q.more = more; Q.el = d.createElement('div'); Q.el.className = 'tcard'; Q.el.style.display = 'none'; d.getElementById('stage').appendChild(Q.el);
     if (more) {
       h.textContent += ': go deeper'; d.title = d.title.replace('video', 'go deeper'); d.body.classList.add('more');
