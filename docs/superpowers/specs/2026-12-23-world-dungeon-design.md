@@ -2,7 +2,7 @@
 
 Status: for approval. Asked for by the teacher on 23 December 2026: "build a dungeon crawler underneath the world that
 functions like a proper dungeon crawler, if you die you lose your stuff". Part of the explorer's world
-(`2026-12-23-world-explorer-design.md`), reached through a dry well behind the shop, or by falling into it.
+(`2026-12-23-world-explorer-design.md`), with secret entrances.
 
 ## Intent
 A student stands at a dark stair with a full pack and four hearts left, and has to decide: bank it, or one more floor?
@@ -32,6 +32,20 @@ your numbers say. A miss is not "wrong": it hits the wall you aimed at, and cost
 
 Two monsters on one line are one good lance blow. That is the tactics, and it is also the lesson. The next region asks for
 harder numbers, and a student's warm-up level sets where the first region starts.
+
+## A secret
+The teacher asked for this: "make the entrances to the dungeon crawler secret, like make it so they think that I don't even
+know about it."
+- **Nothing admits it exists.** It is not on the map, the Places list, the quests, the front page or the shop, and the
+  world's characters change the subject. Its prizes appear in the Wardrobe only for a student who has won them.
+- **Several entrances, none marked.** Each is found by noticing something and working it out. They differ in kind, so
+  one friend's tip doesn't spoil them all, and no student is stuck if they miss one.
+- **The story keeps the secret.** Old notes inside belong to a miner who "never told Mr. Crowell". That is the game talking.
+  No message pretends to come from the real teacher, and nothing asks a student to hide anything from an adult.
+- **The teacher really does know.** A private page lists every entrance and what is inside, shows who has found it, and
+  switches it off for a lesson or for good. On reports it appears under a dull name, so a shared screen gives nothing away.
+- **This repository is public.** The list of entrances is never written here, and the code stores each one scrambled. A
+  determined student who reads code could still learn that a dungeon exists.
 
 ## Dying
 - **You lose everything you are carrying from that run:** weapons, armour, potions, loot, and your place in the dungeon.
