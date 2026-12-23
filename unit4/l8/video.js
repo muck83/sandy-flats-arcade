@@ -12,9 +12,10 @@
   U4Player({
     id: 'u4-08', T: T,
     V: { hill: 0, water: 0, dots: 0, floor: 0, az: 2, el: 8, dist: 26.5, tx: -2.55, ty: 0, th: 4.55, sx: .195, sy: 0, scrim: 0, s: 0, x: 3, y: 5, H: 21.6, op: 1, cop: 1, lev: 0, hold: 0, gap: 0, seam: 0, gr: 0, gk: 0, hy: 0, vx: 0, run: 0, ry: 3.45, half: 0, cx: 4.1, cy: 4.1, hs: 4.2, g3: 0, gx: 0 },
-    moves: function (K) {
+    moves: function (K, at, has) {
       // Why brackets?
-      K('open2', 0, .3, { hold: 1 }); K('open2', '6%', 3, { s: AT.gus }); K('open2', '62%', .5, { gap: 1 }); K('open2', 'end', .8, { hold: 0 }); K('open3b', '8%', 1, { s: AT.wrap }); K('open4', '30%', 1.6, { s: AT.packs }); K('open4', '30%', .5, { gap: 0 }); K('open5', '66%', 1.4, { s: AT.count5 }); K('open5', '88%', .5, { lev: 1 });
+      if (has('open2')) { K('open2', 0, .3, { hold: 1 }); K('open2', '6%', 3, { s: AT.gus }); K('open2', '62%', .5, { gap: 1 }); K('open2', 'end', .8, { hold: 0 }); K('open3b', '8%', 1, { s: AT.wrap }); K('open4', '30%', 1.6, { s: AT.packs }); K('open4', '30%', .5, { gap: 0 }); K('open5', '66%', 1.4, { s: AT.count5 }); K('open5', '88%', .5, { lev: 1 }); }
+      else { K('open3b', '8%', .01, { s: AT.core0 }); K('open4', '30%', 2, { s: AT.core1 }); K('open5', '66%', 1.4, { s: AT.core2 }); K('open5', '88%', .5, { lev: 1 }); }
       // Make a package
       K('pk1', 0, .4, { op: 0, lev: 0 }); K('pk1', .42, .01, { s: AT.none, x: 7, y: 3, H: 23.8 }); K('pk1', .44, .5, { op: 1 });
       K('pk4', 0, 2, CC); K('pk5', '12%', 1.8, { s: AT.made }); K('pk5', 'end+.2', 1.6, C2);
@@ -40,13 +41,13 @@
       K('try2', '16%', 1.4, { s: AT.trym }); K('try2', '42%', 1.8, { s: AT.trys }); K('try2', '62%', 1, { s: AT.tryc }); K('try3', '30%', 1.5, { s: AT.try52 }); K('try3', '80%', .5, { lev: 1 });
       K('end1', 0, .4, { op: 0, lev: 0 }); K('end1', .42, .01, { s: AT.end, x: 7, y: 3, H: 23.8 }); K('end1', .45, .5, { op: 1 }); K('end1', '46%', 2.6, { s: AT.end2 }); K('end1', 'end', .5, { lev: 1 });
     },
-    words: function (O, at) {
+    words: function (O, at, has) {
       var T1 = COL + 'top:52px', T2 = COL + 'top:124px', H = COL + 'top:236px'; function R(i) { return COL + 'top:' + (222 + i * 48) + 'px'; } function row(l, r) { return '<table class="mvt"><tr><td>' + l + '</td><td>' + r + '</td></tr></table>'; } function hd(h) { return '<p class="hd">' + h + '</p>'; }
       // Why brackets?
       O(E(c1), T1, 'open1', '14%', 'pk1', 0); O(E(e1), T2, 'open1', '50%', 'pk1', 0);
       O(hd('Gus writes'), H, 'open2', .1, 'open3b', 0); O(E('2' + x() + ' + 3' + x() + ' + ' + A(2), 50), COL + 'top:290px', 'open2', '26%', 'open3b', 0); O('<p>4 too short, so it tips.</p>', COL + 'top:366px', 'open2', '68%', 'open3b', 0); O(hd('Why does it need brackets?'), COL + 'top:430px', 'open3', .1, 'open3b', 0);
       O(hd('A package: ' + x() + ' + 2'), H, 'open3b', .1, 'open4', 0); O('<p>One package is worth one ' + y() + '.</p>', COL + 'top:300px', 'open3b', '50%', 'open4', 0);
-      O(hd('3' + y() + ' is 3 whole packages'), H, 'open4', .1, 'pk1', 0); O('<p>Gus put in only one of the 2s.</p>', COL + 'top:340px', 'open4', '66%', 'open5', 0);
+      O(hd('3' + y() + ' is 3 whole packages'), H, 'open4', .1, 'pk1', 0); if (has('open2')) O('<p>Gus put in only one of the 2s.</p>', COL + 'top:340px', 'open4', '66%', 'open5', 0);
       O(E('3(' + x() + ' + ' + A(2) + ') = 3' + x() + ' + ' + A(6), 46), COL + 'top:346px', 'open5', '14%', 'pk1', 0); O('<p>The 3 multiplies <b>everything</b> inside.</p>', COL + 'top:430px', 'open5', '38%', 'pk1', 0);
       // Make a package
       O(hd('What if nobody gives you a package?'), H, 'pk1', .1, 'pk1', '84%'); O(E(f1), T1, 'pk1', '38%', 'mi1', 0); O(E(f2), T2, 'pk1', '60%', 'mi1', 0); O(hd('No letter is alone'), H, 'pk1', '86%', 'pk2', 0);

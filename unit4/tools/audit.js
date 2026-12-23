@@ -8,13 +8,14 @@
    node unit4/tools/audit.js l3 sweep OUT             one frame about every 5 seconds, to see the moments between scenes
    node unit4/tools/audit.js l3 slides OUT 0.0 4.2    slide.step (counted from 0)
    node unit4/tools/audit.js l3 notes OUT             all pages, blank and completed, and two PDFs
+   Add --more to video, overlap or sweep to look at "Go deeper" instead of the main video.
    Pictures go in OUT (keep it out of the repo), with a contact sheet called sheet.jpg. Needs Playwright and ImageMagick. */
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
-const les = process.argv[2], cmd = process.argv[3], rest = process.argv.slice(4);
+const MORE = process.argv.includes('--more'), les = process.argv[2], cmd = process.argv[3], rest = process.argv.slice(4).filter((a) => a !== '--more');
 const dir = path.join(ROOT, 'unit4', les);
 const TY = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => {
@@ -40,7 +41,7 @@ async function pool(list, n, make, fn) {
     const p = await make(); for (let i = j; i < list.length; i += n) await fn(p, list[i], i); await p.close();
   }));
 }
-async function film() { const p = await page('video.html', 1312, 1000); await p.evaluate(() => { U4V.start(); U4V.setGuess(null); }); return p; }
+async function film() { const p = await page('video.html' + (MORE ? '?more' : ''), 1312, 1000); await p.evaluate(() => { U4V.start(); U4V.setGuess(null); }); return p; }
 async function frames(out, list) {
   const F = [];
   await pool(list, 3, film, async (p, q, i) => {
@@ -85,24 +86,29 @@ async function checkPage(u) {
   await p.close(); await q.close();
 }
 function checkWords() {
-  global.window = {};
-  const L = require(path.join(dir, 'script.js')).flatMap((c) => c.lines);
+  global.window = global;
+  const script = require(path.join(dir, 'script.js')), C = require('../lib/cut.js'), cf = path.join(dir, 'cut.js'), cut = fs.existsSync(cf) ? require(cf) : null;
   const V = JSON.parse(fs.readFileSync(path.join(dir, 'voice.js'), 'utf8').split('=').slice(1).join('=').trim().replace(/;$/, ''));
-  let T = 0;
-  L.forEach(([id, cap, say, gap, q]) => {
-    if (!V[id] || !fs.existsSync(path.join(dir, 'voice', id + '.mp3'))) fail('line', id, 'has no clip'); else T += V[id].d + gap;
-    if (/\?$/.test(cap) && !q) fail('line', id, 'is a question with no "up" or "open"');
-    if (q && gap < 1) console.log('note:', id, 'is a question with only', gap, 'seconds after it');
-    if (!say && /\d[a-z(]|[=+−×÷]/.test(cap)) console.log('note:', id, 'may need its own words to speak:', cap.slice(0, 60));
+  if (!cut) fail('no cut.js: the main video is not chosen');
+  (cut ? ['core', 'more'] : ['core']).forEach((name) => {
+    const Q = C.time(script, cut, V, name), P = C.pick(script, cut, name); let words = 0, talk = 0;
+    Q.L.forEach((l) => {
+      const say = P.use[l.id][2]; words += l.cap.split(/\s+/).length; talk += l.d;
+      if (!fs.existsSync(path.join(dir, 'voice', l.clip + '.mp3'))) fail('line', l.id, 'has no clip');
+      if (/\?$/.test(l.cap) && !l.ask) fail('line', l.id, 'is a question with no "up" or "open"');
+      if (l.ask && l.gap < 1) console.log('note:', l.id, 'is a question with only', l.gap, 'seconds after it');
+      if (!say && /\d[a-z(]|[=+−×÷]/.test(l.cap)) console.log('note:', l.id, 'may need its own words to speak:', l.cap.slice(0, 60));
+    });
+    console.log(name + ':', Math.floor(Q.END / 60) + ':' + String(Math.round(Q.END % 60)).padStart(2, '0') + ',', words, 'words, talking', Math.round(talk / Q.END * 100) + '% of the time');
+    if (cut && name === 'core') { if (Q.END > 235) fail('the main video is longer than 3:55'); if (words > 430) fail('the main video has more than 430 words'); if (talk / Q.END > .72) fail('the main video talks more than 72% of the time'); }
   });
-  console.log('video about', Math.floor(T / 60) + ':' + String(Math.round(T % 60)).padStart(2, '0'));
   fs.readdirSync(dir).forEach((f) => { if (/\.(js|html)$/.test(f) && fs.readFileSync(path.join(dir, f), 'utf8').includes('\u2014')) fail(f, 'has an em dash'); });
 }
 
 const jobs = {
   async check() {
-    const all = ['index.html', 'video.html', 'slides.html', 'notes.html', 'notes-done.html', 'game.html'];
-    const have = all.filter((f) => fs.existsSync(path.join(dir, f))); all.forEach((f) => { if (!have.includes(f)) fail(f, 'does not exist'); });
+    const all = ['index.html', 'video.html', 'video.html?more', 'slides.html', 'notes.html', 'notes-done.html', 'game.html'];
+    const have = all.filter((f) => fs.existsSync(path.join(dir, f.split('?')[0]))); all.forEach((f) => { if (!have.includes(f)) fail(f, 'does not exist'); });
     await pool(have, 3, async () => ({ close() { } }), async (_, u) => checkPage(u));
     checkWords(); console.log(les + ':', bad ? bad + ' problem(s)' : 'all checks pass');
   },

@@ -21,8 +21,14 @@ lesson still worked, the picture is wrong.
 - Money is SAR on screen, "riyals" when spoken. Names: Priya, Yousef, Lina, Gus, Marcus. Settings fit Riyadh.
 - One equals sign to a line of working. Real minus sign (−). Variables italic (`<i>`, or the `.x` `.y` classes in `.m`).
 
-## Video (`script.js`, `video.js`, `video.html`)
-- 5 to 6.5 minutes. About 45 to 60 lines, in 6 to 10 chapters.
+## Two videos from one script (`script.js`, `cut.js`, `video.js`, `video.html`)
+The first version of these videos ran 5 to 6.5 minutes and was too much for Grade 8: each one held about a dozen ideas. So:
+- **The core video (`video.html`) is about 2 to 3 minutes: one big idea, one worked example, one "your turn".** 220 to 350 words,
+  talking for less than about 70% of the time. If a line answers "but why?", "what if?" or "what goes wrong?", it belongs in Go deeper.
+- **"Go deeper" (`video.html?more`)** holds those lines as short clips, each named as a question that a student might ask.
+- `cut.js` lists which lines each video uses, with simpler words where they are needed (`lib/cut.js` explains the format). A line
+  that is left out takes no time, and its moves are already done, so the picture is always right.
+- `script.js` holds every line, in about 6 to 14 chapters.
 - A line is `[id, caption, words to speak if they differ, seconds of quiet, 'up' | 'open', thinking seconds]`. Write spoken
   forms for anything with symbols: `3 x plus 5`, `4, 2` for a point, `2 times, x plus 3`, `negative 3`.
 - **A question is its own line**, marked `'up'` (yes or no) or `'open'` (what, why, how, which), followed by 2.5 to 7 seconds
@@ -98,6 +104,7 @@ lesson still worked, the picture is wrong.
 2. `audit.js lN sweep OUT`: look at every frame of `sheet.jpg`. Fix empty moments, collisions, small pictures, cut-off labels.
 3. `audit.js lN video OUT …`: the middle of every thinking pause. Is the answer hidden?
 4. `audit.js lN slides OUT …`: the last step of every slide, and both halves of the class game.
+5. Do steps 2 and 3 again with `--more`, for Go deeper.
 5. `audit.js lN notes OUT`: look at all pages, blank and completed. Check every answer by hand.
 6. A script that plays the game: every level to three stars, a loss, each endless mode, the two-player mode, a missed quick
    check, Explore; at 1280 × 720 and 390 × 780. Check 3,000 generated problems by calculation, not by the game's own code.
