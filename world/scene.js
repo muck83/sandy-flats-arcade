@@ -54,7 +54,8 @@ async function build(tier, from) {
   const sun = new T.DirectionalLight('#ffe2b0', low ? 2.3 : 3); if (!low) { sun.castShadow = true; const m = tier === 'high' ? 2048 : 1024, c = sun.shadow.camera; sun.shadow.mapSize.set(m, m); c.left = c.bottom = -15; c.right = c.top = 15; c.far = 140; sun.shadow.bias = -.0005; sun.shadow.normalBias = .035; } scene.add(sun, sun.target);
 
   // the island
-  const flat = (x, z) => slope(x, z) < .5, walls = []; const wall = (x, z, r) => walls.push([x, z, r]); const clear = (x, z, d) => GATES.every(g => Math.hypot(x - g.x, z - g.z) > d) && WORLD.places.every(p => Math.hypot(x - p.at[0], z - p.at[1]) > d);
+  const stage = { x: 19.5, z: 21, r: 4.2 }; { let y = 0; for (let i = 0; i < 24; i++) for (const k of [0, .5, 1]) y = Math.max(y, H(stage.x + Math.cos(i * .262) * stage.r * k, stage.z + Math.sin(i * .262) * stage.r * k)); stage.y = y + .12; }   // where the Function Fair's machines stand
+  const flat = (x, z) => slope(x, z) < .5, walls = []; const wall = (x, z, r) => walls.push([x, z, r]); const clear = (x, z, d) => GATES.every(g => Math.hypot(x - g.x, z - g.z) > d) && WORLD.places.every(p => Math.hypot(x - p.at[0], z - p.at[1]) > d) && Math.hypot(x - stage.x, z - stage.z) > stage.r + d;
   const sea = L.sea(SUN); scene.add(L.sky(SUN), L.ground(), sea, L.clouds()); scene.add(L.bake(L.plaza()));
   const gr = L.grass({ low: 3500, mid: 11000, high: 22000 }[tier]); scene.add(gr);
   const palms = L.spots({ low: 18, mid: 26, high: 30 }[tier], (x, z, h) => h > .45 && h < 2.6 && flat(x, z) && Math.hypot(x, z) > 14.5 && clear(x, z, 3) && !(x > 20 && Math.abs(z) < 7), 2); palms.forEach(p => wall(p[0], p[2], .5)); scene.add(L.palms(palms));
@@ -71,7 +72,7 @@ async function build(tier, from) {
   const land = (x, z) => Math.hypot(x, z) < 11.75 ? 1.39 : H(x, z), blocked = (x, z) => land(x, z) < .02 || slope(x, z) > 1.7, R = .4;
   const slide = (x, z) => { for (let k = 0; k < 2; k++) walls.forEach(w => { const dx = x - w[0], dz = z - w[1], r = w[2] + R, d2 = dx * dx + dz * dz; if (d2 < r * r) { const d = Math.sqrt(d2) || .01; x = w[0] + dx / d * r; z = w[1] + dz / d * r; } }); return [x, z]; };
   // the sand stars: the same 14 places for everyone, every one within reach
-  const got = S0.read().stars, starAt = L.spots(S0.STARS - 2, (x, z, h) => h > .4 && h < 3.5 && flat(x, z) && Math.hypot(x, z) > 13 && Math.hypot(x, z) < 33 && GATES.every(g => Math.hypot(x - g.x, z - g.z) > 3) && Math.hypot(x + 38, z - 11) > 4 && Math.hypot(x - 27, z - 30) > 6, 77).map(s => [s[0], s[1], s[2]]).concat([[4.6, 1.4, 7], [-6, 1.4, 4]]);
+  const got = S0.read().stars, starAt = L.spots(S0.STARS - 2, (x, z, h) => h > .4 && h < 3.5 && flat(x, z) && Math.hypot(x, z) > 13 && Math.hypot(x, z) < 33 && GATES.every(g => Math.hypot(x - g.x, z - g.z) > 3) && Math.hypot(x - stage.x, z - stage.z) > stage.r + 1 && Math.hypot(x + 38, z - 11) > 4 && Math.hypot(x - 27, z - 30) > 6, 77).map(s => [s[0], s[1], s[2]]).concat([[4.6, 1.4, 7], [-6, 1.4, 4]]);
   const stars = starAt.map((s, i) => { const o = L.star(); o.position.set(s[0], s[1] + .8, s[2]); o.visible = got.indexOf(i) < 0; scene.add(o); return o; });
 
   /* ---------- sparkles ---------- */
@@ -110,7 +111,7 @@ async function build(tier, from) {
   const dance = (j, t) => { const b = Math.abs(Math.sin(t * 4)), s = Math.sin(t * 5); switch (j) { case 0: return {}; case 2: return { wave: 1 }; case 3: case 8: case 16: case 19: return { rz: s * .14 }; case 4: case 13: return { y: .28 + Math.sin(t * 1.6) * .1 }; case 5: return { up: 1, y: b * .16 }; case 6: return { ry: t * 3.4 }; case 7: case 17: return { rx: b * .22 }; case 9: case 26: case 27: return { y: b * .5, up: b * .6 }; case 10: return { up: .55, sq: b * .5 }; case 11: case 28: return { x: Math.sin(t * 1.4) * .5, go: .5 }; case 12: return { up: s > 0 ? 1 : .2, rz: s * .1 }; case 20: return { rx: -.2 * b }; case 21: case 22: return { up: b, y: b * .1 }; case 23: return { rz: Math.sin(t * 40) * .02 }; case 24: return { sq: 1 + s }; case 25: return { rx: Math.sin(t * 2) * .4, y: .4 }; default: return { y: b * .2, sq: (1 - b) * .7 }; } };
 
   const cp = V3(0, 9, 26), ct = V3(0, 2, 0), a = V3(), b = V3(), ev = []; const M = me.g.position;
-  const W = { T, scene, cam, ren, tier, L, me, pet, folk, stars, starAt, orbit, burst, wear, arches, walls, act: null, busy: false, view: null, floor: null, ready: false, dead, still, blocked, land, slide,
+  const W = { T, scene, cam, ren, tier, L, me, pet, folk, stars, starAt, orbit, burst, wear, arches, walls, act: null, busy: false, view: null, floor: null, wheel, wheelT: 0, spin: 1, stage, SUN, ready: false, dead, still, blocked, land, slide,
     onFrame(f) { ev.push(f); }, step(x, z) { goal = V3(x, 0, z); goal.t = 0; }, get goal() { return goal; },
     to(x, z, yaw) { M.set(x, land(x, z), z); goal = null; me.go = 0; if (yaw != null) me.yaw = yaw; trail.length = 0; if (pet.o && !pet.o.free) pet.g.position.set(x - .9, land(x - .9, z - .6), z - .6); const d = orbit.d * Math.cos(orbit.p); ct.set(x, M.y + 1.35, z); cp.set(x + Math.sin(orbit.y) * d, M.y + 1.35 + Math.sin(orbit.p) * orbit.d, z + Math.cos(orbit.y) * d); },
     stop() { dead.abort(); cancelAnimationFrame(raf); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); if (scene.environment) scene.environment.dispose(); ren.dispose(); try { ren.forceContextLoss(); } catch (e) { } ren.domElement.remove(); } };
@@ -126,7 +127,7 @@ async function build(tier, from) {
       GATES.forEach(g => { const d = Math.hypot(M.x - g.x, M.z - g.z); if (d > 2.2) g.said = 0; else if (d < 1.15 && !g.said) { g.said = 1; WORLD.enter(g.id); } });
     } else if (!act) me.go *= Math.exp(-dt * 9);
     if (act && act.frame) act.frame(dt, t); ev.forEach(f => f(dt, t));
-    if (!still) { stars.forEach((s, i) => { s.rotation.y = t * 1.8 + i; s.position.y = starAt[i][1] + .8 + Math.sin(t * 2.4 + i) * .07; }); wheel.userData.turn(W.spin ? t * W.spin : t); light.userData.turn(t); arches.forEach((q, i) => { q.star.rotation.y = t * 1.4; q.star.position.y = 3.85 + Math.sin(t * 2 + i) * .09; }); }
+    if (!still) { stars.forEach((s, i) => { s.rotation.y = t * 1.8 + i; s.position.y = starAt[i][1] + .8 + Math.sin(t * 2.4 + i) * .07; }); wheel.userData.turn(W.wheelT += dt * W.spin); light.userData.turn(t); arches.forEach((q, i) => { q.star.rotation.y = t * 1.4; q.star.position.y = 3.85 + Math.sin(t * 2 + i) * .09; }); }
     // the student: walking, celebrating, or doing their move
     const near = me.go < .05 && free(); me.idle = near ? me.idle + dt : 0; const D = me.idle > 1.6 && !still ? dance(me.a.look.j, t) : {}; me.joy = Math.max(0, me.joy - dt * 1.1); const j = me.joy;
     me.g.rotation.set(D.rx || 0, me.yaw + (D.ry || 0), D.rz || 0); me.a.group.position.set(D.x || 0, me.lift + (D.y || 0) + (still ? 0 : Math.abs(Math.sin(t * 9)) * .22 * j), 0); me.a.pose(t, { go: D.go || me.go, joy: j, up: Math.max(D.up || 0, me.up || 0), wave: D.wave || me.wave, squash: D.sq || 0 }); gr.material.uniforms.me.value.copy(M); if (myDisc) { myDisc.position.set(M.x, M.y + .03, M.z); }
@@ -171,8 +172,8 @@ async function build(tier, from) {
 /* ---------- going places ---------- */
 WORLD.go = id => { const p = WORLD.places.find(q => q.id === id), W = WORLD.now; if (!p || !W) return; if (W.act) WORLD.home(); $('fade').style.opacity = 1; W.to(p.at[0], p.at[1], Math.atan2(p.at[0], p.at[1]) + (id === 'plaza' ? Math.PI : 0)); W.orbit.y = W.me.yaw + Math.PI; setTimeout(() => { $('fade').style.opacity = 0; }, 120); if (WORLD.gates[id] && !p.soon) WORLD.enter(id); };
 WORLD.gate = (id, act) => { WORLD.gates[id] = act; };
-WORLD.enter = id => { const W = WORLD.now, g = GATES.find(q => q.id === id), act = WORLD.gates[id]; if (!W || !g || W.act) return; if (!act) { WORLD.say('<b>' + g.n + '</b> ' + (g.soon ? 'is coming later.' : 'opens soon.')); return; } W.act = act; W.gate = g; $('say').className = ''; act.enter(W); };
-WORLD.home = () => { const W = WORLD.now; if (!W || !W.act) return; const g = W.gate; if (W.act.leave) W.act.leave(W); W.act = W.view = W.floor = null; W.me.up = W.me.lift = 0; const p = near(g, 3.2); g.said = 0; W.to(p[0], p[1], Math.atan2(-p[0], -p[1])); W.orbit.y = W.me.yaw + Math.PI; WORLD.hud(); };
+WORLD.enter = id => { const W = WORLD.now, g = GATES.find(q => q.id === id), act = WORLD.gates[id]; if (!W || !g || W.act) return; if (!act) { WORLD.say('<b>' + g.n + '</b> ' + (g.soon ? 'is coming later.' : 'opens soon.')); return; } W.act = act; W.gate = g; document.body.classList.add('acting'); $('say').className = ''; act.enter(W); };
+WORLD.home = () => { const W = WORLD.now; if (!W || !W.act) return; const g = W.gate; if (W.act.leave) W.act.leave(W); W.act = W.view = W.floor = null; document.body.classList.remove('acting'); W.me.up = W.me.lift = 0; const p = near(g, 3.2); g.said = 0; W.to(p[0], p[1], Math.atan2(-p[0], -p[1])); W.orbit.y = W.me.yaw + Math.PI; WORLD.hud(); };
 WORLD.run = (s, k) => WORLD.now.run(s, k);
 WORLD.rebuild = async tier => { const W = WORLD.now; if (!W || W.act) return; const at = W.me.g.position.toArray(); WORLD.now = null; W.stop(); WORLD.now = await build(tier, at); };
 
@@ -204,5 +205,5 @@ async function open() {
   // someone else signed in on this computer: start again as them
   const who = sid(); setInterval(() => { if (sid() !== who) location.reload(); }, 1500); addEventListener('storage', e => { if (e.key && /sync\.(sid|me)$/.test(e.key)) location.reload(); });
 }
-WORLD.ready = open();
+WORLD.open = open;
 })(window);

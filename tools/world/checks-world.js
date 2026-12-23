@@ -4,11 +4,35 @@ const { CHECKS, ok } = require('./check.js');
 async function open(browser, url, q, o = {}) {
   const c = await browser.newContext({ viewport: { width: o.w || 1366, height: o.h || 768 }, reducedMotion: o.calm ? 'reduce' : 'no-preference', hasTouch: !!o.touch }), p = await c.newPage(); p.setDefaultTimeout(60000); p.errors = [];
   p.on('pageerror', e => { p.errors.push(e.message); ok(false, 'page error: ' + e.stack.slice(0, 300)); }); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) ok(false, 'console: ' + m.text().slice(0, 300)); });
-  await p.route(/^https?:\/\/(?!localhost)/, r => r.abort()); if (o.init) await p.addInitScript(o.init); await p.goto(url + 'world.html?' + q); return p;
+  await p.route('**/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'window.SFA_CONFIG = {};' })); await p.route(/^https?:\/\/(?!localhost)/, r => r.abort()); if (o.init) await p.addInitScript(o.init); await p.goto(url + 'world.html?' + q); return p;
 }
 const live = p => p.waitForFunction('window.WORLD && WORLD.now && !document.getElementById("title").hidden'), play = async p => { await live(p); await p.evaluate(() => document.getElementById('play').click()); }, folk = p => p.waitForFunction('WORLD.now.ready');
 Object.assign(module.exports, { open, live, play, folk });
 
+
+// play a level from the panel, with buttons only. pick(P): the answer to set
+const set = (p, m, b) => p.evaluate(([m, b]) => { [['Slope', m], ['Times', m], ['Start height', b], ['Plus', b]].forEach(([n, v]) => { const g = document.querySelector('.step[aria-label="' + n + '"]'); if (!g || v == null) return; const read = () => g.querySelector('output').textContent, t = n === 'Slope' ? WORLD_RULES.slope(v) : WORLD_RULES.txt(v), strip = s => s.replace(/[\s/]/g, ''); for (const k of ['Less', 'More']) for (let i = 0; i < 60 && strip(read()) !== strip(t); i++) { const b = g.querySelector('[aria-label^=' + k + ']'); if (b.disabled) break; b.click(); } if (strip(read()) !== strip(t)) throw new Error(n + ' cannot be set to ' + t + ', only ' + read()); }); }, [m, b]);
+const st = p => p.evaluate(() => { const t = WORLD.gates[WORLD.now.gate.id].test; return { id: t.id, P: t.P, state: t.state, misses: t.misses, note: document.querySelector('.pn').innerText, at: WORLD.now.me.g.position.toArray(), done: Object.keys(WORLD_SAVE.read().done) }; });
+const press = (p, id, run) => p.evaluate(([id, run]) => { document.getElementById(id).click(); if (run) WORLD.run(run); }, [id, run || 0]);
+
+CHECKS.sky = async (browser, url) => {
+  await Promise.all([
+    (async () => {   // all twelve levels, the right answer first time
+      const p = await open(browser, url, 'try&fix&tier=low'); await play(p); await p.evaluate(() => { const W = WORLD.now; W.to(13, 1, 0); W.step(15.6, 1.2); W.run(3); }); ok((await st(p)).id === 'sky-1', 'walking through the gate opens level 1');
+      for (let n = 1; n <= 12; n++) { let s = await st(p); ok(s.id === 'sky-' + n, 'level ' + n + ' comes next, not ' + s.id); await set(p, s.P.m, s.P.b); await press(p, 'pgo'); ok((await st(p)).done.indexOf('sky-' + n) >= 0, 'level ' + n + ' is saved the moment it is right'); await p.evaluate(() => WORLD.run(16)); s = await st(p); ok(s.state === 'won', n + ' is won: ' + s.state); const y = 4.2 + s.P.Y * 1.05; ok(Math.abs(s.at[1] - y) < .05 && s.at[0] > 41 + s.P.X * 1.05, n + ' ends on the far island ' + s.at); if (n < 12) await press(p, 'pnext'); }
+      ok(await p.evaluate(() => SFA_AVATAR.localGames().filter(g => g.game === 'g60')[0].levelsDone === 12 && !document.getElementById('pnext')), 'twelve levels, sixty coins'); await press(p, 'pleave'); const h = await p.evaluate(() => [!!WORLD.now.act, document.getElementById('panel').innerHTML, WORLD.now.me.g.position.x < 16]); ok(!h[0] && h[1] === '' && h[2], 'Leave goes back to the plaza ' + h); await p.context().close();
+    })(),
+    (async () => {   // misses, hints, a worked example, many clicks, leaving half way
+      const p = await open(browser, url, 'try&fix&tier=low'); await play(p); await p.evaluate(() => { WORLD.enter('sky'); WORLD.gates.sky.test.start('sky-4'); WORLD.gates.sky.test.problem(3); WORLD.run(.5); }); let s = await st(p); const P = s.P, other = P.bs.find(v => v !== P.b);
+      await set(p, P.m, other); await p.evaluate(() => { for (let i = 0; i < 10; i++) document.getElementById('pgo').click(); WORLD.run(3); }); s = await st(p); ok(s.misses === 1 && s.state === 'pick', 'ten clicks count once ' + s.misses); ok(/starts at height/.test(s.note) && !/Hint/.test(s.note), 'a wrong start is explained: ' + s.note); ok(await p.evaluate(() => WORLD.now.me.g.position.x < 41), 'and nobody walks');
+      await set(p, P.ms.find(v => v > P.m), P.b); await press(p, 'pgo', 3); s = await st(p); ok(/The island is at/.test(s.note) && /Hint/.test(s.note), 'then a hint: ' + s.note); await press(p, 'pgo', 3); s = await st(p); ok(s.state === 'worked' && /The bridge is/.test(s.note) && s.done.length === 0, 'then the working: ' + s.note); await press(p, 'pnew'); s = await st(p); ok(s.state === 'pick' && s.misses === 0 && JSON.stringify([s.P.m, s.P.b, s.P.X]) !== JSON.stringify([P.m, P.b, P.X]) || s.P.seed !== P.seed, 'then a new problem');
+      await set(p, s.P.m, s.P.b); await press(p, 'pgo'); await press(p, 'pleave', 3); ok(await p.evaluate(() => !!WORLD_SAVE.read().done['sky-4'] && !WORLD.now.act && document.getElementById('panel').innerHTML === ''), 'leaving during the walk keeps the level'); const E = await p.evaluate(() => { const E = SFA_AVATAR.profile().ef || {}; return [E.rt, E.fx]; }); ok(E[0] === 3 && E[1] === 1, 'retries and a fix are counted ' + E); await p.context().close();
+    })(),
+    (async () => {   // the keyboard alone, and reduced motion
+      const p = await open(browser, url, 'try&fix&tier=low', { calm: 1, w: 390, h: 780 }); await play(p); await p.evaluate(() => WORLD.enter('sky')); const s = await st(p); await p.focus('.step button[aria-label^=More]'); for (let i = 0; i < s.P.m; i++) await p.keyboard.press('Enter'); await p.focus('#pgo'); await p.keyboard.press('Space'); await p.evaluate(() => WORLD.run(3)); ok((await st(p)).state === 'won', 'one level by keyboard'); ok(await p.evaluate(() => document.activeElement.id === 'pnext'), 'and the next button has the focus'); const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(w[0] <= w[1], 'fits a phone ' + w); await p.context().close();
+    })()
+  ]);
+};
 CHECKS.speed = async (browser, url) => {
   const p = await open(browser, url, 'speed=quick&tier=low'); await p.waitForSelector('#spx'); const r = await p.evaluate(() => WORLD.result); console.log(JSON.stringify(r)); ok(r.rows.length && r.rows.every(q => q[1] > 0 && q[2] <= q[1] + 1), 'the speed test gives numbers'); ok(/frames a second/.test(await p.innerText('#speed')), 'and says what they mean');
   await p.click('#spx'); ok(await p.evaluate(() => document.getElementById('speed').hidden && !document.getElementById('tools').hidden), 'then lets you walk around'); await p.context().close();
