@@ -14,7 +14,7 @@ window.U4Player = function (o) {
   function K(id, off, dur, vals) { for (var k in vals) { if (!TR[k]) throw new Error('no value ' + k); TR[k].push(Q.move(id, off, dur, k, vals[k])); } }
   function smooth(p) { return p <= 0 ? 0 : p >= 1 ? 1 : p * p * p * (p * (6 * p - 15) + 10); }
   function val(k, t) { var v = V[k], tr = TR[k]; for (var i = 0; i < tr.length; i++) { var q = tr[i]; if (t < q[0]) break; var stop = i + 1 < tr.length ? tr[i + 1][0] : 1e9, tt = Math.min(t, stop); v = v + (q[2] - v) * smooth(q[1] > q[0] ? (tt - q[0]) / (q[1] - q[0]) : 1); } return v; }
-  o.moves(K, at, Q.has); Object.keys(TR).forEach(function (k) { TR[k].sort(Q.sort); });
+  o.moves(K, at, Q.has); Object.keys(TR).forEach(function (k) { TR[k].sort(Q.sort); Q.tidy(TR[k], V[k]); });
   var OV = [];
   function O(html, css, i, io, u, oo, fx) { var e = document.createElement('div'); e.className = 'ov'; e.style.cssText = css; e.innerHTML = html; $('over').appendChild(e); OV.push({ e: e, a: at(i, io), b: Q.hide(i) ? 0 : at(u, oo), fx: fx, i: i }); }
   o.words(O, at, Q.has);

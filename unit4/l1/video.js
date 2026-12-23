@@ -17,7 +17,7 @@
     ax: 0, arx: 0, ary: 0, pp: 0, pj: 0, spot: 0, pathOp: 1, t1p: 0, t1j: 0, t2: 0, t3: 0, tOp: 1, ruler: 0, lab: 0, dry: 0, under: 0, run: 0, rx: 4, dash: 0, swA: 0, crab: 0, cx: 4, cy: 12, st: 0, stOp: 1, sols: 0, all: 0, guess: 0, two: 0, tryp: 0, la: 0, lb: 0, pulse: 0, scrim: 0, bend: 0, cut: 0, cutOp: 0 };
   var TR = {}; Object.keys(V).forEach(function (k) { TR[k] = []; });
   function K(id, off, dur, vals) { for (var k in vals) TR[k].push(Q.move(id, off, dur, k, vals[k])); }
-  function sorted() { Object.keys(TR).forEach(function (k) { TR[k].sort(Q.sort); }); }
+  function sorted() { Object.keys(TR).forEach(function (k) { TR[k].sort(Q.sort); Q.tidy(TR[k], V[k]); }); }
   function smooth(p) { return p <= 0 ? 0 : p >= 1 ? 1 : p * p * p * (p * (6 * p - 15) + 10); }
   function val(k, t) { var v = V[k], tr = TR[k]; for (var i = 0; i < tr.length; i++) { var q = tr[i]; if (t < q[0]) break; var stop = i + 1 < tr.length ? tr[i + 1][0] : 1e9, tt = Math.min(t, stop); v = v + (q[2] - v) * smooth(q[1] > q[0] ? (tt - q[0]) / (q[1] - q[0]) : 1); } return v; }
 

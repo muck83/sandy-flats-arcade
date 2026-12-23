@@ -52,8 +52,16 @@
       /* one move of one value: [start, end, value, order] */
       move: function (id, o, dur, k, v) { var l = by[id]; if (!l) throw new Error('no line ' + id); var a = l.skip ? l.t : off(l, o);
         if (fresh[id] && a < l.t + .75 && dur < 2.5) return [l.t, l.t, v, off(full[id], o)];   // after a cut, the new scene is ready before it is seen
-        return [a, a + (l.skip ? (CAM[k] ? Math.min(dur, 1.2) : 0) : dur), v, off(full[id], o)]; },
+        return [a, a + (l.skip ? (CAM[k] ? Math.min(dur, 1.2) : 0) : dur), v, off(full[id], o), !!l.skip]; },
       sort: function (a, b) { return a[0] - b[0] || a[3] - b[3]; },
+      /* a left-out part that shows something, which the next kept line takes away again, would flash up: drop those moves. v: the value at the start */
+      tidy: function (tr, v) {
+        for (var i = 0; i < tr.length; i++) {
+          if (!tr[i][4]) { v = tr[i][2]; continue; }
+          var j = i; while (j < tr.length && tr[j][4] && tr[j][0] === tr[i][0]) j++;
+          var n = tr[j]; if (n && !n[4] && n[2] === v && tr[j - 1][2] !== v && n[0] - tr[i][0] < .4 && n[1] - n[0] <= 1) { tr.splice(i, j - i); i--; } else { v = tr[j - 1][2]; i = j - 1; }
+        }
+      },
       /* how much of the picture shows: it dips to dark where a chapter starts after a cut, and behind a title card */
       show: function (t) { var p = 1; dips.forEach(function (d) { p = Math.min(p, Math.abs(t - d) / .3); }); CH.forEach(function (c) { if (c.card) p = Math.min(p, t < c.t ? (c.t - t) / .3 : t < c.t + c.card ? 0 : (t - c.t - c.card) / .4); }); return Math.max(0, Math.min(1, p)); },
       card: function (t) { var r = null; CH.forEach(function (c) { if (c.card && t >= c.t && t < c.t + c.card) r = { name: c.name, p: Math.max(0, Math.min(1, (t - c.t) / .3, (c.t + c.card - t) / .3)) }; }); return r; }
