@@ -29,19 +29,20 @@
 
   function menu() {
     if (pin || lobby) leaveClass(); game = null; park(); const next = club.stage < 7 ? C.opponent(club.stage) : null;
-    screen('menu', '<div class="dbmenu"><h1>Dustball</h1><p class="lead">Five a side. Hit it, run, and fight for the base.</p>' +
-      '<div class="dbbtns"><button type="button" class="go" data-a="season"><b>' + (next ? 'Play ' + esc(next.name) : 'Play the Supernovas again') + '</b><small>' + (next ? 'Season game ' + (club.stage + 1) + ' of 7. Win and ' + esc(G.who(next.boss).name) + ' joins you' : 'You are the champions') + '</small></button>' +
+    screen('menu', '<div class="dbmenu"><h1>Dustball</h1><p class="lead">Five a side. Hit it, run, and fight for the base. <button type="button" class="learn">Learn to hit</button></p>' +
+      '<div class="dbbtns"><button type="button" class="go" data-a="season"><b>' + (next ? 'Play ' + esc(next.name) : 'Play the Supernovas again') + '</b><small>' + (next ? 'Season game ' + (club.stage + 1) + ' of 7. Win and ' + esc(G.who(next.boss).name) + ' joins you' : 'You are the champions. ' + C.allStars(club) + ' of 21 stars') + '</small></button>' +
       (M.solo || !ONLINE ? '' : '<button type="button" data-a="online"><b>Play another student</b><small>' + (canOnline() ? 'Get matched with someone online now' : 'Sign in to the arcade first') + '</small></button>') +
       (M.solo ? '' : '<button type="button" data-a="class"><b>Join a class game</b><small>You need the PIN on the board</small></button>') +
       '<button type="button" data-a="contest"><b>Home run contest</b><small>' + (club.contest ? 'Your record: ' + club.contest + ' metres' : 'Ten pitches. Hit them out') + '</small></button>' +
       '<button type="button" data-a="club"><b>Your team</b><small>' + club.coins + ' coins to spend on gear</small></button></div>' +
       '<div class="dbopts"><label>Innings <select data-o="innings">' + [1, 2, 3, 5].map(n => '<option' + (n === opt.innings ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Duel questions <select data-o="pack">' + ORDER.map(k => '<option value="' + k + '"' + (k === opt.pack ? ' selected' : '') + '>' + esc(PACKS[k].name) + '</option>').join('') + '</select></label><label>Level <select data-o="level">' + PACKS[opt.pack].levels.map(l => '<option value="' + l.id + '"' + (l.id === opt.level ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select></label><label class="chk"><input type="checkbox" data-o="help"' + (opt.help ? ' checked' : '') + '> Aim ring</label></div>' +
-      '</div><ol class="dbladder" aria-label="The season">' + C.SEASON.map((o, i) => '<li class="' + (i < club.stage ? 'won' : i === club.stage ? 'next' : 'later') + '">' + face(o.boss) + '<span>' + esc(o.name) + '</span></li>').join('') + '</ol>' + (M.solo ? '' : '<a class="dbhome" href="index.html">Back to the arcade</a>'));
+      '</div><ol class="dbladder" aria-label="The season">' + C.SEASON.map((o, i) => '<li class="' + (i < club.stage ? 'won' : i === club.stage ? 'next' : 'later') + '">' + (i <= club.stage ? '<button type="button" data-s="' + i + '" title="' + esc(C.GOALS[i].map(g => g[0]).join('. ')) + '">' : '<div>') + face(o.boss) + '<span>' + esc(o.name) + '</span>' + stars(C.stars(club, i)) + (i <= club.stage ? '</button>' : '</div>') + '</li>').join('') + '</ol>' + (M.solo ? '' : '<a class="dbhome" href="index.html">Back to the arcade</a>'));
     const st0 = document.createElement('p'); st0.className = 'dbwho'; const f0 = PF.found();
     if (f0) st0.innerHTML = 'There is a team on this computer that isn\'t saved to anyone: <b>' + esc(C.teamName(f0)) + '</b>, ' + f0.won + (f0.won === 1 ? ' win. ' : ' wins. ') + 'Is it yours? <button type="button" data-t="1">Yes, add it</button> <button type="button" data-t="0">No</button>';
     else if (PF.signedIn()) st0.textContent = PF.name() + ', your team is saved to your arcade profile.'; else if (PF.can) st0.innerHTML = '<a href="index.html">Sign in to the arcade</a> to earn XP and keep your team on any computer.';
     ui.querySelector('.dbmenu').append(st0); on('[data-t]', b => { PF.take(b.dataset.t === '1'); club = PF.club; menu(); });
     on('[data-a]', b => ({ season: () => season(Math.min(club.stage, 6)), online: () => { if (canOnline()) online(); else location.href = 'index.html'; }, 'class': joinScreen, contest: () => contest(menu), club: () => clubScreen(menu) })[b.dataset.a]());
+    on('[data-s]', b => season(+b.dataset.s)); on('.learn', () => lesson(menu));
     ui.querySelectorAll('[data-o]').forEach(s => { s.onchange = () => { const k = s.dataset.o; opt[k] = k === 'help' ? s.checked : k === 'pack' ? s.value : +s.value; if (k === 'pack') opt.level = 1; jset('db.opt', opt); if (k === 'pack') menu(); }; });
   }
 
@@ -65,23 +66,35 @@
   }
   function stopGame(then) { if (game) game.stop(); game = null; then(); }
   const seed = () => (Math.random() * 4294967296) >>> 0;
-  function season(i) {
-    const foe = C.opponent(i), me = 1, st = L.newGame({ seed: seed(), innings: opt.innings, teams: [foe, C.team(club)] }); // the student bats second: the last chance is theirs
-    play({ state: st, me, cols: [foe.col === MINE ? THEIRS : foe.col, MINE], drivers: [G.bot({ seed: st.seed, skill: foe.skill }), null], quit: () => stopGame(menu) })
-      .then(end => { const g0 = last; game = null; const right = g0.right(), r = C.finish(club, end, me, i); club = r.st; save(); r.xp = xpLine({ cls: null, w: end.winner === me ? 1 : end.winner == null ? 0.5 : 0, right }); results(end, me, r, () => season(i), menu); }, () => { });
+  /* The first time: three pitches that teach the swing. Time stops on the first until the student gets it right. */
+  const learnt = () => jget('db.learnt') || club.played > 0;
+  function lesson(then) {
+    const st = L.newGame({ seed: seed(), teams: [C.team(club), C.opponent(0)] }), k = { left: 3, score: 0, homers: 0, best: 0, lesson: true }, at = [[0, 0], [-0.45, -0.25], [0.45, 0.25], [0.1, 0]]; st.hype = [0, 0];
+    play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], quitText: 'Skip the lesson', drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: k.left > 1 ? 'slow' : 'fast', x: at[k.left][0], y: at[k.left][1], q: 1 }), 700)) }], quit: () => { jset('db.learnt', 1); stopGame(then); } })
+      .then(() => { game = null; jset('db.learnt', 1); then(); }, () => { });
   }
+  function season(i) {
+    if (!learnt()) return lesson(() => season(i));
+    const foe = C.opponent(i), me = 1, had = C.stars(club, i), tries = jget('db.tries') || {};
+    foe.skill = Math.max(0, foe.skill - 0.07 * Math.min(4, tries[i] | 0)); // a team that keeps beating you gets a little easier
+    const st = L.newGame({ seed: seed(), innings: opt.innings, teams: [foe, C.team(club)] }); // the student bats second: the last chance is theirs
+    play({ state: st, me, goals: [['Win', had[0]]].concat(C.GOALS[i].map((g, n) => [g[0], had[n + 1]])), cols: [foe.col === MINE ? THEIRS : foe.col, MINE], drivers: [G.bot({ seed: st.seed, skill: foe.skill }), null], quit: () => stopGame(menu) })
+      .then(end => { const g0 = last; game = null; const right = g0.right(), r = C.finish(club, end, me, i); club = r.st; save(); tries[i] = end.winner === me ? 0 : (tries[i] | 0) + 1; jset('db.tries', tries); r.xp = xpLine({ cls: null, w: end.winner === me ? 1 : end.winner == null ? 0.5 : 0, right }); r.stars = C.stars(club, i); results(end, me, r, () => season(end.winner === me ? Math.min(club.stage, 6) : i), menu, end.winner === me && club.stage < 7 ? ['Next team', 'Menu'] : null); }, () => { });
+  }
+  const stars = a => '<span class="dbgot" role="img" aria-label="' + a.filter(Boolean).length + ' of 3 stars">' + a.map(x => '<i class="' + (x ? 'on' : '') + '"></i>').join('') + '</span>';
   function results(end, me, r, again, back, words) {
     const w = end.winner, inn = Array.from({ length: end.innings }, (_, i) => i), foe = end.teams[1 - me];
     park(); SND.play('coin');
-    screen('results', '<div class="dbpanel small"><h2>' + (r.champion ? 'Champions of Sandy Flats!' : w === me ? 'You win!' : w == null ? 'It\'s a tie' : 'Winner: ' + esc(foe.name)) + '</h2><table class="dbline"><tr><th></th>' + inn.map(i => '<th>' + (i + 1) + '</th>').join('') + '<th>Runs</th><th>Hits</th><th>Duels</th></tr>' + [0, 1].map(s => '<tr class="' + (s === me ? 'me' : '') + '"><th>' + esc(end.teams[s].name) + '</th>' + inn.map(i => '<td>' + (end.line[s][i] == null ? '-' : end.line[s][i]) + '</td>').join('') + '<td><b>' + end.runs[s] + '</b></td><td>' + end.hits[s] + '</td><td>' + end.won[s] + '</td></tr>').join('') + '</table>' +
+    screen('results', '<div class="dbpanel small"><h2>' + (r.champion ? 'Champions of Sandy Flats!' : w === me ? 'You win!' : w == null ? 'It\'s a tie' : 'Winner: ' + esc(foe.name)) + '</h2>' + (end.golden ? '<p class="lead">Level on runs, settled by the golden duel.</p>' : '') + (r.stars ? stars(r.stars) : '') + '<table class="dbline"><tr><th></th>' + inn.map(i => '<th>' + (i + 1) + '</th>').join('') + '<th>Runs</th><th>Hits</th><th>Duels</th></tr>' + [0, 1].map(s => '<tr class="' + (s === me ? 'me' : '') + '"><th>' + esc(end.teams[s].name) + '</th>' + inn.map(i => '<td>' + (end.line[s][i] == null ? '-' : end.line[s][i]) + '</td>').join('') + '<td><b>' + end.runs[s] + '</b></td><td>' + end.hits[s] + '</td><td>' + end.won[s] + '</td></tr>').join('') + '</table>' +
       (r.signed ? '<div class="signed">' + face(r.signed, 'cheer') + '<p><b>' + esc(G.who(r.signed).name) + ' joins your club!</b><br>Put them in your team, or keep them on the bench.</p></div>' : '') +
       '<ul class="pay">' + r.pay.lines.map(l => '<li><span>' + esc(l[0]) + '</span><b>+' + l[1] + '</b></li>').join('') + '<li class="sum"><span>Coins earned</span><b>+' + r.pay.total + '</b></li>' + (r.xp || '') + '</ul><p class="far">Longest hit: ' + end.far[me] + ' metres</p>' +
       '<div class="dbbtns row"><button type="button" class="go" data-a="club"><b>Spend coins</b></button>' + (again ? '<button type="button" data-a="again"><b>' + (words ? words[0] : 'Play again') + '</b></button>' : '') + '<button type="button" data-a="menu"><b>' + (words ? words[1] : again ? 'Menu' : 'Done') + '</b></button></div></div>');
     on('[data-a]', b => ({ club: () => clubScreen(back), again: () => again(), menu: back })[b.dataset.a]());
   }
   function contest(back) {
+    if (!learnt()) return lesson(() => contest(back));
     const st = L.newGame({ seed: seed(), teams: [C.team(club), C.opponent(0)] }), k = { left: 10, score: 0, homers: 0, best: 0 }, r = L.rng(seed());
-    play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: r() < 0.7 ? 'fast' : 'slow', x: (r() * 2 - 1) * 0.6, y: (r() * 2 - 1) * 0.6, q: 0.5 }), 500)) }], quit: () => stopGame(back) })
+    play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: r() < 0.6 ? 'fast' : k.left > 6 || r() < 0.5 ? 'slow' : 'curve', x: (r() * 2 - 1) * (k.left > 6 ? 0.4 : 0.7), y: (r() * 2 - 1) * (k.left > 6 ? 0.4 : 0.7), q: 0.5 }), 500)) }], quit: () => stopGame(back) })
       .then(() => { game = null; const rec = k.score > club.contest; club.contest = Math.max(club.contest, k.score); club.best = Math.max(club.best, k.best); club = C.earn(club, k.homers * 5); save(); park();
         screen('results', '<div class="dbpanel small"><h2>' + (rec && k.score ? 'New record!' : k.score + ' metres') + '</h2><p class="lead">' + k.homers + (k.homers === 1 ? ' home run, ' : ' home runs, ') + k.score + ' metres. Longest hit: ' + k.best + ' metres.' + (k.rings ? ' Through the gold ring: ' + k.rings + '.' : '') + '</p><p class="far">+' + k.homers * 5 + ' coins</p><div class="dbbtns row"><button type="button" class="go" data-a="a"><b>Ten more</b></button><button type="button" data-a="m"><b>' + (back === menu ? 'Menu' : 'Done') + '</b></button></div></div>');
         on('[data-a]', b => b.dataset.a === 'a' ? contest(back) : back()); }, () => { });

@@ -2,7 +2,7 @@
    how far they have got in the season. Pure (Node tests); profile.js saves it, for a signed-in student in their arcade profile.
    State: { v: 1, name: [place in FIRST, place in SECOND], five: [keys], owned: [keys], gear: { key: { bat, boots, glove, arm } }, coins, stage (season games won
    in order, 0 to 7), played, won, best (longest hit, m), contest (home run contest record), earned (every
-   coin ever earned), rev (how many times it has been saved), paid (class games already paid for) }. Every function returns a new state. */
+   coin ever earned), goals (for each season team, which of its three stars are won, as bits: 1 the win, 2 and 4 its two goals), rev (how many times it has been saved), paid (class games already paid for) }. Every function returns a new state. */
 (function (root) {
   'use strict';
   var C = {};
@@ -21,19 +21,32 @@
   /* The season: seven teams, each led by a character who joins you when you beat them. */
   C.SEASON = [
     { boss: 'bob', name: 'The Tick Tocks', skill: 0.05, gear: 0, five: ['bob', 'moss', 'pip', 'tansy', 'bram'], col: '#ff9d3c' },
-    { boss: 'dusty', name: 'Dust Devils', skill: 0.2, gear: 0, five: ['dusty', 'kes', 'bram', 'rho', 'vee'], col: '#e8743b' },
-    { boss: 'juno', name: 'Moonlighters', skill: 0.35, gear: 1, five: ['juno', 'bea', 'vee', 'pip', 'kes'], col: '#8d7bff' },
-    { boss: 'cass', name: 'Canyon Echoes', skill: 0.48, gear: 1, five: ['cass', 'tansy', 'moss', 'rho', 'bea'], col: '#ff5d8f' },
-    { boss: 'otto', name: 'Rail Yard Rovers', skill: 0.6, gear: 2, five: ['otto', 'bram', 'rho', 'dusty', 'pip'], col: '#4fa3ff' },
-    { boss: 'tex', name: 'Long Shadows', skill: 0.75, gear: 2, five: ['tex', 'juno', 'kes', 'cass', 'vee'], col: '#d9b44a' },
-    { boss: 'nova', name: 'The Supernovas', skill: 0.92, gear: 3, five: ['nova', 'tex', 'otto', 'juno', 'dusty'], col: '#ff4de1' }
+    { boss: 'dusty', name: 'Dust Devils', skill: 0.16, gear: 0, five: ['dusty', 'kes', 'bram', 'rho', 'vee'], col: '#e8743b' },
+    { boss: 'juno', name: 'Moonlighters', skill: 0.22, gear: 1, five: ['juno', 'bea', 'vee', 'pip', 'kes'], col: '#8d7bff' },
+    { boss: 'cass', name: 'Canyon Echoes', skill: 0.34, gear: 1, five: ['cass', 'tansy', 'moss', 'rho', 'bea'], col: '#ff5d8f' },
+    { boss: 'otto', name: 'Rail Yard Rovers', skill: 0.4, gear: 2, five: ['otto', 'bram', 'rho', 'dusty', 'pip'], col: '#4fa3ff' },
+    { boss: 'tex', name: 'Long Shadows', skill: 0.52, gear: 2, five: ['tex', 'juno', 'kes', 'cass', 'vee'], col: '#d9b44a' },
+    { boss: 'nova', name: 'The Supernovas', skill: 0.6, gear: 3, five: ['nova', 'tex', 'otto', 'juno', 'dusty'], col: '#ff4de1' }
   ];
+  /* Two goals for each season team, besides winning: something to come back for. Each pays GOAL coins, once. */
+  C.GOAL = 40;
+  C.GOALS = [
+    [['Hit a home run', function (s, m) { return s.hrs[m] >= 1; }], ['Win a duel', function (s, m) { return s.won[m] >= 1; }]],
+    [['Score 3 runs', function (s, m) { return s.runs[m] >= 3; }], ['Catch 2 balls', function (s, m) { return s.catches[m] >= 2; }]],
+    [['Win 2 duels', function (s, m) { return s.won[m] >= 2; }], ['Hit a ball 90 metres', function (s, m) { return s.far[m] >= 90; }]],
+    [['Hit 2 home runs', function (s, m) { return s.hrs[m] >= 2; }], ['Let in 1 run or none', function (s, m) { return s.runs[1 - m] <= 1; }]],
+    [['Score 4 runs', function (s, m) { return s.runs[m] >= 4; }], ['Win more duels than they do', function (s, m) { return s.won[m] > s.won[1 - m]; }]],
+    [['Catch 3 balls', function (s, m) { return s.catches[m] >= 3; }], ['Hit a ball 100 metres', function (s, m) { return s.far[m] >= 100; }]],
+    [['Hit one through the gold ring', function (s, m) { return (s.bulls || [])[m] >= 1; }], ['Win by 2 runs or more', function (s, m) { return s.winner === m && s.runs[m] - s.runs[1 - m] >= 2; }]]
+  ];
+  C.stars = function (st, i) { var g = st.goals[i] | 0; return [!!(g & 1), !!(g & 2), !!(g & 4)]; };
+  C.allStars = function (st) { return C.SEASON.reduce(function (n, x, i) { return n + C.stars(st, i).filter(Boolean).length; }, 0); };
   var KINDS = ['bat', 'boots', 'glove', 'arm'];
   function copy(v) { return JSON.parse(JSON.stringify(v)); }
   function int(v, lo, hi, d) { v = typeof v === 'number' && isFinite(v) ? Math.floor(v) : d; return Math.max(lo, Math.min(hi, v)); }
 
   C.teamName = function (st) { return C.FIRST[st.name[0]] + ' ' + C.SECOND[st.name[1]]; };
-  C.fresh = function () { return { v: 1, name: [0, 0], five: C.STARTERS.slice(0, 5), owned: C.STARTERS.slice(), gear: {}, coins: 60, stage: 0, played: 0, won: 0, best: 0, contest: 0, earned: 60, rev: 0, paid: [] }; };
+  C.fresh = function () { return { v: 1, name: [0, 0], five: C.STARTERS.slice(0, 5), owned: C.STARTERS.slice(), gear: {}, coins: 60, stage: 0, played: 0, won: 0, best: 0, contest: 0, earned: 60, goals: [0, 0, 0, 0, 0, 0, 0], rev: 0, paid: [] }; };
   // whatever was saved, made safe
   C.load = function (raw) {
     var o = C.fresh(); if (!raw || typeof raw !== 'object' || raw.v !== 1) return o;
@@ -43,6 +56,7 @@
     o.owned.forEach(function (k) { if (five.length < 5 && five.indexOf(k) < 0) five.push(k); }); o.five = five;
     o.owned.forEach(function (k) { var g = raw.gear && raw.gear[k]; if (!g) return; o.gear[k] = {}; KINDS.forEach(function (n) { o.gear[k][n] = int(g[n], 0, 3, 0); }); });
     o.coins = int(raw.coins, 0, 99999, 0); o.stage = int(raw.stage, 0, C.SEASON.length, 0); o.played = int(raw.played, 0, 1e6, 0); o.won = int(raw.won, 0, 1e6, 0); o.best = int(raw.best, 0, 999, 0); o.contest = int(raw.contest, 0, 9999, 0);
+    o.goals = C.SEASON.map(function (x, i) { return int(Array.isArray(raw.goals) ? raw.goals[i] : 0, 0, 7, 0) | (i < o.stage ? 1 : 0); }); // a team already beaten has its first star
     o.rev = int(raw.rev, 0, 1e9, 0); o.paid = (Array.isArray(raw.paid) ? raw.paid : []).filter(function (k) { return typeof k === 'string' && k.length < 24; }).slice(-30);
     // a club saved before this was counted: what it has plus what it spent
     o.earned = int(raw.earned, 0, 1e6, o.coins + C.spent(o)); o.coins = Math.max(0, o.earned - C.spent(o));
@@ -56,10 +70,11 @@
     a = C.load(a); b = C.load(b); var hi = b.rev > a.rev ? b : a, o = copy(hi); o.owned = C.ALL.filter(function (k) { return a.owned.indexOf(k) >= 0 || b.owned.indexOf(k) >= 0; });
     o.owned.forEach(function (k) { if (!a.gear[k] && !b.gear[k]) return; var x = C.gear(a, k), y = C.gear(b, k); o.gear[k] = {}; KINDS.forEach(function (g) { o.gear[k][g] = Math.max(x[g], y[g]); }); });
     ['stage', 'played', 'won', 'best', 'contest', 'earned', 'rev'].forEach(function (k) { o[k] = Math.max(a[k], b[k]); });
+    o.goals = a.goals.map(function (g, i) { return g | b.goals[i]; });
     o.paid = a.paid.concat(b.paid.filter(function (k) { return a.paid.indexOf(k) < 0; })).slice(-30); o.earned = Math.max(o.earned, C.spent(o)); o.coins = o.earned - C.spent(o); return o;
   };
   // the same club, whatever the save count says
-  C.same = function (a, b) { function f(x) { x = C.load(x); x.rev = 0; return JSON.stringify([x.name, x.five, x.owned, x.owned.map(function (k) { return C.gear(x, k); }), x.earned, x.stage, x.played, x.won, x.best, x.contest, x.paid.slice().sort()]); } return f(a) === f(b); };
+  C.same = function (a, b) { function f(x) { x = C.load(x); x.rev = 0; return JSON.stringify([x.name, x.five, x.owned, x.owned.map(function (k) { return C.gear(x, k); }), x.earned, x.stage, x.played, x.won, x.best, x.contest, x.goals, x.paid.slice().sort()]); } return f(a) === f(b); };
   /* As it is saved with the arcade's results (sfa-sync.js keeps whichever copy has the bigger t count), and the line the teacher's
      class results get: season wins as levels, and a certificate for the whole season. */
   C.KEY = 'g56';
@@ -95,15 +110,20 @@
     add(s.runs[me], 10, 'run', 'runs'); add(s.won[me], 15, 'duel won', 'duels won'); add(s.ks[me], 5, 'strikeout', 'strikeouts'); add(s.catches[me], 5, 'catch', 'catches'); add((s.bulls || [])[me] || 0, 20, 'ball through the gold ring', 'balls through the gold ring');
     return { lines: out, total: out.reduce(function (a, x) { return a + x[1]; }, 0) };
   };
-  /* After a game. stage: the season game it was, or null. → { st, pay, signed: a new player's key or null, champion } */
+  /* After a game. stage: the season game it was, or null. → { st, pay, signed: a new player's key or null, champion, goals: the
+     words of each goal won for the first time } */
   C.finish = function (st, s, me, stage) {
-    st = copy(st); var p = C.pay(s, me), signed = null, champion = false;
+    st = copy(st); var p = C.pay(s, me), signed = null, champion = false, goals = [];
+    if (stage != null && C.GOALS[stage]) {
+      C.GOALS[stage].forEach(function (g, i) { var bit = i ? 4 : 2; if (g[1](s, me) && !(st.goals[stage] & bit)) { st.goals[stage] |= bit; goals.push(g[0]); p.lines.push(['New star: ' + g[0].charAt(0).toLowerCase() + g[0].slice(1), C.GOAL]); p.total += C.GOAL; } });
+      if (s.winner === me) st.goals[stage] |= 1;
+    }
     st.coins += p.total; st.earned += p.total; st.played++; if (s.winner === me) st.won++; st.best = Math.max(st.best, s.far[me] | 0);
     if (stage != null && s.winner === me && stage === st.stage) {
       st.stage++; champion = st.stage === C.SEASON.length; var k = C.SEASON[stage].boss;
       if (st.owned.indexOf(k) < 0) { st.owned.push(k); signed = k; }
     }
-    return { st: st, pay: p, signed: signed, champion: champion };
+    return { st: st, pay: p, signed: signed, champion: champion, goals: goals };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = C;

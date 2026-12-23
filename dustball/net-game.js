@@ -27,6 +27,8 @@
     if (kind === 'p') { if (!v || !L.PITCHES[v.type]) return undefined; return { type: v.type, x: num(v.x, -1, 1) || 0, y: num(v.y, -1, 1) || 0, q: num(v.q, 0, 1) || 0, star: !!v.star }; }
     if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star, g: L.TYPES.indexOf(v.g) >= 0 ? v.g : null }; }
     if (kind === 'c') return num(v, -5000, 5000);
+    if (kind === 'h') return num(v, 0, 1) || 0;
+    if (kind === 't') return num(v, -5000, 5000);
     if (kind === 'go') return v === true;
     if (kind === 'd') return v && Array.isArray(v.log) ? { log: v.log, done: !!v.done } : undefined;
   };
@@ -42,14 +44,16 @@
      advance() → state; wait(): what it needs next, { n, kind, side (0 | 1; for a duel, both sides still answering) }. */
   N.Fold = function (o) {
     var st = N.fresh(o.g(), o.set, o.keys), need = null, sig = '';
-    function side(kind, s) { return kind === 's' || kind === 'go' ? s.bat : 1 - s.bat; }
+    function side(kind, s) { return kind === 's' || kind === 'go' || kind === 'h' ? s.bat : 1 - s.bat; }
     function one(s, kind, sd) { return N.entry(o.g(), o.mv(), o.au(), sd == null ? side(kind, s) : sd, s.n, kind); }
     function step() {
       if (st.over) { need = null; return false; }
       var e = {}, r, last = o.g().last; if (last) st.innings = Math.max(Math.min(st.innings, last), st.inning);
       function ask(kind) { need = { n: st.n, kind: kind, side: [side(kind, st)] }; return false; }
-      if ((e.p = one(st, 'p')) === undefined) return ask('p');
-      if ((e.s = one(st, 's')) === undefined) return ask('s');
+      if (!st.sudden) { // a level game ends with a duel and nothing else
+        if ((e.p = one(st, 'p')) === undefined) return ask('p');
+        if ((e.s = one(st, 's')) === undefined) return ask('s');
+      }
       for (;;) {
         r = L.play(st, e); if (!r.need) { st = r.state; return true; }
         if (r.need !== 'd') { if ((e[r.need] = one(st, r.need)) === undefined) return ask(r.need); continue; }
@@ -78,9 +82,11 @@
      picks from logic.js and duel.js. have: the student's own answers so far in a duel. */
   N.standIn = function (st, need, sd, e, have, quiz, r) {
     var sk = 0.4;
-    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k, st.last[sd]);
+    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k, st.last[sd], L.coldAt(st));
     if (need.kind === 's') return L.botSwing(r, e.p, null, sk, st.speed, 0, L.tired(st, 1 - st.bat, e.p.type));
     if (need.kind === 'c') return L.botCatch(r, sk);
+    if (need.kind === 'h') return L.botHustle(r, sk);
+    if (need.kind === 't') return L.botThrow(r, sk);
     if (need.kind === 'go') return false;
     return { log: have && have.log.length ? have.log : D.botLog(r, sk, quiz), done: true };
   };

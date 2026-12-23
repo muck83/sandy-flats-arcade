@@ -4,7 +4,7 @@ var test = require('node:test'), assert = require('node:assert'), L = require('.
 var mid = { type: 'fast', x: 0, y: 0, q: 1 };
 function good(o) { return Object.assign({ dt: 0, x: 0, y: 0 }, o || {}); }
 // a whole play: whatever is needed next is answered from o { c, go, safe } (default: caught, stay, out)
-function play(st, p, s, o) { o = o || {}; var e = { p: p, s: s }, r, g = 0; while ((r = L.play(st, e)).need) { if (r.need === 'c') e.c = o.c === undefined ? 0 : o.c; if (r.need === 'go') e.go = !!o.go; if (r.need === 'd') e.d = { safe: !!o.safe, hp: o.hp || [0.5, 0.5] }; assert.ok(g++ < 4); } return r; }
+function play(st, p, s, o) { o = o || {}; var e = { p: p, s: s }, r, g = 0; while ((r = L.play(st, e)).need) { if (r.need === 'c') e.c = o.c === undefined ? 0 : o.c; if (r.need === 'h') e.h = o.h == null ? 0.5 : o.h; if (r.need === 't') e.t = o.t === undefined ? 150 : o.t; if (r.need === 'go') e.go = !!o.go; if (r.need === 'd') e.d = { safe: !!o.safe, hp: o.hp || [0.5, 0.5] }; assert.ok(g++ < 6); } return r; }
 function run(st, list) { var out; list.forEach(function (p) { var r = play(st, p[0], p[1]); st = r.state; out = r.out; }); return { state: st, out: out }; }
 // many contacts at different seeds
 function many(sw, n) { var a = []; for (var i = 0; i < n; i++) a.push(play(L.newGame({ seed: i + 1 }), mid, sw).out); return a; }
@@ -76,7 +76,7 @@ test('every ball in play is fielded from a spot the fielder can reach in time', 
 
 test('a dropped fly ball stays in play; a caught one is out', function () {
   for (var i = 0, seen = 0; i < 200 && seen < 5; i++) {
-    var st = L.newGame({ seed: i }), sw = good({ y: -0.3, dt: 30 });
+    var st = L.newGame({ seed: i }), sw = good({ y: -0.3, dt: 60 });
     if (L.play(st, { p: mid, s: sw }).need !== 'c') continue; seen++;
     assert.equal(play(st, mid, sw, { c: 0 }).out.kind, 'catch'); assert.equal(play(st, mid, sw, { c: 0 }).state.outs, 1);
     assert.notEqual(play(st, mid, sw, { c: null }).out.kind, 'catch'); assert.notEqual(play(st, mid, sw, { c: 900 }).out.kind, 'catch');
@@ -142,7 +142,7 @@ function online(seed, miss) {
   while (!st.over && k++ < 900) { var w = f.wait(); w.side.forEach(function (sd) { var v = N.standIn(st, w, sd, { p: N.entry(g, mv, au, 1 - st.bat, w.n, 'p') }, null, quiz, r); if (miss && miss(sd, w)) au[(sd ? 'b' : 'a') + w.n + w.kind] = JSON.stringify(v); else mv[sd ? 'B' : 'A'][w.n + w.kind] = JSON.stringify(v); }); st = f.advance(); }
   return { st: st, again: N.Fold(o).advance() };
 }
-test('a game rebuilt from its entries is the same game', function () { for (var i = 0; i < 25; i++) { var g = online(i); assert.ok(g.st.over); assert.deepEqual(g.again, g.st); } });
+test('a game rebuilt from its entries is the same game', function () { for (var i = 0, gold = 0; i < 40; i++) { var g = online(i); assert.ok(g.st.over); assert.deepEqual(g.again, g.st); if (g.st.golden) gold++; } assert.ok(gold); }); // some of them settled by the last duel
 test('the board can stand in for someone who left, even for whole innings', function () { for (var i = 0; i < 12; i++) { var g = online(i + 50, function (sd, w) { return sd === 0 && w.n > 3; }); assert.ok(g.st.over); assert.deepEqual(g.again, g.st); } });
 test('rubbish from the network cannot break a game', function () {
   assert.equal(N.clean('p', { type: 'nope' }), undefined); assert.deepEqual(N.clean('p', { type: 'fast', x: 'a', y: 99, q: null }), { type: 'fast', x: 0, y: 1, q: 0, star: false }); assert.equal(N.clean('s', { dt: 'x' }), null); assert.equal(N.clean('d', {}), undefined); assert.equal(N.clean('go', 'yes'), false);
@@ -151,7 +151,7 @@ test('rubbish from the network cannot break a game', function () {
 test('balance: evenly matched teams have a real game', function () {
   var S = { runs: 0, up: 0, hits: 0, duels: 0, k: 0 }, r = L.rng(77), H = 0;
   for (var i = 0; i < 150; i++) { var st = L.newGame({ seed: i, innings: 3 }), last = null; while (!st.over) { var p = L.botPitch(r, 0.5, st.hype[1 - st.bat], 'kes', st.last[1 - st.bat]), s = L.botSwing(r, p, last, 0.5, 1, st.hype[st.bat], L.tired(st, 1 - st.bat, p.type)); last = p.type; var o = play(st, p, s, { c: L.botCatch(r, 0.5), go: r() < 0.6, safe: r() < 0.5, hp: [0.6, 0.6] }); st = o.state; if (o.out.duel) S.duels++; if (o.out.strikeout) S.k++; if (o.out.end) H++; } [0, 1].forEach(function (b) { S.runs += st.runs[b]; S.up += st.up[b]; S.hits += st.hits[b]; }); }
-  assert.ok(S.runs / H > 0.6 && S.runs / H < 2.2, 'runs ' + S.runs / H); assert.ok(S.hits / S.up > 0.3 && S.hits / S.up < 0.55, 'average ' + S.hits / S.up); assert.ok(S.duels / H > 0.5 && S.duels / H < 1.5, 'duels ' + S.duels / H); assert.ok(S.k / S.up < 0.3);
+  assert.ok(S.runs / H > 0.6 && S.runs / H < 2.2, 'runs ' + S.runs / H); assert.ok(S.hits / S.up > 0.3 && S.hits / S.up < 0.62, 'average ' + S.hits / S.up); assert.ok(S.duels / H > 0.5 && S.duels / H < 1.5, 'duels ' + S.duels / H); assert.ok(S.k / S.up < 0.3);
 });
 
 test('guessing the pitch: right helps, wrong hurts, a star pitch cannot be guessed', function () {
@@ -183,4 +183,37 @@ test('with no board, the other student\'s device can cover for one who left, and
   var g = { a: 'A', b: 'B', na: 'Ana', nb: 'Ben', seed: 77, ta: '[]', tb: '[]' }, mv = { A: {}, B: {} }, r = L.rng(4), o = { g: function () { return g; }, mv: function () { return mv; }, au: function () { return N.cover(g, mv, null); }, set: SET, keys: C.ALL, quiz: quiz }, f = N.Fold(o), st = f.advance(), k = 0;
   while (!st.over && k++ < 900) { var w = f.wait(); w.side.forEach(function (sd) { var v = JSON.stringify(N.standIn(st, w, sd, { p: N.entry(g, mv, N.cover(g, mv), 1 - st.bat, w.n, 'p') }, null, quiz, r)); if (sd === 0 && w.n > 4) mv.B['z' + w.n + w.kind] = v; else mv[sd ? 'B' : 'A'][w.n + w.kind] = v; }); st = f.advance(); }
   assert.ok(st.over); assert.deepEqual(N.Fold(o).advance(), st); mv.A['9p'] = '{"type":"slow","x":1,"y":1,"q":1}'; assert.deepEqual(N.Fold(o).advance(), st);
+});
+
+test('a ball on the ground: a sprint and a quick throw pull against each other', function () {
+  var n = 0, gain = 0, r = L.rng(5);
+  for (var i = 0; i < 400; i++) {
+    var st = L.newGame({ seed: i, duels: 0 }), sw = { dt: Math.round((r() - 0.5) * 160), x: (r() - 0.5) * 0.6, y: (r() - 0.6) * 0.9 }; if (L.play(st, { p: mid, s: sw }).need !== 'h') continue; n++;
+    var slow = play(st, mid, sw, { h: 0, t: 0 }).out, fast = play(st, mid, sw, { h: 1, t: null }).out; assert.ok(fast.runT < slow.runT || fast.bases > slow.bases); assert.ok((fast.bases || 0) >= (slow.bases || 0)); if ((fast.bases || 0) > (slow.bases || 0)) gain++;
+  }
+  assert.ok(n > 60 && gain > n * 0.1, n + ' ' + gain); assert.equal(L.quick(0), 1); assert.equal(L.quick(null), 0); assert.equal(L.quick(400), 0);
+});
+test('the cold spot: harder to hit there, the same for everyone, and a new corner now and then', function () {
+  var c = L.cold(3, 0, 1); assert.deepEqual(c, L.cold(3, 0, 1)); assert.ok(L.inCold(c, c.x, c.y) && !L.inCold(c, 0, 0) && !L.inCold(c, -c.x, -c.y)); assert.ok(L.circle(false, 0, false, true) < L.circle(false, 0, false, false));
+  var seen = {}; for (var i = 0; i < 30; i++) seen[JSON.stringify(L.cold(3, 0, i))] = 1; assert.equal(Object.keys(seen).length, 4);
+});
+test('star swings: a moonball is hard to catch, a skidder stays low, and they are worth about the same', function () {
+  var keys = { rocket: 'bea', moon: 'kes', skid: 'tansy' }, tot = {};
+  Object.keys(keys).forEach(function (k) {
+    assert.equal(L.starSwing(keys[k]), k); var r = L.rng(9), b = 0, N2 = 1500;
+    for (var i = 0; i < N2; i++) { var st = L.newGame({ seed: i, duels: 0, teams: [{ name: '', players: [keys[k], 'pip', 'bea', 'vee', 'moss'].map(function (x) { return L.player(x); }) }, L.newGame().teams[1]] }), s = L.botSwing(r, mid, 'fast', 0.4, 1, 0) || good({ dt: 90 }); s.star = true; s.g = null; var o = play(st, mid, s, { c: L.botCatch(r, 0.4), h: 0.5, t: L.botThrow(r, 0.4) }).out; if (o.c && o.c.kind === 'hit') assert.equal(o.c.star, k); b += o.kind === 'homer' ? 4 : o.bases || 0; }
+    tot[k] = b / N2;
+  });
+  var v = Object.keys(tot).map(function (k) { return tot[k]; }); assert.ok(Math.max.apply(0, v) / Math.min.apply(0, v) < 1.5, JSON.stringify(tot));
+});
+test('level at the end: one duel decides it, and with duels off it stays a tie', function () {
+  function toEnd(d) { var st = L.newGame({ seed: 4, innings: 1, duels: d }), out; while (!st.over && !st.sudden) { var o = play(st, mid, null); st = o.state; out = o.out; } return { st: st, out: out }; }
+  var a = toEnd(2); assert.equal(a.st.sudden, true); assert.equal(a.out.end, 'sudden'); assert.equal(L.play(a.st, {}).need, 'd');
+  [true, false].forEach(function (safe) { var w = L.play(a.st, { d: { safe: safe } }).state; assert.ok(w.over && w.golden && !w.sudden); assert.equal(w.winner, safe ? 1 : 0); assert.deepEqual(w.runs, [0, 0]); });
+  var b = toEnd(0); assert.ok(b.st.over); assert.equal(b.st.winner, null);
+});
+test('season goals: each star once, kept when two copies are joined, and old saves keep their wins', function () {
+  var f = C.fresh(), s = L.newGame(); s.winner = 0; s.hrs = [0, 2]; s.won = [0, 1]; var a = C.finish(f, s, 1, 0); assert.equal(a.goals.length, 2); assert.deepEqual(C.stars(a.st, 0), [false, true, true]); assert.equal(C.finish(a.st, s, 1, 0).goals.length, 0); assert.equal(a.st.coins, f.coins + a.pay.total);
+  s.winner = 1; s.hrs = [0, 0]; s.won = [0, 0]; var b = C.finish(f, s, 1, 0); assert.deepEqual(C.stars(b.st, 0), [true, false, false]); assert.deepEqual(C.stars(C.merge(a.st, b.st), 0), [true, true, true]);
+  assert.equal(C.allStars(C.load({ v: 1, stage: 3 })), 3); assert.equal(C.GOALS.length, C.SEASON.length); C.GOALS.forEach(function (g) { assert.equal(g.length, 2); });
 });

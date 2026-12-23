@@ -20,7 +20,7 @@
   function notes(list, type, vol) { list.forEach(function (n) { tone(type, n[0], n[0], n[2], vol, n[1]); }); }
   var P = {
     tick: function () { tone('square', 660, 660, 0.05, 0.06); }, pick: function () { tone('triangle', 520, 780, 0.09, 0.16); }, no: function () { tone('square', 200, 130, 0.16, 0.1); },
-    meter: function () { tone('triangle', 880, 880, 0.06, 0.16); }, throwb: function () { noise(0.16, 0.22, 'bandpass', 700, 0, 2200); }, swing: function () { noise(0.17, 0.3, 'bandpass', 500, 0, 2600); },
+    step: function () { noise(0.05, 0.25, 'lowpass', 700); }, meter: function () { tone('triangle', 880, 880, 0.06, 0.16); }, throwb: function () { noise(0.16, 0.22, 'bandpass', 700, 0, 2200); }, swing: function () { noise(0.17, 0.3, 'bandpass', 500, 0, 2600); },
     crack: function () { noise(0.05, 0.9, 'highpass', 1400); tone('triangle', 940, 260, 0.11, 0.55); tone('square', 180, 70, 0.09, 0.3); }, tap: function () { noise(0.04, 0.4, 'highpass', 1100); tone('triangle', 520, 200, 0.08, 0.3); },
     boom: function () { noise(0.05, 1, 'highpass', 1000); tone('triangle', 1100, 180, 0.2, 0.6); tone('sine', 130, 38, 0.5, 0.8); }, mitt: function () { noise(0.05, 0.6, 'lowpass', 900); tone('sine', 210, 80, 0.09, 0.5); },
     drop: function () { tone('sine', 300, 90, 0.25, 0.3); }, dust: function () { noise(0.3, 0.3, 'lowpass', 1500, 0, 300); }, star: function () { notes([[523, 0, 0.1], [659, 0.07, 0.1], [784, 0.14, 0.1], [1047, 0.21, 0.3]], 'square', 0.09); },
