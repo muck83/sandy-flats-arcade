@@ -16,8 +16,9 @@
   var me = document.currentScript.src, BASE = me.replace(/class\.js.*/, ''), V = (me.match(/\?.*/) || [''])[0];
   var KEYS = 'kes tansy pip bea vee rho bram moss bob dusty juno cass otto tex nova'.split(' ');
   var PACE = 1.35, HURRY = 1.9, MAXQ = 3, WEEK = 6048e5; // class fights are short: moves run a third faster than they were made, more when some are waiting
-  // config.js, fighters3d: 'on' for everyone, 'link' only for pages opened with ?3d=1 (remembered until the tab closes)
-  var LINK = ((root.SFA_CONFIG || {}).fighters3d || 'on') === 'link';
+  // config.js, fighters3d: 'on' for everyone, 'link' only for pages opened with ?3d=1 (remembered until the tab closes);
+  // a browser still holding an old config.js counts as 'link'
+  var LINK = ((root.SFA_CONFIG || {}).fighters3d || 'link') !== 'on';
   var asked = (location.search.match(/[?&]3d=(0|1|force)/) || [])[1];
   try { if (asked) sessionStorage.setItem('ff.3dask', asked); else asked = sessionStorage.getItem('ff.3dask'); } catch (e) { }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
