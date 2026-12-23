@@ -1057,6 +1057,14 @@
     var ey = tint(eyeNow, base).replace(/fill="#fff" stroke/g, 'fill="' + white + '" stroke');
     var fx = F && F.x ? F.x.replace(SHINE, '') : '';   // the light has its own shine now
 
+    /* o.parts: the flat drawings by part, with no light on them, for the 3D world (world/cast.js) to round out. Same grid as the
+       whole picture; a part may use what is in defs. xb, xu, xf: the extras behind, under and in front, one entry each. */
+    if (o.parts) {
+      var one = function (f) { return X.map(function (i) { return { i: i, s: wrap(DX, f(i)) }; }).filter(function (q) { return q.s; }); };
+      return { id: id, defs: defs, look: L, ghost: ghost, fierce: fierce, cute: cute, wild: wild, hot: hot, body: body, base: base, fill: fill, arm: arm, armb: armb, foot: foot, footb: footb, line: line, outfit: OC,
+        fx: fx, fit: fit, paint: face(L.f, fill), kb: kBack(L.k, fill), kf: L.k ? kFront(L.k) : '', hb: hb, hf: hf, hbase: hbase, eyes: eyeNow, mouth: mouthNow, hat: wrap(DH, hat2(L.h, OC)), dyeHat: dyeMatrix(L.dh), dyePet: dyeMatrix(L.dp),
+        xb: one(extraBack), xu: one(extraUnder), xf: one(extraFront) };
+    }
     var fig = layer(-7, !wild ? '' : '<path class="avspike" d="' + both(function (Q) { return 'M' + Q(20) + ' 66 L' + Q(-3) + ' 60 L' + Q(9) + ' 78 L' + Q(-7) + ' 82 L' + Q(14) + ' 96 Z '; }) + '" fill="' + blend(base, DEEP, .45) + '" stroke="' + line + '" stroke-width="3" stroke-linejoin="round"/>', PB) +
       layer(-13, all(extraBack), PB) + layer(-6, tint(kBack(L.k, fill), base), PB) + layer(-8, tint(hb, hbase), PB) +
       layer(-2, armAt(false, am === 'up')) + layer(-2, am === 'wave' ? '<g class="avwv">' + armAt(true, true) + '</g>' : armAt(true, am === 'up')) +
