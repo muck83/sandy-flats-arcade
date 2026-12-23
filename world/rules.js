@@ -79,6 +79,11 @@
       : 'The island is ' + X + ' across and ' + d + ' higher than where you stand.';
     return P;
   }
+  // which way to change a slope, said for the way the bridge leans
+  function lean(m, want) {
+    if (want > EPS && m <= EPS) return 'It needs to go up.'; if (want < -EPS && m >= -EPS) return 'It needs to go down.';
+    if (want < -EPS) return m < want ? 'It comes down too fast.' : 'It needs to come down more.'; return m < want ? 'It needs to climb more.' : 'It needs to climb less.';
+  }
   function checkLine(P, a) {
     var m = +a.m, b = P.give.b ? P.b : +a.b;
     if (near(m, P.m) && near(b, P.b)) return { ok: true, why: '', say: '' };
@@ -86,7 +91,7 @@
     var at = P.via && !near(m * P.via.x + b, P.via.y) ? P.via : { x: P.X, y: P.Y }, mine = m * at.x + b, low = mine < at.y;
     return { ok: false, why: low ? 'low' : 'high', x: at.x, mine: mine, want: at.y,
       say: P.par ? 'Not parallel yet. At x = ' + at.x + ' your bridge is at height ' + B(mine) + '. A parallel one would be at ' + B(at.y) + '. What must two parallel lines share?'
-        : (P.hideStart ? '' : 'Good start. ') + 'At x = ' + at.x + ' your bridge is at height ' + B(mine) + '. The island is at ' + B(at.y) + '. ' + (P.hideStart ? 'The slope comes from the two islands.' : P.via && at === P.via ? 'Check both islands.' : m < -EPS ? (low ? 'It comes down too fast.' : 'It needs to come down more.') : low ? 'It needs to climb more.' : 'It needs to climb less.') };
+        : (P.hideStart || P.give.b ? '' : 'Good start. ') + 'At x = ' + at.x + ' your bridge is at height ' + B(mine) + '. The island is at ' + B(at.y) + '. ' + (P.hideStart ? (near(m, P.m) ? 'Your slope is right. So where must the line be at x = 0?' : 'The slope comes from the two islands.') : P.via && at === P.via ? 'Check both islands.' : lean(m, P.m)) };
   }
   function hintLine(P, misses) {
     var p = P.hideStart ? P.via : { x: 0, y: P.b }, rise = P.Y - p.y, run = P.X - p.x, up = rise > 0 ? 'up ' + rise : rise < 0 ? 'down ' + -rise : 'no change in height';
@@ -114,7 +119,7 @@
     else if (n === 6) { m = r.pick(range(2, 7)); b = r.pick(range(2, 12)); inputs = [2, 3, 5, 6, 8, 9, 11]; rolls = 4; words = 'This machine won’t take a 0. What is the rule?'; }
     else if (n === 7) { m = r.pick(range(2, 6)); b = -r.pick(range(1, 9)); } else if (n === 8) { m = -r.pick(range(1, 5)); b = r.pick(range(2, 12)); }
     else if (n === 9) { m = r.pick([-5, -4, -3, -2, 2, 3, 4, 5]); b = r.pick(range(1, 9)) * (m > 0 ? -1 : r.pick([-1, 1])); inputs = [-4, -3, -2, 1, 2, 3, 5, 6]; }
-    else { m = r.pick([-4, -3, -2, 2, 3, 4, 5, 6]); b = r.pick(range(1, 9)) * (n === 11 ? r.pick([-1, 1]) : 1); if (n === 12) { m = Math.abs(m); if (m === b) b++; } }
+    else { m = r.pick([-4, -3, -2, 2, 3, 4, 5, 6]); b = r.pick(range(1, 9)) * (n === 11 ? r.pick([-1, 1]) : 1); if (n === 12) { m = Math.abs(m); b = Math.max(2, b); if (m === b) b++; } }
     if (n > 6 && n < 10) { rolls = 3; words = 'You have three balls. Choose them well. What is the rule?'; }
     if (n === 11) { inputs = []; rolls = 0; var s = r.pick([[1, 3, 4, 8], [2, 3, 6, 10], [1, 2, 5, 7], [-2, 1, 3, 8], [2, 5, 6, 9]]); shown = s.map(function (x) { return [x, m * x + b]; }); words = 'The machine is switched off, but it left this table. What is the rule?'; }
     if (n === 12) { inputs = []; rolls = 0; words = r.pick(STORY)(m, b); }

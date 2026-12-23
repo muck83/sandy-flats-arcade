@@ -13,7 +13,7 @@ const nice = s => String(s).replace(/(\d+)\/(\d+)/g, '<span class="fr" role="tex
 function stepper(label, list, start, change, say) {
   let i = Math.max(0, list.findIndex(v => Math.abs(v - start) < 1e-9)), hold = 0, ran = 0; const out = el('output', { 'aria-live': 'polite' }), box = el('div', { class: 'step', role: 'group', 'aria-label': label });
   const show = () => { out.innerHTML = nice((say || R.txt)(list[i])); less.disabled = i === 0; more.disabled = i === list.length - 1; }, by = d => { const n = Math.max(0, Math.min(list.length - 1, i + d)); if (n === i) return; i = n; show(); root.WORLD.tone(300 + i * 14, 0, .1, .04, 'triangle'); change(list[i]); };
-  const button = (t, d, name) => { const b = el('button', { type: 'button', text: t, 'aria-label': name + ' ' + label }); const stop = () => { clearTimeout(hold); clearInterval(hold); }; b.onclick = () => { if (ran) { ran = 0; return; } by(d); }; b.onpointerdown = () => { ran = 0; stop(); hold = setTimeout(() => { hold = setInterval(() => { ran = 1; by(d); }, 90); }, 420); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; return b; };
+  const button = (t, d, name) => { const b = el('button', { type: 'button', text: t, 'aria-label': name + ' ' + label }); const stop = () => { clearTimeout(hold); clearInterval(hold); }; b.onclick = e => { if (ran && e.detail) { ran = 0; return; } ran = 0; by(d); }; b.onpointerdown = () => { ran = 0; stop(); hold = setTimeout(() => { hold = setInterval(() => { ran = 1; by(d); }, 90); }, 420); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; return b; };
   const less = button('−', -1, 'Less'), more = button('+', 1, 'More'); box.append(el('span', { text: label }), less, out, more); show(); return { box, get value() { return list[i]; }, lock(v) { less.disabled = v || i === 0; more.disabled = v || i === list.length - 1; } };
 }
 
@@ -34,7 +34,7 @@ root.WORLD_PLAY = D => {
   }
   function levels() {
     if (state === 'busy') return; const done = S.read().done, next = S.next(D.land), was = document.getElementById('plist'); if (was) { was.remove(); return; }
-    const list = el('div', { id: 'plist', role: 'group', 'aria-label': 'Levels' }, LV.map((l, i) => { const open = done[l.id] || l.id === next || i === 0; return el('button', Object.assign({ type: 'button', 'data-id': l.id, onclick: () => { list.remove(); start(l.id); } }, open ? {} : { disabled: '' }, l.id === id ? { 'aria-current': 'true' } : {}), el('b', { text: i + 1 + '. ' + l.title }), el('small', { text: done[l.id] ? 'Done. Play it again.' : open ? l.goal : 'Finish level ' + i + ' first' })); })); ui.head.after(list); const f = list.querySelector('[aria-current]') || list.firstChild; f.focus();
+    const list = el('div', { id: 'plist', role: 'group', 'aria-label': 'Levels' }, LV.map((l, i) => { const open = done[l.id] || l.id === next || i === 0; return el('button', Object.assign({ type: 'button', 'data-id': l.id, onclick: () => { list.remove(); start(l.id); document.getElementById('pgo').focus(); } }, open ? {} : { disabled: '' }, l.id === id ? { 'aria-current': 'true' } : {}), el('b', { text: i + 1 + '. ' + l.title }), el('small', { text: done[l.id] ? 'Done. Play it again.' : open ? l.goal : 'Finish level ' + i + ' first' })); })); ui.head.after(list); const f = list.querySelector('[aria-current]') || list.firstChild; f.focus();
   }
   const newSeed = () => { const u = new Uint32Array(1); try { crypto.getRandomValues(u); } catch (e) { u[0] = Math.random() * 4294967296; } return u[0]; };
   function start(n) { id = n; misses = 0; again = false; problem(); }
@@ -44,8 +44,8 @@ root.WORLD_PLAY = D => {
   }
   function tell(html, kind) { ui.note.innerHTML = nice(html); ui.note.className = 'pn ' + kind; }
   function submit() {
-    if (state !== 'pick' || !W) return; const a = D.answer(P); if (!a) return; state = 'busy'; const c = R.check(P, a), go = document.getElementById('pgo'); go.disabled = true; D.lock(true); S.attempt({ ok: c.ok, again }); const then = live();
-    if (c.ok) { const r = S.finish(id); again = false; tell(misses || a.again ? '<b>You worked it out!</b>' : '<b>Yes!</b>', 'good'); root.WORLD.chord([440, 554, 659]); D.right(P, a, () => then(() => won(r)), W); return; }
+    if (state !== 'pick' || !W) return; const a = D.answer(P); if (!a) return; state = 'busy'; const c = R.check(P, a), go = document.getElementById('pgo'); go.disabled = true; D.lock(true); const then = live(), r = c.ok ? S.finish(id) : null; S.attempt({ ok: c.ok, again });
+    if (c.ok) { again = false; tell(misses || a.again ? '<b>You worked it out!</b>' : '<b>Yes!</b>', 'good'); root.WORLD.chord([440, 554, 659]); D.right(P, a, () => then(() => won(r)), W); return; }
     misses++; again = true; root.WORLD.tone(180, 0, .4, .06, 'triangle'); tell(D.wait || 'Let’s see…', '');
     D.wrong(P, a, c, () => then(() => {
       const h = R.hint(P, misses); let t = '<p>' + c.say + '</p>'; if (h && h.worked) { t += '<p><b>' + h.text + '</b></p><ol>' + h.worked.map(x => '<li>' + x + '</li>').join('') + '</ol>'; tell(t, 'help'); state = 'worked'; go.remove(); const b = el('button', { type: 'button', class: 'main', id: 'pnew', text: 'Try a new one', onclick: () => { problem(); document.getElementById('pgo').focus(); } }); ui.acts.append(b); b.focus(); return; }

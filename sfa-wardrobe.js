@@ -123,8 +123,14 @@
       }, function () { DATA.lesBad = true; next(); });
     })();
   }
+  // the server's games, or this computer's where it has more (levels finished since the server was asked)
+  function bestGames() {
+    if (!DATA.games) return AV.localGames(); var out = DATA.games.map(function (g) { var c = {}; Object.keys(g).forEach(function (k) { c[k] = g[k]; }); return c; });
+    AV.localGames().forEach(function (l) { var g = out.filter(function (x) { return x.game === l.game; })[0]; if (!g) out.push(l); else g.levelsDone = Math.max(Number(g.levelsDone) || 0, l.levelsDone); });
+    return out;
+  }
   function wallet(P) {
-    var e = AV.earned({ games: DATA.games || AV.localGames(), climb: DATA.climb, xp: P.xp || 0, les: AV.lessons(P), ef: P.ef });
+    var e = AV.earned({ games: bestGames(), climb: DATA.climb, xp: P.xp || 0, les: AV.lessons(P), ef: P.ef });
     // the server's numbers are the fullest count: keep them as XP, so the level is right on every page (only ever goes up)
     if (DATA.games && AV.noteEarned && AV.noteEarned(P, e)) AV.save(P);
     return { parts: e.parts, earned: e.total, spent: P.spent || 0, left: Math.max(0, e.total - (P.spent || 0)) };
@@ -426,7 +432,8 @@
     }
     draw(); fetchAll(redraw);
     if (wantGuide) setTimeout(function () { guide(AV.profile(), wallet(AV.profile())); }, 50);
-    window.addEventListener('hashchange', function () {
+    window.addEventListener('hashchange', function onhash() {
+      if (opt.onShow && !box.isConnected) { window.removeEventListener('hashchange', onhash); return; }   // the world's shop opens and closes on one page
       if (location.hash === '#levelup') guide(AV.profile(), wallet(AV.profile()));
       else if (location.hash === '#winter') { grp = WINGRP; cat = 'win'; draw(); }
     });

@@ -265,7 +265,7 @@ async function companion(i, mood = 0, o = {}) {
     const E = pair(s => R.pin('head', eye(.052, '#ffc21f', '#2b954b', 1, tier, mood), s * .098, .065, .1)); E.forEach((e, k) => { e.rotation.y = (k ? 1 : -1) * .42; }); const m = R.pin('head', smile(.075, .02), 0, -.028, .215); m.rotation.x = .2; const tg = new T.Mesh(new T.PlaneGeometry(.05, .16), new T.MeshBasicMaterial({ color: '#ff3b5c', side: T.DoubleSide })); tg.rotation.x = -1.4; R.pin('head', tg, 0, -.03, .3); const S = serpent(tier); group.add(S.body, R.mesh);
     out = { scale: 1, free: 1, tris: S.tris + B.tris, sweep(path, t, go) { const q = S.sweep(path); R.mesh.position.copy(q.at); R.mesh.rotation.y = q.yaw + Math.sin(t * .9) * .3 * (1 - go); const z = t % 2.3; tg.scale.y = z < .45 ? Math.abs(Math.sin(z * 16)) : .01; blink(E, t, .7); }, pose() { } };
   } else { out = MOVE[name](R, tier, mood); group.add(R.mesh); let n = 0; group.traverse(q => { if (q.isMesh) n += (q.geometry.index ? q.geometry.index.count : q.geometry.attributes.position.count) / 3; }); out.tris = n; }
-  return Object.assign(out, { group, name, dispose() { group.traverse(q => { if (q.isMesh && !q.isSkinnedMesh) q.geometry.dispose(); if (q.isMesh) q.material.dispose(); }); } });
+  return Object.assign(out, { group, name, dispose() { R.mesh.skeleton.dispose(); group.traverse(q => { if (q.isMesh && !q.isSkinnedMesh) q.geometry.dispose(); if (q.isMesh) q.material.dispose(); }); } });
 }
 root.WORLD_CAST = { avatar, companion, TIERS, person };
 })(window);

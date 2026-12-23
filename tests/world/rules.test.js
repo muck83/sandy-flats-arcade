@@ -45,6 +45,17 @@ test('a wrong bridge is told what it did, with its own number and the target', f
     }); });
   });
 });
+test('a wrong slope is pointed the right way', function () {
+  each(of('sky', 1, 12), function (P, w) {
+    if (P.par) return; P.ms.forEach(function (m) {
+      if (near(m, P.m)) return; var s = R.check(P, { m: m, b: P.b }).say; if (P.give.b) assert.ok(!/Good start/.test(s), w + ' praises a start that was given');
+      if (P.hideStart || P.via) return; if (P.m > 0 && m <= 0) assert.ok(/needs to go up/.test(s), w + s); else if (P.m < 0 && m >= 0) assert.ok(/needs to go down/.test(s), w + s);
+      else if (P.m > 0) assert.ok(s.indexOf(m < P.m ? 'climb more' : 'climb less') > 0, w + s); else if (P.m < 0) assert.ok(s.indexOf(m < P.m ? 'too fast' : 'come down more') > 0, w + s);
+    });
+    if (P.hideStart) P.bs.forEach(function (b) { if (!near(b, P.b)) { var s = R.check(P, { m: P.m, b: b }).say; assert.ok(/slope is right/.test(s) && !/comes from/.test(s), w + s); } });
+  });
+});
+test('stories never say 1 coins', function () { each(['fair-12'], function (P, w) { assert.ok(!/\b1 (coins|cm|stickers|km|litres|more)/.test(P.words), w + P.words); }); });
 test('every machine rule can be worked out and set', function () {
   each(of('fair', 1, 12), function (P, w) {
     if (P.kind === 'twin') return;
