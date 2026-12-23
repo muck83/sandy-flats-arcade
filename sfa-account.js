@@ -134,15 +134,17 @@
   }
 
   /* ---------- game chip ---------- */
+  // the site's own folder, so the links also work from unit4/l3/
+  var BASE = (function () { var s = document.querySelector('script[src*="sfa-account.js"]'); return s ? s.getAttribute('src').replace(/sfa-account\.js.*$/, '') : ''; })();
   function gameChip(bar) {
-    var chip = el('a', { 'class': 'chip', href: 'index.html#signin' });
+    var chip = el('a', { 'class': 'chip', href: BASE + 'index.html#signin' });
     bar.appendChild(chip);
     S.onChange(function (s) {
-      if (!s.me) { chip.textContent = 'Not saving: sign in'; chip.style.borderColor = 'var(--red)'; chip.href = 'index.html#signin'; return; }
+      if (!s.me) { chip.textContent = 'Not saving: sign in'; chip.style.borderColor = 'var(--red)'; chip.href = BASE + 'index.html#signin'; return; }
       chip.style.borderColor = '';
       chip.textContent = s.status === 'saving' ? 'Saving…' : s.status === 'offline' ? 'Not saved yet (retrying)' : s.status === 'signedout' ? 'Not saving: sign in again' : '✓ Saved · ' + first(s.me.name);
       chip.style.borderColor = s.status === 'offline' || s.status === 'signedout' ? 'var(--red)' : '';
-      chip.href = s.status === 'signedout' ? 'index.html#signin' : 'results.html';
+      chip.href = BASE + (s.status === 'signedout' ? 'index.html#signin' : 'results.html');
     });
   }
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will the Lines Cross? · video</title>
+<meta name="description" content="Unit 4 Lesson 13 video: two pings from each drone fix its whole path. Find the slope, the start, and where the paths cross.">
+<link rel="stylesheet" href="../lib/tide.css">
+<link rel="stylesheet" href="../lib/video.css"><link rel="stylesheet" href="extra.css">
+</head><body>
+<header><a href="index.html">Lesson 13</a><h1>Will the Lines Cross?</h1></header>
+<main>
+  <div id="frame"><div id="stage"><canvas id="cv" role="img" aria-label="An animated radar screen. Two delivery drones leave two pings each, and their straight paths are drawn through them. The captions describe each step."></canvas><div id="scrim"></div><div id="layer"></div><div id="over"></div><div id="think" style="display:none"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><circle id="ring" cx="32" cy="32" r="28"/></svg>Think</div></div>
+    <div id="ask" hidden></div>
+    <div id="cover"><div class="cov">
+      <p class="big">Two drones. Two pings each.</p>
+      <svg viewBox="0 0 300 190" width="300" height="190" style="display:block;margin:0 auto 10px;max-width:100%" role="img" aria-label="Blue pings at (3, 1) and (6, 3). Green pings at (2, 2) and (4, 3)."><rect x="2" y="2" width="296" height="186" rx="14" fill="#04181d" stroke="#3d8f84" stroke-width="3"/><g stroke="#1d5a55" stroke-width="1.4"><path d="M36 14V176M72 14V176M108 14V176M144 14V176M180 14V176M216 14V176M252 14V176M14 30H286M14 66H286M14 102H286M14 138H286M14 174H286"/></g><g fill="#5CC8F2"><circle cx="144" cy="138" r="9"/><circle cx="252" cy="66" r="9"/></g><g fill="#8DE070"><circle cx="108" cy="102" r="9"/><circle cx="180" cy="66" r="9"/></g></svg>
+      <p>Both fly in straight lines. Will their paths cross?</p>
+      <form id="gf"><button class="go g3" type="button" data-g="yes, on this screen">Yes, on this screen</button><button class="go g3" type="button" data-g="yes, but off this screen">Yes, but off this screen</button><button class="go g3" type="button" data-g="no, never">No, never</button></form>
+      <button class="plain" id="skip">Play without a guess</button></div></div>
+  </div>
+  <p id="cap" aria-live="off"></p>
+  <div id="bar"><button id="pp" aria-label="Play">Play</button><button id="bk" aria-label="Back one line">‹ Line</button><button id="fw" aria-label="Forward one line">Line ›</button>
+    <div id="track" role="slider" tabindex="0" aria-label="Place in the video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><span id="clock">0:00</span>
+    <label class="sp">Speed<select id="rate"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+    <label class="sp"><input type="checkbox" id="qs" checked> Questions</label><button id="full">Full screen</button></div>
+  <div id="chs"></div>
+  <p class="tip">Pause at any moment and drag the picture to look around it.</p>
+  <nav id="next" hidden><a href="notes.html">Now the notes</a><a href="game.html">Then the game: Radar</a></nav>
+</main>
+<script src="../lib/three.min.js"></script><script src="../lib/icons.js"></script><script src="../lib/tide.js"></script>
+<script src="script.js"></script><script src="voice.js"></script>
+<script src="../../config.js"></script><script src="../../sfa-kit.js"></script><script src="../../sfa-sync.js"></script><script src="../../sfa-pathway.js"></script>
+<script src="picture.js"></script><script src="../lib/player.js"></script><script src="video.js"></script>
+</body></html>

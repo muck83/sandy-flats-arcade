@@ -140,93 +140,93 @@ Homework: play "Model Test Lab" (5 levels, about 20 questions): https://muck83.g
 THE LESSONS: UNIT 4, LINEAR SYSTEMS
 Lesson 1: One Equation Isn't Enough
 I can test if a pair (x, y) is a solution, and explain why one equation is not enough.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-01.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-01
-Homework: play "The Lost Receipt" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-01
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l1/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l1/video.html
+Homework: play "Shoreline" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l1/game.html
 
 Lesson 2: One, None or Infinitely Many
 I can solve an equation and tell if it has one, no, or infinitely many solutions.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-02.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-02
-Homework: play "The Mind-Reading Machine" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-02
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l2/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l2/video.html
+Homework: play "Catch-Up" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l2/game.html
 
 Lesson 3: Brackets and Fractions
 I can solve equations with brackets, fractions and decimals, one move at a time.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-03.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-03
-Homework: play "Camp Cost Splitter" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-03
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l3/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l3/video.html
+Homework: play "Copy Shop" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l3/game.html
 
 Lesson 4: What Is a Solution to a System?
 I can check if a point is a solution to a system by testing it in both equations.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-04.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-04
-Homework: play "Buggy Price Check" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-04
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l4/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l4/video.html
+Homework: play "Zoom In" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l4/game.html
 
 Lesson 5: Solve by Graphing
 I can graph two lines, read where they cross, and check that point in both equations.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-05.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-05
-Homework: play "Arcade Card Showdown" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-05
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l5/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l5/video.html
+Homework: play "Light Trails" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l5/game.html
 
 Lesson 6: How Many Solutions?
 I can tell if a system has one, no or infinitely many solutions by comparing slopes and intercepts.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-06.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-06
-Homework: play "The Savings Race" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-06
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l6/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l6/video.html
+Homework: play "Lighthouse" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l6/game.html
 
 Lesson 7: Substitution, Part 1
 I can solve a system by substitution when one equation is already solved for a variable.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-07.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-07
-Homework: play "The Swap Booth" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-07
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l7/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l7/video.html
+Homework: play "Swap Shop" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l7/game.html
 
 Lesson 8: Substitution, Part 2
 I can solve for a variable first, substitute with brackets, and spot no solution or infinitely many.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-08.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-08
-Homework: play "Boardwalk Clue Trail" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-08
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l8/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l8/video.html
+Homework: play "Package Deal" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l8/game.html
 
 Lesson 9: Elimination, Part 1
 I can add or subtract two equations to cancel a variable and solve a system.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-09.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-09
-Homework: play "Scale Showdown" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-09
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l9/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l9/video.html
+Homework: play "Cancel Out" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l9/game.html
 
 Lesson 10: Elimination, Part 2
 I can multiply one or both equations to make a variable cancel, then solve.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-10.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-10
-Homework: play "The Code Vault" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-10
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l10/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l10/video.html
+Homework: play "Match Maker" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l10/game.html
 
 Lesson 11: Choose Your Method
 I can look at a system and choose the fastest method to solve it.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-11.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-11
-Homework: play "Method Race" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-11
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l11/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l11/video.html
+Homework: play "Three Roads" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l11/game.html
 
 Lesson 12: Write the System
 I can turn a word problem into a system, solve it and answer in a sentence.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-12.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-12
-Homework: play "Festival Count-Up" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-12
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l12/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l12/video.html
+Homework: play "Desert Count" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l12/game.html
 
 Lesson 13: Will the Lines Cross?
 I can use two points on each line to decide if two lines cross, and find where.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-13.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-13
-Homework: play "Kart Chase" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-13
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l13/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l13/video.html
+Homework: play "Radar" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l13/game.html
 
 Lesson 14: Systems of Inequalities, Revisited
 I can graph a system of inequalities and find a corner of the region exactly with algebra.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-14.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-14
-Homework: play "Prize Shop Zone" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-14
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l14/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l14/video.html
+Homework: play "High Ground" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l14/game.html
 
 Lesson 15: Make the Decision
 I can find a break-even point and use it to choose the better option.
-In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/print/u4-15.html
-Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/demo.html?d=u4-15
-Homework: play "Bike Hire Battle" (5 levels, about 20 questions): https://muck83.github.io/sandy-flats-arcade/hw.html?g=u4-15
+In class: 5-minute notes, then a 25-minute investigation. Pages (print or open): https://muck83.github.io/sandy-flats-arcade/unit4/l15/notes.html
+Watch (the key instructional video for this lesson, about 4 minutes): https://muck83.github.io/sandy-flats-arcade/unit4/l15/video.html
+Homework: play "Break Even" (5 levels): https://muck83.github.io/sandy-flats-arcade/unit4/l15/game.html
 
 CHECKS BEFORE YOU FINISH
 - Every link opens (click one pages link and one homework link to be sure) and points to the right lesson number.
