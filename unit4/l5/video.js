@@ -70,7 +70,7 @@
       // Where do you walk?
       O('<p class="hd">Last time</p>', COL + 'top:64px', 'open1', .1, 'open3', 0); O('<div class="eq"><span class="m">(' + x('3') + ', ' + y('4') + ')</span></div>', COL + 'top:116px', 'open1', '26%', 'open3', 0); O('<p>' + x('3 across') + ', ' + y('4 up') + '</p>', COL + 'top:200px', 'open1', '34%', 'open3', 0);
       O('<table class="chk"><tr><td class="A">' + '4 = 2(3) + 1</td><td class="t">' + NO + '</td></tr><tr><td class="B">3 + 4 = 7</td><td class="t">' + OK + '</td></tr></table>', COL + 'top:264px', 'open1', '66%', 'open3', 0); O('<p class="hd">Where are both true?</p>', COL + 'top:420px', 'open2', '5%', 'open3', 0);
-      O(eA.replace('class="eq"', 'class="eq" style="font-size:78px"'), COL + 'top:150px', 'open3', '55%', 'walk1', 0);
+      O(eA.replace('class="eq"', 'class="eq" style="font-size:78px"'), COL + 'top:150px', 'open3', '8%', 'walk1', 0);
       O('<p class="hd">How can this tell you where to walk?</p>', COL + 'top:300px', 'open4', .1, 'walk1', 0);
       // Start, then climb
       O(ord(2, 1, 'A', 0), COL + 'top:56px', 'walk1', .1, 'walk3', '56%'); O(ord(2, 1, 'A', 1), COL + 'top:56px', 'walk3', '53%', 'walk4', '30%'); O(ord(2, 1, 'A', 2), COL + 'top:56px', 'walk4', '27%', 'tr1', 0);

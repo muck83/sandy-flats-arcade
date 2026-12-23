@@ -17,7 +17,7 @@
   U4Player({
     id: 'u4-13', T: T,
     V: Object.assign(Radar.base(), { hill: 0, water: 0, dots: 0, floor: 0, az: -9, el: 50, dist: 24.6, tx: 5, ty: 3.8, th: 0, sx: .172, sy: 0, scrim: 0, ax: 0, nm: 0, a1: 0, a2: 0, b1: 0, b2: 0, la: 0, lb: 0, min: 0, dish: 1, sw: 1, stl: 1, sl: 0 }),
-    moves: function (K) {
+    moves: function (K, at, has) {
       var TOP = { az: 0, el: 89.9, dist: 23.4, sx: .185 };
       // Four dots
       K('open1', 0, 12, { az: -4 }); K('open1', '28%', .5, { dA: 1, dB: 1 }); K('open1', '52%', .3, { a1: 1, b1: 1 }); K('open1', '56%', 2, { min: 1 }); K('open1', '80%', .3, { a2: 1, b2: 1 }); K('open1', '92%', .6, { dA: 0, dB: 0 });
@@ -35,7 +35,7 @@
       K('st4', 0, .4, { so: 0, st: 0 }); K('st4', .4, .01, { sB: 1, px: 2, py: 2, sdx: 2, sdy: 1, sg: 0, bk: 0 }); K('st4', .1, .5, { b1: 1, b2: 1, Al: .25, a1: .35, a2: .35, la: 0 }); K('st4', '40%', .3, { so: 1 }); K('st4', '42%', .6, { sg: 1 }); K('st4', '58%', .6, { sg: 2 });
       K('st5', 0, .01, { Bg: .08 }); K('st5', 0, .3, { bk: 1 }); K('st5', .05, .4, { Bl: 1 }); K('st5', .1, 1.3, { px: 0, py: 1 }); K('st5', .9, 1.4, { Bg: 1 }); K('st5', 1.3, .01, { sty: 1 }); K('st5', 1.35, .4, { st: 1 });
       // Off the screen
-      K('off1', 0, .6, { so: 0, st: 0, Al: 1, a1: 1, a2: 1, la: 1 }); K('off2', '40%', .4, { gp: 1, la: 0, lb: 0 }); K('off2', '42%', .1, { gn: 0 }); K('off2', '60%', .8, { gn: 3 }); K('off2', '80%', .8, { gn: 6 }); K('gap3', '12%', 1.8, { z: .19, cx: .12, cy: .2 }); K('gap3', '46%', .7, { gn: 9 }); K('gap3', '64%', .7, { gn: 12 }); K('gap3', '78%', .5, { spot: 1 });
+      K('off1', 0, .6, { so: 0, st: 0, Al: 1, a1: 1, a2: 1, la: 1 }); K('off2', '40%', .4, { gp: has('gap1') ? 1 : 0, la: 0, lb: 0 }); K('off2', '42%', .1, { gn: 0 }); K('off2', '60%', .8, { gn: 3 }); K('off2', '80%', .8, { gn: 6 }); K('gap3', '12%', 1.8, { z: .19, cx: .12, cy: .2 }); K('gap3', '46%', .7, { gn: 9 }); K('gap3', '64%', .7, { gn: 12 }); K(has('gap3') ? 'gap3' : 'off7', '78%', .5, { spot: 1 });
       K('off7', '74%', .5, { gp: 0, sl: 1 });
       // Wait a minute
       K('w1', 0, .01, { min: 0 }); K('w1', .1, .5, { dA: 1, dB: 1, sl: 0 }); K('w2', 0, .4, { tk: 1, a1: .8, a2: .8, b1: .8, b2: .8 }); K('w2', '20%', 2.6, { min: 3 }); K('w2', '68%', 2.2, { min: 5 });
@@ -51,7 +51,7 @@
       K('end1', 0, .5, { a1: 0, a2: 0, b1: 0, b2: 0, Al: 0, Bl: 0, spot: 0 }); K('end1', .55, .01, { a1x: 3, a1y: 1, a2x: 6, a2y: 3, b1x: 2, b1y: 2, b2x: 4, b2y: 3, Am: 2 / 3, Ab: -1, Bm: .5, Bb: 1, Ag: .09, Bg: .08, min: 1, gn: 0 }); K('end1', 0, 1.2, { z: 0, cx: .2, cy: .25 }); K('end1', .7, .5, { a1: 1, a2: 1, b1: 1, b2: 1 });
       K('end1', '30%', .4, { Al: 1, Bl: 1 }); K('end1', '32%', 2.4, { Ag: 1, Bg: 1 }); K('end1', '60%', 2.6, { z: .19, cx: .12, cy: .2 }); K('end1', '84%', .5, { spot: 1 }); K('end1', '60%', 4.6, { az: -7, el: 54, dist: 24.2, sx: .175 });
     },
-    words: function (O) {
+    words: function (O, at_, has) {
       function at(t, h, a, b, c, d) { O(h, COL + 'top:' + t + 'px', a, b, c, d); }
       // Four dots
       at(56, hd('Two drones,<br>two pings each'), 'open1', .1, 'one1', 0); at(190, pings(A('Blue'), A('(3, 1)'), A('(6, 3)')), 'open2', '6%', 'one1', 0); at(250, pings(B('Green'), B('(2, 2)'), B('(4, 3)')), 'open2', '44%', 'one1', 0);
@@ -68,12 +68,12 @@
       at(56, hd('Where does it cross ' + M(x() + ' = 0') + '?'), 'st1', '12%', 'st2', 0); at(56, hd('Slide the step back'), 'st2', .05, 'st4', 0); at(130, p(x('3 back') + ', ' + y('2 down')), 'st2', '46%', 'st4', 0); at(196, p('It lands on (0, −1), so ' + M('<i>b</i> = −1') + '.'), 'st3', '6%', 'st4', 0); at(290, eA, 'st3', '50%', 'off1', 0);
       at(56, hd('Now Green'), 'st4', .05, 'off1', 0); at(130, p(x('2 across') + ', ' + y('1 up')), 'st4', '44%', 'off1', 0); at(196, p('One step back: (0, 1)'), 'st5', '12%', 'off1', 0); at(382, eB, 'st5', '58%', 'off1', 0);
       // Off the screen
-      at(56, eA, 'off1', .1, 'off4', 0); at(144, eB, 'off1', .1, 'off4', 0); at(250, hd('Almost parallel. Are they?'), 'off1', '45%', 'off2', 0); at(250, hd('Different slopes: they must cross'), 'off2', '14%', 'gap1', 0);
-      O('<div class="gt h"><div>km east</div><div>gap</div></div>', 'left:64px;top:372px', 'off2', '38%', 'off4', 0); [['0', '2', 'off2', '42%'], ['3', '1.5', 'off2', '64%'], ['6', '1', 'off2', '84%'], ['9', '0.5', 'gap3', '48%'], ['12', '0', 'gap3', '66%']].forEach(function (q, i) { var g = gt(i, q[0], q[1]); O(g[0], g[1], q[2], q[3], 'off4', 0); });
+      at(56, eA, 'off1', .1, 'off4', 0); at(144, eB, 'off1', .1, 'off4', 0); at(250, hd('Will the paths cross?'), 'off1', '45%', 'off2', 0); at(250, hd('Different slopes: they must cross'), 'off2', '14%', 'gap1', 0);
+      if (has('gap1')) { O('<div class="gt h"><div>km east</div><div>gap</div></div>', 'left:64px;top:372px', 'off2', '38%', 'off4', 0); [['0', '2', 'off2', '42%'], ['3', '1.5', 'off2', '64%'], ['6', '1', 'off2', '84%'], ['9', '0.5', 'gap3', '48%'], ['12', '0', 'gap3', '66%']].forEach(function (q, i) { var g = gt(i, q[0], q[1]); O(g[0], g[1], q[2], q[3], 'off4', 0); }); }
       at(250, hd('It closes by a half every 3 km'), 'gap1', '6%', 'gap2', 0); at(500, p('There is ' + y('1') + ' left to close.'), 'gap1', '60%', 'gap3', 0); at(250, hd('How much further is the crossing?'), 'gap2', .05, 'gap3', 0); at(250, hd('6 more km'), 'gap3', .1, 'off4', 0); at(500, hd('They cross where ' + M(x() + ' = 12')), 'gap3', '80%', 'off4', 0);
       at(52, hd('Where they cross, ' + y('<i>y</i>') + ' is the same'), 'off4', '14%', 'w1', 0); at(154, E(A(fq(2, 3)) + x() + ' − ' + A(1), B(fq(1, 2)) + x() + ' + ' + B(1), 46), 'off4', '76%', 'w1', 0);
       at(236, wks([['× 6', M(A(4) + x() + ' − ' + A(6) + ' = ' + B(3) + x() + ' + ' + B(6))]]), 'off5', '58%', 'w1', 0); at(296, wks([['− 3x', M(x() + ' − ' + A(6) + ' = ' + B(6))]]), 'off6', '18%', 'w1', 0); at(356, wks([['+ 6', M(x() + ' = 12')]]), 'off6', '48%', 'w1', 0);
-      at(420, wks([[A('Blue'), M(A(fq(2, 3)) + ' × 12 − ' + A(1) + ' = 7')], [B('Green'), M(B(fq(1, 2)) + ' × 12 + ' + B(1) + ' = 7')]]), 'off7', '28%', 'off8', 0); at(592, hd('They cross at (12, 7)'), 'off7', '74%', 'w1', 0); at(440, '<p id="gres"></p>', 'off8', .1, 'w1', 0);
+      at(420, wks([[A('Blue'), M(A(fq(2, 3)) + ' × 12 − ' + A(1) + ' = 7')], [B('Green'), M(B(fq(1, 2)) + ' × 12 + ' + B(1) + ' = 7')]]), 'off7', '28%', 'off8', 0); at(592, hd('They cross at (12, 7)'), 'off7', '74%', 'w1', 0); at(650, '<p id="gres"></p>', 'off7', '90%', 'w1', 0);
       // Wait a minute
       at(56, hd('Wait a minute …'), 'w1', .05, 'np1', 0); at(130, hd('Will the drones crash?'), 'w1', '58%', 'w2', 0); at(130, '<div class="clk"><b class="mn">0</b><span class="mw">minutes</span></div>', 'w2', .05, 'np1', 0);
       at(290, p('Minute 3: ' + A('Blue') + ' is at the crossing.'), 'w2', '42%', 'np1', 0); at(340, p('Minute 5: ' + B('Green') + ' is there.'), 'w2', '84%', 'np1', 0); at(430, hd('A path tells you where, not when'), 'w3', '30%', 'np1', 0);

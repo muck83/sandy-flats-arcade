@@ -10,17 +10,14 @@
   $('ip').innerHTML = IC.pop; $('ij').innerHTML = IC.jui;
 
   /* ---------- the clock: when each line starts ---------- */
-  var L = [], byId = {}, CH = [], t0 = .4, END;
-  U4_SCRIPT.forEach(function (c) { CH.push({ name: c.ch, t: t0 }); c.lines.forEach(function (l) { var o = { id: l[0], cap: l[1], t: t0, d: U4_VOICE[l[0]].d, gap: l[3], ask: l[4] }; L.push(o); byId[o.id] = o; t0 += o.d + o.gap; }); });
-  END = t0;
-  function at(id, off) { var l = byId[id]; if (typeof off === 'string' && off.slice(0, 4) === 'end+') return l.t + l.d + +off.slice(4); if (typeof off === 'string') return off === 'end' ? l.t + l.d : l.t + l.d * parseFloat(off) / 100; return l.t + (off || 0); }
+  var Q = U4Cut.here(), L = Q.L, CH = Q.CH, END = Q.END, at = Q.at;   // which lines play: ../lib/cut.js
 
   /* ---------- the moves ---------- */
   var V = { hill: 0, grow: 1, mix: 0, flat: 0, lvl: 0, water: 0, wet: 0, lineA: 0, lineB: 0, dots: 0, dotOp: 1, towers: 0, towerOp: 1, floor: 0, az: -10, el: 58, dist: 56, tx: 6, ty: 10, th: 0, sx: 0, sy: 0,
     ax: 0, arx: 0, ary: 0, pp: 0, pj: 0, spot: 0, pathOp: 1, t1p: 0, t1j: 0, t2: 0, t3: 0, tOp: 1, ruler: 0, lab: 0, dry: 0, under: 0, run: 0, rx: 4, dash: 0, swA: 0, crab: 0, cx: 4, cy: 12, st: 0, stOp: 1, sols: 0, all: 0, guess: 0, two: 0, tryp: 0, la: 0, lb: 0, pulse: 0, scrim: 0, bend: 0, cut: 0, cutOp: 0 };
   var TR = {}; Object.keys(V).forEach(function (k) { TR[k] = []; });
-  function K(id, off, dur, vals) { var a = at(id, off); for (var k in vals) TR[k].push([a, a + dur, vals[k]]); }
-  function sorted() { Object.keys(TR).forEach(function (k) { TR[k].sort(function (a, b) { return a[0] - b[0]; }); }); }
+  function K(id, off, dur, vals) { for (var k in vals) TR[k].push(Q.move(id, off, dur, k, vals[k])); }
+  function sorted() { Object.keys(TR).forEach(function (k) { TR[k].sort(Q.sort); Q.tidy(TR[k], V[k]); }); }
   function smooth(p) { return p <= 0 ? 0 : p >= 1 ? 1 : p * p * p * (p * (6 * p - 15) + 10); }
   function val(k, t) { var v = V[k], tr = TR[k]; for (var i = 0; i < tr.length; i++) { var q = tr[i]; if (t < q[0]) break; var stop = i + 1 < tr.length ? tr[i + 1][0] : 1e9, tt = Math.min(t, stop); v = v + (q[2] - v) * smooth(q[1] > q[0] ? (tt - q[0]) / (q[1] - q[0]) : 1); } return v; }
 
@@ -59,7 +56,7 @@
   K('eq1', 3.2, 1.6, { grow: 0, flat: 1, wet: .35 });
   K('eq3', .2, 1.8, { el: 34, az: -34, dist: 53, th: 2.6, ty: 9.5, sx: R3 }); K('eq3', .2, 1.8, { grow: 1, flat: 0, wet: 0, lineA: 0, water: 0, ruler: 0 }); K('eq3', 'end', .1, { ruler: 0 }); K('eq3', '52%', .8, { water: 1, wet: 1, lineA: 1 });
   K('eq4', 0, 1.8, { el: 90, az: 0, dist: 54, th: 0, ty: 9.2, sx: RT, water: 0 }); K('eq4', .4, 1.4, { grow: 0, flat: 1, wet: .35 });
-  K('eq4', '20%', .4, { sols: 1 }); K('eq4', '38%', .4, { sols: 2 }); K('eq4', '49%', .4, { sols: 3 }); K('eq4b', 0, 1.6, { all: 1 }); K('eq4c', 0, .4, { run: 1 }); K('eq4c', '3%', 1.1, { rx: 5 }); K('eq4c', '26%', .9, { rx: 4.5 });
+  K('eq4', '20%', .4, { sols: 1 }); K('eq4', '38%', .4, { sols: 2 }); K('eq4', '49%', .4, { sols: 3 }); K('eq4b', 0, 1.6, { all: 1 }); if (Q.has('eq4c')) K('eq4c', 0, .4, { run: 1 }); K('eq4c', '3%', 1.1, { rx: 5 }); K('eq4c', '26%', .9, { rx: 4.5 });
   // A second hill
   K('two1', 0, .8, { all: 0, sols: 0, run: 0 });
   K('two2', .2, 1, { lineA: 0, wet: 0, lvl: 0 }); K('two2', .3, 3, { el: 28, az: -30, dist: 53, th: 3, sx: R3, ty: 9.5 }); K('two2', .3, .5, { mix: 1 }); K('two2', 1.6, 2.4, { grow: 1, flat: 0 }); K('two2', 3, 1, { ruler: 1, lab: 1 });
@@ -76,7 +73,7 @@
 
   /* ---------- words over the picture ---------- */
   var OV = [];
-  function O(html, css, i, io, o, oo, fx) { var e = document.createElement('div'); e.className = 'ov'; e.style.cssText = css; e.innerHTML = html; $('over').appendChild(e); OV.push({ e: e, a: at(i, io), b: at(o, oo), fx: fx }); }
+  function O(html, css, i, io, o, oo, fx) { var e = document.createElement('div'); e.className = 'ov'; e.style.cssText = css; e.innerHTML = html; $('over').appendChild(e); OV.push({ e: e, a: at(i, io), b: Q.hide(i) ? 0 : at(o, oo), fx: fx, i: i }); }
   var eqA = '<span class="m"><span class="x">6x</span> + <span class="y">3y</span> = <span class="A">60</span></span>', eqB = '<span class="m"><span class="x">x</span> + <span class="y">y</span> = <span class="B">12</span></span>';
   var COLX = 'left:64px;width:420px;';
   function wk(rows) { return '<table class="wk">' + rows.map(function (r) { return '<tr' + (r[0] === 'h' ? ' class="hd"' : r[0] === 's' ? ' class="sum"' : '') + '>' + r.slice(1).map(function (c) { return '<td' + (/^[\d(]/.test(c) ? ' class="n"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'; }
@@ -105,20 +102,20 @@
   O('<p>Which orders cost exactly 60?</p>', COLX + 'top:64px', 'sea1', '18%', 'sea3', 0); O('<p class="hd">Which places are exactly <span class="A">60</span> high?</p>', COLX + 'top:122px', 'sea1b', .1, 'sea3', 0); O('<p>What shape will the edge of the water make?</p>', COLX + 'top:270px', 'sea2b', .1, 'sea3', 0);
   O('<p class="hd">Flood it to 60</p>', COLX + 'top:64px', 'sea3', 0, 'cut0', 0); O('<p>Under water: <b>less</b> than 60</p>', COLX + 'top:150px', 'sea3', .3, 'cut0', 0); O('<p>Dry land: <b>more</b> than 60</p>', COLX + 'top:198px', 'sea3', '55%', 'cut0', 0);
   O('<p class="hd">Where does the slope meet the water?</p>', COLX + 'top:64px', 'cut0', .1, 'cut3', '62%');
-  O('<div class="nar">' + wk([['h', 'slice', 'they meet at']]) + '</div>', COLX + 'top:182px', 'cut1', '84%', 'why0', 0); O('<div class="nar">' + wk([['', '0 juice', '(10, 0)']]) + '</div>', COLX + 'top:224px', 'cut1', '84%', 'why0', 0); O('<div class="nar">' + wk([['', '4 juice', '(8, 4)']]) + '</div>', COLX + 'top:278px', 'cut2', 2.1, 'why0', 0); O('<div class="nar">' + wk([['', '8 juice', '(6, 8)']]) + '</div>', COLX + 'top:332px', 'cut2', 'end', 'why0', 0);
-  O('<p class="hd A">The shoreline</p>', COLX + 'top:64px', 'cut3', '70%', 'why0', 0); O('<p class="A">On the edge: <b>exactly</b> 60</p>', COLX + 'top:416px', 'sea5', '12%', 'why0', 0); O('<p>And it is a <b>straight line</b>.</p>', COLX + 'top:464px', 'sea6', '40%', 'why0', 0);
+  if (Q.has('cut1')) { O('<div class="nar">' + wk([['h', 'slice', 'they meet at']]) + '</div>', COLX + 'top:182px', 'cut1', '84%', 'why0', 0); O('<div class="nar">' + wk([['', '0 juice', '(10, 0)']]) + '</div>', COLX + 'top:224px', 'cut1', '84%', 'why0', 0); O('<div class="nar">' + wk([['', '4 juice', '(8, 4)']]) + '</div>', COLX + 'top:278px', 'cut2', 2.1, 'why0', 0); O('<div class="nar">' + wk([['', '8 juice', '(6, 8)']]) + '</div>', COLX + 'top:332px', 'cut2', 'end', 'why0', 0); }
+  O('<p class="hd A">The shoreline</p>', COLX + 'top:64px', 'cut3', '70%', 'why0', 0); O('<p class="A">On the edge: <b>exactly</b> 60</p>', COLX + 'top:' + (Q.has('cut1') ? 416 : 150) + 'px', 'sea5', '12%', 'why0', 0); O('<p>And it is a <b>straight line</b>.</p>', COLX + 'top:' + (Q.has('cut1') ? 464 : 198) + 'px', 'sea6', '40%', 'why0', 0);
   O('<p class="hd">Why is it straight?</p>', COLX + 'top:64px', 'why0', .1, 'bend1', 0);
   O(wk([['', x_('1 popcorn more'), x_('+6')]]), COLX + 'top:180px', 'why2', .8, 'bend1', 0); O('<p><b>How do we get back down?</b></p>', COLX + 'top:260px', 'why2b', .1, 'why3', '20%'); O(wk([['', y_('1 juice fewer'), y_('−3')]]), COLX + 'top:236px', 'why3', '62%', 'bend1', 0); O(wk([['', y_('1 juice fewer'), y_('−3')]]), COLX + 'top:292px', 'why3', '86%', 'bend1', 0); O(wk([['s', 'back at 60', '0']]), COLX + 'top:352px', 'why4', 0, 'bend1', 0); O('<p>On the map: <b>' + x_('1 right') + ', ' + y_('2 back') + '</b></p>', COLX + 'top:420px', 'why4', '30%', 'bend1', 0);
   O('<p>Same prices, same swap,<br>same direction.</p>', COLX + 'top:474px', 'why5', .2, 'bend1', 0);
   O('<p class="hd">What if popcorn gets cheaper as you buy more?</p>', COLX + 'top:64px', 'bend1', .4, 'eq1', 0); O('<p><b>What happens to the shoreline?</b></p>', COLX + 'top:240px;width:400px', 'bend1b', .1, 'bend2', 0); O('<p style="color:#B7C2DA">Dashed: the old, straight shoreline</p>', COLX + 'top:240px', 'bend2', '30%', 'eq1', 0);
   O('<p><b>Early:</b> ' + x_('1 popcorn') + ' is worth about ' + y_('2&nbsp;juices') + '</p>', COLX + 'top:336px;width:400px', 'bend3', '12%', 'eq1', 0); O('<p><b>Later:</b> ' + x_('1 popcorn') + ' is worth only ' + y_('1&nbsp;juice') + '</p>', COLX + 'top:426px;width:400px', 'bend3', '60%', 'eq1', 0);
   O('<p><b>New swap, new direction.</b></p>', COLX + 'top:530px;width:400px', 'bend4', '10%', 'eq1', 0);
-  O('<div class="eq">' + eqA + '</div>', COLX + 'top:56px', 'eq2', .4, 'two2', 0);
+  O('<div class="eq">' + eqA + '</div>', COLX + 'top:56px', 'eq1', '40%', 'two2', 0);
   O('<div class="read"><p><b>6x + 3y</b><br>the height of the hill</p></div>', COLX + 'top:190px', 'eq3', .2, 'eq4', '18%'); O('<div class="read a"><p><b>= 60</b><br>the level of the water</p></div>', COLX + 'top:334px', 'eq3', '52%', 'eq4', '18%');
   O(wk([['h', 'solution', '<i>6x</i> + <i>3y</i>', ''], ['', '(4, 12)', '24 + 36', '60 ✓']]), COLX + 'top:180px', 'eq4', '20%', 'two1', 0);
   O(wk([['', '(8, 4)', '48 + 12', '60 ✓']]), COLX + 'top:290px', 'eq4', '38%', 'two1', 0); O(wk([['', '(10, 0)', '60 + 0', '60 ✓']]), COLX + 'top:346px', 'eq4', '49%', 'two1', 0);
   O('<p class="sm">Solution: a pair (x, y) that makes the equation true.</p>', COLX + 'top:466px;width:380px', 'eq4', '68%', 'two1', 0);
-  O(wk([['', '(4.5, 11)', '27 + 33', '60 ✓']]), COLX + 'top:402px', 'eq4c', '58%', 'two1', 0); O('<p class="hd" style="font-size:36px">Infinitely many solutions</p>', COLX + 'top:556px;width:470px', 'eq4d', '30%', 'eq5', '30%');
+  if (Q.has('eq4c')) O(wk([['', '(4.5, 11)', '27 + 33', '60 ✓']]), COLX + 'top:402px', 'eq4c', '58%', 'two1', 0); O('<p class="hd" style="font-size:36px">Infinitely many solutions</p>', COLX + 'top:556px;width:470px', 'eq4d', '30%', 'eq5', '30%');
   O('<p class="hd">One equation isn\'t enough</p>', COLX + 'top:556px;width:440px', 'eq5', '70%', 'two1', 0);
   O('<p class="hd">“I sold <span class="B">12 things</span> in total.”</p>', COLX + 'top:210px', 'two1', '40%', 'two2', 0);
   O('<p class="hd">A second clue, a second hill</p>', COLX + 'top:64px', 'two2', .4, 'two5', 0); O('<p>Height is now <span class="B">how many things</span>.</p>', COLX + 'top:180px', 'two2', '55%', 'two5', 0);
@@ -183,19 +180,19 @@
     OV.forEach(function (o) { var p = Math.min(1, Math.max(0, (t - o.a) / .45)) * Math.min(1, Math.max(0, (o.b - t) / .35)); o.e.style.display = p > .005 ? '' : 'none'; o.e.style.opacity = p; if (p > .005) { if (o.fx) o.fx(o.e, t); else o.e.style.transform = 'translateY(' + (1 - Math.min(1, Math.max(0, (t - o.a) / .45))) * 14 + 'px)'; } });
     var ql = L[lineAt(t)], tk = $('think'), gp = ql.id === 'sea2b' ? 3.4 : ql.gap, q0 = ql.t + ql.d, on = ql.think && t > q0 && t < q0 + gp; tk.style.display = on ? '' : 'none';
     if (on) { tk.style.opacity = Math.min(1, (t - q0) / .25, (q0 + gp - t) / .25); $('ring').style.strokeDashoffset = 176 * (t - q0) / gp; }
-    T.render(t);
+    T.render(t); U4Cut.paint(Q, t);
   }
 
   /* ---------- the player ---------- */
   var playing = false, rate = 1, aud = new Audio(), cur = -1, last = 0, asked = {}, marked = false;
   aud.preload = 'auto';
   var ASK = [
-    { t: at('sea2b', 'end') + .05, to: at('sea2b', 'end+3.35'), q: 'Before the flood: what shape will the water\'s edge make on this hill?', o: ['A ring', 'A curve', 'A straight line', 'A zigzag'], a: 2, ok: 'Good call. Watch.', no: 'Good thought. Watch the edge as the water comes up.', any: true },
-    { t: at('why2b', 'end') + .05, to: at('why3', 0), q: 'You climbed 6. Each juice you give up takes you down 3. How many juices bring you back to the water?', o: ['1', '2', '3', '6'], a: 1, ok: 'Yes: 3 and 3 makes 6.', no: 'That many threes is not 6. Try again.' },
-    { t: at('try1b', 'end') + .05, to: at('try2', 0), q: 'Could the order have been (3, 9)? Test it in both equations.', o: ['Yes, it fits both', 'No, it fails the money', 'No, it fails the count', 'No, it fails both'], a: 1, ok: 'Yes: 12 things is right, but it costs 45 SAR.', no: 'Work out 6(3) + 3(9), then 3 + 9.' }];
+    { t: Q.asked('sea2b', 'end') + .05, to: Q.asked('sea2b', 'end+3.35'), q: 'Before the flood: what shape will the water\'s edge make on this hill?', o: ['A ring', 'A curve', 'A straight line', 'A zigzag'], a: 2, ok: 'Good call. Watch.', no: 'Good thought. Watch the edge as the water comes up.', any: true },
+    { t: Q.asked('why2b', 'end') + .05, to: Q.asked('why3', 0), q: 'You climbed 6. Each juice you give up takes you down 3. How many juices bring you back to the water?', o: ['1', '2', '3', '6'], a: 1, ok: 'Yes: 3 and 3 makes 6.', no: 'That many threes is not 6. Try again.' },
+    { t: Q.asked('try1b', 'end') + .05, to: Q.asked('try2', 0), q: 'Could the order have been (3, 9)? Test it in both equations.', o: ['Yes, it fits both', 'No, it fails the money', 'No, it fails the count', 'No, it fails both'], a: 1, ok: 'Yes: 12 things is right, but it costs 45 SAR.', no: 'Work out 6(3) + 3(9), then 3 + 9.' }].filter(function (a) { return a.t === a.t; });
   function lineAt(t) { var i = 0; while (i + 1 < L.length && L[i + 1].t <= t) i++; return i; }
   function sync(t) { // point the sound at time t
-    var i = lineAt(t), l = L[i], off = t - l.t; if (i !== cur) { cur = i; aud.src = 'voice/' + l.id + '.mp3'; aud.playbackRate = rate; }
+    var i = lineAt(t), l = L[i], off = t - l.t; if (i !== cur) { cur = i; aud.src = 'voice/' + l.clip + '.mp3'; aud.playbackRate = rate; }
     if (playing && off >= 0 && off < l.d) { try { aud.currentTime = off; } catch (e) { } aud.playbackRate = rate; var p = aud.play(); if (p) p.catch(function () { }); } else aud.pause();
   }
   function cap() { $('cap').textContent = L[lineAt(now)].cap; }
@@ -207,7 +204,7 @@
     var A = ASK[i], box = $('ask'); asked[i] = true; play(false); box.innerHTML = '<div class="cov"><p class="big">' + A.q + '</p><div class="opts">' + A.o.map(function (x, j) { return '<button data-j="' + j + '">' + x + '</button>'; }).join('') + '</div><p class="fb" aria-live="polite"></p></div>'; box.hidden = false; var fb = box.querySelector('.fb'), shut = false;
     box.querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { if (shut) return; var ok = +b.dataset.j === A.a; b.className = ok || A.any ? 'ok' : 'no'; fb.textContent = ok ? A.ok : A.no; if (ok || A.any) { shut = true; setTimeout(function () { if (!box.hidden) { box.hidden = true; if (A.to) { now = A.to; cur = -1; } play(true); } }, 1500); } }; }); box.querySelector('button').focus();
   }
-  function done() { if (marked) return; marked = true; $('next').hidden = false; try { SFA_PW.mark('d', 'u4-01'); } catch (e) { } }
+  function done() { if (marked) return; marked = true; $('next').hidden = false; if (!Q.more) try { SFA_PW.mark('d', 'u4-01'); } catch (e) { } }
   function loop(n) {
     requestAnimationFrame(loop); if (window.U4V.film) return;
     var dt = Math.min(.1, (n - last) / 1000); last = n;
@@ -223,7 +220,7 @@
   }
   function fit() { var r = $('frame').getBoundingClientRect(), k = r.width / W; stage.style.transform = 'scale(' + k + ')'; T.size(1280, 720, Math.min(2, Math.max(.75, k * (window.devicePixelRatio || 1)))); }
   $('cv').style.width = '1280px'; new ResizeObserver(fit).observe($('frame')); fit();
-  CH.forEach(function (c) { var b = document.createElement('button'); b.textContent = c.name; b.onclick = function () { $('cover').hidden = true; seek(c.t); play(true); }; $('chs').appendChild(b); var m = document.createElement('b'); m.style.left = c.t / END * 100 + '%'; $('track').appendChild(m); });
+  CH.forEach(function (c) { var b = document.createElement('button'); b.textContent = c.name; b.onclick = function () { $('cover').hidden = true; seek(c.t); play(true); }; $('chs').appendChild(b); if (Q.list) { var li = document.createElement('li'), g = b.cloneNode(true); g.onclick = b.onclick; li.appendChild(g); Q.list.appendChild(li); } var m = document.createElement('b'); m.style.left = c.t / END * 100 + '%'; $('track').appendChild(m); });
   ASK.forEach(function (a) { var u = document.createElement('u'); u.textContent = '?'; u.style.left = a.t / END * 100 + '%'; $('track').appendChild(u); });
   function begin() { $('cover').hidden = true; play(true); }
   $('gf').onsubmit = function (e) { e.preventDefault(); var x = $('gx').value, y = $('gy').value; if (x === '' || y === '') { ($('gx').value === '' ? $('gx') : $('gy')).focus(); return; } setGuess(Math.max(0, Math.min(12, Math.round(+x))), Math.max(0, Math.min(20, Math.round(+y)))); begin(); };
@@ -235,6 +232,6 @@
   document.addEventListener('keydown', function (e) { if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || !$('cover').hidden || !$('ask').hidden) return; if (e.key === ' ') { e.preventDefault(); play(!playing); } if (e.key === 'ArrowRight') { e.preventDefault(); seek(now + 5); } if (e.key === 'ArrowLeft') { e.preventDefault(); seek(now - 5); } });
   var dr = null, fr = $('cv'); fr.style.cursor = 'grab'; fr.onpointerdown = function (e) { dr = [e.clientX, e.clientY, look.az, look.el, 0]; fr.setPointerCapture(e.pointerId); }; fr.onpointermove = function (e) { if (!dr) return; dr[4] = Math.max(dr[4], Math.abs(e.clientX - dr[0]) + Math.abs(e.clientY - dr[1])); if (dr[4] > 6) { if (playing) play(false); look.back = false; look.az = dr[2] - (e.clientX - dr[0]) * .35; look.el = dr[3] + (e.clientY - dr[1]) * .3; } }; fr.onpointerup = function () { if (dr && dr[4] <= 6) play(!playing); dr = null; }; fr.onpointercancel = function () { dr = null; };
   document.addEventListener('visibilitychange', function () { if (document.hidden && playing) play(false); });
-  window.U4V = { film: false, END: END, L: L, ASK: ASK, at: at, setGuess: setGuess, seek: function (t) { now = t; draw(t); }, start: function () { U4V.film = true; $('cover').hidden = true; } };
+  window.U4V = { film: false, OV: OV, has: Q.has, END: END, L: L, ASK: ASK, at: at, setGuess: setGuess, seek: function (t) { now = t; draw(t); }, start: function () { U4V.film = true; $('cover').hidden = true; } };
   ui(); requestAnimationFrame(loop);
 })();

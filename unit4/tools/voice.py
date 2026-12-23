@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Voices a Unit 4 video script with Kokoro: python voice.py ../l1 --model DIR
-Reads l1/script.js, writes l1/voice/<id>.mp3 and l1/voice.js (each clip's length in seconds).
+Reads l1/script.js and l1/cut.js (lib/cut.js says which words each video uses), writes l1/voice/<id>.mp3 and l1/voice.js (each clip's length in seconds).
 Only lines whose words changed are voiced again. Needs: pip install kokoro-onnx soundfile praat-parselmouth, node, ffmpeg, and the files
 kokoro-v1.0.onnx and voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx, release model-files-v1.0) in DIR."""
 import argparse, hashlib, json, os, re, subprocess, tempfile
@@ -40,8 +40,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument('lesson'); ap.add_argument('--model', required=True)
 ap.add_argument('--voice', default='af_heart'); ap.add_argument('--speed', type=float, default=0.95)
 a = ap.parse_args()
-js = "global.window={};const s=require(process.argv[1]);console.log(JSON.stringify(s.flatMap(c=>c.lines)))"
-lines = json.loads(subprocess.check_output(['node', '-e', js, os.path.abspath(a.lesson + '/script.js')]))
+js = """global.window=global;const d=process.argv[1],fs=require('fs'),s=require(d+'/script.js'),C=require(process.argv[2]),c=fs.existsSync(d+'/cut.js')?require(d+'/cut.js'):null,o={};
+(c?['core','more']:['core']).forEach(n=>{const P=C.pick(s,c,n);for(const i in P.use)o[P.clip[i]]=[P.clip[i],...P.use[i].slice(1)]});console.log(JSON.stringify(Object.values(o)))"""
+lines = json.loads(subprocess.check_output(['node', '-e', js, os.path.abspath(a.lesson), os.path.abspath(os.path.dirname(__file__) + '/../lib/cut.js')]))
 out, man = a.lesson + '/voice', a.lesson + '/voice.js'
 os.makedirs(out, exist_ok=True)
 old = {}
