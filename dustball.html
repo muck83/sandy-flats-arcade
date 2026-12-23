@@ -3,7 +3,7 @@
 <title>Dustball · Sandy Flats</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;700&family=Pixelify+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="dustball/dustball.css?v=20261223b">
+<link rel="stylesheet" href="dustball/dustball.css?v=20261223c">
 </head><body>
 <div id="park"></div><div id="ui"><p class="dbload">Raking the infield…</p></div>
 <script src="config.js?v=20261214b"></script>
@@ -37,17 +37,17 @@
 <script src="fighters/ui.js?v=20261222b"></script>
 <script src="fighters/paint.js?v=20261222a"></script>
 <script src="dustball/vendor/three.min.js"></script>
-<script src="dustball/smooth.js?v=20261223b"></script>
+<script src="dustball/smooth.js?v=20261223c"></script>
 <script src="fighters/rig.js?v=20261222b"></script>
-<script src="dustball/logic.js?v=20261223b"></script>
-<script src="dustball/duel.js?v=20261223b"></script>
-<script src="dustball/club.js?v=20261223b"></script>
-<script src="dustball/net-game.js?v=20261223b"></script>
-<script src="dustball/match.js?v=20261223b"></script>
-<script src="dustball/sound.js?v=20261223b"></script>
-<script src="dustball/figure.js?v=20261223b"></script>
-<script src="dustball/park.js?v=20261223b"></script>
-<script src="dustball/game.js?v=20261223b"></script>
+<script src="dustball/logic.js?v=20261223c"></script>
+<script src="dustball/duel.js?v=20261223c"></script>
+<script src="dustball/club.js?v=20261223c"></script>
+<script src="dustball/net-game.js?v=20261223c"></script>
+<script src="dustball/match.js?v=20261223c"></script>
+<script src="dustball/sound.js?v=20261223c"></script>
+<script src="dustball/figure.js?v=20261223c"></script>
+<script src="dustball/park.js?v=20261223c"></script>
+<script src="dustball/game.js?v=20261223c"></script>
 <script>
 /* ?host: the teacher's board. ?pin=123456: join that class game. ?local: this browser only, for testing (no Firebase).
    ?test: exposes the answer and hooks for automated runs. The network files load only when a class game needs them. */
@@ -60,7 +60,7 @@
     var files = local || !CFG.firebase ? [] : ['app', 'auth', 'database'].map(function (k) { return 'https://www.gstatic.com/firebasejs/10.14.1/firebase-' + k + '-compat.js'; });
     return load(window.SD_NET ? [] : files.concat('showdown/net.js?v=20261214b')).then(function () { return window.SD_NET.open({ backend: local ? 'local' : 'firebase', config: CFG.firebase, root: 'dustball', prefix: 'db' }); });
   };
-  load(DB_MODE.host ? ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'dustball/host.js?v=20261223b'] : ['dustball/profile.js?v=20261223b', 'dustball/play.js?v=20261223b']).catch(function () { document.getElementById('ui').innerHTML = '<div class="dbcard"><h2>Dustball can\'t load</h2><p>Check the internet connection, then reload the page.</p></div>'; });
+  load(DB_MODE.host ? ['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js', 'dustball/host.js?v=20261223c'] : ['dustball/profile.js?v=20261223c', 'dustball/play.js?v=20261223c']).catch(function () { document.getElementById('ui').innerHTML = '<div class="dbcard"><h2>Dustball can\'t load</h2><p>Check the internet connection, then reload the page.</p></div>'; });
 })();
 </script>
 </body></html>

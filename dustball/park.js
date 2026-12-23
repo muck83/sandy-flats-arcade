@@ -206,7 +206,7 @@
     (function () { var w = R.ZONE.w, h = R.ZONE.h, y = R.ZONE.y, k = 0.22, v = []; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { var x = c[0] * w, yy = y + c[1] * h; v.push(x, yy, 0, x - c[0] * k, yy, 0, x, yy, 0, x, yy - c[1] * k, 0); }); zone.geometry.setAttribute('position', new T.Float32BufferAttribute(v, 3)); })();
     function put(m, z, r) { var w = L.zoneToWorld(z.x, z.y); m.position.set(w.x, w.y, 0.02); m.scale.set(r * R.ZONE.w, r * R.ZONE.h, 1); m.visible = true; }
     // the batter's cold spot: a cool blue patch in one corner, shown with the zone
-    var cold = mkRing(0, 1, '#1f9bff', 0.42), coldR = mkRing(0.86, 1, '#bfe6ff', 0.95), coldAt = null; cold.renderOrder = coldR.renderOrder = 18;
+    var cold = mkRing(0, 1, '#1492ff', 0.58), coldR = mkRing(0.86, 1, '#bfe6ff', 0.95), coldAt = null; cold.renderOrder = coldR.renderOrder = 18;
     S.cold = function (c) { coldAt = c || null; S.zone(zone.visible); };
     S.zone = function (v) { zone.visible = v; cold.visible = coldR.visible = !!(v && coldAt); if (v && coldAt) { put(cold, coldAt, R.COLD.r); put(coldR, coldAt, R.COLD.r); } };
     S.circle = function (z, r, col) { if (!z) { circle.visible = dot.visible = fill.visible = false; return; } put(circle, z, r); put(fill, z, r); put(dot, z, 1); [circle, dot, fill].forEach(function (m) { m.material.color.set(col || '#ffffff'); }); };
@@ -248,7 +248,8 @@
       else if (view === 'pitch') { want.p.set(3.55, 3.3, -33); want.l.set(-0.2, 0.95, 0); want.f = 9.6; want.k = 5; }
       else if (view === 'chase') { a = clamp(-b.z / 80, 0, 1); want.p.set(b.x * 0.55, 6 + Math.max(0, b.y) * 0.45 + a * 6, b.z * 0.62 + 17); want.l.set(b.x, Math.max(1, b.y * 0.9), b.z); want.f = 42; want.k = 3.6; }
       else if (view === 'infield') { want.p.set(0, 15, 17); want.l.set(0, 0, -17); want.f = 50; want.k = 2.6; }
-      else if (view === 'base') { a = o.at; want.p.set(a[0] * 0.75 + (o.side || 1.5), 2.3, a[1] * 0.8 + 6.5); want.l.set(a[0], 1.1, a[1]); want.f = 36; want.k = 6; }
+      else if (view === 'base') { a = o.at; if (o.wide) want.p.set(a[0] * 0.45, 4.2, a[1] * 0.3 + 9); else want.p.set(a[0] * 0.75 + (o.side || 1.5), 2.3, a[1] * 0.8 + 6.5); // wide: the runner coming down the line too
+        want.l.set(a[0], 1.1, a[1]); want.f = 36; want.k = 6; }
       else if (view === 'actor') { a = o.a; want.p.set(a.x + 2.3, 1.7, a.z + 4.4); want.l.set(a.x, 1.25, a.z); want.f = 38; want.k = 4; }
       else { a = clock / 1000 * 0.07; want.p.set(Math.sin(a) * 34, 13 + Math.sin(a * 1.7) * 4, 8 + Math.cos(a) * 14); want.l.set(0, 4, -34); want.f = 46; want.k = 1.5; }
       // narrow windows see the same width as a 16:9 one
@@ -272,7 +273,7 @@
     function frame(t) {
       if (dead) return; requestAnimationFrame(frame); pace(t - (last || t));
       var real = Math.min(100, t - (last || t)) * (root.DB_TEST && root.DB_TEST.k || 1); last = t; // ?test can run faster than life
-      if (S.paused) return;
+      if (S.paused) real = 0;
       if (slowLeft > 0) { slowLeft -= real; if (slowLeft <= 0) scale = 1; }
       var dt = real * scale, i, k; clock += dt; camR.set(1, 0, 0).applyQuaternion(cam.quaternion); camR.y = 0; camR.normalize();
       hooks.slice().forEach(function (f) { f(dt, clock); });

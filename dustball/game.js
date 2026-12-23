@@ -39,7 +39,7 @@
      pack, level, help: true for the aim ring, send(n, kind, value) for this student's entries, onState(state), quit() }.
      run() plays the game to the end and resolves with the final state. */
   function Game(o) {
-    const S = o.park, hud = el('dbhud'), me = o.me; let st = o.state, dead = false, field = [], bats = [], runners = [], rightN = 0, mouse = { x: 0, y: 0 }, half = '', keys = null, slowWait = false, abort;
+    const S = o.park, hud = el('dbhud'), me = o.me; let st = o.state, dead = false, spaceAt = 0, spaceGap = 1e9, field = [], bats = [], runners = [], rightN = 0, mouse = { x: 0, y: 0 }, half = '', keys = null, slowWait = false, abort;
     const aborted = new Promise((_, rej) => { abort = rej; }); aborted.catch(() => { });
     const alive = p => { const r = Promise.race([p, aborted]); r.catch(() => { }); return r; };
     const wait = ms => alive(S.wait(ms));
@@ -101,17 +101,17 @@
     function kd(e) {
       if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.code === 'Space') e.preventDefault();
-      if (e.repeat || down.has(e.code)) return; down.add(e.code); if (keys && keys.down) keys.down(e.code, e.key); else if (skip && e.code === 'Space') skip();
+      if (e.repeat || down.has(e.code)) return; down.add(e.code); if (e.code === 'Space') { spaceGap = Date.now() - spaceAt; spaceAt = Date.now(); } if (keys && keys.down) keys.down(e.code, e.key); else if (skip && e.code === 'Space') skip();
     }
     function ku(e) { down.delete(e.code); if (keys && keys.up) keys.up(e.code); }
-    function pd(e) { if (e.target.closest('button,a,.dbduel')) return; if (keys && keys.down) { e.preventDefault(); keys.down('Space', ' '); } else if (skip) skip(); }
+    function pd(e) { if (e.target.closest('button,a,.dbduel')) return; spaceGap = Date.now() - spaceAt; spaceAt = Date.now(); if (keys && keys.down) { e.preventDefault(); keys.down('Space', ' '); } else if (skip) skip(); }
     function pu() { if (keys && keys.up) keys.up('Space'); }
     function pm(e) { mouse = { x: e.clientX, y: e.clientY }; if (onMove) onMove(); }
     document.addEventListener('keydown', kd); document.addEventListener('keyup', ku); o.host.addEventListener('pointerdown', pd); document.addEventListener('pointerup', pu); document.addEventListener('pointermove', pm);
-    let drop = null;
+    let drop = null; const tidy = []; // what to put away if the game is stopped half way
     async function own(n, kind, make) {
       const had = o.given ? o.given(n, kind) : undefined; if (had !== undefined) return had;
-      let on = true; const mine = make().then(v => { if (on) { on = false; send(n, kind, v); } return v; }); if (!o.given) return alive(mine);
+      let on = true; const mine = make().then(v => { if (on && !dead) { on = false; send(n, kind, v); } return v; }); if (!o.given) return alive(mine);
       const over = new Promise(r => { const iv = setInterval(() => { if (dead || !on) return clearInterval(iv); const v = o.given(n, kind); if (v !== undefined) { on = false; clearInterval(iv); if (drop) drop(); r(v); } }, 120); });
       return alive(Promise.race([mine, over]));
     }
@@ -127,8 +127,8 @@
         function choose(k) { if (phase || !types.includes(k)) return; type = k; SND.play('pick'); cards(); }
         onMove = () => { const p = S.toZone(mouse.x, mouse.y); if (p && !phase) z = { x: clamp(p.x, -1, 1), y: clamp(p.y, -1, 1) }; };
         const pos = () => { const u = ((S.now() - t0) / 1050) % 2; return u < 1 ? u : 2 - u; };
-        const timer = setTimeout(() => finish(0.35), 14000);
-        function finish(ql) { clearTimeout(timer); off(); keys = null; onMove = null; S.target(null); S.zone(false); dock.innerHTML = ''; o.lastType = L.PITCHES[type].star ? 'fast' : type; done({ type, x: Math.round(z.x * 100) / 100, y: Math.round(z.y * 100) / 100, q: Math.round(ql * 100) / 100, star: !!L.PITCHES[type].star }); }
+        const timer = setTimeout(() => finish(0.35), 14000); tidy.push(() => clearTimeout(timer));
+        function finish(ql) { clearTimeout(timer); if (dead) return; off(); keys = null; onMove = null; S.target(null); S.zone(false); dock.innerHTML = ''; o.lastType = L.PITCHES[type].star ? 'fast' : type; done({ type, x: Math.round(z.x * 100) / 100, y: Math.round(z.y * 100) / 100, q: Math.round(ql * 100) / 100, star: !!L.PITCHES[type].star }); }
         off = S.each(() => { S.target(z); if (phase) { const i = dock.querySelector('.dbmeter i'); if (i) i.style.left = pos() * 100 + '%'; } });
         keys = { down(code, key) { if (/^[1-4]$/.test(key)) return choose(types[+key - 1]); const d = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[code]; if (d && !phase) { z = { x: clamp(z.x + d[0], -1, 1), y: clamp(z.y + d[1], -1, 1) }; return; } if (code !== 'Space' || Date.now() - born < 300) return;
           if (!phase) { phase = 1; t0 = S.now(); SND.play('meter'); cards(); } else { const a = Math.abs(pos() - 0.5), ql = clamp(1 - Math.max(0, a - 0.05) / 0.4, 0, 1); tell(ql > 0.97 ? 'Perfect release!' : ql > 0.6 ? 'Good release' : 'Loose release', ql > 0.6 ? 'good' : 'bad', 1200); SND.play('meter'); finish(ql); } } };
@@ -193,7 +193,7 @@
         function end(v) { off(); keys = null; dock.innerHTML = ''; done(v); }
         drop = () => end(false);
         [...dock.querySelectorAll('button')].forEach(b => { b.onclick = () => end(b.dataset.g === '1'); });
-        keys = { down(c) { if (c === 'Space') { if (Date.now() - born > 450) end(true); } else if (c === 'KeyX') end(false); } };
+        keys = { down(c) { if (c === 'Space') { if (Date.now() - born > 350 && spaceGap > 400) end(true); } else if (c === 'KeyX') end(false); } };
       });
     }
     /* A ball on the ground: the batter taps to sprint, the fielder presses at the right moment for a quick throw. */
@@ -222,7 +222,7 @@
     /* ---------- one pitch, start to finish ---------- */
     async function pitch() {
       const n = st.n, b = st.bat, f = 1 - b, e = {}, my = me === b ? 'bat' : me === f ? 'pitch' : 'watch', ctx = { st, pitcher: st.teams[f].players[0] };
-      setUp(); bugDraw(st); S.bull(L.bullAt(st)); S.cold(L.coldAt(st)); S.view(my === 'pitch' ? 'pitch' : 'bat', { cut: true }); S.hype(0.12 + st.on.filter(Boolean).length * 0.12 + (st.strikes === 2 || st.outs === 2 ? 0.12 : 0)); SND.crowd(0.05 + st.on.filter(Boolean).length * 0.03);
+      setUp(); bugDraw(st); S.bull(L.bullAt(st)); S.cold(L.coldAt(st)); S.view(my === 'pitch' ? 'pitch' : 'bat', { cut: true }); S.hype(0.12 + st.on.filter(Boolean).length * 0.12 + (st.strikes === 2 || st.outs === 2 ? 0.12 : 0)); SND.crowd(0.05 + st.on.filter(Boolean).length * 0.03); if (!st.strikes && (chase(st) > 0 && chase(st) < 4 || st.on.filter(Boolean).length > 1) || st.strikes === 2 && st.outs === 2) SND.play('stomp');
       tag.innerHTML = '<b>' + esc(who(ctx.pitcher.k).name) + '</b> to <b>' + esc(who(L.batter(st).k).name) + '</b>';
       if (my === 'bat') tell('Get ready to hit', '', 1500);
       if (my === 'pitch') { e.p = await own(n, 'p', minePitch); } else { const shut = my === 'bat' ? guess(ctx) : null; e.p = await get(f, 'p', ctx); if (shut) shut(); }
@@ -252,7 +252,7 @@
       S.ball.look(e.s.star ? 'star' : out.fire ? 'comet' : c.speed > 40 ? 'hot' : null); S.ball.fn = flight; const hard = c.speed > 34;
       SND.play(hard ? 'boom' : c.speed > 24 ? 'crack' : 'tap'); S.burst(perfect ? 'perfect' : 'hit'); S.shake(hard ? 1 : 0.45); S.punch(hard ? 1 : 0.4); if (perfect || hard) S.slow(0.12, 190);
       tell(L.verdict(t, e.s), perfect ? 'good' : '', 1700);
-      await wait(70); S.view('chase');
+      await wait(70); S.view('chase', { cut: my === 'pitch' }); // from behind the pitcher the camera would swing right over the field
       const batter = bats[out.batter];
       if (out.kind === 'foul') { say('Foul', '', 900); await beat(900); bugDraw(r.state); st = r.state; if (out.strikeout) { say('Strike three!', 'bad', 1300); await beat(1000); } return out; }
       SND.cheer(hard ? 0.34 : 0.18, 1800); S.cheer(hard ? 0.7 : 0.25);
@@ -306,13 +306,13 @@
       }
       await picked; if (me != null) S.slow(1.7, 9000); // nothing left to press: get to the base
       /* the throw */
-      const base = L.BASES[(out.base || 1) % 4], cov = field[out.cover], land = tc + out.throwT * 1000, sharp = !!out.duel || out.kind === 'ground';
+      const base = L.BASES[(out.base == null ? 1 : out.base) % 4], cov = field[out.cover], land = tc + out.throwT * 1000, sharp = !!out.duel || out.kind === 'ground';
       cov.to(base[0] * 0.97, base[1] * 0.97 - (out.base % 4 ? 0 : 0.9), Math.max(300, land - S.now() - 80), 0, null);
       S.view(Math.hypot(spot[0], spot[2]) > 45 && !sharp && !out.went ? 'chase' : 'infield');
       const rel = Math.max(S.now() + 120, Math.min(land - 260, got + 380)); fl.look(base[0], base[1]); await alive(S.until(() => S.now() >= rel - 220)); fl.play('throw'); await alive(S.until(() => S.now() >= rel)); SND.play('throwb');
       const h = hold(fl), dur = Math.max(200, land - rel), hop = Math.min(5, dur / 420); S.ball.fn = now => { const u = clamp((now - rel) / dur, 0, 1); return { x: h.x + (base[0] - h.x) * u, y: 1.2 + Math.sin(u * Math.PI) * hop, z: h.z + (base[1] - h.z) * u }; };
       const dr = out.duel ? runners.find(x => x.p === out.duel.runner) : null;
-      if (dr) S.view('base', { at: base, side: base[0] < 0 ? 2.2 : 1.6 });
+      if (dr || out.kind === 'ground') S.view('base', { at: base, side: base[0] < 0 ? 2.2 : 1.6, wide: !dr });
       if (sharp) await alive(S.until(() => S.now() >= Math.max(land, out.kind === 'ground' ? land : 0) - 40)); else await alive(S.until(() => S.now() >= land - 40 || S.now() >= tc + out.runT * 1000 + 500));
       if (sharp || S.now() >= land - 60) { cov.at(base[0] * 0.97, base[1] * 0.97 - (out.base % 4 ? 0 : 0.9)); cov.play('stab'); S.ball.fn = () => hold(cov); SND.play('mitt'); S.burst('pop'); }
       if (out.duel) {
@@ -362,18 +362,19 @@
         const t = now(); if (!cur || t < 0 || t > D.RULES.MS) return; const ok = v === cur.answer, a = cur.answer, qq = cur; log.push([log.length, ok ? 1 : 0, Math.round(t), Math.round(t - shown)]); send(n, 'd', { log, done: false }); cur = null;
         if (ok) { rightN++; SND.play('coin'); ask(); return; } pause = t + 1500; SND.play('no'); const num = qq.show.choices ? qq.show.choices[a] : FMT.num(a, true); qEl.className = 'ffq wrong'; qEl.innerHTML = '<p class="ffwrong">The answer is ' + esc(num) + '.</p><p class="ffhint">' + esc(pack.hint ? pack.hint(qq, v) || '' : '') + '</p>';
       }
+      tidy.push(() => { if (input) input.destroy(); input = null; stage.destroy(); });
       if (side) qEl.innerHTML = '<p class="qtext">Get ready</p>';
       let res = null;
       await alive(new Promise(done => { const iv = setInterval(() => { if (dead) { clearInterval(iv); return; } const t = now(); if (t < 0) return; const s = sim(t); dir.feed(view(s), t); stage.clock((D.RULES.MS - t) / 1000);
         if (side && !cur && !s.ko && t < D.RULES.MS && t >= pause) ask();
         if (s.ko || t >= D.RULES.MS) { clearInterval(iv); cur = null; done(); } }, 40); }));
-      if (input) input.destroy(); if (side) { if (!(o.given && o.given(n, 'd') !== undefined)) send(n, 'd', { log, done: true }); qEl.className = 'ffq'; qEl.innerHTML = '<p class="qtext">' + (sim(null).ko ? 'Knockdown!' : 'Time!') + '</p>'; box.querySelector('#dbP').innerHTML = ''; }
+      if (input) input.destroy(); input = null; if (side) { if (!(o.given && o.given(n, 'd') !== undefined)) send(n, 'd', { log, done: true }); qEl.className = 'ffq'; qEl.innerHTML = '<p class="qtext">' + (sim(null).ko ? 'Knockdown!' : 'Time!') + '</p>'; box.querySelector('#dbP').innerHTML = ''; }
       await alive(new Promise(done => { const iv = setInterval(() => { if (['A', 'B'].every(s => s === side || other[s].done())) { clearInterval(iv); done(); } }, 40); }));
       if (o.given && side) { const g = o.given(n, 'd'); if (g) { log.length = 0; log.push(...g.log); } } // the board's entry, if it had to step in
       const end = sim(null); res = D.result(fight, end); const winner = res.safe ? 'A' : 'B', vw = flip ? ch[winner] : winner; dir.feed(view(end), D.RULES.MS); if (!end.ko) { stage.callout('Time!'); }
       await alive(real(700)); let tries = 0; while (stage.busy() && tries++ < 30) await alive(real(100)); if (!end.ko) stage.win(vw); stage.callout(d.base === 'win' ? 'Winner!' : res.safe ? (d.base === 'wall' ? 'Gone!' : 'Safe!') : d.base === 'wall' ? 'Caught!' : 'Out!');
       if (side) qEl.innerHTML = '<p class="qtext">' + (winner === side ? 'You won the duel!' : first(pl[ch[side]].p.k) + ' won this one') + '</p><p class="ffhint">' + end.right[side] + ' right. Energy left: ' + Math.round(res.hp[side === 'A' ? 0 : 1] * 100) + '%</p>';
-      await beat(1500, real); stage.destroy(); box.remove(); return res;
+      await beat(1500, real); tidy.length = 0; stage.destroy(); box.remove(); return res;
     }
 
     // level after the last innings: the captains fight for the game
@@ -414,7 +415,7 @@
       S.view('orbit'); S.fireworks(6); if (st.winner != null) { say(st.winner === me ? 'You win!' : 'Winner: ' + st.teams[st.winner].name, 'huge', 3000); SND.play(me == null || st.winner === me ? 'win' : 'lose'); SND.cheer(0.5, 3500); S.cheer(1.2); S.burst('confetti'); } else say('It\'s a tie!', 'huge', 3000);
       await beat(2800); stop(); return st;
     }
-    function stop() { if (dead) return; dead = true; abort(new Error('stopped')); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); o.host.removeEventListener('pointerdown', pd); document.removeEventListener('pointerup', pu); document.removeEventListener('pointermove', pm); hud.remove(); S.clear(); SND.crowd(0.03); }
+    function stop() { if (dead) return; dead = true; abort(new Error('stopped')); tidy.forEach(f => { try { f(); } catch (e) { /* already gone */ } }); document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku); o.host.removeEventListener('pointerdown', pd); document.removeEventListener('pointerup', pu); document.removeEventListener('pointermove', pm); hud.remove(); S.clear(); SND.crowd(0.03); }
     return { run: run, stop: stop, hud: hud, state: () => st, right: () => rightN, emote: i => bubble(i, false), tell: (t, c, ms) => tell(t, c, ms) };
   }
 

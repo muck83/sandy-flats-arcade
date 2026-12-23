@@ -67,11 +67,11 @@
   function stopGame(then) { if (game) game.stop(); game = null; then(); }
   const seed = () => (Math.random() * 4294967296) >>> 0;
   /* The first time: three pitches that teach the swing. Time stops on the first until the student gets it right. */
-  const learnt = () => jget('db.learnt') || club.played > 0;
+  let taught = false; const learnt = () => taught || jget('db.learnt') || club.played > 0, done1 = () => { taught = true; jset('db.learnt', 1); };
   function lesson(then) {
     const st = L.newGame({ seed: seed(), teams: [C.team(club), C.opponent(0)] }), k = { left: 3, score: 0, homers: 0, best: 0, lesson: true }, at = [[0, 0], [-0.45, -0.25], [0.45, 0.25], [0.1, 0]]; st.hype = [0, 0];
-    play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], quitText: 'Skip the lesson', drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: k.left > 1 ? 'slow' : 'fast', x: at[k.left][0], y: at[k.left][1], q: 1 }), 700)) }], quit: () => { jset('db.learnt', 1); stopGame(then); } })
-      .then(() => { game = null; jset('db.learnt', 1); then(); }, () => { });
+    play({ state: st, me: 0, contest: k, cols: [MINE, '#ffd23f'], quitText: 'Skip the lesson', drivers: [null, { get: () => new Promise(ok => setTimeout(() => ok({ type: k.left > 1 ? 'slow' : 'fast', x: at[k.left][0], y: at[k.left][1], q: 1 }), 700)) }], quit: () => { done1(); stopGame(then); } })
+      .then(() => { game = null; done1(); then(); }, () => { });
   }
   function season(i) {
     if (!learnt()) return lesson(() => season(i));
@@ -129,13 +129,18 @@
   }
   const games = r => { const g = r && r.games && r.games[r.round]; return !g ? [] : Array.isArray(g) ? g : Object.keys(g).map(i => Object.assign({ i: +i }, g[i])); };
   function onRoom(r) {
-    const was2 = peer(); room = r; if (!r) { const was = game; game = null; if (was) was.stop(); playing = null; if (un) un(); un = null; ss.set('db.in', null); pin = null; park(); return was2 ? online('The other player has gone.') : joinScreen('The teacher ended the game.'); }
+    const was2 = peer();
+    if (!r && was2 && game && now2 && game === now2.live) { // the other student was quicker to leave a finished game: it still counts
+      const st = now2.fold.advance(); if (st.over && playing) { const was = game; game = null; was.stop(); paidOut(st); }
+    }
+    room = r; if (!r) { const was = game; game = null; if (was) was.stop(); playing = null; if (un) un(); un = null; ss.set('db.in', null); pin = null; if (was2 && ui.dataset.keep) return; park(); return was2 ? online('The other player has gone.') : joinScreen('The teacher ended the game.'); }
     if (peer()) { again2(r); if (top.pin !== pin) top = { pin, r: 0 }; if (r.round < top.r) return; top.r = r.round; } // never back to a game already played
     const id = net.uid; let i = -1; const list = games(r); list.forEach((g, k) => { if (g && (g.a === id || g.b === id)) i = g.i != null ? g.i : k; });
     if (r.phase === 'play' && i >= 0) { const key = r.round + '_' + i; if (playing !== key) start(key, r.games[r.round][i], r.settings); return; }
-    if (r.phase !== 'play' && playing && game && now2) {
+    if (r.phase !== 'play' && playing && game && now2 && game === now2.live) { // not batting practice after an early finish
       // the teacher finished every game early: this one counts as it stands
-      const was = game, e = was.state(), end = Object.assign({}, e, { over: true, winner: e.runs[0] === e.runs[1] ? null : e.runs[0] > e.runs[1] ? 0 : 1 }); end.line = end.line.map((l, k) => { l = l.slice(); if (k === e.bat && l[e.inning - 1] == null) l[e.inning - 1] = e.half; return l; }); game = null; was.stop(); paidOut(end); return; }
+      const was = game, whole = now2.fold.advance(); if (whole.over) { game = null; was.stop(); paidOut(whole); return; } // it was finished: only its ending was still being shown
+      const e = was.state(), end = Object.assign({}, e, { over: true, winner: e.runs[0] === e.runs[1] ? null : e.runs[0] > e.runs[1] ? 0 : 1 }); end.line = end.line.map((l, k) => { l = l.slice(); if (k === e.bat && l[e.inning - 1] == null) l[e.inning - 1] = e.half; return l; }); game = null; was.stop(); paidOut(end); return; }
     if (!playing || r.phase !== 'play' && !game) waitRoom();
   }
   // anything the room does not have yet is sent again: a lost write must never leave the other student waiting
@@ -166,7 +171,7 @@
     moves = Object.assign({}, mv()[net.uid]);                       // after a reload: what this device already sent
     const all = () => Object.assign({}, mv(), { [net.uid]: moves }); // this device's own entries count at once
     const fold = N.Fold({ g: rec, mv: all, au, set, keys: C.ALL, quiz }), entry = (s, n, k) => N.entry(rec(), all(), au(), s, n, k);
-    const put = (k, v) => { moves[k] = JSON.stringify(v); net.setMine(pin, 'moves/' + key, moves).catch(() => { }); };
+    const put = (k, v) => { if (playing !== key) return; moves[k] = JSON.stringify(v); net.setMine(pin, 'moves/' + key, moves).catch(() => { }); };
     const foe = 1 - mine, bob = g.b === 'bot', botD = bob ? G.bot({ seed: g.seed, skill: 0.35 }) : null;
     const until = f => new Promise(ok => { const iv = setInterval(() => { if (playing !== key) return clearInterval(iv); const v = f(); if (v !== undefined) { clearInterval(iv); ok(v); } }, 60); });
     const driver = {
@@ -177,7 +182,7 @@
     const st = fold.advance(); if (st.over) { if (club.paid.includes(pin + '_' + key)) waitRoom(); else paidOut(st); return; }
     play({ state: st, me: mine, cols: mine ? [THEIRS, MINE] : [MINE, THEIRS], pack, level: set.level, drivers: mine ? [driver, null] : [null, driver], send: (n, k, v) => put(n + k, v), given, fold: () => fold.advance(), quit: peer() ? () => { leaveClass(); menu(); } : null, foeName: foe ? g.nb : g.na, emote: bob ? null : i => { put('e', [i, Date.now()]); } })
       .then(end => { if (playing !== key) return; game = null; paidOut(end); }, () => { });
-    if (bob) return; foeId = foe ? g.b : g.a; let heard = (all()[foeId] || {}).e, since = {}, gone = false;
+    now2.live = game; now2.fold = fold; if (bob) return; foeId = foe ? g.b : g.a; let heard = (all()[foeId] || {}).e, since = {}, gone = false;
     const iv = setInterval(() => {
       if (playing !== key || !game || !room) return clearInterval(iv);
       const e = (mv()[foeId] || {}).e; if (e && e !== heard) { heard = e; try { game.emote(JSON.parse(e)[0]); } catch (x) { } }

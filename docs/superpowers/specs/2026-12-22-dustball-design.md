@@ -101,6 +101,20 @@ Guess the pitch, on fire, double plays from a perfect catch, the gold ring, rall
 repeated. The numbers are in `RULES` in `dustball/logic.js`. They keep evenly matched teams at about one run a
 half-innings, and base duels at about 0.8 a half (0.7 before). The duels stay the centre of the game.
 
+## Less watching, more playing (added 23 December 2026)
+An audit timed a two-innings game against the computer: the student watched for about 42% of it, in stretches of 4 seconds,
+and batted for 16 seconds. Where a pitch went made no difference to a computer batter, 10 to 19% of games were ties, and the
+season's difficulty went up and down. What changed:
+- New entries `h` (the batter's sprint, 0 to 1) and `t` (the fielder's quick throw, ms) for every ball on the ground. They
+  move the race by up to 0.24 and 0.3 seconds. Every pause can be skipped, and the clock hurries when nothing can be pressed.
+  Watching is now about 30%, in stretches of 2 seconds.
+- Cold spots, and computer batters who aim worse the further a pitch is from the last one.
+- Three star swings, worth 1.2 to 1.6 bases each for an average batter (a plain swing: about 1.1).
+- A level game ends in the golden duel: state `sudden`, one `d` entry, then over. The runs stay level in the table.
+- Season skills re-tuned with `RULES`: a typical student wins about 85% against the first team and 40% against the last. Each
+  loss in a row takes 0.07 off that team's skill, four times at most (kept in the browser as `db.tries`).
+- Three stars a team, saved with the club as `goals` (bits).
+
 ## Approaches considered
 1. **Every screen works the game out from both students' logged actions (chosen).** A pitch and a swing are small
    entries; a pure function turns them into the play. Swings are timed on the batter's own device, so lag never causes a

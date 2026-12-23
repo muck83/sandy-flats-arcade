@@ -95,7 +95,7 @@
     if (!room || room.phase !== 'play') return; if (stopped === room.round) return finish(); const r = room.round, t = now(), gs = list(r), map = {}, late = set.limit && t - room.at > set.limit * 60000;
     gs.forEach(([i, g]) => {
       const x = foldOf(r, i), a = x.st; x.st = x.f.advance(); if (x.st !== a) news(x, a, x.st); if (x.st.over) return;
-      if (late && !g.last) map['games/' + r + '/' + i + '/last'] = x.st.inning;
+      if (late && !g.last) map['games/' + r + '/' + i + '/last'] = x.st.inning, map['games/' + r + '/' + i + '/lastAt'] = x.st.n;
       // whose entry is missing, and for how long. Someone who has gone is stood in for; someone here gets longer
       const w = x.f.wait(); if (!w) return; w.side.forEach(sd => {
         const k = x.key + '.' + w.n + w.kind + sd, id = sd ? g.b : g.a, who = id === 'bot' ? g.a : id; if (!since[k]) since[k] = Date.now(); const gone = !isOn(who), long = Date.now() - since[k];

@@ -2,7 +2,7 @@
    Room (Firebase dustball/<PIN>, through showdown/net.js):
      host, created, settings { innings, limit, pack, level, duels, speed, even, cap }, phase 'lobby' | 'play' | 'results' | 'end', round,
      players/<uid>: { n: first name, t: the team as text, on }
-     games/<round>/<i>: { a, b (uids; b may be 'bot'), ta, tb (teams as text), na, nb, seed, last (set when time is up: the last innings) }
+     games/<round>/<i>: { a, b (uids; b may be 'bot'), ta, tb (teams as text), na, nb, seed, last (set when time is up: the last innings), lastAt (the pitch it was called at: earlier ones are played as they were) }
      moves/<round>_<i>/<uid>/<key>: this student's entries as text. key: <pitch number><kind>, with b in front for Bob's, which
        his opponent's device plays
      auto/<round>_<i>/<key with a or b in front>: entries the board made for a student who has gone. They win over the student's.
@@ -48,7 +48,7 @@
     function one(s, kind, sd) { return N.entry(o.g(), o.mv(), o.au(), sd == null ? side(kind, s) : sd, s.n, kind); }
     function step() {
       if (st.over) { need = null; return false; }
-      var e = {}, r, last = o.g().last; if (last) st.innings = Math.max(Math.min(st.innings, last), st.inning);
+      var e = {}, r, rec = o.g(), last = rec.last; if (last && st.n >= (rec.lastAt || 0)) st.innings = Math.max(Math.min(st.innings, last), st.inning);
       function ask(kind) { need = { n: st.n, kind: kind, side: [side(kind, st)] }; return false; }
       if (!st.sudden) { // a level game ends with a duel and nothing else
         if ((e.p = one(st, 'p')) === undefined) return ask('p');
@@ -64,8 +64,8 @@
     }
     return {
       advance: function () {
-        // an entry the board made changes what came before it: work it all out again
-        var now = JSON.stringify(o.au() || {}); if (now !== sig) { if (sig || now !== '{}') st = N.fresh(o.g(), o.set, o.keys); sig = now; }
+        // an entry the board made, or time being called, can change what came before it: work it all out again
+        var g0 = o.g(), now = JSON.stringify([o.au() || {}, g0.last || 0, g0.lastAt || 0]); if (now !== sig) { if (sig) st = N.fresh(o.g(), o.set, o.keys); sig = now; }
         while (step()); return st;
       },
       wait: function () { return need; }, state: function () { return st; }

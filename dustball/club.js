@@ -71,6 +71,8 @@
     o.owned.forEach(function (k) { if (!a.gear[k] && !b.gear[k]) return; var x = C.gear(a, k), y = C.gear(b, k); o.gear[k] = {}; KINDS.forEach(function (g) { o.gear[k][g] = Math.max(x[g], y[g]); }); });
     ['stage', 'played', 'won', 'best', 'contest', 'earned', 'rev'].forEach(function (k) { o[k] = Math.max(a[k], b[k]); });
     o.goals = a.goals.map(function (g, i) { return g | b.goals[i]; });
+    // each star's coins are in the copy that won it: add the ones the richer copy has not had
+    var rich = b.earned > a.earned ? b : a; o.goals.forEach(function (g, i) { [2, 4].forEach(function (bit) { if (g & bit && !(rich.goals[i] & bit)) o.earned += C.GOAL; }); });
     o.paid = a.paid.concat(b.paid.filter(function (k) { return a.paid.indexOf(k) < 0; })).slice(-30); o.earned = Math.max(o.earned, C.spent(o)); o.coins = o.earned - C.spent(o); return o;
   };
   // the same club, whatever the save count says

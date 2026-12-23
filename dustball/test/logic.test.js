@@ -217,3 +217,16 @@ test('season goals: each star once, kept when two copies are joined, and old sav
   s.winner = 1; s.hrs = [0, 0]; s.won = [0, 0]; var b = C.finish(f, s, 1, 0); assert.deepEqual(C.stars(b.st, 0), [true, false, false]); assert.deepEqual(C.stars(C.merge(a.st, b.st), 0), [true, true, true]);
   assert.equal(C.allStars(C.load({ v: 1, stage: 3 })), 3); assert.equal(C.GOALS.length, C.SEASON.length); C.GOALS.forEach(function (g) { assert.equal(g.length, 2); });
 });
+
+test('two copies with different new stars: both stars and both payments are kept, however often they are joined', function () {
+  var f = C.fresh(), s = L.newGame(); s.winner = 0; s.hrs = [0, 1]; var a = C.finish(f, s, 1, 0).st; s.hrs = [0, 0]; s.won = [0, 1]; var b = C.finish(f, s, 1, 0).st, m = C.merge(a, b);
+  assert.deepEqual(C.stars(m, 0), [false, true, true]); assert.equal(m.earned, Math.max(a.earned, b.earned) + C.GOAL); [C.merge(m, a), C.merge(b, m), C.merge(b, a)].forEach(function (x) { assert.equal(x.earned, m.earned); assert.equal(x.coins, m.coins); });
+});
+test('time called half way: a device that was playing and one that starts again agree', function () {
+  for (var i = 0, cut = 0; i < 120; i++) {
+    var g = { a: 'A', b: 'B', na: 'Ana', nb: 'Ben', seed: i + 900, ta: N.pack(C.team(C.fresh()).players), tb: N.pack(C.team(C.fresh()).players) }, mv = { A: {}, B: {} }, r = L.rng(i + 1), o = { g: function () { return g; }, mv: function () { return mv; }, au: function () { return {}; }, set: Object.assign({}, SET, { innings: 3 }), keys: C.ALL, quiz: quiz };
+    var f = N.Fold(o), st = f.advance(), k = 0; while (!st.over && k++ < 900) { var w = f.wait(); w.side.forEach(function (sd) { mv[sd ? 'B' : 'A'][w.n + w.kind] = JSON.stringify(N.standIn(st, w, sd, { p: N.entry(g, mv, {}, 1 - st.bat, w.n, 'p') }, null, quiz, r)); }); st = f.advance(); if (!g.last && st.n > 12 + i % 9 && !st.over) { g.last = st.inning; g.lastAt = st.n; cut++; st = f.advance(); } }
+    assert.ok(st.over); assert.deepEqual(N.Fold(o).advance(), st);
+  }
+  assert.ok(cut > 60);
+});
