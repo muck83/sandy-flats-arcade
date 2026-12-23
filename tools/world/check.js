@@ -21,7 +21,7 @@ CHECKS.cast = async (browser, url) => {
   })));
 };
 module.exports = { CHECKS, ok, ROOT };
-if (require.main === module) (async () => {
+if (require.main === module) { require.cache[path.join(__dirname, 'check.js')] = module; } if (require.main === module) (async () => {
   try { require('./checks-world.js'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   await new Promise(r => server.listen(0, r)); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try { if (!CHECKS[what]) throw new Error('no check called ' + what); await CHECKS[what](browser, 'http://localhost:' + server.address().port + '/'); } catch (e) { ok(false, e.stack); }

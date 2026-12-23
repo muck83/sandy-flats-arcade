@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sandy Flats world</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="world/world.css?v=20261223a">
+</head><body>
+<div id="gl" aria-hidden="true"></div>
+<header id="hud" hidden>
+  <div class="lv d" id="lv" aria-hidden="true"></div>
+  <div class="xp"><span id="xpt"></span><div aria-hidden="true"><i id="xp"></i></div></div>
+  <div class="chip">Coins <b id="coin"></b></div><div class="chip">Stars <b id="star"></b></div>
+</header>
+<nav id="tools" hidden><button id="bmap" aria-expanded="false" aria-controls="map">Places</button><button id="snd" aria-pressed="true">Sound on</button><a href="index.html" class="btn">Arcade</a></nav>
+<div id="say" role="status"></div>
+<section id="map" hidden aria-label="Places"><h2>Places</h2><div id="maplist"></div><button id="mapx">Close</button></section>
+<section id="title" hidden><h1>Sandy Flats</h1><button id="play">Play</button></section>
+<div id="load" role="status"><p>Building the island…</p></div>
+<section id="sorry" hidden><h1>The world can’t open here</h1><p id="sorryt"></p><p><a class="btn" href="index.html">Go to the arcade</a> <a class="btn" href="avatar.html">Go to the Wardrobe</a> <button id="again">Try again</button></p></section>
+<section id="speed" hidden aria-live="polite"></section>
+<div id="panel"></div>
+<script src="config.js?v=20261223b"></script>
+<script src="sfa-kit.js?v=20261222a"></script>
+<script src="sfa-sync.js?v=20261222a"></script>
+<script src="sfa-avatar.js?v=20261223w"></script>
+<script src="sfa-companions.js?v=20261222n"></script>
+<script src="dustball/vendor/three.min.js"></script>
+<script src="world/rules.js?v=20261223a"></script>
+<script src="world/save.js?v=20261223a"></script>
+<script src="world/look.js?v=20261223a"></script>
+<script src="world/puff.js?v=20261223a"></script>
+<script src="world/hats.js?v=20261223a"></script>
+<script src="world/sculpt.js?v=20261223a"></script>
+<script src="world/beasts.js?v=20261223a"></script>
+<script src="world/cast.js?v=20261223a"></script>
+<script src="world/land.js?v=20261223a"></script>
+<script src="world/scene.js?v=20261223a"></script>
+</body></html>
