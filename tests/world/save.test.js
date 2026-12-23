@@ -1,0 +1,43 @@
+/* node --test tests/world/*.test.js : the world saves like any other arcade game, under g60 */
+'use strict';
+var test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
+var ROOT = path.join(__dirname, '../..');
+function page(o) {
+  o = o || {}; var store = o.store || {}, sent = [];
+  function el() { return { style: {}, appendChild: function () { }, setAttribute: function () { } }; }
+  var w = { document: { getElementById: function () { return null; }, createElement: el, head: el(), documentElement: el(), addEventListener: function () { } }, addEventListener: function () { }, setTimeout: function () { }, setInterval: function () { }, clearTimeout: function () { }, console: console, localStorage: { getItem: function () { return null; }, setItem: function () { } }, location: { pathname: '/world.html', hash: '' }, navigator: {} };
+  w.window = w; w.SFA = { store: { get: function (k, d) { return store[k] == null ? d : JSON.parse(JSON.stringify(store[k])); }, set: function (k, v) { store[k] = JSON.parse(JSON.stringify(v)); } } };
+  if (o.sync) w.SFA.sync = { on: true, me: o.me || null, report: function (g, P, s) { sent.push([g, JSON.parse(JSON.stringify(P)), s]); } };
+  vm.createContext(w); ['sfa-avatar.js', 'world/rules.js', 'world/save.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w); });
+  return { S: w.WORLD_SAVE, A: w.SFA_AVATAR, store: store, sent: sent };
+}
+var coins = function (p, k) { return p.A.earned({ games: p.A.localGames(), ef: {} }).parts.filter(function (x) { return x.k === 'games'; })[0].c; };
+
+test('no other game, lesson or check uses g60', function () {
+  var out = cp.spawnSync('git', ['grep', '-nE', '\\bg60\\b', '--', '*.js', '*.html', '*.gs', ':!docs', ':!world', ':!tests/world', ':!*min.js'], { cwd: ROOT, encoding: 'utf8' }); assert.ok(out.status < 2, out.stderr);
+  var hits = out.stdout.trim().split('\n').filter(function (l) { return l && !/^sfa-avatar\.js:/.test(l); });
+  assert.deepEqual(hits, []);
+});
+test('a level is saved at once, and pays the usual 5 coins, once', function () {
+  var p = page(), a = p.S.finish('sky-1'); assert.equal(a.first, true); assert.equal(p.store.g60.done['sky-1'], 1); assert.equal(coins(p), 5);
+  var b = p.S.finish('sky-1'); assert.equal(b.first, false); assert.equal(coins(p), 5); p.S.finish('fair-12'); assert.equal(coins(p), 10);
+});
+test('only real levels can be finished', function () { var p = page(); ['sky-13', 'sky-0', 'x', '__proto__', null].forEach(function (id) { assert.equal(p.S.finish(id).first, false); }); assert.equal(coins(p), 0); });
+test('it goes to the class Sheet like the other games', function () {
+  var p = page({ sync: true, me: { sid: 'x' } }); p.S.finish('sky-2'); var r = p.sent.filter(function (x) { return x[0] === 'g60'; }); assert.equal(r.length, 1);
+  assert.equal(r[0][2].levels.length, 24); assert.equal(r[0][2].levels.filter(function (L) { return L.done; }).map(function (L) { return L.id; }).join(), 'sky-2'); assert.equal(r[0][2].specials.length, 0); assert.equal(r[0][2].standard, false);
+});
+test('a miss and then a right answer count as two goes, one retry and one fixed mistake', function () {
+  var p = page(); p.S.attempt({ ok: false, again: false }); p.S.attempt({ ok: true, again: true }); var E = p.store.g99.ef;
+  assert.equal(E.t, 2); assert.equal(E.rt, 1); assert.equal(E.fx, 1);
+  p.S.attempt({ ok: true, again: false }); assert.equal(p.store.g99.ef.fx, 1); assert.equal(p.store.g99.ef.t, 3); assert.equal(p.store.g99.ef.rt, 1);
+});
+test('a finished level counts once towards the level quest', function () {
+  var p = page(); p.A.tick(); p.S.finish('sky-1'); p.A.tick(); p.A.tick(); assert.equal(p.store.g99.ef.gl || 0, 1);
+});
+test('signed out, nothing goes on a profile', function () { var p = page({ sync: true, me: null }); p.S.attempt({ ok: true }); assert.equal(p.store.g99, undefined); });
+test('stars are found once and never pay', function () {
+  var p = page(); assert.equal(p.S.star(3), true); assert.equal(p.S.star(3), false); assert.equal(p.S.star(99), false); assert.deepEqual([].concat(p.S.read().stars), [3]); assert.equal(coins(p), 0);
+  p.S.finish('sky-1'); assert.deepEqual([].concat(p.S.read().stars), [3]);
+});
+test('damaged saves are repaired, not trusted', function () { var p = page({ store: { g60: { done: 7, stars: 'x' } } }); assert.deepEqual(Object.keys(p.S.read().done), []); assert.equal(p.S.finish('sky-1').first, true); });

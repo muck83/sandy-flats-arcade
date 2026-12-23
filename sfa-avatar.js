@@ -1229,7 +1229,7 @@
   }
   function totals(P) {
     var a = lessons(P).n, g = 0, p = 0, R = SFA.store.get('g90', null), rs = {};
-    for (var i = 1; i <= 30; i++) { var G = SFA.store.get('g' + i, null); if (G && G.done) g += Object.keys(G.done).length; }
+    for (var i = 1; i <= 31; i++) { var G = SFA.store.get('g' + (i > 30 ? 60 : i), null); if (G && G.done) g += Object.keys(G.done).length; }
     if (R && R.t) Object.keys(R.t).forEach(function (id) { var t = R.t[id] || {}, h = t.h || []; p += (t.n || 0) + (t.g || 0) + (t.s || 0); rs[id] = [t.n || 0, h.length && h[h.length - 1] === 0 ? 1 : 0, rlvl(t)]; });
     return { a: a, g: g, p: p, rs: rs };
   }
@@ -1382,7 +1382,8 @@
   // games: summaries from the server ('mine') or this browser's own game saves
   function localGames() {
     var out = [];
-    for (var i = 1; i <= 30; i++) { var P = SFA.store.get('g' + i, null); if (P && P.done) out.push({ game: 'g' + i, levelsDone: Object.keys(P.done).length, standard: false, specials: [] }); }
+    for (var i = 1; i <= 31; i++) { var g = i > 30 ? 60 : i, P = SFA.store.get('g' + g, null);   // 60 is the world (world/save.js)
+      if (P && P.done) out.push({ game: 'g' + g, levelsDone: Object.keys(P.done).length, standard: false, specials: [] }); }
     return out;
   }
   var RATE = { level: 5, std: 40, special: 25, xpPer: 5, answer: 2, right: 1, lesson: 5, secure: 5, session: 2 };
