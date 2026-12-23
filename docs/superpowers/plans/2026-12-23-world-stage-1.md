@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Nothing links to `world.html` until the teacher has tried it and says so. No merge without their OK.
-- Rewards only through existing rules: `g68` with `done: { 'sky-1'..'sky-12', 'fair-1'..'fair-12' }`, and `SFA_AVATAR.note('prac'|'retry'|'fix')`. No XP or coins for walking or stars.
+- Rewards only through existing rules: `g60` with `done: { 'sky-1'..'sky-12', 'fair-1'..'fair-12' }`, and `SFA_AVATAR.note('prac'|'retry'|'fix')`. No XP or coins for walking or stars.
 - No item, price, coin or saved look changes. Buying in the world and in the 2D Wardrobe uses one shared function.
 - No change to `backend/Code.gs`.
 - Tiers and budgets as in the spec's Speed table. Every asset is made by code: no model, texture or sound files.
@@ -36,7 +36,7 @@
 | --- | --- |
 | `world.html`, `world/world.css` | the page and its panels |
 | `world/rules.js` | levels, seeded problems, checking, feedback, hints: no page, no graphics |
-| `world/save.js` | `g68`, effort notes, level watching |
+| `world/save.js` | `g60`, effort notes, level watching |
 | `world/sculpt.js`, `world/sculpt-worker.js` | distance-field modelling, off the main thread |
 | `world/puff.js` | a 2D drawing inflated into a rounded mesh |
 | `world/cast.js` | avatar and companions from a look code, and their movement |
@@ -50,7 +50,7 @@
 
 ### Task 1: The maths and the saving
 
-**Files:** Create `world/rules.js`, `world/save.js`, `tests/world/rules.test.js`, `tests/world/save.test.js`. Modify `sfa-avatar.js` (`localGames` also counts `g68`).
+**Files:** Create `world/rules.js`, `world/save.js`, `tests/world/rules.test.js`, `tests/world/save.test.js`. Modify `sfa-avatar.js` (`localGames` also counts `g60`).
 
 **Interfaces:**
 - `WORLD_RULES.LEVELS = { sky: [12], fair: [12] }`, each `{ id, title, goal }`.
@@ -59,7 +59,7 @@
 - `WORLD_RULES.hint(P, misses) -> { text, worked }` from the second miss.
 - `WORLD_SAVE.read()`, `.finish(id) -> { first, lv, up }`, `.attempt({ ok, again })`.
 
-- [ ] **Step 1: Failing tests.** For every level and 300 seeds: the answer is reachable with the level's controls; islands stay within x 1 to 10 and y -1 to 8; no two shown inputs match; three rolls are enough to settle the rule; exactly one twin machine is not a function; `check` accepts the true answer and names the right miss for a wrong start, slope, times and plus; every `say` contains the student's own number and the target. Level tables match the spec. Finishing twice pays once; a wrong try then a right one notes one retry and one fix; signed out saves nothing to `g99`; `earned()` counts `g68` levels.
+- [ ] **Step 1: Failing tests.** For every level and 300 seeds: the answer is reachable with the level's controls; islands stay within x 1 to 10 and y -1 to 8; no two shown inputs match; three rolls are enough to settle the rule; exactly one twin machine is not a function; `check` accepts the true answer and names the right miss for a wrong start, slope, times and plus; every `say` contains the student's own number and the target. Level tables match the spec. Finishing twice pays once; a wrong try then a right one notes one retry and one fix; signed out saves nothing to `g99`; `earned()` counts `g60` levels; no other game, lesson or check in the repo uses `g60`.
 - [ ] **Step 2: Implement; run; commit** `World: the maths and the saving`.
 
 ### Task 2: Your avatar and companion in 3D

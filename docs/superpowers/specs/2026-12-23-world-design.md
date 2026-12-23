@@ -71,7 +71,7 @@ right answer on a fresh problem, however many tries it took. After two misses a 
 worked example, then a new problem. Trying again is praised and paid.
 
 ## XP, coins and levels
-No new economy: the world is a game like the others. Progress saves under `g68` as `{ done: { 'sky-1': 1 } }`, so each
+No new economy: the world is a game like the others. Progress saves under `g60` as `{ done: { 'sky-1': 1 } }`, so each
 finished level pays the usual 5 coins and 25 XP, once. Tries, retries and fixed mistakes count towards quests, streaks and
 effort items through `SFA_AVATAR.note`. The level-up plays when the arcade level rises.
 
@@ -113,4 +113,4 @@ and in the arcade go in after that, with the teacher's OK.
 3. A 2D illustrated map: fastest, but not the world the teacher asked for.
 
 ## My calls
-The two activities' level ladders, 24 sculpted hats, puffing the rest, `g68`, no coins for stars, and six explorers.
+The two activities' level ladders, 24 sculpted hats, puffing the rest, `g60`, no coins for stars, and six explorers.
