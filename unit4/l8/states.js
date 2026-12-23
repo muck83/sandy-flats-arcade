@@ -56,7 +56,10 @@ window.U4Deals = (function () {
     ['tryc', { m: [cat([Y('jy0'), Y('jy1')], yyy, [a(3, 'jn0'), a(3, 'jn1')]), [t(16)]], c: TK, e: '5' + y() + ' + ' + A(6) + ' = ' + B(16), ce: q1 }],
     ['try52', { m: [[X('x1', lab('5')), X('x2', lab('5')), Y('y1', lab('2')), Y('y2', lab('2')), Y('y3', lab('2'))], [t(16)]], c: [[X('jx', lab('5'))], [Y('jy', lab('2')), a(3, 'j')]], e: '2(5) + 3(2) = ' + B(16), ce: '5 = 2 + ' + A(3) }],
     ['end', { m: [cat(xx, yyy), [t(23)]], c: PK, e: f2, ce: g1 }],                                                                        // once more
-    ['end2', { m: [cat(qk(0, 1), qk(1, 1), yyy), [t(23)]], c: PK, e: f2s, ce: g1 }]
+    ['end2', { m: [cat(qk(0, 1), qk(1, 1), yyy), [t(23)]], c: PK, e: f2s, ce: g1 }],
+    ['core0', { m: [cat(xx, [Y('u0'), Y('u1'), Y('u2')]), [t(21)]], c: WC, e: e1, ce: c1 }],                                             // the short video: straight to three packages, without Gus
+    ['core1', { m: [cat(xx, np(0, 1), np(1, 1), np(2, 1)), [t(21)]], c: WC, e: e1s, ce: c1 }],
+    ['core2', { m: [cat(xx, [X('nx0'), X('nx1'), X('nx2'), a(2, 'nn0'), a(2, 'nn1'), a(2, 'nn2')]), [t(21)]], c: WC, e: '5' + x() + ' + ' + A(6) + ' = ' + B(21), ce: c1 }]
   ];
   function NN(k) { return (k ? [X('nx0'), X('nx1')] : []).concat(a(2, 'nn0'), a(2, 'nn1')); }
   var AT = {}, SS = LIST.map(function (q, i) { AT[q[0]] = i; return q[1]; });

@@ -20,7 +20,7 @@ Two savers, one for each side of 3x + 5 = x + 13. Each side is a ramp over the d
 
 ## Files
 - Shared, in `lib/`: `tide.js` (the 3D picture; three.js r160 is `three.min.js`), `race.js` (the ramps), `player.js` (videos), `deck.js` (slides), `sheet.js` (notes), `arcade.js` (sound, saving), and one CSS file for each kind of page. Lesson 1 came first, so its video, slides, notes and game still carry their own copies of these engines.
-- In each lesson: `script.js` (the video's words), `video.js` (its moves, tied to the line ids), `slides.js`, `notes.js` (`notes-done.html` is the filled-in copy), `game.js`. Games save under the old homework ids (`g61`, `g62`).
+- In each lesson: `script.js` (the words of both videos), `cut.js` (which lines go in the short main video, and which in "Go deeper", `video.html?more`), `video.js` (its moves, tied to the line ids), `slides.js`, `notes.js` (`notes-done.html` is the filled-in copy), `game.js`. Games save under the old homework ids (`g61`, `g62`).
 - `tools/voice.py` re-voices changed lines and holds the pronunciations. `tools/film.js` films a video to 1080p MP4 with captions. Don't commit the MP4.
 
 ## A new lesson

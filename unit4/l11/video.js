@@ -57,7 +57,7 @@
       K('try3', 0, 1.4, { gN: 5 }); K('try3', .2, .5, { gD: .4, eD: .4 }); K('try4', 0, 1.2, { sG: 1, lab: 1, cT: 1 }); K('try4', '40%', 1.1, { sG: 2 }); K('try4', '66%', .9, { sG: 3 }); K('try4', '82%', 1, { sG: 4 }); K('try4', '90%', .9, { cloud: 0, peak: 1, nm: 1 });
       K('try5', 0, .5, { eD: 1, gD: 1 });
     },
-    words: function (O, at) {
+    words: function (O, at, has) {
       var T1 = COL + 'top:40px', T2 = COL + 'top:104px', a, i;
       function pair(k, i, io, o, oo) { O(E(Q.eq(S[k].A, 'A')), T1, i, io, o, oo); O(E(Q.eq(S[k].B, 'B')), T2, i, io, o, oo); }
       function hd(h, i, io, o, oo, tp) { O('<p class="hd">' + h + '</p>', COL + 'top:' + (tp || 196) + 'px', i, io, o, oo); }
@@ -85,7 +85,7 @@
       O(row('Marcus', '10 = 9 + 1' + OK, 'rm'), COL + 'top:306px', 'slip4', '6%', 'slip5', 0); O(row('', '18 + 10 = 28' + NO), COL + 'top:354px', 'slip4', '34%', 'slip5', 0); O(row('Gus', '4 = 3 + 1' + OK, 'rs') + row('', '6 + 4 = 10' + OK), COL + 'top:424px', 'slip4', '70%', 'slip5', 0);
       hd('The slip', 'slip5', .1, 'mat1', 0); O(row('Marcus', '2' + x + ' − (−' + x + ') = ' + x + NO, 'rm') + row('Fair', '2' + x + ' − (−' + x + ') = 3' + x + OK, 're'), COL + 'top:256px', 'slip5', '10%', 'mat1', 0); O('<p>A second road: is something wrong?<br><b>Both equations: who is right?</b></p>', COL + 'top:390px', 'slip5', '50%', 'mat1', 0);
       // Does it matter?
-      hd('Same answer every time. So does it matter which road you use?', 'mat1', .1, 'mat2', 0, 130); O('<p id="gres"></p>', COL + 'top:350px', 'mat1', '20%', 'mat2', 0);
+      hd('Same answer every time. So does it matter which road you use?', 'mat1', .1, 'mat2', 0, 130); O('<p id="gres"></p>', COL + 'top:270px', 'look1', '40%', 'look2', 0);
       hd('Each new line that you write is one step', 'mat2', '20%', 'mat2b', 0, 130); O('<p>One line, one lamp.</p>', COL + 'top:240px', 'mat2', '62%', 'mat2b', 0);
       pair(2, 'mat2b', '6%', 'look1', 0); hd('Priya looks first', 'mat2b', '30%', 'mat4', 0); cam(Cameo.trays({ w: 400, h: 190, rows: [{ t: [['x', 3], ['y', 2]], p: 17, c: 'A' }, { t: [['x', 5], ['y', -2]], p: 7, c: 'B' }] }), 'mat2b', '50%', 'mat3', 0, 440);
       cam(Cameo.trays({ w: 400, h: 100, rows: [{ t: [['x', 8]], p: 24, c: 'W' }] }).replace(/fW/g, 'fg'), 'mat3', .4, 'mat4', 0, 470);
@@ -95,7 +95,8 @@
       O('<p class="sm">Don\'t follow every line. Just count.</p>', COL + 'top:560px', 'mat6', .1, 'mat7', 0); O('<p class="hd rs"><span class="rnm">7 steps</span></p>', COL + 'top:566px', 'mat7', .1, 'look1', 0); O('<p class="sm">Starting with ' + y + ': 6 steps</p>', 'left:230px;top:576px;width:300px', 'mat7', '66%', 'look1', 0);
       // Look before you start
       function cd(k, r, n) { return '<div class="card2 r' + r + '">' + Q.eq(S[k].A, 'A') + '<br>' + Q.eq(S[k].B, 'B') + '<small>' + Q.NAME[r] + ': ' + n + ' steps</small></div>'; }
-      hd('Look before you start', 'look1', .3, 'big1', 0, 48); O(cd(1, 's', 4), 'left:64px;top:130px', 'look1', .4, 'look2', 0); O(cd(2, 'e', 3), 'left:64px;top:290px', 'look1', .6, 'look2', 0); O('<p><b>What made these roads short?</b></p>', COL + 'top:460px', 'look1', .8, 'look2', 0);
+      hd('Look before you start', 'look1', .3, 'big1', 0, 48); if (has('mat3')) { O(cd(1, 's', 4), 'left:64px;top:130px', 'look1', .4, 'look2', 0); O(cd(2, 'e', 3), 'left:64px;top:290px', 'look1', .6, 'look2', 0); O('<p><b>What made these roads short?</b></p>', COL + 'top:460px', 'look1', .8, 'look2', 0); }
+      else O('<p><b>Which road should you take?</b></p><p style="margin-top:10px">What should you look for?</p>', COL + 'top:140px', 'look1', .6, 'look2', 0);
       function cue(k, h, m) { return '<div class="cue r' + k + '"><span class="ib">' + Cameo.icon(k, 50) + '</span><b>' + Q.NAME[k] + '</b><span>' + h + '<br>' + M(m) + '</span></div>'; } function M(h) { return '<span class="m">' + h + '</span>'; }
       O(cue('s', 'a letter alone, or a 1 in front', y + ' = ' + x + ' + 1 &nbsp; ' + x + ' + 3' + y + ' = 15'), 'left:64px;top:130px', 'look2', .1, 'big1', 0); O(cue('e', 'matching or opposite numbers', '+2' + y + ' and −2' + y), 'left:64px;top:266px', 'look3', '10%', 'big1', 0); O(cue('g', 'both say ' + M(y + ' = ') + ', small numbers', y + ' = 2' + x + ' + 1 &nbsp; ' + y + ' = −' + x + ' + 7'), 'left:64px;top:402px', 'look4', '10%', 'big1', 0);
       pair(4, 'big1', .5, 'tie1', 0); hd('Horrible numbers. Which road?', 'big1', .7, 'big2', 0); hd('Opposites. Add.', 'big2', .1, 'tie1', 0); O(row('Add', '100' + x + ' = 400', 're'), COL + 'top:256px', 'big2', '38%', 'tie1', 0); O(row('Solve', x + ' = 4', 're'), COL + 'top:304px', 'big2', '62%', 'tie1', 0); O(row('Go back', '12 − 58' + y + ' = −46, ' + y + ' = 1', 're'), COL + 'top:352px', 'big2', '78%', 'tie1', 0); hd('Big numbers, short road', 'big2', '84%', 'tie1', 0, 430);
