@@ -5,6 +5,7 @@ window.SFA_CONFIG = {
   clientId: '851228870233-dr1f8g7506dr873ij27ehb4o84is17tv.apps.googleusercontent.com',
   domain: 'aisr.org',
   teacherPin: 'h81e9a47',       // teacher mode PIN, stored scrambled (ask Claude to change it)
+  fighters3d: 'link',           // the 3D fighters: 'on' for everyone, 'link' only for pages opened with ?3d=1
   // Equation Showdown's Firebase project (public web config, not a secret: showdown/database.rules.json protects the data)
   firebase: {
     apiKey: 'AIzaSyBgBMbbo8-djjHvMSCamXjZ1hiN9bij7TE',

@@ -316,3 +316,11 @@ No question that shows its information on screen can be made photo-proof (and th
 - **Machines don't give their rule away.** The five machines whose rule appeared on an earlier slide (Lessons 2, 11, 13, 14 and 15) are now "twins" with their own rule, so students have to probe them.
 - **📱? hint (the phone pattern).** A right answer a few seconds after a long still stretch (15 s with nothing typed, clicked, scrolled or moved; in lessons counted from the student's first touch of the slide, so listening to you doesn't count). Thinking looks like this too, so it only shows when it keeps happening: in **Climb**, a 📱? pill in the Flags column after 3 in a session (check-in cells show a small dot); in the **lesson console**, in "Check these answers" after 3 in a lesson. Ask the student to explain one.
 - **Effort counts more than being right** in the Lane Clash lesson bonus: answering, go-further extras and machines probed (2+ inputs) count in full; right answers count half.
+
+## The 3D fighters (Integer Fighters and Ultimate mode)
+
+- **The switch** is `fighters3d` in `config.js`. `'link'`: only pages opened with `?3d=1` show 3D (it is remembered until the tab closes). `'on'`: everyone whose device can manage it.
+- **To try a class game in 3D while it is on `'link'`:** open the board with `fighters.html?host&3d=1`. The QR code then brings students in with 3D on. A student who types the address and PIN gets the pixel fighters.
+- **It is only a picture.** Answers, damage, winners and results are the same with either look, and both can play in the same game.
+- **Pixel fighters show instead** when there is no graphics card, the device asks for less motion or saves data, a fighter can't load, or it runs below about 21 pictures a second (then it stays pixel for a week on that device). With `?3d=1` the corner shows pictures a second.
+- **How it works:** `fighters/three/class.js` (the join), `fighters/three/AUTHORING.md` (the fighters). Checks: `node fighters/three/tools/classtest.js practice|team|live|livetag|glory|ultimate|phone|fallback` and `RATE=1.9 node fighters/three/tools/flash.js <keys>` (flash safety; run it after changing a special).
