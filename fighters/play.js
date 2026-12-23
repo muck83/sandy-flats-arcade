@@ -15,6 +15,8 @@
   var Q = new URLSearchParams(location.search), exposed = M.test || M.local;
   var PACK_ORDER = ['integers', 'functions', 'ratios'], FEEDBACK_MS = 1500, COUNTDOWN_MS = 3000, KEY = 'ff.practice';
 
+  // the last move can still be playing (a 3D special runs a few seconds): carry on once the stage is still, or after max ms
+  function still(stage, max, f) { var end = Date.now() + max; (function look() { if (Date.now() >= end || !stage.busy()) f(); else setTimeout(look, 120); })(); }
   function H(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function fighter(key) { for (var i = 0; i < ROSTER.length; i++) if (ROSTER[i].key === key) return ROSTER[i]; return null; }
   function bob() { return fighter('bob'); }
@@ -305,7 +307,7 @@
         base.fight = g.fight; base.boss = opp;
         var after = g.done(outcome);
         if (exposed) window.__ffResults.push(base);
-        setTimeout(function () { if (side.isConnected) after(base); }, sim.ko ? 2400 : 1800);
+        setTimeout(function () { still(stage, 5000, function () { if (side.isConnected) after(base); }); }, sim.ko ? 2400 : 1800);
         return;
       }
       if (outcome === 'win') winsAt[wk] = (winsAt[wk] || 0) + 1;
@@ -796,6 +798,7 @@
 
   function lobbyView() {
     if (view === 'lobby') return; view = 'lobby'; clear();
+    if (RIG.warm) RIG.warm([myF]); // the 3D fighter, fetched while they wait
     var f = fighter(myF);
     var c = H('div', 'ffcard ffin', '<div class="ffme big">' + av(look, 110) + '<b>' + esc(myName()) + '</b></div>' +
       '<p class="ffpicked" style="--c:' + f.col.top + ';--a:' + f.col.acc + '">' + pic(f.key) + 'Your fighter: <b>' + esc(f.name) + '</b></p>' +
@@ -946,7 +949,7 @@
         '<dl class="ffstats"><div><dt>Damage dealt</dt><dd>' + (F.RULES.HP - s.hp[other]) + '</dd></div><div><dt>Damage taken</dt><dd>' + (F.RULES.HP - s.hp[mine]) + '</dd></div>' +
         '<div><dt>Right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : F.RULES.MATCH_MS) + '</dd></div></dl>' +
         '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
-      rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
+      rest = setTimeout(function () { still(stage, 4000, function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }); }, RESULT_MS);
     }
     tick();
     timer = setInterval(tick, 50);
@@ -1162,7 +1165,7 @@
         '<div><dt>Your right answers</dt><dd>' + right + ' of ' + runner.log.length + '</dd></div><div><dt>Time</dt><dd>' + secs(s.ko ? s.endAt : R.MATCH_MS) + '</dd></div></dl>' +
         '<p class="ffwork"><b>You and ' + esc(mateName) + ':</b> ' + esc(work || 'no combos yet. Try answering at the same time!') + '</p>' +
         '<p class="muted">' + (o.final ? 'Watch the board.' : 'Next: watch the other fights and play along.') + '</p></div>';
-      rest = setTimeout(function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }, RESULT_MS);
+      rest = setTimeout(function () { still(stage, 4000, function () { done[o.key] = 1; if (playing === o.key) playing = null; if (view === key) { view = ''; route(); } }); }, RESULT_MS);
     }
     tick();
     timer = setInterval(tick, 50);

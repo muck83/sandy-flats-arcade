@@ -14,7 +14,7 @@
   <div id="sfaAccount" hidden></div>
   <main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
 </div>
-<script src="config.js?v=20261214b"></script>
+<script src="config.js?v=20261223b"></script>
 <script src="sfa-kit.js?v=20261222a"></script>
 <script src="sfa-sync.js?v=20261222a"></script>
 <script src="sfa-account.js?v=20261222b"></script>
@@ -48,7 +48,8 @@
 <script src="fighters/match.js?v=20261214c"></script>
 <script src="fighters/ui.js?v=20261222b"></script>
 <script src="fighters/paint.js?v=20261222a"></script>
-<script src="fighters/rig.js?v=20261222b"></script>
+<script src="fighters/rig.js?v=20261223a"></script>
+<script src="fighters/three/class.js?v=20261223b"></script>
 <script src="fighters/glory.js?v=20261216c"></script>
 <script>
 /* Which mode (?host: the board; ?practice: fight Bob, no PIN and no network; ?glory: the Path to Glory, seven fights on
@@ -78,7 +79,7 @@
     var hl = document.createElement('link'); hl.rel = 'stylesheet'; hl.href = 'fighters/host.css?v=20261222b'; document.head.appendChild(hl);
     files.push('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
   }
-  files.push(host ? 'fighters/host.js?v=20261222b' : 'fighters/play.js?v=20261222b');
+  files.push(host ? 'fighters/host.js?v=20261223a' : 'fighters/play.js?v=20261223a');
   (function next() {
     var f = files.shift(); if (!f) return;
     var s = document.createElement('script'); s.src = f; s.onload = next;
