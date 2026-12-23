@@ -364,6 +364,7 @@
     var shots = []; // flying shots (roster key `shot`), kept apart from the particle cap so a busy screen never loses one
     var stop = 0, slow = slowState(null), slowNext = null, slowDance = false, cam = { z: 1, x: W / 2, goal: null }, pulse = 0, shake = 0, flash = 0, dark = 0, hype = 0, clock = 0, timers = [], parts = [], F = [], queue = [], busy = false, epoch = 0, over = false;
     var hpv = [100, 100], mtv = [0, 0], viewerN = 0;
+    var covered = false; // the 3D picture (fighters/three/class.js) is showing the fight: this stage keeps only the overlay
     var T = null, BN = []; // tag team only (opts.team): the team section below, and BN the benched partners by side
     var M = PT.M, bulbs = [], x;
     for (x = 0; x < 76; x++) people.push({ x: -M + x * 6.8 + rnd(-1.5, 1.5), row: x % 2, dy: rnd(0, 3), ph: Math.random() * 6, i: ri(0, 2) });
@@ -835,7 +836,7 @@
     }
     var last = performance.now();
     function frame(now) {
-      if (dead) return;
+      if (dead || covered) return;
       raf = requestAnimationFrame(frame); // asked for first, so nothing below can stop the stage
       var dtReal = now - last, dt = Math.min(50, dtReal), now0 = performance.now(); last = now;
       if (slow.left > 0) { slow.left -= dt; if (slow.left <= 0) { slow = slowState(null); cam.goal = null; } }
@@ -1122,6 +1123,10 @@
           if (sign) sign.className = 'sfr-sig';
         },
         hud: drawTeamHud,
+        // for the 3D picture: a tag without its animation, the tag question's sign, and who is where
+        trade: function (i) { var on = swap(i); place(on[0], false); place(on[1], true); },
+        sign: function (on) { want = on; show(on); },
+        who: function () { return [F[0], F[1], BN[0], BN[1]].map(function (f) { return { key: f.d.key, slot: mem[f.side][1].f === f ? 1 : 0, name: who(f).name }; }); },
         cheer: cheer,
         dim: function () { return qd; },
         run: function (it, done) {
@@ -1259,6 +1264,16 @@
       },
       mute: function (on) { muted = !!on; return api; },
       reset: function () { reset(); return api; },
+      /* What the 3D picture needs from this stage: it hides the canvas, plays the fight itself, and drives the overlay
+         through the calls above. cover(false) brings the pixel fight back as it stands. */
+      x3: {
+        wrap: wrap, canvas: canvas, mode: mode, reduce: reduce, sound: function () { return !muted; },
+        over: function () { return over; }, state: function () { return { hp: hpv.slice(), meter: mtv.slice() }; }, team: function () { return T; },
+        cover: function (on) {
+          if (covered === !!on) return; covered = !!on; canvas.style.visibility = on ? 'hidden' : '';
+          if (on) cancelAnimationFrame(raf); else { last = performance.now(); raf = requestAnimationFrame(frame); }
+        }
+      },
       destroy: function () {
         if (dead) return; dead = true; epoch++; cancelAnimationFrame(raf);
         if (hud && hud.parentNode) hud.parentNode.removeChild(hud);
