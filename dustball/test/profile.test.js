@@ -23,6 +23,10 @@ test('a team built on one computer is there on another', async () => {
   const b = page(signed('AAAAAA'), server); await wait(60);
   assert.equal(b.P.club.coins, a.P.club.coins); assert.deepEqual([...b.P.club.five], [...a.P.club.five]); assert.equal(C.teamName(b.P.club), C.teamName(st)); assert.equal(b.P.club.gear[st.five[0]].bat, 1);
 });
+test('the page is told when the newer team arrives, so it never shows or saves the old one', async () => {
+  const server = {}, a = page(signed('AAAAAA'), server); await wait(30); a.P.save(win(a.P.club, 6)); await wait(80);
+  const b = page(signed('AAAAAA'), server), told = []; b.P.onchange = why => told.push([why, b.P.club.played]); await wait(80); assert.deepEqual(told, [['pulled', 6]]);
+});
 test('two computers used apart are joined: nothing earned is lost', async () => {
   const server = {}, boxA = signed('AAAAAA'), a = page(boxA, server); await wait(30); a.P.save(win(a.P.club, 1)); await wait(80);
   const netB = { on: true }, b = page(signed('AAAAAA'), server, netB); await wait(60); netB.on = false;

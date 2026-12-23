@@ -29,7 +29,8 @@
       pulling = false; SFA.sync.hold[C.KEY] = 0; if (sid() !== w) return; var g = j.games || {}, srv = g[C.KEY];
       // the arcade level too: a computer that was behind must not save an old total over a newer one
       var here = SFA.store.get('g99', null), wait = SFA.store.get('sync.pending', {}); if (g.g99 && typeof g.g99.xp === 'number' && !wait.g99 && !(here && here.xp >= g.g99.xp)) SFA.store.set('g99', g.g99);
-      if (!srv) return; var st = mine() ? C.merge(P.club, srv) : C.load(srv), diff = !C.same(st, P.club); P.club = st; SFA.store.set(C.KEY, C.forServer(st)); if (!C.same(st, srv) || wait[C.KEY]) P.save(); // a save already waiting is an older copy: replace it if (diff && P.onchange) P.onchange('pulled');
+      if (!srv) return; var st = mine() ? C.merge(P.club, srv) : C.load(srv), diff = !C.same(st, P.club); P.club = st; SFA.store.set(C.KEY, C.forServer(st)); if (!C.same(st, srv) || wait[C.KEY]) P.save(); // a save already waiting is an older copy: replace it
+      if (diff && P.onchange) P.onchange('pulled'); // the page still holds the old one
     }, function () { pulling = false; SFA.sync.hold[C.KEY] = 0; });
   }
   P.pull = pull;

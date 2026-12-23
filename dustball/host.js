@@ -89,13 +89,13 @@
     const s = i => esc(x.rec()[i ? 'nb' : 'na']); [0, 1].forEach(i => {
       if (b.hrs[i] > a.hrs[i]) feed.unshift(s(i) + ' hits a home run: ' + b.far[i] + ' metres!'); else if (b.runs[i] > a.runs[i]) feed.unshift(s(i) + ' scores. ' + s(0) + ' ' + b.runs[0] + ', ' + s(1) + ' ' + b.runs[1]);
       if (b.won[i] > a.won[i]) feed.unshift(s(i) + ' wins a duel against ' + s(1 - i)); });
-    if (b.over && !a.over) feed.unshift(b.winner == null ? s(0) + ' and ' + s(1) + ' tie, ' + b.runs[0] + ' each' : s(b.winner) + ' beats ' + s(1 - b.winner) + ', ' + b.runs[b.winner] + ' to ' + b.runs[1 - b.winner]); feed = feed.slice(0, 8);
+    if (b.over && !a.over) feed.unshift(b.winner == null ? s(0) + ' and ' + s(1) + ' tie, ' + b.runs[0] + ' each' : b.golden ? s(b.winner) + ' wins the golden duel against ' + s(1 - b.winner) : s(b.winner) + ' beats ' + s(1 - b.winner) + ', ' + b.runs[b.winner] + ' to ' + b.runs[1 - b.winner]); feed = feed.slice(0, 8);
   }
   function referee() {
     if (!room || room.phase !== 'play') return; if (stopped === room.round) return finish(); const r = room.round, t = now(), gs = list(r), map = {}, late = set.limit && t - room.at > set.limit * 60000;
     gs.forEach(([i, g]) => {
       const x = foldOf(r, i), a = x.st; x.st = x.f.advance(); if (x.st !== a) news(x, a, x.st); if (x.st.over) return;
-      if (late && !g.last) map['games/' + r + '/' + i + '/last'] = x.st.inning;
+      if (late && !g.last) map['games/' + r + '/' + i + '/last'] = x.st.inning, map['games/' + r + '/' + i + '/lastAt'] = x.st.n;
       // whose entry is missing, and for how long. Someone who has gone is stood in for; someone here gets longer
       const w = x.f.wait(); if (!w) return; w.side.forEach(sd => {
         const k = x.key + '.' + w.n + w.kind + sd, id = sd ? g.b : g.a, who = id === 'bot' ? g.a : id; if (!since[k]) since[k] = Date.now(); const gone = !isOn(who), long = Date.now() - since[k];
@@ -145,7 +145,7 @@
   function results() {
     if (view === 'results') return; view = 'results'; stopWatch(); S.clear(); S.view('orbit'); S.fireworks(6); SND.play('win'); SND.cheer(0.4, 3000);
     const res = (room.results || {})[room.round] || {}, ids = Object.keys(res), best = (k, name, unit) => { const top = ids.slice().sort((a, b) => res[b][k] - res[a][k])[0]; return top && res[top][k] ? '<div>' + face(res[top].f, 'cheer') + '<small>' + name + '</small><b>' + esc(res[top].n) + '</b><small>' + unit(res[top][k]) + '</small></div>' : ''; }, s = (n, a) => n + ' ' + a + (n === 1 ? '' : 's');
-    H('hfull', '<h2>Game ' + room.round + ' results</h2><div class="hawards">' + best('far', 'Longest hit', n => n + ' metres') + best('won', 'Base boss', n => s(n, 'duel') + ' won') + best('runs', 'Most runs', n => s(n, 'run')) + best('c', 'Safe hands', n => n === 1 ? '1 catch' : n + ' catches') + best('ks', 'Ace pitcher', n => s(n, 'strikeout')) + '</div><div class="hres">' + list(room.round).map(([, g]) => { const a = res[g.a], b = res[g.b]; if (!a) return ''; const x = foldOf(room.round, _i(g)).st; return '<p>' + esc(g.na) + ' <b>' + x.runs[0] + '</b>, ' + esc(g.nb) + ' <b>' + x.runs[1] + '</b></p>'; }).join('') + '</div><div class="hacts" style="margin-top:3vh"><button type="button" class="hbtn go" data-a="again">Next game</button><button type="button" class="hbtn" data-a="set">Settings</button><button type="button" class="hbtn" data-a="end">End game</button></div>');
+    H('hfull', '<h2>Game ' + room.round + ' results</h2><div class="hawards">' + best('far', 'Longest hit', n => n + ' metres') + best('won', 'Base boss', n => s(n, 'duel') + ' won') + best('runs', 'Most runs', n => s(n, 'run')) + best('c', 'Safe hands', n => n === 1 ? '1 catch' : n + ' catches') + best('ks', 'Ace pitcher', n => s(n, 'strikeout')) + '</div><div class="hres">' + list(room.round).map(([, g]) => { const a = res[g.a], b = res[g.b]; if (!a) return ''; const x = foldOf(room.round, _i(g)).st; return '<p>' + esc(g.na) + ' <b>' + x.runs[0] + '</b>, ' + esc(g.nb) + ' <b>' + x.runs[1] + '</b>' + (x.golden ? '. ' + esc(x.winner ? g.nb : g.na) + ' won the golden duel' : '') + '</p>'; }).join('') + '</div><div class="hacts" style="margin-top:3vh"><button type="button" class="hbtn go" data-a="again">Next game</button><button type="button" class="hbtn" data-a="set">Settings</button><button type="button" class="hbtn" data-a="end">End game</button></div>');
     on('[data-a]', b => ({ again: () => { deal(); pairs(); }, set: () => settings(() => { view = ''; draw(); }), end })[b.dataset.a]());
   }
   const _i = g => list(room.round).find(x => x[1] === g)[0];

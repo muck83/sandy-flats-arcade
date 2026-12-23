@@ -2,7 +2,7 @@
    Room (Firebase dustball/<PIN>, through showdown/net.js):
      host, created, settings { innings, limit, pack, level, duels, speed, even, cap }, phase 'lobby' | 'play' | 'results' | 'end', round,
      players/<uid>: { n: first name, t: the team as text, on }
-     games/<round>/<i>: { a, b (uids; b may be 'bot'), ta, tb (teams as text), na, nb, seed, last (set when time is up: the last innings) }
+     games/<round>/<i>: { a, b (uids; b may be 'bot'), ta, tb (teams as text), na, nb, seed, last (set when time is up: the last innings), lastAt (the pitch it was called at: earlier ones are played as they were) }
      moves/<round>_<i>/<uid>/<key>: this student's entries as text. key: <pitch number><kind>, with b in front for Bob's, which
        his opponent's device plays
      auto/<round>_<i>/<key with a or b in front>: entries the board made for a student who has gone. They win over the student's.
@@ -25,8 +25,10 @@
   N.clean = function (kind, v) {
     if (v === undefined) return undefined;
     if (kind === 'p') { if (!v || !L.PITCHES[v.type]) return undefined; return { type: v.type, x: num(v.x, -1, 1) || 0, y: num(v.y, -1, 1) || 0, q: num(v.q, 0, 1) || 0, star: !!v.star }; }
-    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star }; }
+    if (kind === 's') { if (!v || typeof v !== 'object') return null; var dt = num(v.dt, -5000, 5000); return dt == null ? null : { dt: dt, x: num(v.x, -2, 2) || 0, y: num(v.y, -2, 2) || 0, star: !!v.star, g: L.TYPES.indexOf(v.g) >= 0 ? v.g : null }; }
     if (kind === 'c') return num(v, -5000, 5000);
+    if (kind === 'h') return num(v, 0, 1) || 0;
+    if (kind === 't') return num(v, -5000, 5000);
     if (kind === 'go') return v === true;
     if (kind === 'd') return v && Array.isArray(v.log) ? { log: v.log, done: !!v.done } : undefined;
   };
@@ -42,14 +44,16 @@
      advance() → state; wait(): what it needs next, { n, kind, side (0 | 1; for a duel, both sides still answering) }. */
   N.Fold = function (o) {
     var st = N.fresh(o.g(), o.set, o.keys), need = null, sig = '';
-    function side(kind, s) { return kind === 's' || kind === 'go' ? s.bat : 1 - s.bat; }
+    function side(kind, s) { return kind === 's' || kind === 'go' || kind === 'h' ? s.bat : 1 - s.bat; }
     function one(s, kind, sd) { return N.entry(o.g(), o.mv(), o.au(), sd == null ? side(kind, s) : sd, s.n, kind); }
     function step() {
       if (st.over) { need = null; return false; }
-      var e = {}, r, last = o.g().last; if (last) st.innings = Math.max(Math.min(st.innings, last), st.inning);
+      var e = {}, r, rec = o.g(), last = rec.last; if (last && st.n >= (rec.lastAt || 0)) st.innings = Math.max(Math.min(st.innings, last), st.inning);
       function ask(kind) { need = { n: st.n, kind: kind, side: [side(kind, st)] }; return false; }
-      if ((e.p = one(st, 'p')) === undefined) return ask('p');
-      if ((e.s = one(st, 's')) === undefined) return ask('s');
+      if (!st.sudden) { // a level game ends with a duel and nothing else
+        if ((e.p = one(st, 'p')) === undefined) return ask('p');
+        if ((e.s = one(st, 's')) === undefined) return ask('s');
+      }
       for (;;) {
         r = L.play(st, e); if (!r.need) { st = r.state; return true; }
         if (r.need !== 'd') { if ((e[r.need] = one(st, r.need)) === undefined) return ask(r.need); continue; }
@@ -60,21 +64,29 @@
     }
     return {
       advance: function () {
-        // an entry the board made changes what came before it: work it all out again
-        var now = JSON.stringify(o.au() || {}); if (now !== sig) { if (sig || now !== '{}') st = N.fresh(o.g(), o.set, o.keys); sig = now; }
+        // an entry the board made, or time being called, can change what came before it: work it all out again
+        var g0 = o.g(), now = JSON.stringify([o.au() || {}, g0.last || 0, g0.lastAt || 0]); if (now !== sig) { if (sig) st = N.fresh(o.g(), o.set, o.keys); sig = now; }
         while (step()); return st;
       },
       wait: function () { return need; }, state: function () { return st; }
     };
+  };
+  /* Two students with no board between them: when one goes quiet the other's device plays for them, as entries of its own with z in
+     front. They win over the missing student's, like the board's, so both devices still agree if they come back. */
+  N.cover = function (g, mv, au) {
+    var out = {}, k; for (k in au || {}) out[k] = au[k];
+    [[g.a, 'b'], [g.b, 'a']].forEach(function (x) { var m = mv && mv[x[0]]; for (var q in m || {}) if (q.charAt(0) === 'z') out[x[1] + q.slice(1)] = m[q]; }); return out;
   };
   N.fight = function (st, d) { var b = st.bat, f = 1 - b; return { a: { g: st.teams[b].players[d.runner].g, energy: st.energy[b][d.runner] }, b: { g: st.teams[f].players[d.fielder].g, energy: st.energy[f][d.fielder] }, lead: d.lead }; };
   /* What the board writes for a student who has gone (or for one who has not answered for a long time). bot: DB_GAME-like
      picks from logic.js and duel.js. have: the student's own answers so far in a duel. */
   N.standIn = function (st, need, sd, e, have, quiz, r) {
     var sk = 0.4;
-    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k);
-    if (need.kind === 's') return L.botSwing(r, e.p, null, sk, st.speed, 0);
+    if (need.kind === 'p') return L.botPitch(r, sk, 0, st.teams[sd].players[0].k, st.last[sd], L.coldAt(st));
+    if (need.kind === 's') return L.botSwing(r, e.p, null, sk, st.speed, 0, L.tired(st, 1 - st.bat, e.p.type));
     if (need.kind === 'c') return L.botCatch(r, sk);
+    if (need.kind === 'h') return L.botHustle(r, sk);
+    if (need.kind === 't') return L.botThrow(r, sk);
     if (need.kind === 'go') return false;
     return { log: have && have.log.length ? have.log : D.botLog(r, sk, quiz), done: true };
   };
