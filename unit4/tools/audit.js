@@ -60,10 +60,10 @@ async function checkPage(u) {
       const ft = g.querySelector('footer'), f = ft.getBoundingClientRect(), r = g.getBoundingClientRect();
       return [Math.round(r.bottom - f.bottom), Math.round(f.top - ft.previousElementSibling.getBoundingClientRect().bottom), g.scrollWidth > g.clientWidth + 1];
     }));
-    if (P.length !== 3) fail(u, 'has', P.length, 'pages, not 3');
+    const deep = /more/.test(u); if (deep ? P.length < 1 || P.length > 2 : P.length !== 3) fail(u, 'has', P.length, 'pages, not', deep ? '1 or 2' : 3);
     P.forEach((s, i) => {
       if (s[0] < 5 || s[1] < 8) fail(u, 'page', i + 1, 'overflows', s.join());
-      if (s[1] > 110) fail(u, 'page', i + 1, 'has', s[1], 'px empty: fill it');
+      if (s[1] > (deep ? 420 : 110)) fail(u, 'page', i + 1, 'has', s[1], 'px empty: fill it');
       if (s[2]) fail(u, 'page', i + 1, 'is too wide');
     });
   }
@@ -107,7 +107,7 @@ function checkWords() {
 
 const jobs = {
   async check() {
-    const all = ['index.html', 'video.html', 'video.html?more', 'slides.html', 'notes.html', 'notes-done.html', 'game.html'];
+    const all = ['index.html', 'video.html', 'video.html?more', 'slides.html', 'notes.html', 'notes-done.html', 'notes.html?more', 'notes-done.html?more', 'game.html'];
     const have = all.filter((f) => fs.existsSync(path.join(dir, f.split('?')[0]))); all.forEach((f) => { if (!have.includes(f)) fail(f, 'does not exist'); });
     await pool(have, 3, async () => ({ close() { } }), async (_, u) => checkPage(u));
     checkWords(); console.log(les + ':', bad ? bad + ' problem(s)' : 'all checks pass');
@@ -139,9 +139,10 @@ const jobs = {
   },
   async notes(out) {
     const F = [];
-    for (const f of ['notes-done', 'notes']) {
-      const p = await page(f + '.html', 860, 1100, 1.3), g = await p.$$('.pg');
-      for (let i = 0; i < g.length; i++) { const o = path.join(out, f + (i + 1) + '.png'); await g[i].screenshot({ path: o }); if (f === 'notes-done' || !i) F.push(o); }
+    for (const f of ['notes-done', 'notes', 'notes-done?more']) {
+      const p = await page(f.split('?')[0] + '.html' + (f.includes('?') ? '?more' : ''), 860, 1100, 1.3), g = await p.$$('.pg');
+      for (let i = 0; i < g.length; i++) { const o = path.join(out, f.replace('?', '-') + (i + 1) + '.png'); await g[i].screenshot({ path: o }); if (f !== 'notes' || !i) F.push(o); }
+      if (f.includes('?')) { await p.close(); continue; }
       const name = 'Unit4-' + les.toUpperCase() + (f === 'notes' ? '-notes.pdf' : '-notes-completed.pdf');
       await p.pdf({ path: path.join(out, name), preferCSSPageSize: true, printBackground: true });
     }
