@@ -441,7 +441,7 @@ a.btn{text-decoration:none;display:inline-block}
   };
 })();
 </script>
-<script src="sfa-avatar.js?v=20261223w"></script>
+<script src="sfa-avatar.js?v=20261224a"></script>
 <script src="sfa-companions.js?v=20261222n"></script>
 <script>
 (function () {
@@ -736,7 +736,7 @@ a.btn{text-decoration:none;display:inline-block}
     });
     var names = {}; data.roster.forEach(function (s) { names[s.sid] = s.name; });
     var gt = { g99: 'the arcade' }; SFA.GAMES.forEach(function (G) { gt[G.id] = G.title; });   // g99: the arcade profile (Path to Glory badge)
-    var feed = el('ul', { 'class': 'feed' }, data.events.filter(function (e) { return !cls || data.roster.some(function (s) { return s.sid === e.sid && s.cls === cls; }); }).slice(0, 120).map(function (e) {
+    var feed = el('ul', { 'class': 'feed' }, data.events.filter(function (e) { return e.game !== 'g59' && (!cls || data.roster.some(function (s) { return s.sid === e.sid && s.cls === cls; })); }).slice(0, 120).map(function (e) {
       var d = String(e.detail).split(' '), what = e.type === 'certificate' ? (e.detail === 'standard' ? 'earned ★ the standard certificate' : 'earned ✦ ' + e.detail) : 'cleared ' + (d.slice(2).join(' ') || d[0]) + (d[1] === 'stretch' ? ' (stretch)' : '');
       return el('li', {}, [el('time', { text: SFA.ago(e.time) }), el('b', { text: names[e.sid] || e.sid }), ' ' + what + ' in ' + (gt[e.game] || e.game)]);
     }));

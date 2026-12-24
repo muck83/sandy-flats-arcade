@@ -1162,6 +1162,7 @@
       case 'tries': return E.t || 0; case 'days': return E.days || 0; case 'streak': return E.bst || 0; case 'retry': return E.rt || 0; case 'fix': return E.fx || 0;
       case 'quests': return E.qd || 0; case 'ups': return E.up || 0; case 'glv': return E.gl || 0; case 'sty': return E.sty ? 1 : 0;
       case 'team': return (g.r || 0) + (g.c || 0) + (g.b || 0) + 2 * (E.hp || 0);
+      case 'note': return +(SFA.store && SFA.store.get('g59', null) || {}).wins || 0;
       case 'wdays': return E.wd || 0; case 'wtries': return E.wt || 0; case 'wquests': return E.wq || 0; case 'wstreak': return E.ws || 0;
     }
     return 0;
@@ -1169,6 +1170,7 @@
   var STAT = { tries: ['go at anything', 'goes at anything'], days: ['day shown up', 'days shown up'], streak: ['-day streak', '-day streak'], retry: ['retry after a mistake', 'retries after a mistake'],
     fix: ['wrong answer turned right', 'wrong answers turned right'], quests: ['quest', 'quests'], ups: ['review level-up', 'review level-ups'], team: ['class game joined', 'class games joined'],
     glv: ['arcade level', 'arcade levels'], sty: ['look of your own', 'look of your own'],
+    note: ['field note', 'field notes'],
     wdays: ['winter day shown up', 'winter days shown up'], wtries: ['winter go at anything', 'winter goes at anything'], wquests: ['winter quest', 'winter quests'], wstreak: ['-day winter streak', '-day winter streak'] };
   // "5 retries after a mistake", "a 3-day streak"
   function needText(u) { var s = STAT[u[0]] || ['', '']; return /streak$/.test(u[0]) ? 'a ' + u[1] + s[0] : u[1] + ' ' + s[u[1] === 1 ? 0 : 1]; }
@@ -1237,7 +1239,7 @@
   }
   function totals(P) {
     var a = lessons(P).n, g = 0, p = 0, R = SFA.store.get('g90', null), rs = {};
-    for (var i = 1; i <= 31; i++) { var G = SFA.store.get('g' + (i > 30 ? 60 : i), null); if (G && G.done) g += Object.keys(G.done).length; }
+    for (var i = 1; i <= 32; i++) { var G = SFA.store.get('g' + (i > 30 ? i + 28 : i), null); if (G && G.done) g += Object.keys(G.done).length; }
     if (R && R.t) Object.keys(R.t).forEach(function (id) { var t = R.t[id] || {}, h = t.h || []; p += (t.n || 0) + (t.g || 0) + (t.s || 0); rs[id] = [t.n || 0, h.length && h[h.length - 1] === 0 ? 1 : 0, rlvl(t)]; });
     return { a: a, g: g, p: p, rs: rs };
   }
@@ -1339,7 +1341,7 @@
   function nextUnlock(P) {
     P = P || profile(); var best = null;
     ALL.forEach(function (k) { CAT[k].items.forEach(function (it, i) {
-      if (!it.u || (it.win && !isWinter())) return; var have = stat(P, it.u[0]), need = it.u[1]; if (have >= need) return;
+      if (!it.u || it.hid || (it.win && !isWinter())) return; var have = stat(P, it.u[0]), need = it.u[1]; if (have >= need) return;
       var r = have / need; if (!best || r > best.r || (r === best.r && need < best.need)) best = { k: k, i: i, it: it, have: have, need: need, left: need - have, r: r };
     }); });
     if (best) best.text = needText(best.it.u);
@@ -1390,7 +1392,7 @@
   // games: summaries from the server ('mine') or this browser's own game saves
   function localGames() {
     var out = [];
-    for (var i = 1; i <= 31; i++) { var g = i > 30 ? 60 : i, P = SFA.store.get('g' + g, null);   // 60 is the world (world/save.js)
+    for (var i = 1; i <= 32; i++) { var g = i > 30 ? i + 28 : i, P = SFA.store.get('g' + g, null);   // 59 and 60 are the world's (world/)
       if (P && P.done) out.push({ game: 'g' + g, levelsDone: Object.keys(P.done).length, standard: false, specials: [] }); }
     return out;
   }
@@ -2042,7 +2044,8 @@ MORE.items.a = [
   { n: 'Camera', p: 80, lv: 2, s: 'held' },                     // 58
   { n: 'Kite', p: 100, lv: 3, s: 'lhand' },                     // 59
   { n: 'Sparkler', p: 120, lv: 3, s: 'hand' },                  // 60
-  { n: 'Night lantern', u: ['days', 8], r: 2, s: 'lhand' }      // 61
+  { n: 'Night lantern', u: ['days', 8], r: 2, s: 'lhand' },     // 61
+  { n: 'Glass wings', u: ['note', 1], r: 5, s: 'back', hid: 1 } // 62   hid: listed once owned
 ];
 
 MORE.draw.aF = function (v) {
@@ -2201,6 +2204,10 @@ MORE.draw.aB = function (v) {
       return '<path d="M' + X(22) + ' 76 L' + X(2) + ' 52 L' + X(-16) + ' 58 Q' + X(-10) + ' 70 ' + X(-16) + ' 86 Q' + X(-6) + ' 82 ' + X(-4) + ' 94 Q' + X(4) + ' 88 ' +
         X(8) + ' 100 Q' + X(14) + ' 92 ' + X(22) + ' 100 Z" fill="#5B3FC4"' + st + '/>' +
         '<path d="M' + X(2) + ' 52 L' + X(-4) + ' 94 M' + X(2) + ' 52 L' + X(8) + ' 100 M' + X(2) + ' 52 L' + X(-16) + ' 86" fill="none" stroke="' + INK + '" stroke-width="2"/>';
+    });
+    case 62: return both(function (X) {   // glass wings
+      return '<path d="M' + X(23) + ' 78 L' + X(8) + ' 40 L' + X(-18) + ' 34 L' + X(-12) + ' 66 L' + X(4) + ' 84 Z" fill="#9FE8FF"' + st + '/><path d="M' + X(23) + ' 92 L' + X(-4) + ' 92 L' + X(-14) + ' 118 L' + X(6) + ' 130 L' + X(22) + ' 112 Z" fill="#C79BFF"' + st + '/>' +
+        '<path d="M' + X(23) + ' 78 L' + X(-6) + ' 50 M' + X(8) + ' 40 L' + X(-12) + ' 66 M' + X(23) + ' 94 L' + X(-2) + ' 116 M' + X(-4) + ' 92 L' + X(6) + ' 130" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
     });
     case 46: return both(function (X) {   // butterfly wings
       return '<path d="M' + X(24) + ' 80 C' + X(4) + ' 34 ' + X(-24) + ' 38 ' + X(-16) + ' 70 Q' + X(-12) + ' 88 ' + X(22) + ' 94 Z" fill="#FF8A1F"' + st + '/>' +

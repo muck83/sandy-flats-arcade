@@ -363,7 +363,7 @@
           '<p>' + (wd.on ? '⏳ <b>' + wd.n + ' day' + (wd.n === 1 ? '' : 's') + ' of winter left.</b> Winter days, goes and quests count from now.' : '💤 Winter is over. Frost items come back on 1 December (in ' + wd.n + ' days).') + '</p>' }), grid);
         grid.className = 'wdgrid';
         frost().forEach(function (o) { grid.appendChild(itemBtn(o.k, o.i, true)); });
-      } else AV.CAT[cat].items.forEach(function (it, i) { grid.appendChild(itemBtn(cat, i)); });
+      } else AV.CAT[cat].items.forEach(function (it, i) { if (!it.hid || AV.owns(P, cat, i)) grid.appendChild(itemBtn(cat, i)); });
 
       // one item card: wear it, try it on, or see what it takes. k is its list; mix: the Winter group (show what kind of part it is)
       function itemBtn(k, i, mix) {

@@ -279,16 +279,17 @@ Every student has an avatar: a little character with a colour, character type (b
 
 ## 🏝️ The world (3D island)
 
-Not open to students yet. `world.html` says so unless you add `?try`. Nothing links to it.
+Closed until you open it: `world.html` says so unless you add `?try`, and nothing links to it.
 
+- **Open it for everyone:** in `config.js` change `world: 'link'` to `world: 'on'`. A door appears on the home page. Change it back to close it.
 - **Try it:** `world.html?try`. Walk with the arrow keys, by tapping, or from **Places**. Students arrive as the avatar and companion they already wear.
 - **Is this laptop fast enough?** `world.html?speed` measures it in about 30 seconds and remembers the best setting for that computer (Low, Middle or High). 30 frames a second or more is good. While students play, it also lowers its own detail if a computer struggles.
-- **Sky Bridges** (slope and y = mx + b) and **Function Fair** (functions, and rules from tables and stories): 12 levels each, new numbers every time. A hint comes after two misses, a worked example and a new problem after three.
-- **Saving:** like any arcade game, under `g60` (levels `sky-1` to `sky-12` and `fair-1` to `fair-12`). Each finished level pays the usual 5 coins and 25 XP, once. Walking about and finding the 14 stars pays nothing; all 14 give a golden trail in the world.
+- **Five places, 12 levels each, new numbers every time:** Sky Bridges (slope and y = mx + b), Function Fair (functions), Triangle Bay (Pythagoras and distance), Crystal Caves (volume), Data Dunes (scatter plots and two-way tables). A hint comes after two misses, a worked example and a new problem after three.
+- **Twelve machines to work out** stand about the island. Nothing on the screen explains them, on purpose: students stop beside one, try things, and form a theory. Each student's has its own numbers. **Ask your companion** gives three hints, the last in words. They are kept as they were left. Rules and tests: `world/odd/rules.js`, `tests/world/odd.test.js`.
+- **Saving:** like any arcade game, under `g60`. Each finished level or machine pays the usual 5 coins and 25 XP, once. Walking about and finding the 14 stars pays nothing; all 14 give a golden trail in the world. Half-finished machines are kept on the computer they were started on.
 - **The shop** is the Wardrobe itself beside a 3D mirror, so items, prices and coins are always the same in both.
 - **The explorers** in the plaza are made up. No student sees another student, and there is no chat.
-- **Opening it later:** remove the `Q.has('try')` line in `open()` in `world/scene.js`, then add a link.
-- **Code:** `world/`. Tests: `node --test tests/world/*.test.js`, and in a browser `node tools/world/check.js cast | walk | sky | fair | shop | party | speed`. To see every item in 3D: `tools/world/sheet.html?k=h`.
+- **Code:** `world/`. Tests: `node --test tests/world/*.test.js`, and in a browser `node tools/world/check.js cast | walk | sky | fair | lands | odd | more | rooms | shop | party | sync | speed`. To see every item in 3D: `tools/world/sheet.html?k=h`.
 
 ## 🏆 Trophy shelf
 

@@ -8,7 +8,7 @@ function page(o) {
   var w = { document: { getElementById: function () { return null; }, createElement: el, head: el(), documentElement: el(), addEventListener: function () { } }, addEventListener: function () { }, setTimeout: function () { }, setInterval: function () { }, clearTimeout: function () { }, console: console, localStorage: { getItem: function () { return null; }, setItem: function () { } }, location: { pathname: '/world.html', hash: '' }, navigator: {} };
   w.window = w; w.SFA = { store: { get: function (k, d) { return store[k] == null ? d : JSON.parse(JSON.stringify(store[k])); }, set: function (k, v) { store[k] = JSON.parse(JSON.stringify(v)); } } };
   if (o.sync) w.SFA.sync = { on: true, me: o.me || null, report: function (g, P, s) { sent.push([g, JSON.parse(JSON.stringify(P)), s]); } };
-  vm.createContext(w); ['sfa-avatar.js', 'world/rules.js', 'world/save.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w); });
+  vm.createContext(w); ['sfa-avatar.js', 'world/rules.js', 'world/rules-more.js', 'world/save.js'].forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w); });
   return { S: w.WORLD_SAVE, A: w.SFA_AVATAR, store: store, sent: sent, w: w };
 }
 var coins = function (p, k) { return p.A.earned({ games: p.A.localGames(), ef: {} }).parts.filter(function (x) { return x.k === 'games'; })[0].c; };
@@ -29,7 +29,7 @@ test('on a computer that has not counted everything, a finished level still adds
 test('only real levels can be finished', function () { var p = page(); ['sky-13', 'sky-0', 'x', '__proto__', null].forEach(function (id) { assert.equal(p.S.finish(id).first, false); }); assert.equal(coins(p), 0); });
 test('it goes to the class Sheet like the other games', function () {
   var p = page({ sync: true, me: { sid: 'x' } }); p.S.finish('sky-2'); var r = p.sent.filter(function (x) { return x[0] === 'g60'; }); assert.equal(r.length, 1);
-  assert.equal(r[0][2].levels.length, 24); assert.equal(r[0][2].levels.filter(function (L) { return L.done; }).map(function (L) { return L.id; }).join(), 'sky-2'); assert.equal(r[0][2].specials.length, 0); assert.equal(r[0][2].standard, false);
+  assert.equal(r[0][2].levels.length, 72); assert.equal(r[0][2].levels.filter(function (L) { return L.done; }).map(function (L) { return L.id; }).join(), 'sky-2'); assert.equal(r[0][2].specials.length, 0); assert.equal(r[0][2].standard, false);
 });
 test('a miss and then a right answer count as two goes, one retry and one fixed mistake', function () {
   var p = page(); p.S.attempt({ ok: false, again: false }); p.S.attempt({ ok: true, again: true }); var E = p.store.g99.ef;

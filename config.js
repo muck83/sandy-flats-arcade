@@ -6,6 +6,7 @@ window.SFA_CONFIG = {
   domain: 'aisr.org',
   teacherPin: 'h81e9a47',       // teacher mode PIN, stored scrambled (ask Claude to change it)
   fighters3d: 'on',             // the 3D fighters: 'on' for everyone, 'link' only for pages opened with ?3d=1
+  world: 'link',                // the 3D island: 'on' for everyone, with a door on the home page; 'link' only for pages opened with ?try
   // Equation Showdown's Firebase project (public web config, not a secret: showdown/database.rules.json protects the data)
   firebase: {
     apiKey: 'AIzaSyBgBMbbo8-djjHvMSCamXjZ1hiN9bij7TE',
