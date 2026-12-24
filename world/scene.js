@@ -165,7 +165,7 @@ async function build(tier, from) {
     });
   }
   function camera(dt, t) {
-    if (W.view) { const k = W.view(a, b, dt, t) || 3; cp.lerp(a, still ? 1 : Math.min(1, dt * k)); ct.lerp(b, still ? 1 : Math.min(1, dt * k * 1.2)); return; }
+    if (cam.view && cam.view.enabled) cam.clearViewOffset(); if (W.view) { const k = W.view(a, b, dt, t) || 3; cp.lerp(a, still ? 1 : Math.min(1, dt * k)); ct.lerp(b, still ? 1 : Math.min(1, dt * k * 1.2)); return; }
     if (!WORLD.started) { const q = still ? .6 : t * .055 + .35; a.set(Math.sin(q) * 30, 10.5, Math.cos(q) * 30); cp.lerp(a, t < .2 || still ? 1 : Math.min(1, dt * 3)); ct.set(0, 2.6, 0); return; }
     const c = Math.cos(orbit.p), d = orbit.d; a.set(M.x + Math.sin(orbit.y) * d * c, M.y + 1.35 + Math.sin(orbit.p) * d, M.z + Math.cos(orbit.y) * d * c); a.y = Math.max(a.y, Math.max(0, H(a.x, a.z)) + .5); b.set(M.x, M.y + 1.35, M.z); cp.lerp(a, Math.min(1, dt * 6)); ct.lerp(b, Math.min(1, dt * 9));
   }
