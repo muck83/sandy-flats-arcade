@@ -42,7 +42,7 @@ root.WORLD_PLAY = D => {
     const p = document.getElementById('plist'); if (p) p.remove(); visit++; seed = s == null ? newSeed() : s; P = R.make(id, seed); misses = 0; state = 'pick'; ui.head.querySelector('.pl').textContent = 'Level ' + (at() + 1) + ': ' + info().title; ui.words.innerHTML = nice(P.words); ui.note.className = 'pn'; ui.note.innerHTML = ''; ui.ctl.innerHTML = ''; ui.acts.innerHTML = '';
     D.show(P, W); D.controls(P, ui.ctl, ui, W); const go = el('button', { type: 'button', id: 'pgo', class: 'main', text: D.go(P), onclick: submit }); ui.acts.append(go);
   }
-  function tell(html, kind) { ui.note.innerHTML = nice(html); ui.note.className = 'pn ' + kind; }
+  function tell(html, kind) { ui.note.innerHTML = nice(html); ui.note.className = 'pn ' + kind; if (kind === 'help') { const b = box(); b.scrollTop = Math.max(0, ui.note.offsetTop - 46); } }
   function submit() {
     if (state !== 'pick' || !W) return; const a = D.answer(P); if (!a) return; state = 'busy'; const c = R.check(P, a), go = document.getElementById('pgo'); go.disabled = true; D.lock(true); const then = live(), r = c.ok ? S.finish(id) : null; S.attempt({ ok: c.ok, again });
     if (c.ok) { again = false; tell(misses || a.again ? '<b>You worked it out!</b>' : '<b>Yes!</b>', 'good'); root.WORLD.chord([440, 554, 659]); D.right(P, a, () => then(() => won(r)), W); return; }

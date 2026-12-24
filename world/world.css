@@ -50,3 +50,8 @@ body.acting #btoday{display:none}
 #up{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:#2a1a3af2;color:#fff;border-radius:24px;padding:16px 26px 20px;text-align:center;z-index:6}#up h2{font-size:50px;color:#ffd23f}#up p{margin:2px 0 6px}#up .upn{font-size:19px}#up ul{list-style:none;margin:0 0 12px;padding:0}#up button{background:#ffd23f;color:#2a1a3a}
 body.party #say,body.party #panel,body.party #tools{display:none}
 @media(max-width:760px){#today{top:136px;max-height:calc(100vh - 150px)}}
+/* the island's machines */
+#panel.odd{padding:10px 16px}#panel.odd .pc{align-items:center}#panel.odd .on{min-height:1.4em;font-weight:800;text-align:center;margin:4px 0}#panel.odd .on:empty{min-height:0;margin:0}.opick,.ocur{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.opick button,.ocur button{padding:8px 12px;min-height:42px}.opick button[aria-pressed=true]{background:#2a1a3a;color:#fff}.ocur output{min-width:70px;text-align:center}.onot{display:flex;gap:3px;align-items:center}.onot button{padding:0;width:32px;min-height:38px;font-size:15px}.onot button[aria-pressed=true]{background:#2a1a3a;color:#fff}.onot span{min-width:46px}
+.onot{flex-wrap:wrap}@media(max-width:760px){#panel.odd{padding:7px 9px;max-height:56vh;overflow:auto}.onot button{width:27px;font-size:13px}.onot span{min-width:40px}}
+fieldset.row{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}fieldset.row legend{float:left;margin-right:6px}
+@media(max-height:700px){#panel.play{max-height:50vh}}

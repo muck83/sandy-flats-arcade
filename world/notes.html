@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Field notes</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#fff;color:#1f2430;font:17px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 18px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-top:1px solid #d9dce4}input,button{font:inherit;padding:9px 12px;border:1px solid #8a90a0;border-radius:8px}button{background:#1f5fbf;color:#fff;border:0;cursor:pointer}</style></head>
+<body><main><h1>Field notes</h1><p>For the teacher. Who has any, how many of the five, and when they last changed.</p><div id="body"></div></main>
+<script src="../config.js?v=20261223b"></script>
+<script>
+(function () {
+  'use strict'; var KEY = 'sfa.classkey', CFG = window.SFA_CONFIG || {}, box = document.getElementById('body');
+  function key() { try { var s = sessionStorage.getItem(KEY); if (s) return s; var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.until > Date.now()) return r.k; } catch (e) { } return ''; }
+  function p(t) { var e = document.createElement('p'); e.textContent = t; return e; }
+  function login(msg) { box.innerHTML = ''; var i = document.createElement('input'), b = document.createElement('button'), go = function () { try { sessionStorage.setItem(KEY, i.value.trim()); } catch (e) { } load(); }; i.type = 'password'; i.setAttribute('aria-label', 'Teacher key'); i.autocomplete = 'off'; b.textContent = 'Open'; b.onclick = go; i.onkeydown = function (e) { if (e.key === 'Enter') go(); }; box.append(p(msg || 'Your teacher key, the same as Class Results.'), i, ' ', b); }
+  function load() {
+    if (!key()) return login(); box.innerHTML = ''; box.append(p('Loading…'));
+    fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ op: 'class', teacherKey: key() }) }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { if (/key/i.test(j.error || '')) { try { sessionStorage.removeItem(KEY); } catch (e) { } return login('That key did not work.'); } throw new Error(j.error); } var who = {}; (j.roster || []).forEach(function (s) { who[s.sid] = s; }); var rows = (j.progress || []).filter(function (r) { return r.game === 'g59' && who[r.sid]; }).sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)); }); box.innerHTML = ''; if (!rows.length) return box.append(p('Nobody yet.'));
+      var t = document.createElement('table'), h = t.insertRow(); ['Student', 'Class', 'Notes', 'Last change'].forEach(function (x) { var c = document.createElement('th'); c.textContent = x; h.append(c); }); rows.forEach(function (r) { var q = t.insertRow(), s = who[r.sid], n = r.levelsDone != null ? r.levelsDone : (r.levels || r.done || []).length || 0, d = new Date(r.updated); [s.name, s.cls || '', n + ' of 5', isNaN(d) ? '' : d.toLocaleString('en-GB')].forEach(function (x) { q.insertCell().textContent = x; }); }); box.append(t);
+    }).catch(function (e) { box.innerHTML = ''; box.append(p('Couldn’t load: ' + e.message)); });
+  }
+  load();
+})();
+</script></body></html>

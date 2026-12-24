@@ -39,10 +39,10 @@ root.WORLD_PLAY({
     set.board = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false })); set.board.renderOrder = 2; set.dots = set.board.clone(); set.dots.material = set.board.material.clone(); set.dots.material.depthTest = false; set.dots.renderOrder = 4; G.add(set.dots); set.ray = new T.Mesh(new T.CylinderGeometry(.055, .055, 1, 8), new T.MeshBasicMaterial({ fog: false, toneMapped: false })); set.ray.renderOrder = 3; G.add(set.from, set.to, set.via, set.fog, pk.mesh, pk.old, set.board, set.ray); G.visible = false;
   },
   open(W) { G.visible = true; },
-  leave(W) { G.visible = false; mode = null; fin = null; unflag(); },
+  leave(W) { G.visible = false; W.glance = null; mode = null; fin = null; unflag(); },
   show(P, W) {
     cur = P; set.dots.visible = true; mode = null; fin = null; k = 0; unflag(); set.ray.visible = false; pk.mesh.count = pk.old.count = 0; board(P); top = Math.max(P.b, P.Y, P.via ? P.via.y : 0, P.par ? P.par.b : 0);
-    set.from.position.copy(at(0, P.b)).add(V3(-2.1, 0, 0)); set.to.position.copy(at(P.X, P.Y)).add(V3(1.7, 0, 0)); set.from.visible = !P.hideStart; set.fog.visible = P.hideStart; set.via.visible = !!P.via; if (P.via) set.via.position.copy(at(P.via.x, P.via.y)).add(V3(0, -.12, 0)); if (P.par) planks(pk.old, P.par.m, P.par.b, 0, P.X);
+    set.from.position.copy(at(0, P.b)).add(V3(-2.1, 0, 0)); set.to.position.copy(at(P.X, P.Y)).add(V3(1.7, 0, 0)); set.from.visible = !P.hideStart; set.fog.visible = P.hideStart; set.via.visible = !!P.via; if (P.via) set.via.position.copy(at(P.via.x, P.via.y)).add(V3(0, -.12, 0)); W.glance = null; if (root.WORLD.also) root.WORLD.also(P, at, G); if (P.par) planks(pk.old, P.par.m, P.par.b, 0, P.X);
     const M = W.me.g.position; if (P.hideStart) { M.copy(at(-2, 4)); set.fog.position.copy(M); } else M.copy(at(0, P.b)).add(V3(-1.35, 0, .2)); W.me.yaw = 1.1; W.me.go = 0; W.floor = P.hideStart ? () => M.y : deck; if (W.pet.o && !W.pet.o.free) W.pet.g.position.copy(M).add(V3(-1.2, 0, 0)); line = { m: P.ms.indexOf(0) >= 0 ? 0 : P.ms[0], b: P.give.b ? P.b : 0 };
     W.view = (pos, look, dt, t) => { const tall = innerWidth < innerHeight; if (mode === 'walk') { const p = W.me.g.position; pos.set(p.x - 2.4, p.y + 2.3, p.z + (tall ? 10 : 7.4)); look.set(p.x + .9, p.y + .5, p.z); return 2.6; } const f = frameFor(W, at(tall ? 5.1 : 4.6, 0).x, at(0, 3.9).y, (tall ? 13 : 17.5) * U, 11.8 * U); pos.set(f[0], f[1], O[2] - .78 + f[2]); look.set(f[0], f[1], O[2]); return 3; };
   },
@@ -52,7 +52,7 @@ root.WORLD_PLAY({
   },
   lock(v) { m.lock(v); if (b) b.lock(v); }, answer: () => ({ m: line.m, b: line.b }),
   right(P, a, done, W) { fin = done; k = 0; mode = 'build'; set.ray.visible = false; W.goRight = true; },
-  wrong(P, a, c, done, W) { fin = done; k = 0; mode = 'fall'; W.goRight = false; set.miss = c; ray(a.m, a.b, P.X, '#ff4d4d'); },
+  wrong(P, a, c, done, W) { if (root.WORLD.also) root.WORLD.also(P, at, G, a); fin = done; k = 0; mode = 'fall'; W.goRight = false; set.miss = c; ray(a.m, a.b, P.X, '#ff4d4d'); },
   frame(dt, t, W, P) {
     if (!mode) return; k += dt; const M = W.me.g.position, still = W.still, L = line;
     if (mode === 'build') { const q = still ? 1 : Math.min(1, k / 1.1); planks(pk.mesh, L.m, L.b, 0, P.X, i => i <= q); if (P.hideStart && q > .3) { set.from.visible = true; set.fog.visible = false; W.floor = deck; M.lerp(at(0, P.b).add(V3(-1.2, 0, 0)), Math.min(1, dt * 6)); } if (q >= 1) { mode = 'walk'; set.dots.visible = false; k = 0; set.x = -1.2; if (still) set.x = P.X + 1; } }
